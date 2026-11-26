@@ -4,6 +4,7 @@ import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 
 import { BEDROCK_PROVIDER_ID, OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import { bedrockAccountProvider } from "./bedrock";
+import { withOpenCodeGoDecisions } from "./openCodeGoDecisions";
 import { storedKeyOnly } from "./storedKeyOnly";
 
 /**
@@ -131,7 +132,7 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
     ? undefined
     : runtime.getProvider(OPENCODE_GO_PROVIDER_ID);
   if (openCodeGo) {
-    runtime.registerNativeProvider(storedKeyOnly(openCodeGo));
+    runtime.registerNativeProvider(withOpenCodeGoDecisions(storedKeyOnly(openCodeGo)));
     await runtime.refresh({ allowNetwork: false, providers: [OPENCODE_GO_PROVIDER_ID] });
   }
   const getAuth = runtime.getAuth.bind(runtime);
