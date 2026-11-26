@@ -12,6 +12,7 @@
 "accountsConnectCustomApi" = "自訂 API";
 "accountsConnectHow" = "你想用什麼方式連結 %1$@？";
 "accountsConnectInstallClaudeThere" = "請先在那裡安裝 Claude Code";
+"accountsConnectKeyWhere" = "訂閱 %1$@ 後，從 %2$@ 複製你的金鑰。";
 "accountsConnectNotSignedIn" = "未登入";
 "accountsConnectNotSignedInYet" = "%2$@ 還沒在 %1$@ 上登入。";
 "accountsConnectOpenSignIn" = "開啟登入頁面";
@@ -247,6 +248,7 @@
 "accountsCustomApiUseModel" = "使用 %1$@";
 "accountsCustomApiUseOn" = "使用（%1$@）";
 "accountsCustomApiUseTitle" = "使用 %1$@（%2$@）";
+"accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go 找不到這個金鑰的有效 Go 方案。";
 "accountsSavedResetBusy" = "Infinitary 已在 %1$@ 上使用已儲存的重設。請等待它完成。";
 "accountsSavedResetCodexStopped" = "Codex 在使用任何內容之前停止了回應，因此沒有使用已儲存的重設。請再試一次。";
 "accountsSavedResetNoCodex" = "要在 Infinitary 中使用已儲存的重設，這台電腦需要 Codex %1$@ 或更新版本。請安裝 Codex，或在 %2$@ 使用重設。";
@@ -4271,7 +4273,7 @@
 "shellGateRecoveryTitle" = "在這台電腦上設定你的大副";
 "shellGateRunLine" = "在 %1$@ 上為你的大副連結一個方案。登入會從這裡進行。";
 "shellGateStaysOn" = "請選一台保持開機的電腦。其他電腦需要它保持運作。";
-"shellGateStillNeeds" = "你的大副還需要一個能回應的帳號：Codex、Grok、Claude、Kimi Code、Copilot、使用 API 金鑰的 OpenRouter，或使用 AWS 登入的 Amazon Bedrock。";
+"shellGateStillNeeds" = "你的大副還需要一個能回應的帳號：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter，或使用 AWS 登入的 Amazon Bedrock。";
 "shellGateTitle" = "連結一個訂閱方案即可開始";
 "shellGateWhere" = "我應該住在哪裡？請選一台盡量保持開機的電腦。";
 "shellKeyReminderHint" = "按一次後就不再顯示";
