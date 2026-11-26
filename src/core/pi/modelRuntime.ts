@@ -2,7 +2,7 @@ import { dirname, join } from "node:path";
 import { InMemoryCredentialStore, type ThinkingLevelMap } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 
-import { BEDROCK_PROVIDER_ID, OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
+import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
 import { bedrockAccountProvider } from "./bedrock";
 import { storedKeyOnly } from "./storedKeyOnly";
 
@@ -127,13 +127,6 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
     );
     await runtime.refresh({ allowNetwork: false, providers: [BEDROCK_PROVIDER_ID] });
   }
-  const openCodeGo = options.connectionProvider
-    ? undefined
-    : runtime.getProvider(OPENCODE_GO_PROVIDER_ID);
-  if (openCodeGo) {
-    runtime.registerNativeProvider(storedKeyOnly(openCodeGo));
-    await runtime.refresh({ allowNetwork: false, providers: [OPENCODE_GO_PROVIDER_ID] });
-  }
   const getAuth = runtime.getAuth.bind(runtime);
   runtime.getAuth = ((model, overrides) => {
     const provider = typeof model === "string" ? model : model.provider;
@@ -174,9 +167,29 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
             : refreshOptions,
         ),
       );
+  // After the refresh wrap, so the refresh each registration fires is tracked.
+  if (!options.connectionProvider) await keepKeysInTheStore(runtime);
   if (!options.connectionProvider && !options.bedrockAccount)
     void tracked(refreshInBackground(runtime, options.onCatalogRefreshed));
   return runtime;
+}
+
+/**
+ * Every offered Pi provider signed in with a key takes it from the account's
+ * own store alone (`storedKeyOnly`). Amazon Bedrock is left out: its account
+ * runtime registers its own sign-in (`bedrock.ts`), and the base runtime
+ * never serves it.
+ */
+async function keepKeysInTheStore(runtime: ModelRuntime): Promise<void> {
+  const guarded: string[] = [];
+  for (const entry of PROVIDER_CATALOG) {
+    if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
+    const stock = runtime.getProvider(entry.id);
+    if (!stock?.auth.apiKey) continue;
+    runtime.registerNativeProvider(storedKeyOnly(stock));
+    guarded.push(entry.id);
+  }
+  if (guarded.length > 0) await runtime.refresh({ allowNetwork: false, providers: guarded });
 }
 
 /**
