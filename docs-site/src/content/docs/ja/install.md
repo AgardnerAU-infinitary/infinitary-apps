@@ -1,5 +1,5 @@
 ---
-source: 1e13e1b47687c0aa
+source: 8b1e11976b5fc6ef
 title: インストール
 description: Mac または Linux 用の安定版 Infinitary をダウンロードするか、iPhone と iPad 用の非公開 TestFlight への招待をリクエストします。
 ---
@@ -30,7 +30,7 @@ iPhone と iPad 用の Infinitary は、非公開の TestFlight で提供して�
 - **コンピューター。**
   macOS 12 以降の Mac、または x64 プロセッサーを搭載した Linux コンピューター。
 - **AI のサブスクリプション。**
-  一等航海士には、応答できるサブスクリプションが少なくとも 1 つ必要です：Codex、Grok、Claude、Kimi Code、Copilot、API キーを使う OpenRouter、または AWS へのサインインを使う Amazon Bedrock。
+  一等航海士には、応答できるサブスクリプションが少なくとも 1 つ必要です：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、または AWS へのサインインを使う Amazon Bedrock。
 - **Claude を使う場合は Claude Code。**
   Claude のサブスクリプションを使う場合は、先にそのコンピューターに Claude Code をインストールしてください。
   Infinitary は、インストールした Claude Code を使います。

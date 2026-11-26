@@ -1,5 +1,5 @@
 ---
-source: 1e13e1b47687c0aa
+source: 8b1e11976b5fc6ef
 title: Instalar
 description: Baixe a versão estável do Infinitary para Mac ou Linux, ou peça um convite privado do TestFlight para iPhone e iPad.
 ---
@@ -30,7 +30,7 @@ Veja [iPhone e iPad](/pt-br/iphone-and-ipad/) para saber como conectar-se ao seu
 - **Um computador.**
   Um Mac com macOS 12 ou posterior, ou um computador Linux com processador x64.
 - **Uma assinatura de IA.**
-  Seu imediato precisa de pelo menos uma assinatura que consiga responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenRouter com uma chave de API, ou Amazon Bedrock com seu login da AWS.
+  Seu imediato precisa de pelo menos uma assinatura que consiga responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, ou Amazon Bedrock com seu login da AWS.
 - **Claude Code, para o Claude.**
   Se você usa uma assinatura do Claude, instale primeiro o Claude Code nesse computador.
   O Infinitary usa o Claude Code que você instalou.

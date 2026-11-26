@@ -1,5 +1,5 @@
 ---
-source: 1e13e1b47687c0aa
+source: 8b1e11976b5fc6ef
 title: Installer
 description: Téléchargez la version stable d’Infinitary pour Mac ou Linux, ou demandez une invitation TestFlight privée pour iPhone et iPad.
 ---
@@ -30,7 +30,7 @@ Consultez [iPhone et iPad](/fr/iphone-and-ipad/) pour savoir comment rejoindre v
 - **Un ordinateur.**
   Un Mac sous macOS 12 ou plus récent, ou un ordinateur Linux avec un processeur x64.
 - **Un abonnement d’IA.**
-  Votre second a besoin d’au moins un abonnement capable de répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenRouter avec une clé d’API, ou Amazon Bedrock avec votre connexion AWS.
+  Votre second a besoin d’au moins un abonnement capable de répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé d’API, ou Amazon Bedrock avec votre connexion AWS.
 - **Claude Code, pour Claude.**
   Si vous utilisez un abonnement Claude, installez d’abord Claude Code sur cet ordinateur.
   Infinitary utilise le Claude Code que vous avez installé.

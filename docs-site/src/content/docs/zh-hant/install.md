@@ -1,5 +1,5 @@
 ---
-source: 1e13e1b47687c0aa
+source: 8b1e11976b5fc6ef
 title: 安裝
 description: 下載 Mac 或 Linux 版的 Infinitary 穩定版，或索取 iPhone 和 iPad 的 TestFlight 私人邀請。
 ---
@@ -30,7 +30,7 @@ iPhone 和 iPad 版的 Infinitary 目前以私人 TestFlight 提供。
 - **一台電腦。**
   搭載 macOS 12 或更新版本的 Mac，或搭載 x64 處理器的 Linux 電腦。
 - **一個 AI 訂閱方案。**
-  你的大副至少需要一個能回應的訂閱方案：Codex、Grok、Claude、Kimi Code、Copilot、搭配 API 金鑰的 OpenRouter，或搭配你 AWS 登入的 Amazon Bedrock。
+  你的大副至少需要一個能回應的訂閱方案：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、搭配 API 金鑰的 OpenRouter，或搭配你 AWS 登入的 Amazon Bedrock。
 - **使用 Claude 需要 Claude Code。**
   如果你使用 Claude 訂閱方案，請先在那台電腦上安裝 Claude Code。
   Infinitary 會使用你安裝的 Claude Code。
