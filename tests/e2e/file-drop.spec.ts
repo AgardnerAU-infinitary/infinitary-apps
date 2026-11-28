@@ -217,64 +217,69 @@ test("a drop on a card's reply goes to that reply alone, while the main draft st
   await expect(reply.row.getByRole("button", { name: "Add files to this reply" })).toBeVisible();
 });
 
+const PRESSED_PNG = encodePng(8, 8, () => [200, 60, 40]);
+
 // Intent: the captain asked to open a picture he sent in the chat again (INA-18 part 1).
-test("a picture sent in a card's reply shows as a copy in its thread, which opens by keys and gives focus back", async () => {
+// One journey: the button press needs the card the reply step leaves open, and the stand-in serves that card once.
+test("a picture sent in a card's reply, and one sent with a button press, open again from the thread and from Everything", async () => {
   const { page } = launched;
-  // This journey owns its card: a fresh one from the first mate, with an empty reply.
-  await closeOpenCards(page);
-  const main = promptInput(page);
-  await main.fill(FM_THREAD_PROMPT_MARKER);
-  await page.getByRole("button", { name: "Submit" }).click();
-  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
-  const reply = cardReply(page);
-  // The reply's drafts are kept by card, so clear what an earlier journey left in it.
-  for (const chip of await reply.row.locator("[data-voice-input-paste]").all())
-    await chip.getByRole("button", { name: /^Remove/ }).click();
-  await expect(reply.row.locator("[data-voice-input-paste]")).toHaveCount(0);
-  await reply.field.fill("is this the right one?");
-  await dropFiles(page, reply.row, [put("sent-again.png", PNG)]);
-  await expect(reply.pictures).toHaveCount(1);
-  await reply.send.click();
-
+  const viewer = page.locator("[data-picture-viewer]");
   const entry = page.locator(SHOWN_ENTRY);
-  const copy = entry.locator("[data-sent-picture]");
-  await expect(copy).toHaveCount(1, { timeout: 30_000 });
-  await expect(entry.locator("[data-thread-message=captain]").last()).not.toContainText(
-    "[attached 1 picture",
-  );
-  await pressKey(copy, "Enter");
-  const viewer = page.locator("[data-picture-viewer]");
-  await expect(viewer).toBeVisible();
-  await expect(viewer.locator("img").first()).toHaveAttribute("src", /^data:image\/png;base64,/);
-  await page.keyboard.press("Escape");
-  await expect(viewer).toHaveCount(0);
-  await expect(copy).toBeFocused();
-});
-
-// Intent: a picture left in a card's reply and sent with a button press opens again from Everything (INA-18 part 1).
-test("a picture sent with a button press shows in Everything and opens in the viewer", async () => {
-  const { page } = launched;
-  // The first mate's card from the journey above is still open: the stand-in serves it once.
-  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible();
   const reply = cardReply(page);
-  for (const chip of await reply.row.locator("[data-voice-input-paste]").all())
-    await chip.getByRole("button", { name: /^Remove/ }).click();
-  await dropFiles(page, reply.row, [put("pressed.png", PNG)]);
-  await expect(reply.pictures).toHaveCount(1);
-  await page.locator(SHOWN_ENTRY).getByRole("button", { name: FM_THREAD_DEFAULT_LABEL }).click();
-  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toHaveCount(0, { timeout: 30_000 });
 
-  // The line above the message box shows the press; any press there opens Everything.
-  await page.locator("[data-last-turn-words]", { hasText: FM_THREAD_DEFAULT_LABEL }).click();
-  // Everything is oldest first: the journey above left one copy, and the press adds the last.
-  const copies = conversation(page).locator("[data-sent-picture]");
-  await expect(copies).toHaveCount(2, { timeout: 30_000 });
-  const copy = copies.last();
-  await pressKey(copy, "Enter");
-  const viewer = page.locator("[data-picture-viewer]");
-  await expect(viewer).toBeVisible();
-  await expect(viewer.locator("img").first()).toHaveAttribute("src", /^data:image\/png;base64,/);
-  await page.keyboard.press("Escape");
-  await expect(viewer).toHaveCount(0);
-  await expect(copy).toBeFocused();
+  await test.step("a reply's picture shows as a copy in the thread, opens by Enter and gives focus back", async () => {
+    // This journey owns its card: a fresh one from the first mate, with an empty reply.
+    await closeOpenCards(page);
+    const main = promptInput(page);
+    await main.fill(FM_THREAD_PROMPT_MARKER);
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+    // The reply's drafts are kept by card, so clear what an earlier journey left in it.
+    for (const chip of await reply.row.locator("[data-voice-input-paste]").all())
+      await chip.getByRole("button", { name: /^Remove/ }).click();
+    await expect(reply.row.locator("[data-voice-input-paste]")).toHaveCount(0);
+    await reply.field.fill("is this the right one?");
+    await dropFiles(page, reply.row, [put("sent-again.png", PNG)]);
+    await expect(reply.pictures).toHaveCount(1);
+    await reply.send.click();
+
+    const copy = entry.locator("[data-sent-picture]");
+    await expect(copy).toHaveCount(1, { timeout: 30_000 });
+    await expect(entry.locator("[data-thread-message=captain]").last()).not.toContainText(
+      "[attached 1 picture",
+    );
+    await pressKey(copy, "Enter");
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator("img").first()).toHaveAttribute(
+      "src",
+      `data:image/png;base64,${PNG.toString("base64")}`,
+    );
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(copy).toBeFocused();
+  });
+
+  await test.step("a picture left in the reply and sent with a button press opens from Everything", async () => {
+    await dropFiles(page, reply.row, [put("pressed.png", PRESSED_PNG)]);
+    await expect(reply.pictures).toHaveCount(1);
+    await entry.getByRole("button", { name: FM_THREAD_DEFAULT_LABEL }).click();
+    await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toHaveCount(0, { timeout: 30_000 });
+
+    // The line above the message box shows the press; any press there opens Everything.
+    await page.locator("[data-last-turn-words]", { hasText: FM_THREAD_DEFAULT_LABEL }).click();
+    // Everything is oldest first: the reply's copy comes first and the press round's copy last.
+    const copies = conversation(page).locator("[data-sent-picture]");
+    await expect(copies).toHaveCount(2, { timeout: 30_000 });
+    const pressed = copies.last();
+    await pressKey(pressed, "Enter");
+    await expect(viewer).toBeVisible();
+    // The pressed picture's own bytes, which differ from the reply's.
+    await expect(viewer.locator("img").first()).toHaveAttribute(
+      "src",
+      `data:image/png;base64,${PRESSED_PNG.toString("base64")}`,
+    );
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(pressed).toBeFocused();
+  });
 });
