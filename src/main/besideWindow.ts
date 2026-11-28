@@ -1147,10 +1147,13 @@ export class BesideWindow {
       // A choice made while this first mate could not keep it goes to it now.
       const waiting = this.look.handOver();
       if (waiting !== null) {
-        const sent = await this.window.dispatch("inf:settings:appearance:set", [
-          { ...theirs.appearance, copyOnSelect: waiting },
-        ]);
-        this.look.setAppearance(sent);
+        // Only this field goes: the rest is read again just now, never the look read a moment ago.
+        const current = await ask("inf:settings:appearance:get");
+        this.look.setAppearance(
+          await this.window.dispatch("inf:settings:appearance:set", [
+            { ...current, copyOnSelect: waiting },
+          ]),
+        );
       }
       this.options.beside.presence.setShowInDock(presence.showInDock);
       this.dictation = dictation.enabled;

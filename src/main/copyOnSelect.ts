@@ -30,18 +30,18 @@ export function releaseSelects(press: Press, release: { x: number; y: number }, 
 
 /**
  * Installed in each frame while the switch is on, so it hears the press
- * before any handler of the page's. A trusted press arms the frame; the first
- * press of a click sequence also takes the selection as it stood, and counts
- * the selection events until the frame is read. The read consumes the arming,
- * so a frame answers once per gesture. It runs in an isolated world the
- * window reaches through Chromium's own debugging channel, in the main frame
- * and in every card's sandboxed frame alike, so no page script can reach its
- * state; a page can still move its own selection during the person's own
- * press, which only the person's press makes count.
+ * before any handler of the page's. A trusted press arms the frame and keeps
+ * where the pointer went down; a trusted release keeps where it came up. The
+ * first press of a click sequence also takes the selection as it stood and
+ * counts the selection events until the frame is read. It runs in an
+ * isolated world the window reaches through Chromium's own debugging
+ * channel, in the main frame and in every card's sandboxed frame alike, so no
+ * page script can reach its state or forge a press.
  */
+// i18n-exempt: a script run in the page, read by no person
 const SETUP = `
   const state = (globalThis.__copyOnSelect ??= (() => {
-    const s = { changes: 0, armed: false, off: false, multi: false, base: null, at: 0, timer: 0 };
+    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), changes: 0, armed: false, clicks: 1, base: null, at: 0, down: null, up: null, timer: 0 };
     const snap = () => {
       const field = document.activeElement;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
@@ -59,41 +59,85 @@ const SETUP = `
       return a.range.compareBoundaryPoints(Range.START_TO_START, b.range) !== 0 ||
         a.range.compareBoundaryPoints(Range.END_TO_END, b.range) !== 0;
     };
-    s.snap = snap;
-    const count = (event) => { if (event.isTrusted && s.armed && !s.off) s.changes += 1; };
-    document.addEventListener("selectionchange", count, true);
-    document.addEventListener("select", count, true);
-    document.addEventListener("mousedown", (event) => {
-      if (!event.isTrusted || event.button !== 0 || s.off) return;
+    const blockOf = (node) => {
+      let el = node.nodeType === 1 ? node : node.parentElement;
+      while (el && getComputedStyle(el).display.startsWith("inline")) el = el.parentElement;
+      return el;
+    };
+    s.attributed = () => {
+      if (!s.down || !s.up) return false;
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+        return document.elementFromPoint(s.down.x, s.down.y) === field && field.selectionStart !== field.selectionEnd;
+      }
+      const selection = getSelection();
+      if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return false;
+      const from = document.caretRangeFromPoint(s.down.x, s.down.y);
+      const to = document.caretRangeFromPoint(s.up.x, s.up.y);
+      if (!from || !to) return false;
+      if (s.clicks <= 1) {
+        const forward = from.compareBoundaryPoints(Range.START_TO_START, to) <= 0;
+        const first = forward ? from : to;
+        const last = forward ? to : from;
+        const span = document.createRange();
+        span.setStart(first.startContainer, first.startOffset);
+        span.setEnd(last.startContainer, last.startOffset);
+        return span.toString() === String(selection);
+      }
+      const range = selection.getRangeAt(0);
+      const block = blockOf(from.startContainer);
+      return !!block && range.isPointInRange(from.startContainer, from.startOffset) &&
+        block.contains(range.startContainer) &&
+        (block.contains(range.endContainer) || range.endOffset === 0);
+    };
+    const count = (event) => { if (event.isTrusted && s.armed) s.changes += 1; };
+    const hear = [
+      ["selectionchange", count],
+      ["select", count],
+      ["mousedown", (event) => {
+        if (!event.isTrusted || event.button !== 0) return;
+        clearTimeout(s.timer);
+        if (event.detail <= 1) { s.changes = 0; s.base = snap(); }
+        s.clicks = Math.max(event.detail, 1);
+        s.down = { x: event.clientX, y: event.clientY };
+        s.up = null;
+        s.armed = true;
+        s.at = Date.now();
+      }],
+      ["mouseup", (event) => {
+        if (!event.isTrusted || event.button !== 0) return;
+        s.up = { x: event.clientX, y: event.clientY };
+        clearTimeout(s.timer);
+        s.timer = setTimeout(() => { s.armed = false; }, 400);
+      }],
+    ];
+    for (const [type, handler] of hear) document.addEventListener(type, handler, true);
+    s.dispose = () => {
       clearTimeout(s.timer);
-      if (event.detail <= 1) { s.changes = 0; s.base = snap(); }
-      s.multi = event.detail >= 2;
-      s.armed = true;
-      s.at = Date.now();
-    }, true);
-    document.addEventListener("mouseup", (event) => {
-      if (!event.isTrusted || event.button !== 0) return;
-      clearTimeout(s.timer);
-      s.timer = setTimeout(() => { s.armed = false; }, 400);
-    }, true);
+      for (const [type, handler] of hear) document.removeEventListener(type, handler, true);
+      delete globalThis.__copyOnSelect;
+    };
     return s;
   })());`;
 
 /**
- * Reads after a short wait, because the page queues its selection events as
- * tasks and the ones a gesture made must run before counting. A frame the
- * pointer never pressed in answers with nothing. The one that did names whether
- * it holds focus, whether the gesture changed the selection (a range or field
- * compared, not its text; a second or third click that selects the same words
- * again counts by its events), and the words selected in a field or the
- * document. A password field reads as nothing, and so do the words of a field
+ * The words a frame holds after a short wait, because the page queues its
+ * selection events as tasks and the ones a gesture made must run before
+ * counting. A frame the pointer never pressed in, or pressed in for another
+ * gesture than the one asked about, answers with nothing and keeps its
+ * arming. The one that did names its document, whether it holds focus itself
+ * (not as the parent of a frame that does), whether the person's own pointer
+ * made the selection (the words are the span between where it went down and
+ * came up, or a word or paragraph under the click, or a field's own text), and
+ * the words. A password field reads as nothing, and so do the words of a field
  * the person left, which the document reports as a collapsed selection.
  */
-const READ_SELECTION = `(async () => {${SETUP}
+// i18n-exempt: a script run in the page, read by no person
+const readSelection = (wall: number) => `(async () => {
+  const state = globalThis.__copyOnSelect;
+  const none = { armed: false, focus: false, doc: "", at: 0, changes: 0, words: "" };
+  if (!state || !state.armed || state.at < ${wall} - 5 || state.at > ${wall} + 500) return none;
   await new Promise((done) => setTimeout(done, 30));
-  const armed = state.armed && !state.off;
-  const none = { armed: false, focus: false, at: 0, changes: 0, words: "" };
-  if (!armed) return none;
   let words = "";
   try {
     const field = document.activeElement;
@@ -107,16 +151,27 @@ const READ_SELECTION = `(async () => {${SETUP}
       if (selection && !selection.isCollapsed) words = String(selection);
     }
   } catch {}
-  const changes = state.moved() ? Math.max(state.changes, 1) : state.multi ? state.changes : 0;
+  const multi = state.clicks >= 2;
+  const made = state.attributed() && (state.moved() || (multi && state.changes > 0));
   state.armed = false;
-  return { armed, focus: document.hasFocus(), at: state.at, changes, words };
+  return {
+    armed: true,
+    focus: document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement),
+    doc: state.id,
+    at: state.at,
+    changes: made ? Math.max(state.changes, 1) : 0,
+    words,
+  };
 })()`;
-// i18n-exempt: scripts run in the page, read by no person
-const INSTALL = `(() => {${SETUP} state.off = false; })()`;
 // i18n-exempt: a script run in the page, read by no person
-const DISABLE = `(() => { if (globalThis.__copyOnSelect) globalThis.__copyOnSelect.off = true; })()`;
+const confirmSelection = (doc: string, at: number) =>
+  `(() => { const s = globalThis.__copyOnSelect; return !!s && s.id === ${JSON.stringify(doc)} && s.at === ${at} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement); })()`;
+// i18n-exempt: scripts run in the page, read by no person
+const INSTALL = `(() => {${SETUP} })()`;
+// i18n-exempt: a script run in the page, read by no person
+const DISABLE = `(() => { globalThis.__copyOnSelect?.dispose(); })()`;
 
-type Answer = Reading & { armed: boolean; focus: boolean; at: number };
+type Answer = Reading & { armed: boolean; focus: boolean; doc: string; at: number };
 
 function isAnswer(value: unknown): value is Answer {
   const v = value as Answer | null;
@@ -125,9 +180,13 @@ function isAnswer(value: unknown): value is Answer {
     typeof v.words === "string" &&
     typeof v.armed === "boolean" &&
     typeof v.focus === "boolean" &&
+    typeof v.doc === "string" &&
     typeof v.at === "number"
   );
 }
+
+/** A reading, and a check that the document it came from still holds the same press and focus. */
+export type Taken = Reading & { confirm: () => Promise<boolean> };
 
 type FrameTree = { frame: { id: string }; childFrames?: FrameTree[] };
 const frameIds = (tree: FrameTree): string[] => [
@@ -136,6 +195,9 @@ const frameIds = (tree: FrameTree): string[] => [
 ];
 
 type TargetEvent = { sessionId?: string; targetInfo?: { type: string } };
+
+/** A step that takes longer than this many milliseconds to close the reader is left behind. */
+const CLOSE_MS = 300;
 
 /**
  * The window's reach into the isolated world of every frame, through the
@@ -233,15 +295,21 @@ class FrameReader {
     }
   }
 
-  /** Opting out: every document already armed goes quiet, then the channel is let go. */
+  /**
+   * Opting out. Reads stop at once; every document is told to remove its
+   * script, for a bounded moment, and the channel is let go whatever a
+   * stalled renderer answers. Switching on again installs a fresh script.
+   */
   stop(): Promise<void> {
     if (!this.attached) return this.closing;
     this.attached = false;
+    const sessions = [undefined, ...this.sessions];
+    this.sessions.clear();
     this.closing = (async () => {
-      const sessions = [undefined, ...this.sessions];
-      await Promise.all(
+      const quiet = Promise.all(
         sessions.map((session) => this.everyFrame(session, DISABLE).catch(() => {})),
       );
+      await Promise.race([quiet, new Promise((done) => setTimeout(done, CLOSE_MS))]);
       try {
         if (!this.contents.isDestroyed() && this.contents.debugger.isAttached()) {
           this.contents.debugger.detach();
@@ -258,7 +326,7 @@ class FrameReader {
   private async everyFrame(
     session: string | undefined,
     expression: string,
-    each?: (value: unknown) => void,
+    each?: (value: unknown, run: (expression: string) => Promise<unknown>) => void,
   ): Promise<void> {
     const tree = (await this.send("Page.getFrameTree", undefined, session)) as {
       frameTree: FrameTree;
@@ -271,17 +339,20 @@ class FrameReader {
             { frameId, worldName: READING_WORLD },
             session,
           )) as { executionContextId: number };
-          const result = (await this.send(
-            "Runtime.evaluate",
-            {
-              expression,
-              contextId: world.executionContextId,
-              awaitPromise: true,
-              returnByValue: true,
-            },
-            session,
-          )) as { result?: { value?: unknown } };
-          each?.(result.result?.value);
+          const run = async (script: string) => {
+            const result = (await this.send(
+              "Runtime.evaluate",
+              {
+                expression: script,
+                contextId: world.executionContextId,
+                awaitPromise: true,
+                returnByValue: true,
+              },
+              session,
+            )) as { result?: { value?: unknown } };
+            return result.result?.value;
+          };
+          each?.(await run(expression), run);
         } catch {
           // A frame that went away or answers slowly never holds the others back.
         }
@@ -290,26 +361,39 @@ class FrameReader {
   }
 
   /**
-   * What the focused frame the pointer last pressed in reports, once the page
-   * has run the selection events the gesture queued: only a frame armed by a
-   * press of the person's own, and holding focus (where native Copy acts),
-   * answers, and the newest press wins. Null when none does. Whatever arrived
-   * by the deadline decides; a slow frame is left out.
+   * What the document the pointer pressed in for the gesture begun at
+   * `wall` reports, once the page has run the selection events the gesture
+   * queued: only a frame armed by that press, holding focus itself (where
+   * native Copy acts), answers, and the first to do so decides without
+   * waiting for the others. Null when none does by the deadline. `confirm`
+   * asks that same document again just before the copy.
    */
-  async read(): Promise<Reading | null> {
-    if (!this.attached) return null;
-    const answers: Answer[] = [];
-    const take = (value: unknown) => {
-      if (isAnswer(value)) answers.push(value);
-    };
-    const all = Promise.all(
-      [undefined, ...this.sessions].map((session) =>
-        this.everyFrame(session, READ_SELECTION, take).catch(() => {}),
-      ),
-    );
-    await Promise.race([all, new Promise((done) => setTimeout(done, READ_MS))]);
-    const chosen = answers.filter((one) => one.armed && one.focus).sort((a, b) => b.at - a.at)[0];
-    return chosen ? { changes: chosen.changes, words: chosen.words } : null;
+  read(wall: number): Promise<Taken | null> {
+    if (!this.attached) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      let open = true;
+      const finish = (taken: Taken | null) => {
+        if (!open) return;
+        open = false;
+        clearTimeout(deadline);
+        resolve(taken);
+      };
+      const deadline = setTimeout(() => finish(null), READ_MS);
+      const all = Promise.all(
+        [undefined, ...this.sessions].map((session) =>
+          this.everyFrame(session, readSelection(wall), (value, run) => {
+            if (!isAnswer(value) || !value.armed || !value.focus) return;
+            finish({
+              changes: value.changes,
+              words: value.words,
+              confirm: async () =>
+                this.attached && (await run(confirmSelection(value.doc, value.at))) === true,
+            });
+          }).catch(() => {}),
+        ),
+      );
+      void all.then(() => finish(null));
+    });
   }
 }
 
@@ -324,7 +408,7 @@ const SETTLE_MS = 40;
 export class Gesture {
   private epoch = 0;
   private clock = 0;
-  private down: { press: Press; at: number } | null = null;
+  private down: { press: Press; at: number; wall: number } | null = null;
   private readonly navigated = new Map<string, number>();
 
   /** Anything that supersedes the gesture in progress. */
@@ -338,7 +422,7 @@ export class Gesture {
     this.end();
     if (!press) return;
     this.clock += 1;
-    this.down = { press, at: this.clock };
+    this.down = { press, at: this.clock, wall: Date.now() };
   }
 
   navigate(frame: string): void {
@@ -347,7 +431,7 @@ export class Gesture {
   }
 
   /** The left button's release takes its press, once. */
-  release(): { press: Press; at: number; epoch: number } | null {
+  release(): { press: Press; at: number; wall: number; epoch: number } | null {
     const down = this.down;
     this.down = null;
     return down ? { ...down, epoch: this.epoch } : null;
@@ -410,12 +494,17 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
       const target = contents.focusedFrame ?? contents.mainFrame;
       const frame = `${target.processId}:${target.routingId}`;
       if (!on || !gesture.holds(taken, frame)) return;
-      const now = await reader.read();
+      const now = await reader.read(taken.wall);
       if (!now || contents.isDestroyed() || win.isDestroyed()) return;
       const still = contents.focusedFrame ?? contents.mainFrame;
       if (!on || `${still.processId}:${still.routingId}` !== frame || !gesture.holds(taken, frame))
         return;
-      if (releaseSelects(taken.press, release, now)) contents.copy();
+      if (!releaseSelects(taken.press, release, now)) return;
+      // The document that answered must still hold this press and focus as the copy is made.
+      if (!(await now.confirm()) || !on || contents.isDestroyed() || win.isDestroyed()) return;
+      const last = contents.focusedFrame ?? contents.mainFrame;
+      if (`${last.processId}:${last.routingId}` !== frame || !gesture.holds(taken, frame)) return;
+      contents.copy();
     })();
   });
 }
