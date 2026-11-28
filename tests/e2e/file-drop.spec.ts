@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { scratchDir } from "../helpers/scratchDirs";
-import { FM_THREAD_CARD_TITLE } from "./crewCards";
+import { FM_THREAD_CARD_TITLE, FM_THREAD_DEFAULT_LABEL } from "./crewCards";
+import { conversation } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { encodePng } from "./pictureFixtures";
 import { dropFiles, promptInput } from "./prompt";
@@ -241,6 +242,32 @@ test("a picture sent in a card's reply shows as a copy in its thread, which open
   await expect(entry.locator("[data-thread-message=captain]").last()).not.toContainText(
     "[attached 1 picture",
   );
+  await pressKey(copy, "Enter");
+  const viewer = page.locator("[data-picture-viewer]");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator("img").first()).toHaveAttribute("src", /^data:image\/png;base64,/);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(copy).toBeFocused();
+});
+
+// Intent: a picture left in a card's reply and sent with a button press opens again from Everything (INA-18 part 1).
+test("a picture sent with a button press shows in Everything and opens in the viewer", async () => {
+  const { page } = launched;
+  // The first mate's card from the journey above is still open: the stand-in serves it once.
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible();
+  const reply = cardReply(page);
+  for (const chip of await reply.row.locator("[data-voice-input-paste]").all())
+    await chip.getByRole("button", { name: /^Remove/ }).click();
+  await dropFiles(page, reply.row, [put("pressed.png", PNG)]);
+  await expect(reply.pictures).toHaveCount(1);
+  await page.locator(SHOWN_ENTRY).getByRole("button", { name: FM_THREAD_DEFAULT_LABEL }).click();
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toHaveCount(0, { timeout: 30_000 });
+
+  // The line above the message box shows the press; any press there opens Everything.
+  await page.locator("[data-last-turn-words]", { hasText: FM_THREAD_DEFAULT_LABEL }).click();
+  const copy = conversation(page).locator("[data-sent-picture]").last();
+  await expect(copy).toBeVisible({ timeout: 30_000 });
   await pressKey(copy, "Enter");
   const viewer = page.locator("[data-picture-viewer]");
   await expect(viewer).toBeVisible();
