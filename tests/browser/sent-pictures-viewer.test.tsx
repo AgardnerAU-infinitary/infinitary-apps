@@ -39,10 +39,16 @@ test("a copy that loads after another was opened joins the viewer and leaves it 
   );
   try {
     await expect.poll(() => waiting.size).toBe(2);
+    // A picture still loading is a button Tab reaches, and it is the one the loaded copy becomes.
+    const pending = mount.querySelector('[data-sent-pending="1"]') as HTMLElement;
+    expect(pending.tagName).toBe("BUTTON");
+    pending.focus();
+    expect(document.activeElement).toBe(pending);
     waiting.get(2)?.(bytes());
     await expect.poll(() => mount.querySelector('[data-sent-picture="2"]')).not.toBeNull();
     (mount.querySelector('[data-sent-picture="2"]') as HTMLElement).click();
     await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    const dialog = document.querySelector("[data-picture-viewer]");
     const shownName = () => document.querySelector("[data-picture-viewer]")?.textContent ?? "";
     expect(shownName()).toContain("second.png");
     waiting.get(1)?.(bytes());
@@ -50,6 +56,9 @@ test("a copy that loads after another was opened joins the viewer and leaves it 
     // The late copy joins the viewer, which stays on the picture opened.
     await expect.poll(shownName).toContain("2 / 2");
     expect(shownName()).toContain("second.png");
+    // The one dialog stays: it is not drawn again, so a close in progress is never undone.
+    expect(document.querySelector("[data-picture-viewer]")).toBe(dialog);
+    expect(mount.querySelector('[data-sent-picture="1"]')).toBe(pending);
     expect(document.querySelector("[data-picture-viewer]")?.getAttribute("aria-label")).toBe(
       "Pictures from Which one?",
     );

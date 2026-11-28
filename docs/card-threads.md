@@ -364,18 +364,18 @@ A line whose copy has since gone keeps its reference and shows the quiet tile.
 
 A copy's bytes come from `inf:conversation:picture`, named by the card and line or by the conversation round and the picture's number.
 The core reads the copy through `loadImages`, which checks its size, digest and type, and answers null for an unknown line or number, a missing copy or a changed one; the window shows a quiet tile, "This picture is no longer kept", which is no Tab stop.
-The window reads a picture when its line first draws and keeps it by that name, never inside the thread or the conversation.
 A press, or Enter or Space on the focused copy, opens the picture viewer at it, paging between that line's pictures; the viewer is named "Pictures from" the card's title, or "Pictures you sent" from the conversation, offers Copy picture and Save to Downloads, and takes no Point at.
 Esc closes it and focus returns to the copy.
 
 A view's own list of changes in its hello (`listsChange`, `cardCompatibility.ts`) is the gate: a home sends the two fields to a view that lists `sent-pictures` (`src/shared/contract-changes/sent-pictures.md`) and to iOS, and leaves them out for one that does not, so a strict older window decodes the lines as before.
-The picture's marker is the last line of the text, found by the app's own "[attached N picture(s): " words, so a file name holding "[attached " moves nothing; a reply of pictures alone with card settings joins the marker straight onto the last setting, and the pictures are still named.
+The picture's receipt is the last line of the text and starts with the app's own "[attached N picture(s): " words, so a file name holding "[attached " moves nothing.
+The writer gives the receipt a line of its own, also for a reply of pictures alone under card settings (`CardActions.replyToCard`).
+A reply of that kind saved before this change joined the receipt straight onto the last setting; the text names no boundary there, so it is left whole, still drawing its pictures and carrying no `picturesLineAt`.
 A button's press that carried pictures from the card's field names them on its conversation round (`carried.pictures` of the action record, read as round `o:`), and the round draws them under "You chose ...".
-The window keeps no picture after it is read: a line drawn again asks again, so a removed or changed copy shows its tile.
-Every copy has a slot of one fixed size (160 by 96) drawn before its read, and a missing copy's tile fills the same slot, so a row wraps and measures the same before and after the reads and a conversation or thread that has landed at its foot stays there.
-A line reads its originals only as its row comes within a screen of the window, so a page of history never reads them all at once.
-Pictures that load after the viewer opens join it, and it stays on the picture the person is on; the line's other pictures can be paged to as they arrive.
-The viewer opens on the pictures loaded when it was pressed.
+Every picture has a button in a slot of one fixed size (160 by 96) from the first draw, and a missing copy's tile fills the same slot, so a row wraps and measures the same before and after the reads and a conversation or thread that has landed at its foot stays there.
+The button is a Tab stop while its picture loads, and it becomes the picture's button without being drawn again, so focus stays on it.
+Its bytes are asked for when its row comes within a screen of the window, or when the button takes focus, and the window lets them go when the row leaves, so a long history holds the originals of the rows near the reader and of an open viewer only; a line that comes near again asks again, and a removed or changed copy shows its tile.
+The viewer is one dialog for the line: pictures that load while it is open join it, and it stays on the picture the person is on, so Esc and focus return work as ever.
 
 ## Thread in Observe (phase 2)
 

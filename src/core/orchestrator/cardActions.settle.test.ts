@@ -1607,4 +1607,27 @@ describe("CrewSupervisor: the card thread", () => {
     const bytes = readSentPicture(harness.db, { cardId: card.id, line: line?.id ?? 0, n: 1 });
     expect(bytes).toEqual({ mimeType: "image/png", data: pngImage.data });
   });
+
+  // The writer's own text for a picture alone under card settings: the receipt gets its own line.
+  it("saves a picture-only reply under card settings with the receipt on its own line, and names its pictures", async () => {
+    const crewmate = fakeQueuedSteerCrewmate();
+    const harness = setup(crewmate);
+    const { card } = await withCard(harness);
+    const answers = [{ name: "tone", values: ["calm"], changed: false }];
+    const thread = harness.supervisor.cardActions.replyToCard(
+      card.id,
+      "",
+      [{ ...pngImage, name: "tone.png" }],
+      undefined,
+      answers,
+    );
+    await tick();
+    const line = thread.messages.at(-1);
+    expect(line?.text).toBe("[attached 1 picture: tone.png]");
+    expect(line?.answers).toEqual(answers);
+    expect(line?.picturesLineAt).toBe(0);
+    expect(line?.pictures).toEqual([
+      { n: 1, name: "tone.png", mimeType: "image/png", bytes: expect.any(Number) },
+    ]);
+  });
 });

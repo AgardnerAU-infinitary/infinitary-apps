@@ -43,3 +43,6 @@
   font-size: var(--text-xs);
   text-align: center;
 }
+.inf-sent-slot {
+  cursor: progress;
+}

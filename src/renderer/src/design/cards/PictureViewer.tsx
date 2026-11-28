@@ -39,6 +39,8 @@ import {
 export type ViewerPicture = {
   src: string;
   alt: string;
+  /** A name that stays with the picture when the list around it changes. */
+  key?: string | undefined;
   /** The picture's natural size as the frame saw it; 0 while it had not decoded. */
   width: number;
   height: number;
@@ -135,8 +137,6 @@ export type PictureViewerProps = {
   pictures: readonly ViewerPicture[];
   /** Which picture opens first. */
   index: number;
-  /** Told the picture the viewer rests on, so a caller can keep it when the list is drawn again. */
-  onIndex?: ((index: number) => void) | undefined;
   /** A demo: the viewer plays its recording over its poster, `pictures[0]`. */
   demo?: ViewerDemo | undefined;
   /** A demo that keeps its sound started playing: one sound plays at a time. */
@@ -197,7 +197,6 @@ export function PictureViewer({
   label,
   pictures,
   index: first,
-  onIndex,
   demo,
   onSound,
   onSounding,
@@ -206,7 +205,20 @@ export function PictureViewer({
   onClose,
 }: PictureViewerProps) {
   const [index, setIndex] = useState(() => Math.min(Math.max(first, 0), pictures.length - 1));
-  useEffect(() => onIndex?.(index), [index, onIndex]);
+  // A caller that names its pictures may add to the list while it is open
+  // (copies still loading): the viewer stays on the picture it shows.
+  const resting = useRef({ index, key: pictures[index]?.key });
+  useLayoutEffect(() => {
+    if (resting.current.index !== index) {
+      // The reader moved: the picture now shown is the one to keep.
+      resting.current = { index, key: pictures[index]?.key };
+      return;
+    }
+    const key = resting.current.key;
+    if (key === undefined) return;
+    const at = pictures.findIndex((picture) => picture.key === key);
+    if (at >= 0 && at !== index) setIndex(at);
+  }, [pictures, index]);
   const [zoomed, setZoomed] = useState(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [row, setRow] = useState<Size | null>(null);

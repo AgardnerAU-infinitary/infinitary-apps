@@ -9,11 +9,14 @@ import "./sentPictures.css";
 
 /**
  * The small copies of the pictures a captain sent with a line, under their
- * words (docs/card-threads.md, "Pictures you sent"). Each copy is read when
- * its line first draws and kept by the line and number, never carried in the
- * thread or conversation read. A press, Enter or Space opens the picture
- * viewer at it, paging between that line's pictures; a copy the app no
- * longer keeps shows a quiet tile and opens nothing.
+ * words (docs/card-threads.md, "Pictures you sent"). Each picture has a
+ * button in its slot from the first draw, so Tab reaches it before it loads.
+ * Its bytes are read while its row is within a screen of the window, or the
+ * button is focused, and let go again when the row leaves, so a long history
+ * holds the originals of the rows near the reader only (and of an open
+ * viewer). A press, Enter or Space opens the picture viewer at it, paging
+ * between that line's pictures; a copy the app no longer keeps shows a quiet
+ * tile that is no Tab stop and opens nothing.
  */
 
 /** The line a picture was sent with: a conversation round, or a line under a card. */
@@ -44,26 +47,24 @@ type Copy = { picture: SentPicture; src: string | null | undefined };
 
 /**
  * Whether the row is on screen or about to be. A conversation page holds up
- * to thirty rounds, so the originals are read as their rows come near, never
- * all at once; a window with no observer reads at once.
+ * to thirty rounds, so originals are read as their rows come near and let go
+ * as they leave; a window with no observer reads at once.
  */
 function useNear(ref: React.RefObject<HTMLElement | null>): boolean {
   const [near, setNear] = useState(typeof IntersectionObserver === "undefined");
   useEffect(() => {
     const element = ref.current;
-    if (near || !element) return;
+    if (!element || typeof IntersectionObserver === "undefined") return;
     const watch = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          watch.disconnect();
-        }
+        const last = entries[entries.length - 1];
+        if (last) setNear(last.isIntersecting);
       },
       { rootMargin: "400px" },
     );
     watch.observe(element);
     return () => watch.disconnect();
-  }, [near, ref]);
+  }, [ref]);
   return near;
 }
 
@@ -76,7 +77,10 @@ function useCopies(
   const fromKey = JSON.stringify(from);
   // biome-ignore lint/correctness/useExhaustiveDependencies: read again only when the line changes
   useEffect(() => {
-    if (!near) return;
+    if (!near) {
+      setSources({});
+      return;
+    }
     let live = true;
     setSources({});
     for (const picture of pictures) {
@@ -104,10 +108,13 @@ export function SentPictures({
   title?: string | undefined;
 }) {
   const row = useRef<HTMLDivElement>(null);
-  const copies = useCopies(from, pictures, useNear(row));
-  // The picture the viewer rests on, by its number: copies that finish
-  // loading later join the viewer without moving it off that picture.
+  const near = useNear(row);
+  // Focus asks for the reads too, for a button Tab reached before its row was near.
+  const [focused, setFocused] = useState(false);
+  // The picture the viewer was pressed on, by its number; the viewer itself
+  // follows the picture it rests on as copies join it.
   const [open, setOpen] = useState<number | null>(null);
+  const copies = useCopies(from, pictures, near || focused || open !== null);
   const opener = useRef<HTMLElement | null>(null);
   const { keys: saveKeys, "aria-keyshortcuts": saveShortcuts } =
     useCommandKeys("viewer.save-picture");
@@ -119,17 +126,12 @@ export function SentPictures({
     (copy): copy is Copy & { src: string } => typeof copy.src === "string",
   );
   const viewable: ViewerPicture[] = kept.map((copy) => ({
+    key: String(copy.picture.n),
     src: copy.src,
     alt: copy.picture.name,
     width: 0,
     height: 0,
   }));
-  const keptNumbers = useRef<number[]>([]);
-  keptNumbers.current = kept.map((copy) => copy.picture.n);
-  const rest = useCallback((index: number) => {
-    const n = keptNumbers.current[index];
-    if (n !== undefined) setOpen(n);
-  }, []);
   const close = useCallback(() => {
     setOpen(null);
     opener.current?.focus();
@@ -138,7 +140,17 @@ export function SentPictures({
     <div ref={row} className="inf-sent-pictures" data-sent-pictures="">
       {copies.map((copy) => {
         if (copy.src === undefined)
-          return <span key={copy.picture.n} className="inf-sent-slot" aria-hidden="true" />;
+          return (
+            <button
+              key={copy.picture.n}
+              type="button"
+              className="inf-sent-picture inf-sent-slot"
+              data-sent-pending={copy.picture.n}
+              aria-label={m.cardThreadOpenPicture({ name: copy.picture.name })}
+              aria-busy="true"
+              onFocus={() => setFocused(true)}
+            />
+          );
         if (copy.src === null)
           return (
             <span
@@ -170,13 +182,11 @@ export function SentPictures({
         <PictureViewer
           title={title ?? m.uiPictureViewerSent()}
           label={title === undefined ? m.uiPictureViewerSent() : undefined}
-          key={viewable.length}
           pictures={viewable}
           index={Math.max(
             0,
             kept.findIndex((copy) => copy.picture.n === open),
           )}
-          onIndex={rest}
           menu={menu}
           onClose={close}
         />
