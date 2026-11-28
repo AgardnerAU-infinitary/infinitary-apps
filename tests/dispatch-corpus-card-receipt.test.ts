@@ -5,7 +5,7 @@ import { cardIdFromEmitResult } from "../scripts/dispatch-corpus/cards.ts";
 // (src/core/pi/cardFigureFit.ts); replay and corpus export still read the id.
 it("reads the card id with and without label-fit facts, and from a title with brackets", () => {
   const facts =
-    '\n\nLabel fit: SVG text does not wrap. Estimated in the card font, 1 of 1 flagged label runs past its box: "Loosen the roots (if root-bound)" ends an estimated 70 units past its box\'s right edge (360). Shorten the label, widen the box, then revise the card.';
+    "\n\nLabel fit: SVG text does not wrap. Estimated with the default typeface's widths (Space Grotesk), not the font the label draws in: 1 of 1 flagged label runs past its box: \"Loosen the roots (if root-bound)\" ends an estimated 70 units past its box's right edge (360). Shorten the label, widen the box, then revise the card.";
   expect(cardIdFromEmitResult("Card shown: Repotting steps (card-fm-1-abc)")).toBe("card-fm-1-abc");
   expect(cardIdFromEmitResult(`Card shown: Repotting steps (card-fm-1-abc)${facts}`)).toBe(
     "card-fm-1-abc",
