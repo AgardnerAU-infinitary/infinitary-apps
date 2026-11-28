@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "../../app/store";
-import { DOUBLE_CLICK_MS, openKeyUnlessDoubled } from "./keyDoubleClick";
+import { DOUBLE_CLICK_MS, linkNumber, openKeyUnlessDoubled } from "./keyDoubleClick";
 
 // Intent (INA-32 clicks-too): a double-click on a linked task key copies it, so it opens nothing; one click and the keyboard still open.
 describe("openKeyUnlessDoubled", () => {
@@ -39,5 +39,19 @@ describe("openKeyUnlessDoubled", () => {
     openKeyUnlessDoubled("t1", true, open);
     vi.advanceTimersByTime(DOUBLE_CLICK_MS);
     expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  // Intent (INA-32 clicks-too): only two clicks on the same link make a double-click; clicks on two links to one task open it.
+  it("counts two clicks as a double-click only on the same link", () => {
+    useShellStore.setState({ copyOnSelect: true });
+    const a = {};
+    const b = {};
+    const open = vi.fn();
+    openKeyUnlessDoubled(`${linkNumber(a)}:t1`, true, open);
+    openKeyUnlessDoubled(`${linkNumber(b)}:t1`, true, open);
+    vi.advanceTimersByTime(DOUBLE_CLICK_MS);
+    expect(open, "each link's single click opens").toHaveBeenCalledTimes(2);
+    expect(linkNumber(a)).toBe(linkNumber(a));
+    expect(linkNumber(a)).not.toBe(linkNumber(b));
   });
 });

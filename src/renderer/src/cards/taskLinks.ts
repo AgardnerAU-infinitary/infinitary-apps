@@ -3,7 +3,7 @@ import type { FrameBox, FrameTaskGesture } from "@shared/plugins/bridge";
 import { taskKeysIn } from "@shared/taskKeys";
 import type { TaskBoard, TaskView } from "@shared/tasks";
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
+import { linkNumber, openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
@@ -241,15 +241,20 @@ export function taskKeyGesture(
   gesture: FrameTaskGesture,
   key: string,
   box: FrameBox | undefined,
-  context: { frame: HTMLIFrameElement | null; links: TaskLinks; admitted: boolean },
+  context: { frame: HTMLIFrameElement | null; links: TaskLinks; admitted: () => boolean },
 ): void {
   const { frame, links, admitted } = context;
   if (gesture !== "rest") taskPeek.release(frame);
   const task = links.task(key);
-  if (!frame || !task || !admitted) return;
+  if (!frame || !task || !admitted()) return;
   if (gesture === "open") {
     // The bridge's message does not say click or Enter; a card's key waits for a double-click either way.
-    openKeyUnlessDoubled(task.id, true, () => void openTaskFromKey(task).catch(() => {}));
+    // Only a second open of this same key in this same frame cancels the wait; the open then
+    // runs only if the frame, the task and the admission still stand.
+    openKeyUnlessDoubled(`${linkNumber(frame)}:${task.id}`, true, () => {
+      if (!frame.isConnected || links.task(key)?.id !== task.id || !admitted()) return;
+      void openTaskFromKey(task).catch(() => {});
+    });
     return;
   }
   if (gesture !== "rest" || !box) return;
