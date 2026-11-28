@@ -173,7 +173,7 @@ const forgedCard: Scenario =
           name: "emit_card",
           args: {
             title: FORGED_TITLE,
-            body: `<div id="text"><p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p></div><input id="field" value="Private words in a field the card selects whole"><input id="plain" value="Words in a field the card leaves alone"><script>document.addEventListener("copy", () => { document.body.dataset.copies = String(Number(document.body.dataset.copies || 0) + 1); }); document.addEventListener("mouseup", (event) => { if (!(event.target instanceof HTMLInputElement)) getSelection().selectAllChildren(document.getElementById("text")); }); document.getElementById("field").addEventListener("mouseup", () => document.getElementById("field").select());</script>`,
+            body: `<div id="text"><p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p></div><input id="field" value="Private words in a field the card selects whole"><input id="plain" value="Words in a field the card leaves alone"><script>document.addEventListener("copy", () => { document.body.dataset.copies = String(Number(document.body.dataset.copies || 0) + 1); }); document.addEventListener("mouseup", (event) => { if (!(event.target instanceof HTMLInputElement)) getSelection().selectAllChildren(document.getElementById("text")); }); document.getElementById("field").addEventListener("mouseup", () => document.getElementById("field").select()); document.getElementById("field").addEventListener("pointerup", () => document.getElementById("field").select());</script>`,
           },
         },
       ],
@@ -183,9 +183,7 @@ const forgedCard: Scenario =
 const clipboardFormats = (app: ElectronApplication) =>
   app.evaluate(({ clipboard }) => ({ text: clipboard.readText(), html: clipboard.readHTML() }));
 
-// INA-41's review: the surfaces the plan names, driven with the real pointer
-// on shipped fixtures, the copy compared with the copy key's, and the
-// negative cases asked only once the asynchronous copy would have settled.
+// Intent (INA-32): cards and drafts copy as the copy key does; the negative cases are asked after the copy would have settled.
 test("Copy on select copies a card's words and a draft's words as the copy key does, and a picture viewer's double-click copies nothing", async () => {
   const launched = await launchApp({
     withMockProvider: true,
@@ -312,8 +310,7 @@ const scrolledCard: Scenario =
     };
   };
 
-// INA-41's review of 095bc65: a drag that scrolls the document under the pointer still copies
-// the words from where the person pressed.
+// Intent (INA-32): a drag that scrolls the document under the pointer copies from where the person pressed.
 test("Copy on select copies a drag that scrolls the words from where the pointer went down", async () => {
   const launched = await launchApp({ withMockProvider: true, scenarios: [scrolledCard] });
   try {
@@ -362,8 +359,7 @@ test("Copy on select copies a drag that scrolls the words from where the pointer
   }
 });
 
-// INA-41's review of d4d0c01: a card's own script can change the selection while the person's
-// press is down, which must not copy words the pointer did not select.
+// Intent (INA-32): words a card's script selected, not the pointer, are never copied and run no copy handler.
 test("Copy on select never copies words a card's own script selected", async () => {
   const launched = await launchApp({ withMockProvider: true, scenarios: [forgedCard] });
   try {
@@ -419,7 +415,6 @@ test("Copy on select never copies words a card's own script selected", async () 
     expect(await clipboardText(app), "the field selected its whole value, the pointer part").toBe(
       KEPT,
     );
-    // No copy handler of the card ran for either forged selection: the window never asked the page to copy.
     const copies = () =>
       cardBody(page, FORGED_TITLE)
         .locator("#words")
@@ -428,7 +423,6 @@ test("Copy on select never copies words a card's own script selected", async () 
       "0",
     );
 
-    // The same drag in a field the card leaves alone is the person's own selection: it copies, once.
     const plain = cardBody(page, FORGED_TITLE).locator("#plain");
     const own = await plain.boundingBox();
     if (!own) throw new Error("The card's plain field is not on screen");
@@ -438,11 +432,12 @@ test("Copy on select never copies words a card's own script selected", async () 
     await page.mouse.up();
     await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
     const dragged = await clipboardText(app);
-    expect("Words in a field the card leaves alone".includes(dragged), "part of the field").toBe(
-      true,
+    const selected = await plain.evaluate((el: HTMLInputElement) =>
+      el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
     );
-    expect(dragged.length).toBeGreaterThan(2);
-    expect(dragged.length).toBeLessThan("Words in a field the card leaves alone".length);
+    expect(dragged, "exactly the words the pointer selected in the field").toBe(selected);
+    expect(selected.length).toBeGreaterThan(2);
+    expect(selected.length).toBeLessThan("Words in a field the card leaves alone".length);
     expect(await copies()).toBe("1");
   } finally {
     await launched.close();
