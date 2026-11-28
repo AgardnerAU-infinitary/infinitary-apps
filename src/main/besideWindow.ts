@@ -1,4 +1,5 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
+import { COPY_ON_SELECT } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { type HomeLinkConnection, HomeOutOfReachError } from "@core/devices/homeLink";
 import type { JoinedHome } from "@core/devices/joinedHome";
@@ -294,8 +295,10 @@ export class BesideWindow {
     this.asked = new AskedInstall(options.updates);
     this.startedAt = beside.startedAt ?? null;
     this.joined = joinedRun(beside.status());
-    this.look = new ViewLook(beside.look, (value) =>
-      options.broadcast("inf:shell:preferences", value),
+    this.look = new ViewLook(
+      beside.look,
+      (value) => options.broadcast("inf:shell:preferences", value),
+      true,
     );
     this.preferences = {
       get: () => this.look.get(),
@@ -638,7 +641,13 @@ export class BesideWindow {
       // Changed at the first mate, which keeps it; the copy follows its answer at once,
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
-        const appearance = await this.ask("inf:settings:appearance:set", rawArgs);
+        // A first mate from before Copy on select reads the look strictly, so it is sent no such field.
+        const [asked] = rawArgs as [Record<string, unknown>];
+        const { copyOnSelect: _, ...before } = asked;
+        const appearance = await this.ask(
+          "inf:settings:appearance:set",
+          listsChange(this.window.homeChanges(), COPY_ON_SELECT) ? rawArgs : [before],
+        );
         return this.look.setAppearance(appearance) as InvokeResponse<C>;
       }
       case "inf:settings:layout:set": {

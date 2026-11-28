@@ -48,9 +48,15 @@ export class ViewLook implements PreferenceSource {
   private panels: PersonalPanels = PANELS_UNHEARD;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
 
+  /**
+   * `sameComputer` is true for the window opened beside a first mate on this
+   * same computer, whose Copy on select is this computer's own and followed;
+   * a window controlling another computer's first mate keeps its own.
+   */
   constructor(
     private readonly store: JoinedHome,
     private readonly emit: (value: ShellPreferences) => void,
+    private readonly sameComputer = false,
   ) {
     this.look = store.look();
   }
@@ -63,6 +69,7 @@ export class ViewLook implements PreferenceSource {
   /** Starts from the other Mac's look, once, with this Mac's keys on a new profile's preset. */
   seed(from: OwnLook): void {
     if (this.look) return;
+    if (this.sameComputer) this.copyOnSelect = from.appearance.copyOnSelect === true;
     this.save({
       ...from,
       appearance: withoutCopyOnSelect(from.appearance),
@@ -103,6 +110,7 @@ export class ViewLook implements PreferenceSource {
    */
   follow(theirs: ShellPreferences, keys?: SavedKeymap): void {
     this.panels = theirs.panels;
+    if (this.sameComputer) this.copyOnSelect = theirs.appearance.copyOnSelect === true;
     const keyboard = keys ?? this.look?.keyboard;
     this.save({
       appearance: withoutCopyOnSelect(theirs.appearance),

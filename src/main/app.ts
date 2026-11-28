@@ -300,7 +300,7 @@ function createMainWindow(
 
   followRendererRecovery(win.webContents);
   followWindowSize(win, shell.preferences);
-  followCopyOnSelect(win, () => shell.preferences.get().appearance.copyOnSelect === true);
+  followCopyOnSelect(win, shell.preferences);
   if (desktop.windowControls === "app") followWindowState(win);
   followPresence(win);
   const { panel: panelCommand, ...pageCommands } = shellCommands(win);
@@ -1594,7 +1594,7 @@ export async function startApp(
         mainDir,
         rendererSource,
         keymap: shell.keymap,
-        copyOnSelect: () => shell.preferences.get().appearance.copyOnSelect === true,
+        copyOnSelect: shell.preferences,
         pageArguments,
         preferences: shell.preferences,
         rightToLeft: () =>

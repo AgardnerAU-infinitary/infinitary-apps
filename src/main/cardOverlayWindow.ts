@@ -62,8 +62,8 @@ export type CardOverlayWindowOptions = {
   mainDir: string;
   rendererSource: RendererSourceOptions;
   keymap: Pick<InstalledKeymap, "bindings" | "panels">;
-  /** Whether Copy on select is on, as this computer's window has it. */
-  copyOnSelect: () => boolean;
+  /** The look Copy on select is read from, as this computer's window has it. */
+  copyOnSelect: PreferenceSource;
   /** The main window's page arguments: its desktop, language and the computer's languages. */
   pageArguments: () => string[];
   /** The Size setting the window follows: the panel's page follows it too, and the panel grows with it. */
