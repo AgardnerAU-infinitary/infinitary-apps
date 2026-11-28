@@ -181,7 +181,9 @@ export class ViewLook implements PreferenceSource {
   setAppearance(appearance: Appearance, named = true): Appearance {
     const folded = foldAmbientPause(appearance);
     const waiting = this.unsent && this.followsHome() && !named;
-    const next = waiting ? this.copyOnSelect : folded.copyOnSelect === true;
+    // An omitted switch is no change, as at the core; only an explicit value sets it.
+    const next =
+      waiting || typeof folded.copyOnSelect !== "boolean" ? this.copyOnSelect : folded.copyOnSelect;
     // Only a window beside a first mate that cannot keep it has one to give it to later, and only a
     // change of the switch itself is waiting: another setting saved there never marks it.
     if (this.home === undefined || (this.followsHome() && !waiting)) this.unsent = false;

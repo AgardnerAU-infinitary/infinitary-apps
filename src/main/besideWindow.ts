@@ -656,9 +656,11 @@ export class BesideWindow {
           appearanceForHome(asked, keeps),
         ]);
         const current = this.look.get().appearance.copyOnSelect === true;
+        // The merged look is the whole outcome, so its omission means off, said outright for the window's look.
+        const merged = withOwnChoice(appearance, asked, keeps, current);
         return this.look.setAppearance(
-          withOwnChoice(appearance, asked, keeps, current),
-          (asked.copyOnSelect === true) !== current,
+          { ...merged, copyOnSelect: merged.copyOnSelect === true },
+          typeof asked.copyOnSelect === "boolean" && asked.copyOnSelect !== current,
         ) as InvokeResponse<C>;
       }
       // A first mate from before Copy on select refuses the name, and refuses the whole read for it:

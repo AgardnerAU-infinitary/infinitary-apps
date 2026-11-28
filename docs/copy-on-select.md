@@ -39,13 +39,16 @@ Card bodies run in sandboxed frames the page cannot see into, and the window's o
    The question is asked in the script's own world, so the page cannot answer it.
    One half second bounds the wait for the report, the read and that second ask together; a read that takes longer is dropped, and no question is sent after the bound.
 
-4. The copy is `webContents.copy()`, the Edit menu's copy.
+4. The copy is the copy command (`document.execCommand("copy")`) run in that same document's isolated world, in the evaluation that makes the last check above, started with the person's gesture.
+   No copy is a separate native command after a snapshot, and no page-readable marker is used.
+   A hyphen- or underscore-linked word such as a task key (INA-32) copies whole on a double-click; the script joins the word pieces the browser's segmenter finds, never a split on spaces.
+   If the debugging channel drops unexpectedly, the installed scripts go inert, turning the switch off still cleans them up, and the next press starts a fresh reader.
 
 The page cannot forge what the script reports, because it runs in a world the page does not share.
 What authorizes a copy is that attribution; an ordinary native copy handler of the page still runs once the copy is authorized, as it does for ⌘C, and runs not at all when nothing was selected by the pointer.
 A field whose text a page changes while the person presses in it, or whose selection a page sets to other offsets than the pointer's, copies nothing.
 A field laid out in a way the copy cannot reproduce (vertical writing, a transformed field) is refused rather than guessed.
-`webContents.copy()` alone is not enough: with nothing selected it still fires the page's copy event, which copies the picture in the viewer.
+A copy with nothing selected would still fire the page's copy event, which copies the picture in the viewer, so the copy runs only after the attribution above says the pointer selected words.
 
 Each window holds one saved bit, taken from its preferences when it opens and kept by their subscription, so a press never reads the whole look.
 Each start and stop of the reader begins a new generation, and the last switch state asked for wins: a start queued behind a close never attaches after a later stop, and each enrolment step, and each step that opens the way for a document's report, first checks its generation, so a late one sends nothing beyond the step already sent.
@@ -65,5 +68,6 @@ A window controlling another computer's first mate does not take the other compu
 The window opened beside a first mate on the same computer follows that computer's saved choice once the first mate has welcomed it.
 Beside a first mate from before the change it is sent no such field, the window keeps its own choice in the same small file, marked as not yet given, and that choice goes to the first mate through `inf:settings:copy-on-select:set`, which changes only that field of the look the first mate holds, in a turn of the settings queue so a write already waiting lands first, once an update lets it keep it, even if the window was started again meanwhile.
 The first mate's answer settles exactly that choice and nothing else does: another setting saved meanwhile leaves it waiting.
+Writes that do not name the switch (crew grouping, the Settings save of another look, the size command, the first mate's other look lines and a paired window's `setAppearance`) leave it as saved; only an explicit true or false changes it.
 A panel reads the choice as `{ on }` through `settings.current`; it cannot change it.
 It is listed by the `copy-on-select` contract change, so a view without the change is not sent it.
