@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { PictureViewer, type ViewerPicture } from "../design/cards/PictureViewer";
 import { pictureMenu } from "./pictureMenu";
+import { claimViewer, isLatestViewer } from "./viewerRequest";
 import "./sentPictures.css";
 
 /**
@@ -49,10 +50,15 @@ const queue: Job[] = [];
  * still loading opens only while it is the latest, so a later press anywhere
  * supersedes it. Derived from the press itself, so a retried read keeps it.
  */
-let activation = 0;
 let pressedRead: string | null = null;
 let pressedRow: HTMLElement | null = null;
-let watchingViewers = false;
+
+/** Lets go of the pressed row, so a detached row never keeps its pictures alive. */
+function releasePress(row?: HTMLElement | null): void {
+  if (row && pressedRow !== row) return;
+  pressedRead = null;
+  pressedRow = null;
+}
 
 /**
  * Whether a viewer may open from this row now: the row is still drawn, its
@@ -68,24 +74,12 @@ function surfaceActive(row: HTMLElement | null): boolean {
 }
 
 function press(from: SentPicturesFrom, n: number | null, row: HTMLElement | null): number {
-  pressedRead = n === null ? null : key(from, n);
-  pressedRow = row;
-  if (!watchingViewers && typeof MutationObserver !== "undefined") {
-    watchingViewers = true;
-    // Any viewer opening, from any card or part, is a newer choice than a press still loading.
-    new MutationObserver((changes) => {
-      for (const change of changes)
-        for (const node of change.addedNodes)
-          if (
-            node instanceof Element &&
-            (node.matches("[data-picture-viewer]") || node.querySelector("[data-picture-viewer]"))
-          ) {
-            activation++;
-            pressedRead = null;
-          }
-    }).observe(document.body, { childList: true });
+  if (n === null) releasePress();
+  else {
+    pressedRead = key(from, n);
+    pressedRow = row;
   }
-  return ++activation;
+  return claimViewer();
 }
 
 function pump(): void {
@@ -257,7 +251,8 @@ export function SentPictures({
       const copy = copies.find((c) => c.picture.n === wanted.n);
       if (copy && copy.src !== undefined) {
         setWanted(null);
-        if (copy.src !== null && wanted.token === activation && surfaceActive(row.current))
+        releasePress(row.current);
+        if (copy.src !== null && isLatestViewer(wanted.token) && surfaceActive(row.current))
           setOpen(wanted.n);
       }
     }
@@ -270,6 +265,26 @@ export function SentPictures({
       (next ?? row.current)?.focus();
     }
   }, [copies, wanted]);
+  // The card leaving the stage ends this row's visit: a press still loading is
+  // dropped and an open viewer closes with it, even when the stage later brings
+  // the same drawing back (the design rule for every viewer).
+  useEffect(() => {
+    const element = row.current;
+    const entry = element?.closest<HTMLElement>("[data-stage-entry]");
+    if (!element || !entry || typeof MutationObserver === "undefined") return;
+    const watch = new MutationObserver(() => {
+      if (entry.dataset.stageEntry === "shown" && !entry.inert) return;
+      claimViewer();
+      releasePress(element);
+      setWanted(null);
+      setOpen(null);
+    });
+    watch.observe(entry, { attributes: true, attributeFilter: ["data-stage-entry", "inert"] });
+    return () => {
+      watch.disconnect();
+      releasePress(element);
+    };
+  }, []);
   const kept = copies.filter(
     (copy): copy is Copy & { src: string } => typeof copy.src === "string",
   );

@@ -55,6 +55,7 @@ import {
 } from "../../cards/stageSlots";
 import { cardWidth, THREAD_CARD_MAX, THREAD_STAGE_MARGIN } from "../../cards/threadGeometry";
 import { useSeenReport } from "../../cards/useSeenReport";
+import { claimViewer, isLatestViewer } from "../../cards/viewerRequest";
 import { CardStack } from "../../design";
 import { type CardFind, CardFindContext } from "../../design/cards/CardFind";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
@@ -906,6 +907,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         : card?.title;
   const openPart = (open: ExpandRequest, opener: HTMLIFrameElement | null) => {
     if (!card || !cardId) return;
+    claimViewer();
     setExpanded({ cardId, title: shownTitle() ?? "", ...open, opener });
   };
   const openPictures = (
@@ -925,6 +927,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   ) => {
     const title = shownTitle(recordTitle);
     if (!card || !cardId) return;
+    // Claimed at the press, so a sent picture still loading cannot open over it.
+    const ticket = claimViewer();
     if (!set.pictures.some((picture) => isDrawingSource(picture.src))) {
       setViewer({ cardId, title: title ?? "", ...set, noteCardId, opener });
       return;
@@ -935,9 +939,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         ...picture,
         src: await withDrawingFaces(picture.src, cardFace),
       })),
-    ).then((pictures) =>
-      setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener }),
-    );
+    ).then((pictures) => {
+      if (isLatestViewer(ticket))
+        setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener });
+    });
   };
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),
   // and the page number slides the same way, going round included (INF-4541).

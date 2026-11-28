@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { SentPictures } from "../../src/renderer/src/cards/SentPictures";
+import { claimViewer, isLatestViewer } from "../../src/renderer/src/cards/viewerRequest";
 import { fakeBridge } from "./bridge";
 
 /**
@@ -432,20 +433,44 @@ test("a press still loading is dropped, with its read priority, once its card ha
   }
 });
 
-test("a press still loading does not open over a viewer another part opened and closed since", async () => {
+test("a press still loading does not open over a viewer request a card part claimed after it", async () => {
   const { mount, asked, answer, done } = mountRows(1, 1);
   try {
     await expect.poll(() => asked.length).toBe(1);
     (mount.querySelector("[data-sent-pending]") as HTMLElement).click();
-    const other = document.createElement("div");
-    other.setAttribute("data-picture-viewer", "");
-    document.body.append(other);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    other.remove();
+    // A card-body picture pressed next claims the viewer at its press, whenever its dialog mounts.
+    const body = claimViewer();
     answer("line-0:1", bytes());
     await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+    expect(isLatestViewer(body)).toBe(true);
+    // And the other way: a sent picture pressed after a card-body request that still waits supersedes it.
+    (mount.querySelector("[data-sent-picture]") as HTMLElement).click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    expect(isLatestViewer(body)).toBe(false);
+  } finally {
+    done();
+  }
+});
+
+test("a card that leaves the stage and comes back before the read lands does not reopen the press, and one that leaves while open closes its viewer", async () => {
+  const { mount, asked, answer, done } = mountRows(1, 1);
+  mount.dataset.stageEntry = "shown";
+  try {
+    await expect.poll(() => asked.length).toBe(1);
+    (mount.querySelector("[data-sent-pending]") as HTMLElement).click();
+    mount.dataset.stageEntry = "outgoing";
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    mount.dataset.stageEntry = "shown";
+    answer("line-0:1", bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+    (mount.querySelector('[data-sent-picture="1"]') as HTMLElement).click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    mount.dataset.stageEntry = "outgoing";
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
   } finally {
     done();
   }
