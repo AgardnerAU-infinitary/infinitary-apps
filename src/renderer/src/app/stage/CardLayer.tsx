@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import type { PictureMark } from "../../cards/annotationBridge";
+import { dockedCardOf } from "../../cards/browserRequest";
 import { CardFindField } from "../../cards/CardFindField";
 import { CardPictureViewer } from "../../cards/CardPictureViewer";
 import { closeCardFind, openCardFind, useCardFind, useCardFindStage } from "../../cards/cardFind";
@@ -766,13 +767,18 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   );
   // A card's body changing under the same id (a revision, even one that comes back to the text it had
   // before the press) ends the visit too, and a frame taken out of the page does.
+  // A browser view's docked card is another card under the same entry: it counts as well, so a
+  // replacement the entry and its frame never show as a change still ends the visit.
+  const docked = card ? dockedCardOf(cards, card)?.card : undefined;
   const body = card?.body;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the body is the document's identity, not a value read here
+  const dockedId = docked?.id;
+  const dockedBody = docked?.body;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: these are the document's identity, not values read here
   useLayoutEffect(
     () => () => {
       visit.current++;
     },
-    [body],
+    [body, dockedId, dockedBody],
   );
   const inThisVisit = (opener: HTMLIFrameElement | null) => {
     const seen = visit.current;
