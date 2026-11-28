@@ -274,3 +274,138 @@ test("a read that fails is asked again and shows the copy, never the missing til
     done();
   }
 });
+
+/** Several lines (rows), all near the window, each answered by the test body. */
+let mounted = 0;
+
+function mountRows(lines: number, pictures: number) {
+  nearRow = true;
+  // Ids no earlier test used, so a read it left behind is never this test's.
+  const batch = ++mounted;
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(private report: (entries: Array<{ isIntersecting: boolean }>) => void) {}
+      observe() {
+        this.report([{ isIntersecting: true }]);
+      }
+      disconnect() {}
+      unobserve() {}
+    },
+  );
+  type Ask = { resolve: (picture: SentPictureBytes | null) => void; reject: (e: Error) => void };
+  const asked: string[] = [];
+  const open = new Map<string, Ask>();
+  const bridge = fakeBridge({
+    "inf:conversation:picture": (read: { cardId?: string; n: number }) =>
+      new Promise<SentPictureBytes | null>((resolve, reject) => {
+        const id = `${(read.cardId ?? "").replace(`b${batch}-`, "")}:${read.n}`;
+        asked.push(id);
+        open.set(id, { resolve, reject });
+      }),
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const roots = Array.from({ length: lines }, (_, line) => {
+    const row = document.createElement("div");
+    mount.append(row);
+    const root = createRoot(row);
+    root.render(
+      <SentPictures
+        from={{ cardId: `b${batch}-line-${line}`, line: line + 1 }}
+        title="Rows"
+        pictures={Array.from({ length: pictures }, (_, at) => ({
+          n: at + 1,
+          name: `p${line}-${at + 1}.png`,
+          mimeType: "image/png" as const,
+          bytes: 3,
+        }))}
+      />,
+    );
+    return root;
+  });
+  const answer = (id: string, picture: SentPictureBytes | null) => open.get(id)?.resolve(picture);
+  const fail = (id: string) => open.get(id)?.reject(new Error("the link dropped"));
+  const done = () => {
+    for (const ask of open.values()) ask.resolve(null);
+    for (const root of roots) root.unmount();
+    mount.remove();
+    vi.unstubAllGlobals();
+    nearRow = false;
+  };
+  return { mount, asked, answer, fail, done };
+}
+
+test("full-size reads are limited across rows, not within each", async () => {
+  const { asked, done } = mountRows(3, 2);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(asked.length).toBe(2);
+  } finally {
+    done();
+  }
+});
+
+test("a press on a loading copy in one row is replaced by a later press on a loaded copy in another", async () => {
+  const { mount, asked, answer, done } = mountRows(2, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    (mount.querySelector('[data-sent-pending="1"]') as HTMLElement).click();
+    answer("line-1:1", bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
+    (mount.querySelector('[data-sent-picture="1"]') as HTMLElement).click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+    answer("line-0:1", bytes());
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(2);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+  } finally {
+    done();
+  }
+});
+
+test("the latest press reads first, also when its read is asked again after a failure", async () => {
+  const { mount, asked, answer, fail, done } = mountRows(5, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    const pending = (line: number) =>
+      mount.querySelectorAll<HTMLElement>("[data-sent-pending]")[line] as HTMLElement;
+    pending(3).click();
+    answer("line-0:1", bytes());
+    await expect.poll(() => asked.at(-1)).toBe("line-3:1");
+    // Its read fails, so the next waiting copy takes the free place.
+    fail("line-3:1");
+    await expect.poll(() => asked.at(-1)).toBe("line-2:1");
+    // Asked again a second later, the pressed copy still goes before line 4.
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    answer("line-1:1", bytes());
+    await expect.poll(() => asked.at(-1), { timeout: 3_000 }).toBe("line-3:1");
+    expect(asked.filter((a) => a === "line-3:1").length).toBe(2);
+    expect(asked).not.toContain("line-4:1");
+  } finally {
+    done();
+  }
+});
+
+test("the last copy found missing hands focus to a ringed row that Tab leaves", async () => {
+  // The token the ring is drawn from comes from the app's stylesheet, which this test does not load.
+  document.documentElement.style.setProperty("--focus-ring", "0 0 0 3px rgb(255, 0, 0)");
+  const { mount, waiting, done } = mountRow(1);
+  try {
+    await userEvent.tab();
+    await expect.poll(() => waiting.size).toBe(1);
+    waiting.get(1)?.(null);
+    await expect.poll(() => mount.querySelector('[data-sent-picture-gone="1"]')).not.toBeNull();
+    const row = mount.querySelector("[data-sent-pictures]") as HTMLElement;
+    expect(document.activeElement).toBe(row);
+    expect(getComputedStyle(row).boxShadow).not.toBe("none");
+    await userEvent.tab();
+    expect(document.activeElement?.id).toBe("after");
+  } finally {
+    document.documentElement.style.removeProperty("--focus-ring");
+    done();
+  }
+});

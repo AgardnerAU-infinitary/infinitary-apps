@@ -28,10 +28,11 @@ export type SentPicturesFrom = { round: string } | { cardId: string; line: numbe
  * drawn again asks again, so a copy that has since gone shows its tile.
  */
 type Job = {
-  urgent: boolean;
+  id: string;
   alives: Set<() => boolean>;
   start: () => void;
 };
+const key = (from: SentPicturesFrom, n: number) => JSON.stringify({ ...from, n });
 const reads = new Map<string, { promise: Promise<SentPictureBytes | null>; job: Job }>();
 
 /**
@@ -43,16 +44,27 @@ const MAX_READS = 2;
 let running = 0;
 const queue: Job[] = [];
 
+/**
+ * The latest press on any copy, in any row: its read goes first, and a press
+ * still loading opens only while it is the latest, so a later press anywhere
+ * supersedes it. Derived from the press itself, so a retried read keeps it.
+ */
+let activation = 0;
+let pressedRead: string | null = null;
+
+function press(from: SentPicturesFrom, n: number | null): number {
+  pressedRead = n === null ? null : key(from, n);
+  return ++activation;
+}
+
 function pump(): void {
   while (running < MAX_READS && queue.length > 0) {
-    const at = queue.findIndex((job) => job.urgent);
+    const at = queue.findIndex((job) => job.id === pressedRead);
     const [job] = queue.splice(Math.max(at, 0), 1);
     running++;
     job?.start();
   }
 }
-
-const key = (from: SentPicturesFrom, n: number) => JSON.stringify({ ...from, n });
 
 /** Rejects when the read failed or no view wanted it any more by its turn. */
 function readPicture(
@@ -67,7 +79,7 @@ function readPicture(
     existing.job.alives.add(alive);
     return existing.promise;
   }
-  const job: Job = { urgent: false, alives: new Set([alive]), start: () => {} };
+  const job: Job = { id, alives: new Set([alive]), start: () => {} };
   const promise = new Promise<SentPictureBytes | null>((resolve, reject) => {
     job.start = () => {
       const settle = () => {
@@ -96,12 +108,6 @@ function readPicture(
   });
   reads.set(id, { promise, job });
   return promise;
-}
-
-/** A pressed copy reads before the others waiting. */
-function promoteRead(from: SentPicturesFrom, n: number): void {
-  const entry = reads.get(key(from, n));
-  if (entry && queue.includes(entry.job)) entry.job.urgent = true;
 }
 
 const RETRY_MS = [1_000, 2_000, 4_000, 8_000];
@@ -202,7 +208,7 @@ export function SentPictures({
   // its row was near; focus leaving the row lets the bytes go again.
   const [focused, setFocused] = useState(false);
   // A press on a copy still loading: it opens when its bytes arrive.
-  const [wanted, setWanted] = useState<number | null>(null);
+  const [wanted, setWanted] = useState<{ n: number; token: number } | null>(null);
   const lastFocus = useRef<number | null>(null);
   // The picture the viewer was pressed on, by its number; the viewer itself
   // follows the picture it rests on as copies join it.
@@ -217,10 +223,10 @@ export function SentPictures({
   );
   useEffect(() => {
     if (wanted !== null) {
-      const copy = copies.find((c) => c.picture.n === wanted);
+      const copy = copies.find((c) => c.picture.n === wanted.n);
       if (copy && copy.src !== undefined) {
         setWanted(null);
-        if (copy.src !== null) setOpen(wanted);
+        if (copy.src !== null && wanted.token === activation) setOpen(wanted.n);
       }
     }
     // A focused button whose copy proved missing is gone: keep focus in the row.
@@ -281,8 +287,7 @@ export function SentPictures({
               onClick={(event) => {
                 opener.current = event.currentTarget;
                 setFocused(true);
-                setWanted(copy.picture.n);
-                promoteRead(from, copy.picture.n);
+                setWanted({ n: copy.picture.n, token: press(from, copy.picture.n) });
               }}
             />
           );
@@ -307,6 +312,7 @@ export function SentPictures({
             onClick={(event) => {
               opener.current = event.currentTarget;
               // This press is the latest: a loading copy pressed before it must not reopen later.
+              press(from, null);
               setWanted(null);
               setOpen(copy.picture.n);
             }}
