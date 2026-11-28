@@ -796,7 +796,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   );
   const inThisVisit = (opener: HTMLIFrameElement | null) => {
     const seen = visit.current;
-    return () => visit.current === seen && (opener === null || opener.isConnected);
+    const document = opener ? documentGeneration(opener) : null;
+    const seenDocument = document?.();
+    return () =>
+      visit.current === seen &&
+      (opener === null || (opener.isConnected && document?.() === seenDocument));
   };
   const viewing = viewer !== null && viewer.cardId === cardId ? viewer : null;
   useEffect(() => {
@@ -1342,6 +1346,28 @@ type OpenPart = ExpandRequest & {
   /** Whether the card and document it was pressed in are still on screen. */
   source: () => boolean;
 };
+
+/**
+ * Counts the documents a card frame has held since it was first asked, by the two attributes that
+ * load one (`srcdoc` for a script-free body, `data-frame-mount` for a live one); `takeRecords` makes
+ * a change visible at once, and a document restored to an earlier text still counts as a new one.
+ */
+const documentGenerations = new WeakMap<HTMLIFrameElement, () => number>();
+function documentGeneration(frame: HTMLIFrameElement): () => number {
+  const known = documentGenerations.get(frame);
+  if (known) return known;
+  let generation = 0;
+  const observer = new MutationObserver((records) => {
+    generation += records.length;
+  });
+  observer.observe(frame, { attributes: true, attributeFilter: ["srcdoc", "data-frame-mount"] });
+  const read = () => {
+    generation += observer.takeRecords().length;
+    return generation;
+  };
+  documentGenerations.set(frame, read);
+  return read;
+}
 
 /** An open picture viewer: the card it came from, its set, and the frame to return focus to. */
 type OpenPictures = {

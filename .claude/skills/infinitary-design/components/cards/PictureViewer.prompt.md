@@ -42,7 +42,8 @@ They never reach the card stack: the stack's own paging stays a click.
 
 **Leave.**
 `Esc`, the close control, or a click on the backdrop - anywhere in the picture row that is not the picture or an arrow.
-Focus returns to the picture in the card body that opened it.
+Focus returns to the picture in the card body that opened it, while that card and its document are still the ones on screen.
+A card revised or replaced under the same stage entry (a docked card in a task's browser view, or a body rebuilt in its frame) leaves an open viewer open; closing it then hands focus to no frame of the new card and normal window focus recovery takes over, whereas leaving the stage closes the viewer with the card.
 The card leaving the stage closes its viewer with it.
 
 **Pointing at a place.**
@@ -119,7 +120,7 @@ A part of a card's body that asks to open full screen - the map part's Full scre
 Under it the body opens again, live, in a frame of its own filling the rest of the window, `--space-4` from its sides and foot, `--radius-m`, `--shadow-2`; the part fills that frame and the rest of the body stays out of sight.
 It opens where the part in the card stood - the map's place, comparison and choice - and focus goes into it once it is drawn.
 The part's own keys and gestures work in it; Tab moves between Close and the copy; `Esc`, from the copy or the surface, or Close closes it at once.
-On close the part in the card goes where the copy was left, and focus returns to its Full screen button.
+On close the part in the card goes where the copy was left, and focus returns to its Full screen button, both only while that card and its document are the ones the part was opened from; after a replacement neither is handed back and normal window focus recovery takes over.
 It fades in and out as the viewer does, and the card leaving the stage closes it with it.
 
 **Motion.**
