@@ -546,7 +546,7 @@ A look written without them keeps the saved row.
 Copy on select lives in a settings row of its own, `copy-on-select`, beside the `appearance` row, and exists only while the switch is on.
 An older build reads `appearance` strictly, so it is not in it; the older build ignores the row and copies nothing on select.
 A look written without the field keeps the saved row; a look that says it is off removes the row.
-A window controlling another computer's first mate never takes the other computer's choice and never writes it into the strict look it keeps; it holds its own choice for that run only.
+A window controlling another computer's first mate never takes the other computer's choice and never writes it into the strict look it keeps; it keeps its own choice in a file of its own beside the saved look, `copy-on-select.json`, kept only while on; an older build ignores it, and the choice outlasts a restart.
 
 ## The language choice
 

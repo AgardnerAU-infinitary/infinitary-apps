@@ -298,7 +298,7 @@ export class BesideWindow {
     this.look = new ViewLook(
       beside.look,
       (value) => options.broadcast("inf:shell:preferences", value),
-      true,
+      () => listsChange(this.window.homeChanges(), COPY_ON_SELECT),
     );
     this.preferences = {
       get: () => this.look.get(),
@@ -641,14 +641,35 @@ export class BesideWindow {
       // Changed at the first mate, which keeps it; the copy follows its answer at once,
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
-        // A first mate from before Copy on select reads the look strictly, so it is sent no such field.
+        // A first mate from before Copy on select reads the look strictly: it is sent no such field,
+        // and this window keeps the choice for the run.
         const [asked] = rawArgs as [Record<string, unknown>];
-        const { copyOnSelect: _, ...before } = asked;
-        const appearance = await this.ask(
-          "inf:settings:appearance:set",
-          listsChange(this.window.homeChanges(), COPY_ON_SELECT) ? rawArgs : [before],
-        );
-        return this.look.setAppearance(appearance) as InvokeResponse<C>;
+        if (listsChange(this.window.homeChanges(), COPY_ON_SELECT)) {
+          const appearance = await this.ask("inf:settings:appearance:set", rawArgs);
+          return this.look.setAppearance(appearance) as InvokeResponse<C>;
+        }
+        const { copyOnSelect, ...before } = asked;
+        const appearance = await this.ask("inf:settings:appearance:set", [before]);
+        return this.look.setAppearance({
+          ...appearance,
+          ...(copyOnSelect === true ? { copyOnSelect: true } : {}),
+        }) as InvokeResponse<C>;
+      }
+      // A first mate from before Copy on select refuses the name, and refuses the whole read for it:
+      // this window answers that one setting from its own choice and asks for the rest.
+      case "inf:settings:current": {
+        const [names] = rawArgs as [string[]];
+        if (
+          !names.includes("copy-on-select") ||
+          listsChange(this.window.homeChanges(), COPY_ON_SELECT)
+        )
+          break;
+        const rest = names.filter((name) => name !== "copy-on-select");
+        const fromHome = rest.length > 0 ? ((await this.ask(channel, [rest])) as object) : {};
+        return {
+          ...fromHome,
+          "copy-on-select": { on: this.look.get().appearance.copyOnSelect === true },
+        } as InvokeResponse<C>;
       }
       case "inf:settings:layout:set": {
         const layout = await this.ask("inf:settings:layout:set", rawArgs);
