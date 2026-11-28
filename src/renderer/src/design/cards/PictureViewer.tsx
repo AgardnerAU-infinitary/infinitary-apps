@@ -1173,7 +1173,7 @@ export function PictureViewer({
             {pictures.map((thumb, at) => (
               <button
                 // biome-ignore lint/suspicious/noArrayIndexKey: a group may name one picture twice
-                key={at}
+                key={thumb.key ?? at}
                 type="button"
                 aria-label={m.uiPictureViewerThumb({
                   number: formatNumber(at + 1),

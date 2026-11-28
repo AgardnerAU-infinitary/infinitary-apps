@@ -374,8 +374,9 @@ A reply of that kind saved before this change joined the receipt straight onto t
 A button's press that carried pictures from the card's field names them on its conversation round (`carried.pictures` of the action record, read as round `o:`), and the round draws them under "You chose ...".
 Every picture has a button in a slot of one fixed size (160 by 96) from the first draw, and a missing copy's tile fills the same slot, so a row wraps and measures the same before and after the reads and a conversation or thread that has landed at its foot stays there.
 The button is a Tab stop while its picture loads, and it becomes the picture's button without being drawn again, so focus stays on it.
-Its bytes are asked for when its row comes within a screen of the window, or when the button takes focus, and the window lets them go when the row leaves, so a long history holds the originals of the rows near the reader and of an open viewer only; a line that comes near again asks again, and a removed or changed copy shows its tile.
-The viewer is one dialog for the line: pictures that load while it is open join it, and it stays on the picture the person is on, so Esc and focus return work as ever.
+A press, Enter or Space on a copy still loading is kept and opens it as soon as its bytes arrive.
+Its bytes are asked for when its row comes within a screen of the window, or while focus is anywhere in the row, and the window lets them go when the row leaves or focus leaves it; a copy found missing stays a tile while the row is drawn, even after the bytes of the others are let go, and focus on a button whose copy proves missing moves to another button of the row, so a long history holds the originals of the rows near the reader and of an open viewer only; a line that comes near again asks again, and a removed or changed copy shows its tile.
+The viewer is one dialog for the line: pictures that load while it is open join it, and it stays on the picture the person is on, and each viewer thumbnail is kept by its picture, so a focused thumbnail stays on its own picture when another arrives; Esc and focus return work as ever.
 
 ## Thread in Observe (phase 2)
 

@@ -1,6 +1,7 @@
 import type { SentPictureBytes } from "@shared/sentPictures";
 import { createRoot } from "react-dom/client";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { SentPictures } from "../../src/renderer/src/cards/SentPictures";
 import { fakeBridge } from "./bridge";
 
@@ -65,5 +66,118 @@ test("a copy that loads after another was opened joins the viewer and leaves it 
   } finally {
     root.unmount();
     mount.remove();
+  }
+});
+
+/**
+ * Intent: the keyboard reaches and opens each sent picture (INA-18, "Tab
+ * reaches each copy, Enter opens it"). A stand-in observer that never reports
+ * the row near makes focus the only reason to read, so the read, the press on a
+ * loading copy, the focused viewer thumbnail and the release on blur are each
+ * the keyboard's doing.
+ */
+function mountRow(pictures: number) {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    },
+  );
+  const waiting = new Map<number, (picture: SentPictureBytes | null) => void>();
+  const bridge = fakeBridge({
+    "inf:conversation:picture": (read: { n: number }) =>
+      new Promise<SentPictureBytes | null>((resolve) => waiting.set(read.n, resolve)),
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  mount.innerHTML = '<button id="before">before</button>';
+  const row = document.createElement("div");
+  const after = document.createElement("button");
+  after.id = "after";
+  mount.append(row, after);
+  document.body.append(mount);
+  const root = createRoot(row);
+  root.render(
+    <SentPictures
+      from={{ cardId: "card-keys", line: 3 }}
+      title="Keys"
+      pictures={["one", "two", "three"].slice(0, pictures).map((name, at) => ({
+        n: at + 1,
+        name: `${name}.png`,
+        mimeType: "image/png",
+        bytes: 3,
+      }))}
+    />,
+  );
+  mount.querySelector<HTMLElement>("#before")?.focus();
+  const done = () => {
+    root.unmount();
+    mount.remove();
+    vi.unstubAllGlobals();
+  };
+  return { mount, waiting, done };
+}
+
+test("Tab reads a far-off row, Enter on a loading copy opens it, a late copy keeps the focused thumbnail, and leaving lets the bytes go", async () => {
+  const { mount, waiting, done } = mountRow(3);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(waiting.size).toBe(0);
+    await userEvent.tab();
+    expect((document.activeElement as HTMLElement).dataset.sentPending).toBe("1");
+    await expect.poll(() => waiting.size).toBe(3);
+    await userEvent.tab();
+    await userEvent.tab();
+    expect((document.activeElement as HTMLElement).dataset.sentPending).toBe("3");
+    await userEvent.keyboard("{Enter}");
+    waiting.get(2)?.(bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="2"]')).not.toBeNull();
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+    waiting.get(3)?.(bytes());
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    const shown = () => document.querySelector("[data-picture-viewer]")?.textContent ?? "";
+    expect(shown()).toContain("three.png");
+    const thumb = [...document.querySelectorAll<HTMLElement>("[data-picture-viewer] button")].find(
+      (button) => button.getAttribute("aria-label")?.includes("three.png"),
+    );
+    thumb?.focus();
+    expect(document.activeElement).toBe(thumb);
+    waiting.get(1)?.(bytes());
+    await expect.poll(shown).toContain("3 / 3");
+    expect(document.activeElement).toBe(thumb);
+    expect(document.activeElement?.getAttribute("aria-label")).toContain("three.png");
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+    expect((document.activeElement as HTMLElement).dataset.sentPicture).toBe("3");
+    await userEvent.tab();
+    expect(document.activeElement?.id).toBe("after");
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(0);
+    expect(mount.querySelectorAll("[data-sent-pending]").length).toBe(3);
+  } finally {
+    done();
+  }
+});
+
+test("a focused copy found missing hands focus on, and the missing tile stays out of Tab order after the bytes are let go", async () => {
+  const { mount, waiting, done } = mountRow(2);
+  try {
+    await userEvent.tab();
+    await expect.poll(() => waiting.size).toBe(2);
+    waiting.get(1)?.(null);
+    waiting.get(2)?.(bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture-gone="1"]')).not.toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(mount.contains(document.activeElement)).toBe(true);
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(document.activeElement?.id).toBe("after");
+    await expect.poll(() => mount.querySelectorAll("[data-sent-pending]").length).toBe(1);
+    expect(mount.querySelector('[data-sent-picture-gone="1"]')).not.toBeNull();
+    expect(mount.querySelector('[data-sent-pending="1"]')).toBeNull();
+  } finally {
+    done();
   }
 });

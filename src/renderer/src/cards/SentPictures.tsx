@@ -11,8 +11,8 @@ import "./sentPictures.css";
  * The small copies of the pictures a captain sent with a line, under their
  * words (docs/card-threads.md, "Pictures you sent"). Each picture has a
  * button in its slot from the first draw, so Tab reaches it before it loads.
- * Its bytes are read while its row is within a screen of the window, or the
- * button is focused, and let go again when the row leaves, so a long history
+ * Its bytes are read while its row is within a screen of the window, or focus
+ * is in the row, and let go again when the row or focus leaves, so a long history
  * holds the originals of the rows near the reader only (and of an open
  * viewer). A press, Enter or Space opens the picture viewer at it, paging
  * between that line's pictures; a copy the app no longer keeps shows a quiet
@@ -75,18 +75,25 @@ function useCopies(
 ): Copy[] {
   const [sources, setSources] = useState<Record<number, string | null>>({});
   const fromKey = JSON.stringify(from);
+  // A confirmed missing copy stays missing while the row is drawn, so letting
+  // go of the bytes never turns its tile back into a Tab stop.
+  const missing = useRef(new Set<number>());
   // biome-ignore lint/correctness/useExhaustiveDependencies: read again only when the line changes
   useEffect(() => {
+    const gone = () =>
+      Object.fromEntries([...missing.current].map((n) => [n, null])) as Record<number, null>;
     if (!near) {
-      setSources({});
+      setSources(gone());
       return;
     }
     let live = true;
-    setSources({});
+    setSources(gone());
     for (const picture of pictures) {
+      if (missing.current.has(picture.n)) continue;
       void readPicture(from, picture.n).then((bytes) => {
         if (!live) return;
         const src = bytes ? `data:${bytes.mimeType};base64,${bytes.data}` : null;
+        if (src === null) missing.current.add(picture.n);
         setSources((now) => ({ ...now, [picture.n]: src }));
       });
     }
@@ -109,8 +116,12 @@ export function SentPictures({
 }) {
   const row = useRef<HTMLDivElement>(null);
   const near = useNear(row);
-  // Focus asks for the reads too, for a button Tab reached before its row was near.
+  // Focus in the row asks for the reads too, for a button Tab reached before
+  // its row was near; focus leaving the row lets the bytes go again.
   const [focused, setFocused] = useState(false);
+  // A press on a copy still loading: it opens when its bytes arrive.
+  const [wanted, setWanted] = useState<number | null>(null);
+  const lastFocus = useRef<number | null>(null);
   // The picture the viewer was pressed on, by its number; the viewer itself
   // follows the picture it rests on as copies join it.
   const [open, setOpen] = useState<number | null>(null);
@@ -122,6 +133,22 @@ export function SentPictures({
     () => pictureMenu({ keys: saveKeys, "aria-keyshortcuts": saveShortcuts }),
     [saveKeys, saveShortcuts],
   );
+  useEffect(() => {
+    if (wanted !== null) {
+      const copy = copies.find((c) => c.picture.n === wanted);
+      if (copy && copy.src !== undefined) {
+        setWanted(null);
+        if (copy.src !== null) setOpen(wanted);
+      }
+    }
+    // A focused button whose copy proved missing is gone: keep focus in the row.
+    const lost = copies.find((c) => c.src === null && c.picture.n === lastFocus.current);
+    if (lost && (document.activeElement === document.body || !document.activeElement)) {
+      lastFocus.current = null;
+      const next = row.current?.querySelector<HTMLElement>("button");
+      (next ?? row.current)?.focus();
+    }
+  }, [copies, wanted]);
   const kept = copies.filter(
     (copy): copy is Copy & { src: string } => typeof copy.src === "string",
   );
@@ -137,7 +164,23 @@ export function SentPictures({
     opener.current?.focus();
   }, []);
   return (
-    <div ref={row} className="inf-sent-pictures" data-sent-pictures="">
+    <div
+      ref={row}
+      className="inf-sent-pictures"
+      data-sent-pictures=""
+      tabIndex={-1}
+      onFocus={(event) => {
+        if (event.target === row.current) return;
+        setFocused(true);
+        const n = (event.target as HTMLElement).closest("[data-sent-pending],[data-sent-picture]");
+        const at = n?.getAttribute("data-sent-pending") ?? n?.getAttribute("data-sent-picture");
+        lastFocus.current = at ? Number(at) : null;
+      }}
+      onBlur={(event) => {
+        const to = event.relatedTarget as Node | null;
+        if (!to || !event.currentTarget.contains(to)) setFocused(false);
+      }}
+    >
       {copies.map((copy) => {
         if (copy.src === undefined)
           return (
@@ -148,7 +191,11 @@ export function SentPictures({
               data-sent-pending={copy.picture.n}
               aria-label={m.cardThreadOpenPicture({ name: copy.picture.name })}
               aria-busy="true"
-              onFocus={() => setFocused(true)}
+              onClick={(event) => {
+                opener.current = event.currentTarget;
+                setFocused(true);
+                setWanted(copy.picture.n);
+              }}
             />
           );
         if (copy.src === null)
