@@ -145,14 +145,14 @@ describe("FrameReader", () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] }));
   afterEach(() => vi.useRealTimers());
 
-  it("answers one press once, and only with whether it selected", async () => {
+  it("answers one press once, and keeps the words the document holds out of what it hands on", async () => {
     const { debug, reader } = fake();
     await reader.start();
+    debug.value = { ...(debug.value as object), words: "the secret words" };
     release(debug);
     const first = await reader.read(1000, 1250, 1);
     expect(first?.eligible).toBe(true);
-    expect(first && Object.keys(first).sort()).toEqual(["confirm", "doc", "eligible"]);
-    expect(first?.doc, "the document that answered").toBe("d1");
+    expect(JSON.stringify(first)).not.toContain("secret");
     const again = reader.read(1000, 1250, 1);
     await vi.advanceTimersByTimeAsync(600);
     expect(await again).toBeNull();
@@ -257,5 +257,86 @@ describe("FrameReader", () => {
       (c) => c.session === "s9" && c.method === "Page.addScriptToEvaluateOnNewDocument",
     );
     expect(installed).toEqual([]);
+  });
+
+  it("sends no binding step once the switch went off while the Runtime domain was being enabled", async () => {
+    const { debug, reader } = fake();
+    let open: () => void = () => {};
+    const send = debug.sendCommand.bind(debug);
+    debug.sendCommand = async (method, params, session) => {
+      if (method === "Runtime.enable")
+        await new Promise<void>((done) => {
+          open = done;
+        });
+      return send(method, params, session);
+    };
+    const starting = reader.start();
+    await vi.advanceTimersByTimeAsync(10);
+    const closing = reader.stop();
+    open();
+    await vi.advanceTimersByTimeAsync(400);
+    await closing;
+    expect(await starting).toBe(false);
+    expect(debug.sent.some((c) => c.method === "Runtime.addBinding")).toBe(false);
+  });
+
+  it("sends no binding step for a frame once the switch went off after it resumed", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    let open: () => void = () => {};
+    const send = debug.sendCommand.bind(debug);
+    debug.sendCommand = async (method, params, session) => {
+      if (session === "s5" && method === "Runtime.enable")
+        await new Promise<void>((done) => {
+          open = done;
+        });
+      return send(method, params, session);
+    };
+    frame(debug, "s5");
+    await vi.advanceTimersByTimeAsync(10);
+    const closing = reader.stop();
+    open();
+    await vi.advanceTimersByTimeAsync(400);
+    await closing;
+    expect(debug.sent.some((c) => c.method === "Runtime.addBinding" && c.session === "s5")).toBe(
+      false,
+    );
+  });
+
+  it("is inert after the channel detaches unasked: no read, and no binding from a late step", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.detach();
+    expect(reader.ready).toBe(false);
+    release(debug);
+    const waiting = reader.read(1000, 1250, 1);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(await waiting).toBeNull();
+    expect(debug.sent.some((c) => c.method === "Runtime.evaluate")).toBe(false);
+  });
+
+  it("confirms the copy only while the answering document still reports its selection standing", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    release(debug);
+    const taken = await reader.read(1000, 1250, 1);
+    debug.value = true;
+    expect(await taken?.confirm()).toBe(true);
+    debug.value = false;
+    expect(await taken?.confirm()).toBe(false);
+    const asked = debug.sent.filter((c) => c.method === "Runtime.evaluate").slice(-1)[0];
+    expect(asked?.params?.contextId, "asked in the context that reported the release").toBe(7);
+  });
+
+  it("asks no further question once the read's own deadline has passed", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    release(debug);
+    const taken = await reader.read(1000, 1250, 1);
+    debug.value = true;
+    await vi.advanceTimersByTimeAsync(600);
+    const before = debug.sent.length;
+    expect(await taken?.confirm()).toBe(false);
+    expect(debug.sent.length).toBe(before);
   });
 });
