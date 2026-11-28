@@ -224,11 +224,15 @@ export function createCatalogDispatch({
       ) {
         const previous =
           channel === "inf:settings:decisions:set" ? (old as { settings: unknown }).settings : old;
+        // A look sent without the switch keeps the saved one; an explicit boolean is compared as on or off.
+        const keepsSwitch =
+          channel === "inf:settings:appearance:set" &&
+          typeof (next as { copyOnSelect?: unknown } | null)?.copyOnSelect !== "boolean";
         const omit = (value: unknown) =>
           Object.fromEntries(
-            Object.entries(value as Record<string, unknown>).filter(
-              ([key]) => !fields.includes(key),
-            ),
+            Object.entries(value as Record<string, unknown>)
+              .filter(([key]) => !fields.includes(key) && !(keepsSwitch && key === "copyOnSelect"))
+              .map(([key, kept]) => [key, key === "copyOnSelect" ? kept === true : kept]),
           );
         if (!isDeepStrictEqual(omit(previous), omit(next))) {
           if (channel === "inf:settings:decisions:set")

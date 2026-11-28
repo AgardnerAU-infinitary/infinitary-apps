@@ -6,6 +6,7 @@ import {
   copySelection,
   FrameReader,
   Gesture,
+  INSTALL,
   mayBeSelection,
   releaseSelects,
 } from "./copyOnSelect";
@@ -149,7 +150,11 @@ const frame = (debug: FakeDebugger, session: string) =>
   );
 
 describe("FrameReader", () => {
-  beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] }));
+  beforeEach(() =>
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    }),
+  );
   afterEach(() => vi.useRealTimers());
 
   it("answers one press once, and keeps the words the document holds out of what it hands on", async () => {
@@ -341,68 +346,196 @@ describe("FrameReader", () => {
     expect((await reader.read(1000, 1250, 1))?.eligible).toBe(true);
   });
 
-  it("takes the script out of the documents after the channel detached unasked and the switch went off", async () => {
+  // Intent: INA-32 off behaves as before; a script the window can no longer reach must go inert.
+  it("renews each document's lease while the channel stands and stops when it drops", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.sent = [];
+    await vi.advanceTimersByTimeAsync(3_100);
+    const renewals = () =>
+      debug.sent.filter(
+        (c) => c.method === "Runtime.evaluate" && String(c.params?.expression).includes("renew("),
+      );
+    expect(renewals().length).toBeGreaterThan(0);
+    debug.detach();
+    debug.sent = [];
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(renewals(), "a lost channel renews nothing").toEqual([]);
+  });
+
+  // Intent: INA-32 off behaves as before; a channel lost unasked never enrols a new reader to clean up.
+  it("enrols nothing and stays detached when the switch goes off after the channel dropped unasked", async () => {
     const { debug, reader } = fake();
     await reader.start();
     debug.detach();
     debug.sent = [];
-    const closing = reader.stop();
-    await vi.advanceTimersByTimeAsync(400);
-    await closing;
-    const removed = debug.sent.filter(
-      (c) => c.method === "Runtime.evaluate" && String(c.params?.expression).includes("dispose()"),
-    );
-    expect(removed.length).toBeGreaterThan(0);
-    expect(debug.isAttached(), "the channel is let go again").toBe(false);
+    await reader.stop();
+    expect(debug.sent, "no step is sent on a channel that is gone").toEqual([]);
+    expect(debug.isAttached()).toBe(false);
   });
 });
 
-// Intent: the approved plan (INA-32): Copy acts in the document that holds the press, the focus and the selection, in the turn that finds them standing.
-describe("the document's own copy step", () => {
-  const run = (
-    change: { focus?: boolean; differs?: boolean; words?: string; press?: number } = {},
-  ) => {
-    const copies: string[] = [];
-    class Frame {}
-    const context: Record<string, unknown> = {
-      HTMLIFrameElement: Frame,
-      document: {
-        hasFocus: () => change.focus ?? true,
-        activeElement: {},
-        execCommand: (name: string) => {
-          copies.push(name);
-          return true;
-        },
-      },
-    };
-    context.globalThis = context;
-    context.__copyOnSelect = {
-      id: "d1",
-      at: change.press ?? 1000,
-      upAt: 1001,
-      read: { words: "kept words" },
-      snap: () => ({}),
-      differs: () => change.differs ?? false,
-      words: () => change.words ?? "kept words",
-    };
-    const copied = runInNewContext(copySelection("d1", 1000, 1001), context);
-    return { copied, copies };
+// Intent: the approved plan (INA-32): Copy acts in the document that holds the press, the focus and the selection, in the turn that finds them standing, and only for the current release.
+/** The window's own script, run for real in a stand-in document: what it does with the events it hears. */
+function page(clock: { now: number }) {
+  class Field {}
+  class Frame {}
+  class Piece {
+    parentElement: Piece | null = null;
+  }
+  const handlers = new Map<string, (event: unknown) => void>();
+  const log = { sampled: 0, copies: [] as string[], removed: 0, bound: 0 };
+  const context: Record<string, unknown> = {
+    HTMLInputElement: Field,
+    HTMLTextAreaElement: class {},
+    HTMLIFrameElement: Frame,
+    Element: Piece,
+    Intl,
+    setTimeout,
+    clearTimeout,
+    Date: { now: () => clock.now },
+    getSelection: () => null,
+    getComputedStyle: () => ({ userSelect: "auto" }),
+    __copyOnSelectReleased: () => {
+      log.bound += 1;
+    },
   };
+  const pressed = new Piece();
+  context.document = {
+    activeElement: null,
+    hasFocus: () => true,
+    caretRangeFromPoint: () => {
+      log.sampled += 1;
+      return null;
+    },
+    elementFromPoint: () => pressed,
+    removeEventListener: () => {},
+    execCommand: (name: string) => {
+      log.copies.push(name);
+      return true;
+    },
+  };
+  context.window = {
+    addEventListener: (type: string, handler: (event: unknown) => void) =>
+      handlers.set(type, handler),
+    removeEventListener: () => {
+      log.removed += 1;
+    },
+  };
+  context.globalThis = context;
+  runInNewContext(INSTALL, context);
+  const state = context.__copyOnSelect as Record<string, unknown> & {
+    renew: (until: number) => void;
+  };
+  const hear = (type: string, event: object) => handlers.get(type)?.({ isTrusted: true, ...event });
+  const press = (extra: object = {}) =>
+    hear("mousedown", {
+      button: 0,
+      detail: 1,
+      clientX: 5,
+      clientY: 5,
+      defaultPrevented: false,
+      ...extra,
+    });
+  const copy = (end = clock.now + 500) =>
+    runInNewContext(copySelection("d1", 1000, 1001, end), context);
+  const stand = () => {
+    Object.assign(state, { id: "d1", at: 1000, upAt: 1001, read: { words: "kept words" } });
+    state.snap = () => ({});
+    state.differs = () => false;
+    state.words = () => "kept words";
+    state.widenNow = () => {};
+  };
+  return { log, state, hear, press, copy, stand, context };
+}
+
+describe("the document's own script", () => {
+  const clock = { now: 1000 };
+  beforeEach(() => {
+    clock.now = 1000;
+  });
 
   it("copies once when the press, focus and selection all stand", () => {
-    expect(run()).toEqual({ copied: true, copies: ["copy"] });
+    const p = page(clock);
+    p.stand();
+    expect(p.copy()).toBe(true);
+    expect(p.log.copies).toEqual(["copy"]);
   });
 
   it("copies nothing when the document no longer holds focus itself", () => {
-    expect(run({ focus: false })).toEqual({ copied: false, copies: [] });
+    const p = page(clock);
+    p.stand();
+    (p.context.document as { hasFocus: () => boolean }).hasFocus = () => false;
+    expect(p.copy()).toBe(false);
+    expect(p.log.copies).toEqual([]);
   });
 
-  it("copies nothing when the selection moved or its words changed since the read", () => {
-    expect(run({ differs: true }).copies).toEqual([]);
-    expect(run({ words: "other words" }).copies).toEqual([]);
+  it("copies nothing when the selection moved, its words changed or another press than the one read stands", () => {
+    for (const change of [
+      (p: ReturnType<typeof page>) => (p.state.differs = () => true),
+      (p: ReturnType<typeof page>) => (p.state.words = () => "other words"),
+      (p: ReturnType<typeof page>) => (p.state.at = 2000),
+    ]) {
+      const p = page(clock);
+      p.stand();
+      change(p);
+      expect(p.copy()).toBe(false);
+      expect(p.log.copies).toEqual([]);
+    }
   });
 
-  it("copies nothing for a different press than the one that was read", () => {
-    expect(run({ press: 2000 }).copies).toEqual([]);
+  it("copies nothing when the command reaches the document after the gesture's own deadline", () => {
+    const p = page(clock);
+    p.stand();
+    const end = clock.now + 500;
+    clock.now += 501;
+    p.state.renew(clock.now + 10_000);
+    expect(p.copy(end)).toBe(false);
+    expect(p.log.copies).toEqual([]);
+  });
+
+  it("copies nothing once a key, another button or the window's blur ended the gesture", () => {
+    for (const end of [
+      (p: ReturnType<typeof page>) => p.hear("keydown", { key: "a" }),
+      (p: ReturnType<typeof page>) => p.press({ button: 2 }),
+      (p: ReturnType<typeof page>) => p.hear("blur", { target: p.context.window }),
+    ]) {
+      const p = page(clock);
+      p.stand();
+      end(p);
+      expect(p.copy()).toBe(false);
+      expect(p.log.copies).toEqual([]);
+    }
+  });
+
+  it("goes inert once its lease runs out, and hears again when the window renews it", () => {
+    const p = page(clock);
+    clock.now += 10_001;
+    p.press();
+    expect(p.log.sampled, "an expired script samples nothing").toBe(0);
+    expect(p.state.armed).toBe(false);
+    p.state.renew(clock.now + 10_000);
+    p.press();
+    expect(p.log.sampled).toBe(1);
+    expect(p.state.armed).toBe(true);
+  });
+
+  it("refuses a selection of a press the page cancelled, since the browser then made none", () => {
+    const p = page(clock);
+    p.press({ defaultPrevented: true });
+    p.hear("mouseup", { button: 0, clientX: 50, clientY: 5 });
+    expect(p.state.suppressed).toBe(true);
+    const plain = page(clock);
+    plain.press();
+    plain.hear("mouseup", { button: 0, clientX: 50, clientY: 5 });
+    expect(plain.state.suppressed).toBe(false);
+  });
+
+  it("refuses a selection of a press on words the page made unselectable", () => {
+    const p = page(clock);
+    p.context.getComputedStyle = () => ({ userSelect: "none" });
+    p.press();
+    p.hear("mouseup", { button: 0, clientX: 50, clientY: 5 });
+    expect(p.state.suppressed).toBe(true);
   });
 });

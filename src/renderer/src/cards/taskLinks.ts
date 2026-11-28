@@ -3,6 +3,7 @@ import type { FrameBox, FrameTaskGesture } from "@shared/plugins/bridge";
 import { taskKeysIn } from "@shared/taskKeys";
 import type { TaskBoard, TaskView } from "@shared/tasks";
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
@@ -247,7 +248,8 @@ export function taskKeyGesture(
   const task = links.task(key);
   if (!frame || !task || !admitted) return;
   if (gesture === "open") {
-    void openTaskFromKey(task).catch(() => {});
+    // The bridge's message does not say click or Enter; a card's key waits for a double-click either way.
+    openKeyUnlessDoubled(task.id, true, () => void openTaskFromKey(task).catch(() => {}));
     return;
   }
   if (gesture !== "rest" || !box) return;

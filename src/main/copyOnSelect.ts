@@ -20,6 +20,14 @@ const INPUT_LAG_MS = 250;
 /** A read that takes longer than this is dropped: the gesture it belongs to is over. */
 const READ_MS = 500;
 
+/**
+ * How long a document's script obeys the window after the window last said it was there. The window
+ * renews it every RENEW_MS while its channel stands; a script the channel no longer reaches goes
+ * inert once it runs out, because only the window's channel can take the script out.
+ */
+const LEASE_MS = 10_000;
+const RENEW_MS = 3_000;
+
 export type Press = { x: number; y: number; clicks: number };
 
 /**
@@ -57,7 +65,7 @@ export function mayBeSelection(press: Press, release: { x: number; y: number }):
 const SETUP = `
   globalThis.__copyOnSelect?.dispose();
   const state = (globalThis.__copyOnSelect = (() => {
-    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, fromOff: null, toOff: null, downValue: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
+    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), lease: Date.now() + ${LEASE_MS}, suppressed: false, presses: [], starts: [], widenTo: null, changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, fromOff: null, toOff: null, downValue: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
     const snap = () => {
       const field = document.activeElement;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
@@ -110,6 +118,20 @@ const SETUP = `
         if (hit.startContainer === text) return hit.startOffset;
         return mirror.contains(hit.startContainer) ? (hit.startOffset === 0 ? 0 : field.value.length) : null;
       } catch { return null; } finally { mirror.remove(); }
+    };
+    // A script the window's channel no longer renews does nothing: it neither samples nor mirrors.
+    const alive = () => Date.now() < s.lease;
+    s.renew = (until) => { s.lease = until; };
+    // Whether the page left the browser no selection to make at the press: user-select none there.
+    const unselectable = (el) => {
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return false;
+      for (let n = el instanceof Element ? el : null; n; n = n.parentElement) {
+        const style = getComputedStyle(n);
+        const value = style.userSelect || style.webkitUserSelect;
+        if (value === "none") return true;
+        if (value && value !== "auto") return false;
+      }
+      return false;
     };
     s.snap = snap;
     s.differs = differs;
@@ -187,7 +209,7 @@ const SETUP = `
     // press and release points, kept as they happened, and the click count would select.
     s.attributed = () => {
       s.widenTo = null;
-      if (!s.down || !s.up || !s.from || !s.to || !s.atUp) return false;
+      if (!s.down || !s.up || !s.from || !s.to || !s.atUp || s.suppressed) return false;
       // The words as the release began are the ones standing now, not merely a range or offsets.
       if (differs(s.atUp, snap()) || s.atUp.words !== s.words()) return false;
       const dragged = Math.hypot(s.up.x - s.down.x, s.up.y - s.down.y) >= ${DRAG_PIXELS};
@@ -207,7 +229,8 @@ const SETUP = `
         if (s.clicks === 2) {
           const found = wordsMatch(value, low, high, a, b);
           if (!found) return false;
-          if (!dragged) s.widenTo = widen(value, found[0], found[1]);
+          const whole = widen(value, found[0], found[1]);
+          if (!dragged && (whole[0] !== found[0] || whole[1] !== found[1])) s.widenTo = whole;
           return true;
         }
         if (field instanceof HTMLInputElement) return a === 0 && b === value.length;
@@ -250,7 +273,8 @@ const SETUP = `
           index(range.endContainer, range.endOffset),
         );
         if (!found) return false;
-        if (!dragged) s.widenTo = { block: topBlock, span: widen(text, found[0], found[1]) };
+        const whole = widen(text, found[0], found[1]);
+        if (!dragged && (whole[0] !== found[0] || whole[1] !== found[1])) s.widenTo = { block: topBlock, span: whole };
         return true;
       }
       // A triple-click selects the whole block under the first point through the one under the last.
@@ -282,7 +306,9 @@ const SETUP = `
       if (from && to) getSelection().setBaseAndExtent(from[0], from[1], to[0], to[1]);
     };
     const released = (event) => {
-      if (!event.isTrusted || event.button !== 0 || !s.armed || s.up) return;
+      if (!alive() || !event.isTrusted || event.button !== 0 || !s.armed || s.up) return;
+      // A page that cancelled the press or the start of the selection left the browser none to make.
+      s.suppressed = s.presses.some((press) => press.defaultPrevented) || s.starts.some((start) => start.defaultPrevented) || unselectable(s.downEl);
       s.up = { x: event.clientX, y: event.clientY };
       s.to = document.caretRangeFromPoint(event.clientX, event.clientY);
       const lifted = s.downEl;
@@ -293,14 +319,22 @@ const SETUP = `
       s.timer = setTimeout(() => { s.armed = false; }, 400);
       try { globalThis.${BINDING}?.(JSON.stringify({ doc: s.id, at: s.at, up: s.upAt, clicks: s.clicks })); } catch {}
     };
-    const count = (event) => { if (event.isTrusted && s.armed) s.changes += 1; };
+    const count = (event) => { if (alive() && event.isTrusted && s.armed) s.changes += 1; };
+    const cancel = () => { s.armed = false; s.read = null; };
     const hear = [
       ["selectionchange", count],
       ["select", count],
+      ["selectstart", (event) => { if (alive() && event.isTrusted && s.armed) s.starts.push(event); }],
+      // Any key, or the window losing focus, ends the gesture in the document too, so a copy already on its way finds it gone.
+      ["keydown", (event) => { if (event.isTrusted) cancel(); }],
+      ["blur", (event) => { if (event.target === window) cancel(); }],
       ["mousedown", (event) => {
-        if (!event.isTrusted || event.button !== 0) return;
+        if (!alive() || !event.isTrusted) return;
+        if (event.button !== 0) { cancel(); return; }
+        s.read = null;
         clearTimeout(s.timer);
-        if (event.detail <= 1) { s.changes = 0; s.base = snap(); }
+        if (event.detail <= 1) { s.changes = 0; s.base = snap(); s.presses = []; s.starts = []; }
+        s.presses.push(event);
         s.clicks = Math.max(event.detail, 1);
         s.down = { x: event.clientX, y: event.clientY };
         s.from = document.caretRangeFromPoint(event.clientX, event.clientY);
@@ -359,8 +393,7 @@ const readSelection = (doc: string, at: number, up: number) => `(async () => {
   if (!exact()) return none;
   const multi = state.clicks >= 2;
   const made = state.words().trim() !== "" && state.attributed() && (state.moved() || (multi && state.changes > 0));
-  // A lone double-click on part of a key takes the whole key.
-  if (made) state.widenNow(); else state.widenTo = null;
+  if (!made) state.widenTo = null;
   const words = state.words();
   state.armed = false;
   state.read = { ...state.snap(), words };
@@ -376,12 +409,16 @@ const readSelection = (doc: string, at: number, up: number) => `(async () => {
 // Checks and copies in one step, in the answering document: Copy runs in the document that holds the
 // press, the focus and the selection, in the very turn that found them standing.
 // i18n-exempt: a script run in the page, read by no person
-export const copySelection = (doc: string, at: number, up: number) =>
-  `(() => { const s = globalThis.__copyOnSelect; return !!s && !!s.read && s.id === ${JSON.stringify(doc)} && s.at === ${at} && s.upAt === ${up} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement) && !s.differs(s.read, s.snap()) && s.words() === s.read.words && document.execCommand("copy"); })()`;
+export const copySelection = (doc: string, at: number, up: number, end: number) =>
+  // A copy that reaches the document after `end` finds the gesture over: the window's own wait is not what stops it.
+  // A lone double-click on part of a task key takes the whole key here, after every other check has held.
+  `(() => { const s = globalThis.__copyOnSelect; if (!s || !s.read || s.id !== ${JSON.stringify(doc)} || s.at !== ${at} || s.upAt !== ${up} || Date.now() > ${end} || Date.now() >= s.lease || !document.hasFocus() || document.activeElement instanceof HTMLIFrameElement || s.differs(s.read, s.snap()) || s.words() !== s.read.words) return false; s.widenNow(); s.read = null; return document.execCommand("copy"); })()`;
 // i18n-exempt: scripts run in the page, read by no person
-const INSTALL = `(() => {${SETUP} })()`;
+export const INSTALL = `(() => {${SETUP} })()`;
 // i18n-exempt: a script run in the page, read by no person
 const DISABLE = `(() => { globalThis.__copyOnSelect?.dispose(); })()`;
+// i18n-exempt: a script run in the page, read by no person
+const renewal = () => `(() => { globalThis.__copyOnSelect?.renew(${Date.now() + LEASE_MS}); })()`;
 
 type Answer = {
   eligible: boolean;
@@ -475,8 +512,8 @@ export class FrameReader {
   private arms: Arm[] = [];
   /** The last switch state asked for: a start queued behind a close never attaches after a later stop. */
   private wanted = false;
-  /** The channel dropped without the window asking: documents may still hold the script, which only a channel can take out. */
-  private orphaned = false;
+  /** Keeps every installed script's lease while the channel stands; a script the channel lost goes inert when it runs out. */
+  private keeper: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly contents: WebContents) {}
 
@@ -490,7 +527,7 @@ export class FrameReader {
   }
 
   /** Each step first asks whether the generation it began under still stands, so a late arm installs nothing. */
-  private async arm(generation: number, session?: string): Promise<void> {
+  private async arm(generation: number, session?: string): Promise<boolean> {
     const step = (method: string, params?: object) => {
       if (generation !== this.generation || !this.attached) throw new Error("closed");
       return this.send(method, params, session);
@@ -506,6 +543,7 @@ export class FrameReader {
       waitForDebuggerOnStart: true,
       flatten: true,
     });
+    return true;
   }
 
   /**
@@ -519,7 +557,10 @@ export class FrameReader {
       return this.send(method, params, session);
     };
     await step("Runtime.enable");
-    await step("Runtime.addBinding", { name: BINDING, executionContextName: READING_WORLD });
+    await step("Runtime.addBinding", {
+      name: BINDING,
+      executionContextName: READING_WORLD,
+    });
   }
 
   /** A document's own report that a trusted release landed in it: the only document a read then asks. */
@@ -606,21 +647,36 @@ export class FrameReader {
       channel.on("message", listen);
       channel.once("detach", () => {
         if (generation !== this.generation) return;
-        this.orphaned = true;
         this.release();
       });
-      // The script installed now replaces any an earlier channel left in a document.
-      this.orphaned = false;
-      await this.arm(generation);
+      // A channel that stalls on its first step is given up on, never waited for.
+      if (!(await within(this.arm(generation), ENROL_MS))) throw new Error("stalled");
       await this.hear(generation);
-      return generation === this.generation;
+      if (generation !== this.generation) return false;
+      this.keeper = setInterval(() => void this.renew(), RENEW_MS);
+      return true;
     } catch {
       if (generation === this.generation) await this.stop();
       return false;
     }
   }
 
+  /** Renews every installed script's lease, for a bounded moment each. */
+  private async renew(): Promise<void> {
+    const expression = renewal();
+    await within(
+      Promise.all(
+        [undefined, ...this.sessions].map((session) =>
+          this.everyFrame(session, expression).catch(() => {}),
+        ),
+      ),
+      CLOSE_MS,
+    );
+  }
+
   private release(): void {
+    if (this.keeper) clearInterval(this.keeper);
+    this.keeper = null;
     this.attached = false;
     this.waiter += 1;
     this.sessions.clear();
@@ -637,25 +693,19 @@ export class FrameReader {
   /**
    * Opting out. Reads stop at once; every document is told to remove its
    * script, for a bounded moment, and the channel is let go whatever a
-   * stalled renderer answers. Switching on again installs a fresh script.
+   * stalled renderer answers. After a channel the window did not drop, no new
+   * reader is enrolled to clean up: the scripts the lost channel left go
+   * inert when their lease runs out, and switching on again replaces them.
    */
   stop(): Promise<void> {
     this.wanted = false;
-    if (this.attached) {
-      this.closing = this.shut();
-      return this.closing;
-    }
-    if (this.orphaned) {
-      this.orphaned = false;
-      // The channel dropped unasked while documents held the script: take it again only to take the script out.
-      this.closing = this.closing.then(async () => {
-        if (!this.attached && (await this.open())) await this.shut();
-      });
-    }
+    if (this.attached) this.closing = this.shut();
     return this.closing;
   }
 
   private shut(): Promise<void> {
+    if (this.keeper) clearInterval(this.keeper);
+    this.keeper = null;
     this.attached = false;
     this.generation += 1;
     this.waiter += 1;
@@ -761,7 +811,7 @@ export class FrameReader {
     return {
       eligible: value.eligible,
       copy: async () =>
-        current() && (await run(copySelection(value.doc, value.at, value.up), true)) === true,
+        current() && (await run(copySelection(value.doc, value.at, value.up, end), true)) === true,
     };
   }
 }
