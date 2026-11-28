@@ -10,7 +10,13 @@ import {
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
-import { crewGroupingValue, crewModelNamesValue, sizeValue, washValue } from "./settingValues";
+import {
+  copyOnSelectValue,
+  crewGroupingValue,
+  crewModelNamesValue,
+  sizeValue,
+  washValue,
+} from "./settingValues";
 import { DEFAULT_USAGE_UNIT, usageUnitSchema } from "./usage";
 
 /**
@@ -88,7 +94,7 @@ export const appearanceLines = {
     // i18n-exempt: served to the first mate, a model, never shown
     line: "Copy on select, when asked: with on true, words the person selects with the pointer (a drag, a double-click or a triple-click) go to the clipboard when the pointer is released, as the copy key would; off is the default. Keyboard selections never copy. It is this computer's window setting.",
     toRequest: (v, current) => [{ ...(current as Appearance), copyOnSelect: v.on }],
-    readValue: (current) => ({ on: (current as Appearance).copyOnSelect === true }),
+    readValue: copyOnSelectValue,
     done: (v) =>
       v.on ? m.settingsAppearanceCopyOnSelectOn() : m.settingsAppearanceCopyOnSelectOff(),
   },

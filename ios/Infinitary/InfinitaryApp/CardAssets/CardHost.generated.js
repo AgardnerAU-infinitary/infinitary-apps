@@ -146274,6 +146274,7 @@ ${startersHtml()}`;
     "window-wash",
     "window-size",
     "crew-model-names",
+    "copy-on-select",
     "ambient-music",
     "notifications",
     "cost-limit",

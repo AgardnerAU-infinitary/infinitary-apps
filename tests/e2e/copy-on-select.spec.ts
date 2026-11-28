@@ -1,6 +1,16 @@
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { cardBody } from "./frames";
 import { launchApp } from "./launch";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { encodeInBrowser, WORKING_COPY_PICTURES } from "./pictureFixtures";
+import { promptInput } from "./prompt";
+import {
+  CARD_PICTURES_PROMPT_MARKER,
+  cardPictures,
+  PICTURE_CARD_TITLES,
+} from "./scenarios/cardPictures";
+import { clickInBody, pager, showCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
 const KEPT = "text the person copied before";
@@ -58,6 +68,83 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
       .first()
       .dblclick({ position: { x: 4, y: 8 } });
     await expect.poll(async () => (await clipboardText(app)).trim()).toBe("Copy");
+  } finally {
+    await launched.close();
+  }
+});
+
+const clipboardFormats = (app: ElectronApplication) =>
+  app.evaluate(({ clipboard }) => ({ text: clipboard.readText(), html: clipboard.readHTML() }));
+
+// INA-41's review: the surfaces the plan names, driven with the real pointer
+// on shipped fixtures, the copy compared with the copy key's, and the
+// negative cases asked only once the asynchronous copy would have settled.
+test("Copy on select copies a card's words and a draft's words as the copy key does, and a picture viewer's double-click copies nothing", async () => {
+  const launched = await launchApp({ withMockProvider: true, scenarios: [cardPictures] });
+  try {
+    const { app, page } = launched;
+    await encodeInBrowser(page, WORKING_COPY_PICTURES);
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_PICTURES_PROMPT_MARKER}`);
+    await input.press("Enter");
+    await expect(pager(page, 4)).toBeVisible({ timeout: 30_000 });
+
+    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
+    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    const copy = page.getByRole("switch", {
+      name: m.settingsAppearanceCopyOnSelect(),
+      exact: true,
+    });
+    await pressKey(copy, "Space");
+    await expect(copy).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(copy).toHaveCount(0);
+
+    // A shipped card's rich text, in its sandboxed frame.
+    const title = PICTURE_CARD_TITLES.wide;
+    await showCard(page, title);
+    const words = cardBody(page, title).locator("p");
+    const box = await words.boundingBox();
+    if (!box) throw new Error("The card's words are not on screen");
+    await keepClipboard(app);
+    await page.mouse.move(box.x + 1, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+    const byRelease = await clipboardFormats(app);
+    expect(byRelease.text.trim()).toContain("The meter row now reads");
+    await keepClipboard(app);
+    await page.keyboard.press("ControlOrMeta+C");
+    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+    expect(await clipboardFormats(app)).toEqual(byRelease);
+
+    // A draft field: a double-click copies the word, and pasting over it puts the same word back.
+    await input.fill("alpha bravo charlie");
+    await keepClipboard(app);
+    await input.dblclick({ position: { x: 6, y: 10 } });
+    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+
+    // A double-click on the viewer's picture selects no words: nothing is copied and no copy handler runs.
+    await showCard(page, title);
+    await clickInBody(cardBody(page, title).locator("img").first());
+    const shown = page.locator("[data-picture-image]");
+    await expect(shown).toBeVisible();
+    await page.evaluate(() => {
+      (window as unknown as { copyHandlerRuns: number }).copyHandlerRuns = 0;
+      document.addEventListener("copy", () => {
+        (window as unknown as { copyHandlerRuns: number }).copyHandlerRuns += 1;
+      });
+    });
+    await keepClipboard(app);
+    await shown.dblclick();
+    // Long enough for the asynchronous copy of the other cases to have landed.
+    await page.waitForTimeout(1_000);
+    expect(await clipboardText(app)).toBe(KEPT);
+    expect(
+      await page.evaluate(() => (window as unknown as { copyHandlerRuns: number }).copyHandlerRuns),
+    ).toBe(0);
   } finally {
     await launched.close();
   }

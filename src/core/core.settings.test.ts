@@ -171,6 +171,7 @@ describe("the core, driven with no Electron in the process", () => {
         washStrength: 30,
         size: 110,
         showCrewModelNames: false,
+        copyOnSelect: true,
       },
     ]);
     await core.dispatch("inf:settings:notifications:set", [false]);
@@ -184,6 +185,7 @@ describe("the core, driven with no Electron in the process", () => {
       "window-wash": { strength: 30 },
       "window-size": { size: 110 },
       "crew-model-names": { visible: false },
+      "copy-on-select": { on: true },
       "ambient-music": { on: true, paused: false, style: "quiet-cove", volume: 25 },
       notifications: { enabled: false },
       "cost-limit": { limit: { usd: 75 } },
