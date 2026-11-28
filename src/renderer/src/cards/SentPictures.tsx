@@ -27,21 +27,84 @@ export type SentPicturesFrom = { round: string } | { cardId: string; line: numbe
  * once it settles: the bytes live only in the views drawing them, and a line
  * drawn again asks again, so a copy that has since gone shows its tile.
  */
-const reads = new Map<string, Promise<SentPictureBytes | null>>();
+type Job = {
+  urgent: boolean;
+  alives: Set<() => boolean>;
+  start: () => void;
+};
+const reads = new Map<string, { promise: Promise<SentPictureBytes | null>; job: Job }>();
 
-function readPicture(from: SentPicturesFrom, n: number): Promise<SentPictureBytes | null> {
-  const read: SentPictureRead = { ...from, n };
-  const key = JSON.stringify(read);
-  let pending = reads.get(key);
-  if (!pending) {
-    pending = window.infinitary.conversation.picture(read).catch(() => null);
-    reads.set(key, pending);
-    void pending.then(() => {
-      if (reads.get(key) === pending) reads.delete(key);
-    });
+/**
+ * Full-size reads outstanding across every row. Each answer crosses the paired
+ * link as one base64 message, so a burst of nearby rows could pass the home's
+ * message limit; two at a time keeps it under, and a pressed copy goes first.
+ */
+const MAX_READS = 2;
+let running = 0;
+const queue: Job[] = [];
+
+function pump(): void {
+  while (running < MAX_READS && queue.length > 0) {
+    const at = queue.findIndex((job) => job.urgent);
+    const [job] = queue.splice(Math.max(at, 0), 1);
+    running++;
+    job?.start();
   }
-  return pending;
 }
+
+const key = (from: SentPicturesFrom, n: number) => JSON.stringify({ ...from, n });
+
+/** Rejects when the read failed or no view wanted it any more by its turn. */
+function readPicture(
+  from: SentPicturesFrom,
+  n: number,
+  alive: () => boolean,
+): Promise<SentPictureBytes | null> {
+  const read: SentPictureRead = { ...from, n };
+  const id = key(from, n);
+  const existing = reads.get(id);
+  if (existing) {
+    existing.job.alives.add(alive);
+    return existing.promise;
+  }
+  const job: Job = { urgent: false, alives: new Set([alive]), start: () => {} };
+  const promise = new Promise<SentPictureBytes | null>((resolve, reject) => {
+    job.start = () => {
+      const settle = () => {
+        running--;
+        reads.delete(id);
+        pump();
+      };
+      if (![...job.alives].some((wanted) => wanted())) {
+        settle();
+        reject(new Error("no view wants this picture now"));
+        return;
+      }
+      window.infinitary.conversation.picture(read).then(
+        (bytes) => {
+          settle();
+          resolve(bytes);
+        },
+        (error) => {
+          settle();
+          reject(error);
+        },
+      );
+    };
+    queue.push(job);
+    pump();
+  });
+  reads.set(id, { promise, job });
+  return promise;
+}
+
+/** A pressed copy reads before the others waiting. */
+function promoteRead(from: SentPicturesFrom, n: number): void {
+  const entry = reads.get(key(from, n));
+  if (entry && queue.includes(entry.job)) entry.job.urgent = true;
+}
+
+const RETRY_MS = [1_000, 2_000, 4_000, 8_000];
 
 type Copy = { picture: SentPicture; src: string | null | undefined };
 
@@ -88,17 +151,36 @@ function useCopies(
     }
     let live = true;
     setSources(gone());
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    // Only an answer of null says a copy is gone; a read that failed (a link
+    // that dropped) is asked again, slower each time.
+    const load = (n: number, attempt: number) => {
+      readPicture(from, n, () => live).then(
+        (bytes) => {
+          if (!live) return;
+          const src = bytes ? `data:${bytes.mimeType};base64,${bytes.data}` : null;
+          if (src === null) missing.current.add(n);
+          setSources((now) => ({ ...now, [n]: src }));
+        },
+        () => {
+          if (!live) return;
+          const timer = setTimeout(
+            () => {
+              timers.delete(timer);
+              load(n, attempt + 1);
+            },
+            RETRY_MS[Math.min(attempt, RETRY_MS.length - 1)],
+          );
+          timers.add(timer);
+        },
+      );
+    };
     for (const picture of pictures) {
-      if (missing.current.has(picture.n)) continue;
-      void readPicture(from, picture.n).then((bytes) => {
-        if (!live) return;
-        const src = bytes ? `data:${bytes.mimeType};base64,${bytes.data}` : null;
-        if (src === null) missing.current.add(picture.n);
-        setSources((now) => ({ ...now, [picture.n]: src }));
-      });
+      if (!missing.current.has(picture.n)) load(picture.n, 0);
     }
     return () => {
       live = false;
+      for (const timer of timers) clearTimeout(timer);
     };
   }, [fromKey, pictures.length, near]);
   return pictures.map((picture) => ({ picture, src: sources[picture.n] }));
@@ -142,6 +224,7 @@ export function SentPictures({
       }
     }
     // A focused button whose copy proved missing is gone: keep focus in the row.
+    // Only when the removed button held focus: focus leaving the row clears lastFocus.
     const lost = copies.find((c) => c.src === null && c.picture.n === lastFocus.current);
     if (lost && (document.activeElement === document.body || !document.activeElement)) {
       lastFocus.current = null;
@@ -179,7 +262,10 @@ export function SentPictures({
       }}
       onBlur={(event) => {
         const to = event.relatedTarget as Node | null;
-        if (!to || !event.currentTarget.contains(to)) setFocused(false);
+        if (!to || !event.currentTarget.contains(to)) {
+          setFocused(false);
+          lastFocus.current = null;
+        }
       }}
     >
       {copies.map((copy) => {
@@ -196,6 +282,7 @@ export function SentPictures({
                 opener.current = event.currentTarget;
                 setFocused(true);
                 setWanted(copy.picture.n);
+                promoteRead(from, copy.picture.n);
               }}
             />
           );
@@ -219,6 +306,8 @@ export function SentPictures({
             aria-label={m.cardThreadOpenPicture({ name: copy.picture.name })}
             onClick={(event) => {
               opener.current = event.currentTarget;
+              // This press is the latest: a loading copy pressed before it must not reopen later.
+              setWanted(null);
               setOpen(copy.picture.n);
             }}
           >

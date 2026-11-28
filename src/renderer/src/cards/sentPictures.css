@@ -47,3 +47,9 @@
 .inf-sent-slot {
   cursor: progress;
 }
+
+/* Focus handed to the row when its last focused copy proved missing. */
+.inf-sent-pictures:focus-visible {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-s);
+}

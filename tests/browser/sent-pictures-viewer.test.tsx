@@ -76,19 +76,36 @@ test("a copy that loads after another was opened joins the viewer and leaves it 
  * loading copy, the focused viewer thumbnail and the release on blur are each
  * the keyboard's doing.
  */
-function mountRow(pictures: number) {
+let nearRow = false;
+
+function mountRow(pictures: number, answer?: (n: number, call: number) => Promise<SentPictureBytes | null> | null) {
   vi.stubGlobal(
     "IntersectionObserver",
     class {
-      observe() {}
+      constructor(private report: (entries: Array<{ isIntersecting: boolean }>) => void) {}
+      observe() {
+        if (nearRow) this.report([{ isIntersecting: true }]);
+      }
       disconnect() {}
       unobserve() {}
     },
   );
   const waiting = new Map<number, (picture: SentPictureBytes | null) => void>();
+  const calls = new Map<number, number>();
+  // Reads asked again after a release are never answered by the test body; the
+  // shared read limit would otherwise carry their slot into the next test.
+  const every: Array<(picture: null) => void> = [];
   const bridge = fakeBridge({
-    "inf:conversation:picture": (read: { n: number }) =>
-      new Promise<SentPictureBytes | null>((resolve) => waiting.set(read.n, resolve)),
+    "inf:conversation:picture": (read: { n: number }) => {
+      const call = (calls.get(read.n) ?? 0) + 1;
+      calls.set(read.n, call);
+      const answered = answer?.(read.n, call);
+      if (answered) return answered;
+      return new Promise<SentPictureBytes | null>((resolve) => {
+        waiting.set(read.n, resolve);
+        every.push(resolve);
+      });
+    },
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
   const mount = document.createElement("div");
@@ -113,6 +130,7 @@ function mountRow(pictures: number) {
   );
   mount.querySelector<HTMLElement>("#before")?.focus();
   const done = () => {
+    for (const resolve of every) resolve(null);
     root.unmount();
     mount.remove();
     vi.unstubAllGlobals();
@@ -127,12 +145,14 @@ test("Tab reads a far-off row, Enter on a loading copy opens it, a late copy kee
     expect(waiting.size).toBe(0);
     await userEvent.tab();
     expect((document.activeElement as HTMLElement).dataset.sentPending).toBe("1");
-    await expect.poll(() => waiting.size).toBe(3);
+    // Two full-size reads at a time, whatever the number of rows.
+    await expect.poll(() => waiting.size).toBe(2);
     await userEvent.tab();
     await userEvent.tab();
     expect((document.activeElement as HTMLElement).dataset.sentPending).toBe("3");
     await userEvent.keyboard("{Enter}");
     waiting.get(2)?.(bytes());
+    await expect.poll(() => waiting.has(3)).toBe(true);
     await expect.poll(() => mount.querySelector('[data-sent-picture="2"]')).not.toBeNull();
     expect(document.querySelector("[data-picture-viewer]")).toBeNull();
     waiting.get(3)?.(bytes());
@@ -177,6 +197,76 @@ test("a focused copy found missing hands focus on, and the missing tile stays ou
     await expect.poll(() => mount.querySelectorAll("[data-sent-pending]").length).toBe(1);
     expect(mount.querySelector('[data-sent-picture-gone="1"]')).not.toBeNull();
     expect(mount.querySelector('[data-sent-pending="1"]')).toBeNull();
+  } finally {
+    done();
+  }
+});
+
+test("a press on a loading copy is replaced by a later press on a loaded one, so closing it stays closed", async () => {
+  const { mount, waiting, done } = mountRow(2);
+  try {
+    await userEvent.tab();
+    await expect.poll(() => waiting.size).toBe(2);
+    await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    waiting.get(2)?.(bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="2"]')).not.toBeNull();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+    waiting.get(1)?.(bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+  } finally {
+    done();
+  }
+});
+
+test("a copy found missing after the reader left the row takes no focus back", async () => {
+  nearRow = true;
+  const { mount, waiting, done } = mountRow(1);
+  try {
+    await expect.poll(() => waiting.size).toBe(1);
+    (mount.querySelector("[data-sent-pending]") as HTMLElement).focus();
+    (document.activeElement as HTMLElement).blur();
+    waiting.get(1)?.(null);
+    await expect.poll(() => mount.querySelector('[data-sent-picture-gone="1"]')).not.toBeNull();
+    expect(document.activeElement).toBe(document.body);
+  } finally {
+    nearRow = false;
+    done();
+  }
+});
+
+test("the last focused copy found missing leaves focus on the row, which has a ring", async () => {
+  const { mount, waiting, done } = mountRow(1);
+  try {
+    await userEvent.tab();
+    await expect.poll(() => waiting.size).toBe(1);
+    waiting.get(1)?.(null);
+    await expect.poll(() => mount.querySelector('[data-sent-picture-gone="1"]')).not.toBeNull();
+    expect(document.activeElement).toBe(mount.querySelector("[data-sent-pictures]"));
+  } finally {
+    done();
+  }
+});
+
+test("a read that fails is asked again and shows the copy, never the missing tile", async () => {
+  const { mount, done } = mountRow(1, (_n, call) =>
+    call === 1
+      ? Promise.reject(new Error("the link dropped"))
+      : Promise.resolve({ mimeType: "image/png", data: PNG }),
+  );
+  try {
+    await userEvent.tab();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(mount.querySelector("[data-sent-picture-gone]")).toBeNull();
+    expect(mount.querySelector('[data-sent-pending="1"]')).not.toBeNull();
+    await expect
+      .poll(() => mount.querySelector('[data-sent-picture="1"]'), { timeout: 5_000 })
+      .not.toBeNull();
   } finally {
     done();
   }
