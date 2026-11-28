@@ -3256,6 +3256,8 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCardWide`() -> String { PhoneWords.format("settingsAppearanceCardWide", []) }
     public static func `settingsAppearanceCopyOnSelect`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelect", []) }
     public static func `settingsAppearanceCopyOnSelectDescription`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelectDescription", []) }
+    public static func `settingsAppearanceCopyOnSelectOff`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelectOff", []) }
+    public static func `settingsAppearanceCopyOnSelectOn`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelectOn", []) }
     public static func `settingsAppearanceCrewGroupedByComputer`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByComputer", []) }
     public static func `settingsAppearanceCrewGroupedByProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByProject", []) }
     public static func `settingsAppearanceCrewGrouping`() -> String { PhoneWords.format("settingsAppearanceCrewGrouping", []) }
@@ -8488,6 +8490,8 @@ extension PhoneWords {
         "settingsAppearanceCardWide": [],
         "settingsAppearanceCopyOnSelect": [],
         "settingsAppearanceCopyOnSelectDescription": [],
+        "settingsAppearanceCopyOnSelectOff": [],
+        "settingsAppearanceCopyOnSelectOn": [],
         "settingsAppearanceCrewGroupedByComputer": [],
         "settingsAppearanceCrewGroupedByProject": [],
         "settingsAppearanceCrewGrouping": [],

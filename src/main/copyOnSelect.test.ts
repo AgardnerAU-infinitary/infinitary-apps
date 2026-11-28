@@ -1,45 +1,50 @@
 import { describe, expect, it } from "vitest";
 import { releaseSelects } from "./copyOnSelect";
 
-// The captain's ask for Copy on select (INA-32's plan): a release copies when
-// words were selected by a drag or a double or triple click, and never for a
-// bare click or a drag that left the earlier selection as it was.
-describe("a pointer release", () => {
-  const press = { x: 100, y: 40, clicks: 1, before: "" };
+// Intent: INA-41's review of the Copy on select hook (selection made anew, identical words, stale selection).
+const at = { x: 100, y: 100 };
+const far = { x: 220, y: 104 };
+const words = (changes: number, text = "selected words") => ({ changes, words: text });
 
-  it("copies the words a drag selected", () => {
-    expect(releaseSelects(press, { x: 260, y: 42 }, "Frame words inside the card body")).toBe(true);
+describe("releaseSelects", () => {
+  it("copies a drag that made a selection", () => {
+    expect(releaseSelects({ ...at, clicks: 1 }, far, words(3), words(4))).toBe(true);
   });
 
-  it("copies the word a double-click selected, with no movement", () => {
-    expect(releaseSelects({ ...press, clicks: 2 }, { x: 100, y: 40 }, "INA-32")).toBe(true);
-  });
-
-  it("copies the paragraph a triple-click selected", () => {
-    expect(releaseSelects({ ...press, clicks: 3 }, { x: 101, y: 40 }, "A whole paragraph.")).toBe(
+  it("copies when the new selection has the same words as the one before the press", () => {
+    expect(releaseSelects({ ...at, clicks: 1 }, far, words(3, "same"), words(4, "same"))).toBe(
       true,
     );
   });
 
-  it("leaves a click with nothing selected alone", () => {
-    expect(releaseSelects(press, { x: 100, y: 40 }, "")).toBe(false);
+  it("copies nothing when a focus move left an old selection and no new one was made", () => {
+    expect(releaseSelects({ ...at, clicks: 1 }, far, words(3), words(3))).toBe(false);
   });
 
-  it("leaves a click that moved a pixel or two alone", () => {
-    expect(releaseSelects({ ...press, before: "kept" }, { x: 102, y: 41 }, "kept")).toBe(false);
+  it("copies a double-click and a triple-click that selected", () => {
+    expect(releaseSelects({ ...at, clicks: 2 }, at, words(3, "Copy"), words(4, "Copy"))).toBe(true);
+    expect(releaseSelects({ ...at, clicks: 3 }, at, words(4), words(5))).toBe(true);
   });
 
-  it("leaves a drag that moved a panel while earlier words stay selected", () => {
-    expect(
-      releaseSelects({ ...press, before: "earlier words" }, { x: 300, y: 90 }, "earlier words"),
-    ).toBe(false);
+  it("copies nothing for a double-click that selected nothing new", () => {
+    expect(releaseSelects({ ...at, clicks: 2 }, at, words(3), words(3))).toBe(false);
   });
 
-  it("leaves a double-click on blank space alone, where only a line break is selected", () => {
-    expect(releaseSelects({ ...press, clicks: 2 }, { x: 100, y: 40 }, "\n")).toBe(false);
+  it("copies nothing for a click that selected no words", () => {
+    expect(releaseSelects({ ...at, clicks: 1 }, at, words(3), words(4, ""))).toBe(false);
   });
 
-  it("leaves a double-click on a picture alone, with no words selected", () => {
-    expect(releaseSelects({ ...press, clicks: 2 }, { x: 100, y: 40 }, "")).toBe(false);
+  it("copies nothing for a movement shorter than a drag", () => {
+    expect(releaseSelects({ ...at, clicks: 1 }, { x: 102, y: 101 }, words(3), words(4))).toBe(
+      false,
+    );
+  });
+
+  it("copies nothing for blank space", () => {
+    expect(releaseSelects({ ...at, clicks: 2 }, at, words(3), words(4, "\n"))).toBe(false);
+  });
+
+  it("copies nothing from a frame that was not read at the press", () => {
+    expect(releaseSelects({ ...at, clicks: 1 }, far, undefined, words(1))).toBe(false);
   });
 });

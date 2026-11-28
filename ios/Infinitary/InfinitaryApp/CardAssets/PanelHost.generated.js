@@ -6494,7 +6494,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "window-size": true,
     "crew-model-names": true,
     "crew-grouping": true,
-    "copy-on-select": true,
+    "copy-on-select": [
+      "window",
+      "Decides whether a window copies what the pointer selects, so a panel reads it but never switches it on"
+    ],
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,
@@ -68574,6 +68577,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Words you select with the pointer go straight to the clipboard, so you need not copy them with the keyboard.`;
   }
+  function settingsAppearanceCopyOnSelectOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم إيقاف النسخ عند التحديد`;
+      case "de":
+        return `Beim Auswählen kopieren ausgeschaltet`;
+      case "es":
+        return `Copiar al seleccionar desactivado`;
+      case "fr":
+        return `Copier à la sélection désactivé`;
+      case "ja":
+        return `選択時にコピーをオフにしました`;
+      case "ko":
+        return `선택하면 바로 복사를 껐어요`;
+      case "pt-BR":
+        return `Copiar ao selecionar desativado`;
+      case "zh-Hans":
+        return `已关闭选中即复制`;
+      case "zh-Hant":
+        return `已關閉選取即複製`;
+      case "en-XA":
+        return `[Çöþý öñ šéļéçţ ţûŕñéð öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy on select turned off‬`;
+    }
+    return `Copy on select turned off`;
+  }
+  function settingsAppearanceCopyOnSelectOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم تشغيل النسخ عند التحديد`;
+      case "de":
+        return `Beim Auswählen kopieren eingeschaltet`;
+      case "es":
+        return `Copiar al seleccionar activado`;
+      case "fr":
+        return `Copier à la sélection activé`;
+      case "ja":
+        return `選択時にコピーをオンにしました`;
+      case "ko":
+        return `선택하면 바로 복사를 켰어요`;
+      case "pt-BR":
+        return `Copiar ao selecionar ativado`;
+      case "zh-Hans":
+        return `已开启选中即复制`;
+      case "zh-Hant":
+        return `已開啟選取即複製`;
+      case "en-XA":
+        return `[Çöþý öñ šéļéçţ ţûŕñéð öñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy on select turned on‬`;
+    }
+    return `Copy on select turned on`;
+  }
   function settingsAppearanceCrewGroupedByComputer() {
     switch (currentLanguage()) {
       case "ar":
@@ -127593,6 +127650,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCardWide,
     settingsAppearanceCopyOnSelect,
     settingsAppearanceCopyOnSelectDescription,
+    settingsAppearanceCopyOnSelectOff,
+    settingsAppearanceCopyOnSelectOn,
     settingsAppearanceCrewGroupedByComputer,
     settingsAppearanceCrewGroupedByProject,
     settingsAppearanceCrewGrouping,
@@ -131631,6 +131690,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCardWide": [],
     "settingsAppearanceCopyOnSelect": [],
     "settingsAppearanceCopyOnSelectDescription": [],
+    "settingsAppearanceCopyOnSelectOff": [],
+    "settingsAppearanceCopyOnSelectOn": [],
     "settingsAppearanceCrewGroupedByComputer": [],
     "settingsAppearanceCrewGroupedByProject": [],
     "settingsAppearanceCrewGrouping": [],

@@ -119,7 +119,10 @@ export const PANEL_CHANGES = {
   "window-size": true,
   "crew-model-names": true,
   "crew-grouping": true,
-  "copy-on-select": true,
+  "copy-on-select": [
+    "window",
+    "Decides whether a window copies what the pointer selects, so a panel reads it but never switches it on",
+  ],
   "ambient-music": true,
   // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
   "ambient-own-style": true,

@@ -3105,6 +3105,8 @@
 "settingsAppearanceCardWide" = "Breit";
 "settingsAppearanceCopyOnSelect" = "Beim Auswählen kopieren";
 "settingsAppearanceCopyOnSelectDescription" = "Wörter, die du mit dem Zeiger auswählst, landen sofort in der Zwischenablage, du musst sie also nicht per Tastatur kopieren.";
+"settingsAppearanceCopyOnSelectOff" = "Beim Auswählen kopieren ausgeschaltet";
+"settingsAppearanceCopyOnSelectOn" = "Beim Auswählen kopieren eingeschaltet";
 "settingsAppearanceCrewGroupedByComputer" = "Crew-Animation nach Computer gruppiert";
 "settingsAppearanceCrewGroupedByProject" = "Crew-Animation nach Projekt gruppiert";
 "settingsAppearanceCrewGrouping" = "Crew-Animation nach Projekt gruppieren";
