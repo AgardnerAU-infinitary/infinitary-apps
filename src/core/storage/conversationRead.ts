@@ -15,7 +15,7 @@ import { z } from "zod";
 import { parseDeliveryFacts } from "../orchestrator/answerDelivery";
 import { askReceipt, replyOf } from "./askStore";
 import type { AppDatabase } from "./db";
-import { sentPicturesOf } from "./sentPictureRefs";
+import { carriedPicturesOf, sentPicturesOf } from "./sentPictureRefs";
 import { prepared } from "./statements";
 
 /**
@@ -223,7 +223,16 @@ function roundOf(
     };
   }
   const label = labelOf(item.row.payload_json);
-  return label === undefined ? undefined : { id, at, kind: "choice", card, label };
+  return label === undefined
+    ? undefined
+    : {
+        id,
+        at,
+        kind: "choice",
+        card,
+        label,
+        ...picturesOf(carriedPicturesOf(item.row.payload_json)),
+      };
 }
 
 /**

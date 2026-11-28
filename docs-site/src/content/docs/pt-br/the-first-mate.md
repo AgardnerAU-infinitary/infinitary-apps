@@ -1,5 +1,5 @@
 ---
-source: 1cfc8b1c01326a70
+source: 8d964a1dc5ee915c
 title: O imediato
 description: Quem é o seu imediato, o que ele faz e o que não faz, como falar com ele e como escolher o modelo com que ele responde.
 ---
@@ -54,6 +54,8 @@ Toque e segure a mensagem para **Reverter sua última mensagem** ou **Editar sua
 
 Arraste arquivos para a caixa de mensagem ou pressione **Adicionar arquivos**.
 Imagens e arquivos de texto vão com a sua mensagem, até quatro de cada.
+Uma imagem que você enviou aparece como uma cópia pequena abaixo da sua mensagem na conversa.
+Clique nela para vê-la de novo.
 Para outros tipos de arquivo, como um PDF, a caixa adiciona como texto o local do arquivo no seu computador, para que um tripulante possa abri-lo ali.
 
 ### Falar em vez de digitar {#talk-instead-of-typing}

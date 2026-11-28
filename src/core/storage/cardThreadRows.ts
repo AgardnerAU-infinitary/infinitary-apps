@@ -81,12 +81,22 @@ export function messageOf(row: MessageRow): CardMessage {
     }
   }
   if (row.who !== "captain") return message;
-  const settled = withAnswers(row, message);
   const pictures = sentPicturesOf(row.pictures_json ?? row.ask_images_json);
-  const at = pictures.length ? attachedLineAt(settled.text) : undefined;
-  return pictures.length && at !== undefined
-    ? { ...settled, pictures: pictures.map((p) => p.shown), picturesLineAt: at }
-    : settled;
+  if (pictures.length === 0) return withAnswers(row, message);
+  // The app's picture line comes off first, so the settings that sit before
+  // it are read apart as ever, then the line goes back after the words.
+  const at = attachedLineAt(row.text);
+  const shown = pictures.map((p) => p.shown);
+  if (at === undefined) return { ...withAnswers(row, message), pictures: shown };
+  const marker = row.text.slice(at).replace(/^\n/, "");
+  const head = row.text.slice(0, at);
+  const settled = withAnswers({ ...row, text: head }, { ...message, text: head });
+  return {
+    ...settled,
+    text: settled.text ? `${settled.text}\n${marker}` : marker,
+    pictures: shown,
+    picturesLineAt: settled.text.length,
+  };
 }
 
 /** The line with the settings its card sent beside the words, when the record names them. */

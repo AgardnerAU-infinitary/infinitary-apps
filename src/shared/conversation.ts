@@ -67,6 +67,8 @@ export const conversationRoundSchema = z.discriminatedUnion("kind", [
     card: conversationCardSchema,
     /** The button's words. */
     label: z.string(),
+    /** The pictures that waited in the card's field and went with the press. */
+    pictures: sentPicturesSchema.optional(),
   }),
   // A line the captain typed under a card.
   z.object({

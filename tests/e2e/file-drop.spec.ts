@@ -219,7 +219,17 @@ test("a drop on a card's reply goes to that reply alone, while the main draft st
 // Intent: the captain asked to open a picture he sent in the chat again (INA-18 part 1).
 test("a picture sent in a card's reply shows as a copy in its thread, which opens by keys and gives focus back", async () => {
   const { page } = launched;
+  // This journey owns its card: a fresh one from the first mate, with an empty reply.
+  await closeOpenCards(page);
+  const main = promptInput(page);
+  await main.fill(FM_THREAD_PROMPT_MARKER);
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
   const reply = cardReply(page);
+  // The reply's drafts are kept by card, so clear what an earlier journey left in it.
+  for (const chip of await reply.row.locator("[data-voice-input-paste]").all())
+    await chip.getByRole("button", { name: /^Remove/ }).click();
+  await expect(reply.row.locator("[data-voice-input-paste]")).toHaveCount(0);
   await reply.field.fill("is this the right one?");
   await dropFiles(page, reply.row, [put("sent-again.png", PNG)]);
   await expect(reply.pictures).toHaveCount(1);

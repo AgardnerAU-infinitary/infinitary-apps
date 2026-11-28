@@ -260,7 +260,12 @@ function RoundView({
     return (
       <>
         <CardTile card={round.card} onOpen={onOpen} />
-        <You words={m.shellConversationChose({ label: round.label })} />
+        <You
+          words={m.shellConversationChose({ label: round.label })}
+          sent={
+            round.pictures ? { from: { round: round.id }, pictures: round.pictures } : undefined
+          }
+        />
       </>
     );
   }

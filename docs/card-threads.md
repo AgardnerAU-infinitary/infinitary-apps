@@ -357,7 +357,9 @@ The core names them in three places, one per way a line is saved:
 
 A thread line carries `pictures` (each picture's number, name, type and size, never its path) and `picturesLineAt`, where the app's `[attached ...]` line starts in `text`; a window that draws the copies leaves the text from there out, and one that cannot keeps the words.
 The window never parses the line itself.
-A line saved before this change has no references and reads as it did.
+A line under a crewmate's card saved before this change has no references and reads as it did.
+A line under the first mate's own card keeps its message's references from before, so it draws its copies too.
+A line whose copy has since gone keeps its reference and shows the quiet tile.
 
 A copy's bytes come from `inf:conversation:picture`, named by the card and line or by the conversation round and the picture's number.
 The core reads the copy through `loadImages`, which checks its size, digest and type, and answers null for an unknown line or number, a missing copy or a changed one; the window shows a quiet tile, "This picture is no longer kept", which is no Tab stop.
@@ -365,7 +367,12 @@ The window reads a picture when its line first draws and keeps it by that name, 
 A press, or Enter or Space on the focused copy, opens the picture viewer at it, paging between that line's pictures; the viewer is named "Pictures from" the card's title, or "Pictures you sent" from the conversation, offers Copy picture and Save to Downloads, and takes no Point at.
 Esc closes it and focus returns to the copy.
 
-A home on this contract change (`sent-pictures`, `src/shared/contract-changes/sent-pictures.md`) sends the two fields; one that does not list it gets thread lines without them, so a strict older window decodes them as before.
+A view's own list of changes in its hello (`listsChange`, `cardCompatibility.ts`) is the gate: a home sends the two fields to a view that lists `sent-pictures` (`src/shared/contract-changes/sent-pictures.md`) and to iOS, and leaves them out for one that does not, so a strict older window decodes the lines as before.
+The picture's marker is the last line of the text, found by the app's own "[attached N picture(s): " words, so a file name holding "[attached " moves nothing; a reply of pictures alone with card settings joins the marker straight onto the last setting, and the pictures are still named.
+A button's press that carried pictures from the card's field names them on its conversation round (`carried.pictures` of the action record, read as round `o:`), and the round draws them under "You chose ...".
+The window keeps no picture after it is read: a line drawn again asks again, so a removed or changed copy shows its tile.
+The picture row keeps its height while its copies load, so a conversation or thread that has landed at its foot stays there.
+The viewer opens on the pictures loaded when it was pressed.
 
 ## Thread in Observe (phase 2)
 

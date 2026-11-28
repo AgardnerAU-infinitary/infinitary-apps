@@ -93,6 +93,8 @@ There, press **Point at** to mark a place on it.
 Each mark gets a number, and its note waits in the thread with a small copy of the picture.
 When you send, the author gets the picture with every mark drawn on it.
 A reply carries up to four pictures.
+A picture you send with a reply shows as a small copy under your words in the card's thread.
+Click it to see it larger again.
 
 ## Putting a card aside
 

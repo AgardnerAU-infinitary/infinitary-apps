@@ -9,6 +9,20 @@ import type { SentPicture } from "@shared/sentPictures";
  * alone in `card_messages.pictures_json`. An entry that is not a reference is
  * passed over, and a window is told about at most the first four.
  */
+/**
+ * The references a pressed button's record kept for what waited in the card's
+ * field (`choice-attachments.md`), as the same JSON list a message keeps.
+ */
+export function carriedPicturesOf(payloadJson: string): string | null {
+  try {
+    const pictures = (JSON.parse(payloadJson) as { carried?: { pictures?: unknown } } | null)
+      ?.carried?.pictures;
+    return Array.isArray(pictures) ? JSON.stringify(pictures) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function sentPicturesOf(json: string | null): { ref: AttachmentRef; shown: SentPicture }[] {
   if (!json) return [];
   let parsed: unknown;

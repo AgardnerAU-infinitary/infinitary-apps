@@ -1,5 +1,5 @@
 ---
-source: 86bf487dacd685ea
+source: 0a4b7d4828a38bdf
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -94,6 +94,8 @@ Ali, pressione **Apontar para** para marcar um lugar nela.
 Cada marca recebe um número, e a nota dela espera na conversa do cartão com uma cópia pequena da imagem.
 Quando você envia, o autor recebe a imagem com todas as marcas desenhadas nela.
 Uma resposta leva até quatro imagens.
+Uma imagem que você envia com uma resposta aparece como uma cópia pequena abaixo das suas palavras na conversa do cartão.
+Clique nela para vê-la maior de novo.
 
 ## Deixar um cartão de lado {#putting-a-card-aside}
 

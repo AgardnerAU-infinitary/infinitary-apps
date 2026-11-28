@@ -1,5 +1,5 @@
 ---
-source: 1cfc8b1c01326a70
+source: 8d964a1dc5ee915c
 title: Le second
 description: Qui est votre second, ce qu’il fait et ne fait pas, comment lui parler et comment choisir le modèle avec lequel il répond.
 ---
@@ -54,6 +54,8 @@ Maintenez le doigt sur le message pour **Annuler votre dernier message** ou **Mo
 
 Faites glisser des fichiers sur la zone de message, ou appuyez sur **Ajouter des fichiers**.
 Les images et les fichiers texte partent avec votre message, jusqu’à quatre de chaque.
+Une image que vous avez envoyée apparaît comme une petite copie sous votre message dans la conversation.
+Cliquez dessus pour la revoir.
 Pour les autres types de fichiers, comme un PDF, la zone ajoute l’emplacement du fichier sur votre ordinateur sous forme de texte, pour qu’un équipier puisse l’ouvrir là.
 
 ### Parler au lieu de taper {#talk-instead-of-typing}

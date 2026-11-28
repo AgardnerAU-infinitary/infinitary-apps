@@ -816,13 +816,14 @@ export function LiveMessageList({
       waiting={waiting}
       ended={card.ended && card.id ? <EndedLine card={{ ...card, id: card.id }} /> : undefined}
       endedAt={card.ended?.at}
+      title={card.title}
     />
   );
 }
 
 /** What a thread reads of its card; an ended card's line needs its id and offer too. */
 type ThreadCard = Pick<Card, "author" | "awaiting" | "taskId" | "sentBackAt"> &
-  Partial<Pick<Card, "id" | "ended" | "lifecycleId" | "offerId">>;
+  Partial<Pick<Card, "id" | "ended" | "lifecycleId" | "offerId" | "title">>;
 
 /**
  * An ended card's app line (INF-3071): who ended it, its reason and that
@@ -911,8 +912,11 @@ export function MessageList({
   waiting,
   ended,
   endedAt,
+  title,
 }: {
   messages: readonly CardMessage[];
+  /** The card's title, which names the picture viewer a sent picture opens in. */
+  title?: string | undefined;
   pending?: ReactNode;
   pendingCount?: number;
   working?: boolean;
@@ -1060,11 +1064,11 @@ export function MessageList({
         }}
       >
         {earlier.map((message) => (
-          <Message key={message.id} message={message} />
+          <Message key={message.id} message={message} title={title} />
         ))}
         {ended}
         {later.map((message) => (
-          <Message key={message.id} message={message} />
+          <Message key={message.id} message={message} title={title} />
         ))}
         {pending}
         {working ? (
@@ -1175,11 +1179,10 @@ function WorkingRow({ entrance, doing }: { entrance: boolean; doing?: string | u
  * task's key in them a link to that task, the card's own task's included
  * (FI3-1271).
  */
-function Message({ message }: { message: CardMessage }) {
+function Message({ message, title }: { message: CardMessage; title?: string | undefined }) {
   const reveal = useMessageEntrance(message.id, message.at);
   const who = WHO[message.who];
   const host = message.who === "host";
-  const cardTitle = useShellStore((s) => s.cards.find((card) => card.id === message.cardId)?.title);
   return (
     <div
       data-thread-message={message.who}
@@ -1255,7 +1258,7 @@ function Message({ message }: { message: CardMessage }) {
           <SentPictures
             from={{ cardId: message.cardId, line: message.id }}
             pictures={message.pictures}
-            title={cardTitle}
+            title={title}
           />
         ) : null}
         {message.notes?.map((note, at) => (

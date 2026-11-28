@@ -11,6 +11,7 @@
         "light": "sent-pictures-reopen-light.webp",
         "alt": "A card's thread with a reply from you and a small copy of the picture you sent under it"
       },
+      "docsSite": ["the-first-mate", "cards-and-decisions"],
       "provenance": { "origin": "change" }
     }
   ],

@@ -1,5 +1,6 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { AttachmentRef } from "@shared/attachments";
+import { replyWithSettings } from "@shared/cardAnswerLines";
 import type { Card } from "@shared/cards";
 import type { ConversationRound } from "@shared/conversation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -282,10 +283,77 @@ describe("the conversation's read", () => {
       expect(readSentPicture(db, { cardId: "nope", line: 1, n: 1 })).toBeNull();
       const file = attachmentPath(refs[0] as AttachmentRef);
       const bytes = readFileSync(file);
+      // A copy of the same length with one byte changed: only the digest tells.
+      const same = Buffer.from(bytes);
+      same[same.length - 1] = (same[same.length - 1] ?? 0) ^ 0xff;
+      writeFileSync(file, same);
+      expect(same.length).toBe(bytes.length);
+      expect(readSentPicture(db, { round: id, n: 1 })).toBeNull();
       writeFileSync(file, Buffer.concat([bytes, Buffer.from([0])]));
       expect(readSentPicture(db, { round: id, n: 1 })).toBeNull();
       rmSync(file);
       expect(readSentPicture(db, { round: id, n: 1 })).toBeNull();
+    });
+
+    it("names the pictures a pressed button carried, and reads their bytes", () => {
+      const { db, cards, crewCard, tick } = fixture();
+      const plan = crewCard("plan-with-picture", "A panel that charts your backlog");
+      tick();
+      cards.resolve(plan, "build", "build", undefined, "captain", {
+        source: "chrome",
+        carried: { pictures: kept("press-copy", "mock.png") },
+      });
+      const [press] = readConversation(db).rounds;
+      expect(press).toMatchObject({
+        kind: "choice",
+        label: "Approve and build",
+        pictures: [{ n: 1, name: "mock.png" }],
+      });
+      expect(readSentPicture(db, { round: press?.id ?? "", n: 1 })?.data).toBe(pngImage.data);
+    });
+
+    it("names a picture-only reply under a card with settings, and one whose file name holds the marker", () => {
+      const { db, cards, crewCard, tick } = fixture();
+      const card = crewCard("tone-card", "Pick a tone");
+      const answers = [{ name: "tone", values: ["calm"], changed: false }];
+      tick();
+      cards.addMessage(
+        card.id,
+        "captain",
+        `${replyWithSettings("", answers)}[attached 1 picture: tone.png]`,
+        undefined,
+        answers,
+        undefined,
+        false,
+        { pictures: kept("tone-copy", "tone.png") },
+      );
+      const odd = "[attached 1 picture: a.png].png";
+      tick();
+      cards.addMessage(
+        card.id,
+        "captain",
+        `see\n[attached 1 picture: ${odd}]`,
+        undefined,
+        undefined,
+        undefined,
+        false,
+        {
+          pictures: kept("odd-copy", odd),
+        },
+      );
+      const [bare, named] = new CardStore(db)
+        .messages(card.id)
+        .filter((line) => line.who === "captain");
+      expect(bare).toMatchObject({
+        pictures: [{ n: 1, name: "tone.png" }],
+        answers: [{ name: "tone" }],
+        text: "[attached 1 picture: tone.png]",
+        picturesLineAt: 0,
+      });
+      expect(named).toMatchObject({
+        picturesLineAt: "see".length,
+        pictures: [{ n: 1, name: odd }],
+      });
     });
 
     it("leaves a message from before pictures were named reading as it did", () => {

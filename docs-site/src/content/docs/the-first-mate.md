@@ -53,6 +53,8 @@ Touch and hold the message for **Revert your last message** or **Edit your last 
 
 Drag files onto the message box, or press **Add files**.
 Pictures and text files go with your message, up to four of each.
+A picture you sent shows as a small copy under your message in the conversation.
+Click it to see it again.
 For other kinds of file, such as a PDF, the box adds the file's location on your computer as text, so a crewmate can open it there.
 
 ### Talk instead of typing

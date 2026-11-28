@@ -1,5 +1,5 @@
 ---
-source: 86bf487dacd685ea
+source: 0a4b7d4828a38bdf
 title: Karten und Entscheidungen
 description: Wie dein erster Offizier und deine Crew dir Antworten und Entscheidungen als Karten bringen und wie du sie beantwortest.
 ---
@@ -94,6 +94,8 @@ Drück dort **Zeigen auf**, um eine Stelle im Bild zu markieren.
 Jede Markierung bekommt eine Nummer, und ihre Notiz wartet im Verlauf mit einer kleinen Kopie des Bildes.
 Wenn du sendest, bekommt der Verfasser das Bild mit allen eingezeichneten Markierungen.
 Eine Antwort trägt bis zu vier Bilder.
+Ein Bild, das du mit einer Antwort sendest, erscheint im Verlauf der Karte als kleine Kopie unter deinen Worten.
+Klicke darauf, um es noch einmal größer zu sehen.
 
 ## Eine Karte beiseitelegen {#putting-a-card-aside}
 

@@ -1,7 +1,7 @@
 import type { SentPictureBytes, SentPictureRead } from "@shared/sentPictures";
 import { AttachmentUnavailableError, loadImages } from "../attachments";
 import type { AppDatabase } from "./db";
-import { sentPicturesOf } from "./sentPictureRefs";
+import { carriedPicturesOf, sentPicturesOf } from "./sentPictureRefs";
 import { prepared } from "./statements";
 
 /**
@@ -24,8 +24,12 @@ const LINE = `SELECT m.pictures_json,
 // i18n-exempt: SQL, never shown to a person
 const LINE_OF_CARD = `${LINE} AND m.card_id = ?`;
 
+// i18n-exempt: SQL, never shown to a person
+const PRESS =
+  "SELECT payload_json FROM card_observations WHERE seq = ? AND kind = 'action' AND actor = 'captain'";
+
 /** A conversation round's id: its record's letter, then its row number padded to a fixed width. */
-const ROUND = /^([am]):(\d{19})$/;
+const ROUND = /^([amo]):(\d{19})$/;
 
 export function readSentPicture(db: AppDatabase, read: SentPictureRead): SentPictureBytes | null {
   const json = savedPictures(db, read);
@@ -51,6 +55,10 @@ function savedPictures(db: AppDatabase, read: SentPictureRead): string | null {
   if (round[1] === "a") {
     const ask = prepared(db, ASK).get(row) as { images_json: string | null } | undefined;
     return ask?.images_json ?? null;
+  }
+  if (round[1] === "o") {
+    const press = prepared(db, PRESS).get(row) as { payload_json: string } | undefined;
+    return press ? carriedPicturesOf(press.payload_json) : null;
   }
   const line = prepared(db, LINE).get(row) as LineRow | undefined;
   return line ? (line.pictures_json ?? line.ask_images_json) : null;

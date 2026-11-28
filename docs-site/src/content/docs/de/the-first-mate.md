@@ -1,5 +1,5 @@
 ---
-source: 1cfc8b1c01326a70
+source: 8d964a1dc5ee915c
 title: Der erste Offizier
 description: Wer dein erster Offizier ist, was er tut und was nicht, wie du mit ihm sprichst und wie du das Modell wählst, mit dem er antwortet.
 ---
@@ -54,6 +54,8 @@ Halte die Nachricht gedrückt für **Deine letzte Nachricht zurücknehmen** oder
 
 Zieh Dateien auf das Nachrichtenfeld oder drück auf **Dateien hinzufügen**.
 Bilder und Textdateien gehen mit deiner Nachricht mit, jeweils bis zu vier.
+Ein Bild, das du gesendet hast, erscheint in der Unterhaltung als kleine Kopie unter deiner Nachricht.
+Klicke darauf, um es noch einmal zu sehen.
 Bei anderen Dateiarten, etwa einem PDF, fügt das Feld den Speicherort der Datei auf deinem Computer als Text hinzu, damit ein Crewmitglied sie dort öffnen kann.
 
 ### Sprechen statt tippen {#talk-instead-of-typing}

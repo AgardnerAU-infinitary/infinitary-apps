@@ -1,5 +1,5 @@
 ---
-source: 86bf487dacd685ea
+source: 0a4b7d4828a38bdf
 title: Tarjetas y decisiones
 description: Cómo tu primer oficial y tu tripulación te traen respuestas y decisiones como tarjetas, y cómo responderlas.
 ---
@@ -94,6 +94,8 @@ Ahí, presiona **Señalar** para marcar un lugar en ella.
 Cada marca recibe un número, y su nota espera en el hilo con una copia pequeña de la imagen.
 Cuando envías, el autor recibe la imagen con todas las marcas dibujadas en ella.
 Una respuesta lleva hasta cuatro imágenes.
+Una imagen que envías con una respuesta aparece como una copia pequeña debajo de tus palabras en el hilo de la tarjeta.
+Haz clic en ella para verla de nuevo más grande.
 
 ## Apartar una tarjeta {#putting-a-card-aside}
 

@@ -18,6 +18,11 @@ import "./sentPictures.css";
 /** The line a picture was sent with: a conversation round, or a line under a card. */
 export type SentPicturesFrom = { round: string } | { cardId: string; line: number };
 
+/**
+ * Reads under way, so two views of one line share one. A read is forgotten
+ * once it settles: the bytes live only in the views drawing them, and a line
+ * drawn again asks again, so a copy that has since gone shows its tile.
+ */
 const reads = new Map<string, Promise<SentPictureBytes | null>>();
 
 function readPicture(from: SentPicturesFrom, n: number): Promise<SentPictureBytes | null> {
@@ -27,9 +32,8 @@ function readPicture(from: SentPicturesFrom, n: number): Promise<SentPictureByte
   if (!pending) {
     pending = window.infinitary.conversation.picture(read).catch(() => null);
     reads.set(key, pending);
-    // A failed read is asked again the next time the line draws.
-    void pending.then((bytes) => {
-      if (!bytes && reads.get(key) === pending) reads.delete(key);
+    void pending.then(() => {
+      if (reads.get(key) === pending) reads.delete(key);
     });
   }
   return pending;
@@ -69,7 +73,9 @@ export function SentPictures({
   title?: string | undefined;
 }) {
   const copies = useCopies(from, pictures);
-  const [open, setOpen] = useState<number | null>(null);
+  // The pictures the viewer was opened on, as they were then: a copy that
+  // finishes loading later never moves the viewer to another picture.
+  const [open, setOpen] = useState<{ pictures: ViewerPicture[]; index: number } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const { keys: saveKeys, "aria-keyshortcuts": saveShortcuts } =
     useCommandKeys("viewer.save-picture");
@@ -80,12 +86,8 @@ export function SentPictures({
   const kept = copies.filter(
     (copy): copy is Copy & { src: string } => typeof copy.src === "string",
   );
-  const viewable: ViewerPicture[] = kept.map((copy) => ({
-    src: copy.src,
-    alt: copy.picture.name,
-    width: 0,
-    height: 0,
-  }));
+  const viewable = (): ViewerPicture[] =>
+    kept.map((copy) => ({ src: copy.src, alt: copy.picture.name, width: 0, height: 0 }));
   const close = useCallback(() => {
     setOpen(null);
     opener.current?.focus();
@@ -114,19 +116,25 @@ export function SentPictures({
             aria-label={m.cardThreadOpenPicture({ name: copy.picture.name })}
             onClick={(event) => {
               opener.current = event.currentTarget;
-              setOpen(kept.findIndex((entry) => entry.picture.n === copy.picture.n));
+              setOpen({
+                pictures: viewable(),
+                index: Math.max(
+                  0,
+                  kept.findIndex((entry) => entry.picture.n === copy.picture.n),
+                ),
+              });
             }}
           >
             <img src={src} alt="" />
           </button>
         );
       })}
-      {open !== null && viewable.length > 0 && (
+      {open !== null && (
         <PictureViewer
           title={title ?? m.uiPictureViewerSent()}
           label={title === undefined ? m.uiPictureViewerSent() : undefined}
-          pictures={viewable}
-          index={Math.max(0, open)}
+          pictures={open.pictures}
+          index={open.index}
           menu={menu}
           onClose={close}
         />

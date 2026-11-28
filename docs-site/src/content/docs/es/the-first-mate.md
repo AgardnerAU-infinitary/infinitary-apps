@@ -1,5 +1,5 @@
 ---
-source: 1cfc8b1c01326a70
+source: 8d964a1dc5ee915c
 title: El primer oficial
 description: Quién es tu primer oficial, qué hace y qué no hace, cómo hablarle y cómo elegir el modelo con el que responde.
 ---
@@ -54,6 +54,8 @@ Mantén pulsado el mensaje para **Revertir tu último mensaje** o **Editar tu ú
 
 Arrastra archivos al cuadro de mensaje, o presiona **Agregar archivos**.
 Las imágenes y los archivos de texto van con tu mensaje, hasta cuatro de cada tipo.
+Una imagen que enviaste aparece como una copia pequeña debajo de tu mensaje en la conversación.
+Haz clic en ella para verla de nuevo.
 Para otros tipos de archivo, como un PDF, el cuadro agrega como texto la ubicación del archivo en tu computadora, para que un tripulante pueda abrirlo ahí.
 
 ### Hablar en lugar de escribir {#talk-instead-of-typing}
