@@ -53,6 +53,8 @@
   "settingsAppearanceCardWide": "ワイド",
   "settingsAppearanceCopyOnSelect": "選択時にコピー",
   "settingsAppearanceCopyOnSelectDescription": "ポインターで選択した語句はそのままクリップボードに入るので、キーボードでコピーする必要がありません。",
+  "settingsAppearanceCopyOnSelectOff": "選択時にコピーをオフにしました",
+  "settingsAppearanceCopyOnSelectOn": "選択時にコピーをオンにしました",
   "settingsAppearanceCrewGroupedByComputer": "乗組員のアニメーションをコンピューターごとにまとめました",
   "settingsAppearanceCrewGroupedByProject": "乗組員のアニメーションをプロジェクトごとにまとめました",
   "settingsAppearanceCrewGrouping": "乗組員のアニメーションをプロジェクトごとにまとめる",

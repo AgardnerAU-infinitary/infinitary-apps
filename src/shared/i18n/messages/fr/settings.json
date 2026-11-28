@@ -57,6 +57,8 @@
   "settingsAppearanceCardWide": "Large",
   "settingsAppearanceCopyOnSelect": "Copier à la sélection",
   "settingsAppearanceCopyOnSelectDescription": "Les mots que vous sélectionnez avec le pointeur vont directement dans le presse-papiers, sans avoir à les copier au clavier.",
+  "settingsAppearanceCopyOnSelectOff": "Copier à la sélection désactivé",
+  "settingsAppearanceCopyOnSelectOn": "Copier à la sélection activé",
   "settingsAppearanceCrewGroupedByComputer": "Animation de l’équipage groupée par ordinateur",
   "settingsAppearanceCrewGroupedByProject": "Animation de l’équipage groupée par projet",
   "settingsAppearanceCrewGrouping": "Grouper l’animation de l’équipage par projet",

@@ -135,10 +135,10 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     const was = await appearance();
     const on = await asked("copy-on-select", { on: true });
     expect(await appearance()).toEqual({ ...was, copyOnSelect: true });
-    expect(on.lines).toEqual(["copy on select on"]);
+    expect(on.lines).toEqual(["Copy on select turned on"]);
     const off = await asked("copy-on-select", { on: false });
     expect((await appearance()).copyOnSelect).not.toBe(true);
-    expect(off.lines).toEqual(["copy on select off"]);
+    expect(off.lines).toEqual(["Copy on select turned off"]);
   });
 
   // INF-6955's plan, the captain's "a real toggle setting to change the

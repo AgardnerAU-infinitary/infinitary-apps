@@ -55,6 +55,8 @@
   "settingsAppearanceCardWide": "Wide",
   "settingsAppearanceCopyOnSelect": "Copy on select",
   "settingsAppearanceCopyOnSelectDescription": "Words you select with the pointer go straight to the clipboard, so you need not copy them with the keyboard.",
+  "settingsAppearanceCopyOnSelectOff": "Copy on select turned off",
+  "settingsAppearanceCopyOnSelectOn": "Copy on select turned on",
   "settingsAppearanceCrewGroupedByComputer": "Crew animation grouped by computer",
   "settingsAppearanceCrewGroupedByProject": "Crew animation grouped by project",
   "settingsAppearanceCrewGrouping": "Group crew animation by project",

@@ -20,6 +20,11 @@ import type { PreferenceSource } from "../windowSize";
 /** No word yet from the first mate on its panels switch: none are drawn. */
 const PANELS_UNHEARD: PersonalPanels = { enabled: false, offReason: null };
 
+function withoutCopyOnSelect(appearance: Appearance): Appearance {
+  const { copyOnSelect: _, ...rest } = appearance;
+  return rest;
+}
+
 /**
  * This Mac's own look while it controls Firstmate on another Mac
  * (captain's pick on FI3-681, docs/view.md): size, theme, wash, crew model
@@ -33,6 +38,12 @@ const PANELS_UNHEARD: PersonalPanels = { enabled: false, offReason: null };
  */
 export class ViewLook implements PreferenceSource {
   private look: OwnLook | null;
+  /**
+   * Copy on select as this window's person last set it: held for this run
+   * only. It is never taken from the other Mac and never saved with the
+   * look, whose strict shape an older build rejects whole.
+   */
+  private copyOnSelect = false;
   /** The first mate's panels switch as last heard; off until it is. */
   private panels: PersonalPanels = PANELS_UNHEARD;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
@@ -52,13 +63,20 @@ export class ViewLook implements PreferenceSource {
   /** Starts from the other Mac's look, once, with this Mac's keys on a new profile's preset. */
   seed(from: OwnLook): void {
     if (this.look) return;
-    this.save({ ...from, keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET) });
+    this.save({
+      ...from,
+      appearance: withoutCopyOnSelect(from.appearance),
+      keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET),
+    });
   }
 
   get(): ShellPreferences {
     return {
       // A look kept or followed from before the pause retired reads off (docs/ambient-music.md).
-      appearance: foldAmbientPause(this.look?.appearance ?? DEFAULT_APPEARANCE),
+      appearance: {
+        ...foldAmbientPause(this.look?.appearance ?? DEFAULT_APPEARANCE),
+        ...(this.copyOnSelect ? { copyOnSelect: true } : {}),
+      },
       layout: this.look?.layout ?? DEFAULT_LAYOUT,
       panels: this.panels,
     };
@@ -87,7 +105,7 @@ export class ViewLook implements PreferenceSource {
     this.panels = theirs.panels;
     const keyboard = keys ?? this.look?.keyboard;
     this.save({
-      appearance: theirs.appearance,
+      appearance: withoutCopyOnSelect(theirs.appearance),
       layout: theirs.layout,
       ...(keyboard === undefined ? {} : { keyboard }),
     });
@@ -102,7 +120,8 @@ export class ViewLook implements PreferenceSource {
 
   setAppearance(appearance: Appearance): Appearance {
     const folded = foldAmbientPause(appearance);
-    this.save({ ...this.own(), appearance: folded });
+    this.copyOnSelect = folded.copyOnSelect === true;
+    this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
     return folded;
   }
 
@@ -130,9 +149,10 @@ export class ViewLook implements PreferenceSource {
 
   private own(): OwnLook {
     const { appearance, layout } = this.get();
+    const kept = withoutCopyOnSelect(appearance);
     return this.look?.keyboard === undefined
-      ? { appearance, layout }
-      : { appearance, layout, keyboard: this.look.keyboard };
+      ? { appearance: kept, layout }
+      : { appearance: kept, layout, keyboard: this.look.keyboard };
   }
 
   private save(look: OwnLook): void {
