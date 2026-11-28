@@ -190,6 +190,17 @@ export const appearanceSchema = z.strictObject({
 export type Appearance = z.infer<typeof appearanceSchema>;
 
 /**
+ * The look as a write of some other setting sends it: Copy on select is left out, because an omitted
+ * switch keeps what is saved when the write lands, while a copy of it read earlier can be stale.
+ */
+export function switchNeutral<T extends { copyOnSelect?: boolean }>(
+  look: T,
+): Omit<T, "copyOnSelect"> {
+  const { copyOnSelect: _, ...rest } = look;
+  return rest;
+}
+
+/**
  * A look saved paused reads as off, without the pause, so music paused
  * before the update stays silent; its next save writes it off.
  */

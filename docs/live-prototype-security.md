@@ -393,7 +393,8 @@ The selection must be what that pointer would select: in a page, a span from the
 A card or panel that selects or rewrites words while or after the pointer lets go copies nothing, and its copy handler is not run for that gesture.
 The check authorizes the copy; once authorized, the page's own copy handler runs as it does for ⌘C. A field whose words or selection a page changes during the person's press copies nothing.
 Just before the copy the same document is asked again whether it still holds that press, release and selection, and that document must hold focus itself, asked in the script's own world, so the press, the selection and the destination of the copy are one document; no page-readable marker is used, and nothing is awaited between that check and the copy.
-The window then calls its copy, as the Edit menu's copy does.
+The copy then runs in that same document's isolated world as the copy command, started by the window's own call with the person's gesture, so it acts in the document that answered and not in whichever one holds focus by then.
+The script listens on the window before the page's own listeners and after an unexpected detach goes inert, and turning the switch off still removes it; a fresh reader takes over at the next press.
 A card's script cannot start a copy, because the hook hears only the person's presses; it cannot choose what is copied, and its copy event fires as it does for ⌘C. The frame's sandbox, its content policy, its bridge script and that script's pinned hash do not change.
 
 ## Not-typing key offers

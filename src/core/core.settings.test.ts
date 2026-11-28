@@ -14,7 +14,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { ForgeSignInStore } from "./forge/signIns";
 import { type Core, startCore } from "./index";
 import { automationWords } from "./orchestrator/scheduler";
-import { createAppTools } from "./pi/appTools";
+import { actionRequest, createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { NO_PLACED_TASK } from "./placed/placedWork";
 import { keptJobsAt } from "./tasks/keptJobs";
@@ -244,6 +244,44 @@ describe("the core, driven with no Electron in the process", () => {
     } finally {
       await restore(was);
     }
+  });
+
+  // Intent (INA-32): the person can turn the switch off, and no unrelated write read before that restores it.
+  it("keeps the switch off when a crew grouping write read the look before the off waiting ahead of it", async () => {
+    const was = await core.dispatch("inf:settings:appearance:get", []);
+    try {
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+      await Promise.all([
+        core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]),
+        core.dispatch("inf:settings:crew-grouping:set", [{ grouping: "project" }]),
+      ]);
+      const now = await core.dispatch("inf:settings:appearance:get", []);
+      expect(now.crewGrouping).toBe("project");
+      expect(now.copyOnSelect, "the stale read of the switch is not written back").toBeUndefined();
+    } finally {
+      await restore(was);
+    }
+  });
+
+  // Intent (INA-32): a first mate's change of another setting sends the look without the switch it read earlier.
+  it("builds the first mate's change of another look setting without the switch, and its own change with it", async () => {
+    const read = async () => ({
+      ...(await core.dispatch("inf:settings:appearance:get", [])),
+      copyOnSelect: true,
+    });
+    const dispatch = (async (channel: string, args: unknown[]) =>
+      channel === "inf:settings:appearance:get"
+        ? read()
+        : core.dispatch(channel as never, args as never)) as typeof core.dispatch;
+    const [size] = (await actionRequest(dispatch, "window-size", { size: 125 })) as [
+      Record<string, unknown>,
+    ];
+    expect(size.size).toBe(125);
+    expect("copyOnSelect" in size).toBe(false);
+    const [own] = (await actionRequest(dispatch, "copy-on-select", { on: false })) as [
+      Record<string, unknown>,
+    ];
+    expect(own.copyOnSelect).toBe(false);
   });
 
   // INF-3112's approved second piece: the captain can change the app and

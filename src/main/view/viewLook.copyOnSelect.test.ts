@@ -140,9 +140,22 @@ describe("the choice waiting for a first mate that could not keep it", () => {
     expect(look.get().appearance.copyOnSelect).toBe(true);
     expect(look.handOver()).toBe(true);
     // Naming the switch is the person's own new choice, which that first mate keeps and settles.
-    look.setAppearance({ ...DEFAULT_APPEARANCE }, true);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: false }, true);
     expect(look.get().appearance.copyOnSelect).toBeUndefined();
     expect(look.handOver()).toBeNull();
+  });
+
+  // Intent (INA-32): an unrelated Appearance change never turns the switch on or off.
+  it("keeps the switch through a save that leaves it out, and clears it only on an explicit off", () => {
+    const look = new ViewLook(new JoinedHome(dir), () => {});
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    const answered = look.setAppearance({ ...DEFAULT_APPEARANCE, size: 125 });
+    expect(answered.copyOnSelect).toBe(true);
+    expect(new ViewLook(new JoinedHome(dir), () => {}).get().appearance.copyOnSelect).toBe(true);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: false });
+    expect(
+      new ViewLook(new JoinedHome(dir), () => {}).get().appearance.copyOnSelect,
+    ).toBeUndefined();
   });
 
   it("is settled only by an answer holding exactly the choice handed over", () => {

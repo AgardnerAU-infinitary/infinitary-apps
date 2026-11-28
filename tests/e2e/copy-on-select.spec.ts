@@ -151,7 +151,7 @@ const formattedCard: Scenario =
           name: "emit_card",
           args: {
             title: FORMATTED_TITLE,
-            body: "<p>Words you select go <strong>straight to the clipboard</strong> with their <em>formatting</em> kept.</p>",
+            body: '<p>Words you select go <strong>straight to the clipboard</strong> with their <em>formatting</em> kept.</p><p>See <span id="key">INA-37</span> for the plan.</p>',
           },
         },
       ],
@@ -212,7 +212,7 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     // A shipped card's rich text, in its sandboxed frame.
     const title = FORMATTED_TITLE;
     await showCard(page, title);
-    const words = cardBody(page, title).locator("p");
+    const words = cardBody(page, title).locator("p").first();
     // The pager slides the card in: drag only once its words have stopped moving.
     let box = await words.boundingBox();
     await expect
@@ -238,6 +238,21 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     await page.keyboard.press("ControlOrMeta+C");
     await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
     expect(await clipboardFormats(app)).toEqual(byRelease);
+
+    // A task key is one word to a person: a double-click on either side of its hyphen copies the whole key.
+    const key = cardBody(page, title).locator("#key");
+    for (const x of [4, 36]) {
+      // A click on blank room first puts away the Annotate button the last selection raised.
+      // e2e-frame-actions: native -- the feature reads the person's own trusted pointer events
+      await cardBody(page, title)
+        .locator("body")
+        .click({ position: { x: 2, y: 2 } });
+      await keepClipboard(app);
+      // e2e-frame-actions: native -- a double-click is the gesture under test
+      await key.dblclick({ position: { x, y: 8 } });
+      await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+      expect(await clipboardText(app), `double-click ${x}px into the key`).toBe("INA-37");
+    }
 
     // A draft field: a double-click copies the word, and pasting over it puts the same word back.
     await input.fill("alpha bravo charlie");

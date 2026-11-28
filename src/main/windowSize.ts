@@ -1,7 +1,7 @@
 import type { ShellPreferencesService } from "@core/preferences/shellPreferences";
 import { ACTIONS } from "@shared/actions";
 import type { CoreInvokeChannel } from "@shared/ipc";
-import { UI_SIZES, type UiSize } from "@shared/preferences";
+import { switchNeutral, UI_SIZES, type UiSize } from "@shared/preferences";
 import type { BrowserWindow } from "electron";
 import type { SizeCommandHandlers } from "./keyboard";
 
@@ -50,7 +50,7 @@ function sizeChanger(door: SizeDoor) {
         if (size === current || !line.change) return;
         await door.dispatch(
           line.change as "inf:settings:appearance:set",
-          line.toRequest({ size }, appearance, (path) => path),
+          line.toRequest({ size }, switchNeutral(appearance), (path) => path),
         );
       })
       // A refused step (Infinitary still starting) changes nothing; the next one starts over.
