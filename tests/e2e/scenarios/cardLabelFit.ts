@@ -14,9 +14,9 @@ import type { Scenario } from "../mockProvider";
 export const LABEL_FIT_CREW_MARKER = "send label fit cards from a crewmate";
 export const LABEL_FIT_FIRSTMATE_MARKER = "send label fit cards from the first mate";
 
-/** The labels each kind's card holds, as the receipt quotes them. */
+/** The labels each kind's card holds, as the browser draws them with white space collapsed. "1 Water the plant" fits and must draw without a warning. */
 export const LABEL_FIT_CARDS = {
-  spill: { labels: ["2 Loosen the roots (if root-bound)", "nnnnnnnnnn"] },
+  spill: { labels: ["2 Loosen the roots (if root-bound)", "nnnnnnnnnn", "1 Water the plant"] },
   band: { labels: ["nnnnnnnnnn"] },
   well: { labels: ["nnnnnnnnnn"] },
 } as const;
