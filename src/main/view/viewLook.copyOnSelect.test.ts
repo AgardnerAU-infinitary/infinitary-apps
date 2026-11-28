@@ -117,6 +117,39 @@ describe("ViewLook and Copy on select", () => {
   });
 });
 
+describe("the choice waiting for a first mate that could not keep it", () => {
+  const beside = (keeps: () => boolean) => new ViewLook(new JoinedHome(dir), () => {}, keeps);
+
+  it("is marked by a change of the switch only, never by another setting saved beside that first mate", () => {
+    const look = beside(() => false);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, size: 110 });
+    expect(new JoinedHome(dir).copyOnSelectUnsent()).toBe(false);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    expect(new JoinedHome(dir).copyOnSelectUnsent()).toBe(true);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true, size: 125 });
+    expect(new JoinedHome(dir).copyOnSelectUnsent()).toBe(true);
+  });
+
+  it("is settled only by an answer holding exactly the choice handed over", () => {
+    let keeps = false;
+    const look = beside(() => keeps);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    keeps = true;
+    look.acknowledge(true, DEFAULT_APPEARANCE);
+    expect(look.handOver()).toBe(true);
+    look.acknowledge(false, { ...DEFAULT_APPEARANCE, copyOnSelect: false });
+    expect(look.handOver()).toBe(true);
+    keeps = false;
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: false });
+    keeps = true;
+    look.acknowledge(true, { ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    expect(look.handOver()).toBe(false);
+    look.acknowledge(false, DEFAULT_APPEARANCE);
+    expect(look.handOver()).toBeNull();
+    expect(new JoinedHome(dir).copyOnSelectUnsent()).toBe(false);
+  });
+});
+
 describe("a change beside a first mate from before Copy on select", () => {
   const asked = { ...DEFAULT_APPEARANCE, copyOnSelect: true };
 
@@ -131,7 +164,7 @@ describe("a change beside a first mate from before Copy on select", () => {
       withOwnChoice(DEFAULT_APPEARANCE, { ...asked, copyOnSelect: false }, false, true)
         .copyOnSelect,
     ).toBeUndefined();
-    expect(withOwnChoice(DEFAULT_APPEARANCE, { fontSize: 1 }, false, true).copyOnSelect).toBe(true);
+    expect(withOwnChoice(DEFAULT_APPEARANCE, { size: 110 }, false, true).copyOnSelect).toBe(true);
     expect(withOwnChoice(DEFAULT_APPEARANCE, asked, true, false).copyOnSelect).toBeUndefined();
   });
 });

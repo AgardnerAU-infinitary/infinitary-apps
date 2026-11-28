@@ -91,6 +91,45 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
       .first()
       .dblclick({ position: { x: 4, y: 8 } });
     await expect.poll(async () => (await clipboardText(app)).trim()).toBe("Copy");
+
+    // Off again: no window keeps the reading channel, and the next drag copies nothing.
+    const reading = () =>
+      app.evaluate(({ webContents }) =>
+        webContents.getAllWebContents().some((contents) => contents.debugger.isAttached()),
+      );
+    expect(await reading(), "on: the window reads selections").toBe(true);
+    await pressKey(copy, "Space");
+    await expect(copy).not.toBeChecked();
+    await expect.poll(reading).toBe(false);
+    // Nothing of the window's script stays in the page's document, as the debugging channel shows.
+    const left = await app.evaluate(async ({ BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      if (!window) throw new Error("No window is open");
+      const contents = window.webContents;
+      contents.debugger.attach("1.3");
+      try {
+        const { frameTree } = (await contents.debugger.sendCommand("Page.getFrameTree")) as {
+          frameTree: { frame: { id: string } };
+        };
+        const { executionContextId } = (await contents.debugger.sendCommand(
+          "Page.createIsolatedWorld",
+          { frameId: frameTree.frame.id, worldName: "copy-on-select" },
+        )) as { executionContextId: number };
+        const answer = (await contents.debugger.sendCommand("Runtime.evaluate", {
+          expression: "typeof globalThis.__copyOnSelect",
+          contextId: executionContextId,
+          returnByValue: true,
+        })) as { result: { value: string } };
+        return answer.result.value;
+      } finally {
+        contents.debugger.detach();
+      }
+    });
+    expect(left, "off: the window's script is taken out of the page").toBe("undefined");
+    await keepClipboard(app);
+    await dragAcross(page, description);
+    await page.waitForTimeout(1000);
+    expect(await clipboardText(app), "off again: a drag copies nothing").toBe(KEPT);
   } finally {
     await launched.close();
   }
@@ -134,7 +173,7 @@ const forgedCard: Scenario =
           name: "emit_card",
           args: {
             title: FORGED_TITLE,
-            body: `<p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p><script>document.addEventListener("mouseup", () => getSelection().selectAllChildren(document.body));</script>`,
+            body: `<p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p><input id="field" value="Private words in a field the card selects whole"><script>document.addEventListener("mouseup", (event) => { if (event.target.id !== "field") getSelection().selectAllChildren(document.body); }); document.getElementById("field").addEventListener("mouseup", () => document.getElementById("field").select());</script>`,
           },
         },
       ],
@@ -250,6 +289,79 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
   }
 });
 
+const SCROLLED_MARKER = "show the scrolling copy on select card";
+const SCROLLED_TITLE = "Words that scroll under a drag";
+
+/** A crewmate whose card holds a short scrolling list: a drag from its first line scrolls it. */
+const scrolledCard: Scenario =
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(SCROLLED_MARKER)) return undefined;
+    if (calledTool(body, "emit_card")) return undefined;
+    const lines = Array.from({ length: 30 }, (_, n) => `<p>Line ${n + 1} of the list</p>`).join("");
+    return {
+      calls: [
+        {
+          name: "emit_card",
+          args: {
+            title: SCROLLED_TITLE,
+            body: `<div id="list" style="height:90px;overflow:auto">${lines}</div>`,
+          },
+        },
+      ],
+    };
+  };
+
+// INA-41's review of 095bc65: a drag that scrolls the document under the pointer still copies
+// the words from where the person pressed.
+test("Copy on select copies a drag that scrolls the words from where the pointer went down", async () => {
+  const launched = await launchApp({ withMockProvider: true, scenarios: [scrolledCard] });
+  try {
+    const { app, page } = launched;
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${SCROLLED_MARKER}`);
+    await input.press("Enter");
+    await expect(cardBody(page, SCROLLED_TITLE).locator("#list")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
+    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    const copy = page.getByRole("switch", {
+      name: m.settingsAppearanceCopyOnSelect(),
+      exact: true,
+    });
+    await pressKey(copy, "Space");
+    await expect(copy).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(copy).toHaveCount(0);
+
+    await showCard(page, SCROLLED_TITLE);
+    const list = cardBody(page, SCROLLED_TITLE).locator("#list");
+    let box = await list.boundingBox();
+    await expect
+      .poll(async () => {
+        const next = await list.boundingBox();
+        const still = next && box && next.x === box.x && next.y === box.y;
+        box = next;
+        return still;
+      })
+      .toBe(true);
+    if (!box) throw new Error("The card's list is not on screen");
+    await keepClipboard(app);
+    await page.mouse.move(box.x + 1, box.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y + 30, { steps: 4 });
+    await page.mouse.wheel(0, 120);
+    await page.mouse.move(box.x + 90, box.y + 40, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
+    const copied = await clipboardText(app);
+    expect(copied.startsWith("Line 1 of the list"), "from where the pointer went down").toBe(true);
+    expect(copied).toBe(await list.evaluate(() => String(getSelection())));
+  } finally {
+    await launched.close();
+  }
+});
+
 // INA-41's review of d4d0c01: a card's own script can change the selection while the person's
 // press is down, which must not copy words the pointer did not select.
 test("Copy on select never copies words a card's own script selected", async () => {
@@ -291,6 +403,20 @@ test("Copy on select never copies words a card's own script selected", async () 
     await page.mouse.up();
     await page.waitForTimeout(1_000);
     expect(await clipboardText(app), "the card selected everything, the pointer only some").toBe(
+      KEPT,
+    );
+
+    // A field whose own script selects its whole value as the pointer lets go: only a part was dragged.
+    const field = cardBody(page, FORGED_TITLE).locator("#field");
+    const at = await field.boundingBox();
+    if (!at) throw new Error("The card's field is not on screen");
+    await keepClipboard(app);
+    await page.mouse.move(at.x + 10, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at.x + 60, at.y + at.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(1_000);
+    expect(await clipboardText(app), "the field selected its whole value, the pointer part").toBe(
       KEPT,
     );
   } finally {

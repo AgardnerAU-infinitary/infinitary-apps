@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { Gesture, releaseSelects } from "./copyOnSelect";
+import { Gesture, mayBeSelection, releaseSelects } from "./copyOnSelect";
 
 // Intent: the approved plan (INA-32) copies only a selection the person's own gesture made, and INA-41's review of the release rule.
 const at = { x: 100, y: 100 };
 const far = { x: 220, y: 104 };
 const made = (words = "selected words") => ({ changes: 4, words });
 const untouched = (words = "selected words") => ({ changes: 0, words });
+
+describe("mayBeSelection", () => {
+  it("reads no frame for a plain click, and does for a drag or a second click", () => {
+    expect(mayBeSelection({ ...at, clicks: 1 }, { x: 102, y: 101 })).toBe(false);
+    expect(mayBeSelection({ ...at, clicks: 1 }, far)).toBe(true);
+    expect(mayBeSelection({ ...at, clicks: 2 }, at)).toBe(true);
+  });
+});
 
 describe("releaseSelects", () => {
   it("copies a drag that made a selection", () => {

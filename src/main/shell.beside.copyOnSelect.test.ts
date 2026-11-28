@@ -52,6 +52,34 @@ describe("Copy on select in the window beside a command's first mate", () => {
     expect(second.shell.preferences.get().appearance.size).toBe(150);
   }, 30_000);
 
+  it("a pending off is handed over too, and another setting saved beside the older first mate never marks one", async () => {
+    const lookDir = join(scratchDir("infinitary-beside-copy-"), "look");
+    const older = commandRun();
+    await older.open(JOINED, before).settled();
+    const first = besideShell(older.doorDir, { lookDir });
+    await first.start();
+    const base = older.there.look.appearance;
+    await first.shell.dispatch("inf:settings:appearance:set", [{ ...base, size: 150 }]);
+    expect(new JoinedHome(lookDir).copyOnSelectUnsent()).toBe(false);
+    await first.shell.dispatch("inf:settings:appearance:set", [{ ...base, copyOnSelect: true }]);
+    await first.shell.dispatch("inf:settings:appearance:set", [{ ...base, copyOnSelect: false }]);
+    await first.shell.dispose();
+    expect(new JoinedHome(lookDir).copyOnSelectUnsent()).toBe(true);
+    const newer = commandRun();
+    await newer.open(JOINED).settled();
+    newer.there.look = {
+      ...newer.there.look,
+      appearance: { ...newer.there.look.appearance, copyOnSelect: true },
+    };
+    const second = besideShell(newer.doorDir, { lookDir });
+    await second.start();
+    await expect
+      .poll(() => newer.there.look.appearance.copyOnSelect === true, { timeout: 8_000 })
+      .toBe(false);
+    await expect.poll(() => new JoinedHome(lookDir).copyOnSelectUnsent()).toBe(false);
+    expect(second.shell.preferences.get().appearance.copyOnSelect).toBeUndefined();
+  }, 30_000);
+
   it("answers the panel read of the setting itself beside a first mate from before it", async () => {
     const command = commandRun();
     await command.open(JOINED, before).settled();

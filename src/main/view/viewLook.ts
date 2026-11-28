@@ -175,9 +175,12 @@ export class ViewLook implements PreferenceSource {
 
   setAppearance(appearance: Appearance): Appearance {
     const folded = foldAmbientPause(appearance);
-    this.copyOnSelect = folded.copyOnSelect === true;
-    // Only a window beside a first mate has one to give it to.
-    this.unsent = this.home !== undefined && !this.followsHome();
+    const next = folded.copyOnSelect === true;
+    // Only a window beside a first mate that cannot keep it has one to give it to later, and only a
+    // change of the switch itself is waiting: another setting saved there never marks it.
+    if (this.home === undefined || this.followsHome()) this.unsent = false;
+    else if (next !== this.copyOnSelect) this.unsent = true;
+    this.copyOnSelect = next;
     this.keepCopyOnSelect();
     this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
     return folded;
@@ -186,6 +189,18 @@ export class ViewLook implements PreferenceSource {
   /** The choice a first mate that could not keep it now can, to be given it once; null when none waits. */
   handOver(): boolean | null {
     return this.unsent && this.followsHome() ? this.copyOnSelect : null;
+  }
+
+  /**
+   * The first mate answered the pending choice handed to it: only that exact
+   * choice, still the window's own, is settled. A different answer, or a
+   * choice made since, stays waiting.
+   */
+  acknowledge(handed: boolean, answered: Appearance): void {
+    if (!this.unsent || this.copyOnSelect !== handed || (answered.copyOnSelect === true) !== handed)
+      return;
+    this.unsent = false;
+    this.keepCopyOnSelect();
   }
 
   private keepCopyOnSelect(): void {
