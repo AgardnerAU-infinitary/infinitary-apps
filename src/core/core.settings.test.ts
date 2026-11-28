@@ -211,27 +211,39 @@ describe("the core, driven with no Electron in the process", () => {
   });
 
   // Intent (INA-32): the switch alone changes, whatever else the look holds when it is written.
+  // Omitting the field keeps a saved opt-in, so each test below puts back its own prior boolean, even when an assertion fails.
+  const restore = (was: { copyOnSelect?: boolean }) =>
+    core.dispatch("inf:settings:appearance:set", [
+      { ...was, copyOnSelect: was.copyOnSelect === true },
+    ]);
+
   it("changes only Copy on select through its own channel, keeping every other setting as it stands", async () => {
     const was = await core.dispatch("inf:settings:appearance:get", []);
-    await core.dispatch("inf:settings:appearance:set", [{ ...was, size: 125 }]);
-    const on = await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
-    expect(on).toEqual({ ...was, size: 125, copyOnSelect: true });
-    const off = await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
-    expect(off.copyOnSelect).toBeUndefined();
-    expect(off.size).toBe(125);
-    await core.dispatch("inf:settings:appearance:set", [was]);
+    try {
+      await core.dispatch("inf:settings:appearance:set", [{ ...was, size: 125 }]);
+      const on = await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+      expect(on).toEqual({ ...was, size: 125, copyOnSelect: true });
+      const off = await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
+      expect(off.copyOnSelect).toBeUndefined();
+      expect(off.size).toBe(125);
+    } finally {
+      await restore(was);
+    }
   });
 
   it("applies the switch after a look write already waiting, never over it", async () => {
     const was = await core.dispatch("inf:settings:appearance:get", []);
-    const [, handed] = await Promise.all([
-      core.dispatch("inf:settings:appearance:set", [{ ...was, size: 150 }]),
-      core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]),
-    ]);
-    expect(handed.size, "the write queued first is in the look the switch is added to").toBe(150);
-    const now = await core.dispatch("inf:settings:appearance:get", []);
-    expect(now).toEqual({ ...was, size: 150, copyOnSelect: true });
-    await core.dispatch("inf:settings:appearance:set", [was]);
+    try {
+      const [, handed] = await Promise.all([
+        core.dispatch("inf:settings:appearance:set", [{ ...was, size: 150 }]),
+        core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]),
+      ]);
+      expect(handed.size, "the write queued first is in the look the switch is added to").toBe(150);
+      const now = await core.dispatch("inf:settings:appearance:get", []);
+      expect(now).toEqual({ ...was, size: 150, copyOnSelect: true });
+    } finally {
+      await restore(was);
+    }
   });
 
   // INF-3112's approved second piece: the captain can change the app and

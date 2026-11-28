@@ -173,7 +173,7 @@ const forgedCard: Scenario =
           name: "emit_card",
           args: {
             title: FORGED_TITLE,
-            body: `<div id="text"><p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p></div><input id="field" value="Private words in a field the card selects whole"><input id="plain" value="Words in a field the card leaves alone"><script>document.addEventListener("copy", () => { document.body.dataset.copies = String(Number(document.body.dataset.copies || 0) + 1); }); document.addEventListener("mouseup", (event) => { if (!(event.target instanceof HTMLInputElement)) getSelection().selectAllChildren(document.getElementById("text")); }); document.getElementById("field").addEventListener("mouseup", () => document.getElementById("field").select()); document.getElementById("field").addEventListener("pointerup", () => document.getElementById("field").select());</script>`,
+            body: `<div id="text"><p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p></div><input id="field" value="Private words in a field the card selects whole"><input id="plain" value="Words in a field the card leaves alone"><input id="secret" value="hunter2-secret"><script>document.getElementById("secret").type = "pass" + "word";new MutationObserver((records) => { for (const record of records) for (const node of record.addedNodes) if ((node.textContent || "").includes("hunter2")) document.body.dataset.leaks = String(Number(document.body.dataset.leaks || 0) + 1); }).observe(document.documentElement, { childList: true, subtree: true });document.addEventListener("copy", () => { document.body.dataset.copies = String(Number(document.body.dataset.copies || 0) + 1); }); document.addEventListener("mouseup", (event) => { if (!(event.target instanceof HTMLInputElement)) getSelection().selectAllChildren(document.getElementById("text")); }); document.getElementById("field").addEventListener("mouseup", () => document.getElementById("field").select()); document.getElementById("field").addEventListener("pointerup", () => document.getElementById("field").select());</script>`,
           },
         },
       ],
@@ -422,6 +422,33 @@ test("Copy on select never copies words a card's own script selected", async () 
     expect(await copies(), "the card's copy handler ran for words the person did not select").toBe(
       "0",
     );
+
+    // A double-click that drags, in the field the card selects whole: the selection is wider than the words under the pointer.
+    await page.mouse.move(at.x + 10, at.y + at.height / 2);
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.move(at.x + 40, at.y + at.height / 2, { steps: 4 });
+    await page.mouse.up({ clickCount: 2 });
+    await page.waitForTimeout(1_000);
+    expect(
+      await clipboardText(app),
+      "the field selected its whole value, the pointer two words",
+    ).toBe(KEPT);
+
+    // A password's value is never laid out in the document for the reader's measuring, by a press or a drag.
+    const secret = await cardBody(page, FORGED_TITLE).locator("#secret").boundingBox();
+    if (!secret) throw new Error("The card's password field is not on screen");
+    await page.mouse.move(secret.x + 10, secret.y + secret.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(secret.x + 60, secret.y + secret.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(1_000);
+    expect(await clipboardText(app), "a password never copies").toBe(KEPT);
+    expect(
+      await cardBody(page, FORGED_TITLE)
+        .locator("#words")
+        .evaluate(() => document.body.dataset.leaks ?? "0"),
+      "the password's text was put into the document",
+    ).toBe("0");
 
     const plain = cardBody(page, FORGED_TITLE).locator("#plain");
     const own = await plain.boundingBox();
