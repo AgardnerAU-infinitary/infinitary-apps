@@ -1,5 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { SentPicture, SentPictureBytes, SentPictureRead } from "@shared/sentPictures";
+import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { PictureViewer, type ViewerPicture } from "../design/cards/PictureViewer";
@@ -41,11 +42,41 @@ function readPicture(from: SentPicturesFrom, n: number): Promise<SentPictureByte
 
 type Copy = { picture: SentPicture; src: string | null | undefined };
 
-function useCopies(from: SentPicturesFrom, pictures: readonly SentPicture[]): Copy[] {
+/**
+ * Whether the row is on screen or about to be. A conversation page holds up
+ * to thirty rounds, so the originals are read as their rows come near, never
+ * all at once; a window with no observer reads at once.
+ */
+function useNear(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [near, setNear] = useState(typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    const element = ref.current;
+    if (near || !element) return;
+    const watch = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          watch.disconnect();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, [near, ref]);
+  return near;
+}
+
+function useCopies(
+  from: SentPicturesFrom,
+  pictures: readonly SentPicture[],
+  near: boolean,
+): Copy[] {
   const [sources, setSources] = useState<Record<number, string | null>>({});
   const fromKey = JSON.stringify(from);
   // biome-ignore lint/correctness/useExhaustiveDependencies: read again only when the line changes
   useEffect(() => {
+    if (!near) return;
     let live = true;
     setSources({});
     for (const picture of pictures) {
@@ -58,7 +89,7 @@ function useCopies(from: SentPicturesFrom, pictures: readonly SentPicture[]): Co
     return () => {
       live = false;
     };
-  }, [fromKey, pictures.length]);
+  }, [fromKey, pictures.length, near]);
   return pictures.map((picture) => ({ picture, src: sources[picture.n] }));
 }
 
@@ -72,10 +103,11 @@ export function SentPictures({
   /** The card's title when the line sits under a card; absent in the conversation. */
   title?: string | undefined;
 }) {
-  const copies = useCopies(from, pictures);
-  // The pictures the viewer was opened on, as they were then: a copy that
-  // finishes loading later never moves the viewer to another picture.
-  const [open, setOpen] = useState<{ pictures: ViewerPicture[]; index: number } | null>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const copies = useCopies(from, pictures, useNear(row));
+  // The picture the viewer rests on, by its number: copies that finish
+  // loading later join the viewer without moving it off that picture.
+  const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const { keys: saveKeys, "aria-keyshortcuts": saveShortcuts } =
     useCommandKeys("viewer.save-picture");
@@ -86,16 +118,27 @@ export function SentPictures({
   const kept = copies.filter(
     (copy): copy is Copy & { src: string } => typeof copy.src === "string",
   );
-  const viewable = (): ViewerPicture[] =>
-    kept.map((copy) => ({ src: copy.src, alt: copy.picture.name, width: 0, height: 0 }));
+  const viewable: ViewerPicture[] = kept.map((copy) => ({
+    src: copy.src,
+    alt: copy.picture.name,
+    width: 0,
+    height: 0,
+  }));
+  const keptNumbers = useRef<number[]>([]);
+  keptNumbers.current = kept.map((copy) => copy.picture.n);
+  const rest = useCallback((index: number) => {
+    const n = keptNumbers.current[index];
+    if (n !== undefined) setOpen(n);
+  }, []);
   const close = useCallback(() => {
     setOpen(null);
     opener.current?.focus();
   }, []);
   return (
-    <div className="inf-sent-pictures" data-sent-pictures="">
+    <div ref={row} className="inf-sent-pictures" data-sent-pictures="">
       {copies.map((copy) => {
-        if (copy.src === undefined) return null;
+        if (copy.src === undefined)
+          return <span key={copy.picture.n} className="inf-sent-slot" aria-hidden="true" />;
         if (copy.src === null)
           return (
             <span
@@ -116,25 +159,24 @@ export function SentPictures({
             aria-label={m.cardThreadOpenPicture({ name: copy.picture.name })}
             onClick={(event) => {
               opener.current = event.currentTarget;
-              setOpen({
-                pictures: viewable(),
-                index: Math.max(
-                  0,
-                  kept.findIndex((entry) => entry.picture.n === copy.picture.n),
-                ),
-              });
+              setOpen(copy.picture.n);
             }}
           >
             <img src={src} alt="" />
           </button>
         );
       })}
-      {open !== null && (
+      {open !== null && viewable.length > 0 && (
         <PictureViewer
           title={title ?? m.uiPictureViewerSent()}
           label={title === undefined ? m.uiPictureViewerSent() : undefined}
-          pictures={open.pictures}
-          index={open.index}
+          key={viewable.length}
+          pictures={viewable}
+          index={Math.max(
+            0,
+            kept.findIndex((copy) => copy.picture.n === open),
+          )}
+          onIndex={rest}
           menu={menu}
           onClose={close}
         />

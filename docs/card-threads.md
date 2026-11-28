@@ -349,11 +349,12 @@ Thread messages keep their line breaks.
 
 A captain line that carried pictures draws a small copy of each, at most four, under its words in place of the app's own `[attached N picture: name]` line (`SentPictures`, `src/renderer/src/cards/SentPictures.tsx`).
 The copies exist already: an accepted message owns a copy of each picture (`src/core/attachments.ts`), and this draws them again so the captain can check which picture went.
-The core names them in three places, one per way a line is saved:
+The core names them in four places, one per way a line or press is saved:
 
 - A line under a crewmate's card saves the references to its copies in `card_messages.pictures_json`, written by `CardStore.appendMessage`, its one writer (`CardService.addMessage`'s `facts.pictures`).
 - A line under the first mate's own card is also a message that names it (`captain_asks.typed_card_id`, `typed_line`), so the thread reads that message's `images_json` through the link, and a window reads no column of its own.
 - A message in the main message box keeps its references in `captain_asks.images_json`, which the conversation's read names on the message round.
+- A press of a card's button that carried pictures from the card's field keeps them on its `action` observation's `carried.pictures` (`choice-attachments.md`), which the conversation's read names on the choice round.
 
 A thread line carries `pictures` (each picture's number, name, type and size, never its path) and `picturesLineAt`, where the app's `[attached ...]` line starts in `text`; a window that draws the copies leaves the text from there out, and one that cannot keeps the words.
 The window never parses the line itself.
@@ -371,7 +372,9 @@ A view's own list of changes in its hello (`listsChange`, `cardCompatibility.ts`
 The picture's marker is the last line of the text, found by the app's own "[attached N picture(s): " words, so a file name holding "[attached " moves nothing; a reply of pictures alone with card settings joins the marker straight onto the last setting, and the pictures are still named.
 A button's press that carried pictures from the card's field names them on its conversation round (`carried.pictures` of the action record, read as round `o:`), and the round draws them under "You chose ...".
 The window keeps no picture after it is read: a line drawn again asks again, so a removed or changed copy shows its tile.
-The picture row keeps its height while its copies load, so a conversation or thread that has landed at its foot stays there.
+Every copy has a slot of one fixed size (160 by 96) drawn before its read, and a missing copy's tile fills the same slot, so a row wraps and measures the same before and after the reads and a conversation or thread that has landed at its foot stays there.
+A line reads its originals only as its row comes within a screen of the window, so a page of history never reads them all at once.
+Pictures that load after the viewer opens join it, and it stays on the picture the person is on; the line's other pictures can be paged to as they arrive.
 The viewer opens on the pictures loaded when it was pressed.
 
 ## Thread in Observe (phase 2)

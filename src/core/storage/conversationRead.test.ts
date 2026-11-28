@@ -312,44 +312,40 @@ describe("the conversation's read", () => {
       expect(readSentPicture(db, { round: press?.id ?? "", n: 1 })?.data).toBe(pngImage.data);
     });
 
-    it("names a picture-only reply under a card with settings, and one whose file name holds the marker", () => {
+    it("names a picture-only reply under a card with settings, takes the receipt off by its own boundary, and leaves an older glued one whole", () => {
       const { db, cards, crewCard, tick } = fixture();
       const card = crewCard("tone-card", "Pick a tone");
-      const answers = [{ name: "tone", values: ["calm"], changed: false }];
-      tick();
-      cards.addMessage(
-        card.id,
-        "captain",
-        `${replyWithSettings("", answers)}[attached 1 picture: tone.png]`,
-        undefined,
-        answers,
-        undefined,
-        false,
-        { pictures: kept("tone-copy", "tone.png") },
-      );
+      // A setting whose own words look like a receipt must not be taken for one.
+      const answers = [{ name: "[attached 1 picture: x.png]", values: ["calm"], changed: false }];
+      const settings = replyWithSettings("", answers);
+      const add = (text: string, name: string, withAnswers = true) => {
+        tick();
+        cards.addMessage(
+          card.id,
+          "captain",
+          text,
+          undefined,
+          withAnswers ? answers : undefined,
+          undefined,
+          false,
+          { pictures: kept(`copy-${name.replace(/[^a-z]/g, "")}-id`, name) },
+        );
+      };
+      add(`${settings}\n[attached 1 picture: tone.png]`, "tone.png");
+      add(`${settings}[attached 1 picture: old.png]`, "old.png");
       const odd = "[attached 1 picture: a.png].png";
-      tick();
-      cards.addMessage(
-        card.id,
-        "captain",
-        `see\n[attached 1 picture: ${odd}]`,
-        undefined,
-        undefined,
-        undefined,
-        false,
-        {
-          pictures: kept("odd-copy", odd),
-        },
-      );
-      const [bare, named] = new CardStore(db)
-        .messages(card.id)
-        .filter((line) => line.who === "captain");
-      expect(bare).toMatchObject({
+      add(`see\n[attached 1 picture: ${odd}]`, odd, false);
+      const lines = new CardStore(db).messages(card.id).filter((line) => line.who === "captain");
+      const [now, older, named] = lines;
+      expect(now).toMatchObject({
         pictures: [{ n: 1, name: "tone.png" }],
-        answers: [{ name: "tone" }],
+        answers: [{ name: "[attached 1 picture: x.png]" }],
         text: "[attached 1 picture: tone.png]",
         picturesLineAt: 0,
       });
+      expect(older).toMatchObject({ pictures: [{ n: 1, name: "old.png" }] });
+      expect(older).not.toHaveProperty("picturesLineAt");
+      expect(older?.text).toBe(`${settings}[attached 1 picture: old.png]`);
       expect(named).toMatchObject({
         picturesLineAt: "see".length,
         pictures: [{ n: 1, name: odd }],

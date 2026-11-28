@@ -134,7 +134,7 @@ No incoming revision scrolls the card automatically; a collapsed thread keeps it
 ## Pictures the captain sent
 
 A captain line that carried pictures draws a small copy of each under its words, at most four, in place of the app's `[attached N picture: name]` line.
-Each copy is whole and never cropped, at most 160 px wide and 96 px tall, on `--bg-1` with a 1 px `--line-1` border and `--radius-s`, with the zoom-in cursor, and a `--focus-ring` on keyboard focus.
+Each copy is whole and never cropped, in a fixed 160 by 96 px slot, drawn before the picture loads and the same for a missing copy, on `--bg-1` with a 1 px `--line-1` border and `--radius-s`, with the zoom-in cursor, and a `--focus-ring` on keyboard focus.
 It is a button named "Open <name>", a Tab stop that Enter or Space presses; it opens the picture viewer ("Pictures from" the card's title), paging between the line's pictures, and Esc returns focus to it.
 The viewer offers Copy picture and Save to Downloads and takes no Point at on a picture the captain sent.
 A copy the app no longer keeps is a quiet `--fg-3` tile reading "This picture is no longer kept", which is no Tab stop.

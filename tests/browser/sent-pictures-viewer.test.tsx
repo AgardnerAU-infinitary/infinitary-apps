@@ -17,7 +17,7 @@ const PNG =
 
 const bytes = (): SentPictureBytes => ({ mimeType: "image/png", data: PNG });
 
-test("a copy that loads after another was opened leaves the viewer on the opened one", async () => {
+test("a copy that loads after another was opened joins the viewer and leaves it on the opened one", async () => {
   const waiting = new Map<number, (picture: SentPictureBytes) => void>();
   const bridge = fakeBridge({
     "inf:conversation:picture": (read: { n: number }) =>
@@ -47,6 +47,8 @@ test("a copy that loads after another was opened leaves the viewer on the opened
     expect(shownName()).toContain("second.png");
     waiting.get(1)?.(bytes());
     await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
+    // The late copy joins the viewer, which stays on the picture opened.
+    await expect.poll(shownName).toContain("2 / 2");
     expect(shownName()).toContain("second.png");
     expect(document.querySelector("[data-picture-viewer]")?.getAttribute("aria-label")).toBe(
       "Pictures from Which one?",

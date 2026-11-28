@@ -135,6 +135,8 @@ export type PictureViewerProps = {
   pictures: readonly ViewerPicture[];
   /** Which picture opens first. */
   index: number;
+  /** Told the picture the viewer rests on, so a caller can keep it when the list is drawn again. */
+  onIndex?: ((index: number) => void) | undefined;
   /** A demo: the viewer plays its recording over its poster, `pictures[0]`. */
   demo?: ViewerDemo | undefined;
   /** A demo that keeps its sound started playing: one sound plays at a time. */
@@ -195,6 +197,7 @@ export function PictureViewer({
   label,
   pictures,
   index: first,
+  onIndex,
   demo,
   onSound,
   onSounding,
@@ -203,6 +206,7 @@ export function PictureViewer({
   onClose,
 }: PictureViewerProps) {
   const [index, setIndex] = useState(() => Math.min(Math.max(first, 0), pictures.length - 1));
+  useEffect(() => onIndex?.(index), [index, onIndex]);
   const [zoomed, setZoomed] = useState(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [row, setRow] = useState<Size | null>(null);

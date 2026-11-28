@@ -46,19 +46,16 @@ export type SentPictureBytes = z.infer<typeof sentPictureBytesSchema>;
 /**
  * Where the app's own `[attached ...]` line starts in a thread line's text,
  * so a window that draws the copies leaves it out and one that cannot keeps
- * the words. It is the text's last line and begins with the app's own
- * "[attached N picture(s): " words, which are the first such words on that
- * line, so a file name that holds "[attached " cannot move it. A line that
- * had no words of its own but carried card settings joins it straight onto
- * the last setting (`replyWithSettings`), so it may start mid-line.
- * The offset takes the line break before it along.
+ * the words. The writer puts it on a line of its own at the end, so it is the
+ * first "[attached N picture(s): " words of the last line, and a file name
+ * that holds "[attached " cannot move it. A line saved before that, whose
+ * pictures alone followed card settings with no break, has no boundary the
+ * text can name: it is left whole. The offset takes the line break before it.
  */
-const ATTACHED_WORDS = /\[attached \d+ pictures?: /;
+const ATTACHED_WORDS = /^\[attached \d+ pictures?: /;
 export function attachedLineAt(text: string): number | undefined {
   if (!text.endsWith("]")) return undefined;
   const lineStart = text.lastIndexOf("\n") + 1;
-  const found = ATTACHED_WORDS.exec(text.slice(lineStart));
-  if (!found) return undefined;
-  const at = lineStart + found.index;
-  return found.index === 0 && at > 0 ? at - 1 : at;
+  if (!ATTACHED_WORDS.test(text.slice(lineStart))) return undefined;
+  return lineStart > 0 ? lineStart - 1 : 0;
 }

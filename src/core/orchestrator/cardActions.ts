@@ -224,11 +224,12 @@ export class CardActions {
     // The thread names what rode along: a picture is a line, never markup.
     // The row keeps the text as the author read it; the thread reads the
     // settings back apart from his words (`CardStore.messages`, FI3-617).
+    const withSettings = replyWithSettings(text, answers);
     const shown = hasImages
-      ? `${replyWithSettings(text, answers)}${text ? "\n" : ""}[attached ${attachmentWords(
+      ? `${withSettings}${withSettings ? "\n" : ""}[attached ${attachmentWords(
           (images ?? []).map((image) => ({ name: image.name || image.mimeType.slice(6) })),
         )}]`
-      : replyWithSettings(text, answers);
+      : withSettings;
     // A note its closed task kept has no crewmate left to answer: the
     // Firstmate takes the reply, as it does on its own card.
     const closedTask = card.taskId ? this.core.options.tasks.get(card.taskId) : undefined;

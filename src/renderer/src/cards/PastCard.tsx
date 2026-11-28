@@ -367,7 +367,7 @@ export function PastThreadColumn({ past, width }: { past: PastCard; width: numbe
       >
         <MicroLabel>{m.cardThreadLabel()}</MicroLabel>
       </div>
-      <MessageList messages={past.messages} />
+      <MessageList messages={past.messages} title={past.title} />
     </div>
   );
 }
