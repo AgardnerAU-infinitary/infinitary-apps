@@ -164,6 +164,7 @@ export function SentPictures({
     opener.current?.focus();
   }, []);
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the row only watches focus entering and leaving its buttons; it is no control
     <div
       ref={row}
       className="inf-sent-pictures"
