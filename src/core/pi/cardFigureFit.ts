@@ -193,13 +193,15 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     const own = styleOf(child, inherited);
     const last = lines.at(-1);
     const rows = child.attribs?.y !== undefined || child.attribs?.dy !== undefined;
-    // A dx moves where this run's first visible glyph lands. A run that draws
-    // nothing moves nothing, so the row and x cases below only take it when it does.
+    // A run that draws no text moves nothing: it leaves the row, baseline, anchor
+    // and x where they were, so the rows and x cases below only take it when it draws.
+    const drawsText = drawnIn(child);
     const offset = number(child.attribs?.dx);
-    const placed = drawnIn(child) ? offset : 0;
+    const placed = drawsText ? offset : 0;
     const priorPending = pending;
     const drawnBefore = drawn;
     if (
+      drawsText &&
       child.attribs?.x === undefined &&
       rows &&
       last &&
@@ -212,7 +214,7 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
         (child.attribs?.y !== undefined ? number(child.attribs.y) + at.dy : last.y) +
         number(child.attribs?.dy);
       last.anchor = own.anchor;
-    } else if (child.attribs?.x === undefined && rows && last) {
+    } else if (drawsText && child.attribs?.x === undefined && rows && last) {
       // Words already sit in the old row, so this run starts a new row where
       // they end, anchored as the run says.
       const head = child.attribs?.y === undefined ? (last.head ?? last) : undefined;
@@ -230,7 +232,7 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
       // A dx alone moves the words after it along the same line.
       pending += offset;
     }
-    if (child.attribs?.x !== undefined) {
+    if (drawsText && child.attribs?.x !== undefined) {
       const y = child.attribs.y !== undefined ? number(child.attribs.y) + at.dy : (last?.y ?? 0);
       lines.push({
         x: number(child.attribs.x) + placed + at.dx,
