@@ -31,22 +31,24 @@ Card bodies run in sandboxed frames the page cannot see into, and the window's o
    The document says whether the person's pointer made the selection, from what it kept at the press and release, never from what the page does later:
    - a drag in a page: the selection's start and end are the press and release carets, compared as range boundaries, so scrolling during the drag changes nothing;
    - a double-click: one word holding the press caret; a triple-click: the whole block under it; a drag after a second click: a range holding both carets inside that block;
-   - a field: the field under the press holds the selection, a double-click selects one word and a triple-click the line or the value;
+   - a field: the field under the press holds the selection, its text is unchanged since the press, and its offsets are those the press and release fall on, found by laying out a copy of the field's text for a moment and asking the browser which caret lies under each point; a double-click selects the word at the press offset and a triple-click the line or the value;
    - the selection, and the words it held, must be those standing when the release began, so a page that selects or rewrites words after the release, or in its release handlers, copies nothing.
      The words then copy when the gesture changed the selected range or field (compared as a range, not as text), or a second or third click selected the same words again, the selection holds words, and either a second or third click ended the gesture or the pointer moved a few pixels.
 3. The release belongs to its own gesture (`Gesture`): a newer press, a key, the window losing focus, the switch turning off, the focused frame navigating or the window closing ends it.
-   Just before the copy the same document is asked once more whether it still holds that press, release, focus and the same selection and the same words as at the release, and the window, the switch and the gesture are checked again.
+   Just before the copy the same document is asked once more whether it still holds that press, release, focus and the same selection and the same words as at the release, then the focused frame's document is asked for the id the script gave its page (the `data-copy-on-select` attribute), which must be the answering document's, so native Copy acts in the document that answered; the window, the switch and the gesture are checked again.
    One half second bounds the wait for the report, the read and that second ask together; a read that takes longer is dropped.
 
 4. The copy is `webContents.copy()`, the Edit menu's copy.
 
 The page cannot forge what the script reports, because it runs in a world the page does not share.
 What authorizes a copy is that attribution; an ordinary native copy handler of the page still runs once the copy is authorized, as it does for ⌘C, and runs not at all when nothing was selected by the pointer.
-A page that changes a field's own words while the person presses in that field, before the release, is the one case the script cannot tell from the person's own selection; the words copy are then the field's, as ⌘C would copy them.
+A field whose text a page changes while the person presses in it, or whose selection a page sets to other offsets than the pointer's, copies nothing.
+A field laid out in a way the copy cannot reproduce (vertical writing, a transformed field) is refused rather than guessed.
 `webContents.copy()` alone is not enough: with nothing selected it still fires the page's copy event, which copies the picture in the viewer.
 
 Each window holds one saved bit, taken from its preferences when it opens and kept by their subscription, so a press never reads the whole look.
-Each start and stop of the reader begins a new generation: a frame that appears while the switch is off is only let run, a frame whose enrolment stalls is let run after a bound and is never left undrawn, and a frame that failed half way is still cleaned.
+Each start and stop of the reader begins a new generation, and the last switch state asked for wins: a start queued behind a close never attaches after a later stop, and each enrolment step first checks its generation, so a late one installs nothing beyond the step already sent.
+A frame that appears while the switch is off is only let run, a frame whose enrolment stalls is let run after a bound and is never left undrawn, and a frame that failed half way is still cleaned.
 Turning the switch off stops reading at once, tells every document to remove its script for a moment of at most a third of a second, and detaches the channel whatever a stalled page answers; turning it on again installs a fresh script; a channel that drops while the switch is on is taken up again at the next press.
 
 The same hook follows the main window, a window controlling another computer's first mate, and the Mac card overlay.
@@ -60,7 +62,7 @@ The iPhone and iPad app is not followed either.
 The first mate switches it with the `copy-on-select` line (`src/shared/appearanceActions.ts`), as Settings does; each computer's window has its own.
 A window controlling another computer's first mate does not take the other computer's choice and never saves it in its look; it keeps its own in a small file of its own, `copy-on-select.json`, that an older build ignores and that outlasts a restart.
 The window opened beside a first mate on the same computer follows that computer's saved choice once the first mate has welcomed it.
-Beside a first mate from before the change it is sent no such field, the window keeps its own choice in the same small file, marked as not yet given, and that choice goes to the first mate through `inf:settings:copy-on-select:set`, which changes only that field of the look the first mate holds, once an update lets it keep it, even if the window was started again meanwhile.
+Beside a first mate from before the change it is sent no such field, the window keeps its own choice in the same small file, marked as not yet given, and that choice goes to the first mate through `inf:settings:copy-on-select:set`, which changes only that field of the look the first mate holds, in a turn of the settings queue so a write already waiting lands first, once an update lets it keep it, even if the window was started again meanwhile.
 The first mate's answer settles exactly that choice and nothing else does: another setting saved meanwhile leaves it waiting.
 A panel reads the choice as `{ on }` through `settings.current`; it cannot change it.
 It is listed by the `copy-on-select` contract change, so a view without the change is not sent it.
