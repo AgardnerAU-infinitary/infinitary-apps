@@ -44,6 +44,9 @@ const EXPECTED_LINES: Record<LabelFitKind, string[]> = {
 
 const REPAIRS = ["Shorten the label", "widen the box", "draw the box as HTML"];
 
+/** The margin in card units a label may sit inside its box before the card warns it. Typed from the product's rule, not read from it. */
+const EDGE_MARGIN = 16;
+
 /**
  * Each drawn text's room to its own box's right edge, in the card's own
  * units, measured from the browser's boxes: positive is inside the box.
@@ -145,9 +148,17 @@ test("a crewmate's and the first mate's label-fit cards, each receipt bound to i
           const line = EXPECTED_LINES[kind].find((text) => text.startsWith(`"${label}"`));
           if (line?.includes("past")) expect(room ?? 0).toBeLessThan(0);
           else if (kind === "band") expect(room ?? 0).toBeGreaterThan(0);
-          if (kind === "band") expect(room ?? 0).toBeLessThan(16);
-          if (kind === "well") expect(room ?? 0).toBeGreaterThanOrEqual(16);
         }
+
+        // Every drawn label, not only the fixture's, must be warned exactly when the browser
+        // draws it inside the margin: the receipt's labels equal the drawn labels under the margin.
+        const quoted = [...receipt.matchAll(/"([^"]+)" (?:ends|starts) an estimated/g)].map(
+          (match) => match[1] ?? "",
+        );
+        const drawnInMargin = [...rooms]
+          .filter(([, room]) => room < EDGE_MARGIN)
+          .map(([words]) => words);
+        expect([...drawnInMargin].sort()).toEqual([...quoted].sort());
       });
     }
   }
