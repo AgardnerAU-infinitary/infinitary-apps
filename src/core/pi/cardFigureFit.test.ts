@@ -218,12 +218,20 @@ describe("figureLabelSpills", () => {
 
   it("does not move a row for a dx on a positioned run that draws nothing", () => {
     // The row below starts where the words above end, 86.6 units from x=10. Five "n" there end at
-    // 124.9, 25 units inside a 150-unit box. An empty run with a dx of 30 before that row would push
-    // it to end at 154.9, past the box, so the empty run must not move it.
+    // 124.9, 25 units inside the 150-unit box at y 60. Each empty run below would move that row
+    // into a box it does not sit in, so each must leave the row where it is. The boxes: a narrow
+    // box at x 200 holds the explicit x; a narrow box at x 80 below y 120 holds the nonzero dy.
+    const boxes = `<rect x="0" y="0" width="200" height="50"/><rect x="0" y="60" width="150" height="50"/><rect x="200" y="60" width="40" height="50"/><rect x="80" y="120" width="20" height="50"/>`;
     const row = (empty: string) =>
-      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="200" height="50"/><rect x="0" y="60" width="150" height="50"/><text x="10" y="30">${"n".repeat(10)}${empty}<tspan dy="60">${"n".repeat(5)}</tspan></text></svg>`;
+      `<svg viewBox="0 0 400 180">${boxes}<text x="10" y="30">${"n".repeat(10)}${empty}<tspan dy="60">${"n".repeat(5)}</tspan></text></svg>`;
     expect(figureLabelSpills(row(""))).toEqual([]);
-    expect(figureLabelSpills(row('<tspan dy="0" dx="30"></tspan>'))).toEqual([]);
+    for (const empty of [
+      '<tspan dy="0" dx="30"></tspan>',
+      '<tspan dy="60"></tspan>',
+      '<tspan x="200"></tspan>',
+      '<tspan dx="30"> </tspan>',
+    ])
+      expect(figureLabelSpills(row(empty))).toEqual([]);
   });
 
   it("does not let an empty run's dx move the words after it", () => {
