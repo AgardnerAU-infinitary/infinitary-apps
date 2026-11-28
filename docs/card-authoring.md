@@ -705,12 +705,16 @@ The design skill states the whole rule (`.claude/skills/infinitary-design/compon
   Do not shrink the viewBox to pass the check: a 350-unit drawing at 100 percent is capped at its own units.
   Text does not wrap in SVG: keep labels short, cut a long one to its column, or use `<foreignObject>` for real flowing text.
   The size check does not interpret arbitrary scripts, and it refuses nothing for a spilling label.
-  Instead, once the host takes a card as written, the `emit_card` answer lists every SVG label whose measured words end within 8 units of the edge of the box that holds its anchor, or past it (`figureLabelFacts`, `src/core/pi/cardFigureFit.ts`), with how far and the repairs: shorten the label, widen the box, or draw the box as HTML.
+  Instead, once the host takes a card as written, the `emit_card` answer lists every SVG label whose estimated words end within 8 units of the edge of the box that holds its anchor, or past it (`figureLabelFacts`, `src/core/pi/cardFigureFit.ts`), with how far and the repairs: shorten the label, widen the box, or draw the box as HTML.
   The facts follow the receipt after a blank line and end with a fixed sentence, which the corpus and replay readers cut off together (`src/shared/labelFit.ts`), so a title holding those words is never read as the facts.
   They ride on every write the host accepted the body of, whenever the captain sees it: a plain send, a first mate's revision with a thread line, and a created or revised shared card.
   A refusal, a reply alone, an unchanged or repeated typed outcome get none; an ordinary resend of the host's own card is a write and gets them.
   A root `<svg>`'s own `font-size` attribute is not read, since the frame's `svg` rule outranks it; its inline style is.
+  The distances are estimates, not measured drawing: the answer says "an estimated" before each one.
   The measure uses the card font's advances, a table the generator `scripts/generate-card-glyph-widths.ts` reads from Chromium (`cardGlyphWidths.generated.ts`); the frame's 12.5px unless the figure declares a size; `rect` and `text` geometry with no transform but `translate`; each `tspan` that names its own `x` as its own line, and a `tspan` that names only `y` or `dy` after words as a new row from where those words end, with a `dy` alone sharing its chunk's horizontal anchor.
+  A `dx` on a `tspan` moves its words in the measure as it does in the drawing: a row that moves carries the offset, and a run that stays on its line adds a gap before its words.
+  The font limits: only printable ASCII (U+0020 to U+007E) has a measured advance, in Space Grotesk at weights 400 and 600; every other character counts as 0.6 em, so a non-ASCII label is estimated more loosely.
+  The micro-labels in the monospace font are not measured, and a label drawn in another font is measured as Space Grotesk.
   It leaves `<foreignObject>` and what a script draws alone.
   A label past its box is a spill the measure saw; a label inside the 8 units is a precaution, since Chromium sets small type a little differently from one card width to the next.
 - **Weight.**
