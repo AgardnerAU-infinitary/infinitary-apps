@@ -181,7 +181,12 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
       });
     } else if (child.attribs?.x === undefined && child.attribs?.dx !== undefined) {
       // A dx alone moves the words after it along the same line.
-      last?.glyphs.push({ char: "", size: inherited.size, weight: inherited.weight, advance: offset });
+      last?.glyphs.push({
+        char: "",
+        size: inherited.size,
+        weight: inherited.weight,
+        advance: offset,
+      });
     }
     if (child.attribs?.x !== undefined) {
       const y = child.attribs.y !== undefined ? number(child.attribs.y) + at.dy : (last?.y ?? 0);
