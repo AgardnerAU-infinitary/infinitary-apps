@@ -705,7 +705,7 @@ The design skill states the whole rule (`.claude/skills/infinitary-design/compon
   Do not shrink the viewBox to pass the check: a 350-unit drawing at 100 percent is capped at its own units.
   Text does not wrap in SVG: keep labels short, cut a long one to its column, or use `<foreignObject>` for real flowing text.
   The size check does not interpret arbitrary scripts, and it refuses nothing for a spilling label.
-  Instead, once the host takes a card as written, the `emit_card` answer lists every SVG label whose estimated words end within 8 units of the edge of the box that holds its anchor, or past it (`figureLabelFacts`, `src/core/pi/cardFigureFit.ts`), with how far and the repairs: shorten the label, widen the box, or draw the box as HTML.
+  Instead, once the host takes a card as written, the `emit_card` answer lists every SVG label whose estimated words end within 16 units of the edge of the box that holds its anchor, or past it (`figureLabelFacts`, `src/core/pi/cardFigureFit.ts`), with how far and the repairs: shorten the label, widen the box, or draw the box as HTML.
   The facts follow the receipt after a blank line and end with a fixed sentence, which the corpus and replay readers cut off together (`src/shared/labelFit.ts`), so a title holding those words is never read as the facts.
   They ride on every write the host accepted the body of, whenever the captain sees it: a plain send, a first mate's revision with a thread line, and a created or revised shared card.
   A refusal, a reply alone, an unchanged or repeated typed outcome get none; an ordinary resend of the host's own card is a write and gets them.

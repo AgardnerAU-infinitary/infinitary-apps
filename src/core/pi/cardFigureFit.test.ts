@@ -39,21 +39,32 @@ function stepsBody(steps = STEPS): string {
 }
 
 describe("figureLabelSpills", () => {
-  it("names the labels the browser drew past their boxes, with how far", () => {
+  it("names the labels that run past their boxes, or sit within the margin of one, with how far", () => {
     const spills = figureLabelSpills(stepsBody());
     expect(spills.map((spill) => spill.text)).toEqual([
       "The day before you start",
       "2 Loosen the roots (if root-bound)",
       "Tease them apart by hand",
+      "3 Choose the new pot",
       "Peat-free mix (any brand)",
       "6 Trim old roots (optional)",
+      "Keep out of direct sun",
     ]);
     // Chromium: +7, +69, +13, +11, +15 units past the edge at 750 px; the
-    // width table agrees within 3 units.
-    const past = spills.map((spill) => Math.round(-spill.room));
-    [7, 69, 13, 11, 15].forEach((units, at) => {
-      expect(Math.abs((past[at] ?? 0) - units)).toBeLessThanOrEqual(3);
-    });
+    // width table agrees within 3 units. The two labels added by the margin
+    // sit inside their boxes in Chromium and are not checked here.
+    const chromium: Record<string, number> = {
+      "The day before you start": 7,
+      "2 Loosen the roots (if root-bound)": 69,
+      "Tease them apart by hand": 13,
+      "Peat-free mix (any brand)": 11,
+      "6 Trim old roots (optional)": 15,
+    };
+    for (const spill of spills) {
+      const units = chromium[spill.text];
+      if (units !== undefined)
+        expect(Math.abs(Math.round(-spill.room) - units)).toBeLessThanOrEqual(3);
+    }
   });
 
   it("names nothing when every label sits well inside its box", () => {
@@ -83,13 +94,13 @@ describe("figureLabelSpills", () => {
 
   it("draws unsized text at the frame's 12.5 px, and sizes from the root, ems and a style", () => {
     // 18 letters "n" (0.613 em each, 11.03 em) from x=10 end at 147.9 drawn at 12.5 px
-    // and at 142.4 at 12 px; the box edge at 154 leaves 6.1 units or 11.6.
+    // and at 142.4 at 12 px; the box edge at 160 leaves 12.1 units or 17.6.
     const text = "n".repeat(18);
     const at = (attrs: string, svgAttrs = ""): number | undefined =>
       figureLabelSpills(
-        `<svg viewBox="0 0 750 60" ${svgAttrs}><rect x="0" y="0" width="154" height="60"/><text x="10" y="30" ${attrs}>${text}</text></svg>`,
+        `<svg viewBox="0 0 750 60" ${svgAttrs}><rect x="0" y="0" width="160" height="60"/><text x="10" y="30" ${attrs}>${text}</text></svg>`,
       )[0]?.room;
-    expect(at("")).toBeCloseTo(6.1, 0);
+    expect(at("")).toBeCloseTo(12.1, 0);
     expect(at('font-size="12"')).toBeUndefined();
     expect(at("", 'style="font-size: 16px"')).toBeLessThan(0);
     expect(at('style="font-size: 1.5em"')).toBeLessThan(0);
@@ -104,10 +115,10 @@ describe("figureLabelSpills", () => {
   });
 
   it("trims a positioned tspan's indentation before measuring it", () => {
-    // Ten letters "n" from x=100 end at 176.6 in a box to 186: 9.4 units of room, just outside the
-    // 8-unit margin. The frame collapses the five spaces of indentation to one (3.2 units), so
-    // counting that one space would leave 6.2, inside the margin.
-    const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="186" height="60"/><text x="10" y="20">Fits<tspan x="100" dy="20">     ${"n".repeat(10)}</tspan></text></svg>`;
+    // Ten letters "n" from x=100 end at 176.6 in a box to 194: 17.4 units of room, just outside the
+    // 16-unit margin. The frame collapses the five spaces of indentation to one (3.2 units), so
+    // counting that one space would leave 14.2, inside the margin.
+    const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="194" height="60"/><text x="10" y="20">Fits<tspan x="100" dy="20">     ${"n".repeat(10)}</tspan></text></svg>`;
     expect(figureLabelSpills(body)).toEqual([]);
   });
 
@@ -123,7 +134,7 @@ describe("figureLabelSpills", () => {
 
   it("measures a tspan that names only a new row after words from where those words end", () => {
     // "Step one" fits the wide box above; the run below starts where it ends and passes the 100-unit box.
-    const body = `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="300" height="50"/><rect x="0" y="60" width="100" height="50"/><text x="10" y="30">Step one<tspan dy="60">A label of moderate length</tspan></text></svg>`;
+    const body = `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="300" height="50"/><rect x="0" y="60" width="100" height="50"/><text x="20" y="30">Step one<tspan dy="60">A label of moderate length</tspan></text></svg>`;
     const spills = figureLabelSpills(body);
     expect(spills.map((spill) => [spill.text, spill.edgeRight])).toEqual([
       ["A label of moderate length", 100],
@@ -134,11 +145,11 @@ describe("figureLabelSpills", () => {
   });
 
   it("starts a row-moving tspan where the words before it end, not at the text's x", () => {
-    // Ten "n" at 12.5px are 76.6 units: from x=10 they would end at 86.6, inside the 100-unit box,
-    // so only a run that continues after "Step one" passes it.
+    // Ten "n" at 12.5px are 76.6 units. Started at x=20 they would end at 96.6, 33.4 units inside the
+    // 130-unit box, so only a run that continues after "Step one" (ending near 148) is flagged.
     const run = "n".repeat(10);
     const body = (move: string) =>
-      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="300" height="50"/><rect x="0" y="60" width="100" height="50"/><text x="10" y="30">Step one<tspan ${move}>${run}</tspan></text></svg>`;
+      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="300" height="50"/><rect x="0" y="60" width="130" height="50"/><text x="20" y="30">Step one<tspan ${move}>${run}</tspan></text></svg>`;
     expect(figureLabelSpills(body('y="90"')).map((spill) => spill.text)).toEqual([run]);
     expect(figureLabelSpills(body('dy="60"')).map((spill) => spill.text)).toEqual([run]);
   });
@@ -153,17 +164,17 @@ describe("figureLabelSpills", () => {
   });
 
   it("looks up the box of a dy-only row at the place the row starts", () => {
-    // Start-anchored at x=10, "Step one" is followed by thirty "n" on the row below. The row starts
-    // after "Step one", past the 40-unit box under x=10 and inside the wide box beside it.
-    const body = `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="300" height="50"/><rect x="0" y="60" width="40" height="50"/><rect x="40" y="60" width="360" height="50"/><text x="10" y="30">Step one<tspan dy="60">${"n".repeat(30)}</tspan></text></svg>`;
+    // Start-anchored at x=20, "Step one" is followed by thirty "n" on the row below. The row starts
+    // after "Step one", past the 40-unit box under x=20 and inside the wide box beside it.
+    const body = `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="300" height="50"/><rect x="0" y="60" width="40" height="50"/><rect x="40" y="60" width="360" height="50"/><text x="20" y="30">Step one<tspan dy="60">${"n".repeat(30)}</tspan></text></svg>`;
     expect(figureLabelSpills(body)).toEqual([]);
   });
 
   it("carries a tspan's dx into the place its words are measured when the dx moves a row", () => {
     // Ten "n" at 12.5px are 76.6 units. Moved by a dx of 20 from x=10 they end at 106.6, past the
-    // 100-unit box; without the dx they end at 86.6, 13.4 units inside it.
+    // 106-unit box; without the dx they end at 86.6, 19.4 units inside it.
     const row = (dx: number) =>
-      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="100" height="130"/><text x="10" y="30"><tspan dy="60" dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
+      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="106" height="130"/><text x="10" y="30"><tspan dy="60" dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
     expect(figureLabelSpills(row(0))).toEqual([]);
     expect(figureLabelSpills(row(20)).map((spill) => spill.text)).toEqual(["n".repeat(10)]);
   });
@@ -217,13 +228,13 @@ describe("figureLabelSpills", () => {
   });
 
   it("does not move a row for a dx on a positioned run that draws nothing", () => {
-    // The row below starts where the words above end, 86.6 units from x=10. Five "n" there end at
-    // 124.9, 25 units inside the 150-unit box at y 60. Each empty run below would move that row
+    // The row below starts where the words above end, 96.6 units from x=0 (ten "n" from x=20). Five "n"
+    // there end at 134.9, 35 units inside the 170-unit box at y 60. Each empty run below would move that row
     // into a box it does not sit in, so each must leave the row where it is. The boxes: a narrow
     // box at x 200 holds the explicit x; a narrow box at x 80 below y 120 holds the nonzero dy.
-    const boxes = `<rect x="0" y="0" width="200" height="50"/><rect x="0" y="60" width="150" height="50"/><rect x="200" y="60" width="40" height="50"/><rect x="80" y="120" width="20" height="50"/>`;
+    const boxes = `<rect x="0" y="0" width="200" height="50"/><rect x="0" y="60" width="170" height="50"/><rect x="200" y="60" width="40" height="50"/><rect x="80" y="120" width="20" height="50"/>`;
     const row = (empty: string) =>
-      `<svg viewBox="0 0 400 180">${boxes}<text x="10" y="30">${"n".repeat(10)}${empty}<tspan dy="60">${"n".repeat(5)}</tspan></text></svg>`;
+      `<svg viewBox="0 0 400 180">${boxes}<text x="20" y="30">${"n".repeat(10)}${empty}<tspan dy="60">${"n".repeat(5)}</tspan></text></svg>`;
     expect(figureLabelSpills(row(""))).toEqual([]);
     for (const empty of [
       '<tspan dy="0" dx="30"></tspan>',
@@ -236,10 +247,10 @@ describe("figureLabelSpills", () => {
   });
 
   it("does not let an empty run's dx move the words after it", () => {
-    // Twenty "n" from x=10 end at 163.2. An empty run with a dx of 30 before ten more "n" must not
-    // move those ten, so the label ends at 239.8 in both, 10.2 units inside a 250-unit box.
-    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)}${"n".repeat(10)}</text></svg>`;
-    const withEmpty = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)}<tspan dx="30"></tspan>${"n".repeat(10)}</text></svg>`;
+    // Thirty "n" from x=10 end at 239.8. An empty run with a dx of 30 before ten more "n" must not
+    // move those ten, so the label ends at 239.8 in both, 30.2 units inside a 270-unit box.
+    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="270" height="60"/><text x="10" y="30">${"n".repeat(20)}${"n".repeat(10)}</text></svg>`;
+    const withEmpty = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="270" height="60"/><text x="10" y="30">${"n".repeat(20)}<tspan dx="30"></tspan>${"n".repeat(10)}</text></svg>`;
     expect(figureLabelSpills(plain)).toEqual([]);
     expect(figureLabelSpills(withEmpty)).toEqual([]);
   });
