@@ -3,7 +3,7 @@ import type { WebContents } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FrameReader, Gesture, mayBeSelection, releaseSelects } from "./copyOnSelect";
 
-// Intent: the approved plan (INA-32) copies only a selection the person's own gesture made, and INA-41's review of the release rule.
+// Intent: the approved plan (INA-32) copies only a selection the person's own gesture made.
 const at = { x: 100, y: 100 };
 const far = { x: 220, y: 104 };
 
@@ -91,7 +91,7 @@ describe("Gesture", () => {
   });
 });
 
-// Intent: INA-41's review of the reader: one cancellable waiter, a consumed press, enrolment that ends with the switch.
+// Intent: the approved plan (INA-32): the release is read by one waiter, a press answers once, and the reader's enrolment ends with the switch.
 class FakeDebugger extends EventEmitter {
   on_ = false;
   sent: { method: string; params?: Record<string, unknown>; session?: string }[] = [];
@@ -119,7 +119,7 @@ const fake = () => {
   const contents = { debugger: debug, isDestroyed: () => false } as unknown as WebContents;
   return { debug, reader: new FrameReader(contents) };
 };
-const release = (debug: FakeDebugger, at = 1000, clicks = 1) =>
+const release = (debug: FakeDebugger, at = 1000, clicks = 1) => {
   debug.emit(
     "message",
     {},
@@ -127,10 +127,11 @@ const release = (debug: FakeDebugger, at = 1000, clicks = 1) =>
     {
       name: "__copyOnSelectReleased",
       executionContextId: 7,
-      payload: JSON.stringify({ doc: "d1", at, clicks }),
+      payload: JSON.stringify({ doc: "d1", at, up: at + 1, clicks }),
     },
     "",
   );
+};
 const frame = (debug: FakeDebugger, session: string) =>
   debug.emit(
     "message",
@@ -150,7 +151,8 @@ describe("FrameReader", () => {
     release(debug);
     const first = await reader.read(1000, 1250, 1);
     expect(first?.eligible).toBe(true);
-    expect(first && Object.keys(first).sort()).toEqual(["confirm", "eligible"]);
+    expect(first && Object.keys(first).sort()).toEqual(["confirm", "doc", "eligible"]);
+    expect(first?.doc, "the document that answered").toBe("d1");
     const again = reader.read(1000, 1250, 1);
     await vi.advanceTimersByTimeAsync(600);
     expect(await again).toBeNull();
@@ -219,5 +221,41 @@ describe("FrameReader", () => {
     const late = debug.sent.filter((c) => c.session === "late").map((c) => c.method);
     expect(late).not.toContain("Page.enable");
     expect(late).toContain("Runtime.runIfWaitingForDebugger");
+  });
+
+  it("never attaches for a start that waited behind a close once a later stop came", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    const closing = reader.stop();
+    const again = reader.start();
+    void reader.stop();
+    await vi.advanceTimersByTimeAsync(400);
+    await closing;
+    expect(await again).toBe(false);
+    expect(debug.isAttached()).toBe(false);
+  });
+
+  it("issues no installation step once the switch went off while a frame's enrolment stalled", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    let release: () => void = () => {};
+    const send = debug.sendCommand.bind(debug);
+    debug.sendCommand = async (method, params, session) => {
+      if (session === "s9" && method === "Page.enable")
+        await new Promise<void>((done) => {
+          release = done;
+        });
+      return send(method, params, session);
+    };
+    frame(debug, "s9");
+    await vi.advanceTimersByTimeAsync(10);
+    const closing = reader.stop();
+    release();
+    await vi.advanceTimersByTimeAsync(400);
+    await closing;
+    const installed = debug.sent.filter(
+      (c) => c.session === "s9" && c.method === "Page.addScriptToEvaluateOnNewDocument",
+    );
+    expect(installed).toEqual([]);
   });
 });

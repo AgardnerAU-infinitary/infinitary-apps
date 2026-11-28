@@ -210,7 +210,7 @@ describe("the core, driven with no Electron in the process", () => {
     await core.dispatch("inf:settings:layout:set", [layout]);
   });
 
-  // INA-41's review of the handover: the owner changes only the switch of the look it holds now.
+  // Intent (INA-32): the switch alone changes, whatever else the look holds when it is written.
   it("changes only Copy on select through its own channel, keeping every other setting as it stands", async () => {
     const was = await core.dispatch("inf:settings:appearance:get", []);
     await core.dispatch("inf:settings:appearance:set", [{ ...was, size: 125 }]);
@@ -219,6 +219,18 @@ describe("the core, driven with no Electron in the process", () => {
     const off = await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
     expect(off.copyOnSelect).toBeUndefined();
     expect(off.size).toBe(125);
+    await core.dispatch("inf:settings:appearance:set", [was]);
+  });
+
+  it("applies the switch after a look write already waiting, never over it", async () => {
+    const was = await core.dispatch("inf:settings:appearance:get", []);
+    const [, handed] = await Promise.all([
+      core.dispatch("inf:settings:appearance:set", [{ ...was, size: 150 }]),
+      core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]),
+    ]);
+    expect(handed.size, "the write queued first is in the look the switch is added to").toBe(150);
+    const now = await core.dispatch("inf:settings:appearance:get", []);
+    expect(now).toEqual({ ...was, size: 150, copyOnSelect: true });
     await core.dispatch("inf:settings:appearance:set", [was]);
   });
 

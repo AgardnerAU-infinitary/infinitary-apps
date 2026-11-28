@@ -45,7 +45,7 @@ import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
-import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { crewGroupingHandlers, QUEUED_LOOK_CHANNELS } from "./dispatcher/crewGroupingHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
@@ -1030,7 +1030,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     ...appearanceHandlers(services),
-    ...crewGroupingHandlers(services, (look) => outer("inf:settings:appearance:set", [look])),
+    ...crewGroupingHandlers(services, () => ({ queued: outer, now: dispatch })),
 
     // What a panel reads of each named setting (`settings.current`): the
     // line's own current answer, cut to its panel value (src/shared/panelSettings.ts).
@@ -1746,15 +1746,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     rawArgs: unknown,
     actor?: ActionActor,
   ): Promise<InvokeResponse<C>> {
-    // A read an act runs (Check for updates) writes nothing, so it waits
-    // behind no Settings write.
+    // A read an act runs (Check for updates) waits behind no Settings write.
     if (
-      invokeContract[channel].effect !== "change" ||
-      !ACTION_NAMES.some(
-        (name) =>
-          ACTIONS[name].change === channel ||
-          (ACTIONS[name].alwaysTrail && ACTIONS[name].channels?.includes(channel)),
-      )
+      !QUEUED_LOOK_CHANNELS.has(channel) &&
+      (invokeContract[channel].effect !== "change" ||
+        !ACTION_NAMES.some(
+          (name) =>
+            ACTIONS[name].change === channel ||
+            (ACTIONS[name].alwaysTrail && ACTIONS[name].channels?.includes(channel)),
+        ))
     )
       return dispatch(channel, rawArgs, actor);
     if (channel === "inf:repos:setup") {

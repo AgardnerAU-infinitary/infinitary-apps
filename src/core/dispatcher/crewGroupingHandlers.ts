@@ -3,6 +3,9 @@ import type { Appearance } from "@shared/preferences";
 import { crewGroupingValue } from "@shared/settingValues";
 import type { CoreServices } from "../coreServices";
 
+/** The dispatcher's write of the whole look. */
+type LookWrite = (channel: "inf:settings:appearance:set", rawArgs: unknown) => Promise<Appearance>;
+
 type CrewGroupingHandlers = {
   [C in Extract<
     CoreInvokeChannel,
@@ -11,6 +14,11 @@ type CrewGroupingHandlers = {
     | "inf:settings:copy-on-select:set"
   >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
+
+/** Channels that change the look from the look as it stands, so each waits its turn in the settings queue. */
+export const QUEUED_LOOK_CHANNELS: ReadonlySet<string> = new Set([
+  "inf:settings:copy-on-select:set",
+]);
 
 /**
  * The look's crew grouping alone (docs/crew-orbits.md, "Grouping by
@@ -23,11 +31,15 @@ type CrewGroupingHandlers = {
  */
 export function crewGroupingHandlers(
   services: CoreServices,
-  setLook: (look: Appearance) => Promise<Appearance>,
+  dispatchers: () => { queued: LookWrite; now: LookWrite },
 ): CrewGroupingHandlers {
+  const setLook = (look: Appearance) => dispatchers().queued("inf:settings:appearance:set", [look]);
+  const setLookNow = (look: Appearance) => dispatchers().now("inf:settings:appearance:set", [look]);
   return {
+    // Runs in a turn of the settings queue (`QUEUED_LOOK_CHANNELS`), so the look is read and written
+    // with no other write between: `setLookNow` is the write without joining the queue again.
     "inf:settings:copy-on-select:set": ({ on }) =>
-      setLook({ ...services.settings.getAppearance(), copyOnSelect: on }),
+      setLookNow({ ...services.settings.getAppearance(), copyOnSelect: on }),
     "inf:settings:crew-grouping:get": () => crewGroupingValue(services.settings.getAppearance()),
     "inf:settings:crew-grouping:set": async ({ grouping }) =>
       crewGroupingValue(

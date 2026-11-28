@@ -57,7 +57,7 @@ export function mayBeSelection(press: Press, release: { x: number; y: number }):
 const SETUP = `
   globalThis.__copyOnSelect?.dispose();
   const state = (globalThis.__copyOnSelect = (() => {
-    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
+    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, fromOff: null, toOff: null, downValue: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
     const snap = () => {
       const field = document.activeElement;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
@@ -72,6 +72,42 @@ const SETUP = `
       if (!a.range || !b.range) return a.range !== b.range;
       return a.range.compareBoundaryPoints(Range.START_TO_START, b.range) !== 0 ||
         a.range.compareBoundaryPoints(Range.END_TO_END, b.range) !== 0;
+    };
+    // Where in a field's own text a point falls, found by laying the same text out in a copy of the field
+    // for a moment and asking the browser which caret lies under the point: the pointer's own offset,
+    // which the field's selection is then compared with. Null when the layout cannot say.
+    const offsetAt = (field, x, y) => {
+      const style = getComputedStyle(field);
+      const rect = field.getBoundingClientRect();
+      const mirror = document.createElement("div");
+      const m = mirror.style;
+      for (const name of ["font", "letterSpacing", "textTransform", "textIndent", "wordSpacing", "tabSize", "textAlign", "direction", "lineHeight", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "overflowWrap", "wordBreak"]) m[name] = style[name];
+      const multi = field instanceof HTMLTextAreaElement;
+      m.boxSizing = "border-box";
+      m.position = "fixed";
+      m.margin = "0";
+      m.border = "0";
+      m.left = (rect.left + field.clientLeft) + "px";
+      m.top = (rect.top + field.clientTop) + "px";
+      m.width = field.clientWidth + "px";
+      m.height = field.clientHeight + "px";
+      m.overflow = "hidden";
+      m.zIndex = "2147483647";
+      m.whiteSpace = multi ? "pre-wrap" : "pre";
+      const inner = document.createElement("div");
+      inner.style.cssText = "position:relative;left:" + (-field.scrollLeft) + "px;top:" + (-field.scrollTop) + "px";
+      const text = document.createTextNode(field.value);
+      inner.append(text);
+      mirror.append(inner);
+      document.documentElement.append(mirror);
+      try {
+        // A one-line field centres its text, so the line is asked at its own middle.
+        const line = multi ? y : rect.top + field.clientTop + parseFloat(style.paddingTop) + parseFloat(style.lineHeight === "normal" ? style.fontSize : style.lineHeight) / 2;
+        const hit = document.caretRangeFromPoint(x, line);
+        if (!hit) return null;
+        if (hit.startContainer === text) return hit.startOffset;
+        return mirror.contains(hit.startContainer) ? (hit.startOffset === 0 ? 0 : field.value.length) : null;
+      } catch { return null; } finally { mirror.remove(); }
     };
     s.snap = snap;
     s.differs = differs;
@@ -113,11 +149,29 @@ const SETUP = `
       const dragged = Math.hypot(s.up.x - s.down.x, s.up.y - s.down.y) >= ${DRAG_PIXELS};
       const field = document.activeElement;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
-        if (s.downEl !== field || field.selectionStart === field.selectionEnd) return false;
-        if (s.clicks <= 1 || dragged) return true;
-        const text = field.value.slice(field.selectionStart, field.selectionEnd);
-        if (s.clicks === 2) return text.trim() !== "" && !/\\s/.test(text.trim());
-        return field instanceof HTMLInputElement ? text === field.value : !text.trim().includes("\\n");
+        const a = field.selectionStart;
+        const b = field.selectionEnd;
+        if (s.downEl !== field || a === null || b === null || a === b) return false;
+        // The offsets the pointer's own press and release fall on in the field's text as it stood at the press.
+        const from = s.fromOff;
+        const to = s.toOff;
+        if (field.value !== s.downValue || from === null || to === null) return false;
+        const low = Math.min(from, to);
+        const high = Math.max(from, to);
+        if (s.clicks <= 1) return a === low && b === high;
+        if (dragged) return a <= low && b >= high;
+        const value = field.value;
+        if (s.clicks === 2) {
+          let start = from;
+          let end = from;
+          while (start > 0 && !/\\s/.test(value[start - 1])) start -= 1;
+          while (end < value.length && !/\\s/.test(value[end])) end += 1;
+          return a === start && value.slice(end, b).trim() === "" && b >= end;
+        }
+        if (field instanceof HTMLInputElement) return a === 0 && b === value.length;
+        const lineStart = value.lastIndexOf("\\n", from - 1) + 1;
+        const lineEnd = value.indexOf("\\n", from) === -1 ? value.length : value.indexOf("\\n", from);
+        return a === lineStart && (b === lineEnd || b === lineEnd + 1);
       }
       const selection = getSelection();
       if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return false;
@@ -151,10 +205,17 @@ const SETUP = `
         s.down = { x: event.clientX, y: event.clientY };
         s.from = document.caretRangeFromPoint(event.clientX, event.clientY);
         s.downEl = document.elementFromPoint(event.clientX, event.clientY);
+        const pressed = s.downEl;
+        const inField = pressed instanceof HTMLInputElement || pressed instanceof HTMLTextAreaElement;
+        s.fromOff = inField ? offsetAt(pressed, event.clientX, event.clientY) : null;
+        s.downValue = inField ? pressed.value : null;
+        s.toOff = null;
         s.up = null;
         s.to = null;
         s.atUp = null;
         s.upAt = 0;
+        // Names this document to the window's own check of which frame native copy will act in.
+        document.documentElement?.setAttribute(${JSON.stringify("data-copy-on-select")}, s.id);
         s.armed = true;
         s.at = Date.now();
       }],
@@ -162,17 +223,20 @@ const SETUP = `
         if (!event.isTrusted || event.button !== 0 || !s.armed) return;
         s.up = { x: event.clientX, y: event.clientY };
         s.to = document.caretRangeFromPoint(event.clientX, event.clientY);
+        const lifted = s.downEl;
+        s.toOff = lifted instanceof HTMLInputElement || lifted instanceof HTMLTextAreaElement ? offsetAt(lifted, event.clientX, event.clientY) : null;
         s.atUp = { ...snap(), words: s.words() };
         s.upAt = Date.now();
         clearTimeout(s.timer);
         s.timer = setTimeout(() => { s.armed = false; }, 400);
-        try { globalThis.${BINDING}?.(JSON.stringify({ doc: s.id, at: s.at, clicks: s.clicks })); } catch {}
+        try { globalThis.${BINDING}?.(JSON.stringify({ doc: s.id, at: s.at, up: s.upAt, clicks: s.clicks })); } catch {}
       }],
     ];
     for (const [type, handler] of hear) document.addEventListener(type, handler, true);
     s.dispose = () => {
       clearTimeout(s.timer);
       for (const [type, handler] of hear) document.removeEventListener(type, handler, true);
+      document.documentElement?.removeAttribute(${JSON.stringify("data-copy-on-select")});
       delete globalThis.__copyOnSelect;
     };
     return s;
@@ -193,12 +257,14 @@ const SETUP = `
  * reports as a collapsed selection.
  */
 // i18n-exempt: a script run in the page, read by no person
-const readSelection = (wall: number, until: number) => `(async () => {
+const readSelection = (doc: string, at: number, up: number) => `(async () => {
   const state = globalThis.__copyOnSelect;
   const none = { armed: false, focus: false, doc: "", at: 0, up: 0, eligible: false };
-  if (!state || !state.armed || state.at < ${wall} - 5 || state.at > ${until} || state.upAt === 0) return none;
+  // The one release this read was asked about: a newer press in the same document is never disarmed.
+  const exact = () => !!state && globalThis.__copyOnSelect === state && state.armed && state.id === ${JSON.stringify(doc)} && state.at === ${at} && state.upAt === ${up};
+  if (!exact()) return none;
   await new Promise((done) => setTimeout(done, 30));
-  if (globalThis.__copyOnSelect !== state || !state.armed) return none;
+  if (!exact()) return none;
   const words = state.words();
   const multi = state.clicks >= 2;
   const made = words.trim() !== "" && state.attributed() && (state.moved() || (multi && state.changes > 0));
@@ -216,6 +282,8 @@ const readSelection = (wall: number, until: number) => `(async () => {
 // i18n-exempt: a script run in the page, read by no person
 const confirmSelection = (doc: string, at: number, up: number) =>
   `(() => { const s = globalThis.__copyOnSelect; return !!s && !!s.read && s.id === ${JSON.stringify(doc)} && s.at === ${at} && s.upAt === ${up} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement) && !s.differs(s.read, s.snap()) && s.words() === s.read.words; })()`;
+// i18n-exempt: a script run in the page, read by no person
+const NAME_READ = `document.documentElement?.getAttribute("data-copy-on-select") ?? ""`;
 // i18n-exempt: scripts run in the page, read by no person
 const INSTALL = `(() => {${SETUP} })()`;
 // i18n-exempt: a script run in the page, read by no person
@@ -243,7 +311,12 @@ function isAnswer(value: unknown): value is Answer {
 }
 
 /** A reading, and a check that the document it came from still holds the same press and focus. */
-export type Taken = { eligible: boolean; confirm: () => Promise<boolean> };
+export type Taken = {
+  eligible: boolean;
+  /** The answering document's own id, which the focused frame must name too before the copy. */
+  doc: string;
+  confirm: () => Promise<boolean>;
+};
 
 type FrameTree = { frame: { id: string }; childFrames?: FrameTree[] };
 const frameIds = (tree: FrameTree): string[] => [
@@ -259,6 +332,7 @@ type Arm = {
   context: number;
   doc: string;
   at: number;
+  up: number;
   clicks: number;
 };
 type BindingEvent = { name?: string; payload?: string; executionContextId?: number };
@@ -306,6 +380,8 @@ export class FrameReader {
     | ((event: unknown, method: string, params: object, session?: string) => void)
     | null = null;
   private arms: Arm[] = [];
+  /** The last switch state asked for: a start queued behind a close never attaches after a later stop. */
+  private wanted = false;
 
   constructor(private readonly contents: WebContents) {}
 
@@ -318,18 +394,23 @@ export class FrameReader {
     return this.contents.debugger.sendCommand(method, params, session);
   }
 
-  private async arm(session?: string): Promise<void> {
-    await this.send("Page.enable", undefined, session);
-    await this.send(
-      "Page.addScriptToEvaluateOnNewDocument",
-      { source: INSTALL, worldName: READING_WORLD, runImmediately: true },
-      session,
-    );
-    await this.send(
-      "Target.setAutoAttach",
-      { autoAttach: true, waitForDebuggerOnStart: true, flatten: true },
-      session,
-    );
+  /** Each step first asks whether the generation it began under still stands, so a late arm installs nothing. */
+  private async arm(generation: number, session?: string): Promise<void> {
+    const step = (method: string, params?: object) => {
+      if (generation !== this.generation || !this.attached) throw new Error("closed");
+      return this.send(method, params, session);
+    };
+    await step("Page.enable");
+    await step("Page.addScriptToEvaluateOnNewDocument", {
+      source: INSTALL,
+      worldName: READING_WORLD,
+      runImmediately: true,
+    });
+    await step("Target.setAutoAttach", {
+      autoAttach: true,
+      waitForDebuggerOnStart: true,
+      flatten: true,
+    });
   }
 
   /**
@@ -353,11 +434,13 @@ export class FrameReader {
       const said = JSON.parse(params.payload ?? "") as {
         doc?: unknown;
         at?: unknown;
+        up?: unknown;
         clicks?: unknown;
       };
       if (
         typeof said.doc !== "string" ||
         typeof said.at !== "number" ||
+        typeof said.up !== "number" ||
         typeof said.clicks !== "number"
       )
         return;
@@ -369,6 +452,7 @@ export class FrameReader {
           context: params.executionContextId,
           doc: said.doc,
           at: said.at,
+          up: said.up,
           clicks: said.clicks,
         },
       ].slice(-ARMS_KEPT);
@@ -397,7 +481,7 @@ export class FrameReader {
     // Kept for clean-up from the first step: a frame that fails half way still has its script taken out.
     this.sessions.add(session);
     // A frame paused at its start always resumes, within a bound, enrolled or not.
-    void within(this.arm(session), ENROL_MS)
+    void within(this.arm(generation, session), ENROL_MS)
       .then(resume)
       .then(() => (generation === this.generation ? this.hear(session) : undefined))
       .catch(() => {});
@@ -405,7 +489,9 @@ export class FrameReader {
 
   /** Arms every frame now and every frame loaded later; false when the channel is taken. */
   async start(): Promise<boolean> {
+    this.wanted = true;
     await this.closing;
+    if (!this.wanted) return false;
     if (this.attached) return true;
     const channel = this.contents.debugger;
     if (this.contents.isDestroyed() || channel.isAttached()) return false;
@@ -422,7 +508,7 @@ export class FrameReader {
       channel.once("detach", () => {
         if (generation === this.generation) this.release();
       });
-      await this.arm();
+      await this.arm(generation);
       await this.hear();
       return generation === this.generation;
     } catch {
@@ -451,6 +537,7 @@ export class FrameReader {
    * stalled renderer answers. Switching on again installs a fresh script.
    */
   stop(): Promise<void> {
+    this.wanted = false;
     if (!this.attached) return this.closing;
     this.attached = false;
     this.generation += 1;
@@ -546,11 +633,12 @@ export class FrameReader {
       );
       return answered?.result?.value;
     };
-    const value = await run(readSelection(wall, until));
+    const value = await run(readSelection(chosen.doc, chosen.at, chosen.up));
     if (!isAnswer(value) || !value.armed || !value.focus || !current()) return null;
     if (value.doc !== chosen.doc || value.at !== chosen.at) return null;
     return {
       eligible: value.eligible,
+      doc: value.doc,
       confirm: async () =>
         current() && (await run(confirmSelection(value.doc, value.at, value.up))) === true,
     };
@@ -672,6 +760,11 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
       if (!(await now.confirm()) || !on || contents.isDestroyed() || win.isDestroyed()) return;
       const last = contents.focusedFrame ?? contents.mainFrame;
       if (`${last.processId}:${last.routingId}` !== frame || !gesture.holds(taken, frame)) return;
+      // Native copy acts in the focused frame: its document must carry the id of the one that answered.
+      const named = await within(last.executeJavaScript(NAME_READ), CLOSE_MS);
+      if (named !== now.doc || contents.isDestroyed() || win.isDestroyed()) return;
+      const final = contents.focusedFrame ?? contents.mainFrame;
+      if (`${final.processId}:${final.routingId}` !== frame || !gesture.holds(taken, frame)) return;
       contents.copy();
     })();
   });
