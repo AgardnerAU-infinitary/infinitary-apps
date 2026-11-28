@@ -1,9 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
+import { providerMessages } from "./providerRequest";
 import {
+  CARD_BODIES,
   cardLabelFit,
   LABEL_FIT_CARDS,
   LABEL_FIT_CREW_MARKER,
@@ -11,48 +13,57 @@ import {
   type LabelFitKind,
   labelFitTitle,
 } from "./scenarios/cardLabelFit";
-import { pager, showCard } from "./stack";
+import { pager, SHOWN_ENTRY, showCard } from "./stack";
 
-/** Every string in a request body, however deeply the JSON nests it. */
-function strings(value: unknown, out: string[] = []): string[] {
-  if (typeof value === "string") out.push(value);
-  else if (Array.isArray(value)) for (const item of value) strings(item, out);
-  else if (value && typeof value === "object")
-    for (const item of Object.values(value)) strings(item, out);
-  return out;
-}
-
-/** The receipt the app's emit_card handed the model for a title, read from the requests it sent back. */
-function receiptOf(bodies: string[], title: string): string | undefined {
-  for (const body of bodies) {
-    for (const text of strings(JSON.parse(body))) {
-      if (text.includes(`Card shown: ${title} (`)) return text;
-    }
-  }
-  return undefined;
+/**
+ * The receipts the model received for emit_card, read by role from each
+ * request: a tool result only, never a line of anyone's words.
+ */
+function receiptsOf(bodies: string[]): string[] {
+  return bodies.flatMap((body) =>
+    providerMessages(body)
+      .filter((message) => message.role === "tool")
+      .map((message) => message.text),
+  );
 }
 
 /**
- * Where the drawn glyphs of each text sit in the running card, in the SVG's
- * own user units, beside the left edge of the rectangle the text starts in.
- * The browser answers the glyph starts, so the drawn room does not rest on
- * the estimate.
+ * The receipt line each label must carry: its words, its estimated distance
+ * and the box edge it is measured from. The numbers are typed from the fixture
+ * (the spill boxes end at 360 and 90, the band box at 101). A well-inside card
+ * has no line, so its receipt is the id line alone.
  */
-async function drawnLeftEdges(page: Parameters<typeof cardBody>[0], title: string) {
-  const frame = cardBody(page, title);
-  return frame.locator("svg text").evaluateAll((texts) =>
-    texts.map((text) => {
-      const svg = text.ownerSVGElement;
-      const rects = Array.from(svg?.querySelectorAll("rect") ?? []).map((rect) =>
-        Number(rect.getAttribute("x")),
-      );
-      const starts = Array.from(
-        { length: text.getNumberOfChars() },
-        (_, i) => text.getStartPositionOfChar(i).x,
-      );
-      return { text: text.textContent ?? "", rectXs: rects, glyphStarts: starts };
+const EXPECTED_LINES: Record<LabelFitKind, string[]> = {
+  spill: [
+    `"2 Loosen the roots (if root-bound)" ends an estimated 70 units past its box's right edge (360)`,
+    `"nnnnnnnnnn" ends an estimated 5 units past its box's right edge (90)`,
+  ],
+  band: [`"nnnnnnnnnn" ends an estimated 14 units inside its box's right edge (101)`],
+  well: [],
+};
+
+const REPAIRS = ["Shorten the label", "widen the box", "draw the box as HTML"];
+
+/**
+ * Each drawn text's room to its own box's right edge, in the card's own
+ * units, measured from the browser's boxes: positive is inside the box.
+ */
+async function drawnRightRooms(frame: Locator): Promise<Map<string, number>> {
+  const pairs = await frame.locator("svg text").evaluateAll((texts: Element[]) =>
+    texts.map((node) => {
+      const text = node as SVGTextElement;
+      const svg = text.ownerSVGElement as SVGSVGElement;
+      const box = (text.previousElementSibling as SVGRectElement).getBoundingClientRect();
+      const words = text.getBoundingClientRect();
+      const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      // The frame collapses white space, so the drawn words do too.
+      return {
+        words: (text.textContent ?? "").replace(/\s+/g, " ").trim(),
+        room: (box.right - words.right) / scale,
+      };
     }),
   );
+  return new Map(pairs.map((pair) => [pair.words, pair.room]));
 }
 
 let launched: LaunchedApp;
@@ -65,25 +76,28 @@ test.afterAll(async () => {
   await launched.close();
 });
 
-test("a crewmate's and the first mate's label-fit cards, each receipt checked against the stored card", async () => {
+test("a crewmate's and the first mate's label-fit cards, each receipt bound to its stored card", async () => {
   const { page, mockProvider } = launched;
   if (!mockProvider) throw new Error("the journey needs its stand-in");
   const input = promptInput(page);
 
-  await test.step("the crewmate sends the four cards", async () => {
+  await test.step("the crewmate sends the three cards", async () => {
     await input.click();
     await input.fill(`${SPAWN_PROMPT_MARKER} ${LABEL_FIT_CREW_MARKER}`);
     await input.press("Enter");
-    await expect(pager(page, 4)).toBeVisible({ timeout: 60_000 });
+    await expect(pager(page, 3)).toBeVisible({ timeout: 60_000 });
   });
 
-  await test.step("the first mate sends the four cards", async () => {
+  await test.step("the first mate sends the three cards", async () => {
     await input.click();
     await input.fill(LABEL_FIT_FIRSTMATE_MARKER);
     await input.press("Enter");
     await expect
       .poll(
-        () => receiptOf(mockProvider.requestBodies(), labelFitTitle("fm", "left")) !== undefined,
+        () =>
+          receiptsOf(mockProvider.requestBodies()).some((r) =>
+            r.startsWith(`Card shown: ${labelFitTitle("fm", "well")} (`),
+          ),
         {
           timeout: 60_000,
         },
@@ -94,30 +108,38 @@ test("a crewmate's and the first mate's label-fit cards, each receipt checked ag
   for (const route of ["crew", "fm"] as const) {
     for (const kind of Object.keys(LABEL_FIT_CARDS) as LabelFitKind[]) {
       const title = labelFitTitle(route, kind);
-      const { labels } = LABEL_FIT_CARDS[kind];
-      await test.step(`${route} route, ${kind}: receipt and stored body`, async () => {
-        const receipt = receiptOf(mockProvider.requestBodies(), title) ?? "";
-        const id = receipt.match(/\((card-[^)]+)\)/)?.[1] ?? "";
+      await test.step(`${route} route, ${kind}: receipt, stored body, shown entry and drawn room`, async () => {
+        const receipt = receiptsOf(mockProvider.requestBodies()).find((r) =>
+          r.startsWith(`Card shown: ${title} (`),
+        );
+        if (!receipt) throw new Error(`no receipt for ${title}`);
+        const id = receipt.match(/^Card shown: .+? \((card-[^)]+)\)/)?.[1];
+        if (!id) throw new Error(`no card id in the receipt for ${title}`);
         expect(id).toMatch(route === "crew" ? /^card-(?!fm-)/ : /^card-fm-/);
-        if (kind === "well") {
-          expect(receipt).toBe(`Card shown: ${title} (${id})`);
-        } else {
-          for (const label of labels) expect(receipt).toContain(`"${label}"`);
-          expect(receipt).toContain(kind === "band" ? "within 16 units" : "past its box");
-        }
+
+        const stored = (await page.evaluate(() => window.infinitary.cards.list())).find(
+          (card) => card.id === id,
+        );
+        expect(stored?.title).toBe(title);
+        expect(stored?.body).toBe(CARD_BODIES[kind]);
+
+        for (const line of EXPECTED_LINES[kind]) expect(receipt).toContain(line);
+        if (kind === "spill") for (const repair of REPAIRS) expect(receipt).toContain(repair);
+        if (kind === "well") expect(receipt).toBe(`Card shown: ${title} (${id})`);
+
         await showCard(page, title);
-        for (const label of labels)
-          await expect(cardBody(page, title).locator("body")).toContainText(label);
-        const edges = await drawnLeftEdges(page, title);
-        const picture = test.info().outputPath(`${route}-${kind}-svg.png`);
-        await cardBody(page, title).locator("svg").screenshot({ path: picture });
-        await test
-          .info()
-          .attach(`${route}-${kind}-svg.png`, { path: picture, contentType: "image/png" });
-        await test.info().attach(`${route}-${kind}-drawn-glyphs.json`, {
-          body: JSON.stringify({ receipt, edges }, null, 2),
-          contentType: "application/json",
-        });
+        await expect(page.locator(SHOWN_ENTRY)).toHaveAttribute("data-stage-entry-id", id);
+
+        const rooms = await drawnRightRooms(cardBody(page, title).locator("body"));
+        for (const label of LABEL_FIT_CARDS[kind].labels) {
+          const room = rooms.get(label);
+          expect(room, `${label} is drawn`).toBeDefined();
+          const line = EXPECTED_LINES[kind].find((text) => text.startsWith(`"${label}"`));
+          if (line?.includes("past")) expect(room ?? 0).toBeLessThan(0);
+          else if (kind === "band") expect(room ?? 0).toBeGreaterThan(0);
+          if (kind === "band") expect(room ?? 0).toBeLessThan(16);
+          if (kind === "well") expect(room ?? 0).toBeGreaterThanOrEqual(16);
+        }
       });
     }
   }
