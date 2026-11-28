@@ -716,7 +716,7 @@ The design skill states the whole rule (`.claude/skills/infinitary-design/compon
   The font limits: only printable ASCII (U+0020 to U+007E) has a measured advance, in Space Grotesk at weights 400 and 600; every other character counts as 0.6 em, so a non-ASCII label is estimated more loosely.
   Every label is estimated with the default typeface's widths (Space Grotesk), including the monospace micro-labels and any label drawn in another font, so an estimate is not the width the label draws at in its own font.
   It leaves `<foreignObject>` and what a script draws alone.
-  A label past its box is a spill the measure saw; a label inside the 8 units is a precaution, since Chromium sets small type a little differently from one card width to the next.
+  A label past its box is a spill the measure saw; a label inside the 16 units is a precaution, since Chromium sets small type a little differently from one card width to the next.
 - **Weight.**
   Thin strokes, generous space, no chart junk.
 - **Motion.**
