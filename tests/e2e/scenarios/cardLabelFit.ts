@@ -1,3 +1,4 @@
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 
 /**
@@ -44,11 +45,18 @@ export const CARD_BODIES: Record<LabelFitKind, string> = {
   )}`,
 };
 
-const CARD_CALLS = (route: "crew" | "fm") =>
-  (Object.keys(CARD_BODIES) as LabelFitKind[]).map((kind) => ({
-    name: "emit_card",
-    args: { id: `${route}-${kind}`, title: labelFitTitle(route, kind), body: CARD_BODIES[kind] },
-  }));
+const CARD_CALLS = (route: "crew" | "fm"): ScriptedCall[] =>
+  (Object.keys(CARD_BODIES) as LabelFitKind[]).map(
+    (kind) =>
+      ({
+        name: "emit_card",
+        args: {
+          id: `${route}-${kind}`,
+          title: labelFitTitle(route, kind),
+          body: CARD_BODIES[kind],
+        },
+      }) as ScriptedCall,
+  );
 
 /** The first leg sends the three cards; the default close-out answers after their receipts. */
 export const cardLabelFit: Scenario =
