@@ -130,6 +130,9 @@ describe("figureLabelSpills", () => {
     // counting that one space would leave 14.2, inside the margin.
     const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="194" height="60"/><text x="10" y="20">Fits<tspan x="100" dy="20">     ${"n".repeat(10)}</tspan></text></svg>`;
     expect(figureLabelSpills(body)).toEqual([]);
+    // Ten "n" from x=100 end at 176.6, so a 186-unit box leaves 9.4 units; a counted space would leave 6.2.
+    const narrow = body.replace('width="194"', 'width="186"');
+    expect(figureLabelSpills(narrow).map((spill) => spill.room)[0]).toBeCloseTo(9.4, 1);
   });
 
   it("measures a first tspan that names its own row against the box in that row", () => {
