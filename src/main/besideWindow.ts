@@ -655,8 +655,10 @@ export class BesideWindow {
         const appearance = await this.ask("inf:settings:appearance:set", [
           appearanceForHome(asked, keeps),
         ]);
+        const current = this.look.get().appearance.copyOnSelect === true;
         return this.look.setAppearance(
-          withOwnChoice(appearance, asked, keeps, this.look.get().appearance.copyOnSelect === true),
+          withOwnChoice(appearance, asked, keeps, current),
+          (asked.copyOnSelect === true) !== current,
         ) as InvokeResponse<C>;
       }
       // A first mate from before Copy on select refuses the name, and refuses the whole read for it:
@@ -1147,11 +1149,10 @@ export class BesideWindow {
       // A choice made while this first mate could not keep it goes to it now.
       const waiting = this.look.handOver();
       if (waiting !== null) {
-        // The first mate's own look is read and written back in one step with only this field
-        // changed; the window settles the choice only when the answer holds exactly what was handed.
-        const current = await ask("inf:settings:appearance:get");
-        const answered = await this.window.dispatch("inf:settings:appearance:set", [
-          { ...current, copyOnSelect: waiting },
+        // The first mate changes only this field of its own look; the window settles the choice
+        // only when the answer holds exactly what was handed.
+        const answered = await this.window.dispatch("inf:settings:copy-on-select:set", [
+          { on: waiting },
         ]);
         this.look.acknowledge(waiting, answered);
       }

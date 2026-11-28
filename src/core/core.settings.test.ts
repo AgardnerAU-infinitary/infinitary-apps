@@ -210,6 +210,18 @@ describe("the core, driven with no Electron in the process", () => {
     await core.dispatch("inf:settings:layout:set", [layout]);
   });
 
+  // INA-41's review of the handover: the owner changes only the switch of the look it holds now.
+  it("changes only Copy on select through its own channel, keeping every other setting as it stands", async () => {
+    const was = await core.dispatch("inf:settings:appearance:get", []);
+    await core.dispatch("inf:settings:appearance:set", [{ ...was, size: 125 }]);
+    const on = await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+    expect(on).toEqual({ ...was, size: 125, copyOnSelect: true });
+    const off = await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
+    expect(off.copyOnSelect).toBeUndefined();
+    expect(off.size).toBe(125);
+    await core.dispatch("inf:settings:appearance:set", [was]);
+  });
+
   // INF-3112's approved second piece: the captain can change the app and
   // project limits by talking, and each task record reads the winning limit.
   it("changes cost limits through the first mate action and reads them in task records", async () => {

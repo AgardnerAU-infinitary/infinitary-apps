@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { Gesture, mayBeSelection, releaseSelects } from "./copyOnSelect";
+import { EventEmitter } from "node:events";
+import type { WebContents } from "electron";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FrameReader, Gesture, mayBeSelection, releaseSelects } from "./copyOnSelect";
 
 // Intent: the approved plan (INA-32) copies only a selection the person's own gesture made, and INA-41's review of the release rule.
 const at = { x: 100, y: 100 };
 const far = { x: 220, y: 104 };
-const made = (words = "selected words") => ({ changes: 4, words });
-const untouched = (words = "selected words") => ({ changes: 0, words });
 
 describe("mayBeSelection", () => {
   it("reads no frame for a plain click, and does for a drag or a second click", () => {
@@ -17,33 +17,33 @@ describe("mayBeSelection", () => {
 
 describe("releaseSelects", () => {
   it("copies a drag that made a selection", () => {
-    expect(releaseSelects({ ...at, clicks: 1 }, far, made())).toBe(true);
+    expect(releaseSelects({ ...at, clicks: 1 }, far, true)).toBe(true);
   });
 
   it("copies nothing when a drag leaves an old selection the gesture never touched", () => {
-    expect(releaseSelects({ ...at, clicks: 1 }, far, untouched())).toBe(false);
+    expect(releaseSelects({ ...at, clicks: 1 }, far, false)).toBe(false);
   });
 
   it("copies a double-click and a triple-click that selected", () => {
-    expect(releaseSelects({ ...at, clicks: 2 }, at, made("INA-32"))).toBe(true);
-    expect(releaseSelects({ ...at, clicks: 3 }, at, made())).toBe(true);
+    expect(releaseSelects({ ...at, clicks: 2 }, at, true)).toBe(true);
+    expect(releaseSelects({ ...at, clicks: 3 }, at, true)).toBe(true);
   });
 
   it("copies nothing for a multi-click on something that selects no new words", () => {
-    expect(releaseSelects({ ...at, clicks: 2 }, at, untouched())).toBe(false);
-    expect(releaseSelects({ ...at, clicks: 3 }, at, untouched())).toBe(false);
+    expect(releaseSelects({ ...at, clicks: 2 }, at, false)).toBe(false);
+    expect(releaseSelects({ ...at, clicks: 3 }, at, false)).toBe(false);
   });
 
-  it("copies nothing for a click that left no words", () => {
-    expect(releaseSelects({ ...at, clicks: 1 }, at, made(""))).toBe(false);
+  it("copies nothing for a click the page found no words in", () => {
+    expect(releaseSelects({ ...at, clicks: 1 }, at, false)).toBe(false);
   });
 
   it("copies nothing for a movement shorter than a drag", () => {
-    expect(releaseSelects({ ...at, clicks: 1 }, { x: 102, y: 101 }, made())).toBe(false);
+    expect(releaseSelects({ ...at, clicks: 1 }, { x: 102, y: 101 }, true)).toBe(false);
   });
 
-  it("copies nothing for blank space", () => {
-    expect(releaseSelects({ ...at, clicks: 2 }, at, made("\n"))).toBe(false);
+  it("copies nothing for a double-click on blank space the page found no words in", () => {
+    expect(releaseSelects({ ...at, clicks: 2 }, at, false)).toBe(false);
   });
 });
 
@@ -88,5 +88,136 @@ describe("Gesture", () => {
     g.navigate("1:2");
     expect(g.holds(taken, "1:2")).toBe(false);
     expect(g.holds(taken, "1:3")).toBe(true);
+  });
+});
+
+// Intent: INA-41's review of the reader: one cancellable waiter, a consumed press, enrolment that ends with the switch.
+class FakeDebugger extends EventEmitter {
+  on_ = false;
+  sent: { method: string; params?: Record<string, unknown>; session?: string }[] = [];
+  stall = new Set<string>();
+  value: unknown = { armed: true, focus: true, doc: "d1", at: 1000, up: 1001, eligible: true };
+  attach = () => {
+    this.on_ = true;
+  };
+  detach = () => {
+    this.on_ = false;
+    this.emit("detach");
+  };
+  isAttached = () => this.on_;
+  async sendCommand(method: string, params?: Record<string, unknown>, session?: string) {
+    this.sent.push({ method, params, session });
+    if (this.stall.has(method)) return new Promise(() => {});
+    if (method === "Page.getFrameTree") return { frameTree: { frame: { id: "f" } } };
+    if (method === "Page.createIsolatedWorld") return { executionContextId: 7 };
+    if (method === "Runtime.evaluate") return { result: { value: this.value } };
+    return {};
+  }
+}
+const fake = () => {
+  const debug = new FakeDebugger();
+  const contents = { debugger: debug, isDestroyed: () => false } as unknown as WebContents;
+  return { debug, reader: new FrameReader(contents) };
+};
+const release = (debug: FakeDebugger, at = 1000, clicks = 1) =>
+  debug.emit(
+    "message",
+    {},
+    "Runtime.bindingCalled",
+    {
+      name: "__copyOnSelectReleased",
+      executionContextId: 7,
+      payload: JSON.stringify({ doc: "d1", at, clicks }),
+    },
+    "",
+  );
+const frame = (debug: FakeDebugger, session: string) =>
+  debug.emit(
+    "message",
+    {},
+    "Target.attachedToTarget",
+    { sessionId: session, targetInfo: { type: "iframe" } },
+    "",
+  );
+
+describe("FrameReader", () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] }));
+  afterEach(() => vi.useRealTimers());
+
+  it("answers one press once, and only with whether it selected", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    release(debug);
+    const first = await reader.read(1000, 1250, 1);
+    expect(first?.eligible).toBe(true);
+    expect(first && Object.keys(first).sort()).toEqual(["confirm", "eligible"]);
+    const again = reader.read(1000, 1250, 1);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(await again).toBeNull();
+  });
+
+  it("ends an older wait when a newer release asks, so only the newest is served", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    const older = reader.read(1000, 1250, 1);
+    const newer = reader.read(2000, 2250, 1);
+    debug.value = { armed: true, focus: true, doc: "d1", at: 2000, up: 2001, eligible: true };
+    release(debug, 2000);
+    await vi.advanceTimersByTimeAsync(20);
+    expect(await older).toBeNull();
+    expect((await newer)?.eligible).toBe(true);
+  });
+
+  it("ends a wait whose gesture stopped being current", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    let live = true;
+    const waiting = reader.read(1000, 1250, 1, () => live);
+    live = false;
+    release(debug);
+    await vi.advanceTimersByTimeAsync(20);
+    expect(await waiting).toBeNull();
+    expect(debug.sent.some((c) => c.method === "Runtime.evaluate")).toBe(false);
+  });
+
+  it("lets a frame run after the bound when its enrolment stalls", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.stall.add("Page.addScriptToEvaluateOnNewDocument");
+    frame(debug, "s1");
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(
+      debug.sent.some((c) => c.method === "Runtime.runIfWaitingForDebugger" && c.session === "s1"),
+    ).toBe(true);
+  });
+
+  it("takes the script out of a frame whose enrolment failed half way", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    const send = debug.sendCommand.bind(debug);
+    debug.sendCommand = async (method, params, session) => {
+      if (session === "s1" && method === "Target.setAutoAttach") throw new Error("gone");
+      return send(method, params, session);
+    };
+    frame(debug, "s1");
+    await vi.advanceTimersByTimeAsync(10);
+    debug.sent = [];
+    await reader.stop();
+    expect(debug.sent.some((c) => c.method === "Runtime.evaluate" && c.session === "s1")).toBe(
+      true,
+    );
+  });
+
+  it("only lets a frame that appears while off run, never enrolling it", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.sent = [];
+    const closing = reader.stop();
+    frame(debug, "late");
+    await vi.advanceTimersByTimeAsync(400);
+    await closing;
+    const late = debug.sent.filter((c) => c.session === "late").map((c) => c.method);
+    expect(late).not.toContain("Page.enable");
+    expect(late).toContain("Runtime.runIfWaitingForDebugger");
   });
 });
