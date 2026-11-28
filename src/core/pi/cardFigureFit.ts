@@ -79,24 +79,30 @@ function styleOf(node: Node, inherited: Style): Style {
   };
 }
 
-type Glyph = { char: string; size: number; weight: number };
+/** A glyph with no text and an `advance` is a `dx` gap that moves the words after it. */
+type Glyph = { char: string; size: number; weight: number; advance?: number };
 
-function glyphWidth({ char, size, weight }: Glyph): number {
+function glyphWidth(glyph: Glyph): number {
+  if (glyph.advance !== undefined) return glyph.advance;
+  const { char, size, weight } = glyph;
   const table = GLYPH_ADVANCES[weight >= 600 ? 600 : 400] ?? [];
   const at = char.codePointAt(0) ?? 0;
   return (at >= 32 && at <= 126 ? (table[at - 32] ?? OTHER_ADVANCE) : OTHER_ADVANCE) * size;
 }
 
-/** The frame lays out SVG text with collapsed white space, trimmed at both ends. */
+/**
+ * The frame lays out SVG text with collapsed white space, trimmed at both ends.
+ * A gap after the last word is not drawn, so it is trimmed with the white space.
+ */
 function collapsed(glyphs: Glyph[]): Glyph[] {
   const out: Glyph[] = [];
   for (const glyph of glyphs) {
-    if (/\s/.test(glyph.char)) {
+    if (glyph.advance === undefined && /\s/.test(glyph.char)) {
       if (out.length === 0 || /\s/.test(out.at(-1)?.char ?? "")) continue;
       out.push({ ...glyph, char: " " });
     } else out.push(glyph);
   }
-  if (/\s/.test(out.at(-1)?.char ?? "")) out.pop();
+  while (out.at(-1)?.advance !== undefined || /\s/.test(out.at(-1)?.char ?? "")) out.pop();
   return out;
 }
 
@@ -113,6 +119,13 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     glyphs: Glyph[];
     /** The line whose text chunk this one continues: a `dy` alone starts no new chunk. */
     head?: Line;
+    /** The `dx` before a row that continues its chunk; the chunk places that row by its width. */
+    gap?: number;
+  };
+  /** Where the words of a line end, as an offset from the line's x. */
+  const endOf = (line: Line): number => {
+    const before = collapsed(line.glyphs).reduce((sum, glyph) => sum + glyphWidth(glyph), 0);
+    return line.anchor === "middle" ? before / 2 : line.anchor === "end" ? 0 : before;
   };
   const attrs = node.attribs ?? {};
   const lines: Line[] = [
@@ -137,6 +150,8 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     const own = styleOf(child, inherited);
     const last = lines.at(-1);
     const rows = child.attribs?.y !== undefined || child.attribs?.dy !== undefined;
+    // A dx moves where this run's first glyph lands, so each case below carries it.
+    const offset = number(child.attribs?.dx);
     if (
       child.attribs?.x === undefined &&
       rows &&
@@ -145,6 +160,7 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     ) {
       // The first run names its own row and keeps the text's x: no earlier
       // words sit in the old row, so the line itself moves.
+      last.x += offset;
       last.y =
         (child.attribs?.y !== undefined ? number(child.attribs.y) + at.dy : last.y) +
         number(child.attribs?.dy);
@@ -152,17 +168,20 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     } else if (child.attribs?.x === undefined && rows && last) {
       // Words already sit in the old row, so this run starts a new row where
       // they end, anchored as the run says.
-      const before = collapsed(last.glyphs).reduce((sum, glyph) => sum + glyphWidth(glyph), 0);
-      const end = last.anchor === "middle" ? before / 2 : last.anchor === "end" ? 0 : before;
+      const head = child.attribs?.y === undefined ? (last.head ?? last) : undefined;
       lines.push({
-        head: child.attribs?.y === undefined ? (last.head ?? last) : undefined,
-        x: last.x + end,
+        head,
+        x: last.x + endOf(last) + offset,
         y:
           (child.attribs?.y !== undefined ? number(child.attribs.y) + at.dy : last.y) +
           number(child.attribs?.dy),
         anchor: own.anchor,
         glyphs: [],
+        gap: head ? offset : undefined,
       });
+    } else if (child.attribs?.x === undefined && child.attribs?.dx !== undefined) {
+      // A dx alone moves the words after it along the same line.
+      last?.glyphs.push({ char: "", size: inherited.size, weight: inherited.weight, advance: offset });
     }
     if (child.attribs?.x !== undefined) {
       const y = child.attribs.y !== undefined ? number(child.attribs.y) + at.dy : (last?.y ?? 0);
@@ -193,10 +212,11 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     let to = from + 1;
     while (to < rows.length && rows[to]?.line.head === head) to++;
     const chunk = rows.slice(from, to);
-    const total = chunk.reduce((sum, row) => sum + row.width, 0);
+    const total = chunk.reduce((sum, row) => sum + row.width + (row.line.gap ?? 0), 0);
     const shift = head.anchor === "middle" ? total / 2 : head.anchor === "end" ? total : 0;
     let before = 0;
     for (const row of chunk) {
+      before += row.line.gap ?? 0;
       if (row.text !== "") {
         const start = head.x - shift + before;
         labels.push(
@@ -352,8 +372,8 @@ function spillWords(spill: Spill): string {
   const where = `its box's ${right ? "right" : "left"} edge (${edge})`;
   // i18n-exempt: served to the agent, stays English
   return spill.room < 0
-    ? `"${quoted}" ${from} ${units} units past ${where}`
-    : `"${quoted}" ${from} ${units} units inside ${where}`;
+    ? `"${quoted}" ${from} an estimated ${units} units past ${where}`
+    : `"${quoted}" ${from} an estimated ${units} units inside ${where}`;
 }
 
 /**
@@ -366,5 +386,5 @@ export function figureLabelFacts(body: string): string {
   const listed = spills.map(spillWords).join("; ");
   const past = spills.filter((spill) => spill.room < 0).length;
   // i18n-exempt: served to the agent, stays English
-  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Measured in the card font, ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its box; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. Shorten the label, widen the box, or draw the box as HTML, whose words wrap and whose height grows, ${LABEL_FIT_END}`;
+  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Estimated in the card font, ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its box; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. Shorten the label, widen the box, or draw the box as HTML, whose words wrap and whose height grows, ${LABEL_FIT_END}`;
 }
