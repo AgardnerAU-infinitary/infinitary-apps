@@ -75,6 +75,15 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
     await dragAcross(page, description);
     await expect.poll(() => clipboardText(app)).toBe(description);
 
+    // A drag that selects nothing new, begun in empty room, copies nothing.
+    await keepClipboard(app);
+    await page.mouse.move(5, 5);
+    await page.mouse.down();
+    await page.mouse.move(40, 5, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(1000);
+    expect(await clipboardText(app), "a drag across empty room").toBe(KEPT);
+
     await keepClipboard(app);
     // The title is a block wider than its words: the left edge lands on its first word.
     await page
@@ -198,6 +207,12 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     await keepClipboard(app);
     await input.dblclick({ position: { x: 6, y: 10 } });
     await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+    // The word stays highlighted: nothing about the copy touches the selection.
+    expect(
+      await input.evaluate((el: HTMLInputElement) =>
+        el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
+      ),
+    ).toBe("alpha");
     // Pasting over the still-selected word puts the same word back.
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
