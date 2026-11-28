@@ -1147,13 +1147,13 @@ export class BesideWindow {
       // A choice made while this first mate could not keep it goes to it now.
       const waiting = this.look.handOver();
       if (waiting !== null) {
-        // Only this field goes: the rest is read again just now, never the look read a moment ago.
+        // The first mate's own look is read and written back in one step with only this field
+        // changed; the window settles the choice only when the answer holds exactly what was handed.
         const current = await ask("inf:settings:appearance:get");
-        this.look.setAppearance(
-          await this.window.dispatch("inf:settings:appearance:set", [
-            { ...current, copyOnSelect: waiting },
-          ]),
-        );
+        const answered = await this.window.dispatch("inf:settings:appearance:set", [
+          { ...current, copyOnSelect: waiting },
+        ]);
+        this.look.acknowledge(waiting, answered);
       }
       this.options.beside.presence.setShowInDock(presence.showInDock);
       this.dictation = dictation.enabled;

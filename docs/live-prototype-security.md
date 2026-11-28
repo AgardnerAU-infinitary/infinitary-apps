@@ -383,12 +383,15 @@ Only the host's reply send delivers queued comments; the frame receives target i
 
 ## Copy on select
 
-With Copy on select on, the window reads, after the person's own release, how many selections the gesture made and the words selected in the frame the pointer pressed in.
-Every frame, a card's sandboxed frame included, gets a small script in an isolated world that the window reaches through Chromium's debugging channel, attached only while the switch is on; each frame loads paused until the script is in.
-That world is not the page's, so no page script can forge what it reports, and it counts only trusted selection events.
-A document answers only for the gesture whose press armed it, only if it holds focus itself, and its answer consumes the arming, so an old selection a focus move left behind, or a frame the pointer never pressed in, never copies.
-The words must also be the span between where the person's own pointer went down and came up in that document, or the word or block under a double or triple click, or a field under the pointer; a card or panel that selects other words while the pointer is down copies nothing.
-Just before the copy the same document is asked again, so the press, the selection and the destination of the copy are one document.
+With Copy on select on, the window reads, after the person's own release, the words selected in the one frame the pointer pressed in.
+Every frame, a card's sandboxed frame included, gets a small script in an isolated world that the window reaches through Chromium's debugging channel, attached only while the switch is on; each frame loads paused until the script is in, and switching off removes the script from every document it reached.
+That world is not the page's, so no page script can forge what it reports, and it counts only trusted events.
+The script keeps where the person's own pointer went down and came up, as carets that move with the page, and the selection that stood at the moment of the release, before any handler of the page's ran for it.
+Only the document that reports that release is asked, only if it holds focus itself, and its answer consumes the arming, so an old selection a focus move left behind, or a frame the pointer never pressed in, never copies.
+The selection must be what that pointer would select: in a page, a span from the press caret to the release caret (compared as range boundaries), one word or the block for a double or triple click; in a field, the field under the press with a word or line for a double or triple click.
+A card or panel that selects other words while or after the pointer lets go copies nothing.
+Page code that changes a field's own words during the person's press in that field is the one change not told apart from the person's selection.
+Just before the copy the same document is asked again whether it still holds that press, release and selection, so the press, the selection and the destination of the copy are one document.
 The window then calls its copy, as the Edit menu's copy does.
 A card's script cannot start a copy, because the hook hears only the person's presses; it cannot choose what is copied, and its copy event fires as it does for ⌘C. The frame's sandbox, its content policy, its bridge script and that script's pinned hash do not change.
 

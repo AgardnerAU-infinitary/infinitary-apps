@@ -18,20 +18,28 @@ A double-click on the picture viewer's picture selects no words, so it copies no
 `followCopyOnSelect` (`src/main/copyOnSelect.ts`) listens to each window's `before-mouse-event`, which hears only the person's own presses, so a card's script cannot start a copy.
 Card bodies run in sandboxed frames the page cannot see into, and the window's own process reads them, so the frame bridge, its hash and the frame's content policy stay as they are.
 
-1. While the switch is on, the window attaches Chromium's debugging channel to itself and loads a small script into an isolated world of every frame, a card's frame included, before the page's own scripts run.
+1. While the switch is on, the window attaches Chromium's debugging channel to itself and loads a small script into an isolated world of every frame, a card's frame included, before the page's own scripts run, replacing any copy a failed removal left behind.
    Only frames are enrolled; any other target the channel offers is let go.
-   The script arms at the person's own left press (`isTrusted`), keeps where the pointer went down and came up, takes the selection as it stood at the first press of a click sequence, and counts the selection events the gesture makes through a second or third click.
-2. A left release takes its press once, waits a moment and asks for the document that press armed.
-   Only that document answers, and only if it holds focus itself, which is where native Copy acts; the first answer decides, and asking consumes its arming.
-   The answer says whether the person's pointer made the selection: in a page, the words are exactly the span between where the pointer went down and came up (a drag), or lie in the block under a double-click or triple-click; in a field, the field is the one under the pointer.
-   Words a card's own script selected, or changed while the pointer was down, are not that span, so they never copy.
-   It copies when that holds and the gesture changed the selected range or field (compared as a range, not as text), or a second or third click selected the same words again, the selection holds words, and either a second or third click ended the gesture or the pointer moved a few pixels.
+   The script arms at the person's own left press (`isTrusted`): it keeps the caret under the pointer as a range that moves with the page, takes the selection as it stood at the first press of a click sequence, and counts the selection events the gesture makes through a second or third click.
+   At the person's own release, before any handler of the page's runs, it keeps the release caret and the selection that stood, and reports that one release to the window through a function only its own world has.
+2. The window asks no other document.
+   A left release that cannot have selected (a click that stayed put) reads nothing.
+   Otherwise the window takes the report of the press this release belongs to and asks that document once, after a moment for the page's selection events.
+   It must hold focus itself, which is where native Copy acts, and asking consumes its arming.
+   The document says whether the person's pointer made the selection, from what it kept at the press and release, never from what the page does later:
+   - a drag in a page: the selection's start and end are the press and release carets, compared as range boundaries, so scrolling during the drag changes nothing;
+   - a double-click: one word holding the press caret; a triple-click: the whole block under it; a drag after a second click: a range holding both carets inside that block;
+   - a field: the field under the press holds the selection, a double-click selects one word and a triple-click the line or the value;
+   - the selection must be the one standing when the release began, so a page that selects words after the release, or in its release handlers, copies nothing.
+     The words then copy when the gesture changed the selected range or field (compared as a range, not as text), or a second or third click selected the same words again, the selection holds words, and either a second or third click ended the gesture or the pointer moved a few pixels.
 3. The release belongs to its own gesture (`Gesture`): a newer press, a key, the window losing focus, the switch turning off, the focused frame navigating or the window closing ends it.
-   Just before the copy the same document is asked once more whether it still holds that press and focus, and the window, the switch and the gesture are checked again.
-   A read that takes over half a second is dropped.
+   Just before the copy the same document is asked once more whether it still holds that press, release, focus and the same selection and words, and the window, the switch and the gesture are checked again.
+   One half second bounds the wait for the report, the read and that second ask together; a read that takes longer is dropped.
+
 4. The copy is `webContents.copy()`, the Edit menu's copy.
 
 The page cannot forge what the script reports, because it runs in a world the page does not share.
+A page that changes a field's own words while the person presses in that field, before the release, is the one case the script cannot tell from the person's own selection; the words copy are then the field's, as ⌘C would copy them.
 `webContents.copy()` alone is not enough: with nothing selected it still fires the page's copy event, which copies the picture in the viewer.
 
 Each window holds one saved bit, taken from its preferences when it opens and kept by their subscription, so a press never reads the whole look.
