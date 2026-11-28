@@ -104,6 +104,16 @@ class FakeDebugger extends EventEmitter {
   on_ = false;
   sent: { method: string; params?: Record<string, unknown>; session?: string }[] = [];
   stall = new Set<string>();
+  /** Holds every frame-tree answer until `open()` is called. */
+  private gated = false;
+  private opened: (() => void)[] = [];
+  hold() {
+    this.gated = true;
+  }
+  open() {
+    this.gated = false;
+    for (const go of this.opened.splice(0)) go();
+  }
   value: unknown = { armed: true, focus: true, doc: "d1", at: 1000, up: 1001, eligible: true };
   attach = () => {
     this.on_ = true;
@@ -116,7 +126,10 @@ class FakeDebugger extends EventEmitter {
   async sendCommand(method: string, params?: Record<string, unknown>, session?: string) {
     this.sent.push({ method, params, session });
     if (this.stall.has(method)) return new Promise(() => {});
-    if (method === "Page.getFrameTree") return { frameTree: { frame: { id: "f" } } };
+    if (method === "Page.getFrameTree") {
+      if (this.gated) await new Promise<void>((go) => this.opened.push(go));
+      return { frameTree: { frame: { id: "f" } } };
+    }
     if (method === "Page.createIsolatedWorld") return { executionContextId: 7 };
     if (method === "Runtime.evaluate") return { result: { value: this.value } };
     return {};
@@ -363,6 +376,76 @@ describe("FrameReader", () => {
     expect(renewals(), "a lost channel renews nothing").toEqual([]);
   });
 
+  // Intent: INA-32 off behaves as before; a copy already sent when the switch goes off finds the document gone, and none is sent after.
+  it("takes the script out of the document a copy is on its way to before anything else, and sends no copy after off", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    release(debug);
+    const taken = await reader.read(1000, 1250, 1);
+    expect(taken?.eligible).toBe(true);
+    debug.sent = [];
+    const stopping = reader.stop();
+    expect(debug.sent[0]?.method).toBe("Runtime.evaluate");
+    expect(String(debug.sent[0]?.params?.expression)).toContain("dispose()");
+    expect(debug.sent[0]?.params?.contextId).toBe(7);
+    await stopping;
+    debug.sent = [];
+    expect(await taken?.copy()).toBe(false);
+    expect(debug.sent).toEqual([]);
+  });
+
+  it("gives the copy command a deadline of its own, far shorter than the read's", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    release(debug);
+    const taken = await reader.read(1000, 1250, 1);
+    debug.value = true;
+    debug.sent = [];
+    const before = Date.now();
+    await taken?.copy();
+    const sent = debug.sent.find((c) => String(c.params?.expression).includes("execCommand"));
+    const end = Number(/Date\.now\(\) > (\d+)/.exec(String(sent?.params?.expression))?.[1]);
+    expect(end).toBeLessThanOrEqual(before + 150);
+    expect(end).toBeGreaterThan(before);
+  });
+
+  // Intent: INA-32 off behaves as before; a renewal walk that stalled sends nothing after the switch went off or a newer walk began.
+  it("sends no renewal from a walk that went stale, whether the switch went off or a newer walk began", async () => {
+    const renewals = (debug: FakeDebugger) =>
+      debug.sent.filter(
+        (c) => c.method === "Runtime.evaluate" && String(c.params?.expression).includes("renew("),
+      ).length;
+    const off = fake();
+    await off.reader.start();
+    off.debug.hold();
+    await vi.advanceTimersByTimeAsync(3_100);
+    void off.reader.stop();
+    off.debug.sent = [];
+    off.debug.open();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(renewals(off.debug), "a walk begun before off renews nothing after it").toBe(0);
+
+    const newer = fake();
+    await newer.reader.start();
+    newer.debug.hold();
+    await vi.advanceTimersByTimeAsync(3_100);
+    await vi.advanceTimersByTimeAsync(3_100);
+    newer.debug.sent = [];
+    newer.debug.open();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(renewals(newer.debug), "only the newest walk renews").toBe(1);
+  });
+
+  it("gives up on a root whose binding step stalls, leaving no channel held", async () => {
+    const { debug, reader } = fake();
+    debug.stall.add("Runtime.addBinding");
+    const starting = reader.start();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(await starting).toBe(false);
+    expect(reader.ready).toBe(false);
+    expect(debug.isAttached()).toBe(false);
+  });
+
   // Intent: INA-32 off behaves as before; a channel lost unasked never enrols a new reader to clean up.
   it("enrols nothing and stays detached when the switch goes off after the channel dropped unasked", async () => {
     const { debug, reader } = fake();
@@ -384,7 +467,13 @@ function page(clock: { now: number }) {
     parentElement: Piece | null = null;
   }
   const handlers = new Map<string, (event: unknown) => void>();
-  const log = { sampled: 0, copies: [] as string[], removed: 0, bound: 0 };
+  const log = {
+    sampled: 0,
+    copies: [] as string[],
+    removed: 0,
+    bound: 0,
+    sweep: (() => {}) as () => void,
+  };
   const context: Record<string, unknown> = {
     HTMLInputElement: Field,
     HTMLTextAreaElement: class {},
@@ -393,6 +482,11 @@ function page(clock: { now: number }) {
     Intl,
     setTimeout,
     clearTimeout,
+    setInterval: (sweep: () => void) => {
+      log.sweep = sweep;
+      return 1;
+    },
+    clearInterval: () => {},
     Date: { now: () => clock.now },
     getSelection: () => null,
     getComputedStyle: () => ({ userSelect: "auto" }),
@@ -537,5 +631,116 @@ describe("the document's own script", () => {
     p.press();
     p.hear("mouseup", { button: 0, clientX: 50, clientY: 5 });
     expect(p.state.suppressed).toBe(true);
+  });
+
+  // Intent: INA-32 off behaves as before; a script the window's channel lost takes itself out and leaves nothing.
+  it("takes itself out a lease after going inert", () => {
+    const p = page(clock);
+    p.stand();
+    clock.now += 10_001;
+    p.log.sweep();
+    expect(p.context.__copyOnSelect, "inert, not yet retired").toBeDefined();
+    clock.now += 10_001;
+    p.log.sweep();
+    expect(p.context.__copyOnSelect).toBeUndefined();
+    expect(p.log.removed, "listeners are taken off").toBeGreaterThan(0);
+  });
+
+  // Intent: INA-32 limits automatic Copy to the person's selection; the browser announces the selection it makes.
+  it("accepts a page selection only when the browser started one for this gesture", () => {
+    const range = {
+      startContainer: {},
+      startOffset: 0,
+      endContainer: {},
+      endOffset: 5,
+      cloneRange() {
+        return this;
+      },
+      compareBoundaryPoints: () => 0,
+    };
+    const drag = (start?: { defaultPrevented: boolean }) => {
+      const p = page(clock);
+      Object.assign(p.context, {
+        Range: { START_TO_START: 0, END_TO_END: 2 },
+        getSelection: () => ({
+          rangeCount: 1,
+          isCollapsed: false,
+          getRangeAt: () => range,
+          toString: () => "words",
+        }),
+      });
+      Object.assign(p.context.document as object, {
+        caretRangeFromPoint: () => range,
+        createRange: () => ({
+          setStart() {},
+          setEnd() {},
+          collapse() {},
+          selectNodeContents() {},
+          comparePoint: () => 0,
+          toString: () => "",
+        }),
+      });
+      p.press();
+      if (start) p.hear("selectstart", start);
+      p.hear("mouseup", { button: 0, clientX: 80, clientY: 5 });
+      return (p.state.attributed as () => boolean)();
+    };
+    expect(drag(), "a range no start announced").toBe(false);
+    expect(drag({ defaultPrevented: true }), "a start the page cancelled").toBe(false);
+    expect(drag({ defaultPrevented: false }), "a start the browser made").toBe(true);
+  });
+
+  // Intent: INA-32 clicks-too names a task key; every other word keeps the browser's own selection and the clipboard text it gives.
+  it("widens a lone double-click only to a whole task key, and only while the key still stands", () => {
+    const click = (value: string, selects: [number, number], at: number) => {
+      const p = page(clock);
+      const field = Object.assign(new (p.context.HTMLInputElement as new () => object)(), {
+        value,
+        type: "text",
+        selectionStart: selects[0],
+        selectionEnd: selects[1],
+        setSelectionRange: (a: number, b: number) => {
+          field.selectionStart = a;
+          field.selectionEnd = b;
+        },
+      });
+      (p.context.document as { activeElement: unknown }).activeElement = field;
+      const words = value.slice(selects[0], selects[1]);
+      Object.assign(p.state, {
+        down: { x: 5, y: 5 },
+        up: { x: 5, y: 5 },
+        from: {},
+        to: {},
+        suppressed: false,
+        downEl: field,
+        fromOff: at,
+        toOff: at,
+        downValue: value,
+        clicks: 2,
+        atUp: { field, start: selects[0], end: selects[1], words },
+      });
+      const attributed = (p.state.attributed as () => boolean)();
+      return { attributed, widenTo: p.state.widenTo, field, p };
+    };
+    expect(click("see INA-32 now", [4, 7], 5)).toMatchObject({
+      attributed: true,
+      widenTo: [4, 10],
+    });
+    expect(click("see hello-world now", [4, 9], 5)).toMatchObject({
+      attributed: true,
+      widenTo: null,
+    });
+    expect(click("see INA-32-draft now", [4, 7], 5)).toMatchObject({
+      attributed: true,
+      widenTo: null,
+    });
+    const stale = click("see INA-32 now", [4, 7], 5);
+    stale.field.value = "see INA-x now";
+    (stale.p.state.widenNow as () => void)();
+    expect(stale.field.selectionStart, "no longer a key: untouched").toBe(4);
+    expect(stale.field.selectionEnd).toBe(7);
+    const ok = click("see INA-32 now", [4, 7], 5);
+    (ok.p.state.widenNow as () => void)();
+    expect([ok.field.selectionStart, ok.field.selectionEnd]).toEqual([4, 10]);
   });
 });

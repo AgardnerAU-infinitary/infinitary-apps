@@ -573,7 +573,12 @@ test("Copy on select copies nothing where the page stopped the browser selecting
     await keepClipboard(app);
     await dragAcrossWords("#plain");
     await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
-    expect(await clipboardText(app)).toContain("Words the browser selects");
+    // The positive control made a native selection, and the clipboard holds exactly it.
+    const selected = await cardBody(page, SUPPRESSED_TITLE)
+      .locator("body")
+      .evaluate(() => String(getSelection()));
+    expect(selected).toContain("Words the browser selects");
+    expect((await clipboardText(app)).trim()).toBe(selected.trim());
   } finally {
     await launched.close();
   }
