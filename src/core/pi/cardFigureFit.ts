@@ -468,6 +468,23 @@ export function figureLabelFacts(body: string): string {
   if (spills.length === 0) return "";
   const listed = spills.map(spillWords).join("; ");
   const past = spills.filter((spill) => spill.room < 0).length;
+  // A box cannot fix a label that starts left of the drawing, so that case gets its own advice.
   // i18n-exempt: served to the agent, stays English
-  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Estimated with the default typeface's widths (Space Grotesk), not the font the label draws in: ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its box; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. Shorten the label, widen the box, or draw the box as HTML, whose words wrap and whose height grows, ${LABEL_FIT_END}`;
+  const fixes = [
+    ...(spills.some((spill) => !isDrawingClip(spill))
+      ? [
+          "Shorten the label, widen the box, or draw the box as HTML, whose words wrap and whose height grows",
+        ]
+      : []),
+    ...(spills.some(isDrawingClip)
+      ? ["move a label that starts left of the drawing's left edge inside it"]
+      : []),
+  ];
+  // i18n-exempt: served to the agent, stays English
+  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Estimated with the default typeface's widths (Space Grotesk), not the font the label draws in: ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its edge; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. ${fixes.join("; or ")}, ${LABEL_FIT_END}`;
+}
+
+/** A label that starts left of the drawing's own left edge, measured from the drawing rather than a box. */
+function isDrawingClip(spill: Spill): boolean {
+  return spill.side === "left" && spill.leftBound === "drawing";
 }
