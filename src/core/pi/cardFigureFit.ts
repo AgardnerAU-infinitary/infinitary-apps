@@ -13,10 +13,13 @@ import { declaredSize } from "./cardLint";
  * means. Its words are facts for the emit_card answer; no card is refused.
  */
 
-/** Units of room a label keeps to its box's edge. A label this close spills at
- * some card widths and fits at others: Chromium sets small type a little
- * differently from one width to the next, by up to about 11 units. */
-export const LABEL_EDGE_ROOM = 8;
+/** Units of room a label keeps to its box's edge. The estimate uses unhinted
+ * advances, but Chromium at default text rendering rounds each glyph advance to
+ * whole units, so its drawn words run up to 7.1 units wider than the estimate on
+ * a label of 20 to 30 glyphs (measured against headless Chromium). A label this
+ * close is flagged so the estimate never passes a label that Chromium spills; the
+ * margin is set above that gap, so a flag on a label that fits costs one glance. */
+export const LABEL_EDGE_ROOM = 16;
 /** Advance of a character outside U+0020..U+007E, in ems; those are rare in a figure. */
 const OTHER_ADVANCE = 0.6;
 /** The frame's `--text-sm`, the size SVG text draws at when nothing declares one. */
