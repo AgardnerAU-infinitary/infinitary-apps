@@ -78,6 +78,7 @@ import {
   legacyCardSnapshot,
   lookFor,
   pastCardFor,
+  SENT_PICTURES,
   THREAD_CHANNELS,
   threadLinesFor,
 } from "./cardCompatibility";
@@ -768,6 +769,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         skipped: listsChange(hello.changes, CARD_ANSWER_SKIPPED),
         // A view that draws no place, the phone included, reads each such note as a line of words.
         places: listsChange(hello.changes, CARD_NOTE_PLACES),
+        // An older desktop reads a thread line strictly; a phone ignores the fields.
+        pictures: hello.system === "ios" || listsChange(hello.changes, SENT_PICTURES),
         // An older desktop reads a card strictly; a phone ignores the lists until it answers them.
         liveReads: hello.system === "ios" || listsChange(hello.changes, CARD_LIVE_READS),
         // An older view reads who answers as a closed set, or draws a plain field beside a masked one.
@@ -1006,13 +1009,15 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                     !client.cardReads.annotations ||
                     !client.cardReads.through ||
                     !client.cardReads.skipped ||
-                    !client.cardReads.places)
+                    !client.cardReads.places ||
+                    !client.cardReads.pictures)
                 ? threadLinesFor(value, {
                     sharing: client.sharedCards,
                     annotations: client.cardReads.annotations,
                     through: client.cardReads.through,
                     skipped: client.cardReads.skipped,
                     places: client.cardReads.places,
+                    pictures: client.cardReads.pictures,
                   })
                 : value,
         });
@@ -1058,6 +1063,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           through: false,
           skipped: false,
           places: false,
+          pictures: false,
           liveReads: false,
           answeredByCrewmate: false,
         },

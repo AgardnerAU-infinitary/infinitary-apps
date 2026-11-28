@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type LastRound, type LastTurn, lastTurnReplySchema } from "./lastTurn";
+import { sentPicturesSchema } from "./sentPictures";
 import { throughSchema } from "./through";
 
 /**
@@ -56,6 +57,8 @@ export const conversationRoundSchema = z.discriminatedUnion("kind", [
     takenBack: z.literal(true).optional(),
     /** The words of the message this one replaced, which the captain took back to send it. */
     replaces: z.string().optional(),
+    /** The pictures the captain sent with it, whose copies the app keeps. */
+    pictures: sentPicturesSchema.optional(),
   }),
   // A press of one of a card's own buttons.
   z.object({
@@ -77,6 +80,10 @@ export const conversationRoundSchema = z.discriminatedUnion("kind", [
      * is also a message (null while none was given); absent on any other line.
      */
     reply: lastTurnReplySchema.nullable().optional(),
+    /** The pictures the captain sent with the line, whose copies the app keeps. */
+    pictures: sentPicturesSchema.optional(),
+    /** Where the app's own `[attached ...]` line starts in `you`, when `you` holds one. */
+    picturesLineAt: z.number().int().nonnegative().optional(),
   }),
 ]);
 export type ConversationRound = z.infer<typeof conversationRoundSchema>;

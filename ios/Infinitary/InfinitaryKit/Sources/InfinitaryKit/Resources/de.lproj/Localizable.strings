@@ -631,6 +631,8 @@
 "cardThreadNewCount" = "%1$@ neu";
 "cardThreadNoAnswer" = "keine Antwort";
 "cardThreadNoComment" = "Kein Kommentar";
+"cardThreadOpenPicture" = "%1$@ öffnen";
+"cardThreadPictureGone" = "Dieses Bild wird nicht mehr aufbewahrt";
 "cardThreadRemoveNamed" = "%1$@ entfernen";
 "cardThreadRemovePicture" = "Bild entfernen";
 "cardThreadReplyField" = "Auf diese Karte antworten";
@@ -4562,6 +4564,7 @@
 "uiPictureViewerSaveToDownloads" = "In „Downloads“ sichern";
 "uiPictureViewerSeek" = "Position";
 "uiPictureViewerSeekValue" = "%2$@ von %1$@";
+"uiPictureViewerSent" = "Bilder, die du gesendet hast";
 "uiPictureViewerShownAtOwnSize" = "In eigener Größe angezeigt";
 "uiPictureViewerStop" = "Stoppen";
 "uiPictureViewerThumb" = "Bild %2$@: %1$@";

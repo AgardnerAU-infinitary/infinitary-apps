@@ -631,6 +631,8 @@
 "cardThreadNewCount" = "%1$@ 条新消息";
 "cardThreadNoAnswer" = "未回答";
 "cardThreadNoComment" = "没有评论";
+"cardThreadOpenPicture" = "打开 %1$@";
+"cardThreadPictureGone" = "已不再保留这张图片";
 "cardThreadRemoveNamed" = "移除 %1$@";
 "cardThreadRemovePicture" = "移除图片";
 "cardThreadReplyField" = "回复这张卡片";
@@ -4562,6 +4564,7 @@
 "uiPictureViewerSaveToDownloads" = "保存到“下载”";
 "uiPictureViewerSeek" = "跳转";
 "uiPictureViewerSeekValue" = "%2$@ / %1$@";
+"uiPictureViewerSent" = "你发送的图片";
 "uiPictureViewerShownAtOwnSize" = "以原始大小显示";
 "uiPictureViewerStop" = "停止";
 "uiPictureViewerThumb" = "图片 %2$@：%1$@";

@@ -253,7 +253,12 @@ export class CardActions {
       answers,
       undefined,
       false,
-      { notes, captainText: typed, ...(feedback ? { owesNoAnswer: true as const } : {}) },
+      {
+        notes,
+        captainText: typed,
+        ...(feedback ? { owesNoAnswer: true as const } : {}),
+        ...(kept ? { pictures: kept } : {}),
+      },
     );
     if (toFirstmate) {
       const delivery: [messageFiles?: MessageFile[], receipt?: string] = notes?.length

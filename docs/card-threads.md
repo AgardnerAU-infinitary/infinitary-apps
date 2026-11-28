@@ -345,6 +345,28 @@ The reply row pastes pictures the way the main input does, and takes dropped and
 Its field is the composer's own (`ComposerField`, `docs/composer.md` "The card reply row"): the same keys, growth to 5 lines, and the count and refusal against `CARD_REPLY_MAX_CHARS`.
 Thread messages keep their line breaks.
 
+## Pictures you sent
+
+A captain line that carried pictures draws a small copy of each, at most four, under its words in place of the app's own `[attached N picture: name]` line (`SentPictures`, `src/renderer/src/cards/SentPictures.tsx`).
+The copies exist already: an accepted message owns a copy of each picture (`src/core/attachments.ts`), and this draws them again so the captain can check which picture went.
+The core names them in three places, one per way a line is saved:
+
+- A line under a crewmate's card saves the references to its copies in `card_messages.pictures_json`, written by `CardStore.appendMessage`, its one writer (`CardService.addMessage`'s `facts.pictures`).
+- A line under the first mate's own card is also a message that names it (`captain_asks.typed_card_id`, `typed_line`), so the thread reads that message's `images_json` through the link, and a window reads no column of its own.
+- A message in the main message box keeps its references in `captain_asks.images_json`, which the conversation's read names on the message round.
+
+A thread line carries `pictures` (each picture's number, name, type and size, never its path) and `picturesLineAt`, where the app's `[attached ...]` line starts in `text`; a window that draws the copies leaves the text from there out, and one that cannot keeps the words.
+The window never parses the line itself.
+A line saved before this change has no references and reads as it did.
+
+A copy's bytes come from `inf:conversation:picture`, named by the card and line or by the conversation round and the picture's number.
+The core reads the copy through `loadImages`, which checks its size, digest and type, and answers null for an unknown line or number, a missing copy or a changed one; the window shows a quiet tile, "This picture is no longer kept", which is no Tab stop.
+The window reads a picture when its line first draws and keeps it by that name, never inside the thread or the conversation.
+A press, or Enter or Space on the focused copy, opens the picture viewer at it, paging between that line's pictures; the viewer is named "Pictures from" the card's title, or "Pictures you sent" from the conversation, offers Copy picture and Save to Downloads, and takes no Point at.
+Esc closes it and focus returns to the copy.
+
+A home on this contract change (`sent-pictures`, `src/shared/contract-changes/sent-pictures.md`) sends the two fields; one that does not list it gets thread lines without them, so a strict older window decodes them as before.
+
 ## Thread in Observe (phase 2)
 
 Observe's session **detail** (not the list) carries `threads`: open cards on that session that already have a message.

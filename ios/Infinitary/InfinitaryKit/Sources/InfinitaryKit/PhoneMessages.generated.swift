@@ -677,6 +677,8 @@ public enum PhoneMessages {
     public static func `cardThreadNewCount`(`count`: String) -> String { PhoneWords.format("cardThreadNewCount", [`count`]) }
     public static func `cardThreadNoAnswer`() -> String { PhoneWords.format("cardThreadNoAnswer", []) }
     public static func `cardThreadNoComment`() -> String { PhoneWords.format("cardThreadNoComment", []) }
+    public static func `cardThreadOpenPicture`(`name`: String) -> String { PhoneWords.format("cardThreadOpenPicture", [`name`]) }
+    public static func `cardThreadPictureGone`() -> String { PhoneWords.format("cardThreadPictureGone", []) }
     public static func `cardThreadRemoveNamed`(`name`: String) -> String { PhoneWords.format("cardThreadRemoveNamed", [`name`]) }
     public static func `cardThreadRemovePicture`() -> String { PhoneWords.format("cardThreadRemovePicture", []) }
     public static func `cardThreadReplyField`() -> String { PhoneWords.format("cardThreadReplyField", []) }
@@ -4742,6 +4744,7 @@ public enum PhoneMessages {
     public static func `uiPictureViewerSaveToDownloads`() -> String { PhoneWords.format("uiPictureViewerSaveToDownloads", []) }
     public static func `uiPictureViewerSeek`() -> String { PhoneWords.format("uiPictureViewerSeek", []) }
     public static func `uiPictureViewerSeekValue`(`length`: String, `time`: String) -> String { PhoneWords.format("uiPictureViewerSeekValue", [`length`, `time`]) }
+    public static func `uiPictureViewerSent`() -> String { PhoneWords.format("uiPictureViewerSent", []) }
     public static func `uiPictureViewerShownAtOwnSize`() -> String { PhoneWords.format("uiPictureViewerShownAtOwnSize", []) }
     public static func `uiPictureViewerStop`() -> String { PhoneWords.format("uiPictureViewerStop", []) }
     public static func `uiPictureViewerThumb`(`alt`: String, `number`: String) -> String { PhoneWords.format("uiPictureViewerThumb", [`alt`, `number`]) }
@@ -5568,6 +5571,8 @@ extension PhoneWords {
         "cardThreadNewCount": ["count"],
         "cardThreadNoAnswer": [],
         "cardThreadNoComment": [],
+        "cardThreadOpenPicture": ["name"],
+        "cardThreadPictureGone": [],
         "cardThreadRemoveNamed": ["name"],
         "cardThreadRemovePicture": [],
         "cardThreadReplyField": [],
@@ -9633,6 +9638,7 @@ extension PhoneWords {
         "uiPictureViewerSaveToDownloads": [],
         "uiPictureViewerSeek": [],
         "uiPictureViewerSeekValue": ["length", "time"],
+        "uiPictureViewerSent": [],
         "uiPictureViewerShownAtOwnSize": [],
         "uiPictureViewerStop": [],
         "uiPictureViewerThumb": ["alt", "number"],

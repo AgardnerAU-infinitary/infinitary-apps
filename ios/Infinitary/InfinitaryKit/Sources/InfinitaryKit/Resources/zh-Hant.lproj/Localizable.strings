@@ -631,6 +631,8 @@
 "cardThreadNewCount" = "%1$@ 則新訊息";
 "cardThreadNoAnswer" = "沒有回答";
 "cardThreadNoComment" = "沒有留言";
+"cardThreadOpenPicture" = "開啟 %1$@";
+"cardThreadPictureGone" = "已不再保留這張圖片";
 "cardThreadRemoveNamed" = "移除 %1$@";
 "cardThreadRemovePicture" = "移除圖片";
 "cardThreadReplyField" = "回覆這張卡片";
@@ -4562,6 +4564,7 @@
 "uiPictureViewerSaveToDownloads" = "儲存到「下載」";
 "uiPictureViewerSeek" = "跳轉";
 "uiPictureViewerSeekValue" = "%2$@ / %1$@";
+"uiPictureViewerSent" = "你傳送的圖片";
 "uiPictureViewerShownAtOwnSize" = "以原始大小顯示";
 "uiPictureViewerStop" = "停止";
 "uiPictureViewerThumb" = "圖片 %2$@：%1$@";

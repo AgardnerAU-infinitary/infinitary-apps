@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { type AttachmentRef, attachmentRefSchema } from "@shared/attachments";
 import { type CardFile, cardFileSchema } from "@shared/cardFiles";
 import { type CardNote, cardNotesSchema } from "@shared/cardNotes";
 import { cardReadsSchema, cardViewsSchema } from "@shared/cardReads";
@@ -1111,6 +1112,8 @@ export class CardStore {
     clarification?: true;
     /** The correlated response this line carries (`InboxStore.submitResponse`). */
     responseId?: string;
+    /** The saved copies of the pictures the captain sent with this line. */
+    pictures?: readonly AttachmentRef[];
   }): CardMessage {
     const at = input.at ?? Date.now();
     const original = input.who === "captain" && input.captainText !== undefined;
@@ -1119,8 +1122,8 @@ export class CardStore {
     const result = this.db
       .prepare(
         `INSERT INTO card_messages
-          (card_id, who, text, at, revision_json, contributor_json, answers_message, clarification, response_id, notes_json, through${original ? ", captain_text" : ""})
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${original ? ", ?" : ""})`,
+          (card_id, who, text, at, revision_json, contributor_json, answers_message, clarification, response_id, notes_json, through, pictures_json${original ? ", captain_text" : ""})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${original ? ", ?" : ""})`,
       )
       .run(
         input.cardId,
@@ -1134,6 +1137,9 @@ export class CardStore {
         input.responseId ?? null,
         input.notes?.length ? JSON.stringify(cardNotesSchema.parse(input.notes)) : null,
         through ?? null,
+        input.pictures?.length
+          ? JSON.stringify(z.array(attachmentRefSchema).parse(input.pictures))
+          : null,
         ...(original ? [input.captainText] : []),
       );
     return {

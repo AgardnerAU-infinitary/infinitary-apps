@@ -485,6 +485,8 @@
   "cardThreadNewCount": "{count} جديدة",
   "cardThreadNoAnswer": "بلا إجابة",
   "cardThreadNoComment": "بلا تعليق",
+  "cardThreadOpenPicture": "فتح {name}",
+  "cardThreadPictureGone": "لم تعد هذه الصورة محفوظة",
   "cardThreadRemoveNamed": "إزالة {name}",
   "cardThreadRemovePicture": "إزالة الصورة",
   "cardThreadReplyField": "الرد على هذه البطاقة",

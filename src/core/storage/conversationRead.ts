@@ -9,11 +9,13 @@ import {
   type ConversationRound,
   newerRound,
 } from "@shared/conversation";
+import { attachedLineAt, type SentPicture } from "@shared/sentPictures";
 import { THROUGH_THE_COMMAND } from "@shared/through";
 import { z } from "zod";
 import { parseDeliveryFacts } from "../orchestrator/answerDelivery";
 import { askReceipt, replyOf } from "./askStore";
 import type { AppDatabase } from "./db";
+import { sentPicturesOf } from "./sentPictureRefs";
 import { prepared } from "./statements";
 
 /**
@@ -45,7 +47,7 @@ const BEFORE = "at <= ? AND (at < ? OR key < ?)";
 
 // i18n-exempt: SQL, never shown to a person
 const ASKS = `SELECT * FROM (
-  SELECT 'a:' || printf('%019d', rowid) AS key, rowid AS seq, at, text, reply, delivery_facts, through, typed_card_id, typed_line,
+  SELECT 'a:' || printf('%019d', rowid) AS key, rowid AS seq, at, text, images_json, reply, delivery_facts, through, typed_card_id, typed_line,
     taken_back_at, (SELECT o.text FROM captain_asks AS o WHERE o.id = q.correction_of) AS replaced
   FROM captain_asks AS q) WHERE ${BEFORE} ORDER BY at DESC, seq DESC LIMIT ?`;
 
@@ -57,7 +59,7 @@ const ACTIONS = `SELECT * FROM (
 
 // i18n-exempt: SQL, never shown to a person
 const LINES = `SELECT * FROM (
-  SELECT 'm:' || printf('%019d', m.id) AS key, m.id AS line, m.at AS at, m.card_id, m.text FROM card_messages AS m
+  SELECT 'm:' || printf('%019d', m.id) AS key, m.id AS line, m.at AS at, m.card_id, m.text, m.pictures_json FROM card_messages AS m
   WHERE m.who = 'captain' AND NOT EXISTS (
     SELECT 1 FROM captain_asks AS a WHERE a.typed_card_id = m.card_id AND a.typed_line = m.id))
   WHERE ${BEFORE} ORDER BY at DESC, line DESC LIMIT ?`;
@@ -82,6 +84,7 @@ const ACTIONS_JSON = z.array(cardActionSchema);
 type Keyed = { key: string; at: number };
 type AskRow = Keyed & {
   text: string;
+  images_json: string | null;
   reply: string | null;
   delivery_facts: string | null;
   through: string | null;
@@ -92,7 +95,12 @@ type AskRow = Keyed & {
   replaced: string | null;
 };
 type ActionRow = Keyed & { card_id: string; payload_json: string };
-type LineRow = Keyed & { line: number; card_id: string; text: string };
+type LineRow = Keyed & {
+  line: number;
+  card_id: string;
+  text: string;
+  pictures_json: string | null;
+};
 type CardRow = {
   id: string;
   title: string;
@@ -185,6 +193,7 @@ function roundOf(
         you,
         answer: answerOf(db, row.typed_card_id, row.typed_line),
         reply,
+        ...picturesOf(row.images_json),
       };
     }
     return {
@@ -193,6 +202,7 @@ function roundOf(
       kind: "message",
       you,
       reply,
+      ...picturesOf(row.images_json),
       ...(row.through === THROUGH_THE_COMMAND ? { through: THROUGH_THE_COMMAND } : {}),
       ...(row.taken_back_at !== null ? { takenBack: true as const } : {}),
       ...(row.replaced !== null ? { replaces: row.replaced } : {}),
@@ -209,10 +219,26 @@ function roundOf(
       card,
       you: row.text,
       answer: answerOf(db, row.card_id, row.line),
+      ...picturesOf(row.pictures_json, row.text),
     };
   }
   const label = labelOf(item.row.payload_json);
   return label === undefined ? undefined : { id, at, kind: "choice", card, label };
+}
+
+/**
+ * The pictures a round's saved references name. A line saved with the app's
+ * own `[attached ...]` line also says where that line starts, so a window
+ * that draws the copies leaves it out.
+ */
+function picturesOf(
+  json: string | null,
+  text?: string,
+): { pictures?: SentPicture[]; picturesLineAt?: number } {
+  const pictures = sentPicturesOf(json).map((entry) => entry.shown);
+  if (pictures.length === 0) return {};
+  const at = text === undefined ? undefined : attachedLineAt(text);
+  return { pictures, ...(at !== undefined ? { picturesLineAt: at } : {}) };
 }
 
 /** The button's words, from an action the card declared. */

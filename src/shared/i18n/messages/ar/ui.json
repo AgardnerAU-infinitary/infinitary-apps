@@ -61,6 +61,7 @@
   "uiPictureViewerSaveToDownloads": "حفظ في التنزيلات",
   "uiPictureViewerSeek": "التنقل",
   "uiPictureViewerSeekValue": "{time} من {length}",
+  "uiPictureViewerSent": "الصور التي أرسلتها",
   "uiPictureViewerShownAtOwnSize": "معروضة بحجمها الأصلي",
   "uiPictureViewerStop": "إيقاف",
   "uiPictureViewerThumb": "الصورة {number}: {alt}",

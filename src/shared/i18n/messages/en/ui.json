@@ -57,6 +57,7 @@
   "uiPictureViewerSaveToDownloads": "Save to Downloads",
   "uiPictureViewerSeek": "Seek",
   "uiPictureViewerSeekValue": "{time} of {length}",
+  "uiPictureViewerSent": "Pictures you sent",
   "uiPictureViewerShownAtOwnSize": "Shown at its own size",
   "uiPictureViewerStop": "Stop",
   "uiPictureViewerThumb": "Picture {number}: {alt}",

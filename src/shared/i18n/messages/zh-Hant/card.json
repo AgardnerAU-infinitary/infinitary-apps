@@ -360,6 +360,8 @@
   "cardThreadNewCount": "{count} 則新訊息",
   "cardThreadNoAnswer": "沒有回答",
   "cardThreadNoComment": "沒有留言",
+  "cardThreadOpenPicture": "開啟 {name}",
+  "cardThreadPictureGone": "已不再保留這張圖片",
   "cardThreadRemoveNamed": "移除 {name}",
   "cardThreadRemovePicture": "移除圖片",
   "cardThreadReplyField": "回覆這張卡片",

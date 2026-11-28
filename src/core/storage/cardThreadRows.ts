@@ -8,7 +8,9 @@ import {
   cardContributorSchema,
   cardRevisionSchema,
 } from "@shared/cards";
+import { attachedLineAt } from "@shared/sentPictures";
 import { THROUGH_THE_COMMAND } from "@shared/through";
+import { sentPicturesOf } from "./sentPictureRefs";
 
 /**
  * A thread row with the payload of the `message_ref` observation written
@@ -28,10 +30,16 @@ export type MessageRow = {
   answers_message: number | null;
   clarification: number | null;
   through: string | null;
+  pictures_json: string | null;
+  /** The pictures of the message a line under the first mate's own card became. */
+  ask_images_json: string | null;
 };
 
 export const MESSAGE_COLUMNS = `m.notes_json, m.id, m.card_id, m.who, m.text, m.at, m.revision_json,
-  m.contributor_json, m.answers_message, m.clarification, m.through,
+  m.contributor_json, m.answers_message, m.clarification, m.through, m.pictures_json,
+  (SELECT a.images_json FROM captain_asks a
+    WHERE a.typed_card_id = m.card_id AND a.typed_line = m.id AND m.who = 'captain'
+    ORDER BY a.rowid LIMIT 1) AS ask_images_json,
   (SELECT o.payload_json FROM card_observations o
     WHERE o.card_id = m.card_id AND o.kind = 'message_ref' AND o.message_id = m.id
     ORDER BY o.seq LIMIT 1) AS ref_json`;
@@ -72,7 +80,18 @@ export function messageOf(row: MessageRow): CardMessage {
       /* An unreadable note never removes the rest of the thread. */
     }
   }
-  if (row.who !== "captain" || row.ref_json === null) return message;
+  if (row.who !== "captain") return message;
+  const settled = withAnswers(row, message);
+  const pictures = sentPicturesOf(row.pictures_json ?? row.ask_images_json);
+  const at = pictures.length ? attachedLineAt(settled.text) : undefined;
+  return pictures.length && at !== undefined
+    ? { ...settled, pictures: pictures.map((p) => p.shown), picturesLineAt: at }
+    : settled;
+}
+
+/** The line with the settings its card sent beside the words, when the record names them. */
+function withAnswers(row: MessageRow, message: CardMessage): CardMessage {
+  if (row.ref_json === null) return message;
   let ref: unknown;
   try {
     ref = JSON.parse(row.ref_json);

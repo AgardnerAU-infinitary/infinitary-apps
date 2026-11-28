@@ -19,6 +19,8 @@ A picture opens only from the card the captain is in: the body's frame holds foc
 The design system's modal-level surface, which command search shares (`components/core/CommandSearch.prompt.md`): `--bg-0` at 80% under `--blur-overlay`, over everything in the window.
 `role="dialog"`, `aria-modal`, named "Pictures from <card title>"; focus moves into it on open and Tab stays inside it.
 
+A picture the captain sent opens here from its small copy in a thread or the conversation (`docs/card-threads.md`, "Pictures you sent"): the dialog is named "Pictures from <card title>", or "Pictures you sent" from the conversation, and the header offers no Point at.
+
 **Three rows, top to bottom.**
 
 - **Header**, 52 px (the top bar's height, which it covers): the card's title in `--fg-1` at `--text-base`, one line with an ellipsis; then the count in mono `--text-xs` / `--fg-3`, `2 / 6`, as the card pager counts - a group of one shows the picture's size instead (`2800 × 520`); then, where the picture takes a mark, Point at ("Pointing at a place" below); then an `IconButton` "Close the viewer".

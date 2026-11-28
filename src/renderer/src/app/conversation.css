@@ -272,3 +272,9 @@
   margin-bottom: var(--space-3);
   text-align: center;
 }
+
+.conversation-sent {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}

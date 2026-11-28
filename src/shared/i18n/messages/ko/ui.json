@@ -56,6 +56,7 @@
   "uiPictureViewerSaveToDownloads": "다운로드에 저장",
   "uiPictureViewerSeek": "탐색",
   "uiPictureViewerSeekValue": "{length} 중 {time}",
+  "uiPictureViewerSent": "보낸 사진",
   "uiPictureViewerShownAtOwnSize": "원래 크기로 표시",
   "uiPictureViewerStop": "정지",
   "uiPictureViewerThumb": "사진 {number}: {alt}",

@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "sent-pictures-reopen",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Open a picture you sent in a card's thread again",
+      "body": "A picture you send in a reply or a message now shows as a small copy under your words. Click it to see it in the picture viewer and check which one you sent.",
+      "picture": {
+        "dark": "sent-pictures-reopen-dark.webp",
+        "light": "sent-pictures-reopen-light.webp",
+        "alt": "A card's thread with a reply from you and a small copy of the picture you sent under it"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

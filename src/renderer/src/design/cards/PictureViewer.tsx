@@ -129,6 +129,8 @@ const SAID_MS = 4000;
 export type PictureViewerProps = {
   /** The card's title: the header names the card. */
   title: string;
+  /** What the dialog is called, when not "Pictures from" the title: pictures with no card. */
+  label?: string | undefined;
   /** The pictures to page; a demo's is its poster alone. */
   pictures: readonly ViewerPicture[];
   /** Which picture opens first. */
@@ -190,6 +192,7 @@ function clampOffset(offset: { x: number; y: number }, picture: Size, box: Size)
 
 export function PictureViewer({
   title,
+  label,
   pictures,
   index: first,
   demo,
@@ -646,7 +649,11 @@ export function PictureViewer({
   return (
     <ViewerShell
       dialogRef={dialogRef}
-      label={demo ? m.uiPictureViewerDemoFrom({ title }) : m.uiPictureViewerPicturesFrom({ title })}
+      label={
+        demo
+          ? m.uiPictureViewerDemoFrom({ title })
+          : (label ?? m.uiPictureViewerPicturesFrom({ title }))
+      }
       marker="data-picture-viewer"
       shown={shown}
       leaving={leaving}

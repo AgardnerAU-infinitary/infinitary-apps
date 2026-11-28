@@ -631,6 +631,8 @@
 "cardThreadNewCount" = "새 메시지 %1$@개";
 "cardThreadNoAnswer" = "답 없음";
 "cardThreadNoComment" = "댓글 없음";
+"cardThreadOpenPicture" = "%1$@ 열기";
+"cardThreadPictureGone" = "이 사진은 더 이상 보관되지 않습니다";
 "cardThreadRemoveNamed" = "%1$@ 제거";
 "cardThreadRemovePicture" = "사진 제거";
 "cardThreadReplyField" = "이 카드에 답장";
@@ -4564,6 +4566,7 @@
 "uiPictureViewerSaveToDownloads" = "다운로드에 저장";
 "uiPictureViewerSeek" = "탐색";
 "uiPictureViewerSeekValue" = "%1$@ 중 %2$@";
+"uiPictureViewerSent" = "보낸 사진";
 "uiPictureViewerShownAtOwnSize" = "원래 크기로 표시";
 "uiPictureViewerStop" = "정지";
 "uiPictureViewerThumb" = "사진 %2$@: %1$@";

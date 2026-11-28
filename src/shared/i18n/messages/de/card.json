@@ -385,6 +385,8 @@
   "cardThreadNewCount": "{count} neu",
   "cardThreadNoAnswer": "keine Antwort",
   "cardThreadNoComment": "Kein Kommentar",
+  "cardThreadOpenPicture": "{name} öffnen",
+  "cardThreadPictureGone": "Dieses Bild wird nicht mehr aufbewahrt",
   "cardThreadRemoveNamed": "{name} entfernen",
   "cardThreadRemovePicture": "Bild entfernen",
   "cardThreadReplyField": "Auf diese Karte antworten",

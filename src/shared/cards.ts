@@ -26,6 +26,7 @@ import { SETTLE_FACTS_OPEN } from "./settleFacts.ts";
 
 export { CARD_WIDTHS, type CardWidth, cardWidthSchema, widerCardWidth } from "./cardWidth.ts";
 
+import { sentPicturesSchema } from "./sentPictures.ts";
 import { throughSchema } from "./through.ts";
 
 export {
@@ -1191,6 +1192,13 @@ export const cardMessageSchema = z.strictObject({
   answers: cardAnswersSchema.optional(),
   /** On a captain's line: sent from his own command, `infinitary-axi`, not the window. */
   through: throughSchema.optional(),
+  /** On a captain's line: the pictures he sent with it, whose copies the app keeps (`sent-pictures.md`). */
+  pictures: sentPicturesSchema.optional(),
+  /**
+   * Where the app's `[attached ...]` line starts in `text`; a window that
+   * draws `pictures` leaves the text from here out.
+   */
+  picturesLineAt: z.number().int().nonnegative().optional(),
 });
 export type CardMessage = z.infer<typeof cardMessageSchema>;
 

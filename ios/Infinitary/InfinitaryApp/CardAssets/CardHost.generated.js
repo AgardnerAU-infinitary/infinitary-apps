@@ -24768,6 +24768,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No comment`;
   }
+  function cardThreadOpenPicture(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح ${name}`;
+      case "de":
+        return `${name} öffnen`;
+      case "es":
+        return `Abrir ${name}`;
+      case "fr":
+        return `Ouvrir ${name}`;
+      case "ja":
+        return `${name} を開く`;
+      case "ko":
+        return `${name} 열기`;
+      case "pt-BR":
+        return `Abrir ${name}`;
+      case "zh-Hans":
+        return `打开 ${name}`;
+      case "zh-Hant":
+        return `開啟 ${name}`;
+      case "en-XA":
+        return `[Öþéñ ${name} ~~]`;
+      case "ar-XB":
+        return `‮Open ‬${name}`;
+    }
+    return `Open ${name}`;
+  }
+  function cardThreadPictureGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد هذه الصورة محفوظة`;
+      case "de":
+        return `Dieses Bild wird nicht mehr aufbewahrt`;
+      case "es":
+        return `Esta imagen ya no se conserva`;
+      case "fr":
+        return `Cette image n’est plus conservée`;
+      case "ja":
+        return `この画像はもう保存されていません`;
+      case "ko":
+        return `이 사진은 더 이상 보관되지 않습니다`;
+      case "pt-BR":
+        return `Esta imagem não está mais guardada`;
+      case "zh-Hans":
+        return `已不再保留这张图片`;
+      case "zh-Hant":
+        return `已不再保留這張圖片`;
+      case "en-XA":
+        return `[Ţĥîš þîçţûŕé îš ñö ļöñĝéŕ ķéþţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This picture is no longer kept‬`;
+    }
+    return `This picture is no longer kept`;
+  }
   function cardThreadRemoveNamed(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -113643,6 +113698,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${time2} of ${length}`;
   }
+  function uiPictureViewerSent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصور التي أرسلتها`;
+      case "de":
+        return `Bilder, die du gesendet hast`;
+      case "es":
+        return `Imágenes que enviaste`;
+      case "fr":
+        return `Images que vous avez envoyées`;
+      case "ja":
+        return `送信した画像`;
+      case "ko":
+        return `보낸 사진`;
+      case "pt-BR":
+        return `Imagens que você enviou`;
+      case "zh-Hans":
+        return `你发送的图片`;
+      case "zh-Hant":
+        return `你傳送的圖片`;
+      case "en-XA":
+        return `[Þîçţûŕéš ýöû šéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Pictures you sent‬`;
+    }
+    return `Pictures you sent`;
+  }
   function uiPictureViewerShownAtOwnSize() {
     switch (currentLanguage()) {
       case "ar":
@@ -118710,6 +118792,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadNewCount,
     cardThreadNoAnswer,
     cardThreadNoComment,
+    cardThreadOpenPicture,
+    cardThreadPictureGone,
     cardThreadRemoveNamed,
     cardThreadRemovePicture,
     cardThreadReplyField,
@@ -121751,6 +121835,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiPictureViewerSaveToDownloads,
     uiPictureViewerSeek,
     uiPictureViewerSeekValue,
+    uiPictureViewerSent,
     uiPictureViewerShownAtOwnSize,
     uiPictureViewerStop,
     uiPictureViewerThumb,
@@ -122495,6 +122580,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadNewCount": ["count"],
     "cardThreadNoAnswer": [],
     "cardThreadNoComment": [],
+    "cardThreadOpenPicture": ["name"],
+    "cardThreadPictureGone": [],
     "cardThreadRemoveNamed": ["name"],
     "cardThreadRemovePicture": [],
     "cardThreadReplyField": [],
@@ -125536,6 +125623,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiPictureViewerSaveToDownloads": [],
     "uiPictureViewerSeek": [],
     "uiPictureViewerSeekValue": ["length", "time"],
+    "uiPictureViewerSent": [],
     "uiPictureViewerShownAtOwnSize": [],
     "uiPictureViewerStop": [],
     "uiPictureViewerThumb": ["alt", "number"],
@@ -126197,6 +126285,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const end = close + "</div>".length;
     return { body: body.slice(0, at) + body.slice(end), facts: body.slice(at, end), at };
   }
+  const sentPictureSchema = strictObject({
+    /** Which of the line's pictures this is, counted from 1: the read names it. */
+    n: number().int().min(1),
+    name: string().max(120),
+    mimeType: _enum(IMAGE_TYPES),
+    bytes: number().int().nonnegative()
+  });
+  const sentPicturesSchema = array(sentPictureSchema).min(1);
+  union([
+    strictObject({
+      round: string().min(1).max(200),
+      n: number().int().min(1)
+    }),
+    strictObject({
+      cardId: string().min(1).max(200),
+      line: number().int().positive(),
+      n: number().int().min(1)
+    })
+  ]);
+  strictObject({
+    mimeType: _enum(IMAGE_TYPES),
+    data: string()
+  });
   const THROUGH_THE_COMMAND = "command";
   const throughSchema = literal(THROUGH_THE_COMMAND);
   function isReadyDecision(card) {
@@ -126733,7 +126844,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     answers: cardAnswersSchema.optional(),
     /** On a captain's line: sent from his own command, `infinitary-axi`, not the window. */
-    through: throughSchema.optional()
+    through: throughSchema.optional(),
+    /** On a captain's line: the pictures he sent with it, whose copies the app keeps (`sent-pictures.md`). */
+    pictures: sentPicturesSchema.optional(),
+    /**
+     * Where the app's `[attached ...]` line starts in `text`; a window that
+     * draws `pictures` leaves the text from here out.
+     */
+    picturesLineAt: number().int().nonnegative().optional()
   });
   strictObject({
     cardId: string(),

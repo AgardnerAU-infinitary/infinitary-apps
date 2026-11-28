@@ -410,6 +410,8 @@
   "cardThreadNewCount": "nuevos: {count}",
   "cardThreadNoAnswer": "sin respuesta",
   "cardThreadNoComment": "Sin comentarios",
+  "cardThreadOpenPicture": "Abrir {name}",
+  "cardThreadPictureGone": "Esta imagen ya no se conserva",
   "cardThreadRemoveNamed": "Quitar {name}",
   "cardThreadRemovePicture": "Quitar imagen",
   "cardThreadReplyField": "Responder a esta tarjeta",

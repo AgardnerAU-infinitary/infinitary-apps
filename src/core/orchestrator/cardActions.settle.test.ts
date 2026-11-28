@@ -37,6 +37,7 @@ import { initOverflowDir } from "../overflow";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { readSentPicture } from "../storage/sentPictureRead";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { THREAD_STEER_PREAMBLE } from "./captainWakes";
@@ -1584,5 +1585,26 @@ describe("CrewSupervisor: the card thread", () => {
     await tick();
     expect(crewmate.promptCalls.at(-1)).toContain("see this\n\n[attached: 1 picture: shot.png]");
     expect(crewmate.promptImageCalls.at(-1)).toEqual([expect.objectContaining(pngImage)]);
+  });
+
+  // Intent: the captain asked to open a picture he sent in a card's thread again (INA-18 part 1).
+  it("names the copies of a reply's pictures on its line under a crewmate's card, and reads one back", async () => {
+    const crewmate = fakeQueuedSteerCrewmate();
+    const harness = setup(crewmate);
+    const { card } = await withCard(harness);
+    const thread = harness.supervisor.cardActions.replyToCard(card.id, "is this the one?", [
+      { ...pngImage, name: "shot.png" },
+    ]);
+    await tick();
+    const line = thread.messages.at(-1);
+    expect(line?.pictures).toEqual([
+      { n: 1, name: "shot.png", mimeType: "image/png", bytes: expect.any(Number) },
+    ]);
+    expect(line?.picturesLineAt).toBe("is this the one?".length);
+    expect(line?.text.slice(line.picturesLineAt)).toBe("\n[attached 1 picture: shot.png]");
+    const reread = harness.cardStore.messages(card.id).at(-1);
+    expect(reread?.pictures).toEqual(line?.pictures);
+    const bytes = readSentPicture(harness.db, { cardId: card.id, line: line?.id ?? 0, n: 1 });
+    expect(bytes).toEqual({ mimeType: "image/png", data: pngImage.data });
   });
 });

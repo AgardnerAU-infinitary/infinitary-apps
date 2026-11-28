@@ -1,12 +1,18 @@
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import type { AttachmentRef } from "@shared/attachments";
 import type { Card } from "@shared/cards";
 import type { ConversationRound } from "@shared/conversation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { pngImage } from "../../../tests/helpers/images";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { attachmentPath, initAttachmentsDir, keepImages } from "../attachments";
 import { CardService } from "../orchestrator/cardService";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { CardStore } from "./cardStore";
 import { readConversation } from "./conversationRead";
+import { readSentPicture } from "./sentPictureRead";
 
 /**
  * Intent: INF-6337's approved plan, "a thread that has everything the user
@@ -199,5 +205,94 @@ describe("the conversation's read", () => {
     expect(first).toMatchObject({ you: "rename the release channel", takenBack: true });
     expect(first).not.toHaveProperty("replaces");
     expect(withdrawn).toMatchObject({ you: "delete the old logs", takenBack: true });
+  });
+
+  // Intent: the captain asked to open a picture he sent in the chat again (INA-18 part 1).
+  describe("pictures the captain sent", () => {
+    beforeEach(() => {
+      initAttachmentsDir(scratchDir("sent-pictures"));
+    });
+
+    const kept = (id: string, name: string) => keepImages(id, [{ ...pngImage, name }]);
+
+    it("names a message's pictures and a first-mate card line's, and reads their bytes", () => {
+      const { db, cards, tasks, tick } = fixture();
+      tasks.capture.openAsk({
+        id: "with-picture",
+        text: "is this the right one?",
+        at: tick(),
+        attachments: kept("with-picture-copy", "login.png"),
+      });
+      tasks.capture.openAsk({
+        id: "picture-only",
+        text: "",
+        at: tick(),
+        attachments: kept("picture-only-copy", "second.png"),
+      });
+      const card = cards.addFirstmateCard({
+        title: "Your reminders",
+        body: "<p>x</p>",
+        actions: [],
+      });
+      tick();
+      const line = cards.addMessage(card, "captain", "like this?\n[attached 1 picture: card.png]");
+      tasks.capture.openAsk({
+        id: "under-card",
+        text: "like this?",
+        at: line.at,
+        typedUnder: { cardId: card, line: line.id },
+        attachments: kept("under-card-copy", "card.png"),
+      });
+      const rounds = readConversation(db).rounds;
+      const [reply, pictureOnly, message] = rounds;
+      expect(message).toMatchObject({
+        kind: "message",
+        you: "is this the right one?",
+        pictures: [{ n: 1, name: "login.png", mimeType: "image/png" }],
+      });
+      expect(pictureOnly).toMatchObject({
+        you: "",
+        pictures: [{ n: 1, name: "second.png" }],
+      });
+      expect(reply).toMatchObject({ kind: "reply", pictures: [{ n: 1, name: "card.png" }] });
+      for (const round of [message, pictureOnly, reply] as ConversationRound[]) {
+        expect(readSentPicture(db, { round: round.id, n: 1 })).toEqual({
+          mimeType: "image/png",
+          data: pngImage.data,
+        });
+      }
+      // The card's own thread names the same copy through the line's link to its message.
+      expect(readSentPicture(db, { cardId: card, line: line.id, n: 1 })?.data).toBe(pngImage.data);
+      expect(new CardStore(db).messages(card).at(-1)).toMatchObject({
+        pictures: [{ n: 1, name: "card.png" }],
+        picturesLineAt: "like this?".length,
+      });
+    });
+
+    it("answers null for an unknown line, a picture number it lacks, a missing copy and a changed copy", () => {
+      const { db, tasks, tick } = fixture();
+      const refs = kept("copy-folder", "login.png");
+      tasks.capture.openAsk({ id: "m1", text: "look", at: tick(), attachments: refs });
+      const [round] = readConversation(db).rounds;
+      const id = round?.id ?? "";
+      expect(readSentPicture(db, { round: id, n: 1 })).not.toBeNull();
+      expect(readSentPicture(db, { round: id, n: 2 })).toBeNull();
+      expect(readSentPicture(db, { round: "a:0000000000000009999", n: 1 })).toBeNull();
+      expect(readSentPicture(db, { round: "../../etc/passwd", n: 1 })).toBeNull();
+      expect(readSentPicture(db, { cardId: "nope", line: 1, n: 1 })).toBeNull();
+      const file = attachmentPath(refs[0] as AttachmentRef);
+      const bytes = readFileSync(file);
+      writeFileSync(file, Buffer.concat([bytes, Buffer.from([0])]));
+      expect(readSentPicture(db, { round: id, n: 1 })).toBeNull();
+      rmSync(file);
+      expect(readSentPicture(db, { round: id, n: 1 })).toBeNull();
+    });
+
+    it("leaves a message from before pictures were named reading as it did", () => {
+      const { db, message } = fixture();
+      message("old", "an older message");
+      const [round] = readConversation(db).rounds;
+      expect(round).not.toHaveProperty("pictures");
+    });
   });
 });

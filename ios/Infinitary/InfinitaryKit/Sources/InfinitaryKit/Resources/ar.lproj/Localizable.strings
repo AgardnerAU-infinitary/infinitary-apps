@@ -631,6 +631,8 @@
 "cardThreadNewCount" = "%1$@ جديدة";
 "cardThreadNoAnswer" = "بلا إجابة";
 "cardThreadNoComment" = "بلا تعليق";
+"cardThreadOpenPicture" = "فتح %1$@";
+"cardThreadPictureGone" = "لم تعد هذه الصورة محفوظة";
 "cardThreadRemoveNamed" = "إزالة %1$@";
 "cardThreadRemovePicture" = "إزالة الصورة";
 "cardThreadReplyField" = "الرد على هذه البطاقة";
@@ -4562,6 +4564,7 @@
 "uiPictureViewerSaveToDownloads" = "حفظ في التنزيلات";
 "uiPictureViewerSeek" = "التنقل";
 "uiPictureViewerSeekValue" = "%2$@ من %1$@";
+"uiPictureViewerSent" = "الصور التي أرسلتها";
 "uiPictureViewerShownAtOwnSize" = "معروضة بحجمها الأصلي";
 "uiPictureViewerStop" = "إيقاف";
 "uiPictureViewerThumb" = "الصورة %2$@: %1$@";

@@ -71,6 +71,7 @@ import {
 import { useReplyDoing } from "./useReplyDoing";
 import { type ThreadWaitLine, useThreadWait } from "./useThreadWait";
 import "./cardThread.css";
+import { SentPictures } from "./SentPictures";
 
 /** Shared empty list so the reply-image selector is referentially stable. */
 const NO_REPLY_PASTES: PastedText[] = [];
@@ -1178,6 +1179,7 @@ function Message({ message }: { message: CardMessage }) {
   const reveal = useMessageEntrance(message.id, message.at);
   const who = WHO[message.who];
   const host = message.who === "host";
+  const cardTitle = useShellStore((s) => s.cards.find((card) => card.id === message.cardId)?.title);
   return (
     <div
       data-thread-message={message.who}
@@ -1213,7 +1215,13 @@ function Message({ message }: { message: CardMessage }) {
       >
         {/* Line breaks kept: a multi-line reply reads the way it was typed. */}
         <span style={{ alignSelf: "stretch", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-          <KeyedText text={message.text} />
+          <KeyedText
+            text={
+              message.pictures && message.picturesLineAt !== undefined
+                ? message.text.slice(0, message.picturesLineAt)
+                : message.text
+            }
+          />
           <span
             style={{
               fontFamily: "var(--font-mono)",
@@ -1242,6 +1250,13 @@ function Message({ message }: { message: CardMessage }) {
           <span data-thread-through="" style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
             {m.cardThreadFromCommand({ command: CAPTAIN_COMMAND })}
           </span>
+        ) : null}
+        {message.who === "captain" && message.pictures ? (
+          <SentPictures
+            from={{ cardId: message.cardId, line: message.id }}
+            pictures={message.pictures}
+            title={cardTitle}
+          />
         ) : null}
         {message.notes?.map((note, at) => (
           <div

@@ -631,6 +631,8 @@
 "cardThreadNewCount" = "%1$@ novas";
 "cardThreadNoAnswer" = "sem resposta";
 "cardThreadNoComment" = "Sem comentário";
+"cardThreadOpenPicture" = "Abrir %1$@";
+"cardThreadPictureGone" = "Esta imagem não está mais guardada";
 "cardThreadRemoveNamed" = "Remover %1$@";
 "cardThreadRemovePicture" = "Remover imagem";
 "cardThreadReplyField" = "Responder a este cartão";
@@ -4562,6 +4564,7 @@
 "uiPictureViewerSaveToDownloads" = "Salvar em Downloads";
 "uiPictureViewerSeek" = "Avançar ou voltar";
 "uiPictureViewerSeekValue" = "%2$@ de %1$@";
+"uiPictureViewerSent" = "Imagens que você enviou";
 "uiPictureViewerShownAtOwnSize" = "Exibida no próprio tamanho";
 "uiPictureViewerStop" = "Parar";
 "uiPictureViewerThumb" = "Imagem %2$@: %1$@";

@@ -7,7 +7,8 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { encodePng } from "./pictureFixtures";
 import { dropFiles, promptInput } from "./prompt";
 import { FM_THREAD_PROMPT_MARKER, firstmateThread } from "./scenarios/firstmateThread";
-import { cardReply, closeOpenCards, shownCard } from "./stack";
+import { cardReply, closeOpenCards, SHOWN_ENTRY, shownCard } from "./stack";
+import { pressKey } from "./windowKeys";
 
 /**
  * Files given to the main input and to a card's reply (docs/composer.md,
@@ -213,4 +214,28 @@ test("a drop on a card's reply goes to that reply alone, while the main draft st
     sentTexts().some((text) => text.includes(pdfPath) || text.includes("reply notes.txt")),
   ).toBe(false);
   await expect(reply.row.getByRole("button", { name: "Add files to this reply" })).toBeVisible();
+});
+
+// Intent: the captain asked to open a picture he sent in the chat again (INA-18 part 1).
+test("a picture sent in a card's reply shows as a copy in its thread, which opens by keys and gives focus back", async () => {
+  const { page } = launched;
+  const reply = cardReply(page);
+  await reply.field.fill("is this the right one?");
+  await dropFiles(page, reply.row, [put("sent-again.png", PNG)]);
+  await expect(reply.pictures).toHaveCount(1);
+  await reply.send.click();
+
+  const entry = page.locator(SHOWN_ENTRY);
+  const copy = entry.locator("[data-sent-picture]");
+  await expect(copy).toHaveCount(1, { timeout: 30_000 });
+  await expect(entry.locator("[data-thread-message=captain]").last()).not.toContainText(
+    "[attached 1 picture",
+  );
+  await pressKey(copy, "Enter");
+  const viewer = page.locator("[data-picture-viewer]");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator("img").first()).toHaveAttribute("src", /^data:image\/png;base64,/);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(copy).toBeFocused();
 });

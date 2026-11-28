@@ -98,6 +98,9 @@ export const CARD_LIVE_READS = contractChange("card-live-reads");
 /** The app's own card answered by the crewmate that asked (`card-answered-by-crewmate.md`). */
 export const CARD_ANSWERED_BY_CREWMATE = contractChange("card-answered-by-crewmate");
 
+/** A captain's line's pictures and where its `[attached ...]` line starts (`sent-pictures.md`). */
+export const SENT_PICTURES = contractChange("sent-pictures");
+
 /** Strict older desktops need fields removed; readers without annotations keep a readable note. */
 export function threadLinesFor(
   value: unknown,
@@ -107,6 +110,7 @@ export function threadLinesFor(
     through?: boolean;
     skipped?: boolean;
     places?: boolean;
+    pictures?: boolean;
   },
 ): unknown {
   if (Array.isArray(value)) return value.map((entry) => threadLinesFor(entry, reads));
@@ -123,12 +127,22 @@ export function threadLinesFor(
     ...("answers" in record ? { answers: answers(record.answers) } : {}),
     messages: record.messages.map((message) => {
       if (!message || typeof message !== "object") return message;
-      const { contributor, answersMessage, clarification, notes, through, ...line } =
-        message as Record<string, unknown>;
+      const {
+        contributor,
+        answersMessage,
+        clarification,
+        notes,
+        through,
+        pictures,
+        picturesLineAt,
+        ...line
+      } = message as Record<string, unknown>;
+      const sentPictures = reads.pictures !== false && pictures ? { pictures, picturesLineAt } : {};
       return {
         ...line,
         ...("answers" in line ? { answers: answers(line.answers) } : {}),
         ...(reads.through && through ? { through } : {}),
+        ...sentPictures,
         ...(reads.sharing ? { contributor, answersMessage, clarification } : {}),
         ...(reads.annotations
           ? notes
@@ -209,6 +223,8 @@ export type CardReads = {
   skipped: boolean;
   /** Whether the view reads a note's place and page (`card-note-places.md`). */
   places: boolean;
+  /** Whether the view reads a captain's line's pictures (`SENT_PICTURES`). */
+  pictures: boolean;
   /** A card's declared live reads and views (`CARD_LIVE_READS`). */
   liveReads: boolean;
   /** A card answered by the crewmate that asked (`CARD_ANSWERED_BY_CREWMATE`). */
@@ -278,7 +294,12 @@ export function cardPushFor(
     ? frameWithoutUnreadActions(spelled, actionReads)
     : spelled;
   if (
-    (!sharedCards || !reads.annotations || !reads.through || !reads.skipped || !reads.places) &&
+    (!sharedCards ||
+      !reads.annotations ||
+      !reads.through ||
+      !reads.skipped ||
+      !reads.places ||
+      !reads.pictures) &&
     THREAD_CHANNELS.has(entry.channel)
   ) {
     const frame = JSON.parse(text);
@@ -290,6 +311,7 @@ export function cardPushFor(
         through: reads.through,
         skipped: reads.skipped,
         places: reads.places,
+        pictures: reads.pictures,
       }),
     });
   }

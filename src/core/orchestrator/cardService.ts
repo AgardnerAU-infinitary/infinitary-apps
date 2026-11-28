@@ -1032,6 +1032,7 @@ export class CardService {
         ...(records ? { answersMessage } : {}),
         ...(facts.clarification ? { clarification: true as const } : {}),
         ...(facts.responseId ? { responseId: facts.responseId } : {}),
+        ...(facts.pictures?.length ? { pictures: facts.pictures } : {}),
       });
       if (about) this.evidence.noteMessage(about, message, by, { interim, answers, submission });
       if (who === "captain" && !facts.owesNoAnswer)

@@ -24,6 +24,7 @@ import {
   repoSetupSpecSchema,
   repoViewSchema,
 } from "../repos";
+import { sentPictureBytesSchema, sentPictureReadSchema } from "../sentPictures";
 import { takeBackRequestSchema, takeBackResultSchema } from "../takeBack";
 import { moveOptionsSchema } from "../tasks";
 import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
@@ -127,6 +128,16 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([conversationPageRequestSchema.optional()]),
     response: conversationPageSchema,
+  },
+  // One picture the captain sent (`sent-pictures.md`), read when its small
+  // copy first draws: the line or round that holds it and the picture's
+  // number. Null once the app no longer keeps the copy or it changed.
+  "inf:conversation:picture": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([sentPictureReadSchema]),
+    response: sentPictureBytesSchema.nullable(),
   },
   "inf:task:abort": {
     effect: "change",

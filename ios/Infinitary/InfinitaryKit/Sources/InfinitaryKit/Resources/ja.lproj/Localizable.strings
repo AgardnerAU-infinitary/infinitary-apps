@@ -631,6 +631,8 @@
 "cardThreadNewCount" = "%1$@件の新着";
 "cardThreadNoAnswer" = "回答なし";
 "cardThreadNoComment" = "コメントなし";
+"cardThreadOpenPicture" = "%1$@ を開く";
+"cardThreadPictureGone" = "この画像はもう保存されていません";
 "cardThreadRemoveNamed" = "%1$@ を削除";
 "cardThreadRemovePicture" = "画像を削除";
 "cardThreadReplyField" = "このカードに返信";
@@ -4562,6 +4564,7 @@
 "uiPictureViewerSaveToDownloads" = "「ダウンロード」に保存";
 "uiPictureViewerSeek" = "再生位置";
 "uiPictureViewerSeekValue" = "%2$@ / %1$@";
+"uiPictureViewerSent" = "送信した画像";
 "uiPictureViewerShownAtOwnSize" = "元のサイズで表示";
 "uiPictureViewerStop" = "停止";
 "uiPictureViewerThumb" = "画像 %2$@：%1$@";

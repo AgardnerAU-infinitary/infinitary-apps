@@ -1591,6 +1591,13 @@ export const MIGRATIONS: readonly Migration[] = [
       "CREATE INDEX IF NOT EXISTS captain_asks_correction_of ON captain_asks (correction_of) WHERE correction_of IS NOT NULL",
     );
   },
+  // The copies of the pictures a captain sent with a line under a card
+  // (docs/card-threads.md, "Pictures you sent"): the references the card
+  // store saves with the line, as `AttachmentRef` JSON. Null on every
+  // existing line and on a line without pictures. `CardStore` is the only
+  // writer; no published view reads the column, only the pictures it names.
+  // Dropping the column reverses it.
+  (db) => addColumn(db, "card_messages", "pictures_json", "TEXT"),
 ];
 
 /**

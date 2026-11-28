@@ -8,9 +8,11 @@ import { newerRound, sentAsMessage } from "@shared/conversation";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { LastTurn } from "@shared/lastTurn";
+import type { SentPicture } from "@shared/sentPictures";
 import { CAPTAIN_COMMAND } from "@shared/through";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useCardReadingPlace } from "../cards/cardReadingPlace";
+import { SentPictures, type SentPicturesFrom } from "../cards/SentPictures";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
@@ -137,14 +139,19 @@ function You({
   through,
   takenBack = false,
   replaces,
+  sent,
 }: {
   words: string;
+  /** The pictures the captain sent with it, drawn as small copies under the words. */
+  sent?: { from: SentPicturesFrom; pictures: readonly SentPicture[]; lineAt?: number | undefined };
   through?: boolean;
   /** The captain took it back: struck, after a quiet Reverted mark. */
   takenBack?: boolean;
   /** The words of the message it replaced, folded under an Edited mark. */
   replaces?: string | undefined;
 }) {
+  const drawn = sent !== undefined && sent.pictures.length > 0;
+  const said = drawn && sent.lineAt !== undefined ? words.slice(0, sent.lineAt) : words;
   return (
     <>
       <div className="conversation-you">
@@ -158,14 +165,21 @@ function You({
             {m.shellLastTurnReverted()}
           </span>
         )}
-        <div
-          className="conversation-bubble"
-          data-conversation-you=""
-          data-taken-back={takenBack ? "" : undefined}
-        >
-          {words.trim() || m.shellLastTurnPictureOnly()}
-        </div>
+        {(said.trim() || !drawn) && (
+          <div
+            className="conversation-bubble"
+            data-conversation-you=""
+            data-taken-back={takenBack ? "" : undefined}
+          >
+            {said.trim() || m.shellLastTurnPictureOnly()}
+          </div>
+        )}
       </div>
+      {drawn && (
+        <div className="conversation-sent">
+          <SentPictures from={sent.from} pictures={sent.pictures} />
+        </div>
+      )}
       {replaces !== undefined && (
         <details className="conversation-edited" data-conversation-edited="">
           <summary>{m.shellConversationEdited()}</summary>
@@ -223,6 +237,9 @@ function RoundView({
       <>
         <You
           words={round.you}
+          sent={
+            round.pictures ? { from: { round: round.id }, pictures: round.pictures } : undefined
+          }
           through={round.through !== undefined}
           takenBack={round.takenBack === true}
           replaces={round.replaces}
@@ -252,7 +269,18 @@ function RoundView({
   return (
     <>
       <CardTile card={round.card} onOpen={onOpen} />
-      <You words={round.you} />
+      <You
+        words={round.you}
+        sent={
+          round.pictures
+            ? {
+                from: { round: round.id },
+                pictures: round.pictures,
+                lineAt: round.picturesLineAt,
+              }
+            : undefined
+        }
+      />
       {answer ? (
         <Mate words={answer.text} who={answer.who} />
       ) : reply ? (

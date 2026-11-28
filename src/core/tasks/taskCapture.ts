@@ -8,6 +8,7 @@ import {
 import type { ConversationPage, ConversationPageRequest } from "@shared/conversation";
 import { reportSummary } from "@shared/feed";
 import type { LastTurn, LastTurnReply } from "@shared/lastTurn";
+import type { SentPictureBytes, SentPictureRead } from "@shared/sentPictures";
 import { savedTaskTitle } from "@shared/taskTitle";
 import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
 import {
@@ -26,6 +27,7 @@ import {
   askReceipt,
 } from "../storage/askStore";
 import { readConversation } from "../storage/conversationRead";
+import { readSentPicture } from "../storage/sentPictureRead";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
 import type { TaskCoverageFields, TaskRecord } from "../storage/taskRecords";
 import { AskThreads, CARRIED_VIA, type ThreadCoverage } from "./askThreads";
@@ -424,6 +426,11 @@ export class TaskCapture {
   /** One page of the conversation, newest first (docs/composer.md "The conversation"). */
   conversation(request?: ConversationPageRequest): ConversationPage {
     return readConversation(this.writer.db, request);
+  }
+
+  /** One picture the captain sent, by the line or round that holds it, or null when its copy is gone. */
+  conversationPicture(read: SentPictureRead): SentPictureBytes | null {
+    return readSentPicture(this.writer.db, read);
   }
 
   /** The Firstmate's reply line beside a message, kept for the next launch. */

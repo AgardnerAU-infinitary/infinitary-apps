@@ -56,6 +56,7 @@
   "uiPictureViewerSaveToDownloads": "保存到“下载”",
   "uiPictureViewerSeek": "跳转",
   "uiPictureViewerSeekValue": "{time} / {length}",
+  "uiPictureViewerSent": "你发送的图片",
   "uiPictureViewerShownAtOwnSize": "以原始大小显示",
   "uiPictureViewerStop": "停止",
   "uiPictureViewerThumb": "图片 {number}：{alt}",

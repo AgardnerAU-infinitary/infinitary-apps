@@ -19,7 +19,11 @@ Oldest at the top, the newest at the foot, the body scrolled to the foot on open
 - **Time.**
   Mono `--text-xs` in `--fg-3`, centred, drawn only where the minute changes.
 - **The captain's words.**
-  Whole, in the strip's soft grey bubble (`--fg-1` mixed at 8% over transparent, corners 11, 11, 4 and 11 px, padding 3 px by 10 px), `--text-sm` in `--fg-1`, on the right, at most 82% of the width, selectable; a message that was only pictures reads "A picture".
+  Whole, in the strip's soft grey bubble (`--fg-1` mixed at 8% over transparent, corners 11, 11, 4 and 11 px, padding 3 px by 10 px), `--text-sm` in `--fg-1`, on the right, at most 82% of the width, selectable; a message that was only pictures and whose copies the app still keeps shows the copies in place of "A picture", and one whose copies it keeps no longer reads "A picture".
+- **Sent pictures.**
+  Under the bubble, on the right, one small copy per picture the captain sent, at most four: whole and never cropped, at most 160 px wide and 96 px tall, on `--bg-1` with a 1 px `--line-1` border and `--radius-s`, with the zoom-in cursor.
+  Each is a button, a Tab stop that Enter or Space presses, and opens the picture viewer titled "Pictures you sent", paging between that message's pictures; Esc returns focus to the copy.
+  A picture the computer no longer keeps is a quiet `--fg-3` tile reading "This picture is no longer kept", which is no Tab stop.
 - **The first mate's words.**
   Unboxed on the left beside its 14 px mark in `--accent`, `--text-base` in `--fg-1`, line breaks kept, at most 92% of the width; `--danger` for a problem.
   While it works on the newest message the mark turns `--hot` and spins as the strip's does, and "Working…" in `--fg-3` stands in for a reply not yet given.

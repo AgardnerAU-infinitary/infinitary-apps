@@ -159,6 +159,7 @@ import type {
   SecretRehearsalInput,
   SecretsView,
 } from "./secrets";
+import type { SentPictureBytes, SentPictureRead } from "./sentPictures";
 import type { SharingAskAnswer, SharingChannel, SharingPreview, SharingView } from "./sharing";
 import type { DeviceSignInEvent, DeviceSignIns } from "./signIns";
 import type { StandbyReady, StandbyViews } from "./standby";
@@ -301,6 +302,8 @@ export type FirstmateApi = {
     lastTurn: () => Promise<LastTurn | null>;
     /** One page of the conversation, newest first (docs/composer.md "The conversation"). */
     thread: (request?: ConversationPageRequest) => Promise<ConversationPage>;
+    /** One picture the captain sent, or null once its copy is gone (`sent-pictures.md`). */
+    picture: (read: SentPictureRead) => Promise<SentPictureBytes | null>;
     /** Take back the newest message within the window (docs/task-capture.md, "Taking back a message"). */
     takeBack: (askId: string) => Promise<TakeBackResult>;
   };

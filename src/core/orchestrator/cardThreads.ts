@@ -1,3 +1,4 @@
+import type { AttachmentRef } from "@shared/attachments";
 import { cardAnswerLines } from "@shared/cardAnswerLines";
 import { ANSWER_DONE_LABEL } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
@@ -91,6 +92,8 @@ export type MessageFacts = {
   answersMessage?: number;
   clarification?: true;
   responseId?: string;
+  /** The saved copies of the pictures a captain line under a crewmate's card carries. */
+  pictures?: readonly AttachmentRef[];
   /**
    * A captain line nobody on the card owes an answer to, such as a
    * /feedback reply the first mate takes as a feedback request

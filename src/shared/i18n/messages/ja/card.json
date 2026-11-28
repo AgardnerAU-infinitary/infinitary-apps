@@ -360,6 +360,8 @@
   "cardThreadNewCount": "{count}件の新着",
   "cardThreadNoAnswer": "回答なし",
   "cardThreadNoComment": "コメントなし",
+  "cardThreadOpenPicture": "{name} を開く",
+  "cardThreadPictureGone": "この画像はもう保存されていません",
   "cardThreadRemoveNamed": "{name} を削除",
   "cardThreadRemovePicture": "画像を削除",
   "cardThreadReplyField": "このカードに返信",

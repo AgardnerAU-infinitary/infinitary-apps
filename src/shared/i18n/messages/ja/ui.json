@@ -56,6 +56,7 @@
   "uiPictureViewerSaveToDownloads": "「ダウンロード」に保存",
   "uiPictureViewerSeek": "再生位置",
   "uiPictureViewerSeekValue": "{time} / {length}",
+  "uiPictureViewerSent": "送信した画像",
   "uiPictureViewerShownAtOwnSize": "元のサイズで表示",
   "uiPictureViewerStop": "停止",
   "uiPictureViewerThumb": "画像 {number}：{alt}",

@@ -146,6 +146,38 @@ describe("annotation compatibility", () => {
 // INF-5531 piece 1 (`card-live-reads.md`): an older desktop view reads a card
 // strictly, so it is sent the card without the reads its crewmate declared,
 // and draws it without live data; a view that lists the change keeps them.
+describe("sent pictures compatibility", () => {
+  // Intent: INA-18 part 1 adds `pictures` to a strict thread line; a view from before must still decode it.
+  const line = cardMessageSchema.parse({
+    id: 7,
+    cardId: "c",
+    who: "captain",
+    text: "is this the one?\n[attached 1 picture: shot.png]",
+    at: 1,
+    pictures: [{ n: 1, name: "shot.png", mimeType: "image/png", bytes: 68 }],
+    picturesLineAt: 16,
+  });
+  const value = { cardId: "c", messages: [line] };
+  const reads = { sharing: true, annotations: true, through: true, skipped: true, places: true };
+
+  it("sends the pictures to a view that lists the change", () => {
+    expect(threadLinesFor(value, { ...reads, pictures: true })).toEqual(value);
+  });
+
+  it("leaves them out for a view that does not, which still decodes the line as it was", () => {
+    const older = threadLinesFor(value, { ...reads, pictures: false }) as typeof value;
+    expect(older.messages[0]).not.toHaveProperty("pictures");
+    expect(older.messages[0]).not.toHaveProperty("picturesLineAt");
+    const { pictures: _p, picturesLineAt: _a, ...before } = line;
+    expect(
+      cardMessageSchema
+        .omit({ pictures: true, picturesLineAt: true })
+        .strict()
+        .parse(older.messages[0]),
+    ).toEqual(before);
+  });
+});
+
 describe("live reads compatibility", () => {
   const card = cardSchema.parse({
     id: "card-t1-allowance",
@@ -169,6 +201,7 @@ describe("live reads compatibility", () => {
     through: true,
     skipped: true,
     places: true,
+    pictures: true,
     answeredByCrewmate: true,
   };
 
@@ -230,6 +263,7 @@ describe("crewmate answerer compatibility", () => {
     skipped: true,
     places: true,
     liveReads: true,
+    pictures: true,
   };
   const olderCardSchema = cardSchema.extend({ answeredBy: z.literal("firstmate").optional() });
 

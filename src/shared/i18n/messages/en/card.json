@@ -385,6 +385,8 @@
   "cardThreadNewCount": "{count} new",
   "cardThreadNoAnswer": "no answer",
   "cardThreadNoComment": "No comment",
+  "cardThreadOpenPicture": "Open {name}",
+  "cardThreadPictureGone": "This picture is no longer kept",
   "cardThreadRemoveNamed": "Remove {name}",
   "cardThreadRemovePicture": "Remove picture",
   "cardThreadReplyField": "Reply to this card",

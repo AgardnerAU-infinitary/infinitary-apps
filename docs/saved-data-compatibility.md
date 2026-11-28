@@ -362,6 +362,13 @@ Current-card destinations are a read-time projection, never a rewrite of the sav
 An older build refuses the newer migration at the existing startup boundary.
 Verified pictures additionally keep an optional SHA-256 in their saved metadata for content matching; older pictures without it retain their existing copy-name normalization.
 
+## Pictures the captain sent
+
+A later migration adds nullable `card_messages.pictures_json`, written only by `CardStore.appendMessage` for a captain line under a crewmate's card that carried pictures; it holds the same references as `captain_asks.images_json`.
+Lines saved before it stay null and read as they did, with the words and the `[attached ...]` line.
+An older build refuses the newer migration at the existing startup boundary.
+A view that does not list the `sent-pictures` contract change gets thread lines without the two new fields (`src/shared/contract-changes/sent-pictures.md`).
+
 ## Retired keep-open card actions
 
 Migration 73 drops each action whose saved `keepsOpen` is true from open cards, never only the flag, and resets their `streaming` status to `ready`.

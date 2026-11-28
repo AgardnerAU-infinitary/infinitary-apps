@@ -58,6 +58,7 @@
   "uiPictureViewerSaveToDownloads": "Enregistrer dans Téléchargements",
   "uiPictureViewerSeek": "Position",
   "uiPictureViewerSeekValue": "{time} sur {length}",
+  "uiPictureViewerSent": "Images que vous avez envoyées",
   "uiPictureViewerShownAtOwnSize": "Affichée à sa propre taille",
   "uiPictureViewerStop": "Arrêter",
   "uiPictureViewerThumb": "Image {number} : {alt}",
