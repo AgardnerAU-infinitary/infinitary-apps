@@ -27,22 +27,28 @@ Card bodies run in sandboxed frames the page cannot see into, and the window's o
    Otherwise one waiter takes the report of the press this release belongs to and asks that document once, after a moment for the page's selection events.
    It must hold focus itself, which is where native Copy acts, and asking consumes the report and its arming.
    A newer release, a later press, a key, a blur or the switch turning off ends the waiter.
+   The document ends the gesture itself too on any trusted key, another button's press, a left press and the window's blur, so a copy that is already on its way finds it over.
    Only a yes or no leaves the document: the words stay in it.
    The document says whether the person's pointer made the selection, from what it kept at the press and release, never from what the page does later:
    - a drag in a page: the selection's start and end are the press and release carets, compared as range boundaries, so scrolling during the drag changes nothing;
    - a double-click: the whole word under the press caret; a triple-click: the whole block under it; a drag after a second click: whole words, or whole blocks, from the one under the press caret to the one under the release caret, and no wider;
    - a field: the field under the press holds the selection, its text is unchanged since the press, and its offsets are those the press and release fall on, found by laying out a copy of the field's text for a moment and asking the browser which caret lies under each point; a double-click selects the word at the press offset (or from the word at one offset to the word at the other, when dragged) and a triple-click the line or the value, and no wider; a password field is never laid out, so its value never enters the document;
+   - the browser made the selection: a press whose default the page cancelled, a start of selection the page cancelled, or words the page marked `user-select: none` leave the browser none to make, so a selection the page set itself there copies nothing (the script reads this from the events themselves, after the page's handlers ran);
    - the selection, and the words it held, must be those standing when the release began, so a page that selects or rewrites words after the release, or in its release handlers, copies nothing.
      The words then copy when the gesture changed the selected range or field (compared as a range, not as text), or a second or third click selected the same words again, the selection holds words, and either a second or third click ended the gesture or the pointer moved a few pixels.
 3. The release belongs to its own gesture (`Gesture`): a newer press, a key, the window losing focus, the switch turning off, the focused frame navigating or the window closing ends it.
    Just before the copy the same document is asked once more whether it still holds that press, release, focus and the same selection and the same words as at the release, which includes that it holds focus itself rather than as the parent of a focused frame, so native Copy acts in the document that answered; the window, the switch, the focused frame and the gesture are checked again, and nothing is awaited between that last check and the copy.
    The question is asked in the script's own world, so the page cannot answer it.
    One half second bounds the wait for the report, the read and that second ask together; a read that takes longer is dropped, and no question is sent after the bound.
+   The copy command carries that bound into the document: reaching it after the bound, the document finds the gesture over and copies nothing, whatever the window's wait did.
 
 4. The copy is the copy command (`document.execCommand("copy")`) run in that same document's isolated world, in the evaluation that makes the last check above, started with the person's gesture.
    No copy is a separate native command after a snapshot, and no page-readable marker is used.
    A hyphen- or underscore-linked word such as a task key (INA-32) copies whole on a double-click; the script joins the word pieces the browser's segmenter finds, never a split on spaces.
-   If the debugging channel drops unexpectedly, the installed scripts go inert, turning the switch off still cleans them up, and the next press starts a fresh reader.
+   Only a double-click that landed in part of such a key widens, and only inside that last step: any other double-click keeps the selection the browser made, trailing space included, and the clipboard holds what Ctrl+C would.
+   With the switch on, a click on a linked key (a card's, or one the window draws) opens the task after a double-click's wait, and a double-click opens nothing and copies the key; Enter on a key opens at once, and with the switch off a click opens at once.
+   Each script holds a lease the window renews every few seconds while its channel stands.
+   If the channel drops unexpectedly, the scripts it left do nothing once the lease runs out (they neither sample nor lay out fields), turning the switch off enrols no new reader to clean up and takes the channel's own steps only within a bound, and the next press starts a fresh reader whose script replaces the old.
 
 The page cannot forge what the script reports, because it runs in a world the page does not share.
 What authorizes a copy is that attribution; an ordinary native copy handler of the page still runs once the copy is authorized, as it does for ⌘C, and runs not at all when nothing was selected by the pointer.
