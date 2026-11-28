@@ -55,7 +55,6 @@ import {
 } from "../../cards/stageSlots";
 import { cardWidth, THREAD_CARD_MAX, THREAD_STAGE_MARGIN } from "../../cards/threadGeometry";
 import { useSeenReport } from "../../cards/useSeenReport";
-import { claimViewer, requestViewer } from "../../cards/viewerRequest";
 import { CardStack } from "../../design";
 import { type CardFind, CardFindContext } from "../../design/cards/CardFind";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
@@ -64,6 +63,7 @@ import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
+import { requestViewer } from "../../design/cards/viewerRequest";
 import { focusWithRing } from "../../design/focus";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
@@ -907,8 +907,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         : card?.title;
   const openPart = (open: ExpandRequest, opener: HTMLIFrameElement | null) => {
     if (!card || !cardId) return;
-    claimViewer();
-    setExpanded({ cardId, title: shownTitle() ?? "", ...open, opener });
+    requestViewer(
+      () => open,
+      (part) => setExpanded({ cardId, title: shownTitle() ?? "", ...part, opener }),
+    );
   };
   const openPictures = (
     {

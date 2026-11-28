@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { thisDesktop, WINDOW_CONTROLS_CLEARANCE } from "../core/desktop";
 import { fixedKeys } from "../core/fixedKeys";
 import { IconButton } from "../core/IconButton";
+import { viewerMounted } from "./viewerRequest";
 
 /**
  * The overlay the picture viewer, the log reader and a card part opened
@@ -137,6 +138,7 @@ export function ViewerShell({
   close,
   children,
 }: ViewerShellProps) {
+  useEffect(() => viewerMounted(), []);
   return createPortal(
     <div
       ref={dialogRef}

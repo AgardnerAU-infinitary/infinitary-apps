@@ -8,7 +8,7 @@ import {
   claimViewer,
   isLatestViewer,
   requestViewer,
-} from "../../src/renderer/src/cards/viewerRequest";
+} from "../../src/renderer/src/design/cards/viewerRequest";
 import { fakeBridge } from "./bridge";
 
 /**
@@ -560,8 +560,70 @@ test("a card-body request that waits opens only while it is the latest, in eithe
     // Pressed the other way round, the waiting diagram is the latest and opens.
     const later = vi.fn();
     requestViewer(() => Promise.resolve(["drawn"]), later);
+    // It waits for the open viewer to go, then opens, being the latest.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(later).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
     await expect.poll(() => later.mock.calls.length).toBe(1);
+    // The request that took over owns focus; closing must not hand it back to the copy.
+    expect(document.activeElement).not.toBe(mount.querySelector('[data-sent-picture="1"]'));
   } finally {
+    done();
+  }
+});
+
+/** A window whose viewers fade out over 600 ms, so a press can land while one is closing. */
+function withFade() {
+  document.documentElement.style.setProperty("--dur-med", "600ms");
+  document.documentElement.style.setProperty("--ease-drift", "ease");
+  const media = window.matchMedia.bind(window);
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
+    query.includes("reduced-motion")
+      ? ({ ...media(query), matches: false } as MediaQueryList)
+      : media(query),
+  );
+  return () => {
+    document.documentElement.style.removeProperty("--dur-med");
+    document.documentElement.style.removeProperty("--ease-drift");
+    vi.restoreAllMocks();
+  };
+}
+
+test("during one viewer's close fade, a press in another row and a loading press both wait and only the latest opens, once", async () => {
+  const unfade = withFade();
+  const { mount, asked, answer, done } = mountRows(3, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    answer("line-0:1", bytes());
+    answer("line-1:1", bytes());
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(2);
+    (mount.querySelector('[data-sent-picture="1"]') as HTMLElement).click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .poll(
+        () =>
+          getComputedStyle(document.querySelector("[data-picture-viewer]") as Element)
+            .pointerEvents,
+      )
+      .toBe("none");
+    // Another row's copy and a copy still loading are both pressed while it fades; the loading one is latest.
+    (mount.querySelectorAll('[data-sent-picture="1"]')[1] as HTMLElement).click();
+    mount.querySelectorAll<HTMLElement>("[data-sent-pending]")[0]?.click();
+    await expect.poll(() => asked.includes("line-2:1")).toBe(true);
+    // The superseded press must not open when the closing viewer goes; only the late answer opens one.
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+    answer("line-2:1", bytes());
+    await expect
+      .poll(() => document.querySelector("[data-picture-viewer]")?.textContent ?? "", {
+        timeout: 3_000,
+      })
+      .toContain("p2-1.png");
+    expect(document.querySelectorAll("[data-picture-viewer]").length).toBe(1);
+  } finally {
+    unfade();
     done();
   }
 });

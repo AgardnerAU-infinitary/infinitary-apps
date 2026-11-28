@@ -4,9 +4,14 @@ import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { PictureViewer, type ViewerPicture } from "../design/cards/PictureViewer";
+import {
+  claimViewer,
+  hasWaitingViewer,
+  isLatestViewer,
+  openWhenFree,
+} from "../design/cards/viewerRequest";
 import { pictureMenu } from "./pictureMenu";
 import { useStageFocusable } from "./SurfaceReveal";
-import { claimViewer, isLatestViewer } from "./viewerRequest";
 import "./sentPictures.css";
 
 /**
@@ -74,9 +79,6 @@ function pressedNow(): string | null {
   releasePress();
   return null;
 }
-
-/** A viewer is a window-wide dialog: a late read never opens one over another, closing or not. */
-const noViewerOpen = () => document.querySelector("[data-picture-viewer]") === null;
 
 function press(
   from: SentPicturesFrom,
@@ -254,10 +256,6 @@ export function SentPictures({
   const [open, setOpen] = useState<number | null>(null);
   const copies = useCopies(from, pictures, near || focused || open !== null);
   const opener = useRef<HTMLElement | null>(null);
-  // The viewer stays one mounted owner through its close; a press on a copy
-  // meanwhile waits here and opens a fresh viewer once the old one is gone.
-  const after = useRef<{ n: number; opener: HTMLElement | null } | null>(null);
-  const [run, setRun] = useState(0);
   // The stage's own lifecycle: the entry is shown and ready, or this row's visit is over.
   const active = useStageFocusable();
   const activeRef = useRef(active);
@@ -275,8 +273,10 @@ export function SentPictures({
       if (copy && copy.src !== undefined) {
         setWanted(null);
         releasePress(row);
-        if (copy.src !== null && isLatestViewer(wanted.token) && alive() && noViewerOpen())
-          setOpen(wanted.n);
+        if (copy.src !== null)
+          openWhenFree(wanted.token, () => {
+            if (alive()) setOpen(wanted.n);
+          });
       }
     }
     // A focused button whose copy proved missing is gone: keep focus in the row.
@@ -294,7 +294,6 @@ export function SentPictures({
   useEffect(() => {
     if (active) return;
     releasePress(row);
-    after.current = null;
     setWanted(null);
     setOpen(null);
   }, [active]);
@@ -310,17 +309,10 @@ export function SentPictures({
     height: 0,
   }));
   const close = useCallback(() => {
-    const next = after.current;
-    after.current = null;
-    if (next) {
-      // The new press owns focus's return, not the opener of the viewer that just closed.
-      opener.current = next.opener;
-      setRun((at) => at + 1);
-      setOpen(next.n);
-      return;
-    }
+    // A newer press waits for this viewer to go and then owns focus's return.
+    const handedOn = hasWaitingViewer();
     setOpen(null);
-    opener.current?.focus();
+    if (!handedOn) opener.current?.focus();
   }, []);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the row only watches focus entering and leaving its buttons; it is no control
@@ -380,12 +372,15 @@ export function SentPictures({
             data-sent-picture={copy.picture.n}
             aria-label={m.cardThreadOpenPicture({ name: copy.picture.name })}
             onClick={(event) => {
-              opener.current = event.currentTarget;
+              const button = event.currentTarget;
               // This press is the latest: a loading copy pressed before it must not reopen later.
-              press(from, null, row, alive);
+              const ticket = press(from, null, row, alive);
               setWanted(null);
-              if (open !== null) after.current = { n: copy.picture.n, opener: event.currentTarget };
-              else setOpen(copy.picture.n);
+              openWhenFree(ticket, () => {
+                if (!alive()) return;
+                opener.current = button;
+                setOpen(copy.picture.n);
+              });
             }}
           >
             <img src={src} alt="" />
@@ -394,7 +389,6 @@ export function SentPictures({
       })}
       {open !== null && viewable.length > 0 && (
         <PictureViewer
-          key={run}
           title={title ?? m.uiPictureViewerSent()}
           label={title === undefined ? m.uiPictureViewerSent() : undefined}
           pictures={viewable}
