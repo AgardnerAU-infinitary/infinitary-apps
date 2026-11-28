@@ -47,6 +47,9 @@ const REPAIRS = ["Shorten the label", "widen the box", "draw the box as HTML"];
 /** The margin in card units a label may sit inside its box before the card warns it. Typed from the product's rule, not read from it. */
 const EDGE_MARGIN = 16;
 
+/** The least room the band fixture draws, so that its inside-the-margin label is really inside the box. */
+const BAND_ROOM_FLOOR = 8;
+
 /**
  * Each drawn text's room to its own box's right edge, in the card's own
  * units, measured from the browser's boxes: positive is inside the box.
@@ -147,7 +150,8 @@ test("a crewmate's and the first mate's label-fit cards, each receipt bound to i
           expect(room, `${label} is drawn`).toBeDefined();
           const line = EXPECTED_LINES[kind].find((text) => text.startsWith(`"${label}"`));
           if (line?.includes("past")) expect(room ?? 0).toBeLessThan(0);
-          else if (kind === "band") expect(room ?? 0).toBeGreaterThan(0);
+          else if (line) expect(room ?? 0).toBeGreaterThanOrEqual(BAND_ROOM_FLOOR);
+          else expect(room ?? 0).toBeGreaterThanOrEqual(EDGE_MARGIN);
         }
 
         // Every drawn label, not only the fixture's, must be warned exactly when the browser
