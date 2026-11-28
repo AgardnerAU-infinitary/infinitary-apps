@@ -112,9 +112,14 @@ function collapsed(glyphs: Glyph[]): Glyph[] {
   return out;
 }
 
-/** Whether a run draws any visible text, so a `dx` on it moves something. */
+/**
+ * Whether a run draws any visible text, so a `dx` on it moves something. Only
+ * the text and `tspan` children the glyph walker reads count: a `title` or
+ * `desc` holds words the browser does not draw in the figure.
+ */
 function drawnIn(node: Node): boolean {
   if (node.type === ElementType.Text) return /\S/.test(node.data ?? "");
+  if (node.type !== ElementType.Tag || node.name?.toLowerCase() !== "tspan") return false;
   return (node.children ?? []).some(drawnIn);
 }
 
