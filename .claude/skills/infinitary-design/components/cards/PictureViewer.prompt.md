@@ -112,7 +112,7 @@ The rest of the height is the log: mono `--text-xs` at 1.6 line height in `--fg-
 It takes focus once its text is there, so the reading keys scroll it at once; it is the one Tab stop besides Close, with the focus ring.
 While it reads it says "Reading the log…" in `--text-sm` / `--fg-2` where the text will be, and a log the computer no longer keeps says "This log could not be read.
 Your computer may no longer keep it."
-`Esc`, Close or a click on the backdrop leaves, focus returning to the line that opened it; the motion and theme are the viewer's.
+`Esc`, Close or a click on the backdrop leaves, focus returning to the line that opened it while that card and its document are still the ones on screen, else normal window focus recovery takes over; the motion and theme are the viewer's.
 On the phone the log opens in a sheet with the line's words as its title, its size, the text selectable, and Done.
 
 **A part full screen.**

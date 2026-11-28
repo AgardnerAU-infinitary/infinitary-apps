@@ -18,7 +18,15 @@ const frameTitled = (title: string) =>
   );
 
 test("a diagram waiting for its typefaces in a docked card opens nothing once another card with the same body took its place", async () => {
-  const { bridge } = await mountWindow(false, true);
+  const { bridge, home } = await mountWindow(false, true);
+  // The replacement has no thread yet, so its body draws without waiting on one.
+  const thread = home["inf:cards:thread"];
+  if (typeof thread !== "function") throw new Error("The seeded home answers no thread");
+  bridge.answer("inf:cards:thread", async (id) =>
+    id === "replacement-card"
+      ? { ...(await thread("sent-pictures-diagram-card")), cardId: id, messages: [] }
+      : thread(id),
+  );
   const { useShellStore } = await import("../../src/renderer/src/app/store");
   const card = useShellStore.getState().cards.find((each) => each.title === TITLE);
   if (!card) throw new Error("The window shows no such card");
@@ -30,7 +38,7 @@ test("a diagram waiting for its typefaces in a docked card opens nothing once an
   await inCardBody(TITLE, () => document.querySelector<SVGElement>("figure svg")?.focus());
   await userEvent.keyboard("{Enter}");
   await expect.poll(faces.count).toBeGreaterThan(0);
-  // A newer card the task raises while its view is shown docks in the same column, over the same frame.
+  // A newer card the task raises while its view is shown docks in the column, in place of this one.
   const { attachment: _door, actions: _actions, ...words } = card;
   bridge.push("inf:cards", [
     card,
@@ -44,8 +52,9 @@ test("a diagram waiting for its typefaces in a docked card opens nothing once an
       actions: [],
     },
   ]);
-  await expect.poll(() => frameTitled(REPLACEMENT_TITLE)).not.toBeNull();
-  // The column draws the new card in a frame of its own: the pressed one is gone.
+  await expect
+    .poll(() => frameTitled(REPLACEMENT_TITLE)?.hasAttribute("data-frame-drawn"))
+    .toBe(true);
   expect(frame.isConnected).toBe(false);
   faces.release();
   await faces.settled();

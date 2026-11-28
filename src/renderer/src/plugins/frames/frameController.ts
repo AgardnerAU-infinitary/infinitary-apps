@@ -416,6 +416,10 @@ export class FrameController {
   private retiredDocuments = new Set<string>();
   /** Counts the documents the mount was pointed at, so an answer finds the one that asked. */
   private births = 0;
+  /** Read-only: advances each time the mount is pointed at, or hears the birth of, another document. */
+  get documentBirths(): number {
+    return this.births;
+  }
   private disposed = false;
   private inFlight = 0;
   private readonly subscriptions: FrameSubscriptions;

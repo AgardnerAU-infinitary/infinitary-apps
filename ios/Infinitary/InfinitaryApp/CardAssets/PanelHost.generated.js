@@ -141921,6 +141921,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     retiredDocuments = /* @__PURE__ */ new Set();
     /** Counts the documents the mount was pointed at, so an answer finds the one that asked. */
     births = 0;
+    /** Read-only: advances each time the mount is pointed at, or hears the birth of, another document. */
+    get documentBirths() {
+      return this.births;
+    }
     disposed = false;
     inFlight = 0;
     subscriptions;
