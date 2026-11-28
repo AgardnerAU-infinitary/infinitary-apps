@@ -241,6 +241,28 @@ describe("figureLabelSpills", () => {
     expect(figureLabelSpills(nested)[0]?.room).toBeCloseTo(4.1, 0);
   });
 
+  it("keeps a tspan with a dy of zero on its line, so its words measure as one label", () => {
+    // Thirty "n" in one run end at the same place as twenty plus a zero-dy tspan of ten: one label, one spill.
+    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="150" height="60"/><text x="10" y="30">${"n".repeat(30)}</text></svg>`;
+    const zeroDy = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="150" height="60"/><text x="10" y="30">${"n".repeat(20)}<tspan dy="0">${"n".repeat(10)}</tspan></text></svg>`;
+    expect(figureLabelSpills(zeroDy)).toEqual(figureLabelSpills(plain));
+  });
+
+  it("warns when a start-anchored label crosses the drawing's left edge", () => {
+    // A start at x=-5 with two "n" begins 5 units left of the drawing's edge at 0.
+    const body = `<svg viewBox="0 0 400 60"><text x="-5" y="30">${"n".repeat(2)}</text></svg>`;
+    const [spill] = figureLabelSpills(body);
+    expect(spill?.side).toBe("left");
+    expect(spill?.room).toBeCloseTo(-5, 0);
+  });
+
+  it("reads an explicit pixel length on a text's x as its number", () => {
+    // Twenty "n" from x=10px end at 163.2, 13.2 units past a 150-unit box; read as 0 they would end at 153.2.
+    const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="150" height="60"/><text x="10px" y="30">${"n".repeat(20)}</text></svg>`;
+    const [spill] = figureLabelSpills(body);
+    expect(spill?.room).toBeCloseTo(-13.2, 0);
+  });
+
   it("does not move a row for a dx on a positioned run that draws nothing", () => {
     // The row below starts where the words above end, 96.6 units from x=0 (ten "n" from x=20). Five "n"
     // there end at 134.9, 35 units inside the 170-unit box at y 60. Each empty run below would move that row
