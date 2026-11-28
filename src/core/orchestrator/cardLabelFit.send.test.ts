@@ -53,6 +53,8 @@ describe("a crewmate's emit_card receipt", () => {
     const spilling = await send("steps", SPILLING);
     expect(spilling).toContain(`Card shown: Repotting steps (card-${taskId}-steps)${FACTS}`);
     expect(spilling).toContain('"2 Loosen the roots (if root-bound)"');
+    for (const repair of ["Shorten the label", "widen the box", "draw the box as HTML"])
+      expect(spilling).toContain(repair);
     expect(await send("fits", FITTING)).toBe(`Card shown: Repotting steps (card-${taskId}-fits)`);
     expect(await send("plain", NO_FIGURE)).toBe(
       `Card shown: Repotting steps (card-${taskId}-plain)`,
