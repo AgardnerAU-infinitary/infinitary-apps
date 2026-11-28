@@ -9,6 +9,7 @@ import {
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   type DefaultCardSize,
+  switchNeutral,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -195,7 +196,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         washStrength: s.washStrength,
         showCrewModelNames: s.showCrewModelNames,
         crewGrouping: s.crewGrouping,
-        copyOnSelect: s.copyOnSelect,
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
         ambientVolume: s.ambientVolume,
@@ -205,7 +205,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ...(s.language ? { language: s.language } : {}),
         ...(Object.keys(s.fonts).length > 0 ? { fonts: s.fonts } : {}),
       };
-      return window.infinitary.settings.setAppearance({ ...saved, ...change });
+      // The switch is sent only by the change that names it; any other save leaves it out, so it keeps what the core holds.
+      return window.infinitary.settings.setAppearance({ ...switchNeutral(saved), ...change });
     });
   }
 

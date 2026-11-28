@@ -1,5 +1,5 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
-import type { Appearance } from "@shared/preferences";
+import { type Appearance, switchNeutral } from "@shared/preferences";
 import { crewGroupingValue } from "@shared/settingValues";
 import type { CoreServices } from "../coreServices";
 
@@ -41,9 +41,14 @@ export function crewGroupingHandlers(
     "inf:settings:copy-on-select:set": ({ on }) =>
       setLookNow({ ...services.settings.getAppearance(), copyOnSelect: on }),
     "inf:settings:crew-grouping:get": () => crewGroupingValue(services.settings.getAppearance()),
+    // The look is read before the write waits its turn, so it leaves the switch out: an omitted
+    // switch keeps whatever is saved when the write lands, never what it was at the read.
     "inf:settings:crew-grouping:set": async ({ grouping }) =>
       crewGroupingValue(
-        await setLook({ ...services.settings.getAppearance(), crewGrouping: grouping }),
+        await setLook({
+          ...switchNeutral(services.settings.getAppearance()),
+          crewGrouping: grouping,
+        }),
       ),
   };
 }

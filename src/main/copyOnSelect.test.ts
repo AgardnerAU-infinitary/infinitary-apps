@@ -1,7 +1,14 @@
 import { EventEmitter } from "node:events";
+import { runInNewContext } from "node:vm";
 import type { WebContents } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FrameReader, Gesture, mayBeSelection, releaseSelects } from "./copyOnSelect";
+import {
+  copySelection,
+  FrameReader,
+  Gesture,
+  mayBeSelection,
+  releaseSelects,
+} from "./copyOnSelect";
 
 // Intent: the approved plan (INA-32) copies only a selection the person's own gesture made.
 const at = { x: 100, y: 100 };
@@ -303,40 +310,99 @@ describe("FrameReader", () => {
     );
   });
 
-  it("is inert after the channel detaches unasked: no read, and no binding from a late step", async () => {
+  it("sends no late step after the channel detached unasked, and starts again with a fresh reader", async () => {
     const { debug, reader } = fake();
+    let open: () => void = () => {};
+    const send = debug.sendCommand.bind(debug);
     await reader.start();
+    debug.sendCommand = async (method, params, session) => {
+      if (session === "s7" && method === "Page.enable")
+        await new Promise<void>((done) => {
+          open = done;
+        });
+      return send(method, params, session);
+    };
+    frame(debug, "s7");
+    await vi.advanceTimersByTimeAsync(10);
     debug.detach();
-    expect(reader.ready).toBe(false);
+    open();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(
+      debug.sent.some(
+        (c) => c.session === "s7" && c.method === "Page.addScriptToEvaluateOnNewDocument",
+      ),
+    ).toBe(false);
     release(debug);
     const waiting = reader.read(1000, 1250, 1);
     await vi.advanceTimersByTimeAsync(600);
     expect(await waiting).toBeNull();
-    expect(debug.sent.some((c) => c.method === "Runtime.evaluate")).toBe(false);
+    expect(await reader.start()).toBe(true);
+    release(debug);
+    expect((await reader.read(1000, 1250, 1))?.eligible).toBe(true);
   });
 
-  it("confirms the copy only while the answering document still reports its selection standing", async () => {
+  it("takes the script out of the documents after the channel detached unasked and the switch went off", async () => {
     const { debug, reader } = fake();
     await reader.start();
-    release(debug);
-    const taken = await reader.read(1000, 1250, 1);
-    debug.value = true;
-    expect(await taken?.confirm()).toBe(true);
-    debug.value = false;
-    expect(await taken?.confirm()).toBe(false);
-    const asked = debug.sent.filter((c) => c.method === "Runtime.evaluate").slice(-1)[0];
-    expect(asked?.params?.contextId, "asked in the context that reported the release").toBe(7);
+    debug.detach();
+    debug.sent = [];
+    const closing = reader.stop();
+    await vi.advanceTimersByTimeAsync(400);
+    await closing;
+    const removed = debug.sent.filter(
+      (c) => c.method === "Runtime.evaluate" && String(c.params?.expression).includes("dispose()"),
+    );
+    expect(removed.length).toBeGreaterThan(0);
+    expect(debug.isAttached(), "the channel is let go again").toBe(false);
+  });
+});
+
+// Intent: the approved plan (INA-32): Copy acts in the document that holds the press, the focus and the selection, in the turn that finds them standing.
+describe("the document's own copy step", () => {
+  const run = (
+    change: { focus?: boolean; differs?: boolean; words?: string; press?: number } = {},
+  ) => {
+    const copies: string[] = [];
+    class Frame {}
+    const context: Record<string, unknown> = {
+      HTMLIFrameElement: Frame,
+      document: {
+        hasFocus: () => change.focus ?? true,
+        activeElement: {},
+        execCommand: (name: string) => {
+          copies.push(name);
+          return true;
+        },
+      },
+    };
+    context.globalThis = context;
+    context.__copyOnSelect = {
+      id: "d1",
+      at: change.press ?? 1000,
+      upAt: 1001,
+      read: { words: "kept words" },
+      snap: () => ({}),
+      differs: () => change.differs ?? false,
+      words: () => change.words ?? "kept words",
+    };
+    const copied = runInNewContext(copySelection("d1", 1000, 1001), context);
+    return { copied, copies };
+  };
+
+  it("copies once when the press, focus and selection all stand", () => {
+    expect(run()).toEqual({ copied: true, copies: ["copy"] });
   });
 
-  it("asks no further question once the read's own deadline has passed", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    release(debug);
-    const taken = await reader.read(1000, 1250, 1);
-    debug.value = true;
-    await vi.advanceTimersByTimeAsync(600);
-    const before = debug.sent.length;
-    expect(await taken?.confirm()).toBe(false);
-    expect(debug.sent.length).toBe(before);
+  it("copies nothing when the document no longer holds focus itself", () => {
+    expect(run({ focus: false })).toEqual({ copied: false, copies: [] });
+  });
+
+  it("copies nothing when the selection moved or its words changed since the read", () => {
+    expect(run({ differs: true }).copies).toEqual([]);
+    expect(run({ words: "other words" }).copies).toEqual([]);
+  });
+
+  it("copies nothing for a different press than the one that was read", () => {
+    expect(run({ press: 2000 }).copies).toEqual([]);
   });
 });

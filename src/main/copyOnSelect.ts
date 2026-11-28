@@ -141,10 +141,52 @@ const SETUP = `
       if (side < 0) { gap.setStart(bn, bo); gap.setEnd(an, ao); } else { gap.setStart(an, ao); gap.setEnd(bn, bo); }
       return gap.toString().trim() === "";
     };
+    // The word-like pieces of a text, as the browser's own word breaking cuts it.
+    const pieces = (text) => {
+      const out = [];
+      for (const piece of new Intl.Segmenter(undefined, { granularity: "word" }).segment(text)) {
+        if (piece.isWordLike) out.push([piece.index, piece.index + piece.segment.length]);
+      }
+      return out;
+    };
+    // The piece a caret offset touches: the one it lies inside or at an edge of (a caret at an edge belongs to both neighbours).
+    const touching = (text, at) => pieces(text).filter(([from, to]) => from <= at && at <= to);
+    // A task key such as INA-32 is one word to a person though the browser breaks it at the hyphen: the
+    // pieces joined by hyphens or underscores with nothing else between them.
+    const widen = (text, from, to) => {
+      const all = pieces(text);
+      let low = from;
+      let high = to;
+      for (;;) {
+        const before = all.find(([, end]) => end === low - 1 && "-_".includes(text[low - 1]));
+        if (!before) break;
+        low = before[0];
+      }
+      for (;;) {
+        const after = all.find(([start]) => start === high + 1 && "-_".includes(text[high]));
+        if (!after) break;
+        high = after[1];
+      }
+      return [low, high];
+    };
+    // Whether the selection standing, as offsets in the text, is the whole word the pointer's points fall in
+    // (from the word at the first to the word at the last, which blank space may follow); a lone double-click
+    // is then widened to its whole key.
+    const wordsMatch = (text, first, last, selStart, selEnd) => {
+      for (const [start] of touching(text, first)) {
+        for (const [, end] of touching(text, last)) {
+          if (selStart === start && selEnd >= end && text.slice(end, selEnd).trim() === "") {
+            return [start, end];
+          }
+        }
+      }
+      return null;
+    };
     // Whether the person's own pointer made the selection: the one that stood as the release began
     // (before any page handler of that event ran) is still the one standing, and it is what the
     // press and release points, kept as they happened, and the click count would select.
     s.attributed = () => {
+      s.widenTo = null;
       if (!s.down || !s.up || !s.from || !s.to || !s.atUp) return false;
       // The words as the release began are the ones standing now, not merely a range or offsets.
       if (differs(s.atUp, snap()) || s.atUp.words !== s.words()) return false;
@@ -163,13 +205,10 @@ const SETUP = `
         if (s.clicks <= 1) return a === low && b === high;
         const value = field.value;
         if (s.clicks === 2) {
-          // A double-click, dragged or not, selects whole words: from the start of the one under the
-          // first point to the end of the one under the last, which may be followed by blank space.
-          let start = low;
-          let end = high;
-          while (start > 0 && !/\\s/.test(value[start - 1])) start -= 1;
-          while (end < value.length && !/\\s/.test(value[end])) end += 1;
-          return a === start && b >= end && value.slice(end, b).trim() === "";
+          const found = wordsMatch(value, low, high, a, b);
+          if (!found) return false;
+          if (!dragged) s.widenTo = widen(value, found[0], found[1]);
+          return true;
         }
         if (field instanceof HTMLInputElement) return a === 0 && b === value.length;
         const lineStart = value.lastIndexOf("\\n", low - 1) + 1;
@@ -179,37 +218,80 @@ const SETUP = `
       const selection = getSelection();
       if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return false;
       const range = selection.getRangeAt(0);
+      const forward = s.from.compareBoundaryPoints(Range.START_TO_START, s.to) <= 0;
       if (s.clicks <= 1) {
-        const forward = s.from.compareBoundaryPoints(Range.START_TO_START, s.to) <= 0;
         const first = forward ? s.from : s.to;
         const last = forward ? s.to : s.from;
         return sameSpot(range.startContainer, range.startOffset, first.startContainer, first.startOffset) &&
           sameSpot(range.endContainer, range.endOffset, last.startContainer, last.startOffset);
       }
-      const forward = s.from.compareBoundaryPoints(Range.START_TO_START, s.to) <= 0;
       const first = dragged && !forward ? s.to : s.from;
       const last = dragged && !forward ? s.from : dragged ? s.to : s.from;
       const inside = (point) => range.isPointInRange(point.startContainer, point.startOffset);
       if (!inside(first) || !inside(last)) return false;
-      const between = (an, ao, bn, bo) => {
-        const part = document.createRange();
-        part.setStart(an, ao);
-        part.setEnd(bn, bo);
-        return part.toString();
-      };
-      if (s.clicks === 2) {
-        // Whole words: nothing but letters between the selection's start and the first point, and between
-        // the last point and its end (which may add blank space after the word).
-        const head = between(range.startContainer, range.startOffset, first.startContainer, first.startOffset);
-        const tail = between(last.startContainer, last.startOffset, range.endContainer, range.endOffset);
-        return !/\\s/.test(head) && !/\\s/.test(tail.replace(/\\s+$/, ""));
-      }
-      // A triple-click selects the whole block under the first point through the one under the last.
       const topBlock = blockOf(first.startContainer);
       const endBlock = blockOf(last.startContainer);
       if (!topBlock || !endBlock) return false;
+      if (s.clicks === 2) {
+        if (topBlock !== endBlock || !topBlock.contains(range.startContainer) || !topBlock.contains(range.endContainer)) return false;
+        // Offsets of the browser's selection and of the pointer's points in the block's own text.
+        const text = (() => { const all = document.createRange(); all.selectNodeContents(topBlock); return all.toString(); })();
+        const index = (container, offset) => {
+          const lead = document.createRange();
+          lead.selectNodeContents(topBlock);
+          lead.setEnd(container, offset);
+          return lead.toString().length;
+        };
+        const found = wordsMatch(
+          text,
+          index(first.startContainer, first.startOffset),
+          index(last.startContainer, last.startOffset),
+          index(range.startContainer, range.startOffset),
+          index(range.endContainer, range.endOffset),
+        );
+        if (!found) return false;
+        if (!dragged) s.widenTo = { block: topBlock, span: widen(text, found[0], found[1]) };
+        return true;
+      }
+      // A triple-click selects the whole block under the first point through the one under the last.
       return sameSpot(range.startContainer, range.startOffset, topBlock, 0) &&
         sameSpot(range.endContainer, range.endOffset, endBlock, endBlock.childNodes.length);
+    };
+    // Makes the selection the whole key a lone double-click landed in, when the browser took only a piece of it.
+    s.widenNow = () => {
+      const target = s.widenTo;
+      s.widenTo = null;
+      if (!target) return;
+      const field = document.activeElement;
+      if (Array.isArray(target)) {
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setSelectionRange(target[0], target[1]);
+        return;
+      }
+      const pointAt = (index, end) => {
+        const walker = document.createTreeWalker(target.block, NodeFilter.SHOW_TEXT);
+        let passed = 0;
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const length = node.nodeValue.length;
+          if (index < passed + length || (end && index === passed + length)) return [node, index - passed];
+          passed += length;
+        }
+        return null;
+      };
+      const from = pointAt(target.span[0], false);
+      const to = pointAt(target.span[1], true);
+      if (from && to) getSelection().setBaseAndExtent(from[0], from[1], to[0], to[1]);
+    };
+    const released = (event) => {
+      if (!event.isTrusted || event.button !== 0 || !s.armed || s.up) return;
+      s.up = { x: event.clientX, y: event.clientY };
+      s.to = document.caretRangeFromPoint(event.clientX, event.clientY);
+      const lifted = s.downEl;
+      s.toOff = lifted instanceof HTMLInputElement || lifted instanceof HTMLTextAreaElement ? offsetAt(lifted, event.clientX, event.clientY) : null;
+      s.atUp = { ...snap(), words: s.words() };
+      s.upAt = Date.now();
+      clearTimeout(s.timer);
+      s.timer = setTimeout(() => { s.armed = false; }, 400);
+      try { globalThis.${BINDING}?.(JSON.stringify({ doc: s.id, at: s.at, up: s.upAt, clicks: s.clicks })); } catch {}
     };
     const count = (event) => { if (event.isTrusted && s.armed) s.changes += 1; };
     const hear = [
@@ -235,23 +317,18 @@ const SETUP = `
         s.armed = true;
         s.at = Date.now();
       }],
-      ["mouseup", (event) => {
-        if (!event.isTrusted || event.button !== 0 || !s.armed) return;
-        s.up = { x: event.clientX, y: event.clientY };
-        s.to = document.caretRangeFromPoint(event.clientX, event.clientY);
-        const lifted = s.downEl;
-        s.toOff = lifted instanceof HTMLInputElement || lifted instanceof HTMLTextAreaElement ? offsetAt(lifted, event.clientX, event.clientY) : null;
-        s.atUp = { ...snap(), words: s.words() };
-        s.upAt = Date.now();
-        clearTimeout(s.timer);
-        s.timer = setTimeout(() => { s.armed = false; }, 400);
-        try { globalThis.${BINDING}?.(JSON.stringify({ doc: s.id, at: s.at, up: s.upAt, clicks: s.clicks })); } catch {}
-      }],
+      // The pointer's release is heard first at the window, before any handler of the page's, and the
+      // first of its pointer and mouse events takes the selection as it stood.
+      ["pointerup", released],
+      ["mouseup", released],
     ];
-    for (const [type, handler] of hear) document.addEventListener(type, handler, true);
+    for (const [type, handler] of hear) window.addEventListener(type, handler, true);
     s.dispose = () => {
       clearTimeout(s.timer);
-      for (const [type, handler] of hear) document.removeEventListener(type, handler, true);
+      for (const [type, handler] of hear) {
+        window.removeEventListener(type, handler, true);
+        document.removeEventListener(type, handler, true);
+      }
       delete globalThis.__copyOnSelect;
     };
     return s;
@@ -267,7 +344,7 @@ const SETUP = `
  * person's own pointer made the selection (the words are the span between where
  * it went down and came up, or a word or paragraph under the click, or a
  * field's own text, and are those that stood as the release began). The words
- * stay in the document, kept for the confirmation. A password field reads as
+ * stay in the document, kept for the copy. A password field reads as
  * nothing, and so do the words of a field the person left, which the document
  * reports as a collapsed selection.
  */
@@ -280,9 +357,11 @@ const readSelection = (doc: string, at: number, up: number) => `(async () => {
   if (!exact()) return none;
   await new Promise((done) => setTimeout(done, 30));
   if (!exact()) return none;
-  const words = state.words();
   const multi = state.clicks >= 2;
-  const made = words.trim() !== "" && state.attributed() && (state.moved() || (multi && state.changes > 0));
+  const made = state.words().trim() !== "" && state.attributed() && (state.moved() || (multi && state.changes > 0));
+  // A lone double-click on part of a key takes the whole key.
+  if (made) state.widenNow(); else state.widenTo = null;
+  const words = state.words();
   state.armed = false;
   state.read = { ...state.snap(), words };
   return {
@@ -294,9 +373,11 @@ const readSelection = (doc: string, at: number, up: number) => `(async () => {
     eligible: made,
   };
 })()`;
+// Checks and copies in one step, in the answering document: Copy runs in the document that holds the
+// press, the focus and the selection, in the very turn that found them standing.
 // i18n-exempt: a script run in the page, read by no person
-const confirmSelection = (doc: string, at: number, up: number) =>
-  `(() => { const s = globalThis.__copyOnSelect; return !!s && !!s.read && s.id === ${JSON.stringify(doc)} && s.at === ${at} && s.upAt === ${up} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement) && !s.differs(s.read, s.snap()) && s.words() === s.read.words; })()`;
+export const copySelection = (doc: string, at: number, up: number) =>
+  `(() => { const s = globalThis.__copyOnSelect; return !!s && !!s.read && s.id === ${JSON.stringify(doc)} && s.at === ${at} && s.upAt === ${up} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement) && !s.differs(s.read, s.snap()) && s.words() === s.read.words && document.execCommand("copy"); })()`;
 // i18n-exempt: scripts run in the page, read by no person
 const INSTALL = `(() => {${SETUP} })()`;
 // i18n-exempt: a script run in the page, read by no person
@@ -323,10 +404,11 @@ function isAnswer(value: unknown): value is Answer {
   );
 }
 
-/** A reading, and a check that the document it came from still holds the same press and focus. */
+/** A reading, and the copy the document it came from makes while it still holds the same press, focus and selection. */
 export type Taken = {
   eligible: boolean;
-  confirm: () => Promise<boolean>;
+  /** Copies in the answering document if it still holds the press, the focus and the selection; whether it did. */
+  copy: () => Promise<boolean>;
 };
 
 type FrameTree = { frame: { id: string }; childFrames?: FrameTree[] };
@@ -393,6 +475,8 @@ export class FrameReader {
   private arms: Arm[] = [];
   /** The last switch state asked for: a start queued behind a close never attaches after a later stop. */
   private wanted = false;
+  /** The channel dropped without the window asking: documents may still hold the script, which only a channel can take out. */
+  private orphaned = false;
 
   constructor(private readonly contents: WebContents) {}
 
@@ -504,6 +588,10 @@ export class FrameReader {
     await this.closing;
     if (!this.wanted) return false;
     if (this.attached) return true;
+    return this.open();
+  }
+
+  private async open(): Promise<boolean> {
     const channel = this.contents.debugger;
     if (this.contents.isDestroyed() || channel.isAttached()) return false;
     const listen = (_event: unknown, method: string, params: object, session?: string) => {
@@ -517,8 +605,12 @@ export class FrameReader {
       this.listen = listen;
       channel.on("message", listen);
       channel.once("detach", () => {
-        if (generation === this.generation) this.release();
+        if (generation !== this.generation) return;
+        this.orphaned = true;
+        this.release();
       });
+      // The script installed now replaces any an earlier channel left in a document.
+      this.orphaned = false;
       await this.arm(generation);
       await this.hear(generation);
       return generation === this.generation;
@@ -549,14 +641,28 @@ export class FrameReader {
    */
   stop(): Promise<void> {
     this.wanted = false;
-    if (!this.attached) return this.closing;
+    if (this.attached) {
+      this.closing = this.shut();
+      return this.closing;
+    }
+    if (this.orphaned) {
+      this.orphaned = false;
+      // The channel dropped unasked while documents held the script: take it again only to take the script out.
+      this.closing = this.closing.then(async () => {
+        if (!this.attached && (await this.open())) await this.shut();
+      });
+    }
+    return this.closing;
+  }
+
+  private shut(): Promise<void> {
     this.attached = false;
     this.generation += 1;
     this.waiter += 1;
     const sessions = [undefined, ...this.sessions];
     this.sessions.clear();
     this.arms = [];
-    this.closing = (async () => {
+    return (async () => {
       const quiet = Promise.all(
         sessions.map((session) => this.everyFrame(session, DISABLE).catch(() => {})),
       );
@@ -570,7 +676,6 @@ export class FrameReader {
       }
       this.release();
     })();
-    return this.closing;
   }
 
   /** Runs a script in the reading world of every frame of a target; used to take the script out. */
@@ -606,8 +711,8 @@ export class FrameReader {
    * press, which this read then consumes. Only eligibility leaves the
    * document. One waiter serves the newest release: a newer read, `live`
    * turning false, and a stop all end it, and one deadline bounds the wait,
-   * the read and `confirm`, which asks the same document again just before
-   * the copy whether the selection still stands.
+   * the read and `copy`, which checks the same document again and copies in the
+   * same turn.
    */
   async read(
     wall: number,
@@ -632,12 +737,18 @@ export class FrameReader {
     const chosen = arm;
     // Taken out now: no other release can answer for this press.
     this.arms = this.arms.filter((a) => a !== chosen);
-    const run = async (expression: string): Promise<unknown> => {
+    const run = async (expression: string, userGesture = false): Promise<unknown> => {
       if (!current() || left() <= 0) return undefined;
       const answered = await within(
         this.send(
           "Runtime.evaluate",
-          { expression, contextId: chosen.context, awaitPromise: true, returnByValue: true },
+          {
+            expression,
+            contextId: chosen.context,
+            awaitPromise: true,
+            returnByValue: true,
+            userGesture,
+          },
           chosen.session,
         ) as Promise<{ result?: { value?: unknown } }>,
         left(),
@@ -649,8 +760,8 @@ export class FrameReader {
     if (value.doc !== chosen.doc || value.at !== chosen.at) return null;
     return {
       eligible: value.eligible,
-      confirm: async () =>
-        current() && (await run(confirmSelection(value.doc, value.at, value.up))) === true,
+      copy: async () =>
+        current() && (await run(copySelection(value.doc, value.at, value.up), true)) === true,
     };
   }
 }
@@ -766,12 +877,9 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
       if (!on || `${still.processId}:${still.routingId}` !== frame || !gesture.holds(taken, frame))
         return;
       if (!releaseSelects(taken.press, release, now.eligible)) return;
-      // The answering document, asked in its own isolated world, must still hold this press, hold
-      // focus as the leaf (where native Copy acts) and the same selection; nothing awaits after it.
-      if (!(await now.confirm()) || !on || contents.isDestroyed() || win.isDestroyed()) return;
-      const last = contents.focusedFrame ?? contents.mainFrame;
-      if (`${last.processId}:${last.routingId}` !== frame || !gesture.holds(taken, frame)) return;
-      contents.copy();
+      // The answering document copies, in its own isolated world and in the turn that finds its press, focus
+      // and selection still standing; no later step can move the destination or the words.
+      await now.copy();
     })();
   });
 }

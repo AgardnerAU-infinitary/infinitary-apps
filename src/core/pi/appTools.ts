@@ -18,7 +18,7 @@ import type { CoreInvokeChannel } from "@shared/ipc";
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { KnowledgeDirectionHeard } from "@shared/knowledge";
 import { knownPanels } from "@shared/panelArrangement";
-import type { Layout } from "@shared/preferences";
+import { type Layout, switchNeutral } from "@shared/preferences";
 import { runbookGatesOf } from "@shared/surfaces";
 import { isWindowChannel, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { Type } from "typebox";
@@ -179,7 +179,13 @@ export async function actionRequest(
   }
   return line.toRequest(
     value,
-    current,
+    // A line that does not change the switch sends the look without it, so a switch changed since this read stays as it is.
+    line.change === "inf:settings:appearance:set" &&
+      !(line.fields as readonly string[]).includes("copyOnSelect") &&
+      current !== null &&
+      typeof current === "object"
+      ? switchNeutral(current as { copyOnSelect?: boolean })
+      : current,
     (path) =>
       path === "~" ? homedir() : path.startsWith("~/") ? join(homedir(), path.slice(2)) : path,
     evidence,
