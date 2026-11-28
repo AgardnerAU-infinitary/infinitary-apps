@@ -78,7 +78,10 @@ test("a copy that loads after another was opened joins the viewer and leaves it 
  */
 let nearRow = false;
 
-function mountRow(pictures: number, answer?: (n: number, call: number) => Promise<SentPictureBytes | null> | null) {
+function mountRow(
+  pictures: number,
+  answer?: (n: number, call: number) => Promise<SentPictureBytes | null> | null,
+) {
   vi.stubGlobal(
     "IntersectionObserver",
     class {
