@@ -284,6 +284,32 @@ describe("the core, driven with no Electron in the process", () => {
     expect(own.copyOnSelect).toBe(false);
   });
 
+  // Intent (INA-32): the first mate's other Appearance actions work unchanged while the switch is on.
+  it("runs the first mate's size and language actions through app_change while Copy on select is on", async () => {
+    const was = await core.dispatch("inf:settings:appearance:get", []);
+    const tools = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    });
+    const change = tools.find((t) => t.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    try {
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+      await change.run({ action: "window-size", value: { size: 125 }, evidence: "captain asked" });
+      const now = await core.dispatch("inf:settings:appearance:get", []);
+      expect(now.size).toBe(125);
+      expect(now.copyOnSelect, "an unrelated action keeps the switch").toBe(true);
+      await change.run({
+        action: "copy-on-select",
+        value: { on: false },
+        evidence: "captain asked",
+      });
+      expect((await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect).toBeUndefined();
+    } finally {
+      await restore(was);
+    }
+  });
+
   // INF-3112's approved second piece: the captain can change the app and
   // project limits by talking, and each task record reads the winning limit.
   it("changes cost limits through the first mate action and reads them in task records", async () => {
