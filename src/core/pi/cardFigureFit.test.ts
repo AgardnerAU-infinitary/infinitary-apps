@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { figureLabelSpills } from "./cardFigureFit";
+import { figureLabelFacts, figureLabelSpills } from "./cardFigureFit";
+import { GLYPH_ADVANCES } from "./cardGlyphWidths.generated";
 import { createEmitCardTool } from "./cardTool";
 import { piToolOf } from "./toolSpec";
 
@@ -242,10 +243,29 @@ describe("figureLabelSpills", () => {
   });
 
   it("keeps a tspan with a dy of zero on its line, so its words measure as one label", () => {
-    // Thirty "n" in one run end at the same place as twenty plus a zero-dy tspan of ten: one label, one spill.
-    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="150" height="60"/><text x="10" y="30">${"n".repeat(30)}</text></svg>`;
+    // Thirty "n" from x=10 in a 150-unit box end at 10 + 30 × the "n" advance, read from the glyph table
+    // (not the estimator); the zero-dy tspan of ten must not split them into two rows.
+    const advance = (GLYPH_ADVANCES[400] ?? [])["n".charCodeAt(0) - 32] ?? 0;
     const zeroDy = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="150" height="60"/><text x="10" y="30">${"n".repeat(20)}<tspan dy="0">${"n".repeat(10)}</tspan></text></svg>`;
-    expect(figureLabelSpills(zeroDy)).toEqual(figureLabelSpills(plain));
+    const spills = figureLabelSpills(zeroDy);
+    expect(spills.map((spill) => spill.text)).toEqual(["n".repeat(30)]);
+    expect(spills[0]?.side).toBe("right");
+    expect(spills[0]?.room).toBeCloseTo(150 - (10 + 30 * advance * 12.5), 1);
+  });
+
+  it("reads a rect's pixel width as its number, so the box it names is measured", () => {
+    // Twenty "n" from x=10 end at 163.2, past a 150px box by 13.2 units.
+    const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="150px" height="60px"/><text x="10" y="30">${"n".repeat(20)}</text></svg>`;
+    const [spill] = figureLabelSpills(body);
+    expect(spill?.room).toBeCloseTo(-13.2, 0);
+  });
+
+  it("names the drawing's edge as the one a start-anchored label crosses, not the box it starts in", () => {
+    // A box starts at -20 and the drawing at 0; the label starts at -5, so it is 5 units past the drawing's edge.
+    const body = `<svg viewBox="0 0 400 60"><rect x="-20" y="0" width="180" height="60"/><text x="-5" y="30">${"n".repeat(2)}</text></svg>`;
+    expect(figureLabelFacts(body)).toContain(
+      "starts an estimated 5 units past the drawing's left edge (0)",
+    );
   });
 
   it("warns when a start-anchored label crosses the drawing's left edge", () => {
