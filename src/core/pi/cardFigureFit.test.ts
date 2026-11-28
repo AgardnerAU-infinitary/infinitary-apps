@@ -220,7 +220,9 @@ describe("emit_card answer", () => {
     ])
       expect(text).toContain(`"${label}"`);
     // Chromium drew the long title 69 units past its box.
-    const long = /"2 Loosen the roots \(if root-bound\)" ends an estimated (\d+) units past/.exec(text);
+    const long = /"2 Loosen the roots \(if root-bound\)" ends an estimated (\d+) units past/.exec(
+      text,
+    );
     expect(Math.abs(Number(long?.[1]) - 69)).toBeLessThanOrEqual(3);
     for (const repair of ["Shorten the label", "widen the box", "draw the box as HTML"])
       expect(text).toContain(repair);
