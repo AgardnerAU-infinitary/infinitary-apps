@@ -70,6 +70,14 @@ export function commandRun() {
         there.look = { ...there.look, appearance: args[0] as ShellPreferences["appearance"] };
         run.core.events.emit("inf:shell:preferences", there.look);
         return there.look.appearance;
+      case "inf:settings:copy-on-select:set": {
+        // The owner changes only this field of the look it holds now.
+        const { copyOnSelect: _, ...rest } = there.look.appearance;
+        const on = (args[0] as { on: boolean }).on;
+        there.look = { ...there.look, appearance: on ? { ...rest, copyOnSelect: true } : rest };
+        run.core.events.emit("inf:shell:preferences", there.look);
+        return there.look.appearance;
+      }
       case "inf:settings:keys:get":
         return { saved: there.keys, unreadable: false };
       case "inf:settings:keys:set":

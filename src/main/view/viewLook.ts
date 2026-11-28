@@ -173,17 +173,23 @@ export class ViewLook implements PreferenceSource {
     };
   }
 
-  setAppearance(appearance: Appearance): Appearance {
+  /**
+   * `named` says the change names the switch itself. A change that does not,
+   * made while a choice waits for its first mate, takes nothing of the
+   * switch from the answer: the first mate's own value is not the choice.
+   */
+  setAppearance(appearance: Appearance, named = true): Appearance {
     const folded = foldAmbientPause(appearance);
-    const next = folded.copyOnSelect === true;
+    const waiting = this.unsent && this.followsHome() && !named;
+    const next = waiting ? this.copyOnSelect : folded.copyOnSelect === true;
     // Only a window beside a first mate that cannot keep it has one to give it to later, and only a
     // change of the switch itself is waiting: another setting saved there never marks it.
-    if (this.home === undefined || this.followsHome()) this.unsent = false;
-    else if (next !== this.copyOnSelect) this.unsent = true;
+    if (this.home === undefined || (this.followsHome() && !waiting)) this.unsent = false;
+    else if (!waiting && next !== this.copyOnSelect) this.unsent = true;
     this.copyOnSelect = next;
     this.keepCopyOnSelect();
     this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
-    return folded;
+    return next ? { ...folded, copyOnSelect: true } : withoutCopyOnSelect(folded);
   }
 
   /** The choice a first mate that could not keep it now can, to be given it once; null when none waits. */
