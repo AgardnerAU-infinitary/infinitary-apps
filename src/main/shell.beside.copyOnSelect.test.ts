@@ -1,0 +1,75 @@
+import { join } from "node:path";
+import { COPY_ON_SELECT } from "@core/connection/cardCompatibility";
+import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
+import { JoinedHome } from "@core/devices/joinedHome";
+import { describe, expect, it } from "vitest";
+import { besideShell, commandRun, JOINED } from "../../tests/helpers/besideShell";
+import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { stopEachTest } from "../../tests/helpers/shellStandIns";
+
+// Intent: INA-32's plan (one local switch, an older first mate never sent the new field) and INA-41's
+// reviews of the window beside a command's first mate, driven through the real window and its door.
+stopEachTest();
+
+const before = CONTRACT_CHANGES.names.filter((name) => name !== COPY_ON_SELECT);
+
+describe("Copy on select in the window beside a command's first mate", () => {
+  it("beside a first mate from before it, sends no field and keeps the choice until an update lets the first mate take it", async () => {
+    const command = commandRun();
+    await command.open(JOINED, before).settled();
+    const lookDir = join(scratchDir("infinitary-beside-copy-"), "look");
+    const first = besideShell(command.doorDir, { lookDir });
+    await first.start();
+    const look = { ...command.there.look.appearance, copyOnSelect: true };
+    const answered = await first.shell.dispatch("inf:settings:appearance:set", [look]);
+    expect(command.asked("inf:settings:appearance:set").at(-1)).toEqual([
+      command.there.look.appearance,
+    ]);
+    expect("copyOnSelect" in command.there.look.appearance).toBe(false);
+    expect((answered as { copyOnSelect?: boolean }).copyOnSelect).toBe(true);
+    expect(first.shell.preferences.get().appearance.copyOnSelect).toBe(true);
+    await first.shell.dispose();
+    expect(new JoinedHome(lookDir).copyOnSelectUnsent()).toBe(true);
+  });
+
+  it("a window started again hands the choice kept for an older first mate to the updated one, changing nothing else", async () => {
+    const command = commandRun();
+    await command.open(JOINED).settled();
+    const lookDir = join(scratchDir("infinitary-beside-copy-"), "look");
+    new JoinedHome(lookDir).setCopyOnSelect(true, true);
+    // The first mate changed another setting while the window was closed.
+    command.there.look = {
+      ...command.there.look,
+      appearance: { ...command.there.look.appearance, size: 150 },
+    };
+    const second = besideShell(command.doorDir, { lookDir });
+    await second.start();
+    expect(second.shell.preferences.get().appearance.copyOnSelect).toBe(true);
+    await expect
+      .poll(() => command.there.look.appearance.copyOnSelect, { timeout: 8_000 })
+      .toBe(true);
+    expect(command.there.look.appearance.size).toBe(150);
+    expect(second.shell.preferences.get().appearance.size).toBe(150);
+  }, 30_000);
+
+  it("answers the panel read of the setting itself beside a first mate from before it", async () => {
+    const command = commandRun();
+    await command.open(JOINED, before).settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+    const got = await at.shell.dispatch("inf:settings:current", [["copy-on-select"]]);
+    expect(got).toEqual({ "copy-on-select": { on: false } });
+    expect(command.asked("inf:settings:current")).toEqual([]);
+  });
+
+  it("beside a first mate that keeps it, passes the change whole and follows its answer", async () => {
+    const command = commandRun();
+    await command.open(JOINED).settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+    const look = { ...command.there.look.appearance, copyOnSelect: true };
+    await at.shell.dispatch("inf:settings:appearance:set", [look]);
+    expect(command.there.look.appearance.copyOnSelect).toBe(true);
+    expect(at.shell.preferences.get().appearance.copyOnSelect).toBe(true);
+  });
+});

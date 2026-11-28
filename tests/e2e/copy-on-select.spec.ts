@@ -110,6 +110,28 @@ const formattedCard: Scenario =
     };
   };
 
+const FORGED_MARKER = "show the forging copy on select card";
+const FORGED_TITLE = "Words a card selects for itself";
+
+/** A crewmate whose card's own script selects everything the moment the person lets go. */
+const forgedCard: Scenario =
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(FORGED_MARKER)) return undefined;
+    if (calledTool(body, "emit_card")) return undefined;
+    return {
+      calls: [
+        {
+          name: "emit_card",
+          args: {
+            title: FORGED_TITLE,
+            body: `<p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p><script>document.addEventListener("mouseup", () => getSelection().selectAllChildren(document.body));</script>`,
+          },
+        },
+      ],
+    };
+  };
+
 const clipboardFormats = (app: ElectronApplication) =>
   app.evaluate(({ clipboard }) => ({ text: clipboard.readText(), html: clipboard.readHTML() }));
 
@@ -208,6 +230,54 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     expect(
       await page.evaluate(() => (window as unknown as { copyHandlerRuns: number }).copyHandlerRuns),
     ).toBe(0);
+  } finally {
+    await launched.close();
+  }
+});
+
+// INA-41's review of d4d0c01: a card's own script can change the selection while the person's
+// press is down, which must not copy words the pointer did not select.
+test("Copy on select never copies words a card's own script selected", async () => {
+  const launched = await launchApp({ withMockProvider: true, scenarios: [forgedCard] });
+  try {
+    const { app, page } = launched;
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${FORGED_MARKER}`);
+    await input.press("Enter");
+    await expect(cardBody(page, FORGED_TITLE).locator("#words")).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
+    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    const copy = page.getByRole("switch", {
+      name: m.settingsAppearanceCopyOnSelect(),
+      exact: true,
+    });
+    await pressKey(copy, "Space");
+    await expect(copy).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(copy).toHaveCount(0);
+
+    await showCard(page, FORGED_TITLE);
+    const words = cardBody(page, FORGED_TITLE).locator("#words");
+    let box = await words.boundingBox();
+    await expect
+      .poll(async () => {
+        const next = await words.boundingBox();
+        const still = next && box && next.x === box.x && next.y === box.y;
+        box = next;
+        return still;
+      })
+      .toBe(true);
+    if (!box) throw new Error("The card's words are not on screen");
+    await keepClipboard(app);
+    await page.mouse.move(box.x + 1, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(1_000);
+    expect(await clipboardText(app), "the card selected everything, the pointer only some").toBe(
+      KEPT,
+    );
   } finally {
     await launched.close();
   }

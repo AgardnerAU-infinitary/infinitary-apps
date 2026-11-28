@@ -93,10 +93,15 @@ export class ViewLook implements PreferenceSource {
   constructor(
     private readonly store: JoinedHome,
     private readonly emit: (value: ShellPreferences) => void,
-    private readonly followsHome: () => boolean = () => false,
+    private readonly home?: () => boolean,
   ) {
     this.look = store.look();
     this.copyOnSelect = store.copyOnSelect();
+    this.unsent = home !== undefined && store.copyOnSelectUnsent();
+  }
+
+  private followsHome(): boolean {
+    return this.home?.() ?? false;
   }
 
   /** Whether this Mac has a look of its own yet; until then it takes the other Mac's once. */
@@ -171,7 +176,8 @@ export class ViewLook implements PreferenceSource {
   setAppearance(appearance: Appearance): Appearance {
     const folded = foldAmbientPause(appearance);
     this.copyOnSelect = folded.copyOnSelect === true;
-    this.unsent = !this.followsHome();
+    // Only a window beside a first mate has one to give it to.
+    this.unsent = this.home !== undefined && !this.followsHome();
     this.keepCopyOnSelect();
     this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
     return folded;
@@ -184,7 +190,7 @@ export class ViewLook implements PreferenceSource {
 
   private keepCopyOnSelect(): void {
     try {
-      this.store.setCopyOnSelect(this.copyOnSelect);
+      this.store.setCopyOnSelect(this.copyOnSelect, this.unsent);
     } catch {
       // Kept for this run; the next one starts off.
     }
