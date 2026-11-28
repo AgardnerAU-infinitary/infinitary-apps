@@ -57,12 +57,16 @@ type Spill = {
   room: number;
   edgeLeft: number;
   edgeRight: number;
+  /** Whether the left edge is the box that holds the label or the drawing's own edge. */
+  leftBound: "box" | "drawing";
   side: "left" | "right";
 };
 
 function number(value: string | undefined, fallback = 0): number {
-  // An explicit SVG pixel length ("10px") is the same number as its bare value.
-  const first = value?.trim().split(/[\s,]+/)[0]?.replace(/px$/i, "");
+  const first = value
+    ?.trim()
+    .split(/[\s,]+/)[0]
+    ?.replace(/px$/i, "");
   const parsed = first === undefined || first === "" ? Number.NaN : Number(first);
   return Number.isFinite(parsed) ? parsed : fallback;
 }
@@ -148,8 +152,9 @@ function extentOf(glyphs: Glyph[]): { lo: number; hi: number; end: number } {
 
 /**
  * A text's lines. A `tspan` that names its own x starts a line there, one
- * that names y or dy moves the line's baseline, and each line keeps the
- * anchor of the element that started it, as the browser lays it out.
+ * that names y or a non-zero dy moves the line's baseline (a dy of zero keeps
+ * its words on the line), and each line keeps the anchor of the element that
+ * started it, as the browser lays it out.
  */
 function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Label[] {
   type Line = {
@@ -162,9 +167,22 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     /** The `dx` before a row that continues its chunk; the chunk places that row by its width. */
     gap?: number;
   };
+  // A line's words and extent, measured once when the line is finished: a row that
+  // ends is never added to again, so the same measure serves where the next row
+  // starts and the label built below.
+  const measured = new Map<Line, { text: string; lo: number; hi: number; end: number }>();
+  const measure = (line: Line) => {
+    let known = measured.get(line);
+    if (!known) {
+      const kept = collapsed(line.glyphs);
+      known = { text: kept.map((glyph) => glyph.char).join(""), ...extentOf(kept) };
+      measured.set(line, known);
+    }
+    return known;
+  };
   /** Where the words of a line end, as an offset from the line's x. */
   const endOf = (line: Line): number => {
-    const { end } = extentOf(collapsed(line.glyphs));
+    const { end } = measure(line);
     return line.anchor === "middle" ? end / 2 : line.anchor === "end" ? 0 : end;
   };
   // A dx on a run with no x waits for the run's first visible glyph. `drawn`
@@ -200,7 +218,6 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     if (child.type !== ElementType.Tag || child.name?.toLowerCase() !== "tspan") return;
     const own = styleOf(child, inherited);
     const last = lines.at(-1);
-    // A dy of zero moves no row, so the run stays on its line.
     const rows =
       child.attribs?.y !== undefined ||
       (child.attribs?.dy !== undefined && number(child.attribs.dy) !== 0);
@@ -257,15 +274,7 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     if (drawn === drawnBefore) pending = priorPending;
   };
   for (const child of node.children ?? []) add(child, style);
-  // Each row's text and extent are measured once.
-  const rows = lines.map((line) => {
-    const kept = collapsed(line.glyphs);
-    return {
-      line,
-      text: kept.map((glyph) => glyph.char).join(""),
-      ...extentOf(kept),
-    };
-  });
+  const rows = lines.map((line) => ({ line, ...measure(line) }));
   // A chunk anchors as one: its rows share the horizontal anchor, so the
   // whole chunk's width, not each row's, decides where each row starts.
   const labels: Label[] = [];
@@ -396,19 +405,21 @@ function spillsOf(svg: Node): Spill[] {
     const rightRoom = edge.right - right;
     // A start-anchored run that no negative dx moves left of its anchor can only cross the drawing's
     // left edge, not the box it starts in, which a left-aligned label sits close to by design.
-    const leftRoom =
-      label.anchor === "start" && label.lo >= 0
-        ? left < drawing.left
-          ? left - drawing.left
-          : Number.POSITIVE_INFINITY
-        : left - edge.left;
+    const startsAtAnchor = label.anchor === "start" && label.lo >= 0;
+    const crossesDrawing = startsAtAnchor && left < drawing.left;
+    const leftRoom = startsAtAnchor
+      ? crossesDrawing
+        ? left - drawing.left
+        : Number.POSITIVE_INFINITY
+      : left - edge.left;
     if (Math.min(rightRoom, leftRoom) < LABEL_EDGE_ROOM) {
       const side = rightRoom <= leftRoom ? "right" : "left";
       spills.push({
         text: label.text,
         room: Math.min(rightRoom, leftRoom),
-        edgeLeft: edge.left,
+        edgeLeft: crossesDrawing ? drawing.left : edge.left,
         edgeRight: edge.right,
+        leftBound: crossesDrawing ? "drawing" : "box",
         side,
       });
     }
@@ -438,7 +449,10 @@ function spillWords(spill: Spill): string {
   const quoted = spill.text.length > 48 ? `${spill.text.slice(0, 47)}...` : spill.text;
   const from = right ? "ends" : "starts";
   // i18n-exempt: served to the agent, stays English
-  const where = `its box's ${right ? "right" : "left"} edge (${edge})`;
+  const where =
+    !right && spill.leftBound === "drawing"
+      ? `the drawing's left edge (${edge})`
+      : `its box's ${right ? "right" : "left"} edge (${edge})`;
   // i18n-exempt: served to the agent, stays English
   return spill.room < 0
     ? `"${quoted}" ${from} an estimated ${units} units past ${where}`
