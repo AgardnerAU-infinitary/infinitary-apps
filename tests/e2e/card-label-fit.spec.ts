@@ -130,7 +130,15 @@ test("a crewmate's and the first mate's label-fit cards, each receipt bound to i
         await showCard(page, title);
         await expect(page.locator(SHOWN_ENTRY)).toHaveAttribute("data-stage-entry-id", id);
 
-        const rooms = await drawnRightRooms(cardBody(page, title).locator("body"));
+        // The frame draws after the shown entry does, so the read waits for each label's words.
+        const body = cardBody(page, title).locator("body");
+        let rooms = new Map<string, number>();
+        await expect
+          .poll(async () => {
+            rooms = await drawnRightRooms(body);
+            return LABEL_FIT_CARDS[kind].labels.every((label) => rooms.has(label));
+          })
+          .toBe(true);
         for (const label of LABEL_FIT_CARDS[kind].labels) {
           const room = rooms.get(label);
           expect(room, `${label} is drawn`).toBeDefined();
