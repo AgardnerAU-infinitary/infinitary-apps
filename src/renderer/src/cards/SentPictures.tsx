@@ -51,15 +51,46 @@ const queue: Job[] = [];
  */
 let activation = 0;
 let pressedRead: string | null = null;
+let pressedRow: HTMLElement | null = null;
+let watchingViewers = false;
 
-function press(from: SentPicturesFrom, n: number | null): number {
+/**
+ * Whether a viewer may open from this row now: the row is still drawn, its
+ * card is the one on the stage (a card leaving or parked is not), and no other
+ * viewer is open. The viewer is a window-wide dialog, so a read that lands
+ * after the reader moved on must not open one over what they chose since.
+ */
+function surfaceActive(row: HTMLElement | null): boolean {
+  if (!row?.isConnected) return false;
+  const entry = row.closest<HTMLElement>("[data-stage-entry]");
+  if (entry && (entry.dataset.stageEntry !== "shown" || entry.inert)) return false;
+  return document.querySelector("[data-picture-viewer]") === null;
+}
+
+function press(from: SentPicturesFrom, n: number | null, row: HTMLElement | null): number {
   pressedRead = n === null ? null : key(from, n);
+  pressedRow = row;
+  if (!watchingViewers && typeof MutationObserver !== "undefined") {
+    watchingViewers = true;
+    // Any viewer opening, from any card or part, is a newer choice than a press still loading.
+    new MutationObserver((changes) => {
+      for (const change of changes)
+        for (const node of change.addedNodes)
+          if (
+            node instanceof Element &&
+            (node.matches("[data-picture-viewer]") || node.querySelector("[data-picture-viewer]"))
+          ) {
+            activation++;
+            pressedRead = null;
+          }
+    }).observe(document.body, { childList: true });
+  }
   return ++activation;
 }
 
 function pump(): void {
   while (running < MAX_READS && queue.length > 0) {
-    const at = queue.findIndex((job) => job.id === pressedRead);
+    const at = queue.findIndex((job) => job.id === pressedRead && surfaceActive(pressedRow));
     const [job] = queue.splice(Math.max(at, 0), 1);
     running++;
     job?.start();
@@ -226,7 +257,8 @@ export function SentPictures({
       const copy = copies.find((c) => c.picture.n === wanted.n);
       if (copy && copy.src !== undefined) {
         setWanted(null);
-        if (copy.src !== null && wanted.token === activation) setOpen(wanted.n);
+        if (copy.src !== null && wanted.token === activation && surfaceActive(row.current))
+          setOpen(wanted.n);
       }
     }
     // A focused button whose copy proved missing is gone: keep focus in the row.
@@ -287,7 +319,7 @@ export function SentPictures({
               onClick={(event) => {
                 opener.current = event.currentTarget;
                 setFocused(true);
-                setWanted({ n: copy.picture.n, token: press(from, copy.picture.n) });
+                setWanted({ n: copy.picture.n, token: press(from, copy.picture.n, row.current) });
               }}
             />
           );
@@ -312,7 +344,7 @@ export function SentPictures({
             onClick={(event) => {
               opener.current = event.currentTarget;
               // This press is the latest: a loading copy pressed before it must not reopen later.
-              press(from, null);
+              press(from, null, row.current);
               setWanted(null);
               setOpen(copy.picture.n);
             }}

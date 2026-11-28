@@ -409,3 +409,44 @@ test("the last copy found missing hands focus to a ringed row that Tab leaves", 
     done();
   }
 });
+
+test("a press still loading is dropped, with its read priority, once its card has left the stage", async () => {
+  const { mount, asked, answer, done } = mountRows(5, 1);
+  mount.dataset.stageEntry = "shown";
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    mount.querySelectorAll<HTMLElement>("[data-sent-pending]")[3]?.click();
+    // The card leaves: the stage marks its entry as outgoing, and it keeps drawing for a moment.
+    mount.dataset.stageEntry = "outgoing";
+    answer("line-0:1", bytes());
+    await expect.poll(() => asked.at(-1)).toBe("line-2:1");
+    answer("line-1:1", bytes());
+    answer("line-2:1", bytes());
+    await expect.poll(() => asked.includes("line-3:1")).toBe(true);
+    answer("line-3:1", bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+  } finally {
+    done();
+  }
+});
+
+test("a press still loading does not open over a viewer another part opened and closed since", async () => {
+  const { mount, asked, answer, done } = mountRows(1, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(1);
+    (mount.querySelector("[data-sent-pending]") as HTMLElement).click();
+    const other = document.createElement("div");
+    other.setAttribute("data-picture-viewer", "");
+    document.body.append(other);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    other.remove();
+    answer("line-0:1", bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+  } finally {
+    done();
+  }
+});
