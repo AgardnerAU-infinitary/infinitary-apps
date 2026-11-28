@@ -205,6 +205,27 @@ describe("figureLabelSpills", () => {
     expect(figureLabelSpills(withZero)[0]?.room).toBeCloseTo(7.0, 0);
   });
 
+  it("applies a dx on a run whose first glyph is nested once, and not again to the plain text after it", () => {
+    // Ten "n", one more "n" and ten "n" from x=10 end at 190.9 with the 20-unit dx on the middle
+    // "n", 4.1 units inside a 195-unit box. The nested run must place its "n" the same way, and
+    // the text after it must not move a second time.
+    const n = "n".repeat(10);
+    const flat = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="195" height="60"/><text x="10" y="30">${n}<tspan dx="20">n${n}</tspan></text></svg>`;
+    const nested = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="195" height="60"/><text x="10" y="30">${n}<tspan dx="20"><tspan font-weight="400">n</tspan>${n}</tspan></text></svg>`;
+    expect(figureLabelSpills(flat)[0]?.room).toBeCloseTo(4.1, 0);
+    expect(figureLabelSpills(nested)[0]?.room).toBeCloseTo(4.1, 0);
+  });
+
+  it("does not move a row for a dx on a positioned run that draws nothing", () => {
+    // The row below starts where the words above end, 86.6 units from x=10. Five "n" there end at
+    // 124.9, 25 units inside a 150-unit box. An empty run with a dx of 30 before that row would push
+    // it to end at 154.9, past the box, so the empty run must not move it.
+    const row = (empty: string) =>
+      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="200" height="50"/><rect x="0" y="60" width="150" height="50"/><text x="10" y="30">${"n".repeat(10)}${empty}<tspan dy="60">${"n".repeat(5)}</tspan></text></svg>`;
+    expect(figureLabelSpills(row(""))).toEqual([]);
+    expect(figureLabelSpills(row('<tspan dy="0" dx="30"></tspan>'))).toEqual([]);
+  });
+
   it("does not let an empty run's dx move the words after it", () => {
     // Twenty "n" from x=10 end at 163.2. An empty run with a dx of 30 before ten more "n" must not
     // move those ten, so the label ends at 239.8 in both, 10.2 units inside a 250-unit box.

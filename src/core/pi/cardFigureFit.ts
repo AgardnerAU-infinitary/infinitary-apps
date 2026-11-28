@@ -41,7 +41,7 @@ type Label = {
   text: string;
   x: number;
   y: number;
-  /** Where the run's first and last glyphs sit, from the anchor point, before the anchor's shift. */
+  /** The outer edges of the run's glyphs, from the anchor point, before the anchor's shift. */
   lo: number;
   hi: number;
   /** The run's pen advance, which its anchor shifts by. */
@@ -98,30 +98,30 @@ function glyphWidth(glyph: Glyph): number {
 
 /**
  * The frame lays out SVG text with collapsed white space, trimmed at both ends.
- * A dropped space hands its `dx` to the next glyph, so the offset still applies.
+ * A `dx` only ever sits on a visible glyph, so collapsing never moves one.
  */
 function collapsed(glyphs: Glyph[]): Glyph[] {
   const out: Glyph[] = [];
-  let carry = 0;
   for (const glyph of glyphs) {
-    const shift = (glyph.shift ?? 0) + carry;
-    carry = 0;
     if (/\s/.test(glyph.char)) {
-      if (out.length === 0 || /\s/.test(out.at(-1)?.char ?? "")) {
-        carry = shift;
-        continue;
-      }
-      out.push({ ...glyph, char: " ", shift });
-    } else out.push({ ...glyph, shift });
+      if (out.length === 0 || /\s/.test(out.at(-1)?.char ?? "")) continue;
+      out.push({ ...glyph, char: " " });
+    } else out.push(glyph);
   }
   while (/\s/.test(out.at(-1)?.char ?? "")) out.pop();
   return out;
 }
 
+/** Whether a run draws any visible text, so a `dx` on it moves something. */
+function drawnIn(node: Node): boolean {
+  if (node.type === ElementType.Text) return /\S/.test(node.data ?? "");
+  return (node.children ?? []).some(drawnIn);
+}
+
 /**
- * Where a run's glyphs sit from its pen start: the leftmost and rightmost
- * glyph edges, and the pen's advance. A negative `dx` can move a later glyph
- * back over an earlier one, so the edges are the extremes, not the pen end.
+ * The outer glyph edges of a run, from its pen start, and the pen's advance.
+ * A negative `dx` can move a later glyph back over an earlier one, so the
+ * edges are the extremes of all glyphs, not the pen end.
  */
 function extentOf(glyphs: Glyph[]): { lo: number; hi: number; end: number } {
   let cursor = 0;
@@ -159,8 +159,10 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     const { end } = extentOf(collapsed(line.glyphs));
     return line.anchor === "middle" ? end / 2 : line.anchor === "end" ? 0 : end;
   };
-  // A dx on a run with no x waits for the run's first rendered glyph.
+  // A dx on a run with no x waits for the run's first visible glyph. `drawn`
+  // counts those glyphs, so a run that drew none can give its dx back.
   let pending = 0;
+  let drawn = 0;
   const attrs = node.attribs ?? {};
   const lines: Line[] = [
     {
@@ -174,10 +176,15 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     if (child.type === ElementType.Text) {
       for (const char of child.data ?? "") {
         const glyph: Glyph = { char, size: inherited.size, weight: inherited.weight };
+        if (/\s/.test(char)) {
+          lines.at(-1)?.glyphs.push(glyph);
+          continue;
+        }
         if (pending !== 0) {
           glyph.shift = pending;
           pending = 0;
         }
+        drawn++;
         lines.at(-1)?.glyphs.push(glyph);
       }
       return;
@@ -186,10 +193,12 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     const own = styleOf(child, inherited);
     const last = lines.at(-1);
     const rows = child.attribs?.y !== undefined || child.attribs?.dy !== undefined;
-    // A dx moves where this run's first glyph lands, so each case below carries it.
+    // A dx moves where this run's first visible glyph lands. A run that draws
+    // nothing moves nothing, so the row and x cases below only take it when it does.
     const offset = number(child.attribs?.dx);
-    // A run's unspent dx ends with the run, so an empty run moves nothing after it.
-    const carried = pending;
+    const placed = drawnIn(child) ? offset : 0;
+    const priorPending = pending;
+    const drawnBefore = drawn;
     if (
       child.attribs?.x === undefined &&
       rows &&
@@ -198,7 +207,7 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     ) {
       // The first run names its own row and keeps the text's x: no earlier
       // words sit in the old row, so the line itself moves.
-      last.x += offset;
+      last.x += placed;
       last.y =
         (child.attribs?.y !== undefined ? number(child.attribs.y) + at.dy : last.y) +
         number(child.attribs?.dy);
@@ -209,13 +218,13 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
       const head = child.attribs?.y === undefined ? (last.head ?? last) : undefined;
       lines.push({
         head,
-        x: last.x + endOf(last) + offset,
+        x: last.x + endOf(last) + placed,
         y:
           (child.attribs?.y !== undefined ? number(child.attribs.y) + at.dy : last.y) +
           number(child.attribs?.dy),
         anchor: own.anchor,
         glyphs: [],
-        gap: head ? offset : undefined,
+        gap: head ? placed : undefined,
       });
     } else if (child.attribs?.x === undefined && child.attribs?.dx !== undefined) {
       // A dx alone moves the words after it along the same line.
@@ -224,14 +233,15 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     if (child.attribs?.x !== undefined) {
       const y = child.attribs.y !== undefined ? number(child.attribs.y) + at.dy : (last?.y ?? 0);
       lines.push({
-        x: number(child.attribs.x) + number(child.attribs.dx) + at.dx,
+        x: number(child.attribs.x) + placed + at.dx,
         y: y + number(child.attribs.dy),
         anchor: own.anchor,
         glyphs: [],
       });
     }
     for (const grandchild of child.children ?? []) add(grandchild, own);
-    pending = carried;
+    // A run that drew nothing gives back its own dx, so it moves no later sibling.
+    if (drawn === drawnBefore) pending = priorPending;
   };
   for (const child of node.children ?? []) add(child, style);
   // Each row's text and extent are measured once.
