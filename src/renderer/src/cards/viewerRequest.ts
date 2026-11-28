@@ -13,3 +13,20 @@ export function claimViewer(): number {
 export function isLatestViewer(ticket: number): boolean {
   return ticket === latest;
 }
+
+/**
+ * Claims the viewer at the press, then opens it with what `prepare` gives. A
+ * request that has to wait (typefaces to load) opens only while it is still the
+ * latest; one that needs no waiting opens at once.
+ */
+export function requestViewer<T>(prepare: () => T | Promise<T>, open: (prepared: T) => void): void {
+  const ticket = claimViewer();
+  const prepared = prepare();
+  if (!(prepared instanceof Promise)) {
+    open(prepared);
+    return;
+  }
+  void prepared.then((value) => {
+    if (isLatestViewer(ticket)) open(value);
+  });
+}

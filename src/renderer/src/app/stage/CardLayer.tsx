@@ -55,7 +55,7 @@ import {
 } from "../../cards/stageSlots";
 import { cardWidth, THREAD_CARD_MAX, THREAD_STAGE_MARGIN } from "../../cards/threadGeometry";
 import { useSeenReport } from "../../cards/useSeenReport";
-import { claimViewer, isLatestViewer } from "../../cards/viewerRequest";
+import { claimViewer, requestViewer } from "../../cards/viewerRequest";
 import { CardStack } from "../../design";
 import { type CardFind, CardFindContext } from "../../design/cards/CardFind";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
@@ -928,21 +928,19 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const title = shownTitle(recordTitle);
     if (!card || !cardId) return;
     // Claimed at the press, so a sent picture still loading cannot open over it.
-    const ticket = claimViewer();
-    if (!set.pictures.some((picture) => isDrawingSource(picture.src))) {
-      setViewer({ cardId, title: title ?? "", ...set, noteCardId, opener });
-      return;
-    }
-    // A diagram takes the card's typefaces inside it before it opens (INF-3107).
-    void Promise.all(
-      set.pictures.map(async (picture) => ({
-        ...picture,
-        src: await withDrawingFaces(picture.src, cardFace),
-      })),
-    ).then((pictures) => {
-      if (isLatestViewer(ticket))
-        setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener });
-    });
+    requestViewer(
+      () =>
+        set.pictures.some((picture) => isDrawingSource(picture.src))
+          ? // A diagram takes the card's typefaces inside it before it opens (INF-3107).
+            Promise.all(
+              set.pictures.map(async (picture) => ({
+                ...picture,
+                src: await withDrawingFaces(picture.src, cardFace),
+              })),
+            )
+          : set.pictures,
+      (pictures) => setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener }),
+    );
   };
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),
   // and the page number slides the same way, going round included (INF-4541).

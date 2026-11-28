@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { PictureViewer, type ViewerPicture } from "../design/cards/PictureViewer";
 import { pictureMenu } from "./pictureMenu";
+import { useStageFocusable } from "./SurfaceReveal";
 import { claimViewer, isLatestViewer } from "./viewerRequest";
 import "./sentPictures.css";
 
@@ -51,40 +52,53 @@ const queue: Job[] = [];
  * supersedes it. Derived from the press itself, so a retried read keeps it.
  */
 let pressedRead: string | null = null;
-let pressedRow: HTMLElement | null = null;
+let pressedTicket = 0;
+let pressedOwner: object | null = null;
+let pressedAlive: (() => boolean) | null = null;
 
-/** Lets go of the pressed row, so a detached row never keeps its pictures alive. */
-function releasePress(row?: HTMLElement | null): void {
-  if (row && pressedRow !== row) return;
+/** Lets go of the press (and the row its closure holds), so a detached row never keeps its pictures alive. */
+function releasePress(owner?: object): void {
+  if (owner && pressedOwner !== owner) return;
   pressedRead = null;
-  pressedRow = null;
+  pressedOwner = null;
+  pressedAlive = null;
 }
 
 /**
- * Whether a viewer may open from this row now: the row is still drawn, its
- * card is the one on the stage (a card leaving or parked is not), and no other
- * viewer is open. The viewer is a window-wide dialog, so a read that lands
- * after the reader moved on must not open one over what they chose since.
+ * The read to serve first: the press that is still the latest viewer request
+ * and whose row is still on the stage. The same ticket decides opening, so a
+ * press a card part superseded stops delaying other copies at once.
  */
-function surfaceActive(row: HTMLElement | null): boolean {
-  if (!row?.isConnected) return false;
-  const entry = row.closest<HTMLElement>("[data-stage-entry]");
-  if (entry && (entry.dataset.stageEntry !== "shown" || entry.inert)) return false;
-  return document.querySelector("[data-picture-viewer]") === null;
+function pressedNow(): string | null {
+  if (pressedAlive && isLatestViewer(pressedTicket) && pressedAlive()) return pressedRead;
+  releasePress();
+  return null;
 }
 
-function press(from: SentPicturesFrom, n: number | null, row: HTMLElement | null): number {
+/** A viewer is a window-wide dialog: a late read never opens one over another, closing or not. */
+const noViewerOpen = () => document.querySelector("[data-picture-viewer]") === null;
+
+function press(
+  from: SentPicturesFrom,
+  n: number | null,
+  owner: object,
+  alive: () => boolean,
+): number {
+  const ticket = claimViewer();
   if (n === null) releasePress();
   else {
     pressedRead = key(from, n);
-    pressedRow = row;
+    pressedTicket = ticket;
+    pressedOwner = owner;
+    pressedAlive = alive;
   }
-  return claimViewer();
+  return ticket;
 }
 
 function pump(): void {
   while (running < MAX_READS && queue.length > 0) {
-    const at = queue.findIndex((job) => job.id === pressedRead && surfaceActive(pressedRow));
+    const pressed = pressedNow();
+    const at = queue.findIndex((job) => job.id === pressed);
     const [job] = queue.splice(Math.max(at, 0), 1);
     running++;
     job?.start();
@@ -240,6 +254,15 @@ export function SentPictures({
   const [open, setOpen] = useState<number | null>(null);
   const copies = useCopies(from, pictures, near || focused || open !== null);
   const opener = useRef<HTMLElement | null>(null);
+  // The viewer stays one mounted owner through its close; a press on a copy
+  // meanwhile waits here and opens a fresh viewer once the old one is gone.
+  const after = useRef<{ n: number; opener: HTMLElement | null } | null>(null);
+  const [run, setRun] = useState(0);
+  // The stage's own lifecycle: the entry is shown and ready, or this row's visit is over.
+  const active = useStageFocusable();
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const alive = useCallback(() => Boolean(row.current?.isConnected && activeRef.current), []);
   const { keys: saveKeys, "aria-keyshortcuts": saveShortcuts } =
     useCommandKeys("viewer.save-picture");
   const menu = useMemo(
@@ -251,8 +274,8 @@ export function SentPictures({
       const copy = copies.find((c) => c.picture.n === wanted.n);
       if (copy && copy.src !== undefined) {
         setWanted(null);
-        releasePress(row.current);
-        if (copy.src !== null && isLatestViewer(wanted.token) && surfaceActive(row.current))
+        releasePress(row);
+        if (copy.src !== null && isLatestViewer(wanted.token) && alive() && noViewerOpen())
           setOpen(wanted.n);
       }
     }
@@ -264,27 +287,18 @@ export function SentPictures({
       const next = row.current?.querySelector<HTMLElement>("button");
       (next ?? row.current)?.focus();
     }
-  }, [copies, wanted]);
-  // The card leaving the stage ends this row's visit: a press still loading is
-  // dropped and an open viewer closes with it, even when the stage later brings
-  // the same drawing back (the design rule for every viewer).
+  }, [copies, wanted, alive]);
+  // The card leaving the stage ends this row's visit, even when the stage
+  // later brings the same drawing back: a press still loading is dropped and an
+  // open viewer closes with it (the design rule for every viewer).
   useEffect(() => {
-    const element = row.current;
-    const entry = element?.closest<HTMLElement>("[data-stage-entry]");
-    if (!element || !entry || typeof MutationObserver === "undefined") return;
-    const watch = new MutationObserver(() => {
-      if (entry.dataset.stageEntry === "shown" && !entry.inert) return;
-      claimViewer();
-      releasePress(element);
-      setWanted(null);
-      setOpen(null);
-    });
-    watch.observe(entry, { attributes: true, attributeFilter: ["data-stage-entry", "inert"] });
-    return () => {
-      watch.disconnect();
-      releasePress(element);
-    };
-  }, []);
+    if (active) return;
+    releasePress(row);
+    after.current = null;
+    setWanted(null);
+    setOpen(null);
+  }, [active]);
+  useEffect(() => () => releasePress(row), []);
   const kept = copies.filter(
     (copy): copy is Copy & { src: string } => typeof copy.src === "string",
   );
@@ -296,6 +310,15 @@ export function SentPictures({
     height: 0,
   }));
   const close = useCallback(() => {
+    const next = after.current;
+    after.current = null;
+    if (next) {
+      // The new press owns focus's return, not the opener of the viewer that just closed.
+      opener.current = next.opener;
+      setRun((at) => at + 1);
+      setOpen(next.n);
+      return;
+    }
     setOpen(null);
     opener.current?.focus();
   }, []);
@@ -334,7 +357,7 @@ export function SentPictures({
               onClick={(event) => {
                 opener.current = event.currentTarget;
                 setFocused(true);
-                setWanted({ n: copy.picture.n, token: press(from, copy.picture.n, row.current) });
+                setWanted({ n: copy.picture.n, token: press(from, copy.picture.n, row, alive) });
               }}
             />
           );
@@ -359,9 +382,10 @@ export function SentPictures({
             onClick={(event) => {
               opener.current = event.currentTarget;
               // This press is the latest: a loading copy pressed before it must not reopen later.
-              press(from, null, row.current);
+              press(from, null, row, alive);
               setWanted(null);
-              setOpen(copy.picture.n);
+              if (open !== null) after.current = { n: copy.picture.n, opener: event.currentTarget };
+              else setOpen(copy.picture.n);
             }}
           >
             <img src={src} alt="" />
@@ -370,6 +394,7 @@ export function SentPictures({
       })}
       {open !== null && viewable.length > 0 && (
         <PictureViewer
+          key={run}
           title={title ?? m.uiPictureViewerSent()}
           label={title === undefined ? m.uiPictureViewerSent() : undefined}
           pictures={viewable}

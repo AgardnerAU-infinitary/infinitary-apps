@@ -3,7 +3,12 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { SentPictures } from "../../src/renderer/src/cards/SentPictures";
-import { claimViewer, isLatestViewer } from "../../src/renderer/src/cards/viewerRequest";
+import { StageEntry } from "../../src/renderer/src/cards/SurfaceReveal";
+import {
+  claimViewer,
+  isLatestViewer,
+  requestViewer,
+} from "../../src/renderer/src/cards/viewerRequest";
 import { fakeBridge } from "./bridge";
 
 /**
@@ -308,34 +313,37 @@ function mountRows(lines: number, pictures: number) {
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
   const mount = document.createElement("div");
   document.body.append(mount);
-  const roots = Array.from({ length: lines }, (_, line) => {
-    const row = document.createElement("div");
-    mount.append(row);
-    const root = createRoot(row);
+  const root = createRoot(mount);
+  const render = (role: "shown" | "outgoing") =>
     root.render(
-      <SentPictures
-        from={{ cardId: `b${batch}-line-${line}`, line: line + 1 }}
-        title="Rows"
-        pictures={Array.from({ length: pictures }, (_, at) => ({
-          n: at + 1,
-          name: `p${line}-${at + 1}.png`,
-          mimeType: "image/png" as const,
-          bytes: 3,
-        }))}
-      />,
+      <StageEntry entryId="entry" role={role} enabled={false} initial={false}>
+        {Array.from({ length: lines }, (_, line) => (
+          <SentPictures
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed rows, never reordered
+            key={line}
+            from={{ cardId: `b${batch}-line-${line}`, line: line + 1 }}
+            title="Rows"
+            pictures={Array.from({ length: pictures }, (_, at) => ({
+              n: at + 1,
+              name: `p${line}-${at + 1}.png`,
+              mimeType: "image/png" as const,
+              bytes: 3,
+            }))}
+          />
+        ))}
+      </StageEntry>,
     );
-    return root;
-  });
+  render("shown");
   const answer = (id: string, picture: SentPictureBytes | null) => open.get(id)?.resolve(picture);
   const fail = (id: string) => open.get(id)?.reject(new Error("the link dropped"));
   const done = () => {
     for (const ask of open.values()) ask.resolve(null);
-    for (const root of roots) root.unmount();
+    root.unmount();
     mount.remove();
     vi.unstubAllGlobals();
     nearRow = false;
   };
-  return { mount, asked, answer, fail, done };
+  return { mount, asked, answer, fail, done, render };
 }
 
 test("full-size reads are limited across rows, not within each", async () => {
@@ -412,13 +420,12 @@ test("the last copy found missing hands focus to a ringed row that Tab leaves", 
 });
 
 test("a press still loading is dropped, with its read priority, once its card has left the stage", async () => {
-  const { mount, asked, answer, done } = mountRows(5, 1);
-  mount.dataset.stageEntry = "shown";
+  const { mount, asked, answer, done, render } = mountRows(5, 1);
   try {
     await expect.poll(() => asked.length).toBe(2);
     mount.querySelectorAll<HTMLElement>("[data-sent-pending]")[3]?.click();
     // The card leaves: the stage marks its entry as outgoing, and it keeps drawing for a moment.
-    mount.dataset.stageEntry = "outgoing";
+    render("outgoing");
     answer("line-0:1", bytes());
     await expect.poll(() => asked.at(-1)).toBe("line-2:1");
     answer("line-1:1", bytes());
@@ -455,22 +462,105 @@ test("a press still loading does not open over a viewer request a card part clai
 });
 
 test("a card that leaves the stage and comes back before the read lands does not reopen the press, and one that leaves while open closes its viewer", async () => {
-  const { mount, asked, answer, done } = mountRows(1, 1);
-  mount.dataset.stageEntry = "shown";
+  const { mount, asked, answer, done, render } = mountRows(1, 1);
   try {
     await expect.poll(() => asked.length).toBe(1);
     (mount.querySelector("[data-sent-pending]") as HTMLElement).click();
-    mount.dataset.stageEntry = "outgoing";
+    render("outgoing");
     await new Promise((resolve) => setTimeout(resolve, 50));
-    mount.dataset.stageEntry = "shown";
+    render("shown");
     answer("line-0:1", bytes());
     await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(document.querySelector("[data-picture-viewer]")).toBeNull();
     (mount.querySelector('[data-sent-picture="1"]') as HTMLElement).click();
     await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
-    mount.dataset.stageEntry = "outgoing";
+    render("outgoing");
     await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+  } finally {
+    done();
+  }
+});
+
+test("a press during the close fade opens the picture pressed in one new viewer, and Escape returns focus to it", async () => {
+  document.documentElement.style.setProperty("--dur-med", "600ms");
+  document.documentElement.style.setProperty("--ease-drift", "ease");
+  // The window the test runs in asks for reduced motion, which closes at once; this test needs the fade.
+  const media = window.matchMedia.bind(window);
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
+    query.includes("reduced-motion")
+      ? ({ ...media(query), matches: false } as MediaQueryList)
+      : media(query),
+  );
+  const { mount, asked, answer, done } = mountRows(1, 2);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    answer("line-0:1", bytes());
+    answer("line-0:2", bytes());
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(2);
+    (mount.querySelector('[data-sent-picture="1"]') as HTMLElement).click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    // The old dialog is fading out and lets clicks through to the copies under it.
+    await expect
+      .poll(
+        () =>
+          getComputedStyle(document.querySelector("[data-picture-viewer]") as Element)
+            .pointerEvents,
+      )
+      .toBe("none");
+    (mount.querySelector('[data-sent-picture="2"]') as HTMLElement).click();
+    await expect
+      .poll(() => document.querySelector("[data-picture-viewer]")?.textContent ?? "", {
+        timeout: 3_000,
+      })
+      .toContain("p0-2.png");
+    expect(document.querySelectorAll("[data-picture-viewer]").length).toBe(1);
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .poll(() => document.querySelector("[data-picture-viewer]"), { timeout: 3_000 })
+      .toBeNull();
+    expect((document.activeElement as HTMLElement).dataset.sentPicture).toBe("2");
+  } finally {
+    document.documentElement.style.removeProperty("--dur-med");
+    document.documentElement.style.removeProperty("--ease-drift");
+    vi.restoreAllMocks();
+    done();
+  }
+});
+
+test("a press a card part superseded stops going first in the read queue", async () => {
+  const { mount, asked, answer, done } = mountRows(5, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    mount.querySelectorAll<HTMLElement>("[data-sent-pending]")[3]?.click();
+    claimViewer();
+    answer("line-0:1", bytes());
+    await expect.poll(() => asked.at(-1)).toBe("line-2:1");
+  } finally {
+    done();
+  }
+});
+
+test("a card-body request that waits opens only while it is the latest, in either press order", async () => {
+  const { mount, asked, answer, done } = mountRows(1, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(1);
+    answer("line-0:1", bytes());
+    await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
+    // The diagram is pressed first and waits for its typefaces; the sent picture pressed next wins.
+    const diagram = vi.fn();
+    let faces: (value: string[]) => void = () => {};
+    requestViewer(() => new Promise<string[]>((resolve) => (faces = resolve)), diagram);
+    (mount.querySelector('[data-sent-picture="1"]') as HTMLElement).click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    faces(["drawn"]);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(diagram).not.toHaveBeenCalled();
+    // Pressed the other way round, the waiting diagram is the latest and opens.
+    const later = vi.fn();
+    requestViewer(() => Promise.resolve(["drawn"]), later);
+    await expect.poll(() => later.mock.calls.length).toBe(1);
   } finally {
     done();
   }
