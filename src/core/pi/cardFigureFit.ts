@@ -61,7 +61,8 @@ type Spill = {
 };
 
 function number(value: string | undefined, fallback = 0): number {
-  const first = value?.trim().split(/[\s,]+/)[0];
+  // An explicit SVG pixel length ("10px") is the same number as its bare value.
+  const first = value?.trim().split(/[\s,]+/)[0]?.replace(/px$/i, "");
   const parsed = first === undefined || first === "" ? Number.NaN : Number(first);
   return Number.isFinite(parsed) ? parsed : fallback;
 }
@@ -199,7 +200,10 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     if (child.type !== ElementType.Tag || child.name?.toLowerCase() !== "tspan") return;
     const own = styleOf(child, inherited);
     const last = lines.at(-1);
-    const rows = child.attribs?.y !== undefined || child.attribs?.dy !== undefined;
+    // A dy of zero moves no row, so the run stays on its line.
+    const rows =
+      child.attribs?.y !== undefined ||
+      (child.attribs?.dy !== undefined && number(child.attribs.dy) !== 0);
     // A run that draws no text moves nothing: it leaves the row, baseline, anchor
     // and x where they were, so the rows and x cases below only take it when it draws.
     const drawsText = drawnIn(child);
@@ -390,9 +394,14 @@ function spillsOf(svg: Node): Spill[] {
     const left = label.x - shift + label.lo;
     const right = label.x - shift + label.hi;
     const rightRoom = edge.right - right;
-    // A start-anchored run begins at its anchor, so only a run a negative dx moves left of it can cross.
+    // A start-anchored run that no negative dx moves left of its anchor can only cross the drawing's
+    // left edge, not the box it starts in, which a left-aligned label sits close to by design.
     const leftRoom =
-      label.anchor === "start" && label.lo >= 0 ? Number.POSITIVE_INFINITY : left - edge.left;
+      label.anchor === "start" && label.lo >= 0
+        ? left < drawing.left
+          ? left - drawing.left
+          : Number.POSITIVE_INFINITY
+        : left - edge.left;
     if (Math.min(rightRoom, leftRoom) < LABEL_EDGE_ROOM) {
       const side = rightRoom <= leftRoom ? "right" : "left";
       spills.push({
