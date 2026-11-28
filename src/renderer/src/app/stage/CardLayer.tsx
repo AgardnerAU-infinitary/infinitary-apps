@@ -764,14 +764,19 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     },
     [cardId],
   );
-  // The frame's document is part of the visit: a docked card folded away, or replaced in the same
-  // frame, ends it without the stage entry changing.
+  // A card's body changing under the same id (a revision, even one that comes back to the text it had
+  // before the press) ends the visit too, and a frame taken out of the page does.
+  const body = card?.body;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the body is the document's identity, not a value read here
+  useLayoutEffect(
+    () => () => {
+      visit.current++;
+    },
+    [body],
+  );
   const inThisVisit = (opener: HTMLIFrameElement | null) => {
     const seen = visit.current;
-    const seenDocument = opener?.srcdoc;
-    return () =>
-      visit.current === seen &&
-      (opener === null || (opener.isConnected && opener.srcdoc === seenDocument));
+    return () => visit.current === seen && (opener === null || opener.isConnected);
   };
   const viewing = viewer !== null && viewer.cardId === cardId ? viewer : null;
   useEffect(() => {
@@ -934,9 +939,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   const openPart = (open: ExpandRequest, opener: HTMLIFrameElement | null) => {
     if (!card || !cardId) return;
-    scheduled.current = requestViewer(
+    requestViewer(
       () => open,
-      (part) => setExpanded({ cardId, title: shownTitle() ?? "", ...part, opener }),
+      (part, ticket) => {
+        scheduled.current = ticket;
+        setExpanded({ cardId, title: shownTitle() ?? "", ...part, opener });
+      },
       inThisVisit(opener),
     );
   };
@@ -958,7 +966,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const title = shownTitle(recordTitle);
     if (!card || !cardId) return;
     // Claimed at the press, so a sent picture still loading cannot open over it.
-    scheduled.current = requestViewer(
+    requestViewer(
       () =>
         set.pictures.some((picture) => isDrawingSource(picture.src))
           ? // A diagram takes the card's typefaces inside it before it opens (INF-3107).
@@ -969,7 +977,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               })),
             )
           : set.pictures,
-      (pictures) => setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener }),
+      (pictures, ticket) => {
+        scheduled.current = ticket;
+        setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener });
+      },
       inThisVisit(opener),
     );
   };

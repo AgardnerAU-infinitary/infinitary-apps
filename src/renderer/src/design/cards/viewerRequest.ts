@@ -85,19 +85,20 @@ export function openWhenFree(ticket: number, open: Open, valid: () => boolean = 
 
 /**
  * Claims the viewer at the press, then opens it with what `prepare` gives once it is the latest and the
- * viewer is free. Answers the ticket, for `cancelViewer`.
+ * viewer is free. `open` gets the ticket that scheduled it, for `cancelViewer`; the ticket answered here
+ * is the claim, which a request still waiting may lose to a newer one.
  */
 export function requestViewer<T>(
   prepare: () => T | Promise<T>,
-  open: (prepared: T) => boolean | undefined | void,
+  open: (prepared: T, ticket: number) => boolean | undefined | void,
   valid?: () => boolean,
 ): number {
   const ticket = claimViewer();
   const prepared = prepare();
   if (!(prepared instanceof Promise)) {
-    openWhenFree(ticket, () => open(prepared), valid);
+    openWhenFree(ticket, () => open(prepared, ticket), valid);
     return ticket;
   }
-  void prepared.then((value) => openWhenFree(ticket, () => open(value), valid));
+  void prepared.then((value) => openWhenFree(ticket, () => open(value, ticket), valid));
   return ticket;
 }

@@ -766,3 +766,25 @@ test("a viewer's hand-on waits out a remount in the same commit and a scheduled 
   expect(second).toHaveBeenCalledTimes(1);
   cancelViewer(secondTicket);
 });
+
+test("a request hands the ticket that scheduled it to its opener, so a source leaving after that frees the slot for the next", async () => {
+  let scheduledBy = 0;
+  let sourceHere = true;
+  const claimedFirst = requestViewer(
+    () => "first",
+    (_, ticket) => {
+      scheduledBy = ticket;
+    },
+    () => sourceHere,
+  );
+  expect(scheduledBy).toBe(claimedFirst);
+  // A newer request claims after the first was handed on, and waits for the slot.
+  const next = vi.fn(() => true);
+  const claimedNext = requestViewer(() => "next", next);
+  expect(claimedNext).not.toBe(scheduledBy);
+  sourceHere = false;
+  expect(next).not.toHaveBeenCalled();
+  cancelViewer(scheduledBy);
+  expect(next).toHaveBeenCalledTimes(1);
+  cancelViewer(claimedNext);
+});

@@ -91,6 +91,7 @@ export async function mountWindow(holdSentBytes = false) {
   return {
     release,
     frame,
+    bridge,
     /** Focuses the diagram in the card's body and presses Enter, the way the keyboard opens it. */
     async pressDiagram() {
       frame.focus();
