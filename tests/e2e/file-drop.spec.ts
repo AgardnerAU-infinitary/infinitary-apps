@@ -266,8 +266,10 @@ test("a picture sent with a button press shows in Everything and opens in the vi
 
   // The line above the message box shows the press; any press there opens Everything.
   await page.locator("[data-last-turn-words]", { hasText: FM_THREAD_DEFAULT_LABEL }).click();
-  const copy = conversation(page).locator("[data-sent-picture]").last();
-  await expect(copy).toBeVisible({ timeout: 30_000 });
+  // Everything is oldest first: the journey above left one copy, and the press adds the last.
+  const copies = conversation(page).locator("[data-sent-picture]");
+  await expect(copies).toHaveCount(2, { timeout: 30_000 });
+  const copy = copies.last();
   await pressKey(copy, "Enter");
   const viewer = page.locator("[data-picture-viewer]");
   await expect(viewer).toBeVisible();
