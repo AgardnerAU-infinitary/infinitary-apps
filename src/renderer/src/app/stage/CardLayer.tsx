@@ -63,7 +63,7 @@ import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
-import { requestViewer } from "../../design/cards/viewerRequest";
+import { hasWaitingViewer, requestViewer } from "../../design/cards/viewerRequest";
 import { focusWithRing } from "../../design/focus";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
@@ -750,6 +750,20 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     useShellStore.setState({ cardFocusTarget: null });
   }, [cardFocusTarget, cardFocusRequest, stage.revealed, cardId]);
 
+  // One number per visit to a card: leaving it (or the layer) ends the visit, so a request still
+  // waiting for typefaces or a closing viewer never opens after the card has gone, even if it returns.
+  const visit = useRef(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: cardId is the visit's identity, not a value read here
+  useEffect(
+    () => () => {
+      visit.current++;
+    },
+    [cardId],
+  );
+  const inThisVisit = () => {
+    const seen = visit.current;
+    return () => visit.current === seen;
+  };
   const viewing = viewer !== null && viewer.cardId === cardId ? viewer : null;
   useEffect(() => {
     if (viewer && viewer.cardId !== cardId) setViewer(null);
@@ -905,11 +919,16 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       : pastRead?.state === "ready"
         ? pastRead.card.title
         : card?.title;
+  // A request waiting for this viewer to go owns focus's return, not the frame that opened it.
+  const giveFocusUnlessHandedOn = (opener: HTMLIFrameElement | null) => {
+    if (!hasWaitingViewer()) giveFocusBack(opener);
+  };
   const openPart = (open: ExpandRequest, opener: HTMLIFrameElement | null) => {
     if (!card || !cardId) return;
     requestViewer(
       () => open,
       (part) => setExpanded({ cardId, title: shownTitle() ?? "", ...part, opener }),
+      inThisVisit(),
     );
   };
   const openPictures = (
@@ -942,6 +961,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             )
           : set.pictures,
       (pictures) => setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener }),
+      inThisVisit(),
     );
   };
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),
@@ -1229,7 +1249,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           log={viewing.log}
           onClose={() => {
             setViewer(null);
-            giveFocusBack(viewing.opener);
+            giveFocusUnlessHandedOn(viewing.opener);
           }}
         />
       )}
@@ -1244,7 +1264,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             setExpanded(null);
             // The part in the card goes where the copy was, and focus back to it.
             expanding.handBack(state);
-            giveFocusBack(expanding.opener);
+            giveFocusUnlessHandedOn(expanding.opener);
           }}
         />
       )}
@@ -1262,7 +1282,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           onSounding={setDemoSounding}
           onClose={() => {
             setViewer(null);
-            giveFocusBack(viewing.opener);
+            giveFocusUnlessHandedOn(viewing.opener);
           }}
         />
       )}

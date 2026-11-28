@@ -1,4 +1,5 @@
 import type { SentPictureBytes } from "@shared/sentPictures";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -34,15 +35,17 @@ test("a copy that loads after another was opened joins the viewer and leaves it 
   const mount = document.createElement("div");
   document.body.append(mount);
   const root = createRoot(mount);
-  root.render(
-    <SentPictures
-      from={{ cardId: "card-viewer-race", line: 7 }}
-      title="Which one?"
-      pictures={[
-        { n: 1, name: "first.png", mimeType: "image/png", bytes: 3 },
-        { n: 2, name: "second.png", mimeType: "image/png", bytes: 3 },
-      ]}
-    />,
+  flushSync(() =>
+    root.render(
+      <SentPictures
+        from={{ cardId: "card-viewer-race", line: 7 }}
+        title="Which one?"
+        pictures={[
+          { n: 1, name: "first.png", mimeType: "image/png", bytes: 3 },
+          { n: 2, name: "second.png", mimeType: "image/png", bytes: 3 },
+        ]}
+      />,
+    ),
   );
   try {
     await expect.poll(() => waiting.size).toBe(2);
@@ -83,6 +86,9 @@ test("a copy that loads after another was opened joins the viewer and leaves it 
  * the keyboard's doing.
  */
 let nearRow = false;
+
+/** Each row has its own card id: a read the last test left in flight is shared by id, so it would answer this test's row. */
+let rowMounts = 0;
 
 function mountRow(
   pictures: number,
@@ -125,17 +131,19 @@ function mountRow(
   mount.append(row, after);
   document.body.append(mount);
   const root = createRoot(row);
-  root.render(
-    <SentPictures
-      from={{ cardId: "card-keys", line: 3 }}
-      title="Keys"
-      pictures={["one", "two", "three"].slice(0, pictures).map((name, at) => ({
-        n: at + 1,
-        name: `${name}.png`,
-        mimeType: "image/png",
-        bytes: 3,
-      }))}
-    />,
+  flushSync(() =>
+    root.render(
+      <SentPictures
+        from={{ cardId: `card-keys-${++rowMounts}`, line: 3 }}
+        title="Keys"
+        pictures={["one", "two", "three"].slice(0, pictures).map((name, at) => ({
+          n: at + 1,
+          name: `${name}.png`,
+          mimeType: "image/png",
+          bytes: 3,
+        }))}
+      />,
+    ),
   );
   mount.querySelector<HTMLElement>("#before")?.focus();
   const done = () => {
@@ -315,23 +323,25 @@ function mountRows(lines: number, pictures: number) {
   document.body.append(mount);
   const root = createRoot(mount);
   const render = (role: "shown" | "outgoing") =>
-    root.render(
-      <StageEntry entryId="entry" role={role} enabled={false} initial={false}>
-        {Array.from({ length: lines }, (_, line) => (
-          <SentPictures
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed rows, never reordered
-            key={line}
-            from={{ cardId: `b${batch}-line-${line}`, line: line + 1 }}
-            title="Rows"
-            pictures={Array.from({ length: pictures }, (_, at) => ({
-              n: at + 1,
-              name: `p${line}-${at + 1}.png`,
-              mimeType: "image/png" as const,
-              bytes: 3,
-            }))}
-          />
-        ))}
-      </StageEntry>,
+    flushSync(() =>
+      root.render(
+        <StageEntry entryId="entry" role={role} enabled={false} initial={false}>
+          {Array.from({ length: lines }, (_, line) => (
+            <SentPictures
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed rows, never reordered
+              key={line}
+              from={{ cardId: `b${batch}-line-${line}`, line: line + 1 }}
+              title="Rows"
+              pictures={Array.from({ length: pictures }, (_, at) => ({
+                n: at + 1,
+                name: `p${line}-${at + 1}.png`,
+                mimeType: "image/png" as const,
+                bytes: 3,
+              }))}
+            />
+          ))}
+        </StageEntry>,
+      ),
     );
   render("shown");
   const answer = (id: string, picture: SentPictureBytes | null) => open.get(id)?.resolve(picture);
@@ -624,6 +634,59 @@ test("during one viewer's close fade, a press in another row and a loading press
     expect(document.querySelectorAll("[data-picture-viewer]").length).toBe(1);
   } finally {
     unfade();
+    done();
+  }
+});
+
+test("two copies pressed in the same instant open one viewer, the latest after the first goes", async () => {
+  const { mount, asked, answer, done } = mountRows(2, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    answer("line-0:1", bytes());
+    answer("line-1:1", bytes());
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(2);
+    const copies = mount.querySelectorAll<HTMLElement>('[data-sent-picture="1"]');
+    // Both presses land before React has mounted the first dialog.
+    copies[0]?.click();
+    copies[1]?.click();
+    await expect.poll(() => document.querySelectorAll("[data-picture-viewer]").length).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(document.querySelectorAll("[data-picture-viewer]").length).toBe(1);
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .poll(() => document.querySelector("[data-picture-viewer]")?.textContent ?? "")
+      .toContain("p1-1.png");
+    expect(document.querySelectorAll("[data-picture-viewer]").length).toBe(1);
+  } finally {
+    done();
+  }
+});
+
+test("Escape returns focus to the copy that opened the viewer, not a loading copy pressed meanwhile or a request whose card left", async () => {
+  const { mount, asked, answer, done } = mountRows(3, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    answer("line-0:1", bytes());
+    answer("line-1:1", bytes());
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(2);
+    const opener = mount.querySelector('[data-sent-picture="1"]') as HTMLElement;
+    opener.click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    mount.querySelector<HTMLElement>("[data-sent-pending]")?.click();
+    // A request whose source has left by the time the viewer closes owns nothing.
+    let sourceHere = true;
+    const gone = vi.fn();
+    requestViewer(
+      () => "x",
+      gone,
+      () => sourceHere,
+    );
+    sourceHere = false;
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+    expect(gone).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(opener);
+  } finally {
     done();
   }
 });

@@ -249,7 +249,9 @@ export function SentPictures({
   // its row was near; focus leaving the row lets the bytes go again.
   const [focused, setFocused] = useState(false);
   // A press on a copy still loading: it opens when its bytes arrive.
-  const [wanted, setWanted] = useState<{ n: number; token: number } | null>(null);
+  const [wanted, setWanted] = useState<{ n: number; token: number; button: HTMLElement } | null>(
+    null,
+  );
   const lastFocus = useRef<number | null>(null);
   // The picture the viewer was pressed on, by its number; the viewer itself
   // follows the picture it rests on as copies join it.
@@ -274,9 +276,14 @@ export function SentPictures({
         setWanted(null);
         releasePress(row);
         if (copy.src !== null)
-          openWhenFree(wanted.token, () => {
-            if (alive()) setOpen(wanted.n);
-          });
+          openWhenFree(
+            wanted.token,
+            () => {
+              opener.current = wanted.button;
+              setOpen(wanted.n);
+            },
+            alive,
+          );
       }
     }
     // A focused button whose copy proved missing is gone: keep focus in the row.
@@ -347,9 +354,12 @@ export function SentPictures({
               aria-label={m.cardThreadOpenPicture({ name: copy.picture.name })}
               aria-busy="true"
               onClick={(event) => {
-                opener.current = event.currentTarget;
                 setFocused(true);
-                setWanted({ n: copy.picture.n, token: press(from, copy.picture.n, row, alive) });
+                setWanted({
+                  n: copy.picture.n,
+                  token: press(from, copy.picture.n, row, alive),
+                  button: event.currentTarget,
+                });
               }}
             />
           );
@@ -376,11 +386,14 @@ export function SentPictures({
               // This press is the latest: a loading copy pressed before it must not reopen later.
               const ticket = press(from, null, row, alive);
               setWanted(null);
-              openWhenFree(ticket, () => {
-                if (!alive()) return;
-                opener.current = button;
-                setOpen(copy.picture.n);
-              });
+              openWhenFree(
+                ticket,
+                () => {
+                  opener.current = button;
+                  setOpen(copy.picture.n);
+                },
+                alive,
+              );
             }}
           >
             <img src={src} alt="" />

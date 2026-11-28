@@ -1,0 +1,73 @@
+import { expect, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { fakeBridge } from "./bridge";
+import { seededHome, subscribed } from "./freshHome";
+import { answerStack, bodyDrawn, inCardBody, SHOWN_ENTRY } from "./stack";
+import { openWindow } from "./window";
+
+/**
+ * The real window with a card whose body holds a diagram and whose thread
+ * holds a sent picture (INA-18 part 1): a diagram press waits for the card's
+ * typefaces, which the window reads once, so each scenario owns its window.
+ */
+export const TITLE = "Which login screen do you mean?";
+
+export const shown = (selector: string) =>
+  document.querySelector<HTMLElement>(`${SHOWN_ENTRY} ${selector}`);
+export const dialogs = () => [...document.querySelectorAll<HTMLElement>("[data-picture-viewer]")];
+const source = (dialog: HTMLElement | undefined) =>
+  dialog?.querySelector("img")?.getAttribute("src") ?? "";
+export const isDrawing = (dialog: HTMLElement | undefined) =>
+  source(dialog).startsWith("data:image/svg");
+export const isSent = (dialog: HTMLElement | undefined) =>
+  source(dialog).startsWith("data:image/png");
+
+/** Holds each typeface read the viewer asks for until `release`, as a slow disk would. */
+export function holdFaces() {
+  const real = window.fetch.bind(window);
+  const held: (() => void)[] = [];
+  vi.spyOn(window, "fetch").mockImplementation((input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!/\.woff2(\?|$)/.test(url)) return real(input, init);
+    return new Promise((resolve, reject) => {
+      held.push(() => void real(input, init).then(resolve, reject));
+    });
+  });
+  return {
+    count: () => held.length,
+    release: () => {
+      for (const go of held.splice(0)) go();
+    },
+  };
+}
+
+/** Opens the window on the card; `holdSentBytes` keeps the sent copy loading until the returned `release`. */
+export async function mountWindow(holdSentBytes = false) {
+  const home = subscribed(await seededHome({ title: TITLE }));
+  const bridge = fakeBridge(home);
+  answerStack(bridge, home);
+  let release: () => void = () => {};
+  if (holdSentBytes) {
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const real = home["inf:conversation:picture"];
+    bridge.answer("inf:conversation:picture", async (...request) => {
+      await gate;
+      return typeof real === "function" ? await real(...request) : (real ?? null);
+    });
+  }
+  await page.viewport(1280, 820);
+  await openWindow(bridge);
+  await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
+  const frame = await bodyDrawn(TITLE);
+  return {
+    release,
+    /** Focuses the diagram in the card's body and presses Enter, the way the keyboard opens it. */
+    async pressDiagram() {
+      frame.focus();
+      await inCardBody(TITLE, () => document.querySelector<SVGElement>("figure svg")?.focus());
+      await userEvent.keyboard("{Enter}");
+    },
+  };
+}
+
+export const quiet = () => new Promise((resolve) => setTimeout(resolve, 300));
