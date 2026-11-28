@@ -68577,6 +68577,9 @@
           "showCrewModelNames": {
             "type": "boolean"
           },
+          "copyOnSelect": {
+            "type": "boolean"
+          },
           "crewGrouping": {
             "type": "string",
             "enum": [
@@ -70540,6 +70543,9 @@
               "showCrewModelNames": {
                 "type": "boolean"
               },
+              "copyOnSelect": {
+                "type": "boolean"
+              },
               "crewGrouping": {
                 "type": "string",
                 "enum": [
@@ -72467,6 +72473,9 @@
             "maximum": 100
           },
           "showCrewModelNames": {
+            "type": "boolean"
+          },
+          "copyOnSelect": {
             "type": "boolean"
           },
           "crewGrouping": {
@@ -74994,6 +75003,9 @@
                 "maximum": 100
               },
               "showCrewModelNames": {
+                "type": "boolean"
+              },
+              "copyOnSelect": {
                 "type": "boolean"
               },
               "crewGrouping": {
@@ -89669,6 +89681,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "copy-on-select",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -90347,6 +90360,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "copy-on-select",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -115513,6 +115527,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "copy-on-select",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -116191,6 +116206,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "copy-on-select",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -117248,6 +117264,9 @@
                 "maximum": 100
               },
               "showCrewModelNames": {
+                "type": "boolean"
+              },
+              "copyOnSelect": {
                 "type": "boolean"
               },
               "crewGrouping": {
