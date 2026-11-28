@@ -39,6 +39,16 @@ function stepsBody(steps = STEPS): string {
 }
 
 describe("figureLabelSpills", () => {
+  it("flags a label 8 to 16 units inside its box, where Chromium's rounding can tip it past the edge", () => {
+    // Ten "n" from x=10 end at 86.6, 14.4 units inside a 101-unit box: inside the 16-unit margin,
+    // outside the old 8-unit one. A 200-unit box leaves 113.4 units and is silent.
+    const at = (width: number) =>
+      `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="${width}" height="60"/><text x="10" y="30">${"n".repeat(10)}</text></svg>`;
+    const [spill] = figureLabelSpills(at(101));
+    expect(spill?.room).toBeCloseTo(14.4, 0);
+    expect(figureLabelSpills(at(200))).toEqual([]);
+  });
+
   it("names the labels that run past their boxes, or sit within the margin of one, with how far", () => {
     const spills = figureLabelSpills(stepsBody());
     expect(spills.map((spill) => spill.text)).toEqual([
@@ -171,10 +181,11 @@ describe("figureLabelSpills", () => {
   });
 
   it("carries a tspan's dx into the place its words are measured when the dx moves a row", () => {
-    // Ten "n" at 12.5px are 76.6 units. Moved by a dx of 20 from x=10 they end at 106.6, past the
-    // 106-unit box; without the dx they end at 86.6, 19.4 units inside it.
+    // Ten "n" at 12.5px are 76.6 units. Moved by a dx of 20 from x=10 they end at 106.6, 0.4 units
+    // inside the 107-unit box, within the margin; without the dx they end at 86.6, 20.4 units inside
+    // it and are silent.
     const row = (dx: number) =>
-      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="106" height="130"/><text x="10" y="30"><tspan dy="60" dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
+      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="107" height="130"/><text x="10" y="30"><tspan dy="60" dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
     expect(figureLabelSpills(row(0))).toEqual([]);
     expect(figureLabelSpills(row(20)).map((spill) => spill.text)).toEqual(["n".repeat(10)]);
   });
@@ -207,13 +218,13 @@ describe("figureLabelSpills", () => {
   });
 
   it("does not turn a dx of zero on a run after a space into a second space", () => {
-    // Twenty "n", a space and ten "n" end at 243.0, 7.0 units inside a 250-unit box. The frame
-    // collapses the two spaces where a dx of zero starts the next run with one, so that run's space
-    // must not count as a second one.
-    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)} ${"n".repeat(10)}</text></svg>`;
-    const withZero = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)} <tspan dx="0"> ${"n".repeat(10)}</tspan></text></svg>`;
-    expect(figureLabelSpills(plain)[0]?.room).toBeCloseTo(7.0, 0);
-    expect(figureLabelSpills(withZero)[0]?.room).toBeCloseTo(7.0, 0);
+    // Twenty "n", a space and ten "n" end at 243.0, 19.0 units inside a 262-unit box: silent. The
+    // frame collapses the two spaces where a dx of zero starts the next run with one, so that run's
+    // space must not count as a second one; a second space would take the label inside the margin.
+    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="262" height="60"/><text x="10" y="30">${"n".repeat(20)} ${"n".repeat(10)}</text></svg>`;
+    const withZero = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="262" height="60"/><text x="10" y="30">${"n".repeat(20)} <tspan dx="0"> ${"n".repeat(10)}</tspan></text></svg>`;
+    expect(figureLabelSpills(plain)).toEqual([]);
+    expect(figureLabelSpills(withZero)).toEqual([]);
   });
 
   it("applies a dx on a run whose first glyph is nested once, and not again to the plain text after it", () => {
