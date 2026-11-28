@@ -268,10 +268,12 @@ test("a picture sent in a card's reply, and one sent with a button press, open a
     await dropFiles(page, reply.row, [put("a.png", FIRST_PNG), put("b.png", SECOND_PNG)]);
     await expect(reply.pictures).toHaveCount(2);
     await reply.send.click();
-    const thread = entry.locator("[data-sent-picture]");
-    // The thread list draws only the lines near its foot, so the new line is found from the end.
-    await expect(thread.last()).toBeVisible({ timeout: 30_000 });
-    const firstOfTwo = thread.nth(-2);
+    // The reply's own line in the thread, not the previous reply's: both copies must be there.
+    const thread = entry
+      .locator("[data-thread-message]", { hasText: "or one of these?" })
+      .locator("[data-sent-picture]");
+    await expect(thread).toHaveCount(2, { timeout: 30_000 });
+    const firstOfTwo = thread.first();
     const image = viewer.locator("img").first();
     await firstOfTwo.click();
     await expect(image).toHaveAttribute(
@@ -304,10 +306,17 @@ test("a picture sent in a card's reply, and one sent with a button press, open a
     const replied = conversation(page).locator('[data-conversation-round][data-kind="reply"]', {
       has: page.locator("[data-conversation-you]", { hasText: "or one of these?" }),
     });
+    // Both pictures survive in the reply's round, not only the first.
+    await expect(replied.locator("[data-sent-picture]")).toHaveCount(2, { timeout: 30_000 });
     await pressKey(replied.locator("[data-sent-picture]").first(), "Enter");
     await expect(viewer.locator("img").first()).toHaveAttribute(
       "src",
       `data:image/png;base64,${FIRST_PNG.toString("base64")}`,
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(viewer.locator("img").first()).toHaveAttribute(
+      "src",
+      `data:image/png;base64,${SECOND_PNG.toString("base64")}`,
     );
     await page.keyboard.press("Escape");
     await expect(viewer).toHaveCount(0);
@@ -378,11 +387,15 @@ test("a picture sent in a card's reply, and one sent with a button press, open a
     await dropFiles(page, shell(page), [put("alone.png", PNG)]);
     await expect(shell(page).locator("[data-voice-input-attachment]")).toHaveCount(1);
     await input.press("Enter");
-    const alone = conversation(page)
+    const aloneRound = conversation(page)
       .locator('[data-conversation-round][data-kind="message"]')
-      .last()
-      .locator("[data-sent-picture]");
+      .last();
+    const alone = aloneRound.locator("[data-sent-picture]");
     await expect(alone).toHaveCount(1, { timeout: 30_000 });
+    // The copy stands in for the words: the "A picture" placeholder is not drawn beside it.
+    await expect(
+      aloneRound.locator("[data-conversation-you]", { hasText: m.shellLastTurnPictureOnly() }),
+    ).toHaveCount(0);
     await pressKey(alone, "Enter");
     await expect(image).toHaveAttribute("src", `data:image/png;base64,${PNG.toString("base64")}`);
     await page.keyboard.press("Escape");
