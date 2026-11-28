@@ -18,13 +18,14 @@ A double-click on the picture viewer's picture selects no words, so it copies no
 `followCopyOnSelect` (`src/main/copyOnSelect.ts`) listens to each window's `before-mouse-event`, which hears only the person's own presses, so a card's script cannot start a copy.
 Card bodies run in sandboxed frames the page cannot see into, and the window's own process reads them, so the frame bridge, its hash and the frame's content policy stay as they are.
 
-1. A left press reads the words selected in the focused frame, before the page handles the press, and records the point and click count.
-2. The release reads them again.
-   It copies when words are selected and either a second or third click ended the gesture, or the pointer moved a few pixels and the words differ from the ones at the press.
+1. A left press reads each frame's count of selections the person's gestures made, and records the point and click count.
+   A second or third click takes the previous click's release as its baseline, because it selects as it lands.
+2. The release reads them again, with the words selected in the focused frame.
+   It copies when the focused frame made a new selection since the press, so the same words selected again count and an old selection a focus move left behind does not, the selection holds words, and either a second or third click ended the gesture or the pointer moved a few pixels.
 3. The copy is `webContents.copy()`, the Edit menu's copy.
 
-The read is a script run in the focused frame that returns the selected words: a field's selected text, or the document's selection.
-It returns nothing for a password field.
+The main frame is read by a script in an isolated world that counts only trusted selection events; a card's body is a sandboxed frame Electron gives no isolated world, so it is read in its own world.
+The script returns a field's selected text or the document's selection, and nothing for a password field.
 `webContents.copy()` alone is not enough: with nothing selected it still fires the page's copy event, which copies the picture in the viewer.
 
 The same hook follows the main window, a window controlling another computer's first mate, and the Mac card overlay.
@@ -36,4 +37,5 @@ The iPhone and iPad app is not followed either.
 
 `appearance.copyOnSelect` is kept in a settings row of its own, `copy-on-select`, only while on (`docs/saved-data-compatibility.md`).
 The first mate switches it with the `copy-on-select` line (`src/shared/appearanceActions.ts`), as Settings does; each computer's window has its own.
+A window controlling another computer's first mate does not take the other computer's choice, never saves it in its look, and holds its own for that run.
 It is listed by the `copy-on-select` contract change, so a view without the change is not sent it.

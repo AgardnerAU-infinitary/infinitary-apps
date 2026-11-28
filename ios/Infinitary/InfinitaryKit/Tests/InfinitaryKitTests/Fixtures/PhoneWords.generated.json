@@ -2242,6 +2242,8 @@
   {"said":{"m":"settingsAppearanceCardWide"},"words":"Wide"},
   {"said":{"m":"settingsAppearanceCopyOnSelect"},"words":"Copy on select"},
   {"said":{"m":"settingsAppearanceCopyOnSelectDescription"},"words":"Words you select with the pointer go straight to the clipboard, so you need not copy them with the keyboard."},
+  {"said":{"m":"settingsAppearanceCopyOnSelectOff"},"words":"Copy on select turned off"},
+  {"said":{"m":"settingsAppearanceCopyOnSelectOn"},"words":"Copy on select turned on"},
   {"said":{"m":"settingsAppearanceCrewGroupedByComputer"},"words":"Crew animation grouped by computer"},
   {"said":{"m":"settingsAppearanceCrewGroupedByProject"},"words":"Crew animation grouped by project"},
   {"said":{"m":"settingsAppearanceCrewGrouping"},"words":"Group crew animation by project"},

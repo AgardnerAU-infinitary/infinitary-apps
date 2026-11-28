@@ -3030,6 +3030,8 @@
 "settingsAppearanceCardWide" = "عريض";
 "settingsAppearanceCopyOnSelect" = "النسخ عند التحديد";
 "settingsAppearanceCopyOnSelectDescription" = "الكلمات التي تحددها بالمؤشر تُنسخ مباشرة إلى الحافظة، فلا حاجة إلى نسخها بلوحة المفاتيح.";
+"settingsAppearanceCopyOnSelectOff" = "تم إيقاف النسخ عند التحديد";
+"settingsAppearanceCopyOnSelectOn" = "تم تشغيل النسخ عند التحديد";
 "settingsAppearanceCrewGroupedByComputer" = "جُمّعت رسوم الطاقم المتحركة حسب الحاسوب";
 "settingsAppearanceCrewGroupedByProject" = "جُمّعت رسوم الطاقم المتحركة حسب المشروع";
 "settingsAppearanceCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";
