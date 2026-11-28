@@ -45,12 +45,40 @@ describe("ViewLook and Copy on select", () => {
   });
 
   it("the window opened beside a first mate on this computer follows that computer's saved choice", () => {
-    const look = new ViewLook(new JoinedHome(dir), () => {}, true);
+    const look = new ViewLook(
+      new JoinedHome(dir),
+      () => {},
+      () => true,
+    );
     look.follow(theirs);
     expect(look.get().appearance.copyOnSelect).toBe(true);
     look.follow({ ...theirs, appearance: DEFAULT_APPEARANCE });
     expect(look.get().appearance.copyOnSelect).toBeUndefined();
     look.follow(theirs);
+    expect(olderBuildReads()).toBe(true);
+  });
+
+  it("beside a first mate from before the setting, the window keeps its own choice through that first mate's pushes", () => {
+    const look = new ViewLook(
+      new JoinedHome(dir),
+      () => {},
+      () => false,
+    );
+    look.follow(theirs);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    look.follow({ ...theirs, appearance: DEFAULT_APPEARANCE });
+    expect(look.get().appearance.copyOnSelect).toBe(true);
+    expect(olderBuildReads()).toBe(true);
+  });
+
+  it("a paired window remembers its own choice across a restart, and turning it off forgets it", () => {
+    const first = new ViewLook(new JoinedHome(dir), () => {});
+    first.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    expect(new ViewLook(new JoinedHome(dir), () => {}).get().appearance.copyOnSelect).toBe(true);
+    first.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: false });
+    expect(
+      new ViewLook(new JoinedHome(dir), () => {}).get().appearance.copyOnSelect,
+    ).toBeUndefined();
     expect(olderBuildReads()).toBe(true);
   });
 });

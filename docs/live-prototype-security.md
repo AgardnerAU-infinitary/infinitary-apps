@@ -383,9 +383,11 @@ Only the host's reply send delivers queued comments; the frame receives target i
 
 ## Copy on select
 
-With Copy on select on, the window reads, at the person's own press and release, how many selections the person's gestures made in each frame and the words selected in the focused frame.
-The main frame is read in an isolated world and counts only trusted selection events, so its page cannot forge either fact; a card's body is a sandboxed frame Electron gives no isolated world, so it is read in its own world.
-A copy needs a new selection since the press in the focused frame, so an old selection a focus move left behind never copies.
+With Copy on select on, the window reads, after the person's own release, how many selections the gesture made and the words selected in the frame the pointer pressed in.
+Every frame, a card's sandboxed frame included, gets a small script in an isolated world that the window reaches through Chromium's debugging channel, attached only while the switch is on; each frame loads paused until the script is in.
+That world is not the page's, so no page script can forge what it reports, and it counts only trusted selection events.
+A frame answers only while the person's own press has armed it, and the newest press wins, so an old selection a focus move left behind, or a frame the pointer never pressed in, never copies.
+A release is used once, only while no later press, key, blur, opt-out or navigation of the frame has come after it.
 The window then calls its copy, as the Edit menu's copy does.
 A card's script cannot start a copy, because the hook hears only the person's presses; it can change only whether the person's own selection is copied, and its copy event fires as it does for ⌘C. The frame's sandbox, its content policy, its bridge script and that script's pinned hash do not change.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { releaseSelects } from "./copyOnSelect";
+import { Gesture, releaseSelects } from "./copyOnSelect";
 
 // Intent: the approved plan (INA-32) copies only a selection the person's own gesture made, and INA-41's review of the release rule.
 const at = { x: 100, y: 100 };
@@ -12,7 +12,7 @@ describe("releaseSelects", () => {
     expect(releaseSelects({ ...at, clicks: 1 }, far, made())).toBe(true);
   });
 
-  it("copies the same words selected again, since the gesture made them", () => {
+  it("copies whatever words the gesture selected, the same words again included", () => {
     expect(releaseSelects({ ...at, clicks: 1 }, far, made("same"))).toBe(true);
   });
 
@@ -40,5 +40,49 @@ describe("releaseSelects", () => {
 
   it("copies nothing for blank space", () => {
     expect(releaseSelects({ ...at, clicks: 2 }, at, made("\n"))).toBe(false);
+  });
+});
+
+describe("Gesture", () => {
+  const press = { x: 1, y: 1, clicks: 1 };
+
+  it("hands a release its press once", () => {
+    const g = new Gesture();
+    g.press(press);
+    const taken = g.release();
+    expect(taken?.press).toEqual(press);
+    expect(g.release()).toBeNull();
+  });
+
+  it("drops a release once a later press, key, blur or opt-out came", () => {
+    const g = new Gesture();
+    g.press(press);
+    const taken = g.release();
+    if (!taken) throw new Error("a press was held");
+    expect(g.holds(taken, "1:1")).toBe(true);
+    g.press(press);
+    expect(g.holds(taken, "1:1")).toBe(false);
+    const second = g.release();
+    g.end();
+    expect(second && g.holds(second, "1:1")).toBe(false);
+  });
+
+  it("holds no release for a right or middle press, or one while off", () => {
+    const g = new Gesture();
+    g.press(press);
+    g.press(null);
+    expect(g.release()).toBeNull();
+  });
+
+  it("drops a release for a frame that navigated after the press, and only for that frame", () => {
+    const g = new Gesture();
+    g.navigate("1:2");
+    g.press(press);
+    const taken = g.release();
+    if (!taken) throw new Error("a press was held");
+    expect(g.holds(taken, "1:2")).toBe(true);
+    g.navigate("1:2");
+    expect(g.holds(taken, "1:2")).toBe(false);
+    expect(g.holds(taken, "1:3")).toBe(true);
   });
 });

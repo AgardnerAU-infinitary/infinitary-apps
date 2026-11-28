@@ -2,9 +2,10 @@ import { type ElectronApplication, expect, type Page, test } from "@playwright/t
 import * as m from "../../src/shared/i18n/messages.generated";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
-import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { type Scenario, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { encodeInBrowser, WORKING_COPY_PICTURES } from "./pictureFixtures";
 import { promptInput } from "./prompt";
+import { calledTool } from "./providerRequest";
 import {
   CARD_PICTURES_PROMPT_MARKER,
   cardPictures,
@@ -56,6 +57,8 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
 
     await keepClipboard(app);
     await page.mouse.click(5, 5);
+    // The copy is asynchronous: ask only once it would have settled.
+    await page.waitForTimeout(1000);
     expect(await clipboardText(app), "a click with nothing selected").toBe(KEPT);
 
     await dragAcross(page, description);
@@ -73,6 +76,29 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
   }
 });
 
+const FORMATTED_MARKER = "show the copy on select card";
+const FORMATTED_TITLE = "Words with their own formatting";
+
+/** A crewmate that shows one card whose words carry inline formatting, before the picture cards. */
+const formattedCard: Scenario =
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(FORMATTED_MARKER)) return undefined;
+    // After the picture crewmate's cards: it passes once its own are shown.
+    if (!calledTool(body, "emit_card") || body.includes(FORMATTED_TITLE)) return undefined;
+    return {
+      calls: [
+        {
+          name: "emit_card",
+          args: {
+            title: FORMATTED_TITLE,
+            body: "<p>Words you select go <strong>straight to the clipboard</strong> with their <em>formatting</em> kept.</p>",
+          },
+        },
+      ],
+    };
+  };
+
 const clipboardFormats = (app: ElectronApplication) =>
   app.evaluate(({ clipboard }) => ({ text: clipboard.readText(), html: clipboard.readHTML() }));
 
@@ -80,15 +106,18 @@ const clipboardFormats = (app: ElectronApplication) =>
 // on shipped fixtures, the copy compared with the copy key's, and the
 // negative cases asked only once the asynchronous copy would have settled.
 test("Copy on select copies a card's words and a draft's words as the copy key does, and a picture viewer's double-click copies nothing", async () => {
-  const launched = await launchApp({ withMockProvider: true, scenarios: [cardPictures] });
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [cardPictures, formattedCard],
+  });
   try {
     const { app, page } = launched;
     await encodeInBrowser(page, WORKING_COPY_PICTURES);
     const input = promptInput(page);
     await input.click();
-    await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_PICTURES_PROMPT_MARKER}`);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${FORMATTED_MARKER} ${CARD_PICTURES_PROMPT_MARKER}`);
     await input.press("Enter");
-    await expect(pager(page, 4)).toBeVisible({ timeout: 30_000 });
+    await expect(pager(page, 5)).toBeVisible({ timeout: 30_000 });
 
     await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
     await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
@@ -102,10 +131,19 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     await expect(copy).toHaveCount(0);
 
     // A shipped card's rich text, in its sandboxed frame.
-    const title = PICTURE_CARD_TITLES.wide;
+    const title = FORMATTED_TITLE;
     await showCard(page, title);
     const words = cardBody(page, title).locator("p");
-    const box = await words.boundingBox();
+    // The pager slides the card in: drag only once its words have stopped moving.
+    let box = await words.boundingBox();
+    await expect
+      .poll(async () => {
+        const next = await words.boundingBox();
+        const still = next && box && next.x === box.x && next.y === box.y;
+        box = next;
+        return still;
+      })
+      .toBe(true);
     if (!box) throw new Error("The card's words are not on screen");
     await keepClipboard(app);
     await page.mouse.move(box.x + 1, box.y + box.height / 2);
@@ -114,7 +152,9 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     await page.mouse.up();
     await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
     const byRelease = await clipboardFormats(app);
-    expect(byRelease.text.trim()).toContain("The meter row now reads");
+    expect(byRelease.text.trim()).toContain("straight to the clipboard");
+    expect(byRelease.html).toMatch(/<(strong|b)\b[^>]*>[^<]*straight to the clipboard/);
+    expect(byRelease.html).toMatch(/<(em|i)\b[^>]*>[^<]*formatting/);
     await keepClipboard(app);
     await page.keyboard.press("ControlOrMeta+C");
     await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
@@ -125,10 +165,13 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     await keepClipboard(app);
     await input.dblclick({ position: { x: 6, y: 10 } });
     await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+    // Pasting over the still-selected word puts the same word back.
+    await page.keyboard.press("ControlOrMeta+V");
+    await expect(input).toHaveValue("alpha bravo charlie");
 
     // A double-click on the viewer's picture selects no words: nothing is copied and no copy handler runs.
-    await showCard(page, title);
-    await clickInBody(cardBody(page, title).locator("img").first());
+    await showCard(page, PICTURE_CARD_TITLES.wide);
+    await clickInBody(cardBody(page, PICTURE_CARD_TITLES.wide).locator("img").first());
     const shown = page.locator("[data-picture-image]");
     await expect(shown).toBeVisible();
     await page.evaluate(() => {

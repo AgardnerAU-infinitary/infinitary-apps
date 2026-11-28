@@ -205,7 +205,8 @@ describe("the core, driven with no Electron in the process", () => {
       await expect(core.dispatch("inf:settings:current", [[name]])).rejects.toThrow(
         "malformed request",
       );
-    await core.dispatch("inf:settings:appearance:set", [look]);
+    // An omitted field keeps the saved choice, so the opt-in this case made is taken back explicitly.
+    await core.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: false }]);
     await core.dispatch("inf:settings:layout:set", [layout]);
   });
 

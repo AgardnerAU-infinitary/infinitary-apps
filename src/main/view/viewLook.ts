@@ -39,26 +39,29 @@ function withoutCopyOnSelect(appearance: Appearance): Appearance {
 export class ViewLook implements PreferenceSource {
   private look: OwnLook | null;
   /**
-   * Copy on select as this window's person last set it: held for this run
-   * only. It is never taken from the other Mac and never saved with the
-   * look, whose strict shape an older build rejects whole.
+   * Copy on select as this computer's person last set it, kept in a record
+   * of its own beside the look (`JoinedHome.setCopyOnSelect`). It is never
+   * taken from the other Mac and never saved in the look, whose strict shape
+   * an older build rejects whole.
    */
-  private copyOnSelect = false;
+  private copyOnSelect: boolean;
   /** The first mate's panels switch as last heard; off until it is. */
   private panels: PersonalPanels = PANELS_UNHEARD;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
 
   /**
-   * `sameComputer` is true for the window opened beside a first mate on this
-   * same computer, whose Copy on select is this computer's own and followed;
-   * a window controlling another computer's first mate keeps its own.
+   * `followsHome` says whether Copy on select is this computer's own and
+   * kept by the first mate beside this window, so the window follows it; a
+   * window controlling another computer's first mate, or beside one from
+   * before the setting, keeps its own for the run.
    */
   constructor(
     private readonly store: JoinedHome,
     private readonly emit: (value: ShellPreferences) => void,
-    private readonly sameComputer = false,
+    private readonly followsHome: () => boolean = () => false,
   ) {
     this.look = store.look();
+    this.copyOnSelect = store.copyOnSelect();
   }
 
   /** Whether this Mac has a look of its own yet; until then it takes the other Mac's once. */
@@ -69,7 +72,7 @@ export class ViewLook implements PreferenceSource {
   /** Starts from the other Mac's look, once, with this Mac's keys on a new profile's preset. */
   seed(from: OwnLook): void {
     if (this.look) return;
-    if (this.sameComputer) this.copyOnSelect = from.appearance.copyOnSelect === true;
+    if (this.followsHome()) this.copyOnSelect = from.appearance.copyOnSelect === true;
     this.save({
       ...from,
       appearance: withoutCopyOnSelect(from.appearance),
@@ -110,7 +113,7 @@ export class ViewLook implements PreferenceSource {
    */
   follow(theirs: ShellPreferences, keys?: SavedKeymap): void {
     this.panels = theirs.panels;
-    if (this.sameComputer) this.copyOnSelect = theirs.appearance.copyOnSelect === true;
+    if (this.followsHome()) this.copyOnSelect = theirs.appearance.copyOnSelect === true;
     const keyboard = keys ?? this.look?.keyboard;
     this.save({
       appearance: withoutCopyOnSelect(theirs.appearance),
@@ -129,8 +132,18 @@ export class ViewLook implements PreferenceSource {
   setAppearance(appearance: Appearance): Appearance {
     const folded = foldAmbientPause(appearance);
     this.copyOnSelect = folded.copyOnSelect === true;
+    // Beside a first mate that keeps it, that first mate's own row is the record.
+    if (!this.followsHome()) this.keepCopyOnSelect();
     this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
     return folded;
+  }
+
+  private keepCopyOnSelect(): void {
+    try {
+      this.store.setCopyOnSelect(this.copyOnSelect);
+    } catch {
+      // Kept for this run; the next one starts off.
+    }
   }
 
   setLayout(layout: Layout): Layout {
