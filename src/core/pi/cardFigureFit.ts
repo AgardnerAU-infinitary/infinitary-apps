@@ -57,8 +57,9 @@ type Spill = {
   room: number;
   edgeLeft: number;
   edgeRight: number;
-  /** Whether the left edge is the box that holds the label or the drawing's own edge. */
+  /** Whether each edge is the box that holds the label or the drawing's own edge. */
   leftBound: "box" | "drawing";
+  rightBound: "box" | "drawing";
   side: "left" | "right";
 };
 
@@ -419,7 +420,8 @@ function spillsOf(svg: Node): Spill[] {
         room: Math.min(rightRoom, leftRoom),
         edgeLeft: crossesDrawing ? drawing.left : edge.left,
         edgeRight: edge.right,
-        leftBound: crossesDrawing ? "drawing" : "box",
+        leftBound: holding.length > 0 && !crossesDrawing ? "box" : "drawing",
+        rightBound: holding.length > 0 ? "box" : "drawing",
         side,
       });
     }
@@ -450,8 +452,8 @@ function spillWords(spill: Spill): string {
   const from = right ? "ends" : "starts";
   // i18n-exempt: served to the agent, stays English
   const where =
-    !right && spill.leftBound === "drawing"
-      ? `the drawing's left edge (${edge})`
+    boundOf(spill) === "drawing"
+      ? `the drawing's ${right ? "right" : "left"} edge (${edge})`
       : `its box's ${right ? "right" : "left"} edge (${edge})`;
   // i18n-exempt: served to the agent, stays English
   return spill.room < 0
@@ -468,23 +470,23 @@ export function figureLabelFacts(body: string): string {
   if (spills.length === 0) return "";
   const listed = spills.map(spillWords).join("; ");
   const past = spills.filter((spill) => spill.room < 0).length;
-  // A box cannot fix a label that starts left of the drawing, so that case gets its own advice.
+  // A box repair fits only a label measured against its box; a label measured against the drawing's edge
+  // needs the label moved inside, so each repair is scoped to the labels it fixes.
   // i18n-exempt: served to the agent, stays English
   const fixes = [
-    ...(spills.some((spill) => !isDrawingClip(spill))
+    ...(spills.some((spill) => boundOf(spill) === "box")
       ? [
           "Shorten the label, widen the box, or draw the box as HTML, whose words wrap and whose height grows",
         ]
       : []),
-    ...(spills.some(isDrawingClip)
-      ? ["move a label that starts left of the drawing's left edge inside it"]
+    ...(spills.some((spill) => boundOf(spill) === "drawing")
+      ? ["move a label that reaches the drawing's edge inside it"]
       : []),
   ];
-  // i18n-exempt: served to the agent, stays English
-  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Estimated with the default typeface's widths (Space Grotesk), not the font the label draws in: ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its edge; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. ${fixes.join("; or ")}, ${LABEL_FIT_END}`;
+  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Estimated with the default typeface's widths (Space Grotesk), not the font the label draws in: ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its edge; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. ${fixes.join("; and ")}, ${LABEL_FIT_END}`;
 }
 
-/** A label that starts left of the drawing's own left edge, measured from the drawing rather than a box. */
-function isDrawingClip(spill: Spill): boolean {
-  return spill.side === "left" && spill.leftBound === "drawing";
+/** The edge a spill is measured from on its own side: its holding box, or the drawing's edge. */
+function boundOf(spill: Spill): "box" | "drawing" {
+  return spill.side === "left" ? spill.leftBound : spill.rightBound;
 }

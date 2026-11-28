@@ -266,7 +266,7 @@ describe("figureLabelSpills", () => {
     const facts = figureLabelFacts(body);
     expect(facts).toContain("starts an estimated 5 units past the drawing's left edge (0)");
     // A box cannot fix a label that starts left of the drawing, so the advice names the drawing's edge only.
-    expect(facts).toContain("move a label that starts left of the drawing's left edge inside it");
+    expect(facts).toContain("move a label that reaches the drawing's edge inside it");
     expect(facts).not.toContain("widen the box");
   });
 
@@ -368,6 +368,15 @@ describe("emit_card answer", () => {
     for (const repair of ["Shorten the label", "widen the box", "draw the box as HTML"])
       expect(text).toContain(repair);
     expect(onCard).toHaveBeenCalledTimes(1);
+  });
+
+  it("names the drawing's right edge, not a box, for a label near it with no box around it", () => {
+    // Ten "n" from x=390 end at 466.6, 66.6 units past the drawing's right edge at 400, and no rect holds them.
+    const body = `<svg viewBox="0 0 400 60"><text x="390" y="30">${"n".repeat(10)}</text></svg>`;
+    const facts = figureLabelFacts(body);
+    expect(facts).toContain("ends an estimated 67 units past the drawing's right edge (400)");
+    expect(facts).toContain("move a label that reaches the drawing's edge inside it");
+    expect(facts).not.toContain("widen the box");
   });
 
   it("names all seven spilling labels, with none dropped, after a blank line", async () => {
