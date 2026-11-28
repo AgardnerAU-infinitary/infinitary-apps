@@ -9,6 +9,7 @@ import {
   cancelViewer,
   claimViewer,
   isLatestViewer,
+  isReserved,
   openWhenFree,
   requestViewer,
   viewerMounted,
@@ -787,4 +788,18 @@ test("a request hands the ticket that scheduled it to its opener, so a source le
   cancelViewer(scheduledBy);
   expect(next).toHaveBeenCalledTimes(1);
   cancelViewer(claimedNext);
+});
+
+test("an open handed to its renderer holds the slot until its dialog attaches, and a source leaving then can tell it has not", () => {
+  let ticket = 0;
+  requestViewer(
+    () => "only",
+    (_, scheduling) => {
+      ticket = scheduling;
+    },
+  );
+  expect(isReserved(ticket)).toBe(true);
+  const attached = viewerMounted();
+  expect(isReserved(ticket)).toBe(false);
+  attached();
 });

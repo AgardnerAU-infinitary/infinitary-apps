@@ -67,6 +67,11 @@ export function cancelViewer(ticket: number): void {
   flush();
 }
 
+/** Whether the open this ticket scheduled has not yet attached its dialog, so its source leaving can still discard it. */
+export function isReserved(ticket: number): boolean {
+  return reserved?.ticket === ticket;
+}
+
 /** Whether a request that can still open waits for the viewer on screen to go, so closing it must not restore focus over it. */
 export function hasWaitingViewer(): boolean {
   return waiting !== null && isLatestViewer(waiting.ticket) && waiting.valid();

@@ -64,7 +64,12 @@ import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
-import { cancelViewer, hasWaitingViewer, requestViewer } from "../../design/cards/viewerRequest";
+import {
+  cancelViewer,
+  hasWaitingViewer,
+  isReserved,
+  requestViewer,
+} from "../../design/cards/viewerRequest";
 import { focusWithRing } from "../../design/focus";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
@@ -777,6 +782,15 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   useLayoutEffect(
     () => () => {
       visit.current++;
+      // An open this visit already handed to React but whose dialog has not attached is discarded
+      // with its source; a dialog already on screen keeps its own close.
+      const ticket = scheduled.current;
+      if (ticket !== null && isReserved(ticket)) {
+        cancelViewer(ticket);
+        scheduled.current = null;
+        setViewer(null);
+        setExpanded(null);
+      }
     },
     [body, dockedId, dockedBody],
   );
