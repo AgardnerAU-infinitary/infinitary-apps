@@ -218,6 +218,8 @@ test("a drop on a card's reply goes to that reply alone, while the main draft st
   await expect(reply.row.getByRole("button", { name: "Add files to this reply" })).toBeVisible();
 });
 
+const FIRST_PNG = encodePng(8, 8, () => [10, 200, 10]);
+const SECOND_PNG = encodePng(8, 8, () => [220, 220, 20]);
 const PRESSED_PNG = encodePng(8, 8, () => [200, 60, 40]);
 
 // Intent: the captain asked to open a picture he sent in the chat again (INA-18 part 1).
@@ -305,5 +307,36 @@ test("a picture sent in a card's reply, and one sent with a button press, open a
     });
     await expect(round.getByText(m.cardThreadPictureGone())).toBeVisible({ timeout: 30_000 });
     await expect(round.locator("[data-sent-picture]")).toHaveCount(0);
+  });
+
+  await test.step("a message with two pictures shows both in Everything and pages between them", async () => {
+    const input = promptInput(page);
+    await input.click();
+    await input.fill("two screens for you");
+    await dropFiles(page, shell(page), [
+      put("first.png", FIRST_PNG),
+      put("second.png", SECOND_PNG),
+    ]);
+    await expect(shell(page).locator("[data-voice-input-attachment]")).toHaveCount(2);
+    await input.press("Enter");
+    const round = conversation(page).locator('[data-conversation-round][data-kind="message"]', {
+      has: page.locator("[data-conversation-you]", { hasText: "two screens for you" }),
+    });
+    const copies = round.locator("[data-sent-picture]");
+    await expect(copies).toHaveCount(2, { timeout: 30_000 });
+    await pressKey(copies.first(), "Enter");
+    const image = viewer.locator("img").first();
+    await expect(image).toHaveAttribute(
+      "src",
+      `data:image/png;base64,${FIRST_PNG.toString("base64")}`,
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(image).toHaveAttribute(
+      "src",
+      `data:image/png;base64,${SECOND_PNG.toString("base64")}`,
+    );
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(copies.first()).toBeFocused();
   });
 });
