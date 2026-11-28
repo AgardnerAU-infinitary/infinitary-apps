@@ -1,10 +1,11 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { SentPicture, SentPictureBytes, SentPictureRead } from "@shared/sentPictures";
 import type React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { PictureViewer, type ViewerPicture } from "../design/cards/PictureViewer";
 import {
+  cancelViewer,
   claimViewer,
   hasWaitingViewer,
   isLatestViewer,
@@ -249,9 +250,12 @@ export function SentPictures({
   // its row was near; focus leaving the row lets the bytes go again.
   const [focused, setFocused] = useState(false);
   // A press on a copy still loading: it opens when its bytes arrive.
-  const [wanted, setWanted] = useState<{ n: number; token: number; button: HTMLElement } | null>(
-    null,
-  );
+  const [wanted, setWanted] = useState<{
+    n: number;
+    token: number;
+    button: HTMLElement;
+    live: () => boolean;
+  } | null>(null);
   const lastFocus = useRef<number | null>(null);
   // The picture the viewer was pressed on, by its number; the viewer itself
   // follows the picture it rests on as copies join it.
@@ -263,6 +267,33 @@ export function SentPictures({
   const activeRef = useRef(active);
   activeRef.current = active;
   const alive = useCallback(() => Boolean(row.current?.isConnected && activeRef.current), []);
+  // One number per visit: the stage can show this mount again, and a press from before the
+  // departure must stay dead then. It moves in a layout effect, before any dialog's cleanup runs.
+  const visit = useRef(0);
+  const scheduled = useRef<number | null>(null);
+  const copiesRef = useRef<Copy[]>([]);
+  copiesRef.current = copies;
+  const pressLive = () => {
+    const seen = visit.current;
+    return () => visit.current === seen && alive();
+  };
+  // A queued press opens only while this row still holds its picture's bytes.
+  const holds = useCallback(
+    (n: number, live: () => boolean) => () =>
+      live() && typeof copiesRef.current.find((c) => c.picture.n === n)?.src === "string",
+    [],
+  );
+  const giveUpSlot = useCallback(() => {
+    if (scheduled.current !== null) cancelViewer(scheduled.current);
+    scheduled.current = null;
+  }, []);
+  useLayoutEffect(() => {
+    if (!active) {
+      visit.current++;
+      giveUpSlot();
+    }
+  }, [active, giveUpSlot]);
+  useLayoutEffect(() => giveUpSlot, [giveUpSlot]);
   const { keys: saveKeys, "aria-keyshortcuts": saveShortcuts } =
     useCommandKeys("viewer.save-picture");
   const menu = useMemo(
@@ -279,10 +310,11 @@ export function SentPictures({
           openWhenFree(
             wanted.token,
             () => {
+              scheduled.current = wanted.token;
               opener.current = wanted.button;
               setOpen(wanted.n);
             },
-            alive,
+            holds(wanted.n, wanted.live),
           );
       }
     }
@@ -294,7 +326,7 @@ export function SentPictures({
       const next = row.current?.querySelector<HTMLElement>("button");
       (next ?? row.current)?.focus();
     }
-  }, [copies, wanted, alive]);
+  }, [copies, wanted, holds]);
   // The card leaving the stage ends this row's visit, even when the stage
   // later brings the same drawing back: a press still loading is dropped and an
   // open viewer closes with it (the design rule for every viewer).
@@ -355,10 +387,12 @@ export function SentPictures({
               aria-busy="true"
               onClick={(event) => {
                 setFocused(true);
+                const live = pressLive();
                 setWanted({
                   n: copy.picture.n,
-                  token: press(from, copy.picture.n, row, alive),
+                  token: press(from, copy.picture.n, row, live),
                   button: event.currentTarget,
+                  live,
                 });
               }}
             />
@@ -384,15 +418,17 @@ export function SentPictures({
             onClick={(event) => {
               const button = event.currentTarget;
               // This press is the latest: a loading copy pressed before it must not reopen later.
-              const ticket = press(from, null, row, alive);
+              const live = pressLive();
+              const ticket = press(from, null, row, live);
               setWanted(null);
               openWhenFree(
                 ticket,
                 () => {
+                  scheduled.current = ticket;
                   opener.current = button;
                   setOpen(copy.picture.n);
                 },
-                alive,
+                holds(copy.picture.n, live),
               );
             }}
           >

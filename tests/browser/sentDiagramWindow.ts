@@ -22,21 +22,50 @@ export const isDrawing = (dialog: HTMLElement | undefined) =>
 export const isSent = (dialog: HTMLElement | undefined) =>
   source(dialog).startsWith("data:image/png");
 
-/** Holds each typeface read the viewer asks for until `release`, as a slow disk would. */
+const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+/**
+ * Holds each typeface read the viewer asks for until `release`, as a slow disk would.
+ * `settled` answers once every released read has been read into the diagram's request and the
+ * window has drawn after it, so a test can assert that nothing opened afterwards.
+ */
 export function holdFaces() {
   const real = window.fetch.bind(window);
   const held: (() => void)[] = [];
+  const fetches: Promise<unknown>[] = [];
+  const readers: Promise<unknown>[] = [];
   vi.spyOn(window, "fetch").mockImplementation((input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (!/\.woff2(\?|$)/.test(url)) return real(input, init);
     return new Promise((resolve, reject) => {
-      held.push(() => void real(input, init).then(resolve, reject));
+      held.push(() => {
+        const read = real(input, init);
+        fetches.push(read.catch(() => undefined));
+        read.then(resolve, reject);
+      });
     });
+  });
+  const readAsDataURL = FileReader.prototype.readAsDataURL;
+  vi.spyOn(FileReader.prototype, "readAsDataURL").mockImplementation(function (
+    this: FileReader,
+    blob,
+  ) {
+    readers.push(new Promise((done) => this.addEventListener("loadend", done, { once: true })));
+    readAsDataURL.call(this, blob);
   });
   return {
     count: () => held.length,
     release: () => {
       for (const go of held.splice(0)) go();
+    },
+    async settled() {
+      await Promise.all(fetches);
+      await expect.poll(() => readers.length).toBe(fetches.length);
+      await Promise.all(readers);
+      await turn();
+      await frame();
+      await frame();
     },
   };
 }
@@ -61,6 +90,7 @@ export async function mountWindow(holdSentBytes = false) {
   const frame = await bodyDrawn(TITLE);
   return {
     release,
+    frame,
     /** Focuses the diagram in the card's body and presses Enter, the way the keyboard opens it. */
     async pressDiagram() {
       frame.focus();
@@ -70,4 +100,8 @@ export async function mountWindow(holdSentBytes = false) {
   };
 }
 
-export const quiet = () => new Promise((resolve) => setTimeout(resolve, 300));
+/** Two drawn frames: what the window did in answer to the last event has been drawn. */
+export const drawn = async () => {
+  await frame();
+  await frame();
+};

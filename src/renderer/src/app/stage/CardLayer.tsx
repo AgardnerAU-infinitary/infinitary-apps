@@ -63,7 +63,7 @@ import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
-import { hasWaitingViewer, requestViewer } from "../../design/cards/viewerRequest";
+import { cancelViewer, hasWaitingViewer, requestViewer } from "../../design/cards/viewerRequest";
 import { focusWithRing } from "../../design/focus";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
@@ -752,17 +752,23 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 
   // One number per visit to a card: leaving it (or the layer) ends the visit, so a request still
   // waiting for typefaces or a closing viewer never opens after the card has gone, even if it returns.
+  // It moves in a layout effect, which runs before the departing dialog's own cleanup hands on.
   const visit = useRef(0);
+  const scheduled = useRef<number | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: cardId is the visit's identity, not a value read here
-  useEffect(
+  useLayoutEffect(
     () => () => {
       visit.current++;
+      if (scheduled.current !== null) cancelViewer(scheduled.current);
+      scheduled.current = null;
     },
     [cardId],
   );
-  const inThisVisit = () => {
+  // The frame that was pressed is part of the visit: a docked card folded or replaced takes it away
+  // without the stage entry changing.
+  const inThisVisit = (opener: HTMLIFrameElement | null) => {
     const seen = visit.current;
-    return () => visit.current === seen;
+    return () => visit.current === seen && (opener === null || opener.isConnected);
   };
   const viewing = viewer !== null && viewer.cardId === cardId ? viewer : null;
   useEffect(() => {
@@ -925,10 +931,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   const openPart = (open: ExpandRequest, opener: HTMLIFrameElement | null) => {
     if (!card || !cardId) return;
-    requestViewer(
+    scheduled.current = requestViewer(
       () => open,
       (part) => setExpanded({ cardId, title: shownTitle() ?? "", ...part, opener }),
-      inThisVisit(),
+      inThisVisit(opener),
     );
   };
   const openPictures = (
@@ -949,7 +955,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const title = shownTitle(recordTitle);
     if (!card || !cardId) return;
     // Claimed at the press, so a sent picture still loading cannot open over it.
-    requestViewer(
+    scheduled.current = requestViewer(
       () =>
         set.pictures.some((picture) => isDrawingSource(picture.src))
           ? // A diagram takes the card's typefaces inside it before it opens (INF-3107).
@@ -961,7 +967,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             )
           : set.pictures,
       (pictures) => setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener }),
-      inThisVisit(),
+      inThisVisit(opener),
     );
   };
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),

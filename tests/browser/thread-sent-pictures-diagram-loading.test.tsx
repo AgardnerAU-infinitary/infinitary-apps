@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { dialogs, holdFaces, isDrawing, mountWindow, quiet, shown } from "./sentDiagramWindow";
+import { dialogs, drawn, holdFaces, isDrawing, mountWindow, shown } from "./sentDiagramWindow";
 
 /**
  * Intent: INA-18 part 1, "Pictures open in the existing picture viewer, never
@@ -19,13 +19,14 @@ test("a sent picture still loading when a diagram is pressed after it never open
   faces.release();
   await expect.poll(() => isDrawing(dialogs()[0])).toBe(true);
   release();
-  await quiet();
+  await expect.poll(() => shown("[data-sent-picture]")).not.toBeNull();
+  await drawn();
   expect(dialogs()).toHaveLength(1);
   expect(isDrawing(dialogs()[0])).toBe(true);
   // Closing the one dialog leaves nothing behind it: the superseded press never reopens.
   dialogs()[0]?.focus();
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => dialogs().length).toBe(0);
-  await quiet();
+  await drawn();
   expect(dialogs()).toHaveLength(0);
 });

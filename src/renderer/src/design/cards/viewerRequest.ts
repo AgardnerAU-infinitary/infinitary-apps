@@ -5,19 +5,16 @@
  * fading out) opens only while it is still the latest, once no viewer is left.
  * A closing dialog lets clicks through, so a press during its fade is handed
  * on, never opened beside it. An open that has been scheduled holds the slot
- * until its dialog registers, so two requests ready before that cannot both open.
+ * until its dialog registers or its source cancels it, so two requests ready
+ * before that cannot both open.
  */
+type Open = () => boolean | undefined | void;
+type Scheduled = { ticket: number; valid: () => boolean };
+
 let latest = 0;
 let mounted = 0;
-let reserved: ReturnType<typeof setTimeout> | null = null;
-let waiting: {
-  ticket: number;
-  open: () => boolean | undefined | void;
-  valid: () => boolean;
-} | null = null;
-
-/** Longest a scheduled open holds the slot, for an owner that left before its dialog mounted. */
-const RESERVE_MS = 1_000;
+let reserved: Scheduled | null = null;
+let waiting: (Scheduled & { open: Open }) | null = null;
 
 export function claimViewer(): number {
   return ++latest;
@@ -27,35 +24,46 @@ export function isLatestViewer(ticket: number): boolean {
   return ticket === latest;
 }
 
-function flush() {
-  if (mounted > 0 || reserved !== null) return;
-  const next = waiting;
-  waiting = null;
-  if (next && isLatestViewer(next.ticket) && next.valid()) start(next.open);
+/** Whether a viewer is on screen, or an open scheduled by a source that is still there is about to be. */
+function busy(): boolean {
+  if (mounted > 0) return true;
+  if (reserved && !reserved.valid()) reserved = null;
+  return reserved !== null;
 }
 
-function start(open: () => boolean | undefined | void) {
-  if (open() === false) {
+function flush() {
+  if (busy()) return;
+  const next = waiting;
+  waiting = null;
+  if (next && isLatestViewer(next.ticket) && next.valid()) start(next);
+}
+
+function start(request: Scheduled & { open: Open }) {
+  if (request.open() === false) {
     flush();
     return;
   }
-  reserved = setTimeout(() => {
-    reserved = null;
-    flush();
-  }, RESERVE_MS);
+  reserved = { ticket: request.ticket, valid: request.valid };
 }
 
-/** Called by a viewer's shell while it is mounted, fading out included; the returned function ends it. */
+/**
+ * Called by a viewer's shell while it is mounted, fading out included; the returned function ends it.
+ * The hand-on waits a microtask: a development remount unmounts and mounts in one commit.
+ */
 export function viewerMounted(): () => void {
   mounted++;
-  if (reserved !== null) {
-    clearTimeout(reserved);
-    reserved = null;
-  }
+  reserved = null;
   return () => {
     mounted--;
-    flush();
+    queueMicrotask(flush);
   };
+}
+
+/** A source that leaves before its scheduled dialog attached gives the slot back. */
+export function cancelViewer(ticket: number): void {
+  if (reserved?.ticket === ticket) reserved = null;
+  if (waiting?.ticket === ticket) waiting = null;
+  flush();
 }
 
 /** Whether a request that can still open waits for the viewer on screen to go, so closing it must not restore focus over it. */
@@ -67,30 +75,28 @@ export function hasWaitingViewer(): boolean {
  * Opens now when no viewer is on screen or about to be, else when the last one has gone; never when
  * superseded or when `valid` says its source has left. `open` returns false when it opened nothing.
  */
-export function openWhenFree(
-  ticket: number,
-  open: () => boolean | undefined | void,
-  valid: () => boolean = () => true,
-): void {
+export function openWhenFree(ticket: number, open: Open, valid: () => boolean = () => true): void {
   if (!isLatestViewer(ticket) || !valid()) return;
-  if (mounted === 0 && reserved === null) {
-    start(open);
-    return;
-  }
-  waiting = { ticket, open, valid };
+  const request = { ticket, open, valid };
+  if (busy()) waiting = request;
+  else start(request);
 }
 
-/** Claims the viewer at the press, then opens it with what `prepare` gives once it is the latest and the viewer is free. */
+/**
+ * Claims the viewer at the press, then opens it with what `prepare` gives once it is the latest and the
+ * viewer is free. Answers the ticket, for `cancelViewer`.
+ */
 export function requestViewer<T>(
   prepare: () => T | Promise<T>,
-  open: (prepared: T) => void,
+  open: (prepared: T) => boolean | undefined | void,
   valid?: () => boolean,
-): void {
+): number {
   const ticket = claimViewer();
   const prepared = prepare();
   if (!(prepared instanceof Promise)) {
     openWhenFree(ticket, () => open(prepared), valid);
-    return;
+    return ticket;
   }
   void prepared.then((value) => openWhenFree(ticket, () => open(value), valid));
+  return ticket;
 }

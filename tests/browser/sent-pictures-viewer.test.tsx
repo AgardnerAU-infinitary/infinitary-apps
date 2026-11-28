@@ -6,9 +6,12 @@ import { userEvent } from "vitest/browser";
 import { SentPictures } from "../../src/renderer/src/cards/SentPictures";
 import { StageEntry } from "../../src/renderer/src/cards/SurfaceReveal";
 import {
+  cancelViewer,
   claimViewer,
   isLatestViewer,
+  openWhenFree,
   requestViewer,
+  viewerMounted,
 } from "../../src/renderer/src/design/cards/viewerRequest";
 import { fakeBridge } from "./bridge";
 
@@ -296,11 +299,13 @@ function mountRows(lines: number, pictures: number) {
   nearRow = true;
   // Ids no earlier test used, so a read it left behind is never this test's.
   const batch = ++mounted;
+  const watchers: Array<(entries: Array<{ isIntersecting: boolean }>) => void> = [];
   vi.stubGlobal(
     "IntersectionObserver",
     class {
       constructor(private report: (entries: Array<{ isIntersecting: boolean }>) => void) {}
       observe() {
+        watchers.push(this.report);
         this.report([{ isIntersecting: true }]);
       }
       disconnect() {}
@@ -353,7 +358,12 @@ function mountRows(lines: number, pictures: number) {
     vi.unstubAllGlobals();
     nearRow = false;
   };
-  return { mount, asked, answer, fail, done, render };
+  /** Every row scrolls out of reach, or back into it. */
+  const scroll = (near: boolean) =>
+    flushSync(() => {
+      for (const report of watchers) report([{ isIntersecting: near }]);
+    });
+  return { mount, asked, answer, fail, done, render, scroll };
 }
 
 test("full-size reads are limited across rows, not within each", async () => {
@@ -559,7 +569,7 @@ test("a card-body request that waits opens only while it is the latest, in eithe
     answer("line-0:1", bytes());
     await expect.poll(() => mount.querySelector('[data-sent-picture="1"]')).not.toBeNull();
     // The diagram is pressed first and waits for its typefaces; the sent picture pressed next wins.
-    const diagram = vi.fn();
+    const diagram = vi.fn(() => false);
     let faces: (value: string[]) => void = () => {};
     requestViewer(() => new Promise<string[]>((resolve) => (faces = resolve)), diagram);
     (mount.querySelector('[data-sent-picture="1"]') as HTMLElement).click();
@@ -568,7 +578,7 @@ test("a card-body request that waits opens only while it is the latest, in eithe
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(diagram).not.toHaveBeenCalled();
     // Pressed the other way round, the waiting diagram is the latest and opens.
-    const later = vi.fn();
+    const later = vi.fn(() => false);
     requestViewer(() => Promise.resolve(["drawn"]), later);
     // It waits for the open viewer to go, then opens, being the latest.
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -689,4 +699,57 @@ test("Escape returns focus to the copy that opened the viewer, not a loading cop
   } finally {
     done();
   }
+});
+
+test("a press queued behind an open viewer is dropped when its row lets the bytes go, and focus goes back to the opener", async () => {
+  const { mount, asked, answer, done, scroll } = mountRows(2, 1);
+  try {
+    await expect.poll(() => asked.length).toBe(2);
+    answer("line-0:1", bytes());
+    answer("line-1:1", bytes());
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(2);
+    const opener = mount.querySelector('[data-sent-picture="1"]') as HTMLElement;
+    opener.click();
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).not.toBeNull();
+    (mount.querySelectorAll('[data-sent-picture="1"]')[1] as HTMLElement).click();
+    // The queued copy's row scrolls away and lets its bytes go before the handoff.
+    scroll(false);
+    // The open viewer's row keeps its bytes; the queued one lets go.
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(1);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+    scroll(true);
+    answer("line-1:1", bytes());
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.querySelector("[data-picture-viewer]")).toBeNull();
+    expect(mount.contains(document.activeElement)).toBe(true);
+  } finally {
+    done();
+  }
+});
+
+test("a viewer's hand-on waits out a remount in the same commit and a scheduled open holds the slot until its source cancels", async () => {
+  const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
+  // A development remount unmounts and mounts the shell in one commit: the waiter must not run between.
+  const end = viewerMounted();
+  const waiter = vi.fn(() => false);
+  openWhenFree(claimViewer(), waiter);
+  end();
+  const again = viewerMounted();
+  await turn();
+  expect(waiter).not.toHaveBeenCalled();
+  again();
+  await turn();
+  expect(waiter).toHaveBeenCalledTimes(1);
+  // An open that never attaches holds the slot past any timer, until its source cancels it.
+  const first = claimViewer();
+  openWhenFree(first, () => true);
+  const second = vi.fn(() => true);
+  const secondTicket = claimViewer();
+  openWhenFree(secondTicket, second);
+  await new Promise((resolve) => setTimeout(resolve, 1_300));
+  expect(second).not.toHaveBeenCalled();
+  cancelViewer(first);
+  expect(second).toHaveBeenCalledTimes(1);
+  cancelViewer(secondTicket);
 });
