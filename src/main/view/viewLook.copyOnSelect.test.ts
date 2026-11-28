@@ -130,6 +130,21 @@ describe("the choice waiting for a first mate that could not keep it", () => {
     expect(new JoinedHome(dir).copyOnSelectUnsent()).toBe(true);
   });
 
+  it("survives another setting saved once the first mate can keep it, whose answer holds its own value", () => {
+    let keeps = false;
+    const look = beside(() => keeps);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    keeps = true;
+    const answered = look.setAppearance({ ...DEFAULT_APPEARANCE, size: 125 }, false);
+    expect(answered.copyOnSelect).toBe(true);
+    expect(look.get().appearance.copyOnSelect).toBe(true);
+    expect(look.handOver()).toBe(true);
+    // Naming the switch is the person's own new choice, which that first mate keeps and settles.
+    look.setAppearance({ ...DEFAULT_APPEARANCE }, true);
+    expect(look.get().appearance.copyOnSelect).toBeUndefined();
+    expect(look.handOver()).toBeNull();
+  });
+
   it("is settled only by an answer holding exactly the choice handed over", () => {
     let keeps = false;
     const look = beside(() => keeps);

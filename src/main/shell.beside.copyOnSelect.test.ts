@@ -50,6 +50,9 @@ describe("Copy on select in the window beside a command's first mate", () => {
       .toBe(true);
     expect(command.there.look.appearance.size).toBe(150);
     expect(second.shell.preferences.get().appearance.size).toBe(150);
+    // Only the switch is sent: no look is read or written back whole.
+    expect(command.asked("inf:settings:copy-on-select:set")).toEqual([[{ on: true }]]);
+    expect(command.asked("inf:settings:appearance:set")).toEqual([]);
   }, 30_000);
 
   it("a pending off is handed over too, and another setting saved beside the older first mate never marks one", async () => {

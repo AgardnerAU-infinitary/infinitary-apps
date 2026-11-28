@@ -22,19 +22,19 @@ const READ_MS = 500;
 
 export type Press = { x: number; y: number; clicks: number };
 
-/** What the focused frame says after a gesture: selection events the person's own gesture made, and the words now selected. */
-export type Reading = { changes: number; words: string };
-
 /**
- * Whether a left-button release ends a pointer selection: the gesture made
- * the selection (so identical words selected again count, and an old
- * selection the gesture never touched does not), it holds words, and the
- * gesture was a drag or a second or third click.
+ * Whether a left-button release ends a pointer selection. The document says
+ * only whether the gesture made a selection of words (identical words selected
+ * again count; an old selection the gesture never touched, blank space and a
+ * password do not), and the gesture must have been a drag or a second or
+ * third click. The words themselves never leave the document.
  */
-export function releaseSelects(press: Press, release: { x: number; y: number }, now: Reading) {
-  // Blank space is no words: a double-click on empty room never replaces the clipboard.
-  if (now.words.trim() === "" || now.changes === 0) return false;
-  return mayBeSelection(press, release);
+export function releaseSelects(
+  press: Press,
+  release: { x: number; y: number },
+  eligible: boolean,
+): boolean {
+  return eligible && mayBeSelection(press, release);
 }
 
 /** Whether the pointer's own travel and clicks could have made a selection; a plain click never reads a frame. */
@@ -108,7 +108,8 @@ const SETUP = `
     // press and release points, kept as they happened, and the click count would select.
     s.attributed = () => {
       if (!s.down || !s.up || !s.from || !s.to || !s.atUp) return false;
-      if (differs(s.atUp, snap())) return false;
+      // The words as the release began are the ones standing now, not merely a range or offsets.
+      if (differs(s.atUp, snap()) || s.atUp.words !== s.words()) return false;
       const dragged = Math.hypot(s.up.x - s.down.x, s.up.y - s.down.y) >= ${DRAG_PIXELS};
       const field = document.activeElement;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
@@ -161,7 +162,7 @@ const SETUP = `
         if (!event.isTrusted || event.button !== 0 || !s.armed) return;
         s.up = { x: event.clientX, y: event.clientY };
         s.to = document.caretRangeFromPoint(event.clientX, event.clientY);
-        s.atUp = snap();
+        s.atUp = { ...snap(), words: s.words() };
         s.upAt = Date.now();
         clearTimeout(s.timer);
         s.timer = setTimeout(() => { s.armed = false; }, 400);
@@ -178,54 +179,61 @@ const SETUP = `
   })());`;
 
 /**
- * The words a frame holds after a short wait, because the page queues its
- * selection events as tasks and the ones a gesture made must run before
- * counting. A frame the pointer never pressed in, or pressed in for another
- * gesture than the one asked about, answers with nothing and keeps its
- * arming. The one that did names its document, whether it holds focus itself
- * (not as the parent of a frame that does), whether the person's own pointer
- * made the selection (the words are the span between where it went down and
- * came up, or a word or paragraph under the click, or a field's own text), and
- * the words. A password field reads as nothing, and so do the words of a field
- * the person left, which the document reports as a collapsed selection.
+ * Whether a frame holds a selection of words the pointer made, after a short
+ * wait, because the page queues its selection events as tasks and the ones a
+ * gesture made must run before counting. A frame the pointer never pressed in,
+ * or pressed in for another gesture than the one asked about, answers with
+ * nothing and keeps its arming. The one that did names its document, whether it
+ * holds focus itself (not as the parent of a frame that does), and whether the
+ * person's own pointer made the selection (the words are the span between where
+ * it went down and came up, or a word or paragraph under the click, or a
+ * field's own text, and are those that stood as the release began). The words
+ * stay in the document, kept for the confirmation. A password field reads as
+ * nothing, and so do the words of a field the person left, which the document
+ * reports as a collapsed selection.
  */
 // i18n-exempt: a script run in the page, read by no person
 const readSelection = (wall: number, until: number) => `(async () => {
   const state = globalThis.__copyOnSelect;
-  const none = { armed: false, focus: false, doc: "", at: 0, up: 0, changes: 0, words: "" };
+  const none = { armed: false, focus: false, doc: "", at: 0, up: 0, eligible: false };
   if (!state || !state.armed || state.at < ${wall} - 5 || state.at > ${until} || state.upAt === 0) return none;
   await new Promise((done) => setTimeout(done, 30));
   if (globalThis.__copyOnSelect !== state || !state.armed) return none;
   const words = state.words();
   const multi = state.clicks >= 2;
-  const made = state.attributed() && (state.moved() || (multi && state.changes > 0));
+  const made = words.trim() !== "" && state.attributed() && (state.moved() || (multi && state.changes > 0));
   state.armed = false;
-  state.read = state.snap();
+  state.read = { ...state.snap(), words };
   return {
     armed: true,
     focus: document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement),
     doc: state.id,
     at: state.at,
     up: state.upAt,
-    changes: made ? Math.max(state.changes, 1) : 0,
-    words,
+    eligible: made,
   };
 })()`;
 // i18n-exempt: a script run in the page, read by no person
-const confirmSelection = (doc: string, at: number, up: number, words: string) =>
-  `(() => { const s = globalThis.__copyOnSelect; return !!s && s.id === ${JSON.stringify(doc)} && s.at === ${at} && s.upAt === ${up} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement) && !s.differs(s.read, s.snap()) && s.words() === ${JSON.stringify(words)}; })()`;
+const confirmSelection = (doc: string, at: number, up: number) =>
+  `(() => { const s = globalThis.__copyOnSelect; return !!s && !!s.read && s.id === ${JSON.stringify(doc)} && s.at === ${at} && s.upAt === ${up} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement) && !s.differs(s.read, s.snap()) && s.words() === s.read.words; })()`;
 // i18n-exempt: scripts run in the page, read by no person
 const INSTALL = `(() => {${SETUP} })()`;
 // i18n-exempt: a script run in the page, read by no person
 const DISABLE = `(() => { globalThis.__copyOnSelect?.dispose(); })()`;
 
-type Answer = Reading & { armed: boolean; focus: boolean; doc: string; at: number; up: number };
+type Answer = {
+  eligible: boolean;
+  armed: boolean;
+  focus: boolean;
+  doc: string;
+  at: number;
+  up: number;
+};
 
 function isAnswer(value: unknown): value is Answer {
   const v = value as Answer | null;
   return (
-    typeof v?.changes === "number" &&
-    typeof v.words === "string" &&
+    typeof v?.eligible === "boolean" &&
     typeof v.armed === "boolean" &&
     typeof v.focus === "boolean" &&
     typeof v.doc === "string" &&
@@ -235,7 +243,7 @@ function isAnswer(value: unknown): value is Answer {
 }
 
 /** A reading, and a check that the document it came from still holds the same press and focus. */
-export type Taken = Reading & { confirm: () => Promise<boolean> };
+export type Taken = { eligible: boolean; confirm: () => Promise<boolean> };
 
 type FrameTree = { frame: { id: string }; childFrames?: FrameTree[] };
 const frameIds = (tree: FrameTree): string[] => [
@@ -273,6 +281,9 @@ async function within<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
 /** A step that takes longer than this many milliseconds to close the reader is left behind. */
 const CLOSE_MS = 300;
 
+/** A paused frame is let run after this long, enrolled or not: no card is left undrawn by the reader. */
+const ENROL_MS = 1500;
+
 /**
  * The window's reach into the isolated world of every frame, through the
  * debugging channel Electron gives the window's own process, attached only
@@ -281,8 +292,14 @@ const CLOSE_MS = 300;
  * in a process of its own, so each such frame is attached as a target of its
  * own, paused until the script is in; any other target (a worker) is let go.
  */
-class FrameReader {
+export class FrameReader {
   private attached = false;
+  /**
+   * Counts each start and stop. An enrolment, a wait for a release and a
+   * clean-up belong to the count they began under, and end quietly when it moved.
+   */
+  private generation = 0;
+  private waiter = 0;
   private readonly sessions = new Set<string>();
   private closing: Promise<void> = Promise.resolve();
   private listen:
@@ -369,18 +386,20 @@ class FrameReader {
     }
     if (method !== "Target.attachedToTarget") return;
     const resume = () => this.send("Runtime.runIfWaitingForDebugger", undefined, session);
-    if (params.targetInfo?.type !== "iframe") {
+    // Anything but a frame, and any target met while the switch is off or after it moved, is only let run.
+    if (params.targetInfo?.type !== "iframe" || !this.attached) {
       void resume()
         .then(() => this.send("Target.detachFromTarget", { sessionId: session }))
         .catch(() => {});
       return;
     }
+    const generation = this.generation;
+    // Kept for clean-up from the first step: a frame that fails half way still has its script taken out.
     this.sessions.add(session);
-    // A frame paused at its start always resumes, armed or not.
-    void this.arm(session)
-      .catch(() => this.sessions.delete(session))
+    // A frame paused at its start always resumes, within a bound, enrolled or not.
+    void within(this.arm(session), ENROL_MS)
       .then(resume)
-      .then(() => this.hear(session))
+      .then(() => (generation === this.generation ? this.hear(session) : undefined))
       .catch(() => {});
   }
 
@@ -394,23 +413,27 @@ class FrameReader {
       if (method === "Runtime.bindingCalled") this.onBinding(params as BindingEvent, session);
       else this.onTarget(method, params as TargetEvent);
     };
+    const generation = ++this.generation;
     try {
       channel.attach("1.3");
       this.attached = true;
       this.listen = listen;
       channel.on("message", listen);
-      channel.once("detach", () => this.release());
+      channel.once("detach", () => {
+        if (generation === this.generation) this.release();
+      });
       await this.arm();
       await this.hear();
-      return true;
+      return generation === this.generation;
     } catch {
-      await this.stop();
+      if (generation === this.generation) await this.stop();
       return false;
     }
   }
 
   private release(): void {
     this.attached = false;
+    this.waiter += 1;
     this.sessions.clear();
     this.arms = [];
     const listen = this.listen;
@@ -430,6 +453,8 @@ class FrameReader {
   stop(): Promise<void> {
     if (!this.attached) return this.closing;
     this.attached = false;
+    this.generation += 1;
+    this.waiter += 1;
     const sessions = [undefined, ...this.sessions];
     this.sessions.clear();
     this.arms = [];
@@ -476,18 +501,28 @@ class FrameReader {
   }
 
   /**
-   * What the one document that reported the release of the gesture begun at
-   * `wall` and let go at `until` says, once the page has run the selection
-   * events the gesture queued: it must hold focus itself (where native Copy
-   * acts) and be armed by that very press. No other document is asked, and one
-   * deadline bounds the wait, the read and `confirm`, which asks the same
-   * document again just before the copy whether the selection still stands.
+   * Whether the one document that reported the release of the gesture begun
+   * at `wall` and let go at `until` holds a selection of words that gesture
+   * made, once the page has run the selection events the gesture queued: it
+   * must hold focus itself (where native Copy acts) and be armed by that very
+   * press, which this read then consumes. Only eligibility leaves the
+   * document. One waiter serves the newest release: a newer read, `live`
+   * turning false, and a stop all end it, and one deadline bounds the wait,
+   * the read and `confirm`, which asks the same document again just before
+   * the copy whether the selection still stands.
    */
-  async read(wall: number, until: number, clicks: number): Promise<Taken | null> {
+  async read(
+    wall: number,
+    until: number,
+    clicks: number,
+    live: () => boolean = () => true,
+  ): Promise<Taken | null> {
     const end = Date.now() + READ_MS;
     const left = () => end - Date.now();
+    const mine = ++this.waiter;
+    const current = () => this.attached && this.waiter === mine && live();
     let arm: Arm | undefined;
-    while (this.attached && left() > 0) {
+    while (current() && left() > 0) {
       // The press nearest this gesture's own, never a later one still in flight.
       arm = this.arms
         .filter((a) => a.clicks === clicks && a.at >= wall - 5 && a.at <= until)
@@ -495,10 +530,12 @@ class FrameReader {
       if (arm) break;
       await new Promise((done) => setTimeout(done, 10));
     }
-    if (!arm || !this.attached) return null;
+    if (!arm || !current()) return null;
     const chosen = arm;
+    // Taken out now: no other release can answer for this press.
+    this.arms = this.arms.filter((a) => a !== chosen);
     const run = async (expression: string): Promise<unknown> => {
-      if (!this.attached) return undefined;
+      if (!current()) return undefined;
       const answered = await within(
         this.send(
           "Runtime.evaluate",
@@ -510,14 +547,12 @@ class FrameReader {
       return answered?.result?.value;
     };
     const value = await run(readSelection(wall, until));
-    if (!isAnswer(value) || !value.armed || !value.focus) return null;
+    if (!isAnswer(value) || !value.armed || !value.focus || !current()) return null;
     if (value.doc !== chosen.doc || value.at !== chosen.at) return null;
     return {
-      changes: value.changes,
-      words: value.words,
+      eligible: value.eligible,
       confirm: async () =>
-        this.attached &&
-        (await run(confirmSelection(value.doc, value.at, value.up, value.words))) === true,
+        current() && (await run(confirmSelection(value.doc, value.at, value.up))) === true,
     };
   }
 }
@@ -622,12 +657,17 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
       const target = contents.focusedFrame ?? contents.mainFrame;
       const frame = `${target.processId}:${target.routingId}`;
       if (!on || !gesture.holds(taken, frame)) return;
-      const now = await reader.read(taken.wall, until, taken.press.clicks);
+      const now = await reader.read(
+        taken.wall,
+        until,
+        taken.press.clicks,
+        () => on && gesture.holds(taken, frame),
+      );
       if (!now || contents.isDestroyed() || win.isDestroyed()) return;
       const still = contents.focusedFrame ?? contents.mainFrame;
       if (!on || `${still.processId}:${still.routingId}` !== frame || !gesture.holds(taken, frame))
         return;
-      if (!releaseSelects(taken.press, release, now)) return;
+      if (!releaseSelects(taken.press, release, now.eligible)) return;
       // The document that answered must still hold this press and focus as the copy is made.
       if (!(await now.confirm()) || !on || contents.isDestroyed() || win.isDestroyed()) return;
       const last = contents.focusedFrame ?? contents.mainFrame;

@@ -127,6 +127,15 @@ export const settingsChannels = {
     request: z.tuple([appearanceSchema]),
     response: appearanceSchema,
   },
+  // Copy on select alone: the owner changes only this one field of its own look, so a window
+  // handing over a choice made beside an older first mate never writes back a look it read earlier.
+  "inf:settings:copy-on-select:set": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.strictObject({ on: z.boolean() })]),
+    response: appearanceSchema,
+  },
   // The look's crew grouping alone (`crew-grouping`), which the phone's
   // Appearance reads and sets: the home's look is not the phone's own.
   "inf:settings:crew-grouping:get": {

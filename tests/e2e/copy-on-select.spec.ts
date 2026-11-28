@@ -173,7 +173,7 @@ const forgedCard: Scenario =
           name: "emit_card",
           args: {
             title: FORGED_TITLE,
-            body: `<p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p><input id="field" value="Private words in a field the card selects whole"><script>document.addEventListener("mouseup", (event) => { if (event.target.id !== "field") getSelection().selectAllChildren(document.body); }); document.getElementById("field").addEventListener("mouseup", () => document.getElementById("field").select());</script>`,
+            body: `<div id="text"><p id="words">Only the words you drag across are yours to copy, never the rest of this card.</p><p>A second paragraph the card selects for itself.</p></div><input id="field" value="Private words in a field the card selects whole"><input id="plain" value="Words in a field the card leaves alone"><script>document.addEventListener("copy", () => { document.body.dataset.copies = String(Number(document.body.dataset.copies || 0) + 1); }); document.addEventListener("mouseup", (event) => { if (!(event.target instanceof HTMLInputElement)) getSelection().selectAllChildren(document.getElementById("text")); }); document.getElementById("field").addEventListener("mouseup", () => document.getElementById("field").select());</script>`,
           },
         },
       ],
@@ -419,6 +419,31 @@ test("Copy on select never copies words a card's own script selected", async () 
     expect(await clipboardText(app), "the field selected its whole value, the pointer part").toBe(
       KEPT,
     );
+    // No copy handler of the card ran for either forged selection: the window never asked the page to copy.
+    const copies = () =>
+      cardBody(page, FORGED_TITLE)
+        .locator("#words")
+        .evaluate(() => document.body.dataset.copies ?? "0");
+    expect(await copies(), "the card's copy handler ran for words the person did not select").toBe(
+      "0",
+    );
+
+    // The same drag in a field the card leaves alone is the person's own selection: it copies, once.
+    const plain = cardBody(page, FORGED_TITLE).locator("#plain");
+    const own = await plain.boundingBox();
+    if (!own) throw new Error("The card's plain field is not on screen");
+    await page.mouse.move(own.x + 10, own.y + own.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(own.x + 90, own.y + own.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
+    const dragged = await clipboardText(app);
+    expect("Words in a field the card leaves alone".includes(dragged), "part of the field").toBe(
+      true,
+    );
+    expect(dragged.length).toBeGreaterThan(2);
+    expect(dragged.length).toBeLessThan("Words in a field the card leaves alone".length);
+    expect(await copies()).toBe("1");
   } finally {
     await launched.close();
   }

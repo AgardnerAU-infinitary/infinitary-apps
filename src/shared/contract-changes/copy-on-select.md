@@ -2,3 +2,4 @@ The look may carry `copyOnSelect`, whether words selected with the pointer go st
 Views without this change are not sent the field, and an older build never reads the saved row that holds it.
 A panel reads the choice as `{ on }` through `settings.current` under the name `copy-on-select`; it cannot change it.
 A home without this change refuses that name, and a window on another computer answers it from its own look.
+A window hands a choice made beside a home without this change to a home with it through `inf:settings:copy-on-select:set`, which changes only that field of the look the home holds.
