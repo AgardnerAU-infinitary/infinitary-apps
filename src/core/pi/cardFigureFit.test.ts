@@ -230,6 +230,7 @@ describe("figureLabelSpills", () => {
       '<tspan dy="60"></tspan>',
       '<tspan x="200"></tspan>',
       '<tspan dx="30"> </tspan>',
+      '<tspan dy="60"><title>Tooltip words that draw nothing</title></tspan>',
     ])
       expect(figureLabelSpills(row(empty))).toEqual([]);
   });
