@@ -77,6 +77,8 @@ const SETUP = `
     // for a moment and asking the browser which caret lies under the point: the pointer's own offset,
     // which the field's selection is then compared with. Null when the layout cannot say.
     const offsetAt = (field, x, y) => {
+      // A password's text is never laid out in the document, not even for a moment.
+      if (field instanceof HTMLInputElement && field.type === "password") return null;
       const style = getComputedStyle(field);
       const rect = field.getBoundingClientRect();
       const mirror = document.createElement("div");
@@ -156,21 +158,22 @@ const SETUP = `
         const from = s.fromOff;
         const to = s.toOff;
         if (field.value !== s.downValue || from === null || to === null) return false;
-        const low = Math.min(from, to);
-        const high = Math.max(from, to);
+        const low = dragged || s.clicks <= 1 ? Math.min(from, to) : from;
+        const high = dragged || s.clicks <= 1 ? Math.max(from, to) : from;
         if (s.clicks <= 1) return a === low && b === high;
-        if (dragged) return a <= low && b >= high;
         const value = field.value;
         if (s.clicks === 2) {
-          let start = from;
-          let end = from;
+          // A double-click, dragged or not, selects whole words: from the start of the one under the
+          // first point to the end of the one under the last, which may be followed by blank space.
+          let start = low;
+          let end = high;
           while (start > 0 && !/\\s/.test(value[start - 1])) start -= 1;
           while (end < value.length && !/\\s/.test(value[end])) end += 1;
-          return a === start && value.slice(end, b).trim() === "" && b >= end;
+          return a === start && b >= end && value.slice(end, b).trim() === "";
         }
         if (field instanceof HTMLInputElement) return a === 0 && b === value.length;
-        const lineStart = value.lastIndexOf("\\n", from - 1) + 1;
-        const lineEnd = value.indexOf("\\n", from) === -1 ? value.length : value.indexOf("\\n", from);
+        const lineStart = value.lastIndexOf("\\n", low - 1) + 1;
+        const lineEnd = value.indexOf("\\n", high) === -1 ? value.length : value.indexOf("\\n", high);
         return a === lineStart && (b === lineEnd || b === lineEnd + 1);
       }
       const selection = getSelection();
@@ -183,15 +186,30 @@ const SETUP = `
         return sameSpot(range.startContainer, range.startOffset, first.startContainer, first.startOffset) &&
           sameSpot(range.endContainer, range.endOffset, last.startContainer, last.startOffset);
       }
-      const block = blockOf(s.from.startContainer);
-      if (!block || !range.isPointInRange(s.from.startContainer, s.from.startOffset)) return false;
-      if (!block.contains(range.startContainer) || !(block.contains(range.endContainer) || range.endOffset === 0)) return false;
-      if (dragged) return range.isPointInRange(s.to.startContainer, s.to.startOffset);
-      const text = String(selection).trim();
-      if (s.clicks === 2) return text !== "" && !/\\s/.test(text);
-      const whole = document.createRange();
-      whole.selectNodeContents(block);
-      return text === String(whole).trim();
+      const forward = s.from.compareBoundaryPoints(Range.START_TO_START, s.to) <= 0;
+      const first = dragged && !forward ? s.to : s.from;
+      const last = dragged && !forward ? s.from : dragged ? s.to : s.from;
+      const inside = (point) => range.isPointInRange(point.startContainer, point.startOffset);
+      if (!inside(first) || !inside(last)) return false;
+      const between = (an, ao, bn, bo) => {
+        const part = document.createRange();
+        part.setStart(an, ao);
+        part.setEnd(bn, bo);
+        return part.toString();
+      };
+      if (s.clicks === 2) {
+        // Whole words: nothing but letters between the selection's start and the first point, and between
+        // the last point and its end (which may add blank space after the word).
+        const head = between(range.startContainer, range.startOffset, first.startContainer, first.startOffset);
+        const tail = between(last.startContainer, last.startOffset, range.endContainer, range.endOffset);
+        return !/\\s/.test(head) && !/\\s/.test(tail.replace(/\\s+$/, ""));
+      }
+      // A triple-click selects the whole block under the first point through the one under the last.
+      const topBlock = blockOf(first.startContainer);
+      const endBlock = blockOf(last.startContainer);
+      if (!topBlock || !endBlock) return false;
+      return sameSpot(range.startContainer, range.startOffset, topBlock, 0) &&
+        sameSpot(range.endContainer, range.endOffset, endBlock, endBlock.childNodes.length);
     };
     const count = (event) => { if (event.isTrusted && s.armed) s.changes += 1; };
     const hear = [
@@ -208,14 +226,12 @@ const SETUP = `
         const pressed = s.downEl;
         const inField = pressed instanceof HTMLInputElement || pressed instanceof HTMLTextAreaElement;
         s.fromOff = inField ? offsetAt(pressed, event.clientX, event.clientY) : null;
-        s.downValue = inField ? pressed.value : null;
+        s.downValue = inField && pressed.type !== "password" ? pressed.value : null;
         s.toOff = null;
         s.up = null;
         s.to = null;
         s.atUp = null;
         s.upAt = 0;
-        // Names this document to the window's own check of which frame native copy will act in.
-        document.documentElement?.setAttribute(${JSON.stringify("data-copy-on-select")}, s.id);
         s.armed = true;
         s.at = Date.now();
       }],
@@ -236,7 +252,6 @@ const SETUP = `
     s.dispose = () => {
       clearTimeout(s.timer);
       for (const [type, handler] of hear) document.removeEventListener(type, handler, true);
-      document.documentElement?.removeAttribute(${JSON.stringify("data-copy-on-select")});
       delete globalThis.__copyOnSelect;
     };
     return s;
@@ -282,8 +297,6 @@ const readSelection = (doc: string, at: number, up: number) => `(async () => {
 // i18n-exempt: a script run in the page, read by no person
 const confirmSelection = (doc: string, at: number, up: number) =>
   `(() => { const s = globalThis.__copyOnSelect; return !!s && !!s.read && s.id === ${JSON.stringify(doc)} && s.at === ${at} && s.upAt === ${up} && document.hasFocus() && !(document.activeElement instanceof HTMLIFrameElement) && !s.differs(s.read, s.snap()) && s.words() === s.read.words; })()`;
-// i18n-exempt: a script run in the page, read by no person
-const NAME_READ = `document.documentElement?.getAttribute("data-copy-on-select") ?? ""`;
 // i18n-exempt: scripts run in the page, read by no person
 const INSTALL = `(() => {${SETUP} })()`;
 // i18n-exempt: a script run in the page, read by no person
@@ -313,8 +326,6 @@ function isAnswer(value: unknown): value is Answer {
 /** A reading, and a check that the document it came from still holds the same press and focus. */
 export type Taken = {
   eligible: boolean;
-  /** The answering document's own id, which the focused frame must name too before the copy. */
-  doc: string;
   confirm: () => Promise<boolean>;
 };
 
@@ -418,13 +429,13 @@ export class FrameReader {
    * frame has resumed, because asking for the Runtime domain while it waits
    * can leave its first draw undone.
    */
-  private async hear(session?: string): Promise<void> {
-    await this.send("Runtime.enable", undefined, session);
-    await this.send(
-      "Runtime.addBinding",
-      { name: BINDING, executionContextName: READING_WORLD },
-      session,
-    );
+  private async hear(generation: number, session?: string): Promise<void> {
+    const step = (method: string, params?: object) => {
+      if (generation !== this.generation || !this.attached) throw new Error("closed");
+      return this.send(method, params, session);
+    };
+    await step("Runtime.enable");
+    await step("Runtime.addBinding", { name: BINDING, executionContextName: READING_WORLD });
   }
 
   /** A document's own report that a trusted release landed in it: the only document a read then asks. */
@@ -483,7 +494,7 @@ export class FrameReader {
     // A frame paused at its start always resumes, within a bound, enrolled or not.
     void within(this.arm(generation, session), ENROL_MS)
       .then(resume)
-      .then(() => (generation === this.generation ? this.hear(session) : undefined))
+      .then(() => this.hear(generation, session))
       .catch(() => {});
   }
 
@@ -509,7 +520,7 @@ export class FrameReader {
         if (generation === this.generation) this.release();
       });
       await this.arm(generation);
-      await this.hear();
+      await this.hear(generation);
       return generation === this.generation;
     } catch {
       if (generation === this.generation) await this.stop();
@@ -622,7 +633,7 @@ export class FrameReader {
     // Taken out now: no other release can answer for this press.
     this.arms = this.arms.filter((a) => a !== chosen);
     const run = async (expression: string): Promise<unknown> => {
-      if (!current()) return undefined;
+      if (!current() || left() <= 0) return undefined;
       const answered = await within(
         this.send(
           "Runtime.evaluate",
@@ -638,7 +649,6 @@ export class FrameReader {
     if (value.doc !== chosen.doc || value.at !== chosen.at) return null;
     return {
       eligible: value.eligible,
-      doc: value.doc,
       confirm: async () =>
         current() && (await run(confirmSelection(value.doc, value.at, value.up))) === true,
     };
@@ -756,15 +766,11 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
       if (!on || `${still.processId}:${still.routingId}` !== frame || !gesture.holds(taken, frame))
         return;
       if (!releaseSelects(taken.press, release, now.eligible)) return;
-      // The document that answered must still hold this press and focus as the copy is made.
+      // The answering document, asked in its own isolated world, must still hold this press, hold
+      // focus as the leaf (where native Copy acts) and the same selection; nothing awaits after it.
       if (!(await now.confirm()) || !on || contents.isDestroyed() || win.isDestroyed()) return;
       const last = contents.focusedFrame ?? contents.mainFrame;
       if (`${last.processId}:${last.routingId}` !== frame || !gesture.holds(taken, frame)) return;
-      // Native copy acts in the focused frame: its document must carry the id of the one that answered.
-      const named = await within(last.executeJavaScript(NAME_READ), CLOSE_MS);
-      if (named !== now.doc || contents.isDestroyed() || win.isDestroyed()) return;
-      const final = contents.focusedFrame ?? contents.mainFrame;
-      if (`${final.processId}:${final.routingId}` !== frame || !gesture.holds(taken, frame)) return;
       contents.copy();
     })();
   });
