@@ -104,9 +104,10 @@ describe("figureLabelSpills", () => {
   });
 
   it("trims a positioned tspan's indentation before measuring it", () => {
-    // Ten letters "n" from x=100 end at 176.6 in a box to 200: 23.4 units of room. Counting
-    // the five spaces of indentation (16 units) would leave 7.4, inside the margin.
-    const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="200" height="60"/><text x="10" y="20">Fits<tspan x="100" dy="20">     ${"n".repeat(10)}</tspan></text></svg>`;
+    // Ten letters "n" from x=100 end at 176.6 in a box to 186: 9.4 units of room, just outside the
+    // 8-unit margin. The frame collapses the five spaces of indentation to one (3.2 units), so
+    // counting that one space would leave 6.2, inside the margin.
+    const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="186" height="60"/><text x="10" y="20">Fits<tspan x="100" dy="20">     ${"n".repeat(10)}</tspan></text></svg>`;
     expect(figureLabelSpills(body)).toEqual([]);
   });
 
@@ -158,6 +159,21 @@ describe("figureLabelSpills", () => {
     expect(figureLabelSpills(body)).toEqual([]);
   });
 
+  it("carries a tspan's dx into the place its words are measured, whether it moves a row or stays on the line", () => {
+    // Ten "n" at 12.5px are 76.6 units. Moved by a dx of 20 from x=10 they end at 106.6, past the
+    // 100-unit box; without the dx they end at 86.6, 13.4 units inside it.
+    const row = (dx: number) =>
+      `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="100" height="130"/><text x="10" y="30"><tspan dy="60" dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
+    expect(figureLabelSpills(row(0))).toEqual([]);
+    expect(figureLabelSpills(row(20)).map((spill) => spill.text)).toEqual(["n".repeat(10)]);
+    // Twenty "n" from x=10 end at 163.2, 36.8 units inside a 200-unit box. A dx of 40 on the second
+    // run, which stays on the line, ends them at 203.2.
+    const line = (dx: number) =>
+      `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="200" height="60"/><text x="10" y="30">${"n".repeat(10)}<tspan dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
+    expect(figureLabelSpills(line(0))).toEqual([]);
+    expect(figureLabelSpills(line(40)).map((spill) => spill.text)).toEqual(["n".repeat(20)]);
+  });
+
   it("takes the root's size from an inline style, not from a presentation attribute the frame overrides", () => {
     const at = (svgAttrs: string): number | undefined =>
       figureLabelSpills(
@@ -204,7 +220,7 @@ describe("emit_card answer", () => {
     ])
       expect(text).toContain(`"${label}"`);
     // Chromium drew the long title 69 units past its box.
-    const long = /"2 Loosen the roots \(if root-bound\)" ends (\d+) units past/.exec(text);
+    const long = /"2 Loosen the roots \(if root-bound\)" ends an estimated (\d+) units past/.exec(text);
     expect(Math.abs(Number(long?.[1]) - 69)).toBeLessThanOrEqual(3);
     for (const repair of ["Shorten the label", "widen the box", "draw the box as HTML"])
       expect(text).toContain(repair);
