@@ -1218,16 +1218,16 @@ async function emitCard(
   // The label-fit facts go only where the host took this body as written; a
   // refusal, a reply alone, an unchanged or repeated typed outcome did not
   // show it. A plain string answer is an ordinary write and carries them.
-  const fit = (took: boolean): string => (took ? figureLabelFacts(card.body) : "");
+  const labelFacts = (took: boolean): string => (took ? figureLabelFacts(card.body) : "");
   // A write on someone else's card answers what the host saved, typed.
   if (typeof shown === "object" && "line" in shown)
-    return `Card shown: ${params.title} (${shown.shown}). ${shown.line}${fit(shown.bodyShown)}`;
+    return `Card shown: ${params.title} (${shown.shown}). ${shown.line}${labelFacts(shown.bodyShown)}`;
   if (typeof shown === "object")
-    return `${cardMutationText(shown)}${fit(
+    return `${cardMutationText(shown)}${labelFacts(
       (shown.effect === "created" || shown.effect === "revised") && !shown.repeated,
     )}`;
   return typeof shown === "string" && shown
-    ? `Card shown: ${params.title} (${shown})${fit(true)}`
+    ? `Card shown: ${params.title} (${shown})${labelFacts(true)}`
     : `Card shown: ${params.title}`;
 }
 
