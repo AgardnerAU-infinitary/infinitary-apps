@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -286,5 +286,24 @@ test("a picture sent in a card's reply, and one sent with a button press, open a
     await page.keyboard.press("Escape");
     await expect(viewer).toHaveCount(0);
     await expect(pressed).toBeFocused();
+  });
+
+  await test.step("the pressed copy removed from disk shows the quiet tile and opens nothing", async () => {
+    // A copy is found by its bytes: the folder names belong to the app.
+    const root = join(launched.userDataDir, "attachments");
+    const files = readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .filter((path) => readFileSync(path).equals(PRESSED_PNG));
+    expect(files).toHaveLength(1);
+    rmSync(files[0] ?? "");
+    // A fresh window reads the copy again, as a visit to a past conversation does.
+    await page.reload();
+    await page.locator("[data-last-turn-words]", { hasText: FM_THREAD_DEFAULT_LABEL }).click();
+    const round = conversation(page).locator('[data-conversation-round][data-kind="choice"]', {
+      has: page.getByText(m.shellConversationChose({ label: FM_THREAD_DEFAULT_LABEL })),
+    });
+    await expect(round.getByText(m.cardThreadPictureGone())).toBeVisible({ timeout: 30_000 });
+    await expect(round.locator("[data-sent-picture]")).toHaveCount(0);
   });
 });
