@@ -41,7 +41,11 @@ type Label = {
   text: string;
   x: number;
   y: number;
-  width: number;
+  /** Where the run's first and last glyphs sit, from the anchor point, before the anchor's shift. */
+  lo: number;
+  hi: number;
+  /** The run's pen advance, which its anchor shifts by. */
+  end: number;
   anchor: Style["anchor"];
   /** Where the box holding the label is looked up: the chunk's anchor point. */
   at: number;
@@ -79,11 +83,13 @@ function styleOf(node: Node, inherited: Style): Style {
   };
 }
 
-/** A glyph with no text and an `advance` is a `dx` gap that moves the words after it. */
-type Glyph = { char: string; size: number; weight: number; advance?: number };
+/**
+ * A rendered glyph. `shift` is the `dx` of the run it starts, which moves it
+ * and every glyph after it along the line; a run with no glyphs moves nothing.
+ */
+type Glyph = { char: string; size: number; weight: number; shift?: number };
 
 function glyphWidth(glyph: Glyph): number {
-  if (glyph.advance !== undefined) return glyph.advance;
   const { char, size, weight } = glyph;
   const table = GLYPH_ADVANCES[weight >= 600 ? 600 : 400] ?? [];
   const at = char.codePointAt(0) ?? 0;
@@ -92,18 +98,44 @@ function glyphWidth(glyph: Glyph): number {
 
 /**
  * The frame lays out SVG text with collapsed white space, trimmed at both ends.
- * A gap after the last word is not drawn, so it is trimmed with the white space.
+ * A dropped space hands its `dx` to the next glyph, so the offset still applies.
  */
 function collapsed(glyphs: Glyph[]): Glyph[] {
   const out: Glyph[] = [];
+  let carry = 0;
   for (const glyph of glyphs) {
-    if (glyph.advance === undefined && /\s/.test(glyph.char)) {
-      if (out.length === 0 || /\s/.test(out.at(-1)?.char ?? "")) continue;
-      out.push({ ...glyph, char: " " });
-    } else out.push(glyph);
+    const shift = (glyph.shift ?? 0) + carry;
+    carry = 0;
+    if (/\s/.test(glyph.char)) {
+      if (out.length === 0 || /\s/.test(out.at(-1)?.char ?? "")) {
+        carry = shift;
+        continue;
+      }
+      out.push({ ...glyph, char: " ", shift });
+    } else out.push({ ...glyph, shift });
   }
-  while (out.at(-1)?.advance !== undefined || /\s/.test(out.at(-1)?.char ?? "")) out.pop();
+  while (/\s/.test(out.at(-1)?.char ?? "")) out.pop();
   return out;
+}
+
+/**
+ * Where a run's glyphs sit from its pen start: the leftmost and rightmost
+ * glyph edges, and the pen's advance. A negative `dx` can move a later glyph
+ * back over an earlier one, so the edges are the extremes, not the pen end.
+ */
+function extentOf(glyphs: Glyph[]): { lo: number; hi: number; end: number } {
+  let cursor = 0;
+  let lo = Number.POSITIVE_INFINITY;
+  let hi = Number.NEGATIVE_INFINITY;
+  for (const glyph of glyphs) {
+    cursor += glyph.shift ?? 0;
+    lo = Math.min(lo, cursor);
+    const width = glyphWidth(glyph);
+    hi = Math.max(hi, cursor + width);
+    cursor += width;
+  }
+  if (glyphs.length === 0) return { lo: 0, hi: 0, end: 0 };
+  return { lo, hi, end: cursor };
 }
 
 /**
@@ -124,9 +156,11 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
   };
   /** Where the words of a line end, as an offset from the line's x. */
   const endOf = (line: Line): number => {
-    const before = collapsed(line.glyphs).reduce((sum, glyph) => sum + glyphWidth(glyph), 0);
-    return line.anchor === "middle" ? before / 2 : line.anchor === "end" ? 0 : before;
+    const { end } = extentOf(collapsed(line.glyphs));
+    return line.anchor === "middle" ? end / 2 : line.anchor === "end" ? 0 : end;
   };
+  // A dx on a run with no x waits for the run's first rendered glyph.
+  let pending = 0;
   const attrs = node.attribs ?? {};
   const lines: Line[] = [
     {
@@ -138,12 +172,14 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
   ];
   const add = (child: Node, inherited: Style): void => {
     if (child.type === ElementType.Text) {
-      for (const char of child.data ?? "")
-        lines.at(-1)?.glyphs.push({
-          char,
-          size: inherited.size,
-          weight: inherited.weight,
-        });
+      for (const char of child.data ?? "") {
+        const glyph: Glyph = { char, size: inherited.size, weight: inherited.weight };
+        if (pending !== 0) {
+          glyph.shift = pending;
+          pending = 0;
+        }
+        lines.at(-1)?.glyphs.push(glyph);
+      }
       return;
     }
     if (child.type !== ElementType.Tag || child.name?.toLowerCase() !== "tspan") return;
@@ -152,6 +188,8 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     const rows = child.attribs?.y !== undefined || child.attribs?.dy !== undefined;
     // A dx moves where this run's first glyph lands, so each case below carries it.
     const offset = number(child.attribs?.dx);
+    // A run's unspent dx ends with the run, so an empty run moves nothing after it.
+    const carried = pending;
     if (
       child.attribs?.x === undefined &&
       rows &&
@@ -181,12 +219,7 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
       });
     } else if (child.attribs?.x === undefined && child.attribs?.dx !== undefined) {
       // A dx alone moves the words after it along the same line.
-      last?.glyphs.push({
-        char: "",
-        size: inherited.size,
-        weight: inherited.weight,
-        advance: offset,
-      });
+      pending += offset;
     }
     if (child.attribs?.x !== undefined) {
       const y = child.attribs.y !== undefined ? number(child.attribs.y) + at.dy : (last?.y ?? 0);
@@ -198,15 +231,16 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
       });
     }
     for (const grandchild of child.children ?? []) add(grandchild, own);
+    pending = carried;
   };
   for (const child of node.children ?? []) add(child, style);
-  // Each row's text and width are measured once.
+  // Each row's text and extent are measured once.
   const rows = lines.map((line) => {
     const kept = collapsed(line.glyphs);
     return {
       line,
       text: kept.map((glyph) => glyph.char).join(""),
-      width: kept.reduce((sum, glyph) => sum + glyphWidth(glyph), 0),
+      ...extentOf(kept),
     };
   });
   // A chunk anchors as one: its rows share the horizontal anchor, so the
@@ -217,7 +251,7 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
     let to = from + 1;
     while (to < rows.length && rows[to]?.line.head === head) to++;
     const chunk = rows.slice(from, to);
-    const total = chunk.reduce((sum, row) => sum + row.width + (row.line.gap ?? 0), 0);
+    const total = chunk.reduce((sum, row) => sum + row.end + (row.line.gap ?? 0), 0);
     const shift = head.anchor === "middle" ? total / 2 : head.anchor === "end" ? total : 0;
     let before = 0;
     for (const row of chunk) {
@@ -231,22 +265,26 @@ function labelsOf(node: Node, style: Style, at: { dx: number; dy: number }): Lab
                 x: head.x,
                 at: head.x,
                 y: row.line.y,
-                width: row.width,
+                lo: row.lo,
+                hi: row.hi,
+                end: row.end,
                 anchor: head.anchor,
               }
             : {
                 text: row.text,
-                // Centred on its own span, so the left clearance is checked too.
-                x: start + row.width / 2,
+                // Centred on its own pen span, so the left clearance is checked too.
+                x: start + row.end / 2,
                 // The first row's box is the chunk's anchor point; a later row sits where it starts.
                 at: row.line === head ? head.x : start,
                 y: row.line.y,
-                width: row.width,
+                lo: row.lo,
+                hi: row.hi,
+                end: row.end,
                 anchor: "middle" as const,
               },
         );
       }
-      before += row.width;
+      before += row.end;
     }
     from = to;
   }
@@ -328,16 +366,14 @@ function spillsOf(svg: Node): Spill[] {
         (a, b) => (a.right - a.left) * (a.bottom - a.top) - (b.right - b.left) * (b.bottom - b.top),
       );
     const edge = holding[0] ?? drawing;
-    const left =
-      label.anchor === "start"
-        ? label.x
-        : label.anchor === "middle"
-          ? label.x - label.width / 2
-          : label.x - label.width;
-    const right = left + label.width;
-    // A start-anchored label begins at its anchor, so only its end can cross.
+    const shift =
+      label.anchor === "middle" ? label.end / 2 : label.anchor === "end" ? label.end : 0;
+    const left = label.x - shift + label.lo;
+    const right = label.x - shift + label.hi;
     const rightRoom = edge.right - right;
-    const leftRoom = label.anchor === "start" ? Number.POSITIVE_INFINITY : left - edge.left;
+    // A start-anchored run begins at its anchor, so only a run a negative dx moves left of it can cross.
+    const leftRoom =
+      label.anchor === "start" && label.lo >= 0 ? Number.POSITIVE_INFINITY : left - edge.left;
     if (Math.min(rightRoom, leftRoom) < LABEL_EDGE_ROOM) {
       const side = rightRoom <= leftRoom ? "right" : "left";
       spills.push({
@@ -391,5 +427,5 @@ export function figureLabelFacts(body: string): string {
   const listed = spills.map(spillWords).join("; ");
   const past = spills.filter((spill) => spill.room < 0).length;
   // i18n-exempt: served to the agent, stays English
-  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Estimated in the card font, ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its box; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. Shorten the label, widen the box, or draw the box as HTML, whose words wrap and whose height grows, ${LABEL_FIT_END}`;
+  return `${LABEL_FIT_DELIMITER} SVG text does not wrap. Estimated with the default typeface's widths (Space Grotesk), not the font the label draws in: ${past} of ${spills.length} flagged label${spills.length === 1 ? "" : "s"} ${past === 1 ? "runs" : "run"} past its box; the rest sit within ${LABEL_EDGE_ROOM} units of an edge, where the width of the card can tip them over: ${listed}. Shorten the label, widen the box, or draw the box as HTML, whose words wrap and whose height grows, ${LABEL_FIT_END}`;
 }

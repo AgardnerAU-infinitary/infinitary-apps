@@ -159,19 +159,59 @@ describe("figureLabelSpills", () => {
     expect(figureLabelSpills(body)).toEqual([]);
   });
 
-  it("carries a tspan's dx into the place its words are measured, whether it moves a row or stays on the line", () => {
+  it("carries a tspan's dx into the place its words are measured when the dx moves a row", () => {
     // Ten "n" at 12.5px are 76.6 units. Moved by a dx of 20 from x=10 they end at 106.6, past the
     // 100-unit box; without the dx they end at 86.6, 13.4 units inside it.
     const row = (dx: number) =>
       `<svg viewBox="0 0 400 130"><rect x="0" y="0" width="100" height="130"/><text x="10" y="30"><tspan dy="60" dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
     expect(figureLabelSpills(row(0))).toEqual([]);
     expect(figureLabelSpills(row(20)).map((spill) => spill.text)).toEqual(["n".repeat(10)]);
-    // Twenty "n" from x=10 end at 163.2, 36.8 units inside a 200-unit box. A dx of 40 on the second
-    // run, which stays on the line, ends them at 203.2.
+  });
+
+  it("carries a tspan's dx into the place its words are measured when the dx stays on the line", () => {
+    // Ten "n" from x=10 end at 86.6, then a dx of 40 moves the second run's ten "n" to end at 203.2,
+    // past a 200-unit box. Without the dx the twenty "n" end at 163.2, 36.8 units inside it.
     const line = (dx: number) =>
       `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="200" height="60"/><text x="10" y="30">${"n".repeat(10)}<tspan dx="${dx}">${"n".repeat(10)}</tspan></text></svg>`;
     expect(figureLabelSpills(line(0))).toEqual([]);
     expect(figureLabelSpills(line(40)).map((spill) => spill.text)).toEqual(["n".repeat(20)]);
+  });
+
+  it("measures a run that a negative dx doubles back over its earlier glyphs by their outer edge", () => {
+    // Twenty "n" from x=10 reach 163.2, 13.2 units past a 150-unit box. A dx of -100 moves the
+    // next ten "n" back to end at 139.8, inside it, but the earlier glyphs still reach 163.2.
+    const body = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="150" height="60"/><text x="10" y="30">${"n".repeat(20)}<tspan dx="-100">${"n".repeat(10)}</tspan></text></svg>`;
+    const [spill] = figureLabelSpills(body);
+    expect(spill?.side).toBe("right");
+    expect(spill?.room).toBeCloseTo(-13.2, 0);
+  });
+
+  it("measures a run that a negative dx moves past the left edge, which a start anchor does not hide", () => {
+    // Two "n" from x=30 reach 15.3 units in. A dx of -40 moves the next ten "n" back to start at
+    // 5.3, 14.7 units past the box's left edge at 20.
+    const body = `<svg viewBox="0 0 400 60"><rect x="20" y="0" width="180" height="60"/><text x="30" y="30">${"n".repeat(2)}<tspan dx="-40">${"n".repeat(10)}</tspan></text></svg>`;
+    const [spill] = figureLabelSpills(body);
+    expect(spill?.side).toBe("left");
+    expect(spill?.room).toBeCloseTo(-14.7, 0);
+  });
+
+  it("does not turn a dx of zero on a run after a space into a second space", () => {
+    // Twenty "n", a space and ten "n" end at 243.0, 7.0 units inside a 250-unit box. The frame
+    // collapses the two spaces where a dx of zero starts the next run with one, so that run's space
+    // must not count as a second one.
+    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)} ${"n".repeat(10)}</text></svg>`;
+    const withZero = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)} <tspan dx="0"> ${"n".repeat(10)}</tspan></text></svg>`;
+    expect(figureLabelSpills(plain)[0]?.room).toBeCloseTo(7.0, 0);
+    expect(figureLabelSpills(withZero)[0]?.room).toBeCloseTo(7.0, 0);
+  });
+
+  it("does not let an empty run's dx move the words after it", () => {
+    // Twenty "n" from x=10 end at 163.2. An empty run with a dx of 30 before ten more "n" must not
+    // move those ten, so the label ends at 239.8 in both, 10.2 units inside a 250-unit box.
+    const plain = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)}${"n".repeat(10)}</text></svg>`;
+    const withEmpty = `<svg viewBox="0 0 400 60"><rect x="0" y="0" width="250" height="60"/><text x="10" y="30">${"n".repeat(20)}<tspan dx="30"></tspan>${"n".repeat(10)}</text></svg>`;
+    expect(figureLabelSpills(plain)).toEqual([]);
+    expect(figureLabelSpills(withEmpty)).toEqual([]);
   });
 
   it("takes the root's size from an inline style, not from a presentation attribute the frame overrides", () => {
@@ -224,6 +264,8 @@ describe("emit_card answer", () => {
       text,
     );
     expect(Math.abs(Number(long?.[1]) - 69)).toBeLessThanOrEqual(3);
+    // The distances are estimates from the default typeface's widths, not the label's own font.
+    expect(text).toContain("Estimated with the default typeface's widths (Space Grotesk)");
     for (const repair of ["Shorten the label", "widen the box", "draw the box as HTML"])
       expect(text).toContain(repair);
     expect(onCard).toHaveBeenCalledTimes(1);
