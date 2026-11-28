@@ -10,6 +10,8 @@ import { openWindow } from "./window";
  * holds a sent picture (INA-18 part 1): a diagram press waits for the card's
  * typefaces, which the window reads once, so each scenario owns its window.
  */
+/** The task of the browser view the docked scenario opens; the seed names the same one. */
+export const BROWSER_TASK = "browser-task-1";
 export const TITLE = "Which login screen do you mean?";
 
 export const shown = (selector: string) =>
@@ -71,8 +73,8 @@ export function holdFaces() {
 }
 
 /** Opens the window on the card; `holdSentBytes` keeps the sent copy loading until the returned `release`. */
-export async function mountWindow(holdSentBytes = false) {
-  const home = subscribed(await seededHome({ title: TITLE }));
+export async function mountWindow(holdSentBytes = false, docked = false) {
+  const home = subscribed(await seededHome({ title: TITLE, docked }));
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
   let release: () => void = () => {};
@@ -83,6 +85,28 @@ export async function mountWindow(holdSentBytes = false) {
       await gate;
       return typeof real === "function" ? await real(...request) : (real ?? null);
     });
+  }
+  if (docked) {
+    // The core holds a task's browser in memory, so the seeded record has none: its one open page
+    // is all the view needs to dock the card that opened it.
+    const record = home["inf:tasks:detail"];
+    bridge.answer("inf:tasks:detail", async (...request) => {
+      const detail = typeof record === "function" ? await record(...request) : record;
+      if (!detail) throw new Error("The seeded home read no record for the browser's task");
+      return {
+        ...detail,
+        browser: {
+          state: "open",
+          site: "localhost:5173",
+          url: "http://localhost:5173/",
+          title: "Login",
+          session: "session-1",
+          generation: 1,
+        },
+      };
+    });
+    for (const channel of ["inf:browser:watch", "inf:browser:unwatch", "inf:browser:size"] as const)
+      bridge.answer(channel, { ok: true } as never);
   }
   await page.viewport(1280, 820);
   await openWindow(bridge);

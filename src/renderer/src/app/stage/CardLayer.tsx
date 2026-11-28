@@ -959,13 +959,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   const openPart = (open: ExpandRequest, opener: HTMLIFrameElement | null) => {
     if (!card || !cardId) return;
+    const source = inThisVisit(opener);
     requestViewer(
       () => open,
       (part, ticket) => {
         scheduled.current = ticket;
-        setExpanded({ cardId, title: shownTitle() ?? "", ...part, opener });
+        setExpanded({ cardId, title: shownTitle() ?? "", ...part, opener, source });
       },
-      inThisVisit(opener),
+      source,
     );
   };
   const openPictures = (
@@ -986,6 +987,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const title = shownTitle(recordTitle);
     if (!card || !cardId) return;
     // Claimed at the press, so a sent picture still loading cannot open over it.
+    const source = inThisVisit(opener);
     requestViewer(
       () =>
         set.pictures.some((picture) => isDrawingSource(picture.src))
@@ -999,9 +1001,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           : set.pictures,
       (pictures, ticket) => {
         scheduled.current = ticket;
-        setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener });
+        setViewer({ cardId, title: title ?? "", ...set, pictures, noteCardId, opener, source });
       },
-      inThisVisit(opener),
+      source,
     );
   };
   // Paging remembers which way the arrow went, for the slide (../../cards/stageMoves),
@@ -1289,7 +1291,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           log={viewing.log}
           onClose={() => {
             setViewer(null);
-            giveFocusUnlessHandedOn(viewing.opener);
+            if (viewing.source()) giveFocusUnlessHandedOn(viewing.opener);
           }}
         />
       )}
@@ -1302,7 +1304,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           theme={theme}
           onClose={(state) => {
             setExpanded(null);
-            // The part in the card goes where the copy was, and focus back to it.
+            // The part in the card goes where the copy was, and focus back to it, while that card
+            // and document are still the ones it came from; a replacement gets neither.
+            if (!expanding.source()) return;
             expanding.handBack(state);
             giveFocusUnlessHandedOn(expanding.opener);
           }}
@@ -1322,7 +1326,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           onSounding={setDemoSounding}
           onClose={() => {
             setViewer(null);
-            giveFocusUnlessHandedOn(viewing.opener);
+            if (viewing.source()) giveFocusUnlessHandedOn(viewing.opener);
           }}
         />
       )}
@@ -1331,7 +1335,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 }
 
 /** A part open full screen: the card it came from, the part's request, and the frame to return focus to. */
-type OpenPart = ExpandRequest & { cardId: string; title: string; opener: HTMLIFrameElement | null };
+type OpenPart = ExpandRequest & {
+  cardId: string;
+  title: string;
+  opener: HTMLIFrameElement | null;
+  /** Whether the card and document it was pressed in are still on screen. */
+  source: () => boolean;
+};
 
 /** An open picture viewer: the card it came from, its set, and the frame to return focus to. */
 type OpenPictures = {
@@ -1348,4 +1358,6 @@ type OpenPictures = {
   /** The note whose mark the viewer opened at. */
   mark?: PictureMark | undefined;
   opener: HTMLIFrameElement | null;
+  /** Whether the card and document it was pressed in are still on screen, so focus may return. */
+  source: () => boolean;
 };

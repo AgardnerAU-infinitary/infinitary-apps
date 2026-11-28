@@ -3,13 +3,17 @@ import { join } from "node:path";
 import { attachmentPath, initAttachmentsDir, keepImages } from "../../../src/core/attachments";
 import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
+import { seedTask } from "../../../src/core/tasks/seedTask";
+import { TaskService } from "../../../src/core/tasks/taskService";
 import type { AttachmentRef } from "../../../src/shared/attachments";
 import type { HomeRead } from "../browserFreshHome";
 import { pngImage } from "../images";
 
 const CARD_ID = "sent-pictures-diagram-card";
+/** The task whose browser view the docked scenario opens beside the card (tests/browser/sentDiagramWindow.ts). */
+const BROWSER_TASK = "browser-task-1";
 
-type Input = { title: string };
+type Input = { title: string; docked?: boolean };
 
 /** The card's thread, and the two pictures its two captain lines name, read when the card shows. */
 export const asked: HomeRead[] = [
@@ -23,10 +27,17 @@ export const asked: HomeRead[] = [
  * a reply with pictures leaves them: the first line's copy is kept, the
  * second line's copy is gone from the computer.
  */
-export default function seed(userDataDir: string, { title }: Input): void {
+export default function seed(userDataDir: string, { title, docked }: Input): void {
   initAttachmentsDir(join(userDataDir, "attachments"));
   const db = openDatabase(userDataDir);
   try {
+    if (docked)
+      seedTask(new TaskService({ db, strict: true }), {
+        id: BROWSER_TASK,
+        title: "Check the login page",
+        status: "queued",
+        startPolicy: "on-request",
+      });
     const cards = new CardStore(db);
     cards.upsert({
       id: CARD_ID,
@@ -38,6 +49,17 @@ export default function seed(userDataDir: string, { title }: Input): void {
         <figure><svg id="diagram" viewBox="0 0 750 120" width="100%" role="img" aria-label="Two screens"><rect x="25" y="30" width="200" height="60" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="125" y="66" text-anchor="middle" fill="var(--fg-1)" font-size="14">Login</text></svg><figcaption>The two screens</figcaption></figure>`,
       status: "ready",
       createdAt: Date.now(),
+      ...(docked
+        ? {
+            attachment: {
+              kind: "browser" as const,
+              label: "View",
+              taskId: BROWSER_TASK,
+              session: "session-1",
+              generation: 1,
+            },
+          }
+        : {}),
       actions: [
         { id: "first", label: "The first one" },
         { id: "second", label: "The second one", default: true },
