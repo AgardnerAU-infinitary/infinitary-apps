@@ -14,10 +14,10 @@ import { declaredSize } from "./cardLint";
  */
 
 /** Units of room a label keeps to its box's edge; a label closer than this is flagged.
- * Chromium at default text rendering rounds each glyph advance to whole units. On six
- * headless fixtures (labels of 10 to 30 glyphs at 12.5 px, drawn at 750 px) its words ran
- * up to 7.1 units wider than the estimate. The margin sits above that observed gap. It is
- * not a guarantee for other widths or glyphs. */
+ * Chromium at default text rendering rounds each glyph advance to whole units. On the
+ * headless fixtures measured (labels of 10 to 30 glyphs at 12.5 px, drawn at 750 px) its
+ * words ran up to 10 units wider than the estimate, the most on the 30-glyph control. The
+ * margin sits above that observed gap. It is not a guarantee for other widths or glyph counts. */
 export const LABEL_EDGE_ROOM = 16;
 /** Advance of a character outside U+0020..U+007E, in ems; those are rare in a figure. */
 const OTHER_ADVANCE = 0.6;
