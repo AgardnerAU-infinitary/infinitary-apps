@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { FM_THREAD_CARD_TITLE, FM_THREAD_DEFAULT_LABEL } from "./crewCards";
 import { conversation } from "./lastTurn";
@@ -222,6 +223,8 @@ const PRESSED_PNG = encodePng(8, 8, () => [200, 60, 40]);
 // Intent: the captain asked to open a picture he sent in the chat again (INA-18 part 1).
 // One journey: the button press needs the card the reply step leaves open, and the stand-in serves that card once.
 test("a picture sent in a card's reply, and one sent with a button press, open again from the thread and from Everything", async () => {
+  // Two journeys' worth of waits: each had its own minute before they were joined.
+  test.setTimeout(120_000);
   const { page } = launched;
   const viewer = page.locator("[data-picture-viewer]");
   const entry = page.locator(SHOWN_ENTRY);
@@ -267,10 +270,12 @@ test("a picture sent in a card's reply, and one sent with a button press, open a
 
     // The line above the message box shows the press; any press there opens Everything.
     await page.locator("[data-last-turn-words]", { hasText: FM_THREAD_DEFAULT_LABEL }).click();
-    // Everything is oldest first: the reply's copy comes first and the press round's copy last.
-    const copies = conversation(page).locator("[data-sent-picture]");
-    await expect(copies).toHaveCount(2, { timeout: 30_000 });
-    const pressed = copies.last();
+    // The copy is looked for in the round that records the press, not among all loaded copies.
+    const round = conversation(page).locator('[data-conversation-round][data-kind="choice"]', {
+      has: page.getByText(m.shellConversationChose({ label: FM_THREAD_DEFAULT_LABEL })),
+    });
+    const pressed = round.locator("[data-sent-picture]");
+    await expect(pressed).toHaveCount(1, { timeout: 30_000 });
     await pressKey(pressed, "Enter");
     await expect(viewer).toBeVisible();
     // The pressed picture's own bytes, which differ from the reply's.
