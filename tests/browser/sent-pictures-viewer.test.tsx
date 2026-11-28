@@ -718,11 +718,17 @@ test("a press queued behind an open viewer is dropped when its row lets the byte
     await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(1);
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => document.querySelector("[data-picture-viewer]")).toBeNull();
+    // Focus goes back to the copy that opened the viewer, not to the dropped one or another.
+    expect(document.activeElement).toBe(opener);
+    const asks = () => asked.filter((id) => id === "line-1:1").length;
     scroll(true);
+    await expect.poll(asks).toBe(2);
     answer("line-1:1", bytes());
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await expect.poll(() => mount.querySelectorAll("[data-sent-picture]").length).toBe(2);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(document.querySelector("[data-picture-viewer]")).toBeNull();
-    expect(mount.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(opener);
   } finally {
     done();
   }
@@ -743,7 +749,14 @@ test("a viewer's hand-on waits out a remount in the same commit and a scheduled 
   expect(waiter).toHaveBeenCalledTimes(1);
   // An open that never attaches holds the slot past any timer, until its source cancels it.
   const first = claimViewer();
-  openWhenFree(first, () => true);
+  let sourceHere = true;
+  openWhenFree(
+    first,
+    () => true,
+    () => sourceHere,
+  );
+  // Its render is scheduled already: the source going away later does not free the slot by itself.
+  sourceHere = false;
   const second = vi.fn(() => true);
   const secondTicket = claimViewer();
   openWhenFree(secondTicket, second);

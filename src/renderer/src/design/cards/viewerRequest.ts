@@ -24,11 +24,12 @@ export function isLatestViewer(ticket: number): boolean {
   return ticket === latest;
 }
 
-/** Whether a viewer is on screen, or an open scheduled by a source that is still there is about to be. */
+/**
+ * Whether a viewer is on screen, or an open already handed to its source is about to be. The
+ * source's render is scheduled by then, so only the dialog registering or `cancelViewer` ends it.
+ */
 function busy(): boolean {
-  if (mounted > 0) return true;
-  if (reserved && !reserved.valid()) reserved = null;
-  return reserved !== null;
+  return mounted > 0 || reserved !== null;
 }
 
 function flush() {

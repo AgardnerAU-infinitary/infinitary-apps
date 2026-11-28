@@ -347,6 +347,13 @@ export function SentPictures({
     width: 0,
     height: 0,
   }));
+  // The picture pressed is gone (its bytes went before the dialog drew): nothing mounts, so the slot goes back.
+  const targetGone = open !== null && !kept.some((copy) => copy.picture.n === open);
+  useEffect(() => {
+    if (!targetGone) return;
+    setOpen(null);
+    giveUpSlot();
+  }, [targetGone, giveUpSlot]);
   const close = useCallback(() => {
     // A newer press waits for this viewer to go and then owns focus's return.
     const handedOn = hasWaitingViewer();
@@ -436,7 +443,7 @@ export function SentPictures({
           </button>
         );
       })}
-      {open !== null && viewable.length > 0 && (
+      {open !== null && kept.some((copy) => copy.picture.n === open) && (
         <PictureViewer
           title={title ?? m.uiPictureViewerSent()}
           label={title === undefined ? m.uiPictureViewerSent() : undefined}

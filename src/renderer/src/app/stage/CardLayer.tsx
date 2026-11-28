@@ -764,11 +764,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     },
     [cardId],
   );
-  // The frame that was pressed is part of the visit: a docked card folded or replaced takes it away
-  // without the stage entry changing.
+  // The frame's document is part of the visit: a docked card folded away, or replaced in the same
+  // frame, ends it without the stage entry changing.
   const inThisVisit = (opener: HTMLIFrameElement | null) => {
     const seen = visit.current;
-    return () => visit.current === seen && (opener === null || opener.isConnected);
+    const seenDocument = opener?.srcdoc;
+    return () =>
+      visit.current === seen &&
+      (opener === null || (opener.isConnected && opener.srcdoc === seenDocument));
   };
   const viewing = viewer !== null && viewer.cardId === cardId ? viewer : null;
   useEffect(() => {
