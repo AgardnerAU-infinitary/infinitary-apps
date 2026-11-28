@@ -263,9 +263,11 @@ describe("figureLabelSpills", () => {
   it("names the drawing's edge as the one a start-anchored label crosses, not the box it starts in", () => {
     // A box starts at -20 and the drawing at 0; the label starts at -5, so it is 5 units past the drawing's edge.
     const body = `<svg viewBox="0 0 400 60"><rect x="-20" y="0" width="180" height="60"/><text x="-5" y="30">${"n".repeat(2)}</text></svg>`;
-    expect(figureLabelFacts(body)).toContain(
-      "starts an estimated 5 units past the drawing's left edge (0)",
-    );
+    const facts = figureLabelFacts(body);
+    expect(facts).toContain("starts an estimated 5 units past the drawing's left edge (0)");
+    // A box cannot fix a label that starts left of the drawing, so the advice names the drawing's edge only.
+    expect(facts).toContain("move a label that starts left of the drawing's left edge inside it");
+    expect(facts).not.toContain("widen the box");
   });
 
   it("warns when a start-anchored label crosses the drawing's left edge", () => {
@@ -379,7 +381,7 @@ describe("emit_card answer", () => {
     expect(text.split("\n\nLabel fit:")[0]).toBe("Card shown: Repotting steps (card-fm-1-abc)");
     for (let i = 0; i < 7; i++)
       expect(text).toContain(`"A label far too long for its small box ${i}"`);
-    expect(text).toContain("7 of 7 flagged labels run past its box");
+    expect(text).toContain("7 of 7 flagged labels run past its edge");
   });
 
   it("adds nothing for a card whose labels fit, or that has no figure", async () => {
