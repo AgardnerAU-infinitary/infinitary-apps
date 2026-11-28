@@ -42,7 +42,7 @@ import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
 import { answerOwnApp, OWN_APP } from "./view/viewBackend";
-import { ViewLook } from "./view/viewLook";
+import { appearanceForHome, ViewLook, withOwnChoice } from "./view/viewLook";
 import { ViewNotices } from "./view/viewNotices";
 import type { PreferenceSource } from "./windowSize";
 
@@ -298,7 +298,7 @@ export class BesideWindow {
     this.look = new ViewLook(
       beside.look,
       (value) => options.broadcast("inf:shell:preferences", value),
-      () => listsChange(this.window.homeChanges(), COPY_ON_SELECT),
+      () => this.keepsCopyOnSelect(),
     );
     this.preferences = {
       get: () => this.look.get(),
@@ -387,6 +387,11 @@ export class BesideWindow {
   private letHeldGo(): void {
     this.held = null;
     this.release();
+  }
+
+  /** Whether the first mate beside this window keeps Copy on select itself. */
+  private keepsCopyOnSelect(): boolean {
+    return listsChange(this.window.homeChanges(), COPY_ON_SELECT);
   }
 
   /** One request to the first mate, once the first welcome was read. */
@@ -641,29 +646,25 @@ export class BesideWindow {
       // Changed at the first mate, which keeps it; the copy follows its answer at once,
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
-        // A first mate from before Copy on select reads the look strictly: it is sent no such field,
-        // and this window keeps the choice for the run.
+        // The first mate's capability is read once it has welcomed the window.
+        if (this.held) await this.held;
+        // A first mate from before Copy on select reads the look strictly: it is sent no such
+        // field, and this window keeps the choice itself (`ViewLook.handOver` gives it later).
         const [asked] = rawArgs as [Record<string, unknown>];
-        if (listsChange(this.window.homeChanges(), COPY_ON_SELECT)) {
-          const appearance = await this.ask("inf:settings:appearance:set", rawArgs);
-          return this.look.setAppearance(appearance) as InvokeResponse<C>;
-        }
-        const { copyOnSelect, ...before } = asked;
-        const appearance = await this.ask("inf:settings:appearance:set", [before]);
-        return this.look.setAppearance({
-          ...appearance,
-          ...(copyOnSelect === true ? { copyOnSelect: true } : {}),
-        }) as InvokeResponse<C>;
+        const keeps = this.keepsCopyOnSelect();
+        const appearance = await this.ask("inf:settings:appearance:set", [
+          appearanceForHome(asked, keeps),
+        ]);
+        return this.look.setAppearance(
+          withOwnChoice(appearance, asked, keeps, this.look.get().appearance.copyOnSelect === true),
+        ) as InvokeResponse<C>;
       }
       // A first mate from before Copy on select refuses the name, and refuses the whole read for it:
       // this window answers that one setting from its own choice and asks for the rest.
       case "inf:settings:current": {
+        if (this.held) await this.held;
         const [names] = rawArgs as [string[]];
-        if (
-          !names.includes("copy-on-select") ||
-          listsChange(this.window.homeChanges(), COPY_ON_SELECT)
-        )
-          break;
+        if (!names.includes("copy-on-select") || this.keepsCopyOnSelect()) break;
         const rest = names.filter((name) => name !== "copy-on-select");
         const fromHome = rest.length > 0 ? ((await this.ask(channel, [rest])) as object) : {};
         return {
@@ -1143,6 +1144,14 @@ export class BesideWindow {
       const theirs: ShellPreferences = shellPreferencesSchema.parse(look);
       // Keys the first mate could not read are never installed over the copy here.
       this.look.follow(theirs, keys.unreadable ? undefined : keys.saved);
+      // A choice made while this first mate could not keep it goes to it now.
+      const waiting = this.look.handOver();
+      if (waiting !== null) {
+        const sent = await this.window.dispatch("inf:settings:appearance:set", [
+          { ...theirs.appearance, copyOnSelect: waiting },
+        ]);
+        this.look.setAppearance(sent);
+      }
       this.options.beside.presence.setShowInDock(presence.showInDock);
       this.dictation = dictation.enabled;
     } catch (error) {

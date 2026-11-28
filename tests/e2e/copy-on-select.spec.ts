@@ -56,10 +56,21 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
     await expect(copy).toBeChecked();
 
     await keepClipboard(app);
+    await page.evaluate(() => {
+      const seen = window as unknown as { copyEvents: number };
+      seen.copyEvents = 0;
+      document.addEventListener("copy", () => {
+        seen.copyEvents += 1;
+      });
+    });
     await page.mouse.click(5, 5);
     // The copy is asynchronous: ask only once it would have settled.
     await page.waitForTimeout(1000);
     expect(await clipboardText(app), "a click with nothing selected").toBe(KEPT);
+    expect(
+      await page.evaluate(() => (window as unknown as { copyEvents: number }).copyEvents),
+      "a click with nothing selected runs no copy handler",
+    ).toBe(0);
 
     await dragAcross(page, description);
     await expect.poll(() => clipboardText(app)).toBe(description);
@@ -168,6 +179,15 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     // Pasting over the still-selected word puts the same word back.
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
+
+    // Identical words selected again, in a new range, copy again.
+    await input.fill("alpha alpha");
+    await keepClipboard(app);
+    await input.dblclick({ position: { x: 6, y: 10 } });
+    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+    await keepClipboard(app);
+    await input.dblclick({ position: { x: 62, y: 10 } });
+    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
 
     // A double-click on the viewer's picture selects no words: nothing is copied and no copy handler runs.
     await showCard(page, PICTURE_CARD_TITLES.wide);
