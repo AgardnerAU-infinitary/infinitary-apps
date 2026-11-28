@@ -386,7 +386,8 @@ Only the host's reply send delivers queued comments; the frame receives target i
 With Copy on select on, the window reads, after the person's own release, how many selections the gesture made and the words selected in the frame the pointer pressed in.
 Every frame, a card's sandboxed frame included, gets a small script in an isolated world that the window reaches through Chromium's debugging channel, attached only while the switch is on; each frame loads paused until the script is in.
 That world is not the page's, so no page script can forge what it reports, and it counts only trusted selection events.
-A frame answers only while the person's own press has armed it, and the newest press wins, so an old selection a focus move left behind, or a frame the pointer never pressed in, never copies.
+A frame answers only while the person's own press has armed it, only if it holds focus, and its answer consumes the arming, so an old selection a focus move left behind, or a frame the pointer never pressed in, never copies.
+A page can still move its own selection while the person's press is down; it cannot make a press, so it cannot start a copy.
 A release is used once, only while no later press, key, blur, opt-out or navigation of the frame has come after it.
 The window then calls its copy, as the Edit menu's copy does.
 A card's script cannot start a copy, because the hook hears only the person's presses; it can change only whether the person's own selection is copied, and its copy event fires as it does for ⌘C. The frame's sandbox, its content policy, its bridge script and that script's pinned hash do not change.

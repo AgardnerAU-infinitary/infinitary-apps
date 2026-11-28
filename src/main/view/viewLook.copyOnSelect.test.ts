@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { appearanceSchema, DEFAULT_APPEARANCE, DEFAULT_LAYOUT } from "@shared/preferences";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ViewLook } from "./viewLook";
+import { appearanceForHome, ViewLook, withOwnChoice } from "./viewLook";
 
 // Intent: INA-32 sets Copy on select off on every computer until enabled there; INA-41's review of 29aaf2c wants an older build to still read the look.
 let dir: string;
@@ -80,5 +80,58 @@ describe("ViewLook and Copy on select", () => {
       new ViewLook(new JoinedHome(dir), () => {}).get().appearance.copyOnSelect,
     ).toBeUndefined();
     expect(olderBuildReads()).toBe(true);
+  });
+
+  it("beside a first mate that keeps it, a later older reading never revives a choice it turned off", () => {
+    let keeps = true;
+    const look = new ViewLook(
+      new JoinedHome(dir),
+      () => {},
+      () => keeps,
+    );
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    look.follow({ ...theirs, appearance: DEFAULT_APPEARANCE });
+    expect(look.get().appearance.copyOnSelect).toBeUndefined();
+    expect(
+      new ViewLook(new JoinedHome(dir), () => {}).get().appearance.copyOnSelect,
+    ).toBeUndefined();
+    keeps = false;
+    expect(look.get().appearance.copyOnSelect).toBeUndefined();
+  });
+
+  it("a choice made beside a first mate that could not keep it waits, then goes to it once it can", () => {
+    let keeps = false;
+    const look = new ViewLook(
+      new JoinedHome(dir),
+      () => {},
+      () => keeps,
+    );
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    expect(look.handOver()).toBeNull();
+    keeps = true;
+    look.follow({ ...theirs, appearance: DEFAULT_APPEARANCE });
+    expect(look.get().appearance.copyOnSelect).toBe(true);
+    expect(look.handOver()).toBe(true);
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    expect(look.handOver()).toBeNull();
+  });
+});
+
+describe("a change beside a first mate from before Copy on select", () => {
+  const asked = { ...DEFAULT_APPEARANCE, copyOnSelect: true };
+
+  it("is sent without the field, and a first mate that keeps it is sent the change whole", () => {
+    expect("copyOnSelect" in appearanceForHome(asked, false)).toBe(false);
+    expect(appearanceForHome(asked, true)).toEqual(asked);
+  });
+
+  it("keeps the window's own choice on the answer, and takes the first mate's when it keeps it", () => {
+    expect(withOwnChoice(DEFAULT_APPEARANCE, asked, false, false).copyOnSelect).toBe(true);
+    expect(
+      withOwnChoice(DEFAULT_APPEARANCE, { ...asked, copyOnSelect: false }, false, true)
+        .copyOnSelect,
+    ).toBeUndefined();
+    expect(withOwnChoice(DEFAULT_APPEARANCE, { fontSize: 1 }, false, true).copyOnSelect).toBe(true);
+    expect(withOwnChoice(DEFAULT_APPEARANCE, asked, true, false).copyOnSelect).toBeUndefined();
   });
 });

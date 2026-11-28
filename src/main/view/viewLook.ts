@@ -26,6 +26,35 @@ function withoutCopyOnSelect(appearance: Appearance): Appearance {
 }
 
 /**
+ * An appearance change as the first mate beside a window is sent it: one from
+ * before Copy on select reads the look strictly, so it is sent no such field.
+ */
+export function appearanceForHome(
+  asked: Record<string, unknown>,
+  homeKeeps: boolean,
+): Record<string, unknown> {
+  if (homeKeeps) return asked;
+  const { copyOnSelect: _, ...rest } = asked;
+  return rest;
+}
+
+/**
+ * The look the window keeps after the first mate answered a change: from a
+ * first mate that cannot keep Copy on select, the window's own choice is put
+ * back on its answer, the asked one when the change names it.
+ */
+export function withOwnChoice(
+  answered: Appearance,
+  asked: Record<string, unknown>,
+  homeKeeps: boolean,
+  current: boolean,
+): Appearance {
+  if (homeKeeps) return answered;
+  const chosen = typeof asked.copyOnSelect === "boolean" ? asked.copyOnSelect : current;
+  return chosen ? { ...answered, copyOnSelect: true } : answered;
+}
+
+/**
  * This Mac's own look while it controls Firstmate on another Mac
  * (captain's pick on FI3-681, docs/view.md): size, theme, wash, crew model
  * names and how the panels sit are set here, starting from the other Mac's
@@ -45,6 +74,12 @@ export class ViewLook implements PreferenceSource {
    * an older build rejects whole.
    */
   private copyOnSelect: boolean;
+  /**
+   * Set while the choice was made beside a first mate that could not keep it:
+   * the window holds it against the home's own value until the home can take
+   * it (`handOver`), so a first mate updated later neither loses nor revives it.
+   */
+  private unsent = false;
   /** The first mate's panels switch as last heard; off until it is. */
   private panels: PersonalPanels = PANELS_UNHEARD;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
@@ -113,7 +148,11 @@ export class ViewLook implements PreferenceSource {
    */
   follow(theirs: ShellPreferences, keys?: SavedKeymap): void {
     this.panels = theirs.panels;
-    if (this.followsHome()) this.copyOnSelect = theirs.appearance.copyOnSelect === true;
+    if (this.followsHome() && !this.unsent) {
+      this.copyOnSelect = theirs.appearance.copyOnSelect === true;
+      // The record always holds the latest choice, so a restart before the welcome starts from it.
+      this.keepCopyOnSelect();
+    }
     const keyboard = keys ?? this.look?.keyboard;
     this.save({
       appearance: withoutCopyOnSelect(theirs.appearance),
@@ -132,10 +171,15 @@ export class ViewLook implements PreferenceSource {
   setAppearance(appearance: Appearance): Appearance {
     const folded = foldAmbientPause(appearance);
     this.copyOnSelect = folded.copyOnSelect === true;
-    // Beside a first mate that keeps it, that first mate's own row is the record.
-    if (!this.followsHome()) this.keepCopyOnSelect();
+    this.unsent = !this.followsHome();
+    this.keepCopyOnSelect();
     this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
     return folded;
+  }
+
+  /** The choice a first mate that could not keep it now can, to be given it once; null when none waits. */
+  handOver(): boolean | null {
+    return this.unsent && this.followsHome() ? this.copyOnSelect : null;
   }
 
   private keepCopyOnSelect(): void {

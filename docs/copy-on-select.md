@@ -19,11 +19,12 @@ A double-click on the picture viewer's picture selects no words, so it copies no
 Card bodies run in sandboxed frames the page cannot see into, and the window's own process reads them, so the frame bridge, its hash and the frame's content policy stay as they are.
 
 1. While the switch is on, the window attaches Chromium's debugging channel to itself and loads a small script into an isolated world of every frame, a card's frame included, before the page's own scripts run.
-   The script arms at the person's own left press (`isTrusted`) and counts the selection events the gesture makes, starting at the first press of a click sequence and carrying on through a second or third click.
-   It disarms shortly after the release.
-2. A left release takes its press once, waits a moment and reads every frame.
-   The frame armed by the newest press answers with the words selected in a field or the document, and a password field answers with nothing.
-   It copies when the gesture made a selection, so the same words selected again count and an old selection the gesture never touched does not, the selection holds words, and either a second or third click ended the gesture or the pointer moved a few pixels.
+   Only frames are enrolled; any other target the channel offers is let go.
+   The script arms at the person's own left press (`isTrusted`), takes the selection as it stood at the first press of a click sequence, and counts the selection events the gesture makes through a second or third click.
+2. A left release takes its press once, waits a moment and asks every frame.
+   Only the frame the pointer pressed in, holding focus, where native Copy acts, answers, and asking consumes its arming.
+   The newest press wins, and a frame that is slow to answer is left out.
+   It copies when the gesture changed the selected range or field (compared as a range, not as text), or a second or third click selected the same words again, the selection holds words, and either a second or third click ended the gesture or the pointer moved a few pixels.
 3. The release belongs to its own gesture (`Gesture`): a newer press, a key, the window losing focus, the switch turning off, the focused frame navigating or the window closing ends it, and the window, the switch and the gesture are checked again just before the copy.
    A read that takes over half a second is dropped.
 4. The copy is `webContents.copy()`, the Edit menu's copy.
@@ -32,7 +33,7 @@ The page cannot forge what the script reports, because it runs in a world the pa
 `webContents.copy()` alone is not enough: with nothing selected it still fires the page's copy event, which copies the picture in the viewer.
 
 Each window holds one saved bit, taken from its preferences when it opens and kept by their subscription, so a press never reads the whole look.
-Turning the switch off detaches the channel.
+Turning the switch off makes every armed document quiet and detaches the channel; a channel that drops while the switch is on is taken up again at the next press.
 
 The same hook follows the main window, a window controlling another computer's first mate, and the Mac card overlay.
 The overlay is given the switch by `startCardOverlay`.
@@ -44,6 +45,7 @@ The iPhone and iPad app is not followed either.
 `appearance.copyOnSelect` is kept in a settings row of its own, `copy-on-select`, only while on (`docs/saved-data-compatibility.md`).
 The first mate switches it with the `copy-on-select` line (`src/shared/appearanceActions.ts`), as Settings does; each computer's window has its own.
 A window controlling another computer's first mate does not take the other computer's choice and never saves it in its look; it keeps its own in a small file of its own, `copy-on-select.json`, that an older build ignores and that outlasts a restart.
-The window opened beside a first mate on the same computer follows that computer's saved choice, and a first mate from before the change is sent no such field.
+The window opened beside a first mate on the same computer follows that computer's saved choice once the first mate has welcomed it.
+Beside a first mate from before the change it is sent no such field, the window keeps its own choice in the same small file, and that choice goes to the first mate once an update lets it keep it.
 A panel reads the choice as `{ on }` through `settings.current`; it cannot change it.
 It is listed by the `copy-on-select` contract change, so a view without the change is not sent it.

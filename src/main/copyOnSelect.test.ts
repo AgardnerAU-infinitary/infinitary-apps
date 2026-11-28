@@ -12,10 +12,6 @@ describe("releaseSelects", () => {
     expect(releaseSelects({ ...at, clicks: 1 }, far, made())).toBe(true);
   });
 
-  it("copies whatever words the gesture selected, the same words again included", () => {
-    expect(releaseSelects({ ...at, clicks: 1 }, far, made("same"))).toBe(true);
-  });
-
   it("copies nothing when a drag leaves an old selection the gesture never touched", () => {
     expect(releaseSelects({ ...at, clicks: 1 }, far, untouched())).toBe(false);
   });

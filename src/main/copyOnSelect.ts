@@ -30,25 +30,44 @@ export function releaseSelects(press: Press, release: { x: number; y: number }, 
 
 /**
  * Installed in each frame while the switch is on, so it hears the press
- * before any handler of the page's. A press arms the frame and a first press
- * of a click sequence starts counting the selection events the person's own
- * gesture makes (isTrusted); a second or third click keeps counting. The
- * frame disarms shortly after the release, so only the frame the pointer
- * pressed in can report a selection. It runs in an isolated world the window
- * reaches through Chromium's own debugging channel, in the main frame and in
- * every card's sandboxed frame alike, so no page script can forge what it
- * reports.
+ * before any handler of the page's. A trusted press arms the frame; the first
+ * press of a click sequence also takes the selection as it stood, and counts
+ * the selection events until the frame is read. The read consumes the arming,
+ * so a frame answers once per gesture. It runs in an isolated world the
+ * window reaches through Chromium's own debugging channel, in the main frame
+ * and in every card's sandboxed frame alike, so no page script can reach its
+ * state; a page can still move its own selection during the person's own
+ * press, which only the person's press makes count.
  */
 const SETUP = `
   const state = (globalThis.__copyOnSelect ??= (() => {
-    const s = { changes: 0, armed: false, at: 0, timer: 0 };
-    const count = (event) => { if (event.isTrusted && s.armed) s.changes += 1; };
+    const s = { changes: 0, armed: false, off: false, multi: false, base: null, at: 0, timer: 0 };
+    const snap = () => {
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+        return { field, start: field.selectionStart, end: field.selectionEnd };
+      }
+      const selection = getSelection();
+      return { field: null, range: selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null };
+    };
+    s.moved = () => {
+      const a = s.base;
+      const b = snap();
+      if (!a || a.field !== b.field) return true;
+      if (a.field) return a.start !== b.start || a.end !== b.end;
+      if (!a.range || !b.range) return a.range !== b.range;
+      return a.range.compareBoundaryPoints(Range.START_TO_START, b.range) !== 0 ||
+        a.range.compareBoundaryPoints(Range.END_TO_END, b.range) !== 0;
+    };
+    s.snap = snap;
+    const count = (event) => { if (event.isTrusted && s.armed && !s.off) s.changes += 1; };
     document.addEventListener("selectionchange", count, true);
     document.addEventListener("select", count, true);
     document.addEventListener("mousedown", (event) => {
-      if (!event.isTrusted || event.button !== 0) return;
+      if (!event.isTrusted || event.button !== 0 || s.off) return;
       clearTimeout(s.timer);
-      if (event.detail <= 1) s.changes = 0;
+      if (event.detail <= 1) { s.changes = 0; s.base = snap(); }
+      s.multi = event.detail >= 2;
       s.armed = true;
       s.at = Date.now();
     }, true);
@@ -62,13 +81,19 @@ const SETUP = `
 
 /**
  * Reads after a short wait, because the page queues its selection events as
- * tasks and the ones a gesture made must run before counting, and
- * names the words selected in a field or the document. A password field
- * reads as nothing, and so do the words of a field the person left, which the
- * document reports as a collapsed selection.
+ * tasks and the ones a gesture made must run before counting. A frame the
+ * pointer never pressed in answers with nothing. The one that did names whether
+ * it holds focus, whether the gesture changed the selection (a range or field
+ * compared, not its text; a second or third click that selects the same words
+ * again counts by its events), and the words selected in a field or the
+ * document. A password field reads as nothing, and so do the words of a field
+ * the person left, which the document reports as a collapsed selection.
  */
 const READ_SELECTION = `(async () => {${SETUP}
   await new Promise((done) => setTimeout(done, 30));
+  const armed = state.armed && !state.off;
+  const none = { armed: false, focus: false, at: 0, changes: 0, words: "" };
+  if (!armed) return none;
   let words = "";
   try {
     const field = document.activeElement;
@@ -82,12 +107,16 @@ const READ_SELECTION = `(async () => {${SETUP}
       if (selection && !selection.isCollapsed) words = String(selection);
     }
   } catch {}
-  return { armed: state.armed, at: state.at, changes: state.armed ? state.changes : 0, words };
+  const changes = state.moved() ? Math.max(state.changes, 1) : state.multi ? state.changes : 0;
+  state.armed = false;
+  return { armed, focus: document.hasFocus(), at: state.at, changes, words };
 })()`;
+// i18n-exempt: scripts run in the page, read by no person
+const INSTALL = `(() => {${SETUP} state.off = false; })()`;
 // i18n-exempt: a script run in the page, read by no person
-const INSTALL = `(() => {${SETUP} })()`;
+const DISABLE = `(() => { if (globalThis.__copyOnSelect) globalThis.__copyOnSelect.off = true; })()`;
 
-type Answer = Reading & { armed: boolean; at: number };
+type Answer = Reading & { armed: boolean; focus: boolean; at: number };
 
 function isAnswer(value: unknown): value is Answer {
   const v = value as Answer | null;
@@ -95,6 +124,7 @@ function isAnswer(value: unknown): value is Answer {
     typeof v?.changes === "number" &&
     typeof v.words === "string" &&
     typeof v.armed === "boolean" &&
+    typeof v.focus === "boolean" &&
     typeof v.at === "number"
   );
 }
@@ -105,19 +135,28 @@ const frameIds = (tree: FrameTree): string[] => [
   ...(tree.childFrames ?? []).flatMap(frameIds),
 ];
 
+type TargetEvent = { sessionId?: string; targetInfo?: { type: string } };
+
 /**
  * The window's reach into the isolated world of every frame, through the
  * debugging channel Electron gives the window's own process, attached only
  * while the switch is on. Electron's frame object runs script in a frame's own
  * world alone, where the page could answer for itself. A card's frame lives
  * in a process of its own, so each such frame is attached as a target of its
- * own, paused until the script is in.
+ * own, paused until the script is in; any other target (a worker) is let go.
  */
 class FrameReader {
   private attached = false;
   private readonly sessions = new Set<string>();
+  private closing: Promise<void> = Promise.resolve();
+  private listen: ((event: unknown, method: string, params: TargetEvent) => void) | null = null;
 
   constructor(private readonly contents: WebContents) {}
+
+  /** Whether the channel is up; false after a detach the window did not ask for. */
+  get ready(): boolean {
+    return this.attached;
+  }
 
   private send(method: string, params?: object, session?: string): Promise<unknown> {
     return this.contents.debugger.sendCommand(method, params, session);
@@ -137,7 +176,7 @@ class FrameReader {
     );
   }
 
-  private onMessage(method: string, params: { sessionId?: string; targetInfo?: { type: string } }) {
+  private onTarget(method: string, params: TargetEvent): void {
     const session = params.sessionId;
     if (!session) return;
     if (method === "Target.detachedFromTarget") {
@@ -145,52 +184,86 @@ class FrameReader {
       return;
     }
     if (method !== "Target.attachedToTarget") return;
-    this.sessions.add(session);
     const resume = () => this.send("Runtime.runIfWaitingForDebugger", undefined, session);
+    if (params.targetInfo?.type !== "iframe") {
+      void resume()
+        .then(() => this.send("Target.detachFromTarget", { sessionId: session }))
+        .catch(() => {});
+      return;
+    }
+    this.sessions.add(session);
     // A frame paused at its start always resumes, armed or not.
     void this.arm(session)
-      .then(resume, resume)
+      .catch(() => this.sessions.delete(session))
+      .then(resume)
       .catch(() => {});
   }
 
   /** Arms every frame now and every frame loaded later; false when the channel is taken. */
   async start(): Promise<boolean> {
+    await this.closing;
     if (this.attached) return true;
     const channel = this.contents.debugger;
     if (this.contents.isDestroyed() || channel.isAttached()) return false;
+    const listen = (_event: unknown, method: string, params: TargetEvent) =>
+      this.onTarget(method, params);
     try {
       channel.attach("1.3");
       this.attached = true;
-      channel.once("detach", () => {
-        this.attached = false;
-        this.sessions.clear();
-      });
-      channel.on("message", (_event, method, params) => this.onMessage(method, params));
+      this.listen = listen;
+      channel.on("message", listen);
+      channel.once("detach", () => this.release());
       await this.arm();
       return true;
     } catch {
-      this.stop();
+      await this.stop();
       return false;
     }
   }
 
-  stop(): void {
-    if (!this.attached) return;
+  private release(): void {
     this.attached = false;
+    this.sessions.clear();
+    const listen = this.listen;
+    this.listen = null;
     try {
-      if (!this.contents.isDestroyed() && this.contents.debugger.isAttached()) {
-        this.contents.debugger.detach();
-      }
+      if (listen) this.contents.debugger.removeListener("message", listen);
     } catch {
-      // A window already closing has nothing left to detach.
+      // The window is already gone with its listeners.
     }
   }
 
-  private async readIn(session?: string): Promise<Answer[]> {
+  /** Opting out: every document already armed goes quiet, then the channel is let go. */
+  stop(): Promise<void> {
+    if (!this.attached) return this.closing;
+    this.attached = false;
+    this.closing = (async () => {
+      const sessions = [undefined, ...this.sessions];
+      await Promise.all(
+        sessions.map((session) => this.everyFrame(session, DISABLE).catch(() => {})),
+      );
+      try {
+        if (!this.contents.isDestroyed() && this.contents.debugger.isAttached()) {
+          this.contents.debugger.detach();
+        }
+      } catch {
+        // A window already closing has nothing left to detach.
+      }
+      this.release();
+    })();
+    return this.closing;
+  }
+
+  /** Runs a script in the reading world of every frame of a target, handing each result on as it arrives. */
+  private async everyFrame(
+    session: string | undefined,
+    expression: string,
+    each?: (value: unknown) => void,
+  ): Promise<void> {
     const tree = (await this.send("Page.getFrameTree", undefined, session)) as {
       frameTree: FrameTree;
     };
-    const answers = await Promise.all(
+    await Promise.all(
       frameIds(tree.frameTree).map(async (frameId) => {
         try {
           const world = (await this.send(
@@ -201,42 +274,42 @@ class FrameReader {
           const result = (await this.send(
             "Runtime.evaluate",
             {
-              expression: READ_SELECTION,
+              expression,
               contextId: world.executionContextId,
               awaitPromise: true,
               returnByValue: true,
             },
             session,
           )) as { result?: { value?: unknown } };
-          return result.result?.value;
+          each?.(result.result?.value);
         } catch {
-          return null;
+          // A frame that went away or answers slowly never holds the others back.
         }
       }),
     );
-    return answers.filter(isAnswer);
   }
 
   /**
-   * What the frame the pointer last pressed in reports, after the page has
-   * run the selection events the gesture queued: only a frame armed by a
-   * press of the person's own answers, and the newest press wins. Null when
-   * no frame is armed or the read takes too long.
+   * What the focused frame the pointer last pressed in reports, once the page
+   * has run the selection events the gesture queued: only a frame armed by a
+   * press of the person's own, and holding focus (where native Copy acts),
+   * answers, and the newest press wins. Null when none does. Whatever arrived
+   * by the deadline decides; a slow frame is left out.
    */
   async read(): Promise<Reading | null> {
     if (!this.attached) return null;
-    const timeout = new Promise<null>((done) => setTimeout(() => done(null), READ_MS));
-    const answer = (async () => {
-      try {
-        const sessions = [undefined, ...this.sessions];
-        const all = (await Promise.all(sessions.map((session) => this.readIn(session)))).flat();
-        const armed = all.filter((one) => one.armed).sort((a, b) => b.at - a.at)[0];
-        return armed ? { changes: armed.changes, words: armed.words } : null;
-      } catch {
-        return null;
-      }
-    })();
-    return Promise.race([answer, timeout]);
+    const answers: Answer[] = [];
+    const take = (value: unknown) => {
+      if (isAnswer(value)) answers.push(value);
+    };
+    const all = Promise.all(
+      [undefined, ...this.sessions].map((session) =>
+        this.everyFrame(session, READ_SELECTION, take).catch(() => {}),
+      ),
+    );
+    await Promise.race([all, new Promise((done) => setTimeout(done, READ_MS))]);
+    const chosen = answers.filter((one) => one.armed && one.focus).sort((a, b) => b.at - a.at)[0];
+    return chosen ? { changes: chosen.changes, words: chosen.words } : null;
   }
 }
 
@@ -306,13 +379,13 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
     if (next !== on) {
       gesture.end();
       if (next) void reader.start();
-      else reader.stop();
+      else void reader.stop();
     }
     on = next;
   });
   win.once("closed", () => {
     stop();
-    reader.stop();
+    void reader.stop();
   });
   win.on("blur", () => gesture.end());
   contents.on("before-input-event", () => gesture.end());
@@ -322,6 +395,8 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   contents.on("before-mouse-event", (_event, mouse: MouseInputEvent) => {
     if (mouse.type === "mouseDown") {
       const left = mouse.button === "left" && on;
+      // A channel that dropped without the window asking is taken up again while the switch is on.
+      if (left && !reader.ready) void reader.start();
       gesture.press(left ? { x: mouse.x, y: mouse.y, clicks: mouse.clickCount ?? 1 } : null);
       return;
     }
