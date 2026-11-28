@@ -3,6 +3,20 @@ import { useShellStore } from "../../app/store";
 /** Long enough for the second click of a double-click, short enough that one click still opens the task. */
 export const DOUBLE_CLICK_MS = 350;
 
+const numbers = new WeakMap<object, number>();
+let counted = 0;
+
+/** A name for one link element or frame, so two clicks count as a double-click only on the same one. */
+export function linkNumber(link: object): number {
+  let n = numbers.get(link);
+  if (n === undefined) {
+    counted += 1;
+    n = counted;
+    numbers.set(link, n);
+  }
+  return n;
+}
+
 const waiting = new Map<string, ReturnType<typeof setTimeout>>();
 
 /**

@@ -704,7 +704,7 @@ function cardFrameSpec(
               taskKeyGesture(gesture, key, box, {
                 frame: frameRef.current,
                 links,
-                admitted: admitted(),
+                admitted,
               });
             // Opening a task takes the stage: only the captain's own click or Enter.
             if (gesture === "open") fromCaptain(run);

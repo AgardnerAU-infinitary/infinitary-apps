@@ -2,7 +2,7 @@ import type { TaskView } from "@shared/tasks";
 import { useRef } from "react";
 import { useShellStore } from "../app/store";
 import { TaskKey, type TaskKeyLook, TaskKeyWords } from "../design/panel/TaskKey";
-import { openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
+import { linkNumber, openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
@@ -68,9 +68,13 @@ export function TaskKeyLink({
       onOpen={(event) => {
         if (!event.nativeEvent.isTrusted) return;
         taskPeek.release(event.currentTarget);
-        openKeyUnlessDoubled(task.id, event.type === "click", () => {
-          void openTaskFromKey(task).catch(() => {});
-        });
+        openKeyUnlessDoubled(
+          `${linkNumber(event.currentTarget)}:${task.id}`,
+          event.type === "click",
+          () => {
+            void openTaskFromKey(task).catch(() => {});
+          },
+        );
       }}
     >
       {children}
@@ -103,8 +107,10 @@ export function CardTaskKey({
       onOpen={(event) => {
         if (!event.nativeEvent.isTrusted) return;
         taskPeek.release(event.currentTarget);
-        openKeyUnlessDoubled(task.id, event.type === "click", () =>
-          useShellStore.getState().openRecord(task.id, { cardId }),
+        openKeyUnlessDoubled(
+          `${linkNumber(event.currentTarget)}:${task.id}`,
+          event.type === "click",
+          () => useShellStore.getState().openRecord(task.id, { cardId }),
         );
       }}
     >

@@ -1,4 +1,5 @@
 import type { BrowserWindow, MouseInputEvent, WebContents } from "electron";
+import { TASK_KEY_EXACT } from "../shared/taskKeys";
 import type { PreferenceSource } from "./windowSize";
 
 /** A pointer drag shorter than this many pixels is a click, not a selection. */
@@ -27,6 +28,9 @@ const READ_MS = 500;
  */
 const LEASE_MS = 10_000;
 const RENEW_MS = 3_000;
+
+/** How long a copy command already sent may still run after it was sent: a longer delay finds the gesture over. */
+const COPY_MS = 150;
 
 export type Press = { x: number; y: number; clicks: number };
 
@@ -147,6 +151,9 @@ const SETUP = `
         return selection && !selection.isCollapsed ? String(selection) : "";
       } catch { return ""; }
     };
+    // A task key as the project writes it (src/shared/taskKeys.ts): the only span a lone double-click is widened to.
+    const KEY = new RegExp(${JSON.stringify(TASK_KEY_EXACT.source)});
+    const blockText = (block) => { const all = document.createRange(); all.selectNodeContents(block); return all.toString(); };
     const blockOf = (node) => {
       let el = node.nodeType === 1 ? node : node.parentElement;
       while (el && getComputedStyle(el).display.startsWith("inline")) el = el.parentElement;
@@ -189,7 +196,7 @@ const SETUP = `
         if (!after) break;
         high = after[1];
       }
-      return [low, high];
+      return KEY.test(text.slice(low, high)) ? [low, high] : [from, to];
     };
     // Whether the selection standing, as offsets in the text, is the whole word the pointer's points fall in
     // (from the word at the first to the word at the last, which blank space may follow); a lone double-click
@@ -241,6 +248,8 @@ const SETUP = `
       const selection = getSelection();
       if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return false;
       const range = selection.getRangeAt(0);
+      // The browser announces the selection it starts for the pointer; a page-made range arrives with no such start.
+      if (!s.starts.some((start) => !start.defaultPrevented)) return false;
       const forward = s.from.compareBoundaryPoints(Range.START_TO_START, s.to) <= 0;
       if (s.clicks <= 1) {
         const first = forward ? s.from : s.to;
@@ -258,7 +267,7 @@ const SETUP = `
       if (s.clicks === 2) {
         if (topBlock !== endBlock || !topBlock.contains(range.startContainer) || !topBlock.contains(range.endContainer)) return false;
         // Offsets of the browser's selection and of the pointer's points in the block's own text.
-        const text = (() => { const all = document.createRange(); all.selectNodeContents(topBlock); return all.toString(); })();
+        const text = blockText(topBlock);
         const index = (container, offset) => {
           const lead = document.createRange();
           lead.selectNodeContents(topBlock);
@@ -288,9 +297,13 @@ const SETUP = `
       if (!target) return;
       const field = document.activeElement;
       if (Array.isArray(target)) {
-        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setSelectionRange(target[0], target[1]);
+        // Only while the whole span is still a task key and the words standing lie inside it.
+        if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && KEY.test(field.value.slice(target[0], target[1])) && field.selectionStart >= target[0] && field.selectionEnd <= target[1]) field.setSelectionRange(target[0], target[1]);
         return;
       }
+      const whole = blockText(target.block).slice(target.span[0], target.span[1]);
+      const standing = String(getSelection()).trim();
+      if (!KEY.test(whole) || standing === "" || !whole.includes(standing)) return;
       const pointAt = (index, end) => {
         const walker = document.createTreeWalker(target.block, NodeFilter.SHOW_TEXT);
         let passed = 0;
@@ -357,8 +370,12 @@ const SETUP = `
       ["mouseup", released],
     ];
     for (const [type, handler] of hear) window.addEventListener(type, handler, true);
+    // A script the window's channel never renewed is taken out for good a lease after it went inert.
+    s.sweep = setInterval(() => { if (Date.now() > s.lease + ${LEASE_MS}) s.dispose(); }, ${RENEW_MS});
     s.dispose = () => {
       clearTimeout(s.timer);
+      clearInterval(s.sweep);
+      Object.assign(s, { armed: false, read: null, atUp: null, base: null, from: null, to: null, down: null, up: null, downEl: null, downValue: null, presses: [], starts: [], widenTo: null });
       for (const [type, handler] of hear) {
         window.removeEventListener(type, handler, true);
         document.removeEventListener(type, handler, true);
@@ -418,7 +435,8 @@ export const INSTALL = `(() => {${SETUP} })()`;
 // i18n-exempt: a script run in the page, read by no person
 const DISABLE = `(() => { globalThis.__copyOnSelect?.dispose(); })()`;
 // i18n-exempt: a script run in the page, read by no person
-const renewal = () => `(() => { globalThis.__copyOnSelect?.renew(${Date.now() + LEASE_MS}); })()`;
+const renewal = () =>
+  `(() => { if (globalThis.__copyOnSelect) globalThis.__copyOnSelect.renew(${Date.now() + LEASE_MS}); else {${SETUP}} })()`;
 
 type Answer = {
   eligible: boolean;
@@ -514,6 +532,10 @@ export class FrameReader {
   private wanted = false;
   /** Keeps every installed script's lease while the channel stands; a script the channel lost goes inert when it runs out. */
   private keeper: ReturnType<typeof setInterval> | null = null;
+  /** The newest lease renewal; an older walk across the frames stops sending once a newer one began. */
+  private renewals = 0;
+  /** The release a read is serving, so opting out can revoke its document before anything else is sent. */
+  private taken: Arm | null = null;
 
   constructor(private readonly contents: WebContents) {}
 
@@ -551,7 +573,7 @@ export class FrameReader {
    * frame has resumed, because asking for the Runtime domain while it waits
    * can leave its first draw undone.
    */
-  private async hear(generation: number, session?: string): Promise<void> {
+  private async hear(generation: number, session?: string): Promise<true> {
     const step = (method: string, params?: object) => {
       if (generation !== this.generation || !this.attached) throw new Error("closed");
       return this.send(method, params, session);
@@ -561,6 +583,7 @@ export class FrameReader {
       name: BINDING,
       executionContextName: READING_WORLD,
     });
+    return true;
   }
 
   /** A document's own report that a trusted release landed in it: the only document a read then asks. */
@@ -619,7 +642,7 @@ export class FrameReader {
     // A frame paused at its start always resumes, within a bound, enrolled or not.
     void within(this.arm(generation, session), ENROL_MS)
       .then(resume)
-      .then(() => this.hear(generation, session))
+      .then(() => within(this.hear(generation, session), ENROL_MS))
       .catch(() => {});
   }
 
@@ -651,7 +674,8 @@ export class FrameReader {
       });
       // A channel that stalls on its first step is given up on, never waited for.
       if (!(await within(this.arm(generation), ENROL_MS))) throw new Error("stalled");
-      await this.hear(generation);
+      // The binding is bounded too: a root that answers the first steps and then stalls is given up on.
+      if (!(await within(this.hear(generation), ENROL_MS))) throw new Error("stalled");
       if (generation !== this.generation) return false;
       this.keeper = setInterval(() => void this.renew(), RENEW_MS);
       return true;
@@ -661,13 +685,16 @@ export class FrameReader {
     }
   }
 
-  /** Renews every installed script's lease, for a bounded moment each. */
+  /** Renews every installed script's lease, for a bounded moment; a script found missing is installed again. */
   private async renew(): Promise<void> {
+    const generation = this.generation;
+    const mine = ++this.renewals;
+    const live = () => this.attached && generation === this.generation && mine === this.renewals;
     const expression = renewal();
     await within(
       Promise.all(
         [undefined, ...this.sessions].map((session) =>
-          this.everyFrame(session, expression).catch(() => {}),
+          this.everyFrame(session, expression, live).catch(() => {}),
         ),
       ),
       CLOSE_MS,
@@ -681,6 +708,7 @@ export class FrameReader {
     this.waiter += 1;
     this.sessions.clear();
     this.arms = [];
+    this.taken = null;
     const listen = this.listen;
     this.listen = null;
     try {
@@ -704,6 +732,15 @@ export class FrameReader {
   }
 
   private shut(): Promise<void> {
+    // First of all: the document a copy may be on its way to loses its script, so a command already sent finds it gone.
+    const serving = this.taken;
+    if (serving) {
+      void this.send(
+        "Runtime.evaluate",
+        { expression: DISABLE, contextId: serving.context },
+        serving.session,
+      ).catch(() => {});
+    }
     if (this.keeper) clearInterval(this.keeper);
     this.keeper = null;
     this.attached = false;
@@ -729,18 +766,25 @@ export class FrameReader {
   }
 
   /** Runs a script in the reading world of every frame of a target; used to take the script out. */
-  private async everyFrame(session: string | undefined, expression: string): Promise<void> {
+  private async everyFrame(
+    session: string | undefined,
+    expression: string,
+    live: () => boolean = () => true,
+  ): Promise<void> {
+    if (!live()) return;
     const tree = (await this.send("Page.getFrameTree", undefined, session)) as {
       frameTree: FrameTree;
     };
     await Promise.all(
       frameIds(tree.frameTree).map(async (frameId) => {
         try {
+          if (!live()) return;
           const world = (await this.send(
             "Page.createIsolatedWorld",
             { frameId, worldName: READING_WORLD },
             session,
           )) as { executionContextId: number };
+          if (!live()) return;
           await this.send(
             "Runtime.evaluate",
             { expression, contextId: world.executionContextId, awaitPromise: true },
@@ -785,6 +829,7 @@ export class FrameReader {
     }
     if (!arm || !current()) return null;
     const chosen = arm;
+    this.taken = chosen;
     // Taken out now: no other release can answer for this press.
     this.arms = this.arms.filter((a) => a !== chosen);
     const run = async (expression: string, userGesture = false): Promise<unknown> => {
@@ -811,7 +856,11 @@ export class FrameReader {
     return {
       eligible: value.eligible,
       copy: async () =>
-        current() && (await run(copySelection(value.doc, value.at, value.up, end), true)) === true,
+        current() &&
+        (await run(
+          copySelection(value.doc, value.at, value.up, Math.min(end, Date.now() + COPY_MS)),
+          true,
+        )) === true,
     };
   }
 }

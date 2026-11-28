@@ -507,7 +507,7 @@ export function RecordCard({
                   taskKeyGesture(gesture, key, box, {
                     frame: frame ?? null,
                     links,
-                    admitted: true,
+                    admitted: () => true,
                   });
                 // Opening a task takes the stage: only the captain's own click or Enter.
                 if (gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);
