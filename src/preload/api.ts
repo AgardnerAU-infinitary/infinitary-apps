@@ -159,6 +159,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       presence: () => invoke("inf:window:presence"),
       onPresence: (listener) => subscribe("inf:window:presence", listener),
       idle: () => invoke("inf:window:idle"),
+      pauseCopyOnSelect: (paused) => invoke("inf:copy-on-select:pause", paused),
+      copyInput: () => invoke("inf:copy-on-select:input"),
       // Main pushes the fence's token back behind every push it sent this
       // window before, so it resolves once they have all arrived. A fence that
       // cannot be asked holds nothing: what waits on it goes on as before.

@@ -705,6 +705,8 @@ function cardFrameSpec(
                 frame: frameRef.current,
                 links,
                 admitted,
+                focused: () =>
+                  frameRef.current !== null && document.activeElement === frameRef.current,
               });
             // Opening a task takes the stage: only the captain's own click or Enter.
             if (gesture === "open") fromCaptain(run);

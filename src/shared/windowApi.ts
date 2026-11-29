@@ -283,6 +283,10 @@ export type FirstmateApi = {
     onPresence: (listener: (presence: Presence) => void) => () => void;
     /** Seconds since this computer was last touched, for a card's seen report. */
     idle: () => Promise<Idle>;
+    /** Copy on select turned off from Settings: resolves once no copy can still act; `false` takes the pause back (docs/copy-on-select.md). */
+    pauseCopyOnSelect: (paused: boolean) => Promise<{ ok: true }>;
+    /** The newest pointer press and key this window's main process heard, for a linked task key (docs/copy-on-select.md). */
+    copyInput: () => Promise<{ press: { id: number; clicks: number } | null; key: boolean }>;
     /**
      * Resolves once every push sent to this window before it has arrived.
      * Chromium can hand the window an answer ahead of a push sent before it;
