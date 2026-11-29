@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import { join } from "node:path";
 import { COPY_ON_SELECT } from "@core/connection/cardCompatibility";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
@@ -129,6 +130,27 @@ describe("Copy on select in the window beside a command's first mate", () => {
                 answer?.(channel as never, args as never),
               )
             : answer?.(channel as never, args as never)) as never);
+        // The Settings page's own pause, ended by the page's real cleanup, and a window following copying beside it.
+        const page = new EventEmitter();
+        copyOnSelect.giveBackPauseWithPage(page, "settings:page");
+        await copyOnSelect.pauseCopyOnSelect(true, "settings:page");
+        const contents = Object.assign(new EventEmitter(), {
+          id: 91,
+          debugger: Object.assign(new EventEmitter(), {
+            attach: () => {},
+            detach: () => {},
+            isAttached: () => false,
+            sendCommand: async () => ({}),
+          }),
+          isDestroyed: () => false,
+          focusedFrame: null,
+          mainFrame: { processId: 1, routingId: 1 },
+        });
+        const window = Object.assign(new EventEmitter(), {
+          webContents: contents,
+          isDestroyed: () => false,
+        });
+        copyOnSelect.followCopyOnSelect(window as never, at.shell.preferences as never);
         pauses.mockClear();
         const saving = at.shell.dispatch("inf:settings:appearance:set", [
           { ...look, copyOnSelect: false },
@@ -143,6 +165,12 @@ describe("Copy on select in the window beside a command's first mate", () => {
           own().map(([paused]) => paused),
           `stopped for ${held}`,
         ).toEqual(held ? [true] : []);
+        // The page is replaced while the answer is held: its own pause goes, the writer's stop stays on the window.
+        page.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false });
+        expect(copyOnSelect.copyOnSelectOwners("settings:"), `page pause for ${held}`).toEqual([]);
+        expect(copyOnSelect.copyOnSelectOwners("save:"), `stop for ${held}`).toHaveLength(
+          held ? 1 : 0,
+        );
         open();
         await saving;
         expect(
@@ -152,6 +180,7 @@ describe("Copy on select in the window beside a command's first mate", () => {
         if (held) expect(own()[0]?.[1]).toBe(own()[1]?.[1]);
         expect(copyOnSelect.copyOnSelectOwners("save:")).toEqual([]);
         expect(at.shell.preferences.get().appearance.copyOnSelect).toBeFalsy();
+        window.emit("closed");
       }
     } finally {
       pauses.mockRestore();

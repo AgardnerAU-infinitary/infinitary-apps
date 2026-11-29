@@ -971,7 +971,7 @@ const held = new Set<string>();
 /**
  * Turning the switch off from Settings: every window stops accepting releases at once and answers once
  * the copy already on its way has run or been revoked, so Settings shows Off only after nothing can still be copied.
- * A pause ends with the next saved look, or `resume` when the save was refused.
+ * Each pause ends only when its owner calls `resume`, or `releaseCopyOnSelect` names it: publishing a look does not end one.
  */
 export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Promise<void> {
   if (paused) {
