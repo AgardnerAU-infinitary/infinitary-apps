@@ -337,9 +337,10 @@ export class BesideWindow {
         this.moved = true;
         this.away();
       },
+      // A connection that closed, even one dialed again at once, leaves this window with a look the first mate can no longer correct: it copies nothing until a welcome applies the first mate's current look.
+      onDropped: () => void pauseCopyOnSelect(true, "link").catch(() => {}),
       onContact: (inReach) => {
         if (!inReach) {
-          // With the command out of reach this window cannot be told Off, so it copies nothing until a welcome gives it the first mate's current look.
           void pauseCopyOnSelect(true, "link").catch(() => {});
           this.away();
         }

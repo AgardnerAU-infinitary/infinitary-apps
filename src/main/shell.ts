@@ -209,7 +209,7 @@ class SwitchablePreferences implements PreferenceSource {
     this.detach = source.subscribe((value) => this.tell(value));
     this.tell(source.get());
     // The departed window's pause and the stops its command left end with its look: this source's choice stands from here.
-    releaseCopyOnSelect([...copyOnSelectOwners("command:"), "leave"]);
+    releaseCopyOnSelect([...copyOnSelectOwners("command:"), "leave", "link"]);
   }
 
   get(): ShellPreferences {

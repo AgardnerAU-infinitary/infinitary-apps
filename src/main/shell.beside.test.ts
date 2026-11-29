@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { HomeLink } from "@core/devices/homeLink";
 import * as m from "@shared/i18n/messages.generated";
 import { DEFAULT_SAVED_KEYMAP, presetKeymap, type SavedKeymap } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
@@ -297,11 +298,31 @@ describe("the window beside a command's first mate", () => {
         keymap: () => ({ saved: DEFAULT_SAVED_KEYMAP, unreadable: false }),
         setKeymap: () => {},
       });
-      expect(order.at(-1)).toContain("leave");
+      expect(order.at(-1)?.split(":")[1]?.split(",")).toEqual(
+        expect.arrayContaining(["leave", "link"]),
+      );
       expect(order.at(-1)?.startsWith("release:")).toBe(true);
     } finally {
       spy.mockRestore();
       release.mockRestore();
+    }
+  });
+
+  // Intent (INA-41 round 20): a connection that closed and was dialed again at once never reads out of reach, yet its window can no longer be told Off.
+  it("pauses its own copies when a welcomed connection closes, though the first mate is still in reach", async () => {
+    const pause = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockResolvedValue();
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const links: HomeLink[] = [];
+      const at = besideShell(command.doorDir, { links });
+      await at.start();
+      expect(links[0]?.state().contact).toBe("in-reach");
+      pause.mockClear();
+      (links[0] as unknown as { options: { onDropped: () => void } }).options.onDropped();
+      expect(pause).toHaveBeenCalledWith(true, "link");
+    } finally {
+      pause.mockRestore();
     }
   });
 
@@ -344,7 +365,10 @@ describe("the window beside a command's first mate", () => {
       await command.open().settled();
       const at = besideShell(command.doorDir);
       await at.start();
-      const welcomed = () => release.mock.calls.findIndex(([owners]) => owners.includes("link"));
+      const welcomed = () =>
+        release.mock.calls.findIndex(
+          ([owners]) => owners.length === 2 && owners[0] === "command:old" && owners[1] === "link",
+        );
       await expect.poll(welcomed).toBeGreaterThanOrEqual(0);
       expect(release.mock.calls[welcomed()]?.[0]).toEqual(["command:old", "link"]);
       const looked = command.run.dispatch.mock.calls.findIndex(
