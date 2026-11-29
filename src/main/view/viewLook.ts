@@ -186,10 +186,15 @@ export class ViewLook implements PreferenceSource {
       waiting || typeof folded.copyOnSelect !== "boolean" ? this.copyOnSelect : folded.copyOnSelect;
     // Only a window beside a first mate that cannot keep it has one to give it to later, and only a
     // change of the switch itself is waiting: another setting saved there never marks it.
-    if (this.home === undefined || (this.followsHome() && !waiting)) this.unsent = false;
-    else if (!waiting && next !== this.copyOnSelect) this.unsent = true;
+    let unsent = this.unsent;
+    if (this.home === undefined || (this.followsHome() && !waiting)) unsent = false;
+    else if (!waiting && next !== this.copyOnSelect) unsent = true;
+    // Kept before it is said: a record that cannot be written refuses the change, so neither this
+    // window nor its first mate reports a choice that a restart would take back.
+    if (next !== this.copyOnSelect || unsent !== this.unsent)
+      this.store.setCopyOnSelect(next, unsent);
+    this.unsent = unsent;
     this.copyOnSelect = next;
-    this.keepCopyOnSelect();
     this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
     return next ? { ...folded, copyOnSelect: true } : withoutCopyOnSelect(folded);
   }

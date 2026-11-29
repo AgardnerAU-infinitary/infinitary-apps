@@ -836,21 +836,47 @@ describe("the document's own script", () => {
     expect(p.state.suppressed).toBe(true);
   });
 
-  it("refuses a selection of a press in a text field the page made unselectable", () => {
-    const p = page(clock);
-    const Field = p.context.HTMLInputElement as new () => Record<string, unknown>;
-    p.context.Element = Field;
-    p.context.getComputedStyle = () => ({ userSelect: "none" });
-    const field = Object.assign(new Field(), {
-      parentElement: null,
-      value: "typed words",
-      type: "password",
-      getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 20 }),
-    });
-    (p.context.document as { elementFromPoint: () => unknown }).elementFromPoint = () => field;
-    p.press();
-    p.hear("mouseup", { button: 0, clientX: 50, clientY: 5 });
-    expect(p.state.suppressed).toBe(true);
+  it("refuses a drag in a text field the page made unselectable, and accepts the same drag in one it did not", () => {
+    const eligible = (userSelect: string) => {
+      const p = page(clock);
+      const Field = p.context.HTMLInputElement as new () => Record<string, unknown>;
+      p.context.Element = Field;
+      p.context.getComputedStyle = () => ({ userSelect });
+      const field = Object.assign(new Field(), {
+        parentElement: null,
+        value: "typed words",
+        type: "text",
+        selectionStart: 0,
+        selectionEnd: 5,
+        getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 20 }),
+      });
+      // The mirror the script lays out to find offsets: here it finds none, and the offsets are put in below.
+      Object.assign(p.context.document as object, {
+        elementFromPoint: () => field,
+        createElement: () => ({ style: {}, append() {}, contains: () => false, remove() {} }),
+        createTextNode: () => ({}),
+        documentElement: { append() {} },
+        caretRangeFromPoint: () => null,
+        activeElement: field,
+      });
+      p.press();
+      p.hear("mouseup", { button: 0, clientX: 50, clientY: 5 });
+      // The rest of what a field drag needs is in place, so only the page's style can decide it.
+      Object.assign(p.state, {
+        down: { x: 5, y: 5 },
+        up: { x: 50, y: 5 },
+        from: {},
+        to: {},
+        downEl: field,
+        fromOff: 0,
+        toOff: 5,
+        downValue: "typed words",
+        clicks: 1,
+      });
+      return (p.state.attributed as () => boolean)();
+    };
+    expect(eligible("auto"), "a field the page left selectable").toBe(true);
+    expect(eligible("none"), "a field the page marked user-select: none").toBe(false);
   });
 
   // Intent: INA-32 off behaves as before; a script the window's channel lost takes itself out and leaves nothing.

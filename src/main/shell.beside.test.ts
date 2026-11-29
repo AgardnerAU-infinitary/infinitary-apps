@@ -15,6 +15,7 @@ import {
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest, stops } from "../../tests/helpers/shellStandIns";
 import { BesideWindow } from "./besideWindow";
+import * as copyOnSelect from "./copyOnSelect";
 import { PresenceWatch } from "./presenceWatch";
 import type { OwnedRun } from "./runCommand";
 
@@ -171,6 +172,39 @@ describe("the window beside a command's first mate", () => {
       port: 4242,
     });
     await expect.poll(() => at.openPage.mock.calls.map(([url]) => url)).toEqual([page, google]);
+  });
+
+  // Intent: INA-32 off behaves as before; the first mate beside this window says Off only after this program settled its copies.
+  it("settles its copies when the first mate asks, and answers only then", async () => {
+    const paused: boolean[] = [];
+    let settle: () => void = () => {};
+    const spy = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockImplementation(async (value) => {
+      paused.push(value);
+      if (value) await new Promise<void>((resolve) => (settle = resolve));
+    });
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      command.run.core.events.emit("inf:own-window:ask", {
+        id: "stop-1",
+        ask: { kind: "copy-on-select", step: "stop" },
+      });
+      await expect.poll(() => paused).toEqual([true]);
+      expect(command.there.answers, "not answered while a copy is still on its way").toEqual([]);
+      settle();
+      await expect
+        .poll(() => command.there.answers)
+        .toEqual([["stop-1", { kind: "copy-on-select" }]]);
+      command.run.core.events.emit("inf:own-window:ask", {
+        id: "resume-1",
+        ask: { kind: "copy-on-select", step: "resume" },
+      });
+      await expect.poll(() => paused).toEqual([true, false]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   // INF-3645's review: the window's dictation switch followed only its own reads and sets.

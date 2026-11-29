@@ -77,6 +77,9 @@ export type CoreOptions = {
   copying?: CopyingGate;
 };
 
+/** How long a command waits for its window to settle copies: well past a copy's own 150 ms life. */
+const COPY_SETTLE_MS = 3000;
+
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
   const events = new CoreEventBus();
   const signInReturns = new SignInReturns();
@@ -89,6 +92,28 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   const ownWindow = options.startedByCommand
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
+  // A first mate a command started has no window of its own to settle: the one beside it does, and
+  // with none open nothing copies. A window that never answers is left after the copy's own lifetime.
+  const copying: CopyingGate | undefined =
+    options.copying ??
+    (ownWindow
+      ? {
+          stop: async () => {
+            if (!ownWindow.open()) return;
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            await Promise.race([
+              ownWindow.ask({ kind: "copy-on-select", step: "stop" }),
+              new Promise<void>((resolve) => {
+                timer = setTimeout(resolve, COPY_SETTLE_MS);
+              }),
+            ]).finally(() => clearTimeout(timer));
+          },
+          resume: () => {
+            if (ownWindow.open())
+              void ownWindow.ask({ kind: "copy-on-select", step: "resume" }).catch(() => {});
+          },
+        }
+      : undefined);
   const host: HostCapabilities = {
     ...given,
     ...(ownWindow
@@ -134,7 +159,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
     ...(paused ? { paused } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
-    ...(options.copying ? { copying: options.copying } : {}),
+    ...(copying ? { copying } : {}),
   });
   let standbys: Standbys | undefined;
   const homeMove = options.onHomeMoved

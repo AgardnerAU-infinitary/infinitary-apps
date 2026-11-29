@@ -1007,8 +1007,8 @@ it("sends a project's rename and tag change to a home that has the change, and s
   }
 });
 
-// Intent (INA-37, the captain's choice "after-stop"): a turn-off of Copy on select, whoever asks this Mac's window,
-// is answered only once this Mac's windows settled their copies, and a refused save gives copying back.
+// Intent: INA-32 off behaves as before, so a turn-off of Copy on select, whoever asks this Mac's window,
+// is answered only once this Mac's windows settled their copies.
 it("answers a Copy on select turn-off only after this Mac's windows settled their copies", async () => {
   const view = new ViewBackend({
     joined: new JoinedHome(scratchDir("view-copy-off-")),

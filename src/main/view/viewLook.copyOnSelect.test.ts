@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { appearanceSchema, DEFAULT_APPEARANCE, DEFAULT_LAYOUT } from "@shared/preferences";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appearanceForHome, ViewLook, withOwnChoice } from "./viewLook";
 
 // Intent: INA-32 sets Copy on select off on every computer until enabled there; INA-41's review of 29aaf2c wants an older build to still read the look.
@@ -69,6 +69,21 @@ describe("ViewLook and Copy on select", () => {
     look.follow({ ...theirs, appearance: DEFAULT_APPEARANCE });
     expect(look.get().appearance.copyOnSelect).toBe(true);
     expect(olderBuildReads()).toBe(true);
+  });
+
+  // Intent: INA-32 saves the switch on the computer using it, so a turn-off that cannot be saved is refused, never shown.
+  it("refuses a turn-off whose record cannot be changed, and an earlier On returns after a restart", () => {
+    const store = new JoinedHome(dir);
+    const look = new ViewLook(store, () => {});
+    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
+    vi.spyOn(store, "setCopyOnSelect").mockImplementation(() => {
+      throw new Error("The record cannot be changed.");
+    });
+    expect(() => look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: false })).toThrow(
+      "The record cannot be changed.",
+    );
+    expect(look.get().appearance.copyOnSelect, "the window still says On").toBe(true);
+    expect(new ViewLook(new JoinedHome(dir), () => {}).get().appearance.copyOnSelect).toBe(true);
   });
 
   it("a paired window remembers its own choice across a restart, and turning it off forgets it", () => {

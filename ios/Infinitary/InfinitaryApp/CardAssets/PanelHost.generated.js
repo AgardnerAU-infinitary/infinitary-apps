@@ -147500,7 +147500,16 @@ ${FRAME_KEYBOARD_SCRIPT}
           if (message.document !== this.documentId) return;
           if (!this.spec.taskKeys?.includes(message.key)) return;
           if (message.gesture === "rest" && !message.box) return;
-          this.spec.onTask?.(message.gesture, message.key, message.box);
+          {
+            const sent = this.documentId;
+            this.spec.onTask?.(
+              message.gesture,
+              message.key,
+              message.box,
+              void 0,
+              () => this.documentId === sent
+            );
+          }
           return;
         case "entry":
           if (message.document !== this.documentId) return;
