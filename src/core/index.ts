@@ -1,4 +1,5 @@
 import { customHomeDefinition } from "@shared/customApiFile";
+import * as m from "@shared/i18n/messages.generated";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CopyingGate, CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
@@ -93,7 +94,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
   // A first mate a command started has no window of its own to settle: the one beside it does, and
-  // with none open nothing copies. A window that never answers is left after the copy's own lifetime.
+  // with none open nothing copies. A window that never answers refuses the turn-off.
   const copying: CopyingGate | undefined =
     options.copying ??
     (ownWindow
@@ -101,11 +102,13 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
           stop: async () => {
             if (!ownWindow.open()) return;
             let timer: ReturnType<typeof setTimeout> | undefined;
+            // A window that does not answer has not shown that nothing can still copy, so Off is refused.
+            const silent = new Promise<never>((_, reject) => {
+              timer = setTimeout(() => reject(new Error(m.devicesWindowSilent())), COPY_SETTLE_MS);
+            });
             await Promise.race([
               ownWindow.ask({ kind: "copy-on-select", step: "stop" }),
-              new Promise<void>((resolve) => {
-                timer = setTimeout(resolve, COPY_SETTLE_MS);
-              }),
+              silent,
             ]).finally(() => clearTimeout(timer));
           },
           resume: () => {
