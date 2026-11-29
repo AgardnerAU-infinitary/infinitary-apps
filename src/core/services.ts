@@ -37,7 +37,7 @@ import {
   signOutCodexHome,
   takesSavedReset,
 } from "./codex/savedResets";
-import type { CoreServices } from "./coreServices";
+import type { CopyingGate, CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeDecisions } from "./decisions/homeDecisions";
 import { startCorrections } from "./decisions/startCorrections";
@@ -170,7 +170,12 @@ export async function createServices(
   emit: CoreEventSink,
   // `paused`: a home stopped mid-move starts no timer, recovery or quota reading (docs/devices.md, "The stop").
   // `accepted`: told once the saved data is accepted, before anything starts; it may throw to start nothing.
-  options: { computerLanguage?: string; paused?: boolean; accepted?: () => void } = {},
+  options: {
+    computerLanguage?: string;
+    paused?: boolean;
+    accepted?: () => void;
+    copying?: CopyingGate;
+  } = {},
 ): Promise<CoreServices> {
   const paths = appPathsFor(host.app.userDataDir);
   // Refuse before account warming, shell probes, counters or any service writes.
@@ -1651,6 +1656,7 @@ export async function createServices(
   });
   return {
     paths,
+    ...(options.copying ? { copying: options.copying } : {}),
     someoneHere,
     recordDatabase: db,
     cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),

@@ -12,6 +12,7 @@ type CrewGroupingHandlers = {
     | "inf:settings:crew-grouping:get"
     | "inf:settings:crew-grouping:set"
     | "inf:settings:copy-on-select:set"
+    | "inf:settings:appearance:set"
   >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
@@ -36,6 +37,8 @@ export function crewGroupingHandlers(
   const setLook = (look: Appearance) => dispatchers().queued("inf:settings:appearance:set", [look]);
   const setLookNow = (look: Appearance) => dispatchers().now("inf:settings:appearance:set", [look]);
   return {
+    "inf:settings:appearance:set": (appearance) =>
+      setAppearanceSettlingCopies(services, appearance),
     // Runs in a turn of the settings queue (`QUEUED_LOOK_CHANNELS`), so the look is read and written
     // with no other write between: `setLookNow` is the write without joining the queue again.
     "inf:settings:copy-on-select:set": ({ on }) =>
@@ -51,4 +54,24 @@ export function crewGroupingHandlers(
         }),
       ),
   };
+}
+
+/**
+ * Turning Copy on select off waits for the windows beside this core to settle the copies on their way,
+ * so no route (Settings, the first mate, a panel) confirms Off while one can still land; a refused
+ * settling or save gives copying back.
+ */
+export async function setAppearanceSettlingCopies(
+  services: CoreServices,
+  appearance: Appearance,
+): Promise<Appearance> {
+  const turningOff =
+    appearance.copyOnSelect === false && services.settings.getAppearance().copyOnSelect === true;
+  try {
+    if (turningOff) await services.copying?.stop();
+    return services.preferences.setAppearance(appearance);
+  } catch (error) {
+    if (turningOff) services.copying?.resume();
+    throw error;
+  }
 }

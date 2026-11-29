@@ -56,6 +56,7 @@ import {
   type WorkSetupReport,
   workSetupAskSchema,
 } from "@shared/workSetup";
+import { pauseCopyOnSelect } from "../copyOnSelect";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { noteWordsUnheard, pressInputFor } from "./cardPressInput";
@@ -909,7 +910,21 @@ export class ViewBackend {
     // The window paints nothing until it has a look; a first one waits for
     // the other Mac's, which this Mac starts from.
     if (!this.look.seeded()) await this.seedLook();
-    return answerOwnLook(this.look, channel, rawArgs);
+    // Turning Copy on select off is answered only after this computer's windows settled the copies
+    // on their way, whoever asked (Settings, or the first mate through this window).
+    const asked =
+      channel === "inf:settings:appearance:set"
+        ? (rawArgs[0] as { copyOnSelect?: unknown } | undefined)
+        : undefined;
+    const turningOff =
+      asked?.copyOnSelect === false && this.look.get().appearance.copyOnSelect === true;
+    try {
+      if (turningOff) await pauseCopyOnSelect(true);
+      return answerOwnLook(this.look, channel, rawArgs);
+    } catch (error) {
+      if (turningOff) void pauseCopyOnSelect(false);
+      throw error;
+    }
   }
 
   /**
