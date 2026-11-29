@@ -30,7 +30,7 @@ export function viewToken(): string {
   return `${state.view}|${shownEntry(state)?.id ?? ""}`;
 }
 
-const waiting = new Map<object, { cancel: () => void }>();
+const waiting = new Map<object, { cancel: () => void; first: boolean }>();
 /** The links whose native click sequence has begun a double-click: a third click of it continues that sequence and opens nothing. */
 const doubled = new WeakSet<object>();
 
@@ -59,9 +59,9 @@ export function openKeyUnlessDoubled(
   else if (doubled.has(link)) return;
   const pending = waiting.get(link);
   if (pending !== undefined) {
-    // Only the second click of a native sequence on this link takes its first back; a click the browser
-    // counted afresh leaves the one already waiting to open.
-    if (clicks < 2) return;
+    // Only a count of 2 that follows this link's own first click (count 1) takes it back; a count the browser
+    // carried over from another link, or a click counted afresh, leaves the wait to open.
+    if (!(pending.first && clicks === 2)) return;
     pending.cancel();
     waiting.delete(link);
     doubled.add(link);
@@ -72,6 +72,7 @@ export function openKeyUnlessDoubled(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let cancelled = false;
   const entry = {
+    first: clicks === 1,
     cancel: () => {
       cancelled = true;
       clearTimeout(timer);

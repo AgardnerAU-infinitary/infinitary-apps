@@ -41,6 +41,8 @@ export type LocalWindowOptions = {
   onBack?: () => void;
   /** The door refused the window's key twice: the link has stopped dialing for good. */
   onLost?: () => void;
+  /** A welcomed connection closed, whether or not the link has dialed again: what it started ends with it. */
+  onDropped?: () => void;
   /** The first mate welcomes the window, or no longer does. */
   onContact?: (inReach: boolean) => void;
   /** The first mate moved to another computer; the shell starts the window over as its window. */
@@ -131,6 +133,9 @@ export class LocalWindow {
           options.broadcast("inf:computers:resources", payload, false);
         // An open card's draft another window changed, outside the numbering.
         if (channel === "inf:cards:draft") options.broadcast("inf:cards:draft", payload, false);
+      },
+      onDropped: () => {
+        if (!this.closed) options.onDropped?.();
       },
       onCaughtUp: (catchUp) => {
         // A new connection: the first mate forgot every watch with the last one.

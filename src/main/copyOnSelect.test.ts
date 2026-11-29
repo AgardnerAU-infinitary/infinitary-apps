@@ -4,6 +4,7 @@ import type { WebContents } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   copyInputOf,
+  copyOnSelectOwners,
   copySelection,
   FrameReader,
   followCopyOnSelect,
@@ -12,6 +13,7 @@ import {
   mayBeSelection,
   pauseCopyOnSelect,
   readSelection,
+  releaseCopyOnSelect,
   releaseSelects,
 } from "./copyOnSelect";
 
@@ -506,7 +508,10 @@ describe("followCopyOnSelect", () => {
       toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
     }),
   );
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    releaseCopyOnSelect(copyOnSelectOwners(""));
+    vi.useRealTimers();
+  });
 
   const setup = (initial: boolean) => {
     const debug = new FakeDebugger();
@@ -591,6 +596,25 @@ describe("followCopyOnSelect", () => {
     await pauseCopyOnSelect(false, "command");
     await vi.advanceTimersByTimeAsync(50);
     expect(debug.isAttached(), "the last pause given back restores the saved On").toBe(true);
+  });
+
+  // Intent (INA-41 round 20): a window that starts under a hold, such as the main window opened after the link dropped, copies nothing until that hold is given back.
+  it("starts a window under the holds already in force, and keeps a lifecycle hold through a save of Off", async () => {
+    await pauseCopyOnSelect(true, "link");
+    const { debug, push } = setup(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "a window that starts while the link is dropped never reads").toBe(
+      false,
+    );
+    push(false);
+    push(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "an intermediate Off then On does not lift the link's hold").toBe(
+      false,
+    );
+    releaseCopyOnSelect(["link"]);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(copyOnSelectOwners("link")).toEqual([]);
   });
 
   it("tells a task key the window draws this computer's double-click time, and nothing it read from a page", async () => {

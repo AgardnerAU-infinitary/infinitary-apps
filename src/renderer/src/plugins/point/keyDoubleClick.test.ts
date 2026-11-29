@@ -102,6 +102,18 @@ describe("a linked task key's open", () => {
       expect(open).toHaveBeenCalledTimes(1);
     });
 
+    it("opens a link whose first click a count carried across another link would otherwise cancel, and one whose own wait began on a carried count", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const [a, b] = [{}, {}];
+      const open = vi.fn();
+      openKeyUnlessDoubled(a, 1, yes, () => open("a"));
+      openKeyUnlessDoubled(b, 2, yes, () => open("b"));
+      openKeyUnlessDoubled(a, 3, yes, () => open("a-third"));
+      openKeyUnlessDoubled(b, 3, yes, () => open("b-third"));
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open.mock.calls.map(([name]) => name).sort()).toEqual(["a", "b"]);
+    });
+
     it("waits for a slow system timing reply rather than opening on the default", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       input.mockImplementationOnce(
