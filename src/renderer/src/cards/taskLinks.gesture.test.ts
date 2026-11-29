@@ -52,7 +52,11 @@ describe("a linked key in a card's frame", () => {
     gestureOn("rest");
     gestureOn("leave");
     gestureOn("open");
-    expect(opened.call.mock.calls[0]?.[0]).toEqual({ left: 110, top: 70, right: 160, bottom: 84 });
+    // A press inside the frame is told in the frame's own coordinates, so the place comes in both.
+    expect(opened.call.mock.calls[0]?.[0]).toEqual([
+      { left: 110, top: 70, right: 160, bottom: 84 },
+      { left: 10, top: 20, right: 60, bottom: 34 },
+    ]);
   });
 
   it("opens only while the document that sent the click is still the frame's and holds focus", async () => {

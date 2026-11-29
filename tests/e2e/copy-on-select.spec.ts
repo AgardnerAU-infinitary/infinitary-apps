@@ -678,6 +678,14 @@ test("Copy on select copies a linked task key whole from a card body and from a 
       expect(await clipboardText(app), `double-click ${x}px into the key`).toBe(key);
       await showCard(page, TITLE);
     }
+    // A link the card took away while its click waited for a possible second click opens nothing.
+    await showCard(page, TITLE);
+    // e2e-frame-actions: native -- a single click on the link is the gesture under test
+    await link.click({ position: { x: 3, y: 6 } });
+    await link.evaluate((element) => element.remove());
+    await page.waitForTimeout(1_500);
+    await expect(recordCard(page)).toHaveCount(0);
+    await expect(shownCard(page, TITLE)).toBeVisible();
     // The same key drawn by the window itself, in the card's title.
     const heading = taskKeyLinks(shownCard(page, TITLE)).first();
     await expect(heading).toHaveText(key);

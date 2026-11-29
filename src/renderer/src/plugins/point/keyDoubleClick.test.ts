@@ -17,7 +17,11 @@ vi.mock("../../app/stack", () => ({
   shownEntry: () => (shown.id ? { id: shown.id } : undefined),
 }));
 
-type Facts = { events: { n: number; clicks: number | null; x: number; y: number }[] };
+type Facts = {
+  events: { n: number; clicks: number | null; x: number; y: number }[];
+  doubleClickMs?: number;
+  linkPresent?: boolean | null;
+};
 const press = (n: number, clicks: number, x = 10, y = 10) => ({ n, clicks, x, y });
 const key = (n: number) => ({ n, clicks: null, x: 0, y: 0 });
 let { DOUBLE_CLICK_MS, openKeyUnlessDoubled, openFrameKeyUnlessDoubled } =
@@ -168,6 +172,55 @@ describe("a linked task key's open", () => {
         open,
         "a press elsewhere is not this key's click, so nothing waits",
       ).toHaveBeenCalledTimes(2);
+    });
+
+    it("counts a press told in the frame's own coordinates as the link's when the key's place is given in both", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const open = vi.fn();
+      const inWindow = { left: 401, top: 282, right: 440, bottom: 300 };
+      const inFrame = { left: 0, top: 0, right: 40, bottom: 20 };
+      heard.push(
+        { events: [press(1, 1, 10, 10)] },
+        { events: [press(1, 1, 10, 10), press(2, 2, 10, 10)] },
+      );
+      const first = openFrameKeyUnlessDoubled([inWindow, inFrame], yes, open);
+      await wait();
+      await first;
+      expect(
+        open,
+        "the double-click in the frame's coordinates cancelled the open",
+      ).not.toHaveBeenCalled();
+    });
+
+    it("waits as long as this computer's own double-click setting allows, then opens", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const open = vi.fn();
+      heard.push(
+        { events: [press(1, 1)], doubleClickMs: 900 },
+        { events: [press(1, 1)], doubleClickMs: 900 },
+      );
+      const single = openFrameKeyUnlessDoubled(undefined, yes, open, "INA-32");
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS + 50);
+      expect(open, "a slower setting than the default has not run out").not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(500);
+      await single;
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens nothing when the document says the link was taken away during the wait, and opens when it cannot say", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const open = vi.fn();
+      heard.push({ events: [press(1, 1)] }, { events: [press(1, 1)], linkPresent: false });
+      const removed = openFrameKeyUnlessDoubled(undefined, yes, open, "INA-32");
+      await wait();
+      await removed;
+      expect(open).not.toHaveBeenCalled();
+      heard.push({ events: [press(2, 1)] }, { events: [press(2, 1)], linkPresent: null });
+      const unknown = openFrameKeyUnlessDoubled(undefined, yes, open, "INA-32");
+      await wait();
+      await unknown;
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(input).toHaveBeenLastCalledWith({ key: "INA-32" });
     });
 
     it("opens nothing when the view changed or the link or window focus was lost during the wait", async () => {
