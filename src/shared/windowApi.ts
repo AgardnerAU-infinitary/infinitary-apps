@@ -286,8 +286,10 @@ export type FirstmateApi = {
     /** Copy on select turned off from Settings: resolves once no copy can still act; `false` takes the pause back (docs/copy-on-select.md). */
     pauseCopyOnSelect: (paused: boolean) => Promise<{ ok: true }>;
     /** The newest left presses and keys this window's main process heard, for a linked task key (docs/copy-on-select.md). */
-    copyInput: () => Promise<{
+    copyInput: (link: { key: string } | null) => Promise<{
       events: { n: number; clicks: number | null; x: number; y: number }[];
+      doubleClickMs: number;
+      linkPresent: boolean | null;
     }>;
     /**
      * Resolves once every push sent to this window before it has arrived.

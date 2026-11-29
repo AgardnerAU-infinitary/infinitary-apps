@@ -15,6 +15,8 @@ import {
   releaseSelects,
 } from "./copyOnSelect";
 
+vi.mock("./doubleClickTime", () => ({ systemDoubleClickMs: async () => 700 }));
+
 // Intent: the approved plan (INA-32) copies only a selection the person's own gesture made.
 const at = { x: 100, y: 100 };
 const far = { x: 220, y: 104 };
@@ -203,6 +205,25 @@ describe("FrameReader", () => {
     const again = reader.read(1000, 1250, 1);
     await vi.advanceTimersByTimeAsync(600);
     expect(await again).toBeNull();
+  });
+
+  // Intent (captain's links choice, INA-37): a delayed open waits for the original link, so the window asks the document last clicked in.
+  it("asks the document that reported the newest release whether a task key's link is still in it", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    expect(await reader.hasLink("INA-32"), "no release heard, no document to ask").toBeNull();
+    release(debug);
+    debug.sent = [];
+    debug.value = true;
+    expect(await reader.hasLink("INA-32")).toBe(true);
+    const asked = debug.sent.find((c) => c.method === "Runtime.evaluate");
+    expect(asked?.params?.contextId, "asked in the document's own world").toBe(7);
+    expect(String(asked?.params?.expression)).toContain("data-inf-task");
+    expect(String(asked?.params?.expression)).toContain("INA-32");
+    debug.value = false;
+    expect(await reader.hasLink("INA-32"), "a link the card removed").toBe(false);
+    debug.value = "not a verdict";
+    expect(await reader.hasLink("INA-32"), "an answer that is no verdict says nothing").toBeNull();
   });
 
   it("ends an older wait when a newer release asks, so only the newest is served", async () => {
@@ -664,14 +685,18 @@ describe("followCopyOnSelect", () => {
     expect(debug.isAttached(), "the last pause given back restores the saved On").toBe(true);
   });
 
-  it("tells a link every press with its click count and spot, and every key, in order", () => {
+  it("tells a link every press with its click count and spot, and every key, in order", async () => {
     const { contents } = setup(false);
-    expect(copyInputOf(contents as never)).toEqual({ events: [] });
+    expect(await copyInputOf(contents as never, null)).toEqual({
+      events: [],
+      doubleClickMs: 700,
+      linkPresent: null,
+    });
     mouse(contents, "mouseDown", { clickCount: 1, x: 7, y: 9 });
     mouse(contents, "mouseDown", { clickCount: 2, x: 7, y: 9 });
     contents.emit("before-input-event", {}, { type: "keyDown" });
     mouse(contents, "mouseDown", { button: "right" });
-    expect(copyInputOf(contents as never).events).toEqual([
+    expect((await copyInputOf(contents as never, null)).events).toEqual([
       { n: 1, clicks: 1, x: 7, y: 9 },
       { n: 2, clicks: 2, x: 7, y: 9 },
       { n: 3, clicks: null, x: 0, y: 0 },
