@@ -144,6 +144,9 @@ const NO_OWN_STYLES: SavedOwnStyle[] = [];
 /** No own color theme saved. */
 const NO_OWN_THEMES: SavedOwnTheme[] = [];
 
+/** The turn-offs of this window, one after another. */
+let turningOff: Promise<void> = Promise.resolve();
+
 export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
   /** The choice whose write is running, so a refusal is told beside its own control. */
   let appearanceChoice: AppearanceChoice | null = null;
@@ -169,10 +172,6 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
           : {}),
       };
       if (Object.keys(change).length > 0) set(change);
-      // A turn-off the core refused leaves the switch on, so the windows copy again.
-      if (appearanceError?.choice === "copyOnSelect") {
-        void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
-      }
       if (!state.saving && state.value) {
         const { washStrength } = get();
         document.documentElement.style.setProperty("--wash-strength", `${washStrength}%`);
@@ -291,21 +290,16 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setCopyOnSelect: (copyOnSelect) => {
       if (copyOnSelect) {
         set({ copyOnSelect });
-        void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
         saveAppearance("copyOnSelect", { copyOnSelect });
         return;
       }
-      // Off is shown, and saved, only once every window has stopped copying and a copy already on its way has settled.
-      // A pause that failed leaves the switch on and says so, and gives the windows back their copying.
-      void window.infinitary.app.pauseCopyOnSelect(true).then(
-        () => {
-          set({ copyOnSelect });
-          // The turn-off ends with its own save, saved or refused; the windows' pause is given back then.
-          void saveAppearance("copyOnSelect", { copyOnSelect }).finally(() => {
-            void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
-          });
-        },
-        (error: unknown) => {
+      // One turn-off at a time from its pause to its save's end, so no other save's resume can end this one's pause.
+      // Off is shown, and saved, only once every window has stopped copying and a copy already on its way has settled;
+      // a pause that failed leaves the switch on, says so and gives the windows back their copying.
+      turningOff = turningOff.then(async () => {
+        try {
+          await window.infinitary.app.pauseCopyOnSelect(true);
+        } catch (error) {
           void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
           set({
             appearanceError: {
@@ -313,8 +307,15 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
               message: error instanceof Error ? error.message : String(error),
             },
           });
-        },
-      );
+          return;
+        }
+        set({ copyOnSelect });
+        try {
+          await saveAppearance("copyOnSelect", { copyOnSelect });
+        } finally {
+          void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
+        }
+      });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

@@ -161,6 +161,31 @@ describe("appearance saves", () => {
       await vi.waitFor(() => expect(pauses).toEqual([true, false]));
     });
 
+    it("starts a second turn-off's pause only after the first one's save has ended, so the first save's resume ends no other pause", async () => {
+      const answers: Array<(appearance: unknown) => void> = [];
+      arrange(() => new Promise((resolve) => answers.push(resolve)));
+      const pauses: boolean[] = [];
+      (
+        globalThis as unknown as { window: { infinitary: Record<string, unknown> } }
+      ).window.infinitary.app = {
+        pauseCopyOnSelect: (paused: boolean) => {
+          pauses.push(paused);
+          return Promise.resolve({ ok: true });
+        },
+      };
+      useShellStore.setState({ copyOnSelect: true });
+      useShellStore.getState().setCopyOnSelect(false);
+      await vi.waitFor(() => expect(answers.length).toBe(1));
+      useShellStore.getState().setCopyOnSelect(false);
+      await new Promise((done) => setTimeout(done, 20));
+      expect(pauses, "the second pause waits for the first save").toEqual([true]);
+      answers[0]?.({ ...SAVED, copyOnSelect: false });
+      await vi.waitFor(() => expect(pauses).toEqual([true, false, true]));
+      await vi.waitFor(() => expect(answers.length).toBe(2));
+      answers[1]?.({ ...SAVED, copyOnSelect: false });
+      await vi.waitFor(() => expect(pauses).toEqual([true, false, true, false]));
+    });
+
     it("keeps the switch on, says why and gives the windows their copying back when the pause failed", async () => {
       const { sent, pauses } = pausing((paused) =>
         paused

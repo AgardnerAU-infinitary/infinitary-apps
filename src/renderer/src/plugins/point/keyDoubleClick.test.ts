@@ -136,6 +136,29 @@ describe("a linked task key's open", () => {
       ]);
     });
 
+    it("keeps an older click on a link when an ordinary click came between it and a later pair on the same link", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const link = {};
+      const open = vi.fn();
+      const heard: Array<() => void> = [];
+      vi.resetModules();
+      vi.stubGlobal("window", {
+        infinitary: { app: { copyInput: input } },
+        addEventListener: (_type: string, listener: () => void) => heard.push(listener),
+      });
+      const fresh = await import("./keyDoubleClick");
+      const click = (take?: () => void) => {
+        for (const listener of heard) listener();
+        take?.();
+      };
+      click(() => fresh.openKeyUnlessDoubled(link, 1, yes, () => open("older")));
+      click();
+      click(() => fresh.openKeyUnlessDoubled(link, 1, yes, () => open("later")));
+      click(() => fresh.openKeyUnlessDoubled(link, 2, yes, () => open("second")));
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open.mock.calls.map(([name]) => name)).toEqual(["older"]);
+    });
+
     it("keeps an older click on a link when a later pair on it follows another link's click", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const [a, b] = [{}, {}];

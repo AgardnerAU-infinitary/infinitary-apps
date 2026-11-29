@@ -69,7 +69,7 @@ export async function setAppearanceSettlingCopies(
     appearance.copyOnSelect === false && services.settings.getAppearance().copyOnSelect === true;
   try {
     if (turningOff) await services.copying?.stop();
-    return services.preferences.setAppearance(appearance);
+    return await services.preferences.setAppearance(appearance);
   } finally {
     // The save ends this turn-off, saved or refused: the pause is given back at its own boundary.
     if (turningOff) services.copying?.resume();
