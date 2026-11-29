@@ -147,6 +147,7 @@ describe("Copy on select in the window beside a command's first mate", () => {
   // Intent (the captain's Off decision, copying stops before Off shows): beside a first mate from before the setting, nothing
   // else holds copies while Off saves, so the window's own save holds a stop to its end, whatever becomes of the page.
   it("beside a first mate from before it, holds a stop of its own from before the ask until the save ends, and none for a first mate that keeps it", async () => {
+    const actualPause = copyOnSelect.pauseCopyOnSelect;
     const pauses = vi.spyOn(copyOnSelect, "pauseCopyOnSelect");
     try {
       for (const [versions, held] of [
@@ -176,6 +177,13 @@ describe("Copy on select in the window beside a command's first mate", () => {
         await copyOnSelect.pauseCopyOnSelect(true, "settings:page");
         expect(attached()).toBe(false);
         pauses.mockClear();
+        // What the saved look says at the moment each save stop is given back.
+        const savedAtRelease: unknown[] = [];
+        pauses.mockImplementation(((paused: boolean, owner?: string) => {
+          if (!paused && String(owner).startsWith("save:"))
+            savedAtRelease.push(at.shell.preferences.get().appearance.copyOnSelect);
+          return actualPause(paused, owner);
+        }) as never);
         const saving = at.shell.dispatch("inf:settings:appearance:set", [
           { ...look, copyOnSelect: false },
         ]);
@@ -201,6 +209,10 @@ describe("Copy on select in the window beside a command's first mate", () => {
           `ended for ${held}`,
         ).toEqual(held ? [true, false] : []);
         if (held) expect(own()[0]?.[1]).toBe(own()[1]?.[1]);
+        // The stop is given back after Off was published, never between the reply and its publication.
+        expect(savedAtRelease.map(Boolean), `saved Off at release for ${held}`).toEqual(
+          held ? [false] : [],
+        );
         expect(copyOnSelect.copyOnSelectOwners("save:")).toEqual([]);
         expect(at.shell.preferences.get().appearance.copyOnSelect).toBeFalsy();
         window.emit("closed");
