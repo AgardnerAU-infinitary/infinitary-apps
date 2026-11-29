@@ -8,6 +8,7 @@ import {
   Gesture,
   INSTALL,
   mayBeSelection,
+  readSelection,
   releaseSelects,
 } from "./copyOnSelect";
 
@@ -104,6 +105,8 @@ class FakeDebugger extends EventEmitter {
   on_ = false;
   sent: { method: string; params?: Record<string, unknown>; session?: string }[] = [];
   stall = new Set<string>();
+  /** "method:session" pairs whose command fails. */
+  reject = new Set<string>();
   /** Holds every frame-tree answer until `open()` is called. */
   private gated = false;
   private opened: (() => void)[] = [];
@@ -126,6 +129,7 @@ class FakeDebugger extends EventEmitter {
   async sendCommand(method: string, params?: Record<string, unknown>, session?: string) {
     this.sent.push({ method, params, session });
     if (this.stall.has(method)) return new Promise(() => {});
+    if (this.reject.has(`${method}:${session ?? ""}`)) throw new Error("refused");
     if (method === "Page.getFrameTree") {
       if (this.gated) await new Promise<void>((go) => this.opened.push(go));
       return { frameTree: { frame: { id: "f" } } };
@@ -430,10 +434,32 @@ describe("FrameReader", () => {
     newer.debug.hold();
     await vi.advanceTimersByTimeAsync(3_100);
     await vi.advanceTimersByTimeAsync(3_100);
+    expect(
+      newer.debug.sent.filter((c) => c.method === "Page.getFrameTree").length,
+      "a walk that has not settled is not joined by another until half a lease passed",
+    ).toBe(1);
+    await vi.advanceTimersByTimeAsync(3_100);
     newer.debug.sent = [];
     newer.debug.open();
     await vi.advanceTimersByTimeAsync(50);
     expect(renewals(newer.debug), "only the newest walk renews").toBe(1);
+  });
+
+  // Intent: INA-32 requires the enabled reader to work; a frame left without its release binding is tried again.
+  it("tries a frame again whose binding failed, and stops once it is in place", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.reject.add("Runtime.addBinding:s1");
+    frame(debug, "s1");
+    await vi.advanceTimersByTimeAsync(50);
+    const bindings = () =>
+      debug.sent.filter((c) => c.method === "Runtime.addBinding" && c.session === "s1").length;
+    expect(bindings()).toBe(1);
+    debug.reject.delete("Runtime.addBinding:s1");
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(bindings(), "the next walk binds it").toBe(2);
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(bindings(), "a bound frame is not bound again").toBe(2);
   });
 
   it("gives up on a root whose binding step stalls, leaving no channel held", async () => {
@@ -646,19 +672,20 @@ describe("the document's own script", () => {
     expect(p.log.removed, "listeners are taken off").toBeGreaterThan(0);
   });
 
-  // Intent: INA-32 limits automatic Copy to the person's selection; the browser announces the selection it makes.
-  it("accepts a page selection only when the browser started one for this gesture", () => {
+  // Intent: INA-32 limits automatic Copy to the person's selection: the page's copy handler runs only for a range the browser started at the press.
+  it("copies a page range only when the browser started a selection at the press, observed at the copy command", async () => {
+    const node = { contains: () => false };
     const range = {
-      startContainer: {},
+      startContainer: node,
       startOffset: 0,
-      endContainer: {},
+      endContainer: node,
       endOffset: 5,
       cloneRange() {
         return this;
       },
       compareBoundaryPoints: () => 0,
     };
-    const drag = (start?: { defaultPrevented: boolean }) => {
+    const drag = async (start?: { defaultPrevented: boolean; target: object }) => {
       const p = page(clock);
       Object.assign(p.context, {
         Range: { START_TO_START: 0, END_TO_END: 2 },
@@ -681,13 +708,48 @@ describe("the document's own script", () => {
         }),
       });
       p.press();
+      p.state.base = { field: null, range: { compareBoundaryPoints: () => 1 } };
       if (start) p.hear("selectstart", start);
       p.hear("mouseup", { button: 0, clientX: 80, clientY: 5 });
-      return (p.state.attributed as () => boolean)();
+      const id = String(p.state.id);
+      const answer = (await runInNewContext(
+        readSelection(id, Number(p.state.at), Number(p.state.upAt)),
+        p.context,
+      )) as { eligible: boolean };
+      // As the window does: it asks for the copy only of a release the document called eligible.
+      if (answer.eligible) {
+        runInNewContext(
+          copySelection(id, Number(p.state.at), Number(p.state.upAt), clock.now + 500),
+          p.context,
+        );
+      }
+      return { answer, copies: p.log.copies };
     };
-    expect(drag(), "a range no start announced").toBe(false);
-    expect(drag({ defaultPrevented: true }), "a start the page cancelled").toBe(false);
-    expect(drag({ defaultPrevented: false }), "a start the browser made").toBe(true);
+    const none = await drag();
+    expect(none.answer.eligible, "a range no start announced").toBe(false);
+    expect(none.copies).toEqual([]);
+    const cancelled = await drag({ defaultPrevented: true, target: node });
+    expect(cancelled.copies, "a start the page cancelled").toEqual([]);
+    const elsewhere = await drag({ defaultPrevented: false, target: { contains: () => false } });
+    expect(elsewhere.copies, "a start somewhere other than the press").toEqual([]);
+    const made = await drag({ defaultPrevented: false, target: node });
+    expect(made.copies, "a start at the press").toEqual(["copy"]);
+    expect(Object.keys(made.answer).sort(), "only facts leave the document, never words").toEqual([
+      "armed",
+      "at",
+      "doc",
+      "eligible",
+      "focus",
+      "up",
+    ]);
+  });
+
+  it("copies nothing from a document whose script was taken out while a copy was on its way", () => {
+    const p = page(clock);
+    p.stand();
+    (p.state.dispose as () => void)();
+    expect(p.copy()).toBe(false);
+    expect(p.log.copies).toEqual([]);
   });
 
   // Intent: INA-32 clicks-too names a task key; every other word keeps the browser's own selection and the clipboard text it gives.
@@ -724,7 +786,7 @@ describe("the document's own script", () => {
     };
     expect(click("see INA-32 now", [4, 7], 5)).toMatchObject({
       attributed: true,
-      widenTo: [4, 10],
+      widenTo: [4, 10, "INA-32"],
     });
     expect(click("see hello-world now", [4, 9], 5)).toMatchObject({
       attributed: true,
@@ -739,6 +801,10 @@ describe("the document's own script", () => {
     (stale.p.state.widenNow as () => void)();
     expect(stale.field.selectionStart, "no longer a key: untouched").toBe(4);
     expect(stale.field.selectionEnd).toBe(7);
+    const swapped = click("see INA-32 now", [4, 7], 5);
+    swapped.field.value = "see INA-33 now";
+    (swapped.p.state.widenNow as () => void)();
+    expect(swapped.field.selectionEnd, "a different key at the same range").toBe(7);
     const ok = click("see INA-32 now", [4, 7], 5);
     (ok.p.state.widenNow as () => void)();
     expect([ok.field.selectionStart, ok.field.selectionEnd]).toEqual([4, 10]);

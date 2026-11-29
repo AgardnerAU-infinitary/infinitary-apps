@@ -1,3 +1,4 @@
+import { shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
 
 /** Long enough for the second click of a double-click, short enough that one click still opens the task. */
@@ -36,11 +37,13 @@ export function openKeyUnlessDoubled(identity: string, byClick: boolean, open: (
     waiting.delete(identity);
     return;
   }
+  // The click belongs to the card or record in front when it was made: a task is opened from it only if it still is.
+  const view = shownEntry(useShellStore.getState())?.id ?? null;
   waiting.set(
     identity,
     setTimeout(() => {
       waiting.delete(identity);
-      open();
+      if ((shownEntry(useShellStore.getState())?.id ?? null) === view) open();
     }, DOUBLE_CLICK_MS),
   );
 }

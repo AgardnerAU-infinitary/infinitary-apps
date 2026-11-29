@@ -1,5 +1,5 @@
 import type { BrowserWindow, MouseInputEvent, WebContents } from "electron";
-import { TASK_KEY_EXACT } from "../shared/taskKeys";
+import { TASK_KEY_IN_TEXT } from "../shared/taskKeys";
 import type { PreferenceSource } from "./windowSize";
 
 /** A pointer drag shorter than this many pixels is a click, not a selection. */
@@ -152,7 +152,13 @@ const SETUP = `
       } catch { return ""; }
     };
     // A task key as the project writes it (src/shared/taskKeys.ts): the only span a lone double-click is widened to.
-    const KEY = new RegExp(${JSON.stringify(TASK_KEY_EXACT.source)});
+    // The key sitting exactly at [low, high) of a text, by the shared matcher with its own surrounding-text boundaries; null otherwise.
+    const keyAt = (text, low, high) => {
+      for (const match of text.matchAll(new RegExp(${JSON.stringify(TASK_KEY_IN_TEXT)}, "g"))) {
+        if (match.index === low && match[0].length === high - low) return match[0];
+      }
+      return null;
+    };
     const blockText = (block) => { const all = document.createRange(); all.selectNodeContents(block); return all.toString(); };
     const blockOf = (node) => {
       let el = node.nodeType === 1 ? node : node.parentElement;
@@ -196,7 +202,7 @@ const SETUP = `
         if (!after) break;
         high = after[1];
       }
-      return KEY.test(text.slice(low, high)) ? [low, high] : [from, to];
+      return keyAt(text, low, high) === null ? [from, to] : [low, high];
     };
     // Whether the selection standing, as offsets in the text, is the whole word the pointer's points fall in
     // (from the word at the first to the word at the last, which blank space may follow); a lone double-click
@@ -237,7 +243,7 @@ const SETUP = `
           const found = wordsMatch(value, low, high, a, b);
           if (!found) return false;
           const whole = widen(value, found[0], found[1]);
-          if (!dragged && (whole[0] !== found[0] || whole[1] !== found[1])) s.widenTo = whole;
+          if (!dragged && (whole[0] !== found[0] || whole[1] !== found[1])) s.widenTo = [whole[0], whole[1], keyAt(value, whole[0], whole[1])];
           return true;
         }
         if (field instanceof HTMLInputElement) return a === 0 && b === value.length;
@@ -249,7 +255,10 @@ const SETUP = `
       if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return false;
       const range = selection.getRangeAt(0);
       // The browser announces the selection it starts for the pointer; a page-made range arrives with no such start.
-      if (!s.starts.some((start) => !start.defaultPrevented)) return false;
+      // That start must lie at the press: it names a node holding, or held by, the node the press caret is in.
+      const pressed = s.from.startContainer;
+      const at = (start) => { try { return start.target === pressed || start.target.contains(pressed) || pressed.contains(start.target); } catch { return false; } };
+      if (!s.starts.some((start) => !start.defaultPrevented && at(start))) return false;
       const forward = s.from.compareBoundaryPoints(Range.START_TO_START, s.to) <= 0;
       if (s.clicks <= 1) {
         const first = forward ? s.from : s.to;
@@ -283,7 +292,7 @@ const SETUP = `
         );
         if (!found) return false;
         const whole = widen(text, found[0], found[1]);
-        if (!dragged && (whole[0] !== found[0] || whole[1] !== found[1])) s.widenTo = { block: topBlock, span: whole };
+        if (!dragged && (whole[0] !== found[0] || whole[1] !== found[1])) s.widenTo = { block: topBlock, span: whole, key: keyAt(text, whole[0], whole[1]) };
         return true;
       }
       // A triple-click selects the whole block under the first point through the one under the last.
@@ -297,13 +306,13 @@ const SETUP = `
       if (!target) return;
       const field = document.activeElement;
       if (Array.isArray(target)) {
-        // Only while the whole span is still a task key and the words standing lie inside it.
-        if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && KEY.test(field.value.slice(target[0], target[1])) && field.selectionStart >= target[0] && field.selectionEnd <= target[1]) field.setSelectionRange(target[0], target[1]);
+        // Only while the very key found at the release still stands at the same range and the words standing lie inside it.
+        if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && keyAt(field.value, target[0], target[1]) === target[2] && field.selectionStart >= target[0] && field.selectionEnd <= target[1]) field.setSelectionRange(target[0], target[1]);
         return;
       }
-      const whole = blockText(target.block).slice(target.span[0], target.span[1]);
+      const whole = keyAt(blockText(target.block), target.span[0], target.span[1]);
       const standing = String(getSelection()).trim();
-      if (!KEY.test(whole) || standing === "" || !whole.includes(standing)) return;
+      if (whole === null || whole !== target.key || standing === "" || !whole.includes(standing)) return;
       const pointAt = (index, end) => {
         const walker = document.createTreeWalker(target.block, NodeFilter.SHOW_TEXT);
         let passed = 0;
@@ -400,7 +409,7 @@ const SETUP = `
  * reports as a collapsed selection.
  */
 // i18n-exempt: a script run in the page, read by no person
-const readSelection = (doc: string, at: number, up: number) => `(async () => {
+export const readSelection = (doc: string, at: number, up: number) => `(async () => {
   const state = globalThis.__copyOnSelect;
   const none = { armed: false, focus: false, doc: "", at: 0, up: 0, eligible: false };
   // The one release this read was asked about: a newer press in the same document is never disarmed.
@@ -534,6 +543,10 @@ export class FrameReader {
   private keeper: ReturnType<typeof setInterval> | null = null;
   /** The newest lease renewal; an older walk across the frames stops sending once a newer one began. */
   private renewals = 0;
+  /** When the walk now running began, or 0 when none runs: a newer walk waits for it unless it has outlived half a lease. */
+  private walking = 0;
+  /** The frames whose release binding is in place; a frame outside it is tried again by the next walk. */
+  private readonly bound = new Set<string>();
   /** The release a read is serving, so opting out can revoke its document before anything else is sent. */
   private taken: Arm | null = null;
 
@@ -586,6 +599,12 @@ export class FrameReader {
     return true;
   }
 
+  /** Opens the way for a frame's reports within a bound, and notes the frame as heard only when that held. */
+  private async bind(generation: number, session: string): Promise<void> {
+    if (!(await within(this.hear(generation, session), ENROL_MS))) return;
+    if (generation === this.generation && this.sessions.has(session)) this.bound.add(session);
+  }
+
   /** A document's own report that a trusted release landed in it: the only document a read then asks. */
   private onBinding(params: BindingEvent, session: string | undefined): void {
     if (params.name !== BINDING || typeof params.executionContextId !== "number") return;
@@ -625,6 +644,7 @@ export class FrameReader {
     if (!session) return;
     if (method === "Target.detachedFromTarget") {
       this.sessions.delete(session);
+      this.bound.delete(session);
       return;
     }
     if (method !== "Target.attachedToTarget") return;
@@ -642,7 +662,7 @@ export class FrameReader {
     // A frame paused at its start always resumes, within a bound, enrolled or not.
     void within(this.arm(generation, session), ENROL_MS)
       .then(resume)
-      .then(() => within(this.hear(generation, session), ENROL_MS))
+      .then(() => this.bind(generation, session))
       .catch(() => {});
   }
 
@@ -685,20 +705,32 @@ export class FrameReader {
     }
   }
 
-  /** Renews every installed script's lease, for a bounded moment; a script found missing is installed again. */
+  /**
+   * Renews every installed script's lease, for a bounded moment, installs a script found missing and
+   * opens the way for the reports of a frame that has none yet. One walk runs at a time; a newer one
+   * replaces it only once it has outlived half a lease.
+   */
   private async renew(): Promise<void> {
+    if (this.walking !== 0 && Date.now() - this.walking < LEASE_MS / 2) return;
     const generation = this.generation;
     const mine = ++this.renewals;
+    const began = Date.now();
+    this.walking = began;
     const live = () => this.attached && generation === this.generation && mine === this.renewals;
     const expression = renewal();
-    await within(
-      Promise.all(
-        [undefined, ...this.sessions].map((session) =>
-          this.everyFrame(session, expression, live).catch(() => {}),
-        ),
-      ),
-      CLOSE_MS,
-    );
+    const work = Promise.all(
+      [undefined, ...this.sessions].map(async (session) => {
+        if (session !== undefined && !this.bound.has(session) && live()) {
+          await this.bind(generation, session);
+        }
+        await this.everyFrame(session, expression, live);
+      }),
+    ).catch(() => {});
+    // The walk is over when its own requests are, not when the wait for them gave up.
+    void work.then(() => {
+      if (this.walking === began) this.walking = 0;
+    });
+    await within(work, CLOSE_MS);
   }
 
   private release(): void {
@@ -707,6 +739,8 @@ export class FrameReader {
     this.attached = false;
     this.waiter += 1;
     this.sessions.clear();
+    this.bound.clear();
+    this.walking = 0;
     this.arms = [];
     this.taken = null;
     const listen = this.listen;
@@ -748,6 +782,8 @@ export class FrameReader {
     this.waiter += 1;
     const sessions = [undefined, ...this.sessions];
     this.sessions.clear();
+    this.bound.clear();
+    this.walking = 0;
     this.arms = [];
     return (async () => {
       const quiet = Promise.all(
