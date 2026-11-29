@@ -218,6 +218,7 @@
   "devicesUpdateResuming": "{device} はアップデートで一時停止した作業を再開しています。",
   "devicesUpdateSaving": "{device} で作業を保存しています。",
   "devicesUpdateWaitingFor": "{tasks} が実行中の処理を終えるのを待っています。",
+  "devicesWindowSilent": "このコンピューターのInfinitaryのウィンドウがコピーの停止を知らせなかったため、選択時にコピーはオンのままです。もう一度お試しください。",
   "devicesWorkCopyGone": "{device} には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。",
   "devicesWorkSavedByNewer": "この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。"
 }

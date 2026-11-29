@@ -1171,6 +1171,7 @@
 "devicesUpdateResuming" = "%1$@ setzt die Arbeit fort, die das Update pausiert hat.";
 "devicesUpdateSaving" = "Arbeit auf %1$@ wird gesichert.";
 "devicesUpdateWaitingFor" = "Warte darauf, dass %1$@ beendet, was gerade läuft.";
+"devicesWindowSilent" = "Das Infinitary-Fenster auf diesem Computer hat nicht gemeldet, dass sein Kopieren beendet ist, daher bleibt „Beim Auswählen kopieren“ eingeschaltet. Versuche es noch einmal.";
 "devicesWorkCopyGone" = "%1$@ hatte die Infinitary-Kopie, von der seine Arbeit startete, nicht mehr, daher startet seine Arbeit jetzt von dem dort installierten Infinitary.";
 "devicesWorkSavedByNewer" = "Eine neuere Infinitary-Version hat diese Arbeit gespeichert, daher lässt diese Version sie unverändert. Installiere hier diese neuere Infinitary-Version, um weiterzumachen.";
 "dialogAdd" = "Hinzufügen";

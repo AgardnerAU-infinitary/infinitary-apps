@@ -1171,6 +1171,7 @@
 "devicesUpdateResuming" = "%1$@ reprend le travail que la mise à jour a mis en pause.";
 "devicesUpdateSaving" = "Enregistrement du travail sur %1$@.";
 "devicesUpdateWaitingFor" = "En attente que %1$@ termine ce qui est en cours.";
+"devicesWindowSilent" = "La fenêtre d'Infinitary sur cet ordinateur n'a pas indiqué qu'elle avait cessé de copier, donc Copier à la sélection reste activé. Réessaie.";
 "devicesWorkCopyGone" = "%1$@ n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.";
 "devicesWorkSavedByNewer" = "Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer.";
 "dialogAdd" = "Ajouter";

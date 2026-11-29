@@ -1226,6 +1226,7 @@ public enum PhoneMessages {
     public static func `devicesUpdateResuming`(`device`: String) -> String { PhoneWords.format("devicesUpdateResuming", [`device`]) }
     public static func `devicesUpdateSaving`(`device`: String) -> String { PhoneWords.format("devicesUpdateSaving", [`device`]) }
     public static func `devicesUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("devicesUpdateWaitingFor", [`tasks`]) }
+    public static func `devicesWindowSilent`() -> String { PhoneWords.format("devicesWindowSilent", []) }
     public static func `devicesWorkCopyGone`(`device`: String) -> String { PhoneWords.format("devicesWorkCopyGone", [`device`]) }
     public static func `devicesWorkSavedByNewer`() -> String { PhoneWords.format("devicesWorkSavedByNewer", []) }
     public static func `dialogAdd`() -> String { PhoneWords.format("dialogAdd", []) }
@@ -6460,6 +6461,7 @@ extension PhoneWords {
         "devicesUpdateResuming": ["device"],
         "devicesUpdateSaving": ["device"],
         "devicesUpdateWaitingFor": ["tasks"],
+        "devicesWindowSilent": [],
         "devicesWorkCopyGone": ["device"],
         "devicesWorkSavedByNewer": [],
         "dialogAdd": [],

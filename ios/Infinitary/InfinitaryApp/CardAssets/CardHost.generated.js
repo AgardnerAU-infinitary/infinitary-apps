@@ -39894,6 +39894,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${tasks} to finish what is running.`;
   }
+  function devicesWindowSilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُبلغ نافذة Infinitary على هذا الكمبيوتر بأن النسخ توقف، لذا يبقى «النسخ عند التحديد» قيد التشغيل. حاول مرة أخرى.`;
+      case "de":
+        return `Das Infinitary-Fenster auf diesem Computer hat nicht gemeldet, dass sein Kopieren beendet ist, daher bleibt „Beim Auswählen kopieren“ eingeschaltet. Versuche es noch einmal.`;
+      case "es":
+        return `La ventana de Infinitary de este ordenador no indicó que hubiera dejado de copiar, así que Copiar al seleccionar sigue activado. Inténtalo de nuevo.`;
+      case "fr":
+        return `La fenêtre d'Infinitary sur cet ordinateur n'a pas indiqué qu'elle avait cessé de copier, donc Copier à la sélection reste activé. Réessaie.`;
+      case "ja":
+        return `このコンピューターのInfinitaryのウィンドウがコピーの停止を知らせなかったため、選択時にコピーはオンのままです。もう一度お試しください。`;
+      case "ko":
+        return `이 컴퓨터의 Infinitary 창이 복사가 멈췄다고 알려 주지 않아 선택하면 바로 복사는 켜진 채로 유지됩니다. 다시 시도하세요.`;
+      case "pt-BR":
+        return `A janela do Infinitary neste computador não avisou que parou de copiar, então Copiar ao selecionar continua ativado. Tente de novo.`;
+      case "zh-Hans":
+        return `此电脑上的 Infinitary 窗口没有表示已停止复制，因此“选中即复制”保持开启。请重试。`;
+      case "zh-Hant":
+        return `此電腦上的 Infinitary 視窗沒有表示已停止複製，因此「選取即複製」保持開啟。請再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý'š ŵîñðöŵ öñ ţĥîš çöɱþûţéŕ ðîð ñöţ šáý îţš çöþýîñĝ ĥáð šţöþþéð, šö Çöþý öñ šéļéçţ šţáýš öñ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary's window on this computer did not say its copying had stopped, so Copy on select stays on. Try again.‬`;
+    }
+    return `Infinitary's window on this computer did not say its copying had stopped, so Copy on select stays on. Try again.`;
+  }
   function devicesWorkCopyGone(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -126395,6 +126422,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesUpdateResuming,
     devicesUpdateSaving,
     devicesUpdateWaitingFor,
+    devicesWindowSilent,
     devicesWorkCopyGone,
     devicesWorkSavedByNewer,
     dialogAdd,
@@ -130431,6 +130459,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesUpdateResuming": ["device"],
     "devicesUpdateSaving": ["device"],
     "devicesUpdateWaitingFor": ["tasks"],
+    "devicesWindowSilent": [],
     "devicesWorkCopyGone": ["device"],
     "devicesWorkSavedByNewer": [],
     "dialogAdd": [],
