@@ -516,7 +516,7 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
     await page.waitForTimeout(1_000);
     expect(await clipboardText(app)).toBe(KEPT);
     await showCard(page, TITLE);
-    // A press made while the record just closed is still leaving lands on its shield and opens nothing, as on the captain's screen (docs/renderer.md); a Mac showed it.
+    // While a drawing leaves the stage, a shield takes the clicks meant for the card held behind it (docs/renderer.md), so a native press waits for the stage to rest.
     await stageAtRest(page);
     // e2e-frame-actions: native -- a single click on the link is the gesture under test
     await link.click({ position: { x: 3, y: 6 } });
