@@ -274,32 +274,12 @@ export const shellChannels = {
     request: z.tuple([z.boolean()]),
     response: okSchema,
   },
-  // The newest left presses and keys, as this window's main process heard them: a linked task key tells a click,
-  // a double-click and Enter apart by them, since the frame's message does not. It also says how long this computer
-  // lets a double-click's second click follow, and, asked about a key, whether the very link at `at`, marked in the document last clicked in, is still there.
+  // How long this computer lets a double-click's second click follow the first, for a task key the window draws.
   "inf:copy-on-select:input": {
     effect: "read",
     surface: "host",
-    request: z.tuple([
-      z
-        .object({
-          key: z.string(),
-          at: z.object({ x: z.number(), y: z.number() }).optional(),
-        })
-        .nullable(),
-    ]),
-    response: z.object({
-      doubleClickMs: z.number().int(),
-      linkPresent: z.boolean().nullable(),
-      events: z.array(
-        z.object({
-          n: z.number().int(),
-          clicks: z.number().int().nullable(),
-          x: z.number(),
-          y: z.number(),
-        }),
-      ),
-    }),
+    request: z.tuple([]),
+    response: z.object({ doubleClickMs: z.number().int() }),
   },
   // While recording, keys go only to Keyboard settings, never to a command.
   "inf:keyboard:record": {

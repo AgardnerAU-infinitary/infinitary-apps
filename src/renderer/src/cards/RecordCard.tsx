@@ -502,15 +502,12 @@ export function RecordCard({
               },
               taskKeys: links.keys,
               litKey: links.lit,
-              onTask: (gesture, key, box, frame, current) => {
+              onTask: (gesture, key, box, frame) => {
                 const run = () =>
                   taskKeyGesture(gesture, key, box, {
                     frame: frame ?? null,
                     links,
-                    admitted: () => true,
-                    ...(current ? { current } : {}),
-                    focused: () =>
-                      document.hasFocus() && !!frame && document.activeElement === frame,
+                    admitted: true,
                   });
                 // Opening a task takes the stage: only the captain's own click or Enter.
                 if (gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);

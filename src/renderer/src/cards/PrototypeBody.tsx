@@ -697,19 +697,14 @@ function cardFrameSpec(
       ? {
           taskKeys: props.links.keys,
           litKey: props.links.lit,
-          onTask: (gesture, key, box, _frame, current) => {
+          onTask: (gesture, key, box) => {
             const links = props.links;
             if (!links) return;
             const run = () =>
               taskKeyGesture(gesture, key, box, {
                 frame: frameRef.current,
                 links,
-                admitted,
-                ...(current ? { current } : {}),
-                focused: () =>
-                  document.hasFocus() &&
-                  frameRef.current !== null &&
-                  document.activeElement === frameRef.current,
+                admitted: admitted(),
               });
             // Opening a task takes the stage: only the captain's own click or Enter.
             if (gesture === "open") fromCaptain(run);

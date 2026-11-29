@@ -263,9 +263,7 @@ export function registerIpc(options: IpcOptions): void {
     await pauseCopyOnSelect(paused, `settings:${event.sender.id}`);
     return { ok: true as const };
   });
-  handleInvoke("inf:copy-on-select:input", rendererSource, (event, link) =>
-    copyInputOf(event.sender, link),
-  );
+  handleInvoke("inf:copy-on-select:input", rendererSource, () => copyInputOf());
   handleInvoke("inf:keyboard:record", rendererSource, (event, recording) => {
     recordWindowKeys(event.sender, recording);
     return { ok: true as const };

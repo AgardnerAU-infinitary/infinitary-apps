@@ -1105,16 +1105,11 @@ describe("a card body's task keys (FI3-594)", () => {
     controller.receive(gesture("rest", "FI3-572", { box }));
     controller.receive(gesture("leave", "FI3-572"));
     controller.receive(gesture("open", "FI3-572"));
-    expect(onTask.mock.calls.map((call) => call.slice(0, 3))).toEqual([
+    expect(onTask.mock.calls).toEqual([
       ["rest", "FI3-572", box],
       ["leave", "FI3-572", undefined],
       ["open", "FI3-572", undefined],
     ]);
-    // The open can ask later whether the document it came from is still this mount's.
-    const current = onTask.mock.calls[2]?.[4] as () => boolean;
-    expect(current()).toBe(true);
-    born(controller, "doc-2");
-    expect(current(), "the page was replaced after the click").toBe(false);
   });
 
   it("drops a gesture on a key the document was not told, a rest with no box, and an old document's", () => {
@@ -1128,13 +1123,7 @@ describe("a card body's task keys (FI3-594)", () => {
     controller.receive(gesture("open", "FI3-572"));
     expect(onTask).not.toHaveBeenCalled();
     controller.receive(gesture("open", "FI3-572", {}, "doc-2"));
-    expect(onTask).toHaveBeenCalledWith(
-      "open",
-      "FI3-572",
-      undefined,
-      undefined,
-      expect.any(Function),
-    );
+    expect(onTask).toHaveBeenCalledWith("open", "FI3-572", undefined);
   });
 });
 

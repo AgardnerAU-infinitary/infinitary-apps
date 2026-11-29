@@ -207,45 +207,6 @@ describe("FrameReader", () => {
     expect(await again).toBeNull();
   });
 
-  // Intent (captain's links choice, INA-37): a delayed open waits for the original link, so the window asks the document last clicked in.
-  it("marks the link under the press in the newest release's document and later asks that same marked element", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    expect(
-      await reader.hasLink("INA-32", { x: 5, y: 6 }),
-      "no release heard, no document to ask",
-    ).toBeNull();
-    expect(await reader.hasLink("INA-32"), "nothing marked, nothing to recheck").toBeNull();
-    release(debug);
-    debug.sent = [];
-    debug.value = true;
-    expect(await reader.hasLink("INA-32", { x: 5, y: 6 })).toBe(true);
-    const marking = debug.sent.find((c) => c.method === "Runtime.evaluate");
-    expect(marking?.params?.contextId, "asked in the document's own world").toBe(7);
-    expect(String(marking?.params?.expression)).toContain("elementFromPoint(5, 6)");
-    expect(String(marking?.params?.expression)).toContain("INA-32");
-    debug.sent = [];
-    expect(await reader.hasLink("INA-32")).toBe(true);
-    const rechecking = debug.sent.find((c) => c.method === "Runtime.evaluate");
-    expect(String(rechecking?.params?.expression)).toContain("isConnected");
-    expect(
-      String(rechecking?.params?.expression),
-      "the marked element, not any element with the key",
-    ).not.toContain("querySelector");
-    debug.value = false;
-    expect(await reader.hasLink("INA-32"), "a link the card removed or replaced").toBe(false);
-    debug.value = "not a verdict";
-    expect(await reader.hasLink("INA-32"), "an answer that is no verdict says nothing").toBeNull();
-    debug.value = false;
-    expect(await reader.hasLink("INA-32", { x: 1, y: 1 }), "no such link under the press").toBe(
-      false,
-    );
-    expect(
-      await reader.hasLink("INA-32"),
-      "an unmarked press leaves nothing to recheck",
-    ).toBeNull();
-  });
-
   it("ends an older wait when a newer release asks, so only the newest is served", async () => {
     const { debug, reader } = fake();
     await reader.start();
@@ -270,47 +231,6 @@ describe("FrameReader", () => {
     expect(debug.sent.some((c) => c.method === "Runtime.evaluate")).toBe(false);
   });
 
-  it("lets a frame run after the bound when its enrolment stalls", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    debug.stall.add("Page.addScriptToEvaluateOnNewDocument");
-    frame(debug, "s1");
-    await vi.advanceTimersByTimeAsync(1600);
-    expect(
-      debug.sent.some((c) => c.method === "Runtime.runIfWaitingForDebugger" && c.session === "s1"),
-    ).toBe(true);
-  });
-
-  it("takes the script out of a frame whose enrolment failed half way", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    const send = debug.sendCommand.bind(debug);
-    debug.sendCommand = async (method, params, session) => {
-      if (session === "s1" && method === "Target.setAutoAttach") throw new Error("gone");
-      return send(method, params, session);
-    };
-    frame(debug, "s1");
-    await vi.advanceTimersByTimeAsync(10);
-    debug.sent = [];
-    await reader.stop();
-    expect(debug.sent.some((c) => c.method === "Runtime.evaluate" && c.session === "s1")).toBe(
-      true,
-    );
-  });
-
-  it("only lets a frame that appears while off run, never enrolling it", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    debug.sent = [];
-    const closing = reader.stop();
-    frame(debug, "late");
-    await vi.advanceTimersByTimeAsync(400);
-    await closing;
-    const late = debug.sent.filter((c) => c.session === "late").map((c) => c.method);
-    expect(late).not.toContain("Page.enable");
-    expect(late).toContain("Runtime.runIfWaitingForDebugger");
-  });
-
   it("never attaches for a start that waited behind a close once a later stop came", async () => {
     const { debug, reader } = fake();
     await reader.start();
@@ -321,30 +241,6 @@ describe("FrameReader", () => {
     await closing;
     expect(await again).toBe(false);
     expect(debug.isAttached()).toBe(false);
-  });
-
-  it("issues no installation step once the switch went off while a frame's enrolment stalled", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    let release: () => void = () => {};
-    const send = debug.sendCommand.bind(debug);
-    debug.sendCommand = async (method, params, session) => {
-      if (session === "s9" && method === "Page.enable")
-        await new Promise<void>((done) => {
-          release = done;
-        });
-      return send(method, params, session);
-    };
-    frame(debug, "s9");
-    await vi.advanceTimersByTimeAsync(10);
-    const closing = reader.stop();
-    release();
-    await vi.advanceTimersByTimeAsync(400);
-    await closing;
-    const installed = debug.sent.filter(
-      (c) => c.session === "s9" && c.method === "Page.addScriptToEvaluateOnNewDocument",
-    );
-    expect(installed).toEqual([]);
   });
 
   it("sends no binding step once the switch went off while the Runtime domain was being enabled", async () => {
@@ -366,29 +262,6 @@ describe("FrameReader", () => {
     await closing;
     expect(await starting).toBe(false);
     expect(debug.sent.some((c) => c.method === "Runtime.addBinding")).toBe(false);
-  });
-
-  it("sends no binding step for a frame once the switch went off after it resumed", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    let open: () => void = () => {};
-    const send = debug.sendCommand.bind(debug);
-    debug.sendCommand = async (method, params, session) => {
-      if (session === "s5" && method === "Runtime.enable")
-        await new Promise<void>((done) => {
-          open = done;
-        });
-      return send(method, params, session);
-    };
-    frame(debug, "s5");
-    await vi.advanceTimersByTimeAsync(10);
-    const closing = reader.stop();
-    open();
-    await vi.advanceTimersByTimeAsync(400);
-    await closing;
-    expect(debug.sent.some((c) => c.method === "Runtime.addBinding" && c.session === "s5")).toBe(
-      false,
-    );
   });
 
   it("sends no late step after the channel detached unasked, and starts again with a fresh reader", async () => {
@@ -505,54 +378,6 @@ describe("FrameReader", () => {
   });
 
   // Intent: INA-32 requires the enabled reader to work; a frame left without its release binding is tried again.
-  it("tries a frame again whose binding failed, and stops once it is in place", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    debug.reject.add("Runtime.addBinding:s1");
-    frame(debug, "s1");
-    await vi.advanceTimersByTimeAsync(50);
-    const bindings = () =>
-      debug.sent.filter((c) => c.method === "Runtime.addBinding" && c.session === "s1").length;
-    expect(bindings()).toBe(1);
-    debug.reject.delete("Runtime.addBinding:s1");
-    await vi.advanceTimersByTimeAsync(3_100);
-    expect(bindings(), "the next walk binds it").toBe(2);
-    await vi.advanceTimersByTimeAsync(3_100);
-    expect(bindings(), "a bound frame is not bound again").toBe(2);
-  });
-
-  // Intent: INA-32 requires the card and panel frames to keep drawing and copying; a frame is bound only once it resumed.
-  it("binds a frame only after it resumed, and never twice while one attempt is in flight", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    debug.holdMethod("Runtime.runIfWaitingForDebugger");
-    frame(debug, "s1");
-    await vi.advanceTimersByTimeAsync(3_100);
-    const bindings = () =>
-      debug.sent.filter((c) => c.method === "Runtime.addBinding" && c.session === "s1").length;
-    expect(bindings(), "no binding while the resume is held, even after a walk").toBe(0);
-    debug.free("Runtime.runIfWaitingForDebugger");
-    await vi.advanceTimersByTimeAsync(50);
-    expect(bindings()).toBe(1);
-    await vi.advanceTimersByTimeAsync(3_100);
-    expect(bindings(), "a bound frame is left alone").toBe(1);
-  });
-
-  it("sends no binding from an attempt that outlived its bound, and binds once by the retry", async () => {
-    const { debug, reader } = fake();
-    await reader.start();
-    debug.holdMethod("Runtime.enable");
-    frame(debug, "s1");
-    await vi.advanceTimersByTimeAsync(1_700);
-    const bindings = () =>
-      debug.sent.filter((c) => c.method === "Runtime.addBinding" && c.session === "s1").length;
-    debug.free("Runtime.enable");
-    await vi.advanceTimersByTimeAsync(50);
-    expect(bindings(), "the retired attempt's late step sends nothing").toBe(0);
-    await vi.advanceTimersByTimeAsync(3_100);
-    expect(bindings(), "the next walk binds it once").toBe(1);
-  });
-
   it("sends no binding for the root once the stop that followed its stalled step went through", async () => {
     const { debug, reader } = fake();
     debug.holdMethod("Runtime.enable");
@@ -566,6 +391,22 @@ describe("FrameReader", () => {
   });
 
   // Intent: INA-32 "off behaves as before": a copy sent before the switch went off runs before Off is answered, or not at all.
+  // Intent (captain's round-18 choice, INA-37): a card or panel that selects its own text gets regular Copy, so no frame is read or given the script.
+  it("only lets a frame that attaches anyway run and then lets go of it, and sends it no script", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.sent = [];
+    frame(debug, "s1");
+    await vi.advanceTimersByTimeAsync(10);
+    expect(debug.sent.map((c) => `${c.method}:${c.session ?? ""}`)).toEqual([
+      "Runtime.runIfWaitingForDebugger:s1",
+      "Target.detachFromTarget:",
+    ]);
+    expect(
+      debug.sent.some((c) => c.method === "Page.addScriptToEvaluateOnNewDocument" && c.session),
+    ).toBe(false);
+  });
+
   it("answers a stop only after the document confirmed the removal of its script, or the bound ran out", async () => {
     const { debug, reader } = fake();
     await reader.start();
@@ -705,22 +546,8 @@ describe("followCopyOnSelect", () => {
     expect(debug.isAttached(), "the last pause given back restores the saved On").toBe(true);
   });
 
-  it("tells a link every press with its click count and spot, and every key, in order", async () => {
-    const { contents } = setup(false);
-    expect(await copyInputOf(contents as never, null)).toEqual({
-      events: [],
-      doubleClickMs: 700,
-      linkPresent: null,
-    });
-    mouse(contents, "mouseDown", { clickCount: 1, x: 7, y: 9 });
-    mouse(contents, "mouseDown", { clickCount: 2, x: 7, y: 9 });
-    contents.emit("before-input-event", {}, { type: "keyDown" });
-    mouse(contents, "mouseDown", { button: "right" });
-    expect((await copyInputOf(contents as never, null)).events).toEqual([
-      { n: 1, clicks: 1, x: 7, y: 9 },
-      { n: 2, clicks: 2, x: 7, y: 9 },
-      { n: 3, clicks: null, x: 0, y: 0 },
-    ]);
+  it("tells a task key the window draws this computer's double-click time, and nothing it read from a page", async () => {
+    expect(await copyInputOf()).toEqual({ doubleClickMs: 700 });
   });
 });
 
@@ -780,6 +607,7 @@ function page(clock: { now: number }) {
       log.removed += 1;
     },
   };
+  (context.window as Record<string, unknown>).top = context.window;
   context.globalThis = context;
   runInNewContext(INSTALL, context);
   const state = context.__copyOnSelect as Record<string, unknown> & {
@@ -811,6 +639,15 @@ describe("the document's own script", () => {
   const clock = { now: 1000 };
   beforeEach(() => {
     clock.now = 1000;
+  });
+
+  // Intent (captain's round-18 choice, INA-37): a card's or panel's frame gets regular Copy, so the script installs only in a top document.
+  it("installs nothing in a document that is not the top one", () => {
+    const context: Record<string, unknown> = {};
+    context.window = { top: {}, addEventListener: () => {} };
+    context.globalThis = context;
+    runInNewContext(INSTALL, context);
+    expect(context.__copyOnSelect).toBeUndefined();
   });
 
   it("copies once when the press, focus and selection all stand", () => {

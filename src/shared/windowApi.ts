@@ -285,12 +285,8 @@ export type FirstmateApi = {
     idle: () => Promise<Idle>;
     /** Copy on select turned off from Settings: resolves once no copy can still act; `false` takes the pause back (docs/copy-on-select.md). */
     pauseCopyOnSelect: (paused: boolean) => Promise<{ ok: true }>;
-    /** The newest left presses and keys this window's main process heard, for a linked task key (docs/copy-on-select.md). */
-    copyInput: (link: { key: string; at?: { x: number; y: number } } | null) => Promise<{
-      events: { n: number; clicks: number | null; x: number; y: number }[];
-      doubleClickMs: number;
-      linkPresent: boolean | null;
-    }>;
+    /** How long this computer lets a double-click's second click follow the first, for a task key the window draws (docs/copy-on-select.md). */
+    copyInput: () => Promise<{ doubleClickMs: number }>;
     /**
      * Resolves once every push sent to this window before it has arrived.
      * Chromium can hand the window an answer ahead of a push sent before it;
