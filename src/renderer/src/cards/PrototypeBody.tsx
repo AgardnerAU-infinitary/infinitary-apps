@@ -697,7 +697,7 @@ function cardFrameSpec(
       ? {
           taskKeys: props.links.keys,
           litKey: props.links.lit,
-          onTask: (gesture, key, box) => {
+          onTask: (gesture, key, box, _frame, current) => {
             const links = props.links;
             if (!links) return;
             const run = () =>
@@ -705,6 +705,7 @@ function cardFrameSpec(
                 frame: frameRef.current,
                 links,
                 admitted,
+                ...(current ? { current } : {}),
                 focused: () =>
                   document.hasFocus() &&
                   frameRef.current !== null &&

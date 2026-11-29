@@ -94200,6 +94200,19 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "copy-on-select"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "update"
                   },
                   "status": {
@@ -125122,6 +125135,26 @@
                 "required": [
                   "kind",
                   "multiple"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "copy-on-select"
+                  },
+                  "step": {
+                    "type": "string",
+                    "enum": [
+                      "stop",
+                      "resume"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "step"
                 ]
               },
               {

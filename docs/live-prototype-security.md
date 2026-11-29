@@ -385,7 +385,7 @@ Only the host's reply send delivers queued comments; the frame receives target i
 
 With Copy on select on, the window reads, after the person's own release, the words selected in the one frame the pointer pressed in.
 Every frame, a card's sandboxed frame included, gets a small script in an isolated world that the window reaches through Chromium's debugging channel, attached only while the switch is on; each frame loads paused until the script is in, and switching off removes the script from every document it reached.
-Settings shows Off only after the window has stopped accepting releases and taken the script out of the document a copy was on its way to, so a copy already sent finds no script; a binding for a frame is made once, after the frame resumed.
+Settings and the first mate show Off only after every window of the computer has stopped accepting releases and taken the script out of the document a copy was on its way to, so a copy already sent finds no script, including the window opened beside a command, which the command's first mate asks; a binding for a frame is made once, after the frame resumed.
 That world is not the page's, so no page script can forge what it reports, and it counts only trusted events.
 The script keeps where the person's own pointer went down and came up, as carets that move with the page, and the selection that stood at the moment of the release with the words it held, before any handler of the page's ran for it.
 Only the document that reports that release is asked, only if it holds focus itself, by one waiter that a newer release or a superseding input ends, and its answer consumes the arming, so an old selection a focus move left behind, or a frame the pointer never pressed in, never copies.

@@ -38,6 +38,7 @@ import {
   startsOverOnStop,
 } from "./besideRun";
 import type { CommandStarter } from "./commandStarter";
+import { pauseCopyOnSelect } from "./copyOnSelect";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
@@ -820,6 +821,10 @@ export class BesideWindow {
         };
         if (ask.set !== undefined) login.set(ask.set);
         answer = { kind: "start-at-login", enabled: login.get() };
+      } else if (ask.kind === "copy-on-select") {
+        // The first mate saves the switch only once this program's windows have settled their copies.
+        await pauseCopyOnSelect(ask.step === "stop");
+        answer = { kind: "copy-on-select" };
       } else if (ask.kind === "update")
         answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from) };
       else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };

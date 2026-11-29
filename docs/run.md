@@ -289,6 +289,8 @@ The first mate stores each setting once and tells the window, the window applies
   Show in Dock is the first mate's setting: the window applies it to its own program at each welcome and whenever the first mate says it changed (`inf:presence:dock`), and the command's own Dock call does nothing.
   Start at login is the system's setting for what starts at login, so the window reads and changes it - the command's agent or service where the window can start the command, otherwise its own login item: the first mate asks the window (`inf:own-window:ask`, answered with `inf:own-window:answer`; `OwnWindow`, `src/core/ownWindow.ts`), whether Settings here asked or the first mate did on the captain's words.
   With no window open the first mate answers what the data folder last remembered (`start-at-login.json`) and refuses a change in plain words (`OWN_WINDOW_WORDS`, `src/shared/ownWindow.ts`).
+- **Copy on select.**
+  Turning it off is confirmed only after this window has stopped its automatic copies: the first mate asks the window (`copy-on-select`, over the same own-window request), which answers once none can act, and resumes copying when the save is refused; with no window open the first mate confirms at once (`docs/copy-on-select.md`).
 - **Notifications** (notifications=window).
   The window posts the first mate's card-worthy moments to this computer's Notification Center, as a view on another computer posts them (`ViewNotices`, `src/main/view/viewNotices.ts`; `docs/view.md`, "Notifications").
   The command's program never posts, so nothing posts here while no window is open.
