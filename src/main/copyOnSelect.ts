@@ -905,27 +905,38 @@ export class FrameReader {
     );
   }
 
+  /** The document and the link a click was marked on, kept for the recheck after its wait. */
+  private marked: { session: string | undefined; context: number; key: string } | null = null;
+
   /**
-   * Whether the document that reported the newest trusted release still holds a task key's link, as the
-   * link's own marker says; null when no document has reported one or it cannot be asked in time. A link a
-   * card removed after a click is then not opened for that click.
+   * With `at`, marks the link under that point of the document that reported the newest trusted release,
+   * if it carries `key`, and says whether there was one. Without it, whether that very marked element is
+   * still in that same document with its key. Null when no document can answer in time: a click whose
+   * link cannot be shown to remain opens nothing.
    */
-  async hasLink(key: string): Promise<boolean | null> {
-    const arm = this.arms.at(-1);
-    if (!this.attached || !arm) return null;
+  async hasLink(key: string, at?: { x: number; y: number }): Promise<boolean | null> {
+    const arm = at ? this.arms.at(-1) : undefined;
+    const target = at
+      ? arm
+        ? { session: arm.session, context: arm.context }
+        : undefined
+      : this.marked;
+    if (!this.attached || !target) return null;
+    const expression = at
+      ? // i18n-exempt: a script run in the page, read by no person
+        `(function () { var e = document.elementFromPoint(${Number(at.x)}, ${Number(at.y)}); var a = e && e.closest ? e.closest("a[data-inf-task]") : null; if (!a || a.getAttribute("data-inf-task") !== ${JSON.stringify(key)}) { globalThis.__copyOnSelectLink = undefined; return false; } globalThis.__copyOnSelectLink = a; return true; })()`
+      : // i18n-exempt: a script run in the page, read by no person
+        `(function () { var a = globalThis.__copyOnSelectLink; return a !== undefined && a.isConnected && a.getAttribute("data-inf-task") === ${JSON.stringify(key)}; })()`;
     const answered = await within(
       this.send(
         "Runtime.evaluate",
-        {
-          expression: `document.querySelector("[data-inf-task=" + JSON.stringify(${JSON.stringify(key)}) + "]") !== null`,
-          contextId: arm.context,
-          returnByValue: true,
-        },
-        arm.session,
+        { expression, contextId: target.context, returnByValue: true },
+        target.session,
       ) as Promise<{ result?: { value?: unknown } }>,
       LINK_MS,
     );
     const value = answered?.result?.value;
+    if (at) this.marked = value === true ? { ...target, key } : null;
     return typeof value === "boolean" ? value : null;
   }
 
@@ -1074,7 +1085,7 @@ const followers = new Map<
   {
     pause: (owner: string) => Promise<void>;
     resume: (owner: string) => void;
-    input: (link: { key: string } | null) => Promise<InputFacts>;
+    input: (link: { key: string; at?: { x: number; y: number } } | null) => Promise<InputFacts>;
   }
 >();
 
@@ -1090,7 +1101,7 @@ export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Prom
 
 export async function copyInputOf(
   contents: WebContents,
-  link: { key: string } | null,
+  link: { key: string; at?: { x: number; y: number } } | null,
 ): Promise<InputFacts> {
   return (
     (await followers.get(contents.id)?.input(link)) ?? {
@@ -1149,7 +1160,7 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
     input: async (link) => ({
       events,
       doubleClickMs: await systemDoubleClickMs(),
-      linkPresent: link ? await reader.hasLink(link.key) : null,
+      linkPresent: link ? await reader.hasLink(link.key, link.at) : null,
     }),
   });
   win.once("closed", () => {

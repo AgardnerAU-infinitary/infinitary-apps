@@ -208,22 +208,42 @@ describe("FrameReader", () => {
   });
 
   // Intent (captain's links choice, INA-37): a delayed open waits for the original link, so the window asks the document last clicked in.
-  it("asks the document that reported the newest release whether a task key's link is still in it", async () => {
+  it("marks the link under the press in the newest release's document and later asks that same marked element", async () => {
     const { debug, reader } = fake();
     await reader.start();
-    expect(await reader.hasLink("INA-32"), "no release heard, no document to ask").toBeNull();
+    expect(
+      await reader.hasLink("INA-32", { x: 5, y: 6 }),
+      "no release heard, no document to ask",
+    ).toBeNull();
+    expect(await reader.hasLink("INA-32"), "nothing marked, nothing to recheck").toBeNull();
     release(debug);
     debug.sent = [];
     debug.value = true;
+    expect(await reader.hasLink("INA-32", { x: 5, y: 6 })).toBe(true);
+    const marking = debug.sent.find((c) => c.method === "Runtime.evaluate");
+    expect(marking?.params?.contextId, "asked in the document's own world").toBe(7);
+    expect(String(marking?.params?.expression)).toContain("elementFromPoint(5, 6)");
+    expect(String(marking?.params?.expression)).toContain("INA-32");
+    debug.sent = [];
     expect(await reader.hasLink("INA-32")).toBe(true);
-    const asked = debug.sent.find((c) => c.method === "Runtime.evaluate");
-    expect(asked?.params?.contextId, "asked in the document's own world").toBe(7);
-    expect(String(asked?.params?.expression)).toContain("data-inf-task");
-    expect(String(asked?.params?.expression)).toContain("INA-32");
+    const rechecking = debug.sent.find((c) => c.method === "Runtime.evaluate");
+    expect(String(rechecking?.params?.expression)).toContain("isConnected");
+    expect(
+      String(rechecking?.params?.expression),
+      "the marked element, not any element with the key",
+    ).not.toContain("querySelector");
     debug.value = false;
-    expect(await reader.hasLink("INA-32"), "a link the card removed").toBe(false);
+    expect(await reader.hasLink("INA-32"), "a link the card removed or replaced").toBe(false);
     debug.value = "not a verdict";
     expect(await reader.hasLink("INA-32"), "an answer that is no verdict says nothing").toBeNull();
+    debug.value = false;
+    expect(await reader.hasLink("INA-32", { x: 1, y: 1 }), "no such link under the press").toBe(
+      false,
+    );
+    expect(
+      await reader.hasLink("INA-32"),
+      "an unmarked press leaves nothing to recheck",
+    ).toBeNull();
   });
 
   it("ends an older wait when a newer release asks, so only the newest is served", async () => {
