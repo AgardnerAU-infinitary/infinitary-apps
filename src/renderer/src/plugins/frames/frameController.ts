@@ -180,8 +180,6 @@ export type FrameMountSpec = {
     key: string,
     box?: FrameBox,
     frame?: HTMLIFrameElement | null,
-    /** Whether the document that sent the gesture is still the one this mount holds. */
-    current?: () => boolean,
   ) => void;
   /**
    * The knowledge entries a card body names that the window reads
@@ -808,16 +806,7 @@ export class FrameController {
         if (message.document !== this.documentId) return;
         if (!this.spec.taskKeys?.includes(message.key)) return;
         if (message.gesture === "rest" && !message.box) return;
-        {
-          const sent = this.documentId;
-          this.spec.onTask?.(
-            message.gesture,
-            message.key,
-            message.box,
-            undefined,
-            () => this.documentId === sent,
-          );
-        }
+        this.spec.onTask?.(message.gesture, message.key, message.box);
         return;
       case "entry":
         if (message.document !== this.documentId) return;

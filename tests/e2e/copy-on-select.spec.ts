@@ -186,11 +186,8 @@ const forgedCard: Scenario =
     };
   };
 
-const clipboardFormats = (app: ElectronApplication) =>
-  app.evaluate(({ clipboard }) => ({ text: clipboard.readText(), html: clipboard.readHTML() }));
-
 // Intent (INA-32): cards and drafts copy as the copy key does; the negative cases are asked after the copy would have settled.
-test("Copy on select copies a card's words and a draft's words as the copy key does, and a picture viewer's double-click copies nothing", async () => {
+test("Copy on select copies a draft's words as the copy key does, leaves a card's words to regular Copy, and a picture viewer's double-click copies nothing", async () => {
   const launched = await launchApp({
     withMockProvider: true,
     scenarios: [cardPictures, formattedCard],
@@ -230,35 +227,29 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
       })
       .toBe(true);
     if (!box) throw new Error("The card's words are not on screen");
+    // A card's frame selects its own words, so it gets regular Copy: a drag and a double-click copy nothing by themselves.
     await keepClipboard(app);
     await page.mouse.move(box.x + 1, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
     await page.mouse.up();
-    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
-    const byRelease = await clipboardFormats(app);
-    expect(byRelease.text.trim()).toContain("straight to the clipboard");
-    expect(byRelease.html).toMatch(/<(strong|b)\b[^>]*>[^<]*straight to the clipboard/);
-    expect(byRelease.html).toMatch(/<(em|i)\b[^>]*>[^<]*formatting/);
-    await keepClipboard(app);
+    const key = cardBody(page, title).locator("#key");
+    // A click on blank room first puts away the Annotate button the selection raised, which is the window's own words.
+    // e2e-frame-actions: native -- the feature reads the person's own trusted pointer events
+    await cardBody(page, title)
+      .locator("body")
+      .click({ position: { x: 2, y: 2 } });
+    // e2e-frame-actions: native -- a double-click is the gesture under test
+    await key.dblclick({ position: { x: 4, y: 8 } });
+    await page.waitForTimeout(1_000);
+    const afterCard = await clipboardText(app);
+    expect(afterCard === KEPT, "a card selection is left to regular Copy").toBe(true);
+    await cardBody(page, title)
+      .locator("p")
+      .first()
+      .evaluate((el) => getSelection()?.selectAllChildren(el));
     await page.keyboard.press("ControlOrMeta+C");
     await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
-    expect(await clipboardFormats(app)).toEqual(byRelease);
-
-    // A task key is one word to a person: a double-click on either side of its hyphen copies the whole key.
-    const key = cardBody(page, title).locator("#key");
-    for (const x of [4, 36]) {
-      // A click on blank room first puts away the Annotate button the last selection raised.
-      // e2e-frame-actions: native -- the feature reads the person's own trusted pointer events
-      await cardBody(page, title)
-        .locator("body")
-        .click({ position: { x: 2, y: 2 } });
-      await keepClipboard(app);
-      // e2e-frame-actions: native -- a double-click is the gesture under test
-      await key.dblclick({ position: { x, y: 8 } });
-      await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
-      expect(await clipboardText(app), `double-click ${x}px into the key`).toBe("INA-37");
-    }
 
     // A draft field: a double-click copies the word, and pasting over it puts the same word back.
     await input.fill("alpha bravo charlie");
@@ -347,80 +338,8 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
   }
 });
 
-const SCROLLED_MARKER = "show the scrolling copy on select card";
-const SCROLLED_TITLE = "Words that scroll under a drag";
-
-/** A crewmate whose card holds a short scrolling list: a drag from its first line scrolls it. */
-const scrolledCard: Scenario =
-  () =>
-  ({ body, isFirstmate, wantsStream }) => {
-    if (isFirstmate || !wantsStream || !body.includes(SCROLLED_MARKER)) return undefined;
-    if (calledTool(body, "emit_card")) return undefined;
-    const lines = Array.from({ length: 30 }, (_, n) => `<p>Line ${n + 1} of the list</p>`).join("");
-    return {
-      calls: [
-        {
-          name: "emit_card",
-          args: {
-            title: SCROLLED_TITLE,
-            body: `<div id="list" style="height:90px;overflow:auto">${lines}</div>`,
-          },
-        },
-      ],
-    };
-  };
-
-// Intent (INA-32): a drag that scrolls the document under the pointer copies from where the person pressed.
-test("Copy on select copies a drag that scrolls the words from where the pointer went down", async () => {
-  const launched = await launchApp({ withMockProvider: true, scenarios: [scrolledCard] });
-  try {
-    const { app, page } = launched;
-    const input = promptInput(page);
-    await input.click();
-    await input.fill(`${SPAWN_PROMPT_MARKER} ${SCROLLED_MARKER}`);
-    await input.press("Enter");
-    await expect(cardBody(page, SCROLLED_TITLE).locator("#list")).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
-    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
-    const copy = page.getByRole("switch", {
-      name: m.settingsAppearanceCopyOnSelect(),
-      exact: true,
-    });
-    await pressKey(copy, "Space");
-    await expect(copy).toBeChecked();
-    await page.keyboard.press("Escape");
-    await expect(copy).toHaveCount(0);
-
-    await showCard(page, SCROLLED_TITLE);
-    const list = cardBody(page, SCROLLED_TITLE).locator("#list");
-    let box = await list.boundingBox();
-    await expect
-      .poll(async () => {
-        const next = await list.boundingBox();
-        const still = next && box && next.x === box.x && next.y === box.y;
-        box = next;
-        return still;
-      })
-      .toBe(true);
-    if (!box) throw new Error("The card's list is not on screen");
-    await keepClipboard(app);
-    await page.mouse.move(box.x + 1, box.y + 8);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 40, box.y + 30, { steps: 4 });
-    await page.mouse.wheel(0, 120);
-    await page.mouse.move(box.x + 90, box.y + 40, { steps: 4 });
-    await page.mouse.up();
-    await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
-    const copied = await clipboardText(app);
-    expect(copied.startsWith("Line 1 of the list"), "from where the pointer went down").toBe(true);
-    expect(copied).toBe(await list.evaluate(() => String(getSelection())));
-  } finally {
-    await launched.close();
-  }
-});
-
 // Intent (INA-32): words a card's script selected, not the pointer, are never copied and run no copy handler.
-test("Copy on select never copies words a card's own script selected", async () => {
+test("Copy on select never copies a card's words, whoever selected them", async () => {
   const launched = await launchApp({ withMockProvider: true, scenarios: [forgedCard] });
   try {
     const { app, page } = launched;
@@ -517,114 +436,17 @@ test("Copy on select never copies words a card's own script selected", async () 
     await page.mouse.down();
     await page.mouse.move(own.x + 90, own.y + own.height / 2, { steps: 6 });
     await page.mouse.up();
-    await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
-    const dragged = await clipboardText(app);
-    const selected = await plain.evaluate((el: HTMLInputElement) =>
-      el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
-    );
-    expect(dragged, "exactly the words the pointer selected in the field").toBe(selected);
-    expect(selected.length).toBeGreaterThan(2);
-    expect(selected.length).toBeLessThan("Words in a field the card leaves alone".length);
-    expect(await copies()).toBe("1");
-  } finally {
-    await launched.close();
-  }
-});
-
-const SUPPRESSED_MARKER = "show the suppressed copy on select card";
-const SUPPRESSED_TITLE = "Words the browser was not let select";
-
-/** A crewmate whose card stops the browser selecting, then selects the dragged words itself. */
-const suppressedCard: Scenario =
-  () =>
-  ({ body, isFirstmate, wantsStream }) => {
-    if (isFirstmate || !wantsStream || !body.includes(SUPPRESSED_MARKER)) return undefined;
-    if (calledTool(body, "emit_card")) return undefined;
-    return {
-      calls: [
-        {
-          name: "emit_card",
-          args: {
-            title: SUPPRESSED_TITLE,
-            body: `<p id="stopped">Words whose press the page cancels and selects for itself.</p><p id="plain">Words the browser selects as usual.</p><script>const own = (id) => { const el = document.getElementById(id); document.addEventListener("mousemove", (event) => { if (event.buttons === 1 && event.target === el) getSelection().selectAllChildren(el); }); }; own("stopped"); document.getElementById("stopped").addEventListener("mousedown", (event) => event.preventDefault());</script>`,
-          },
-        },
-      ],
-    };
-  };
-
-// Intent (INA-32): words the page selected after stopping the browser from selecting are not the person's selection.
-test("Copy on select copies nothing where the page stopped the browser selecting and selected for itself", async () => {
-  const launched = await launchApp({ withMockProvider: true, scenarios: [suppressedCard] });
-  try {
-    const { app, page } = launched;
-    const input = promptInput(page);
-    await input.click();
-    await input.fill(`${SPAWN_PROMPT_MARKER} ${SUPPRESSED_MARKER}`);
-    await input.press("Enter");
-    await expect(cardBody(page, SUPPRESSED_TITLE).locator("#plain")).toBeVisible({
-      timeout: 30_000,
-    });
-    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
-    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
-    const copy = page.getByRole("switch", {
-      name: m.settingsAppearanceCopyOnSelect(),
-      exact: true,
-    });
-    await pressKey(copy, "Space");
-    await expect(copy).toBeChecked();
-    await page.keyboard.press("Escape");
-    await expect(copy).toHaveCount(0);
-    await showCard(page, SUPPRESSED_TITLE);
-    const dragAcrossWords = async (id: string) => {
-      const words = cardBody(page, SUPPRESSED_TITLE).locator(id);
-      let box = await words.boundingBox();
-      await expect
-        .poll(async () => {
-          const next = await words.boundingBox();
-          const still = next && box && next.x === box.x && next.y === box.y;
-          box = next;
-          return still;
-        })
-        .toBe(true);
-      if (!box) throw new Error("The card's words are not on screen");
-      await page.mouse.move(box.x + 1, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
-      await page.mouse.up();
-      await page.waitForTimeout(1_000);
-    };
-    // The card holds focus before the drags, so only the cancelled press, not lost focus, can stop a copy.
-    // e2e-frame-actions: native -- the frame must hold real focus for the reader's own focus check
-    await cardBody(page, SUPPRESSED_TITLE)
-      .locator("body")
-      .click({ position: { x: 2, y: 2 } });
-    for (const id of ["#stopped"]) {
-      await keepClipboard(app);
-      await dragAcrossWords(id);
-      expect(await clipboardText(app), `${id}: the page, not the browser, selected`).toBe(KEPT);
-    }
-    // The cancelled presses took no focus into the card: put it back, as a person's click would.
-    // e2e-frame-actions: native -- the frame must hold real focus for the reader's own focus check
-    await cardBody(page, SUPPRESSED_TITLE)
-      .locator("body")
-      .click({ position: { x: 2, y: 2 } });
-    await keepClipboard(app);
-    await dragAcrossWords("#plain");
-    await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
-    // The positive control made a native selection, and the clipboard holds exactly it.
-    const selected = await cardBody(page, SUPPRESSED_TITLE)
-      .locator("body")
-      .evaluate(() => String(getSelection()));
-    expect(selected).toContain("Words the browser selects");
-    expect((await clipboardText(app)).trim()).toBe(selected.trim());
+    await page.waitForTimeout(1_000);
+    const afterField = await clipboardText(app);
+    expect(afterField === KEPT, "a card's own field is left to regular Copy").toBe(true);
+    expect(await copies(), "no copy handler ran in the card").toBe("0");
   } finally {
     await launched.close();
   }
 });
 
 // Intent (INA-32 clicks-too): double-clicking a task key copies the whole key, where the key is a link that a click opens.
-test("Copy on select copies a linked task key whole from a card body and from a card title", async () => {
+test("Copy on select copies a task key whole from a card title, and leaves a framed link to open as before", async () => {
   const userDataDir = scratchDir("infinitary-copy-on-select-keys-");
   const db = openDatabase(userDataDir);
   let key = "";
@@ -670,33 +492,17 @@ test("Copy on select copies a linked task key whole from a card body and from a 
     await showCard(page, TITLE);
     const link = linkedTaskKeys(cardBody(page, TITLE)).first();
     await expect(link).toHaveText(key);
-    for (const x of [3, 12]) {
-      await keepClipboard(app);
-      // e2e-frame-actions: native -- a double-click on the link is the gesture under test
-      await link.dblclick({ position: { x, y: 6 } });
-      await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
-      expect(await clipboardText(app), `double-click ${x}px into the key`).toBe(key);
-      await showCard(page, TITLE);
-    }
-    // Control: a single click on the same framed link, left alone, opens the task after the wait.
+    // A framed link opens as before, and a double-click there copies nothing by itself.
+    await keepClipboard(app);
+    // e2e-frame-actions: native -- a double-click on the link is the gesture under test
+    await link.dblclick({ position: { x: 3, y: 6 } });
+    await page.waitForTimeout(1_000);
+    expect(await clipboardText(app)).toBe(KEPT);
+    await showCard(page, TITLE);
     // e2e-frame-actions: native -- a single click on the link is the gesture under test
     await link.click({ position: { x: 3, y: 6 } });
     await expect(recordCard(page)).toBeVisible();
     await showCard(page, TITLE);
-    // A link replaced by another carrying the same key during the wait is not the link that was clicked.
-    // e2e-frame-actions: native -- a single click on the link is the gesture under test
-    await link.click({ position: { x: 3, y: 6 } });
-    await link.evaluate((element) => element.replaceWith(element.cloneNode(true)));
-    await page.waitForTimeout(1_500);
-    await expect(recordCard(page)).toHaveCount(0);
-    await showCard(page, TITLE);
-    // A link the card took away while its click waited for a possible second click opens nothing.
-    // e2e-frame-actions: native -- a single click on the link is the gesture under test
-    await link.click({ position: { x: 3, y: 6 } });
-    await link.evaluate((element) => element.remove());
-    await page.waitForTimeout(1_500);
-    await expect(recordCard(page)).toHaveCount(0);
-    await expect(shownCard(page, TITLE)).toBeVisible();
     // The same key drawn by the window itself, in the card's title.
     const heading = taskKeyLinks(shownCard(page, TITLE)).first();
     await expect(heading).toHaveText(key);

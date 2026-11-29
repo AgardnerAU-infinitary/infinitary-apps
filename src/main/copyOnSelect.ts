@@ -32,8 +32,6 @@ const RENEW_MS = 3_000;
 
 /** How long a copy command already sent may still run after it was sent: a longer delay finds the gesture over. */
 const COPY_MS = 150;
-/** A link's question to its document is dropped after this long, and the click then opens nothing. */
-const LINK_MS = 300;
 
 export type Press = { x: number; y: number; clicks: number };
 
@@ -65,8 +63,9 @@ export function mayBeSelection(press: Press, release: { x: number; y: number }):
  * first press of a click sequence also takes the selection as it stood and
  * counts the selection events until the frame is read. It runs in an
  * isolated world the window reaches through Chromium's own debugging
- * channel, in the main frame and in every card's sandboxed frame alike, so no
- * page script can reach its state or forge a press.
+ * channel, in the application's own page only: a card or panel can select
+ * text by script, so its frame is never read and keeps the regular Copy, and
+ * no page script can reach this state or forge a press.
  */
 // i18n-exempt: a script run in the page, read by no person
 const SETUP = `
@@ -461,7 +460,7 @@ export const copySelection = (doc: string, at: number, up: number, end: number) 
   // A lone double-click on part of a task key takes the whole key here, after every other check has held.
   `(() => { const s = globalThis.__copyOnSelect; if (!s || !s.read || s.id !== ${JSON.stringify(doc)} || s.at !== ${at} || s.upAt !== ${up} || Date.now() > ${end} || Date.now() >= s.lease || !document.hasFocus() || document.activeElement instanceof HTMLIFrameElement || s.differs(s.read, s.snap()) || s.words() !== s.read.words) return false; s.widenNow(); s.read = null; return document.execCommand("copy"); })()`;
 // i18n-exempt: scripts run in the page, read by no person
-export const INSTALL = `(() => {${SETUP} })()`;
+export const INSTALL = `(() => { if (window !== window.top) return; ${SETUP} })()`;
 // i18n-exempt: a script run in the page, read by no person
 const DISABLE = `(() => { globalThis.__copyOnSelect?.dispose(); })()`;
 // i18n-exempt: a script run in the page, read by no person
@@ -537,12 +536,11 @@ const CLOSE_MS = 300;
 const ENROL_MS = 1500;
 
 /**
- * The window's reach into the isolated world of every frame, through the
+ * The window's reach into the isolated world of its own page, through the
  * debugging channel Electron gives the window's own process, attached only
  * while the switch is on. Electron's frame object runs script in a frame's own
- * world alone, where the page could answer for itself. A card's frame lives
- * in a process of its own, so each such frame is attached as a target of its
- * own, paused until the script is in; any other target (a worker) is let go.
+ * world alone, where the page could answer for itself. A card's or panel's
+ * frame is never read (docs/copy-on-select.md, "Cards and panels").
  */
 export class FrameReader {
   private attached = false;
@@ -598,11 +596,6 @@ export class FrameReader {
       source: INSTALL,
       worldName: READING_WORLD,
       runImmediately: true,
-    });
-    await step("Target.setAutoAttach", {
-      autoAttach: true,
-      waitForDebuggerOnStart: true,
-      flatten: true,
     });
     return true;
   }
@@ -711,24 +704,9 @@ export class FrameReader {
     }
     if (method !== "Target.attachedToTarget") return;
     const resume = () => this.send("Runtime.runIfWaitingForDebugger", undefined, session);
-    // Anything but a frame, and any target met while the switch is off or after it moved, is only let run.
-    if (params.targetInfo?.type !== "iframe" || !this.attached) {
-      void resume()
-        .then(() => this.send("Target.detachFromTarget", { sessionId: session }))
-        .catch(() => {});
-      return;
-    }
-    const generation = this.generation;
-    // Kept for clean-up from the first step: a frame that fails half way still has its script taken out.
-    this.sessions.add(session);
-    // A frame paused at its start always resumes, within a bound, enrolled or not.
-    void within(this.arm(generation, session), ENROL_MS)
-      .then(resume)
-      .then(() => {
-        if (generation !== this.generation || !this.sessions.has(session)) return;
-        this.resumed.add(session);
-        return this.bind(generation, session);
-      })
+    // A target that attaches anyway (a debugger left on by something else) is only let run: no frame is read.
+    void resume()
+      .then(() => this.send("Target.detachFromTarget", { sessionId: session }))
       .catch(() => {});
   }
 
@@ -905,41 +883,6 @@ export class FrameReader {
     );
   }
 
-  /** The document and the link a click was marked on, kept for the recheck after its wait. */
-  private marked: { session: string | undefined; context: number; key: string } | null = null;
-
-  /**
-   * With `at`, marks the link under that point of the document that reported the newest trusted release,
-   * if it carries `key`, and says whether there was one. Without it, whether that very marked element is
-   * still in that same document with its key. Null when no document can answer in time: a click whose
-   * link cannot be shown to remain opens nothing.
-   */
-  async hasLink(key: string, at?: { x: number; y: number }): Promise<boolean | null> {
-    const arm = at ? this.arms.at(-1) : undefined;
-    const target = at
-      ? arm
-        ? { session: arm.session, context: arm.context }
-        : undefined
-      : this.marked;
-    if (!this.attached || !target) return null;
-    const expression = at
-      ? // i18n-exempt: a script run in the page, read by no person
-        `(function () { var e = document.elementFromPoint(${Number(at.x)}, ${Number(at.y)}); var a = e && e.closest ? e.closest("a[data-inf-task]") : null; if (!a || a.getAttribute("data-inf-task") !== ${JSON.stringify(key)}) { globalThis.__copyOnSelectLink = undefined; return false; } globalThis.__copyOnSelectLink = a; return true; })()`
-      : // i18n-exempt: a script run in the page, read by no person
-        `(function () { var a = globalThis.__copyOnSelectLink; return a !== undefined && a.isConnected && a.getAttribute("data-inf-task") === ${JSON.stringify(key)}; })()`;
-    const answered = await within(
-      this.send(
-        "Runtime.evaluate",
-        { expression, contextId: target.context, returnByValue: true },
-        target.session,
-      ) as Promise<{ result?: { value?: unknown } }>,
-      LINK_MS,
-    );
-    const value = answered?.result?.value;
-    if (at) this.marked = value === true ? { ...target, key } : null;
-    return typeof value === "boolean" ? value : null;
-  }
-
   /**
    * Whether the one document that reported the release of the gesture begun
    * at `wall` and let go at `until` holds a selection of words that gesture
@@ -1062,22 +1005,8 @@ export class Gesture {
  * frame focused once the press has landed; the window, the switch and the
  * frame are checked again just before the copy.
  */
-/**
- * The newest left presses and keys this window's main process heard, oldest first, for a link that must tell a click,
- * a double-click and Enter apart: `clicks` is the press's own count, null for a key; `n` orders them.
- */
-export type InputFact = { n: number; clicks: number | null; x: number; y: number };
-/**
- * `doubleClickMs` is how long this computer lets a double-click's second click follow the first; `linkPresent`
- * answers a link's question whether its key is still in the document the window last heard a click in
- * (null when asked none, or the window cannot see that document).
- */
-export type InputFacts = {
-  events: InputFact[];
-  doubleClickMs: number;
-  linkPresent: boolean | null;
-};
-const INPUT_KEPT = 16;
+/** What a link the window draws needs from its computer: how long a double-click's second click may follow the first. */
+export type InputFacts = { doubleClickMs: number };
 
 /** One window's copy follower, reached by every window's Settings (pause) and by the links in its own page (input). */
 const followers = new Map<
@@ -1086,7 +1015,6 @@ const followers = new Map<
     pause: (owner: string) => Promise<void>;
     resume: (owner: string) => void;
     owners: () => string[];
-    input: (link: { key: string; at?: { x: number; y: number } } | null) => Promise<InputFacts>;
   }
 >();
 
@@ -1106,17 +1034,8 @@ export function releaseCopyOnSelect(prefix: string): void {
     for (const owner of follower.owners()) if (owner.startsWith(prefix)) follower.resume(owner);
 }
 
-export async function copyInputOf(
-  contents: WebContents,
-  link: { key: string; at?: { x: number; y: number } } | null,
-): Promise<InputFacts> {
-  return (
-    (await followers.get(contents.id)?.input(link)) ?? {
-      events: [],
-      doubleClickMs: await systemDoubleClickMs(),
-      linkPresent: null,
-    }
-  );
+export async function copyInputOf(): Promise<InputFacts> {
+  return { doubleClickMs: await systemDoubleClickMs() };
 }
 
 export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSource): void {
@@ -1128,11 +1047,6 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   let on = saved;
   /** The turn-offs holding copying stopped, each until its own refusal or the look it saves arrives; the switch stays off meanwhile whatever else arrives. */
   const pausedBy = new Set<string>();
-  let order = 0;
-  let events: InputFact[] = [];
-  const heard = (clicks: number | null, x = 0, y = 0) => {
-    events = [...events, { n: ++order, clicks, x, y }].slice(-INPUT_KEPT);
-  };
   if (on) void reader.start();
   const stop = preferences.subscribe((value) => {
     saved = value.appearance.copyOnSelect === true;
@@ -1165,11 +1079,6 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
       }
     },
     owners: () => [...pausedBy],
-    input: async (link) => ({
-      events,
-      doubleClickMs: await systemDoubleClickMs(),
-      linkPresent: link ? await reader.hasLink(link.key, link.at) : null,
-    }),
   });
   win.once("closed", () => {
     followers.delete(id);
@@ -1178,7 +1087,6 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   });
   win.on("blur", () => gesture.end());
   contents.on("before-input-event", (_event, input) => {
-    if (input.type === "keyDown") heard(null);
     gesture.end();
   });
   contents.on("did-frame-navigate", (_event, _url, _code, _text, _isMain, processId, routingId) =>
@@ -1186,7 +1094,6 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   );
   contents.on("before-mouse-event", (_event, mouse: MouseInputEvent) => {
     if (mouse.type === "mouseDown") {
-      if (mouse.button === "left") heard(mouse.clickCount ?? 1, mouse.x, mouse.y);
       const left = mouse.button === "left" && on;
       // A channel that dropped without the window asking is taken up again while the switch is on.
       if (left && !reader.ready) void reader.start();

@@ -3,7 +3,6 @@ import type { FrameBox, FrameTaskGesture } from "@shared/plugins/bridge";
 import { taskKeysIn } from "@shared/taskKeys";
 import type { TaskBoard, TaskView } from "@shared/tasks";
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { openFrameKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
@@ -227,12 +226,6 @@ export function useTaskLinks(text: string, own?: string): TaskLinks {
   return useMemo(() => ({ keys, lit, task }), [keys, lit, task]);
 }
 
-/** The last place the pointer rested on a linked key in a frame, kept past the gesture that lets it go. */
-const restingKey = new WeakMap<
-  HTMLIFrameElement,
-  { taskId: string; places: { left: number; top: number; right: number; bottom: number }[] }
->();
-
 /** What a body's frame is shown in: its card, with a thread beside it when one is open. */
 const CARD_SURFACE = "[data-card-presentation]";
 
@@ -247,58 +240,28 @@ export function taskKeyGesture(
   gesture: FrameTaskGesture,
   key: string,
   box: FrameBox | undefined,
-  context: {
-    frame: HTMLIFrameElement | null;
-    links: TaskLinks;
-    admitted: () => boolean;
-    /** Whether the frame holds the window's focus now: a gesture from a frame that lost it is not the captain's. */
-    focused: () => boolean;
-    /** Whether the document that sent the gesture is still the frame's: one that was replaced is not the captain's click. */
-    current?: () => boolean;
-  },
+  context: { frame: HTMLIFrameElement | null; links: TaskLinks; admitted: boolean },
 ): void {
-  const { frame, links, admitted, focused, current } = context;
+  const { frame, links, admitted } = context;
   if (gesture !== "rest") taskPeek.release(frame);
   const task = links.task(key);
-  if (!frame || !task || !admitted()) return;
+  if (!frame || !task || !admitted) return;
   if (gesture === "open") {
-    // Where this key sat when the pointer last rested on it: the bridge lets a gesture go at the press,
-    // before the open of the click that follows, so the taskPeek's own copy is already gone by then.
-    const seen = restingKey.get(frame);
-    const over = seen?.taskId === task.id ? seen.places : undefined;
-    // The document the click was made in: a frame whose page was replaced since is not the one that held the key.
-    const page = frame.getAttribute("srcdoc") ?? frame.getAttribute("src");
-    // The bridge's message does not say click or Enter, so the window's main process says which came last
-    // (`openFrameKeyUnlessDoubled`); the open runs only if the view, the frame's focus, the link and the admission still stand.
-    void openFrameKeyUnlessDoubled(
-      over,
-      () =>
-        frame.isConnected &&
-        current?.() !== false &&
-        (frame.getAttribute("srcdoc") ?? frame.getAttribute("src")) === page &&
-        focused() &&
-        links.task(key)?.id === task.id &&
-        admitted(),
-      () => void openTaskFromKey(task).catch(() => {}),
-      key,
-    ).catch(() => {});
+    void openTaskFromKey(task).catch(() => {});
     return;
   }
   if (gesture !== "rest" || !box) return;
   const at = frame.getBoundingClientRect();
   const card = (frame.closest(CARD_SURFACE) ?? frame).getBoundingClientRect();
-  const keyBox = {
-    left: box.left + at.left,
-    top: box.top + at.top,
-    right: box.right + at.left,
-    bottom: box.bottom + at.top,
-  };
-  // A press in the frame is told in the frame's own coordinates, which the message's box is in.
-  restingKey.set(frame, { taskId: task.id, places: [keyBox, box] });
   taskPeek.set({
     taskId: task.id,
     frame,
-    key: keyBox,
+    key: {
+      left: box.left + at.left,
+      top: box.top + at.top,
+      right: box.right + at.left,
+      bottom: box.bottom + at.top,
+    },
     card: { left: card.left, top: card.top, right: card.right, bottom: card.bottom },
   });
 }
