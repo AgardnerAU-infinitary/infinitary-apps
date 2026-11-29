@@ -1,22 +1,27 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { panelAddedLine } from "../../src/core/personal/panelLines";
+import { panelConsentTitle } from "../../src/core/plugins/consentWords";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
-import { cardBody } from "./frames";
+import { cardBody, panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { type Scenario, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { encodeInBrowser, WORKING_COPY_PICTURES } from "./pictureFixtures";
 import { promptInput } from "./prompt";
 import { calledTool } from "./providerRequest";
-import { linkedTaskKeys, recordCard, taskKeyLinks } from "./rails";
+import { feedLine, linkedTaskKeys, recordCard, taskKeyLinks } from "./rails";
 import {
   CARD_PICTURES_PROMPT_MARKER,
   cardPictures,
   PICTURE_CARD_TITLES,
 } from "./scenarios/cardPictures";
+import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
 import { clickInBody, pager, showCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -722,5 +727,84 @@ test("Copy on select's triple-click matches the copy key, and the switch stays a
     await expect(copy, "off survives a restart").not.toBeChecked();
   } finally {
     await third.close();
+  }
+});
+
+const PANEL_WORDS = "Panel words to select with the pointer";
+const PANEL_SOURCE = `import { useEffect, useState } from "react";
+
+export default function Panel() {
+  const [copies, setCopies] = useState(0);
+  useEffect(() => {
+    const count = () => setCopies((n) => n + 1);
+    document.addEventListener("copy", count);
+    return () => document.removeEventListener("copy", count);
+  }, []);
+  return (
+    <div>
+      <p id="words">${PANEL_WORDS}</p>
+      <p id="copies" data-copies={copies}>copies: {copies}</p>
+    </div>
+  );
+}
+`;
+
+// Intent (INA-32, round-18 decision): an installed panel selects text itself, so it gets regular Copy: a drag across
+// its words copies nothing and runs none of its copy handlers, and the copy key then copies them and runs the handler once.
+test("Copy on select leaves an installed panel's words to regular Copy", async () => {
+  const launched = await launchApp({ scenarios: [installPanel], withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    const folder = join(scratchDir("infinitary-copy-on-select-panel-"), "selector");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      join(folder, "manifest.json"),
+      JSON.stringify({ name: "Selector", version: "1.0.0", title: "Words" }),
+    );
+    writeFileSync(join(folder, "panel.tsx"), PANEL_SOURCE);
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${ADD_PANEL_PROMPT_MARKER}${folder}`);
+    await input.press("Enter");
+    await expect(shownCard(page, panelConsentTitle("Words", "Selector"))).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.getByRole("button", { name: "Add it", exact: true }).click();
+    await expect(feedLine(page, panelAddedLine("Words", "Selector"))).toBeVisible({
+      timeout: 30_000,
+    });
+
+    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
+    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    const copy = page.getByRole("switch", {
+      name: m.settingsAppearanceCopyOnSelect(),
+      exact: true,
+    });
+    await pressKey(copy, "Space");
+    await expect(copy).toBeChecked();
+    await page.keyboard.press("Escape");
+
+    const body = panelBody(page, "selector");
+    const words = body.locator("#words");
+    await expect(words).toHaveText(PANEL_WORDS);
+    const box = await words.boundingBox();
+    if (!box) throw new Error("The panel's words are not on screen");
+    await keepClipboard(app);
+    await page.mouse.move(box.x + 1, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    // The copy is asynchronous: read the negative only once it would have settled.
+    await page.waitForTimeout(1_000);
+    const afterPanel = await clipboardText(app);
+    expect(afterPanel === KEPT, "a panel's drag is left to regular Copy").toBe(true);
+    await expect(body.locator("#copies")).toHaveAttribute("data-copies", "0");
+
+    await words.evaluate((el) => getSelection()?.selectAllChildren(el));
+    await page.keyboard.press("ControlOrMeta+C");
+    await expect.poll(() => clipboardText(app)).toContain(PANEL_WORDS);
+    await expect(body.locator("#copies")).toHaveAttribute("data-copies", "1");
+  } finally {
+    await launched.close();
   }
 });
