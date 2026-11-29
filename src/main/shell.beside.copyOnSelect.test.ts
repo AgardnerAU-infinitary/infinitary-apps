@@ -2,10 +2,11 @@ import { join } from "node:path";
 import { COPY_ON_SELECT } from "@core/connection/cardCompatibility";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { JoinedHome } from "@core/devices/joinedHome";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { besideShell, commandRun, JOINED } from "../../tests/helpers/besideShell";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { stopEachTest } from "../../tests/helpers/shellStandIns";
+import * as copyOnSelect from "./copyOnSelect";
 
 // Intent: INA-32's plan (one local switch, an older first mate never sent the new field) and INA-41's
 // reviews of the window beside a command's first mate, driven through the real window and its door.
@@ -102,5 +103,36 @@ describe("Copy on select in the window beside a command's first mate", () => {
     await at.shell.dispatch("inf:settings:appearance:set", [look]);
     expect(command.there.look.appearance.copyOnSelect).toBe(true);
     expect(at.shell.preferences.get().appearance.copyOnSelect).toBe(true);
+  });
+
+  // Intent (INA-41 review, the captain's Off decision): beside a first mate from before the setting, nothing
+  // else holds copies while Off saves, so the window's own save holds a stop to its end, whatever becomes of the page.
+  it("beside a first mate from before it, holds a stop of its own through a save of Off, and none for a first mate that keeps it", async () => {
+    const pauses = vi.spyOn(copyOnSelect, "pauseCopyOnSelect");
+    try {
+      for (const [versions, held] of [
+        [before, true],
+        [undefined, false],
+      ] as const) {
+        pauses.mockClear();
+        const command = commandRun();
+        await command.open(JOINED, versions).settled();
+        const at = besideShell(command.doorDir);
+        await at.start();
+        const look = command.there.look.appearance;
+        await at.shell.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: true }]);
+        pauses.mockClear();
+        await at.shell.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: false }]);
+        const own = pauses.mock.calls.filter(([, owner]) => String(owner).startsWith("save:"));
+        expect(
+          own.map(([paused]) => paused),
+          `held for ${held}`,
+        ).toEqual(held ? [true, false] : []);
+        if (held) expect(own[0]?.[1]).toBe(own[1]?.[1]);
+        expect(at.shell.preferences.get().appearance.copyOnSelect).toBeFalsy();
+      }
+    } finally {
+      pauses.mockRestore();
+    }
   });
 });

@@ -1103,4 +1103,14 @@ describe("giveBackPauseWithPage", () => {
     page.emit("did-start-navigation", { isMainFrame: false, isSameDocument: false });
     expect(copyOnSelectOwners("settings:")).toEqual(["settings:7"]);
   });
+
+  it("gives back only the page's own pause, not the stop a handed-off save holds", async () => {
+    const page = new EventEmitter();
+    await paused(page);
+    await pauseCopyOnSelect(true, "save:1");
+    page.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false });
+    expect(copyOnSelectOwners("")).toContain("save:1");
+    expect(copyOnSelectOwners("settings:")).toEqual([]);
+    releaseCopyOnSelect(["save:1"]);
+  });
 });
