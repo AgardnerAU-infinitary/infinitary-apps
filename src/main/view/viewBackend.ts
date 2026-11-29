@@ -921,9 +921,8 @@ export class ViewBackend {
     try {
       if (turningOff) await pauseCopyOnSelect(true, "paired");
       return answerOwnLook(this.look, channel, rawArgs);
-    } catch (error) {
+    } finally {
       if (turningOff) void pauseCopyOnSelect(false, "paired");
-      throw error;
     }
   }
 

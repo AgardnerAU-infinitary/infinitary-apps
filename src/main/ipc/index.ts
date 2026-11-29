@@ -35,7 +35,7 @@ import {
 } from "electron";
 import { showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
-import { copyInputOf, pauseCopyOnSelect } from "../copyOnSelect";
+import { copyInputOf, pauseCopyOnSelect, releaseCopyOnSelect } from "../copyOnSelect";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import { offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
@@ -52,6 +52,9 @@ import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
 import { forwardInvoke, handleInvoke } from "./registry";
 import { SavedCardFileStore } from "./savedCardFiles";
+
+/** Windows whose turn-off pause is given back if they close. */
+const closing = new WeakSet<object>();
 
 /**
  * The Electron transport adapter (daemon study D1). Core-surface channels
@@ -260,7 +263,13 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
   handleInvoke("inf:copy-on-select:pause", rendererSource, async (event, paused) => {
-    await pauseCopyOnSelect(paused, `settings:${event.sender.id}`);
+    const owner = `settings:${event.sender.id}`;
+    if (paused && !closing.has(event.sender)) {
+      closing.add(event.sender);
+      // A window that closes during its save gives its pause back, so a later window is not held for it.
+      event.sender.once("destroyed", () => releaseCopyOnSelect([owner]));
+    }
+    await pauseCopyOnSelect(paused, owner);
     return { ok: true as const };
   });
   handleInvoke("inf:copy-on-select:input", rendererSource, () => copyInputOf());

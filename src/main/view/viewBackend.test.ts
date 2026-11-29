@@ -1072,7 +1072,7 @@ it("answers a Copy on select turn-off only after this Mac's windows settled thei
     expect(answered, "no answer while a copy can still land").toBe(false);
     settle();
     await off;
-    expect(calls).toEqual([true]);
+    expect(calls, "paused for the save, given back when it ends").toEqual([true, false]);
   } finally {
     pause.mockRestore();
   }

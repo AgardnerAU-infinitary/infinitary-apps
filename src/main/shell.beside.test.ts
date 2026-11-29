@@ -330,27 +330,42 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
-  // Intent (the captain's Off choice): a window that has not yet been welcomed holds a look its first mate never confirmed, so it copies nothing until the first welcome applies the current one.
-  it("copies nothing from the moment it opens until the first welcome applies the first mate's look", async () => {
-    const pause = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockResolvedValue();
-    const release = vi.spyOn(copyOnSelect, "releaseCopyOnSelect").mockImplementation(() => {});
+  // Intent (the captain's Off choice): a window not yet welcomed holds a look its first mate never confirmed, so it copies nothing until the welcome applies the current one; a stop issued meanwhile outlives the welcome.
+  it("keeps a window paused through its first dial and gives back only the stops that came before it", async () => {
+    const command = commandRun();
+    await command.open().settled();
+    const real = command.run.dispatch.getMockImplementation();
+    let open: () => void = () => {};
+    const gate = new Promise<void>((go) => {
+      open = go;
+    });
+    command.run.dispatch.mockImplementation((async (channel: string, args: unknown[]) => {
+      if (channel === "inf:shell:preferences") await gate;
+      return real?.(channel as never, args as never);
+    }) as never);
+    await copyOnSelect.pauseCopyOnSelect(true, "command:old");
     try {
-      const command = commandRun();
-      await command.open().settled();
       const at = besideShell(command.doorDir);
-      await at.start();
-      const first = pause.mock.calls.findIndex(([on, owner]) => on === true && owner === "link");
-      expect(first).toBeGreaterThanOrEqual(0);
-      const looked = command.run.dispatch.mock.calls.findIndex(
-        ([channel]) => channel === "inf:shell:preferences",
-      );
-      expect(pause.mock.invocationCallOrder[first]).toBeLessThan(
-        command.run.dispatch.mock.invocationCallOrder[looked] ?? 0,
-      );
-      expect(release.mock.calls.some(([owners]) => owners.includes("link"))).toBe(true);
+      const starting = at.start();
+      await expect
+        .poll(() =>
+          command.run.dispatch.mock.calls.some(([channel]) => channel === "inf:shell:preferences"),
+        )
+        .toBe(true);
+      expect(
+        copyOnSelect.copyOnSelectOwners("link"),
+        "paused while the look is being read",
+      ).toEqual(["link"]);
+      await copyOnSelect.pauseCopyOnSelect(true, "command:new");
+      open();
+      await starting;
+      await expect.poll(() => copyOnSelect.copyOnSelectOwners("link")).toEqual([]);
+      expect(copyOnSelect.copyOnSelectOwners("command:"), "only the newer stop outlives").toEqual([
+        "command:new",
+      ]);
     } finally {
-      pause.mockRestore();
-      release.mockRestore();
+      open();
+      copyOnSelect.releaseCopyOnSelect(copyOnSelect.copyOnSelectOwners(""));
     }
   });
 
