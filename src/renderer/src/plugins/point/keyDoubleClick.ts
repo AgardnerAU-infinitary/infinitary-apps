@@ -22,7 +22,11 @@ function learnDoubleClick(): Promise<void> {
   // A reply that never comes leaves the click on the last time learned, not unopened; the bound is past the 2 s the window itself allows the platform's answer.
   return Promise.race([asked, new Promise<void>((done) => setTimeout(done, LOOKUP_MS))]);
 }
-if (typeof window !== "undefined") void learnDoubleClick();
+if (typeof window !== "undefined") {
+  void learnDoubleClick();
+  // Every click in the window, a task link's or not, so a link can tell its own native sequence from one an ordinary click broke.
+  window.addEventListener("click", () => clicksSeen++, true);
+}
 
 /** The view a click was made in: the application view and the card or record shown in it. */
 export function viewToken(): string {
@@ -34,7 +38,14 @@ export function viewToken(): string {
  * The newest counted click: the next one continues its native sequence only when it is on the same link with the next count.
  * `cancel` takes back the wait this click started; `swallowed`: it took a first click back, or continued one that did, and opens nothing.
  */
-let last: { link: object; clicks: number; swallowed: boolean; cancel: () => void } | null = null;
+let clicksSeen = 0;
+let last: {
+  link: object;
+  clicks: number;
+  seen: number;
+  swallowed: boolean;
+  cancel: () => void;
+} | null = null;
 /** The wait a link's click is under, so a count carried onto a link already waiting adds no second open. */
 const waiting = new Map<object, { cancel: () => void }>();
 
@@ -61,9 +72,11 @@ export function openKeyUnlessDoubled(
     return;
   }
   const prev = last;
-  const mine = { link, clicks, swallowed: false, cancel: () => {} };
+  const mine = { link, clicks, seen: clicksSeen, swallowed: false, cancel: () => {} };
   last = mine;
-  const continues = prev !== null && prev.link === link && prev.clicks === clicks - 1;
+  // Adjacent: this click's own event is the only one since the last link click's.
+  const adjacent = prev !== null && prev.link === link && mine.seen - prev.seen <= 1;
+  const continues = adjacent && prev.clicks === clicks - 1;
   // The second click of a sequence takes the first back, and a third keeps that sequence's highlight; neither opens anything.
   if (continues && (prev.swallowed || clicks === 2)) {
     if (!prev.swallowed) prev.cancel();
@@ -71,8 +84,8 @@ export function openKeyUnlessDoubled(
     return;
   }
   const pending = waiting.get(link);
-  // A first click that follows a click on another link starts its own sequence, so an older wait on this link stays independent of it.
-  if (pending !== undefined && !(clicks === 1 && prev?.link !== link)) {
+  // A first click that follows a click on another link, or one an ordinary click came between, starts its own sequence, so an older wait on this link stays independent of it.
+  if (pending !== undefined && !(clicks === 1 && !adjacent)) {
     mine.cancel = pending.cancel;
     return;
   }
