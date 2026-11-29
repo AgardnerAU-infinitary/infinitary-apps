@@ -1,5 +1,6 @@
 import type { BrowserWindow, MouseInputEvent, WebContents } from "electron";
 import { TASK_KEY_IN_TEXT } from "../shared/taskKeys";
+import { systemDoubleClickMs } from "./doubleClickTime";
 import type { PreferenceSource } from "./windowSize";
 
 /** A pointer drag shorter than this many pixels is a click, not a selection. */
@@ -31,6 +32,8 @@ const RENEW_MS = 3_000;
 
 /** How long a copy command already sent may still run after it was sent: a longer delay finds the gesture over. */
 const COPY_MS = 150;
+/** A link's question to its document is dropped after this long, and the link opens as it would with no answer. */
+const LINK_MS = 300;
 
 export type Press = { x: number; y: number; clicks: number };
 
@@ -903,6 +906,30 @@ export class FrameReader {
   }
 
   /**
+   * Whether the document that reported the newest trusted release still holds a task key's link, as the
+   * link's own marker says; null when no document has reported one or it cannot be asked in time. A link a
+   * card removed after a click is then not opened for that click.
+   */
+  async hasLink(key: string): Promise<boolean | null> {
+    const arm = this.arms.at(-1);
+    if (!this.attached || !arm) return null;
+    const answered = await within(
+      this.send(
+        "Runtime.evaluate",
+        {
+          expression: `document.querySelector("[data-inf-task=" + JSON.stringify(${JSON.stringify(key)}) + "]") !== null`,
+          contextId: arm.context,
+          returnByValue: true,
+        },
+        arm.session,
+      ) as Promise<{ result?: { value?: unknown } }>,
+      LINK_MS,
+    );
+    const value = answered?.result?.value;
+    return typeof value === "boolean" ? value : null;
+  }
+
+  /**
    * Whether the one document that reported the release of the gesture begun
    * at `wall` and let go at `until` holds a selection of words that gesture
    * made, once the page has run the selection events the gesture queued: it
@@ -1029,7 +1056,16 @@ export class Gesture {
  * a double-click and Enter apart: `clicks` is the press's own count, null for a key; `n` orders them.
  */
 export type InputFact = { n: number; clicks: number | null; x: number; y: number };
-export type InputFacts = { events: InputFact[] };
+/**
+ * `doubleClickMs` is how long this computer lets a double-click's second click follow the first; `linkPresent`
+ * answers a link's question whether its key is still in the document the window last heard a click in
+ * (null when asked none, or the window cannot see that document).
+ */
+export type InputFacts = {
+  events: InputFact[];
+  doubleClickMs: number;
+  linkPresent: boolean | null;
+};
 const INPUT_KEPT = 16;
 
 /** One window's copy follower, reached by every window's Settings (pause) and by the links in its own page (input). */
@@ -1038,7 +1074,7 @@ const followers = new Map<
   {
     pause: (owner: string) => Promise<void>;
     resume: (owner: string) => void;
-    input: () => InputFacts;
+    input: (link: { key: string } | null) => Promise<InputFacts>;
   }
 >();
 
@@ -1052,8 +1088,17 @@ export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Prom
   else for (const follower of followers.values()) follower.resume(owner);
 }
 
-export function copyInputOf(contents: WebContents): InputFacts {
-  return followers.get(contents.id)?.input() ?? { events: [] };
+export async function copyInputOf(
+  contents: WebContents,
+  link: { key: string } | null,
+): Promise<InputFacts> {
+  return (
+    (await followers.get(contents.id)?.input(link)) ?? {
+      events: [],
+      doubleClickMs: await systemDoubleClickMs(),
+      linkPresent: null,
+    }
+  );
 }
 
 export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSource): void {
@@ -1101,7 +1146,11 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
         void reader.start();
       }
     },
-    input: () => ({ events }),
+    input: async (link) => ({
+      events,
+      doubleClickMs: await systemDoubleClickMs(),
+      linkPresent: link ? await reader.hasLink(link.key) : null,
+    }),
   });
   win.once("closed", () => {
     followers.delete(id);

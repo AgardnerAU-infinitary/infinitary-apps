@@ -230,7 +230,7 @@ export function useTaskLinks(text: string, own?: string): TaskLinks {
 /** The last place the pointer rested on a linked key in a frame, kept past the gesture that lets it go. */
 const restingKey = new WeakMap<
   HTMLIFrameElement,
-  { taskId: string; key: { left: number; top: number; right: number; bottom: number } }
+  { taskId: string; places: { left: number; top: number; right: number; bottom: number }[] }
 >();
 
 /** What a body's frame is shown in: its card, with a thread beside it when one is open. */
@@ -265,7 +265,7 @@ export function taskKeyGesture(
     // Where this key sat when the pointer last rested on it: the bridge lets a gesture go at the press,
     // before the open of the click that follows, so the taskPeek's own copy is already gone by then.
     const seen = restingKey.get(frame);
-    const over = seen?.taskId === task.id ? seen.key : undefined;
+    const over = seen?.taskId === task.id ? seen.places : undefined;
     // The document the click was made in: a frame whose page was replaced since is not the one that held the key.
     const page = frame.getAttribute("srcdoc") ?? frame.getAttribute("src");
     // The bridge's message does not say click or Enter, so the window's main process says which came last
@@ -280,6 +280,7 @@ export function taskKeyGesture(
         links.task(key)?.id === task.id &&
         admitted(),
       () => void openTaskFromKey(task).catch(() => {}),
+      key,
     ).catch(() => {});
     return;
   }
@@ -292,7 +293,8 @@ export function taskKeyGesture(
     right: box.right + at.left,
     bottom: box.bottom + at.top,
   };
-  restingKey.set(frame, { taskId: task.id, key: keyBox });
+  // A press in the frame is told in the frame's own coordinates, which the message's box is in.
+  restingKey.set(frame, { taskId: task.id, places: [keyBox, box] });
   taskPeek.set({
     taskId: task.id,
     frame,
