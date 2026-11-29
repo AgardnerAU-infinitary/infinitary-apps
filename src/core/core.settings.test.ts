@@ -252,7 +252,7 @@ describe("the core, driven with no Electron in the process", () => {
       expect((await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect).toBe(true);
       settle();
       expect((await off).copyOnSelect).toBeUndefined();
-      expect(log).toEqual(["stopped"]);
+      expect(log, "the save ends the pause, saved or refused").toEqual(["stopped", "resumed"]);
 
       await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
       core.services.copying = {
@@ -263,7 +263,7 @@ describe("the core, driven with no Electron in the process", () => {
         core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]),
       ).rejects.toThrow("a window did not answer");
       expect((await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect).toBe(true);
-      expect(log, "a refused stop gives the copying back").toEqual(["stopped", "resumed"]);
+      expect(log, "a refusal resumes").toEqual(["stopped", "resumed", "resumed"]);
     } finally {
       delete core.services.copying;
       await restore(was);

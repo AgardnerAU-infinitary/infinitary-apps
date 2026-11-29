@@ -964,9 +964,7 @@ const followers = new Map<
   }
 >();
 
-/** The holds a window's own lifecycle takes, which a save of Off does not complete. */
-const LIFECYCLE_OWNERS = new Set(["link", "leave", "quit"]);
-/** The lifecycle holds in force, so a window that starts after one began starts under it; a save's turn-off ends with its own save and is never kept here. */
+/** Every pause in force, so a window that starts while one stands starts under it. Each ends at its owner's own boundary: a save settles its turn-off whether it was saved or refused, a window's lifecycle hold ends when its first mate's look is applied. */
 const held = new Set<string>();
 
 /**
@@ -976,7 +974,7 @@ const held = new Set<string>();
  */
 export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Promise<void> {
   if (paused) {
-    if (LIFECYCLE_OWNERS.has(owner)) held.add(owner);
+    held.add(owner);
     await Promise.all([...followers.values()].map((follower) => follower.pause(owner)));
   } else {
     held.delete(owner);
@@ -1016,13 +1014,8 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   if (on) void reader.start();
   const stop = preferences.subscribe((value) => {
     saved = value.appearance.copyOnSelect === true;
-    if (pausedBy.size > 0) {
-      // A save of Off completes the turn-offs it was saved for, never a window's own lifecycle hold.
-      if (!saved) {
-        for (const owner of [...pausedBy]) if (!LIFECYCLE_OWNERS.has(owner)) pausedBy.delete(owner);
-      }
-      return;
-    }
+    // Each pause is given back by its own owner, so no snapshot, Off included, ends another's.
+    if (pausedBy.size > 0) return;
     const next = saved;
     if (next !== on) {
       gesture.end();

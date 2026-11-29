@@ -30,20 +30,25 @@ export function viewToken(): string {
   return `${state.view}|${shownEntry(state)?.id ?? ""}`;
 }
 
+/**
+ * The newest counted click: the next one continues its native sequence only when it is on the same link with the next count.
+ * `cancel` takes back the wait this click started; `swallowed`: it took a first click back, or continued one that did, and opens nothing.
+ */
+let last: { link: object; clicks: number; swallowed: boolean; cancel: () => void } | null = null;
+/** The wait a link's click is under, so a count carried onto a link already waiting adds no second open. */
 const waiting = new Map<object, { cancel: () => void }>();
-/** The newest counted click: the next one continues its native sequence only when it is on the same link with the next count. `swallowed`: it took a first click back, or continued one that did, and opens nothing. */
-let last: { link: object; clicks: number; swallowed: boolean } | null = null;
 
 /**
  * Opens the task a key in the window names. With Copy on select on, a click
  * waits for the second of a double-click: a double-click copies the key
  * (docs/copy-on-select.md), so it opens nothing, and the copy finds the key
  * still under the pointer. `clicks` is the click's own count from the browser
- * (`MouseEvent.detail`), so the second click of one native double-click on this
- * link cancels the first and nothing else does; null is a key press, which
- * opens at once, as does any click with the setting off. After the wait the open
- * runs only in the view the click was made in and while `still` holds: the link
- * is still there and the caller may still act.
+ * (`MouseEvent.detail`); only a count of 2 right after this link's own count of 1 is
+ * its double-click and takes that one click back, every other click waits and
+ * opens on its own; null is a key press, which opens at once, as does any click
+ * with the setting off. After the wait the open runs only in the view the click
+ * was made in and while `still` holds: the link is still there and the caller may
+ * still act.
  */
 export function openKeyUnlessDoubled(
   link: object,
@@ -56,22 +61,19 @@ export function openKeyUnlessDoubled(
     return;
   }
   const prev = last;
-  const mine = { link, clicks, swallowed: false };
+  const mine = { link, clicks, swallowed: false, cancel: () => {} };
   last = mine;
   const continues = prev !== null && prev.link === link && prev.clicks === clicks - 1;
-  // A third click of a sequence whose second click took the first back keeps that sequence's highlight and opens nothing.
-  if (prev !== null && continues && prev.swallowed) {
+  // The second click of a sequence takes the first back, and a third keeps that sequence's highlight; neither opens anything.
+  if (continues && (prev.swallowed || clicks === 2)) {
+    if (!prev.swallowed) prev.cancel();
     mine.swallowed = true;
     return;
   }
   const pending = waiting.get(link);
-  if (pending !== undefined) {
-    // Only a count of 2 right after this link's own count of 1 takes it back; a count carried over from another link, or a click counted afresh, leaves the wait to open.
-    if (continues && clicks === 2) {
-      pending.cancel();
-      waiting.delete(link);
-      mine.swallowed = true;
-    }
+  // A first click that follows a click on another link starts its own sequence, so an older wait on this link stays independent of it.
+  if (pending !== undefined && !(clicks === 1 && prev?.link !== link)) {
+    mine.cancel = pending.cancel;
     return;
   }
   const view = viewToken();
@@ -82,8 +84,10 @@ export function openKeyUnlessDoubled(
     cancel: () => {
       cancelled = true;
       clearTimeout(timer);
+      if (waiting.get(link) === entry) waiting.delete(link);
     },
   };
+  mine.cancel = entry.cancel;
   waiting.set(link, entry);
   void learnDoubleClick().then(() => {
     if (cancelled) return;

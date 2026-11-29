@@ -157,7 +157,8 @@ describe("appearance saves", () => {
       answer();
       await vi.waitFor(() => expect(useShellStore.getState().copyOnSelect).toBe(false));
       await vi.waitFor(() => expect(sent.length).toBe(1));
-      expect(pauses).toEqual([true]);
+      // The pause is given back at its own save's boundary, after the Off is saved.
+      await vi.waitFor(() => expect(pauses).toEqual([true, false]));
     });
 
     it("keeps the switch on, says why and gives the windows their copying back when the pause failed", async () => {

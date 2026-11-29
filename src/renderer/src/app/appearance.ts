@@ -185,8 +185,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
    * keeps the look as sent, src/main/view/viewLook.ts), never over a choice
    * still shown but not saved: the wash after a refused theme keeps the saved theme.
    */
-  function saveAppearance(choice: AppearanceChoice, change: Partial<Appearance>): void {
-    void appearanceSave.save(() => {
+  function saveAppearance(choice: AppearanceChoice, change: Partial<Appearance>): Promise<boolean> {
+    return appearanceSave.save(() => {
       appearanceChoice = choice;
       const s = get();
       const saved = appearanceSave.state.value ?? {
@@ -300,7 +300,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       void window.infinitary.app.pauseCopyOnSelect(true).then(
         () => {
           set({ copyOnSelect });
-          saveAppearance("copyOnSelect", { copyOnSelect });
+          // The turn-off ends with its own save, saved or refused; the windows' pause is given back then.
+          void saveAppearance("copyOnSelect", { copyOnSelect }).finally(() => {
+            void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
+          });
         },
         (error: unknown) => {
           void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});

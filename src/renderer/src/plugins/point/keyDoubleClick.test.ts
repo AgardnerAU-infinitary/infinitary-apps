@@ -123,12 +123,29 @@ describe("a linked task key's open", () => {
       openKeyUnlessDoubled(a, 2, yes, () => open("a-second"));
       openKeyUnlessDoubled(b, 1, yes, () => open("b"));
       openKeyUnlessDoubled(a, 2, yes, () => open("a-carried"));
-      // C waits, another link's first click comes, and C then carries a 2.
+      // C waits, a first click on B starts its own sequence, and C then carries a 2.
       openKeyUnlessDoubled(c, 1, yes, () => open("c"));
       openKeyUnlessDoubled(b, 1, yes, () => open("b-again"));
       openKeyUnlessDoubled(c, 2, yes, () => open("c-carried"));
       await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
-      expect(open.mock.calls.map(([name]) => name).sort()).toEqual(["a-carried", "b", "c"]);
+      expect(open.mock.calls.map(([name]) => name).sort()).toEqual([
+        "a-carried",
+        "b",
+        "b-again",
+        "c",
+      ]);
+    });
+
+    it("keeps an older click on a link when a later pair on it follows another link's click", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const [a, b] = [{}, {}];
+      const open = vi.fn();
+      openKeyUnlessDoubled(a, 1, yes, () => open("a-older"));
+      openKeyUnlessDoubled(b, 1, yes, () => open("b"));
+      openKeyUnlessDoubled(a, 1, yes, () => open("a-pair-first"));
+      openKeyUnlessDoubled(a, 2, yes, () => open("a-pair-second"));
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open.mock.calls.map(([name]) => name).sort()).toEqual(["a-older", "b"]);
     });
 
     it("waits for a slow system timing reply rather than opening on the default", async () => {

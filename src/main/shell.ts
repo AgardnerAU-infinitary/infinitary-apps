@@ -203,13 +203,14 @@ class SwitchablePreferences implements PreferenceSource {
   private detach: (() => void) | null = null;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
 
-  use(source: PreferenceSource): void {
+  /** `awaitsWelcome`: a window beside a first mate gives the departed pauses back itself, when its welcome applies the first mate's look; until then they stand. */
+  use(source: PreferenceSource, awaitsWelcome = false): void {
     this.detach?.();
     this.source = source;
     this.detach = source.subscribe((value) => this.tell(value));
     this.tell(source.get());
     // The departed window's pause and the stops its command left end with its look: this source's choice stands from here.
-    releaseCopyOnSelect([...copyOnSelectOwners("command:"), "leave", "link"]);
+    if (!awaitsWelcome) releaseCopyOnSelect([...copyOnSelectOwners("command:"), "leave", "link"]);
   }
 
   get(): ShellPreferences {
@@ -940,7 +941,7 @@ export class Shell {
     this.mode = { kind: "beside", beside };
     if (this.inFront) beside.front(true);
     if (this.attendance) beside.here(this.attendance.here());
-    this.preferences.use(beside.preferences);
+    this.preferences.use(beside.preferences, true);
     await beside.start();
   }
 
