@@ -693,13 +693,16 @@ test("Copy on select's triple-click matches the copy key, and the switch stays a
 
     await keepClipboard(app);
     // e2e-frame-actions: native -- a triple-click is the gesture under test
-    await page.getByText(description, { exact: true }).click({ clickCount: 3 });
+    await page
+      .getByRole("tabpanel")
+      .getByText(description, { exact: true })
+      .click({ clickCount: 3 });
     await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
     const automatic = await clipboardText(app);
     expect(automatic.trim()).toBe(description);
     // The copy key on the same highlight puts the same text on the clipboard.
     await keepClipboard(app);
-    await page.keyboard.press("Control+C");
+    await page.keyboard.press("ControlOrMeta+C");
     await expect.poll(() => clipboardText(app)).toBe(automatic);
   } finally {
     await first.close();
