@@ -35,12 +35,10 @@ const OLD_CARD = "older-picture-card";
 const OLD_WORDS = "this was sent before copies were kept";
 const OLD_LINE = `${OLD_WORDS}\n[attached 1 picture: before.png]`;
 
-// 1x1 pixels of four different colours: the exact picture is told by its decoded pixel.
+// Each picture is a different colour, so the exact picture is told by its bytes.
 const PICTURES = {
   a: encodePng(8, 8, () => [10, 200, 10]),
   b: encodePng(8, 8, () => [220, 220, 20]),
-  c: encodePng(8, 8, () => [200, 60, 40]),
-  d: encodePng(8, 8, () => [60, 60, 220]),
   form: encodePng(8, 8, () => [120, 40, 160]),
 };
 const src = (png: Buffer) => `data:image/png;base64,${png.toString("base64")}`;
@@ -91,6 +89,7 @@ const viewer = (page: Page) =>
   page.getByRole("dialog", { name: m.uiPictureViewerPicturesFrom({ title: THREAD_CARD_TITLE }) });
 /** Everything's viewer is titled for the pictures sent, not a card. */
 const everyViewer = (page: Page) => page.locator("[data-picture-viewer]");
+const sentViewer = (page: Page) => page.getByRole("dialog", { name: m.uiPictureViewerSent() });
 const everyShown = (page: Page) => everyViewer(page).locator("img").first();
 const shownPicture = (page: Page) => viewer(page).locator("img").first();
 
@@ -177,7 +176,10 @@ test("a crewmate's card thread, its past thread and Everything reopen the exact 
     await expect(viewer(page)).toHaveCount(0);
     await expect(copies.first()).toBeFocused();
 
-    await pressKey(copies.nth(1), "Enter");
+    // Tab from the first copy reaches the second, which Enter opens at its own picture.
+    await page.keyboard.press("Tab");
+    await expect(copies.nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(shownPicture(page)).toHaveAttribute("src", src(PICTURES.b));
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
@@ -187,7 +189,10 @@ test("a crewmate's card thread, its past thread and Everything reopen the exact 
   await test.step("Copy puts the shown picture, after paging, on the native clipboard", async () => {
     // The clipboard is the disposable Linux CI desktop's, never this computer's (card-pictures.spec.ts).
     // Elsewhere only this step is left out: the rest of the journey needs no clipboard.
-    if (!(process.platform === "linux" && process.env.CI === "true")) return;
+    if (!(process.platform === "linux" && process.env.CI === "true")) {
+      console.log("NATIVE COPY: left out (not the Linux CI desktop)");
+      return;
+    }
     const copies = shownEntry(page)
       .locator("[data-thread-message]", { hasText: "two for you" })
       .locator("[data-sent-picture]");
@@ -218,6 +223,7 @@ test("a crewmate's card thread, its past thread and Everything reopen the exact 
     expect(second.pixels).not.toBe("");
     expect(await decoded(PICTURES.a)).not.toEqual(second);
     await expect.poll(onClipboard).toEqual(second);
+    console.log("NATIVE COPY: ran; the clipboard held the second picture's pixels");
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
   });
@@ -229,7 +235,8 @@ test("a crewmate's card thread, its past thread and Everything reopen the exact 
     });
     const copies = round.locator("[data-sent-picture]");
     await expect(copies).toHaveCount(2, { timeout: 30_000 });
-    await pressKey(copies.nth(1), "Enter");
+    await copies.nth(1).click();
+    await expect(sentViewer(page)).toBeVisible();
     await expect(everyShown(page)).toHaveAttribute("src", src(PICTURES.b));
     await page.keyboard.press("ArrowLeft");
     await expect(everyShown(page)).toHaveAttribute("src", src(PICTURES.a));
@@ -258,7 +265,10 @@ test("a crewmate's card thread, its past thread and Everything reopen the exact 
     await expect(shownPicture(page)).toHaveAttribute("src", src(PICTURES.b));
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
-    await pressKey(copies.nth(1), "Enter");
+    await expect(copies.first()).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(copies.nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(shownPicture(page)).toHaveAttribute("src", src(PICTURES.b));
     await page.keyboard.press("Escape");
     await expect(viewer(page)).toHaveCount(0);
@@ -282,10 +292,13 @@ test("a crewmate's card thread, its past thread and Everything reopen the exact 
     await expect(pastThread().locator('[data-sent-pending="1"]')).toHaveCount(1);
     await second.click();
     await expect(shownPicture(page)).toHaveAttribute("src", src(PICTURES.b));
+    // A replacement dialog would lose this mark: the late copy must join the open viewer.
+    await viewer(page).evaluate((dialog) => dialog.setAttribute("data-test-same-dialog", "yes"));
     await release();
     await expect(pastThread().locator('[data-sent-picture="1"]')).toHaveCount(1, {
       timeout: 30_000,
     });
+    await expect(viewer(page)).toHaveAttribute("data-test-same-dialog", "yes");
     // The picture on show is the one pressed, whatever arrived before it in the line.
     await expect(shownPicture(page)).toHaveAttribute("src", src(PICTURES.b));
     await page.keyboard.press("ArrowLeft");
