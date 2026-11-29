@@ -545,16 +545,18 @@ test("Copy on select recovers a drag after its channel dropped unasked, and stay
       for (const window of BrowserWindow.getAllWindows()) window.webContents.debugger.detach();
     });
     await expect.poll(attached).toBe(false);
-    // The first press after the loss takes the channel up again; a drag after that copies.
+    // The first press after the loss takes the channel up again, and no baseline exists for a selection that press began, so a drag that starts it copies nothing; the next drag does.
     await keepClipboard(app);
-    // The press that takes the channel up is a click on blank room, so no selection stands to turn the next press into a drag of it.
-    await page.mouse.click(5, 5);
+    await dragAcross(page, description);
     await expect.poll(attached).toBe(true);
+    await page.waitForTimeout(1_000);
+    expect(await clipboardText(app), "the drag that took the channel up copies nothing").toBe(KEPT);
+    await page.mouse.click(5, 5);
     await dragAcross(page, description);
     await page.waitForTimeout(1_000);
     expect(
       (await clipboardText(app)) !== KEPT,
-      "the first drag after the channel is taken up again copies",
+      "the next drag after the channel is taken up again copies",
     ).toBe(true);
     await pressKey(copy, "Space");
     await expect(copy).not.toBeChecked();

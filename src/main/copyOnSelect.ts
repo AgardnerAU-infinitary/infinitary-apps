@@ -693,9 +693,9 @@ export class FrameReader {
   }
 
   /**
-   * Renews every installed script's lease, for a bounded moment, installs a script found missing and
-   * opens the way for the reports of a frame that has none yet. One walk runs at a time; a newer one
-   * replaces it only once it has outlived half a lease.
+   * Renews the root document's script lease, for a bounded moment, and installs the script if it is missing.
+   * The release binding is made once, when the channel opens, and is not remade here. One walk runs at a
+   * time; a newer one replaces it only once it has outlived half a lease.
    */
   private async renew(): Promise<void> {
     if (this.walking !== 0 && Date.now() - this.walking < LEASE_MS / 2) return;
@@ -705,7 +705,7 @@ export class FrameReader {
     this.walking = began;
     const live = () => this.attached && generation === this.generation && mine === this.renewals;
     const expression = renewal();
-    const work = this.everyFrame(undefined, expression, live).catch(() => {});
+    const work = this.everyFrame(expression, live).catch(() => {});
     // The walk is over when its own requests are, not when the wait for them gave up.
     void work.then(() => {
       if (this.walking === began) this.walking = 0;
@@ -762,7 +762,7 @@ export class FrameReader {
     this.walking = 0;
     this.arms = [];
     return (async () => {
-      const quiet = Promise.all([revoked, this.everyFrame(undefined, DISABLE).catch(() => {})]);
+      const quiet = Promise.all([revoked, this.everyFrame(DISABLE).catch(() => {})]);
       await Promise.race([quiet, new Promise((done) => setTimeout(done, CLOSE_MS))]);
       try {
         if (!this.contents.isDestroyed() && this.contents.debugger.isAttached()) {
@@ -776,13 +776,9 @@ export class FrameReader {
   }
 
   /** Runs a script in the reading world of a target's own document; used to renew the script and to take it out. */
-  private async everyFrame(
-    session: string | undefined,
-    expression: string,
-    live: () => boolean = () => true,
-  ): Promise<void> {
+  private async everyFrame(expression: string, live: () => boolean = () => true): Promise<void> {
     if (!live()) return;
-    const tree = (await this.send("Page.getFrameTree", undefined, session)) as {
+    const tree = (await this.send("Page.getFrameTree")) as {
       frameTree: FrameTree;
     };
     await Promise.all(
@@ -790,17 +786,16 @@ export class FrameReader {
       [tree.frameTree.frame.id].map(async (frameId) => {
         try {
           if (!live()) return;
-          const world = (await this.send(
-            "Page.createIsolatedWorld",
-            { frameId, worldName: READING_WORLD },
-            session,
-          )) as { executionContextId: number };
+          const world = (await this.send("Page.createIsolatedWorld", {
+            frameId,
+            worldName: READING_WORLD,
+          })) as { executionContextId: number };
           if (!live()) return;
-          await this.send(
-            "Runtime.evaluate",
-            { expression, contextId: world.executionContextId, awaitPromise: true },
-            session,
-          );
+          await this.send("Runtime.evaluate", {
+            expression,
+            contextId: world.executionContextId,
+            awaitPromise: true,
+          });
         } catch {
           // A frame that went away or answers slowly never holds the others back.
         }
@@ -943,25 +938,37 @@ const followers = new Map<
   }
 >();
 
+/** The turn-offs and lifecycle holds now in force, so a window that starts after one began starts under it. */
+const held = new Set<string>();
+/** The holds a window's own lifecycle takes, which a save of Off does not complete. */
+const LIFECYCLE_OWNERS = new Set(["link", "leave", "quit"]);
+
 /**
  * Turning the switch off from Settings: every window stops accepting releases at once and answers once
  * the copy already on its way has run or been revoked, so Settings shows Off only after nothing can still be copied.
  * A pause ends with the next saved look, or `resume` when the save was refused.
  */
 export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Promise<void> {
-  if (paused) await Promise.all([...followers.values()].map((follower) => follower.pause(owner)));
-  else for (const follower of followers.values()) follower.resume(owner);
+  if (paused) {
+    held.add(owner);
+    await Promise.all([...followers.values()].map((follower) => follower.pause(owner)));
+  } else {
+    held.delete(owner);
+    for (const follower of followers.values()) follower.resume(owner);
+  }
 }
 
 /** The pauses held now whose owner starts with `prefix`. */
 export function copyOnSelectOwners(prefix: string): string[] {
-  return [...followers.values()].flatMap((follower) =>
-    follower.owners().filter((owner) => owner.startsWith(prefix)),
-  );
+  const owners = new Set([...held].filter((owner) => owner.startsWith(prefix)));
+  for (const follower of followers.values())
+    for (const owner of follower.owners()) if (owner.startsWith(prefix)) owners.add(owner);
+  return [...owners];
 }
 
 /** Gives back exactly these pauses, and no stop issued after they were listed. */
 export function releaseCopyOnSelect(owners: string[]): void {
+  for (const owner of owners) held.delete(owner);
   for (const follower of followers.values())
     for (const owner of follower.owners()) if (owners.includes(owner)) follower.resume(owner);
 }
@@ -978,12 +985,17 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   let saved = preferences.get().appearance.copyOnSelect === true;
   let on = saved;
   /** The turn-offs holding copying stopped, each until its own refusal or the look it saves arrives; the switch stays off meanwhile whatever else arrives. */
-  const pausedBy = new Set<string>();
+  const pausedBy = new Set<string>(held);
+  if (pausedBy.size > 0) on = false;
   if (on) void reader.start();
   const stop = preferences.subscribe((value) => {
     saved = value.appearance.copyOnSelect === true;
     if (pausedBy.size > 0) {
-      if (!saved) pausedBy.clear();
+      // A save of Off completes the turn-offs it was saved for, never a window's own lifecycle hold.
+      if (!saved) {
+        for (const owner of [...pausedBy]) if (!LIFECYCLE_OWNERS.has(owner)) pausedBy.delete(owner);
+        for (const owner of [...held]) if (!LIFECYCLE_OWNERS.has(owner)) held.delete(owner);
+      }
       return;
     }
     const next = saved;
