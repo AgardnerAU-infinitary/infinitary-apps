@@ -209,6 +209,7 @@ export class BesideWindow {
    * here and goes once the welcome was read, in the order it was asked.
    */
   private held: Promise<void> | null = null;
+  private saves = 0;
   private release: () => void = () => {};
   /** That reading, or the end of the wait for it: what the window's first draw waits on. */
   private answering: Promise<void> | null = null;
@@ -663,16 +664,25 @@ export class BesideWindow {
         // field, and this window keeps the choice itself (`ViewLook.handOver` gives it later).
         const [asked] = rawArgs as [Record<string, unknown>];
         const keeps = this.keepsCopyOnSelect();
-        const appearance = await this.ask("inf:settings:appearance:set", [
-          appearanceForHome(asked, keeps),
-        ]);
         const current = this.look.get().appearance.copyOnSelect === true;
-        // The merged look is the whole outcome, so its omission means off, said outright for the window's look.
-        const merged = withOwnChoice(appearance, asked, keeps, current);
-        return this.look.setAppearance(
-          { ...merged, copyOnSelect: merged.copyOnSelect === true },
-          typeof asked.copyOnSelect === "boolean" && asked.copyOnSelect !== current,
-        ) as InvokeResponse<C>;
+        // An older command cannot hold or settle copies, so this window's own save of Off holds a stop
+        // of its own to the end of the save, whether or not the page that asked is still there.
+        const owner =
+          !keeps && asked.copyOnSelect === false && current ? `save:${++this.saves}` : null;
+        if (owner) await pauseCopyOnSelect(true, owner).catch(() => {});
+        try {
+          const appearance = await this.ask("inf:settings:appearance:set", [
+            appearanceForHome(asked, keeps),
+          ]);
+          // The merged look is the whole outcome, so its omission means off, said outright for the window's look.
+          const merged = withOwnChoice(appearance, asked, keeps, current);
+          return this.look.setAppearance(
+            { ...merged, copyOnSelect: merged.copyOnSelect === true },
+            typeof asked.copyOnSelect === "boolean" && asked.copyOnSelect !== current,
+          ) as InvokeResponse<C>;
+        } finally {
+          if (owner) void pauseCopyOnSelect(false, owner);
+        }
       }
       // A first mate from before Copy on select refuses the name, and refuses the whole read for it:
       // this window answers that one setting from its own choice and asks for the rest.
