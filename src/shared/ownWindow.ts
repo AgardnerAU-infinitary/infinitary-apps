@@ -15,6 +15,11 @@ export const ownWindowAskSchema = z.discriminatedUnion("kind", [
   /** The file picker, for a page of a task's browser the captain holds. */
   z.strictObject({ kind: z.literal("choose-files"), multiple: z.boolean() }),
   /**
+   * Copy on select is turning off: the window stops its automatic copies and
+   * answers once none can still act, or lets them run again after a refused save.
+   */
+  z.strictObject({ kind: z.literal("copy-on-select"), step: z.enum(["stop", "resume"]) }),
+  /**
    * This computer's own update, asked from a paired view (`home-update.md`):
    * only a program in the person's session replaces the copy on a Mac, so
    * the window reads it, starts it for `from` (the view's name), or lets it go.
@@ -30,6 +35,7 @@ export type OwnWindowAsk = z.infer<typeof ownWindowAskSchema>;
 export const ownWindowAnswerSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("start-at-login"), enabled: z.boolean() }),
   z.strictObject({ kind: z.literal("choose-files"), paths: z.array(z.string().min(1)) }),
+  z.strictObject({ kind: z.literal("copy-on-select") }),
   /** The window's own update status, after the step it was asked. */
   z.strictObject({ kind: z.literal("update"), status: updateStatusSchema }),
   /** The window could not do it; `message` says why in plain words. */

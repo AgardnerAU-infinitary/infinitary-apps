@@ -866,6 +866,66 @@ describe("a first mate started by a command, controlled from another computer", 
     };
   };
 
+  // Intent: INA-32 off behaves as before, so a first mate a command started says Copy on select is off only after
+  // this computer's window, a program of its own, settled its copies; with no window open nothing copies.
+  it("confirms Off beside a command only after its window settled its copies, and keeps On when it cannot", async () => {
+    const off = async () =>
+      core.dispatch("inf:settings:appearance:set", [
+        { ...(await core.dispatch("inf:settings:appearance:get", [])), copyOnSelect: false },
+      ]);
+    const on = async () =>
+      (await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect === true;
+    await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+    try {
+      expect(
+        await off().then(on),
+        "no window open: nothing copies, so it is confirmed at once",
+      ).toBe(false);
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+
+      const asked: string[] = [];
+      let answer: (() => void) | undefined;
+      let failing = false;
+      const gone: (() => void)[] = [];
+      const viewer: BrowserViewer = { show: () => {}, onGone: (listener) => gone.push(listener) };
+      const detach = core.events.subscribe((channel, payload) => {
+        if (channel !== "inf:own-window:ask") return;
+        const { id, ask } = payload as OwnWindowAsked;
+        if (ask.kind !== "copy-on-select") return;
+        asked.push(ask.step);
+        const reply = () =>
+          void core.dispatch("inf:own-window:answer", [
+            id,
+            failing
+              ? { kind: "failed", message: "The window could not stop copying." }
+              : { kind: "copy-on-select" },
+          ]);
+        if (ask.step === "stop" && !failing) answer = reply;
+        else reply();
+      });
+      await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
+      try {
+        const turning = off();
+        await expect.poll(() => asked).toEqual(["stop"]);
+        expect(await on(), "still On while the window has not settled").toBe(true);
+        answer?.();
+        await turning;
+        expect(await on()).toBe(false);
+
+        await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+        failing = true;
+        await expect(off()).rejects.toThrow("The window could not stop copying.");
+        expect(await on(), "a window that could not settle keeps it On").toBe(true);
+        await expect.poll(() => asked.at(-1)).toBe("resume");
+      } finally {
+        detach();
+        for (const listener of gone) listener();
+      }
+    } finally {
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
+    }
+  });
+
   // The captain's answer on the plan for the window opened beside a first
   // mate a command started (dock=split): "The first mate keeps Show in Dock
   // and this window applies it; this window changes Start at login itself",

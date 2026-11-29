@@ -961,7 +961,7 @@ it("answers a panel's settings read from this Mac's own look, asking the other M
   expect(asked).toEqual([]);
 });
 
-// Intent (INA-37, the captain's choice "after-stop"): a turn-off of Copy on select, whoever asks this Mac's window,
+// Intent: INA-32 off behaves as before, so a turn-off of Copy on select, whoever asks this Mac's window,
 // is answered only once this Mac's windows settled their copies, and a refused save gives copying back.
 it("answers a Copy on select turn-off only after this Mac's windows settled their copies", async () => {
   const view = new ViewBackend({

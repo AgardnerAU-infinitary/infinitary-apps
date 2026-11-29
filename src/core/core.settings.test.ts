@@ -231,7 +231,7 @@ describe("the core, driven with no Electron in the process", () => {
     }
   });
 
-  // Intent (INA-37, the captain's choice "after-stop"): Off is confirmed only after automatic copying has stopped.
+  // Intent: INA-32 off behaves as before, so Off is confirmed only after automatic copying has stopped.
   it("confirms Off only once the windows beside it settled their copies, and keeps On when they refuse", async () => {
     const was = await core.dispatch("inf:settings:appearance:get", []);
     const log: string[] = [];

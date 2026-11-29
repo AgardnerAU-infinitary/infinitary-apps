@@ -227,6 +227,12 @@ export function useTaskLinks(text: string, own?: string): TaskLinks {
   return useMemo(() => ({ keys, lit, task }), [keys, lit, task]);
 }
 
+/** The last place the pointer rested on a linked key in a frame, kept past the gesture that lets it go. */
+const restingKey = new WeakMap<
+  HTMLIFrameElement,
+  { taskId: string; key: { left: number; top: number; right: number; bottom: number } }
+>();
+
 /** What a body's frame is shown in: its card, with a thread beside it when one is open. */
 const CARD_SURFACE = "[data-card-presentation]";
 
@@ -247,19 +253,19 @@ export function taskKeyGesture(
     admitted: () => boolean;
     /** Whether the frame holds the window's focus now: a gesture from a frame that lost it is not the captain's. */
     focused: () => boolean;
+    /** Whether the document that sent the gesture is still the frame's: one that was replaced is not the captain's click. */
+    current?: () => boolean;
   },
 ): void {
-  const { frame, links, admitted, focused } = context;
-  // Where this very key sat when the pointer last rested on it: the click that opens it lands there.
-  const resting = taskPeek.get();
-  const over =
-    gesture === "open" && resting && "frame" in resting && resting.frame === frame
-      ? resting.key
-      : undefined;
+  const { frame, links, admitted, focused, current } = context;
   if (gesture !== "rest") taskPeek.release(frame);
   const task = links.task(key);
   if (!frame || !task || !admitted()) return;
   if (gesture === "open") {
+    // Where this key sat when the pointer last rested on it: the bridge lets a gesture go at the press,
+    // before the open of the click that follows, so the taskPeek's own copy is already gone by then.
+    const seen = restingKey.get(frame);
+    const over = seen?.taskId === task.id ? seen.key : undefined;
     // The document the click was made in: a frame whose page was replaced since is not the one that held the key.
     const page = frame.getAttribute("srcdoc") ?? frame.getAttribute("src");
     // The bridge's message does not say click or Enter, so the window's main process says which came last
@@ -268,6 +274,7 @@ export function taskKeyGesture(
       over,
       () =>
         frame.isConnected &&
+        current?.() !== false &&
         (frame.getAttribute("srcdoc") ?? frame.getAttribute("src")) === page &&
         focused() &&
         links.task(key)?.id === task.id &&
@@ -279,15 +286,17 @@ export function taskKeyGesture(
   if (gesture !== "rest" || !box) return;
   const at = frame.getBoundingClientRect();
   const card = (frame.closest(CARD_SURFACE) ?? frame).getBoundingClientRect();
+  const keyBox = {
+    left: box.left + at.left,
+    top: box.top + at.top,
+    right: box.right + at.left,
+    bottom: box.bottom + at.top,
+  };
+  restingKey.set(frame, { taskId: task.id, key: keyBox });
   taskPeek.set({
     taskId: task.id,
     frame,
-    key: {
-      left: box.left + at.left,
-      top: box.top + at.top,
-      right: box.right + at.left,
-      bottom: box.bottom + at.top,
-    },
+    key: keyBox,
     card: { left: card.left, top: card.top, right: card.right, bottom: card.bottom },
   });
 }

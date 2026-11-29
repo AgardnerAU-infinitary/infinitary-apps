@@ -502,12 +502,13 @@ export function RecordCard({
               },
               taskKeys: links.keys,
               litKey: links.lit,
-              onTask: (gesture, key, box, frame) => {
+              onTask: (gesture, key, box, frame, current) => {
                 const run = () =>
                   taskKeyGesture(gesture, key, box, {
                     frame: frame ?? null,
                     links,
                     admitted: () => true,
+                    ...(current ? { current } : {}),
                     focused: () =>
                       document.hasFocus() && !!frame && document.activeElement === frame,
                   });
