@@ -1345,8 +1345,8 @@ export async function startApp(
               ? {}
               : {
                   copying: {
-                    stop: () => pauseCopyOnSelect(true),
-                    resume: () => void pauseCopyOnSelect(false),
+                    stop: () => pauseCopyOnSelect(true, "core"),
+                    resume: () => void pauseCopyOnSelect(false, "core"),
                   },
                 }),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),

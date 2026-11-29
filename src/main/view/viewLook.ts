@@ -88,7 +88,8 @@ export class ViewLook implements PreferenceSource {
    * `followsHome` says whether Copy on select is this computer's own and
    * kept by the first mate beside this window, so the window follows it; a
    * window controlling another computer's first mate, or beside one from
-   * before the setting, keeps its own for the run.
+   * before the setting, keeps its own in a record of its own that outlasts
+   * a restart.
    */
   constructor(
     private readonly store: JoinedHome,

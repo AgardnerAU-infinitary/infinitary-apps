@@ -101,19 +101,21 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       ? {
           stop: async () => {
             if (!ownWindow.open()) return;
-            let timer: ReturnType<typeof setTimeout> | undefined;
-            // A window that does not answer has not shown that nothing can still copy, so Off is refused.
-            const silent = new Promise<never>((_, reject) => {
-              timer = setTimeout(() => reject(new Error(m.devicesWindowSilent())), COPY_SETTLE_MS);
-            });
-            await Promise.race([
-              ownWindow.ask({ kind: "copy-on-select", step: "stop" }),
-              silent,
-            ]).finally(() => clearTimeout(timer));
+            // A window that does not answer has not shown that nothing can still copy, so Off is refused,
+            // and its ask is forgotten here rather than left waiting.
+            await ownWindow.ask(
+              { kind: "copy-on-select", step: "stop" },
+              { ms: COPY_SETTLE_MS, error: new Error(m.devicesWindowSilent()) },
+            );
           },
           resume: () => {
             if (ownWindow.open())
-              void ownWindow.ask({ kind: "copy-on-select", step: "resume" }).catch(() => {});
+              void ownWindow
+                .ask(
+                  { kind: "copy-on-select", step: "resume" },
+                  { ms: COPY_SETTLE_MS, error: new Error(m.devicesWindowSilent()) },
+                )
+                .catch(() => {});
           },
         }
       : undefined);
