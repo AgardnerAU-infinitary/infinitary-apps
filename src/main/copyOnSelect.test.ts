@@ -364,21 +364,32 @@ describe("FrameReader", () => {
     ).toBe(true);
   });
 
-  it("sends a renewal that installs nothing in a document that is not the top one", async () => {
+  it("sends a renewal that installs nothing in a document that is not the top one, and installs in the top one", async () => {
     const { debug, reader } = fake();
     await reader.start();
     debug.sent = [];
     await vi.advanceTimersByTimeAsync(3_100);
-    const expression = String(
-      debug.sent.find(
-        (c) => c.method === "Runtime.evaluate" && String(c.params?.expression).includes("renew("),
-      )?.params?.expression,
-    );
-    const context: Record<string, unknown> = {};
-    context.window = { top: {}, addEventListener: () => {} };
-    context.globalThis = context;
-    runInNewContext(expression, context);
-    expect(context.__copyOnSelect).toBeUndefined();
+    const expression = debug.sent.find(
+      (c) => c.method === "Runtime.evaluate" && String(c.params?.expression).includes("renew("),
+    )?.params?.expression;
+    expect(typeof expression, "a renewal was sent").toBe("string");
+    const run = (top: "self" | "other") => {
+      const context: Record<string, unknown> = {};
+      const win: Record<string, unknown> = {
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      };
+      win.top = top === "self" ? win : {};
+      context.window = win;
+      context.document = { addEventListener: () => {}, removeEventListener: () => {} };
+      context.setInterval = () => 0;
+      context.clearInterval = () => {};
+      context.globalThis = context;
+      runInNewContext(String(expression), context);
+      return context.__copyOnSelect;
+    };
+    expect(run("self"), "the top document gets its script from a renewal").toBeDefined();
+    expect(run("other"), "a frame inside it gets none").toBeUndefined();
   });
 
   // Intent: INA-32 off behaves as before; a renewal walk that stalled sends nothing after the switch went off or a newer walk began.

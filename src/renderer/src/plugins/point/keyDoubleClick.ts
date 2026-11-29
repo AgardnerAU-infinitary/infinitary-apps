@@ -5,6 +5,7 @@ import { useShellStore } from "../../app/store";
 export const DOUBLE_CLICK_MS = 500;
 /** Added to the system's double-click time: the second press reaches the window a moment after the system times it. */
 const LAG_MS = 100;
+const LOOKUP_MS = 2500;
 
 let systemMs: number | undefined;
 const waitFor = (ms: number | undefined) => (ms && ms > 0 ? ms + LAG_MS : DOUBLE_CLICK_MS);
@@ -18,8 +19,8 @@ function learnDoubleClick(): Promise<void> {
         if (facts?.doubleClickMs > 0) systemMs = facts.doubleClickMs;
       })
       .catch(() => {}) ?? Promise.resolve();
-  // A reply that never comes leaves the click on the last time learned, not unopened.
-  return Promise.race([asked, new Promise<void>((done) => setTimeout(done, DOUBLE_CLICK_MS))]);
+  // A reply that never comes leaves the click on the last time learned, not unopened; the bound is past the 2 s the window itself allows the platform's answer.
+  return Promise.race([asked, new Promise<void>((done) => setTimeout(done, LOOKUP_MS))]);
 }
 if (typeof window !== "undefined") void learnDoubleClick();
 
@@ -30,6 +31,8 @@ export function viewToken(): string {
 }
 
 const waiting = new Map<object, { cancel: () => void }>();
+/** The links whose native click sequence has begun a double-click: a third click of it continues that sequence and opens nothing. */
+const doubled = new WeakSet<object>();
 
 /**
  * Opens the task a key in the window names. With Copy on select on, a click
@@ -52,6 +55,8 @@ export function openKeyUnlessDoubled(
     if (still()) open();
     return;
   }
+  if (clicks === 1) doubled.delete(link);
+  else if (doubled.has(link)) return;
   const pending = waiting.get(link);
   if (pending !== undefined) {
     // Only the second click of a native sequence on this link takes its first back; a click the browser
@@ -59,6 +64,7 @@ export function openKeyUnlessDoubled(
     if (clicks < 2) return;
     pending.cancel();
     waiting.delete(link);
+    doubled.add(link);
     return;
   }
   const view = viewToken();

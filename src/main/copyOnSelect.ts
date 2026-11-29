@@ -6,7 +6,7 @@ import type { PreferenceSource } from "./windowSize";
 /** A pointer drag shorter than this many pixels is a click, not a selection. */
 const DRAG_PIXELS = 4;
 
-/** The isolated world the window's own script runs in, in every frame; no page script shares it. */
+/** The isolated world the window's own script runs in, in the window's own document; no page script shares it. */
 const READING_WORLD = "copy-on-select";
 
 /** The function the window's script calls, in its own world only, when a trusted release lands. */
@@ -57,7 +57,7 @@ export function mayBeSelection(press: Press, release: { x: number; y: number }):
 }
 
 /**
- * Installed in each frame while the switch is on, so it hears the press
+ * Installed in the window's own top document while the switch is on, so it hears the press
  * before any handler of the page's. A trusted press arms the frame and keeps
  * where the pointer went down; a trusted release keeps where it came up. The
  * first press of a click sequence also takes the selection as it stood and
@@ -528,7 +528,7 @@ async function within<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
 /** A step that takes longer than this many milliseconds to close the reader is left behind. */
 const CLOSE_MS = 300;
 
-/** A paused frame is let run after this long, enrolled or not: no card is left undrawn by the reader. */
+/** A channel that stalls on its first steps is given up on after this long. */
 const ENROL_MS = 1500;
 
 /**
@@ -546,7 +546,6 @@ export class FrameReader {
    */
   private generation = 0;
   private waiter = 0;
-  private readonly sessions = new Set<string>();
   private closing: Promise<void> = Promise.resolve();
   private listen:
     | ((event: unknown, method: string, params: object, session?: string) => void)
@@ -560,13 +559,6 @@ export class FrameReader {
   private renewals = 0;
   /** When the walk now running began, or 0 when none runs: a newer walk waits for it unless it has outlived half a lease. */
   private walking = 0;
-  /** The frames whose release binding is in place; a frame outside it is tried again by the next walk. */
-  private readonly bound = new Set<string>();
-  /** The frames that have resumed from their pause: only these are bound or walked. */
-  private readonly resumed = new Set<string>();
-  /** The frames with a binding attempt running, and the newest attempt of each. */
-  private readonly binding = new Set<string>();
-  private readonly attempts = new Map<string, number>();
   /** The release a read is serving, so opting out can revoke its document before anything else is sent. */
   private taken: Arm | null = null;
 
@@ -597,9 +589,7 @@ export class FrameReader {
   }
 
   /**
-   * Opens the way for a document's report of a release. Done once a paused
-   * frame has resumed, because asking for the Runtime domain while it waits
-   * can leave its first draw undone.
+   * Opens the way for the window's own document to report a release.
    */
   private async hear(
     generation: number,
@@ -616,41 +606,6 @@ export class FrameReader {
       executionContextName: READING_WORLD,
     });
     return true;
-  }
-
-  /**
-   * Opens the way for a frame's reports within a bound, and notes the frame as heard only when that held.
-   * Only a frame that has resumed is bound, one attempt at a time; an attempt that outlived its bound is
-   * retired (its later steps send nothing) before the next one begins.
-   */
-  private async bind(
-    generation: number,
-    session: string,
-    live: () => boolean = () => true,
-  ): Promise<void> {
-    if (
-      !live() ||
-      this.bound.has(session) ||
-      this.binding.has(session) ||
-      !this.resumed.has(session)
-    )
-      return;
-    this.binding.add(session);
-    const attempt = (this.attempts.get(session) ?? 0) + 1;
-    this.attempts.set(session, attempt);
-    try {
-      const done = await within(
-        this.hear(generation, session, () => this.attempts.get(session) === attempt && live()),
-        ENROL_MS,
-      );
-      if (done && generation === this.generation && this.sessions.has(session))
-        this.bound.add(session);
-      // An attempt that outlived its bound loses its authority here, so its late steps send nothing before or beside the retry.
-      else if (!done && this.attempts.get(session) === attempt)
-        this.attempts.set(session, attempt + 1);
-    } finally {
-      this.binding.delete(session);
-    }
   }
 
   /** A document's own report that a trusted release landed in it: the only document a read then asks. */
@@ -690,14 +645,6 @@ export class FrameReader {
   private onTarget(method: string, params: TargetEvent): void {
     const session = params.sessionId;
     if (!session) return;
-    if (method === "Target.detachedFromTarget") {
-      this.sessions.delete(session);
-      this.bound.delete(session);
-      this.resumed.delete(session);
-      this.binding.delete(session);
-      this.attempts.delete(session);
-      return;
-    }
     if (method !== "Target.attachedToTarget") return;
     const resume = () => this.send("Runtime.runIfWaitingForDebugger", undefined, session);
     // A target that attaches anyway (a debugger left on by something else) is only let run: no frame is read.
@@ -706,7 +653,7 @@ export class FrameReader {
       .catch(() => {});
   }
 
-  /** Arms every frame now and every frame loaded later; false when the channel is taken. */
+  /** Arms the window's own document now and each one it loads later; false when the channel is taken. */
   async start(): Promise<boolean> {
     this.wanted = true;
     await this.closing;
@@ -758,12 +705,7 @@ export class FrameReader {
     this.walking = began;
     const live = () => this.attached && generation === this.generation && mine === this.renewals;
     const expression = renewal();
-    const work = Promise.all(
-      [undefined, ...this.resumed].map(async (session) => {
-        if (session !== undefined) await this.bind(generation, session, live);
-        await this.everyFrame(session, expression, live);
-      }),
-    ).catch(() => {});
+    const work = this.everyFrame(undefined, expression, live).catch(() => {});
     // The walk is over when its own requests are, not when the wait for them gave up.
     void work.then(() => {
       if (this.walking === began) this.walking = 0;
@@ -776,11 +718,6 @@ export class FrameReader {
     this.keeper = null;
     this.attached = false;
     this.waiter += 1;
-    this.sessions.clear();
-    this.bound.clear();
-    this.resumed.clear();
-    this.binding.clear();
-    this.attempts.clear();
     this.walking = 0;
     this.arms = [];
     this.taken = null;
@@ -822,19 +759,10 @@ export class FrameReader {
     this.attached = false;
     this.generation += 1;
     this.waiter += 1;
-    const sessions = [undefined, ...this.sessions];
-    this.sessions.clear();
-    this.bound.clear();
-    this.resumed.clear();
-    this.binding.clear();
-    this.attempts.clear();
     this.walking = 0;
     this.arms = [];
     return (async () => {
-      const quiet = Promise.all([
-        revoked,
-        ...sessions.map((session) => this.everyFrame(session, DISABLE).catch(() => {})),
-      ]);
+      const quiet = Promise.all([revoked, this.everyFrame(undefined, DISABLE).catch(() => {})]);
       await Promise.race([quiet, new Promise((done) => setTimeout(done, CLOSE_MS))]);
       try {
         if (!this.contents.isDestroyed() && this.contents.debugger.isAttached()) {
@@ -847,7 +775,7 @@ export class FrameReader {
     })();
   }
 
-  /** Runs a script in the reading world of every frame of a target; used to take the script out. */
+  /** Runs a script in the reading world of a target's own document; used to renew the script and to take it out. */
   private async everyFrame(
     session: string | undefined,
     expression: string,

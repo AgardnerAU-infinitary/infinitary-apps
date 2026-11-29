@@ -36,6 +36,7 @@ import type { WindowKeyReminders } from "@shared/windowAnswer";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance, type AttendanceOptions } from "./attendance";
 import { type BesideOptions, BesideWindow } from "./besideWindow";
+import { copyOnSelectOwners, releaseCopyOnSelect } from "./copyOnSelect";
 import type { PictureSource } from "./frames/frameProtocol";
 import { InstalledKeymap, type SizeCommandHandlers } from "./keyboard";
 import { PresenceWatch } from "./presenceWatch";
@@ -207,6 +208,8 @@ class SwitchablePreferences implements PreferenceSource {
     this.source = source;
     this.detach = source.subscribe((value) => this.tell(value));
     this.tell(source.get());
+    // The departed window's pause and the stops its command left end with its look: this source's choice stands from here.
+    releaseCopyOnSelect([...copyOnSelectOwners("command:"), "leave"]);
   }
 
   get(): ShellPreferences {
