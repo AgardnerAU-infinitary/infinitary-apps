@@ -1176,7 +1176,7 @@ export class BesideWindow {
     const first = !this.welcomed;
     this.welcomed = true;
     // The stops held before this connection: a first mate that lost contact never gave them back.
-    const stale = copyOnSelectOwners("command:");
+    const stale = [...new Set([...copyOnSelectOwners("command:"), ...copyOnSelectOwners("leave")])];
     try {
       await ask("inf:own-window:here");
       if (this.inFront) this.sayFront(true);

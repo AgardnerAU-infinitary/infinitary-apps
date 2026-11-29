@@ -70,8 +70,8 @@ export async function setAppearanceSettlingCopies(
   try {
     if (turningOff) await services.copying?.stop();
     return services.preferences.setAppearance(appearance);
-  } catch (error) {
+  } finally {
+    // The save ends this turn-off, saved or refused: the pause is given back at its own boundary.
     if (turningOff) services.copying?.resume();
-    throw error;
   }
 }

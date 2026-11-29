@@ -602,6 +602,7 @@ describe("followCopyOnSelect", () => {
     await vi.advanceTimersByTimeAsync(50);
     expect(debug.isAttached(), "a saved look of on does not restart a paused reader").toBe(false);
     push(false);
+    await pauseCopyOnSelect(false);
     await vi.advanceTimersByTimeAsync(50);
     push(true);
     await vi.advanceTimersByTimeAsync(50);
@@ -654,13 +655,30 @@ describe("followCopyOnSelect", () => {
     expect(debug.isAttached(), "with the hold given back the saved On reads again").toBe(true);
   });
 
-  it("never carries a save's turn-off to a window that opens after it", async () => {
+  // Intent: a save's turn-off holds a window that opens during the save, and ends at its own save, with or without windows.
+  it("holds a window that opens during a save's turn-off and gives it back when that save ends", async () => {
     await pauseCopyOnSelect(true, "core");
+    const { debug, push } = setup(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "a window opened during the save never reads").toBe(false);
+    push(false);
+    push(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "an unrelated Off snapshot does not end the save's hold").toBe(
+      false,
+    );
+    await pauseCopyOnSelect(false, "core");
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "the save's own end gives the saved On back").toBe(true);
+  });
+
+  it("ends a save's turn-off with its own save when no window was open, so a window opened later copies", async () => {
+    await pauseCopyOnSelect(true, "paired");
+    await pauseCopyOnSelect(false, "paired");
+    expect(copyOnSelectOwners("")).toEqual([]);
     const { debug } = setup(true);
     await vi.advanceTimersByTimeAsync(50);
-    expect(debug.isAttached(), "a turn-off ends with its own save, not with a later window").toBe(
-      true,
-    );
+    expect(debug.isAttached(), "nothing stays held for a save that has ended").toBe(true);
   });
 
   it("tells a task key the window draws this computer's double-click time, and nothing it read from a page", async () => {
