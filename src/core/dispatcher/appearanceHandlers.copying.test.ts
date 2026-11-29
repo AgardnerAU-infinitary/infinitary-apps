@@ -2,7 +2,7 @@ import type { Appearance } from "@shared/preferences";
 import { describe, expect, it } from "vitest";
 import type { CoreServices } from "../coreServices";
 import { ShellPreferencesService } from "../preferences/shellPreferences";
-import { setAppearanceSettlingCopies } from "./crewGroupingHandlers";
+import { setAppearanceSettlingCopies } from "./appearanceHandlers";
 
 // Intent (the captain's Off decision, INA-41): a turn-off's pause ends at its own save, saved or refused,
 // so no window copies between the save and the end of the pause, and a refused save gives copying back.
