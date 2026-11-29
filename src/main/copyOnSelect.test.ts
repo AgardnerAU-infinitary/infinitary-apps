@@ -9,6 +9,7 @@ import {
   FrameReader,
   followCopyOnSelect,
   Gesture,
+  giveBackPauseWithPage,
   INSTALL,
   mayBeSelection,
   pauseCopyOnSelect,
@@ -1072,5 +1073,34 @@ describe("the document's own script", () => {
     const ok = click("see INA-32 now", [4, 7], 5);
     (ok.p.state.widenNow as () => void)();
     expect([ok.field.selectionStart, ok.field.selectionEnd]).toEqual([4, 10]);
+  });
+});
+
+// Intent (INA-37 review): a Settings page that goes away before handing its save over leaves no page to end its pause.
+describe("giveBackPauseWithPage", () => {
+  const paused = async (page: EventEmitter) => {
+    giveBackPauseWithPage(page, "settings:7");
+    await pauseCopyOnSelect(true, "settings:7");
+    expect(copyOnSelectOwners("settings:")).toEqual(["settings:7"]);
+  };
+  afterEach(() => releaseCopyOnSelect(copyOnSelectOwners("settings:")));
+
+  it.each([
+    ["is destroyed", "destroyed", undefined],
+    ["crashes", "render-process-gone", undefined],
+    ["reloads", "did-start-navigation", { isMainFrame: true, isSameDocument: false }],
+  ])("gives the pause back when the page %s", async (_name, event, details) => {
+    const page = new EventEmitter();
+    await paused(page);
+    page.emit(event, details);
+    expect(copyOnSelectOwners("settings:")).toEqual([]);
+  });
+
+  it("keeps the pause through a same-document or sub-frame navigation", async () => {
+    const page = new EventEmitter();
+    await paused(page);
+    page.emit("did-start-navigation", { isMainFrame: true, isSameDocument: true });
+    page.emit("did-start-navigation", { isMainFrame: false, isSameDocument: false });
+    expect(copyOnSelectOwners("settings:")).toEqual(["settings:7"]);
   });
 });

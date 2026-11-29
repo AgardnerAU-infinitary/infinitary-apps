@@ -159,6 +159,17 @@ describe("a linked task key's open", () => {
       expect(open.mock.calls.map(([name]) => name)).toEqual(["older"]);
     });
 
+    it("keeps an older single click on a link when a later double-click on it begins within its wait", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const link = {};
+      const open = vi.fn();
+      openKeyUnlessDoubled(link, 1, yes, () => open("older"));
+      openKeyUnlessDoubled(link, 1, yes, () => open("later-first"));
+      openKeyUnlessDoubled(link, 2, yes, () => open("later-second"));
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open.mock.calls.map(([name]) => name)).toEqual(["older"]);
+    });
+
     it("keeps an older click on a link when a later pair on it follows another link's click", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const [a, b] = [{}, {}];

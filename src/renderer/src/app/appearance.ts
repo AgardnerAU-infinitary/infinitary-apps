@@ -289,11 +289,14 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     },
     setCopyOnSelect: (copyOnSelect) => {
       if (copyOnSelect) {
-        set({ copyOnSelect });
-        saveAppearance("copyOnSelect", { copyOnSelect });
+        // Behind any turn-off still saving, so the later choice is the one that stays.
+        turningOff = turningOff.then(async () => {
+          set({ copyOnSelect });
+          await saveAppearance("copyOnSelect", { copyOnSelect });
+        });
         return;
       }
-      // One turn-off at a time from its pause to its save's end, so no other save's resume can end this one's pause.
+      // One choice at a time from its pause to its save's end, so no other save's resume can end this one's pause.
       // Off is shown, and saved, only once every window has stopped copying and a copy already on its way has settled;
       // a pause that failed leaves the switch on, says so and gives the windows back their copying.
       turningOff = turningOff.then(async () => {

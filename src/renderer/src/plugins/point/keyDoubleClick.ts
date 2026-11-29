@@ -86,7 +86,8 @@ export function openKeyUnlessDoubled(
   const pending = waiting.get(link);
   // A first click that follows a click on another link, or one an ordinary click came between, starts its own sequence, so an older wait on this link stays independent of it.
   if (pending !== undefined && !(clicks === 1 && !adjacent)) {
-    mine.cancel = pending.cancel;
+    // A first click borrows the older wait without owning it, so a double-click it begins takes back only itself.
+    mine.cancel = clicks === 1 ? () => {} : pending.cancel;
     return;
   }
   const view = viewToken();

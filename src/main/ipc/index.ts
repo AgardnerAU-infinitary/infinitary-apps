@@ -34,7 +34,7 @@ import {
   type WebContents,
 } from "electron";
 import type { CardOverlayHost } from "../cardOverlayWindow";
-import { copyInputOf, pauseCopyOnSelect, releaseCopyOnSelect } from "../copyOnSelect";
+import { copyInputOf, giveBackPauseWithPage, pauseCopyOnSelect } from "../copyOnSelect";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import { offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
@@ -261,8 +261,7 @@ export function registerIpc(options: IpcOptions): void {
     const owner = `settings:${event.sender.id}`;
     if (paused && !closing.has(event.sender)) {
       closing.add(event.sender);
-      // A window that closes during its save gives its pause back, so a later window is not held for it.
-      event.sender.once("destroyed", () => releaseCopyOnSelect([owner]));
+      giveBackPauseWithPage(event.sender, owner);
     }
     await pauseCopyOnSelect(paused, owner);
     return { ok: true as const };
