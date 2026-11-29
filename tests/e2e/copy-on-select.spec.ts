@@ -1,4 +1,9 @@
-import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import {
+  type ElectronApplication,
+  expect,
+  type Page,
+  test,
+} from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -45,8 +50,12 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
   const launched = await launchApp({ withMockProvider: true });
   try {
     const { app, page } = launched;
-    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
-    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    await page
+      .getByRole("button", { name: m.shellTopBarSettings(), exact: true })
+      .click();
+    await page
+      .getByRole("tab", { name: m.panelSettingsAppearance(), exact: true })
+      .click();
     const copy = page.getByRole("switch", {
       name: m.settingsAppearanceCopyOnSelect(),
       exact: true,
@@ -72,9 +81,13 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
     await page.mouse.click(5, 5);
     // The copy is asynchronous: ask only once it would have settled.
     await page.waitForTimeout(1000);
-    expect(await clipboardText(app), "a click with nothing selected").toBe(KEPT);
+    expect(await clipboardText(app), "a click with nothing selected").toBe(
+      KEPT,
+    );
     expect(
-      await page.evaluate(() => (window as unknown as { copyEvents: number }).copyEvents),
+      await page.evaluate(
+        () => (window as unknown as { copyEvents: number }).copyEvents,
+      ),
       "a click with nothing selected runs no copy handler",
     ).toBe(0);
 
@@ -96,12 +109,16 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
       .getByText(m.settingsAppearanceCopyOnSelect(), { exact: true })
       .first()
       .dblclick({ position: { x: 4, y: 8 } });
-    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("Copy");
+    await expect
+      .poll(async () => (await clipboardText(app)).trim())
+      .toBe("Copy");
 
     // Off again: no window keeps the reading channel, and the next drag copies nothing.
     const reading = () =>
       app.evaluate(({ webContents }) =>
-        webContents.getAllWebContents().some((contents) => contents.debugger.isAttached()),
+        webContents
+          .getAllWebContents()
+          .some((contents) => contents.debugger.isAttached()),
       );
     expect(await reading(), "on: the window reads selections").toBe(true);
     await pressKey(copy, "Space");
@@ -114,28 +131,37 @@ test("Copy on select copies a drag and a double-click only while it is on", asyn
       const contents = window.webContents;
       contents.debugger.attach("1.3");
       try {
-        const { frameTree } = (await contents.debugger.sendCommand("Page.getFrameTree")) as {
+        const { frameTree } = (await contents.debugger.sendCommand(
+          "Page.getFrameTree",
+        )) as {
           frameTree: { frame: { id: string } };
         };
         const { executionContextId } = (await contents.debugger.sendCommand(
           "Page.createIsolatedWorld",
           { frameId: frameTree.frame.id, worldName: "copy-on-select" },
         )) as { executionContextId: number };
-        const answer = (await contents.debugger.sendCommand("Runtime.evaluate", {
-          expression: "typeof globalThis.__copyOnSelect",
-          contextId: executionContextId,
-          returnByValue: true,
-        })) as { result: { value: string } };
+        const answer = (await contents.debugger.sendCommand(
+          "Runtime.evaluate",
+          {
+            expression: "typeof globalThis.__copyOnSelect",
+            contextId: executionContextId,
+            returnByValue: true,
+          },
+        )) as { result: { value: string } };
         return answer.result.value;
       } finally {
         contents.debugger.detach();
       }
     });
-    expect(left, "off: the window's script is taken out of the page").toBe("undefined");
+    expect(left, "off: the window's script is taken out of the page").toBe(
+      "undefined",
+    );
     await keepClipboard(app);
     await dragAcross(page, description);
     await page.waitForTimeout(1000);
-    expect(await clipboardText(app), "off again: a drag copies nothing").toBe(KEPT);
+    expect(await clipboardText(app), "off again: a drag copies nothing").toBe(
+      KEPT,
+    );
   } finally {
     await launched.close();
   }
@@ -148,9 +174,11 @@ const FORMATTED_TITLE = "Words with their own formatting";
 const formattedCard: Scenario =
   () =>
   ({ body, isFirstmate, wantsStream }) => {
-    if (isFirstmate || !wantsStream || !body.includes(FORMATTED_MARKER)) return undefined;
+    if (isFirstmate || !wantsStream || !body.includes(FORMATTED_MARKER))
+      return undefined;
     // After the picture crewmate's cards: it passes once its own are shown.
-    if (!calledTool(body, "emit_card") || body.includes(FORMATTED_TITLE)) return undefined;
+    if (!calledTool(body, "emit_card") || body.includes(FORMATTED_TITLE))
+      return undefined;
     return {
       calls: [
         {
@@ -171,7 +199,8 @@ const FORGED_TITLE = "Words a card selects for itself";
 const forgedCard: Scenario =
   () =>
   ({ body, isFirstmate, wantsStream }) => {
-    if (isFirstmate || !wantsStream || !body.includes(FORGED_MARKER)) return undefined;
+    if (isFirstmate || !wantsStream || !body.includes(FORGED_MARKER))
+      return undefined;
     if (calledTool(body, "emit_card")) return undefined;
     return {
       calls: [
@@ -197,12 +226,18 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await encodeInBrowser(page, WORKING_COPY_PICTURES);
     const input = promptInput(page);
     await input.click();
-    await input.fill(`${SPAWN_PROMPT_MARKER} ${FORMATTED_MARKER} ${CARD_PICTURES_PROMPT_MARKER}`);
+    await input.fill(
+      `${SPAWN_PROMPT_MARKER} ${FORMATTED_MARKER} ${CARD_PICTURES_PROMPT_MARKER}`,
+    );
     await input.press("Enter");
     await expect(pager(page, 5)).toBeVisible({ timeout: 30_000 });
 
-    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
-    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    await page
+      .getByRole("button", { name: m.shellTopBarSettings(), exact: true })
+      .click();
+    await page
+      .getByRole("tab", { name: m.panelSettingsAppearance(), exact: true })
+      .click();
     const copy = page.getByRole("switch", {
       name: m.settingsAppearanceCopyOnSelect(),
       exact: true,
@@ -231,7 +266,9 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await keepClipboard(app);
     await page.mouse.move(box.x + 1, box.y + box.height / 2);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, {
+      steps: 8,
+    });
     await page.mouse.up();
     const key = cardBody(page, title).locator("#key");
     // A click on blank room first puts away the Annotate button the selection raised, which is the window's own words.
@@ -243,19 +280,25 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await key.dblclick({ position: { x: 4, y: 8 } });
     await page.waitForTimeout(1_000);
     const afterCard = await clipboardText(app);
-    expect(afterCard === KEPT, "a card selection is left to regular Copy").toBe(true);
+    expect(afterCard === KEPT, "a card selection is left to regular Copy").toBe(
+      true,
+    );
     await cardBody(page, title)
       .locator("p")
       .first()
       .evaluate((el) => getSelection()?.selectAllChildren(el));
     await page.keyboard.press("ControlOrMeta+C");
-    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+    await expect
+      .poll(async () => (await clipboardText(app)) !== KEPT)
+      .toBe(true);
 
     // A draft field: a double-click copies the word, and pasting over it puts the same word back.
     await input.fill("alpha bravo charlie");
     await keepClipboard(app);
     await input.dblclick({ position: { x: 6, y: 10 } });
-    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+    await expect
+      .poll(async () => (await clipboardText(app)).trim())
+      .toBe("alpha");
     // The word stays highlighted: nothing about the copy touches the selection.
     expect(
       await input.evaluate((el: HTMLInputElement) =>
@@ -275,13 +318,20 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await page.mouse.move(field.x + 6, field.y + 10);
     await page.mouse.down();
     await page.mouse.move(field.x + 60, field.y + 10, { steps: 4 });
-    await page.mouse.move(field.x + 60, field.y + field.height + 30, { steps: 6 });
+    await page.mouse.move(field.x + 60, field.y + field.height + 30, {
+      steps: 6,
+    });
     await page.mouse.up();
     const outward = await input.evaluate((el: HTMLInputElement) =>
       el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
     );
-    expect(outward.length, "the browser selected words by the drag").toBeGreaterThan(0);
-    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+    expect(
+      outward.length,
+      "the browser selected words by the drag",
+    ).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await clipboardText(app)) !== KEPT)
+      .toBe(true);
     expect(await clipboardText(app)).toBe(outward);
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
@@ -299,8 +349,12 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
       el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
     );
     expect(leftward.length, "a partial selection").toBeGreaterThan(0);
-    expect(leftward.length, "not the whole text").toBeLessThan("alpha bravo charlie".length);
-    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+    expect(leftward.length, "not the whole text").toBeLessThan(
+      "alpha bravo charlie".length,
+    );
+    await expect
+      .poll(async () => (await clipboardText(app)) !== KEPT)
+      .toBe(true);
     expect(await clipboardText(app)).toBe(leftward);
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
@@ -309,14 +363,20 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await input.fill("alpha alpha");
     await keepClipboard(app);
     await input.dblclick({ position: { x: 6, y: 10 } });
-    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+    await expect
+      .poll(async () => (await clipboardText(app)).trim())
+      .toBe("alpha");
     await keepClipboard(app);
     await input.dblclick({ position: { x: 62, y: 10 } });
-    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+    await expect
+      .poll(async () => (await clipboardText(app)).trim())
+      .toBe("alpha");
 
     // A double-click on the viewer's picture selects no words: nothing is copied and no copy handler runs.
     await showCard(page, PICTURE_CARD_TITLES.wide);
-    await clickInBody(cardBody(page, PICTURE_CARD_TITLES.wide).locator("img").first());
+    await clickInBody(
+      cardBody(page, PICTURE_CARD_TITLES.wide).locator("img").first(),
+    );
     const shown = page.locator("[data-picture-image]");
     await expect(shown).toBeVisible();
     await page.evaluate(() => {
@@ -331,7 +391,10 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await page.waitForTimeout(1_000);
     expect(await clipboardText(app)).toBe(KEPT);
     expect(
-      await page.evaluate(() => (window as unknown as { copyHandlerRuns: number }).copyHandlerRuns),
+      await page.evaluate(
+        () =>
+          (window as unknown as { copyHandlerRuns: number }).copyHandlerRuns,
+      ),
     ).toBe(0);
   } finally {
     await launched.close();
@@ -340,16 +403,25 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
 
 // Intent (INA-32): words a card's script selected, not the pointer, are never copied and run no copy handler.
 test("Copy on select never copies a card's words, whoever selected them", async () => {
-  const launched = await launchApp({ withMockProvider: true, scenarios: [forgedCard] });
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [forgedCard],
+  });
   try {
     const { app, page } = launched;
     const input = promptInput(page);
     await input.click();
     await input.fill(`${SPAWN_PROMPT_MARKER} ${FORGED_MARKER}`);
     await input.press("Enter");
-    await expect(cardBody(page, FORGED_TITLE).locator("#words")).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
-    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    await expect(cardBody(page, FORGED_TITLE).locator("#words")).toBeVisible({
+      timeout: 30_000,
+    });
+    await page
+      .getByRole("button", { name: m.shellTopBarSettings(), exact: true })
+      .click();
+    await page
+      .getByRole("tab", { name: m.panelSettingsAppearance(), exact: true })
+      .click();
     const copy = page.getByRole("switch", {
       name: m.settingsAppearanceCopyOnSelect(),
       exact: true,
@@ -377,9 +449,10 @@ test("Copy on select never copies a card's words, whoever selected them", async 
     await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 8 });
     await page.mouse.up();
     await page.waitForTimeout(1_000);
-    expect(await clipboardText(app), "the card selected everything, the pointer only some").toBe(
-      KEPT,
-    );
+    expect(
+      await clipboardText(app),
+      "the card selected everything, the pointer only some",
+    ).toBe(KEPT);
 
     // A field whose own script selects its whole value as the pointer lets go: only a part was dragged.
     const field = cardBody(page, FORGED_TITLE).locator("#field");
@@ -391,16 +464,18 @@ test("Copy on select never copies a card's words, whoever selected them", async 
     await page.mouse.move(at.x + 60, at.y + at.height / 2, { steps: 6 });
     await page.mouse.up();
     await page.waitForTimeout(1_000);
-    expect(await clipboardText(app), "the field selected its whole value, the pointer part").toBe(
-      KEPT,
-    );
+    expect(
+      await clipboardText(app),
+      "the field selected its whole value, the pointer part",
+    ).toBe(KEPT);
     const copies = () =>
       cardBody(page, FORGED_TITLE)
         .locator("#words")
         .evaluate(() => document.body.dataset.copies ?? "0");
-    expect(await copies(), "the card's copy handler ran for words the person did not select").toBe(
-      "0",
-    );
+    expect(
+      await copies(),
+      "the card's copy handler ran for words the person did not select",
+    ).toBe("0");
 
     // A double-click that drags, in the field the card selects whole: the selection is wider than the words under the pointer.
     await page.mouse.move(at.x + 10, at.y + at.height / 2);
@@ -414,11 +489,15 @@ test("Copy on select never copies a card's words, whoever selected them", async 
     ).toBe(KEPT);
 
     // A password's value is never laid out in the document for the reader's measuring, by a press or a drag.
-    const secret = await cardBody(page, FORGED_TITLE).locator("#secret").boundingBox();
+    const secret = await cardBody(page, FORGED_TITLE)
+      .locator("#secret")
+      .boundingBox();
     if (!secret) throw new Error("The card's password field is not on screen");
     await page.mouse.move(secret.x + 10, secret.y + secret.height / 2);
     await page.mouse.down();
-    await page.mouse.move(secret.x + 60, secret.y + secret.height / 2, { steps: 4 });
+    await page.mouse.move(secret.x + 60, secret.y + secret.height / 2, {
+      steps: 4,
+    });
     await page.mouse.up();
     await page.waitForTimeout(1_000);
     expect(await clipboardText(app), "a password never copies").toBe(KEPT);
@@ -438,7 +517,10 @@ test("Copy on select never copies a card's words, whoever selected them", async 
     await page.mouse.up();
     await page.waitForTimeout(1_000);
     const afterField = await clipboardText(app);
-    expect(afterField === KEPT, "a card's own field is left to regular Copy").toBe(true);
+    expect(
+      afterField === KEPT,
+      "a card's own field is left to regular Copy",
+    ).toBe(true);
     expect(await copies(), "no copy handler ran in the card").toBe("0");
   } finally {
     await launched.close();
@@ -479,8 +561,12 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
   const launched = await launchApp({ userDataDir });
   try {
     const { app, page } = launched;
-    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
-    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    await page
+      .getByRole("button", { name: m.shellTopBarSettings(), exact: true })
+      .click();
+    await page
+      .getByRole("tab", { name: m.panelSettingsAppearance(), exact: true })
+      .click();
     const copy = page.getByRole("switch", {
       name: m.settingsAppearanceCopyOnSelect(),
       exact: true,
@@ -514,7 +600,10 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
       // e2e-frame-actions: native -- a double-click on the link is the gesture under test
       await heading.dblclick({ position: { x, y: 6 } });
       await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
-      expect(await clipboardText(app), `title: double-click ${x}px into the key`).toBe(key);
+      expect(
+        await clipboardText(app),
+        `title: double-click ${x}px into the key`,
+      ).toBe(key);
     }
     // A double-click copied and opened nothing; a single click still opens the task.
     await expect(shownCard(page, TITLE)).toBeVisible();
@@ -525,13 +614,100 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
   }
 });
 
+// Intent (INA-32, round-18 choice): a framed link opens as before, with Copy on select on or off:
+// Enter and a single click each open the task at once and exactly once, and copy nothing.
+test("Copy on select leaves a framed link's Enter and single click opening once, on or off", async () => {
+  const userDataDir = scratchDir("infinitary-copy-on-select-open-");
+  const db = openDatabase(userDataDir);
+  let key = "";
+  let TITLE = "";
+  try {
+    const tasks = new TaskService({ db, strict: true });
+    const ledger = seedTask(tasks, {
+      id: "copy-open-ledger",
+      title: "Reconcile the otter ledger",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    key = ledger.key;
+    TITLE = `Open ${key} from its card`;
+    new CardStore(db).upsert({
+      id: "card-copy-open-1",
+      taskId: ledger.id,
+      author: "crewmate",
+      priority: 20,
+      title: TITLE,
+      meta: "crewmate 1",
+      body: `<p>Read the reconciliation in ${key} before the summary.</p>`,
+      status: "ready",
+      createdAt: Date.now(),
+      actions: [],
+    });
+  } finally {
+    db.close();
+  }
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+    const setSwitch = async (on: boolean) => {
+      await page
+        .getByRole("button", { name: m.shellTopBarSettings(), exact: true })
+        .click();
+      await page
+        .getByRole("tab", { name: m.panelSettingsAppearance(), exact: true })
+        .click();
+      const copy = page.getByRole("switch", {
+        name: m.settingsAppearanceCopyOnSelect(),
+        exact: true,
+      });
+      if ((await copy.isChecked()) !== on) await pressKey(copy, "Space");
+      if (on) await expect(copy).toBeChecked();
+      else await expect(copy).not.toBeChecked();
+      await page.keyboard.press("Escape");
+      await expect(copy).toHaveCount(0);
+    };
+    for (const on of [true, false]) {
+      await setSwitch(on);
+      for (const how of ["Enter", "click"] as const) {
+        await showCard(page, TITLE);
+        const link = linkedTaskKeys(cardBody(page, TITLE)).first();
+        await expect(link).toHaveText(key);
+        await keepClipboard(app);
+        if (how === "Enter") {
+          await link.focus();
+          // e2e-frame-actions: native -- Enter on the focused link is the gesture under test
+          await page.keyboard.press("Enter");
+        } else {
+          // e2e-frame-actions: native -- a single click on the link is the gesture under test
+          await link.click({ position: { x: 3, y: 6 } });
+        }
+        await expect(
+          recordCard(page),
+          `switch ${on ? "on" : "off"}, ${how}`,
+        ).toBeVisible({
+          timeout: 1_500,
+        });
+        await page.waitForTimeout(800);
+        await expect(recordCard(page)).toHaveCount(1);
+        expect(await clipboardText(app)).toBe(KEPT);
+      }
+    }
+  } finally {
+    await launched.close();
+  }
+});
+
 // Intent (INA-32): a channel lost unasked never leaves Copy on select dead while it is on, and off still leaves nothing behind.
 test("Copy on select recovers a drag after its channel dropped unasked, and stays off after switching off", async () => {
   const launched = await launchApp({ withMockProvider: true });
   try {
     const { app, page } = launched;
-    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
-    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    await page
+      .getByRole("button", { name: m.shellTopBarSettings(), exact: true })
+      .click();
+    await page
+      .getByRole("tab", { name: m.panelSettingsAppearance(), exact: true })
+      .click();
     const copy = page.getByRole("switch", {
       name: m.settingsAppearanceCopyOnSelect(),
       exact: true,
@@ -541,18 +717,25 @@ test("Copy on select recovers a drag after its channel dropped unasked, and stay
     await expect(copy).toBeChecked();
     const attached = () =>
       app.evaluate(({ BrowserWindow }) =>
-        BrowserWindow.getAllWindows().some((window) => window.webContents.debugger.isAttached()),
+        BrowserWindow.getAllWindows().some((window) =>
+          window.webContents.debugger.isAttached(),
+        ),
       );
     await expect.poll(attached).toBe(true);
     await app.evaluate(({ BrowserWindow }) => {
-      for (const window of BrowserWindow.getAllWindows()) window.webContents.debugger.detach();
+      for (const window of BrowserWindow.getAllWindows())
+        window.webContents.debugger.detach();
     });
     await expect.poll(attached).toBe(false);
     // The window takes the channel up again by itself, before any press, so the first drag after the loss already copies.
-    await expect.poll(attached, { message: "the channel is taken up again unasked" }).toBe(true);
+    await expect
+      .poll(attached, { message: "the channel is taken up again unasked" })
+      .toBe(true);
     await keepClipboard(app);
     await dragAcross(page, description);
-    const dragged = await page.evaluate(() => window.getSelection()?.toString() ?? "");
+    const dragged = await page.evaluate(
+      () => window.getSelection()?.toString() ?? "",
+    );
     expect(dragged.length, "the drag selected words").toBeGreaterThan(0);
     await expect
       .poll(() => clipboardText(app), {
@@ -566,7 +749,10 @@ test("Copy on select recovers a drag after its channel dropped unasked, and stay
     await keepClipboard(app);
     await dragAcross(page, description);
     await page.waitForTimeout(1_000);
-    expect(await clipboardText(app), "off: nothing copies and no channel is held").toBe(KEPT);
+    expect(
+      await clipboardText(app),
+      "off: nothing copies and no channel is held",
+    ).toBe(KEPT);
   } finally {
     await launched.close();
   }
