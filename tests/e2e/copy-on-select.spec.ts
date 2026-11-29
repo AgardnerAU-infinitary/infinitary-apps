@@ -537,8 +537,10 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
 });
 
 // Intent (INA-32, round-18 choice): a framed link opens as before, with Copy on select on or off:
-// Enter and a single click each open the task at once and exactly once, and copy nothing.
-test("Copy on select leaves a framed link's Enter and single click opening once, on or off", async () => {
+// Enter and a single click each open the task as fast as with the switch off, and copy nothing.
+// It proves one record card shows and the open is not held; it does not count opens, which the
+// stage coalesces into one card.
+test("Copy on select leaves a framed link's Enter and single click opening as fast as with it off", async () => {
   const userDataDir = scratchDir("infinitary-copy-on-select-open-");
   const db = openDatabase(userDataDir);
   let key = "";
@@ -584,13 +586,15 @@ test("Copy on select leaves a framed link's Enter and single click opening once,
       await page.keyboard.press("Escape");
       await expect(copy).toHaveCount(0);
     };
-    for (const on of [true, false]) {
+    const offTook: Record<string, number> = {};
+    for (const on of [false, true]) {
       await setSwitch(on);
       for (const how of ["Enter", "click"] as const) {
         await showCard(page, TITLE);
         const link = linkedTaskKeys(cardBody(page, TITLE)).first();
         await expect(link).toHaveText(key);
         await keepClipboard(app);
+        const from = Date.now();
         if (how === "Enter") {
           await pressKey(link, "Enter");
         } else {
@@ -600,6 +604,10 @@ test("Copy on select leaves a framed link's Enter and single click opening once,
         await expect(recordCard(page), `switch ${on ? "on" : "off"}, ${how}`).toBeVisible({
           timeout: 1_500,
         });
+        const took = Date.now() - from;
+        if (!on) offTook[how] = took;
+        // A held open waits at least 500 ms; the same open with the switch off is the baseline.
+        else expect(took, `${how} with the switch on`).toBeLessThan(offTook[how] + 250);
         await page.waitForTimeout(800);
         await expect(recordCard(page)).toHaveCount(1);
         expect(await clipboardText(app)).toBe(KEPT);
