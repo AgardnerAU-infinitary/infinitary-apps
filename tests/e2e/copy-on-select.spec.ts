@@ -506,6 +506,9 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
     // The same key drawn by the window itself, in the card's title.
     const heading = taskKeyLinks(shownCard(page, TITLE)).first();
     await expect(heading).toHaveText(key);
+    // The key settles under the pointer first, so both presses of each double-click land on the same link.
+    await heading.hover({ position: { x: 3, y: 6 } });
+    await page.waitForTimeout(800);
     for (const x of [3, 12]) {
       await keepClipboard(app);
       // e2e-frame-actions: native -- a double-click on the link is the gesture under test

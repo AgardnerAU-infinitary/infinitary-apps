@@ -394,7 +394,7 @@ Only whether the pointer selected words leaves the document, never the words.
 The selection must be what that pointer would select: a span from the press caret to the release caret, one word or the block for a double or triple click; in a field, the offsets the press and release fall on in the field's own text, unchanged since the press; a password field is never laid out for this, so its value never enters the document.
 Just before the copy the same document is asked again whether it still holds that press, release and selection, and that document must hold focus itself; nothing is awaited between that check and the copy.
 The command carries the gesture's deadline into the document, which also ends the gesture itself on a key, another button, a new press or the window's blur, so a copy that arrives late (150 ms after it was sent) or after any of these copies nothing.
-The script listens on the window before other listeners and holds a lease the window renews: after an unexpected detach it does nothing once the lease runs out and takes itself out a lease later, and a fresh reader replaces it at the next press.
+The script listens on the window before other listeners and holds a lease the window renews: after an unexpected detach it does nothing once the lease runs out and takes itself out a lease later, and a fresh reader replaces it as soon as the debugger is free, or at the next press if that has not happened yet.
 
 ## Not-typing key offers
 

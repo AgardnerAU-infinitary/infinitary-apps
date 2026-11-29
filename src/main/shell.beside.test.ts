@@ -399,8 +399,8 @@ describe("the window beside a command's first mate", () => {
     expect(at.shell.preferences.get().appearance.copyOnSelect === true, "Off stands").toBe(false);
   });
 
-  // Intent: a welcome gives back only the stops held before it, and only once the first mate's current look is applied.
-  it("gives back the stops of a lost connection after the welcome's look, never a newer one", async () => {
+  // Intent: a welcome gives back the stops held before it, and only after it has read the first mate's look.
+  it("gives back the stops of a lost connection only after the welcome has read the look", async () => {
     const owners = vi.spyOn(copyOnSelect, "copyOnSelectOwners").mockReturnValue(["command:old"]);
     const release = vi.spyOn(copyOnSelect, "releaseCopyOnSelect").mockImplementation(() => {});
     try {

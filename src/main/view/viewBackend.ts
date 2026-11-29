@@ -306,6 +306,8 @@ const APP_FOLLOWS = contractChange(APP_FOLLOWS_HOME);
 export class ViewBackend {
   readonly look: ViewLook;
   private readonly link: Link;
+  /** The turn-offs of Copy on select, one after another from pause to save, so none ends another's pause. */
+  private turnOffs: Promise<void> = Promise.resolve();
   private readonly notices: ViewNotices;
   private readonly approver: MacApprover;
   /** The other Mac's cards as last heard, named here, before this Mac's approver shapes them. */
@@ -916,13 +918,20 @@ export class ViewBackend {
       channel === "inf:settings:appearance:set"
         ? (rawArgs[0] as { copyOnSelect?: unknown } | undefined)
         : undefined;
-    const turningOff =
-      asked?.copyOnSelect === false && this.look.get().appearance.copyOnSelect === true;
+    if (asked?.copyOnSelect !== false) return answerOwnLook(this.look, channel, rawArgs);
+    const before = this.turnOffs;
+    let done: () => void = () => {};
+    this.turnOffs = new Promise<void>((end) => {
+      done = end;
+    });
+    await before;
+    const turningOff = this.look.get().appearance.copyOnSelect === true;
     try {
       if (turningOff) await pauseCopyOnSelect(true, "paired");
-      return answerOwnLook(this.look, channel, rawArgs);
+      return await answerOwnLook(this.look, channel, rawArgs);
     } finally {
       if (turningOff) void pauseCopyOnSelect(false, "paired");
+      done();
     }
   }
 
