@@ -70,7 +70,8 @@ A copy with nothing selected would still fire the page's copy event, which copie
 Each window holds one saved bit, taken from its preferences when it opens and kept by their subscription, so a press never reads the whole look.
 Each start and stop of the reader begins a new generation, and the last switch state asked for wins: a start queued behind a close never attaches after a later stop, and each enrolment step, and each step that opens the way for a document's report, first checks its generation, so a late one sends nothing beyond the step already sent.
 Turning the switch off from Settings first pauses every window's follower (`inf:copy-on-select:pause`): it stops accepting releases, takes the script out of the document a copy is on its way to and detaches, and only then does Settings show Off and save it.
-A pause that fails keeps Settings On with the reason and resumes the follower; so does a refused save; the saved look ends the pause.
+A pause that fails keeps Settings On with the reason and resumes the follower; so does a refused save.
+A save publishes its result before its writer gives back its own pause, and publishing a look alone gives back none.
 Each turn-off holds its own pause (Settings, a paired window, the window's own program, a command), and a refused one gives back only its own: another turn-off still waiting keeps copying stopped.
 Settings and a paired window take their switch choices one at a time, from the pause to the end of the save, and an On waits behind a turn-off still saving, so the choice made last is the one that stays.
 A Settings page that closes, crashes or reloads before it hands its save over gives its pause back; a save already handed over keeps its own stop to its end: the core's, or, beside a first mate from before the setting that cannot hold one, the window's own.

@@ -1026,7 +1026,7 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   // One bit, seeded now and kept by the subscription: a press never reads the whole look.
   let saved = preferences.get().appearance.copyOnSelect === true;
   let on = saved;
-  /** The turn-offs holding copying stopped, each until its own refusal or the look it saves arrives; the switch stays off meanwhile whatever else arrives. */
+  /** The turn-offs holding copying stopped, each until its own writer gives it back after publishing or refusing; no look that arrives, Off included, ends one. */
   const pausedBy = new Set<string>(held);
   if (pausedBy.size > 0) on = false;
   if (on) void reader.start();
