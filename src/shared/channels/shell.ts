@@ -274,15 +274,21 @@ export const shellChannels = {
     request: z.tuple([z.boolean()]),
     response: okSchema,
   },
-  // The newest pointer press and whether a key came after it, as this window's main process heard them: a linked task
-  // key tells a click, a double-click and Enter apart by it, since the frame's message does not.
+  // The newest left presses and keys, as this window's main process heard them: a linked task key tells a click,
+  // a double-click and Enter apart by them, since the frame's message does not.
   "inf:copy-on-select:input": {
     effect: "read",
     surface: "host",
     request: z.tuple([]),
     response: z.object({
-      press: z.object({ id: z.number().int(), clicks: z.number().int() }).nullable(),
-      key: z.boolean(),
+      events: z.array(
+        z.object({
+          n: z.number().int(),
+          clicks: z.number().int().nullable(),
+          x: z.number(),
+          y: z.number(),
+        }),
+      ),
     }),
   },
   // While recording, keys go only to Keyboard settings, never to a command.
