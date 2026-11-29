@@ -66724,6 +66724,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Wide`;
   }
+  function settingsAppearanceCopyOnSelect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النسخ عند التحديد`;
+      case "de":
+        return `Beim Auswählen kopieren`;
+      case "es":
+        return `Copiar al seleccionar`;
+      case "fr":
+        return `Copier à la sélection`;
+      case "ja":
+        return `選択時にコピー`;
+      case "ko":
+        return `선택하면 바로 복사`;
+      case "pt-BR":
+        return `Copiar ao selecionar`;
+      case "zh-Hans":
+        return `选中即复制`;
+      case "zh-Hant":
+        return `選取即複製`;
+      case "en-XA":
+        return `[Çöþý öñ šéļéçţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Copy on select‬`;
+    }
+    return `Copy on select`;
+  }
+  function settingsAppearanceCopyOnSelectDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكلمات التي تحددها بالمؤشر تُنسخ مباشرة إلى الحافظة، فلا حاجة إلى نسخها بلوحة المفاتيح.`;
+      case "de":
+        return `Wörter, die du mit dem Zeiger auswählst, landen sofort in der Zwischenablage, du musst sie also nicht per Tastatur kopieren.`;
+      case "es":
+        return `Las palabras que seleccionas con el puntero van directamente al portapapeles, así que no necesitas copiarlas con el teclado.`;
+      case "fr":
+        return `Les mots que vous sélectionnez avec le pointeur vont directement dans le presse-papiers, sans avoir à les copier au clavier.`;
+      case "ja":
+        return `ポインターで選択した語句はそのままクリップボードに入るので、キーボードでコピーする必要がありません。`;
+      case "ko":
+        return `포인터로 선택한 단어가 바로 클립보드에 들어가서, 키보드로 복사하지 않아도 돼요.`;
+      case "pt-BR":
+        return `As palavras que você seleciona com o ponteiro vão direto para a área de transferência, então você não precisa copiá-las pelo teclado.`;
+      case "zh-Hans":
+        return `用指针选中的文字会直接进入剪贴板，无需再用键盘复制。`;
+      case "zh-Hant":
+        return `用指標選取的文字會直接進入剪貼簿，不必再用鍵盤複製。`;
+      case "en-XA":
+        return `[Ŵöŕðš ýöû šéļéçţ ŵîţĥ ţĥé þöîñţéŕ ĝö šţŕáîĝĥţ ţö ţĥé çļîþƀöáŕð, šö ýöû ñééð ñöţ çöþý ţĥéɱ ŵîţĥ ţĥé ķéýƀöáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Words you select with the pointer go straight to the clipboard, so you need not copy them with the keyboard.‬`;
+    }
+    return `Words you select with the pointer go straight to the clipboard, so you need not copy them with the keyboard.`;
+  }
+  function settingsAppearanceCopyOnSelectOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم إيقاف النسخ عند التحديد`;
+      case "de":
+        return `Beim Auswählen kopieren ausgeschaltet`;
+      case "es":
+        return `Copiar al seleccionar desactivado`;
+      case "fr":
+        return `Copier à la sélection désactivé`;
+      case "ja":
+        return `選択時にコピーをオフにしました`;
+      case "ko":
+        return `선택하면 바로 복사를 껐어요`;
+      case "pt-BR":
+        return `Copiar ao selecionar desativado`;
+      case "zh-Hans":
+        return `已关闭选中即复制`;
+      case "zh-Hant":
+        return `已關閉選取即複製`;
+      case "en-XA":
+        return `[Çöþý öñ šéļéçţ ţûŕñéð öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy on select turned off‬`;
+    }
+    return `Copy on select turned off`;
+  }
+  function settingsAppearanceCopyOnSelectOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم تشغيل النسخ عند التحديد`;
+      case "de":
+        return `Beim Auswählen kopieren eingeschaltet`;
+      case "es":
+        return `Copiar al seleccionar activado`;
+      case "fr":
+        return `Copier à la sélection activé`;
+      case "ja":
+        return `選択時にコピーをオンにしました`;
+      case "ko":
+        return `선택하면 바로 복사를 켰어요`;
+      case "pt-BR":
+        return `Copiar ao selecionar ativado`;
+      case "zh-Hans":
+        return `已开启选中即复制`;
+      case "zh-Hant":
+        return `已開啟選取即複製`;
+      case "en-XA":
+        return `[Çöþý öñ šéļéçţ ţûŕñéð öñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy on select turned on‬`;
+    }
+    return `Copy on select turned on`;
+  }
   function settingsAppearanceCrewGroupedByComputer() {
     switch (currentLanguage()) {
       case "ar":
@@ -125173,6 +125281,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCardSizeDescription,
     settingsAppearanceCardUsual,
     settingsAppearanceCardWide,
+    settingsAppearanceCopyOnSelect,
+    settingsAppearanceCopyOnSelectDescription,
+    settingsAppearanceCopyOnSelectOff,
+    settingsAppearanceCopyOnSelectOn,
     settingsAppearanceCrewGroupedByComputer,
     settingsAppearanceCrewGroupedByProject,
     settingsAppearanceCrewGrouping,
@@ -129142,6 +129254,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCardSizeDescription": [],
     "settingsAppearanceCardUsual": [],
     "settingsAppearanceCardWide": [],
+    "settingsAppearanceCopyOnSelect": [],
+    "settingsAppearanceCopyOnSelectDescription": [],
+    "settingsAppearanceCopyOnSelectOff": [],
+    "settingsAppearanceCopyOnSelectOn": [],
     "settingsAppearanceCrewGroupedByComputer": [],
     "settingsAppearanceCrewGroupedByProject": [],
     "settingsAppearanceCrewGrouping": [],
@@ -137851,6 +137967,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     "window-size": true,
     "crew-model-names": true,
     "crew-grouping": true,
+    "copy-on-select": [
+      "window",
+      "Decides whether a window copies what the pointer selects, so a panel reads it but never switches it on"
+    ],
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,
