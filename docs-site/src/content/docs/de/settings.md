@@ -1,5 +1,5 @@
 ---
-source: 817b31e64d3ccdc3
+source: cb6111d8050e746a
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -67,6 +67,7 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
 - **Beim Auswählen kopieren** kopiert die Wörter, die du mit dem Zeiger auswählst, sobald du loslässt, sodass du die Kopiertaste nicht drücken musst.
   Es ist standardmäßig aus.
   Es kopiert auch ein doppelt angeklicktes Wort, einen dreifach angeklickten Absatz und in einem Feld ausgewählte Wörter und zeigt dabei nichts an.
+  Text in einer Karte oder einem Panel behält die gewohnte Kopiertaste.
   Dein erster Offizier kann es ebenfalls umschalten.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.

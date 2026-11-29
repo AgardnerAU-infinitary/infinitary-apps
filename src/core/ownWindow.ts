@@ -7,6 +7,12 @@ import {
 } from "@shared/ownWindow";
 import type { BrowserViewer } from "./browser/browserViews";
 
+/**
+ * A command that has just started knows of no window yet, though one that outlived the previous command
+ * may still copy and reconnects within this time; until then, no window is not a window that is absent.
+ */
+const REACH_BACK_MS = 10_000;
+
 type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;
 type Waiting = {
@@ -28,6 +34,8 @@ export class OwnWindow {
   private readonly waiting = new Map<string, Waiting>();
   private exiting: BrowserViewer | null = null;
   private lost = false;
+  private seen = false;
+  private readonly born = Date.now();
 
   constructor(private readonly send: (asked: OwnWindowAsked) => void) {}
 
@@ -35,6 +43,7 @@ export class OwnWindow {
   here(window: BrowserViewer): void {
     if (this.window === window) return;
     this.window = window;
+    this.seen = true;
     this.lost = false;
     window.onGone(() => {
       if (this.window !== window) return;
@@ -55,7 +64,8 @@ export class OwnWindow {
 
   /** The window's connection dropped without saying it was quitting, and it has not come back. */
   lostContact(): boolean {
-    return this.lost && this.window === null;
+    if (this.window !== null) return false;
+    return this.lost || (!this.seen && Date.now() - this.born < REACH_BACK_MS);
   }
 
   open(): boolean {

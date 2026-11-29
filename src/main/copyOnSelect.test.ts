@@ -112,6 +112,8 @@ class FakeDebugger extends EventEmitter {
   stall = new Set<string>();
   /** "method:session" pairs whose command fails. */
   reject = new Set<string>();
+  /** The frame tree each target answers with. */
+  tree: unknown = { frame: { id: "f" } };
   /** Holds every frame-tree answer until `open()` is called. */
   private gated = false;
   private opened: (() => void)[] = [];
@@ -152,7 +154,7 @@ class FakeDebugger extends EventEmitter {
     if (this.reject.has(`${method}:${session ?? ""}`)) throw new Error("refused");
     if (method === "Page.getFrameTree") {
       if (this.gated) await new Promise<void>((go) => this.opened.push(go));
-      return { frameTree: { frame: { id: "f" } } };
+      return { frameTree: this.tree };
     }
     if (method === "Page.createIsolatedWorld") return { executionContextId: 7 };
     if (method === "Runtime.evaluate") return { result: { value: this.value } };
@@ -343,6 +345,40 @@ describe("FrameReader", () => {
     const end = Number(/Date\.now\(\) > (\d+)/.exec(String(sent?.params?.expression))?.[1]);
     expect(end).toBeLessThanOrEqual(before + 150);
     expect(end).toBeGreaterThan(before);
+  });
+
+  // Intent (captain's round-18 choice, INA-37): a frame inside a card or panel keeps regular Copy, so no walk reads or renews it.
+  it("reads, renews and cleans only a target's own document, never a frame inside it", async () => {
+    const { debug, reader } = fake();
+    debug.tree = { frame: { id: "root" }, childFrames: [{ frame: { id: "child" } }] };
+    await reader.start();
+    await vi.advanceTimersByTimeAsync(3_100);
+    await reader.stop();
+    const worlds = debug.sent
+      .filter((c) => c.method === "Page.createIsolatedWorld")
+      .map((c) => c.params?.frameId);
+    expect(worlds.length, "walks ran").toBeGreaterThan(0);
+    expect(
+      worlds.every((id) => id === "root"),
+      "no world is made in the child frame",
+    ).toBe(true);
+  });
+
+  it("sends a renewal that installs nothing in a document that is not the top one", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.sent = [];
+    await vi.advanceTimersByTimeAsync(3_100);
+    const expression = String(
+      debug.sent.find(
+        (c) => c.method === "Runtime.evaluate" && String(c.params?.expression).includes("renew("),
+      )?.params?.expression,
+    );
+    const context: Record<string, unknown> = {};
+    context.window = { top: {}, addEventListener: () => {} };
+    context.globalThis = context;
+    runInNewContext(expression, context);
+    expect(context.__copyOnSelect).toBeUndefined();
   });
 
   // Intent: INA-32 off behaves as before; a renewal walk that stalled sends nothing after the switch went off or a newer walk began.

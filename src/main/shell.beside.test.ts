@@ -265,6 +265,53 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
+  // Intent (INA-41 round 20): leaving for another first mate settles this window's copies before the command stops, then gives that pause back so the next mode keeps its own saved choice.
+  it("settles its copies on leaving, then gives back the pause rather than holding the quit's", async () => {
+    const order: string[] = [];
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        order.push(`pause:${value}:${owner}`);
+      });
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      command.run.dispatch.mockImplementation(async (channel: string) => {
+        order.push(channel);
+        return {};
+      });
+      await (at.shell as unknown as { stopHome: () => Promise<void> }).stopHome();
+      expect(order.slice(0, 3)).toEqual([
+        "pause:true:leave",
+        "inf:own-window:leaving",
+        "pause:false:leave",
+      ]);
+      expect(order).not.toContain("pause:true:quit");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // Intent (INA-41 round 20): a preference push that came while the welcome's reads were out is newer than their reply.
+  it("reads the look again when a push came while the welcome read it, so an older On never wins", async () => {
+    const command = commandRun();
+    await command.open().settled();
+    const at = besideShell(command.doorDir);
+    let looks = 0;
+    command.run.dispatch.mockImplementation(async (channel: string) => {
+      if (channel === "inf:shell:preferences") {
+        looks += 1;
+        if (looks === 1)
+          command.run.core.events.emit("inf:shell:preferences", DEFAULT_SHELL_PREFERENCES);
+      }
+      return {};
+    });
+    await at.start();
+    expect(looks, "a push while the first read was out makes a second read").toBeGreaterThan(1);
+  });
+
   // Intent (INA-41 round 19): a welcome gives back only the stops held before it, and only once the first mate's current look is applied.
   it("gives back the stops of a lost connection after the welcome's look, never a newer one", async () => {
     const owners = vi.spyOn(copyOnSelect, "copyOnSelectOwners").mockReturnValue(["command:old"]);
