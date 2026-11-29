@@ -1035,7 +1035,11 @@ const INPUT_KEPT = 16;
 /** One window's copy follower, reached by every window's Settings (pause) and by the links in its own page (input). */
 const followers = new Map<
   number,
-  { pause: () => Promise<void>; resume: () => void; input: () => InputFacts }
+  {
+    pause: (owner: string) => Promise<void>;
+    resume: (owner: string) => void;
+    input: () => InputFacts;
+  }
 >();
 
 /**
@@ -1043,9 +1047,9 @@ const followers = new Map<
  * the copy already on its way has run or been revoked, so Settings shows Off only after nothing can still be copied.
  * A pause ends with the next saved look, or `resume` when the save was refused.
  */
-export async function pauseCopyOnSelect(paused: boolean): Promise<void> {
-  if (paused) await Promise.all([...followers.values()].map((follower) => follower.pause()));
-  else for (const follower of followers.values()) follower.resume();
+export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Promise<void> {
+  if (paused) await Promise.all([...followers.values()].map((follower) => follower.pause(owner)));
+  else for (const follower of followers.values()) follower.resume(owner);
 }
 
 export function copyInputOf(contents: WebContents): InputFacts {
@@ -1059,8 +1063,8 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   // One bit, seeded now and kept by the subscription: a press never reads the whole look.
   let saved = preferences.get().appearance.copyOnSelect === true;
   let on = saved;
-  /** Set by a turn-off from Settings, until the look it saves arrives; the switch stays off meanwhile whatever else arrives. */
-  let paused = false;
+  /** The turn-offs holding copying stopped, each until its own refusal or the look it saves arrives; the switch stays off meanwhile whatever else arrives. */
+  const pausedBy = new Set<string>();
   let order = 0;
   let events: InputFact[] = [];
   const heard = (clicks: number | null, x = 0, y = 0) => {
@@ -1069,8 +1073,8 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   if (on) void reader.start();
   const stop = preferences.subscribe((value) => {
     saved = value.appearance.copyOnSelect === true;
-    if (paused) {
-      if (!saved) paused = false;
+    if (pausedBy.size > 0) {
+      if (!saved) pausedBy.clear();
       return;
     }
     const next = saved;
@@ -1083,15 +1087,15 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   });
   const id = contents.id;
   followers.set(id, {
-    pause: async () => {
-      paused = true;
+    pause: async (owner) => {
+      pausedBy.add(owner);
       on = false;
       gesture.end();
       await reader.stop();
     },
-    resume: () => {
-      if (!paused) return;
-      paused = false;
+    // Only the save that paused gives its pause back: another save still waiting on its own turn-off keeps copying stopped.
+    resume: (owner) => {
+      if (!pausedBy.delete(owner) || pausedBy.size > 0) return;
       if (saved && !on) {
         on = true;
         void reader.start();

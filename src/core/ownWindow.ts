@@ -47,15 +47,28 @@ export class OwnWindow {
     return this.window !== null;
   }
 
-  /** Asks the window one thing; rejects in plain words when none is open, it leaves, or it could not. */
-  async ask<K extends Kind>(ask: Extract<OwnWindowAsk, { kind: K }>): Promise<AnswerOf<K>> {
+  /**
+   * Asks the window one thing; rejects in plain words when none is open, it leaves, or it could not.
+   * With `within`, an ask the window has not answered by then is forgotten here and rejects with that
+   * error, so a late answer finds nothing waiting.
+   */
+  async ask<K extends Kind>(
+    ask: Extract<OwnWindowAsk, { kind: K }>,
+    within?: { ms: number; error: Error },
+  ): Promise<AnswerOf<K>> {
     if (!this.window) throw new Error(OWN_WINDOW_WORDS.noWindow);
     const id = randomUUID();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
       this.waiting.set(id, { kind: ask.kind, resolve, reject });
+      if (within)
+        timer = setTimeout(() => {
+          this.waiting.delete(id);
+          reject(within.error);
+        }, within.ms);
     });
     this.send({ id, ask });
-    const answer = await answered;
+    const answer = await answered.finally(() => clearTimeout(timer));
     if (answer.kind === "failed") throw new Error(answer.message);
     return answer as AnswerOf<K>;
   }
