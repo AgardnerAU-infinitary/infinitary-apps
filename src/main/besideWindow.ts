@@ -38,7 +38,7 @@ import {
   startsOverOnStop,
 } from "./besideRun";
 import type { CommandStarter } from "./commandStarter";
-import { pauseCopyOnSelect, releaseCopyOnSelect } from "./copyOnSelect";
+import { copyOnSelectOwners, pauseCopyOnSelect, releaseCopyOnSelect } from "./copyOnSelect";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
@@ -745,25 +745,27 @@ export class BesideWindow {
     if (only !== null) this.options.beside.stopCommand?.(only);
   }
 
-  close(): void {
+  /** Resolves once nothing here can copy and the first mate has been told this is an exit, not a dropped connection. */
+  async close(): Promise<void> {
     this.closed = true;
     // A window closed before its first welcome lets what waited go; its closed link refuses it.
     this.letHeldGo();
     this.stopReading();
     this.stopOwnerLater();
     this.notices.stop();
+    // An exit is confirmed only once nothing here can copy, since the first mate then answers Off without asking.
+    await pauseCopyOnSelect(true, "quit").catch(() => {});
     // Said before the link closes, so the first mate tells this exit from a dropped connection.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const waited = new Promise<void>((done) => {
       timer = setTimeout(done, 500);
     });
-    void Promise.race([
+    await Promise.race([
       this.window.dispatch("inf:own-window:leaving", []).catch(() => {}),
       waited,
-    ]).finally(() => {
-      clearTimeout(timer);
-      this.window.close();
-    });
+    ]);
+    clearTimeout(timer);
+    this.window.close();
   }
 
   /** One push from the first mate. */
@@ -1162,10 +1164,10 @@ export class BesideWindow {
     const ask = <C extends CoreInvokeChannel>(channel: C) => this.window.dispatch(channel, []);
     const first = !this.welcomed;
     this.welcomed = true;
+    // The stops held before this connection: a first mate that lost contact never gave them back.
+    const stale = copyOnSelectOwners("command:");
     try {
       await ask("inf:own-window:here");
-      // A first mate that lost contact never gave back its stops: this welcome ends them.
-      releaseCopyOnSelect("command:");
       if (this.inFront) this.sayFront(true);
       if (this.someoneHere !== null) this.sayHere(this.someoneHere);
       const [look, keys, presence, dictation] = await Promise.all([
@@ -1178,6 +1180,9 @@ export class BesideWindow {
       // Keys the first mate could not read are never installed over the copy here.
       this.look.follow(theirs, keys.unreadable ? undefined : keys.saved);
       // A choice made while this first mate could not keep it goes to it now.
+      // Given back only now that the first mate's current look is applied, so none brings back a stale On,
+      // and never a stop this connection's first mate issued since.
+      releaseCopyOnSelect(stale);
       const waiting = this.look.handOver();
       if (waiting !== null) {
         // The first mate changes only this field of its own look; the window settles the choice

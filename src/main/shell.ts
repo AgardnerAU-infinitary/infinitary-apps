@@ -788,7 +788,7 @@ export class Shell {
     this.mode = null;
     this.attendance?.stop();
     if (mode?.kind === "view") mode.view.dispose();
-    if (mode?.kind === "beside") mode.beside.close();
+    if (mode?.kind === "beside") await mode.beside.close();
     if (mode?.kind === "home") {
       mode.detach();
       mode.window?.close();

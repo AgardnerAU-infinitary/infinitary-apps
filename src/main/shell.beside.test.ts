@@ -241,6 +241,54 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
+  // Intent (INA-41 round 19, the captain's Off choice): a quitting window stops its copies before it tells the first mate it left, and quit waits for both.
+  it("stops its own copies, then tells the first mate it left, before a quit goes on", async () => {
+    const order: string[] = [];
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        order.push(`pause:${value}:${owner}`);
+      });
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      command.run.dispatch.mockImplementation(async (channel: string) => {
+        order.push(channel);
+        return {};
+      });
+      await at.shell.dispose();
+      expect(order).toEqual(["pause:true:quit", "inf:own-window:leaving"]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // Intent (INA-41 round 19): a welcome gives back only the stops held before it, and only once the first mate's current look is applied.
+  it("gives back the stops of a lost connection after the welcome's look, never a newer one", async () => {
+    const owners = vi.spyOn(copyOnSelect, "copyOnSelectOwners").mockReturnValue(["command:old"]);
+    const release = vi.spyOn(copyOnSelect, "releaseCopyOnSelect").mockImplementation(() => {});
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      await expect.poll(() => release.mock.calls.length).toBe(1);
+      expect(release).toHaveBeenCalledWith(["command:old"]);
+      const looked = command.run.dispatch.mock.calls.findIndex(
+        ([channel]) => channel === "inf:shell:preferences",
+      );
+      expect(looked).toBeGreaterThanOrEqual(0);
+      expect(release.mock.invocationCallOrder[0]).toBeGreaterThan(
+        command.run.dispatch.mock.invocationCallOrder[looked] ?? Number.POSITIVE_INFINITY,
+      );
+    } finally {
+      owners.mockRestore();
+      release.mockRestore();
+    }
+  });
+
   // INF-3645's review: the window's dictation switch followed only its own reads and sets.
   it("follows the first mate's dictation switch, wherever it is turned", async () => {
     const command = commandRun();
