@@ -919,10 +919,10 @@ export class ViewBackend {
     const turningOff =
       asked?.copyOnSelect === false && this.look.get().appearance.copyOnSelect === true;
     try {
-      if (turningOff) await pauseCopyOnSelect(true);
+      if (turningOff) await pauseCopyOnSelect(true, "paired");
       return answerOwnLook(this.look, channel, rawArgs);
     } catch (error) {
-      if (turningOff) void pauseCopyOnSelect(false);
+      if (turningOff) void pauseCopyOnSelect(false, "paired");
       throw error;
     }
   }

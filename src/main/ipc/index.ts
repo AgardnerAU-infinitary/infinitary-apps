@@ -259,8 +259,8 @@ export function registerIpc(options: IpcOptions): void {
     offerWindowKey(event.sender, press, frame);
     return { ok: true as const };
   });
-  handleInvoke("inf:copy-on-select:pause", rendererSource, async (_event, paused) => {
-    await pauseCopyOnSelect(paused);
+  handleInvoke("inf:copy-on-select:pause", rendererSource, async (event, paused) => {
+    await pauseCopyOnSelect(paused, `settings:${event.sender.id}`);
     return { ok: true as const };
   });
   handleInvoke("inf:copy-on-select:input", rendererSource, (event) => copyInputOf(event.sender));

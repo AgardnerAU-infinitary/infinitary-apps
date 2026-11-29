@@ -823,7 +823,7 @@ export class BesideWindow {
         answer = { kind: "start-at-login", enabled: login.get() };
       } else if (ask.kind === "copy-on-select") {
         // The first mate saves the switch only once this program's windows have settled their copies.
-        await pauseCopyOnSelect(ask.step === "stop");
+        await pauseCopyOnSelect(ask.step === "stop", "command");
         answer = { kind: "copy-on-select" };
       } else if (ask.kind === "update")
         answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from) };

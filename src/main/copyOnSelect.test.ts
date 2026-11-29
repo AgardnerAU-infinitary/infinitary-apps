@@ -648,6 +648,22 @@ describe("followCopyOnSelect", () => {
     expect(debug.isAttached()).toBe(true);
   });
 
+  it("keeps copying stopped for a turn-off still waiting when another turn-off is refused and gives its pause back", async () => {
+    const { debug } = setup(true);
+    await vi.advanceTimersByTimeAsync(50);
+    await Promise.all([
+      pauseCopyOnSelect(true, "settings"),
+      pauseCopyOnSelect(true, "command"),
+      vi.advanceTimersByTimeAsync(400),
+    ]);
+    await pauseCopyOnSelect(false, "settings");
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "the command's turn-off still holds copying stopped").toBe(false);
+    await pauseCopyOnSelect(false, "command");
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "the last pause given back restores the saved On").toBe(true);
+  });
+
   it("tells a link every press with its click count and spot, and every key, in order", () => {
     const { contents } = setup(false);
     expect(copyInputOf(contents as never)).toEqual({ events: [] });
