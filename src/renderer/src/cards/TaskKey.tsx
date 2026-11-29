@@ -79,7 +79,7 @@ export function TaskKeyLink({
         openKeyUnlessDoubled(
           link,
           clicksOf(event),
-          () => link.isConnected,
+          () => link.isConnected && document.hasFocus() && link.textContent === children,
           () => {
             void openTaskFromKey(task).catch(() => {});
           },
@@ -120,7 +120,7 @@ export function CardTaskKey({
         openKeyUnlessDoubled(
           link,
           clicksOf(event),
-          () => link.isConnected,
+          () => link.isConnected && document.hasFocus() && link.textContent === task.key,
           () => useShellStore.getState().openRecord(task.id, { cardId }),
         );
       }}

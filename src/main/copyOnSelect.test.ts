@@ -836,6 +836,23 @@ describe("the document's own script", () => {
     expect(p.state.suppressed).toBe(true);
   });
 
+  it("refuses a selection of a press in a text field the page made unselectable", () => {
+    const p = page(clock);
+    const Field = p.context.HTMLInputElement as new () => Record<string, unknown>;
+    p.context.Element = Field;
+    p.context.getComputedStyle = () => ({ userSelect: "none" });
+    const field = Object.assign(new Field(), {
+      parentElement: null,
+      value: "typed words",
+      type: "password",
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 20 }),
+    });
+    (p.context.document as { elementFromPoint: () => unknown }).elementFromPoint = () => field;
+    p.press();
+    p.hear("mouseup", { button: 0, clientX: 50, clientY: 5 });
+    expect(p.state.suppressed).toBe(true);
+  });
+
   // Intent: INA-32 off behaves as before; a script the window's channel lost takes itself out and leaves nothing.
   it("takes itself out a lease after going inert", () => {
     const p = page(clock);
