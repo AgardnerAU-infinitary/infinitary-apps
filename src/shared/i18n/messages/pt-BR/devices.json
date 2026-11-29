@@ -200,6 +200,7 @@
   "devicesUpdateResuming": "{device} está retomando o trabalho que a atualização pausou.",
   "devicesUpdateSaving": "Salvando o trabalho em {device}.",
   "devicesUpdateWaitingFor": "Esperando {tasks} terminar o que está rodando.",
+  "devicesWindowSilent": "A janela do Infinitary neste computador não avisou que parou de copiar, então Copiar ao selecionar continua ativado. Tente de novo.",
   "devicesWorkCopyGone": "{device} não tinha mais a cópia do Infinitary da qual o trabalho dele começava, então agora o trabalho começa pelo Infinitary instalado lá.",
   "devicesWorkSavedByNewer": "Uma versão mais nova do Infinitary salvou este trabalho, então esta versão o deixa como está. Instale aqui essa versão mais nova do Infinitary para continuar."
 }

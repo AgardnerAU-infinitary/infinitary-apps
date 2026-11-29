@@ -1140,6 +1140,7 @@
 "devicesUpdateResuming" = "%1$@ はアップデートで一時停止した作業を再開しています。";
 "devicesUpdateSaving" = "%1$@ で作業を保存しています。";
 "devicesUpdateWaitingFor" = "%1$@ が実行中の処理を終えるのを待っています。";
+"devicesWindowSilent" = "このコンピューターのInfinitaryのウィンドウがコピーの停止を知らせなかったため、選択時にコピーはオンのままです。もう一度お試しください。";
 "devicesWorkCopyGone" = "%1$@ には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。";
 "devicesWorkSavedByNewer" = "この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。";
 "dialogAdd" = "追加";

@@ -917,6 +917,15 @@ describe("a first mate started by a command, controlled from another computer", 
         await expect(off()).rejects.toThrow("The window could not stop copying.");
         expect(await on(), "a window that could not settle keeps it On").toBe(true);
         await expect.poll(() => asked.at(-1)).toBe("resume");
+
+        await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+        failing = false;
+        answer = undefined;
+        await expect(
+          off(),
+          "a window that stays silent has not shown copying stopped",
+        ).rejects.toThrow("did not say its copying had stopped");
+        expect(await on()).toBe(true);
       } finally {
         detach();
         for (const listener of gone) listener();

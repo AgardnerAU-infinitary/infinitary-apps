@@ -1374,10 +1374,15 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
-            copying: {
-              stop: () => pauseCopyOnSelect(true),
-              resume: () => void pauseCopyOnSelect(false),
-            },
+            // A command's first mate has no window to settle; the core asks the one beside it.
+            ...(windowless
+              ? {}
+              : {
+                  copying: {
+                    stop: () => pauseCopyOnSelect(true),
+                    resume: () => void pauseCopyOnSelect(false),
+                  },
+                }),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
           });
           // A development run may hold its started core back from the startup that disposes it

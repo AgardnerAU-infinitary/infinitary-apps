@@ -1140,6 +1140,7 @@
 "devicesUpdateResuming" = "يستأنف %1$@ العمل الذي أوقفه التحديث مؤقتًا.";
 "devicesUpdateSaving" = "جارٍ حفظ العمل على %1$@.";
 "devicesUpdateWaitingFor" = "في انتظار أن تُنهي %1$@ ما يعمل الآن.";
+"devicesWindowSilent" = "لم تُبلغ نافذة Infinitary على هذا الكمبيوتر بأن النسخ توقف، لذا يبقى «النسخ عند التحديد» قيد التشغيل. حاول مرة أخرى.";
 "devicesWorkCopyGone" = "لم تعد نسخة Infinitary التي كان عمل %1$@ يبدأ منها موجودة، لذا يبدأ عمله الآن من Infinitary المثبّت هناك.";
 "devicesWorkSavedByNewer" = "حفظ إصدار أحدث من Infinitary هذا العمل، لذا يتركه هذا الإصدار كما هو. ثبّت هنا ذلك الإصدار الأحدث من Infinitary للمتابعة.";
 "dialogAdd" = "إضافة";
