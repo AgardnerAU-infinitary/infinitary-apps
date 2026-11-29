@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { askedUnderCardLine } from "../../src/core/orchestrator/threadWords";
@@ -7,6 +7,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { cardFileSavedWords } from "../../src/renderer/src/cards/cardFileWords";
 import { CARD_REPLY_MAX_CHARS, type Card } from "../../src/shared/cards";
 import {
   COMPOSER_NOTICE_WORDS,
@@ -620,16 +621,16 @@ test("an image rides a thread reply on a transport that supports it", async () =
   const box = await shown.boundingBox();
   if (!box) throw new Error("The viewer drew no picture");
   const downloads = await launched.app.evaluate(({ app }) => app.getPath("downloads"));
-  const kept = () => new Set(readdirSync(downloads));
-  const known = kept();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: "right" });
   await page
     .getByRole("menu", { name: m.uiPictureViewerMenu() })
     .getByRole("menuitem", { name: m.uiPictureViewerSaveToDownloads() })
     .click();
-  const added = () => [...kept()].filter((name) => !known.has(name));
-  await expect.poll(() => added().length, { timeout: 15_000 }).toBe(1);
-  const saved = added();
+  // The viewer says so once the final file is in place; the writer's staging file is not it.
+  const savedAs = `${FM_THREAD_CARD_TITLE}.png`;
+  await expect(open.locator("[data-picture-hint]")).toHaveText(cardFileSavedWords(savedAs), {
+    timeout: 15_000,
+  });
   // Save re-encodes a picture the viewer was handed as data, so its bytes differ from the sent ones;
   // the picture is the same when the app's own decoder reads the same size and pixels.
   const decoded = (base64: string) =>
@@ -640,18 +641,9 @@ test("an image rides a thread reply on a transport that supports it", async () =
   const sent = await decoded(THREAD_IMAGE_PNG);
   expect(sent.size.width).toBeGreaterThan(0);
   expect(sent.pixels).not.toBe("");
-  // Whole once it ends in a PNG's closing chunk: a save lands in steps.
-  const IEND = "0000000049454e44ae426082";
-  await expect
-    .poll(
-      async () => {
-        const file = readFileSync(join(downloads, saved[0] ?? ""));
-        if (file.subarray(-12).toString("hex") !== IEND) return undefined;
-        return decoded(file.toString("base64"));
-      },
-      { timeout: 15_000 },
-    )
-    .toEqual(sent);
+  const file = readFileSync(join(downloads, savedAs));
+  expect(file.subarray(-12).toString("hex")).toBe("0000000049454e44ae426082");
+  expect(await decoded(file.toString("base64"))).toEqual(sent);
   await page.keyboard.press("Escape");
   await expect(open).toHaveCount(0);
   await expect(copy).toBeFocused();
