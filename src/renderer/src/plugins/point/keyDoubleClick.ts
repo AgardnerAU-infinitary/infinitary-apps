@@ -30,9 +30,9 @@ export function viewToken(): string {
   return `${state.view}|${shownEntry(state)?.id ?? ""}`;
 }
 
-const waiting = new Map<object, { cancel: () => void; first: boolean }>();
-/** The links whose native click sequence has begun a double-click: a third click of it continues that sequence and opens nothing. */
-const doubled = new WeakSet<object>();
+const waiting = new Map<object, { cancel: () => void }>();
+/** The newest counted click: the next one continues its native sequence only when it is on the same link with the next count. `swallowed`: it took a first click back, or continued one that did, and opens nothing. */
+let last: { link: object; clicks: number; swallowed: boolean } | null = null;
 
 /**
  * Opens the task a key in the window names. With Copy on select on, a click
@@ -55,16 +55,23 @@ export function openKeyUnlessDoubled(
     if (still()) open();
     return;
   }
-  if (clicks === 1) doubled.delete(link);
-  else if (doubled.has(link)) return;
+  const prev = last;
+  const mine = { link, clicks, swallowed: false };
+  last = mine;
+  const continues = prev !== null && prev.link === link && prev.clicks === clicks - 1;
+  // A third click of a sequence whose second click took the first back keeps that sequence's highlight and opens nothing.
+  if (prev !== null && continues && prev.swallowed) {
+    mine.swallowed = true;
+    return;
+  }
   const pending = waiting.get(link);
   if (pending !== undefined) {
-    // Only a count of 2 that follows this link's own first click (count 1) takes it back; a count the browser
-    // carried over from another link, or a click counted afresh, leaves the wait to open.
-    if (!(pending.first && clicks === 2)) return;
-    pending.cancel();
-    waiting.delete(link);
-    doubled.add(link);
+    // Only a count of 2 right after this link's own count of 1 takes it back; a count carried over from another link, or a click counted afresh, leaves the wait to open.
+    if (continues && clicks === 2) {
+      pending.cancel();
+      waiting.delete(link);
+      mine.swallowed = true;
+    }
     return;
   }
   const view = viewToken();
@@ -72,7 +79,6 @@ export function openKeyUnlessDoubled(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let cancelled = false;
   const entry = {
-    first: clicks === 1,
     cancel: () => {
       cancelled = true;
       clearTimeout(timer);

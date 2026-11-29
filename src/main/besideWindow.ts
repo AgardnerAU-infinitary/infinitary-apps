@@ -319,6 +319,8 @@ export class BesideWindow {
     this.notices = new ViewNotices(options.notifications, (channel, args) =>
       this.window.dispatch(channel, args),
     );
+    // Until the first welcome applies the first mate's current look this window holds a look the first mate has not confirmed, so it copies nothing.
+    void pauseCopyOnSelect(true, "link").catch(() => {});
     this.window = new LocalWindow({
       door: beside.door,
       ...(options.keyReminders ? { keyReminders: options.keyReminders } : {}),
