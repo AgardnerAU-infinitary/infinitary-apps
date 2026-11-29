@@ -918,14 +918,16 @@ export class ViewBackend {
       channel === "inf:settings:appearance:set"
         ? (rawArgs[0] as { copyOnSelect?: unknown } | undefined)
         : undefined;
-    if (asked?.copyOnSelect !== false) return answerOwnLook(this.look, channel, rawArgs);
+    if (typeof asked?.copyOnSelect !== "boolean") return answerOwnLook(this.look, channel, rawArgs);
     const before = this.turnOffs;
     let done: () => void = () => {};
     this.turnOffs = new Promise<void>((end) => {
       done = end;
     });
     await before;
-    const turningOff = this.look.get().appearance.copyOnSelect === true;
+    // An On waits in the same line, so a later choice is never overtaken by an earlier turn-off still saving.
+    const turningOff =
+      asked.copyOnSelect === false && this.look.get().appearance.copyOnSelect === true;
     try {
       if (turningOff) await pauseCopyOnSelect(true, "paired");
       return await answerOwnLook(this.look, channel, rawArgs);
