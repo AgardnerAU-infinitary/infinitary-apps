@@ -94401,6 +94401,27 @@
         ]
       }
     },
+    "inf:own-window:leaving": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:own-window:focused": {
       "effect": "change",
       "reach": "home",
@@ -125150,11 +125171,17 @@
                       "stop",
                       "resume"
                     ]
+                  },
+                  "transaction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
                   }
                 },
                 "required": [
                   "kind",
-                  "step"
+                  "step",
+                  "transaction"
                 ]
               },
               {

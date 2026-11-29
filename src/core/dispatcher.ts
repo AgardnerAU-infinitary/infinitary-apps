@@ -158,6 +158,7 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // This computer's window, named by its own connection: it says it is
   // open, and holds the crew's saved work while it installs an update.
   "inf:own-window:here",
+  "inf:own-window:leaving",
   "inf:update:hold",
   // A window in a program of its own, named by its connection, says whether it is in front
   // and whether someone is at its computer.
@@ -166,6 +167,9 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
 ]);
 
 /** A request that names the window asking it, asked by something that is not a window. */
+const refusedFor = (words: string) => (): never => {
+  throw new Error(words);
+};
 const OWN_WINDOW_ONLY = "Only this computer's own window asks this of its first mate.";
 
 /** Whether a window is in front or someone is at its computer, said by something that is not a window. */
@@ -825,18 +829,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         ? services.runbooks.personalFolder()
         : services.runbooks.view(request.id, host.temporaryDir?.() ?? tmpdir()),
     // Both name the window that asks, which only its own connection does (`answerViewer`).
-    "inf:own-window:here": () => {
-      throw new Error(OWN_WINDOW_ONLY);
-    },
-    "inf:update:hold": () => {
-      throw new Error(OWN_WINDOW_ONLY);
-    },
-    "inf:window:front": () => {
-      throw new Error(WINDOW_ONLY);
-    },
-    "inf:window:someone-here": () => {
-      throw new Error(WINDOW_ONLY);
-    },
+    "inf:own-window:here": refusedFor(OWN_WINDOW_ONLY),
+    "inf:own-window:leaving": refusedFor(OWN_WINDOW_ONLY),
+    "inf:update:hold": refusedFor(OWN_WINDOW_ONLY),
+    "inf:window:front": refusedFor(WINDOW_ONLY),
+    "inf:window:someone-here": refusedFor(WINDOW_ONLY),
 
     "inf:update:check": () => services.updateChecker.checkNow(),
     "inf:update:channel": (channel) => {
@@ -1670,6 +1667,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (channel === "inf:browser:unwatch") {
       const [taskId] = parseInvokeRequest("inf:browser:unwatch", rawArgs);
       browserViews.unwatch(viewer, taskId);
+      return { ok: true };
+    }
+    if (channel === "inf:own-window:leaving") {
+      parseInvokeRequest("inf:own-window:leaving", rawArgs);
+      ownWindow?.leaving(viewer);
       return { ok: true };
     }
     if (channel === "inf:own-window:here") {

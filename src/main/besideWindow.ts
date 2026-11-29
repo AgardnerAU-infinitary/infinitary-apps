@@ -38,7 +38,7 @@ import {
   startsOverOnStop,
 } from "./besideRun";
 import type { CommandStarter } from "./commandStarter";
-import { pauseCopyOnSelect } from "./copyOnSelect";
+import { pauseCopyOnSelect, releaseCopyOnSelect } from "./copyOnSelect";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
@@ -173,6 +173,8 @@ export class BesideWindow {
   /** The followed look and keys, which the window's size steps and installed keys read. */
   readonly preferences: PreferenceSource;
   private readonly window: LocalWindow;
+  /** Turn-offs whose stop was given back, so a stop that arrives late pauses nothing. */
+  private readonly resumed = new Set<string>();
   private readonly look: ViewLook;
   private readonly notices: ViewNotices;
   /** An update a paired view started through the first mate, installed here (`ownUpdate`). */
@@ -750,7 +752,18 @@ export class BesideWindow {
     this.stopReading();
     this.stopOwnerLater();
     this.notices.stop();
-    this.window.close();
+    // Said before the link closes, so the first mate tells this exit from a dropped connection.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const waited = new Promise<void>((done) => {
+      timer = setTimeout(done, 500);
+    });
+    void Promise.race([
+      this.window.dispatch("inf:own-window:leaving", []).catch(() => {}),
+      waited,
+    ]).finally(() => {
+      clearTimeout(timer);
+      this.window.close();
+    });
   }
 
   /** One push from the first mate. */
@@ -823,7 +836,16 @@ export class BesideWindow {
         answer = { kind: "start-at-login", enabled: login.get() };
       } else if (ask.kind === "copy-on-select") {
         // The first mate saves the switch only once this program's windows have settled their copies.
-        await pauseCopyOnSelect(ask.step === "stop", "command");
+        const owner = `command:${ask.transaction}`;
+        if (ask.step === "stop") {
+          // A stop that arrives after its own resume was cancelled and pauses nothing.
+          if (!this.resumed.has(ask.transaction)) await pauseCopyOnSelect(true, owner);
+        } else {
+          this.resumed.add(ask.transaction);
+          if (this.resumed.size > 64)
+            this.resumed.delete(this.resumed.values().next().value as string);
+          await pauseCopyOnSelect(false, owner);
+        }
         answer = { kind: "copy-on-select" };
       } else if (ask.kind === "update")
         answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from) };
@@ -1142,6 +1164,8 @@ export class BesideWindow {
     this.welcomed = true;
     try {
       await ask("inf:own-window:here");
+      // A first mate that lost contact never gave back its stops: this welcome ends them.
+      releaseCopyOnSelect("command:");
       if (this.inFront) this.sayFront(true);
       if (this.someoneHere !== null) this.sayHere(this.someoneHere);
       const [look, keys, presence, dictation] = await Promise.all([

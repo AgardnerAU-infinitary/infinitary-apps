@@ -1085,6 +1085,7 @@ const followers = new Map<
   {
     pause: (owner: string) => Promise<void>;
     resume: (owner: string) => void;
+    owners: () => string[];
     input: (link: { key: string; at?: { x: number; y: number } } | null) => Promise<InputFacts>;
   }
 >();
@@ -1097,6 +1098,12 @@ const followers = new Map<
 export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Promise<void> {
   if (paused) await Promise.all([...followers.values()].map((follower) => follower.pause(owner)));
   else for (const follower of followers.values()) follower.resume(owner);
+}
+
+/** Gives back every pause whose owner starts with `prefix`: the stops of a first mate whose connection was lost. */
+export function releaseCopyOnSelect(prefix: string): void {
+  for (const follower of followers.values())
+    for (const owner of follower.owners()) if (owner.startsWith(prefix)) follower.resume(owner);
 }
 
 export async function copyInputOf(
@@ -1157,6 +1164,7 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
         void reader.start();
       }
     },
+    owners: () => [...pausedBy],
     input: async (link) => ({
       events,
       doubleClickMs: await systemDoubleClickMs(),
