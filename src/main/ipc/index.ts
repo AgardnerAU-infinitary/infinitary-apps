@@ -34,6 +34,7 @@ import {
   type WebContents,
 } from "electron";
 import type { CardOverlayHost } from "../cardOverlayWindow";
+import { copyInputOf, pauseCopyOnSelect } from "../copyOnSelect";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import { offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
@@ -253,6 +254,11 @@ export function registerIpc(options: IpcOptions): void {
     offerWindowKey(event.sender, press, frame);
     return { ok: true as const };
   });
+  handleInvoke("inf:copy-on-select:pause", rendererSource, async (_event, paused) => {
+    await pauseCopyOnSelect(paused);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:copy-on-select:input", rendererSource, (event) => copyInputOf(event.sender));
   handleInvoke("inf:keyboard:record", rendererSource, (event, recording) => {
     recordWindowKeys(event.sender, recording);
     return { ok: true as const };

@@ -508,6 +508,7 @@ export function RecordCard({
                     frame: frame ?? null,
                     links,
                     admitted: () => true,
+                    focused: () => !!frame && document.activeElement === frame,
                   });
                 // Opening a task takes the stage: only the captain's own click or Enter.
                 if (gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);

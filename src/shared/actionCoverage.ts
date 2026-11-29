@@ -628,6 +628,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:keyboard:record": ["window", "Keyboard settings recording the person's own presses"],
   "inf:window:control": ["window", "The window's own minimize, maximize and close buttons"],
+  "inf:copy-on-select:pause": [
+    "window",
+    "Copy on select turned off in Settings: this computer's windows stop copying before Off is shown",
+  ],
   "inf:overlay:settings:set": [
     "window",
     "This computer's system-wide key for the card overlay, held by this computer's keyboard and set where the person presses it",

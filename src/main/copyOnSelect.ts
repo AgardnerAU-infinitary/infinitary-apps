@@ -69,7 +69,7 @@ export function mayBeSelection(press: Press, release: { x: number; y: number }):
 const SETUP = `
   globalThis.__copyOnSelect?.dispose();
   const state = (globalThis.__copyOnSelect = (() => {
-    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), lease: Date.now() + ${LEASE_MS}, suppressed: false, presses: [], starts: [], widenTo: null, changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, fromOff: null, toOff: null, downValue: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
+    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), lease: Date.now() + ${LEASE_MS}, suppressed: false, presses: [], starts: [], widenTo: null, changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, fromOff: null, toOff: null, toEdge: null, downValue: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
     const snap = () => {
       const field = document.activeElement;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
@@ -233,11 +233,12 @@ const SETUP = `
         if (s.downEl !== field || a === null || b === null || a === b) return false;
         // The offsets the pointer's own press and release fall on in the field's text as it stood at the press.
         const from = s.fromOff;
-        const to = s.toOff;
+        const to = s.toOff ?? s.toEdge;
         if (field.value !== s.downValue || from === null || to === null) return false;
         const low = dragged || s.clicks <= 1 ? Math.min(from, to) : from;
         const high = dragged || s.clicks <= 1 ? Math.max(from, to) : from;
-        if (s.clicks <= 1) return a === low && b === high;
+        // A drag that ran on past the field's edge: the browser extends the field's selection to the nearest caret or to the text's end on that side.
+        if (s.clicks <= 1) return (a === low && b === high) || (s.toEdge !== null && a === Math.min(from, s.toEdge) && b === Math.max(from, s.toEdge));
         const value = field.value;
         if (s.clicks === 2) {
           const found = wordsMatch(value, low, high, a, b);
@@ -334,7 +335,21 @@ const SETUP = `
       s.up = { x: event.clientX, y: event.clientY };
       s.to = document.caretRangeFromPoint(event.clientX, event.clientY);
       const lifted = s.downEl;
-      s.toOff = lifted instanceof HTMLInputElement || lifted instanceof HTMLTextAreaElement ? offsetAt(lifted, event.clientX, event.clientY) : null;
+      s.toOff = null;
+      s.toEdge = null;
+      if (lifted instanceof HTMLInputElement || lifted instanceof HTMLTextAreaElement) {
+        const box = lifted.getBoundingClientRect();
+        const x = event.clientX;
+        const y = event.clientY;
+        const outside = x < box.left || x > box.right || y < box.top || y > box.bottom;
+        const clamp = (v, low, high) => Math.min(Math.max(v, low), Math.max(low, high));
+        s.toOff = offsetAt(lifted, outside ? clamp(x, box.left + 1, box.right - 1) : x, outside ? clamp(y, box.top + 1, box.bottom - 1) : y);
+        if (outside && lifted.type !== "password") {
+          const single = lifted instanceof HTMLInputElement;
+          if (y < box.top || (single && x < box.left)) s.toEdge = 0;
+          else if (y > box.bottom || (single && x > box.right)) s.toEdge = lifted.value.length;
+        }
+      }
       s.atUp = { ...snap(), words: s.words() };
       s.upAt = Date.now();
       clearTimeout(s.timer);
@@ -366,6 +381,7 @@ const SETUP = `
         s.fromOff = inField ? offsetAt(pressed, event.clientX, event.clientY) : null;
         s.downValue = inField && pressed.type !== "password" ? pressed.value : null;
         s.toOff = null;
+        s.toEdge = null;
         s.up = null;
         s.to = null;
         s.atUp = null;
@@ -547,6 +563,11 @@ export class FrameReader {
   private walking = 0;
   /** The frames whose release binding is in place; a frame outside it is tried again by the next walk. */
   private readonly bound = new Set<string>();
+  /** The frames that have resumed from their pause: only these are bound or walked. */
+  private readonly resumed = new Set<string>();
+  /** The frames with a binding attempt running, and the newest attempt of each. */
+  private readonly binding = new Set<string>();
+  private readonly attempts = new Map<string, number>();
   /** The release a read is serving, so opting out can revoke its document before anything else is sent. */
   private taken: Arm | null = null;
 
@@ -586,9 +607,13 @@ export class FrameReader {
    * frame has resumed, because asking for the Runtime domain while it waits
    * can leave its first draw undone.
    */
-  private async hear(generation: number, session?: string): Promise<true> {
+  private async hear(
+    generation: number,
+    session?: string,
+    current: () => boolean = () => true,
+  ): Promise<true> {
     const step = (method: string, params?: object) => {
-      if (generation !== this.generation || !this.attached) throw new Error("closed");
+      if (generation !== this.generation || !this.attached || !current()) throw new Error("closed");
       return this.send(method, params, session);
     };
     await step("Runtime.enable");
@@ -599,10 +624,36 @@ export class FrameReader {
     return true;
   }
 
-  /** Opens the way for a frame's reports within a bound, and notes the frame as heard only when that held. */
-  private async bind(generation: number, session: string): Promise<void> {
-    if (!(await within(this.hear(generation, session), ENROL_MS))) return;
-    if (generation === this.generation && this.sessions.has(session)) this.bound.add(session);
+  /**
+   * Opens the way for a frame's reports within a bound, and notes the frame as heard only when that held.
+   * Only a frame that has resumed is bound, one attempt at a time; an attempt that outlived its bound is
+   * retired (its later steps send nothing) before the next one begins.
+   */
+  private async bind(
+    generation: number,
+    session: string,
+    live: () => boolean = () => true,
+  ): Promise<void> {
+    if (
+      !live() ||
+      this.bound.has(session) ||
+      this.binding.has(session) ||
+      !this.resumed.has(session)
+    )
+      return;
+    this.binding.add(session);
+    const attempt = (this.attempts.get(session) ?? 0) + 1;
+    this.attempts.set(session, attempt);
+    try {
+      const done = await within(
+        this.hear(generation, session, () => this.attempts.get(session) === attempt && live()),
+        ENROL_MS,
+      );
+      if (done && generation === this.generation && this.sessions.has(session))
+        this.bound.add(session);
+    } finally {
+      this.binding.delete(session);
+    }
   }
 
   /** A document's own report that a trusted release landed in it: the only document a read then asks. */
@@ -645,6 +696,9 @@ export class FrameReader {
     if (method === "Target.detachedFromTarget") {
       this.sessions.delete(session);
       this.bound.delete(session);
+      this.resumed.delete(session);
+      this.binding.delete(session);
+      this.attempts.delete(session);
       return;
     }
     if (method !== "Target.attachedToTarget") return;
@@ -662,7 +716,11 @@ export class FrameReader {
     // A frame paused at its start always resumes, within a bound, enrolled or not.
     void within(this.arm(generation, session), ENROL_MS)
       .then(resume)
-      .then(() => this.bind(generation, session))
+      .then(() => {
+        if (generation !== this.generation || !this.sessions.has(session)) return;
+        this.resumed.add(session);
+        return this.bind(generation, session);
+      })
       .catch(() => {});
   }
 
@@ -719,10 +777,8 @@ export class FrameReader {
     const live = () => this.attached && generation === this.generation && mine === this.renewals;
     const expression = renewal();
     const work = Promise.all(
-      [undefined, ...this.sessions].map(async (session) => {
-        if (session !== undefined && !this.bound.has(session) && live()) {
-          await this.bind(generation, session);
-        }
+      [undefined, ...this.resumed].map(async (session) => {
+        if (session !== undefined) await this.bind(generation, session, live);
         await this.everyFrame(session, expression, live);
       }),
     ).catch(() => {});
@@ -740,6 +796,9 @@ export class FrameReader {
     this.waiter += 1;
     this.sessions.clear();
     this.bound.clear();
+    this.resumed.clear();
+    this.binding.clear();
+    this.attempts.clear();
     this.walking = 0;
     this.arms = [];
     this.taken = null;
@@ -783,6 +842,9 @@ export class FrameReader {
     const sessions = [undefined, ...this.sessions];
     this.sessions.clear();
     this.bound.clear();
+    this.resumed.clear();
+    this.binding.clear();
+    this.attempts.clear();
     this.walking = 0;
     this.arms = [];
     return (async () => {
@@ -955,15 +1017,49 @@ export class Gesture {
  * frame focused once the press has landed; the window, the switch and the
  * frame are checked again just before the copy.
  */
+/** The newest pointer press and key this window's main process heard, for a link that must tell a click, a double-click and a key apart. */
+export type InputFacts = { press: { id: number; clicks: number } | null; key: boolean };
+
+/** One window's copy follower, reached by every window's Settings (pause) and by the links in its own page (input). */
+const followers = new Map<
+  number,
+  { pause: () => Promise<void>; resume: () => void; input: () => InputFacts }
+>();
+
+/**
+ * Turning the switch off from Settings: every window stops accepting releases at once and answers once
+ * the copy already on its way has run or been revoked, so Settings shows Off only after nothing can still be copied.
+ * A pause ends with the next saved look, or `resume` when the save was refused.
+ */
+export async function pauseCopyOnSelect(paused: boolean): Promise<void> {
+  if (paused) await Promise.all([...followers.values()].map((follower) => follower.pause()));
+  else for (const follower of followers.values()) follower.resume();
+}
+
+export function copyInputOf(contents: WebContents): InputFacts {
+  return followers.get(contents.id)?.input() ?? { press: null, key: false };
+}
+
 export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSource): void {
   const contents = win.webContents;
   const gesture = new Gesture();
   const reader = new FrameReader(contents);
   // One bit, seeded now and kept by the subscription: a press never reads the whole look.
-  let on = preferences.get().appearance.copyOnSelect === true;
+  let saved = preferences.get().appearance.copyOnSelect === true;
+  let on = saved;
+  /** Set by a turn-off from Settings, until the look it saves arrives; the switch stays off meanwhile whatever else arrives. */
+  let paused = false;
+  let order = 0;
+  let pressed: { id: number; clicks: number; order: number } | null = null;
+  let keyed = 0;
   if (on) void reader.start();
   const stop = preferences.subscribe((value) => {
-    const next = value.appearance.copyOnSelect === true;
+    saved = value.appearance.copyOnSelect === true;
+    if (paused) {
+      if (!saved) paused = false;
+      return;
+    }
+    const next = saved;
     if (next !== on) {
       gesture.end();
       if (next) void reader.start();
@@ -971,17 +1067,44 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
     }
     on = next;
   });
+  const id = contents.id;
+  followers.set(id, {
+    pause: async () => {
+      paused = true;
+      on = false;
+      gesture.end();
+      await reader.stop();
+    },
+    resume: () => {
+      if (!paused) return;
+      paused = false;
+      if (saved && !on) {
+        on = true;
+        void reader.start();
+      }
+    },
+    input: () => ({
+      press: pressed ? { id: pressed.id, clicks: pressed.clicks } : null,
+      key: pressed !== null && keyed > pressed.order,
+    }),
+  });
   win.once("closed", () => {
+    followers.delete(id);
     stop();
     void reader.stop();
   });
   win.on("blur", () => gesture.end());
-  contents.on("before-input-event", () => gesture.end());
+  contents.on("before-input-event", (_event, input) => {
+    if (input.type === "keyDown") keyed = ++order;
+    gesture.end();
+  });
   contents.on("did-frame-navigate", (_event, _url, _code, _text, _isMain, processId, routingId) =>
     gesture.navigate(`${processId}:${routingId}`),
   );
   contents.on("before-mouse-event", (_event, mouse: MouseInputEvent) => {
     if (mouse.type === "mouseDown") {
+      if (mouse.button === "left")
+        pressed = { id: (pressed?.id ?? 0) + 1, clicks: mouse.clickCount ?? 1, order: ++order };
       const left = mouse.button === "left" && on;
       // A channel that dropped without the window asking is taken up again while the switch is on.
       if (left && !reader.ready) void reader.start();

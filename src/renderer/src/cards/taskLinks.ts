@@ -3,7 +3,7 @@ import type { FrameBox, FrameTaskGesture } from "@shared/plugins/bridge";
 import { taskKeysIn } from "@shared/taskKeys";
 import type { TaskBoard, TaskView } from "@shared/tasks";
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { linkNumber, openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
+import { openFrameKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
@@ -241,20 +241,25 @@ export function taskKeyGesture(
   gesture: FrameTaskGesture,
   key: string,
   box: FrameBox | undefined,
-  context: { frame: HTMLIFrameElement | null; links: TaskLinks; admitted: () => boolean },
+  context: {
+    frame: HTMLIFrameElement | null;
+    links: TaskLinks;
+    admitted: () => boolean;
+    /** Whether the frame holds the window's focus now: a gesture from a frame that lost it is not the captain's. */
+    focused: () => boolean;
+  },
 ): void {
-  const { frame, links, admitted } = context;
+  const { frame, links, admitted, focused } = context;
   if (gesture !== "rest") taskPeek.release(frame);
   const task = links.task(key);
   if (!frame || !task || !admitted()) return;
   if (gesture === "open") {
-    // The bridge's message does not say click or Enter; a card's key waits for a double-click either way.
-    // Only a second open of this same key in this same frame cancels the wait; the open then
-    // runs only if the frame, the task and the admission still stand.
-    openKeyUnlessDoubled(`${linkNumber(frame)}:${task.id}`, true, () => {
-      if (!frame.isConnected || links.task(key)?.id !== task.id || !admitted()) return;
-      void openTaskFromKey(task).catch(() => {});
-    });
+    // The bridge's message does not say click or Enter, so the window's main process says which came last
+    // (`openFrameKeyUnlessDoubled`); the open runs only if the view, the frame's focus, the link and the admission still stand.
+    void openFrameKeyUnlessDoubled(
+      () => frame.isConnected && focused() && links.task(key)?.id === task.id && admitted(),
+      () => void openTaskFromKey(task).catch(() => {}),
+    ).catch(() => {});
     return;
   }
   if (gesture !== "rest" || !box) return;

@@ -299,6 +299,8 @@ describe("ipc contract", () => {
       // no window to take them (docs/card-overlay.md, "The message box").
       "inf:composer:lent",
       "inf:composer:take-kept",
+      "inf:copy-on-select:input",
+      "inf:copy-on-select:pause",
       // Following along once this computer's first mate's computer added it, at the first
       // launch (docs/view.md, "Following along").
       "inf:devices:follow-added",

@@ -2,11 +2,18 @@ import type { TaskView } from "@shared/tasks";
 import { useRef } from "react";
 import { useShellStore } from "../app/store";
 import { TaskKey, type TaskKeyLook, TaskKeyWords } from "../design/panel/TaskKey";
-import { linkNumber, openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
+import { openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
 import { useTaskLinks } from "./taskLinks";
+
+/** The click's own count from the browser, or null for a key press (a keyboard click carries none). */
+function clicksOf(event: { type: string; nativeEvent: Event }): number | null {
+  if (event.type !== "click") return null;
+  const detail = (event.nativeEvent as MouseEvent).detail;
+  return detail > 0 ? detail : null;
+}
 
 /**
  * What a key the window draws sits beside when it is rested on: its card on
@@ -68,9 +75,11 @@ export function TaskKeyLink({
       onOpen={(event) => {
         if (!event.nativeEvent.isTrusted) return;
         taskPeek.release(event.currentTarget);
+        const link = event.currentTarget;
         openKeyUnlessDoubled(
-          `${linkNumber(event.currentTarget)}:${task.id}`,
-          event.type === "click",
+          link,
+          clicksOf(event),
+          () => link.isConnected,
           () => {
             void openTaskFromKey(task).catch(() => {});
           },
@@ -107,9 +116,11 @@ export function CardTaskKey({
       onOpen={(event) => {
         if (!event.nativeEvent.isTrusted) return;
         taskPeek.release(event.currentTarget);
+        const link = event.currentTarget;
         openKeyUnlessDoubled(
-          `${linkNumber(event.currentTarget)}:${task.id}`,
-          event.type === "click",
+          link,
+          clicksOf(event),
+          () => link.isConnected,
           () => useShellStore.getState().openRecord(task.id, { cardId }),
         );
       }}
