@@ -1070,8 +1070,16 @@ it("answers a Copy on select turn-off only after this Mac's windows settled thei
       });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(answered, "no answer while a copy can still land").toBe(false);
+    const order: string[] = [];
+    void off.then(() => order.push("off"));
+    const on = view
+      .dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: true }])
+      .then(() => order.push("on"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(order, "a later On waits behind the turn-off still saving").toEqual([]);
     settle();
-    await off;
+    await Promise.all([off, on]);
+    expect(order).toEqual(["off", "on"]);
     expect(calls, "paused for the save, given back when it ends").toEqual([true, false]);
   } finally {
     pause.mockRestore();

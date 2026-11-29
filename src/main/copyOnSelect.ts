@@ -982,6 +982,28 @@ export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Prom
   }
 }
 
+/**
+ * A page that closes, crashes or reloads before handing its save over leaves no page to end its pause, so the pause goes with it.
+ * A save already handed to the core keeps the core's own stop through its end.
+ */
+export function giveBackPauseWithPage(
+  contents: {
+    once(event: "destroyed", listener: () => void): unknown;
+    on(event: string, listener: (...args: never[]) => void): unknown;
+  },
+  owner: string,
+): void {
+  const release = () => releaseCopyOnSelect([owner]);
+  contents.once("destroyed", release);
+  contents.on("render-process-gone", release);
+  contents.on(
+    "did-start-navigation",
+    (details: { isMainFrame?: boolean; isSameDocument?: boolean }) => {
+      if (details.isMainFrame && !details.isSameDocument) release();
+    },
+  );
+}
+
 /** The pauses held now whose owner starts with `prefix`. */
 export function copyOnSelectOwners(prefix: string): string[] {
   const owners = new Set([...held].filter((owner) => owner.startsWith(prefix)));
