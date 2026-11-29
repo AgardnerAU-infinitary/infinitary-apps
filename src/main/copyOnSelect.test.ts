@@ -311,6 +311,8 @@ describe("FrameReader", () => {
       );
     expect(renewals().length).toBeGreaterThan(0);
     debug.detach();
+    // Something else now holds the debugger, so the lost channel cannot be taken up again.
+    debug.attach();
     debug.sent = [];
     await vi.advanceTimersByTimeAsync(10_000);
     expect(renewals(), "a lost channel renews nothing").toEqual([]);
@@ -497,6 +499,40 @@ describe("FrameReader", () => {
     expect(debug.sent, "no step is sent on a channel that is gone").toEqual([]);
     expect(debug.isAttached()).toBe(false);
   });
+
+  // Intent: INA-41 captain choice (recover-when-free): a channel lost while the reader is still enrolling is waited on again, never given up.
+  it("takes the channel up again when it dropped before the first enrolment finished", async () => {
+    const { debug, reader } = fake();
+    debug.holdMethod("Runtime.addBinding");
+    const starting = reader.start();
+    await vi.advanceTimersByTimeAsync(10);
+    debug.detach();
+    debug.reject.add("Runtime.addBinding:");
+    debug.free("Runtime.addBinding");
+    expect(await starting).toBe(false);
+    debug.reject.delete("Runtime.addBinding:");
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(reader.ready, "the lost first channel comes back with no press").toBe(true);
+    await reader.stop();
+  });
+
+  // Intent: INA-41 captain choice (recover-when-free): a channel lost unasked is taken up again before the next press, without taking one another owner holds.
+  it("takes the channel up again by itself once the debugger is free, and never while another owner holds it", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.detach();
+    expect(reader.ready).toBe(false);
+    debug.attach();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(reader.ready, "another owner holds the debugger, so none is taken").toBe(false);
+    debug.on_ = false;
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(reader.ready, "free again: the reader is back with no press").toBe(true);
+    await reader.stop();
+    debug.detach();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(reader.ready, "off: it never comes back").toBe(false);
+  });
 });
 
 // Intent: the approved plan (INA-32): Copy acts in the document that holds the press, the focus and the selection, in the turn that finds them standing, and only for the current release.
@@ -598,7 +634,7 @@ describe("followCopyOnSelect", () => {
     expect(debug.isAttached(), "the last pause given back restores the saved On").toBe(true);
   });
 
-  // Intent (INA-41 round 20): a window that starts under a hold, such as the main window opened after the link dropped, copies nothing until that hold is given back.
+  // Intent: a window that starts under a hold, such as the main window opened after the link dropped, copies nothing until that hold is given back.
   it("starts a window under the holds already in force, and keeps a lifecycle hold through a save of Off", async () => {
     await pauseCopyOnSelect(true, "link");
     const { debug, push } = setup(true);
@@ -615,6 +651,16 @@ describe("followCopyOnSelect", () => {
     releaseCopyOnSelect(["link"]);
     await vi.advanceTimersByTimeAsync(50);
     expect(copyOnSelectOwners("link")).toEqual([]);
+    expect(debug.isAttached(), "with the hold given back the saved On reads again").toBe(true);
+  });
+
+  it("never carries a save's turn-off to a window that opens after it", async () => {
+    await pauseCopyOnSelect(true, "core");
+    const { debug } = setup(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "a turn-off ends with its own save, not with a later window").toBe(
+      true,
+    );
   });
 
   it("tells a task key the window draws this computer's double-click time, and nothing it read from a page", async () => {
