@@ -338,7 +338,11 @@ export class BesideWindow {
         this.away();
       },
       onContact: (inReach) => {
-        if (!inReach) this.away();
+        if (!inReach) {
+          // With the command out of reach this window cannot be told Off, so it copies nothing until a welcome gives it the first mate's current look.
+          void pauseCopyOnSelect(true, "link").catch(() => {});
+          this.away();
+        }
       },
       ...(options.localWindow?.link ? { link: options.localWindow.link } : {}),
     });
@@ -737,10 +741,9 @@ export class BesideWindow {
    * going.
    */
   async leave(only?: OwnedRun | null): Promise<void> {
-    // Settled before the command stops, then given back: the mode that follows keeps its own saved choice, which a pause
-    // that outlives this window would override.
+    // Settled before the command stops. The pause is held until the next mode's look is applied (`SwitchablePreferences.use`),
+    // so the cached On of this window never copies in between and the next mode keeps its own saved choice.
     await this.close("leave");
-    await pauseCopyOnSelect(false, "leave").catch(() => {});
     await this.options.beside.starter
       ?.stop({ forget: true, ...(only === undefined ? {} : { run: only }) })
       .catch((error: unknown) => {
@@ -1184,7 +1187,7 @@ export class BesideWindow {
       ]);
       let look = firstLook;
       // A push that came while the reads were out is newer than the reply: read again, so an older On never revives copying.
-      for (let again = 0; again < 3 && seen !== this.preferencePushes; again += 1) {
+      while (seen !== this.preferencePushes) {
         seen = this.preferencePushes;
         look = await ask("inf:shell:preferences");
       }
@@ -1194,7 +1197,7 @@ export class BesideWindow {
       // A choice made while this first mate could not keep it goes to it now.
       // Given back only now that the first mate's current look is applied, so none brings back a stale On,
       // and never a stop this connection's first mate issued since.
-      releaseCopyOnSelect(stale);
+      releaseCopyOnSelect([...stale, "link"]);
       const waiting = this.look.handOver();
       if (waiting !== null) {
         // The first mate changes only this field of its own look; the window settles the choice
