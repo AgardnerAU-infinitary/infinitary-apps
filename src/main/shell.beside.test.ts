@@ -189,7 +189,7 @@ describe("the window beside a command's first mate", () => {
       await at.start();
       command.run.core.events.emit("inf:own-window:ask", {
         id: "stop-1",
-        ask: { kind: "copy-on-select", step: "stop" },
+        ask: { kind: "copy-on-select", step: "stop", transaction: "t1" },
       });
       await expect.poll(() => paused).toEqual([true]);
       expect(command.there.answers, "not answered while a copy is still on its way").toEqual([]);
@@ -199,9 +199,43 @@ describe("the window beside a command's first mate", () => {
         .toEqual([["stop-1", { kind: "copy-on-select" }]]);
       command.run.core.events.emit("inf:own-window:ask", {
         id: "resume-1",
-        ask: { kind: "copy-on-select", step: "resume" },
+        ask: { kind: "copy-on-select", step: "resume", transaction: "t1" },
       });
       await expect.poll(() => paused).toEqual([true, false]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // Intent: the captain chose "Report Off only after automatic copying has stopped": each turn-off owns its own
+  // stop, and a stop that arrives after its own resume pauses nothing.
+  it("pauses and resumes each turn-off under its own owner, and ignores a stop that comes after its resume", async () => {
+    const calls: [boolean, string | undefined][] = [];
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        calls.push([value, owner]);
+      });
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      const ask = (id: string, step: "stop" | "resume", transaction: string) =>
+        command.run.core.events.emit("inf:own-window:ask", {
+          id,
+          ask: { kind: "copy-on-select", step, transaction },
+        });
+      ask("a", "stop", "t1");
+      ask("b", "resume", "t1");
+      ask("c", "stop", "t1");
+      ask("d", "stop", "t2");
+      await expect.poll(() => command.there.answers.length).toBe(4);
+      expect(calls).toEqual([
+        [true, "command:t1"],
+        [false, "command:t1"],
+        [true, "command:t2"],
+      ]);
     } finally {
       spy.mockRestore();
     }

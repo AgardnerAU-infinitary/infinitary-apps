@@ -50,13 +50,13 @@ describe("this computer's window, as a first mate a command started asks it", ()
       const { own, sent } = firstMate();
       own.here(connection().viewer);
       const asked = own.ask(
-        { kind: "copy-on-select", step: "stop" },
+        { kind: "copy-on-select", step: "stop", transaction: "t1" },
         { ms: 3000, error: new Error("silent") },
       );
       const refused = expect(asked).rejects.toThrow("silent");
       await vi.advanceTimersByTimeAsync(3000);
       await refused;
-      const late = own.ask({ kind: "copy-on-select", step: "resume" });
+      const late = own.ask({ kind: "copy-on-select", step: "resume", transaction: "t1" });
       own.answer(sent[0]?.id ?? "", { kind: "copy-on-select" });
       own.answer(sent[1]?.id ?? "", { kind: "copy-on-select" });
       await expect(late, "only the second ask was still waiting").resolves.toEqual({

@@ -53,6 +53,18 @@ export const ownWindowChannels = {
     request: z.tuple([ownWindowAskedSchema.shape.id, ownWindowAnswerSchema]),
     response: okSchema,
   },
+  /**
+   * The window is quitting on purpose. A connection that drops without this
+   * is lost contact: the window may still copy, so a turn-off of Copy on
+   * select is refused until it is back (docs/copy-on-select.md).
+   */
+  "inf:own-window:leaving": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   /** The window came to the front: a stale reading of the plan's allowance is read again. */
   "inf:own-window:focused": {
     effect: "change",

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { customHomeDefinition } from "@shared/customApiFile";
 import * as m from "@shared/i18n/messages.generated";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
@@ -95,24 +96,34 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     : undefined;
   // A first mate a command started has no window of its own to settle: the one beside it does, and
   // with none open nothing copies. A window that never answers refuses the turn-off.
+  // The turn-offs that asked the window to stop, newest last: a refused save gives back its own stop's pause.
+  const transactions: string[] = [];
   const copying: CopyingGate | undefined =
     options.copying ??
     (ownWindow
       ? {
           stop: async () => {
-            if (!ownWindow.open()) return;
+            if (!ownWindow.open()) {
+              // Only a window that said it was quitting is known to copy nothing.
+              if (ownWindow.lostContact()) throw new Error(m.devicesWindowSilent());
+              return;
+            }
+            const transaction = randomUUID();
+            transactions.push(transaction);
+            if (transactions.length > 32) transactions.shift();
             // A window that does not answer has not shown that nothing can still copy, so Off is refused,
             // and its ask is forgotten here rather than left waiting.
             await ownWindow.ask(
-              { kind: "copy-on-select", step: "stop" },
+              { kind: "copy-on-select", step: "stop", transaction },
               { ms: COPY_SETTLE_MS, error: new Error(m.devicesWindowSilent()) },
             );
           },
           resume: () => {
-            if (ownWindow.open())
+            const transaction = transactions.pop();
+            if (transaction !== undefined && ownWindow.open())
               void ownWindow
                 .ask(
-                  { kind: "copy-on-select", step: "resume" },
+                  { kind: "copy-on-select", step: "resume", transaction },
                   { ms: COPY_SETTLE_MS, error: new Error(m.devicesWindowSilent()) },
                 )
                 .catch(() => {});
