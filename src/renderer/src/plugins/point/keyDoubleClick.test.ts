@@ -87,6 +87,34 @@ describe("a linked task key's open", () => {
       expect(open).toHaveBeenCalledTimes(1);
     });
 
+    it("opens nothing for the third click of a native sequence that began on the same link", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const link = {};
+      const open = vi.fn();
+      openKeyUnlessDoubled(link, 1, yes, open);
+      openKeyUnlessDoubled(link, 2, yes, open);
+      openKeyUnlessDoubled(link, 3, yes, open);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(open).not.toHaveBeenCalled();
+      // A later single click on it opens again.
+      openKeyUnlessDoubled(link, 1, yes, open);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+
+    it("waits for a slow system timing reply rather than opening on the default", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      input.mockImplementationOnce(
+        () => new Promise((done) => setTimeout(() => done({ doubleClickMs: 1500 }), 1200)),
+      );
+      const open = vi.fn();
+      openKeyUnlessDoubled({}, 1, yes, open);
+      await vi.advanceTimersByTimeAsync(1200 + 1500);
+      expect(open).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+
     it("opens a click that carries a native count of two when no first click of this link waits", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const open = vi.fn();
@@ -100,7 +128,7 @@ describe("a linked task key's open", () => {
       input.mockImplementationOnce(() => new Promise(() => {}));
       const open = vi.fn();
       openKeyUnlessDoubled({}, 1, yes, open);
-      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS * 3);
+      await vi.advanceTimersByTimeAsync(5000);
       expect(open).toHaveBeenCalledTimes(1);
     });
 

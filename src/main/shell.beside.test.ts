@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { presetKeymap, type SavedKeymap } from "@shared/keymap";
+import { DEFAULT_SAVED_KEYMAP, presetKeymap, type SavedKeymap } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -265,51 +265,74 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
-  // Intent (INA-41 round 20): leaving for another first mate settles this window's copies before the command stops, then gives that pause back so the next mode keeps its own saved choice.
-  it("settles its copies on leaving, then gives back the pause rather than holding the quit's", async () => {
+  // Intent (INA-41 round 21): leaving settles this window's copies and holds that pause until the next mode's look is applied, so the cached On never copies in between.
+  it("holds its pause on leaving until the next mode's look is applied, then gives it back", async () => {
     const order: string[] = [];
     const spy = vi
       .spyOn(copyOnSelect, "pauseCopyOnSelect")
       .mockImplementation(async (value, owner) => {
         order.push(`pause:${value}:${owner}`);
       });
+    const release = vi
+      .spyOn(copyOnSelect, "releaseCopyOnSelect")
+      .mockImplementation((owners) => void order.push(`release:${owners.join(",")}`));
     try {
       const command = commandRun();
       await command.open().settled();
       const at = besideShell(command.doorDir);
       await at.start();
+      order.length = 0;
       command.run.dispatch.mockImplementation(async (channel: string) => {
         order.push(channel);
         return {};
       });
       await (at.shell as unknown as { stopHome: () => Promise<void> }).stopHome();
-      expect(order.slice(0, 3)).toEqual([
+      expect(order, "settled, announced, and nothing given back yet").toEqual([
         "pause:true:leave",
         "inf:own-window:leaving",
-        "pause:false:leave",
       ]);
-      expect(order).not.toContain("pause:true:quit");
+      at.shell.preferences.use({
+        get: () => DEFAULT_SHELL_PREFERENCES,
+        subscribe: () => () => {},
+        keymap: () => ({ saved: DEFAULT_SAVED_KEYMAP, unreadable: false }),
+        setKeymap: () => {},
+      });
+      expect(order.at(-1)).toContain("leave");
+      expect(order.at(-1)?.startsWith("release:")).toBe(true);
     } finally {
       spy.mockRestore();
+      release.mockRestore();
     }
   });
 
-  // Intent (INA-41 round 20): a preference push that came while the welcome's reads were out is newer than their reply.
-  it("reads the look again when a push came while the welcome read it, so an older On never wins", async () => {
+  // Intent (INA-41 round 21): a push that came while the welcome's reads were out is newer than their reply, and the look the window applies is the newest.
+  it("applies the newest look when a push of Off came during a welcome's read of On", async () => {
     const command = commandRun();
+    command.there.look = {
+      ...command.there.look,
+      appearance: { ...command.there.look.appearance, copyOnSelect: true },
+    };
     await command.open().settled();
-    const at = besideShell(command.doorDir);
+    const real = command.run.dispatch.getMockImplementation();
+    expect(real).toBeDefined();
     let looks = 0;
-    command.run.dispatch.mockImplementation(async (channel: string) => {
+    command.run.dispatch.mockImplementation((async (channel: string, args: unknown[]) => {
       if (channel === "inf:shell:preferences") {
         looks += 1;
-        if (looks === 1)
-          command.run.core.events.emit("inf:shell:preferences", DEFAULT_SHELL_PREFERENCES);
+        if (looks === 1) {
+          const older = command.there.look;
+          const { copyOnSelect: _, ...rest } = older.appearance;
+          command.there.look = { ...older, appearance: rest };
+          command.run.core.events.emit("inf:shell:preferences", command.there.look);
+          return older;
+        }
       }
-      return {};
-    });
+      return real?.(channel as never, args as never);
+    }) as never);
+    const at = besideShell(command.doorDir);
     await at.start();
-    expect(looks, "a push while the first read was out makes a second read").toBeGreaterThan(1);
+    expect(looks, "the older reply was read again").toBeGreaterThan(1);
+    expect(at.shell.preferences.get().appearance.copyOnSelect === true, "Off stands").toBe(false);
   });
 
   // Intent (INA-41 round 19): a welcome gives back only the stops held before it, and only once the first mate's current look is applied.
@@ -321,13 +344,14 @@ describe("the window beside a command's first mate", () => {
       await command.open().settled();
       const at = besideShell(command.doorDir);
       await at.start();
-      await expect.poll(() => release.mock.calls.length).toBe(1);
-      expect(release).toHaveBeenCalledWith(["command:old"]);
+      const welcomed = () => release.mock.calls.findIndex(([owners]) => owners.includes("link"));
+      await expect.poll(welcomed).toBeGreaterThanOrEqual(0);
+      expect(release.mock.calls[welcomed()]?.[0]).toEqual(["command:old", "link"]);
       const looked = command.run.dispatch.mock.calls.findIndex(
         ([channel]) => channel === "inf:shell:preferences",
       );
       expect(looked).toBeGreaterThanOrEqual(0);
-      expect(release.mock.invocationCallOrder[0]).toBeGreaterThan(
+      expect(release.mock.invocationCallOrder[welcomed()]).toBeGreaterThan(
         command.run.dispatch.mock.invocationCallOrder[looked] ?? Number.POSITIVE_INFINITY,
       );
     } finally {
