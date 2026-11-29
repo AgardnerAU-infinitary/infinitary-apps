@@ -250,14 +250,28 @@ export function taskKeyGesture(
   },
 ): void {
   const { frame, links, admitted, focused } = context;
+  // Where this very key sat when the pointer last rested on it: the click that opens it lands there.
+  const resting = taskPeek.get();
+  const over =
+    gesture === "open" && resting && "frame" in resting && resting.frame === frame
+      ? resting.key
+      : undefined;
   if (gesture !== "rest") taskPeek.release(frame);
   const task = links.task(key);
   if (!frame || !task || !admitted()) return;
   if (gesture === "open") {
+    // The document the click was made in: a frame whose page was replaced since is not the one that held the key.
+    const page = frame.getAttribute("srcdoc") ?? frame.getAttribute("src");
     // The bridge's message does not say click or Enter, so the window's main process says which came last
     // (`openFrameKeyUnlessDoubled`); the open runs only if the view, the frame's focus, the link and the admission still stand.
     void openFrameKeyUnlessDoubled(
-      () => frame.isConnected && focused() && links.task(key)?.id === task.id && admitted(),
+      over,
+      () =>
+        frame.isConnected &&
+        (frame.getAttribute("srcdoc") ?? frame.getAttribute("src")) === page &&
+        focused() &&
+        links.task(key)?.id === task.id &&
+        admitted(),
       () => void openTaskFromKey(task).catch(() => {}),
     ).catch(() => {});
     return;

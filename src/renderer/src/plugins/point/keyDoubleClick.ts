@@ -55,12 +55,13 @@ const SAME_SPOT_PX = 6;
 /**
  * The same for a key in a card's or record's frame, whose message says neither
  * click nor Enter (the bridge's message is pinned): this window's main process
- * says which presses and keys came last. A key after the newest press, or no
+ * says which presses and keys came last, and the key's resting place says which of them were on this link. A key after the newest press, or no
  * press at all, opens at once. A single click waits, and opens unless a press
  * of two or more clicks landed on the same spot in the meantime, whatever
  * other presses came between; a press of two clicks was itself the second click.
  */
 export async function openFrameKeyUnlessDoubled(
+  over: { left: number; top: number; right: number; bottom: number } | undefined,
   still: () => boolean,
   open: () => void,
 ): Promise<void> {
@@ -70,7 +71,14 @@ export async function openFrameKeyUnlessDoubled(
   }
   const view = viewToken();
   const { events } = await window.infinitary.app.copyInput();
-  const press = [...events].reverse().find((event) => event.clicks !== null);
+  // With the key's last resting place known, only a press on it is this link's: a press on another link is not.
+  const onKey = (event: { x: number; y: number }) =>
+    !over ||
+    (event.x >= over.left &&
+      event.x <= over.right &&
+      event.y >= over.top &&
+      event.y <= over.bottom);
+  const press = [...events].reverse().find((event) => event.clicks !== null && onKey(event));
   if (!press || events.some((event) => event.clicks === null && event.n > press.n)) {
     if (viewToken() === view && still()) open();
     return;
@@ -82,6 +90,7 @@ export async function openFrameKeyUnlessDoubled(
     (event) =>
       event.n > press.n &&
       (event.clicks ?? 0) >= 2 &&
+      onKey(event) &&
       Math.hypot(event.x - press.x, event.y - press.y) <= SAME_SPOT_PX,
   );
   if (!doubled && viewToken() === view && still()) open();
