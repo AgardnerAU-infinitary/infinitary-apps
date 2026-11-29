@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { askedUnderCardLine } from "../../src/core/orchestrator/threadWords";
@@ -15,6 +15,7 @@ import {
   PASTED_TEXT_WORDS,
 } from "../../src/shared/composer";
 import { reportSummary } from "../../src/shared/feed";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { applyTaskBoardDelta, type TaskBoard, type TaskBoardDelta } from "../../src/shared/tasks";
 import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -604,6 +605,40 @@ test("an image rides a thread reply on a transport that supports it", async () =
       { timeout: 20_000 },
     )
     .toBe(true);
+
+  // The picture sent in the thread reply comes back as a copy under its words; pressing it opens the
+  // viewer, whose menu saves the very bytes that were sent.
+  const copy = shownEntry(page)
+    .locator("[data-thread-message]", { hasText: "see this picture" })
+    .locator("[data-sent-picture]");
+  await expect(copy).toHaveCount(1, { timeout: 30_000 });
+  await copy.click();
+  const open = page.locator("[data-picture-viewer]");
+  await expect(open).toBeVisible();
+  const shown = open.locator("img").first();
+  await expect(shown).toHaveAttribute("src", `data:image/png;base64,${THREAD_IMAGE_PNG}`);
+  const box = await shown.boundingBox();
+  if (!box) throw new Error("The viewer drew no picture");
+  const downloads = await launched.app.evaluate(({ app }) => app.getPath("downloads"));
+  const kept = () => new Set(readdirSync(downloads));
+  const known = kept();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: "right" });
+  await page
+    .getByRole("menu", { name: m.uiPictureViewerMenu() })
+    .getByRole("menuitem", { name: m.uiPictureViewerSaveToDownloads() })
+    .click();
+  const added = () => [...kept()].filter((name) => !known.has(name));
+  await expect.poll(() => added().length, { timeout: 15_000 }).toBe(1);
+  const saved = added();
+  // Save re-encodes a picture the viewer was handed as data, so its bytes differ from the sent ones;
+  // the signature and header (type, size, depth, colour) are the same picture's, once the file is whole.
+  const header = (bytes: Buffer) => bytes.subarray(0, 33).toString("hex");
+  await expect
+    .poll(() => header(readFileSync(join(downloads, saved[0] ?? ""))), { timeout: 15_000 })
+    .toBe(header(Buffer.from(THREAD_IMAGE_PNG, "base64")));
+  await page.keyboard.press("Escape");
+  await expect(open).toHaveCount(0);
+  await expect(copy).toBeFocused();
 });
 
 /**
