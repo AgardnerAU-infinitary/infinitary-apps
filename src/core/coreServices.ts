@@ -102,7 +102,12 @@ import type { WorkspaceService } from "./workspace/workspaceService";
  * The services the app wiring hands the shell (`createServices` in
  * src/core/services.ts): everything a client-facing dispatcher can reach.
  */
+/** What settles the copies a window has on their way; the one thing the core asks of the windows beside it. */
+export type CopyingGate = { stop: () => Promise<void>; resume: () => void };
+
 export type CoreServices = {
+  /** Set where windows stand beside the core: Copy on select is confirmed Off only after `stop`. */
+  copying?: CopyingGate;
   runbooks: Runbooks;
   /**
    * Runs work as a named step for the freeze recorder (docs/freeze-recorder.md,

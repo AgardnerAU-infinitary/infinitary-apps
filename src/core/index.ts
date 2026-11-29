@@ -1,6 +1,6 @@
 import { customHomeDefinition } from "@shared/customApiFile";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
-import type { CoreServices } from "./coreServices";
+import type { CopyingGate, CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
 import { CoreEventBus } from "./events";
@@ -69,6 +69,12 @@ export type CoreOptions = {
    * one already stopping throws, so the core starts nothing.
    */
   accepted?: () => void;
+  /**
+   * The windows on this computer, which the core reaches only through this: a turn-off of Copy on select
+   * is saved and confirmed only after `stop` settles every copy already on its way, and `resume` takes the
+   * pause back when the save is refused. Absent where the core has no window beside it (docs/copy-on-select.md).
+   */
+  copying?: CopyingGate;
 };
 
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
@@ -128,6 +134,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
     ...(paused ? { paused } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
+    ...(options.copying ? { copying: options.copying } : {}),
   });
   let standbys: Standbys | undefined;
   const homeMove = options.onHomeMoved

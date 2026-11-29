@@ -231,6 +231,45 @@ describe("the core, driven with no Electron in the process", () => {
     }
   });
 
+  // Intent (INA-37, the captain's choice "after-stop"): Off is confirmed only after automatic copying has stopped.
+  it("confirms Off only once the windows beside it settled their copies, and keeps On when they refuse", async () => {
+    const was = await core.dispatch("inf:settings:appearance:get", []);
+    const log: string[] = [];
+    let settle: () => void = () => {};
+    try {
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+      core.services.copying = {
+        stop: () => new Promise<void>((done) => (settle = () => (log.push("stopped"), done()))),
+        resume: () => void log.push("resumed"),
+      };
+      let answered = false;
+      const off = core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]).then((look) => {
+        answered = true;
+        return look;
+      });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(answered, "no answer while a copy can still land").toBe(false);
+      expect((await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect).toBe(true);
+      settle();
+      expect((await off).copyOnSelect).toBeUndefined();
+      expect(log).toEqual(["stopped"]);
+
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+      core.services.copying = {
+        stop: () => Promise.reject(new Error("a window did not answer")),
+        resume: () => void log.push("resumed"),
+      };
+      await expect(
+        core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]),
+      ).rejects.toThrow("a window did not answer");
+      expect((await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect).toBe(true);
+      expect(log, "a refused stop gives the copying back").toEqual(["stopped", "resumed"]);
+    } finally {
+      delete core.services.copying;
+      await restore(was);
+    }
+  });
+
   it("applies the switch after a look write already waiting, never over it", async () => {
     const was = await core.dispatch("inf:settings:appearance:get", []);
     try {

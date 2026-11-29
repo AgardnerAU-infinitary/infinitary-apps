@@ -66,7 +66,7 @@ import {
 import { type CardOverlayHost, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter } from "./commandStarter";
-import { followCopyOnSelect } from "./copyOnSelect";
+import { followCopyOnSelect, pauseCopyOnSelect } from "./copyOnSelect";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
@@ -1340,6 +1340,10 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            copying: {
+              stop: () => pauseCopyOnSelect(true),
+              resume: () => void pauseCopyOnSelect(false),
+            },
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
           });
           // A development run may hold its started core back from the startup that disposes it
