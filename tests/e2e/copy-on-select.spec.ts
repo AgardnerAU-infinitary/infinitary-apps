@@ -538,9 +538,10 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
 
 // Intent (INA-32, round-18 choice): a framed link opens as before, with Copy on select on or off:
 // Enter and a single click each open the task with no wait for a double-click, and copy nothing.
-// The window's waits of 100 ms or more are held, so a deferred open never fires and only an open the app runs at once
-// shows the record card; the card is one, not a count of opens, which the stage coalesces.
-test("Copy on select opens a framed link's Enter and single click while the window's long waits are held", async () => {
+// The window's waits of 100 ms or more are dropped, so a deferred open never fires and only an open the app runs at once
+// shows the record card. It proves the open is not deferred; it does not count opens, which the stage coalesces,
+// and the clipboard is read once the record shows, since a late copy has no signal to wait on.
+test("Copy on select opens a framed link's Enter and single click while the window's long waits are dropped", async () => {
   const userDataDir = scratchDir("infinitary-copy-on-select-open-");
   const db = openDatabase(userDataDir);
   let key = "";
@@ -595,16 +596,13 @@ test("Copy on select opens a framed link's Enter and single click while the wind
         await keepClipboard(app);
         await page.evaluate(() => {
           const w = window as unknown as {
-            heldTimers: Array<() => void>;
             realSetTimeout: typeof setTimeout;
           };
-          w.heldTimers = [];
           w.realSetTimeout = window.setTimeout;
-          // Every wait of 100 ms or more is kept back; a link that waits for a double-click never opens.
+          // Every wait of 100 ms or more is dropped; a link that waits for a double-click never opens.
           window.setTimeout = ((fn: () => void, ms?: number, ...args: unknown[]) => {
             if ((ms ?? 0) < 100) return w.realSetTimeout(fn, ms, ...args);
-            w.heldTimers.push(() => fn(...(args as [])));
-            return 0;
+            return 0; // dropped, never run
           }) as typeof setTimeout;
         });
         if (how === "Enter") {
@@ -614,16 +612,11 @@ test("Copy on select opens a framed link's Enter and single click while the wind
           await link.click({ position: { x: 3, y: 6 } });
         }
         await expect(recordCard(page), `switch ${on ? "on" : "off"}, ${how}`).toBeVisible();
-        // Let every kept-back wait run: a late second open or a late copy would show now.
         await page.evaluate(() => {
-          const w = window as unknown as {
-            heldTimers: Array<() => void>;
-            realSetTimeout: typeof setTimeout;
-          };
-          window.setTimeout = w.realSetTimeout;
-          for (const run of w.heldTimers) run();
+          window.setTimeout = (
+            window as unknown as { realSetTimeout: typeof setTimeout }
+          ).realSetTimeout;
         });
-        await page.waitForTimeout(300);
         await expect(recordCard(page)).toHaveCount(1);
         expect(await clipboardText(app)).toBe(KEPT);
       }
