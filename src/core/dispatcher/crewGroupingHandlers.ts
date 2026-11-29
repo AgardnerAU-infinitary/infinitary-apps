@@ -1,29 +1,18 @@
-import type {
-  CoreInvokeChannel,
-  InvokeRequest,
-  InvokeResponse,
-} from "@shared/ipc";
+import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { type Appearance, switchNeutral } from "@shared/preferences";
 import { crewGroupingValue } from "@shared/settingValues";
 import type { CoreServices } from "../coreServices";
 
 /** The dispatcher's write of the whole look. */
-type LookWrite = (
-  channel: "inf:settings:appearance:set",
-  rawArgs: unknown,
-) => Promise<Appearance>;
+type LookWrite = (channel: "inf:settings:appearance:set", rawArgs: unknown) => Promise<Appearance>;
 
 type CrewGroupingHandlers = {
-  [
-    C in Extract<
-      CoreInvokeChannel,
-      | "inf:settings:crew-grouping:get"
-      | "inf:settings:crew-grouping:set"
-      | "inf:settings:copy-on-select:set"
-    >
-  ]: (
-    ...args: InvokeRequest<C>
-  ) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [C in Extract<
+    CoreInvokeChannel,
+    | "inf:settings:crew-grouping:get"
+    | "inf:settings:crew-grouping:set"
+    | "inf:settings:copy-on-select:set"
+  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /** Channels that change the look from the look as it stands, so each waits its turn in the settings queue. */
@@ -44,17 +33,14 @@ export function crewGroupingHandlers(
   services: CoreServices,
   dispatchers: () => { queued: LookWrite; now: LookWrite },
 ): CrewGroupingHandlers {
-  const setLook = (look: Appearance) =>
-    dispatchers().queued("inf:settings:appearance:set", [look]);
-  const setLookNow = (look: Appearance) =>
-    dispatchers().now("inf:settings:appearance:set", [look]);
+  const setLook = (look: Appearance) => dispatchers().queued("inf:settings:appearance:set", [look]);
+  const setLookNow = (look: Appearance) => dispatchers().now("inf:settings:appearance:set", [look]);
   return {
     // Runs in a turn of the settings queue (`QUEUED_LOOK_CHANNELS`), so the look is read and written
     // with no other write between: `setLookNow` is the write without joining the queue again.
     "inf:settings:copy-on-select:set": ({ on }) =>
       setLookNow({ ...services.settings.getAppearance(), copyOnSelect: on }),
-    "inf:settings:crew-grouping:get": () =>
-      crewGroupingValue(services.settings.getAppearance()),
+    "inf:settings:crew-grouping:get": () => crewGroupingValue(services.settings.getAppearance()),
     // The look is read before the write waits its turn, so it leaves the switch out: an omitted
     // switch keeps whatever is saved when the write lands, never what it was at the read.
     "inf:settings:crew-grouping:set": async ({ grouping }) =>
