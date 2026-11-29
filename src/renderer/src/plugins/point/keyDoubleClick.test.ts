@@ -112,13 +112,13 @@ describe("a linked task key's open", () => {
 
     it("opens at once with the setting off, with no press heard and after a key that followed the press", async () => {
       const open = vi.fn();
-      await openFrameKeyUnlessDoubled(yes, open);
+      await openFrameKeyUnlessDoubled(undefined, yes, open);
       expect(input).not.toHaveBeenCalled();
       store.useShellStore.setState({ copyOnSelect: true });
       heard.push({ events: [] });
-      await openFrameKeyUnlessDoubled(yes, open);
+      await openFrameKeyUnlessDoubled(undefined, yes, open);
       heard.push({ events: [press(4, 1), key(5)] });
-      await openFrameKeyUnlessDoubled(yes, open);
+      await openFrameKeyUnlessDoubled(undefined, yes, open);
       expect(open).toHaveBeenCalledTimes(3);
     });
 
@@ -129,7 +129,7 @@ describe("a linked task key's open", () => {
         { events: [press(4, 1)] },
         { events: [press(4, 1), press(5, 1, 300, 200), press(6, 2, 300, 200)] },
       );
-      const single = openFrameKeyUnlessDoubled(yes, open);
+      const single = openFrameKeyUnlessDoubled(undefined, yes, open);
       await wait();
       await single;
       expect(open, "a double-click elsewhere cancels nothing").toHaveBeenCalledTimes(1);
@@ -142,12 +142,32 @@ describe("a linked task key's open", () => {
         { events: [press(5, 1)] },
         { events: [press(5, 1), press(6, 2, 12, 11), press(7, 1, 300, 200)] },
       );
-      const first = openFrameKeyUnlessDoubled(yes, open);
+      const first = openFrameKeyUnlessDoubled(undefined, yes, open);
       await wait();
       await first;
       heard.push({ events: [press(5, 1), press(6, 2, 12, 11)] });
-      await openFrameKeyUnlessDoubled(yes, open);
+      await openFrameKeyUnlessDoubled(undefined, yes, open);
       expect(open).not.toHaveBeenCalled();
+    });
+
+    it("tells this link's presses from another link's by where the key rested", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const open = vi.fn();
+      const key = { left: 0, top: 0, right: 40, bottom: 20 };
+      heard.push(
+        { events: [press(4, 1, 38, 10)] },
+        { events: [press(4, 1, 38, 10), press(5, 1, 42, 10), press(6, 2, 42, 10)] },
+      );
+      const single = openFrameKeyUnlessDoubled(key, yes, open);
+      await wait();
+      await single;
+      expect(open, "a double-click on another link cancels nothing").toHaveBeenCalledTimes(1);
+      heard.push({ events: [press(7, 1, 42, 10)] });
+      await openFrameKeyUnlessDoubled(key, yes, open);
+      expect(
+        open,
+        "a press elsewhere is not this key's click, so nothing waits",
+      ).toHaveBeenCalledTimes(2);
     });
 
     it("opens nothing when the view changed or the link or window focus was lost during the wait", async () => {
@@ -155,14 +175,14 @@ describe("a linked task key's open", () => {
       const open = vi.fn();
       const same = { events: [press(9, 1)] };
       heard.push(same, same);
-      const moved = openFrameKeyUnlessDoubled(yes, open);
+      const moved = openFrameKeyUnlessDoubled(undefined, yes, open);
       shown.id = "card-b";
       await wait();
       await moved;
       shown.id = "card-a";
       let focused = true;
       heard.push(same, same);
-      const lost = openFrameKeyUnlessDoubled(() => focused, open);
+      const lost = openFrameKeyUnlessDoubled(undefined, () => focused, open);
       focused = false;
       await wait();
       await lost;

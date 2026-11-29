@@ -126,9 +126,9 @@ const SETUP = `
     // A script the window's channel no longer renews does nothing: it neither samples nor mirrors.
     const alive = () => Date.now() < s.lease;
     s.renew = (until) => { s.lease = until; };
-    // Whether the page left the browser no selection to make at the press: user-select none there.
+    // Whether the page left the browser no selection to make at the press: user-select none there,
+    // a text field's own style included, since a field the page marked so is not one the person selects in.
     const unselectable = (el) => {
-      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return false;
       for (let n = el instanceof Element ? el : null; n; n = n.parentElement) {
         const style = getComputedStyle(n);
         const value = style.userSelect || style.webkitUserSelect;
