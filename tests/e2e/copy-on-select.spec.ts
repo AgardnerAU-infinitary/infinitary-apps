@@ -730,7 +730,7 @@ test("Copy on select's triple-click matches the copy key, and the switch stays a
   }
 });
 
-const PANEL_WORDS = "Panel words to select with the pointer";
+const PANEL_WORDS = "Panel words to select";
 const PANEL_SOURCE = `import { useEffect, useState } from "react";
 
 export default function Panel() {
@@ -742,15 +742,16 @@ export default function Panel() {
   }, []);
   return (
     <div>
-      <p id="words">${PANEL_WORDS}</p>
+      <p id="words" style={{ display: "inline-block" }}>${PANEL_WORDS}</p>
       <p id="copies" data-copies={copies}>copies: {copies}</p>
     </div>
   );
 }
 `;
 
-// Intent (INA-32, round-18 decision): an installed panel selects text itself, so it gets regular Copy: a drag across
-// its words copies nothing and runs none of its copy handlers, and the copy key then copies them and runs the handler once.
+// Intent (INA-32, round-18 decision): an installed panel selects text itself, so it gets regular Copy: the copy key on
+// the drag's own highlight copies the words and runs the panel's handler once. That no automatic copy happened is checked
+// only at the moment the highlight reads back, which does not prove the release had settled.
 test("Copy on select leaves an installed panel's words to regular Copy", async () => {
   const launched = await launchApp({ scenarios: [installPanel], withMockProvider: true });
   try {
@@ -784,6 +785,12 @@ test("Copy on select leaves an installed panel's words to regular Copy", async (
     await expect(copy).toBeChecked();
     await page.keyboard.press("Escape");
 
+    // Positive control: with the switch on, this window's reader copies a draft word by itself.
+    await input.fill("alpha bravo");
+    await keepClipboard(app);
+    await input.dblclick({ position: { x: 6, y: 10 } });
+    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+
     const body = panelBody(page, "selector");
     const words = body.locator("#words");
     await expect(words).toHaveText(PANEL_WORDS);
@@ -794,13 +801,18 @@ test("Copy on select leaves an installed panel's words to regular Copy", async (
     await page.mouse.down();
     await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
     await page.mouse.up();
-    // The copy is asynchronous: read the negative only once it would have settled.
-    await page.waitForTimeout(1_000);
+    // The drag itself selected the panel's words: this is the highlight the copy key must act on.
+    await expect
+      .poll(() => words.evaluate(() => getSelection()?.toString().trim()))
+      .toBe(PANEL_WORDS);
+    // Sampled when the highlight reads back, not after a settling wait: the release's copy is not proven to have settled.
     const afterPanel = await clipboardText(app);
-    expect(afterPanel === KEPT, "a panel's drag is left to regular Copy").toBe(true);
+    expect(
+      afterPanel === KEPT,
+      "no automatic copy by the time the drag's highlight reads back",
+    ).toBe(true);
     await expect(body.locator("#copies")).toHaveAttribute("data-copies", "0");
 
-    await words.evaluate((el) => getSelection()?.selectAllChildren(el));
     await page.keyboard.press("ControlOrMeta+C");
     await expect.poll(() => clipboardText(app)).toContain(PANEL_WORDS);
     await expect(body.locator("#copies")).toHaveAttribute("data-copies", "1");
