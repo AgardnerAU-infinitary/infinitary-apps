@@ -12,6 +12,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { home } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import * as copyOnSelect from "../copyOnSelect";
 import { ViewBackend } from "./viewBackend";
 
 const views: ViewBackend[] = [];
@@ -1003,5 +1004,76 @@ it("sends a project's rename and tag change to a home that has the change, and s
     invoke.mockClear();
     await expect(view.dispatch(channel, [...args])).resolves.toEqual({ answered: true });
     expect(invoke).toHaveBeenCalledExactlyOnceWith(channel, [...args]);
+  }
+});
+
+// Intent (INA-37, the captain's choice "after-stop"): a turn-off of Copy on select, whoever asks this Mac's window,
+// is answered only once this Mac's windows settled their copies, and a refused save gives copying back.
+it("answers a Copy on select turn-off only after this Mac's windows settled their copies", async () => {
+  const view = new ViewBackend({
+    joined: new JoinedHome(scratchDir("view-copy-off-")),
+    record: {
+      version: 1,
+      grant: {
+        at: "127.0.0.1:1",
+        homeKey: "unused",
+        deviceId: "view",
+        kind: "view",
+        key: "unused",
+        cert: "unused",
+      },
+      name: null,
+      joinedAt: 1,
+    },
+    broadcast: () => {},
+    notifications: { supported: () => false, focused: () => true, show: () => {} },
+    onThisMac: () => {},
+    onRemoved: () => {},
+    updates: unusedUpdates,
+    link: () => ({
+      start: () => {},
+      state: () => ({
+        contact: "in-reach",
+        access: "full",
+        homeVersion: PROTOCOL_VERSION,
+        homeChanges: [],
+        name: null,
+        takesWork: null,
+        onHomeMac: null,
+        heardAt: null,
+        removed: false,
+      }),
+      invoke: (async (channel: string) => {
+        if (channel === "inf:shell:preferences") return DEFAULT_SHELL_PREFERENCES;
+        throw new Error(`Unasked ${channel}`);
+      }) as never,
+      leave: async () => true,
+      close: () => {},
+    }),
+  });
+  views.push(view);
+  const look = DEFAULT_SHELL_PREFERENCES.appearance;
+  const calls: boolean[] = [];
+  let settle: () => void = () => {};
+  const pause = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockImplementation((paused) => {
+    calls.push(paused);
+    return paused ? new Promise<void>((done) => (settle = done)) : Promise.resolve();
+  });
+  try {
+    await view.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: true }]);
+    expect(calls, "turning on stops nothing").toEqual([]);
+    let answered = false;
+    const off = view
+      .dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: false }])
+      .then(() => {
+        answered = true;
+      });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(answered, "no answer while a copy can still land").toBe(false);
+    settle();
+    await off;
+    expect(calls).toEqual([true]);
+  } finally {
+    pause.mockRestore();
   }
 });
