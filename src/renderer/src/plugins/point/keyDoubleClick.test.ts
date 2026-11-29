@@ -114,6 +114,23 @@ describe("a linked task key's open", () => {
       expect(open.mock.calls.map(([name]) => name).sort()).toEqual(["a", "b"]);
     });
 
+    it("opens a link a count carried from another link reaches, whether its own first click or an earlier double-click stands", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const [a, b, c] = [{}, {}, {}];
+      const open = vi.fn();
+      // A double-click on A, then a new sequence on B that carries its count onto A.
+      openKeyUnlessDoubled(a, 1, yes, () => open("a-first"));
+      openKeyUnlessDoubled(a, 2, yes, () => open("a-second"));
+      openKeyUnlessDoubled(b, 1, yes, () => open("b"));
+      openKeyUnlessDoubled(a, 2, yes, () => open("a-carried"));
+      // C waits, another link's first click comes, and C then carries a 2.
+      openKeyUnlessDoubled(c, 1, yes, () => open("c"));
+      openKeyUnlessDoubled(b, 1, yes, () => open("b-again"));
+      openKeyUnlessDoubled(c, 2, yes, () => open("c-carried"));
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open.mock.calls.map(([name]) => name).sort()).toEqual(["a-carried", "b", "c"]);
+    });
+
     it("waits for a slow system timing reply rather than opening on the default", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       input.mockImplementationOnce(

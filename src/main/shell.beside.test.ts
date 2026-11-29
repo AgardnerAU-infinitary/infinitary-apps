@@ -179,10 +179,13 @@ describe("the window beside a command's first mate", () => {
   it("settles its copies when the first mate asks, and answers only then", async () => {
     const paused: boolean[] = [];
     let settle: () => void = () => {};
-    const spy = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockImplementation(async (value) => {
-      paused.push(value);
-      if (value) await new Promise<void>((resolve) => (settle = resolve));
-    });
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        if (owner !== "command:t1") return;
+        paused.push(value);
+        if (value) await new Promise<void>((resolve) => (settle = resolve));
+      });
     try {
       const command = commandRun();
       await command.open().settled();
@@ -215,7 +218,7 @@ describe("the window beside a command's first mate", () => {
     const spy = vi
       .spyOn(copyOnSelect, "pauseCopyOnSelect")
       .mockImplementation(async (value, owner) => {
-        calls.push([value, owner]);
+        if (owner?.startsWith("command:")) calls.push([value, owner]);
       });
     try {
       const command = commandRun();
@@ -242,7 +245,7 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
-  // Intent (INA-41 round 19, the captain's Off choice): a quitting window stops its copies before it tells the first mate it left, and quit waits for both.
+  // Intent (the captain's Off choice): a quitting window stops its copies before it tells the first mate it left, and quit waits for both.
   it("stops its own copies, then tells the first mate it left, before a quit goes on", async () => {
     const order: string[] = [];
     const spy = vi
@@ -255,6 +258,7 @@ describe("the window beside a command's first mate", () => {
       await command.open().settled();
       const at = besideShell(command.doorDir);
       await at.start();
+      order.length = 0;
       command.run.dispatch.mockImplementation(async (channel: string) => {
         order.push(channel);
         return {};
@@ -266,7 +270,7 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
-  // Intent (INA-41 round 21): leaving settles this window's copies and holds that pause until the next mode's look is applied, so the cached On never copies in between.
+  // Intent: leaving settles this window's copies and holds that pause until the next mode's look is applied, so the cached On never copies in between.
   it("holds its pause on leaving until the next mode's look is applied, then gives it back", async () => {
     const order: string[] = [];
     const spy = vi
@@ -308,7 +312,7 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
-  // Intent (INA-41 round 20): a connection that closed and was dialed again at once never reads out of reach, yet its window can no longer be told Off.
+  // Intent: a connection that closed and was dialed again at once never reads out of reach, yet its window can no longer be told Off.
   it("pauses its own copies when a welcomed connection closes, though the first mate is still in reach", async () => {
     const pause = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockResolvedValue();
     try {
@@ -326,7 +330,31 @@ describe("the window beside a command's first mate", () => {
     }
   });
 
-  // Intent (INA-41 round 21): a push that came while the welcome's reads were out is newer than their reply, and the look the window applies is the newest.
+  // Intent (the captain's Off choice): a window that has not yet been welcomed holds a look its first mate never confirmed, so it copies nothing until the first welcome applies the current one.
+  it("copies nothing from the moment it opens until the first welcome applies the first mate's look", async () => {
+    const pause = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockResolvedValue();
+    const release = vi.spyOn(copyOnSelect, "releaseCopyOnSelect").mockImplementation(() => {});
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      const first = pause.mock.calls.findIndex(([on, owner]) => on === true && owner === "link");
+      expect(first).toBeGreaterThanOrEqual(0);
+      const looked = command.run.dispatch.mock.calls.findIndex(
+        ([channel]) => channel === "inf:shell:preferences",
+      );
+      expect(pause.mock.invocationCallOrder[first]).toBeLessThan(
+        command.run.dispatch.mock.invocationCallOrder[looked] ?? 0,
+      );
+      expect(release.mock.calls.some(([owners]) => owners.includes("link"))).toBe(true);
+    } finally {
+      pause.mockRestore();
+      release.mockRestore();
+    }
+  });
+
+  // Intent: a push that came while the welcome's reads were out is newer than their reply, and the look the window applies is the newest.
   it("applies the newest look when a push of Off came during a welcome's read of On", async () => {
     const command = commandRun();
     command.there.look = {
@@ -356,7 +384,7 @@ describe("the window beside a command's first mate", () => {
     expect(at.shell.preferences.get().appearance.copyOnSelect === true, "Off stands").toBe(false);
   });
 
-  // Intent (INA-41 round 19): a welcome gives back only the stops held before it, and only once the first mate's current look is applied.
+  // Intent: a welcome gives back only the stops held before it, and only once the first mate's current look is applied.
   it("gives back the stops of a lost connection after the welcome's look, never a newer one", async () => {
     const owners = vi.spyOn(copyOnSelect, "copyOnSelectOwners").mockReturnValue(["command:old"]);
     const release = vi.spyOn(copyOnSelect, "releaseCopyOnSelect").mockImplementation(() => {});

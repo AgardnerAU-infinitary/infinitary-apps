@@ -29,6 +29,8 @@ const READ_MS = 500;
  */
 const LEASE_MS = 10_000;
 const RENEW_MS = 3_000;
+/** How often a channel the window did not drop is looked at again, until the debugger is free to take up. */
+const RECOVER_MS = 500;
 
 /** How long a copy command already sent may still run after it was sent: a longer delay finds the gesture over. */
 const COPY_MS = 150;
@@ -561,6 +563,7 @@ export class FrameReader {
   private walking = 0;
   /** The release a read is serving, so opting out can revoke its document before anything else is sent. */
   private taken: Arm | null = null;
+  private recovering: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly contents: WebContents) {}
 
@@ -662,6 +665,25 @@ export class FrameReader {
     return this.open();
   }
 
+  /**
+   * After a channel the window did not drop, takes it up again as soon as the debugger is free, so the
+   * next drag already has its press baseline. It never competes: a debugger another owner holds is left
+   * alone and looked at again, and a stop ends the wait.
+   */
+  private recover(): void {
+    if (!this.wanted || this.recovering) return;
+    this.recovering = setInterval(() => {
+      const done = () => {
+        if (this.recovering) clearInterval(this.recovering);
+        this.recovering = null;
+      };
+      if (!this.wanted || this.attached || this.contents.isDestroyed()) return done();
+      if (this.contents.debugger.isAttached()) return;
+      done();
+      void this.start();
+    }, RECOVER_MS);
+  }
+
   private async open(): Promise<boolean> {
     const channel = this.contents.debugger;
     if (this.contents.isDestroyed() || channel.isAttached()) return false;
@@ -678,6 +700,7 @@ export class FrameReader {
       channel.once("detach", () => {
         if (generation !== this.generation) return;
         this.release();
+        this.recover();
       });
       // A channel that stalls on its first step is given up on, never waited for.
       if (!(await within(this.arm(generation), ENROL_MS))) throw new Error("stalled");
@@ -687,7 +710,8 @@ export class FrameReader {
       this.keeper = setInterval(() => void this.renew(), RENEW_MS);
       return true;
     } catch {
-      if (generation === this.generation) await this.stop();
+      // A channel dropped mid-enrolment is already released and being waited on again; only a stalled one is given up.
+      if (generation === this.generation && this.attached) await this.stop();
       return false;
     }
   }
@@ -739,6 +763,8 @@ export class FrameReader {
    */
   stop(): Promise<void> {
     this.wanted = false;
+    if (this.recovering) clearInterval(this.recovering);
+    this.recovering = null;
     if (this.attached) this.closing = this.shut();
     return this.closing;
   }
@@ -938,10 +964,10 @@ const followers = new Map<
   }
 >();
 
-/** The turn-offs and lifecycle holds now in force, so a window that starts after one began starts under it. */
-const held = new Set<string>();
 /** The holds a window's own lifecycle takes, which a save of Off does not complete. */
 const LIFECYCLE_OWNERS = new Set(["link", "leave", "quit"]);
+/** The lifecycle holds in force, so a window that starts after one began starts under it; a save's turn-off ends with its own save and is never kept here. */
+const held = new Set<string>();
 
 /**
  * Turning the switch off from Settings: every window stops accepting releases at once and answers once
@@ -950,7 +976,7 @@ const LIFECYCLE_OWNERS = new Set(["link", "leave", "quit"]);
  */
 export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Promise<void> {
   if (paused) {
-    held.add(owner);
+    if (LIFECYCLE_OWNERS.has(owner)) held.add(owner);
     await Promise.all([...followers.values()].map((follower) => follower.pause(owner)));
   } else {
     held.delete(owner);
@@ -994,7 +1020,6 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
       // A save of Off completes the turn-offs it was saved for, never a window's own lifecycle hold.
       if (!saved) {
         for (const owner of [...pausedBy]) if (!LIFECYCLE_OWNERS.has(owner)) pausedBy.delete(owner);
-        for (const owner of [...held]) if (!LIFECYCLE_OWNERS.has(owner)) held.delete(owner);
       }
       return;
     }

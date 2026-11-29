@@ -41,7 +41,7 @@ describe("the window on its first mate's own computer while the first mate start
   });
 });
 
-// Intent (INA-41 round 20): a connection that closes and is dialed again at once is still a drop the window's owner is told of.
+// Intent: a connection that closes and is dialed again at once is still a drop the window's owner is told of.
 describe("a window's connection that closes", () => {
   it("tells its owner at the moment it closes, whether or not the link reads out of reach", () => {
     let dropped = () => {};
