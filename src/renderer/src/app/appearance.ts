@@ -169,6 +169,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
           : {}),
       };
       if (Object.keys(change).length > 0) set(change);
+      // A turn-off the core refused leaves the switch on, so the windows copy again.
+      if (appearanceError?.choice === "copyOnSelect") {
+        void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
+      }
       if (!state.saving && state.value) {
         const { washStrength } = get();
         document.documentElement.style.setProperty("--wash-strength", `${washStrength}%`);
@@ -285,8 +289,20 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       saveAppearance("showCrewModelNames", { showCrewModelNames });
     },
     setCopyOnSelect: (copyOnSelect) => {
-      set({ copyOnSelect });
-      saveAppearance("copyOnSelect", { copyOnSelect });
+      if (copyOnSelect) {
+        set({ copyOnSelect });
+        void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
+        saveAppearance("copyOnSelect", { copyOnSelect });
+        return;
+      }
+      // Off is shown, and saved, only once every window has stopped copying and a copy already on its way has settled.
+      void window.infinitary.app
+        .pauseCopyOnSelect(true)
+        .catch(() => {})
+        .then(() => {
+          set({ copyOnSelect });
+          saveAppearance("copyOnSelect", { copyOnSelect });
+        });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

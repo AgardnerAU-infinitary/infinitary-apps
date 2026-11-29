@@ -266,6 +266,25 @@ export const shellChannels = {
     request: z.tuple([offeredKeySchema, z.uuid().optional()]),
     response: okSchema,
   },
+  // Copy on select turned off from Settings: every window stops copying and answers once a copy already on its way has settled.
+  // `false` takes the pause back when the save was refused (src/main/copyOnSelect.ts).
+  "inf:copy-on-select:pause": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
+  },
+  // The newest pointer press and whether a key came after it, as this window's main process heard them: a linked task
+  // key tells a click, a double-click and Enter apart by it, since the frame's message does not.
+  "inf:copy-on-select:input": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.object({
+      press: z.object({ id: z.number().int(), clicks: z.number().int() }).nullable(),
+      key: z.boolean(),
+    }),
+  },
   // While recording, keys go only to Keyboard settings, never to a command.
   "inf:keyboard:record": {
     effect: "change",

@@ -3,11 +3,14 @@ import { runInNewContext } from "node:vm";
 import type { WebContents } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  copyInputOf,
   copySelection,
   FrameReader,
+  followCopyOnSelect,
   Gesture,
   INSTALL,
   mayBeSelection,
+  pauseCopyOnSelect,
   readSelection,
   releaseSelects,
 } from "./copyOnSelect";
@@ -117,6 +120,16 @@ class FakeDebugger extends EventEmitter {
     this.gated = false;
     for (const go of this.opened.splice(0)) go();
   }
+  /** Methods whose answers wait until `free(method)`. */
+  private waiting = new Map<string, (() => void)[]>();
+  private holding = new Set<string>();
+  holdMethod(method: string) {
+    this.holding.add(method);
+  }
+  free(method: string) {
+    this.holding.delete(method);
+    for (const go of this.waiting.get(method)?.splice(0) ?? []) go();
+  }
   value: unknown = { armed: true, focus: true, doc: "d1", at: 1000, up: 1001, eligible: true };
   attach = () => {
     this.on_ = true;
@@ -129,6 +142,11 @@ class FakeDebugger extends EventEmitter {
   async sendCommand(method: string, params?: Record<string, unknown>, session?: string) {
     this.sent.push({ method, params, session });
     if (this.stall.has(method)) return new Promise(() => {});
+    if (this.holding.has(method)) {
+      await new Promise<void>((go) =>
+        this.waiting.set(method, [...(this.waiting.get(method) ?? []), go]),
+      );
+    }
     if (this.reject.has(`${method}:${session ?? ""}`)) throw new Error("refused");
     if (method === "Page.getFrameTree") {
       if (this.gated) await new Promise<void>((go) => this.opened.push(go));
@@ -462,6 +480,65 @@ describe("FrameReader", () => {
     expect(bindings(), "a bound frame is not bound again").toBe(2);
   });
 
+  // Intent: INA-41 review: a frame is bound once, only after it resumed, by one attempt that a newer walk or a stop retires.
+  it("binds a frame only after it resumed, and never twice while one attempt is in flight", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.holdMethod("Runtime.runIfWaitingForDebugger");
+    frame(debug, "s1");
+    await vi.advanceTimersByTimeAsync(3_100);
+    const bindings = () =>
+      debug.sent.filter((c) => c.method === "Runtime.addBinding" && c.session === "s1").length;
+    expect(bindings(), "no binding while the resume is held, even after a walk").toBe(0);
+    debug.free("Runtime.runIfWaitingForDebugger");
+    await vi.advanceTimersByTimeAsync(50);
+    expect(bindings()).toBe(1);
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(bindings(), "a bound frame is left alone").toBe(1);
+  });
+
+  it("sends nothing from a binding attempt that a stop superseded", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    debug.holdMethod("Runtime.addBinding");
+    frame(debug, "s1");
+    await vi.advanceTimersByTimeAsync(50);
+    const stopping = reader.stop();
+    debug.sent = [];
+    debug.free("Runtime.addBinding");
+    await vi.advanceTimersByTimeAsync(400);
+    await stopping;
+    expect(
+      debug.sent.filter(
+        (c) =>
+          c.method === "Runtime.evaluate" &&
+          c.session === "s1" &&
+          !String(c.params?.expression).includes("dispose"),
+      ),
+      "no installation after the stop",
+    ).toEqual([]);
+  });
+
+  // Intent: INA-41 review: a copy already sent when the switch goes off must not reach the clipboard after Settings shows Off.
+  it("takes the script away from a document whose copy was sent but not yet run, so it runs as a no-op", async () => {
+    const { debug, reader } = fake();
+    await reader.start();
+    release(debug);
+    const taken = await reader.read(1000, 1250, 1);
+    debug.holdMethod("Runtime.evaluate");
+    const copying = taken?.copy();
+    await vi.advanceTimersByTimeAsync(10);
+    const stopping = reader.stop();
+    debug.free("Runtime.evaluate");
+    await vi.advanceTimersByTimeAsync(400);
+    await stopping;
+    await copying;
+    const order = debug.sent
+      .filter((c) => c.method === "Runtime.evaluate")
+      .map((c) => (String(c.params?.expression).includes("dispose()") ? "dispose" : "other"));
+    expect(order.includes("dispose"), "the script was taken out").toBe(true);
+  });
+
   it("gives up on a root whose binding step stalls, leaving no channel held", async () => {
     const { debug, reader } = fake();
     debug.stall.add("Runtime.addBinding");
@@ -486,6 +563,98 @@ describe("FrameReader", () => {
 
 // Intent: the approved plan (INA-32): Copy acts in the document that holds the press, the focus and the selection, in the turn that finds them standing, and only for the current release.
 /** The window's own script, run for real in a stand-in document: what it does with the events it hears. */
+// Intent: INA-41 review: Settings shows Off only after the copy on its way is revoked, and the window tells a link what input came last.
+describe("followCopyOnSelect", () => {
+  beforeEach(() =>
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    }),
+  );
+  afterEach(() => vi.useRealTimers());
+
+  const setup = (initial: boolean) => {
+    const debug = new FakeDebugger();
+    const contents = Object.assign(new EventEmitter(), {
+      id: 41,
+      debugger: debug,
+      isDestroyed: () => false,
+      focusedFrame: null,
+      mainFrame: { processId: 1, routingId: 1 },
+    });
+    const win = Object.assign(new EventEmitter(), {
+      webContents: contents,
+      isDestroyed: () => false,
+    });
+    let push: (on: boolean) => void = () => {};
+    let on = initial;
+    const preferences = {
+      get: () => ({ appearance: { copyOnSelect: on } }),
+      subscribe: (listener: (value: { appearance: { copyOnSelect: boolean } }) => void) => {
+        push = (next) => {
+          on = next;
+          listener({ appearance: { copyOnSelect: next } });
+        };
+        return () => {};
+      },
+    };
+    followCopyOnSelect(win as never, preferences as never);
+    return { debug, contents, win, push: (next: boolean) => push(next) };
+  };
+  const mouse = (contents: EventEmitter, type: string, extra: object = {}) =>
+    contents.emit(
+      "before-mouse-event",
+      {},
+      { type, button: "left", x: 5, y: 5, clickCount: 1, ...extra },
+    );
+
+  it("answers a pause only once the document's script is taken out, and ends it with the saved look", async () => {
+    const { debug, push } = setup(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached()).toBe(true);
+    debug.sent = [];
+    let done = false;
+    const pausing = pauseCopyOnSelect(true).then(() => {
+      done = true;
+    });
+    expect(String(debug.sent[0]?.params?.expression ?? debug.sent[0]?.method)).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(400);
+    await pausing;
+    expect(done).toBe(true);
+    expect(debug.isAttached(), "the channel is let go").toBe(false);
+    push(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "a saved look of on does not restart a paused reader").toBe(false);
+    push(false);
+    await vi.advanceTimersByTimeAsync(50);
+    push(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached(), "after the saved Off, a later On starts it again").toBe(true);
+  });
+
+  it("starts the reader again when a refused save resumes it", async () => {
+    const { debug } = setup(true);
+    await vi.advanceTimersByTimeAsync(50);
+    await Promise.all([pauseCopyOnSelect(true), vi.advanceTimersByTimeAsync(400)]);
+    expect(debug.isAttached()).toBe(false);
+    await pauseCopyOnSelect(false);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached()).toBe(true);
+  });
+
+  it("tells a link which press came last and whether a key followed it", () => {
+    const { contents } = setup(false);
+    expect(copyInputOf(contents as never)).toEqual({ press: null, key: false });
+    mouse(contents, "mouseDown", { clickCount: 1 });
+    expect(copyInputOf(contents as never)).toEqual({ press: { id: 1, clicks: 1 }, key: false });
+    mouse(contents, "mouseDown", { clickCount: 2 });
+    expect(copyInputOf(contents as never)).toEqual({ press: { id: 2, clicks: 2 }, key: false });
+    contents.emit("before-input-event", {}, { type: "keyDown" });
+    expect(copyInputOf(contents as never).key).toBe(true);
+    mouse(contents, "mouseDown", { button: "right" });
+    expect(copyInputOf(contents as never).press?.id, "only the left button counts").toBe(2);
+  });
+});
+
 function page(clock: { now: number }) {
   class Field {}
   class Frame {}

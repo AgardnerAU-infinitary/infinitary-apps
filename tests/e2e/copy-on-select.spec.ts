@@ -275,6 +275,26 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
 
+    // A drag that leaves the field before the release: the browser keeps extending the field's own selection, which copies.
+    await input.fill("alpha bravo charlie");
+    await keepClipboard(app);
+    const field = await input.boundingBox();
+    if (!field) throw new Error("the draft has no box");
+    // e2e-frame-actions: native -- a drag that ends outside the field is the gesture under test
+    await page.mouse.move(field.x + 6, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(field.x + 60, field.y + 10, { steps: 4 });
+    await page.mouse.move(field.x + 60, field.y + field.height + 30, { steps: 6 });
+    await page.mouse.up();
+    const outward = await input.evaluate((el: HTMLInputElement) =>
+      el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
+    );
+    expect(outward.length, "the browser selected words by the drag").toBeGreaterThan(0);
+    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+    expect(await clipboardText(app)).toBe(outward);
+    await page.keyboard.press("ControlOrMeta+V");
+    await expect(input).toHaveValue("alpha bravo charlie");
+
     // Identical words selected again, in a new range, copy again.
     await input.fill("alpha alpha");
     await keepClipboard(app);
