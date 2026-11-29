@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { inflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { askedUnderCardLine } from "../../src/core/orchestrator/threadWords";
 import { initOverflowDir, type MessageFile, withPastedFiles } from "../../src/core/overflow";
@@ -126,35 +125,6 @@ import { focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
  */
 
 let launched: LaunchedApp;
-
-/**
- * A PNG's width, height, colour type and unfiltered pixel bytes, for the 8-bit pictures the
- * journeys send. A file still being written, or not a PNG, decodes to `undefined`, never a match.
- */
-function decodePng(bytes: Buffer) {
-  try {
-    if (bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") return undefined;
-    const idat: Buffer[] = [];
-    let header: Buffer | undefined;
-    for (let at = 8; at + 12 <= bytes.length; ) {
-      const length = bytes.readUInt32BE(at);
-      const type = bytes.toString("latin1", at + 4, at + 8);
-      const data = bytes.subarray(at + 8, at + 8 + length);
-      if (type === "IHDR") header = data;
-      if (type === "IDAT") idat.push(data);
-      if (type === "IEND") break;
-      at += 12 + length;
-    }
-    if (!header) return undefined;
-    const width = header.readUInt32BE(0);
-    const height = header.readUInt32BE(4);
-    const raw = inflateSync(Buffer.concat(idat));
-    // One-pixel pictures carry no neighbours, so every filter leaves the pixel as stored.
-    return { width, height, depth: header[8], colour: header[9], pixels: [...raw.subarray(1)] };
-  } catch {
-    return undefined;
-  }
-}
 
 test.beforeAll(async () => {
   launched = await launchApp({
@@ -637,7 +607,7 @@ test("an image rides a thread reply on a transport that supports it", async () =
     .toBe(true);
 
   // The picture sent in the thread reply comes back as a copy under its words; pressing it opens the
-  // viewer, whose menu saves the very bytes that were sent.
+  // viewer, whose menu saves the picture that was sent.
   const copy = shownEntry(page)
     .locator("[data-thread-message]", { hasText: "see this picture" })
     .locator("[data-sent-picture]");
@@ -661,10 +631,26 @@ test("an image rides a thread reply on a transport that supports it", async () =
   await expect.poll(() => added().length, { timeout: 15_000 }).toBe(1);
   const saved = added();
   // Save re-encodes a picture the viewer was handed as data, so its bytes differ from the sent ones;
-  // the picture is the same when its decoded size and pixels are.
-  const sent = decodePng(Buffer.from(THREAD_IMAGE_PNG, "base64"));
+  // the picture is the same when the app's own decoder reads the same size and pixels.
+  const decoded = (base64: string) =>
+    launched.app.evaluate(({ nativeImage }, data) => {
+      const image = nativeImage.createFromBuffer(Buffer.from(data, "base64"));
+      return { size: image.getSize(), pixels: image.toBitmap().toString("base64") };
+    }, base64);
+  const sent = await decoded(THREAD_IMAGE_PNG);
+  expect(sent.size.width).toBeGreaterThan(0);
+  expect(sent.pixels).not.toBe("");
+  // Whole once it ends in a PNG's closing chunk: a save lands in steps.
+  const IEND = "0000000049454e44ae426082";
   await expect
-    .poll(() => decodePng(readFileSync(join(downloads, saved[0] ?? ""))), { timeout: 15_000 })
+    .poll(
+      async () => {
+        const file = readFileSync(join(downloads, saved[0] ?? ""));
+        if (file.subarray(-12).toString("hex") !== IEND) return undefined;
+        return decoded(file.toString("base64"));
+      },
+      { timeout: 15_000 },
+    )
     .toEqual(sent);
   await page.keyboard.press("Escape");
   await expect(open).toHaveCount(0);
