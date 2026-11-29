@@ -150,6 +150,7 @@ describe("Copy on select in the window beside a command's first mate", () => {
           `ended for ${held}`,
         ).toEqual(held ? [true, false] : []);
         if (held) expect(own()[0]?.[1]).toBe(own()[1]?.[1]);
+        expect(copyOnSelect.copyOnSelectOwners("save:")).toEqual([]);
         expect(at.shell.preferences.get().appearance.copyOnSelect).toBeFalsy();
       }
     } finally {
