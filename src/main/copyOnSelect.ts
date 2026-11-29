@@ -985,7 +985,8 @@ export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Prom
 
 /**
  * A page that closes, crashes or reloads before handing its save over leaves no page to end its pause, so the pause goes with it.
- * A save already handed to the core keeps the core's own stop through its end.
+ * A save already handed over keeps the receiving writer's own stop through its end:
+ * the core's, or, beside a first mate from before the setting, the window's own.
  */
 export function giveBackPauseWithPage(contents: EventEmitter, owner: string): void {
   const release = () => releaseCopyOnSelect([owner]);

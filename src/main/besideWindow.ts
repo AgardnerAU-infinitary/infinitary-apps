@@ -675,7 +675,10 @@ export class BesideWindow {
             appearanceForHome(asked, keeps),
           ]);
           // The merged look is the whole outcome, so its omission means off, said outright for the window's look.
-          const merged = withOwnChoice(appearance, asked, keeps, current);
+          // A change that names no switch keeps the choice standing when the answer arrives, not the one
+          // read before the ask: an Off that settled meanwhile must stay off.
+          const standing = this.look.get().appearance.copyOnSelect === true;
+          const merged = withOwnChoice(appearance, asked, keeps, standing);
           return this.look.setAppearance(
             { ...merged, copyOnSelect: merged.copyOnSelect === true },
             typeof asked.copyOnSelect === "boolean" && asked.copyOnSelect !== current,

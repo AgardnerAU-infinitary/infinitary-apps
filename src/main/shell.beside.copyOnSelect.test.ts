@@ -105,9 +105,9 @@ describe("Copy on select in the window beside a command's first mate", () => {
     expect(at.shell.preferences.get().appearance.copyOnSelect).toBe(true);
   });
 
-  // Intent (INA-41 review, the captain's Off decision): beside a first mate from before the setting, nothing
+  // Intent (the captain's Off decision, copying stops before Off shows): beside a first mate from before the setting, nothing
   // else holds copies while Off saves, so the window's own save holds a stop to its end, whatever becomes of the page.
-  it("beside a first mate from before it, holds a stop of its own through a save of Off, and none for a first mate that keeps it", async () => {
+  it("beside a first mate from before it, holds a stop of its own from before the ask until the save ends, and none for a first mate that keeps it", async () => {
     const pauses = vi.spyOn(copyOnSelect, "pauseCopyOnSelect");
     try {
       for (const [versions, held] of [
@@ -121,18 +121,70 @@ describe("Copy on select in the window beside a command's first mate", () => {
         await at.start();
         const look = command.there.look.appearance;
         await at.shell.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: true }]);
+        const answer = command.run.dispatch.getMockImplementation();
+        let open: () => void = () => {};
+        command.run.dispatch.mockImplementation(((channel: string, args: unknown[]) =>
+          channel === "inf:settings:appearance:set"
+            ? new Promise<void>((done) => (open = done)).then(() =>
+                answer?.(channel as never, args as never),
+              )
+            : answer?.(channel as never, args as never)) as never);
         pauses.mockClear();
-        await at.shell.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: false }]);
-        const own = pauses.mock.calls.filter(([, owner]) => String(owner).startsWith("save:"));
+        const saving = at.shell.dispatch("inf:settings:appearance:set", [
+          { ...look, copyOnSelect: false },
+        ]);
+        const own = () =>
+          pauses.mock.calls.filter(([, owner]) => String(owner).startsWith("save:"));
+        await expect
+          .poll(() => command.asked("inf:settings:appearance:set").length)
+          .toBeGreaterThan(1);
+        // While the first mate has not answered, the stop stands and nothing has resumed.
         expect(
-          own.map(([paused]) => paused),
-          `held for ${held}`,
+          own().map(([paused]) => paused),
+          `stopped for ${held}`,
+        ).toEqual(held ? [true] : []);
+        open();
+        await saving;
+        expect(
+          own().map(([paused]) => paused),
+          `ended for ${held}`,
         ).toEqual(held ? [true, false] : []);
-        if (held) expect(own[0]?.[1]).toBe(own[1]?.[1]);
+        if (held) expect(own()[0]?.[1]).toBe(own()[1]?.[1]);
         expect(at.shell.preferences.get().appearance.copyOnSelect).toBeFalsy();
       }
     } finally {
       pauses.mockRestore();
     }
+  });
+
+  // Intent (omission preserves the saved switch): a change that names no switch keeps the switch standing when its answer arrives,
+  // so an Off confirmed meanwhile is not turned back on by an older size change's late reply.
+  it("beside a first mate from before it, keeps an Off that settled before the late reply of a size change", async () => {
+    const command = commandRun();
+    await command.open(JOINED, before).settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+    const look = command.there.look.appearance;
+    await at.shell.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: true }]);
+    const answer = command.run.dispatch.getMockImplementation();
+    const gates = new Map<string, () => void>();
+    command.run.dispatch.mockImplementation(((channel: string, args: unknown[]) =>
+      channel === "inf:settings:appearance:set"
+        ? new Promise<void>((open) =>
+            gates.set((args[0] as { size: number }).size === 150 ? "size" : "off", open),
+          ).then(() => answer?.(channel as never, args as never))
+        : answer?.(channel as never, args as never)) as never);
+    const off = at.shell.dispatch("inf:settings:appearance:set", [
+      { ...look, copyOnSelect: false },
+    ]);
+    const size = at.shell.dispatch("inf:settings:appearance:set", [{ ...look, size: 150 }]);
+    // Off answers first, then the size change, which names no switch, answers.
+    await expect.poll(() => gates.size).toBe(2);
+    gates.get("off")?.();
+    await off;
+    gates.get("size")?.();
+    await size;
+    expect(at.shell.preferences.get().appearance.copyOnSelect).toBeFalsy();
+    expect(at.shell.preferences.get().appearance.size).toBe(150);
   });
 });
