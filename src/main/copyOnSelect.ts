@@ -32,7 +32,7 @@ const RENEW_MS = 3_000;
 
 /** How long a copy command already sent may still run after it was sent: a longer delay finds the gesture over. */
 const COPY_MS = 150;
-/** A link's question to its document is dropped after this long, and the link opens as it would with no answer. */
+/** A link's question to its document is dropped after this long, and the click then opens nothing. */
 const LINK_MS = 300;
 
 export type Press = { x: number; y: number; clicks: number };
