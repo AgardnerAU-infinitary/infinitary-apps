@@ -96,8 +96,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     : undefined;
   // A first mate a command started has no window of its own to settle: the one beside it does, and
   // with none open nothing copies. A window that never answers refuses the turn-off.
-  // The turn-offs that asked the window to stop, newest last: a refused save gives back its own stop's pause.
-  const transactions: string[] = [];
+  // The turn-off whose stop the window last answered: a refused save gives back that stop's pause, and the write is serialized, so no earlier one is kept.
+  let live: string | undefined;
   const copying: CopyingGate | undefined =
     options.copying ??
     (ownWindow
@@ -109,8 +109,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
               return;
             }
             const transaction = randomUUID();
-            transactions.push(transaction);
-            if (transactions.length > 32) transactions.shift();
+            live = transaction;
             // A window that does not answer has not shown that nothing can still copy, so Off is refused,
             // and its ask is forgotten here rather than left waiting.
             await ownWindow.ask(
@@ -119,7 +118,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
             );
           },
           resume: () => {
-            const transaction = transactions.pop();
+            const transaction = live;
+            live = undefined;
             if (transaction !== undefined && ownWindow.open())
               void ownWindow
                 .ask(

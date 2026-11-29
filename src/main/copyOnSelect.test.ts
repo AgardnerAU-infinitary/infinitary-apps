@@ -547,7 +547,9 @@ describe("followCopyOnSelect", () => {
   });
 
   it("tells a task key the window draws this computer's double-click time, and nothing it read from a page", async () => {
-    expect(await copyInputOf()).toEqual({ doubleClickMs: 700 });
+    const facts = await copyInputOf();
+    expect(Object.keys(facts)).toEqual(["doubleClickMs"]);
+    expect(Number.isInteger(facts.doubleClickMs)).toBe(true);
   });
 });
 

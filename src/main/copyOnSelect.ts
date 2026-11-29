@@ -1028,10 +1028,17 @@ export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Prom
   else for (const follower of followers.values()) follower.resume(owner);
 }
 
-/** Gives back every pause whose owner starts with `prefix`: the stops of a first mate whose connection was lost. */
-export function releaseCopyOnSelect(prefix: string): void {
+/** The pauses held now whose owner starts with `prefix`. */
+export function copyOnSelectOwners(prefix: string): string[] {
+  return [...followers.values()].flatMap((follower) =>
+    follower.owners().filter((owner) => owner.startsWith(prefix)),
+  );
+}
+
+/** Gives back exactly these pauses, and no stop issued after they were listed. */
+export function releaseCopyOnSelect(owners: string[]): void {
   for (const follower of followers.values())
-    for (const owner of follower.owners()) if (owner.startsWith(prefix)) follower.resume(owner);
+    for (const owner of follower.owners()) if (owners.includes(owner)) follower.resume(owner);
 }
 
 export async function copyInputOf(): Promise<InputFacts> {
