@@ -69,7 +69,7 @@ export function mayBeSelection(press: Press, release: { x: number; y: number }):
 const SETUP = `
   globalThis.__copyOnSelect?.dispose();
   const state = (globalThis.__copyOnSelect = (() => {
-    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), lease: Date.now() + ${LEASE_MS}, suppressed: false, presses: [], starts: [], widenTo: null, changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, fromOff: null, toOff: null, toEdge: null, downValue: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
+    const s = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), lease: Date.now() + ${LEASE_MS}, suppressed: false, presses: [], starts: [], widenTo: null, changes: 0, armed: false, clicks: 1, base: null, at: 0, upAt: 0, down: null, up: null, fromOff: null, toOff: null, downValue: null, from: null, to: null, downEl: null, atUp: null, read: null, timer: 0 };
     const snap = () => {
       const field = document.activeElement;
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
@@ -222,7 +222,9 @@ const SETUP = `
     // press and release points, kept as they happened, and the click count would select.
     s.attributed = () => {
       s.widenTo = null;
-      if (!s.down || !s.up || !s.from || !s.to || !s.atUp || s.suppressed) return false;
+      const inField = s.downEl instanceof HTMLInputElement || s.downEl instanceof HTMLTextAreaElement;
+      // A release outside a field has no page caret to ask; the field's own endpoint stands in for it.
+      if (!s.down || !s.up || !s.from || (!s.to && !inField) || !s.atUp || s.suppressed) return false;
       // The words as the release began are the ones standing now, not merely a range or offsets.
       if (differs(s.atUp, snap()) || s.atUp.words !== s.words()) return false;
       const dragged = Math.hypot(s.up.x - s.down.x, s.up.y - s.down.y) >= ${DRAG_PIXELS};
@@ -233,12 +235,11 @@ const SETUP = `
         if (s.downEl !== field || a === null || b === null || a === b) return false;
         // The offsets the pointer's own press and release fall on in the field's text as it stood at the press.
         const from = s.fromOff;
-        const to = s.toOff ?? s.toEdge;
+        const to = s.toOff;
         if (field.value !== s.downValue || from === null || to === null) return false;
         const low = dragged || s.clicks <= 1 ? Math.min(from, to) : from;
         const high = dragged || s.clicks <= 1 ? Math.max(from, to) : from;
-        // A drag that ran on past the field's edge: the browser extends the field's selection to the nearest caret or to the text's end on that side.
-        if (s.clicks <= 1) return (a === low && b === high) || (s.toEdge !== null && a === Math.min(from, s.toEdge) && b === Math.max(from, s.toEdge));
+        if (s.clicks <= 1) return a === low && b === high;
         const value = field.value;
         if (s.clicks === 2) {
           const found = wordsMatch(value, low, high, a, b);
@@ -336,7 +337,6 @@ const SETUP = `
       s.to = document.caretRangeFromPoint(event.clientX, event.clientY);
       const lifted = s.downEl;
       s.toOff = null;
-      s.toEdge = null;
       if (lifted instanceof HTMLInputElement || lifted instanceof HTMLTextAreaElement) {
         const box = lifted.getBoundingClientRect();
         const x = event.clientX;
@@ -344,10 +344,11 @@ const SETUP = `
         const outside = x < box.left || x > box.right || y < box.top || y > box.bottom;
         const clamp = (v, low, high) => Math.min(Math.max(v, low), Math.max(low, high));
         s.toOff = offsetAt(lifted, outside ? clamp(x, box.left + 1, box.right - 1) : x, outside ? clamp(y, box.top + 1, box.bottom - 1) : y);
+        // Past the field's edge the browser extends its own selection to that side's end of the text: above or below to the start or end, and, in a one-line input, left or right likewise; in a textarea a release beside the text keeps the nearest line's caret.
         if (outside && lifted.type !== "password") {
           const single = lifted instanceof HTMLInputElement;
-          if (y < box.top || (single && x < box.left)) s.toEdge = 0;
-          else if (y > box.bottom || (single && x > box.right)) s.toEdge = lifted.value.length;
+          if (y < box.top || (single && x < box.left)) s.toOff = 0;
+          else if (y > box.bottom || (single && x > box.right)) s.toOff = lifted.value.length;
         }
       }
       s.atUp = { ...snap(), words: s.words() };
@@ -370,7 +371,9 @@ const SETUP = `
         if (event.button !== 0) { cancel(); return; }
         s.read = null;
         clearTimeout(s.timer);
-        if (event.detail <= 1) { s.changes = 0; s.base = snap(); s.presses = []; s.starts = []; }
+        if (event.detail <= 1) { s.changes = 0; s.base = snap(); s.presses = []; }
+        // Only a start the browser announced for this very press counts, so none carries over from an earlier click of the sequence.
+        s.starts = [];
         s.presses.push(event);
         s.clicks = Math.max(event.detail, 1);
         s.down = { x: event.clientX, y: event.clientY };
@@ -381,8 +384,7 @@ const SETUP = `
         s.fromOff = inField ? offsetAt(pressed, event.clientX, event.clientY) : null;
         s.downValue = inField && pressed.type !== "password" ? pressed.value : null;
         s.toOff = null;
-        s.toEdge = null;
-        s.up = null;
+          s.up = null;
         s.to = null;
         s.atUp = null;
         s.upAt = 0;
@@ -651,6 +653,9 @@ export class FrameReader {
       );
       if (done && generation === this.generation && this.sessions.has(session))
         this.bound.add(session);
+      // An attempt that outlived its bound loses its authority here, so its late steps send nothing before or beside the retry.
+      else if (!done && this.attempts.get(session) === attempt)
+        this.attempts.set(session, attempt + 1);
     } finally {
       this.binding.delete(session);
     }
@@ -827,13 +832,14 @@ export class FrameReader {
   private shut(): Promise<void> {
     // First of all: the document a copy may be on its way to loses its script, so a command already sent finds it gone.
     const serving = this.taken;
-    if (serving) {
-      void this.send(
-        "Runtime.evaluate",
-        { expression: DISABLE, contextId: serving.context },
-        serving.session,
-      ).catch(() => {});
-    }
+    // A copy sent earlier ran in the document before this answer returns, so the answer settles it.
+    const revoked: Promise<unknown> = serving
+      ? this.send(
+          "Runtime.evaluate",
+          { expression: DISABLE, contextId: serving.context },
+          serving.session,
+        ).catch(() => {})
+      : Promise.resolve();
     if (this.keeper) clearInterval(this.keeper);
     this.keeper = null;
     this.attached = false;
@@ -848,9 +854,10 @@ export class FrameReader {
     this.walking = 0;
     this.arms = [];
     return (async () => {
-      const quiet = Promise.all(
-        sessions.map((session) => this.everyFrame(session, DISABLE).catch(() => {})),
-      );
+      const quiet = Promise.all([
+        revoked,
+        ...sessions.map((session) => this.everyFrame(session, DISABLE).catch(() => {})),
+      ]);
       await Promise.race([quiet, new Promise((done) => setTimeout(done, CLOSE_MS))]);
       try {
         if (!this.contents.isDestroyed() && this.contents.debugger.isAttached()) {
@@ -1017,8 +1024,13 @@ export class Gesture {
  * frame focused once the press has landed; the window, the switch and the
  * frame are checked again just before the copy.
  */
-/** The newest pointer press and key this window's main process heard, for a link that must tell a click, a double-click and a key apart. */
-export type InputFacts = { press: { id: number; clicks: number } | null; key: boolean };
+/**
+ * The newest left presses and keys this window's main process heard, oldest first, for a link that must tell a click,
+ * a double-click and Enter apart: `clicks` is the press's own count, null for a key; `n` orders them.
+ */
+export type InputFact = { n: number; clicks: number | null; x: number; y: number };
+export type InputFacts = { events: InputFact[] };
+const INPUT_KEPT = 16;
 
 /** One window's copy follower, reached by every window's Settings (pause) and by the links in its own page (input). */
 const followers = new Map<
@@ -1037,7 +1049,7 @@ export async function pauseCopyOnSelect(paused: boolean): Promise<void> {
 }
 
 export function copyInputOf(contents: WebContents): InputFacts {
-  return followers.get(contents.id)?.input() ?? { press: null, key: false };
+  return followers.get(contents.id)?.input() ?? { events: [] };
 }
 
 export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSource): void {
@@ -1050,8 +1062,10 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   /** Set by a turn-off from Settings, until the look it saves arrives; the switch stays off meanwhile whatever else arrives. */
   let paused = false;
   let order = 0;
-  let pressed: { id: number; clicks: number; order: number } | null = null;
-  let keyed = 0;
+  let events: InputFact[] = [];
+  const heard = (clicks: number | null, x = 0, y = 0) => {
+    events = [...events, { n: ++order, clicks, x, y }].slice(-INPUT_KEPT);
+  };
   if (on) void reader.start();
   const stop = preferences.subscribe((value) => {
     saved = value.appearance.copyOnSelect === true;
@@ -1083,10 +1097,7 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
         void reader.start();
       }
     },
-    input: () => ({
-      press: pressed ? { id: pressed.id, clicks: pressed.clicks } : null,
-      key: pressed !== null && keyed > pressed.order,
-    }),
+    input: () => ({ events }),
   });
   win.once("closed", () => {
     followers.delete(id);
@@ -1095,7 +1106,7 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   });
   win.on("blur", () => gesture.end());
   contents.on("before-input-event", (_event, input) => {
-    if (input.type === "keyDown") keyed = ++order;
+    if (input.type === "keyDown") heard(null);
     gesture.end();
   });
   contents.on("did-frame-navigate", (_event, _url, _code, _text, _isMain, processId, routingId) =>
@@ -1103,8 +1114,7 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
   );
   contents.on("before-mouse-event", (_event, mouse: MouseInputEvent) => {
     if (mouse.type === "mouseDown") {
-      if (mouse.button === "left")
-        pressed = { id: (pressed?.id ?? 0) + 1, clicks: mouse.clickCount ?? 1, order: ++order };
+      if (mouse.button === "left") heard(mouse.clickCount ?? 1, mouse.x, mouse.y);
       const left = mouse.button === "left" && on;
       // A channel that dropped without the window asking is taken up again while the switch is on.
       if (left && !reader.ready) void reader.start();
