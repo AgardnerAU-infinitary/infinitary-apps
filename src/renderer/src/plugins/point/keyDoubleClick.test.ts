@@ -60,32 +60,32 @@ describe("a linked task key's open", () => {
       expect(open).toHaveBeenCalledTimes(2);
     });
 
-    it("opens a single click after one double-click's wait", () => {
+    it("opens a single click after one double-click's wait", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const open = vi.fn();
       openKeyUnlessDoubled({}, 1, yes, open);
       expect(open).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(DOUBLE_CLICK_MS);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
       expect(open).toHaveBeenCalledTimes(1);
     });
 
-    it("opens nothing for the second click of a native double-click on the same link, however late the browser counts it", () => {
+    it("opens nothing for the second click of a native double-click on the same link, however late the browser counts it", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const link = {};
       const open = vi.fn();
       openKeyUnlessDoubled(link, 1, yes, open);
-      vi.advanceTimersByTime(DOUBLE_CLICK_MS - 10);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS - 10);
       openKeyUnlessDoubled(link, 2, yes, open);
-      vi.advanceTimersByTime(DOUBLE_CLICK_MS * 2);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS * 2);
       expect(open).not.toHaveBeenCalled();
     });
 
-    it("lets two links to one task each open, since clicks on two links are no double-click", () => {
+    it("lets two links to one task each open, since clicks on two links are no double-click", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const open = vi.fn();
       openKeyUnlessDoubled({}, 1, yes, open);
       openKeyUnlessDoubled({}, 1, yes, open);
-      vi.advanceTimersByTime(DOUBLE_CLICK_MS);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
       expect(open).toHaveBeenCalledTimes(2);
     });
 
@@ -197,7 +197,8 @@ describe("a linked task key's open", () => {
       const open = vi.fn();
       heard.push(
         { events: [press(1, 1)], doubleClickMs: 900 },
-        { events: [press(1, 1)], doubleClickMs: 900 },
+        { events: [], linkPresent: true },
+        { events: [press(1, 1)], doubleClickMs: 900, linkPresent: true },
       );
       const single = openFrameKeyUnlessDoubled(undefined, yes, open, "INA-32");
       await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS + 50);
@@ -207,19 +208,32 @@ describe("a linked task key's open", () => {
       expect(open).toHaveBeenCalledTimes(1);
     });
 
-    it("opens nothing when the document says the link was taken away during the wait, and opens when it cannot say", async () => {
+    it("opens nothing unless the very link marked at the press is still there when the wait ends", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const open = vi.fn();
-      heard.push({ events: [press(1, 1)] }, { events: [press(1, 1)], linkPresent: false });
-      const removed = openFrameKeyUnlessDoubled(undefined, yes, open, "INA-32");
-      await wait();
-      await removed;
-      expect(open).not.toHaveBeenCalled();
-      heard.push({ events: [press(2, 1)] }, { events: [press(2, 1)], linkPresent: null });
-      const unknown = openFrameKeyUnlessDoubled(undefined, yes, open, "INA-32");
-      await wait();
-      await unknown;
-      expect(open).toHaveBeenCalledTimes(1);
+      const asked = async (marked: boolean | null, after: boolean | null, n: number) => {
+        heard.length = 0;
+        heard.push(
+          { events: [press(n, 1)] },
+          { events: [], linkPresent: marked },
+          { events: [press(n, 1)], linkPresent: after },
+        );
+        const click = openFrameKeyUnlessDoubled(undefined, yes, open, "INA-32");
+        await wait();
+        await click;
+      };
+      await asked(true, false, 1);
+      expect(open, "the link was removed or replaced during the wait").not.toHaveBeenCalled();
+      await asked(true, null, 2);
+      expect(
+        open,
+        "a document that cannot say the link remains opens nothing",
+      ).not.toHaveBeenCalled();
+      await asked(false, true, 3);
+      expect(open, "no such link under the press").not.toHaveBeenCalled();
+      await asked(true, true, 4);
+      expect(open, "the same link still there opens").toHaveBeenCalledTimes(1);
+      expect(input).toHaveBeenCalledWith({ key: "INA-32", at: { x: 10, y: 10 } });
       expect(input).toHaveBeenLastCalledWith({ key: "INA-32" });
     });
 

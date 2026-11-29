@@ -276,11 +276,18 @@ export const shellChannels = {
   },
   // The newest left presses and keys, as this window's main process heard them: a linked task key tells a click,
   // a double-click and Enter apart by them, since the frame's message does not. It also says how long this computer
-  // lets a double-click's second click follow, and, asked about a key, whether the document last clicked in still holds it.
+  // lets a double-click's second click follow, and, asked about a key, whether the very link at `at`, marked in the document last clicked in, is still there.
   "inf:copy-on-select:input": {
     effect: "read",
     surface: "host",
-    request: z.tuple([z.object({ key: z.string() }).nullable()]),
+    request: z.tuple([
+      z
+        .object({
+          key: z.string(),
+          at: z.object({ x: z.number(), y: z.number() }).optional(),
+        })
+        .nullable(),
+    ]),
     response: z.object({
       doubleClickMs: z.number().int(),
       linkPresent: z.boolean().nullable(),

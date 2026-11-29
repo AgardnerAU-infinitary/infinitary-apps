@@ -10,15 +10,17 @@ let systemMs: number | undefined;
 const waitFor = (ms: number | undefined) => (ms && ms > 0 ? ms + LAG_MS : DOUBLE_CLICK_MS);
 
 /** Learns this computer's double-click time from its window, for the next click a drawn link waits on. */
-function learnDoubleClick(): void {
-  void window.infinitary?.app
-    ?.copyInput(null)
-    .then((facts) => {
-      if (facts?.doubleClickMs > 0) systemMs = facts.doubleClickMs;
-    })
-    .catch(() => {});
+function learnDoubleClick(): Promise<void> {
+  return (
+    window.infinitary?.app
+      ?.copyInput(null)
+      .then((facts) => {
+        if (facts?.doubleClickMs > 0) systemMs = facts.doubleClickMs;
+      })
+      .catch(() => {}) ?? Promise.resolve()
+  );
 }
-if (typeof window !== "undefined") learnDoubleClick();
+if (typeof window !== "undefined") void learnDoubleClick();
 
 /** The view a click was made in: the application view and the card or record shown in it. */
 export function viewToken(): string {
@@ -26,7 +28,7 @@ export function viewToken(): string {
   return `${state.view}|${shownEntry(state)?.id ?? ""}`;
 }
 
-const waiting = new Map<object, ReturnType<typeof setTimeout>>();
+const waiting = new Map<object, { cancel: () => void }>();
 
 /**
  * Opens the task a key in the window names. With Copy on select on, a click
@@ -51,19 +53,28 @@ export function openKeyUnlessDoubled(
   }
   const pending = waiting.get(link);
   if (pending !== undefined) {
-    clearTimeout(pending);
+    pending.cancel();
     waiting.delete(link);
   }
   if (clicks >= 2) return;
-  learnDoubleClick();
   const view = viewToken();
-  waiting.set(
-    link,
-    setTimeout(() => {
-      waiting.delete(link);
+  // The wait starts once this computer has said its own double-click time, so a first click never uses a stale one.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancelled = false;
+  const entry = {
+    cancel: () => {
+      cancelled = true;
+      clearTimeout(timer);
+    },
+  };
+  waiting.set(link, entry);
+  void learnDoubleClick().then(() => {
+    if (cancelled) return;
+    timer = setTimeout(() => {
+      if (waiting.get(link) === entry) waiting.delete(link);
       if (viewToken() === view && still()) open();
-    }, waitFor(systemMs)),
-  );
+    }, waitFor(systemMs));
+  });
 }
 
 /** Presses of one native double-click land within a few pixels of each other. */
@@ -111,6 +122,11 @@ export async function openFrameKeyUnlessDoubled(
     return;
   }
   if ((press.clicks ?? 1) >= 2) return;
+  // The link under this press is marked in its own document now; only that element, still there, opens it.
+  if (key) {
+    const marked = await window.infinitary.app.copyInput({ key, at: { x: press.x, y: press.y } });
+    if (marked.linkPresent !== true) return;
+  }
   await new Promise((done) => setTimeout(done, waitFor(doubleClickMs)));
   const after = await window.infinitary.app.copyInput(key ? { key } : null);
   const doubled = after.events.some(
@@ -120,6 +136,6 @@ export async function openFrameKeyUnlessDoubled(
       onKey(event) &&
       Math.hypot(event.x - press.x, event.y - press.y) <= SAME_SPOT_PX,
   );
-  // A link the card took away while the click waited opens nothing; with no answer from its document the link opens as it did.
-  if (!doubled && after.linkPresent !== false && viewToken() === view && still()) open();
+  // A link the card took away while the click waited opens nothing, and so does a document that cannot say it is still there.
+  if (!doubled && (!key || after.linkPresent === true) && viewToken() === view && still()) open();
 }
