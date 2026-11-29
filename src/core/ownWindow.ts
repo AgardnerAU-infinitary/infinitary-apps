@@ -26,6 +26,8 @@ type Waiting = {
 export class OwnWindow {
   private window: BrowserViewer | null = null;
   private readonly waiting = new Map<string, Waiting>();
+  private exiting: BrowserViewer | null = null;
+  private lost = false;
 
   constructor(private readonly send: (asked: OwnWindowAsked) => void) {}
 
@@ -33,14 +35,27 @@ export class OwnWindow {
   here(window: BrowserViewer): void {
     if (this.window === window) return;
     this.window = window;
+    this.lost = false;
     window.onGone(() => {
       if (this.window !== window) return;
       this.window = null;
+      // A drop the window did not announce says nothing about whether it still runs.
+      this.lost = this.exiting !== window;
       for (const [id, ask] of this.waiting) {
         this.waiting.delete(id);
         ask.reject(new Error(OWN_WINDOW_WORDS.windowLeft));
       }
     });
+  }
+
+  /** The window says it is quitting, so the drop that follows is an exit. */
+  leaving(window: BrowserViewer): void {
+    if (this.window === window) this.exiting = window;
+  }
+
+  /** The window's connection dropped without saying it was quitting, and it has not come back. */
+  lostContact(): boolean {
+    return this.lost && this.window === null;
   }
 
   open(): boolean {

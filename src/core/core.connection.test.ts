@@ -859,8 +859,9 @@ describe("a first mate started by a command, controlled from another computer", 
     await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
     return {
       desktop,
-      leave: () => {
+      leave: async () => {
         detach();
+        await core.dispatch("inf:own-window:leaving", [], { kind: "captain" }, viewer);
         for (const listener of gone) listener();
       },
     };
@@ -928,8 +929,48 @@ describe("a first mate started by a command, controlled from another computer", 
         expect(await on()).toBe(true);
       } finally {
         detach();
+        await core.dispatch("inf:own-window:leaving", [], { kind: "captain" }, viewer);
         for (const listener of gone) listener();
       }
+    } finally {
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
+    }
+  });
+
+  // Intent: the captain chose "Report Off only after automatic copying has stopped": a window whose connection
+  // dropped without saying it was quitting may still copy, so Off is refused until it is back; one that said it
+  // was quitting is gone, and Off is confirmed at once.
+  it("refuses Off after a connection dropped unannounced, and confirms it after a window said it was quitting", async () => {
+    const off = async () =>
+      core.dispatch("inf:settings:appearance:set", [
+        { ...(await core.dispatch("inf:settings:appearance:get", [])), copyOnSelect: false },
+      ]);
+    const on = async () =>
+      (await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect === true;
+    const connect = async () => {
+      const gone: (() => void)[] = [];
+      const viewer: BrowserViewer = { show: () => {}, onGone: (listener) => gone.push(listener) };
+      await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
+      return {
+        viewer,
+        drop: () => {
+          for (const listener of gone) listener();
+        },
+      };
+    };
+    await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+    try {
+      const lost = await connect();
+      lost.drop();
+      await expect(off(), "lost contact is not a stopped window").rejects.toThrow(
+        "did not say its copying had stopped",
+      );
+      expect(await on()).toBe(true);
+
+      const left = await connect();
+      await core.dispatch("inf:own-window:leaving", [], { kind: "captain" }, left.viewer);
+      left.drop();
+      expect(await off().then(on), "a window that said it was quitting copies nothing").toBe(false);
     } finally {
       await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
     }
@@ -972,7 +1013,7 @@ describe("a first mate started by a command, controlled from another computer", 
     expect(shell.loginItem()).toBe(false);
 
     // The window closes: the first mate answers what the window last said, and still cannot change it.
-    window.leave();
+    await window.leave();
     expect((await core.dispatch("inf:presence:get", [])).startAtLogin).toBe(true);
     await expect(
       core.dispatch("inf:presence:set", [{ startAtLogin: false, showInDock: before.showInDock }]),

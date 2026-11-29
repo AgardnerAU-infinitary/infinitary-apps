@@ -18,7 +18,12 @@ export const ownWindowAskSchema = z.discriminatedUnion("kind", [
    * Copy on select is turning off: the window stops its automatic copies and
    * answers once none can still act, or lets them run again after a refused save.
    */
-  z.strictObject({ kind: z.literal("copy-on-select"), step: z.enum(["stop", "resume"]) }),
+  z.strictObject({
+    kind: z.literal("copy-on-select"),
+    step: z.enum(["stop", "resume"]),
+    /** One turn-off: its stop, and the resume that gives back only that stop's pause. */
+    transaction: z.string().min(1).max(64),
+  }),
   /**
    * This computer's own update, asked from a paired view (`home-update.md`):
    * only a program in the person's session replaces the copy on a Mac, so
