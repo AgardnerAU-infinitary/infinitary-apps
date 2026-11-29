@@ -1,3 +1,4 @@
+import type { EventEmitter } from "node:events";
 import type { BrowserWindow, MouseInputEvent, WebContents } from "electron";
 import { TASK_KEY_IN_TEXT } from "../shared/taskKeys";
 import { systemDoubleClickMs } from "./doubleClickTime";
@@ -986,13 +987,7 @@ export async function pauseCopyOnSelect(paused: boolean, owner = "window"): Prom
  * A page that closes, crashes or reloads before handing its save over leaves no page to end its pause, so the pause goes with it.
  * A save already handed to the core keeps the core's own stop through its end.
  */
-export function giveBackPauseWithPage(
-  contents: {
-    once(event: "destroyed", listener: () => void): unknown;
-    on(event: string, listener: (...args: never[]) => void): unknown;
-  },
-  owner: string,
-): void {
+export function giveBackPauseWithPage(contents: EventEmitter, owner: string): void {
   const release = () => releaseCopyOnSelect([owner]);
   contents.once("destroyed", release);
   contents.on("render-process-gone", release);
