@@ -30,6 +30,22 @@ describe("this computer's window, as a first mate a command started asks it", ()
     expect(sent).toEqual([]);
   });
 
+  // Intent (INA-41 round 20, the captain's Off choice): a command just started cannot yet say a window that outlived the last one is absent.
+  it("treats a fresh command's missing window as unknown until it could have reconnected, then as absent", () => {
+    vi.useFakeTimers();
+    try {
+      const { own } = firstMate();
+      expect(own.lostContact()).toBe(true);
+      vi.advanceTimersByTime(10_001);
+      expect(own.lostContact()).toBe(false);
+      const later = firstMate().own;
+      later.here(connection().viewer);
+      expect(later.lostContact()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("asks the window that said it is open, and hears its answer", async () => {
     const { own, sent } = firstMate();
     own.here(connection().viewer);

@@ -213,6 +213,7 @@ export class BesideWindow {
   /** That reading, or the end of the wait for it: what the window's first draw waits on. */
   private answering: Promise<void> | null = null;
   private welcomed = false;
+  private preferencePushes = 0;
   private closed = false;
   /** Start it here is stopping a command that does not answer: nothing else is sent until the app starts again. */
   private recovering = false;
@@ -736,7 +737,10 @@ export class BesideWindow {
    * going.
    */
   async leave(only?: OwnedRun | null): Promise<void> {
-    this.close();
+    // Settled before the command stops, then given back: the mode that follows keeps its own saved choice, which a pause
+    // that outlives this window would override.
+    await this.close("leave");
+    await pauseCopyOnSelect(false, "leave").catch(() => {});
     await this.options.beside.starter
       ?.stop({ forget: true, ...(only === undefined ? {} : { run: only }) })
       .catch((error: unknown) => {
@@ -746,7 +750,7 @@ export class BesideWindow {
   }
 
   /** Resolves once nothing here can copy and the first mate has been told this is an exit, not a dropped connection. */
-  async close(): Promise<void> {
+  async close(owner: "quit" | "leave" = "quit"): Promise<void> {
     this.closed = true;
     // A window closed before its first welcome lets what waited go; its closed link refuses it.
     this.letHeldGo();
@@ -754,7 +758,7 @@ export class BesideWindow {
     this.stopOwnerLater();
     this.notices.stop();
     // An exit is confirmed only once nothing here can copy, since the first mate then answers Off without asking.
-    await pauseCopyOnSelect(true, "quit").catch(() => {});
+    await pauseCopyOnSelect(true, owner).catch(() => {});
     // Said before the link closes, so the first mate tells this exit from a dropped connection.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const waited = new Promise<void>((done) => {
@@ -774,6 +778,7 @@ export class BesideWindow {
       // Its look is this window's: followed, kept, and told to the window from the copy.
       case "inf:shell:preferences": {
         const theirs = shellPreferencesSchema.safeParse(payload);
+        this.preferencePushes += 1;
         if (theirs.success) this.look.follow(theirs.data);
         return;
       }
@@ -1170,12 +1175,19 @@ export class BesideWindow {
       await ask("inf:own-window:here");
       if (this.inFront) this.sayFront(true);
       if (this.someoneHere !== null) this.sayHere(this.someoneHere);
-      const [look, keys, presence, dictation] = await Promise.all([
+      let seen = this.preferencePushes;
+      const [firstLook, keys, presence, dictation] = await Promise.all([
         ask("inf:shell:preferences"),
         ask("inf:settings:keys:get"),
         ask("inf:presence:get"),
         ask("inf:settings:dictation:get"),
       ]);
+      let look = firstLook;
+      // A push that came while the reads were out is newer than the reply: read again, so an older On never revives copying.
+      for (let again = 0; again < 3 && seen !== this.preferencePushes; again += 1) {
+        seen = this.preferencePushes;
+        look = await ask("inf:shell:preferences");
+      }
       const theirs: ShellPreferences = shellPreferencesSchema.parse(look);
       // Keys the first mate could not read are never installed over the copy here.
       this.look.follow(theirs, keys.unreadable ? undefined : keys.saved);

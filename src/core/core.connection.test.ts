@@ -878,10 +878,21 @@ describe("a first mate started by a command, controlled from another computer", 
       (await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect === true;
     await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
     try {
-      expect(
-        await off().then(on),
-        "no window open: nothing copies, so it is confirmed at once",
-      ).toBe(false);
+      await expect(
+        off(),
+        "a command just started cannot show that no window outlived the last one",
+      ).rejects.toThrow();
+      expect(await on()).toBe(true);
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        vi.setSystemTime(Date.now() + 10_001);
+        expect(
+          await off().then(on),
+          "no window came back in the time one could: nothing copies, so it is confirmed at once",
+        ).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
       await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
 
       const asked: string[] = [];

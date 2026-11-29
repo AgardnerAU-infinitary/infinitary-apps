@@ -465,7 +465,7 @@ export const INSTALL = `(() => { if (window !== window.top) return; ${SETUP} })(
 const DISABLE = `(() => { globalThis.__copyOnSelect?.dispose(); })()`;
 // i18n-exempt: a script run in the page, read by no person
 const renewal = () =>
-  `(() => { if (globalThis.__copyOnSelect) globalThis.__copyOnSelect.renew(${Date.now() + LEASE_MS}); else {${SETUP}} })()`;
+  `(() => { if (window !== window.top) return; if (globalThis.__copyOnSelect) globalThis.__copyOnSelect.renew(${Date.now() + LEASE_MS}); else {${SETUP}} })()`;
 
 type Answer = {
   eligible: boolean;
@@ -495,11 +495,7 @@ export type Taken = {
   copy: () => Promise<boolean>;
 };
 
-type FrameTree = { frame: { id: string }; childFrames?: FrameTree[] };
-const frameIds = (tree: FrameTree): string[] => [
-  tree.frame.id,
-  ...(tree.childFrames ?? []).flatMap(frameIds),
-];
+type FrameTree = { frame: { id: string } };
 
 type TargetEvent = { sessionId?: string; targetInfo?: { type: string } };
 
@@ -862,7 +858,8 @@ export class FrameReader {
       frameTree: FrameTree;
     };
     await Promise.all(
-      frameIds(tree.frameTree).map(async (frameId) => {
+      // Only a target's own document is read: a frame inside it keeps regular Copy.
+      [tree.frameTree.frame.id].map(async (frameId) => {
         try {
           if (!live()) return;
           const world = (await this.send(

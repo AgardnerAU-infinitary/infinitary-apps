@@ -77,21 +77,48 @@ describe("a linked task key's open", () => {
       expect(open).toHaveBeenCalledTimes(2);
     });
 
-    it("opens nothing when another card or another application view came forward, or the link went", () => {
+    it("opens once for two clicks on one link the browser each counted as a first", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const link = {};
+      const open = vi.fn();
+      openKeyUnlessDoubled(link, 1, yes, open);
+      openKeyUnlessDoubled(link, 1, yes, open);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens a click that carries a native count of two when no first click of this link waits", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const open = vi.fn();
+      openKeyUnlessDoubled({}, 2, yes, open);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens a click whose double-click time never comes back", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      input.mockImplementationOnce(() => new Promise(() => {}));
+      const open = vi.fn();
+      openKeyUnlessDoubled({}, 1, yes, open);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS * 3);
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens nothing when another card or another application view came forward, or the link went", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const open = vi.fn();
       openKeyUnlessDoubled({}, 1, yes, open);
       shown.id = "card-b";
-      vi.advanceTimersByTime(DOUBLE_CLICK_MS);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
       shown.id = "card-a";
       openKeyUnlessDoubled({}, 1, yes, open);
       store.useShellStore.setState({ view: "settings" });
-      vi.advanceTimersByTime(DOUBLE_CLICK_MS);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
       store.useShellStore.setState({ view: "home" });
       let here = true;
       openKeyUnlessDoubled({}, 1, () => here, open);
       here = false;
-      vi.advanceTimersByTime(DOUBLE_CLICK_MS);
+      await vi.advanceTimersByTimeAsync(DOUBLE_CLICK_MS);
       expect(open).not.toHaveBeenCalled();
     });
   });
