@@ -538,7 +538,7 @@ describe("FrameReader", () => {
 
 // Intent: the approved plan (INA-32): Copy acts in the document that holds the press, the focus and the selection, in the turn that finds them standing, and only for the current release.
 /** The window's own script, run for real in a stand-in document: what it does with the events it hears. */
-// Intent: INA-41 review: Settings shows Off only after the copy on its way is revoked, and the window tells a link what input came last.
+// Intent: Settings shows Off only after the copy on its way is revoked, and the window tells a link what input came last.
 describe("followCopyOnSelect", () => {
   beforeEach(() =>
     vi.useFakeTimers({
