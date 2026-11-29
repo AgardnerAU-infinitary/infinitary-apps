@@ -672,3 +672,52 @@ test("Copy on select recovers a drag after its channel dropped unasked, and stay
     await launched.close();
   }
 });
+
+// Intent (INA-32): a triple-click copies what the copy key would have copied, and the choice to copy on select is the
+// person's saved setting: it is still on after the app restarts, and off stays off.
+test("Copy on select's triple-click matches the copy key, and the switch stays as saved across a restart", async () => {
+  const userDataDir = scratchDir("infinitary-copy-on-select-restart-");
+  const description = m.settingsAppearanceCopyOnSelectDescription();
+  const openRow = async (page: Page) => {
+    await page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }).click();
+    await page.getByRole("tab", { name: m.panelSettingsAppearance(), exact: true }).click();
+    return page.getByRole("switch", { name: m.settingsAppearanceCopyOnSelect(), exact: true });
+  };
+  const first = await launchApp({ userDataDir });
+  try {
+    const { app, page } = first;
+    const copy = await openRow(page);
+    await expect(copy).not.toBeChecked();
+    await pressKey(copy, "Space");
+    await expect(copy).toBeChecked();
+
+    await keepClipboard(app);
+    // e2e-frame-actions: native -- a triple-click is the gesture under test
+    await page.getByText(description, { exact: true }).click({ clickCount: 3 });
+    await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
+    const automatic = await clipboardText(app);
+    expect(automatic.trim()).toBe(description);
+    // The copy key on the same highlight puts the same text on the clipboard.
+    await keepClipboard(app);
+    await page.keyboard.press("Control+C");
+    await expect.poll(() => clipboardText(app)).toBe(automatic);
+  } finally {
+    await first.close();
+  }
+  const second = await launchApp({ userDataDir });
+  try {
+    const copy = await openRow(second.page);
+    await expect(copy, "on survives a restart").toBeChecked();
+    await pressKey(copy, "Space");
+    await expect(copy).not.toBeChecked();
+  } finally {
+    await second.close();
+  }
+  const third = await launchApp({ userDataDir });
+  try {
+    const copy = await openRow(third.page);
+    await expect(copy, "off survives a restart").not.toBeChecked();
+  } finally {
+    await third.close();
+  }
+});
