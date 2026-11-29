@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { COPY_ON_SELECT } from "@core/connection/cardCompatibility";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { JoinedHome } from "@core/devices/joinedHome";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { besideShell, commandRun, JOINED } from "../../tests/helpers/besideShell";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { stopEachTest } from "../../tests/helpers/shellStandIns";
@@ -12,8 +12,46 @@ import * as copyOnSelect from "./copyOnSelect";
 // Intent: INA-32's plan (one local switch, an older first mate never sent the new field) and INA-41's
 // reviews of the window beside a command's first mate, driven through the real window and its door.
 stopEachTest();
+// A pause is process-wide, and a shell stopped at the end of a test leaves its lifecycle holds standing: they would start every later window stopped.
+beforeEach(() => copyOnSelect.releaseCopyOnSelect(copyOnSelect.copyOnSelectOwners("")));
 
 const before = CONTRACT_CHANGES.names.filter((name) => name !== COPY_ON_SELECT);
+
+/** A window following the saved switch, whose debugger channel is held only while its reader is armed. */
+function followingWindow(preferences: unknown) {
+  let held = false;
+  const channel = Object.assign(new EventEmitter(), {
+    attach: () => {
+      held = true;
+    },
+    detach: () => {
+      held = false;
+      channel.emit("detach");
+    },
+    isAttached: () => held,
+    sendCommand: async (method: string) =>
+      method === "Page.getFrameTree"
+        ? { frameTree: { frame: { id: "f" } } }
+        : method === "Page.createIsolatedWorld"
+          ? { executionContextId: 7 }
+          : method === "Runtime.evaluate"
+            ? { result: { value: true } }
+            : {},
+  });
+  const contents = Object.assign(new EventEmitter(), {
+    id: 91,
+    debugger: channel,
+    isDestroyed: () => false,
+    focusedFrame: null,
+    mainFrame: { processId: 1, routingId: 1 },
+  });
+  const window = Object.assign(new EventEmitter(), {
+    webContents: contents,
+    isDestroyed: () => false,
+  });
+  copyOnSelect.followCopyOnSelect(window as never, preferences as never);
+  return { attached: () => held, window };
+}
 
 describe("Copy on select in the window beside a command's first mate", () => {
   it("beside a first mate from before it, sends no field and keeps the choice until an update lets the first mate take it", async () => {
@@ -130,27 +168,13 @@ describe("Copy on select in the window beside a command's first mate", () => {
                 answer?.(channel as never, args as never),
               )
             : answer?.(channel as never, args as never)) as never);
-        // The Settings page's own pause, ended by the page's real cleanup, and a window following copying beside it.
+        const { attached, window } = followingWindow(at.shell.preferences);
+        await expect.poll(attached, { message: "the follower arms on the saved On" }).toBe(true);
+        // The Settings page's own pause, ended by the page's real cleanup.
         const page = new EventEmitter();
         copyOnSelect.giveBackPauseWithPage(page, "settings:page");
         await copyOnSelect.pauseCopyOnSelect(true, "settings:page");
-        const contents = Object.assign(new EventEmitter(), {
-          id: 91,
-          debugger: Object.assign(new EventEmitter(), {
-            attach: () => {},
-            detach: () => {},
-            isAttached: () => false,
-            sendCommand: async () => ({}),
-          }),
-          isDestroyed: () => false,
-          focusedFrame: null,
-          mainFrame: { processId: 1, routingId: 1 },
-        });
-        const window = Object.assign(new EventEmitter(), {
-          webContents: contents,
-          isDestroyed: () => false,
-        });
-        copyOnSelect.followCopyOnSelect(window as never, at.shell.preferences as never);
+        expect(attached()).toBe(false);
         pauses.mockClear();
         const saving = at.shell.dispatch("inf:settings:appearance:set", [
           { ...look, copyOnSelect: false },
@@ -165,12 +189,11 @@ describe("Copy on select in the window beside a command's first mate", () => {
           own().map(([paused]) => paused),
           `stopped for ${held}`,
         ).toEqual(held ? [true] : []);
-        // The page is replaced while the answer is held: its own pause goes, the writer's stop stays on the window.
+        // The page is replaced while the answer is held: its own pause goes, and only a stop of the writer's keeps the follower from arming again.
         page.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false });
         expect(copyOnSelect.copyOnSelectOwners("settings:"), `page pause for ${held}`).toEqual([]);
-        expect(copyOnSelect.copyOnSelectOwners("save:"), `stop for ${held}`).toHaveLength(
-          held ? 1 : 0,
-        );
+        await new Promise((done) => setTimeout(done, 100));
+        expect(attached(), `follower armed for ${held}`).toBe(!held);
         open();
         await saving;
         expect(
@@ -185,6 +208,37 @@ describe("Copy on select in the window beside a command's first mate", () => {
     } finally {
       pauses.mockRestore();
     }
+  });
+
+  // Intent (a refused save resumes copying only after settling): beside a first mate from before the setting, a refused Off keeps the follower stopped until the refusal, then arms it again on the saved On.
+  it("beside a first mate from before it, arms the follower again only once a refused Off has refused", async () => {
+    const command = commandRun();
+    await command.open(JOINED, before).settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+    const look = command.there.look.appearance;
+    await at.shell.dispatch("inf:settings:appearance:set", [{ ...look, copyOnSelect: true }]);
+    const { attached, window } = followingWindow(at.shell.preferences);
+    await expect.poll(attached).toBe(true);
+    let refuse: (reason: Error) => void = () => {};
+    command.run.dispatch.mockImplementation(((channel: string) =>
+      channel === "inf:settings:appearance:set"
+        ? new Promise<void>((_done, fail) => (refuse = fail))
+        : Promise.resolve({})) as never);
+    const saving = at.shell.dispatch("inf:settings:appearance:set", [
+      { ...look, copyOnSelect: false },
+    ]);
+    const outcome = saving.then(
+      () => "saved",
+      () => "refused",
+    );
+    await expect.poll(() => command.asked("inf:settings:appearance:set").length).toBeGreaterThan(1);
+    expect(attached(), "stopped while the answer is held").toBe(false);
+    refuse(new Error("refused"));
+    expect(await outcome).toBe("refused");
+    await expect.poll(attached, { message: "armed again once refused" }).toBe(true);
+    expect(at.shell.preferences.get().appearance.copyOnSelect).toBe(true);
+    window.emit("closed");
   });
 
   // Intent (omission preserves the saved switch): a change that names no switch keeps the switch standing when its answer arrives,
