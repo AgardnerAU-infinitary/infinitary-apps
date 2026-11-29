@@ -10,16 +10,17 @@ With it on, letting go of the pointer after selecting words copies them as ⌘C 
 - Words selected inside a field the person types in.
   Pasting over such a selection puts the same words back.
 
+A card's or panel's own words are not copied automatically: a frame that can select text itself gets regular Copy (⌘C or Ctrl+C), since the window cannot tell its selection from the person's.
 Never copied: a click with nothing selected, a drag that leaves the earlier selection as it was (a panel, a card's edge or a file chip moved), a password field, and a selection made with the keyboard.
 A double-click on the picture viewer's picture selects no words, so it copies nothing and runs no copy handler.
 
 ## How it works
 
 `followCopyOnSelect` (`src/main/copyOnSelect.ts`) listens to each window's `before-mouse-event`, which hears only the person's own presses, so a card's script cannot start a copy.
-Card bodies run in sandboxed frames the page cannot see into, and the window's own process reads them, so the frame bridge, its hash and the frame's content policy stay as they are.
+Card bodies run in sandboxed frames the window never reads, so the frame bridge, its hash and the frame's content policy stay as they are.
 
-1. While the switch is on, the window attaches Chromium's debugging channel to itself and loads a small script into an isolated world of every frame, a card's frame included, before the page's own scripts run, replacing any copy a failed removal left behind.
-   Only frames are enrolled; any other target the channel offers is let go.
+1. While the switch is on, the window attaches Chromium's debugging channel to itself and loads a small script into an isolated world of its own top document before the page's own scripts run, replacing any copy a failed removal left behind.
+   The script installs only in the top document, and no frame is attached, so a card's or panel's frame is never read; a target that attaches anyway is only let run and let go.
    The script arms at the person's own left press (`isTrusted`): it keeps the caret under the pointer as a range that moves with the page, takes the selection as it stood at the first press of a click sequence, and counts the selection events the gesture makes through a second or third click.
    At the person's own release, before any handler of the page's runs, it keeps the release caret and the selection that stood, with the words it held, and reports that one release to the window through a function only its own world has.
 2. The window asks no other document.
@@ -50,19 +51,13 @@ Card bodies run in sandboxed frames the page cannot see into, and the window's o
    No copy is a separate native command after a snapshot, and no page-readable marker is used.
    A task key (INA-32, as `TASK_KEY_EXACT` in `src/shared/taskKeys.ts` spells it) copies whole on a double-click; the script joins the word pieces the browser's segmenter finds, never a split on spaces.
    Only a lone double-click that landed in part of such a key widens, and only inside that last step, which first checks again, with the shared task-key matcher and its surrounding-text boundaries, that the very key found at the release still stands at the same range and that the words standing lie inside it: any other double-click, including on `hello-world` or `INA-32-draft`, keeps the selection the browser made, trailing space included, and the clipboard holds what Ctrl+C would.
-   With the switch on, a click on a linked key (a card's, or one the window draws) opens the task after a double-click's wait, and a double-click on the same link opens nothing and copies the key; clicks on two links to one task do not cancel each other, and a deferred open runs only while its frame, task and admission still stand and the card or record in front is still the one the click was made on.
-   Enter on a key the window draws opens at once, and with the switch off a click opens at once.
-   A key in a card's body arrives through the pinned bridge message, which does not say click or Enter, so the window's main process, which hears every left press (with its click count and spot) and every key first, answers the newest of them (`inf:copy-on-select:input`).
-   No press on the key, or a key after the newest press, opens at once; a single click waits as long as this computer's own double-click setting allows (read by the window's main process from the system: the Mac's mouse preference, Windows' `DoubleClickSpeed`, GNOME's `double-click`; half a second where it says none) and a moment more for the second press to arrive, and then opens unless a press of two clicks landed on the same spot meanwhile, whatever other presses came between.
-   A drawn link waits the same time, learned from the window at its first click and refreshed at each.
-   At dispatch the open checks the application view and card shown, that this window holds focus, and that an app-drawn link is still drawn with the same key; for a frame it also checks that the frame holds focus, still shows the page the click was made in, that the frame's controller still holds the very document that sent the click, and that the very element under the press, which the window marked in the document that reported the newest trusted release as the click began, is still attached there with its key.
-   A document that cannot answer in time, or a link replaced by another carrying the same key, opens nothing.
-   A link the card removed or replaced while the click waited opens nothing, and so does an unanswered check; the person clicks again.
-   For a frame's key, only presses on the place the key last rested under the pointer count as its clicks; a press inside a card's frame is told in the frame's own coordinates, so the place is kept in both the window's and the frame's, and the window keeps it past the gesture that lets the key go, since the bridge lets a key go at the press, before the click's own message, so a double-click on the next link along cancels nothing; with no resting place known, the newest presses stand in.
-   Limit: the frame's place is matched by position only, so a press in another frame or the window at the same coordinates inside the wait counts as this link's.
-   The element is marked in the document of the newest trusted release at the click, so a release another document reports between the press and the mark marks nothing and the click opens nothing.
+   With the switch on, a click on a key the window draws (a card's title, a record) opens the task after a double-click's wait, and a double-click on the same link opens nothing and copies the key; clicks on two links to one task do not cancel each other.
+   Enter on such a key opens at once, and with the switch off a click opens at once.
+   The wait is as long as this computer's own double-click setting allows (read by the window's main process from the system: the Mac's mouse preference, Windows' `DoubleClickSpeed`, GNOME's `double-click`; half a second where it says none) and a moment more for the second press to arrive, learned from the window at its first click and refreshed at each (`inf:copy-on-select:input`).
+   At dispatch the open checks the application view and card shown, that this window holds focus, and that the link is still drawn with the same key.
    A drawn link counts its own click's `detail`, so only a second click on the same link cancels the first.
-   Each script holds a lease the window renews every few seconds while its channel stands; a renewal walk that was overtaken by a newer one, or by the switch turning off, sends nothing more, and a renewal installs the script again where it is missing and opens the way for the reports of a frame whose binding failed.
+   A key in a card's or record's frame opens as before: a click opens at once and a double-click copies nothing, since that frame gets regular Copy.
+   Each script holds a lease the window renews every few seconds while its channel stands; a renewal walk that was overtaken by a newer one, or by the switch turning off, sends nothing more, and a renewal installs the script again where it is missing and opens the way for the document's report if its binding failed.
    One renewal walk runs at a time; a newer one replaces it once it has outlived half a lease, so a stalled renderer adds at most one walk per half lease.
    If the channel drops unexpectedly, the scripts it left do nothing once the lease runs out (they neither sample nor lay out fields), and take themselves out, listeners and kept selection included, a lease later (switching off removes the script at once; retirement is only what happens to a script the window can no longer reach), turning the switch off enrols no new reader to clean up and takes the channel's own steps only within a bound, and the next press starts a fresh reader whose script replaces the old.
 
@@ -74,7 +69,6 @@ A copy with nothing selected would still fire the page's copy event, which copie
 
 Each window holds one saved bit, taken from its preferences when it opens and kept by their subscription, so a press never reads the whole look.
 Each start and stop of the reader begins a new generation, and the last switch state asked for wins: a start queued behind a close never attaches after a later stop, and each enrolment step, and each step that opens the way for a document's report, first checks its generation, so a late one sends nothing beyond the step already sent.
-A frame that appears while the switch is off is only let run, a frame whose enrolment stalls is let run after a bound and is never left undrawn, and a frame that failed half way is still cleaned.
 Turning the switch off from Settings first pauses every window's follower (`inf:copy-on-select:pause`): it stops accepting releases, takes the script out of the document a copy is on its way to and detaches, and only then does Settings show Off and save it.
 A pause that fails keeps Settings On with the reason and resumes the follower; so does a refused save; the saved look ends the pause.
 Each turn-off holds its own pause (Settings, a paired window, the window's own program, a command), and a refused one gives back only its own: another turn-off still waiting keeps copying stopped.
@@ -83,7 +77,6 @@ A command's process hands its core no gate of its own, so the window's answer is
 A window that quits says so first (`inf:own-window:leaving`), so the core tells that exit from a connection that dropped unannounced: after an exit nothing copies and a turn-off is confirmed at once, and after a drop the window may still copy with the choice it last had, so a turn-off is refused with the reason until the window is back.
 Each turn-off carries its own transaction id, so a resume gives back only its own stop and a stop that arrives after its resume pauses nothing; a window's next welcome gives back every stop whose resume never arrived.
 Turning the switch off stops reading at once, tells every document to remove its script for a moment of at most a third of a second, and detaches the channel whatever a stalled page answers; turning it on again installs a fresh script; a channel that drops while the switch is on is taken up again at the next press.
-A frame is bound once: only after it resumed, by one owned attempt per frame; an attempt that outlives its bound is retired before the next begins, and a stop retires every attempt, so a late step of a stalled binding never sends.
 
 The same hook follows the main window, a window controlling another computer's first mate, and the Mac card overlay.
 The overlay is given the switch by `startCardOverlay`.
