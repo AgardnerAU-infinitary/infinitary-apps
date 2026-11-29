@@ -607,7 +607,7 @@ test("Copy on select leaves a framed link's Enter and single click opening as fa
         const took = Date.now() - from;
         if (!on) offTook[how] = took;
         // A held open waits at least 500 ms; the same open with the switch off is the baseline.
-        else expect(took, `${how} with the switch on`).toBeLessThan(offTook[how] + 250);
+        else expect(took, `${how} with the switch on`).toBeLessThan((offTook[how] ?? 0) + 250);
         await page.waitForTimeout(800);
         await expect(recordCard(page)).toHaveCount(1);
         expect(await clipboardText(app)).toBe(KEPT);
