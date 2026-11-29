@@ -22,7 +22,7 @@ import {
   PICTURE_CARD_TITLES,
 } from "./scenarios/cardPictures";
 import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
-import { clickInBody, pager, showCard, shownCard } from "./stack";
+import { clickInBody, pager, showCard, shownCard, stageAtRest } from "./stack";
 import { pressKey } from "./windowKeys";
 
 const KEPT = "text the person copied before";
@@ -506,6 +506,7 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
     await page.keyboard.press("Escape");
     await expect(copy).toHaveCount(0);
     await showCard(page, TITLE);
+    await stageAtRest(page);
     const link = linkedTaskKeys(cardBody(page, TITLE)).first();
     await expect(link).toHaveText(key);
     // A framed link opens as before, and a double-click there copies nothing by itself.
@@ -515,10 +516,13 @@ test("Copy on select copies a task key whole from a card title, and leaves a fra
     await page.waitForTimeout(1_000);
     expect(await clipboardText(app)).toBe(KEPT);
     await showCard(page, TITLE);
+    // A press made while the record just closed is still leaving lands on its shield and opens nothing, as on the captain's screen (docs/renderer.md); a Mac showed it.
+    await stageAtRest(page);
     // e2e-frame-actions: native -- a single click on the link is the gesture under test
     await link.click({ position: { x: 3, y: 6 } });
     await expect(recordCard(page)).toBeVisible();
     await showCard(page, TITLE);
+    await stageAtRest(page);
     // The same key drawn by the window itself, in the card's title.
     const heading = taskKeyLinks(shownCard(page, TITLE)).first();
     await expect(heading).toHaveText(key);
@@ -596,6 +600,7 @@ test("Copy on select opens a framed link's Enter and single click while the wind
       await setSwitch(on);
       for (const how of ["Enter", "click"] as const) {
         await showCard(page, TITLE);
+        await stageAtRest(page);
         const link = linkedTaskKeys(cardBody(page, TITLE)).first();
         await expect(link).toHaveText(key);
         await keepClipboard(app);
