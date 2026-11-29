@@ -67,6 +67,7 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
 - **Copy on select** copies the words you select with the pointer when you let go, so you need not press the copy key.
   It is off by default.
   It also copies a double-clicked word, a triple-clicked paragraph and words selected in a field, and shows nothing when it does.
+  Text inside a card or panel keeps the regular copy key.
   Your first mate can switch it too.
 - **Crew model names** shows model names while your crewmates use only one orbit.
 - **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them.

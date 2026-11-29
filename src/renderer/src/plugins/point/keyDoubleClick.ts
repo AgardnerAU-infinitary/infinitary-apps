@@ -11,14 +11,15 @@ const waitFor = (ms: number | undefined) => (ms && ms > 0 ? ms + LAG_MS : DOUBLE
 
 /** Learns this computer's double-click time from its window, for the next click a drawn link waits on. */
 function learnDoubleClick(): Promise<void> {
-  return (
+  const asked =
     window.infinitary?.app
       ?.copyInput()
       .then((facts) => {
         if (facts?.doubleClickMs > 0) systemMs = facts.doubleClickMs;
       })
-      .catch(() => {}) ?? Promise.resolve()
-  );
+      .catch(() => {}) ?? Promise.resolve();
+  // A reply that never comes leaves the click on the last time learned, not unopened.
+  return Promise.race([asked, new Promise<void>((done) => setTimeout(done, DOUBLE_CLICK_MS))]);
 }
 if (typeof window !== "undefined") void learnDoubleClick();
 
@@ -53,10 +54,13 @@ export function openKeyUnlessDoubled(
   }
   const pending = waiting.get(link);
   if (pending !== undefined) {
+    // Only the second click of a native sequence on this link takes its first back; a click the browser
+    // counted afresh leaves the one already waiting to open.
+    if (clicks < 2) return;
     pending.cancel();
     waiting.delete(link);
+    return;
   }
-  if (clicks >= 2) return;
   const view = viewToken();
   // The wait starts once this computer has said its own double-click time, so a first click never uses a stale one.
   let timer: ReturnType<typeof setTimeout> | undefined;

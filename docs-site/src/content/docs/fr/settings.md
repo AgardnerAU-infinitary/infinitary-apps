@@ -68,6 +68,7 @@ Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés
 - **Copier à la sélection** copie les mots que vous sélectionnez avec le pointeur dès que vous relâchez, sans avoir à appuyer sur la touche de copie.
   Il est désactivé par défaut.
   Il copie aussi un mot sur lequel vous double-cliquez, un paragraphe sur lequel vous triple-cliquez et les mots sélectionnés dans un champ, sans rien afficher.
+  Le texte à l’intérieur d’une carte ou d’un panneau garde la touche de copie habituelle.
   Votre premier maître peut aussi l’activer ou le désactiver.
 - **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
