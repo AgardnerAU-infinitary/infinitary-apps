@@ -296,13 +296,22 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         return;
       }
       // Off is shown, and saved, only once every window has stopped copying and a copy already on its way has settled.
-      void window.infinitary.app
-        .pauseCopyOnSelect(true)
-        .catch(() => {})
-        .then(() => {
+      // A pause that failed leaves the switch on and says so, and gives the windows back their copying.
+      void window.infinitary.app.pauseCopyOnSelect(true).then(
+        () => {
           set({ copyOnSelect });
           saveAppearance("copyOnSelect", { copyOnSelect });
-        });
+        },
+        (error: unknown) => {
+          void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
+          set({
+            appearanceError: {
+              choice: "copyOnSelect",
+              message: error instanceof Error ? error.message : String(error),
+            },
+          });
+        },
+      );
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

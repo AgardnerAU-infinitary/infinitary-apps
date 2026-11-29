@@ -2,7 +2,7 @@ import { shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
 
 /** Long enough for the second click of a double-click, short enough that one click still opens the task. */
-export const DOUBLE_CLICK_MS = 350;
+export const DOUBLE_CLICK_MS = 500;
 
 /** The view a click was made in: the application view and the card or record shown in it. */
 export function viewToken(): string {
@@ -49,12 +49,16 @@ export function openKeyUnlessDoubled(
   );
 }
 
+/** Presses of one native double-click land within a few pixels of each other. */
+const SAME_SPOT_PX = 6;
+
 /**
  * The same for a key in a card's or record's frame, whose message says neither
  * click nor Enter (the bridge's message is pinned): this window's main process
- * says which came last and how many clicks the press made. A press that was not
- * the newest, a key after it, or no press at all opens at once; a single click
- * waits and opens unless a press of two or more clicks came in the meantime.
+ * says which presses and keys came last. A key after the newest press, or no
+ * press at all, opens at once. A single click waits, and opens unless a press
+ * of two or more clicks landed on the same spot in the meantime, whatever
+ * other presses came between; a press of two clicks was itself the second click.
  */
 export async function openFrameKeyUnlessDoubled(
   still: () => boolean,
@@ -65,15 +69,20 @@ export async function openFrameKeyUnlessDoubled(
     return;
   }
   const view = viewToken();
-  const first = await window.infinitary.app.copyInput();
-  if (!first.press || first.key) {
+  const { events } = await window.infinitary.app.copyInput();
+  const press = [...events].reverse().find((event) => event.clicks !== null);
+  if (!press || events.some((event) => event.clicks === null && event.n > press.n)) {
     if (viewToken() === view && still()) open();
     return;
   }
-  if (first.press.clicks >= 2) return;
+  if ((press.clicks ?? 1) >= 2) return;
   await new Promise((done) => setTimeout(done, DOUBLE_CLICK_MS));
-  const later = await window.infinitary.app.copyInput();
-  const doubled =
-    later.press !== null && later.press.id !== first.press.id && later.press.clicks >= 2;
+  const later = (await window.infinitary.app.copyInput()).events;
+  const doubled = later.some(
+    (event) =>
+      event.n > press.n &&
+      (event.clicks ?? 0) >= 2 &&
+      Math.hypot(event.x - press.x, event.y - press.y) <= SAME_SPOT_PX,
+  );
   if (!doubled && viewToken() === view && still()) open();
 }

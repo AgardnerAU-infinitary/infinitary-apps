@@ -295,6 +295,25 @@ test("Copy on select copies a card's words and a draft's words as the copy key d
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
 
+    // A drag that leaves the field on its left side keeps the part from the press back to the start: a partial selection, not the whole text.
+    await input.fill("alpha bravo charlie");
+    await keepClipboard(app);
+    // e2e-frame-actions: native -- a drag that ends outside the field is the gesture under test
+    await page.mouse.move(field.x + 60, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(field.x + 20, field.y + 10, { steps: 4 });
+    await page.mouse.move(field.x - 30, field.y + 10, { steps: 6 });
+    await page.mouse.up();
+    const leftward = await input.evaluate((el: HTMLInputElement) =>
+      el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
+    );
+    expect(leftward.length, "a partial selection").toBeGreaterThan(0);
+    expect(leftward.length, "not the whole text").toBeLessThan("alpha bravo charlie".length);
+    await expect.poll(async () => (await clipboardText(app)) !== KEPT).toBe(true);
+    expect(await clipboardText(app)).toBe(leftward);
+    await page.keyboard.press("ControlOrMeta+V");
+    await expect(input).toHaveValue("alpha bravo charlie");
+
     // Identical words selected again, in a new range, copy again.
     await input.fill("alpha alpha");
     await keepClipboard(app);

@@ -17,11 +17,13 @@ vi.mock("../../app/stack", () => ({
   shownEntry: () => (shown.id ? { id: shown.id } : undefined),
 }));
 
-type Facts = { press: { id: number; clicks: number } | null; key: boolean };
+type Facts = { events: { n: number; clicks: number | null; x: number; y: number }[] };
+const press = (n: number, clicks: number, x = 10, y = 10) => ({ n, clicks, x, y });
+const key = (n: number) => ({ n, clicks: null, x: 0, y: 0 });
 let { DOUBLE_CLICK_MS, openKeyUnlessDoubled, openFrameKeyUnlessDoubled } =
   {} as typeof import("./keyDoubleClick");
 let heard: Facts[] = [];
-const input = vi.fn(async (): Promise<Facts> => heard.shift() ?? { press: null, key: false });
+const input = vi.fn(async (): Promise<Facts> => heard.shift() ?? { events: [] });
 
 // Intent (INA-32 clicks-too, INA-41 review): a double-click on a linked task key copies it, so it opens nothing; one click and the keyboard still open.
 describe("a linked task key's open", () => {
@@ -113,40 +115,45 @@ describe("a linked task key's open", () => {
       await openFrameKeyUnlessDoubled(yes, open);
       expect(input).not.toHaveBeenCalled();
       store.useShellStore.setState({ copyOnSelect: true });
-      heard.push({ press: null, key: false });
+      heard.push({ events: [] });
       await openFrameKeyUnlessDoubled(yes, open);
-      heard.push({ press: { id: 4, clicks: 1 }, key: true });
+      heard.push({ events: [press(4, 1), key(5)] });
       await openFrameKeyUnlessDoubled(yes, open);
       expect(open).toHaveBeenCalledTimes(3);
     });
 
-    it("opens a single click after the wait, and opens nothing when a press of two clicks followed it", async () => {
+    it("opens a single click after the wait, even when an unrelated press came in the meantime", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const open = vi.fn();
       heard.push(
-        { press: { id: 4, clicks: 1 }, key: false },
-        { press: { id: 4, clicks: 1 }, key: false },
+        { events: [press(4, 1)] },
+        { events: [press(4, 1), press(5, 1, 300, 200), press(6, 2, 300, 200)] },
       );
       const single = openFrameKeyUnlessDoubled(yes, open);
       await wait();
       await single;
-      expect(open).toHaveBeenCalledTimes(1);
+      expect(open, "a double-click elsewhere cancels nothing").toHaveBeenCalledTimes(1);
+    });
+
+    it("opens nothing for either click of a double-click on the same spot, whatever press came after", async () => {
+      store.useShellStore.setState({ copyOnSelect: true });
+      const open = vi.fn();
       heard.push(
-        { press: { id: 5, clicks: 1 }, key: false },
-        { press: { id: 6, clicks: 2 }, key: false },
+        { events: [press(5, 1)] },
+        { events: [press(5, 1), press(6, 2, 12, 11), press(7, 1, 300, 200)] },
       );
       const first = openFrameKeyUnlessDoubled(yes, open);
       await wait();
       await first;
-      heard.push({ press: { id: 6, clicks: 2 }, key: false });
+      heard.push({ events: [press(5, 1), press(6, 2, 12, 11)] });
       await openFrameKeyUnlessDoubled(yes, open);
-      expect(open, "neither click of the double-click opens").toHaveBeenCalledTimes(1);
+      expect(open).not.toHaveBeenCalled();
     });
 
-    it("opens nothing when the view changed or the link or frame focus was lost during the wait", async () => {
+    it("opens nothing when the view changed or the link or window focus was lost during the wait", async () => {
       store.useShellStore.setState({ copyOnSelect: true });
       const open = vi.fn();
-      const same = { press: { id: 9, clicks: 1 }, key: false };
+      const same = { events: [press(9, 1)] };
       heard.push(same, same);
       const moved = openFrameKeyUnlessDoubled(yes, open);
       shown.id = "card-b";

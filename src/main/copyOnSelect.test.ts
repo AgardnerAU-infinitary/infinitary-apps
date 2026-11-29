@@ -480,7 +480,7 @@ describe("FrameReader", () => {
     expect(bindings(), "a bound frame is not bound again").toBe(2);
   });
 
-  // Intent: INA-41 review: a frame is bound once, only after it resumed, by one attempt that a newer walk or a stop retires.
+  // Intent: INA-32 requires the card and panel frames to keep drawing and copying; a frame is bound only once it resumed.
   it("binds a frame only after it resumed, and never twice while one attempt is in flight", async () => {
     const { debug, reader } = fake();
     await reader.start();
@@ -497,46 +497,53 @@ describe("FrameReader", () => {
     expect(bindings(), "a bound frame is left alone").toBe(1);
   });
 
-  it("sends nothing from a binding attempt that a stop superseded", async () => {
+  it("sends no binding from an attempt that outlived its bound, and binds once by the retry", async () => {
     const { debug, reader } = fake();
     await reader.start();
-    debug.holdMethod("Runtime.addBinding");
+    debug.holdMethod("Runtime.enable");
     frame(debug, "s1");
+    await vi.advanceTimersByTimeAsync(1_700);
+    const bindings = () =>
+      debug.sent.filter((c) => c.method === "Runtime.addBinding" && c.session === "s1").length;
+    debug.free("Runtime.enable");
     await vi.advanceTimersByTimeAsync(50);
-    const stopping = reader.stop();
-    debug.sent = [];
-    debug.free("Runtime.addBinding");
-    await vi.advanceTimersByTimeAsync(400);
-    await stopping;
-    expect(
-      debug.sent.filter(
-        (c) =>
-          c.method === "Runtime.evaluate" &&
-          c.session === "s1" &&
-          !String(c.params?.expression).includes("dispose"),
-      ),
-      "no installation after the stop",
-    ).toEqual([]);
+    expect(bindings(), "the retired attempt's late step sends nothing").toBe(0);
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(bindings(), "the next walk binds it once").toBe(1);
   });
 
-  // Intent: INA-41 review: a copy already sent when the switch goes off must not reach the clipboard after Settings shows Off.
-  it("takes the script away from a document whose copy was sent but not yet run, so it runs as a no-op", async () => {
+  it("sends no binding for the root once the stop that followed its stalled step went through", async () => {
+    const { debug, reader } = fake();
+    debug.holdMethod("Runtime.enable");
+    const starting = reader.start();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(await starting).toBe(false);
+    const sent = () => debug.sent.filter((c) => c.method === "Runtime.addBinding").length;
+    debug.free("Runtime.enable");
+    await vi.advanceTimersByTimeAsync(50);
+    expect(sent()).toBe(0);
+  });
+
+  // Intent: INA-32 "off behaves as before": a copy sent before the switch went off runs before Off is answered, or not at all.
+  it("answers a stop only after the document confirmed the removal of its script, or the bound ran out", async () => {
     const { debug, reader } = fake();
     await reader.start();
     release(debug);
     const taken = await reader.read(1000, 1250, 1);
     debug.holdMethod("Runtime.evaluate");
-    const copying = taken?.copy();
+    void taken?.copy();
     await vi.advanceTimersByTimeAsync(10);
-    const stopping = reader.stop();
+    let stopped = false;
+    const stopping = reader.stop().then(() => {
+      stopped = true;
+    });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(stopped, "not answered while the removal is unconfirmed").toBe(false);
     debug.free("Runtime.evaluate");
     await vi.advanceTimersByTimeAsync(400);
     await stopping;
-    await copying;
-    const order = debug.sent
-      .filter((c) => c.method === "Runtime.evaluate")
-      .map((c) => (String(c.params?.expression).includes("dispose()") ? "dispose" : "other"));
-    expect(order.includes("dispose"), "the script was taken out").toBe(true);
+    expect(stopped).toBe(true);
+    expect(debug.isAttached()).toBe(false);
   });
 
   it("gives up on a root whose binding step stalls, leaving no channel held", async () => {
@@ -641,17 +648,18 @@ describe("followCopyOnSelect", () => {
     expect(debug.isAttached()).toBe(true);
   });
 
-  it("tells a link which press came last and whether a key followed it", () => {
+  it("tells a link every press with its click count and spot, and every key, in order", () => {
     const { contents } = setup(false);
-    expect(copyInputOf(contents as never)).toEqual({ press: null, key: false });
-    mouse(contents, "mouseDown", { clickCount: 1 });
-    expect(copyInputOf(contents as never)).toEqual({ press: { id: 1, clicks: 1 }, key: false });
-    mouse(contents, "mouseDown", { clickCount: 2 });
-    expect(copyInputOf(contents as never)).toEqual({ press: { id: 2, clicks: 2 }, key: false });
+    expect(copyInputOf(contents as never)).toEqual({ events: [] });
+    mouse(contents, "mouseDown", { clickCount: 1, x: 7, y: 9 });
+    mouse(contents, "mouseDown", { clickCount: 2, x: 7, y: 9 });
     contents.emit("before-input-event", {}, { type: "keyDown" });
-    expect(copyInputOf(contents as never).key).toBe(true);
     mouse(contents, "mouseDown", { button: "right" });
-    expect(copyInputOf(contents as never).press?.id, "only the left button counts").toBe(2);
+    expect(copyInputOf(contents as never).events).toEqual([
+      { n: 1, clicks: 1, x: 7, y: 9 },
+      { n: 2, clicks: 2, x: 7, y: 9 },
+      { n: 3, clicks: null, x: 0, y: 0 },
+    ]);
   });
 });
 
@@ -919,6 +927,15 @@ describe("the document's own script", () => {
     (p.state.dispose as () => void)();
     expect(p.copy()).toBe(false);
     expect(p.log.copies).toEqual([]);
+  });
+
+  // Intent: INA-32 (no copy when the person selected nothing) and the captain's choice to verify the selection: a start the browser announced for an earlier click never authorises a later one.
+  it("drops the starts of an earlier click when the next press of the sequence lands", () => {
+    const p = page(clock);
+    p.press({ detail: 1 });
+    (p.state.starts as unknown[]).push({ defaultPrevented: false, target: {} });
+    p.press({ detail: 2 });
+    expect(p.state.starts).toEqual([]);
   });
 
   // Intent: INA-32 clicks-too names a task key; every other word keeps the browser's own selection and the clipboard text it gives.
