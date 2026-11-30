@@ -89,8 +89,8 @@ A welcome reads the look again for as long as a push came while it read, so an o
 The script is read, renewed and cleaned in a target's own document only; a frame inside it is never enrolled.
 Turning the switch off stops reading at once, tells every document to remove its script for a moment of at most a third of a second, and detaches the channel whatever a stalled page answers; turning it on again installs a fresh script; a channel that drops while the switch is on is taken up again as soon as the debugger is free, and at the next press if that has not happened yet.
 
-The same hook follows the main window, a window controlling another computer's first mate, and the Mac card overlay.
-The overlay is given the switch by `startCardOverlay`.
+The same hook follows the main window, a window controlling another computer's first mate, and the card overlay on a Mac and on a Windows x64 PC.
+The overlay is given the switch by `startCardOverlay`; a Windows PC on Arm has no overlay yet (`docs/card-overlay.md`).
 A task's browser is a picture of another browser and is not followed.
 The iPhone and iPad app is not followed either.
 
