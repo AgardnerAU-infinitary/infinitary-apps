@@ -43,7 +43,7 @@ import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
-import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
+import { type CoreHandlers, createCatalogDispatch, refusedFor } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers, QUEUED_LOOK_CHANNELS } from "./dispatcher/crewGroupingHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
@@ -166,9 +166,6 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
 ]);
 
 /** A request that names the window asking it, asked by something that is not a window. */
-const refusedFor = (words: string) => (): never => {
-  throw new Error(words);
-};
 const OWN_WINDOW_ONLY = "Only this computer's own window asks this of its first mate.";
 
 /** Whether a window is in front or someone is at its computer, said by something that is not a window. */
