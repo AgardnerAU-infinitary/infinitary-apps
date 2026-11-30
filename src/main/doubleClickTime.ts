@@ -23,8 +23,11 @@ export function parseDoubleClickMs(platform: NodeJS.Platform, output: string): n
 
 const print = (file: string, args: string[]): Promise<string> =>
   new Promise((done) =>
-    execFile(file, args, { env: hostEnv(), encoding: "utf8", timeout: 2_000 }, (error, out) =>
-      done(error ? "" : out),
+    execFile(
+      file,
+      args,
+      { env: hostEnv(), encoding: "utf8", timeout: 2_000, windowsHide: true },
+      (error, out) => done(error ? "" : out),
     ),
   );
 
