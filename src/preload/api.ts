@@ -154,6 +154,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       reset: () => invoke("inf:app:reset"),
       controlWindow: (control) => invoke("inf:window:control", control),
       windowState: () => invoke("inf:window:state"),
+      browserMenu: () => invoke("inf:window:browser-menu"),
       onWindowState: (listener) => subscribe("inf:window:state", listener),
       presence: () => invoke("inf:window:presence"),
       onPresence: (listener) => subscribe("inf:window:presence", listener),
@@ -282,6 +283,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       ready: (cards) => invoke("inf:overlay:ready", { cards }),
       hide: () => invoke("inf:overlay:hide"),
       pointer: (over) => invoke("inf:overlay:pointer", over),
+      shape: (boxes) => invoke("inf:overlay:shape", boxes),
       wide: (wide) => invoke("inf:overlay:wide", wide),
       onLeave: (listener) => subscribe("inf:overlay:leave", () => listener()),
       handBack: (lent) => invoke("inf:overlay:hand-back", lent),
@@ -313,6 +315,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         start: (deviceId) => invoke("inf:home-move:start", deviceId),
         cancel: () => invoke("inf:home-move:cancel"),
         startHere: () => invoke("inf:home-move:start-here"),
+        lookForSpace: (deviceId, line) => invoke("inf:home-move:look-for-space", deviceId, line),
         onProgress: (listener) => subscribe("inf:home-move:progress", listener),
       },
       standby: {
@@ -522,8 +525,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     projects: {
       list: () => invoke("inf:projects:list"),
-      rename: (projectId, name) => invoke("inf:projects:rename", projectId, name),
-      tags: (change) => invoke("inf:projects:tags", change),
+      rename: (projectId, name) =>
+        readableRequest("inf:projects:rename", () =>
+          invoke("inf:projects:rename", projectId, name),
+        ),
+      tags: (change) =>
+        readableRequest("inf:projects:tags", () => invoke("inf:projects:tags", change)),
       tagChecks: (read) =>
         read ? invoke("inf:projects:tag-checks", read) : invoke("inf:projects:tag-checks"),
       tagCheck: (change) => invoke("inf:projects:tag-check", change),
@@ -836,6 +843,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       linkInbox: () => invoke("inf:integrations:inbox-link"),
       configure: (id, patch) => invoke("inf:integrations:configure", id, patch),
       rule: (id, action, allowed) => invoke("inf:integrations:rule", id, action, allowed),
+      places: () => invoke("inf:integrations:places"),
+      forgetPlace: (id, action, scope) =>
+        invoke("inf:integrations:forget-place", id, action, scope),
       remove: (id) => invoke("inf:integrations:remove", id),
       check: (id) => invoke("inf:integrations:check", id),
       secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),

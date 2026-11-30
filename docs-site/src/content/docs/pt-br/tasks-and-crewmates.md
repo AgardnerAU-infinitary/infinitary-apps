@@ -1,5 +1,5 @@
 ---
-source: 721907725b3f9d3a
+source: 0c16e716bf888b12
 title: Tarefas e tripulantes
 description: O que é uma tarefa, como ela vai do backlog até concluída, onde acompanhá-la e como orientar o tripulante que a faz.
 ---
@@ -14,6 +14,7 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 
 - **Aguardando você**: um cartão da tarefa precisa da sua decisão.
 - **Trabalhando**: um tripulante está nela agora.
+  Uma tarefa que só outra pessoa pode mover, como os mantenedores de outro projeto, aparece por último em **aguardando outras pessoas**, e uma que você adiou até dizer aparece em **adiado por você**; nenhuma conta como trabalhando.
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.
 - **Backlog**: ela espera você iniciá-la.
   Pressione **Iniciar** na linha dela quando quiser que ela comece.
@@ -133,6 +134,7 @@ Você pode dizer algo a um tripulante de três jeitos:
 1. Digite embaixo de um dos cartões dele e pressione **Chat**.
 2. Digite na caixa no pé da aba **Tripulante** dele.
    Um tripulante trabalhando recebe suas palavras enquanto trabalha; um ocioso recomeça a partir delas.
+   Um tripulante fazendo uma revisão independente só as recebe quando o turno atual dele termina; até lá, a aba **Atividade** as mostra como aguardando entrega.
 3. Diga ao seu imediato, na caixa de mensagem.
 
 Para parar a vez de um tripulante, pressione **Parar** na aba Tripulante dele.
@@ -150,6 +152,14 @@ Ele tem três níveis:
 Cada projeto tem o próprio Cuidado, em Ajustes → Projetos.
 Para uma tarefa só, diga quanto cuidado ter quando pedir, como “tenha cuidado com esta”.
 Em um cartão de mesclagem, **Revisar com cuidado** eleva essa tarefa para Cuidadoso.
+
+### Quando acontece uma nova revisão {#when-a-new-review-runs}
+
+No Cuidadoso, a revisão independente e a prova cobrem a versão que leram.
+Um envio posterior mantém as duas quando os arquivos são os mesmos, como um envio que só reescreve, reordena ou junta commits.
+O dado **Revisão** da tarefa mostra então “mesmos arquivos desta versão”.
+Um envio que atualiza a tarefa com o ramo principal mantém a revisão do código quando a mudança em si é lida da mesma forma, e quem revisa julga se a prova ainda vale.
+Um envio que muda arquivos recebe uma revisão do que mudou, e o tripulante roda de novo as verificações que essa mudança alcança.
 
 ## Perguntar antes de mesclar {#asking-before-merging}
 

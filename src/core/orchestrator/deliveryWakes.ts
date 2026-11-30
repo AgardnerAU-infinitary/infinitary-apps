@@ -8,6 +8,7 @@
  */
 
 import type { FiledAfterMergeStep, FirstmateAfterMergeStep } from "@shared/afterMerge";
+import { INTEGRATION_APPROVAL_WORDS } from "@shared/integrations";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
@@ -235,8 +236,11 @@ export type DeliveryFacts =
       lane: "crewmate" | "firstmate";
       card: string;
       task: { id: string; title: string };
-      /** `earlier`: an earlier version of Infinitary showed the card, and its change did not move. */
-      why: "pushed" | "other" | "earlier";
+      /**
+       * `earlier`: an earlier version of Infinitary showed the card, and its change did not move.
+       * `unpushed`: the task's working copy holds commits past the card's version, up to `current`.
+       */
+      why: "pushed" | "other" | "earlier" | "unpushed";
       /** The version the card shows. */
       shown?: string;
       /** The change's version now. */
@@ -302,6 +306,13 @@ export type DeliveryFacts =
       members: { task: string; title: string }[];
       /** The kept approval's line: the wake goes only while the approval covers the version. */
       approval: string;
+      /**
+       * Found while the change waited in line (docs/forge.md, "A change
+       * rebuilt while it waits"): `line`, on a practice version of the next
+       * batch carrying the changes ahead of it; `main`, on the default
+       * branch, which `branch` names. Absent, on the open batch.
+       */
+      waiting?: "line" | "main";
     }
   | {
       /** A task-scoped run's first failure or terminal reading, independent of PR green. */
@@ -444,10 +455,28 @@ function renderBatchTrialFailed(facts: Extract<WakeFacts, { kind: "batch-trial-f
  */
 function renderBatchRebuild(facts: Extract<WakeFacts, { kind: "batch-rebuild" }>): string {
   const reason = facts.reason.trim().replace(/[.]+$/, "");
+  if (facts.waiting) return renderWaitingRebuild(facts, reason);
   const batch = facts.change ? `${facts.change}${facts.url ? ` (${facts.url})` : ""}` : "";
   const members = facts.members.map((member) => `${member.task} "${member.title}"`).join(", ");
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-  return `Your change at ${facts.head} clashes with this project's open batch of approved changes${batch ? `, ${batch}` : ""}: ${reason}. Rebuild it on that batch's version now rather than waiting for the batch to merge: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, run your validation again and push. That version carries, in order: ${members}. Declare that push with check_change conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the rebuilt version waits right behind that batch's changes, joins it if the batch is combined again, and goes first in the next batch as one commit of its own difference from ${facts.on}. If the batch merges first with those changes, rebuild on ${facts.on} all the same: your current version stays out of later batches until the rebuilt one arrives. If the batch's changes change before it merges, you are told once to rebuild on its new version.`;
+  return `Your change at ${facts.head} clashes with this project's open batch of approved changes${batch ? `, ${batch}` : ""}: ${reason}. Rebuild it on that batch's version now rather than waiting for the batch to merge: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, run your validation again and push. That version carries, in order: ${members}. Declare that push with check_change conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the rebuilt version waits right behind that batch's changes, joins it if the batch is combined again before it ever holds, and goes first in the next batch as one commit of its own difference from ${facts.on}. If the batch merges first with those changes, rebuild on ${facts.on} all the same: your current version stays out of later batches until the rebuilt one arrives. If the batch's changes change before it merges, you are told once to rebuild on its new version.`;
+}
+
+/**
+ * A change's own crewmate hears, while the change waits in line for the next
+ * batch, that it clashes with the changes ahead of it or with the default
+ * branch, and rebuilds it now (docs/forge.md, "A change rebuilt while it waits").
+ */
+function renderWaitingRebuild(
+  facts: Extract<WakeFacts, { kind: "batch-rebuild" }>,
+  reason: string,
+): string {
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  if (facts.waiting === "main")
+    return `Your change at ${facts.head} waits in line for this project's next batch of approved changes, but ${reason}. Bring it up to date with the default branch now rather than waiting to be left out of that batch: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, resolve the clash, run your validation again and push. Declare that push with check_change conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the new version takes this one's place in line.`;
+  const members = facts.members.map((member) => `${member.task} "${member.title}"`).join(", ");
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  return `Your change at ${facts.head} waits in line for this project's next batch of approved changes, and a practice combine of that batch found it clashes with the changes ahead of it: ${reason}. Rebuild it now rather than waiting to be left out of that batch: git fetch origin ${facts.branch}, then bring only your own commits onto ${facts.on}, a practice version of the next batch, resolve the clash, run your validation again and push. That version carries, in order: ${members}. Declare that push with check_change conflictRepair, giving ${facts.on} as newBase. ${facts.approval} Once its own checks pass, the rebuilt version goes in line right behind those changes and joins the batch that carries them as one commit of its own difference from ${facts.on}; if that batch forms before then, it goes in the next one. If one of those changes leaves the line or changes before then, you are told once to rebuild again.`;
 }
 
 export type RunBatchFacts = {
@@ -626,6 +655,15 @@ function renderMergeCardBehind(facts: Extract<WakeFacts, { kind: "merge-card-beh
     return `Your merge card ${facts.card} ${why} Call show_merge_card to show the same version again: it revises this card, whatever id you give it.`;
   }
   const shows = facts.shown ? ` shows ${facts.shown.slice(0, 7)}, and` : "";
+  if (facts.why === "unpushed") {
+    // i18n-exempt: served to the card's author, not shown to a person
+    const held = `the task's branch holds commits newer than it${facts.current ? `, up to ${facts.current.slice(0, 7)},` : ""} that were never pushed. A merge would leave them out, so the app took its Merge button off.`;
+    if (facts.lane === "firstmate")
+      // i18n-exempt: served to the first mate, not shown to a person
+      return `[fm-op] Your merge card ${facts.card} for task ${facts.task.id} "${facts.task.title}"${shows} ${held} Once those commits are pushed and ready to merge, revise that card with emit_card under the same id.`;
+    // i18n-exempt: served to the crewmate, not shown to a person
+    return `Your merge card ${facts.card}${shows} ${held} Push them, then call show_merge_card when that version is ready: it revises this card, whatever id you give it.`;
+  }
   const moved =
     facts.why === "other"
       ? "another pull request became the task's current change"
@@ -642,7 +680,11 @@ function renderMergeCardBehind(facts: Extract<WakeFacts, { kind: "merge-card-beh
 export function mergeCardBehindWake(
   card: { id: string },
   task: { id: string; title: string },
-  behind: { why: "pushed" | "other" | "earlier" | "story"; shown?: string; current?: string },
+  behind: {
+    why: "pushed" | "other" | "earlier" | "unpushed" | "story";
+    shown?: string;
+    current?: string;
+  },
   lane: "crewmate" | "firstmate",
 ): TypedWake {
   return {
@@ -880,7 +922,7 @@ export type WriteAnswered = {
   /** The host's answer as github_write renders it, within the gateway's caps. */
   answer?: string;
   /**
-   * The captain chose Allow for the rest of this task (INF-2993): what
+   * The captain chose Allow for this task (INF-2993): what
    * it covers, whose later calls run at once without a card.
    */
   allowed?: string;
@@ -945,7 +987,7 @@ const BUILD_ROW_ASK_AGAIN = "To ask again, call file_followup again with its iss
 function writeAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string {
   if (facts.web) return webAnsweredWords(facts);
   const allowed = facts.allowed
-    ? ` The captain chose Allow for the rest of this task: your later calls of ${facts.call} on ${facts.place} for ${facts.allowed} run at once without a card until this task closes.`
+    ? ` The captain chose ${INTEGRATION_APPROVAL_WORDS.task}: your later calls of ${facts.call} on ${facts.place} for ${facts.allowed} run at once without a card until this task closes.`
     : "";
   // i18n-exempt: a wake served to the crewmate's model
   if (facts.outcome === "filed" && facts.filed)

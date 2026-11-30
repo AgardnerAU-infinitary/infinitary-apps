@@ -774,7 +774,7 @@ This project merges in batches of the person's own (`docs/forge.md`, "Batches of
 A change is a task's pushed branch with no pull request of its own, and each push of that branch runs the change's own check ("A pushed branch").
 The captain's merge click on its merge card puts the approved version in line.
 The app at the captain's home combines the line into one branch, `infinitary-batch/<id>`, one commit per change, and opens it as one pull request with the captain's sign-in ("A batch pull request").
-Once every check of that pull request passed, the app merges it with the same sign-in: by squash when it holds one change and by a rebase merge when it holds several, so `main` gains one commit per change; a batch holding an outside pull request merges with a merge commit, which keeps its author's commits unchanged (`docs/forge.md`, "An outside pull request in a batch").
+Once every check of that pull request passed, the app merges it with the same sign-in by a rebase merge, so `main` gains one commit per change, the one the app wrote with its credit (`docs/forge.md`, "Credit on a batch's commit"); a batch holding an outside pull request merges with a merge commit, which keeps its author's commits unchanged (`docs/forge.md`, "An outside pull request in a batch").
 That merge is a push to `main` like any other, so it starts `main.yml`, and `prompt-budget.yml` and `republish-casks.yml` where their paths select it.
 An outside contributor's pull request merged since the previous batch is on `main` already, so the batch's version holds it and the batch's checks and alpha carry it ("Main's desktop release check").
 The line and its batch are the home's own record, so a batch waits while the app there is closed.
@@ -823,7 +823,7 @@ When a confirm fails, it keeps everything under `test-results/` on the run for 7
 A batch with a failed check holds, whatever its confirm said: the app reads every check the host reports, and the failed job stays failed on it (`docs/forge.md`, "A held batch").
 The confirm is the repair's evidence ("A held batch's repair"): a green one says the failed files passed three rounds on the same version, and its run's summary names what failed, a flaky test that still needs an owner who fixes its root cause.
 When the confirm passed and its last job passed, the repair declares that version passed with `check_change`'s `batch.passed`, and the batch merges as it is; a test-only fix for the flaky test goes to the next batch.
-A red confirm says the failure repeats, and it fixes forward (INF-2948, the captain: "whenever we meet a failure, we pause the sweeps until a fix arrives, then we rerun the sweep with everything queued + the fix, if there's another error, repeat"): the changes approved meanwhile wait in line behind the held batch until its repair answers it.
+A red confirm says the failure repeats, and it fixes forward: the batch is combined again with its held changes and the fix alone, and the changes approved meanwhile wait in line for the next batch (the captain's pick on INF-7598's card, "Only the held changes and its fix; waiting changes go next").
 
 `main.yml`'s `sort` job reads a push that merged a batch pull request from that pull request's own run (`scripts/batch.mjs`, `scripts/batch-pull.mjs`).
 When a run N on the pull request's version named exactly the pushed files in its last job, and the batch changed no file under `.github/` that run reads, the push is covered: a job named `Main push · Covered by batch run N` replaces the full check and the startup fixtures.
@@ -847,7 +847,8 @@ Once the cause is found it fixes forward by default, sending a change back only 
 The batch's run holds what the repair reads: its failed jobs, the test files the test groups' confirms and the `failures` job read from their logs, and whether each confirm passed or failed on them.
 A file the repair's computer cannot run, such as a journey where journeys run only through CI, is judged from its log and the changes' diffs, or run through `journeys.yml` with `files` on a branch the repair pushes at the batch's version.
 The batch's version is its branch's, `infinitary-batch/<id>`, which any clone fetches: one commit per change on the `main` version its last job names.
-A fix built on that version runs its branch's own check, which finds that version, skips every other step and passes in about a minute ("A pushed branch"), and the fix requests no journeys of its own: once it joins, the batch's rebuild runs every check and every journey on it with every change beside it, its release notes included ("The swept batch").
+A fix built on that version runs its branch's own check, which finds that version, skips every other step and passes in about a minute ("A pushed branch"), and the fix requests no journeys of its own: once it joins, the batch's rebuild runs every check and every journey on it with the held changes beside it, its release notes included ("The swept batch").
+The rebuild carries only the held changes, less any sent back, and the approved fix; changes approved during the hold go up in the next batch (`docs/forge.md`, "A held batch").
 A batch whose only failed checks are jobs GitHub never placed on a runner reruns them itself once its run ends, before the run's third attempt and while its pull request is open at that version ("A job GitHub never placed"), so its repair finds those checks running again.
 
 ## A job GitHub never placed
@@ -1091,10 +1092,19 @@ The skip trusts nothing but the commits: a branch no batch version is under, inc
 A pushed branch fetches every commit and every branch to find it, where a pull request fetches two commits and so always starts at its merge commit's base parent.
 Each push of a task's branch starts `ci.yml`: one named `inf/...`, as the built-in naming runbook names a task's branch, or `fm/task-*`, as every task branch was named before (`docs/architecture.md`, "A task's branch").
 So a task's change is checked with no pull request of its own, which is how a change reaches a batch (INF-3759's plan, piece 3; "The swept batch").
-A branch under another name is checked by its pull request, or by a request by hand.
+A branch under another name is checked by its pull request, or by a request by hand, as a diagnostic branch is (below).
 A task branch that still has a pull request runs the job for each, the push and the pull request.
 A push of `main` or of a batch's own branch, `infinitary-batch/<id>`, starts nothing here, and the job skips itself on a batch pull request, whose changes each ran it already ("A batch pull request").
 `tests/batch-pull.test.ts` holds which pushes and pull requests run it.
+
+### A diagnostic branch
+
+A branch pushed only so another check can be requested on it, such as a Windows, phone or journeys request on a version a repair is still working out, is named `diag/` and a few lowercase words, and its push starts no branch check of its own (INF-7512's velocity review, the captain's pick "Let a branch pushed only to request another check start no branch check of its own").
+A request names a version a branch of the project holds (`docs/public-ci.md`, "A check requested by hand"), so the push is what lets the request run, and the branch is deleted once its diagnostic ends.
+A diagnostic that needs the branch check asks for it by name: `ci.yml` requested on the branch with `branch_check: true` runs the jobs and steps a push of a task branch runs, measured from where the branch left `main`, under `Manual request` names such as `Manual request · Build and critical path (Linux)`.
+A request without it runs only the code checks and the build, as before.
+A task's own branch keeps its `inf/` name and its branch check at each push, since that check is what its change needs to join a batch ("The swept batch").
+`tests/batch-pull.test.ts` holds that a `diag/` push starts nothing, and `tests/release-workflows-pr-checks.test.ts` holds that a request for the branch check runs what a push runs.
 
 ### An outside contributor's pull request
 
@@ -1178,6 +1188,7 @@ So a journey the change only reaches some other way, by a word, a hook, a helper
 Each request goes once per task, at the final version, after the branch's own check passed.
 A request that names its version (`ref`) names one a branch of the project holds, the task's pushed branch normally; the workflow refuses any other before anything checks it out (`docs/public-ci.md`, "A check requested by hand").
 A request made while the change is still being written is a diagnostic, never its proof.
+A Windows check request made while diagnosing one Windows journey names it in `journeys`, which runs only that journey on an installer an earlier request kept from the same build files (`docs/windows.md`, "Named journeys").
 A phone request that failed with nothing to repair is retried by rerunning its failed job, which runs only the parts that did not pass and turns that run green; after a repair, a retry names only its failing part and device, and the whole affected selection runs once at the final version ("A retry after a failed phone request").
 Before a request, read the runs already on that version, running ones included, and reuse one that passed or is still running.
 A later version keeps a run's proof when the files that differ from the proved version reach none of that run's selection: the journey chooser selects none of the proved journeys, the phone chooser keeps no part, or none of those files makes the Linux packages.
@@ -1954,6 +1965,7 @@ An install inside a container needs none of this: the container's apt is its own
 Linux runs the keyboard journeys `keyboard-routing` and `keyboard-regions`, which press Ctrl where a Mac presses ⌘ (`docs/keyboard.md`, "Keys on each system"), the task browser's journeys, the device journeys and the voice journeys (`phase6-voice`, `voice-prompt-focus`, `voice-fields` and `repro-voice-press`), which hold right Ctrl, with a stand-in graphics card and a stand-in voice helper (`docs/e2e-contracts.md`); the real card check is the captain's on each Linux alpha (`docs/architecture.md` section 8, "Where speech runs").
 `verify.yml` calls it as `linux-e2e` with `suite: full`: every journey in the suite, in every alpha or the swept batch it reuses and named full-run exceptions, in nine jobs, with no run-alone pass (INF-2340).
 Six take a group each of the parallel lanes (`styles`, `renderer` and `application`) and three a group each of the serial `desktop` lane, groups of about equal measured time ("Journey groups by measured time", below), each run with `--no-deps` so neither lane waits as the other's teardown and the desktop lane still runs alone on its machine; a job is named for its group, such as `Main push · App journeys (Linux; serial group 2/3)`, a serial group being a share of the desktop lane.
+The matrix lists the three serial groups before the six parallel ones, so when more hosted jobs wait than GitHub runs at once, the serial groups, each about twice as long as a parallel group, start first and no longer finish the run last after waiting for a place.
 Nine jobs keep the swept batch within the twenty hosted jobs GitHub runs at once for the project: the batch's other hosted jobs are the critical path, `linux-checks` and the eight Linux test groups.
 A request with `suite: alone` runs the run-alone pass over every spec file instead, in four fresh-start jobs, `Manual request · Fresh-start app journeys (Linux; group N/4)`, which divide the run-alone pass’s ordered listing by round-robin position with `--shard N/4`; together they cover every later file:line/lane selection once, without splitting tests that share a line.
 Each share keeps the existing fresh Playwright process and home for each selection, runs the parallel lanes at the existing local width and then its desktop selections serially, and keeps a distinct `e2e-alone-N` artifact and summary.

@@ -40,7 +40,7 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 - **GitHub Enterprise**: you make a key on your own server and paste it here.
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
   For your own Bitbucket Data Center server, version 8.19 or newer, you enter its address and paste an HTTP access token you make on it, with Project read and Repository write permissions.
-  A Data Center row offers the same read and write actions, on the server's own paths, and **Allow for the rest of this task** covers one repository.
+  A Data Center row offers the same read and write actions, on the server's own paths, and **Allow for this task** covers one repository.
 
 Each row has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
 They are what your first mate and crew use to look things up or act there beyond a task's own work.
@@ -101,7 +101,7 @@ No action deletes a calendar event.
 In Drive they can search your files, read a file as text, and save a file into a task's folder, a Google Doc, Sheet or Slides deck exported as PDF or as an Office file.
 In Docs they can create a doc from text with headings, lists, bold and links, add text at a doc's end, and replace words in it.
 In Sheets they can read a sheet's tabs or cells, create a sheet with its tabs and first rows, set cells, and add rows after the last filled one.
-Each of those changes waits for your approval, and **Allow for the rest of this task** covers one doc or one sheet.
+Each of those changes waits for your approval, and **Allow for this task** covers one doc or one sheet.
 No action deletes, moves or shares a file.
 
 Google can stop a call to ask you first, even one you allowed.
@@ -167,14 +167,18 @@ An open row lists each action with what it does: **reads**, **changes** or **sen
 Every action starts at **Asks you**, reads included.
 Press its rule to switch between **Asks you** and **Always allowed**.
 Only you can change a rule.
+Under an action, each place you chose **Always allow here** for has a **Remove** button, and the open tasks you chose **Allow for this task** for are listed by task.
 The switch beside an action turns it off, and then nobody can run it.
 
 When your first mate or a crewmate uses an action that asks you, Infinitary puts up its own approval card.
 The card shows exactly what would run, and the reason it was given.
 
-- **Always allow** runs it, and that action then runs without asking until you change it in Settings, replace the connection, or the action changes.
-- **Allow for the rest of this task**, on a crewmate's ask, runs it and lets that crewmate run the same action in the same place without asking until its task closes.
+- **Always allow here**, on an add, change or send in one place, runs it, and your first mate, any crewmate and your panels then run the same action in that place without asking, until you remove it in Settings.
+  On GitHub, GitLab and Bitbucket the place is one project: deleting anything and changing the project itself still ask, and their cards offer no **Always allow**. A change in another project asks too, and its card offers that project as its own place. Outside a project, the place is the same kind of request to that address, such as creating any repository.
+- **Always allow**, on a read or an action with no place, runs it, and that action then runs without asking until you change it in Settings, replace the connection, or the action changes.
+- **Allow for this task**, on a crewmate's ask, runs it and lets that crewmate run the same action in the same place without asking until its task closes.
   The card says what the place is, such as a repository on GitHub or the recipients of a message.
+  On GitHub, GitLab and Bitbucket the place is one project: any add or change in it is covered, and deleting anything in it still asks.
 - **Only this time** runs it once.
 - **Not now** runs nothing.
 

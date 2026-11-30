@@ -4,6 +4,7 @@
   "feedAsksFirst": "asks first",
   "feedBatchBlocked": "{project}: {label} passed its checks, and {place} holds it for a required review or another rule on the main branch. It merges once that rule lets it through.",
   "feedBatchBlockedHost": "{project}: {label} passed its checks, and the project's host holds it for a required review or another rule on the main branch. It merges once that rule lets it through.",
+  "feedBatchCreditMissing": "{project}: \"{title}\" merged, and its commit no longer credits {people}.",
   "feedBatchFixClosed": "{project}: {label} stays held because the repair it waited for closed before its fix was approved. Another repair's fix, or Try again, ends the hold.",
   "feedBatchFormedMany": {
     "plural": "count",
@@ -76,6 +77,7 @@
   "feedFirstMateSet": "First mate · {text}",
   "feedMerged": "Merged",
   "feedMergesOnItsOwn": "merges on its own",
+  "feedModelCreditsRanOut": "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets",
   "feedMoved": "Moved to a stronger model: continues as {key}",
   "feedMovedOnTier": "Moved to a stronger model: {tier}; continues as {key}",
   "feedNoChecksEnded": "Project {name} · requires pull request checks again: {check} ran on {change}.",

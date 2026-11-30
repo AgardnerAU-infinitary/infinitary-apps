@@ -73,9 +73,9 @@ Turning it off before the card is confirmed takes the card down; turning it off 
 The switch takes Tab and answers Space, like every switch.
 On the phone, its Settings shows the same switch under Secrets approvals; it only turns on there, and while on it says to turn it off in Settings → Devices on the computer.
 On a Mac, Infinitary's window shows this computer's own cards: the code card adds one line, "This Mac shows the code 1234 5678.", for the comparison.
-A use card there is cut down as a phone's is: while that Mac approves, it offers "Allow once", the primary, and "Don't allow", a ghost; a lasting allowance stays this computer's, so the card leaves out the line explaining it and adds one line in its own fine print: "Save a decision on MacBook Pro.
+A use card there is cut down as a phone's is: while that Mac approves, it offers "Only this time", the primary, and "Not now", a ghost; a lasting allowance stays this computer's, so the card leaves out the line explaining it and adds one line in its own fine print: "Save a decision on MacBook Pro.
 This Mac can allow one use at a time."
-While it does not approve, the card offers only "Don't allow", leaves out the lines explaining each allow, and adds one line in its fine print naming where to set it up: "This Mac does not approve Secrets uses.
+While it does not approve, the card offers only "Not now", leaves out the lines explaining each allow, and adds one line in its fine print naming where to set it up: "This Mac does not approve Secrets uses.
 To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on MacBook Pro."
 A window that can keep no approval key, as on Linux, names where to answer instead: "This computer cannot approve Secrets uses.
 Allow this use on MacBook Pro, or on a phone or Mac set up to approve them."
@@ -257,8 +257,13 @@ It opens an aside under the row, the Ready list: the question "Move your first m
 This computer then controls it and keeps running work, and your other devices follow on their own.").
 While that computer is checked the aside says "Checking Mac mini…".
 Then one line per gap, a plain list at `--text-sm`: a gap that keeps the move from starting in `--warn`, a note about what differs after it in `--fg-2`; with none, "Nothing stands in the way.".
+A line saying a computer lacks the disk space the move needs carries, while the Computer cleanup runbook is on, a small secondary "Look for space to free" under its words, a Tab stop pressed with Enter or Space.
+Its press asks the first mate for a read-only look on that computer; a `role="status"` line under it then reads "Your first mate is starting a look on Mac mini.
+Its card will list what can go.", and the button stays a Tab stop but off (`aria-disabled`) for the rest of that list.
+When space was freed meanwhile the line reads "Mac mini has room for the move now." instead; a press that could not be told says why in `--warn`, and the button stays on.
 The actions are a primary "Move now", disabled while any gap blocks, and a ghost "Not now", focused so Enter never moves.
-Where the Secrets go along, their note says so before the click ("Your Secrets go along, sealed with Mac mini's own lock, once you confirm on this computer at Move now."), and Move now asks this computer's own Touch ID, password or polkit prompt once, naming Mac mini, before anything crosses; nothing is asked on Mac mini.
+Where the Secrets go along, their note says so before the click ("Your Secrets go along, sealed with Mac mini's own lock, once you confirm on this computer at Move now."), adding where Mac mini takes the approving devices too "Your approving devices go along, and this computer becomes one.
+Saved choices start empty there.", and Move now asks this computer's own Touch ID, password or polkit prompt once, naming Mac mini, before anything crosses; nothing is asked on Mac mini.
 Where they cannot, the note says why they stay (an older Infinitary there, no keychain there, Secrets not open here, or no way to confirm you here).
 A refused confirmation starts no move: the aside stays as it was and says "You did not confirm on this computer, so your first mate stays here.
 Press Move now to try again." in `--warn` above the actions.
@@ -293,6 +298,7 @@ Update it there."
 The actions are a ghost "Stop keeping a copy", which deletes the copy there once it is in reach, and a ghost "Close", focused so Enter never stops it.
 Taking over is not offered here; this list only says how ready each computer is.
 A secrets gap that waits on the captain carries a small secondary "Keep Secrets there" beside its line: the click asks that computer to confirm the person on it, the line then reads "Confirm on Mac mini itself, as it asks you there, to keep your Secrets on it.", and once they confirmed it moves to the lines that only note.
+A line short of disk space carries the same "Look for space to free" as the Ready list's.
 A sign-ins gap carries one small secondary "Sign in to Claude there" per missing provider or project host, which opens Subscriptions or Integrations with that computer's sign-in already started.
 
 **Taking over** (INF-4207 piece 8).

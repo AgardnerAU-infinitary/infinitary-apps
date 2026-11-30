@@ -3,11 +3,19 @@ import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import { leftBehindLine, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { TaskView } from "@shared/tasks";
+import type { MoveRefusal } from "../placed/automaticPlacement";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { describeStatus } from "./settleService";
+
+/**
+ * How long a computer in reach may go without moving a task's move on -
+ * catching up, or a waiting move making no progress - before the move
+ * counts it, or asks it, as answering nothing.
+ */
+export const ANSWER_BOUND = 15 * 60 * 1000;
 
 type EligibilityHost = {
   now(): number;
@@ -26,18 +34,19 @@ export class ComputerMoveEligibility {
   ) {}
 
   /**
-   * The computer a task runs on is out of reach - not catching up, not
-   * being updated - so a move can only leave what it holds behind
-   * (docs/helper.md, "Moving a task off a computer that is out of reach").
+   * The computer a task runs on answers nothing for a move - out of reach,
+   * in reach but refusing its roster read as a computer stuck stopping does,
+   * or catching up past `ANSWER_BOUND` - and is not being updated, so a
+   * move can only leave what it holds behind (docs/helper.md, "Moving a
+   * task off a computer that is out of reach").
    */
   isAway(from: string, taskId: string): boolean {
-    if (from === RUNS_ON_THIS_MAC) return false;
+    if (from === RUNS_ON_THIS_MAC || this.host.beingUpdated(from)) return false;
     const machines = this.options.machines;
-    return (
-      machines?.ready(from, taskId) !== true &&
-      machines?.catchingUpSince?.(from, taskId) === undefined &&
-      !this.host.beingUpdated(from)
-    );
+    if (machines?.refusingSince?.(from) !== undefined) return true;
+    if (machines?.ready(from, taskId) === true) return false;
+    const since = machines?.catchingUpSince?.(from, taskId);
+    return since === undefined || this.host.now() - since >= ANSWER_BOUND;
   }
 
   readComputerMoveFacts(record: TaskRecord): Pick<TaskView, "movable" | "computerMove"> {
@@ -117,7 +126,7 @@ export class ComputerMoveEligibility {
     return undefined;
   }
 
-  async destinationRefusal(record: TaskRecord, to: string): Promise<string | undefined> {
+  async destinationRefusal(record: TaskRecord, to: string): Promise<MoveRefusal | undefined> {
     const name = this.computerName(to);
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
     // What a start reads of a computer: its system, chip and programs, and
@@ -133,11 +142,12 @@ export class ComputerMoveEligibility {
     if (to === RUNS_ON_THIS_MAC) return eligible();
     const machines = this.options.machines;
     if (!machines?.computers().includes(to))
-      return "No computer that runs work has that deviceId. Look with app_state.";
+      return { text: "No computer that runs work has that deviceId. Look with app_state." };
     // Reach first: a computer out of reach has no version to read until it is back.
-    if (machines.ready(to, record.id) !== true) return moveOutOfReach(name);
+    if (machines.ready(to, record.id) !== true)
+      return { text: moveOutOfReach(name), unanswered: true };
     if (machines.takesMoves?.(to) !== true || !machines.moveIn)
-      return `Infinitary on ${name} cannot take a started task yet. Update it first.`;
+      return { text: `Infinitary on ${name} cannot take a started task yet. Update it first.` };
     const model = this.modelOfTask(record);
     if (model) {
       const pool = await machines.served(to).catch(() => undefined);
@@ -145,7 +155,9 @@ export class ComputerMoveEligibility {
         ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
         : false;
       if (!serves)
-        return `${name} has no signed-in account that serves ${this.host.modelName(model)}.`;
+        return {
+          text: `${name} has no signed-in account that serves ${this.host.modelName(model)}.`,
+        };
     }
     return eligible();
   }

@@ -33,7 +33,7 @@ import { premiumRetryPossible } from "./holds";
 import type { AccountServeability } from "./idleLadder";
 import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
-import { reviewCoversHead } from "./reviewCarry";
+import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
 import { rowAttachments } from "./wakes";
 import { deliverableOf } from "./workShape";
 
@@ -211,14 +211,15 @@ export class CrewFacts {
     const cause = this.core.moves.modelWaitCause(taskId);
     if (cause) return { kind: "model", cause };
     const accountId = this.core.tasks.get(taskId)?.accountId ?? record?.accountId;
-    if (
-      this.core.ladder.cutOffHolds({
-        id: taskId,
-        accountId: accountId ?? null,
-        deviceId: record?.deviceId ?? null,
-      })
-    )
-      return { kind: "account" };
+    const held = this.core.ladder.heldBy({
+      id: taskId,
+      accountId: accountId ?? null,
+      deviceId: record?.deviceId ?? null,
+    });
+    if (held)
+      return held.cutOff.model
+        ? { kind: "account", model: held.cutOff.model }
+        : { kind: "account" };
     // This computer's update, or the update of the computer the task runs on.
     if (this.core.updates.heldForUpdate(taskId)) return { kind: "update" };
     if (this.core.updates.waitsForUpdateThere(taskId)) return { kind: "update" };
@@ -286,13 +287,35 @@ export class CrewFacts {
       const read = record.delivery?.reviewSha;
       const offered = record.delivery?.headSha;
       if (!read) return "review passed";
-      return offered && !reviewCoversHead(record.delivery, offered)
-        ? `review passed at ${read.slice(0, 7)} only, an earlier version than ${offered.slice(0, 7)} on offer`
-        : `review passed at ${read.slice(0, 7)}`;
+      if (!offered || reviewCoversHead(record.delivery, offered))
+        return `review passed at ${read.slice(0, 7)}`;
+      // i18n-exempt: crew status served to the first mate, stays English
+      return reviewPassesUnpushed(record.delivery, offered)
+        ? `review passed at ${read.slice(0, 7)} only, a newer version than ${offered.slice(0, 7)} on offer that is not pushed`
+        : `review passed at ${read.slice(0, 7)} only, an earlier version than ${offered.slice(0, 7)} on offer`;
     }
     const open = this.core.openReviewOf(record.id);
     if (open) return `review open (${open.key || open.id})`;
-    return verdict ? `review: ${verdict}` : undefined;
+    if (!verdict) return undefined;
+    // A verdict short of a pass names the version it read too, and a newer
+    // version that has none: the one its newest review was handed and ended
+    // without reading, such as repairs whose review was cancelled. The
+    // builder's headSha is only the head its last checks read, and misses
+    // repairs committed and never pushed.
+    const read = record.delivery?.reviewSha;
+    const newer = this.lastReviewedHead(record.id) ?? record.delivery?.headSha;
+    return read && newer && read !== newer
+      ? `review: ${verdict} at ${read.slice(0, 7)}; ${newer.slice(0, 7)} has no verdict`
+      : `review: ${verdict}`;
+  }
+
+  /** The version the builder's newest review was handed to read. */
+  private lastReviewedHead(builderId: string): string | undefined {
+    return this.core.options.tasks.graph
+      .children(builderId)
+      .filter((child) => child.shape?.kind === "review" && !isRepairAssessment(child.shape))
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .at(-1)?.delivery?.headSha;
   }
 
   personalFacts(ongoing?: boolean): PersonalBriefFacts | undefined {
@@ -637,6 +660,7 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
   if (!here && !machines) return undefined;
   return {
     cutOff: (account) => machines?.cutOffOf(account) ?? here?.cutOff(account),
+    modelHeld: (account, model) => here?.modelHeld?.(account, model),
     providerName: (account) => {
       const place = machines?.accountPlace(account);
       return place

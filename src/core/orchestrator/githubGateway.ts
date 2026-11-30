@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createReadStream, lstatSync } from "node:fs";
-import { Readable } from "node:stream";
+import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
 import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
@@ -38,6 +38,7 @@ import { guardApiWrite } from "../forge/apiWriteGuard";
 import { IntegrationOutcomeUnknown } from "../integrations";
 import type { StandingDirections } from "../knowledge/directions";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
+import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -350,8 +351,9 @@ export class GithubGatewayService {
 
   /**
    * The first mate's change through the same sign-ins (INF-1108): the
-   * integration's approval rule let it run - Always allowed, or the
-   * captain's click on its held call - so nothing here asks again. It has no
+   * integration let it run - its action Always allowed, a place Always
+   * allow here kept, or the captain's click on its held call - so nothing
+   * here asks again. It has no
    * task, so its calls count against the seat's own allowance; merges and
    * default-branch moves keep the merge card, and an outcome lost after the
    * request left is unknown, never sent again.
@@ -368,7 +370,7 @@ export class GithubGatewayService {
     );
   }
 
-  /** A panel's change, once its action's rule let it run, under the seat's own guards. */
+  /** A panel's change, once its action's rule, a kept place or a click let it run, under the seat's own guards. */
   writeAsPanel(panel: string, input: GithubWriteInput, host?: string): Promise<string> {
     return this.writeAs(`${PANEL_CALLS}${panel}`, input, host);
   }
@@ -1117,11 +1119,25 @@ export class GithubGatewayService {
     if (!api.upload) throw new ForgeError("refused", "This host does not take a release file.");
     this.fileUnchanged(located);
     if (!options.spent) this.spend(taskId, api);
+    const source =
+      located.size === 0
+        ? Readable.from([])
+        : createReadStream(located.path, { start: 0, end: located.size - 1 });
+    // Bytes read for the upload are a crewmate request's progress at the
+    // home's limit, whichever host takes them.
+    const counted = progressCounter();
     const file: ReleaseUpload = {
-      stream:
-        located.size === 0
-          ? Readable.from([])
-          : createReadStream(located.path, { start: 0, end: located.size - 1 }),
+      // pipeline carries a read error on to the upload.
+      stream: pipeline(
+        source,
+        new PassThrough({
+          transform(chunk, _encoding, done) {
+            counted();
+            done(null, chunk);
+          },
+        }),
+        () => undefined,
+      ),
       size: located.size,
       contentType: located.contentType,
       filename: located.filename,
@@ -1129,7 +1145,8 @@ export class GithubGatewayService {
     try {
       return await api.upload(route, file);
     } finally {
-      await closed(file.stream);
+      // The answer waits for the file itself to close, not only the stream it feeds.
+      await Promise.all([closed(file.stream), closed(source)]);
     }
   }
 

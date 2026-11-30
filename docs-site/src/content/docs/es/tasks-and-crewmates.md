@@ -1,5 +1,5 @@
 ---
-source: 721907725b3f9d3a
+source: 0c16e716bf888b12
 title: Tareas y tripulantes
 description: Qué es una tarea, cómo pasa de pendiente a terminada, dónde seguirla y cómo orientar al tripulante que la hace.
 ---
@@ -14,6 +14,7 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
 
 - **Esperándote**: una tarjeta de la tarea necesita tu decisión.
 - **Trabajando**: un tripulante está en ella ahora.
+  Una tarea que solo otra persona puede mover, como los mantenedores de otro proyecto, aparece al final bajo **esperando a otros**, y una que pospusiste hasta que tú lo digas aparece bajo **pospuesto por ti**; ninguna cuenta como trabajando.
 - **En cola**: empieza sola cuando termina aquello que espera, como otra tarea.
 - **Pendientes**: espera a que la inicies.
   Presiona **Iniciar** en su fila cuando quieras que empiece.
@@ -133,6 +134,7 @@ Puedes decirle algo a un tripulante de tres formas:
 1. Escribe debajo de una de sus tarjetas y presiona **Conversar**.
 2. Escribe en el cuadro al pie de su pestaña **Tripulante**.
    Un tripulante que está trabajando recibe tus palabras mientras trabaja; uno en reposo vuelve a empezar a partir de ellas.
+   Un tripulante que hace una revisión independiente las recibe solo cuando termina su turno actual; hasta entonces, su pestaña **Actividad** las muestra como pendientes de entrega.
 3. Díselo a tu primer oficial, en el cuadro de mensaje.
 
 Para detener el turno de un tripulante, presiona **Detener** en su pestaña Tripulante.
@@ -150,6 +152,14 @@ Tiene tres niveles:
 Cada proyecto tiene su propio Cuidado, en Configuración → Proyectos.
 Para una tarea, di con cuánto cuidado hacerla cuando la pidas, como «ten cuidado con esta».
 En una tarjeta de fusión, **Revisar con cuidado** sube esa tarea a Cuidadoso.
+
+### Cuándo se hace una revisión nueva {#when-a-new-review-runs}
+
+En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
+Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de los commits, los reordena o los combina.
+El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versión».
+Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
+Un envío que cambia archivos recibe una revisión de lo que cambió, y el tripulante vuelve a ejecutar las comprobaciones a las que llega ese cambio.
 
 ## Preguntar antes de fusionar {#asking-before-merging}
 

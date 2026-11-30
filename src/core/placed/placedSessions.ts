@@ -152,6 +152,12 @@ export type PlacedSessionsOptions = {
    * as that user. Absent, none may keep one.
    */
   onThisMac?: (deviceId: string) => boolean;
+  /**
+   * Whether this Mac reaches a computer on the list with the captain's own
+   * SSH key: added by its address, and not one where Infinitary let only its
+   * own key in.
+   */
+  reachedByCaptainKey?: (deviceId: string) => boolean;
   /** The home's record of kept jobs, at `<userData>/kept` when absent (docs/leftover-programs.md). */
   keptJobs?: KeptJobs;
   /** Each backend's control plane on this Mac, which it presents from there. */
@@ -219,6 +225,9 @@ export type PlacedSessionsOptions = {
 } & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels">;
 
 const rosterSchema = workOrders["inf:session:roster"].response;
+
+/** How long a check of whether a computer answers waits for its roster (`answers`). */
+const ROSTER_ANSWER_WAIT = 10_000;
 
 const openAnswerSchema = workOrders["inf:session:open"].response;
 
@@ -450,6 +459,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     )
       return undefined;
     return !this.options.onThisMac(machine);
+  }
+
+  reachedBySsh(machine: string): boolean {
+    return this.options.reachedByCaptainKey?.(machine) === true;
   }
 
   /** Whether the computer's emit_card takes files for the captain (docs/card-authoring.md). */
@@ -712,6 +725,26 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (!this.options.devices.inReach(machine) || this.ready(machine, taskId)) return undefined;
     const back = this.devices.get(machine)?.reachedAt ?? this.startedAt;
     return Math.max(back, this.placed.get(taskId)?.adoptingSince ?? back);
+  }
+
+  refusingSince(machine: string): number | undefined {
+    if (!this.options.devices.inReach(machine)) return undefined;
+    return this.devices.get(machine)?.refusedAt;
+  }
+
+  answers(machine: string): Promise<void> {
+    if (!this.options.devices.inReach(machine)) return Promise.resolve();
+    // An ask settles only on an answer or a cut, so a computer that never
+    // answers is waited for no longer than this; a late answer is no refusal.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const waited = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, ROSTER_ANSWER_WAIT);
+    });
+    const read = this.readRoster(machine).then(
+      () => undefined,
+      () => undefined,
+    );
+    return Promise.race([read, waited]).finally(() => clearTimeout(timer));
   }
 
   async answer<C extends WorkInvokeChannel>(
@@ -1027,6 +1060,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private contact(contact: WorkDeviceContact): void {
     const device = this.device(contact.deviceId);
     device.contact += 1;
+    device.refusedAt = undefined;
     awaitRoster(device);
     if (contact.contact === "gone") {
       device.roster = undefined;
@@ -1597,7 +1631,19 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   /** What the computer holds now, read whole. */
   private async readRoster(deviceId: string): Promise<WorkOrderResponse<"inf:session:roster">> {
-    return rosterSchema.parse(await this.options.devices.ask(deviceId, "inf:session:roster", []));
+    const device = this.device(deviceId);
+    const contact = device.contact;
+    try {
+      const roster = rosterSchema.parse(
+        await this.options.devices.ask(deviceId, "inf:session:roster", []),
+      );
+      if (device.contact === contact) device.refusedAt = undefined;
+      return roster;
+    } catch (caught) {
+      if (device.contact === contact && this.options.devices.inReach(deviceId))
+        device.refusedAt ??= this.options.now();
+      throw caught;
+    }
   }
 
   private device(deviceId: string): Device {

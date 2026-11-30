@@ -186,6 +186,14 @@ export type IntegrationAsk = {
    */
   scope?: IntegrationScope;
   /**
+   * What Always allow saves on its card (INF-7339 piece 2): `place`, a
+   * lasting yes for `scope` alone, offered as Always allow here; `none`, no
+   * lasting yes, so the card offers no Always allow. Absent, the whole
+   * action, as on a read, an action whose kind names no place, and every
+   * ask kept before this field.
+   */
+  always?: "place" | "none";
+  /**
    * The approval card that lists it (INF-2993 piece 2): a crewmate's ask
    * that arrives while an unanswered card of its task waits for the same
    * connection joins that card. Absent on asks kept before cards listed
@@ -216,9 +224,44 @@ export type IntegrationAsk = {
 /**
  * The calls one allowance covers (`IntegrationActionSpec.scope`): `key`
  * compares two calls, and `words` say it to the captain and the crewmate,
- * such as "POST requests to octo/repo".
+ * such as "adds and changes in octo/repo". `forge` is a forge change's place
+ * as typed facts, which the approval card words in the reader's language;
+ * only `key` decides what an allowance covers.
  */
-export type IntegrationScope = { key: string; words: string };
+export type IntegrationScope = { key: string; words: string; forge?: ForgePlace };
+
+/**
+ * Where a change through a forge's sign-in lands (INF-7339 piece 1):
+ * `changes` is a POST, PATCH or PUT inside a project, `removals` a DELETE
+ * inside it, `project` any change to the project's own path, and `outside`
+ * a path in no project or one that could leave it, kept exact.
+ */
+export type ForgePlace = {
+  size: "changes" | "removals" | "project" | "outside";
+  /** The project as its host names it, such as `octo/meterlab`; absent outside one. */
+  project?: string;
+  /** The call's path inside the project, or the whole path outside one, without its query. */
+  path: string;
+  /** A DELETE: the call removes rather than adds or changes. */
+  removes: boolean;
+};
+
+/**
+ * The captain's Always allow here (INF-7339 piece 2), kept by the
+ * integrations store for one connection and action: any caller's later
+ * call of that action inside `scope` runs without a card. It binds what
+ * ends Always allow - the action's signature and rule mark - and `card` is
+ * the approval card it was chosen on.
+ */
+export type IntegrationPlaceGrant = {
+  scope: string;
+  words: string;
+  forge?: ForgePlace;
+  signature: string;
+  mark: string;
+  at: number;
+  card: string;
+};
 
 /**
  * The captain's Allow for the rest of this task (INF-2993), kept on the
@@ -234,6 +277,8 @@ export type IntegrationAllowance = {
   signature: string;
   scope: string;
   words: string;
+  /** A forge change's place as typed facts, for Settings' words; absent on older allowances. */
+  forge?: ForgePlace;
   /** The action's rule mark when it was chosen (`IntegrationSettingsStore.ruleMarks`). */
   mark: string;
   at: number;

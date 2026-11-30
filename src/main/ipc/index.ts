@@ -33,6 +33,7 @@ import {
   shell as systemShell,
   type WebContents,
 } from "electron";
+import { showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import { copyInputOf, giveBackPauseWithPage, pauseCopyOnSelect } from "../copyOnSelect";
 import type { FrameMountRegistry } from "../frames/frameMounts";
@@ -249,6 +250,10 @@ export function registerIpc(options: IpcOptions): void {
     cardOverlay.pointer(event.sender, over);
     return { ok: true as const };
   });
+  handleInvoke("inf:overlay:shape", rendererSource, (event, boxes) => {
+    cardOverlay.shape(event.sender, boxes);
+    return { ok: true as const };
+  });
   // The panels' commands the page has now (docs/keyboard.md, "A panel's commands").
   handleInvoke("inf:keyboard:panels", rendererSource, (_event, panels) =>
     shell.keymap.setPanels(panels),
@@ -333,6 +338,8 @@ export function registerIpc(options: IpcOptions): void {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? controlWindow(win, control) : { maximized: false };
   });
+  // A right click a task's page left to the browser: the asking window's own menu.
+  handleInvoke("inf:window:browser-menu", rendererSource, (event) => showBrowserMenu(event.sender));
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };

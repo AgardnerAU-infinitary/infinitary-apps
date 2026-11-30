@@ -1,5 +1,5 @@
 ---
-source: 721907725b3f9d3a
+source: 0c16e716bf888b12
 title: Aufgaben und Crewmitglieder
 description: Was eine Aufgabe ist, wie sie vom Backlog bis zu „Fertig“ wandert, wo du sie verfolgst und wie du das Crewmitglied lenkst, das sie bearbeitet.
 ---
@@ -14,6 +14,7 @@ Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
 
 - **Wartet auf dich**: Eine Karte der Aufgabe braucht deine Entscheidung.
 - **Arbeitet**: Ein Crewmitglied arbeitet gerade daran.
+  Eine Aufgabe, die nur jemand anderes weiterbringen kann, etwa die Maintainer eines anderen Projekts, steht zuletzt unter **wartet auf andere**, und eine, die du bis zu deinem Wort verschoben hast, unter **von dir verschoben**; keine von beiden zählt bei „Arbeitet“ mit.
 - **Eingereiht**: Sie startet von selbst, sobald erledigt ist, worauf sie wartet, zum Beispiel eine andere Aufgabe.
 - **Backlog**: Sie wartet darauf, dass du sie startest.
   Drück in ihrer Zeile auf **Starten**, wenn sie beginnen soll.
@@ -133,6 +134,7 @@ Du kannst einem Crewmitglied auf drei Wegen etwas sagen:
 1. Schreib unter eine seiner Karten und drück auf **Chat**.
 2. Schreib in das Feld am Fuß seines Tabs **Crewmitglied**.
    Ein arbeitendes Crewmitglied nimmt deine Worte während der Arbeit auf; ein freies beginnt von ihnen aus neu.
+   Ein Crewmitglied, das ein unabhängiges Review macht, nimmt sie erst auf, wenn sein aktueller Durchgang endet; bis dahin zeigt sein Tab **Aktivität** sie als noch nicht zugestellt.
 3. Sag es deinem ersten Offizier, im Nachrichtenfeld.
 
 Um den Durchgang eines Crewmitglieds zu stoppen, drück auf seinem Tab Crewmitglied auf **Stoppen**.
@@ -150,6 +152,14 @@ Es gibt drei Stufen:
 Jedes Projekt hat seine eigene Sorgfalt, in Einstellungen → Projekte.
 Für eine einzelne Aufgabe sag bei deiner Bitte, wie sorgfältig es sein soll, etwa „sei bei dieser besonders sorgfältig“.
 Auf einer Karte zum Zusammenführen hebt **Sorgfältig prüfen** diese Aufgabe auf „Sorgfältig“.
+
+### Wann ein neues Review läuft {#when-a-new-review-runs}
+
+Bei „Sorgfältig“ gelten das unabhängige Review und der Nachweis für die Version, die sie gelesen haben.
+Ein späterer Push behält beides, wenn seine Dateien gleich sind, etwa ein Push, der Commits nur umformuliert, umsortiert oder zusammenfasst.
+Die Angabe **Review** der Aufgabe lautet dann „gleiche Dateien wie diese Version“.
+Ein Push, der die Aufgabe auf den Stand ihres Hauptzweigs bringt, behält das Code-Review, wenn sich die Änderung selbst gleich liest, und der Prüfer beurteilt, ob der Nachweis noch gilt.
+Ein Push, der Dateien ändert, bekommt ein Review der Änderung, und das Crewmitglied führt die Prüfungen, die diese Änderung berührt, erneut aus.
 
 ## Vor dem Zusammenführen fragen {#asking-before-merging}
 

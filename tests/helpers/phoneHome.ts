@@ -65,7 +65,12 @@ import { standInDnsSd } from "./dnsSdStandIn";
 import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
 import { awayTraffic, closeCatchUpBoard, openCatchUpBoard } from "./phoneCatchUp";
-import { clearPhoneCards, raiseGoogleQuestionCard, raiseReaderCard } from "./phoneCrewCards";
+import {
+  clearPhoneCards,
+  raiseDefaultCard,
+  raiseGoogleQuestionCard,
+  raiseReaderCard,
+} from "./phoneCrewCards";
 import { phoneGoogleControls, startPhoneGoogle } from "./phoneGoogle";
 import type {
   PhoneCaretOutcome,
@@ -77,6 +82,7 @@ import type {
   PhoneTouchOutcome,
 } from "./phoneKeyboard";
 import { raiseMoveCard, showMoveCardPast } from "./phoneMoveCard";
+import { phoneNewCards } from "./phoneNewCards";
 import { phonePanelControls } from "./phonePanels";
 import { projectFilterCommand } from "./phoneProjectFilter";
 import { startPhonePushRelay } from "./phonePushRelay";
@@ -85,6 +91,7 @@ import { removeEveryDevice } from "./phoneRemove";
 import { raiseRevisedCard, reviseRevisedCard } from "./phoneRevisedCard";
 import { seedRowMoves, seedTalkTags, seedTalkWork } from "./phoneRowMoves";
 import { phoneSceneFixture } from "./phoneScene";
+import { phoneSceneDrift } from "./phoneSceneDrift";
 import { phoneSecondHome } from "./phoneSecondHome";
 import { secretAskShown } from "./phoneSecretAsk";
 import { phoneSecretBringCommand } from "./phoneSecretBrings";
@@ -98,6 +105,7 @@ import {
 } from "./phoneSettings";
 import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
+import { tasksRestCommand } from "./phoneTasksRest";
 import { raiseConversationCard, seedReplyReading, THREAD_WORDS } from "./replyReading";
 import { startScriptedClient } from "./scriptedClient";
 import { bundleSqlProcess } from "./sqlProcessBundle";
@@ -263,6 +271,7 @@ export async function startPhoneHome(
     },
   });
   const scene = phoneSceneFixture(core, userData, () => connection.settled());
+  const driftCard = phoneSceneDrift(core);
   const google = phoneGoogleControls(core, googleStandIn);
   const settingsRules = options.settings ? await seedPhoneAutomations(core) : {};
   const panels = phonePanelControls(core, frameLib);
@@ -330,6 +339,7 @@ export async function startPhoneHome(
   };
   const views = new Set<string>();
   const cardRequests: { channel: string; args: unknown }[] = [];
+  const newCards = phoneNewCards(core);
   /** INF-5445 piece 2: each change the phone sent to a card's draft, as it arrived. */
   const draftChanges: unknown[] = [];
   let draftCardId = "";
@@ -623,6 +633,7 @@ export async function startPhoneHome(
           ].includes(channel)
         )
           cardRequests.push({ channel, args });
+        newCards.refuse(channel, args);
         if (channel === "inf:cards:draft")
           draftChanges.push(structuredClone((args as unknown[])[1]));
         if (TALK_WRITES.includes(channel)) {
@@ -1844,6 +1855,10 @@ export async function startPhoneHome(
           };
           break;
         }
+        // INF-7472: the next of the scene-drift part's cards, over twenty-four crewmates on this computer.
+        case "POST scene-drift-card":
+          result = await driftCard();
+          break;
         case "POST reader-card":
           result = await raiseReaderCard(core);
           break;
@@ -2151,27 +2166,9 @@ export async function startPhoneHome(
           break;
         }
         // INF-4425: a decision with one required question and one the captain may skip, its Default marked.
-        case "POST default-card": {
-          await clearPhoneCards(core);
-          const title = "Send the harbour report";
-          core.services.supervisor.addFirstmateCard({
-            id: "phone-default-card",
-            title,
-            body: `<p>The harbour report is ready once these two calls are made.</p>
-              <fieldset data-inf-options-only><legend>Who reads the report?</legend>
-              <label><input type="radio" name="audience" required value="crew" data-inf-recommended> The crew</label>
-              <label><input type="radio" name="audience" required value="harbour"> The harbour office</label></fieldset>
-              <label for="send">When should it go out?</label><select id="send" name="send" data-inf-options-only><option value="">Choose</option><option value="friday" data-inf-recommended>Friday</option><option value="monday">Monday</option></select>`,
-            actions: [
-              { id: "send", label: "Send the report", default: true },
-              { id: "wait", label: "Not now" },
-            ],
-          });
-          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-          core.services.supervisor.cards.flushBroadcast();
-          result = { title, defaultLine: "Default: Friday" };
+        case "POST default-card":
+          result = await raiseDefaultCard(core);
           break;
-        }
         case "POST google-question-card": {
           await clearPhoneCards(core);
           result = raiseGoogleQuestionCard(core);
@@ -2369,13 +2366,7 @@ export async function startPhoneHome(
         // under it so the card is taller than the screen and a finger on the diagram has a card to scroll.
         case "POST map-card": {
           // The map card is the one card on the stage, so it is the one shown.
-          for (const card of await core.dispatch("inf:cards:list", []))
-            await core.dispatch(
-              card.noteDone && !card.noteDone.closesTask
-                ? "inf:cards:note-done"
-                : "inf:cards:close",
-              [card.id],
-            );
+          await clearPhoneCards(core);
           const title = "How the project fits together";
           // Enough words that the card is taller than an iPad's screen too, so a drag can scroll it.
           const words = Array.from(
@@ -2619,33 +2610,6 @@ export async function startPhoneHome(
             actions: [],
           });
           result = { leader: "Sampler result", target: "Latency findings" };
-          break;
-        }
-        case "POST pager-ring-fixture": {
-          // INF-4541: three new cards, so "N new" shows each in turn and the chevrons go round past either end.
-          // A later round names its cards anew: a closed note is never raised again under its own id.
-          let body = "";
-          for await (const chunk of request) body += chunk.toString();
-          const { round = 1 } = (body ? JSON.parse(body) : {}) as { round?: number };
-          for (const card of core.services.supervisor.cards.snapshot())
-            await core.dispatch(
-              card.noteDone && !card.noteDone.closesTask
-                ? "inf:cards:note-done"
-                : "inf:cards:close",
-              [card.id],
-            );
-          const titles = ["Tide table for Friday", "Crane booking moved", "Harbour fees paid"];
-          titles.forEach((title, index) => {
-            core.services.supervisor.addFirstmateCard({
-              id: round === 1 ? `ring-${index + 1}` : `ring-${round}-${index + 1}`,
-              title,
-              body: `<p>${title}.</p>`,
-              actions: [],
-            });
-          });
-          // The first mate's turn ends, as its own cards reach the stage.
-          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-          result = { titles };
           break;
         }
         case "POST ended-card-fixture": {
@@ -3485,13 +3449,18 @@ export async function startPhoneHome(
           result = { ok: true, before: { ...readings } };
           await removeEveryDevice(core, await controlBody(request));
           break;
-        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings and the project filter answer every other request.
+        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, the project filter, the tasks-rest part and the new cards answer every other request.
         default:
           result =
             (await google.answer(`${request.method} ${command}`)) ??
             (await phoneAppearanceCommand(core, `${request.method} ${command}`, takeOver)) ??
             (await phoneSecretBringCommand(core, task.id, root, `${request.method} ${command}`));
           result ??= await projectFilterCommand(core, writes, until, command ?? "");
+          result ??= await tasksRestCommand(core, command ?? "");
+          result ??= await newCards.command(
+            `${request.method} ${command}`,
+            await controlBody(request),
+          );
           if (result === undefined) {
             response.writeHead(404).end();
             return;

@@ -136,6 +136,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "Sign-in interaction: an MCP server's sign-in made again in the captain's browser from its row",
   ],
   "inf:integrations:sign-in-cancel": ["credential", "Sign-in cancellation"],
+  "inf:integrations:forget-place": [
+    "consent",
+    "The captain's Remove on a place their Always allow here kept, in Settings; it takes back their own yes",
+  ],
   "inf:integrations:sign-in-page": [
     "credential",
     "Sign-in interaction: the waiting sign-in's page opened once more in the captain's browser",
@@ -227,6 +231,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:standby:keep-secrets": [
     "credential",
     `Asks a ${COMPUTER.one} that keeps a copy to keep the Secrets sealed with its own lock, on the captain's click in Settings; nothing is kept until the captain confirms there`,
+  ],
+  "inf:home-move:look-for-space": [
+    "consent",
+    `The captain's Look for space to free under the move's space line, their yes to a read-only look on that ${COMPUTER.one} on their plan's allowance; it tells the first mate, and a model cannot grant it`,
   ],
   "inf:home-move:start-here": [
     "destructive",
@@ -490,6 +498,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     ],
     "kind=save-rules": ["consent", "Which tasks may use which secret is the captain's consent"],
     "kind=forget": ["destructive", "Forgetting a secret deletes it"],
+    "kind=end-allowance": [
+      "consent",
+      "Which task's program may use a secret is the captain's consent",
+    ],
     "kind=delete-history": ["destructive", "Deleting the record of secret uses"],
     "kind=backup-recovery": ["credential", "A recovery backup holds the key to every secret"],
     "kind=restore-recovery": ["credential", "Restoring takes the captain's recovery key"],
@@ -636,6 +648,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Copy on select turned off in Settings: this computer's windows stop copying before Off is shown",
   ],
+  "inf:window:browser-menu": [
+    "window",
+    "The window's own Copy, Paste and Select all for a right click on a task's page; only the person's pick acts",
+  ],
   "inf:overlay:settings:set": [
     "window",
     "This computer's system-wide key for the card overlay, held by this computer's keyboard and set where the person presses it",
@@ -661,6 +677,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:overlay:pointer": [
     "window",
     "Whether the pointer is over the overlay's card, so clicks elsewhere reach the app behind it",
+  ],
+  "inf:overlay:shape": [
+    "window",
+    "On Windows, the boxes the overlay's page draws, so clicks beside them reach the app behind it",
   ],
   "inf:app:choose-folder": [
     "window",

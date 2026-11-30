@@ -4,6 +4,7 @@
   "feedAsksFirst": "demande d’abord",
   "feedBatchBlocked": "{project} : {label} a réussi ses vérifications, et {place} le retient pour une revue requise ou une autre règle de la branche principale. Il sera fusionné dès que cette règle le laissera passer.",
   "feedBatchBlockedHost": "{project} : {label} a réussi ses vérifications, et l’hébergeur du projet le retient pour une revue requise ou une autre règle de la branche principale. Il sera fusionné dès que cette règle le laissera passer.",
+  "feedBatchCreditMissing": "{project} : « {title} » a été fusionnée, et son commit ne crédite plus {people}.",
   "feedBatchFixClosed": "{project} : {label} reste retenu, car la réparation qu’il attendait a été fermée avant l’approbation de son correctif. Le correctif d’une autre réparation, ou Réessayer, met fin à la retenue.",
   "feedBatchFormedMany": {
     "plural": "count",
@@ -78,6 +79,7 @@
   "feedFirstMateSet": "Second · {text}",
   "feedMerged": "Fusionnée",
   "feedMergesOnItsOwn": "fusionne seul",
+  "feedModelCreditsRanOut": "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise",
   "feedMoved": "Passée à un modèle plus puissant : se poursuit en {key}",
   "feedMovedOnTier": "Passée à un modèle plus puissant : {tier} ; se poursuit en {key}",
   "feedNoChecksEnded": "Projet {name} · exige de nouveau les vérifications : {check} s’est exécutée sur {change}.",

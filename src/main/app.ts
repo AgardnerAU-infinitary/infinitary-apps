@@ -12,6 +12,7 @@ import { JoinedHome } from "@core/devices/joinedHome";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import { startInBackground } from "@core/helper/background";
 import { windowFromWork } from "@core/helper/fromWindow";
+import { restartOwnJob } from "@core/helper/runAgent";
 import { type RunPipes, watchRunForce } from "@core/helper/runForce";
 import { watchRunStop } from "@core/helper/windowsTask";
 import { configureSettingsPath, hostPath } from "@core/hostEnv";
@@ -30,6 +31,7 @@ import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
+import type { CardOverlayAbsence } from "@shared/cardOverlay";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings, runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
@@ -228,6 +230,18 @@ let computerLanguages: readonly string[] = [];
 
 /** The key reminder's switch and the keys pressed, made once userData is decided (./keyReminders.ts). */
 let keyReminders: KeyReminderStore | null = null;
+
+/**
+ * Why this desktop has no card overlay (docs/card-overlay.md): only a Mac
+ * and a Windows PC on x64 have it, and a windowless run shows no window.
+ * The x64 build on a Windows PC on Arm runs translated and reports it.
+ */
+function cardOverlayAbsence(windowless: boolean): CardOverlayAbsence | null {
+  if (windowless) return "unsupported";
+  if (hostPlatform() === "darwin") return null;
+  if (hostPlatform() !== "win32") return "unsupported";
+  return app.runningUnderARM64Translation || process.arch === "arm64" ? "arm" : null;
+}
 
 /**
  * What every app page learns from its preload's argv before its first paint:
@@ -920,7 +934,19 @@ export async function startApp(
         event.preventDefault();
         stopForceWatch();
         leaveRun(runEnd);
-        process.stdout.write(`${RUN_WORDS.stopped}\n`, () => app.exit(runExitCode));
+        const manager = work.serviceManager;
+        process.stdout.write(`${RUN_WORDS.stopped}\n`, () => {
+          // An update's or restart's end asks launchd for its next start directly, which it may
+          // hold when left to KeepAlive (`restartOwnJob`).
+          if (runExitCode === RUN_UPDATED_EXIT && byAgent && manager && "launchctl" in manager)
+            restartOwnJob(
+              manager.launchctl,
+              process.getuid?.() ?? userInfo().uid,
+              runLabelOf(work.place.flavor),
+              () => app.exit(RUN_UPDATED_EXIT),
+            );
+          else app.exit(runExitCode);
+        });
       });
     }
     // A Start it here launch refused the lock asks whether a window holds it (`lockHolderKind`).
@@ -1085,11 +1111,19 @@ export async function startApp(
           flavor: userDataChoice.kind === "flavor" ? userDataChoice.flavor : undefined,
           window: confirmationWindow,
         });
+      // This Mac's own approval key, which a move carries to the new home
+      // so this computer approves there once it is its window
+      // (docs/devices.md, "Approving devices in a move").
+      const approver = ownSecrets
+        ? nativeApprover({ platform: hostPlatform(), choice: userDataChoice })?.custody
+        : undefined;
       const secrets =
         capabilities.secrets ??
-        (ownSecrets && standbyLock
-          ? { ...ownSecrets, standbyLock: standbyLock.custody }
-          : ownSecrets);
+        (ownSecrets && {
+          ...ownSecrets,
+          ...(standbyLock ? { standbyLock: standbyLock.custody } : {}),
+          ...(approver ? { approver } : {}),
+        });
       const host = createElectronHost({
         resetForController: resets.forController,
         // Beside a command's first mate, that first mate ends first, with its
@@ -1434,11 +1468,12 @@ export async function startApp(
         // A Mac viewing another computer may approve its Secrets uses with its
         // own key and Touch ID (docs/secrets.md, "Remote decisions"). A start
         // that brings its own Secrets custody and confirmation, as a check's
-        // does, approves with those: a view keeps no Secrets of its own.
+        // does, approves with those, and with its own approval custody where
+        // it brings one, the one a move from here made its key in.
         approver: () => {
           const own = capabilities.secrets;
           return own?.authentication
-            ? { custody: own.custody, authentication: own.authentication }
+            ? { custody: own.approver ?? own.custody, authentication: own.authentication }
             : nativeApprover({ platform: hostPlatform(), choice: userDataChoice });
         },
         // A Windows PC that keeps a copy confirms Take over with its own
@@ -1562,7 +1597,7 @@ export async function startApp(
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;
       reminders.subscribe((value) => broadcast("inf:keyboard:reminders", value));
-      // The card overlay (docs/card-overlay.md): a Mac's alone, and never a run's, which has no window.
+      // The card overlay (docs/card-overlay.md): a Mac's and a Windows PC's, and never a run's, which has no window.
       const overlayMarks = settingFrom(process.env, "OVERLAY_MARKS");
       const cardOverlay: CardOverlayHost = startCardOverlay({
         mainDir,
@@ -1576,7 +1611,7 @@ export async function startApp(
             chosenLanguage(shell.preferences.get().appearance.language, systemLanguage),
           ) === "rtl",
         file: join(app.getPath("userData"), "card-overlay.json"),
-        supported: hostPlatform() === "darwin" && !windowless,
+        absent: cardOverlayAbsence(windowless),
         isDev,
         devTools: !isRelease,
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),

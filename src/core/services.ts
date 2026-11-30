@@ -69,6 +69,7 @@ import { isObserveEnabled } from "./observe/gate";
 import { ObserveService } from "./observe/observeService";
 import { createCrewmateTranscriptResolver } from "./observe/transcriptSource";
 import { CardDrafts } from "./orchestrator/cardDrafts";
+import { reachedByCaptainKey } from "./orchestrator/computerFacts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { Flagship } from "./orchestrator/flagship";
@@ -684,6 +685,14 @@ export async function createServices(
     beforeKept: beforeAct,
     devices: workDevices,
     onThisMac: (deviceId) => devices.onThisMac(deviceId),
+    reachedByCaptainKey: (deviceId) =>
+      devices
+        .list()
+        .some(
+          (device) =>
+            device.id === deviceId &&
+            reachedByCaptainKey(device, (address) => devices.ownKeyPlacedIn(address)),
+        ),
     browsers: () => browsersThere,
     profiles: {
       pi: sessionFactories.pi.controlProfile,
@@ -751,6 +760,7 @@ export async function createServices(
     tasks,
     repos,
     cardStore,
+    board: () => taskProtocol.board(),
   });
   const sourceComputer = await ownComputerName({ packaged: host.app.packaged, env: process.env });
   const sourceLocation = {
@@ -1257,6 +1267,7 @@ export async function createServices(
     corrections,
     workDevices,
     computers,
+    ownKeyAt: (address) => devices.ownKeyPlacedIn(address),
     homeComputerName,
     host,
     runbooks,

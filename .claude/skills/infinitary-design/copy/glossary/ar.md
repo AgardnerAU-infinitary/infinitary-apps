@@ -19,6 +19,8 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | agent plugins | إضافات الوكلاء | Only the plugins turned on in the person's coding agent; a panel stays "لوحة". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | وكيل مدعوم بالذكاء الاصطناعي | "وكلاء الذكاء الاصطناعي" for AI agents in general. |
 | Allow (secrets approval button) | «سماح» |  |
+| Allow for this task (secrets approval button) | السماح لهذه المهمة | Lets the same program use the secret again within one task. |
+| Always allow (secrets approval button) | السماح دائمًا | Saves one exact run for any task. |
 | Always use | الاستخدام دائمًا | Quoted «الاستخدام دائمًا» mid-sentence. |
 | an automation | أتمتة | One is "أتمتة" ("هذه الأتمتة"), several are "عمليات الأتمتة". |
 | Appearance | المظهر | |
@@ -31,6 +33,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | batch (your approved changes, combined) | الدفعة | As in "فحص الدفعة"; feminine, so a held batch is "معلّقة". |
 | batch / batch run | دفعة / تشغيل الدفعة | Matches "طلب سحب مجمّع" and "فحص الدفعة". |
 | board (task board) | لوح المهام | "لوح" kept apart from "لوحة" (panel). |
+| borderless (a game's display mode) | بلا حدود | As games name it in their display settings. |
 | branch | فرع | "الفرع الرئيسي" for the main branch. |
 | bring up to date | تحديثه بآخر التغييرات | Said in place of rebase; neither rebase nor conflict is named as a term. |
 | Calendar, Drive, Docs, Sheets (Google's products) | التقويم، Drive، المستندات، جداول البيانات | Google's own Arabic names, short in a list; Gmail stays Gmail. |
@@ -65,9 +68,11 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | discard | تجاهل | The word Arabic interfaces use for discarding changes; "تم التجاهل" for "Discarded". |
 | drop (a task) | إسقاط | "أُسقطت" for "Dropped". |
 | Dynamic routing | التوزيع الديناميكي | |
+| End access (on a secret's row) | إنهاء الوصول | Ends what Allow for this task allowed. |
 | error (never said) | تعذّر … | A line says what could not be done ("تعذّر فتح هذه اللوحة."). |
 | estimated (Usage) | تقديري | |
 | evidence | الأدلة | "أدلة متعارضة" for differing evidence. |
+| exclusive full screen (a game's display mode) | ملء الشاشة الحصري | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | الاستخدام الإضافي | |
 | feed / activity | النشاط | |
 | feedback (/feedback, to Infinitary's maker) | ملاحظات | Plural, as in "إرسال ملاحظات"; the card's button is "تقديم الملاحظات". |
@@ -103,6 +108,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | log (a check's kept output) | سجل التشغيل | Never "سجل" alone, which reads as the task's record ("سجل المهمة"). |
 | machine, server, home computer (never said) | الحاسوب باسمه | "هذا الحاسوب" on itself. |
 | main message | الرسالة الرئيسية | |
+| maintainers (of another project, who review a contribution) | المشرفون | |
 | mark (a place marked on a picture or a page) | علامة | Numbered: "العلامة {mark}"; plural "علامات". |
 | MCP service (one turned on in a Google Cloud project) | خدمة MCP | Plural "خدمات MCP"; "خدمة MCP الخاصة بـ Gmail", off is "معطّلة", turn on is "فعّل". |
 | median (Usage, Cost per task) | الوسيط | The middle task of a week's finished tasks; never "average". |
@@ -117,6 +123,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | note (a comment pointed at part of a card) | ملاحظة | The queued comment, "إرسال ملاحظتين"; the same word as feedback in the singular, so the sentence names which. |
 | Observe | المراقبة | |
 | offline, disconnected (never said) | خارج المتناول | |
+| Only this time (secrets approval button) | هذه المرة فقط | Gives the secret to one run. |
 | out of reach | خارج المتناول | Chosen over "غير متصل", which is the "offline" the vocabulary avoids. |
 | panel | لوحة | Plural "لوحات"; "لوحة المفاتيح" stays the keyboard. |
 | part (of a task) | جزء | Plural "أجزاء"; the task that holds them is "المهمة الحاوية". |
@@ -139,6 +146,8 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | pull request | طلب سحب | The term Arabic Git and GitHub material uses; masculine. |
 | purge (task data) | محو | Stronger than "حذف", for removing every task at once; "مُحيت" for "purged". |
 | push | دفع | "دُفع الفرع" for "Pushed the branch". |
+| put off (a card, until a time, an event or your word) | مؤجَّلة | |
+| put off by you (sub-line under Working) | أجّلتَها | |
 | queued | في قائمة الانتظار | |
 | Quick | سريع | |
 | Quick answer (a card's mark) | إجابة سريعة | The chip on a quick answer's card. |
@@ -197,6 +206,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | مستخدم | "as {user}" is "باسم {user}", as in "التشغيل باسم مستخدم آخر". |
 | version | نسخة | Said in place of SHA or head. |
+| waiting on others (sub-line under Working) | بانتظار الآخرين | |
 | Waiting on you (board lane) | بانتظارك | |
 | where the project lives | حيث يُستضاف المشروع | "مستضيف المشروع" for "the project's host". |
 | working copy | نسخة العمل | |

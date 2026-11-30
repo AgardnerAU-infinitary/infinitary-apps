@@ -41,6 +41,7 @@ import {
   renderReviewBrief,
   type SpawnIntent,
 } from "./intentBrief";
+import { storeFilesTree } from "./reviewCarry";
 import { reviewPick, reviewPickLine } from "./reviewPick";
 import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
@@ -615,6 +616,7 @@ export class TaskIntake {
           ...(passedHead ? { passedHead } : {}),
           validationAssignment: validationAssignment(builder.delivery?.liveValidation, headSha),
         });
+        storeFilesTree(this.options.tasks, builder.id, headSha, facts.filesTree);
       },
     );
     if (pick)
@@ -704,6 +706,12 @@ export class TaskIntake {
       shape?: WorkShapeAsk;
     },
     alongside?: (record: TaskRecord) => void,
+    /**
+     * Filed inside a caller's own write, as start_plan files a plan's
+     * parts: no feed line or sweep here, since the caller links the rest of
+     * the chain first and announces and sweeps once after its commit.
+     */
+    quiet?: boolean,
   ): TaskRecord {
     // The title is its author's words - the first mate's create_task, a
     // crewmate's start_program: past its room it is refused, never cut.
@@ -777,14 +785,21 @@ export class TaskIntake {
     };
     // The feed line and the sweep below follow the one commit.
     const record = alongside ? this.options.tasks.atomic(file, () => {}) : file();
-    this.options.broadcastEvent({
-      type: "firstmate_note",
-      text: `Planned "${title}" (${record.key}) - ${this.plannedWaiting(record)}.`,
-    });
-    this.host.broadcastCrewCounts();
+    if (quiet) return record;
+    this.announcePlanned([record]);
     // A when-ready plan with nothing in its way starts on this very sweep.
     void this.host.sweepGates(this.host.now());
     return record;
+  }
+
+  /** The feed line for each row plan() filed, and the crew counts once. */
+  announcePlanned(records: readonly TaskRecord[]): void {
+    for (const record of records)
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        text: `Planned "${record.title}" (${record.key}) - ${this.plannedWaiting(record)}.`,
+      });
+    this.host.broadcastCrewCounts();
   }
 
   /**

@@ -729,7 +729,8 @@ const actionLines = {
           id,
           kind,
           name,
-          // Whether it was added by its address, never the login there (INF-5350).
+          // Whether it was added by its address; the address itself reaches the first mate only
+          // in its per-turn computer_versions facts, for a brief that acts there over SSH (INF-7554).
           ...(remoteLogin ? { byAddress: true } : {}),
           ...(deviceRunsWork(kind) ? { inReach: Boolean(inReach || otherVersion) } : {}),
           ...(otherVersion ? { otherVersion } : {}),
@@ -1474,7 +1475,7 @@ const actionLines = {
     change: "inf:repos:batch-answer",
     current: "inf:repos:list",
     value: z.strictObject({ repoId: z.string().min(1), answer: batchAnswerSchema }),
-    line: "Try a project's held batch of the captain's approved changes again on your own judgment, with every change waiting in line; or send changes back from it, each by its taskId with the captain's reason, only on their own words. head is the held version.",
+    line: "Try a project's held batch of the captain's approved changes again on your own judgment, with its approved fix and nothing else from the line; or send changes back from it, each by its taskId with the captain's reason, only on their own words. head is the held version.",
     toRequest: (v) => [v.repoId, v.answer],
     readValue: (c) => ({
       held: (c as RepoView[])

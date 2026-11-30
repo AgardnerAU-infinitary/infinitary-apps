@@ -79,6 +79,7 @@ import type {
   IntegrationAddHow,
   IntegrationKind,
   IntegrationMcpAdd,
+  IntegrationPlacesView,
   IntegrationSettingsPatch,
   IntegrationSignInConsent,
   IntegrationsView,
@@ -168,12 +169,14 @@ import type { TagSuggestionRequest, TagSuggestionResult } from "./tagSuggestion"
 import type { ProjectTagChange, ProjectTagChangeResult } from "./tags";
 import type { TakeBackResult } from "./takeBack";
 import type {
+  BrowserMenuPick,
   SavedSignInsView,
   TaskBrowserAskAnswer,
   TaskBrowserCommandResult,
   TaskBrowserFrame,
   TaskBrowserHandle,
   TaskBrowserInput,
+  TaskBrowserInputResult,
   TaskBrowserPlaces,
   TaskBrowserReturn,
   TaskBrowserSize,
@@ -264,6 +267,12 @@ export type FirstmateApi = {
     /** One of the window's own buttons where the app draws them; answers the window's state after it. */
     controlWindow: (control: WindowControl) => Promise<WindowState>;
     windowState: () => Promise<WindowState>;
+    /**
+     * The window's own Copy, Paste and Select all, for a right click a task's
+     * page left to the browser: the pick, or null when none. Paste pastes
+     * into the window, which hears it as its own paste.
+     */
+    browserMenu: () => Promise<BrowserMenuPick | null>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
     /** Whether someone is at this computer (docs/ambient-music.md), and each change to it. */
     presence: () => Promise<Presence>;
@@ -464,6 +473,8 @@ export type FirstmateApi = {
     hide: () => Promise<{ ok: true }>;
     /** Whether the pointer is over the card; elsewhere the panel's clicks reach the app behind it. */
     pointer: (over: boolean) => Promise<{ ok: true }>;
+    /** On Windows, the boxes the page draws, in its own pixels: the panel takes clicks only there. */
+    shape: (boxes: import("./cardOverlay").OverlayBox[]) => Promise<{ ok: true }>;
     /** A card made large: the panel takes the display's whole width while it is. */
     wide: (wide: boolean) => Promise<{ ok: true }>;
     /** The panel is going: settle unsent words, then `hide`. */
@@ -543,6 +554,11 @@ export type FirstmateApi = {
       cancel: () => Promise<{ ok: boolean; text: string }>;
       /** Starts the first mate here again once the computer it moves to stayed out of reach. */
       startHere: () => Promise<{ ok: boolean; text: string }>;
+      /** The captain's Look for space to free under a line short of disk space. */
+      lookForSpace: (
+        deviceId: string,
+        line: "space" | "space-here",
+      ) => Promise<{ ok: boolean; text: string }>;
       onProgress: (listener: (progress: HomeMoveProgress) => void) => () => void;
     };
     /** Keeping a copy of the record on computers that run work (docs/devices.md, "Keeping a copy on another computer"). */
@@ -888,7 +904,7 @@ export type FirstmateApi = {
     addPrivateSite: (site: string) => Promise<PrivateSiteChange>;
     removePrivateSite: (site: string) => Promise<PrivateSiteChange>;
     /** The captain's own pointer, keys and pasted text, while he has control; recorded nowhere. */
-    input: (taskId: string, input: TaskBrowserInput) => Promise<TaskBrowserCommandResult>;
+    input: (taskId: string, input: TaskBrowserInput) => Promise<TaskBrowserInputResult>;
     /** The room the maximized view gives the watched page, or null to give it back its own size. */
     size: (taskId: string, size: TaskBrowserSize | null) => Promise<{ ok: true }>;
   };
@@ -1206,6 +1222,10 @@ export type FirstmateApi = {
     linkInbox: () => Promise<IntegrationsView>;
     configure: (id: string, patch: IntegrationSettingsPatch) => Promise<IntegrationsView>;
     rule: (id: string, action: string, allowed: boolean) => Promise<IntegrationsView>;
+    /** Always allow here's saved places and open tasks' yeses (INF-7339 piece 2). */
+    places: () => Promise<IntegrationPlacesView>;
+    /** The captain's Remove on one saved place; the next call there asks. */
+    forgetPlace: (id: string, action: string, scope: string) => Promise<IntegrationPlacesView>;
     remove: (id: string) => Promise<IntegrationsView>;
     check: (id: string) => Promise<IntegrationsView>;
     /** Keep the captain's key for one slot, or forget it with null; nothing hands it back. */

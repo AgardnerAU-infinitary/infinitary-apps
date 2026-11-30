@@ -112,6 +112,15 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // INF-4794: the app's delegate owns the model every part drives, and its entitlements sign every build.
     "ios/Infinitary/InfinitaryApp/PhonePushApp.swift",
     "ios/Infinitary/Infinitary.entitlements",
+    // INF-7417: the Home Screen widget's record, which every connected window writes, and the widget part every build
+    // embeds; no part draws the widget itself, which iOS draws on the Home Screen.
+    "ios/Infinitary/InfinitaryApp/PhoneGlanceWriter.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryGlance/",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneGlanceFacts.swift",
+    "ios/Infinitary/InfinitaryWidget/",
+    "ios/Infinitary/InfinitaryWidget.entitlements",
+    "ios/Infinitary/SimulatorWidget.entitlements",
+    "ios/Infinitary/WidgetInfo.plist",
   ] },
   // INF-4794: card pushes, their Settings row and the notification part that opens each one.
   { parts: family("push"), files: [
@@ -133,10 +142,17 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
   // INF-2820 pieces 2 and 3: the project-filter parts' three projects on the test home, and south-pier's later cards.
   { parts: ["project-filter", "project-filter-cards"], files: ["tests/helpers/phoneProjectFilter.ts"] },
-  // INF-7282's plan, part 1: the cards-secret-bring part's brings on the test home.
-  { parts: ["cards-secret-bring"], files: ["tests/helpers/phoneSecretBrings.ts"] },
+  // INF-7282's plan: the cards-secret-bring part's brings on the test home, and the rest part's Secrets approvals
+  // journey's bring that gives a kept key to its program (part 2).
+  { parts: ["cards-secret-bring", "rest"], files: ["tests/helpers/phoneSecretBrings.ts"] },
+  // INF-7344: the tasks-rest part's resting tasks on the test home.
+  { parts: ["tasks-rest"], files: ["tests/helpers/phoneTasksRest.ts"] },
+  // INF-4541 and INF-7399: the new cards "N new" walks on the test home, in the pager ring and the new cards walk.
+  { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
   // INF-6865: the cards-revised-scroll part's long card on the test home.
   { parts: ["cards-revised-scroll"], files: ["tests/helpers/phoneRevisedCard.ts"] },
+  // INF-7472: the scene-drift part's crew and cards on the test home.
+  { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
@@ -274,7 +290,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: family("pick"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneMenuTapProbe.swift",
   ] },
-  { parts: family("talk"), files: [
+  { parts: [...family("talk"), "tasks-rest"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTasks.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowMoves.swift",

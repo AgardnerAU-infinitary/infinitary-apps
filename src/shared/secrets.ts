@@ -123,6 +123,11 @@ export const secretHistorySchema = z.strictObject({
   brought: z.string().optional(),
   /** The captain copied the value in Settings (docs/secrets.md, "Copying a value"); no program received it. */
   copied: z.literal(true).optional(),
+  /**
+   * Its task's allowance covered it, which the person confirmed on an earlier
+   * card (docs/secrets.md, "Allow for this task"), so it has no `approval`.
+   */
+  forTask: z.literal(true).optional(),
   device: z.string().optional(),
   reconciled: z.literal(true).optional(),
   /** Historical metadata imported from a recovery archive, never live authority. */
@@ -138,6 +143,14 @@ export const SECRET_APPROVAL_WORDS: Record<
   rule: "Saved decision",
   "short-read": "Bounded read",
 };
+/** One task's allowance: its program, by name, with exactly these secrets. */
+export const secretTaskAllowanceSchema = z.strictObject({
+  id: z.string(),
+  program: z.string(),
+  secrets: z.array(z.string()),
+  /** The task's title, or its key when no title is known. */
+  task: z.string(),
+});
 export const secretReadPermissionSchema = z.strictObject({
   id: z.string(),
   key: z.string(),
@@ -214,6 +227,11 @@ export const secretsViewSchema = z.strictObject({
   historyBytes: z.number().nonnegative(),
   recoveryAvailable: z.boolean(),
   reads: z.array(secretReadPermissionSchema),
+  /**
+   * The task allowances this computer holds in memory (docs/secrets.md,
+   * "Allow for this task"); absent from an older home.
+   */
+  allowances: z.array(secretTaskAllowanceSchema).optional(),
   devices: z.array(secretApprovalDeviceSchema),
   /** Paired phones the captain is turning on; absent from an older home. */
   phones: z.array(secretPhoneSetupSchema).optional(),
@@ -275,6 +293,7 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("review-use"), request: z.string() }),
   z.strictObject({ kind: z.literal("cancel-use"), request: z.string() }),
   z.strictObject({ kind: z.literal("end-read"), id: z.string() }),
+  z.strictObject({ kind: z.literal("end-allowance"), id: z.string() }),
   z.strictObject({ kind: z.literal("save-rules"), rules: z.array(secretRuleSchema) }),
   z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("delete-history") }),
@@ -363,6 +382,29 @@ export const secretApprovalsSchema = z.strictObject({
       facts: z.array(z.strictObject({ name: z.string(), value: z.string() })),
     }),
   ),
+  /**
+   * Each waiting bring that hands kept keys to its program (`uses`), whose
+   * Bring into Secrets an enrolled device signs as it signs an Only this time
+   * (`secrets-bring-signed.md`); absent from an older home.
+   */
+  brings: z
+    .array(
+      z.strictObject({
+        /** The bring's card, and its Bring into Secrets button's pass now. */
+        card: z.string(),
+        pass: z.string(),
+        request: z.string(),
+        digest: z.string(),
+        expires: z.number(),
+        /** The challenge this device signs; null unless this device is enrolled. */
+        nonce: z.string().nullable(),
+        /** The program the keys are given to, as the card's Runs line names it. */
+        recipient: z.string(),
+        /** The kept keys it is given, by name. */
+        secrets: z.array(z.string()),
+      }),
+    )
+    .optional(),
 });
 /** An enrollment offer: the captain confirms it on the computer before it counts. */
 export const secretEnrollInputSchema = z.strictObject({
@@ -506,6 +548,10 @@ export const SECRETS_WORDS = {
   get always() {
     return m.secretsAllowAlways();
   },
+  /** Offered only on this computer, for a task's ask (docs/secrets.md, "Allow for this task"). */
+  get task() {
+    return m.secretsAllowTask();
+  },
   get short() {
     return m.secretsAllowShort({ minutes: SHORT_READ_SECONDS / 60 });
   },
@@ -644,6 +690,8 @@ export const SECRET_DEVICE_WORDS = {
 export const SECRET_MAC_WORDS = {
   /** The reason macOS shows beside Touch ID or the password prompt. */
   confirm: (home: string) => `allow one Secrets use on ${home}`,
+  /** The same, for Bring into Secrets on a bring that gives kept keys to its program. */
+  confirmBring: (home: string) => m.secretsMacConfirmBring({ home }),
   /** Added to the home's enrollment card in this Mac's window, for the comparison. */
   code: (code: string) => `This Mac shows the code ${code}.`,
   notSetUp: (home: string) =>
@@ -676,12 +724,21 @@ export function secretsListed(names: readonly string[]): string {
  * answers include the two decisions a person can save.
  */
 export const SECRET_APPROVAL_CARD_WORDS = {
-  /** Who asks: the task's crewmate, its title in quotes, or Infinitary itself when no task asked. */
+  /** A service's use: who asks, the task's title in quotes, or Infinitary itself when no task asked. */
   title: (secrets: string, task: string | null) =>
     task ? m.secretsApprovalTitleTask({ secrets, task }) : m.secretsApprovalTitleApp({ secrets }),
-  /** Under the reason: the title names the task, so this says only who wrote it. */
-  asked: (task: string | null) =>
-    task ? m.secretsApprovalAskedTask() : m.secretsApprovalAskedApp(),
+  /**
+   * A program's run names the program, which receives the secrets; the task
+   * stays in the line above the title (INF-7339's plan).
+   */
+  titleProgram: (names: readonly string[], program: string) =>
+    names.length === 1
+      ? m.secretsApprovalTitleProgramOne({ name: names[0] ?? "", program })
+      : m.secretsApprovalTitleProgram({ secrets: secretsNamedWords(names), program }),
+  /** Under the reason when no task asked, since the meta line then names none. */
+  get askedApp() {
+    return m.secretsApprovalAskedApp();
+  },
   /** The open rows' labels, one fact each. */
   get secret() {
     return m.secretsApprovalSecret();
@@ -695,9 +752,6 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get runs() {
     return m.secretsApprovalRuns();
   },
-  get in() {
-    return m.secretsApprovalFolder();
-  },
   /** The computer that runs work a program runs on, when it is not the home (docs/secrets.md, "On a computer that runs work"). */
   get on() {
     return m.secretsApprovalComputer();
@@ -708,11 +762,16 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get request() {
     return m.secretsApprovalRequest();
   },
-  get reason() {
-    return m.secretsApprovalReason();
-  },
+  /** The reason row's label: the crewmate's when a task asked, otherwise its own. */
+  reason: (task: string | null) =>
+    task ? m.secretsApprovalReasonCrewmate() : m.secretsApprovalReason(),
   /** One line per allow button, beside its label, saying what that button covers. */
-  once: (many: boolean) => (many ? m.secretsApprovalOnceMany() : m.secretsApprovalOnceOne()),
+  get once() {
+    return m.secretsApprovalOnce();
+  },
+  /** Allow for this task's line: the program that runs, with these secrets, any arguments. */
+  task: (program: string, many: boolean) =>
+    many ? m.secretsApprovalTaskMany({ program }) : m.secretsApprovalTaskOne({ program }),
   get read() {
     return m.secretsApprovalRead({ uses: SHORT_READ_USES });
   },
@@ -721,7 +780,7 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   },
   /** The same line for a run on a computer that runs work, whose saved decision covers only that computer. */
   alwaysOn: (computer: string) => m.secretsApprovalAlwaysOn({ computer }),
-  /** The standing sentences after the button lines; `confirm` ends them. */
+  /** The muted line under the button lines: what still holds whichever yes it is. */
   keep: (many: boolean) => (many ? m.secretsApprovalKeepMany() : m.secretsApprovalKeepOne()),
   get never() {
     return m.secretsApprovalNever();
@@ -732,12 +791,26 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get confirm() {
     return m.secretsApprovalConfirm();
   },
+  /**
+   * In place of the allows when this computer cannot confirm the person and no
+   * phone or Mac approves secret uses: why, and the Linux package that can.
+   */
+  get cannotConfirm() {
+    return m.secretsApprovalCannotConfirm();
+  },
+  /** When this computer cannot confirm the person but an enrolled phone or Mac can allow once. */
+  get confirmElsewhere() {
+    return m.secretsApprovalConfirmElsewhere();
+  },
   /** The system's own confirmation, which names what one Allow covers. */
   get confirmOnce() {
     return m.secretsApprovalConfirmOnce();
   },
   get confirmAlways() {
     return m.secretsApprovalConfirmAlways();
+  },
+  get confirmTask() {
+    return m.secretsApprovalConfirmTask();
   },
   get confirmRead() {
     return m.secretsApprovalConfirmRead({
@@ -750,6 +823,19 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   },
   get notKept() {
     return m.secretsApprovalNotKept();
+  },
+  /** Said in a use card's thread when a click cannot go ahead. */
+  get gone() {
+    return m.secretsApprovalGone();
+  },
+  get locked() {
+    return m.secretsApprovalLocked();
+  },
+  get unconfirmed() {
+    return m.secretsApprovalUnconfirmed();
+  },
+  get changed() {
+    return m.secretsApprovalChanged();
   },
   /** The labels screen readers hear for the card's lists. */
   get listSecrets() {
@@ -765,6 +851,11 @@ export const SECRET_APPROVAL_CARD_WORDS = {
     return m.secretsApprovalListAllows();
   },
 };
+
+/** A program's name as a card title says it: the last part of its path, on any computer. */
+export function secretProgramName(path: string): string {
+  return path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
+}
 
 /**
  * The secrets an approval card's title names, in the person's language:
@@ -867,7 +958,13 @@ export const SAVED_DECISION_WORDS = {
  * (`allow-once:<id>`), so a window on another computer knows which answer to
  * sign with its own key (docs/secrets.md, "Remote decisions").
  */
-export const SECRET_USE_ANSWERS = ["allow-once", "deny", "allow-short", "allow-always"] as const;
+export const SECRET_USE_ANSWERS = [
+  "allow-once",
+  "deny",
+  "allow-short",
+  "allow-always",
+  "allow-task",
+] as const;
 export type SecretUseAnswer = (typeof SECRET_USE_ANSWERS)[number];
 
 export function secretUseAnswerOf(pass: string): SecretUseAnswer | undefined {

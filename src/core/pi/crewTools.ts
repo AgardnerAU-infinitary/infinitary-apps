@@ -98,7 +98,8 @@ export type CrewStatusEntry = {
   ci?: CiReadingFact;
   /**
    * Where the independent review stands, on a task with a review or a
-   * review task: `review open (<key>)`, `review: findings`, `review passed`,
+   * review task: `review open (<key>)`, `review: findings` (with the
+   * version it read when a newer one has no verdict), `review passed`,
    * or `reviews <key>` on the reviewer's own row. Absent with no review.
    */
   review?: string;
@@ -123,8 +124,9 @@ export type CrewStatusEntry = {
   job?: string;
   /**
    * What a quiet turn waits on, once the twenty-minute check named it and
-   * until the turn moves (INF-2603): its open calls and unread steers,
-   * `inside github_read 13h 46m; 1 steer unread 12h`.
+   * until the turn moves (INF-2603): its open calls, or the model request
+   * it waits on when none is open, and unread steers and messages queued for
+   * its next turn, `inside github_read 13h 46m; 1 steer unread 12h`.
    */
   waiting?: string;
   /** How long ago its crewmate last reported (INF-1244): `1h 26m ago`. */
@@ -166,8 +168,11 @@ export type CrewStatusEntry = {
     checkBackFor?: string;
     stalledSince?: number;
     stalledWakes?: number;
-    /** The named wait's open calls and its oldest unread steer (INF-2603). */
-    calls?: { tool: string; since: number }[];
+    /**
+     * The named wait's open calls and its oldest unread steer (INF-2603),
+     * each call with the step the home's request is at (INF-7527 part B).
+     */
+    calls?: { tool: string; since: number; step?: string }[];
     steersUnread?: number;
     steersSince?: number;
   };
@@ -554,6 +559,9 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
           return `Task ${taskId}'s model is on no level in Settings any more and no other model there can take it, ${kept} once one can. ${softHoldWords("model-levels", "firstmate")} ${tail}`;
       }
     case "account":
+      if (hold.model)
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `Task ${taskId}'s model ${hold.model} needs usage credits that are used up, ${kept} once a reading shows credits again or it resets; you will hear when it does. ${tail}`;
       return `Task ${taskId}'s account is not answering right now, ${kept} when it answers again; you will hear when it does. ${tail}`;
     case "update":
       return `The computer task ${taskId} runs on is being updated, ${kept} once the update is over and it is back. ${tail}`;

@@ -4,6 +4,7 @@
   "feedAsksFirst": "fragt vorher",
   "feedBatchBlocked": "{project}: {label} hat seine Überprüfungen bestanden, und {place} hält ihn für ein erforderliches Review oder eine andere Regel des Hauptbranchs zurück. Er wird zusammengeführt, sobald diese Regel ihn durchlässt.",
   "feedBatchBlockedHost": "{project}: {label} hat seine Überprüfungen bestanden, und der Host des Projekts hält ihn für ein erforderliches Review oder eine andere Regel des Hauptbranchs zurück. Er wird zusammengeführt, sobald diese Regel ihn durchlässt.",
+  "feedBatchCreditMissing": "{project}: „{title}“ wurde zusammengeführt, und sein Commit nennt {people} nicht mehr.",
   "feedBatchFixClosed": "{project}: {label} bleibt angehalten, weil die Reparatur, auf die es wartete, geschlossen wurde, bevor ihre Korrektur bestätigt war. Die Korrektur einer anderen Reparatur oder „Erneut versuchen“ beendet das Anhalten.",
   "feedBatchFormedMany": {
     "plural": "count",
@@ -76,6 +77,7 @@
   "feedFirstMateSet": "Erster Offizier · {text}",
   "feedMerged": "Zusammengeführt",
   "feedMergesOnItsOwn": "führt selbst zusammen",
+  "feedModelCreditsRanOut": "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird",
   "feedMoved": "Zu einem stärkeren Modell gewechselt: geht weiter als {key}",
   "feedMovedOnTier": "Zu einem stärkeren Modell gewechselt: {tier}; geht weiter als {key}",
   "feedNoChecksEnded": "Projekt {name} · verlangt wieder Überprüfungen für Pull Requests: {check} lief auf {change}.",

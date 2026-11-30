@@ -13,6 +13,7 @@ Tasks, on the right of the window, lists your tasks by where they stand:
 
 - **Waiting on you**: a card on the task needs your decision.
 - **Working**: a crewmate is on it now.
+  A task only someone else can move, such as another project's maintainers, lists last under **waiting on others**, and one you put off until you say lists under **put off by you**; neither counts as working.
 - **Queued**: it starts by itself once what it waits on is done, such as another task.
 - **Backlog**: it waits for you to start it.
   Press **Start** on its row when you want it to begin.
@@ -132,6 +133,7 @@ You can tell a crewmate something three ways:
 1. Type under one of its cards, and press **Chat**.
 2. Type in the box at the foot of its **Crewmate** tab.
    A working crewmate takes your words in while it works; an idle one starts again from them.
+   A crewmate doing an independent review takes them in only once its current turn ends; until then its **Activity** tab shows them as waiting to be delivered.
 3. Tell your first mate, in the message box.
 
 To stop a crewmate's turn, press **Stop** on its Crewmate tab.
@@ -149,6 +151,14 @@ It has three levels:
 Each project has its own Rigor, in Settings → Projects.
 For one task, say how careful to be when you ask, such as "be careful with this one".
 On a merge card, **Review carefully** raises that task to Careful.
+
+### When a new review runs
+
+At Careful, the independent review and the proof cover the version they read.
+A later push keeps both when its files are the same, such as a push that only rewords, reorders or squashes commits.
+The task's **Review** fact then reads "same files as this version".
+A push that brings the task up to date with its main branch keeps the code review when the change itself reads the same, and the reviewer judges whether the proof still holds.
+A push that changes files gets a review of what changed, and the crewmate runs again the checks that change reaches.
 
 ## Asking before merging
 

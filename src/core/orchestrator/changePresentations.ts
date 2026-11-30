@@ -21,8 +21,6 @@ import {
 } from "@shared/forgeKinds";
 import { overridePasses } from "@shared/holds";
 import { servedNumber } from "@shared/i18n/format";
-import { acceptedValidation } from "@shared/liveValidation";
-import { liveValidationSummary } from "@shared/liveValidationSummary";
 import {
   assertBranchStoryAddress,
   hostedPresentation,
@@ -35,7 +33,6 @@ import {
   storyAtOrigin,
   widenedAudience,
 } from "@shared/presentationDestination";
-import { presentationValidation } from "@shared/presentationValidation";
 import type { NamingRule } from "../../shared/runbooks";
 import {
   AttachmentUploadError,
@@ -61,12 +58,15 @@ import {
   replacePresentationRegion,
   sameAroundPresentation,
   sameAttachmentDestination,
+  storyAlone,
 } from "../forge";
 import { restoreKeptCopy } from "../pi/cardImages";
 import type { StagedChangePresentation } from "../pi/changePresentation";
+import { noteStep } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
+import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
 
 export type PresentationLedger = Pick<TaskService, "get"> & {
   delivery: Pick<
@@ -124,6 +124,8 @@ type PublicationOpening = {
   branchOrigin?: () => string | null;
   /** Whether Careful's records complete no-mistakes' review, test and document at this version. */
   attests?: (head: string) => boolean;
+  /** A crewmate asked for the review record where a check outside the project's files reads it. */
+  record?: boolean;
   /** The ref this Mac holds the branch at when not under its own name (INF-2490). */
   source?: string;
 };
@@ -144,7 +146,7 @@ async function storyDestination(target: PresentationTarget): Promise<Presentatio
  */
 function withKeptEvidence(
   story: ChangePresentation,
-  current: ReturnType<typeof liveValidationSummary>,
+  current: ReturnType<typeof validationSummaryOf>,
 ): ChangePresentation {
   if (!story.liveValidation) return story;
   return {
@@ -288,8 +290,8 @@ export class ChangePresentations {
             revision,
             ...(staged.version === 2
               ? {
-                  liveValidation: presentationValidation(
-                    this.options.tasks.get(taskId)?.delivery?.liveValidation,
+                  liveValidation: storyValidationOf(
+                    this.options.tasks.get(taskId)?.delivery,
                     staged.head,
                     staged.validationRows,
                   ),
@@ -309,11 +311,7 @@ export class ChangePresentations {
             presentationCardBody(
               withKeptEvidence(
                 story,
-                liveValidationSummary(
-                  this.options.tasks.get(taskId)?.delivery?.liveValidation,
-                  story.head,
-                  false,
-                ),
+                validationSummaryOf(this.options.tasks.get(taskId)?.delivery, story.head),
               ),
               story.views.some((view) => view.map !== undefined)
                 ? await this.options.mapPart?.()
@@ -502,11 +500,16 @@ export class ChangePresentations {
       if (reconciled && ledger.publication.revision === revision && !around) return reconciled;
       ledger = this.ledger(taskId, branch);
     }
+    // A pull request already open when a story is prepared is refused there as legacy, so one
+    // found here with no publication record opened after the story was saved, from outside the
+    // app (INF-7519): the story joins it below its own description. On a contributor's review the
+    // body read is a comment already naming this task's story, which no record says the app wrote.
     if (
       existing &&
       !ledger.published &&
       !ledger.reconciled &&
-      (!forge.storyInComment || !!existing.body)
+      forge.storyInComment &&
+      existing.body
     )
       throw new Error(`This ${words.change} predates the saved story. It will not be rewritten.`);
     if (!existing && (ledger.published || ledger.reconciled))
@@ -526,27 +529,41 @@ export class ChangePresentations {
     this.renameFor(story, ledger, existing, forge, title);
     const previousRegion =
       recovery?.replaceRegion ?? ledger.reconciled?.region ?? ledger.published?.region;
-    // INF-1793: Careful counts as no-mistakes on github.com; the attestation sits at
-    // the end of the app's own region, read from the records when the region is written.
-    const { end: regionEnd } = presentationRegionMarkers(taskId);
+    if (opening?.record && !ledger.pipelineRecord) {
+      this.options.tasks.delivery.updateChangePresentation(
+        taskId,
+        (kept) => ({ ...this.required(kept), pipelineRecord: true }),
+        branch,
+      );
+      ledger = this.ledger(taskId, branch);
+    }
+    // The app's own texts that may stand in the description now.
+    const written = [ledger.publication?.region, ledger.published?.region];
+    // INF-1793, INF-7476: on github.com a Careful version's record ends the app's own region,
+    // only where the project's checks read it or a crewmate asked for it.
+    const recorded =
+      destination.host === "github.com" &&
+      (opening?.attests?.(story.head) ?? false) &&
+      (ledger.pipelineRecord === true || ((await forge.checksReadRecord?.()) ?? false));
     const attested = (rendered: string): string => {
+      const region = recorded
+        ? `${rendered}\n\n${pipelineAttestationSection(story.head, story.liveValidation)}`
+        : rendered;
+      if (!forge.storyInComment) return region;
       // A request's native title belongs to its contributor. Keep the crew's
       // conventional squash title in its own story comment instead. The
       // disclosure sits inside the region so the squash summary, built from
-      // the words around it, never carries it.
-      if (forge.storyInComment) {
-        const { start } = presentationRegionMarkers(taskId);
-        rendered = rendered.replace(
-          start,
-          `${start}\n\n${forge.storyDisclosure ? `${forge.storyDisclosure}\n\n` : ""}# ${presentationMarkdownText(story.title)}`,
-        );
-      }
-      return destination.host === "github.com" &&
-        rendered.endsWith(regionEnd) &&
-        opening?.attests?.(story.head)
-        ? `${rendered.slice(0, -regionEnd.length)}${pipelineAttestationSection(story.head, story.liveValidation)}\n\n${regionEnd}`
-        : rendered;
+      // the words around it, never carries it. The comment's first hidden
+      // line is how the app finds its own comment among the others.
+      const { start, end } = presentationRegionMarkers(taskId);
+      const title = `# ${presentationMarkdownText(story.title)}`;
+      return [start, forge.storyDisclosure, title, region, end].filter(Boolean).join("\n\n");
     };
+    // A reviewed story alone is found as shown; a reviewed whole description keeps every word.
+    const reviewed = recovery?.replaceRegion
+      ? storyAlone(recovery.replaceRegion, taskId, written)
+      : ledger.reconciled?.story === true;
+    const findable = reviewed ? [...written, previousRegion] : written;
     const bodyFor = (region: string, current: ForgeChange | null): string => {
       if (around && !current)
         throw new PresentationAroundError(
@@ -554,19 +571,20 @@ export class ChangePresentations {
         );
       const replaced =
         current && previousRegion !== undefined
-          ? replacePresentationRegion(current.body ?? "", previousRegion, region, taskId)
-          : [story.projectText, region].filter(Boolean).join("\n\n");
+          ? replacePresentationRegion(current.body ?? "", previousRegion, region, taskId, findable)
+          : [current?.body?.trim(), story.projectText, region].filter(Boolean).join("\n\n");
       const changed = around
         ? replaceAroundPresentation(
             replaced,
             around,
             taskId,
             changeRequestHost(forge.kind)?.quickActions ?? false,
+            [region],
           )
         : replaced;
       // The check reads the first attestation it finds; words around the region carry none live.
       const outside = region.includes(pipelineAttestationSection(story.head, story.liveValidation))
-        ? presentationAround(changed, taskId)
+        ? presentationAround(changed, taskId, [region])
         : undefined;
       const body = outside
         ? `${neutralizePipelineAttestation(outside.above)}${region}${neutralizePipelineAttestation(outside.below)}`
@@ -663,7 +681,10 @@ export class ChangePresentations {
         !read ||
         (publication.number !== undefined && read.number !== publication.number) ||
         read.headSha !== story.head ||
-        readPresentationRegion(read.body ?? "", taskId) !== presentationLines(region)
+        // A description read back exactly as sent confirms the write even where a person's
+        // copies of the story leave none of them told apart as the app's.
+        (presentationLines(read.body ?? "") !== presentationLines(body) &&
+          readPresentationRegion(read.body ?? "", taskId, [region]) !== presentationLines(region))
       )
         throw new Error(
           "The story write did not read back exactly; a simultaneous edit or an uncertain write needs reconciliation.",
@@ -684,7 +705,7 @@ export class ChangePresentations {
       throw error;
     }
     // The story is the app's and is confirmed; the words around it are a person's too.
-    if (around && !sameAroundPresentation(read.body ?? "", body, taskId))
+    if (around && !sameAroundPresentation(read.body ?? "", body, taskId, [region]))
       throw new PresentationAroundError(
         `The story is published, but ${words.place} shows different words around it than you sent; someone may have edited them at the same time. Read the description with github_read before changing them again.`,
       );
@@ -855,8 +876,8 @@ export class ChangePresentations {
       if (!record || !newest?.liveValidation || newest.version !== 2) return undefined;
       if (record.publication && record.publication.state !== "confirmed") return undefined;
       if ((await this.options.head(taskId)) !== newest.head) return undefined;
-      const state = this.options.tasks.get(taskId)?.delivery?.liveValidation;
-      const current = liveValidationSummary(state, newest.head, false);
+      const delivery = this.options.tasks.get(taskId)?.delivery;
+      const current = validationSummaryOf(delivery, newest.head);
       if (
         !current?.verdict ||
         (current.revision === newest.liveValidation.revision &&
@@ -866,7 +887,7 @@ export class ChangePresentations {
       const story = changePresentationSchema.parse({
         ...newest,
         revision: newest.revision + 1,
-        liveValidation: presentationValidation(state, newest.head, newest.validationRows),
+        liveValidation: storyValidationOf(delivery, newest.head, newest.validationRows),
       });
       await this.save(taskId, branch, (old) => ({
         ...this.required(old),
@@ -885,8 +906,8 @@ export class ChangePresentations {
     recovery?: PresentationRecovery,
   ): Promise<Map<string, string>> {
     const urls = new Map<string, string>();
-    const words = hostWords(forge);
-    for (const asset of this.nativeAssets(story)) {
+    const [words, assets] = [hostWords(forge), this.nativeAssets(story)];
+    for (const [index, asset] of assets.entries()) {
       if (!forge.attachments)
         throw new Error("Native evidence publication is not available on this host.");
       let receipt = this.receipt(story, branch, asset);
@@ -920,6 +941,7 @@ export class ChangePresentations {
         state: "sending",
       };
       this.keepReceipt(story, branch, receipt);
+      noteStep(`uploading media ${index + 1} of ${assets.length} to ${words.place}`); // i18n-exempt: a step served to the crew
       try {
         const uploaded = await forge.attachments.upload(destination, {
           bytes,
@@ -1022,11 +1044,8 @@ export class ChangePresentations {
   }
 
   private currentValidation(taskId: string, story: ChangePresentation) {
-    const current = liveValidationSummary(
-      this.options.tasks.get(taskId)?.delivery?.liveValidation,
-      story.head,
-      false,
-    );
+    const delivery = this.options.tasks.get(taskId)?.delivery;
+    const current = validationSummaryOf(delivery, story.head);
     if (!current?.verdict) {
       // INF-3883: the captain's recorded override passes the proof hold at
       // this version, so the card shows the story's table as it reads now.
@@ -1034,10 +1053,7 @@ export class ChangePresentations {
         return current;
       // INF-3717 piece 1: the refusal names which part of acceptance is
       // missing and who supplies it; a new story changes none of them.
-      const acceptance = acceptedValidation(
-        this.options.tasks.get(taskId)?.delivery?.liveValidation,
-        story.head,
-      );
+      const acceptance = acceptedValidationOf(delivery, story.head);
       throw new Error(
         `Live validation is not accepted for this version, so preparing the story again changes nothing yet. Missing: ${acceptance.missing ?? acceptance.reason}`,
       );
@@ -1097,14 +1113,16 @@ export class ChangePresentations {
     // A person's edit inside the story no longer holds the merge (INF-3623):
     // their words stay on the host, and the squash carries the saved story
     // with the words around it.
-    const around = presentationAround(change.body ?? "", taskId);
+    const written = [record.published.region];
+    const around = presentationAround(change.body ?? "", taskId, written);
+    // Where no story is found, the squash carries the words it was first sent with.
     const projectText =
-      readPresentationRegion(change.body ?? "", taskId) ===
+      readPresentationRegion(change.body ?? "", taskId, written) ===
       presentationLines(record.published.region)
-        ? replacePresentationRegion(change.body ?? "", record.published.region, "", taskId)
+        ? replacePresentationRegion(change.body ?? "", record.published.region, "", taskId, written)
         : around
           ? around.above + around.below
-          : "";
+          : (story.projectText ?? "");
     return {
       ...change,
       ...(forge.storyInComment
@@ -1128,8 +1146,9 @@ export class ChangePresentations {
     const found = observed ?? (await forge.changeFor(branch));
     const ledger = this.ledger(story.taskId, branch);
     const words = hostWords(forge);
+    const written = [publication.region, ledger.published?.region];
     if (found && (publication.number === undefined || publication.number === found.number)) {
-      const region = readPresentationRegion(found.body ?? "", story.taskId);
+      const region = readPresentationRegion(found.body ?? "", story.taskId, written);
       if (region === presentationLines(publication.region)) {
         await this.confirm(story.taskId, branch, { ...publication, number: found.number });
         return found;
@@ -1165,7 +1184,11 @@ export class ChangePresentations {
           (record) => ({
             ...this.required(record),
             publication: ledger.published,
-            reconciled: { number: found.number as number, region },
+            reconciled: {
+              number: found.number as number,
+              region,
+              story: storyAlone(region, story.taskId, written) || undefined,
+            },
           }),
           branch,
         );
@@ -1176,6 +1199,7 @@ export class ChangePresentations {
         publication.region,
         publication.region,
         story.taskId,
+        written,
       );
     }
     if (publication.number !== undefined || ledger.published) {

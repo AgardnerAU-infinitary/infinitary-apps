@@ -519,6 +519,12 @@ The home's `systems.json` records optional automatic-startup capability beside s
 An older strict reader treats that metadata file as unreadable and preserves it without rewriting; the device list and joins remain in their existing files.
 No database migration or saved-data format boundary changes.
 
+## A Mac's latest background start
+
+The data folder's optional `mac-start.json` records the window's run agent's latest Mac start, a normal start at load included, with its own versioned schema (`readMacStart`, `src/core/helper/runAgent.ts`).
+Only a problem report reads it; a missing, unreadable or other-version record supplies no fact, and an older app never reads it.
+No database migration or saved-data format boundary changes.
+
 ## Keep cards maximized
 
 Keep cards maximized and whether cards are maximized now live in a settings row of their own, `card-maximize`, beside the `appearance` row (`SettingsStore.getAppearance` and `setAppearance`).
@@ -647,6 +653,13 @@ An older build shows such an ask as an ordinary approval card, and its Only this
 A card action's `request_write` effect may carry `pick`, the one Google choice its button sends; it rides the card's existing JSON.
 A Google question card left open from a build before `pick` keeps its old Send to Google button, which carries no pick: its click is refused as picking none of Google's choices, nothing runs, and the asker can call again to raise the new card.
 An older build drops `pick` as an unknown field and reads the choice from the card's form, which the new card has none of, so its click is refused the same way and the call stays unrun.
+
+## Always allow here
+
+Always allow here's places live in their own file, `place-approvals.json`, beside `action-approvals.json` in the integrations folder (`docs/integrations.md`, "The rules"), so the older strict files keep their shape and no migration runs.
+An older build never reads that file: every call a place covers asks there again, and its Always allow keeps the whole action as it always did; back on this build, a place stands unless its rule, switch, connection or action changed meanwhile.
+An integration ask may carry an optional `always`, what its card's Always allow keeps, and a task's `integrationAllowances` and a place may carry `forge`, the place as typed facts for Settings' words; each rides the existing JSON.
+An ask kept before `always` keeps the whole action's Always allow its card showed; an older build ignores the field, so its card for a removal kept by this build offers Always allow for the whole action, as every card there does.
 
 ## Task tags
 

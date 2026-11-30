@@ -339,6 +339,7 @@ describe("ipc contract", () => {
       "inf:overlay:ready",
       "inf:overlay:settings",
       "inf:overlay:settings:set",
+      "inf:overlay:shape",
       "inf:overlay:start",
       "inf:overlay:wide",
       // The save sheet for Secrets history, metadata only, on the window the
@@ -352,6 +353,8 @@ describe("ipc contract", () => {
       "inf:voice:recognizer",
       "inf:voice:transcribe",
       "inf:voice:warm-up",
+      // The window's own menu for a right click on a task's page (docs/task-browser.md, "Copy").
+      "inf:window:browser-menu",
       // The window's own buttons where the app draws them (design skill
       // readme, "Linux desktop conventions").
       "inf:window:control",
@@ -552,6 +555,7 @@ describe("ipc contract", () => {
       "inf:forges:sign-in-key",
       "inf:forges:sign-out",
       "inf:home-move:cancel",
+      "inf:home-move:look-for-space",
       "inf:home-move:ready",
       "inf:home-move:start",
       "inf:home-move:start-here",
@@ -563,8 +567,10 @@ describe("ipc contract", () => {
       "inf:integrations:check",
       "inf:integrations:client",
       "inf:integrations:configure",
+      "inf:integrations:forget-place",
       "inf:integrations:inbox-link",
       "inf:integrations:list",
+      "inf:integrations:places",
       "inf:integrations:remove",
       "inf:integrations:rule",
       "inf:integrations:secret",
@@ -607,9 +613,11 @@ describe("ipc contract", () => {
       "inf:plugins:retry",
       "inf:plugins:update",
       "inf:projects:list",
+      "inf:projects:rename",
       "inf:projects:suggest-tags",
       "inf:projects:tag-check",
       "inf:projects:tag-checks",
+      "inf:projects:tags",
       "inf:quota:models",
       "inf:quota:opened",
       "inf:quota:refresh",
