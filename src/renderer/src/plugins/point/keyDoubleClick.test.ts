@@ -24,16 +24,23 @@ const input = vi.fn(async () => ({ doubleClickMs: 0 }));
 describe("a linked task key's open", () => {
   beforeEach(async () => {
     vi.resetModules();
+    input.mockClear();
+    vi.stubGlobal("window", {
+      addEventListener: vi.fn(),
+      infinitary: { app: { copyInput: input } },
+    });
     ({ DOUBLE_CLICK_MS, openKeyUnlessDoubled } = await import("./keyDoubleClick"));
     shown.id = "card-a";
     store.useShellStore.setState({ copyOnSelect: false, view: "home" });
-    input.mockClear();
-    vi.stubGlobal("window", { infinitary: { app: { copyInput: input } } });
     vi.useFakeTimers();
   });
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+  });
+
+  it("does not read the system double-click time when a window opens", () => {
+    expect(input).not.toHaveBeenCalled();
   });
 
   describe("drawn by the window", () => {

@@ -23,7 +23,6 @@ function learnDoubleClick(): Promise<void> {
   return Promise.race([asked, new Promise<void>((done) => setTimeout(done, LOOKUP_MS))]);
 }
 if (typeof window !== "undefined") {
-  void learnDoubleClick();
   // Every click in the window, a task link's or not, so a link can tell its own native sequence from one an ordinary click broke.
   window.addEventListener("click", () => clicksSeen++, true);
 }
