@@ -34,8 +34,9 @@ export function macStartReasonFromLog(
       !(accountSubsystem && containsIdentity(message, label))
     )
       continue;
+    // A start launchd holds in on-demand-only mode never fails: this line is all it writes of why.
     if (
-      /^(Service could not initialize:|Could not find and\/or execute program specified by service:)/.test(
+      /^(Service could not initialize:|Could not find and\/or execute program specified by service:|pending spawn, domain in on-demand-only mode:)/.test(
         message,
       )
     )
