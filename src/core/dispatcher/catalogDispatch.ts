@@ -639,3 +639,8 @@ function whereNow(surface: SurfaceView, surfaces: readonly SurfaceView[]): strin
   if (above) return `${slot}, below ${above.title}`;
   return slot;
 }
+
+/** A handler for a request only a window's own connection may make; anything else is refused with these words. */
+export const refusedFor = (words: string) => (): never => {
+  throw new Error(words);
+};
