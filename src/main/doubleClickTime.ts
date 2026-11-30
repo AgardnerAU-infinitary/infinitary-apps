@@ -65,7 +65,7 @@ export async function systemDoubleClickMs(
   read: (platform: NodeJS.Platform) => Promise<number | undefined> = readSystem,
   now = Date.now(),
 ): Promise<number> {
-  if (kept && now - kept.at < KEPT_MS) return kept.ms;
+  if (kept && now >= kept.at && now - kept.at < KEPT_MS) return kept.ms;
   const ms = (await read(hostPlatform()).catch(() => undefined)) ?? DOUBLE_CLICK_FALLBACK_MS;
   kept = { ms, at: now };
   return ms;

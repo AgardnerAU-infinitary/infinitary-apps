@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseDoubleClickMs, systemDoubleClickMs } from "./doubleClickTime";
+import {
+  DOUBLE_CLICK_FALLBACK_MS,
+  parseDoubleClickMs,
+  systemDoubleClickMs,
+} from "./doubleClickTime";
 
 // Intent (INA-37, captain's links choice): a link waits for the double-click time this computer's own setting gives.
 describe("this computer's double-click time", () => {
@@ -30,5 +34,24 @@ describe("this computer's double-click time", () => {
     expect(await systemDoubleClickMs(slow, 1_005_000)).toBe(1200);
     expect(reads).toBe(1);
     expect(await systemDoubleClickMs(async () => undefined, 1_020_000)).toBe(500);
+  });
+
+  // Intent: a backwards timestamp must not make an old system answer fresh after the captain's repeated-test failure.
+  it("reads again when the timestamp moves behind the cached answer", async () => {
+    let reads = 0;
+    const latest = Date.now() + 20_000;
+    expect(
+      await systemDoubleClickMs(async () => {
+        reads += 1;
+        return 1200;
+      }, latest),
+    ).toBe(1200);
+    expect(
+      await systemDoubleClickMs(async () => {
+        reads += 1;
+        return undefined;
+      }, latest - 1),
+    ).toBe(DOUBLE_CLICK_FALLBACK_MS);
+    expect(reads).toBe(2);
   });
 });
