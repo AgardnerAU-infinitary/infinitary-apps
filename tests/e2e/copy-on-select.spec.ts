@@ -262,17 +262,20 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await input.fill("alpha bravo charlie");
     await keepClipboard(app);
     await input.dblclick({ position: { x: 6, y: 10 } });
-    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
-    // The word stays highlighted: nothing about the copy touches the selection.
-    expect(
-      await input.evaluate((el: HTMLInputElement) =>
+    const highlighted = () =>
+      input.evaluate((el: HTMLInputElement) =>
         el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
-      ),
-    ).toBe("alpha");
-    // The copy key on that same highlight puts the same words on the clipboard, so the switch copied what the key would.
+      );
+    // The highlight is the draft's own, whitespace included: some platforms select the trailing space with the word.
+    const word = await highlighted();
+    expect(word.trim(), "the double-click selected the word").toBe("alpha");
+    await expect.poll(() => clipboardText(app)).toBe(word);
+    // The word stays highlighted: nothing about the copy touches the selection.
+    expect(await highlighted()).toBe(word);
+    // The copy key on that same highlight puts the same raw text on the clipboard, so the switch copied what the key would.
     await keepClipboard(app);
     await page.keyboard.press("ControlOrMeta+C");
-    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+    await expect.poll(() => clipboardText(app)).toBe(word);
     // Pasting over the still-selected word puts the same word back.
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
