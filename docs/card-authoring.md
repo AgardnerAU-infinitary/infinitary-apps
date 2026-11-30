@@ -698,7 +698,23 @@ The design skill states the whole rule (`.claude/skills/infinitary-design/compon
   A 1,000-unit drawing turns 11px into 8.3px there; use a drawing of at most 750 units, or larger type.
   Do not shrink the viewBox to pass the check: a 350-unit drawing at 100 percent is capped at its own units.
   Text does not wrap in SVG: keep labels short, cut a long one to its column, or use `<foreignObject>` for real flowing text.
-  The size check does not guess whether labels spill or interpret arbitrary scripts.
+  The size check does not interpret arbitrary scripts, and it refuses nothing for a spilling label.
+  Instead, once the host takes a card as written, the `emit_card` answer lists every SVG label whose estimated words end within 16 units of the edge of the box that holds its anchor, or past it; a label with no holding box is measured against the drawing's edge (`figureLabelFacts`, `src/core/pi/cardFigureFit.ts`), with how far and the repairs: shorten the label, widen the box, or draw the box as HTML.
+  The facts follow the receipt after a blank line and end with a fixed sentence, which the corpus and replay readers cut off together (`src/shared/labelFit.ts`), so a title holding those words is never read as the facts.
+  They ride on every write the host accepted the body of, whenever the captain sees it: a plain send, a first mate's revision with a thread line, and a created or revised shared card.
+  A refusal, a reply alone, an unchanged or repeated typed outcome get none; an ordinary resend of the host's own card is a write and gets them.
+  A root `<svg>`'s own `font-size` attribute is not read, since the frame's `svg` rule outranks it; its inline style is.
+  The distances are estimates, not measured drawing: the answer says "an estimated" before each one, and says they use the default typeface's widths (Space Grotesk), not the font the label draws in.
+  The measure uses the card font's advances, a table the generator `scripts/generate-card-glyph-widths.ts` reads from Chromium (`cardGlyphWidths.generated.ts`); the frame's 12.5px unless the figure declares a size; `rect` and `text` geometry with no transform but `translate`; each `tspan` that names its own `x` as its own line, and a `tspan` that names `y`, or a `dy` other than zero, after words as a new row from where those words end, with a `dy` alone sharing its chunk's horizontal anchor; a `dy` of zero keeps its words on the line.
+  A `dx` on a `tspan` moves its words in the measure as it does in the drawing: a row that moves carries the offset, and a run that stays on its line moves its first glyph; a negative `dx` can move a run back over earlier glyphs, and the measure keeps the outermost edges of every run.
+  A label that starts at its anchor, with no negative `dx` before it, is measured only against the drawing's left edge: it is named as crossing that edge only when it starts left of it, so ordinary left padding inside a box is silent.
+  Its receipt names the drawing's edge, not the box's.
+  The answer scopes each repair to its labels: a label measured against a box gets the box repairs (shorten, widen the box, or draw the box as HTML); a label measured against the drawing's edge, with no holding box or a start that crosses the drawing's left edge, gets only "move a label that reaches the drawing's edge inside it".
+  A length may carry `px` (`width="160px"`), read as its bare number.
+  The font limits: only printable ASCII (U+0020 to U+007E) has a measured advance, in Space Grotesk at weights 400 and 600; every other character counts as 0.6 em, so a non-ASCII label is estimated more loosely.
+  Every label is estimated with the default typeface's widths (Space Grotesk), including the monospace micro-labels and any label drawn in another font, so an estimate is not the width the label draws at in its own font.
+  It leaves `<foreignObject>` and what a script draws alone.
+  A label past its box is a spill the measure saw; a label inside the 16 units is a precaution, since Chromium sets small type a little differently from one card width to the next.
 - **Weight.**
   Thin strokes, generous space, no chart junk.
 - **Motion.**

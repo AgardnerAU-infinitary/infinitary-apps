@@ -48,6 +48,7 @@ import {
 } from "../session/tools";
 import { parsePlanParts } from "../tasks/planChain";
 import { MAX_CARD_BODY_LENGTH, readCardBodyFile } from "./cardBodyFile";
+import { figureLabelFacts } from "./cardFigureFit";
 import { type CardFileRoot, keepCardFiles } from "./cardFiles";
 import { type CardPictureRoot, cardPictureRoot, verifyCardImages } from "./cardImages";
 
@@ -311,7 +312,12 @@ export type EmittedCard = {
  * The first mate's own card shown with a thread line (INF-5202): its id and
  * the words saying what that line did to the captain's question.
  */
-export type ShownWithLine = { shown: string; line: string };
+export type ShownWithLine = {
+  shown: string;
+  line: string;
+  /** False when the write was a reply on the card and its body was not shown. */
+  bodyShown: boolean;
+};
 
 type CardWriteResult = string | CardMutation | ShownWithLine | undefined;
 
@@ -1166,12 +1172,19 @@ async function emitCard(
     ...(params.answers_message !== undefined ? { answersMessage: params.answers_message } : {}),
   };
   const shown = await options.onCard(card);
+  // The label-fit facts go only where the host took this body as written; a
+  // refusal, a reply alone, an unchanged or repeated typed outcome did not
+  // show it. A plain string answer is an ordinary write and carries them.
+  const labelFacts = (took: boolean): string => (took ? figureLabelFacts(card.body) : "");
   // A write on someone else's card answers what the host saved, typed.
   if (typeof shown === "object" && "line" in shown)
-    return `Card shown: ${params.title} (${shown.shown}). ${shown.line}`;
-  if (typeof shown === "object") return cardMutationText(shown);
+    return `Card shown: ${params.title} (${shown.shown}). ${shown.line}${labelFacts(shown.bodyShown)}`;
+  if (typeof shown === "object")
+    return `${cardMutationText(shown)}${labelFacts(
+      (shown.effect === "created" || shown.effect === "revised") && !shown.repeated,
+    )}`;
   return typeof shown === "string" && shown
-    ? `Card shown: ${params.title} (${shown})`
+    ? `Card shown: ${params.title} (${shown})${labelFacts(true)}`
     : `Card shown: ${params.title}`;
 }
 
