@@ -1110,3 +1110,9 @@ export function followCopyOnSelect(win: BrowserWindow, preferences: PreferenceSo
     })();
   });
 }
+
+/** What the core calls to settle this window's copies before it shows Off; the pause is the core's own, so a window's pause stays separate. */
+export const corePausesCopyOnSelect = {
+  stop: () => pauseCopyOnSelect(true, "core"),
+  resume: () => void pauseCopyOnSelect(false, "core"),
+};
