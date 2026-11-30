@@ -29,6 +29,8 @@ const KEPT = "text the person copied before";
 
 const clipboardText = (app: ElectronApplication) =>
   app.evaluate(({ clipboard }) => clipboard.readText());
+const clipboardHtml = (app: ElectronApplication) =>
+  app.evaluate(({ clipboard }) => clipboard.readHTML());
 const keepClipboard = (app: ElectronApplication) =>
   app.evaluate(({ clipboard }, text) => clipboard.writeText(text), KEPT);
 
@@ -329,6 +331,29 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
     await keepClipboard(app);
     await input.dblclick({ position: { x: 62, y: 10 } });
     await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
+
+    // A selection that ends in whitespace copies that whitespace untrimmed, and the page's copy handler runs for the
+    // release and again for the copy key.
+    await input.fill("alpha bravo ");
+    const handlerRuns = () =>
+      page.evaluate(() => (window as unknown as { draftCopies: number }).draftCopies);
+    await page.evaluate(() => {
+      (window as unknown as { draftCopies: number }).draftCopies = 0;
+      document.addEventListener("copy", () => {
+        (window as unknown as { draftCopies: number }).draftCopies += 1;
+      });
+    });
+    await keepClipboard(app);
+    // e2e-frame-actions: native -- a triple-click is the gesture under test
+    await input.click({ clickCount: 3 });
+    await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
+    const spaced = await clipboardText(app);
+    expect(spaced, "the trailing space is copied").toBe("alpha bravo ");
+    await expect.poll(handlerRuns).toBe(1);
+    await keepClipboard(app);
+    await page.keyboard.press("ControlOrMeta+C");
+    await expect.poll(() => clipboardText(app)).toBe(spaced);
+    expect(await handlerRuns()).toBe(2);
 
     // A double-click on the viewer's picture selects no words: nothing is copied and no copy handler runs.
     await showCard(page, PICTURE_CARD_TITLES.wide);
@@ -716,11 +741,14 @@ test("Copy on select's triple-click matches the copy key, and the switch stays a
       .click({ clickCount: 3 });
     await expect.poll(() => clipboardText(app)).not.toBe(KEPT);
     const automatic = await clipboardText(app);
+    const automaticHtml = await clipboardHtml(app);
     expect(automatic.trim()).toBe(description);
-    // The copy key on the same highlight puts the same text on the clipboard.
+    expect(automaticHtml, "formatted content was copied too").toContain(description);
+    // The copy key on the same highlight puts the same text and the same formatting on the clipboard.
     await keepClipboard(app);
     await page.keyboard.press("ControlOrMeta+C");
     await expect.poll(() => clipboardText(app)).toBe(automatic);
+    expect(await clipboardHtml(app)).toBe(automaticHtml);
   } finally {
     await first.close();
   }
