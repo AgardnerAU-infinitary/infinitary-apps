@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { runInNewContext } from "node:vm";
 import type { WebContents } from "electron";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   copyInputOf,
   copyOnSelectOwners,
@@ -540,11 +540,16 @@ describe("FrameReader", () => {
 /** The window's own script, run for real in a stand-in document: what it does with the events it hears. */
 // Intent: Settings shows Off only after the copy on its way is revoked, and the window tells a link what input came last.
 describe("followCopyOnSelect", () => {
-  beforeEach(() =>
+  beforeAll(async () => {
+    // The unit project shares module state between files, so seed a pause from an earlier test file.
+    await pauseCopyOnSelect(true, "core");
+  });
+  beforeEach(() => {
     vi.useFakeTimers({
       toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
-    }),
-  );
+    });
+    releaseCopyOnSelect(copyOnSelectOwners(""));
+  });
   afterEach(() => {
     releaseCopyOnSelect(copyOnSelectOwners(""));
     vi.useRealTimers();
@@ -584,6 +589,12 @@ describe("followCopyOnSelect", () => {
       {},
       { type, button: "left", x: 5, y: 5, clickCount: 1, ...extra },
     );
+
+  it("starts a window despite an owner pause left by an earlier shared-worker test", async () => {
+    const { debug } = setup(true);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(debug.isAttached()).toBe(true);
+  });
 
   it("answers a pause only once the document's script is taken out, and ends it with the saved look", async () => {
     const { debug, push } = setup(true);
