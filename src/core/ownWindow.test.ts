@@ -1,5 +1,5 @@
 import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { BrowserViewer } from "./browser/browserViews";
 import { OwnWindow } from "./ownWindow";
 
@@ -42,6 +42,29 @@ describe("this computer's window, as a first mate a command started asks it", ()
     own.answer(sent[0]?.id ?? "", { kind: "choose-files", paths: [] });
     own.answer(sent[0]?.id ?? "", { kind: "start-at-login", enabled: true });
     await expect(asked).resolves.toEqual({ kind: "start-at-login", enabled: true });
+  });
+
+  it("forgets an ask the window did not answer in time, so a late answer changes nothing", async () => {
+    vi.useFakeTimers();
+    try {
+      const { own, sent } = firstMate();
+      own.here(connection().viewer);
+      const asked = own.ask(
+        { kind: "copy-on-select", step: "stop", transaction: "t1" },
+        { ms: 3000, error: new Error("silent") },
+      );
+      const refused = expect(asked).rejects.toThrow("silent");
+      await vi.advanceTimersByTimeAsync(3000);
+      await refused;
+      const late = own.ask({ kind: "copy-on-select", step: "resume", transaction: "t1" });
+      own.answer(sent[0]?.id ?? "", { kind: "copy-on-select" });
+      own.answer(sent[1]?.id ?? "", { kind: "copy-on-select" });
+      await expect(late, "only the second ask was still waiting").resolves.toEqual({
+        kind: "copy-on-select",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("passes on what the window could not do, in the window's words", async () => {

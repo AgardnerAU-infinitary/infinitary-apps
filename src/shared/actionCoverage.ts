@@ -43,6 +43,10 @@ const CARD_CLICKS: ActionException = ["consent", "Captain card clicks"];
 /** Operations which are not app settings, with the reason they stay outside the table. */
 // i18n-exempt: coverage reasons, read by the coverage check and its tests, never shown
 export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionException>> = {
+  "inf:settings:copy-on-select:set": [
+    "window",
+    "A window beside a first mate gives it the switch it kept while the first mate could not; the asked copy-on-select line changes the same field",
+  ],
   "inf:secrets:entry": [
     "credential",
     "The captain's trusted secure entry; never a first mate operation or an agent-authored form",
@@ -381,6 +385,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown
     "A window in a program of its own saying whether someone is at its computer, which holds a phone's pushes; nothing is set",
   ],
+  "inf:own-window:leaving": [
+    "window",
+    "This computer's window telling its first mate it is quitting, so a dropped connection is told from an exit; nothing is set",
+  ],
   "inf:own-window:focused": [
     "window",
     "This computer's window coming to the front, which reads a stale allowance again; nothing is set",
@@ -637,6 +645,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:keyboard:record": ["window", "Keyboard settings recording the person's own presses"],
   "inf:window:control": ["window", "The window's own minimize, maximize and close buttons"],
+  "inf:copy-on-select:pause": [
+    "window",
+    "Copy on select turned off in Settings: this computer's windows stop copying before Off is shown",
+  ],
   "inf:window:browser-menu": [
     "window",
     "The window's own Copy, Paste and Select all for a right click on a task's page; only the person's pick acts",

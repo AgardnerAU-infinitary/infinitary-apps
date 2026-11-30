@@ -531,6 +531,13 @@ Keep cards maximized and whether cards are maximized now live in a settings row 
 An older build reads `appearance` strictly, so neither goes in it, and it still reads theme, size and wash; it ignores the new row and opens cards at Default card size.
 A look written without them keeps the saved row.
 
+## Copy on select
+
+Copy on select lives in a settings row of its own, `copy-on-select`, beside the `appearance` row, and exists only while the switch is on.
+An older build reads `appearance` strictly, so it is not in it; the older build ignores the row and copies nothing on select.
+A look written without the field keeps the saved row; a look that says it is off removes the row.
+A window controlling another computer's first mate never takes the other computer's choice and never writes it into the strict look it keeps; it keeps its own choice in a file of its own beside the saved look, `copy-on-select.json`, kept only while on or while a choice made beside an older first mate waits to be given to it; an older build ignores it, and the choice outlasts a restart.
+
 ## The language choice
 
 The language the captain chose in Settings → Appearance lives in a settings row of its own, `language`, beside the `appearance` row (`SettingsStore.getAppearance` and `setAppearance`).

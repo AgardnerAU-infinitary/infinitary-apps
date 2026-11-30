@@ -1140,6 +1140,7 @@
 "devicesUpdateResuming" = "%1$@ está retomando o trabalho que a atualização pausou.";
 "devicesUpdateSaving" = "Salvando o trabalho em %1$@.";
 "devicesUpdateWaitingFor" = "Esperando %1$@ terminar o que está rodando.";
+"devicesWindowSilent" = "A janela do Infinitary neste computador não avisou que parou de copiar, então Copiar ao selecionar continua ativado. Tente de novo.";
 "devicesWorkCopyGone" = "%1$@ não tinha mais a cópia do Infinitary da qual o trabalho dele começava, então agora o trabalho começa pelo Infinitary instalado lá.";
 "devicesWorkSavedByNewer" = "Uma versão mais nova do Infinitary salvou este trabalho, então esta versão o deixa como está. Instale aqui essa versão mais nova do Infinitary para continuar.";
 "dialogAdd" = "Adicionar";
@@ -3028,6 +3029,10 @@
 "settingsAppearanceCardSizeDescription" = "Escolha como os cartões abrem. Você ainda pode redimensionar cada cartão.";
 "settingsAppearanceCardUsual" = "Normal";
 "settingsAppearanceCardWide" = "Largo";
+"settingsAppearanceCopyOnSelect" = "Copiar ao selecionar";
+"settingsAppearanceCopyOnSelectDescription" = "As palavras que você seleciona com o ponteiro vão direto para a área de transferência, então você não precisa copiá-las pelo teclado.";
+"settingsAppearanceCopyOnSelectOff" = "Copiar ao selecionar desativado";
+"settingsAppearanceCopyOnSelectOn" = "Copiar ao selecionar ativado";
 "settingsAppearanceCrewGroupedByComputer" = "Animação da tripulação agrupada por computador";
 "settingsAppearanceCrewGroupedByProject" = "Animação da tripulação agrupada por projeto";
 "settingsAppearanceCrewGrouping" = "Agrupar a animação da tripulação por projeto";

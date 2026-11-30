@@ -2,10 +2,18 @@ import type { TaskView } from "@shared/tasks";
 import { useRef } from "react";
 import { useShellStore } from "../app/store";
 import { TaskKey, type TaskKeyLook, TaskKeyWords } from "../design/panel/TaskKey";
+import { openKeyUnlessDoubled } from "../plugins/point/keyDoubleClick";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
 import { useTaskLinks } from "./taskLinks";
+
+/** The click's own count from the browser, or null for a key press (a keyboard click carries none). */
+function clicksOf(event: { type: string; nativeEvent: Event }): number | null {
+  if (event.type !== "click") return null;
+  const detail = (event.nativeEvent as MouseEvent).detail;
+  return detail > 0 ? detail : null;
+}
 
 /**
  * What a key the window draws sits beside when it is rested on: its card on
@@ -67,7 +75,15 @@ export function TaskKeyLink({
       onOpen={(event) => {
         if (!event.nativeEvent.isTrusted) return;
         taskPeek.release(event.currentTarget);
-        void openTaskFromKey(task).catch(() => {});
+        const link = event.currentTarget;
+        openKeyUnlessDoubled(
+          link,
+          clicksOf(event),
+          () => link.isConnected && document.hasFocus() && link.textContent === children,
+          () => {
+            void openTaskFromKey(task).catch(() => {});
+          },
+        );
       }}
     >
       {children}
@@ -100,7 +116,13 @@ export function CardTaskKey({
       onOpen={(event) => {
         if (!event.nativeEvent.isTrusted) return;
         taskPeek.release(event.currentTarget);
-        useShellStore.getState().openRecord(task.id, { cardId });
+        const link = event.currentTarget;
+        openKeyUnlessDoubled(
+          link,
+          clicksOf(event),
+          () => link.isConnected && document.hasFocus() && link.textContent === task.key,
+          () => useShellStore.getState().openRecord(task.id, { cardId }),
+        );
       }}
     >
       {task.key}

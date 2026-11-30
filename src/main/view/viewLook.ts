@@ -20,6 +20,40 @@ import type { PreferenceSource } from "../windowSize";
 /** No word yet from the first mate on its panels switch: none are drawn. */
 const PANELS_UNHEARD: PersonalPanels = { enabled: false, offReason: null };
 
+function withoutCopyOnSelect(appearance: Appearance): Appearance {
+  const { copyOnSelect: _, ...rest } = appearance;
+  return rest;
+}
+
+/**
+ * An appearance change as the first mate beside a window is sent it: one from
+ * before Copy on select reads the look strictly, so it is sent no such field.
+ */
+export function appearanceForHome(
+  asked: Record<string, unknown>,
+  homeKeeps: boolean,
+): Record<string, unknown> {
+  if (homeKeeps) return asked;
+  const { copyOnSelect: _, ...rest } = asked;
+  return rest;
+}
+
+/**
+ * The look the window keeps after the first mate answered a change: from a
+ * first mate that cannot keep Copy on select, the window's own choice is put
+ * back on its answer, the asked one when the change names it.
+ */
+export function withOwnChoice(
+  answered: Appearance,
+  asked: Record<string, unknown>,
+  homeKeeps: boolean,
+  current: boolean,
+): Appearance {
+  if (homeKeeps) return answered;
+  const chosen = typeof asked.copyOnSelect === "boolean" ? asked.copyOnSelect : current;
+  return chosen ? { ...answered, copyOnSelect: true } : answered;
+}
+
 /**
  * This Mac's own look while it controls Firstmate on another Mac
  * (captain's pick on FI3-681, docs/view.md): size, theme, wash, crew model
@@ -33,15 +67,42 @@ const PANELS_UNHEARD: PersonalPanels = { enabled: false, offReason: null };
  */
 export class ViewLook implements PreferenceSource {
   private look: OwnLook | null;
+  /**
+   * Copy on select as this computer's person last set it, kept in a record
+   * of its own beside the look (`JoinedHome.setCopyOnSelect`). It is never
+   * taken from the other Mac and never saved in the look, whose strict shape
+   * an older build rejects whole.
+   */
+  private copyOnSelect: boolean;
+  /**
+   * Set while the choice was made beside a first mate that could not keep it:
+   * the window holds it against the home's own value until the home can take
+   * it (`handOver`), so a first mate updated later neither loses nor revives it.
+   */
+  private unsent = false;
   /** The first mate's panels switch as last heard; off until it is. */
   private panels: PersonalPanels = PANELS_UNHEARD;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
 
+  /**
+   * `followsHome` says whether Copy on select is this computer's own and
+   * kept by the first mate beside this window, so the window follows it; a
+   * window controlling another computer's first mate, or beside one from
+   * before the setting, keeps its own in a record of its own that outlasts
+   * a restart.
+   */
   constructor(
     private readonly store: JoinedHome,
     private readonly emit: (value: ShellPreferences) => void,
+    private readonly home?: () => boolean,
   ) {
     this.look = store.look();
+    this.copyOnSelect = store.copyOnSelect();
+    this.unsent = home !== undefined && store.copyOnSelectUnsent();
+  }
+
+  private followsHome(): boolean {
+    return this.home?.() ?? false;
   }
 
   /** Whether this Mac has a look of its own yet; until then it takes the other Mac's once. */
@@ -52,13 +113,21 @@ export class ViewLook implements PreferenceSource {
   /** Starts from the other Mac's look, once, with this Mac's keys on a new profile's preset. */
   seed(from: OwnLook): void {
     if (this.look) return;
-    this.save({ ...from, keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET) });
+    if (this.followsHome()) this.copyOnSelect = from.appearance.copyOnSelect === true;
+    this.save({
+      ...from,
+      appearance: withoutCopyOnSelect(from.appearance),
+      keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET),
+    });
   }
 
   get(): ShellPreferences {
     return {
       // A look kept or followed from before the pause retired reads off (docs/ambient-music.md).
-      appearance: foldAmbientPause(this.look?.appearance ?? DEFAULT_APPEARANCE),
+      appearance: {
+        ...foldAmbientPause(this.look?.appearance ?? DEFAULT_APPEARANCE),
+        ...(this.copyOnSelect ? { copyOnSelect: true } : {}),
+      },
       layout: this.look?.layout ?? DEFAULT_LAYOUT,
       panels: this.panels,
     };
@@ -85,9 +154,14 @@ export class ViewLook implements PreferenceSource {
    */
   follow(theirs: ShellPreferences, keys?: SavedKeymap): void {
     this.panels = theirs.panels;
+    if (this.followsHome() && !this.unsent) {
+      this.copyOnSelect = theirs.appearance.copyOnSelect === true;
+      // The record always holds the latest choice, so a restart before the welcome starts from it.
+      this.keepCopyOnSelect();
+    }
     const keyboard = keys ?? this.look?.keyboard;
     this.save({
-      appearance: theirs.appearance,
+      appearance: withoutCopyOnSelect(theirs.appearance),
       layout: theirs.layout,
       ...(keyboard === undefined ? {} : { keyboard }),
     });
@@ -100,10 +174,55 @@ export class ViewLook implements PreferenceSource {
     };
   }
 
-  setAppearance(appearance: Appearance): Appearance {
+  /**
+   * `named` says the change names the switch itself. A change that does not,
+   * made while a choice waits for its first mate, takes nothing of the
+   * switch from the answer: the first mate's own value is not the choice.
+   */
+  setAppearance(appearance: Appearance, named = true): Appearance {
     const folded = foldAmbientPause(appearance);
-    this.save({ ...this.own(), appearance: folded });
-    return folded;
+    const waiting = this.unsent && this.followsHome() && !named;
+    // An omitted switch is no change, as at the core; only an explicit value sets it.
+    const next =
+      waiting || typeof folded.copyOnSelect !== "boolean" ? this.copyOnSelect : folded.copyOnSelect;
+    // Only a window beside a first mate that cannot keep it has one to give it to later, and only a
+    // change of the switch itself is waiting: another setting saved there never marks it.
+    let unsent = this.unsent;
+    if (this.home === undefined || (this.followsHome() && !waiting)) unsent = false;
+    else if (!waiting && next !== this.copyOnSelect) unsent = true;
+    // Kept before it is said: a record that cannot be written refuses the change, so neither this
+    // window nor its first mate reports a choice that a restart would take back.
+    if (next !== this.copyOnSelect || unsent !== this.unsent)
+      this.store.setCopyOnSelect(next, unsent);
+    this.unsent = unsent;
+    this.copyOnSelect = next;
+    this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
+    return next ? { ...folded, copyOnSelect: true } : withoutCopyOnSelect(folded);
+  }
+
+  /** The choice a first mate that could not keep it now can, to be given it once; null when none waits. */
+  handOver(): boolean | null {
+    return this.unsent && this.followsHome() ? this.copyOnSelect : null;
+  }
+
+  /**
+   * The first mate answered the pending choice handed to it: only that exact
+   * choice, still the window's own, is settled. A different answer, or a
+   * choice made since, stays waiting.
+   */
+  acknowledge(handed: boolean, answered: Appearance): void {
+    if (!this.unsent || this.copyOnSelect !== handed || (answered.copyOnSelect === true) !== handed)
+      return;
+    this.unsent = false;
+    this.keepCopyOnSelect();
+  }
+
+  private keepCopyOnSelect(): void {
+    try {
+      this.store.setCopyOnSelect(this.copyOnSelect, this.unsent);
+    } catch {
+      // Kept for this run; the next one starts off.
+    }
   }
 
   setLayout(layout: Layout): Layout {
@@ -130,9 +249,10 @@ export class ViewLook implements PreferenceSource {
 
   private own(): OwnLook {
     const { appearance, layout } = this.get();
+    const kept = withoutCopyOnSelect(appearance);
     return this.look?.keyboard === undefined
-      ? { appearance, layout }
-      : { appearance, layout, keyboard: this.look.keyboard };
+      ? { appearance: kept, layout }
+      : { appearance: kept, layout, keyboard: this.look.keyboard };
   }
 
   private save(look: OwnLook): void {

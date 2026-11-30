@@ -64,10 +64,20 @@ export function commandRun() {
     switch (channel) {
       case "inf:shell:preferences":
         return there.look;
+      case "inf:settings:appearance:get":
+        return there.look.appearance;
       case "inf:settings:appearance:set":
         there.look = { ...there.look, appearance: args[0] as ShellPreferences["appearance"] };
         run.core.events.emit("inf:shell:preferences", there.look);
         return there.look.appearance;
+      case "inf:settings:copy-on-select:set": {
+        // The owner changes only this field of the look it holds now.
+        const { copyOnSelect: _, ...rest } = there.look.appearance;
+        const on = (args[0] as { on: boolean }).on;
+        there.look = { ...there.look, appearance: on ? { ...rest, copyOnSelect: true } : rest };
+        run.core.events.emit("inf:shell:preferences", there.look);
+        return there.look.appearance;
+      }
       case "inf:settings:keys:get":
         return { saved: there.keys, unreadable: false };
       case "inf:settings:keys:set":
@@ -110,12 +120,13 @@ export function commandRun() {
    * Opens the command's door, naming the run it stands for, as a command does: the joined run
    * unless another is given, and none for a door from before doors named their run.
    */
-  const open = (doorRun: OwnedRun | null = JOINED) => {
+  const open = (doorRun: OwnedRun | null = JOINED, changes?: readonly string[]) => {
     connection = startConnection({
       dispatch: run.core.dispatch,
       events: run.core.events,
       devices: pairing,
       localDoor: doorDir,
+      ...(changes ? { changes } : {}),
       ...(doorRun ? { localDoorRun: doorRun } : {}),
       port: 0,
       onProblem: () => {},
@@ -170,6 +181,8 @@ export function besideShell(
     links?: HomeLink[];
     /** This user's work folder, where a home that added this computer leaves its grant. */
     workDir?: string;
+    /** Where the window keeps its own look, to start again on the same one. */
+    lookDir?: string;
     /**
      * The command running when it is the starter's own - this app's agent started it - or null
      * for one started by hand; asked each time. With a starter, the agent's run by default.
@@ -229,7 +242,10 @@ export function besideShell(
     beside: {
       door: doorDir,
       crewmatesDir: "/run/crewmates",
-      look: new JoinedHome(join(scratchDir("infinitary-shell-beside-"), "look"), () => {}),
+      look: new JoinedHome(
+        options.lookDir ?? join(scratchDir("infinitary-shell-beside-"), "look"),
+        () => {},
+      ),
       status: () => command.records,
       startEntry: () => command.entry,
       // The entry's own wait is the rule's (besideRun.test.ts); here the window only waits to join.

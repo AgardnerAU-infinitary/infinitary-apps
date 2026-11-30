@@ -68,6 +68,7 @@ import {
 import { type CardOverlayHost, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter } from "./commandStarter";
+import { corePausesCopyOnSelect, followCopyOnSelect } from "./copyOnSelect";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
@@ -299,6 +300,7 @@ function createMainWindow(
 
   followRendererRecovery(win.webContents);
   followWindowSize(win, shell.preferences);
+  followCopyOnSelect(win, shell.preferences);
   if (desktop.windowControls === "app") followWindowState(win);
   followPresence(win);
   const { panel: panelCommand, ...pageCommands } = shellCommands(win);
@@ -1372,6 +1374,8 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            // A command's first mate has no window to settle; the core asks the one beside it.
+            ...(windowless ? {} : { copying: corePausesCopyOnSelect }),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
           });
           // A development run may hold its started core back from the startup that disposes it
@@ -1592,6 +1596,7 @@ export async function startApp(
         mainDir,
         rendererSource,
         keymap: shell.keymap,
+        copyOnSelect: shell.preferences,
         pageArguments,
         preferences: shell.preferences,
         rightToLeft: () =>

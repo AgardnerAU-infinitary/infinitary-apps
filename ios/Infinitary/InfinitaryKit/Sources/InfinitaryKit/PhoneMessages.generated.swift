@@ -1194,6 +1194,7 @@ public enum PhoneMessages {
     public static func `devicesUpdateResuming`(`device`: String) -> String { PhoneWords.format("devicesUpdateResuming", [`device`]) }
     public static func `devicesUpdateSaving`(`device`: String) -> String { PhoneWords.format("devicesUpdateSaving", [`device`]) }
     public static func `devicesUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("devicesUpdateWaitingFor", [`tasks`]) }
+    public static func `devicesWindowSilent`() -> String { PhoneWords.format("devicesWindowSilent", []) }
     public static func `devicesWorkCopyGone`(`device`: String) -> String { PhoneWords.format("devicesWorkCopyGone", [`device`]) }
     public static func `devicesWorkSavedByNewer`() -> String { PhoneWords.format("devicesWorkSavedByNewer", []) }
     public static func `dialogAdd`() -> String { PhoneWords.format("dialogAdd", []) }
@@ -3176,6 +3177,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCardSizeDescription`() -> String { PhoneWords.format("settingsAppearanceCardSizeDescription", []) }
     public static func `settingsAppearanceCardUsual`() -> String { PhoneWords.format("settingsAppearanceCardUsual", []) }
     public static func `settingsAppearanceCardWide`() -> String { PhoneWords.format("settingsAppearanceCardWide", []) }
+    public static func `settingsAppearanceCopyOnSelect`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelect", []) }
+    public static func `settingsAppearanceCopyOnSelectDescription`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelectDescription", []) }
+    public static func `settingsAppearanceCopyOnSelectOff`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelectOff", []) }
+    public static func `settingsAppearanceCopyOnSelectOn`() -> String { PhoneWords.format("settingsAppearanceCopyOnSelectOn", []) }
     public static func `settingsAppearanceCrewGroupedByComputer`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByComputer", []) }
     public static func `settingsAppearanceCrewGroupedByProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByProject", []) }
     public static func `settingsAppearanceCrewGrouping`() -> String { PhoneWords.format("settingsAppearanceCrewGrouping", []) }
@@ -6328,6 +6333,7 @@ extension PhoneWords {
         "devicesUpdateResuming": ["device"],
         "devicesUpdateSaving": ["device"],
         "devicesUpdateWaitingFor": ["tasks"],
+        "devicesWindowSilent": [],
         "devicesWorkCopyGone": ["device"],
         "devicesWorkSavedByNewer": [],
         "dialogAdd": [],
@@ -8310,6 +8316,10 @@ extension PhoneWords {
         "settingsAppearanceCardSizeDescription": [],
         "settingsAppearanceCardUsual": [],
         "settingsAppearanceCardWide": [],
+        "settingsAppearanceCopyOnSelect": [],
+        "settingsAppearanceCopyOnSelectDescription": [],
+        "settingsAppearanceCopyOnSelectOff": [],
+        "settingsAppearanceCopyOnSelectOn": [],
         "settingsAppearanceCrewGroupedByComputer": [],
         "settingsAppearanceCrewGroupedByProject": [],
         "settingsAppearanceCrewGrouping": [],

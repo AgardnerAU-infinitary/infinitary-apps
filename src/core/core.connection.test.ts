@@ -859,12 +859,122 @@ describe("a first mate started by a command, controlled from another computer", 
     await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
     return {
       desktop,
-      leave: () => {
+      leave: async () => {
         detach();
+        await core.dispatch("inf:own-window:leaving", [], { kind: "captain" }, viewer);
         for (const listener of gone) listener();
       },
     };
   };
+
+  // Intent: INA-32 off behaves as before, so a first mate a command started says Copy on select is off only after
+  // this computer's window, a program of its own, settled its copies; with no window open nothing copies.
+  it("confirms Off beside a command only after its window settled its copies, and keeps On when it cannot", async () => {
+    const off = async () =>
+      core.dispatch("inf:settings:appearance:set", [
+        { ...(await core.dispatch("inf:settings:appearance:get", [])), copyOnSelect: false },
+      ]);
+    const on = async () =>
+      (await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect === true;
+    await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+    try {
+      expect(
+        await off().then(on),
+        "no window open: nothing copies, so it is confirmed at once",
+      ).toBe(false);
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+
+      const asked: string[] = [];
+      let answer: (() => void) | undefined;
+      let failing = false;
+      const gone: (() => void)[] = [];
+      const viewer: BrowserViewer = { show: () => {}, onGone: (listener) => gone.push(listener) };
+      const detach = core.events.subscribe((channel, payload) => {
+        if (channel !== "inf:own-window:ask") return;
+        const { id, ask } = payload as OwnWindowAsked;
+        if (ask.kind !== "copy-on-select") return;
+        asked.push(ask.step);
+        const reply = () =>
+          void core.dispatch("inf:own-window:answer", [
+            id,
+            failing
+              ? { kind: "failed", message: "The window could not stop copying." }
+              : { kind: "copy-on-select" },
+          ]);
+        if (ask.step === "stop" && !failing) answer = reply;
+        else reply();
+      });
+      await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
+      try {
+        const turning = off();
+        await expect.poll(() => asked).toEqual(["stop"]);
+        expect(await on(), "still On while the window has not settled").toBe(true);
+        answer?.();
+        await turning;
+        expect(await on()).toBe(false);
+
+        await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+        failing = true;
+        await expect(off()).rejects.toThrow("The window could not stop copying.");
+        expect(await on(), "a window that could not settle keeps it On").toBe(true);
+        await expect.poll(() => asked.at(-1)).toBe("resume");
+
+        await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+        failing = false;
+        answer = undefined;
+        await expect(
+          off(),
+          "a window that stays silent has not shown copying stopped",
+        ).rejects.toThrow("did not say its copying had stopped");
+        expect(await on()).toBe(true);
+      } finally {
+        detach();
+        await core.dispatch("inf:own-window:leaving", [], { kind: "captain" }, viewer);
+        for (const listener of gone) listener();
+      }
+    } finally {
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
+    }
+  });
+
+  // Intent: the captain chose "Report Off only after automatic copying has stopped": a window whose connection
+  // dropped without saying it was quitting may still copy, so Off is refused until it is back; one that said it
+  // was quitting is gone, and Off is confirmed at once.
+  it("refuses Off after a connection dropped unannounced, and confirms it after a window said it was quitting", async () => {
+    const off = async () =>
+      core.dispatch("inf:settings:appearance:set", [
+        { ...(await core.dispatch("inf:settings:appearance:get", [])), copyOnSelect: false },
+      ]);
+    const on = async () =>
+      (await core.dispatch("inf:settings:appearance:get", [])).copyOnSelect === true;
+    const connect = async () => {
+      const gone: (() => void)[] = [];
+      const viewer: BrowserViewer = { show: () => {}, onGone: (listener) => gone.push(listener) };
+      await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
+      return {
+        viewer,
+        drop: () => {
+          for (const listener of gone) listener();
+        },
+      };
+    };
+    await core.dispatch("inf:settings:copy-on-select:set", [{ on: true }]);
+    try {
+      const lost = await connect();
+      lost.drop();
+      await expect(off(), "lost contact is not a stopped window").rejects.toThrow(
+        "did not say its copying had stopped",
+      );
+      expect(await on()).toBe(true);
+
+      const left = await connect();
+      await core.dispatch("inf:own-window:leaving", [], { kind: "captain" }, left.viewer);
+      left.drop();
+      expect(await off().then(on), "a window that said it was quitting copies nothing").toBe(false);
+    } finally {
+      await core.dispatch("inf:settings:copy-on-select:set", [{ on: false }]);
+    }
+  });
 
   // The captain's answer on the plan for the window opened beside a first
   // mate a command started (dock=split): "The first mate keeps Show in Dock
@@ -903,7 +1013,7 @@ describe("a first mate started by a command, controlled from another computer", 
     expect(shell.loginItem()).toBe(false);
 
     // The window closes: the first mate answers what the window last said, and still cannot change it.
-    window.leave();
+    await window.leave();
     expect((await core.dispatch("inf:presence:get", [])).startAtLogin).toBe(true);
     await expect(
       core.dispatch("inf:presence:set", [{ startAtLogin: false, showInDock: before.showInDock }]),

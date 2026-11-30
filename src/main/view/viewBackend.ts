@@ -56,6 +56,7 @@ import {
   type WorkSetupReport,
   workSetupAskSchema,
 } from "@shared/workSetup";
+import { pauseCopyOnSelect } from "../copyOnSelect";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { noteWordsUnheard, pressInputFor } from "./cardPressInput";
@@ -305,6 +306,8 @@ const APP_FOLLOWS = contractChange(APP_FOLLOWS_HOME);
 export class ViewBackend {
   readonly look: ViewLook;
   private readonly link: Link;
+  /** The turn-offs of Copy on select, one after another from pause to save, so none ends another's pause. */
+  private turnOffs: Promise<void> = Promise.resolve();
   private readonly notices: ViewNotices;
   private readonly approver: MacApprover;
   /** The other Mac's cards as last heard, named here, before this Mac's approver shapes them. */
@@ -909,7 +912,29 @@ export class ViewBackend {
     // The window paints nothing until it has a look; a first one waits for
     // the other Mac's, which this Mac starts from.
     if (!this.look.seeded()) await this.seedLook();
-    return answerOwnLook(this.look, channel, rawArgs);
+    // Turning Copy on select off is answered only after this computer's windows settled the copies
+    // on their way, whoever asked (Settings, or the first mate through this window).
+    const asked =
+      channel === "inf:settings:appearance:set"
+        ? (rawArgs[0] as { copyOnSelect?: unknown } | undefined)
+        : undefined;
+    if (typeof asked?.copyOnSelect !== "boolean") return answerOwnLook(this.look, channel, rawArgs);
+    const before = this.turnOffs;
+    let done: () => void = () => {};
+    this.turnOffs = new Promise<void>((end) => {
+      done = end;
+    });
+    await before;
+    // An On waits in the same line, so a later choice is never overtaken by an earlier turn-off still saving.
+    const turningOff =
+      asked.copyOnSelect === false && this.look.get().appearance.copyOnSelect === true;
+    try {
+      if (turningOff) await pauseCopyOnSelect(true, "paired");
+      return await answerOwnLook(this.look, channel, rawArgs);
+    } finally {
+      if (turningOff) void pauseCopyOnSelect(false, "paired");
+      done();
+    }
   }
 
   /**

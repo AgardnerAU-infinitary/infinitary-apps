@@ -1140,6 +1140,7 @@
 "devicesUpdateResuming" = "%1$@ 正在恢復更新暫停的工作。";
 "devicesUpdateSaving" = "正在 %1$@ 上儲存工作。";
 "devicesUpdateWaitingFor" = "正在等待 %1$@ 完成正在執行的內容。";
+"devicesWindowSilent" = "此電腦上的 Infinitary 視窗沒有表示已停止複製，因此「選取即複製」保持開啟。請再試一次。";
 "devicesWorkCopyGone" = "%1$@ 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。";
 "devicesWorkSavedByNewer" = "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。";
 "dialogAdd" = "加入";
@@ -3028,6 +3029,10 @@
 "settingsAppearanceCardSizeDescription" = "選擇卡片開啟時的大小。你仍然可以調整每張卡片的大小。";
 "settingsAppearanceCardUsual" = "一般";
 "settingsAppearanceCardWide" = "寬";
+"settingsAppearanceCopyOnSelect" = "選取即複製";
+"settingsAppearanceCopyOnSelectDescription" = "用指標選取的文字會直接進入剪貼簿，不必再用鍵盤複製。";
+"settingsAppearanceCopyOnSelectOff" = "已關閉選取即複製";
+"settingsAppearanceCopyOnSelectOn" = "已開啟選取即複製";
 "settingsAppearanceCrewGroupedByComputer" = "船員動畫已按電腦分組";
 "settingsAppearanceCrewGroupedByProject" = "船員動畫已按專案分組";
 "settingsAppearanceCrewGrouping" = "按專案分組船員動畫";

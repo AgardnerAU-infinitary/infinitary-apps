@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { customHomeDefinition } from "@shared/customApiFile";
+import * as m from "@shared/i18n/messages.generated";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
-import type { CoreServices } from "./coreServices";
+import type { CopyingGate, CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
 import { CoreEventBus } from "./events";
@@ -69,7 +71,16 @@ export type CoreOptions = {
    * one already stopping throws, so the core starts nothing.
    */
   accepted?: () => void;
+  /**
+   * The windows on this computer, which the core reaches only through this: a turn-off of Copy on select
+   * is saved and confirmed only after `stop` settles every copy already on its way, and `resume` takes the
+   * pause back when the save is refused. Absent where the core has no window beside it (docs/copy-on-select.md).
+   */
+  copying?: CopyingGate;
 };
+
+/** How long a command waits for its window to settle copies: well past a copy's own 150 ms life. */
+const COPY_SETTLE_MS = 3000;
 
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
   const events = new CoreEventBus();
@@ -83,6 +94,42 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   const ownWindow = options.startedByCommand
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
+  // A first mate a command started has no window of its own to settle: the one beside it does, and
+  // with none open nothing copies. A window that never answers refuses the turn-off.
+  // The turn-off whose stop the window last answered: a refused save gives back that stop's pause, and the write is serialized, so no earlier one is kept.
+  let live: string | undefined;
+  const copying: CopyingGate | undefined =
+    options.copying ??
+    (ownWindow
+      ? {
+          stop: async () => {
+            if (!ownWindow.open()) {
+              // Only a window that said it was quitting is known to copy nothing.
+              if (ownWindow.lostContact()) throw new Error(m.devicesWindowSilent());
+              return;
+            }
+            const transaction = randomUUID();
+            live = transaction;
+            // A window that does not answer has not shown that nothing can still copy, so Off is refused,
+            // and its ask is forgotten here rather than left waiting.
+            await ownWindow.ask(
+              { kind: "copy-on-select", step: "stop", transaction },
+              { ms: COPY_SETTLE_MS, error: new Error(m.devicesWindowSilent()) },
+            );
+          },
+          resume: () => {
+            const transaction = live;
+            live = undefined;
+            if (transaction !== undefined && ownWindow.open())
+              void ownWindow
+                .ask(
+                  { kind: "copy-on-select", step: "resume", transaction },
+                  { ms: COPY_SETTLE_MS, error: new Error(m.devicesWindowSilent()) },
+                )
+                .catch(() => {});
+          },
+        }
+      : undefined);
   const host: HostCapabilities = {
     ...given,
     ...(ownWindow
@@ -128,6 +175,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
     ...(paused ? { paused } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
+    ...(copying ? { copying } : {}),
   });
   let standbys: Standbys | undefined;
   const homeMove = options.onHomeMoved

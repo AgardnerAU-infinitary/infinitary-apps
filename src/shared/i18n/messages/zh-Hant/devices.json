@@ -194,6 +194,7 @@
   "devicesUpdateResuming": "{device} 正在恢復更新暫停的工作。",
   "devicesUpdateSaving": "正在 {device} 上儲存工作。",
   "devicesUpdateWaitingFor": "正在等待 {tasks} 完成正在執行的內容。",
+  "devicesWindowSilent": "此電腦上的 Infinitary 視窗沒有表示已停止複製，因此「選取即複製」保持開啟。請再試一次。",
   "devicesWorkCopyGone": "{device} 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。",
   "devicesWorkSavedByNewer": "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。"
 }

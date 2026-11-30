@@ -35,6 +35,7 @@ import {
 } from "electron";
 import { showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
+import { copyInputOf, giveBackPauseWithPage, pauseCopyOnSelect } from "../copyOnSelect";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import { offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
@@ -51,6 +52,9 @@ import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
 import { forwardInvoke, handleInvoke } from "./registry";
 import { SavedCardFileStore } from "./savedCardFiles";
+
+/** Windows whose turn-off pause is given back if they close. */
+const closing = new WeakSet<object>();
 
 /**
  * The Electron transport adapter (daemon study D1). Core-surface channels
@@ -258,6 +262,16 @@ export function registerIpc(options: IpcOptions): void {
     offerWindowKey(event.sender, press, frame);
     return { ok: true as const };
   });
+  handleInvoke("inf:copy-on-select:pause", rendererSource, async (event, paused) => {
+    const owner = `settings:${event.sender.id}`;
+    if (paused && !closing.has(event.sender)) {
+      closing.add(event.sender);
+      giveBackPauseWithPage(event.sender, owner);
+    }
+    await pauseCopyOnSelect(paused, owner);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:copy-on-select:input", rendererSource, () => copyInputOf());
   handleInvoke("inf:keyboard:record", rendererSource, (event, recording) => {
     recordWindowKeys(event.sender, recording);
     return { ok: true as const };

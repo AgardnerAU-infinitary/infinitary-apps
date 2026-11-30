@@ -1,6 +1,7 @@
 import { join } from "node:path";
+import type { HomeLink } from "@core/devices/homeLink";
 import * as m from "@shared/i18n/messages.generated";
-import { presetKeymap, type SavedKeymap } from "@shared/keymap";
+import { DEFAULT_SAVED_KEYMAP, presetKeymap, type SavedKeymap } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -15,6 +16,7 @@ import {
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest, stops } from "../../tests/helpers/shellStandIns";
 import { BesideWindow } from "./besideWindow";
+import * as copyOnSelect from "./copyOnSelect";
 import { PresenceWatch } from "./presenceWatch";
 import type { OwnedRun } from "./runCommand";
 
@@ -171,6 +173,258 @@ describe("the window beside a command's first mate", () => {
       port: 4242,
     });
     await expect.poll(() => at.openPage.mock.calls.map(([url]) => url)).toEqual([page, google]);
+  });
+
+  // Intent: INA-32 off behaves as before; the first mate beside this window says Off only after this program settled its copies.
+  it("settles its copies when the first mate asks, and answers only then", async () => {
+    const paused: boolean[] = [];
+    let settle: () => void = () => {};
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        if (owner !== "command:t1") return;
+        paused.push(value);
+        if (value) await new Promise<void>((resolve) => (settle = resolve));
+      });
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      command.run.core.events.emit("inf:own-window:ask", {
+        id: "stop-1",
+        ask: { kind: "copy-on-select", step: "stop", transaction: "t1" },
+      });
+      await expect.poll(() => paused).toEqual([true]);
+      expect(command.there.answers, "not answered while a copy is still on its way").toEqual([]);
+      settle();
+      await expect
+        .poll(() => command.there.answers)
+        .toEqual([["stop-1", { kind: "copy-on-select" }]]);
+      command.run.core.events.emit("inf:own-window:ask", {
+        id: "resume-1",
+        ask: { kind: "copy-on-select", step: "resume", transaction: "t1" },
+      });
+      await expect.poll(() => paused).toEqual([true, false]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // Intent: the captain chose "Report Off only after automatic copying has stopped": each turn-off owns its own
+  // stop, and a stop that arrives after its own resume pauses nothing.
+  it("pauses and resumes each turn-off under its own owner, and ignores a stop that comes after its resume", async () => {
+    const calls: [boolean, string | undefined][] = [];
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        if (owner?.startsWith("command:")) calls.push([value, owner]);
+      });
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      const ask = (id: string, step: "stop" | "resume", transaction: string) =>
+        command.run.core.events.emit("inf:own-window:ask", {
+          id,
+          ask: { kind: "copy-on-select", step, transaction },
+        });
+      ask("a", "stop", "t1");
+      ask("b", "resume", "t1");
+      ask("c", "stop", "t1");
+      ask("d", "stop", "t2");
+      await expect.poll(() => command.there.answers.length).toBe(4);
+      expect(calls).toEqual([
+        [true, "command:t1"],
+        [false, "command:t1"],
+        [true, "command:t2"],
+      ]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // Intent (the captain's Off choice): a quitting window stops its copies before it tells the first mate it left, and quit waits for both.
+  it("stops its own copies, then tells the first mate it left, before a quit goes on", async () => {
+    const order: string[] = [];
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        order.push(`pause:${value}:${owner}`);
+      });
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      order.length = 0;
+      command.run.dispatch.mockImplementation(async (channel: string) => {
+        order.push(channel);
+        return {};
+      });
+      await at.shell.dispose();
+      expect(order).toEqual(["pause:true:quit", "inf:own-window:leaving"]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  // Intent: leaving settles this window's copies and holds that pause until the next mode's look is applied, so the cached On never copies in between.
+  it("holds its pause on leaving until the next mode's look is applied, then gives it back", async () => {
+    const order: string[] = [];
+    const spy = vi
+      .spyOn(copyOnSelect, "pauseCopyOnSelect")
+      .mockImplementation(async (value, owner) => {
+        order.push(`pause:${value}:${owner}`);
+      });
+    const release = vi
+      .spyOn(copyOnSelect, "releaseCopyOnSelect")
+      .mockImplementation((owners) => void order.push(`release:${owners.join(",")}`));
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      order.length = 0;
+      command.run.dispatch.mockImplementation(async (channel: string) => {
+        order.push(channel);
+        return {};
+      });
+      await (at.shell as unknown as { stopHome: () => Promise<void> }).stopHome();
+      expect(order, "settled, announced, and nothing given back yet").toEqual([
+        "pause:true:leave",
+        "inf:own-window:leaving",
+      ]);
+      at.shell.preferences.use({
+        get: () => DEFAULT_SHELL_PREFERENCES,
+        subscribe: () => () => {},
+        keymap: () => ({ saved: DEFAULT_SAVED_KEYMAP, unreadable: false }),
+        setKeymap: () => {},
+      });
+      expect(order.at(-1)?.split(":")[1]?.split(",")).toEqual(
+        expect.arrayContaining(["leave", "link"]),
+      );
+      expect(order.at(-1)?.startsWith("release:")).toBe(true);
+    } finally {
+      spy.mockRestore();
+      release.mockRestore();
+    }
+  });
+
+  // Intent: a connection that closed and was dialed again at once never reads out of reach, yet its window can no longer be told Off.
+  it("pauses its own copies when a welcomed connection closes, though the first mate is still in reach", async () => {
+    const pause = vi.spyOn(copyOnSelect, "pauseCopyOnSelect").mockResolvedValue();
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const links: HomeLink[] = [];
+      const at = besideShell(command.doorDir, { links });
+      await at.start();
+      expect(links[0]?.state().contact).toBe("in-reach");
+      pause.mockClear();
+      (links[0] as unknown as { options: { onDropped: () => void } }).options.onDropped();
+      expect(pause).toHaveBeenCalledWith(true, "link");
+    } finally {
+      pause.mockRestore();
+    }
+  });
+
+  // Intent (the captain's Off choice): a window not yet welcomed holds a look its first mate never confirmed, so it copies nothing until the welcome applies the current one; a stop issued meanwhile outlives the welcome.
+  it("keeps a window paused through its first dial and gives back only the stops that came before it", async () => {
+    const command = commandRun();
+    await command.open().settled();
+    const real = command.run.dispatch.getMockImplementation();
+    let open: () => void = () => {};
+    const gate = new Promise<void>((go) => {
+      open = go;
+    });
+    command.run.dispatch.mockImplementation((async (channel: string, args: unknown[]) => {
+      if (channel === "inf:shell:preferences") await gate;
+      return real?.(channel as never, args as never);
+    }) as never);
+    await copyOnSelect.pauseCopyOnSelect(true, "command:old");
+    try {
+      const at = besideShell(command.doorDir);
+      const starting = at.start();
+      await expect
+        .poll(() =>
+          command.run.dispatch.mock.calls.some(([channel]) => channel === "inf:shell:preferences"),
+        )
+        .toBe(true);
+      expect(
+        copyOnSelect.copyOnSelectOwners("link"),
+        "paused while the look is being read",
+      ).toEqual(["link"]);
+      await copyOnSelect.pauseCopyOnSelect(true, "command:new");
+      open();
+      await starting;
+      await expect.poll(() => copyOnSelect.copyOnSelectOwners("link")).toEqual([]);
+      expect(copyOnSelect.copyOnSelectOwners("command:"), "only the newer stop outlives").toEqual([
+        "command:new",
+      ]);
+    } finally {
+      open();
+      copyOnSelect.releaseCopyOnSelect(copyOnSelect.copyOnSelectOwners(""));
+    }
+  });
+
+  // Intent: a push that came while the welcome's reads were out is newer than their reply, and the look the window applies is the newest.
+  it("applies the newest look when a push of Off came during a welcome's read of On", async () => {
+    const command = commandRun();
+    command.there.look = {
+      ...command.there.look,
+      appearance: { ...command.there.look.appearance, copyOnSelect: true },
+    };
+    await command.open().settled();
+    const real = command.run.dispatch.getMockImplementation();
+    expect(real).toBeDefined();
+    let looks = 0;
+    command.run.dispatch.mockImplementation((async (channel: string, args: unknown[]) => {
+      if (channel === "inf:shell:preferences") {
+        looks += 1;
+        if (looks === 1) {
+          const older = command.there.look;
+          const { copyOnSelect: _, ...rest } = older.appearance;
+          command.there.look = { ...older, appearance: rest };
+          command.run.core.events.emit("inf:shell:preferences", command.there.look);
+          return older;
+        }
+      }
+      return real?.(channel as never, args as never);
+    }) as never);
+    const at = besideShell(command.doorDir);
+    await at.start();
+    expect(looks, "the older reply was read again").toBeGreaterThan(1);
+    expect(at.shell.preferences.get().appearance.copyOnSelect === true, "Off stands").toBe(false);
+  });
+
+  // Intent: a welcome gives back the stops held before it, and only after it has read the first mate's look.
+  it("gives back the stops of a lost connection only after the welcome has read the look", async () => {
+    const owners = vi.spyOn(copyOnSelect, "copyOnSelectOwners").mockReturnValue(["command:old"]);
+    const release = vi.spyOn(copyOnSelect, "releaseCopyOnSelect").mockImplementation(() => {});
+    try {
+      const command = commandRun();
+      await command.open().settled();
+      const at = besideShell(command.doorDir);
+      await at.start();
+      const welcomed = () =>
+        release.mock.calls.findIndex(
+          ([owners]) => owners.length === 2 && owners[0] === "command:old" && owners[1] === "link",
+        );
+      await expect.poll(welcomed).toBeGreaterThanOrEqual(0);
+      expect(release.mock.calls[welcomed()]?.[0]).toEqual(["command:old", "link"]);
+      const looked = command.run.dispatch.mock.calls.findIndex(
+        ([channel]) => channel === "inf:shell:preferences",
+      );
+      expect(looked).toBeGreaterThanOrEqual(0);
+      expect(release.mock.invocationCallOrder[welcomed()]).toBeGreaterThan(
+        command.run.dispatch.mock.invocationCallOrder[looked] ?? Number.POSITIVE_INFINITY,
+      );
+    } finally {
+      owners.mockRestore();
+      release.mockRestore();
+    }
   });
 
   // INF-3645's review: the window's dictation switch followed only its own reads and sets.

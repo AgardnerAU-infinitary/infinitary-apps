@@ -1,4 +1,5 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
+import { COPY_ON_SELECT } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { type HomeLinkConnection, HomeOutOfReachError } from "@core/devices/homeLink";
 import type { JoinedHome } from "@core/devices/joinedHome";
@@ -37,11 +38,12 @@ import {
   startsOverOnStop,
 } from "./besideRun";
 import type { CommandStarter } from "./commandStarter";
+import { copyOnSelectOwners, pauseCopyOnSelect, releaseCopyOnSelect } from "./copyOnSelect";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
 import { answerOwnApp, OWN_APP } from "./view/viewBackend";
-import { ViewLook } from "./view/viewLook";
+import { appearanceForHome, ViewLook, withOwnChoice } from "./view/viewLook";
 import { ViewNotices } from "./view/viewNotices";
 import type { PreferenceSource } from "./windowSize";
 
@@ -171,6 +173,8 @@ export class BesideWindow {
   /** The followed look and keys, which the window's size steps and installed keys read. */
   readonly preferences: PreferenceSource;
   private readonly window: LocalWindow;
+  /** Turn-offs whose stop was given back, so a stop that arrives late pauses nothing. */
+  private readonly resumed = new Set<string>();
   private readonly look: ViewLook;
   private readonly notices: ViewNotices;
   /** An update a paired view started through the first mate, installed here (`ownUpdate`). */
@@ -205,10 +209,12 @@ export class BesideWindow {
    * here and goes once the welcome was read, in the order it was asked.
    */
   private held: Promise<void> | null = null;
+  private saves = 0;
   private release: () => void = () => {};
   /** That reading, or the end of the wait for it: what the window's first draw waits on. */
   private answering: Promise<void> | null = null;
   private welcomed = false;
+  private preferencePushes = 0;
   private closed = false;
   /** Start it here is stopping a command that does not answer: nothing else is sent until the app starts again. */
   private recovering = false;
@@ -294,8 +300,10 @@ export class BesideWindow {
     this.asked = new AskedInstall(options.updates);
     this.startedAt = beside.startedAt ?? null;
     this.joined = joinedRun(beside.status());
-    this.look = new ViewLook(beside.look, (value) =>
-      options.broadcast("inf:shell:preferences", value),
+    this.look = new ViewLook(
+      beside.look,
+      (value) => options.broadcast("inf:shell:preferences", value),
+      () => this.keepsCopyOnSelect(),
     );
     this.preferences = {
       get: () => this.look.get(),
@@ -312,6 +320,8 @@ export class BesideWindow {
     this.notices = new ViewNotices(options.notifications, (channel, args) =>
       this.window.dispatch(channel, args),
     );
+    // Until the first welcome applies the first mate's current look this window holds a look the first mate has not confirmed, so it copies nothing.
+    void pauseCopyOnSelect(true, "link").catch(() => {});
     this.window = new LocalWindow({
       door: beside.door,
       ...(options.keyReminders ? { keyReminders: options.keyReminders } : {}),
@@ -330,8 +340,13 @@ export class BesideWindow {
         this.moved = true;
         this.away();
       },
+      // A connection that closed, even one dialed again at once, leaves this window with a look the first mate can no longer correct: it copies nothing until a welcome applies the first mate's current look.
+      onDropped: () => void pauseCopyOnSelect(true, "link").catch(() => {}),
       onContact: (inReach) => {
-        if (!inReach) this.away();
+        if (!inReach) {
+          void pauseCopyOnSelect(true, "link").catch(() => {});
+          this.away();
+        }
       },
       ...(options.localWindow?.link ? { link: options.localWindow.link } : {}),
     });
@@ -384,6 +399,11 @@ export class BesideWindow {
   private letHeldGo(): void {
     this.held = null;
     this.release();
+  }
+
+  /** Whether the first mate beside this window keeps Copy on select itself. */
+  private keepsCopyOnSelect(): boolean {
+    return listsChange(this.window.homeChanges(), COPY_ON_SELECT);
   }
 
   /** One request to the first mate, once the first welcome was read. */
@@ -638,8 +658,47 @@ export class BesideWindow {
       // Changed at the first mate, which keeps it; the copy follows its answer at once,
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
-        const appearance = await this.ask("inf:settings:appearance:set", rawArgs);
-        return this.look.setAppearance(appearance) as InvokeResponse<C>;
+        // The first mate's capability is read once it has welcomed the window.
+        if (this.held) await this.held;
+        // A first mate from before Copy on select reads the look strictly: it is sent no such
+        // field, and this window keeps the choice itself (`ViewLook.handOver` gives it later).
+        const [asked] = rawArgs as [Record<string, unknown>];
+        const keeps = this.keepsCopyOnSelect();
+        const current = this.look.get().appearance.copyOnSelect === true;
+        // An older command cannot hold or settle copies, so this window's own save of Off holds a stop
+        // of its own to the end of the save, whether or not the page that asked is still there.
+        const owner =
+          !keeps && asked.copyOnSelect === false && current ? `save:${++this.saves}` : null;
+        if (owner) await pauseCopyOnSelect(true, owner).catch(() => {});
+        try {
+          const appearance = await this.ask("inf:settings:appearance:set", [
+            appearanceForHome(asked, keeps),
+          ]);
+          // The merged look is the whole outcome, so its omission means off, said outright for the window's look.
+          // A change that names no switch keeps the choice standing when the answer arrives, not the one
+          // read before the ask: an Off that settled meanwhile must stay off.
+          const standing = this.look.get().appearance.copyOnSelect === true;
+          const merged = withOwnChoice(appearance, asked, keeps, standing);
+          return this.look.setAppearance(
+            { ...merged, copyOnSelect: merged.copyOnSelect === true },
+            typeof asked.copyOnSelect === "boolean" && asked.copyOnSelect !== current,
+          ) as InvokeResponse<C>;
+        } finally {
+          if (owner) void pauseCopyOnSelect(false, owner);
+        }
+      }
+      // A first mate from before Copy on select refuses the name, and refuses the whole read for it:
+      // this window answers that one setting from its own choice and asks for the rest.
+      case "inf:settings:current": {
+        if (this.held) await this.held;
+        const [names] = rawArgs as [string[]];
+        if (!names.includes("copy-on-select") || this.keepsCopyOnSelect()) break;
+        const rest = names.filter((name) => name !== "copy-on-select");
+        const fromHome = rest.length > 0 ? ((await this.ask(channel, [rest])) as object) : {};
+        return {
+          ...fromHome,
+          "copy-on-select": { on: this.look.get().appearance.copyOnSelect === true },
+        } as InvokeResponse<C>;
       }
       case "inf:settings:layout:set": {
         const layout = await this.ask("inf:settings:layout:set", rawArgs);
@@ -698,7 +757,9 @@ export class BesideWindow {
    * going.
    */
   async leave(only?: OwnedRun | null): Promise<void> {
-    this.close();
+    // Settled before the command stops. The pause is held until the next mode's look is applied (`SwitchablePreferences.use`),
+    // so the cached On of this window never copies in between and the next mode keeps its own saved choice.
+    await this.close("leave");
     await this.options.beside.starter
       ?.stop({ forget: true, ...(only === undefined ? {} : { run: only }) })
       .catch((error: unknown) => {
@@ -707,13 +768,26 @@ export class BesideWindow {
     if (only !== null) this.options.beside.stopCommand?.(only);
   }
 
-  close(): void {
+  /** Resolves once nothing here can copy and the first mate has been told this is an exit, not a dropped connection. */
+  async close(owner: "quit" | "leave" = "quit"): Promise<void> {
     this.closed = true;
     // A window closed before its first welcome lets what waited go; its closed link refuses it.
     this.letHeldGo();
     this.stopReading();
     this.stopOwnerLater();
     this.notices.stop();
+    // An exit is confirmed only once nothing here can copy, since the first mate then answers Off without asking.
+    await pauseCopyOnSelect(true, owner).catch(() => {});
+    // Said before the link closes, so the first mate tells this exit from a dropped connection.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const waited = new Promise<void>((done) => {
+      timer = setTimeout(done, 500);
+    });
+    await Promise.race([
+      this.window.dispatch("inf:own-window:leaving", []).catch(() => {}),
+      waited,
+    ]);
+    clearTimeout(timer);
     this.window.close();
   }
 
@@ -723,6 +797,7 @@ export class BesideWindow {
       // Its look is this window's: followed, kept, and told to the window from the copy.
       case "inf:shell:preferences": {
         const theirs = shellPreferencesSchema.safeParse(payload);
+        this.preferencePushes += 1;
         if (theirs.success) this.look.follow(theirs.data);
         return;
       }
@@ -785,6 +860,19 @@ export class BesideWindow {
         };
         if (ask.set !== undefined) login.set(ask.set);
         answer = { kind: "start-at-login", enabled: login.get() };
+      } else if (ask.kind === "copy-on-select") {
+        // The first mate saves the switch only once this program's windows have settled their copies.
+        const owner = `command:${ask.transaction}`;
+        if (ask.step === "stop") {
+          // A stop that arrives after its own resume was cancelled and pauses nothing.
+          if (!this.resumed.has(ask.transaction)) await pauseCopyOnSelect(true, owner);
+        } else {
+          this.resumed.add(ask.transaction);
+          if (this.resumed.size > 64)
+            this.resumed.delete(this.resumed.values().next().value as string);
+          await pauseCopyOnSelect(false, owner);
+        }
+        answer = { kind: "copy-on-select" };
       } else if (ask.kind === "update")
         answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from) };
       else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
@@ -1100,19 +1188,41 @@ export class BesideWindow {
     const ask = <C extends CoreInvokeChannel>(channel: C) => this.window.dispatch(channel, []);
     const first = !this.welcomed;
     this.welcomed = true;
+    // The stops held before this connection: a first mate that lost contact never gave them back.
+    const stale = [...new Set([...copyOnSelectOwners("command:"), ...copyOnSelectOwners("leave")])];
     try {
       await ask("inf:own-window:here");
       if (this.inFront) this.sayFront(true);
       if (this.someoneHere !== null) this.sayHere(this.someoneHere);
-      const [look, keys, presence, dictation] = await Promise.all([
+      let seen = this.preferencePushes;
+      const [firstLook, keys, presence, dictation] = await Promise.all([
         ask("inf:shell:preferences"),
         ask("inf:settings:keys:get"),
         ask("inf:presence:get"),
         ask("inf:settings:dictation:get"),
       ]);
+      let look = firstLook;
+      // A push that came while the reads were out is newer than the reply: read again, so an older On never revives copying.
+      while (seen !== this.preferencePushes) {
+        seen = this.preferencePushes;
+        look = await ask("inf:shell:preferences");
+      }
       const theirs: ShellPreferences = shellPreferencesSchema.parse(look);
       // Keys the first mate could not read are never installed over the copy here.
       this.look.follow(theirs, keys.unreadable ? undefined : keys.saved);
+      // A choice made while this first mate could not keep it goes to it now.
+      // Given back only now that the first mate's current look is applied, so none brings back a stale On,
+      // and never a stop this connection's first mate issued since.
+      releaseCopyOnSelect([...stale, "link"]);
+      const waiting = this.look.handOver();
+      if (waiting !== null) {
+        // The first mate changes only this field of its own look; the window settles the choice
+        // only when the answer holds exactly what was handed.
+        const answered = await this.window.dispatch("inf:settings:copy-on-select:set", [
+          { on: waiting },
+        ]);
+        this.look.acknowledge(waiting, answered);
+      }
       this.options.beside.presence.setShowInDock(presence.showInDock);
       this.dictation = dictation.enabled;
     } catch (error) {

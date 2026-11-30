@@ -69,6 +69,18 @@ const colorThemeFileSchema = z.strictObject({
 });
 /** The person's own color themes, beside the look for the same reason (docs/themes.md, "Your own themes"). */
 const OWN_THEMES_FILE = "own-color-themes.json";
+/**
+ * Whether this computer's window copies selected words as the person lets go,
+ * beside the look rather than in it for the same reason: an older version
+ * reads `appearance.json` strictly. A file that cannot be read is off.
+ */
+const COPY_ON_SELECT_FILE = "copy-on-select.json";
+const copyOnSelectFileSchema = z.strictObject({
+  version: z.literal(1),
+  on: z.boolean(),
+  /** A choice made beside a first mate that could not keep it, not yet given to it. */
+  unsent: z.literal(true).optional(),
+});
 const ownThemesFileSchema = z.strictObject({
   version: z.literal(1),
   themes: ownColorThemesSchema,
@@ -419,6 +431,33 @@ export class JoinedHome {
     if (ownColorThemes === undefined) return;
     if (ownColorThemes.length === 0) rmSync(join(this.dir, OWN_THEMES_FILE), { force: true });
     else this.write(OWN_THEMES_FILE, { version: 1, themes: ownColorThemes });
+  }
+
+  private copyOnSelectRecord(): z.infer<typeof copyOnSelectFileSchema> | null {
+    const path = join(this.dir, COPY_ON_SELECT_FILE);
+    if (!existsSync(path)) return null;
+    try {
+      return copyOnSelectFileSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+    } catch {
+      return null;
+    }
+  }
+
+  /** This computer's own Copy on select choice; off until chosen here. */
+  copyOnSelect(): boolean {
+    return this.copyOnSelectRecord()?.on === true;
+  }
+
+  /** Whether the choice waits to be given to a first mate that can keep it, across a restart. */
+  copyOnSelectUnsent(): boolean {
+    return this.copyOnSelectRecord()?.unsent === true;
+  }
+
+  /** Kept while on, or while an off still waits to be given to a first mate. */
+  setCopyOnSelect(on: boolean, unsent = false): void {
+    if (on || unsent) {
+      this.write(COPY_ON_SELECT_FILE, { version: 1, on, ...(unsent ? { unsent: true } : {}) });
+    } else rmSync(join(this.dir, COPY_ON_SELECT_FILE), { force: true });
   }
 
   /** The saved own color themes; a file that cannot be read is none. */

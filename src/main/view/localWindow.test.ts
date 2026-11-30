@@ -40,3 +40,32 @@ describe("the window on its first mate's own computer while the first mate start
     }
   });
 });
+
+// Intent: a connection that closes and is dialed again at once is still a drop the window's owner is told of.
+describe("a window's connection that closes", () => {
+  it("tells its owner at the moment it closes, whether or not the link reads out of reach", () => {
+    let dropped = () => {};
+    const window = new LocalWindow({
+      door: "/no/door",
+      broadcast: () => {},
+      onDropped,
+      link: (options) => {
+        dropped = options.onDropped ?? (() => {});
+        return {
+          start: () => {},
+          invoke: async () => ({}),
+          state: () => ({ contact: "in-reach" }),
+          connection: () => null,
+          close: () => {},
+        } as never;
+      },
+    });
+    function onDropped() {
+      calls += 1;
+    }
+    let calls = 0;
+    dropped();
+    expect(calls).toBe(1);
+    window.close();
+  });
+});

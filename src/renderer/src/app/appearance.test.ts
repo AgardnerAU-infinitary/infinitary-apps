@@ -121,4 +121,111 @@ describe("appearance saves", () => {
     useShellStore.getState().applyAppearance({ ...SAVED, theme: "light" });
     expect(useShellStore.getState()).toMatchObject({ theme: "light", showCrewModelNames: true });
   });
+
+  // Intent (INA-32 "off behaves as before"): Settings shows Off only once the windows have stopped copying.
+  describe("turning Copy on select off", () => {
+    function pausing(pause: (paused: boolean) => Promise<unknown>) {
+      const sent = arrange(async () => ({}));
+      const pauses: boolean[] = [];
+      (
+        globalThis as unknown as { window: { infinitary: Record<string, unknown> } }
+      ).window.infinitary.app = {
+        pauseCopyOnSelect: (paused: boolean) => {
+          pauses.push(paused);
+          return pause(paused);
+        },
+      };
+      useShellStore.setState({ copyOnSelect: true });
+      return { ...sent, pauses };
+    }
+
+    it("keeps the switch on, and writes nothing, until the pause has answered", async () => {
+      let answer!: () => void;
+      const { sent, pauses } = pausing((paused) =>
+        paused
+          ? new Promise((done) => {
+              answer = () => done({ ok: true });
+            })
+          : Promise.resolve({ ok: true }),
+      );
+      useShellStore.getState().setCopyOnSelect(false);
+      await vi.waitFor(() => expect(answer).toBeDefined());
+      expect(useShellStore.getState().copyOnSelect, "still on while a copy may be on its way").toBe(
+        true,
+      );
+      expect(sent).toEqual([]);
+      answer();
+      await vi.waitFor(() => expect(useShellStore.getState().copyOnSelect).toBe(false));
+      await vi.waitFor(() => expect(sent.length).toBe(1));
+      // The pause is given back at its own save's boundary, after the Off is saved.
+      await vi.waitFor(() => expect(pauses).toEqual([true, false]));
+    });
+
+    it("starts a second turn-off's pause only after the first one's save has ended, so the first save's resume ends no other pause", async () => {
+      const answers: Array<(appearance: unknown) => void> = [];
+      arrange(() => new Promise((resolve) => answers.push(resolve)));
+      const pauses: boolean[] = [];
+      (
+        globalThis as unknown as { window: { infinitary: Record<string, unknown> } }
+      ).window.infinitary.app = {
+        pauseCopyOnSelect: (paused: boolean) => {
+          pauses.push(paused);
+          return Promise.resolve({ ok: true });
+        },
+      };
+      useShellStore.setState({ copyOnSelect: true });
+      useShellStore.getState().setCopyOnSelect(false);
+      await vi.waitFor(() => expect(answers.length).toBe(1));
+      useShellStore.getState().setCopyOnSelect(false);
+      await new Promise((done) => setTimeout(done, 20));
+      expect(pauses, "the second pause waits for the first save").toEqual([true]);
+      answers[0]?.({ ...SAVED, copyOnSelect: false });
+      await vi.waitFor(() => expect(pauses).toEqual([true, false, true]));
+      await vi.waitFor(() => expect(answers.length).toBe(2));
+      answers[1]?.({ ...SAVED, copyOnSelect: false });
+      await vi.waitFor(() => expect(pauses).toEqual([true, false, true, false]));
+    });
+
+    it("saves an On pressed behind two queued turn-offs after both, so the later choice stays", async () => {
+      const saved: unknown[] = [];
+      const answers: Array<(appearance: unknown) => void> = [];
+      arrange((change) => {
+        saved.push((change as { copyOnSelect?: boolean }).copyOnSelect);
+        return new Promise((resolve) => answers.push(resolve));
+      });
+      (
+        globalThis as unknown as { window: { infinitary: Record<string, unknown> } }
+      ).window.infinitary.app = { pauseCopyOnSelect: () => Promise.resolve({ ok: true }) };
+      useShellStore.setState({ copyOnSelect: true });
+      useShellStore.getState().setCopyOnSelect(false);
+      useShellStore.getState().setCopyOnSelect(false);
+      useShellStore.getState().setCopyOnSelect(true);
+      await vi.waitFor(() => expect(answers.length).toBe(1));
+      answers[0]?.({ ...SAVED, copyOnSelect: false });
+      await vi.waitFor(() => expect(answers.length).toBe(2));
+      answers[1]?.({ ...SAVED, copyOnSelect: false });
+      await vi.waitFor(() => expect(answers.length).toBe(3));
+      answers[2]?.({ ...SAVED, copyOnSelect: true });
+      await vi.waitFor(() => expect(useShellStore.getState().copyOnSelect).toBe(true));
+      expect(saved).toEqual([false, false, true]);
+    });
+
+    it("keeps the switch on, says why and gives the windows their copying back when the pause failed", async () => {
+      const { sent, pauses } = pausing((paused) =>
+        paused
+          ? Promise.reject(new Error("A window did not answer."))
+          : Promise.resolve({ ok: true }),
+      );
+      useShellStore.getState().setCopyOnSelect(false);
+      await vi.waitFor(() =>
+        expect(useShellStore.getState().appearanceError).toEqual({
+          choice: "copyOnSelect",
+          message: "A window did not answer.",
+        }),
+      );
+      expect(useShellStore.getState().copyOnSelect).toBe(true);
+      expect(sent).toEqual([]);
+      expect(pauses).toEqual([true, false]);
+    });
+  });
 });

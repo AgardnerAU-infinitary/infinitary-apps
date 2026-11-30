@@ -9,6 +9,7 @@ import {
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   type DefaultCardSize,
+  switchNeutral,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -52,6 +53,8 @@ export type AppearanceSlice = {
   showCrewModelNames: boolean;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
   crewGrouping: CrewGrouping;
+  copyOnSelect: boolean;
+  setCopyOnSelect: (on: boolean) => void;
   /**
    * Whether the ambient music plays, and how loud, 0-100 (docs/ambient-music.md):
    * one on/off for the sound button, its key and Settings' switch.
@@ -116,6 +119,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: appearance.showCrewModelNames ?? true,
     crewGrouping: appearance.crewGrouping ?? "computer",
+    copyOnSelect: appearance.copyOnSelect ?? false,
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
@@ -139,6 +143,9 @@ const NO_FONTS: FontChoices = {};
 const NO_OWN_STYLES: SavedOwnStyle[] = [];
 /** No own color theme saved. */
 const NO_OWN_THEMES: SavedOwnTheme[] = [];
+
+/** The turn-offs of this window, one after another. */
+let turningOff: Promise<void> = Promise.resolve();
 
 export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
   /** The choice whose write is running, so a refusal is told beside its own control. */
@@ -177,8 +184,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
    * keeps the look as sent, src/main/view/viewLook.ts), never over a choice
    * still shown but not saved: the wash after a refused theme keeps the saved theme.
    */
-  function saveAppearance(choice: AppearanceChoice, change: Partial<Appearance>): void {
-    void appearanceSave.save(() => {
+  function saveAppearance(choice: AppearanceChoice, change: Partial<Appearance>): Promise<boolean> {
+    return appearanceSave.save(() => {
       appearanceChoice = choice;
       const s = get();
       const saved = appearanceSave.state.value ?? {
@@ -201,7 +208,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ...(s.language ? { language: s.language } : {}),
         ...(Object.keys(s.fonts).length > 0 ? { fonts: s.fonts } : {}),
       };
-      return window.infinitary.settings.setAppearance({ ...saved, ...change });
+      // The switch is sent only by the change that names it; any other save leaves it out, so it keeps what the core holds.
+      return window.infinitary.settings.setAppearance({ ...switchNeutral(saved), ...change });
     });
   }
 
@@ -218,6 +226,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: DEFAULT_APPEARANCE.showCrewModelNames ?? true,
     crewGrouping: "computer",
+    copyOnSelect: false,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
@@ -277,6 +286,39 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setShowCrewModelNames: (showCrewModelNames) => {
       set({ showCrewModelNames });
       saveAppearance("showCrewModelNames", { showCrewModelNames });
+    },
+    setCopyOnSelect: (copyOnSelect) => {
+      if (copyOnSelect) {
+        // Behind any turn-off still saving, so the later choice is the one that stays.
+        turningOff = turningOff.then(async () => {
+          set({ copyOnSelect });
+          await saveAppearance("copyOnSelect", { copyOnSelect });
+        });
+        return;
+      }
+      // One choice at a time from its pause to its save's end, so no other save's resume can end this one's pause.
+      // Off is shown, and saved, only once every window has stopped copying and a copy already on its way has settled;
+      // a pause that failed leaves the switch on, says so and gives the windows back their copying.
+      turningOff = turningOff.then(async () => {
+        try {
+          await window.infinitary.app.pauseCopyOnSelect(true);
+        } catch (error) {
+          void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
+          set({
+            appearanceError: {
+              choice: "copyOnSelect",
+              message: error instanceof Error ? error.message : String(error),
+            },
+          });
+          return;
+        }
+        set({ copyOnSelect });
+        try {
+          await saveAppearance("copyOnSelect", { copyOnSelect });
+        } finally {
+          void window.infinitary.app.pauseCopyOnSelect(false).catch(() => {});
+        }
+      });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

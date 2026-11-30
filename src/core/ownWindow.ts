@@ -26,6 +26,8 @@ type Waiting = {
 export class OwnWindow {
   private window: BrowserViewer | null = null;
   private readonly waiting = new Map<string, Waiting>();
+  private exiting: BrowserViewer | null = null;
+  private lost = false;
 
   constructor(private readonly send: (asked: OwnWindowAsked) => void) {}
 
@@ -33,9 +35,12 @@ export class OwnWindow {
   here(window: BrowserViewer): void {
     if (this.window === window) return;
     this.window = window;
+    this.lost = false;
     window.onGone(() => {
       if (this.window !== window) return;
       this.window = null;
+      // A drop the window did not announce says nothing about whether it still runs.
+      this.lost = this.exiting !== window;
       for (const [id, ask] of this.waiting) {
         this.waiting.delete(id);
         ask.reject(new Error(OWN_WINDOW_WORDS.windowLeft));
@@ -43,19 +48,42 @@ export class OwnWindow {
     });
   }
 
+  /** The window says it is quitting, so the drop that follows is an exit. */
+  leaving(window: BrowserViewer): void {
+    if (this.window === window) this.exiting = window;
+  }
+
+  /** The window's connection dropped without saying it was quitting, and it has not come back. */
+  lostContact(): boolean {
+    return this.lost && this.window === null;
+  }
+
   open(): boolean {
     return this.window !== null;
   }
 
-  /** Asks the window one thing; rejects in plain words when none is open, it leaves, or it could not. */
-  async ask<K extends Kind>(ask: Extract<OwnWindowAsk, { kind: K }>): Promise<AnswerOf<K>> {
+  /**
+   * Asks the window one thing; rejects in plain words when none is open, it leaves, or it could not.
+   * With `within`, an ask the window has not answered by then is forgotten here and rejects with that
+   * error, so a late answer finds nothing waiting.
+   */
+  async ask<K extends Kind>(
+    ask: Extract<OwnWindowAsk, { kind: K }>,
+    within?: { ms: number; error: Error },
+  ): Promise<AnswerOf<K>> {
     if (!this.window) throw new Error(OWN_WINDOW_WORDS.noWindow);
     const id = randomUUID();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
       this.waiting.set(id, { kind: ask.kind, resolve, reject });
+      if (within)
+        timer = setTimeout(() => {
+          this.waiting.delete(id);
+          reject(within.error);
+        }, within.ms);
     });
     this.send({ id, ask });
-    const answer = await answered;
+    const answer = await answered.finally(() => clearTimeout(timer));
     if (answer.kind === "failed") throw new Error(answer.message);
     return answer as AnswerOf<K>;
   }

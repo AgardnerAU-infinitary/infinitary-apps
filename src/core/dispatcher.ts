@@ -44,8 +44,8 @@ import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
-import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
-import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { type CoreHandlers, createCatalogDispatch, refusedFor } from "./dispatcher/catalogDispatch";
+import { crewGroupingHandlers, QUEUED_LOOK_CHANNELS } from "./dispatcher/crewGroupingHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
@@ -158,6 +158,7 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // This computer's window, named by its own connection: it says it is
   // open, and holds the crew's saved work while it installs an update.
   "inf:own-window:here",
+  "inf:own-window:leaving",
   "inf:update:hold",
   // A window in a program of its own, named by its connection, says whether it is in front
   // and whether someone is at its computer.
@@ -824,18 +825,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         ? services.runbooks.personalFolder()
         : services.runbooks.view(request.id, host.temporaryDir?.() ?? tmpdir()),
     // Both name the window that asks, which only its own connection does (`answerViewer`).
-    "inf:own-window:here": () => {
-      throw new Error(OWN_WINDOW_ONLY);
-    },
-    "inf:update:hold": () => {
-      throw new Error(OWN_WINDOW_ONLY);
-    },
-    "inf:window:front": () => {
-      throw new Error(WINDOW_ONLY);
-    },
-    "inf:window:someone-here": () => {
-      throw new Error(WINDOW_ONLY);
-    },
+    "inf:own-window:here": refusedFor(OWN_WINDOW_ONLY),
+    "inf:own-window:leaving": refusedFor(OWN_WINDOW_ONLY),
+    "inf:update:hold": refusedFor(OWN_WINDOW_ONLY),
+    "inf:window:front": refusedFor(WINDOW_ONLY),
+    "inf:window:someone-here": refusedFor(WINDOW_ONLY),
 
     "inf:update:check": () => services.updateChecker.checkNow(),
     "inf:update:channel": (channel) => {
@@ -1029,7 +1023,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     ...appearanceHandlers(services),
-    ...crewGroupingHandlers(services, (look) => outer("inf:settings:appearance:set", [look])),
+    ...crewGroupingHandlers(services, () => ({ queued: outer, now: dispatch })),
 
     // What a panel reads of each named setting (`settings.current`): the
     // line's own current answer, cut to its panel value (src/shared/panelSettings.ts).
@@ -1671,6 +1665,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       browserViews.unwatch(viewer, taskId);
       return { ok: true };
     }
+    if (channel === "inf:own-window:leaving") {
+      parseInvokeRequest("inf:own-window:leaving", rawArgs);
+      ownWindow?.leaving(viewer);
+      return { ok: true };
+    }
     if (channel === "inf:own-window:here") {
       parseInvokeRequest("inf:own-window:here", rawArgs);
       if (ownWindow) {
@@ -1745,15 +1744,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     rawArgs: unknown,
     actor?: ActionActor,
   ): Promise<InvokeResponse<C>> {
-    // A read an act runs (Check for updates) writes nothing, so it waits
-    // behind no Settings write.
+    // A read an act runs (Check for updates) waits behind no Settings write.
     if (
-      invokeContract[channel].effect !== "change" ||
-      !ACTION_NAMES.some(
-        (name) =>
-          ACTIONS[name].change === channel ||
-          (ACTIONS[name].alwaysTrail && ACTIONS[name].channels?.includes(channel)),
-      )
+      !QUEUED_LOOK_CHANNELS.has(channel) &&
+      (invokeContract[channel].effect !== "change" ||
+        !ACTION_NAMES.some(
+          (name) =>
+            ACTIONS[name].change === channel ||
+            (ACTIONS[name].alwaysTrail && ACTIONS[name].channels?.includes(channel)),
+        ))
     )
       return dispatch(channel, rawArgs, actor);
     if (channel === "inf:repos:setup") {

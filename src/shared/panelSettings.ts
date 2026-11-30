@@ -3,6 +3,7 @@ import type { PanelSettingName } from "./panelSettingNames";
 import {
   ambientMusicValue,
   ambientPausedValue,
+  copyOnSelectValue,
   costLimitValue,
   crewModelNamesValue,
   enabledValue,
@@ -49,6 +50,7 @@ const readable = {
   "window-wash": { value: washValue },
   "window-size": { value: sizeValue },
   "crew-model-names": { value: crewModelNamesValue },
+  "copy-on-select": { value: copyOnSelectValue },
   // A momentary hush stays inside the window; a pause is saved, so it reads.
   "ambient-music": { value: (c) => ({ ...ambientMusicValue(c), ...ambientPausedValue(c) }) },
   notifications: { value: enabledValue },

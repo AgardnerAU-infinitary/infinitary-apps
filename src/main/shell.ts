@@ -36,6 +36,7 @@ import type { WindowKeyReminders } from "@shared/windowAnswer";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance, type AttendanceOptions } from "./attendance";
 import { type BesideOptions, BesideWindow } from "./besideWindow";
+import { copyOnSelectOwners, releaseCopyOnSelect } from "./copyOnSelect";
 import type { PictureSource } from "./frames/frameProtocol";
 import { InstalledKeymap, type SizeCommandHandlers } from "./keyboard";
 import { PresenceWatch } from "./presenceWatch";
@@ -202,11 +203,14 @@ class SwitchablePreferences implements PreferenceSource {
   private detach: (() => void) | null = null;
   private readonly listeners = new Set<(value: ShellPreferences) => void>();
 
-  use(source: PreferenceSource): void {
+  /** `awaitsWelcome`: a window beside a first mate gives the departed pauses back itself, when its welcome applies the first mate's look; until then they stand. */
+  use(source: PreferenceSource, awaitsWelcome = false): void {
     this.detach?.();
     this.source = source;
     this.detach = source.subscribe((value) => this.tell(value));
     this.tell(source.get());
+    // The departed window's pause and the stops its command left end with its look: this source's choice stands from here.
+    if (!awaitsWelcome) releaseCopyOnSelect([...copyOnSelectOwners("command:"), "leave", "link"]);
   }
 
   get(): ShellPreferences {
@@ -788,7 +792,7 @@ export class Shell {
     this.mode = null;
     this.attendance?.stop();
     if (mode?.kind === "view") mode.view.dispose();
-    if (mode?.kind === "beside") mode.beside.close();
+    if (mode?.kind === "beside") await mode.beside.close();
     if (mode?.kind === "home") {
       mode.detach();
       mode.window?.close();
@@ -937,7 +941,7 @@ export class Shell {
     this.mode = { kind: "beside", beside };
     if (this.inFront) beside.front(true);
     if (this.attendance) beside.here(this.attendance.here());
-    this.preferences.use(beside.preferences);
+    this.preferences.use(beside.preferences, true);
     await beside.start();
   }
 

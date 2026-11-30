@@ -1140,6 +1140,7 @@
 "devicesUpdateResuming" = "%1$@이 업데이트로 멈춘 작업을 다시 시작하고 있어요.";
 "devicesUpdateSaving" = "%1$@에서 작업을 저장하고 있어요.";
 "devicesUpdateWaitingFor" = "%1$@이 실행 중인 일을 마치기를 기다리고 있어요.";
+"devicesWindowSilent" = "이 컴퓨터의 Infinitary 창이 복사가 멈췄다고 알려 주지 않아 선택하면 바로 복사는 켜진 채로 유지됩니다. 다시 시도하세요.";
 "devicesWorkCopyGone" = "%1$@에 작업을 시작하던 Infinitary 사본이 더 이상 없어서, 이제 그곳에 설치된 Infinitary에서 작업을 시작해요.";
 "devicesWorkSavedByNewer" = "이 작업은 더 새로운 Infinitary가 저장했기 때문에 이 버전은 그대로 둬요. 계속하려면 여기에 그 새로운 Infinitary를 설치하세요.";
 "dialogAdd" = "추가";
@@ -3028,6 +3029,10 @@
 "settingsAppearanceCardSizeDescription" = "카드가 열릴 때의 크기를 골라요. 카드마다 크기를 따로 바꿀 수도 있어요.";
 "settingsAppearanceCardUsual" = "보통";
 "settingsAppearanceCardWide" = "넓게";
+"settingsAppearanceCopyOnSelect" = "선택하면 바로 복사";
+"settingsAppearanceCopyOnSelectDescription" = "포인터로 선택한 단어가 바로 클립보드에 들어가서, 키보드로 복사하지 않아도 돼요.";
+"settingsAppearanceCopyOnSelectOff" = "선택하면 바로 복사를 껐어요";
+"settingsAppearanceCopyOnSelectOn" = "선택하면 바로 복사를 켰어요";
 "settingsAppearanceCrewGroupedByComputer" = "선원 애니메이션을 컴퓨터별로 묶었어요";
 "settingsAppearanceCrewGroupedByProject" = "선원 애니메이션을 프로젝트별로 묶었어요";
 "settingsAppearanceCrewGrouping" = "선원 애니메이션을 프로젝트별로 묶기";

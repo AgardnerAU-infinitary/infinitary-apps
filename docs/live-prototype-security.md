@@ -381,6 +381,21 @@ Desktop annotation targets name only parts the current card declared for revisio
 The host admits a pick only from the frame holding focus and draws the comment popover outside the authored document.
 Only the host's reply send delivers queued comments; the frame receives target identities and highlight state, never those comments.
 
+## Copy on select
+
+With Copy on select on, the window reads, after the person's own release, the words selected in its own top document.
+A card's or panel's sandboxed frame is never read, never given the script and never run a copy handler: a frame can select and rewrite its own words, and the window cannot tell its selection from the person's, so a frame gets regular Copy.
+The script goes into an isolated world of the window's own document through Chromium's debugging channel, attached only while the switch is on, and switching off removes it; a frame that attaches anyway is only let run and let go.
+Settings and the first mate show Off only after every window of the computer has stopped accepting releases and taken the script out of the document a copy was on its way to, including the window opened beside a command, which the command's first mate asks.
+That world is not the page's, so no page script can forge what it reports, and it counts only trusted events.
+The script keeps where the person's own pointer went down and came up, as carets that move with the page, and the selection that stood at the moment of the release with the words it held.
+Only the document that reports that release is asked, only if it holds focus itself, by one waiter that a newer release or a superseding input ends, and its answer consumes the arming.
+Only whether the pointer selected words leaves the document, never the words.
+The selection must be what that pointer would select: a span from the press caret to the release caret, one word or the block for a double or triple click; in a field, the offsets the press and release fall on in the field's own text, unchanged since the press; a password field is never laid out for this, so its value never enters the document.
+Just before the copy the same document is asked again whether it still holds that press, release and selection, and that document must hold focus itself; nothing is awaited between that check and the copy.
+The command carries the gesture's deadline into the document, which also ends the gesture itself on a key, another button, a new press or the window's blur, so a copy that arrives late (150 ms after it was sent) or after any of these copies nothing.
+The script listens on the window before other listeners and holds a lease the window renews: after an unexpected detach it does nothing once the lease runs out and takes itself out a lease later, and a fresh reader replaces it as soon as the debugger is free, or at the next press if that has not happened yet.
+
 ## Not-typing key offers
 
 The bridge's one-way `key` message offers a key, never an action or command id.

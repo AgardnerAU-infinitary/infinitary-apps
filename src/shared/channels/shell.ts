@@ -266,6 +266,21 @@ export const shellChannels = {
     request: z.tuple([offeredKeySchema, z.uuid().optional()]),
     response: okSchema,
   },
+  // Copy on select turned off from Settings: every window stops copying and answers once a copy already on its way has settled.
+  // `false` takes the pause back when the save was refused (src/main/copyOnSelect.ts).
+  "inf:copy-on-select:pause": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
+  },
+  // How long this computer lets a double-click's second click follow the first, for a task key the window draws.
+  "inf:copy-on-select:input": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.object({ doubleClickMs: z.number().int() }),
+  },
   // While recording, keys go only to Keyboard settings, never to a command.
   "inf:keyboard:record": {
     effect: "change",
