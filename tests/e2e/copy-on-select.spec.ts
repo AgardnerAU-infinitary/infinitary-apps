@@ -269,6 +269,10 @@ test("Copy on select copies a draft's words as the copy key does, leaves a card'
         el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
       ),
     ).toBe("alpha");
+    // The copy key on that same highlight puts the same words on the clipboard, so the switch copied what the key would.
+    await keepClipboard(app);
+    await page.keyboard.press("ControlOrMeta+C");
+    await expect.poll(async () => (await clipboardText(app)).trim()).toBe("alpha");
     // Pasting over the still-selected word puts the same word back.
     await page.keyboard.press("ControlOrMeta+V");
     await expect(input).toHaveValue("alpha bravo charlie");
