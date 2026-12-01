@@ -620,6 +620,17 @@ test("the Cards view opens with Waiting on you in view, and Everything returns t
     await expect.poll(atFoot).toBe(true);
   });
 
+  await test.step("Cards pressed after opening the conversation from command search opens at Waiting on you", async () => {
+    await page.keyboard.press("Escape");
+    await expect(conversation(page)).toHaveCount(0);
+    await runFromSearch(launched.app, page, "firstmate.reply");
+    await expect(conversation(page)).toBeVisible();
+    await expect.poll(atFoot).toBe(true);
+    await conversationView(page, m.shellConversationCards()).click();
+    await expect(conversation(page)).toHaveAttribute("data-conversation", "cards");
+    await expect(waitingHeading).toBeInViewport();
+  });
+
   await test.step("a tile opened from Cards returns to the place the reader left", async () => {
     await conversationView(page, m.shellConversationCards()).click();
     await expect(waitingHeading).toBeInViewport();
