@@ -1,5 +1,6 @@
+import { mergeWait } from "@shared/batches";
 import { expect, it, vi } from "vitest";
-import { passed, REPO, setup } from "../../../tests/helpers/batchesHarness";
+import { failed, passed, REPO, setup } from "../../../tests/helpers/batchesHarness";
 import { ForgeError } from "../forge";
 
 const deliveredHead = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678";
@@ -448,5 +449,154 @@ it.each(
     await home.pass();
     expect(home.host.merges).toHaveLength(1);
     expect(home.heard.settled).toEqual([[approvedChange.taskId]]);
+  },
+);
+
+// Intent: the approved receipt boundary forbids repairing work whose delivery is already saved,
+// including actions queued before delivery and records saved with older repair affordances.
+it.each(
+  ([false, true] as const).flatMap((olderAffordance) =>
+    (["held-retry", "held-send-back", "held-passed", "running-retry"] as const).map((entry) => ({
+      entry,
+      olderAffordance,
+    })),
+  ),
+)(
+  "rejects $entry after delivery preparation fails (older affordance: $olderAffordance)",
+  async ({ entry, olderAffordance }) => {
+    const home = setup({ rebase: true, merge: false, squash: false });
+    await home.approve({ ...approvedChange, number: supersededNumber });
+    await home.pass();
+    const approved = home.open();
+    home.host.pulls.set(supersededNumber, {
+      ...approvedChange,
+      number: supersededNumber,
+      state: "open",
+      merged: false,
+      readiness: "clean",
+    });
+    home.host.ready("clean");
+    if (entry === "running-retry") {
+      home.host.noVersion = true;
+      home.host.unconfirmNext = { task: "31/merge-1" };
+      home.host.report([passed("build")]);
+      await home.pass();
+      await home.pass();
+      expect(home.open()).toMatchObject({ unconfirmed: { pending: expect.any(Number) } });
+    } else {
+      home.host.report([failed("build")]);
+      await home.pass();
+      expect(home.open().hold?.reason).toBe("checks");
+    }
+    const previous = structuredClone(home.open());
+    const sends = home.host.merges.length;
+    const pushes = home.heard.pushes.length;
+    const settlements = structuredClone(home.heard.settled);
+    const number = approved.number;
+    if (number === undefined) throw new Error("The batch request was not opened");
+    const endpoint = home.host.land(number, "rebase");
+    const branch = home.forge.defaultBranch.bind(home.forge);
+    let fail = true;
+    let failedPreparation = false;
+    vi.spyOn(home.forge, "defaultBranch").mockImplementation(async () => {
+      if (fail && home.record().open?.unconfirmed?.result) {
+        failedPreparation = true;
+        throw new ForgeError("transient", "Receipt preparation could not read the default branch");
+      }
+      return branch();
+    });
+    const close = vi.spyOn(home.forge, "close");
+    const remove = vi.spyOn(home.forge, "deleteBranch");
+    await home.pass();
+    const saved = structuredClone(home.open());
+    expect(failedPreparation).toBe(true);
+    const sent = saved.unconfirmed;
+    if (!sent?.result) throw new Error("The matching delivery was not saved before preparation");
+    expect(sent.result).toMatchObject({
+      head: approved.head,
+      sha: endpoint,
+      members: approved.members,
+    });
+    expect(home.record().receipts).toEqual([]);
+    if (olderAffordance)
+      home.repos.recordBatch(REPO, {
+        ...home.record(),
+        open: {
+          ...saved,
+          hold: previous.hold,
+          unconfirmed: { ...sent, pending: previous.unconfirmed?.pending },
+        },
+      });
+    const read = home.forge.pull?.bind(home.forge);
+    if (!read) throw new Error("Missing request reader");
+    let stale = true;
+    vi.spyOn(home.forge, "pull").mockImplementation(async (number) => {
+      const pull = await read(number);
+      return stale && number === approved.number
+        ? { ...pull, state: "open", merged: false, mergedSha: undefined, readiness: "clean" }
+        : pull;
+    });
+    fail = false;
+    await home.restart();
+    const refused =
+      entry === "held-passed"
+        ? await home.batches.declarePassed(REPO, approved.head)
+        : await home.batches.answer(
+            REPO,
+            entry === "held-send-back"
+              ? {
+                  action: "send-back",
+                  head: approved.head,
+                  changes: [{ taskId: approvedChange.taskId, reason: "The old build failed" }],
+                }
+              : { action: "try-again", head: approved.head },
+          );
+    await home.pass();
+    expect(close).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(home.heard.pushes).toHaveLength(pushes);
+    expect(home.open()).toMatchObject({
+      number: approved.number,
+      branch: approved.branch,
+      head: approved.head,
+    });
+    expect(home.open().unconfirmed?.result).toEqual(sent.result);
+    expect(home.open().passed).toBeUndefined();
+    expect(refused).toBeTypeOf("string");
+    expect(saved.hold).toBeUndefined();
+    expect(saved.unconfirmed?.pending).toBeUndefined();
+    expect(mergeWait(saved)).toBeUndefined();
+    expect(mergeWait(home.open())).toBeUndefined();
+    expect(home.record().receipts).toEqual([]);
+    expect(home.heard.settled).toEqual(settlements);
+    expect(home.host.pulls.get(supersededNumber)?.state).toBe("open");
+    expect(home.host.branches.has(approved.branch)).toBe(true);
+    expect(home.host.merges).toHaveLength(sends);
+    stale = false;
+    if (olderAffordance) {
+      fail = true;
+      failedPreparation = false;
+      await home.pass();
+      expect(failedPreparation).toBe(true);
+      expect(home.open().hold).toBeUndefined();
+      expect(home.open().passed).toBeUndefined();
+      expect(home.open().unconfirmed?.pending).toBeUndefined();
+      expect(close).not.toHaveBeenCalled();
+      expect(remove).not.toHaveBeenCalled();
+      expect(home.record().receipts).toEqual([]);
+      expect(home.heard.settled).toEqual(settlements);
+      fail = false;
+    }
+    await home.pass();
+    expect(home.record().receipts).toEqual([
+      expect.objectContaining({ taskId: approvedChange.taskId, sha: endpoint }),
+    ]);
+    expect(home.heard.creditMerged).toEqual([endpoint]);
+    expect(home.heard.settled).toEqual([...settlements, [approvedChange.taskId]]);
+    expect(home.host.pulls.get(supersededNumber)?.state).toBe("closed");
+    expect(home.host.branches.has(approved.branch)).toBe(false);
+    await home.pass();
+    expect(home.host.merges).toHaveLength(sends);
+    expect(home.heard.settled).toEqual([...settlements, [approvedChange.taskId]]);
   },
 );

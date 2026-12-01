@@ -328,9 +328,10 @@ export class KeptMerge {
    * An attempt token outlived its answer - the app quit or the answer
    * never came (FI3-304 section 5). The pinned pull request decides: merged
    * means the approval is spent and the task closes once; closed ends it;
-   * open clears the token and runs every gate again, except on a host whose
-   * merge names no version, where open proves nothing and it waits like an
-   * unreadable one, never sending again, until it reads merged or closed;
+   * open clears the token and runs every gate again, except when the attempt
+   * is marked unbound or the host's merge names no version. Then open proves
+   * nothing and it waits like an unreadable one, never sending again, until
+   * it reads merged or closed;
    * a host refusing the read of the merge it took (`attempt.task`) keeps
    * that wait.
    */

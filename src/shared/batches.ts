@@ -325,13 +325,14 @@ export type OpenBatch = z.infer<typeof openBatchSchema>;
  * The merge an open batch waits on while its host still reads it as running
  * (`unconfirmed.pending`), at the version the batch holds now: Settings →
  * Projects shows it with Try again, which closes that pull request and
- * combines its changes on a new one. A held batch shows its hold instead.
+ * combines its changes on a new one, until a delivery result is saved.
+ * A held batch shows its hold instead.
  */
 export function mergeWait(
   open: OpenBatch | undefined,
 ): { head: string; pending: number } | undefined {
   const sent = open?.unconfirmed;
-  if (!open || open.hold || sent?.pending === undefined || sent.head !== open.head)
+  if (!open || open.hold || sent?.result || sent?.pending === undefined || sent.head !== open.head)
     return undefined;
   return { head: sent.head, pending: sent.pending };
 }

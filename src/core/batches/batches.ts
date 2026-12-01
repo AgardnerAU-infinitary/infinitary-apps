@@ -1556,14 +1556,24 @@ export class Batches {
     const members = result?.members ?? open.members;
     const delivered = { ...open, members };
     squashed ??= result?.squash ? mergedSha : undefined;
-    if (result?.head !== acceptedHead || result?.sha !== mergedSha || !result?.members) {
+    if (
+      result?.head !== acceptedHead ||
+      result?.sha !== mergedSha ||
+      !result?.members ||
+      open.hold ||
+      open.passed ||
+      open.unconfirmed?.pending !== undefined
+    ) {
       record = this.save(repo.id, {
         ...record,
         open: {
           ...open,
+          hold: undefined,
+          passed: undefined,
           unconfirmed: {
             ...open.unconfirmed,
             head: open.head,
+            pending: undefined,
             result: {
               ...result,
               head: acceptedHead,

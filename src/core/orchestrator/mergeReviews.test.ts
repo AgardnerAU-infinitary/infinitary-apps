@@ -35,8 +35,8 @@ import {
 import { stageChangePresentation } from "../pi/changePresentation";
 import type { MergeGuard } from "./changeMerge";
 
-// Intent: a post-write identity failure cannot turn a numbered merge into a
-// refusal merely because confirmation could not be read with current access.
+// Intent: an uncertain permission-classified write cannot become a refusal
+// when the requested numbered pull still reads open.
 it("keeps an uncertain numbered merge write awaiting its outcome", async () => {
   const { service, forge, task, host, prepare } = await onGitHub();
   host.pull = openPull({ branch: "their/reading" });

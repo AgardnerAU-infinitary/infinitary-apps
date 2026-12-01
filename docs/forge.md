@@ -1393,6 +1393,8 @@ Before completing a batch, the app checks the source version the host reports as
 A different or unknown delivered version keeps the existing read-only wait without receipts, member completion, superseded-request closure or branch deletion.
 Every successful write saves its reported merge commit and source version, original squash choice, and sent members' order and words on `OpenBatch.unconfirmed.result` before confirmation or receipt preparation can fail.
 A consistent matching readback that names an endpoint saves that source/endpoint pair there before receipt and credit reads, retaining earlier exclusions through restart.
+Saving a matching delivery also retires its former hold, rerun declaration and running-merge timer before those reads can fail.
+The action owner rejects stale Try again, Send back and passed-rerun declarations whenever a delivery result is saved, including records that still carry an older hold or timer.
 Receipt lookup and credit checks use those sent members, independently of later withdrawals, replacement approvals or story revisions; approval changes still govern future work.
 The receipt-admission boundary uses source evidence from the write answer, immediate readback and later passes.
 A later matching readback may reuse a saved endpoint whose source was unknown or matched the approved version, but never one explicitly attributed to another source.
@@ -1416,7 +1418,7 @@ The batch gives the app a turn between members' settlements so the window can st
 Only approved work merges.
 An approval that ends takes its change out of the line and the open batch, which is combined again without it (`Batches.withdraw`), and each pass and the last look before a merge drop a member whose approval no longer stands at its version.
 Unless a sent write still awaits delivery verification, a batch whose every member left takes the line's changes on the same pull request, or with an empty line is closed and its branch deleted.
-While the host may still be running the batch's merge, nothing new goes on that pull request: it is closed first, and the changes that remain or wait in line combine on a new one, as above for a merge still read as running.
+While the host may still be running the batch's merge and no delivery result is saved, nothing new goes on that pull request: it is closed first, and the changes that remain or wait in line combine on a new one, as above for a merge still read as running.
 The batch branch is the app's own.
 A pull request can trail its pushed branch for a moment, so a pass that reads the pull request at an older version reads the branch itself, and waits while the branch is where the app pushed it.
 A branch at a version the record never kept, such as a push whose record was lost in a crash or a commit someone else pushed there, is combined over with a lease on the version just read, so nothing but an approved change merges through it, less the one generated commit the project's own checks may push on it ("A generated commit").
