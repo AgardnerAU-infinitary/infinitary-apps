@@ -1176,7 +1176,7 @@
 "devicesSourceInstalling" = "يثبّت %1$@ ما تحتاجه شيفرة هذا الحاسوب.";
 "devicesSourceKeepsVersion" = "يحتفظ بالإصدار الذي يشغّله.";
 "devicesSourceNoWorkUntilMatched" = "لا يقبل عملًا جديدًا حتى تتم مطابقته.";
-"devicesSourceNotMac" = "لا يبني Infinitary من الشيفرة إلا حاسوب Mac، و%1$@ ليس حاسوب Mac.";
+"devicesSourceNotMac" = "لا يمكن لـ %1$@ بناء Infinitary من الشيفرة.";
 "devicesSourceOtherBuild" = "يشغّل بناءً غير بناء هذا الحاسوب، الذي يشغّل شيفرته عند الإيداع %1$@.";
 "devicesSourceSeenLine" = "يشغّل %1$@ بناءً غير شيفرة هذا الحاسوب.";
 "devicesSourceTooOld" = "إصدار Infinitary على %1$@ أقدم من أن يبني شيفرة هذا الحاسوب.";

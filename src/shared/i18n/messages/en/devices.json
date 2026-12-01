@@ -213,7 +213,7 @@
   "devicesSourceInstalling": "{device} is installing what this computer's code needs.",
   "devicesSourceKeepsVersion": "It keeps the version it runs.",
   "devicesSourceNoWorkUntilMatched": "It takes no new work until it is matched.",
-  "devicesSourceNotMac": "Only a Mac builds Infinitary from code, and {device} is not a Mac.",
+  "devicesSourceNotMac": "{device} cannot build Infinitary from code.",
   "devicesSourceOtherBuild": "Runs another build than this computer, which runs its code at commit {commit}.",
   "devicesSourceSeenLine": "{device} runs another build than this computer's code.",
   "devicesSourceTooOld": "{device} runs an Infinitary too old to build this computer's code.",

@@ -1176,7 +1176,7 @@
 "devicesSourceInstalling" = "%1$@ is installing what this computer's code needs.";
 "devicesSourceKeepsVersion" = "It keeps the version it runs.";
 "devicesSourceNoWorkUntilMatched" = "It takes no new work until it is matched.";
-"devicesSourceNotMac" = "Only a Mac builds Infinitary from code, and %1$@ is not a Mac.";
+"devicesSourceNotMac" = "%1$@ cannot build Infinitary from code.";
 "devicesSourceOtherBuild" = "Runs another build than this computer, which runs its code at commit %1$@.";
 "devicesSourceSeenLine" = "%1$@ runs another build than this computer's code.";
 "devicesSourceTooOld" = "%1$@ runs an Infinitary too old to build this computer's code.";

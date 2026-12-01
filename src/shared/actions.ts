@@ -747,8 +747,12 @@ const actionLines = {
       const label = deviceWords.label(device);
       if (!deviceRunsWork(device.kind))
         throw new Error(`${label} controls the first mate, and runs no work to update.`);
-      // A computer that cannot build source is refused as Match refuses it, before any other words.
-      if (device.otherVersion?.source && !buildsSourceThere(device.system))
+      // Linux capability comes from the live hello, which the home checks when it receives the action.
+      if (
+        device.otherVersion?.source &&
+        !buildsSourceThere(device.system) &&
+        !(device.system === "linux" && device.chip === "x64")
+      )
         throw new Error(
           [m.devicesSourceNotMac({ device: label }), m.devicesSourceKeepsVersion()].join(" "),
         );

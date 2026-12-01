@@ -225,7 +225,7 @@
   "devicesSourceInstalling": "يثبّت {device} ما تحتاجه شيفرة هذا الحاسوب.",
   "devicesSourceKeepsVersion": "يحتفظ بالإصدار الذي يشغّله.",
   "devicesSourceNoWorkUntilMatched": "لا يقبل عملًا جديدًا حتى تتم مطابقته.",
-  "devicesSourceNotMac": "لا يبني Infinitary من الشيفرة إلا حاسوب Mac، و{device} ليس حاسوب Mac.",
+  "devicesSourceNotMac": "لا يمكن لـ {device} بناء Infinitary من الشيفرة.",
   "devicesSourceOtherBuild": "يشغّل بناءً غير بناء هذا الحاسوب، الذي يشغّل شيفرته عند الإيداع {commit}.",
   "devicesSourceSeenLine": "يشغّل {device} بناءً غير شيفرة هذا الحاسوب.",
   "devicesSourceTooOld": "إصدار Infinitary على {device} أقدم من أن يبني شيفرة هذا الحاسوب.",

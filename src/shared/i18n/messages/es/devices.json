@@ -216,7 +216,7 @@
   "devicesSourceInstalling": "{device} está instalando lo que necesita el código de este ordenador.",
   "devicesSourceKeepsVersion": "Conserva la versión que usa.",
   "devicesSourceNoWorkUntilMatched": "No acepta trabajo nuevo hasta que se iguale.",
-  "devicesSourceNotMac": "Solo un Mac compila Infinitary desde el código, y {device} no es un Mac.",
+  "devicesSourceNotMac": "{device} no puede compilar Infinitary desde el código.",
   "devicesSourceOtherBuild": "Usa otra compilación distinta de la de este ordenador, que usa su código en el commit {commit}.",
   "devicesSourceSeenLine": "{device} usa otra compilación distinta del código de este ordenador.",
   "devicesSourceTooOld": "{device} tiene un Infinitary demasiado antiguo para compilar el código de este ordenador.",

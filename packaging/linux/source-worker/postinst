@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+
+if [ "$1" = configure ]; then
+  source=/opt/infinitary-source-worker/share/infinitary-source-worker.apparmor
+  target=/etc/apparmor.d/infinitary-source-worker
+  state=/var/lib/infinitary-source-worker
+  worker=${INF_SOURCE_WORKER_USER:-}
+  if [ -f "$state/user" ]; then
+    existing=$(cat "$state/user")
+    if [ -n "$worker" ] && [ "$worker" != "$existing" ]; then
+      echo "The bootstrap already belongs to a different worker." >&2
+      exit 1
+    fi
+    worker=$existing
+  fi
+  case "$worker" in ''|*[!a-z0-9_-]*|[0-9-]*) echo "Set INF_SOURCE_WORKER_USER to the unprivileged worker account." >&2; exit 1;; esac
+  entry=$(getent passwd "$worker") || { echo "The worker account does not exist." >&2; exit 1; }
+  uid=$(printf '%s\n' "$entry" | cut -d: -f3)
+  home=$(printf '%s\n' "$entry" | cut -d: -f6)
+  [ "$uid" -gt 0 ] && [ "$home" = "/home/$worker" ] && [ "$(realpath "$home")" = "$home" ] &&
+    [ "$(stat -c %u "$home")" = "$uid" ] && [ -z "$(find "$home" -maxdepth 0 -perm /022 -print)" ] || {
+    echo "The worker needs an unprivileged account with its own standard home." >&2
+    exit 1
+  }
+  candidate=$(mktemp /etc/apparmor.d/.infinitary-source-worker.XXXXXX)
+  trap 'rm -f "$candidate"' EXIT HUP INT TERM
+  sed "s/@WORKER@/$worker/g" "$source" > "$candidate"
+  if [ -e "$target" ] && ! cmp -s "$candidate" "$target"; then
+    echo "The existing Infinitary source worker profile differs; refusing to replace it." >&2
+    exit 1
+  fi
+  /sbin/apparmor_parser -K --skip-kernel-load "$candidate" >/dev/null
+  install -m 0644 "$candidate" "$target"
+  /sbin/apparmor_parser -r "$target"
+  install -d -m 0755 "$state"
+  printf '%s\n' "$worker" > "$state/user"
+  chmod 0644 "$state/user"
+fi

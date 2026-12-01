@@ -25,6 +25,7 @@ import { refusalLines } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import { parseInvokeRequest } from "@shared/ipc";
+import { canBuildLinuxSource } from "@shared/linuxSourceBuild";
 import {
   type PackageUpdateAddressQuestion,
   parseRemoteLoginAddress,
@@ -602,9 +603,24 @@ export class Computers {
   allowSource(deviceId: string): void {
     const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
     const version = this.options.work.version(deviceId);
-    if (!device || !buildsSourceThere(device.system)) return;
-    if (!version || !compareOtherVersion(device, version, this.options)?.source) return;
+    if (!device || !version) return;
+    if (
+      !buildsSourceThere(device.system) &&
+      !canBuildLinuxSource(device.system, device.chip, version.changes)
+    )
+      return;
+    if (!compareOtherVersion(device, version, this.options)?.source) return;
     this.options.pairing.noteSourceAllowed(deviceId);
+  }
+
+  sourceCapable(deviceId: string): boolean {
+    const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
+    const version = this.options.work.version(deviceId);
+    return Boolean(
+      device &&
+        (buildsSourceThere(device.system) ||
+          canBuildLinuxSource(device.system, device.chip, version?.changes)),
+    );
   }
 
   /** Whether the captain let this computer run this Mac's source. */
@@ -1064,8 +1080,8 @@ export class Computers {
 
   /**
    * Match to this Mac's source (docs/devices.md, "Matching the home's
-   * build"): a Mac that runs work and lists `source-builds` is asked to
-   * build this Mac's commit (`inf:source:build`). It gets the committed
+   * build"): a capable computer that runs work is asked to build this
+   * computer's commit (`inf:source:build`). It gets the committed
    * tree from here with its own key, installs and builds it, and its
    * background starts the build on trial. Each step it is on is said in the
    * feed, as the count of a copy is; a step that failed changed nothing
@@ -1100,12 +1116,15 @@ export class Computers {
         "out-of-reach",
         remoteLoginWords.refused("out-of-reach", { address: label, name: label, doing: "update" }),
       );
-    if (!buildsSourceThere(device.system))
+    if (
+      !buildsSourceThere(device.system) &&
+      !canBuildLinuxSource(device.system, device.chip, version.changes)
+    )
       return refused("other-system", [
         m.devicesSourceNotMac({ device: label }),
         m.devicesSourceKeepsVersion(),
       ]);
-    if (!version.changes?.includes(SOURCE_BUILDS_CHANGE))
+    if (buildsSourceThere(device.system) && !version.changes?.includes(SOURCE_BUILDS_CHANGE))
       return refused("not-updatable", [
         m.devicesSourceTooOld({ device: label }),
         m.devicesSourceTooOldNext(),

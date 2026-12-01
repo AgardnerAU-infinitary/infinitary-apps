@@ -794,6 +794,7 @@ export async function startHomeDevices(options: {
         homeApp: () => (host.app.sourceOnOwnData ? undefined : host.app.version),
         failedHere: (deviceId) => list.failedHere(deviceId),
         sourceAllowed: (deviceId) => list.sourceAllowed(deviceId),
+        sourceCapable: (deviceId) => list.sourceCapable(deviceId),
         update: (deviceId) => list.update(deviceId),
         cards: {
           raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),

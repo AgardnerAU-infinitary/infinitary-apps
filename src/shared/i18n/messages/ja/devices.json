@@ -210,7 +210,7 @@
   "devicesSourceInstalling": "{device} がこのコンピュータのコードに必要なものをインストールしています。",
   "devicesSourceKeepsVersion": "現在のバージョンのまま動き続けます。",
   "devicesSourceNoWorkUntilMatched": "合わせるまで新しい作業を受け付けません。",
-  "devicesSourceNotMac": "コードから Infinitary をビルドできるのは Mac だけで、{device} は Mac ではありません。",
+  "devicesSourceNotMac": "{device} ではコードから Infinitary をビルドできません。",
   "devicesSourceOtherBuild": "このコンピュータとは別のビルドを実行しています。このコンピュータはコミット {commit} のコードを実行しています。",
   "devicesSourceSeenLine": "{device} はこのコンピュータのコードとは別のビルドを実行しています。",
   "devicesSourceTooOld": "{device} の Infinitary は古すぎて、このコンピュータのコードをビルドできません。",

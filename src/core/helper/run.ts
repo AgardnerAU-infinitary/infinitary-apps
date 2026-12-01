@@ -91,6 +91,7 @@ import type { ComputerBrowserParts, Conversations } from "./conversations";
 import { configureComputerGit, holdsForgeSignIn } from "./forges";
 import { homePlace } from "./homePlace";
 import { homeDialAddress } from "./join";
+import { linuxSourceBootstrapReady } from "./linuxSourceBootstrap";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { PlacedTasks } from "./placedTasks";
 import { homeDialOptions } from "./route";
@@ -104,7 +105,7 @@ import {
   type UpdatedHere,
   updateHere,
 } from "./update";
-import { endTrial, forgetWentBack, readWentBack } from "./updateTrial";
+import { endTrial, forgetWentBack, readWentBack, trialWatchOf } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 
 /**
@@ -831,7 +832,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   };
 
   // Built from the home's source (docs/helper.md, "Building the home's
-  // source"): the home names its commit, and this Mac gets that tree, installs
+  // source"): the home names its commit, and this computer gets that tree, installs
   // and builds it, and moves its background to the build, saying each step
   // to the home's progress order. One that failed changes nothing here and
   // answers the step; one asked while an update or a build runs answers that
@@ -888,8 +889,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // On the home's own Mac the home is always at loopback (`homeDialOptions`):
   // no other route or announcement is a way to it, and none is kept.
   const routesFor = (dialing: DeviceGrant) => !homePlace(dialing, options.interfaces).thisMac;
+  const service = readInstalled(dataDir).service;
+  const background = options.background;
+  const linuxSourceBuilds = Boolean(
+    background &&
+      "systemctl" in background.context &&
+      service &&
+      trialWatchOf(background.context, service) &&
+      linuxSourceBootstrapReady(dataDir),
+  );
   const link: HomeLink = new HomeLink({
     grant,
+    linuxSourceBuilds,
     // A Mac that also controls its home says this connection is its work.
     as: "work",
     ...(automaticStartup ? { automaticStartup } : {}),

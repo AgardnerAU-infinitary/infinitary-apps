@@ -1176,7 +1176,7 @@
 "devicesSourceInstalling" = "%1$@ 正在安装这台电脑的代码所需的内容。";
 "devicesSourceKeepsVersion" = "它保留当前运行的版本。";
 "devicesSourceNoWorkUntilMatched" = "在对齐之前，它不接受新工作。";
-"devicesSourceNotMac" = "只有 Mac 能从代码构建 Infinitary，而 %1$@ 不是 Mac。";
+"devicesSourceNotMac" = "%1$@ 无法从代码构建 Infinitary。";
 "devicesSourceOtherBuild" = "运行的构建与这台电脑不同，这台电脑运行的是提交 %1$@ 的代码。";
 "devicesSourceSeenLine" = "%1$@ 运行的构建与这台电脑的代码不同。";
 "devicesSourceTooOld" = "%1$@ 上的 Infinitary 太旧，无法构建这台电脑的代码。";

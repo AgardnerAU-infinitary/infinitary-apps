@@ -1176,7 +1176,7 @@
 "devicesSourceInstalling" = "%1$@ がこのコンピュータのコードに必要なものをインストールしています。";
 "devicesSourceKeepsVersion" = "現在のバージョンのまま動き続けます。";
 "devicesSourceNoWorkUntilMatched" = "合わせるまで新しい作業を受け付けません。";
-"devicesSourceNotMac" = "コードから Infinitary をビルドできるのは Mac だけで、%1$@ は Mac ではありません。";
+"devicesSourceNotMac" = "%1$@ ではコードから Infinitary をビルドできません。";
 "devicesSourceOtherBuild" = "このコンピュータとは別のビルドを実行しています。このコンピュータはコミット %1$@ のコードを実行しています。";
 "devicesSourceSeenLine" = "%1$@ はこのコンピュータのコードとは別のビルドを実行しています。";
 "devicesSourceTooOld" = "%1$@ の Infinitary は古すぎて、このコンピュータのコードをビルドできません。";

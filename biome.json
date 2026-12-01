@@ -464,6 +464,7 @@
         "!src/core/browser/pageStarts.integration.test.ts",
         "!src/core/helper/browsers.starts.integration.test.ts",
         "!src/core/helper/sourceBuild.integration.test.ts",
+        "!src/core/helper/linuxSourceTrial.integration.test.ts",
         "!src/core/tasks/leftoverPrograms.integration.test.ts",
         "!src/core/helper/cleanUp.test.ts",
         "!src/core/helper/runForce.test.ts",

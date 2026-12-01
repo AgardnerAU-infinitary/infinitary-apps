@@ -30,6 +30,7 @@ import {
 } from "@shared/devices";
 import { HOME_MOVED_LIVE, type HomeMoved, homeMovedSchema } from "@shared/homeMove";
 import { type CoreInvokeChannel, invokeContract, PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
+import { LINUX_SOURCE_BUILDS_CHANGE } from "@shared/linuxSourceBuild";
 import {
   HOME_ROUTES_LIVE,
   homeRoutesSchema,
@@ -167,6 +168,7 @@ export type HomeLinkOptions = {
    * and an empty list says none, as a device from before names.
    */
   changes?: readonly string[];
+  linuxSourceBuilds?: boolean;
   /**
    * The spelling of channel names it writes to a home that reads it
    * (docs/connection.md, "Two spellings"). Defaults to this build's own; a
@@ -587,7 +589,12 @@ export class HomeLink {
         socket.terminate();
       });
       socket.once("open", () => {
-        const changes = this.options.changes ?? CONTRACT_CHANGES.names;
+        const changes =
+          this.options.changes ??
+          CONTRACT_CHANGES.names.filter(
+            (name) =>
+              name !== LINUX_SOURCE_BUILDS_CHANGE || this.options.linuxSourceBuilds === true,
+          );
         socket.send(
           JSON.stringify({
             t: "hello",

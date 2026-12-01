@@ -1259,7 +1259,7 @@
   {"said":{"m":"devicesSourceInstalling","a":{"device":"‹device›"}},"words":"‹device› is installing what this computer's code needs."},
   {"said":{"m":"devicesSourceKeepsVersion"},"words":"It keeps the version it runs."},
   {"said":{"m":"devicesSourceNoWorkUntilMatched"},"words":"It takes no new work until it is matched."},
-  {"said":{"m":"devicesSourceNotMac","a":{"device":"‹device›"}},"words":"Only a Mac builds Infinitary from code, and ‹device› is not a Mac."},
+  {"said":{"m":"devicesSourceNotMac","a":{"device":"‹device›"}},"words":"‹device› cannot build Infinitary from code."},
   {"said":{"m":"devicesSourceOtherBuild","a":{"commit":"‹commit›"}},"words":"Runs another build than this computer, which runs its code at commit ‹commit›."},
   {"said":{"m":"devicesSourceSeenLine","a":{"device":"‹device›"}},"words":"‹device› runs another build than this computer's code."},
   {"said":{"m":"devicesSourceTooOld","a":{"device":"‹device›"}},"words":"‹device› runs an Infinitary too old to build this computer's code."},

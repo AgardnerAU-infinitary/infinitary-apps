@@ -78,6 +78,7 @@ export type DeviceUpdateNudgeOptions = {
    * not yet is asked once on its card.
    */
   sourceAllowed?: (deviceId: string) => boolean;
+  sourceCapable?: (deviceId: string) => boolean;
   /**
    * Update, as the captain's click asks it (`Computers.update`): it answers
    * the computer on the list once it is back, a question asked there (a
@@ -264,8 +265,7 @@ export class DeviceUpdateNudge {
       this.forget(deviceId, "this build did not start there");
       return;
     }
-    // Only a Mac builds Infinitary from code: Devices' row says so on Match.
-    if (!buildsSourceThere(device.system)) {
+    if (!buildsSourceThere(device.system) && !this.options.sourceCapable?.(deviceId)) {
       // i18n-exempt: why it forgot the card, for the log, never shown
       this.forget(deviceId, "it cannot build source");
       return;

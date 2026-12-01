@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "linux-source-match",
+      "kind": "improvement",
+      "title": "Ubuntu workers can match a source build",
+      "body": "A prepared Ubuntu worker can match this computer's code and follow later changes. If a new build does not start, the worker returns to its previous copy.",
+      "area": "devices",
+      "noPicture": "Matching and rollback use the existing Devices controls and do not add a new view.",
+      "noDocsSite": "The existing Devices instructions already describe Match; the bootstrap is documented for administrators in the project.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}
