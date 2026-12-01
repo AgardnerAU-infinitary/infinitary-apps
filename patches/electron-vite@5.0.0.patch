@@ -1,8 +1,20 @@
 diff --git a/dist/chunks/lib-q6ns0vZr.js b/dist/chunks/lib-q6ns0vZr.js
-index fe0d0c62c9a4159f17437d44e8d128db4bea2ae4..42fe54a9ed742c4082aceef193dadb7a6784e1f3 100644
+index fe0d0c62c9a4159f17437d44e8d128db4bea2ae4..410544092318b072dda58c4edabcf2c910dfabad 100644
 --- a/dist/chunks/lib-q6ns0vZr.js
 +++ b/dist/chunks/lib-q6ns0vZr.js
-@@ -819,7 +819,9 @@ function esmShimPlugin() {
+@@ -236,7 +236,10 @@ function startElectron(root) {
+     }
+     const entry = process.env.ELECTRON_ENTRY || '.';
+     const ps = spawn(electronPath, [entry].concat(args), { stdio: 'inherit' });
+-    ps.on('close', process.exit);
++    for (const signal of ['SIGTERM', 'SIGHUP']) {
++        process.on(signal, () => ps.kill(signal));
++    }
++    ps.on('close', (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+     return ps;
+ }
+ 
+@@ -819,7 +822,9 @@ function esmShimPlugin() {
                  if (code.includes(CJSShim) || !CJSyntaxRe.test(code)) {
                      return null;
                  }

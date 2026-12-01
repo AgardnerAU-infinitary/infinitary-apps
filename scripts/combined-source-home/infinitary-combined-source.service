@@ -5,6 +5,9 @@ StartLimitBurst=3
 
 [Service]
 Type=simple
+UnsetEnvironment=WAYLAND_DISPLAY
+KillMode=mixed
+TimeoutStopSec=20
 EnvironmentFile=%h/.config/infinitary-combined-source.env
 ExecStart=%h/.local/libexec/infinitary-combined-source
 Restart=on-failure

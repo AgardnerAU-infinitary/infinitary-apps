@@ -35,7 +35,7 @@ Create a private `~/.config/infinitary-combined-source.env` containing absolute 
 `NODE_DIR` contains the tested `node` and `pnpm` executables.
 The launcher refuses a different commit, a branch checkout, tracked edits or missing runtime and dependencies.
 
-Remove the temporary installed-service drop-in and the broken source boot link only during the approved cutover.
+During the approved cutover, move the installed unit file and its temporary drop-in folder into a private archive, then remove the broken source boot link.
 Mask the installed launcher, reload the user service manager, and enable and start only the source unit.
 User linger must already be enabled for a boot without login; arrange any change to it separately.
 The unit stops on exit 78 and limits other failures to three starts in five minutes.

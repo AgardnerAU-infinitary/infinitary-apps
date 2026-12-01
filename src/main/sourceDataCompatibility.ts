@@ -2,6 +2,7 @@ import { appPathsFor } from "@core/paths";
 import { assertSavedDataCompatible } from "@core/storage/db";
 import { assertKnowledgeCompatible, KnowledgeUnavailableError } from "@core/storage/knowledgeStore";
 import {
+  SAVED_DATA_REFUSAL_MESSAGE,
   SAVED_DATA_REFUSAL_TITLE,
   UnsupportedSavedDataError,
 } from "@core/storage/savedDataCompatibility";
@@ -17,13 +18,13 @@ type RefusalOptions = {
 };
 
 export async function refuseUnsupportedData(
-  error: UnsupportedSavedDataError,
+  message: string,
   options: RefusalOptions,
 ): Promise<void> {
   if (options.windowless) {
     options.end(
       RUN_INCOMPATIBLE_EXIT,
-      RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }),
+      RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message }),
     );
   } else {
     await showSavedDataRefusal(options.hidden, options.reset);
@@ -42,9 +43,7 @@ export async function checkSourceData(dataDir: string, options: RefusalOptions):
     )
       throw error;
     await refuseUnsupportedData(
-      error instanceof UnsupportedSavedDataError
-        ? error
-        : new UnsupportedSavedDataError("knowledge"),
+      error instanceof UnsupportedSavedDataError ? error.message : SAVED_DATA_REFUSAL_MESSAGE,
       options,
     );
     return false;

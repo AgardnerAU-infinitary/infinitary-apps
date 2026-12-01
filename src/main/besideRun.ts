@@ -106,7 +106,7 @@ function sameRun(a: JoinedRun, b: JoinedRun): boolean {
 /**
  * Whether the start entry in place starts the command again after this
  * end. The Linux unit restarts on a failure and never after code 78, a
- * settings file to fix; a Mac's entry and agent restart every failed exit,
+ * settings file to fix or incompatible saved work; a Mac's entry and agent restart every failed exit,
  * 78 included. None restarts a clean stop, and Windows' task restarts
  * nothing: Task Scheduler starts it only at sign-in and when asked.
  */

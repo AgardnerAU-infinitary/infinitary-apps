@@ -22,7 +22,7 @@ patchedDependencies:
   '@electron/universal@2.0.3': e6c257cc3ea861b496e1101eea127c87ee7602fd26701d2cfdc7ef4369ccacef
   '@vitest/runner@4.1.12': ff8f68e38e62ae9f12ef611db5d01e6ce3a4acc76ba67845768b1ee42e370cd1
   electron-updater@6.8.9: db243dcd24bacaa90e5193bf12c04711afd2e5af0269e86a1d766c4864aaae19
-  electron-vite@5.0.0: 60e136d369686e9fbedf28afd014aeee35f6fbf0f78f7d0c277bfb63d93ecb7c
+  electron-vite@5.0.0: f7d3e79e0b63139194911a2ab56ff30a1ca58986dd39b8c2ec8ef8d3c51f6151
   playwright-core@1.62.1: 2252106b9b117dc5e5a0d17434aa02ed27eb357655144aede37ddac09e1e19cc
   playwright@1.62.1: 0c1d9b9003c4afd7fba09f387af00a854c0e250433b1a8a306b010fb785b780f
   vitest@4.1.12: 10aee613d76e8c8df991e37365c931885a7825f9222f050f2595478f183679d0
@@ -166,7 +166,7 @@ importers:
         version: 26.15.3(electron-builder-squirrel-windows@26.15.3)
       electron-vite:
         specifier: 5.0.0
-        version: 5.0.0(patch_hash=60e136d369686e9fbedf28afd014aeee35f6fbf0f78f7d0c277bfb63d93ecb7c)(vite@7.3.7(@types/node@24.13.3)(jiti@2.7.0)(yaml@2.9.0))
+        version: 5.0.0(patch_hash=f7d3e79e0b63139194911a2ab56ff30a1ca58986dd39b8c2ec8ef8d3c51f6151)(vite@7.3.7(@types/node@24.13.3)(jiti@2.7.0)(yaml@2.9.0))
       eslint:
         specifier: 10.8.1
         version: 10.8.1(jiti@2.7.0)
@@ -6335,7 +6335,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron-vite@5.0.0(patch_hash=60e136d369686e9fbedf28afd014aeee35f6fbf0f78f7d0c277bfb63d93ecb7c)(vite@7.3.7(@types/node@24.13.3)(jiti@2.7.0)(yaml@2.9.0)):
+  electron-vite@5.0.0(patch_hash=f7d3e79e0b63139194911a2ab56ff30a1ca58986dd39b8c2ec8ef8d3c51f6151)(vite@7.3.7(@types/node@24.13.3)(jiti@2.7.0)(yaml@2.9.0)):
     dependencies:
       '@babel/core': 7.29.7
       '@babel/plugin-transform-arrow-functions': 7.29.7(@babel/core@7.29.7)

@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "combined-source-home",
-      "reason": "The source-only service, runbook and headless exit status change how a local source home is operated; the existing saved-work warning is unchanged."
+      "reason": "The source service and runbook change local operations, and the headless exit status prevents Linux boot services from restarting an incompatible build; the existing saved-work warning is unchanged."
     }
   ]
 }

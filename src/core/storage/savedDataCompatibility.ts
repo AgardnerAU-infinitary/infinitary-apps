@@ -9,7 +9,7 @@ export const SAVED_DATA_REFUSAL_MESSAGE =
 
 export class UnsupportedSavedDataError extends Error {
   readonly code = "unsupported-saved-data";
-  constructor(readonly reason: "database" | "persisted-format" | "knowledge") {
+  constructor(readonly reason: "database" | "persisted-format") {
     super(SAVED_DATA_REFUSAL_MESSAGE);
     this.name = "UnsupportedSavedDataError";
   }

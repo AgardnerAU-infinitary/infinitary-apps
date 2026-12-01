@@ -151,8 +151,8 @@ export const RUN_UPDATED_EXIT = 75;
 
 /**
  * The code a run ends with when its settings file cannot be used: "a
- * configuration error" (`EX_CONFIG`), so a starter can tell a file to fix
- * from a start that failed for another reason.
+ * configuration error" (`EX_CONFIG`), so a starter can avoid restarting
+ * until the settings are fixed; incompatible saved work uses the same code.
  */
 export const RUN_SETTINGS_EXIT = 78;
 

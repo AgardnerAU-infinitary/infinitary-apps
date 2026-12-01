@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { expect, it } from "vitest";
@@ -23,12 +23,18 @@ it("refuses newer knowledge without changing the database or its WAL, as the sou
     db.prepare("INSERT INTO schema_migrations (version) VALUES (?)").run(
       KNOWLEDGE_SCHEMA_VERSION + 1,
     );
-    const before = readFileSync(path);
-    const walBefore = readFileSync(`${path}-wal`);
-    expect(() => assertKnowledgeCompatible(dir)).toThrow(KnowledgeUnavailableError);
-    expect(readFileSync(path)).toEqual(before);
-    expect(readFileSync(`${path}-wal`)).toEqual(walBefore);
-  } finally {
+    const copyDir = join(scratchDir("source-knowledge-unclean-"), "knowledge");
+    mkdirSync(copyDir);
+    const copied = join(copyDir, KNOWLEDGE_DB_FILE);
+    copyFileSync(path, copied);
+    copyFileSync(`${path}-wal`, `${copied}-wal`);
     db.close();
+    const before = readFileSync(copied);
+    const walBefore = readFileSync(`${copied}-wal`);
+    expect(() => assertKnowledgeCompatible(copyDir)).toThrow(KnowledgeUnavailableError);
+    expect(readFileSync(copied)).toEqual(before);
+    expect(readFileSync(`${copied}-wal`)).toEqual(walBefore);
+  } finally {
+    if (db.open) db.close();
   }
 });

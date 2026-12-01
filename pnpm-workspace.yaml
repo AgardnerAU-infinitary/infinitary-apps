@@ -68,7 +68,8 @@ minimumReleaseAge: 0
 # - electron-vite: its CommonJS shim goes after a main chunk's last real
 #   import, found by parsing the chunk, never inside a string or comment that
 #   reads like an import (electron-vite 6.0.0-beta.4, docs/architecture.md
-#   section 10).
+#   section 10). It also forwards stop signals to Electron and reports a
+#   signal-ended Electron as a failure, so a service can stop or restart it.
 # - playwright and playwright-core: on an ordinary run every wait deadline -
 #   test, hook, fixture, step, expect, poll, action and event - reads the load
 #   clock `tests/helpers/budgets.ts` starts in each test worker, and ends by

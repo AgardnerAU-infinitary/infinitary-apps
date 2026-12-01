@@ -328,7 +328,7 @@ export function runAgentEnv(label: string, env: Readonly<Record<string, string>>
  * boot"): `<app> run` started by this user's own systemd at their login, and
  * at boot once the user lingers. A failure starts it again ten seconds later,
  * an update's exit 75 among them, so the new version runs; a clean stop
- * (exit 0) and a settings file to fix (exit 78) do not. What it says goes to
+ * (exit 0), an unusable settings file and incompatible saved work (exit 78) do not. What it says goes to
  * this user's journal.
  */
 export function bootUnit(options: {

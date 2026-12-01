@@ -1544,7 +1544,7 @@ export async function startApp(
       } catch (error) {
         if (windowless && stopping) return;
         if (!(error instanceof UnsupportedSavedDataError)) throw error;
-        await refuseUnsupportedData(error, sourceRefusal);
+        await refuseUnsupportedData(error.message, sourceRefusal);
         return;
       }
       if (windowless && stopping) return;
