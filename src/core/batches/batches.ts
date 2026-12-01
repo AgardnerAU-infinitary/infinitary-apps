@@ -1058,6 +1058,8 @@ export class Batches {
         ? this.merges.finish(repo, record, forge, pull.mergedSha)
         : record;
     }
+    // A successful merge answer cannot be undone by a lagging readback.
+    if (sent && open.unconfirmed?.result) return record;
     if (pull.state === "closed") {
       // Closed where the project lives without a merge: the changes go back in line.
       await forge.deleteBranch?.(open.branch).catch(() => {});
@@ -1461,7 +1463,13 @@ export class Batches {
       // Keep the existing read-only wait before a readback that can itself fail.
       const waiting = this.save(repo.id, {
         ...record,
-        open: { ...open, unconfirmed: { head: open.head } },
+        open: {
+          ...open,
+          unconfirmed: {
+            head: open.head,
+            result: { ...(sha ? { sha } : {}), ...(way === "squash" ? { squash: true } : {}) },
+          },
+        },
       });
       if (mergedHead !== undefined || !forge.pull || open.number === undefined) return waiting;
       const delivered = await forge.pull(open.number);
@@ -1488,6 +1496,9 @@ export class Batches {
   ): Promise<BatchRecord> {
     const open = record.open as OpenBatch;
     if (!this.atBatchAddress(repo, open)) return record;
+    const result = open.unconfirmed?.head === open.head ? open.unconfirmed.result : undefined;
+    mergedSha ??= result?.sha;
+    squashed ??= result?.squash ? mergedSha : undefined;
     const landed =
       squashed && open.members.length === 1
         ? new Map([[(open.members[0] as BatchMember).taskId, squashed]])

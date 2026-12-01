@@ -495,9 +495,10 @@ export class GitLabForge implements Forge {
           },
       GITLAB_READ_MAX_BYTES,
     )) as MergeRequestJson | null;
-    if (answer?.state !== "merged") {
-      // A 200 is not a merge on its own: GitLab says merged, or it did not.
+    if (answer?.state !== "merged" || answer.iid !== iid) {
+      // A 200 confirms only the requested merge request, never another one's result.
       const after = await this.mergeRequest(iid);
+      if (after.iid !== iid) throw unreadable(this.place, `merge request !${iid}`);
       // Locked is GitLab still merging: no verdict yet, so the caller reads it back.
       if (after.state === "locked") {
         throw new ForgeError("transient", `${this.place} is still merging !${iid}`);

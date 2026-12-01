@@ -266,16 +266,24 @@ export const openBatchSchema = z.object({
    */
   queued: z.string().optional(),
   /**
-   * The version a merge was sent at whose outcome the host did not confirm,
-   * on a host whose merge names no version (docs/forge.md, "Batches of your
-   * own"): later passes read how it ended and never send it again.
+   * A sent merge awaiting its outcome or verification of its delivered source
+   * version (docs/forge.md, "Batches of your own"): later passes read how it
+   * ended and never send it again.
    * `mergeTask` is the host's own reference to that merge, when it gave one.
    * `pending` is when a pass first read the host's merge as still running:
    * from then Settings → Projects shows the wait with Try again, and the
    * Activity feed said so once. No time decides that the merge ended.
    */
   unconfirmed: z
-    .object({ head: z.string(), mergeTask: z.string().optional(), pending: z.number().optional() })
+    .object({
+      head: z.string(),
+      mergeTask: z.string().optional(),
+      pending: z.number().optional(),
+      /** A successful write awaits source-version readback, not a second merge request. */
+      result: z
+        .object({ sha: z.string().optional(), squash: z.literal(true).optional() })
+        .optional(),
+    })
     .optional(),
   /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
   stale: z.literal(true).optional(),

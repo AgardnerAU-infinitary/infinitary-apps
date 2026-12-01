@@ -2647,7 +2647,15 @@
       "name": "a batch of your own",
       "in": "batches",
       "about": "One project's approved changes, combined into one pull request",
-      "states": ["in line", "checking", "waiting for its merge", "held", "merged", "withdrawn"],
+      "states": [
+        "in line",
+        "checking",
+        "waiting for its merge",
+        "verifying delivered version",
+        "held",
+        "merged",
+        "withdrawn"
+      ],
       "moves": [
         {
           "from": "in line",
@@ -2670,7 +2678,25 @@
         {
           "from": "checking",
           "to": "waiting for its merge",
-          "why": "the host took the merge but still reads it as running or has not confirmed the approved source version, so nothing is sent again",
+          "why": "the host took the merge and still reads it as running, so nothing is sent again",
+          "by": "batches"
+        },
+        {
+          "from": "checking",
+          "to": "verifying delivered version",
+          "why": "a successful merge answer has not established the approved source version, so its commit and squash choice are saved",
+          "by": "batches"
+        },
+        {
+          "from": "verifying delivered version",
+          "to": "merged",
+          "why": "the requested pull request confirms the approved source version, using the saved merge result for receipts and credit checks",
+          "by": "batches"
+        },
+        {
+          "from": "verifying delivered version",
+          "to": "verifying delivered version",
+          "why": "readback is missing, unmerged or names another version, so no merge or recovery write is sent",
           "by": "batches"
         },
         {

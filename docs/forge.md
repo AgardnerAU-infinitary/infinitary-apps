@@ -1386,6 +1386,9 @@ On a default branch with a merge queue of GitHub's own, the merge hands the batc
 A project that allows only squash merges is not offered batched pull requests: the choice is refused with its reason, and Settings says it under "Where changes go" (`SQUASH_ONLY_WORDS`).
 Before completing a batch, the app checks the source version the host reports as delivered against the batch's approved version, reading the merged pull request back when the write response names no source version.
 A different or unknown delivered version keeps the existing read-only wait without receipts, member completion, superseded-request closure or branch deletion.
+The successful merge answer's commit and squash choice stay on `OpenBatch.unconfirmed.result` through restart; a later matching readback uses them even when the host no longer names that commit.
+An open, closed-unmerged or unreadable readback does not turn that successful answer into a refusal or a retryable merge, and changes to merge settings do not replace its saved squash choice.
+This verification wait has no Try again action; only a matching merged source version completes it, while older uncertain outcomes keep their existing recovery behavior.
 GitLab and Bitbucket Data Center carry the actual source version from their merged response, including a fallback read, rather than substituting the requested version.
 After a matching merge the app deletes the batch branch and reads each member's own commit on the default branch (`landedCommits`): the commits as written where the merge kept them, or the rewritten ones matched by title after a rebase merge, under the merge commit's second parent when the rebase ended in one, never the merge commit itself, which carries a batch of one's own title.
 Rewritten lookup requires the host's merge endpoint on the default branch; without it, no later same-title commit is substituted.

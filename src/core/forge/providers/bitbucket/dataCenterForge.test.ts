@@ -351,6 +351,36 @@ describe("Bitbucket Data Center pull requests", () => {
     });
   });
 
+  // Intent: the receipt repair carries the actual delivered source version
+  // from a positive fallback reading, independently of the requested version.
+  it("carries the source version from the requested pull request's fallback merge reading", async () => {
+    let reads = 0;
+    const { fetcher, calls } = server({
+      [`GET ${REPO}/pull-requests/7`]: () => {
+        reads += 1;
+        return Response.json(
+          reads === 1
+            ? pullRequest()
+            : pullRequest({
+                state: "MERGED",
+                fromRef: { latestCommit: MOVED },
+                properties: { mergeCommit: { id: MERGED } },
+              }),
+        );
+      },
+      [`POST ${REPO}/pull-requests/7/merge?version=3`]: () => Response.json(pullRequest()),
+    });
+    expect(await forgeWith(fetcher).putIn(change, HEAD, "merge")).toEqual({
+      sha: MERGED,
+      mergedHead: MOVED,
+    });
+    expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([
+      `GET ${REPO}/pull-requests/7`,
+      `POST ${REPO}/pull-requests/7/merge?version=3`,
+      `GET ${REPO}/pull-requests/7`,
+    ]);
+  });
+
   it("sends nothing when the branch moved past the version whose checks were read", async () => {
     const { fetcher, calls } = server({
       [`GET ${REPO}/pull-requests/7`]: () =>

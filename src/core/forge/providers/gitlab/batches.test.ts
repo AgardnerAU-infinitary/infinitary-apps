@@ -89,6 +89,59 @@ describe("merging a batch's merge request on GitLab", () => {
     ]);
   });
 
+  // Intent: the receipt repair preserves the source version from the requested
+  // merge request's fallback, never from another request returned by the host.
+  it("carries the actual source version from a fallback read of this request", async () => {
+    const delivered = "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d";
+    const { forge, calls } = forgeAnswering(({ method, path }) => {
+      if (method === "PUT" && path === `${API}/merge_requests/12/merge`)
+        return Response.json({ iid: 12, state: "merging" });
+      if (method === "GET" && path === `${API}/merge_requests/12`)
+        return Response.json({
+          iid: 12,
+          state: "merged",
+          sha: delivered,
+          merge_commit_sha: merged,
+        });
+      return notFound();
+    });
+    expect(await forge.putIn(batch, head, "merge")).toEqual({ sha: merged, mergedHead: delivered });
+    expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([
+      `PUT ${API}/merge_requests/12/merge`,
+      `GET ${API}/merge_requests/12`,
+    ]);
+  });
+
+  it("does not use a successful write response naming another request", async () => {
+    const { forge, calls } = forgeAnswering(({ method, path }) => {
+      if (method === "PUT" && path === `${API}/merge_requests/12/merge`)
+        return Response.json({ iid: 99, state: "merged", sha: head, merge_commit_sha: merged });
+      if (method === "GET" && path === `${API}/merge_requests/12`)
+        return Response.json({ iid: 12, state: "opened", sha: head });
+      return notFound();
+    });
+    await expect(forge.putIn(batch, head, "merge")).rejects.toThrow("did not confirm the merge");
+    expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([
+      `PUT ${API}/merge_requests/12/merge`,
+      `GET ${API}/merge_requests/12`,
+    ]);
+  });
+
+  it("does not use a fallback merged response naming another request", async () => {
+    const { forge, calls } = forgeAnswering(({ method, path }) => {
+      if (method === "PUT" && path === `${API}/merge_requests/12/merge`)
+        return Response.json({ iid: 12, state: "merging" });
+      if (method === "GET" && path === `${API}/merge_requests/12`)
+        return Response.json({ iid: 99, state: "merged", sha: head, merge_commit_sha: merged });
+      return notFound();
+    });
+    await expect(forge.putIn(batch, head, "merge")).rejects.toThrow();
+    expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([
+      `PUT ${API}/merge_requests/12/merge`,
+      `GET ${API}/merge_requests/12`,
+    ]);
+  });
+
   it("squashes when no way is named, as a change's own merge request merges", async () => {
     const { forge, calls } = merging();
     const own = {
