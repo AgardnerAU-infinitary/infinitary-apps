@@ -495,7 +495,8 @@ export class GitLabForge implements Forge {
           },
       GITLAB_READ_MAX_BYTES,
     )) as MergeRequestJson | null;
-    const unbound = answer?.state === "merged" && answer.iid !== iid;
+    const unbound =
+      answer?.iid !== iid && (typeof answer?.iid === "number" || answer?.state === "merged");
     if (answer?.state !== "merged" || unbound) {
       // A 200 confirms only the requested merge request, never another one's result.
       const after = await this.mergeRequest(iid, true).catch((caught: unknown) => {
