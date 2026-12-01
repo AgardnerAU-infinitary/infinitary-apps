@@ -152,8 +152,15 @@ export async function linuxSourceBootstrapReady(
     const dist = join(probe, "node_modules/.pnpm/electron@bootstrap/node_modules/electron/dist");
     mkdirSync(dist, { recursive: true, mode: 0o700 });
     const executable = join(dist, "electron");
-    copyFileSync("/usr/bin/cat", executable);
-    const attachment = await probeCommand(executable, ["/proc/self/attr/current"], env, true);
+    // Ubuntu's multicall cat selects its applet from argv[0], which must be electron here.
+    copyFileSync("/bin/dash", executable);
+    const attachment = await probeCommand(
+      executable,
+      // i18n-exempt: shell syntax reads the process label.
+      ["-c", 'IFS= read -r profile < /proc/self/attr/current; printf "%s\\n" "$profile"'],
+      env,
+      true,
+    );
     if (!attachment?.startsWith("infinitary-source-worker "))
       return fail("apparmor-profile-not-attached");
     copyFileSync("/usr/bin/unshare", executable);
