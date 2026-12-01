@@ -349,3 +349,103 @@ it.each(["withdraw", "approval", "replace", "reword"] as const)(
     expect(home.host.merges).toHaveLength(1);
   },
 );
+
+// Intent: accepted delivery facts survive failed receipt preparation, not just failed confirmation.
+it.each(
+  (["direct", "delayed"] as const).flatMap((entry) =>
+    (
+      [
+        { way: "rebase", failAt: 1 },
+        { way: "rebase", failAt: 2 },
+        { way: "squash", failAt: 1 },
+      ] as const
+    ).map((preparation) => ({ entry, ...preparation })),
+  ),
+)(
+  "retains a matching $entry $way result when preparation read $failAt fails",
+  async ({ entry, way, failAt }) => {
+    const home = setup({ squash: way === "squash", rebase: way === "rebase", merge: false });
+    await home.approve({ ...approvedChange, number: supersededNumber });
+    await home.pass();
+    const approved = home.open();
+    home.host.pulls.set(supersededNumber, {
+      ...approvedChange,
+      number: supersededNumber,
+      state: "open",
+      merged: false,
+      readiness: "clean",
+    });
+    const send = home.forge.putIn.bind(home.forge);
+    const read = home.forge.pull?.bind(home.forge);
+    if (!read) throw new Error("Missing request reader");
+    const branch = home.forge.defaultBranch.bind(home.forge);
+    let sent = false;
+    let phase: "matching" | "foreign" | "open" | "source-only" =
+      entry === "direct" ? "matching" : "foreign";
+    let endpoint: string | undefined;
+    let preparationReads = 0;
+    let fail = true;
+    vi.spyOn(home.forge, "putIn").mockImplementation(async (...args) => {
+      const answer = await send(...args);
+      endpoint = answer.sha;
+      sent = true;
+      return entry === "direct"
+        ? { ...answer, mergedHead: approved.head }
+        : { ...answer, sha: deliveredHead, mergedHead: deliveredHead };
+    });
+    vi.spyOn(home.forge, "pull").mockImplementation(async (number) => {
+      const answer = await read(number);
+      if (!sent) return answer;
+      if (phase === "open") return { ...answer, state: "open", merged: false, readiness: "clean" };
+      if (phase === "foreign")
+        return { ...answer, headSha: deliveredHead, mergedSha: deliveredHead };
+      return {
+        ...answer,
+        headSha: approved.head,
+        mergedSha: phase === "source-only" ? undefined : endpoint,
+      };
+    });
+    vi.spyOn(home.forge, "defaultBranch").mockImplementation(async () => {
+      if (sent && phase === "matching" && fail && ++preparationReads === failAt)
+        throw new ForgeError("transient", "The default branch could not be read for receipts");
+      return branch();
+    });
+    home.host.report([passed("build")]);
+    home.host.ready("clean");
+    await home.pass();
+    if (entry === "delayed") {
+      phase = "matching";
+      await home.pass();
+    }
+    expect(preparationReads).toBe(failAt);
+    expect(endpoint).toBeTypeOf("string");
+    expect(home.open().unconfirmed?.result).toMatchObject({
+      head: approved.head,
+      sha: endpoint,
+      members: approved.members,
+    });
+    expect(home.open().unconfirmed?.result?.squash).toBe(way === "squash" ? true : undefined);
+    expect(home.record().receipts).toEqual([]);
+    expect(home.heard.settled).toEqual([]);
+    expect(home.host.pulls.get(supersededNumber)?.state).toBe("open");
+    expect(home.host.branches.has(approved.branch)).toBe(true);
+    fail = false;
+    phase = "open";
+    await home.restart();
+    expect(home.host.merges).toHaveLength(1);
+    expect(home.record().receipts).toEqual([]);
+    expect(home.host.pulls.get(supersededNumber)?.state).toBe("open");
+    phase = "source-only";
+    await home.pass();
+    expect(home.record().receipts).toEqual([
+      expect.objectContaining({ taskId: approvedChange.taskId, sha: endpoint }),
+    ]);
+    expect(home.heard.creditMerged).toEqual([endpoint]);
+    expect(home.heard.settled).toEqual([[approvedChange.taskId]]);
+    expect(home.host.pulls.get(supersededNumber)?.state).toBe("closed");
+    expect(home.host.branches.has(approved.branch)).toBe(false);
+    await home.pass();
+    expect(home.host.merges).toHaveLength(1);
+    expect(home.heard.settled).toEqual([[approvedChange.taskId]]);
+  },
+);

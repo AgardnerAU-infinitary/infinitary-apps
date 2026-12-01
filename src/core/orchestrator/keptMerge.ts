@@ -359,8 +359,8 @@ export class KeptMerge {
     // An open read cannot resolve a sent write with unbound identity or a
     // merge on a host naming no version. Only a merged or closed reading
     // settles that attempt; restart does not establish that it failed.
-    // The attempt is carried into any later approval of the same pull
-    // request, so no click sends again while the outcome is unknown.
+    // The original token carries late identity evidence past revocation.
+    // A renewed approval inherits the token, never the revoked permission.
     if (
       !pull ||
       (pull.state === "open" &&

@@ -888,6 +888,7 @@ export class KeptApproval {
             removalAnswer(delivery, head, handed.removed) !== undefined,
         };
       },
+      markUnbound: () => this.markUnbound(taskId, sent),
       beforeDispatch: (dispatchHead, mark) => {
         const record = this.host.tasks.get(taskId);
         const now = standingAuthorization(record?.delivery);
@@ -919,6 +920,30 @@ export class KeptApproval {
       },
     };
     return guard;
+  }
+
+  private markUnbound(taskId: string, token: string | undefined): void {
+    const top = this.host.tasks.get(taskId)?.delivery?.mergeAuthorization;
+    if (!token || !top) return;
+    let changed = false;
+    const attempt = (value: NonNullable<MergeAuthorization["attempt"]>) => {
+      if (value.token !== token || value.unbound) return value;
+      changed = true;
+      return { ...value, unbound: true as const };
+    };
+    const mark = (value: MergeAuthorization): MergeAuthorization => ({
+      ...value,
+      ...(value.attempt ? { attempt: attempt(value.attempt) } : {}),
+      ...(value.unsettled
+        ? {
+            unsettled: value.unsettled.map((send) => ({ ...send, attempt: attempt(send.attempt) })),
+          }
+        : {}),
+      ...(value.queued ? { queued: value.queued.map(mark) } : {}),
+    });
+    const marked = mark(top);
+    if (changed)
+      this.host.tasks.delivery.recordPermissionRecords(taskId, { mergeAuthorization: marked });
   }
 
   /** The forge kind a managed project configured for a host's address. */
@@ -1025,14 +1050,8 @@ export class KeptApproval {
         // standing from before it is a merge still to read back.
         ...(result.stop !== "outcome" && current.attempt?.token !== authorization.attempt?.token
           ? { attempt: undefined }
-          : current.attempt && (result.mergeTask || result.unbound)
-            ? {
-                attempt: {
-                  ...current.attempt,
-                  ...(result.mergeTask ? { task: result.mergeTask } : {}),
-                  ...(result.unbound ? { unbound: true as const } : {}),
-                },
-              }
+          : current.attempt && result.mergeTask
+            ? { attempt: { ...current.attempt, task: result.mergeTask } }
             : {}),
       },
     });

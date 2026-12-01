@@ -1468,43 +1468,41 @@ export class Batches {
       }
       return held.record;
     }
-    if (mergedHead !== open.head) {
-      // A successful write is not evidence that the approved version was delivered.
-      // Keep the existing read-only wait before a readback that can itself fail.
-      const waiting = this.save(repo.id, {
-        ...record,
-        open: {
-          ...open,
-          unconfirmed: {
-            head: open.head,
-            result: {
-              members: open.members,
-              ...(sha ? { sha } : {}),
-              ...(mergedHead !== undefined ? { head: mergedHead } : {}),
-              ...(way === "squash" ? { squash: true } : {}),
-            },
+    // Persist the successful answer before either confirmation or receipt preparation can fail.
+    const waiting = this.save(repo.id, {
+      ...record,
+      open: {
+        ...open,
+        unconfirmed: {
+          head: open.head,
+          result: {
+            members: open.members,
+            ...(sha ? { sha } : {}),
+            ...(mergedHead !== undefined ? { head: mergedHead } : {}),
+            ...(way === "squash" ? { squash: true } : {}),
           },
         },
-      });
-      if (mergedHead !== undefined || !forge.pull || open.number === undefined) return waiting;
-      const delivered = await forge.pull(open.number);
-      if (
-        !this.atBatchAddress(repo, open) ||
-        delivered.number !== open.number ||
-        (delivered.branch && delivered.branch !== open.branch) ||
-        !delivered.merged
-      )
-        return waiting;
-      return this.finish(
-        repo,
-        waiting,
-        forge,
-        delivered.mergedSha,
-        delivered.headSha,
-        way === "squash" ? delivered.mergedSha : undefined,
-      );
-    }
-    return this.finish(repo, record, forge, sha, mergedHead, way === "squash" ? sha : undefined);
+      },
+    });
+    if (mergedHead === open.head)
+      return this.finish(repo, waiting, forge, sha, mergedHead, way === "squash" ? sha : undefined);
+    if (mergedHead !== undefined || !forge.pull || open.number === undefined) return waiting;
+    const delivered = await forge.pull(open.number);
+    if (
+      !this.atBatchAddress(repo, open) ||
+      delivered.number !== open.number ||
+      (delivered.branch && delivered.branch !== open.branch) ||
+      !delivered.merged
+    )
+      return waiting;
+    return this.finish(
+      repo,
+      waiting,
+      forge,
+      delivered.mergedSha,
+      delivered.headSha,
+      way === "squash" ? delivered.mergedSha : undefined,
+    );
   }
 
   /** Resolve receipts and credit before saving completion or removing delivery evidence. */
@@ -1519,10 +1517,13 @@ export class Batches {
     const open = record.open as OpenBatch;
     if (!this.atBatchAddress(repo, open) || !deliveredHead) return record;
     const result = open.unconfirmed?.head === open.head ? open.unconfirmed.result : undefined;
-    const reports = [
-      ...(result?.head && result.sha ? [{ head: result.head, sha: result.sha }] : []),
-      ...(result?.reports ?? []),
-    ];
+    const reports = [...(result?.reports ?? [])];
+    if (
+      result?.head &&
+      result.sha &&
+      !reports.some((report) => report.head === result.head && report.sha === result.sha)
+    )
+      reports.push({ head: result.head, sha: result.sha });
     if (deliveredHead !== open.head) {
       if (
         !result ||
@@ -1545,6 +1546,8 @@ export class Batches {
         },
       });
     }
+    // A source-only reading can reuse an unknown-source endpoint, not relabel its raw report.
+    const acceptedHead = mergedSha || !result?.sha ? deliveredHead : result?.head;
     // Replacing a report cannot make an earlier foreign endpoint eligible again.
     mergedSha ??= result?.sha;
     const foreign = reports.filter((report) => report.head !== open.head);
@@ -1553,6 +1556,26 @@ export class Batches {
     const members = result?.members ?? open.members;
     const delivered = { ...open, members };
     squashed ??= result?.squash ? mergedSha : undefined;
+    if (result?.head !== acceptedHead || result?.sha !== mergedSha || !result?.members) {
+      record = this.save(repo.id, {
+        ...record,
+        open: {
+          ...open,
+          unconfirmed: {
+            ...open.unconfirmed,
+            head: open.head,
+            result: {
+              ...result,
+              head: acceptedHead,
+              ...(mergedSha ? { sha: mergedSha } : {}),
+              members,
+              ...(squashed ? { squash: true as const } : {}),
+              ...(reports.length ? { reports } : {}),
+            },
+          },
+        },
+      });
+    }
     const landed =
       squashed && members.length === 1
         ? new Map([[(members[0] as BatchMember).taskId, squashed]])

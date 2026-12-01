@@ -202416,9 +202416,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     queued: string().optional(),
     /**
-     * A sent merge awaiting its outcome or verification of its delivered source
-     * version (docs/forge.md, "Batches of your own"): later passes read how it
-     * ended and never send it again.
+     * A sent merge awaiting its outcome, delivered-source verification or receipt
+     * preparation (docs/forge.md, "Batches of your own"): failed reads keep its
+     * delivery facts available without another send.
      * `mergeTask` is the host's own reference to that merge, when it gave one.
      * `pending` is when a pass first read the host's merge as still running:
      * from then Settings → Projects shows the wait with Try again, and the
@@ -202428,7 +202428,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       head: string(),
       mergeTask: string().optional(),
       pending: number().optional(),
-      /** A sent write awaits consistent identity/source evidence, never a second request. */
+      /** Sent facts survive confirmation and receipt-read failures without a second request. */
       result: object({
         sha: string().optional(),
         head: string().optional(),

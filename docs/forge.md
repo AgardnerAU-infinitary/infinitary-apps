@@ -1134,7 +1134,9 @@ Every merge card click keeps the same head-bound approval, including for another
 Its immutable review snapshot lives on `delivery.mergeAuthorization`, independently of the capped review list, and the existing repair declarations, guidance hold, revocation and restart reconciliation apply.
 A behavior-preserving repair merges only at the accepted head after checks pass; changed work needs a new offer, which the captain clicks unless the task merges on its own and the offer does not ask the captain first ([delivery rigor](delivery-rigor.md), "A kept merge approval").
 Both merges read the change's saved story through one owner (`withPublishedStory`), so a kept approval on a story whose repair the host accepted refreshes the story to the repaired version before either merge goes.
-A sent write whose response identifies another request carries its typed uncertainty through ordinary and numbered merge callers onto the kept attempt (`unbound`).
+A sent write whose response identifies another request records its typed uncertainty through the ordinary and numbered merge guards on the original dispatch token (`unbound`).
+The guard records this fact before diagnostic reads, even if an interruption ended its approval while the write awaited a reply.
+That evidence neither revives the revoked approval nor changes a replacement approval's wait; a later approval inherits the marked token.
 An open read after restart cannot clear that attempt or permit another send; the requested request must confirm its outcome.
 A failed confirmation read cannot turn that sent write into a computing wait.
 A confirmed continuing merge consumes the approval and wakes the crewmate once without closing its task or removing its working copy.
@@ -1389,7 +1391,8 @@ On a default branch with a merge queue of GitHub's own, the merge hands the batc
 A project that allows only squash merges is not offered batched pull requests: the choice is refused with its reason, and Settings says it under "Where changes go" (`SQUASH_ONLY_WORDS`).
 Before completing a batch, the app checks the source version the host reports as delivered against the batch's approved version, reading the merged pull request back when the write response names no source version.
 A different or unknown delivered version keeps the existing read-only wait without receipts, member completion, superseded-request closure or branch deletion.
-Reported merge commits and source versions, the original squash choice, and the sent members' order and words stay on `OpenBatch.unconfirmed.result` through restart.
+Every successful write saves its reported merge commit and source version, original squash choice, and sent members' order and words on `OpenBatch.unconfirmed.result` before confirmation or receipt preparation can fail.
+A consistent matching readback that names an endpoint saves that source/endpoint pair there before receipt and credit reads, retaining earlier exclusions through restart.
 Receipt lookup and credit checks use those sent members, independently of later withdrawals, replacement approvals or story revisions; approval changes still govern future work.
 The receipt-admission boundary uses source evidence from the write answer, immediate readback and later passes.
 A later matching readback may reuse a saved endpoint whose source was unknown or matched the approved version, but never one explicitly attributed to another source.

@@ -1001,6 +1001,8 @@ export class MergeReviews {
       const message = caught instanceof Error ? caught.message : String(caught);
       // A request the host says never left sent nothing, whatever was marked.
       const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
+      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
+      if (unbound) guard?.markUnbound?.();
       const after = sent ? await forge.pull?.(review.number).catch(() => undefined) : undefined;
       if (after?.merged && (after.headSha === candidate.headSha || forge.mergeNamesNoVersion))
         return merged(after.mergedSha, after.headSha);
@@ -1009,7 +1011,6 @@ export class MergeReviews {
         : /Head branch was modified/i.test(message)
           ? "moved"
           : undefined;
-      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
       const stop = unbound
         ? "outcome"
         : guard
@@ -1021,7 +1022,6 @@ export class MergeReviews {
         text: `Cannot merge: ${message}`,
         problem: message,
         stop,
-        ...(unbound ? { unbound: true as const } : {}),
         ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
           ? { mergeTask: caught.mergeTask }
           : {}),

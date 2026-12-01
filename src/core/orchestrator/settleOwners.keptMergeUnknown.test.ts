@@ -29,6 +29,7 @@ import {
   repair,
   repairTurn,
 } from "../../../tests/helpers/crewHarnessGit";
+import { deferred } from "../../../tests/helpers/deferred";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { ForgeError, ForgeMergeUnconfirmed, ForgeWriteError } from "../forge";
 import { seedTask } from "../tasks/seedTask";
@@ -917,6 +918,90 @@ it.each(
       waiting: { on: "outcome" },
       attempt: { head: APPROVED, unbound: true },
     });
+    h.forge.merged = true;
+    await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+    await vi.waitFor(() =>
+      expect(tasks.get(h.taskId)?.delivery?.mergeAuthorization?.status).toBe("consumed"),
+    );
+    expect(h.forge.sends).toBe(1);
+    await supervisor.disposeAll();
+  },
+);
+
+// Intent: an interruption revokes permission, not the original send's later identity evidence.
+it.each([false, true])(
+  "keeps an unbound result arriving after interruption (numbered=%s)",
+  async (referenced) => {
+    const h = await approved({ kind: "gitlab", referenced });
+    const arrived = deferred<void>();
+    const release = deferred<void>();
+    const send = h.forge.putIn.bind(h.forge);
+    h.forge.refuse = new ForgeWriteError(
+      "uncertain",
+      "transient",
+      "The response named another request",
+    );
+    vi.spyOn(h.forge, "putIn").mockImplementation(async (...args) => {
+      try {
+        return await send(...args);
+      } catch (error) {
+        arrived.resolve();
+        await release.promise;
+        throw error;
+      }
+    });
+    h.supervisor.cardActions.act(h.card.id, "merge");
+    await arrived.promise;
+    const token = h.authorization()?.attempt?.token;
+    expect(token).toBeTypeOf("string");
+    await h.supervisor.sessions.interruptCrewmate(h.taskId, "interrupt");
+    const revoked = structuredClone(h.authorization());
+    expect(revoked).toMatchObject({ status: "revoked", attempt: { token } });
+    release.resolve();
+    await vi.waitFor(() => expect(h.authorization()?.attempt?.unbound).toBe(true));
+    expect(h.authorization()).toEqual({
+      ...revoked,
+      attempt: { ...revoked?.attempt, unbound: true },
+    });
+    expect(h.forge.sends).toBe(1);
+    h.forge.refuse = undefined;
+    await repairTurn(h, async () => {
+      await h.emit("Merge after interruption");
+    });
+    const again = h.cards().find((card) => card.title === "Merge after interruption");
+    if (!again) throw new Error("Missing renewed merge offer");
+    h.supervisor.cardActions.act(again.id, "merge");
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("outcome"));
+    expect(h.authorization()).toMatchObject({
+      status: "standing",
+      attempt: { token, unbound: true },
+    });
+    expect(h.forge.sends).toBe(1);
+    await h.supervisor.disposeAll();
+    const tasks = new TaskService({ db: h.db, strict: true });
+    const delivery = createChangeDelivery({ tasks, repos: h.repos, forgeFor: () => h.forge });
+    const resumed = fakeCrewmate();
+    const supervisor = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      vi.fn(async () => resumed),
+      {
+        repos: h.repos,
+        tasks,
+        mergePullRequest: (id, guard, beforeDispatch) =>
+          delivery.merges.merge(id, guard, beforeDispatch),
+        mergeReview: (id, reviewId, guard) => delivery.reviews.mergeReview(id, reviewId, guard),
+        reviewGate: (id, reviewId) => delivery.reviews.reviewGate(id, reviewId),
+        readPull: (id, number, mergeTask, place) =>
+          delivery.merges.pullState(id, number, mergeTask, place),
+      },
+    );
+    supervisor.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+    await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+    expect(tasks.get(h.taskId)?.delivery?.mergeAuthorization).toMatchObject({
+      attempt: { token, unbound: true },
+      waiting: { on: "outcome" },
+    });
+    expect(h.forge.sends).toBe(1);
     h.forge.merged = true;
     await supervisor.settling.kept.runMergeAuthorization(h.taskId);
     await vi.waitFor(() =>

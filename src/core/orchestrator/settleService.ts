@@ -444,7 +444,6 @@ export class SettleService {
         ...(result.notGreen ? { notGreen: true } : {}),
         ...(result.stop ? { stop: result.stop } : {}),
         ...(result.mergeTask ? { mergeTask: result.mergeTask } : {}),
-        ...(result.unbound ? { unbound: true } : {}),
         ...(result.skip ? { skip: result.skip } : {}),
         ...(refusal ? { refusal } : {}),
       };
