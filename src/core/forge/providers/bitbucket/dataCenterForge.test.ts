@@ -338,6 +338,7 @@ describe("Bitbucket Data Center pull requests", () => {
     const before = vi.fn();
     expect(await forgeWith(fetcher).putIn(change, HEAD, "squash", before)).toEqual({
       sha: MERGED,
+      mergedHead: HEAD,
     });
     expect(before).toHaveBeenCalledOnce();
     const merge = calls.find((call) => call.method === "POST");

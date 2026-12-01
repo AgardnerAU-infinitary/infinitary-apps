@@ -79,7 +79,7 @@ describe("merging a batch's merge request on GitLab", () => {
 
   it("merges without squash at the batch's version, so each change keeps its commit", async () => {
     const { forge, calls } = merging();
-    expect(await forge.putIn(batch, head, "merge")).toEqual({ sha: merged });
+    expect(await forge.putIn(batch, head, "merge")).toEqual({ sha: merged, mergedHead: head });
     expect(calls.map((call) => call.body)).toEqual([
       {
         sha: head,

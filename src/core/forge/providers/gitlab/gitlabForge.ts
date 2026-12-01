@@ -458,7 +458,7 @@ export class GitLabForge implements Forge {
     change: ForgeChange,
     headSha: string,
     way: MergeWay | undefined,
-  ): Promise<{ sha?: string }> {
+  ): Promise<{ sha?: string; mergedHead?: string }> {
     this.requireMaintainer();
     // The project's merges are read before every merge (`mergeWays`), never assumed.
     if (!way)
@@ -511,7 +511,11 @@ export class GitLabForge implements Forge {
       answer = after;
     }
     const sha = answer.merge_commit_sha ?? answer.squash_commit_sha;
-    return sha ? { sha } : {};
+    const mergedHead = answer.sha;
+    return {
+      ...(sha ? { sha } : {}),
+      ...(typeof mergedHead === "string" && isFullCommitId(mergedHead) ? { mergedHead } : {}),
+    };
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {

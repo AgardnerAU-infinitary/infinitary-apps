@@ -754,6 +754,7 @@ export function setup(
   let batches = start();
   return {
     host,
+    forge,
     repos,
     heard,
     approvals,

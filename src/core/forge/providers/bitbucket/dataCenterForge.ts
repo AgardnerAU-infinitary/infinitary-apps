@@ -583,7 +583,11 @@ export class DataCenterForge implements Forge {
       answer = after;
     }
     const sha = answer.properties?.mergeCommit?.id;
-    return typeof sha === "string" && isFullCommitId(sha) ? { sha } : {};
+    const mergedHead = answer.fromRef?.latestCommit;
+    return {
+      ...(typeof sha === "string" && isFullCommitId(sha) ? { sha } : {}),
+      ...(typeof mergedHead === "string" && isFullCommitId(mergedHead) ? { mergedHead } : {}),
+    };
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {

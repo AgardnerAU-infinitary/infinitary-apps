@@ -1378,7 +1378,10 @@ export async function landedCommits(input: {
       for (const member of input.members) landed.set(member.taskId, member.commit);
       return landed;
     }
-    const end = input.merged ?? tip;
+    // A later same-title commit is not a receipt for this delivery.
+    if (!input.merged) return landed;
+    const end = input.merged;
+    await git(input.repoDir, ["merge-base", "--is-ancestor", end, tip]);
     // Its subject, from the commit the app wrote; one that cannot be read is passed over unread.
     const generated = input.generated
       ? await git(input.repoDir, ["log", "-1", "--format=%s", input.generated]).catch(

@@ -2658,7 +2658,7 @@
         {
           "from": "checking",
           "to": "merged",
-          "why": "the pull request's checks pass, and where its branch has a merge queue the host merges it from there",
+          "why": "the checks pass and the host confirms delivery of the approved batch version, directly or through its merge queue",
           "by": "batches"
         },
         {
@@ -2670,13 +2670,13 @@
         {
           "from": "checking",
           "to": "waiting for its merge",
-          "why": "the host took the merge and still reads it as running, so nothing is sent again",
+          "why": "the host took the merge but still reads it as running or has not confirmed the approved source version, so nothing is sent again",
           "by": "batches"
         },
         {
           "from": "waiting for its merge",
           "to": "merged",
-          "why": "the host finishes the merge, or its merge queue takes it and merges it from there",
+          "why": "the host confirms the approved source version merged, directly or through its merge queue",
           "by": "batches"
         },
         {
