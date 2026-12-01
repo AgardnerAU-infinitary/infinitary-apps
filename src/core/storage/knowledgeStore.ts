@@ -439,6 +439,18 @@ function revisionOf(row: RevisionDbRow): RevisionRow {
   };
 }
 
+export function assertKnowledgeCompatible(dir: string): void {
+  const path = join(dir, KNOWLEDGE_DB_FILE);
+  if (!existsSync(path)) return;
+  let known: boolean;
+  try {
+    known = readDatabaseSnapshot(path, (db) => schemaHistoryKnown(db, MIGRATIONS.length));
+  } catch {
+    throw new KnowledgeUnavailableError("unreadable");
+  }
+  if (!known) throw new KnowledgeUnavailableError("newer");
+}
+
 /**
  * The one connection to the collection. Only `KnowledgeService` holds it,
  * so every write goes through that one writer.
@@ -453,15 +465,7 @@ export class KnowledgeStore {
    */
   static open(dir: string): KnowledgeStore {
     const path = join(dir, KNOWLEDGE_DB_FILE);
-    if (existsSync(path)) {
-      let known: boolean;
-      try {
-        known = readDatabaseSnapshot(path, (db) => schemaHistoryKnown(db, MIGRATIONS.length));
-      } catch {
-        throw new KnowledgeUnavailableError("unreadable");
-      }
-      if (!known) throw new KnowledgeUnavailableError("newer");
-    }
+    assertKnowledgeCompatible(dir);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     let db: AppDatabase | undefined;
     try {

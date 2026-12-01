@@ -188,7 +188,7 @@ test("a run on saved data from a newer version ends with its refusal and recover
   for (const [file, asked] of stops) writeFileSync(file, asked);
   const manager = serviceManagerStandIn(scratchDir("infinitary-run-command-home-"));
   const ran = run(await runEnv(userDataDir, manager.env), ["--agent", runLabelOf("dev")]);
-  expect(await ran.exited, ran.error()).toBe(1);
+  expect(await ran.exited, ran.error()).toBe(78);
   expect(said(ran.error())).toEqual(
     RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: SAVED_DATA_REFUSAL_MESSAGE }),
   );

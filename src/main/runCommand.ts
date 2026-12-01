@@ -156,6 +156,9 @@ export const RUN_UPDATED_EXIT = 75;
  */
 export const RUN_SETTINGS_EXIT = 78;
 
+/** Incompatible saved work needs another build, not an automatic restart. */
+export const RUN_INCOMPATIBLE_EXIT = 78;
+
 /** The file in the data folder that says a command runs Infinitary on it, and which process. */
 export const RUN_MARKER = RUN_RECORD_FILE;
 

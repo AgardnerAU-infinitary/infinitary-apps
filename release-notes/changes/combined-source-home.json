@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "combined-source-home",
+      "reason": "The source-only service, runbook and headless exit status change how a local source home is operated; the existing saved-work warning is unchanged."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+: "${SOURCE_DIR:?Set SOURCE_DIR to the absolute source checkout}"
+: "${SOURCE_COMMIT:?Set SOURCE_COMMIT to the tested full commit}"
+: "${NODE_DIR:?Set NODE_DIR to the absolute directory containing node and pnpm}"
+case "$SOURCE_DIR:$NODE_DIR" in /*:/*) ;; *) echo 'Source and runtime paths must be absolute.' >&2; exit 78;; esac
+case "$SOURCE_COMMIT" in *[!0-9a-f]*|'') echo 'The source commit is invalid.' >&2; exit 78;; esac
+[ "${#SOURCE_COMMIT}" -eq 40 ] || { echo 'The source commit must be a full object ID.' >&2; exit 78; }
+[ -x "$NODE_DIR/node" ] && [ -x "$NODE_DIR/pnpm" ] || { echo 'The pinned runtime is unavailable.' >&2; exit 78; }
+cd "$SOURCE_DIR"
+[ "$(git rev-parse HEAD)" = "$SOURCE_COMMIT" ] || { echo 'The source checkout is not at the tested commit.' >&2; exit 78; }
+if git symbolic-ref -q HEAD >/dev/null; then echo 'The source checkout must be detached.' >&2; exit 78; fi
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo 'The source checkout has tracked changes.' >&2; exit 78; }
+[ -x node_modules/.bin/electron-vite ] || { echo 'The frozen dependencies are unavailable.' >&2; exit 78; }
+PATH="$NODE_DIR:/usr/local/bin:/usr/bin:/bin"; export PATH
+exec "$NODE_DIR/pnpm" dev -- --ozone-platform=x11 run

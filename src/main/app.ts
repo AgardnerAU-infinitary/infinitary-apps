@@ -21,6 +21,8 @@ import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
 import { ownWindowsBirth } from "@core/placed/windowsProcesses";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
+import { assertSavedDataCompatible } from "@core/storage/db";
+import { assertKnowledgeCompatible, KnowledgeUnavailableError } from "@core/storage/knowledgeStore";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import {
   SAVED_DATA_REFUSAL_TITLE,
@@ -106,6 +108,7 @@ import {
   ownedRunOf,
   processAlive,
   programIdentity,
+  RUN_INCOMPATIBLE_EXIT,
   RUN_SETTINGS_EXIT,
   RUN_UPDATED_EXIT,
   RUN_WORDS,
@@ -1526,6 +1529,29 @@ export async function startApp(
       // the command's first mate holds the record and this window opens none.
       if (sourceOnOwnData && !besideRun) {
         try {
+          assertSavedDataCompatible(dataDir);
+          assertKnowledgeCompatible(appPathsFor(dataDir).knowledgeDir);
+        } catch (error) {
+          if (
+            !(error instanceof KnowledgeUnavailableError) &&
+            !(error instanceof UnsupportedSavedDataError)
+          )
+            throw error;
+          const refusal =
+            error instanceof UnsupportedSavedDataError
+              ? error
+              : new UnsupportedSavedDataError("knowledge");
+          if (windowless) {
+            endRun(
+              RUN_INCOMPATIBLE_EXIT,
+              RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: refusal.message }),
+            );
+          } else {
+            await showSavedDataRefusal(hideWindow, startOver);
+          }
+          return;
+        }
+        try {
           const kept = keepRecordBeforeSourceRun(dataDir);
           if (kept)
             console.warn(
@@ -1546,7 +1572,10 @@ export async function startApp(
         if (windowless && stopping) return;
         if (!(error instanceof UnsupportedSavedDataError)) throw error;
         if (windowless) {
-          endRun(1, RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }));
+          endRun(
+            RUN_INCOMPATIBLE_EXIT,
+            RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }),
+          );
           return;
         }
         await showSavedDataRefusal(hideWindow, startOver);

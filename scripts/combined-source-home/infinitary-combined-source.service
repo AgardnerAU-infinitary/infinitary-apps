@@ -1,0 +1,15 @@
+[Unit]
+Description=Infinitary combined source home
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/infinitary-combined-source.env
+ExecStart=%h/.local/libexec/infinitary-combined-source
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=78
+
+[Install]
+WantedBy=default.target

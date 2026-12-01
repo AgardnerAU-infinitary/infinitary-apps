@@ -1,5 +1,7 @@
 # Infinitary started by a command
 
+For a pinned combined-fork source home on Linux, see [Combined source home](combined-source-home.md).
+
 How Infinitary runs with no window, started by a command: `<app> run` starts the whole app - its record, first mate, crew and scheduler - and keeps it running until it is stopped (INF-1228's approved plan, piece 1).
 It is for a computer or an account where nobody sits at Infinitary's window, such as a second macOS account that runs the crew while the everyday account only controls it.
 
@@ -96,7 +98,7 @@ A run reads these files, and a force stop asked of it, only once its folder and 
 It listens for those signals itself from its start, so a module that listens later (Pi's sign-in store, through signal-exit) never ends the process before the core stops, as in the work mode (`src/main/work.ts`).
 Once Electron is ready it puts its own handler for those signals in the system's place, which quits as a plain quit does and would lose the stop's reason, so the run then takes every listener for them off and puts it back in its order, and the signals come to it again (`src/main/app.ts`).
 
-When it cannot start, it says why on its error output and exits 1, where the app with its window would open a page of its own (`RUN_WORDS`, `src/main/runCommand.ts`):
+When it cannot start, it says why on its error output, where the app with its window would open a page of its own (`RUN_WORDS`, `src/main/runCommand.ts`). An incompatible saved-data refusal exits 78; the other failures below exit 1:
 
 | Why | What it says |
 | --- | --- |
