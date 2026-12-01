@@ -23,6 +23,7 @@ export const LINUX_SOURCE_TOOLS = {
 } as const;
 
 const PROFILE = "/etc/apparmor.d/infinitary-source-worker";
+const TOOL_VERSION_TIMEOUT_MS = 60_000;
 export const LINUX_SOURCE_PROFILE_SHA256 =
   "2cee0f113b98ab9e3c78e860c9f65a17409b293c126a84ee5f33701e848265e2";
 
@@ -31,6 +32,7 @@ function probeCommand(
   args: string[],
   env: NodeJS.ProcessEnv,
   capture = false,
+  timeoutMs = 5_000,
 ): Promise<string | null> {
   return new Promise((done) => {
     const child = spawn(program, args, {
@@ -42,7 +44,7 @@ function probeCommand(
       output += chunk.toString("utf8");
       if (output.length > 4096) child.kill("SIGKILL");
     });
-    const timer = setTimeout(() => child.kill("SIGKILL"), 5_000);
+    const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
     child.once("error", () => {
       clearTimeout(timer);
       done(null);
@@ -117,8 +119,20 @@ export async function linuxSourceBootstrapReady(
     const env = hostEnv({
       PATH: `/opt/infinitary-source-worker/bin:${hostEnv().PATH ?? ""}`,
     });
-    const node = await probeCommand(LINUX_SOURCE_TOOLS.node, ["--version"], env, true);
-    const pnpm = await probeCommand(LINUX_SOURCE_TOOLS.pnpm, ["--version"], env, true);
+    const node = await probeCommand(
+      LINUX_SOURCE_TOOLS.node,
+      ["--version"],
+      env,
+      true,
+      TOOL_VERSION_TIMEOUT_MS,
+    );
+    const pnpm = await probeCommand(
+      LINUX_SOURCE_TOOLS.pnpm,
+      ["--version"],
+      env,
+      true,
+      TOOL_VERSION_TIMEOUT_MS,
+    );
     const nodeMajor = node && /^v(\d+)\./.exec(node)?.[1];
     if (!nodeMajor || Number(nodeMajor) < 24 || pnpm?.trim() !== "11.1.2")
       return fail("unsupported-node-or-pnpm-version");
