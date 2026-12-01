@@ -8,7 +8,7 @@ import {
   renameSync,
   rmSync,
 } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
 import type { Writable } from "node:stream";
 import { type BuildIdentity, buildIdentitySchema } from "@shared/buildIdentity";
 import { FETCH_SOURCE_PATH } from "@shared/connection";
@@ -270,6 +270,12 @@ export async function buildSourceHere(options: SourceBuildOptions): Promise<Sour
   return keepSource(options, background, installed.service, dir);
 }
 
+export function sourceBuildEnvironment(tools: { node: string; pnpm: string }): NodeJS.ProcessEnv {
+  const env = hostEnv({ CI: "1" });
+  env.PATH = [dirname(tools.node), dirname(tools.pnpm), env.PATH ?? ""].join(delimiter);
+  return env;
+}
+
 /** Gets, installs and builds into a partial folder, renamed to `dir` once whole; answers a failure, or null. */
 async function build(
   options: SourceBuildOptions,
@@ -297,11 +303,7 @@ async function build(
   };
   if (!(await getSource(options, partial, dial))) return failed("fetch");
   if (!existsSync(join(partial, "package.json"))) return failed("fetch");
-  // The build's own tools first on its search path, then this user's.
-  const env = hostEnv({
-    CI: "1",
-    PATH: [join(tools.node, ".."), join(tools.pnpm, ".."), hostEnv().PATH ?? ""].join(":"),
-  });
+  const env = sourceBuildEnvironment(tools);
   options.onStep?.("installing");
   const install = await run(tools.pnpm, ["install", "--frozen-lockfile"], {
     cwd: partial,
