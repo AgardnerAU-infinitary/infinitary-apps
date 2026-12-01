@@ -508,15 +508,18 @@ export class GitLabForge implements Forge {
       });
       // Locked is GitLab still merging: no verdict yet, so the caller reads it back.
       if (after.state === "locked") {
-        const message = `${this.place} is still merging !${iid}`;
-        if (unbound) throw new ForgeWriteError("uncertain", "transient", message);
-        throw new ForgeError("transient", message);
+        const error = new ForgeError("transient", `${this.place} is still merging !${iid}`);
+        if (unbound) throw new ForgeWriteError("uncertain", error.failure, error.message);
+        throw error;
       }
       if (after.state !== "merged") {
-        const message = `${this.place} did not confirm the merge of !${iid}${after.merge_error ? `: ${after.merge_error}` : ""}`;
+        const error = new ForgeError(
+          "refused",
+          `${this.place} did not confirm the merge of !${iid}${after.merge_error ? `: ${after.merge_error}` : ""}`,
+        );
         if (unbound && !after.merge_error)
-          throw new ForgeWriteError("uncertain", "transient", message);
-        throw new ForgeError("refused", message);
+          throw new ForgeWriteError("uncertain", "transient", error.message);
+        throw error;
       }
       answer = after;
     }

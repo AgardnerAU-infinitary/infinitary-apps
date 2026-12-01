@@ -426,7 +426,7 @@ it.each(["write", "fallback", "unreadable"] as const)(
       }
       return notFound();
     });
-    vi.spyOn(home.forge, "putIn").mockImplementation((...args) => forge.putIn(...args));
+    vi.spyOn(home.forge, "putIn").mockImplementation((id, way, head) => forge.putIn(id, way, head));
     const readPull = home.forge.pull?.bind(home.forge);
     if (!readPull) throw new Error("The batch host must support merge readback");
     let stale = true;
