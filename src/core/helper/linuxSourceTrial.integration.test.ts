@@ -16,10 +16,15 @@ import {
 } from "./updateTrial";
 
 describe("the approved Linux source update rollback", () => {
-  it("refuses an unsupported worker data path before claiming Linux source capability", async () => {
+  it("refuses an unprepared computer before claiming Linux source capability", async () => {
+    const messages: string[] = [];
     await expect(
-      linuxSourceBootstrapReady(scratchDir("infinitary-unsupported-source-")),
+      linuxSourceBootstrapReady(scratchDir("infinitary-unsupported-source-"), (line) =>
+        messages.push(line),
+      ),
     ).resolves.toBe(false);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch(/^Linux source bootstrap not ready: .+/);
   });
 
   it("pins the bootstrap profile that permits its sandbox", () => {

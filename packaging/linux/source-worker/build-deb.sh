@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 022
 
 if [ "$#" -ne 3 ]; then
   echo "Usage: build-deb.sh NODE_TAR_XZ PNPM_TGZ OUTPUT_DEB" >&2

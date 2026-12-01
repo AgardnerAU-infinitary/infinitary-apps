@@ -889,20 +889,22 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // On the home's own Mac the home is always at loopback (`homeDialOptions`):
   // no other route or announcement is a way to it, and none is kept.
   const routesFor = (dialing: DeviceGrant) => !homePlace(dialing, options.interfaces).thisMac;
+  let linuxSourceReadiness: Promise<boolean> | undefined;
   const link: HomeLink = new HomeLink({
     grant,
     ...(options.background && "systemctl" in options.background.context
       ? {
-          linuxSourceBuilds: async () => {
-            const service = readInstalled(dataDir).service;
-            const background = options.background;
-            return Boolean(
-              background &&
-                service &&
-                trialWatchOf(background.context, service) &&
-                (await linuxSourceBootstrapReady(dataDir)),
-            );
-          },
+          linuxSourceBuilds: () =>
+            (linuxSourceReadiness ??= (async () => {
+              const service = readInstalled(dataDir).service;
+              const background = options.background;
+              if (!background || !service || !trialWatchOf(background.context, service)) {
+                // i18n-exempt: a log line, never shown
+                log("Linux source bootstrap not ready: supervised trial is unavailable");
+                return false;
+              }
+              return linuxSourceBootstrapReady(dataDir, log);
+            })()),
         }
       : {}),
     // A Mac that also controls its home says this connection is its work.

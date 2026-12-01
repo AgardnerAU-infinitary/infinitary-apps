@@ -1404,7 +1404,7 @@ The row says "Runs another build than this computer, which runs its code at comm
 Match on a source home (`Computers.matchSource`) sends a committed source archive that a Mac or a bootstrapped Linux amd64 worker builds and runs; edits not committed stay on the home.
 A Linux worker lists the `linux-source-builds` contract and appends `linux-source-bootstrap-ready` only when its single-user sandbox, build tools and supervised trial are ready; an older or unsupported Linux worker stays ineligible.
 A Mac advertises `source-builds` separately.
-Match refuses before asking the worker when it is out of reach or cannot build source, and says it keeps the version it runs.
+Match refuses before asking the worker when it is out of reach, is a Mac too old for source builds, or cannot build source, and says it keeps the version it runs.
 Otherwise its crew's work is saved as for an update (above, "Saving work before an update"), the home asks the source order, `inf:source:build` (`sourceOrders`, `src/shared/workUpdate.ts`), with the commit, and follows `fm:firstmate:update-progress` as it runs: "Mac mini is getting this computer's code.", "… is installing what this computer's code needs." and "… is building this computer's code."
 (`fetching`, `installing`, `building`).
 A step that fails answers which (`tools`, `fetch`, `install`, `build`, `keep` or `system`) and changes nothing there; the feed says it in two warning lines, the second "It keeps the version it runs."

@@ -451,9 +451,8 @@ export function publishedContract() {
         }),
       ),
     },
-    // The order a home run from source asks a Mac that runs work to build
-    // its commit (`src/shared/work.ts`), of a computer that lists the
-    // `source-builds` change.
+    // A source home sends this order to a Mac with `source-builds`, or a
+    // Linux worker with the Linux contract and runtime readiness marker.
     sourceOrders: {
       change: SOURCE_BUILDS_CHANGE,
       requests: Object.fromEntries(

@@ -523,7 +523,8 @@ A Mac whose hello lists `source-builds`, or a Linux worker whose hello lists bot
    That is on trial as an update's copy is (above, "A copy that does not start"): the service file and `installed.json` are set aside first.
    A build that does not reach the home in the update's wait has them put back, the build taken away and the service manager read the service anew.
    The previous copy starts again and its hello says `failedUpdate`.
-   A Linux worker restores the previous service if it cannot create or start its supervised watcher.
+   A Linux worker starts its supervised watcher and runs `systemctl --user daemon-reload` before this run exits, so systemd starts the new unit.
+   It restores the previous service if it cannot create the trial, start its watcher or reload the unit.
 6. It answers `{ restarts }`, and its run ends as `updated`, as the update order's does.
 
 The run it starts reads `infinitary-build.json` and says that commit in its hello (`buildIdentityOf`), so the home sees it matched.

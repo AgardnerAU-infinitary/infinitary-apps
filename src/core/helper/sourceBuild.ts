@@ -27,6 +27,7 @@ import {
   readInstalled,
   reloadInBackground,
   rewriteInBackground,
+  systemctlOf,
 } from "./background";
 import { LINUX_SOURCE_TOOLS, linuxSourceBootstrapReady } from "./linuxSourceBootstrap";
 import { homeDialOptions } from "./route";
@@ -248,7 +249,7 @@ export async function buildSourceHere(options: SourceBuildOptions): Promise<Sour
     (platform === "darwin" && !("launchctl" in background.context)) ||
     (platform === "linux" &&
       (!trialWatchOf(background.context, installed.service) ||
-        !(await linuxSourceBootstrapReady(dataDir))))
+        !(await linuxSourceBootstrapReady(dataDir, log))))
   )
     return { failed: "keep" };
   const tools =
@@ -369,7 +370,14 @@ function keepSource(
     return { failed: "keep", detail: String(error) };
   }
   pruneBuilds(dataDir, [dir, ...(options.running ? [options.running] : [])]);
-  const reload = () => reloadInBackground(context, service);
+  const reload = async () => {
+    if ("systemctl" in context) {
+      const result = await systemctlOf(context)(["daemon-reload"]);
+      if (!result.ok) throw new Error(`Could not reload the systemd user unit: ${result.output}`);
+      return;
+    }
+    await reloadInBackground(context, service);
+  };
   if (!watch) return { restarts: true, afterRun: reload };
   try {
     beginTrial(dataDir, dir, previous);
@@ -394,15 +402,16 @@ function keepSource(
           restore,
           ...(requiresTrial ? { requireStart: true } : {}),
         });
+        await reload();
       } catch (error) {
         if (!requiresTrial) throw error;
         rmSync(trialPathOf(dataDir), { force: true });
         putBack(pairs, previous);
         for (const path of remove) rmSync(path, { recursive: true, force: true });
         // i18n-exempt: a log line, never shown
-        log?.(`could not start the trial watcher: ${String(error)}`);
+        log?.(`could not start the source trial: ${String(error)}`);
+        await reload();
       }
-      await reload();
     },
   };
 }

@@ -42,7 +42,7 @@ export function deviceRunsWork(kind: DeviceKind): boolean {
 /**
  * Whether a computer can build Infinitary from its home's source
  * (docs/devices.md, "Matching the home's build"): a Mac, or one that never
- * said its system; never a Linux computer or a Windows PC.
+ * said its system. Linux readiness is checked separately.
  */
 export function buildsSourceThere(system: DeviceSystem | undefined): boolean {
   return system === undefined || system === "macos";
