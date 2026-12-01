@@ -387,6 +387,7 @@ it.each(
     let fail = true;
     vi.spyOn(home.forge, "putIn").mockImplementation(async (...args) => {
       const answer = await send(...args);
+      if (!answer) throw new Error("The fixture did not return its successful merge result");
       endpoint = answer.sha;
       sent = true;
       return entry === "direct"
