@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { AT, change, host, PARSER, run, write } from "../../../tests/helpers/combineHost";
-import { combine, landedCommits, pushBatch } from "./combine";
+import { combine, landedCommits, missingCredit, pushBatch } from "./combine";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -50,4 +50,90 @@ it("does not assign a later same-title commit without the host's merge endpoint"
     members: combined.members,
   });
   expect([...unknown]).toEqual([[PARSER.taskId, undefined]]);
+});
+
+// Intent: a supplied delivery endpoint, not later history, determines whether
+// the merge retained original member commits or wrote new ones.
+it("keeps rewritten receipts when a later merge also introduces the original commits", async () => {
+  const at = host();
+  const combined = await combine({
+    repoDir: at.home,
+    defaultBranch: "main",
+    changes: [change(at, PARSER)],
+    at: AT,
+  });
+  await pushBatch({
+    repoDir: at.home,
+    branch: "infinitary-batch/receipt",
+    head: combined.head,
+    expected: null,
+  });
+  run(at.work, "fetch", "--quiet", "origin");
+  run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+  write(at.work, "README.md", "# Meter\n");
+  run(at.work, "add", "-A");
+  run(at.work, "commit", "-m", "docs: add a readme");
+  run(at.work, "checkout", "--quiet", "-B", "rebased", "origin/infinitary-batch/receipt");
+  run(at.work, "rebase", "--quiet", "main");
+  const delivered = run(at.work, "rev-parse", "HEAD");
+  run(
+    at.work,
+    "merge",
+    "--no-ff",
+    "-m",
+    "chore: retain the original batch history",
+    "origin/infinitary-batch/receipt",
+  );
+  run(at.work, "push", "origin", "HEAD:refs/heads/main");
+  const member = combined.members[0];
+  if (!member) throw new Error("The approved change must be carried");
+  const original = member.commit;
+  expect(delivered).not.toBe(original);
+  expect(run(at.work, "merge-base", "--is-ancestor", original, "HEAD")).toBe("");
+  const found = await landedCommits({
+    repoDir: at.home,
+    defaultBranch: "main",
+    members: combined.members,
+    merged: delivered,
+  });
+  expect([...found]).toEqual([[PARSER.taskId, delivered]]);
+});
+
+// Intent: the receipt repair's verified endpoint also bounds the credit fallback;
+// a locally readable commit outside the default branch cannot report missing credit.
+it("does not report missing credit from an endpoint outside the default branch", async () => {
+  const at = host();
+  run(at.work, "config", "user.email", "ada@meter.dev");
+  const combined = await combine({
+    repoDir: at.home,
+    defaultBranch: "main",
+    changes: [change(at, PARSER)],
+    at: AT,
+  });
+  const member = combined.members[0];
+  if (!member?.credit) throw new Error("The approved change must carry its contributor credit");
+  run(at.work, "checkout", "--quiet", "-B", "other-delivery", "origin/main");
+  write(at.work, "README.md", "# Meter reports\n");
+  run(at.work, "add", "-A");
+  run(
+    at.work,
+    "-c",
+    "user.name=Rowan Ortiz",
+    "-c",
+    "user.email=rowan@meter.dev",
+    "commit",
+    "-m",
+    "feat(reports): summarize dates",
+  );
+  const outside = run(at.work, "rev-parse", "HEAD");
+  run(at.work, "push", "origin", "HEAD:refs/heads/other-delivery");
+  run(at.home, "fetch", "--quiet", "origin");
+  const lost = await missingCredit({
+    repoDir: at.home,
+    defaultBranch: "main",
+    members: combined.members,
+    landed: new Map([[PARSER.taskId, undefined]]),
+    merged: outside,
+  });
+  expect([...lost]).toEqual([]);
 });

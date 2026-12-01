@@ -206753,8 +206753,12 @@ ${startersHtml()}`;
       head: string(),
       mergeTask: string().optional(),
       pending: number().optional(),
-      /** A successful write awaits source-version readback, not a second merge request. */
-      result: object({ sha: string().optional(), squash: literal(true).optional() }).optional()
+      /** A sent write awaits consistent identity/source evidence, never a second request. */
+      result: object({
+        sha: string().optional(),
+        head: string().optional(),
+        squash: literal(true).optional()
+      }).optional()
     }).optional(),
     /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
     stale: literal(true).optional(),

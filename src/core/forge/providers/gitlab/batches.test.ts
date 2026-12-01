@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { passed, REPO, setup } from "../../../../../tests/helpers/batchesHarness";
 import { BATCH_STORIES_MARKER } from "../../presentationText";
 import { GitLabForge } from "./gitlabForge";
 
@@ -386,3 +387,81 @@ describe("cancelling a stopped batch's GitLab pipelines", () => {
     expect(cancelsOf(calls)).toHaveLength(2);
   });
 });
+
+// Intent: rejecting post-write identity proof must not rearm the batch's merge;
+// the requested merge request alone can confirm the result after restart.
+it.each(["write", "fallback", "unreadable"] as const)(
+  "keeps the batch read-only after an unbound %s response",
+  async (wrong) => {
+    const home = setup({ merge: true, rebase: false, squash: false });
+    const change = {
+      taskId: "date-parser",
+      branch: "inf/date-parser",
+      head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+      title: "fix(parser): read dates with a time zone",
+      body: "Read the written time zone.",
+      at: 1000,
+    };
+    await home.approve(change);
+    await home.pass();
+    const approved = home.open();
+    const number = approved.number;
+    if (number === undefined) throw new Error("The batch must have a merge request");
+    const { forge, calls } = forgeAnswering(({ method, path }) => {
+      if (method === "PUT" && path === `${API}/merge_requests/${number}/merge`) {
+        home.host.land(number, "merge");
+        return Response.json({
+          iid: wrong !== "fallback" ? number + 1 : number,
+          state: wrong !== "fallback" ? "merged" : "merging",
+          sha: approved.head,
+        });
+      }
+      if (method === "GET" && path === `${API}/merge_requests/${number}`) {
+        if (wrong === "unreadable") return new Response("Temporarily unavailable", { status: 503 });
+        return Response.json({
+          iid: wrong === "fallback" ? number + 1 : number,
+          state: wrong === "fallback" ? "merged" : "opened",
+          sha: approved.head,
+        });
+      }
+      return notFound();
+    });
+    vi.spyOn(home.forge, "putIn").mockImplementation((...args) => forge.putIn(...args));
+    const readPull = home.forge.pull?.bind(home.forge);
+    if (!readPull) throw new Error("The batch host must support merge readback");
+    let stale = true;
+    vi.spyOn(home.forge, "pull").mockImplementation(async (id) => {
+      const pull = await readPull(id);
+      return stale && pull.merged
+        ? { ...pull, merged: false, state: "open", readiness: "clean" }
+        : pull;
+    });
+    home.host.report([passed("build")]);
+    home.host.ready("clean");
+    await home.pass();
+    await home.pass();
+    await home.restart();
+    await home.batches.answer(REPO, { action: "try-again", head: approved.head });
+    await home.pass();
+    expect(calls.filter(({ method }) => method === "PUT")).toHaveLength(1);
+    expect(home.open().hold).toBeUndefined();
+    expect(home.open().branch).toBe(approved.branch);
+    expect(home.heard.pushes).toHaveLength(1);
+    expect(home.record().receipts).toEqual([]);
+    expect(home.heard.settled).toEqual([]);
+    expect(home.host.branches.get(approved.branch)).toBe(approved.head);
+    stale = false;
+    await home.pass();
+    expect(home.heard.settled).toEqual([[change.taskId]]);
+    expect(home.record().receipts).toEqual([
+      expect.objectContaining({
+        taskId: change.taskId,
+        head: change.head,
+      }),
+    ]);
+    expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([
+      `PUT ${API}/merge_requests/${number}/merge`,
+      `GET ${API}/merge_requests/${number}`,
+    ]);
+  },
+);

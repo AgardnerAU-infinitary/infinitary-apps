@@ -3,6 +3,7 @@ import { passed, REPO, setup } from "../../../tests/helpers/batchesHarness";
 import { ForgeError } from "../forge";
 
 const deliveredHead = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678";
+const supersededNumber = 42;
 const approvedChange = {
   taskId: "date-parser",
   branch: "inf/date-parser",
@@ -85,6 +86,7 @@ it.each(["open", "closed", "unreadable"] as const)(
     home.host.ready("clean");
     await home.pass();
     await home.pass();
+    expect(home.record().receipts).toEqual([]);
     expect(home.open().hold).toBeUndefined();
     await home.restart();
     await home.batches.answer(REPO, { action: "try-again", head: approved.head });
@@ -100,8 +102,16 @@ it.each(["open", "closed", "unreadable"] as const)(
 // survive delayed confirmation, independently of later merge settings.
 it("keeps the reported squash receipt and credit endpoint through delayed confirmation", async () => {
   const home = setup({ squash: true, rebase: false, merge: false });
-  await home.approve(approvedChange);
+  await home.approve({ ...approvedChange, number: supersededNumber });
   await home.pass();
+  const approved = home.open();
+  home.host.pulls.set(supersededNumber, {
+    ...approvedChange,
+    number: supersededNumber,
+    state: "open",
+    merged: false,
+    readiness: "clean",
+  });
   const putIn = home.forge.putIn.bind(home.forge);
   const readPull = home.forge.pull?.bind(home.forge);
   if (!readPull) throw new Error("The host must support pull-request readback");
@@ -125,6 +135,11 @@ it("keeps the reported squash receipt and credit endpoint through delayed confir
   home.host.ways = { squash: false, rebase: true, merge: true };
   await home.restart();
   expect(home.record().receipts).toEqual([]);
+  expect(home.host.notes).toEqual([]);
+  expect(home.host.pulls.get(supersededNumber)?.state).toBe("open");
+  expect(home.host.branches.get(approved.branch)).toBe(approved.head);
+  expect(home.heard.pushes).toHaveLength(1);
+  expect(home.heard.settled).toEqual([]);
   delayed = false;
   await home.pass();
   expect(home.record().receipts).toEqual([
@@ -135,3 +150,74 @@ it("keeps the reported squash receipt and credit endpoint through delayed confir
   expect(home.heard.settled).toEqual([[approvedChange.taskId]]);
   expect(home.host.merges).toHaveLength(1);
 });
+
+// Intent: source-bound receipts cannot reuse an endpoint explicitly attributed
+// to another source, even if a later read omits the endpoint after restart.
+it.each([
+  { way: "squash", source: "write" },
+  { way: "rebase", source: "write" },
+  { way: "squash", source: "readback" },
+  { way: "rebase", source: "readback" },
+  { way: "squash", source: "follow" },
+  { way: "rebase", source: "follow" },
+] as const)(
+  "keeps a $way merge read-only with a conflicting $source report",
+  async ({ way, source }) => {
+    const home = setup({ squash: way === "squash", rebase: way === "rebase", merge: false });
+    await home.approve({ ...approvedChange, number: supersededNumber });
+    await home.pass();
+    const approved = home.open();
+    home.host.pulls.set(supersededNumber, {
+      ...approvedChange,
+      number: supersededNumber,
+      state: "open",
+      merged: false,
+      readiness: "clean",
+    });
+    const putIn = home.forge.putIn.bind(home.forge);
+    const readPull = home.forge.pull?.bind(home.forge);
+    if (!readPull) throw new Error("The host must support pull-request readback");
+    vi.spyOn(home.forge, "putIn").mockImplementation(async (...args) => {
+      await putIn(...args);
+      return { sha: deliveredHead, ...(source === "write" ? { mergedHead: deliveredHead } : {}) };
+    });
+    let phase: "pending" | "other" | "matching" | "reconciled" =
+      source === "follow" ? "pending" : "other";
+    vi.spyOn(home.forge, "pull").mockImplementation(async (number) => {
+      const pull = await readPull(number);
+      if (!pull.merged || phase === "reconciled") return pull;
+      if (phase === "pending") return { ...pull, state: "open", merged: false };
+      return phase === "other"
+        ? { ...pull, headSha: deliveredHead, mergedSha: deliveredHead }
+        : { ...pull, mergedSha: undefined };
+    });
+    home.host.report([passed("build")]);
+    home.host.ready("clean");
+    await home.pass();
+    if (source === "follow") {
+      phase = "other";
+      await home.pass();
+    }
+    phase = "matching";
+    await home.restart();
+    await home.pass();
+    expect(home.record().receipts).toEqual([]);
+    expect(home.heard.creditMerged).toEqual([]);
+    expect(home.heard.landedReads).toBe(0);
+    expect(home.heard.settled).toEqual([]);
+    expect(home.host.notes).toEqual([]);
+    expect(home.host.pulls.get(supersededNumber)?.state).toBe("open");
+    expect(home.host.branches.get(approved.branch)).toBe(approved.head);
+    expect(home.host.merges).toHaveLength(1);
+    phase = "reconciled";
+    await home.pass();
+    expect(home.record().receipts).toEqual([
+      expect.objectContaining({ taskId: approvedChange.taskId, sha: home.host.main.at(-1)?.sha }),
+    ]);
+    expect(home.heard.creditMerged).toEqual([home.host.main.at(-1)?.sha]);
+    expect(home.heard.settled).toEqual([[approvedChange.taskId]]);
+    expect(home.host.notes.map(({ number }) => number)).toEqual([supersededNumber]);
+    expect(home.host.branches.has(approved.branch)).toBe(false);
+    expect(home.host.merges).toHaveLength(1);
+  },
+);

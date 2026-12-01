@@ -38,6 +38,7 @@ import {
   type ForgeChecks,
   ForgeError,
   type ForgePull,
+  ForgeWriteError,
   isSignInForgeFailure,
   isTransientForgeFailure,
   requestLinkAtRepo,
@@ -1053,12 +1054,11 @@ export class Batches {
     if (pull.merged) {
       // Merged by hand where the project lives at the early run's commit: it carried the fix.
       const ran = mergedAtTrial(record, pull.headSha);
-      if (ran) return this.merges.finish(repo, this.save(repo.id, ran), forge, pull.mergedSha);
-      return pull.headSha === open.head
-        ? this.merges.finish(repo, record, forge, pull.mergedSha)
-        : record;
+      if (ran)
+        return this.merges.finish(repo, this.save(repo.id, ran), forge, pull.mergedSha, pull.headSha);
+      return this.merges.finish(repo, record, forge, pull.mergedSha, pull.headSha);
     }
-    // A successful merge answer cannot be undone by a lagging readback.
+    // A sent write under delivery verification cannot be undone by a lagging readback.
     if (sent && open.unconfirmed?.result) return record;
     if (pull.state === "closed") {
       // Closed where the project lives without a merge: the changes go back in line.
@@ -1121,7 +1121,7 @@ export class Batches {
         return after.number === open.number &&
           after.headSha === open.head &&
           (!after.branch || after.branch === open.branch)
-          ? this.merges.finish(repo, record, forge, after.mergedSha)
+          ? this.merges.finish(repo, record, forge, after.mergedSha, after.headSha)
           : record;
       if (after.state !== "open") return record;
       // Removed without a merge: held with the host's verdict until a person answers.
@@ -1336,7 +1336,8 @@ export class Batches {
     )
       return BATCH_WORDS.ended;
     if (pull.merged) {
-      if (pull.headSha === open.head) await this.finish(repo, record, forge, pull.mergedSha);
+      if (pull.headSha === open.head)
+        await this.finish(repo, record, forge, pull.mergedSha, pull.headSha);
       return BATCH_WORDS.ended;
     }
     if (pull.state !== "closed") return BATCH_WORDS.stillOpen(this.label(repo, open), forge.place);
@@ -1420,14 +1421,15 @@ export class Batches {
       sha = answer?.sha;
       mergedHead = answer?.mergedHead;
     } catch (caught) {
-      // A merge that left on a host whose merge names no version, with its
-      // outcome unknown: kept, read on later passes, and never sent again.
+      // An unbound post-write response is not a refusal, even on a version-holding host.
+      const unbound = caught instanceof ForgeWriteError && caught.outcome === "uncertain";
       if (
-        forge.mergeNamesNoVersion &&
-        caught instanceof ForgeError &&
-        !caught.beforeSend &&
-        !(caught instanceof ForgeAllowanceSpent) &&
-        isTransientForgeFailure(caught)
+        unbound ||
+        (forge.mergeNamesNoVersion &&
+          caught instanceof ForgeError &&
+          !caught.beforeSend &&
+          !(caught instanceof ForgeAllowanceSpent) &&
+          isTransientForgeFailure(caught))
       ) {
         const { hold: _hold, ...waiting } = open;
         return this.save(repo.id, {
@@ -1436,6 +1438,9 @@ export class Batches {
             ...waiting,
             unconfirmed: {
               head: open.head,
+              ...(unbound
+                ? { result: { ...(way === "squash" ? { squash: true as const } : {}) } }
+                : {}),
               ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
                 ? { mergeTask: caught.mergeTask }
                 : {}),
@@ -1467,7 +1472,11 @@ export class Batches {
           ...open,
           unconfirmed: {
             head: open.head,
-            result: { ...(sha ? { sha } : {}), ...(way === "squash" ? { squash: true } : {}) },
+            result: {
+              ...(sha ? { sha } : {}),
+              ...(mergedHead !== undefined ? { head: mergedHead } : {}),
+              ...(way === "squash" ? { squash: true } : {}),
+            },
           },
         },
       });
@@ -1477,26 +1486,56 @@ export class Batches {
         !this.atBatchAddress(repo, open) ||
         delivered.number !== open.number ||
         (delivered.branch && delivered.branch !== open.branch) ||
-        !delivered.merged ||
-        delivered.headSha !== open.head
+        !delivered.merged
       )
         return waiting;
       sha = delivered.mergedSha ?? sha;
+      return this.finish(
+        repo,
+        waiting,
+        forge,
+        sha,
+        delivered.headSha,
+        way === "squash" ? sha : undefined,
+      );
     }
-    return this.finish(repo, record, forge, sha, way === "squash" ? sha : undefined);
+    return this.finish(repo, record, forge, sha, mergedHead, way === "squash" ? sha : undefined);
   }
 
-  /** The batch merged: receipts, superseded pull requests, the batch branch, then the tasks. */
+  /** Resolve receipts and credit before saving completion or removing delivery evidence. */
   private async finish(
     repo: RepoView,
     record: BatchRecord,
     forge: Forge,
     mergedSha: string | undefined,
+    deliveredHead: string | undefined,
     squashed?: string,
   ): Promise<BatchRecord> {
     const open = record.open as OpenBatch;
-    if (!this.atBatchAddress(repo, open)) return record;
+    if (!this.atBatchAddress(repo, open) || !deliveredHead) return record;
     const result = open.unconfirmed?.head === open.head ? open.unconfirmed.result : undefined;
+    if (deliveredHead !== open.head) {
+      if (!result || (result.head === deliveredHead && (!mergedSha || mergedSha === result.sha)))
+        return record;
+      return this.save(repo.id, {
+        ...record,
+        open: {
+          ...open,
+          unconfirmed: {
+            ...open.unconfirmed,
+            head: open.head,
+            result: { ...result, head: deliveredHead, ...(mergedSha ? { sha: mergedSha } : {}) },
+          },
+        },
+      });
+    }
+    // A later matching source cannot inherit an endpoint attributed to another source.
+    if (
+      result?.head !== undefined &&
+      result.head !== open.head &&
+      (!mergedSha || mergedSha === result.sha)
+    )
+      return record;
     mergedSha ??= result?.sha;
     squashed ??= result?.squash ? mergedSha : undefined;
     const landed =

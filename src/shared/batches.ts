@@ -279,9 +279,13 @@ export const openBatchSchema = z.object({
       head: z.string(),
       mergeTask: z.string().optional(),
       pending: z.number().optional(),
-      /** A successful write awaits source-version readback, not a second merge request. */
+      /** A sent write awaits consistent identity/source evidence, never a second request. */
       result: z
-        .object({ sha: z.string().optional(), squash: z.literal(true).optional() })
+        .object({
+          sha: z.string().optional(),
+          head: z.string().optional(),
+          squash: z.literal(true).optional(),
+        })
         .optional(),
     })
     .optional(),

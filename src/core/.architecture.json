@@ -2684,19 +2684,19 @@
         {
           "from": "checking",
           "to": "verifying delivered version",
-          "why": "a successful merge answer has not established the approved source version, so its commit and squash choice are saved",
+          "why": "a sent write lacks consistent request, source and endpoint evidence, so it remains read-only with its reported facts saved",
           "by": "batches"
         },
         {
           "from": "verifying delivered version",
           "to": "merged",
-          "why": "the requested pull request confirms the approved source version, using the saved merge result for receipts and credit checks",
+          "why": "the requested pull request confirms the approved source with a consistent endpoint for receipts and credit checks",
           "by": "batches"
         },
         {
           "from": "verifying delivered version",
           "to": "verifying delivered version",
-          "why": "readback is missing, unmerged or names another version, so no merge or recovery write is sent",
+          "why": "readback is missing, unmerged or conflicts with the saved source and endpoint, so no merge or recovery write is sent",
           "by": "batches"
         },
         {

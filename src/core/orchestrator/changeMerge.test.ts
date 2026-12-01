@@ -19,6 +19,7 @@ import {
   ForgeError,
   type ForgePull,
   type ForgeReadiness,
+  ForgeWriteError,
 } from "../forge";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import type { TaskSeed } from "../tasks/seedTask";
@@ -91,6 +92,25 @@ async function approved() {
   const putIns = () => forge.calls.filter((call) => call.startsWith("putIn"));
   return { ...harness, forge, guard, putIns };
 }
+
+// Intent: an unbound merge response is an uncertain sent write on every host,
+// so callers preserve read-only reconciliation instead of retrying it.
+it.each(["transient", "permission"] as const)(
+  "keeps an uncertain merge write read-only when its readback fails with %s",
+  async (failure) => {
+    const { forge, service, guard, putIns } = await approved();
+    forge.fail.putIn = new ForgeWriteError(
+      "uncertain",
+      failure,
+      "The merge response named another request",
+    );
+    expect(await service.merges.merge("ab12cd34", guard())).toMatchObject({
+      ok: false,
+      stop: "outcome",
+    });
+    expect(putIns()).toHaveLength(1);
+  },
+);
 
 describe("a merge under the captain's kept approval stops, sending nothing", () => {
   it("on the captain's newer words, read after the review carries", async () => {

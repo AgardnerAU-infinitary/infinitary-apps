@@ -1386,24 +1386,32 @@ On a default branch with a merge queue of GitHub's own, the merge hands the batc
 A project that allows only squash merges is not offered batched pull requests: the choice is refused with its reason, and Settings says it under "Where changes go" (`SQUASH_ONLY_WORDS`).
 Before completing a batch, the app checks the source version the host reports as delivered against the batch's approved version, reading the merged pull request back when the write response names no source version.
 A different or unknown delivered version keeps the existing read-only wait without receipts, member completion, superseded-request closure or branch deletion.
-The successful merge answer's commit and squash choice stay on `OpenBatch.unconfirmed.result` through restart; a later matching readback uses them even when the host no longer names that commit.
-An open, closed-unmerged or unreadable readback does not turn that successful answer into a refusal or a retryable merge, and changes to merge settings do not replace its saved squash choice.
+Reported merge commits and source versions, together with the original squash choice, stay on `OpenBatch.unconfirmed.result` through restart.
+The receipt-admission boundary uses source evidence from the write answer, immediate readback and later passes.
+A later matching readback may reuse a saved endpoint whose source was unknown or matched the approved version, but never one explicitly attributed to another source.
+A conflicting source report keeps the attempt read-only until matching evidence supplies a different endpoint; changing the source alone cannot transfer the old endpoint to it.
+An open, closed-unmerged or unreadable readback does not turn that verification wait into a refusal or a retryable merge, and changes to merge settings do not replace its saved squash choice.
 This verification wait has no Try again action; only a matching merged source version completes it, while older uncertain outcomes keep their existing recovery behavior.
 GitLab and Bitbucket Data Center carry the actual source version from their merged response, including a fallback read, rather than substituting the requested version.
-After a matching merge the app deletes the batch branch and reads each member's own commit on the default branch (`landedCommits`): the commits as written where the merge kept them, or the rewritten ones matched by title after a rebase merge, under the merge commit's second parent when the rebase ended in one, never the merge commit itself, which carries a batch of one's own title.
-Rewritten lookup requires the host's merge endpoint on the default branch; without it, no later same-title commit is substituted.
+A GitLab write or fallback naming another merge request cannot confirm delivery or authorize another send: the controller keeps that newly unbound write read-only while it reads the requested request.
+An explicit refusal from the requested merge request during the merge call keeps its existing refusal behavior.
+After a consistent matching merge the app reads each member's own commit and its credit, then saves receipts before closing superseded requests, deleting the batch branch and settling the member tasks.
+When the host supplies an endpoint, `landedCommits` uses the commits as written only if that verified endpoint kept them; originals that reached the default branch later do not replace rewritten receipts.
+Otherwise it matches rewritten commits by title under that endpoint, using the merge commit's second parent when the rebase ended in one, never the merge commit itself, which carries a batch of one's own title.
+Rewritten lookup and the credit fallback require the host's endpoint on the default branch; without it, no later same-title commit is substituted.
 Each member gets a receipt, its task's kept merge reads it and the task closes as merged, naming its own commit; a commit that could not be read stays absent, never guessed.
 The batch gives the app a turn between members' settlements so the window can still respond during a large batch's closes.
 
 Only approved work merges.
 An approval that ends takes its change out of the line and the open batch, which is combined again without it (`Batches.withdraw`), and each pass and the last look before a merge drop a member whose approval no longer stands at its version.
-A batch whose every member left takes the line's changes on the same pull request, or with an empty line is closed and its branch deleted.
+Unless a sent write still awaits delivery verification, a batch whose every member left takes the line's changes on the same pull request, or with an empty line is closed and its branch deleted.
 While the host may still be running the batch's merge, nothing new goes on that pull request: it is closed first, and the changes that remain or wait in line combine on a new one, as above for a merge still read as running.
 The batch branch is the app's own.
 A pull request can trail its pushed branch for a moment, so a pass that reads the pull request at an older version reads the branch itself, and waits while the branch is where the app pushed it.
 A branch at a version the record never kept, such as a push whose record was lost in a crash or a commit someone else pushed there, is combined over with a lease on the version just read, so nothing but an approved change merges through it, less the one generated commit the project's own checks may push on it ("A generated commit").
 The record is local to this home: a batch waits while the app is closed, and nothing merges it meanwhile.
-The first pass after a start reconciles each open batch from the host: a pull request merged meanwhile is recorded with its receipts, one closed without a merge puts its changes back in line, and a branch pushed with no pull request yet is read before one is opened.
+The first pass after a start reconciles each open batch from the host: a consistently verified merge is recorded with its receipts, while a sent write still awaiting delivery verification remains read-only even when the request reads closed without a merge.
+Outside that verification wait, a request closed without a merge puts its changes back in line; a branch pushed with no pull request yet is read before one is opened.
 Another person's pull request is untouched: one the captain reviews merges as its own pull request through the merge review ("A requested merge"), at the captain's click, unless it comes from outside the project and joins the next batch ("An outside pull request in a batch").
 The person's own contribution through a fork joins no batch (`ChangeContext.ownBatch`).
 
