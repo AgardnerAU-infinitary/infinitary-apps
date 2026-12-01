@@ -31,7 +31,14 @@ it("refuses newer knowledge without changing the database or its WAL, as the sou
     db.close();
     const before = readFileSync(copied);
     const walBefore = readFileSync(`${copied}-wal`);
-    expect(() => assertKnowledgeCompatible(copyDir)).toThrow(KnowledgeUnavailableError);
+    let refusal: unknown;
+    try {
+      assertKnowledgeCompatible(copyDir);
+    } catch (error) {
+      refusal = error;
+    }
+    expect(refusal).toBeInstanceOf(KnowledgeUnavailableError);
+    expect(refusal).toMatchObject({ reason: "newer" });
     expect(readFileSync(copied)).toEqual(before);
     expect(readFileSync(`${copied}-wal`)).toEqual(walBefore);
   } finally {

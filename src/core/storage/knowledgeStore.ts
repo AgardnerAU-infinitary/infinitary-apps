@@ -377,7 +377,7 @@ export type UseRow = {
 
 export type SearchHit = { id: string; rank: number };
 
-/** Why this build cannot use the collection; knowledge alone is refused. */
+/** Why this build cannot use the collection; source startup also checks for newer knowledge. */
 export class KnowledgeUnavailableError extends Error {
   constructor(readonly reason: "newer" | "unreadable") {
     super(
