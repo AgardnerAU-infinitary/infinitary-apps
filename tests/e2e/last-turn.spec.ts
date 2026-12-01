@@ -569,12 +569,12 @@ test("the conversation holds a card the captain answered, lists it under Cards, 
   });
 });
 
-// The captain's words: "whenever I open the Cards view in Infinitary, it opens
-// at the bottom of the conversation history instead of showing the \"Waiting on
-// you\" section"; "open with pending decisions immediately visible". Fixture:
-// eight answered notes and three waiting ones, so the Cards list is taller than
-// its card. Failure: Cards keeps the foot Everything opened at, so Waiting on
-// you is out of view; or Everything no longer opens at its newest round.
+// Intent: docs/composer.md "The conversation": each view starts where it
+// belongs when chosen, Cards at the cards waiting on the reader and Everything
+// at its newest round. Fixture: eight answered notes and three waiting ones,
+// so the Cards list is taller than its card. Failure: Cards keeps the foot
+// Everything opened at, so Waiting on you is out of view; or Everything no
+// longer opens at its newest round.
 test("the Cards view opens with Waiting on you in view, and Everything returns to its newest round", async () => {
   test.setTimeout(5 * 60_000);
   const ANSWERED = 8;
@@ -594,7 +594,9 @@ test("the Cards view opens with Waiting on you in view, and Everything returns t
     }
   }
   const scroller = cardScroller(page);
-  const waitingHeading = conversation(page).locator('[data-conversation-section="waiting"] h4');
+  const waitingHeading = conversation(page)
+    .locator('[data-conversation-section="waiting"]')
+    .getByRole("heading");
   const atFoot = () =>
     scroller.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight < 2);
 

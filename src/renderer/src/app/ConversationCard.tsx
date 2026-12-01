@@ -84,7 +84,7 @@ function fallbackRounds(turn: LastTurn | null): ConversationRound[] {
   return [round("last:1", turn), ...(turn.previous ? [round("last:0", turn.previous)] : [])];
 }
 
-/** Where an open brings the reader: the newest end, the strip's older message, a pressed round, or the Cards view's top. */
+/** Where a reader is brought: the newest end, the strip's older message, a pressed round, or the Cards view's top (only a view press sets that). */
 type Landing = "newest" | "older" | "top" | { round: string };
 
 /** Where switching to a view brings the reader: Everything at its newest round, Cards at the cards waiting on the captain. */
@@ -526,7 +526,7 @@ export function ConversationCard({
   /** Where the reader stood from the foot before an older page was read in above. */
   const fromFoot = useRef<number | null>(null);
   const drawn = useRef(false);
-  /** The round to bring into view once the rounds are drawn: set on each open. */
+  /** The round to bring into view once the rounds are drawn: set on each open and on each view press. */
   const landing = useRef<Landing | null>(visit ? null : landingOf(entry));
   const opened = useRef(entry);
   if (opened.current !== entry) {
