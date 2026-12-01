@@ -1439,7 +1439,12 @@ export class Batches {
             unconfirmed: {
               head: open.head,
               ...(unbound
-                ? { result: { ...(way === "squash" ? { squash: true as const } : {}) } }
+                ? {
+                    result: {
+                      members: open.members,
+                      ...(way === "squash" ? { squash: true as const } : {}),
+                    },
+                  }
                 : {}),
               ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
                 ? { mergeTask: caught.mergeTask }
@@ -1473,6 +1478,7 @@ export class Batches {
           unconfirmed: {
             head: open.head,
             result: {
+              members: open.members,
               ...(sha ? { sha } : {}),
               ...(mergedHead !== undefined ? { head: mergedHead } : {}),
               ...(way === "squash" ? { squash: true } : {}),
@@ -1489,14 +1495,13 @@ export class Batches {
         !delivered.merged
       )
         return waiting;
-      sha = delivered.mergedSha ?? sha;
       return this.finish(
         repo,
         waiting,
         forge,
-        sha,
+        delivered.mergedSha,
         delivered.headSha,
-        way === "squash" ? sha : undefined,
+        way === "squash" ? delivered.mergedSha : undefined,
       );
     }
     return this.finish(repo, record, forge, sha, mergedHead, way === "squash" ? sha : undefined);
@@ -1514,8 +1519,16 @@ export class Batches {
     const open = record.open as OpenBatch;
     if (!this.atBatchAddress(repo, open) || !deliveredHead) return record;
     const result = open.unconfirmed?.head === open.head ? open.unconfirmed.result : undefined;
+    const reports = [
+      ...(result?.head && result.sha ? [{ head: result.head, sha: result.sha }] : []),
+      ...(result?.reports ?? []),
+    ];
     if (deliveredHead !== open.head) {
-      if (!result || (result.head === deliveredHead && (!mergedSha || mergedSha === result.sha)))
+      if (
+        !result ||
+        !mergedSha ||
+        reports.some((report) => report.head === deliveredHead && report.sha === mergedSha)
+      )
         return record;
       return this.save(repo.id, {
         ...record,
@@ -1524,28 +1537,30 @@ export class Batches {
           unconfirmed: {
             ...open.unconfirmed,
             head: open.head,
-            result: { ...result, head: deliveredHead, ...(mergedSha ? { sha: mergedSha } : {}) },
+            result: {
+              ...result,
+              reports: [...(result.reports ?? []), { head: deliveredHead, sha: mergedSha }],
+            },
           },
         },
       });
     }
-    // A later matching source cannot inherit an endpoint attributed to another source.
-    if (
-      result?.head !== undefined &&
-      result.head !== open.head &&
-      (!mergedSha || mergedSha === result.sha)
-    )
-      return record;
+    // Replacing a report cannot make an earlier foreign endpoint eligible again.
     mergedSha ??= result?.sha;
+    const foreign = reports.filter((report) => report.head !== open.head);
+    if (foreign.length && (!mergedSha || foreign.some((report) => report.sha === mergedSha)))
+      return record;
+    const members = result?.members ?? open.members;
+    const delivered = { ...open, members };
     squashed ??= result?.squash ? mergedSha : undefined;
     const landed =
-      squashed && open.members.length === 1
-        ? new Map([[(open.members[0] as BatchMember).taskId, squashed]])
+      squashed && members.length === 1
+        ? new Map([[(members[0] as BatchMember).taskId, squashed]])
         : await (this.options.landed ?? landedCommits)({
             repoDir: repo.path,
             ...(repo.origin ? { remote: repo.origin } : {}),
             defaultBranch: await forge.defaultBranch(),
-            members: open.members,
+            members,
             ...(mergedSha ? { merged: mergedSha } : {}),
             ...(open.generated ? { generated: open.generated } : {}),
           });
@@ -1554,7 +1569,7 @@ export class Batches {
       repoDir: repo.path,
       ...(repo.origin ? { remote: repo.origin } : {}),
       defaultBranch: await forge.defaultBranch(),
-      members: open.members,
+      members,
       landed,
       ...(mergedSha ? { merged: mergedSha } : {}),
     });
@@ -1563,12 +1578,12 @@ export class Batches {
     const saved = this.save(
       repo.id,
       unfixed(
-        merged(record, landed, this.options.now(), lost),
+        merged({ ...record, open: delivered }, landed, this.options.now(), lost),
         open.members.flatMap((member) => declarationsOf(record, member)),
       ),
     );
-    this.options.note(BATCH_WORDS.merged(repo.name, label, open.members.length));
-    for (const member of open.members) {
+    this.options.note(BATCH_WORDS.merged(repo.name, label, members.length));
+    for (const member of members) {
       const people = lost.get(member.taskId);
       if (people?.length)
         this.options.note(

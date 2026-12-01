@@ -137,3 +137,47 @@ it("does not report missing credit from an endpoint outside the default branch",
   });
   expect([...lost]).toEqual([]);
 });
+
+// Intent: the receipt boundary uses the sent order to distinguish same-title members.
+it("matches both same-title rewritten members in sent order at the endpoint", async () => {
+  const at = host();
+  const second = {
+    ...PARSER,
+    taskId: "date-reports",
+    files: { "src/report.ts": "export const rows = ['date', 'zone', 'total'];\n" },
+    approvedAt: PARSER.approvedAt + 1,
+  };
+  const combined = await combine({
+    repoDir: at.home,
+    defaultBranch: "main",
+    changes: [change(at, PARSER), change(at, second)],
+    at: AT,
+  });
+  await pushBatch({
+    repoDir: at.home,
+    branch: "infinitary-batch/ordered-receipts",
+    head: combined.head,
+    expected: null,
+  });
+  run(at.work, "fetch", "--quiet", "origin");
+  run(at.work, "checkout", "--quiet", "-B", "delivered", "origin/main");
+  const delivered: string[] = [];
+  for (const member of combined.members) {
+    run(at.work, "cherry-pick", "--no-commit", member.commit);
+    run(at.work, "commit", "-m", member.title);
+    const sha = run(at.work, "rev-parse", "HEAD");
+    expect(sha).not.toBe(member.commit);
+    delivered.push(sha);
+  }
+  run(at.work, "push", "origin", "HEAD:refs/heads/main");
+  const receipts = await landedCommits({
+    repoDir: at.home,
+    defaultBranch: "main",
+    members: combined.members,
+    merged: delivered[1],
+  });
+  expect([...receipts]).toEqual([
+    [PARSER.taskId, delivered[0]],
+    [second.taskId, delivered[1]],
+  ]);
+});

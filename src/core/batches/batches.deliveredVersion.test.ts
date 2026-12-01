@@ -221,3 +221,131 @@ it.each([
     expect(home.host.merges).toHaveLength(1);
   },
 );
+
+// Intent: delivery verification retains every explicitly foreign endpoint,
+// rather than forgetting earlier attribution when another raw report arrives.
+it("does not forget an earlier foreign endpoint after another source report and restart", async () => {
+  const home = setup({ squash: true, merge: false, rebase: false });
+  await home.approve(approvedChange);
+  await home.pass();
+  const putIn = home.forge.putIn.bind(home.forge);
+  const read = home.forge.pull?.bind(home.forge);
+  if (!read) throw new Error("Readback is required");
+  const secondSource = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+  const secondEndpoint = "cccccccccccccccccccccccccccccccccccccccc";
+  let phase: "second" | "old" | "valid" = "second";
+  vi.spyOn(home.forge, "putIn").mockImplementation(async (...args) => {
+    await putIn(...args);
+    return { sha: deliveredHead, mergedHead: deliveredHead };
+  });
+  vi.spyOn(home.forge, "pull").mockImplementation(async (id) => {
+    const pull = await read(id);
+    if (!pull.merged || phase === "valid") return pull;
+    return phase === "second"
+      ? { ...pull, headSha: secondSource, mergedSha: secondEndpoint }
+      : { ...pull, mergedSha: deliveredHead };
+  });
+  home.host.report([passed("build")]);
+  home.host.ready("clean");
+  await home.pass();
+  await home.pass();
+  phase = "old";
+  await home.restart();
+  expect(home.record().receipts).toEqual([]);
+  expect(home.heard.creditMerged).toEqual([]);
+  phase = "valid";
+  await home.pass();
+  expect(home.record().receipts).toEqual([
+    expect.objectContaining({ taskId: approvedChange.taskId, sha: home.host.main.at(-1)?.sha }),
+  ]);
+  expect(home.host.merges).toHaveLength(1);
+});
+
+// Intent: a source-only report cannot attribute an endpoint whose source was unknown.
+it("preserves unknown-source fallback after a source-only foreign reading", async () => {
+  const home = setup({ squash: true, merge: false, rebase: false });
+  await home.approve(approvedChange);
+  await home.pass();
+  const read = home.forge.pull?.bind(home.forge);
+  if (!read) throw new Error("Readback is required");
+  let matching = false;
+  vi.spyOn(home.forge, "pull").mockImplementation(async (id) => {
+    const pull = await read(id);
+    return pull.merged
+      ? { ...pull, headSha: matching ? pull.headSha : deliveredHead, mergedSha: undefined }
+      : pull;
+  });
+  home.host.report([passed("build")]);
+  home.host.ready("clean");
+  await home.pass();
+  expect(home.record().receipts).toEqual([]);
+  matching = true;
+  await home.restart();
+  expect(home.record().receipts).toEqual([
+    expect.objectContaining({ taskId: approvedChange.taskId, sha: home.host.main.at(-1)?.sha }),
+  ]);
+});
+
+// Intent: receipts consume the ordered members and words actually sent, while
+// approval changes during verification belong only to future work.
+it.each(["withdraw", "approval", "replace", "reword"] as const)(
+  "keeps sent receipt members stable through %s during delayed readback",
+  async (change) => {
+    const home = setup({ rebase: true, squash: false, merge: false });
+    const last = {
+      ...approvedChange,
+      taskId: "date-reports",
+      branch: "inf/date-reports",
+      head: deliveredHead,
+      at: 1001,
+    };
+    await Promise.all([home.approve(approvedChange), home.approve(last)]);
+    await home.pass();
+    const sentMembers = [approvedChange, last].map(({ taskId, head, title, body }) => ({
+      taskId,
+      head,
+      title,
+      body,
+    }));
+    expect(home.members()).toEqual([approvedChange.taskId, last.taskId]);
+    const read = home.forge.pull?.bind(home.forge);
+    if (!read) throw new Error("Readback is required");
+    let matching = false;
+    vi.spyOn(home.forge, "pull").mockImplementation(async (id) => {
+      const pull = await read(id);
+      return pull.merged && !matching ? { ...pull, state: "open", merged: false } : pull;
+    });
+    home.host.report([passed("build")]);
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.open().unconfirmed?.result).toBeDefined();
+    if (change === "withdraw") await home.batches.withdraw(REPO, last.taskId);
+    if (change === "approval") home.approvals.delete(last.taskId);
+    if (change === "replace")
+      await home.approve({ ...last, head: "dddddddddddddddddddddddddddddddddddddddd" });
+    if (change === "reword")
+      await home.batches.revise(REPO, { ...last, title: "fix(reports): summarize dates" });
+    await home.pass();
+    await home.restart();
+    expect(home.record().receipts).toEqual([]);
+    expect(home.heard.landedMembers).toEqual([]);
+    if (change === "replace")
+      expect(home.record().line).toEqual([
+        expect.objectContaining({
+          taskId: last.taskId,
+          head: "dddddddddddddddddddddddddddddddddddddddd",
+        }),
+      ]);
+    matching = true;
+    await home.pass();
+    expect(
+      home.heard.landedMembers.map((members) =>
+        members.map(({ taskId, head, title, body }) => ({ taskId, head, title, body })),
+      ),
+    ).toEqual([sentMembers]);
+    expect(home.record().receipts.map(({ taskId, head }) => ({ taskId, head }))).toEqual(
+      sentMembers.map(({ taskId, head }) => ({ taskId, head })),
+    );
+    expect(home.host.merges).toHaveLength(1);
+  },
+);

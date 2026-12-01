@@ -1,4 +1,6 @@
-An open batch's optional `unconfirmed.result` retains a sent write's optional merge commit `sha`, reported source `head` and `squash` flag while the home verifies delivery.
-An empty result also distinguishes a newly unbound post-write identity reading from older uncertain outcomes.
-The home keeps these attempts read-only after restart and reuses a saved endpoint only when its source was unknown or matched the approved version; a conflicting source needs a different endpoint from a matching readback.
-Older views ignore these optional fields and keep their existing presentation; views do not interpret or write the merge result.
+An open batch's optional `unconfirmed.result` retains a sent write's optional merge commit `sha`, reported source `head`, `squash` flag and sent `members` while the home verifies delivery.
+The optional `reports` retain every further explicitly paired source and endpoint; a source-only reading creates no pair and later reports erase none.
+The result's presence also distinguishes newly unbound post-write identity readings from older uncertain outcomes.
+The home keeps these attempts read-only after restart and reuses a saved endpoint only when no report attributes it to another source.
+Receipt lookup and credit checks use the saved members' order and words, independently of later approval or story changes.
+Older records without these optional facts keep their existing behavior; views do not interpret or write the merge result.

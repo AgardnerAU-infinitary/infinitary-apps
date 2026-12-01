@@ -285,6 +285,10 @@ export const openBatchSchema = z.object({
           sha: z.string().optional(),
           head: z.string().optional(),
           squash: z.literal(true).optional(),
+          /** The sent order and words remain evidence even after approvals change. */
+          members: z.array(batchMemberSchema).optional(),
+          /** Raw endpoint/source pairs never inherit a source from another reading. */
+          reports: z.array(z.object({ sha: z.string(), head: z.string() })).optional(),
         })
         .optional(),
     })

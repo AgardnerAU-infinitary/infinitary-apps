@@ -30,7 +30,7 @@ import {
   repairTurn,
 } from "../../../tests/helpers/crewHarnessGit";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { ForgeError, ForgeMergeUnconfirmed } from "../forge";
+import { ForgeError, ForgeMergeUnconfirmed, ForgeWriteError } from "../forge";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { createChangeDelivery } from "./changeDelivery";
@@ -855,3 +855,74 @@ describe("a kept merge whose outcome is unknown on a host naming no version (INF
     await h.supervisor.disposeAll();
   });
 });
+
+// Intent: a request-unbound write stays on its existing kept attempt through
+// later open readings and restart, for both normal and numbered merges.
+it.each(
+  [false, true].flatMap((referenced) =>
+    ([undefined, "permission", "sign-in"] as const).map((failure) => ({ referenced, failure })),
+  ),
+)(
+  "keeps an unbound write read-only after restart (numbered=$referenced, failure=$failure)",
+  async ({ referenced, failure }) => {
+    const h = await approved({ kind: "gitlab", referenced });
+    const read = h.forge.pull.bind(h.forge);
+    let unavailable = false;
+    vi.spyOn(h.forge, "pull").mockImplementation(async (number) => {
+      if (unavailable)
+        throw new ForgeError(failure ?? "permission", "The confirmation read was denied");
+      return read(number);
+    });
+    const send = h.forge.putIn.bind(h.forge);
+    vi.spyOn(h.forge, "putIn").mockImplementation(async (...args) => {
+      try {
+        return await send(...args);
+      } finally {
+        unavailable = failure !== undefined;
+      }
+    });
+    h.forge.refuse = new ForgeWriteError(
+      "uncertain",
+      failure ?? "transient",
+      "The response named another request",
+    );
+    h.supervisor.cardActions.act(h.card.id, "merge");
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("outcome"));
+    expect(h.forge.sends).toBe(1);
+    unavailable = false;
+    h.forge.refuse = undefined;
+    await h.supervisor.disposeAll();
+    const tasks = new TaskService({ db: h.db, strict: true });
+    const delivery = createChangeDelivery({ tasks, repos: h.repos, forgeFor: () => h.forge });
+    const resumed = fakeCrewmate();
+    const supervisor = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      vi.fn(async () => resumed),
+      {
+        repos: h.repos,
+        tasks,
+        mergePullRequest: (id, guard, beforeDispatch) =>
+          delivery.merges.merge(id, guard, beforeDispatch),
+        mergeReview: (id, reviewId, guard) => delivery.reviews.mergeReview(id, reviewId, guard),
+        reviewGate: (id, reviewId) => delivery.reviews.reviewGate(id, reviewId),
+        readPull: (id, number, mergeTask, place) =>
+          delivery.merges.pullState(id, number, mergeTask, place),
+      },
+    );
+    supervisor.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+    await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+    expect(h.forge.sends).toBe(1);
+    expect(tasks.get(h.taskId)?.delivery?.mergeAuthorization).toMatchObject({
+      status: "standing",
+      waiting: { on: "outcome" },
+      attempt: { head: APPROVED, unbound: true },
+    });
+    h.forge.merged = true;
+    await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+    await vi.waitFor(() =>
+      expect(tasks.get(h.taskId)?.delivery?.mergeAuthorization?.status).toBe("consumed"),
+    );
+    expect(h.forge.sends).toBe(1);
+    await supervisor.disposeAll();
+  },
+);

@@ -550,6 +550,7 @@ export class ChangeMerge {
         problem: message,
         ...(isTransientForgeFailure(caught) ? { transient: true } : {}),
         ...(sent ? { dispatched: true } : {}),
+        ...(unbound ? { unbound: true as const } : {}),
         ...(unbound || (sent && forge.mergeNamesNoVersion && isTransientForgeFailure(caught))
           ? { noResend: true }
           : {}),

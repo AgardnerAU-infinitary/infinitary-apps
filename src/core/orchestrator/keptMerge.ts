@@ -356,12 +356,17 @@ export class KeptMerge {
       return;
     }
     const now = this.host.now();
-    // An open read cannot show that a merge sent to a host naming no version
-    // did not go in (a 202 still merging, or an answer that never came): it
-    // stays read-only, and only a read showing it merged or closed moves it.
+    // An open read cannot resolve a sent write with unbound identity or a
+    // merge on a host naming no version. Only a merged or closed reading
+    // settles that attempt; restart does not establish that it failed.
     // The attempt is carried into any later approval of the same pull
     // request, so no click sends again while the outcome is unknown.
-    if (!pull || (pull.state === "open" && !pull.merged && pull.mergeNamesNoVersion)) {
+    if (
+      !pull ||
+      (pull.state === "open" &&
+        !pull.merged &&
+        (pull.mergeNamesNoVersion || current.attempt?.unbound))
+    ) {
       const retries = (current.retries ?? 0) + 1;
       // The host refused the read of the merge it took: the merge may have
       // failed, or the task may not be this pull request's, and nothing says

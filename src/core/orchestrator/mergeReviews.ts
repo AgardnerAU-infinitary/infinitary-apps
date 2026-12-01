@@ -16,6 +16,7 @@ import {
   ForgeError,
   ForgeMergeUnconfirmed,
   type ForgePull,
+  ForgeWriteError,
   forkStoryForge,
   isForkReview,
   isSignInForgeFailure,
@@ -1003,17 +1004,24 @@ export class MergeReviews {
       const after = sent ? await forge.pull?.(review.number).catch(() => undefined) : undefined;
       if (after?.merged && (after.headSha === candidate.headSha || forge.mergeNamesNoVersion))
         return merged(after.mergedSha, after.headSha);
-      const stop = guard
-        ? ((await this.merges.refusalStop(forge, guard, caught, message, taskId)) ??
-          (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+      const refusal = guard
+        ? await this.merges.refusalStop(forge, guard, caught, message, taskId)
         : /Head branch was modified/i.test(message)
           ? "moved"
           : undefined;
+      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
+      const stop = unbound
+        ? "outcome"
+        : guard
+          ? (refusal ??
+            (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+          : refusal;
       return {
         ok: false,
         text: `Cannot merge: ${message}`,
         problem: message,
         stop,
+        ...(unbound ? { unbound: true as const } : {}),
         ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
           ? { mergeTask: caught.mergeTask }
           : {}),

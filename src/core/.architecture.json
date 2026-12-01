@@ -2684,13 +2684,13 @@
         {
           "from": "checking",
           "to": "verifying delivered version",
-          "why": "a sent write lacks consistent request, source and endpoint evidence, so it remains read-only with its reported facts saved",
+          "why": "a sent write lacks consistent request, source and endpoint evidence, so it remains read-only with its sent members and raw endpoint reports saved",
           "by": "batches"
         },
         {
           "from": "verifying delivered version",
           "to": "merged",
-          "why": "the requested pull request confirms the approved source with a consistent endpoint for receipts and credit checks",
+          "why": "the requested pull request confirms the approved source with an endpoint never attributed to another source, using the sent members for receipts and credit checks",
           "by": "batches"
         },
         {

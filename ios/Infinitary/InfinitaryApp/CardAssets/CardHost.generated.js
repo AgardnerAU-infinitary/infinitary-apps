@@ -206757,7 +206757,11 @@ ${startersHtml()}`;
       result: object({
         sha: string().optional(),
         head: string().optional(),
-        squash: literal(true).optional()
+        squash: literal(true).optional(),
+        /** The sent order and words remain evidence even after approvals change. */
+        members: array(batchMemberSchema).optional(),
+        /** Raw endpoint/source pairs never inherit a source from another reading. */
+        reports: array(object({ sha: string(), head: string() })).optional()
       }).optional()
     }).optional(),
     /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */

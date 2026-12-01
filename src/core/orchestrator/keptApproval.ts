@@ -1025,8 +1025,14 @@ export class KeptApproval {
         // standing from before it is a merge still to read back.
         ...(result.stop !== "outcome" && current.attempt?.token !== authorization.attempt?.token
           ? { attempt: undefined }
-          : current.attempt && result.mergeTask
-            ? { attempt: { ...current.attempt, task: result.mergeTask } }
+          : current.attempt && (result.mergeTask || result.unbound)
+            ? {
+                attempt: {
+                  ...current.attempt,
+                  ...(result.mergeTask ? { task: result.mergeTask } : {}),
+                  ...(result.unbound ? { unbound: true as const } : {}),
+                },
+              }
             : {}),
       },
     });

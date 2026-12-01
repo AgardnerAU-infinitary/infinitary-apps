@@ -515,6 +515,7 @@ export function setup(
     combinedOn: [] as (readonly string[] | undefined)[],
     excludedHeads: [] as (readonly string[] | undefined)[],
     landedReads: 0,
+    landedMembers: [] as BatchMember[][],
     /** The commit the host said each merge wrote, as the credit check was given it (`missingCredit`). */
     creditMerged: [] as (string | undefined)[],
     /** Each time the open batch's checks reading changed (`BatchesOptions.checksRead`). */
@@ -731,6 +732,7 @@ export function setup(
       },
       landed: async (input) => {
         heard.landedReads += 1;
+        heard.landedMembers.push(structuredClone(input.members));
         return new Map(
           input.members.map((member) => [
             member.taskId,
