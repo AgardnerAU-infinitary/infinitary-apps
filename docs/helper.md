@@ -515,7 +515,7 @@ A Mac whose hello lists `source-builds`, or a Linux worker whose hello lists bot
 1. It refuses at once, changing nothing, on an unsupported system (`system`), without a usable background and rollback watcher (`keep`), or without the build tools (`tools`).
    A Linux worker also checks its bootstrap, user-systemd manager and sandbox before it advertises support and again before building.
 2. It gets the home's committed tree at that commit from `/infinitary-source` with its own key (`fetchFromHome`, `src/core/devices/dial.ts`) and unpacks it with the system's tar into `source/.<commit>.partial` in its work folder (`fetching`).
-3. It runs `pnpm install --frozen-lockfile` there (`installing`), then electron-vite's build (`building`), each through `hostEnv()` with a thirty-minute limit.
+3. It runs `pnpm install --frozen-lockfile` there (`installing`), then electron-vite's build (`building`), each with a thirty-minute limit and the selected Node and pnpm folders first on the host search path.
    A Mac also prepares its local development signature; Linux does not use a signing identity.
    A step that fails takes the partial folder away, changes nothing else, and answers which step with the last of what it printed (`fetch`, `install`, `build`).
 4. It writes what it built beside it (`infinitary-build.json`: the commit) and renames the folder to `source/<commit>`; a build of that commit kept there already is used again without building.

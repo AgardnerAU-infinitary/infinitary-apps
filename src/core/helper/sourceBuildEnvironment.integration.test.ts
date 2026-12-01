@@ -7,7 +7,7 @@ import { hostEnv } from "../hostEnv";
 import { findOnPath } from "../userBin";
 import { sourceBuildEnvironment } from "./sourceBuild";
 
-// The Ubuntu source Match rehearsal found that a dependency's postinstall could not find Node.
+// A dependency's install script runs Node from the search path.
 it("lets source build scripts find the selected Node and pnpm", () => {
   const pnpmInstalled = findOnPath("pnpm", hostEnv());
   if (!pnpmInstalled) throw new Error("The source-build test needs pnpm on the host path");
