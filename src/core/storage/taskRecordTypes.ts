@@ -366,7 +366,7 @@ export type MergeAuthorization = {
   retryAt?: number;
   retries?: number;
   /**
-   * Persisted before dispatch; only a confirmed outcome clears it.
+   * Persisted before dispatch so a missing answer can be read back after restart.
    * `task` is the host's own reference to a merge it took and has not
    * confirmed, which a later read asks how it ended.
    * `unbound` keeps identity failures read-only even on a host naming a merge version.
