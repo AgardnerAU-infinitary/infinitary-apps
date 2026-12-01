@@ -37,6 +37,7 @@ export async function checkSourceData(dataDir: string, options: RefusalOptions):
     assertKnowledgeCompatible(appPathsFor(dataDir).knowledgeDir);
     return true;
   } catch (error) {
+    if (error instanceof KnowledgeUnavailableError && error.reason === "unreadable") return true;
     if (
       !(error instanceof KnowledgeUnavailableError) &&
       !(error instanceof UnsupportedSavedDataError)
