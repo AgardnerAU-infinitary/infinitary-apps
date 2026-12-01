@@ -19,6 +19,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `contract.md`: the published contract `contract.json`, its version rule and the scripted client.
 - `infinitary-rename.md`: the names the rename from Firstmate 3000 writes and still reads, and the old-name ledger.
 - `saved-data-compatibility.md`: where state lives for each build, and how saved data stays readable across versions.
+- `combined-source-home.md`: how to stage and run a pinned combined-fork source home on Linux.
 
 ## The first mate, the crew and their guidance
 

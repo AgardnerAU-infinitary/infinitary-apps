@@ -21,13 +21,8 @@ import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
 import { ownWindowsBirth } from "@core/placed/windowsProcesses";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
-import { assertSavedDataCompatible } from "@core/storage/db";
-import { assertKnowledgeCompatible, KnowledgeUnavailableError } from "@core/storage/knowledgeStore";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
-import {
-  SAVED_DATA_REFUSAL_TITLE,
-  UnsupportedSavedDataError,
-} from "@core/storage/savedDataCompatibility";
+import { UnsupportedSavedDataError } from "@core/storage/savedDataCompatibility";
 import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
@@ -108,7 +103,6 @@ import {
   ownedRunOf,
   processAlive,
   programIdentity,
-  RUN_INCOMPATIBLE_EXIT,
   RUN_SETTINGS_EXIT,
   RUN_UPDATED_EXIT,
   RUN_WORDS,
@@ -127,7 +121,7 @@ import { handOverInRun, type RunHandOver, STOP_SIGNALS } from "./runHandOver";
 import { bundleOf, openNewCopy, openWindowOnReopen } from "./runReopen";
 import { readRunSettings } from "./runSettings";
 import { readRunStatus } from "./runStatus";
-import { showDataRefusal, showSavedDataRefusal } from "./savedDataRefusal";
+import { showDataRefusal } from "./savedDataRefusal";
 import { registerPrivilegedSchemes } from "./schemes";
 import { assertSecurityBaseline, installCsp, REQUIRED_WEB_PREFERENCES } from "./security/baseline";
 import { lockdownNavigation } from "./security/navigation";
@@ -137,6 +131,7 @@ import {
   type RendererSourceOptions,
 } from "./security/rendererSource";
 import { Shell } from "./shell";
+import { checkSourceData, refuseUnsupportedData } from "./sourceDataCompatibility";
 import { ownStartEntry } from "./startAtBootContext";
 import { showTrayIcon } from "./trayIcon";
 import {
@@ -1525,32 +1520,10 @@ export async function startApp(
       // Before a run from source first opens the person's own record, and
       // before any run whose build would migrate it past what the installed
       // app opens, it keeps a copy to go back to
-      // (src/core/storage/sourceRunCopy.ts); beside a command,
-      // the command's first mate holds the record and this window opens none.
+      // (src/core/storage/sourceRunCopy.ts); a window beside a command opens no record.
+      const sourceRefusal = { windowless, hidden: hideWindow, reset: startOver, end: endRun };
       if (sourceOnOwnData && !besideRun) {
-        try {
-          assertSavedDataCompatible(dataDir);
-          assertKnowledgeCompatible(appPathsFor(dataDir).knowledgeDir);
-        } catch (error) {
-          if (
-            !(error instanceof KnowledgeUnavailableError) &&
-            !(error instanceof UnsupportedSavedDataError)
-          )
-            throw error;
-          const refusal =
-            error instanceof UnsupportedSavedDataError
-              ? error
-              : new UnsupportedSavedDataError("knowledge");
-          if (windowless) {
-            endRun(
-              RUN_INCOMPATIBLE_EXIT,
-              RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: refusal.message }),
-            );
-          } else {
-            await showSavedDataRefusal(hideWindow, startOver);
-          }
-          return;
-        }
+        if (!(await checkSourceData(dataDir, sourceRefusal))) return;
         try {
           const kept = keepRecordBeforeSourceRun(dataDir);
           if (kept)
@@ -1571,14 +1544,7 @@ export async function startApp(
       } catch (error) {
         if (windowless && stopping) return;
         if (!(error instanceof UnsupportedSavedDataError)) throw error;
-        if (windowless) {
-          endRun(
-            RUN_INCOMPATIBLE_EXIT,
-            RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }),
-          );
-          return;
-        }
-        await showSavedDataRefusal(hideWindow, startOver);
+        await refuseUnsupportedData(error, sourceRefusal);
         return;
       }
       if (windowless && stopping) return;

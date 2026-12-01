@@ -98,7 +98,8 @@ A run reads these files, and a force stop asked of it, only once its folder and 
 It listens for those signals itself from its start, so a module that listens later (Pi's sign-in store, through signal-exit) never ends the process before the core stops, as in the work mode (`src/main/work.ts`).
 Once Electron is ready it puts its own handler for those signals in the system's place, which quits as a plain quit does and would lose the stop's reason, so the run then takes every listener for them off and puts it back in its order, and the signals come to it again (`src/main/app.ts`).
 
-When it cannot start, it says why on its error output, where the app with its window would open a page of its own (`RUN_WORDS`, `src/main/runCommand.ts`). An incompatible saved-data refusal exits 78; the other failures below exit 1:
+When it cannot start, it says why on its error output, where the app with its window would open a page of its own (`RUN_WORDS`, `src/main/runCommand.ts`).
+An incompatible saved-data refusal exits 78; the other failures below exit 1:
 
 | Why | What it says |
 | --- | --- |
