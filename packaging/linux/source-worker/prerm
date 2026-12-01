@@ -14,7 +14,7 @@ if [ "$1" = remove ]; then
     if cmp -s "$candidate" "$target"; then
       /sbin/apparmor_parser -R "$target"
       rm -f "$target" "$state/user"
-      rmdir "$state" 2>/dev/null || true
+      if [ -z "$(ls -A "$state")" ]; then rmdir "$state"; fi
     fi
   fi
 fi

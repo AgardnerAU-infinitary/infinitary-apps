@@ -40308,29 +40308,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const device = input2.device;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يبني Infinitary من الشيفرة إلا حاسوب Mac، و${device} ليس حاسوب Mac.`;
+        return `لا يمكن لـ ${device} بناء Infinitary من الشيفرة.`;
       case "de":
-        return `Nur ein Mac baut Infinitary aus Code, und ${device} ist kein Mac.`;
+        return `${device} kann Infinitary nicht aus dem Quellcode erstellen.`;
       case "es":
-        return `Solo un Mac compila Infinitary desde el código, y ${device} no es un Mac.`;
+        return `${device} no puede compilar Infinitary desde el código.`;
       case "fr":
-        return `Seul un Mac compile Infinitary à partir du code, et ${device} n’est pas un Mac.`;
+        return `${device} ne peut pas compiler Infinitary à partir du code.`;
       case "ja":
-        return `コードから Infinitary をビルドできるのは Mac だけで、${device} は Mac ではありません。`;
+        return `${device} ではコードから Infinitary をビルドできません。`;
       case "ko":
-        return `코드로 Infinitary를 빌드하는 건 Mac뿐인데, ${device}은(는) Mac이 아니에요.`;
+        return `${device}은(는) 코드로 Infinitary를 빌드할 수 없어요.`;
       case "pt-BR":
-        return `Só um Mac faz o build do Infinitary a partir do código, e ${device} não é um Mac.`;
+        return `${device} não pode compilar o Infinitary a partir do código.`;
       case "zh-Hans":
-        return `只有 Mac 能从代码构建 Infinitary，而 ${device} 不是 Mac。`;
+        return `${device} 无法从代码构建 Infinitary。`;
       case "zh-Hant":
-        return `只有 Mac 能從程式碼建置 Infinitary，而 ${device} 不是 Mac。`;
+        return `${device} 無法從程式碼建置 Infinitary。`;
       case "en-XA":
-        return `[Öñļý á Ṁáç ƀûîļðš Îñƒîñîţáŕý ƒŕöɱ çöðé, áñð ${device} îš ñöţ á Ṁáç. ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${device} çáññöţ ƀûîļð Îñƒîñîţáŕý ƒŕöɱ çöðé. ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Only a Mac builds Infinitary from code, and ‬${device}‮ is not a Mac.‬`;
+        return `${device}‮ cannot build Infinitary from code.‬`;
     }
-    return `Only a Mac builds Infinitary from code, and ${device} is not a Mac.`;
+    return `${device} cannot build Infinitary from code.`;
   }
   function devicesSourceOtherBuild(input2) {
     const commit = input2.commit;

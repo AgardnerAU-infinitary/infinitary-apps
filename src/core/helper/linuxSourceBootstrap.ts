@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   accessSync,
@@ -26,7 +26,35 @@ const PROFILE = "/etc/apparmor.d/infinitary-source-worker";
 export const LINUX_SOURCE_PROFILE_SHA256 =
   "2cee0f113b98ab9e3c78e860c9f65a17409b293c126a84ee5f33701e848265e2";
 
-export function linuxSourceBootstrapReady(dataDir: string): boolean {
+function probeCommand(
+  program: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  capture = false,
+): Promise<string | null> {
+  return new Promise((done) => {
+    const child = spawn(program, args, {
+      env,
+      stdio: ["ignore", capture ? "pipe" : "ignore", "ignore"],
+    });
+    let output = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
+      output += chunk.toString("utf8");
+      if (output.length > 4096) child.kill("SIGKILL");
+    });
+    const timer = setTimeout(() => child.kill("SIGKILL"), 5_000);
+    child.once("error", () => {
+      clearTimeout(timer);
+      done(null);
+    });
+    child.once("close", (code) => {
+      clearTimeout(timer);
+      done(code === 0 && output.length <= 4096 ? output : null);
+    });
+  });
+}
+
+export async function linuxSourceBootstrapReady(dataDir: string): Promise<boolean> {
   if (
     hostPlatform() !== "linux" ||
     thisDeviceSystem().chip !== "x64" ||
@@ -77,25 +105,12 @@ export function linuxSourceBootstrapReady(dataDir: string): boolean {
     const env = hostEnv({
       PATH: `/opt/infinitary-source-worker/bin:${hostEnv().PATH ?? ""}`,
     });
-    const node = spawnSync(LINUX_SOURCE_TOOLS.node, ["--version"], {
-      env,
-      encoding: "utf8",
-      timeout: 5_000,
-    });
-    const pnpm = spawnSync(LINUX_SOURCE_TOOLS.pnpm, ["--version"], {
-      env,
-      encoding: "utf8",
-      timeout: 5_000,
-    });
-    const nodeMajor = /^v(\d+)\./.exec(node.stdout)?.[1];
-    if (node.status !== 0 || !nodeMajor || Number(nodeMajor) < 24) return false;
-    if (pnpm.status !== 0 || pnpm.stdout.trim() !== "11.1.2") return false;
-    const manager = spawnSync("/usr/bin/systemctl", ["--user", "show-environment"], {
-      env,
-      stdio: "ignore",
-      timeout: 5_000,
-    });
-    if (manager.status !== 0) return false;
+    const node = await probeCommand(LINUX_SOURCE_TOOLS.node, ["--version"], env, true);
+    const pnpm = await probeCommand(LINUX_SOURCE_TOOLS.pnpm, ["--version"], env, true);
+    const nodeMajor = node && /^v(\d+)\./.exec(node)?.[1];
+    if (!nodeMajor || Number(nodeMajor) < 24 || pnpm?.trim() !== "11.1.2") return false;
+    if ((await probeCommand("/usr/bin/systemctl", ["--user", "show-environment"], env)) === null)
+      return false;
     const source = join(dataDir, "source");
     mkdirSync(source, { recursive: true, mode: 0o700 });
     const sourceInfo = lstatSync(source);
@@ -111,20 +126,16 @@ export function linuxSourceBootstrapReady(dataDir: string): boolean {
     mkdirSync(dist, { recursive: true, mode: 0o700 });
     const executable = join(dist, "electron");
     copyFileSync("/usr/bin/cat", executable);
-    const attachment = spawnSync(executable, ["/proc/self/attr/current"], {
-      env,
-      encoding: "utf8",
-      timeout: 5_000,
-    });
-    if (attachment.status !== 0 || !attachment.stdout.startsWith("infinitary-source-worker "))
-      return false;
+    const attachment = await probeCommand(executable, ["/proc/self/attr/current"], env, true);
+    if (!attachment?.startsWith("infinitary-source-worker ")) return false;
     copyFileSync("/usr/bin/unshare", executable);
-    const sandbox = spawnSync(executable, ["--user", "--map-root-user", "--", "/usr/bin/true"], {
-      env,
-      stdio: "ignore",
-      timeout: 5_000,
-    });
-    return sandbox.status === 0;
+    return (
+      (await probeCommand(
+        executable,
+        ["--user", "--map-root-user", "--", "/usr/bin/true"],
+        env,
+      )) !== null
+    );
   } catch {
     return false;
   } finally {

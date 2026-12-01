@@ -16,8 +16,10 @@ import {
 } from "./updateTrial";
 
 describe("the approved Linux source update rollback", () => {
-  it("refuses an unsupported worker data path before claiming Linux source capability", () => {
-    expect(linuxSourceBootstrapReady(scratchDir("infinitary-unsupported-source-"))).toBe(false);
+  it("refuses an unsupported worker data path before claiming Linux source capability", async () => {
+    await expect(
+      linuxSourceBootstrapReady(scratchDir("infinitary-unsupported-source-")),
+    ).resolves.toBe(false);
   });
 
   it("pins the bootstrap profile that permits its sandbox", () => {

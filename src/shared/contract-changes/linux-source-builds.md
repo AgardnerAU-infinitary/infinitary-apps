@@ -1,3 +1,4 @@
-A Linux amd64 worker may advertise support for building its home's source with the `linux-source-builds` change.
-A home sends a Linux source build only when that worker lists this change; an older worker remains ineligible.
+This change defines Linux source build support and its runtime readiness marker.
+A Linux amd64 worker appends `linux-source-bootstrap-ready` to its hello only while its bootstrap and supervised rollback are ready.
+A home sends a Linux source build only when the worker lists both this change and the readiness marker; an older or unprepared worker remains ineligible.
 The existing `source-builds` change continues to describe the Mac source-build order.

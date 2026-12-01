@@ -125,13 +125,25 @@ Ubuntu 24.04 and 26.04 added by address get this package instead: the home insta
 
 ## Source worker bootstrap on Ubuntu
 
-A Linux amd64 worker can match a source home after an administrator installs the source worker bootstrap for one existing, unprivileged account. The account needs its own standard `/home/<account>` home and a user-systemd service. Installing the bootstrap does not grant that account sudo or change the installed Infinitary package.
+A Linux amd64 worker can match a source home after an administrator installs the source worker bootstrap for one existing, unprivileged account.
+The account needs its own standard `/home/<account>` home and a user-systemd service.
+Installing the bootstrap does not grant that account sudo or change the installed Infinitary package.
 
-`packaging/linux/source-worker/build-deb.sh` builds the bootstrap without administrator access. It accepts the Node 24.13.1 Linux x64 tarball from `https://nodejs.org/dist/v24.13.1/` and the pnpm 11.1.2 tarball from `https://registry.npmjs.org/pnpm/-/pnpm-11.1.2.tgz`. The script checks both pinned archive digests before unpacking them. It writes the package at the output path supplied as its third argument.
+`packaging/linux/source-worker/build-deb.sh` builds the bootstrap without administrator access.
+It accepts the Node 24.13.1 Linux x64 tarball from `https://nodejs.org/dist/v24.13.1/` and the pnpm 11.1.2 tarball from `https://registry.npmjs.org/pnpm/-/pnpm-11.1.2.tgz`.
+The script checks both pinned archive digests before unpacking them.
+It writes the package at the output path supplied as its third argument.
 
-To install the resulting package, an administrator runs `sudo env INF_SOURCE_WORKER_USER=<account> apt install ./infinitary-source-worker-bootstrap.deb`, replacing `<account>` with the worker's account. The package supplies Node and pnpm under its own `/opt` folder and installs a root-owned AppArmor profile for that account's source builds. The profile permits user namespaces for an executable at the account's source-build Electron path; it does not cover other accounts. Its user-writable path makes that account able to use the exception for another executable at the same path. No later build needs root, and no build disables Chromium's sandbox.
+To install the resulting package, an administrator runs `sudo env INF_SOURCE_WORKER_USER=<account> apt install ./infinitary-source-worker-bootstrap.deb`, replacing `<account>` with the worker's account.
+The package supplies Node and pnpm under its own `/opt` folder and installs a root-owned AppArmor profile for that account's source builds.
+The profile permits user namespaces for an executable at the account's source-build Electron path; it does not cover other accounts.
+Its user-writable path makes that account able to use the exception for another executable at the same path.
+No later build needs root, and no build disables Chromium's sandbox.
 
-The worker advertises Linux source Match only after checking the profile template, its attachment to a disposable executable, user-namespace creation, build tools and user-systemd manager. A non-standard home or data folder, a missing profile, or an unavailable trial watcher leaves the capability off. Restart the worker after installing the bootstrap so it checks again. `docs/helper.md`, "Building the home's source", describes its build and rollback.
+The worker advertises Linux source Match only after checking the profile template, its attachment to a disposable executable, user-namespace creation, build tools and user-systemd manager.
+A non-standard home or data folder, a missing profile, or an unavailable trial watcher leaves the capability off.
+Restart the worker after installing the bootstrap so it checks again.
+`docs/helper.md`, "Building the home's source", describes its build and rollback.
 
 ## What the AppImage needs
 

@@ -510,15 +510,20 @@ A Windows PC keeps no trial, since a newer Infinitary reaches it only by an inst
 ### Building the home's source
 
 A home run from source at a commit asks a Mac or a bootstrapped Linux amd64 worker to run the same commit with the source order, `inf:source:build` (`sourceOrders`, `src/shared/workUpdate.ts`; `buildSourceHere`, `src/core/helper/sourceBuild.ts`; `docs/devices.md`, "Matching the home's build").
-A Mac whose hello lists `source-builds`, or a Linux worker whose hello lists `linux-source-builds`, answers it:
+A Mac whose hello lists `source-builds`, or a Linux worker whose hello lists both `linux-source-builds` and `linux-source-bootstrap-ready`, answers it:
 
-1. It refuses at once, changing nothing, on an unsupported system (`system`), without a usable background and rollback watcher (`keep`), or without the build tools (`tools`). A Linux worker also checks its bootstrap, user-systemd manager and sandbox before it advertises support and again before building.
+1. It refuses at once, changing nothing, on an unsupported system (`system`), without a usable background and rollback watcher (`keep`), or without the build tools (`tools`).
+   A Linux worker also checks its bootstrap, user-systemd manager and sandbox before it advertises support and again before building.
 2. It gets the home's committed tree at that commit from `/infinitary-source` with its own key (`fetchFromHome`, `src/core/devices/dial.ts`) and unpacks it with the system's tar into `source/.<commit>.partial` in its work folder (`fetching`).
-3. It runs `pnpm install --frozen-lockfile` there (`installing`), then electron-vite's build (`building`), each through `hostEnv()` with a thirty-minute limit. A Mac also prepares its local development signature; Linux does not use a signing identity.
+3. It runs `pnpm install --frozen-lockfile` there (`installing`), then electron-vite's build (`building`), each through `hostEnv()` with a thirty-minute limit.
+   A Mac also prepares its local development signature; Linux does not use a signing identity.
    A step that fails takes the partial folder away, changes nothing else, and answers which step with the last of what it printed (`fetch`, `install`, `build`).
 4. It writes what it built beside it (`infinitary-build.json`: the commit) and renames the folder to `source/<commit>`; a build of that commit kept there already is used again without building.
 5. It rewrites its agent to start that build's own Electron (`node_modules/electron/dist/`, as `path.txt` names it) with the build's folder, and takes away every other build but the one this run started from.
-   That is on trial as an update's copy is (above, "A copy that does not start"): the service file and `installed.json` are set aside first. A build that does not reach the home in the update's wait has them put back, the build taken away and the service manager read the service anew. The previous copy starts again and its hello says `failedUpdate`. A Linux worker restores the previous service if it cannot create or start its supervised watcher.
+   That is on trial as an update's copy is (above, "A copy that does not start"): the service file and `installed.json` are set aside first.
+   A build that does not reach the home in the update's wait has them put back, the build taken away and the service manager read the service anew.
+   The previous copy starts again and its hello says `failedUpdate`.
+   A Linux worker restores the previous service if it cannot create or start its supervised watcher.
 6. It answers `{ restarts }`, and its run ends as `updated`, as the update order's does.
 
 The run it starts reads `infinitary-build.json` and says that commit in its hello (`buildIdentityOf`), so the home sees it matched.

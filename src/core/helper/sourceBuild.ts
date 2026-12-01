@@ -247,7 +247,8 @@ export async function buildSourceHere(options: SourceBuildOptions): Promise<Sour
     !installed.service ||
     (platform === "darwin" && !("launchctl" in background.context)) ||
     (platform === "linux" &&
-      (!trialWatchOf(background.context, installed.service) || !linuxSourceBootstrapReady(dataDir)))
+      (!trialWatchOf(background.context, installed.service) ||
+        !(await linuxSourceBootstrapReady(dataDir))))
   )
     return { failed: "keep" };
   const tools =

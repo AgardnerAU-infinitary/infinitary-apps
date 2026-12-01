@@ -108,6 +108,7 @@ Because the phone updates slowest, a desktop release waits for a phone build tha
 
 A home and a computer that runs work on the same major may still be built from different changes, so a feature that needs the other side to have a change waits for that change's name, never for a number.
 Each side lists its changes in its hello and its welcome (`changes`, `docs/connection.md`, "The handshake and the numbering"): one name per minor file in `src/shared/contract-changes/`, the file's name without `.md`.
+The `linux-source-builds` change also defines a runtime readiness marker, `linux-source-bootstrap-ready`, which only a prepared Linux worker appends to its hello.
 A packaged app's build lists the folder once and bakes the list in (`electron.vite.config.ts`); tests read the folder (`src/core/connection/contractChanges.ts`).
 The home keeps what a computer listed beside that computer's version (`WorkDeviceVersion.changes`), and a computer keeps what its home listed (`HomeLinkState.homeChanges`).
 A feature names its change once with `contractChange`, which refuses a name no file has when its module loads, and asks `listsChange` of the other side's list.

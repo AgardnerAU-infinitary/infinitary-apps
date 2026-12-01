@@ -19,7 +19,6 @@ import type { DeviceMake } from "./deviceArrival";
 import { addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
 import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
 import {
-  buildsSourceThere,
   type DeviceView,
   deviceNameSchema,
   deviceRunsWork,
@@ -52,6 +51,7 @@ import {
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
 } from "./knowledge";
+import { canAskSource } from "./linuxSourceBuild";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
 import { AUTOMATIC_COMPUTER } from "./placement";
@@ -748,11 +748,7 @@ const actionLines = {
       if (!deviceRunsWork(device.kind))
         throw new Error(`${label} controls the first mate, and runs no work to update.`);
       // Linux capability comes from the live hello, which the home checks when it receives the action.
-      if (
-        device.otherVersion?.source &&
-        !buildsSourceThere(device.system) &&
-        !(device.system === "linux" && device.chip === "x64")
-      )
+      if (device.otherVersion?.source && !canAskSource(device.system, device.chip))
         throw new Error(
           [m.devicesSourceNotMac({ device: label }), m.devicesSourceKeepsVersion()].join(" "),
         );

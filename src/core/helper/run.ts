@@ -889,18 +889,22 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // On the home's own Mac the home is always at loopback (`homeDialOptions`):
   // no other route or announcement is a way to it, and none is kept.
   const routesFor = (dialing: DeviceGrant) => !homePlace(dialing, options.interfaces).thisMac;
-  const service = readInstalled(dataDir).service;
-  const background = options.background;
-  const linuxSourceBuilds = Boolean(
-    background &&
-      "systemctl" in background.context &&
-      service &&
-      trialWatchOf(background.context, service) &&
-      linuxSourceBootstrapReady(dataDir),
-  );
   const link: HomeLink = new HomeLink({
     grant,
-    linuxSourceBuilds,
+    ...(options.background && "systemctl" in options.background.context
+      ? {
+          linuxSourceBuilds: async () => {
+            const service = readInstalled(dataDir).service;
+            const background = options.background;
+            return Boolean(
+              background &&
+                service &&
+                trialWatchOf(background.context, service) &&
+                (await linuxSourceBootstrapReady(dataDir)),
+            );
+          },
+        }
+      : {}),
     // A Mac that also controls its home says this connection is its work.
     as: "work",
     ...(automaticStartup ? { automaticStartup } : {}),
