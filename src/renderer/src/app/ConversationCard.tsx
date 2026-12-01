@@ -84,8 +84,11 @@ function fallbackRounds(turn: LastTurn | null): ConversationRound[] {
   return [round("last:1", turn), ...(turn.previous ? [round("last:0", turn.previous)] : [])];
 }
 
-/** Where an open brings the reader: the newest end, the strip's older message, or a pressed round. */
-type Landing = "newest" | "older" | { round: string };
+/** Where an open brings the reader: the newest end, the strip's older message, a pressed round, or the Cards view's top. */
+type Landing = "newest" | "older" | "top" | { round: string };
+
+/** Where switching to a view brings the reader: Everything at its newest round, Cards at the cards waiting on the captain. */
+const VIEW_START: Record<ConversationView, Landing> = { everything: "newest", cards: "top" };
 
 function landingOf(entry: ConversationEntry): Landing {
   if (entry.round !== undefined) return { round: entry.round };
@@ -691,10 +694,13 @@ export function ConversationCard({
     }
     // A page too short to scroll reads the next one now, in either view.
     if (element.scrollHeight <= element.clientHeight && loaded.more) readEarlier();
-    if (view !== "everything") return;
     const land = landing.current;
     landing.current = null;
-    if (land !== null && land !== "newest") {
+    if (view !== "everything") {
+      if (land !== null) element.scrollTop = 0;
+      return;
+    }
+    if (land !== null && land !== "newest" && land !== "top") {
       const id = land === "older" ? loaded.rounds.filter(sentAsMessage)[1]?.id : land.round;
       const node = id
         ? element.querySelector<HTMLElement>(`[data-conversation-round="${CSS.escape(id)}"]`)
@@ -764,6 +770,7 @@ export function ConversationCard({
               { value: "cards", label: m.shellConversationCards() },
             ]}
             onChange={(next) => {
+              landing.current = VIEW_START[next];
               setView(next);
               useShellStore.getState().setConversationView(next);
             }}
