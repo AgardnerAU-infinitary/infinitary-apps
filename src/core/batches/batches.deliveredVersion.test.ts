@@ -57,8 +57,8 @@ it.each([
   expect(home.host.merges).toHaveLength(1);
 });
 
-// Intent: the receipt repair's independent review requires a successful write to
-// remain read-only until its source version is confirmed, even across a restart.
+// Intent: the receipt-integrity repair keeps a successful write read-only until
+// its source version is confirmed, even across a restart.
 it.each(["open", "closed", "unreadable"] as const)(
   "keeps a successful write read-only after %s readbacks",
   async (reading) => {
@@ -96,8 +96,8 @@ it.each(["open", "closed", "unreadable"] as const)(
   },
 );
 
-// Intent: the same review requires the already reported endpoint and squash
-// choice to survive delayed confirmation, independently of later merge settings.
+// Intent: receipt integrity requires the reported endpoint and squash choice to
+// survive delayed confirmation, independently of later merge settings.
 it("keeps the reported squash receipt and credit endpoint through delayed confirmation", async () => {
   const home = setup({ squash: true, rebase: false, merge: false });
   await home.approve(approvedChange);

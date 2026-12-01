@@ -498,7 +498,6 @@ export class GitLabForge implements Forge {
     if (answer?.state !== "merged" || answer.iid !== iid) {
       // A 200 confirms only the requested merge request, never another one's result.
       const after = await this.mergeRequest(iid);
-      if (after.iid !== iid) throw unreadable(this.place, `merge request !${iid}`);
       // Locked is GitLab still merging: no verdict yet, so the caller reads it back.
       if (after.state === "locked") {
         throw new ForgeError("transient", `${this.place} is still merging !${iid}`);
@@ -771,7 +770,7 @@ export class GitLabForge implements Forge {
 
   private async mergeRequest(iid: number): Promise<MergeRequestJson> {
     const request = (await this.read(this.mergeRequestPath(iid))) as MergeRequestJson | null;
-    if (!request || typeof request.iid !== "number") {
+    if (!request || request.iid !== iid) {
       throw unreadable(this.place, `merge request !${iid}`);
     }
     return request;
