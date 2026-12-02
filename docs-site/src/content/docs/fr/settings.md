@@ -1,5 +1,5 @@
 ---
-source: f4faaf50fedf3046
+source: 2d05233d6543dc89
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
