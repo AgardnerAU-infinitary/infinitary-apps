@@ -70,6 +70,9 @@ minimumReleaseAge: 0
 #   reads like an import (electron-vite 6.0.0-beta.4, docs/architecture.md
 #   section 10). It also forwards stop signals to Electron and reports a
 #   signal-ended Electron as a failure, so a service can stop or restart it.
+# - vite: electron-vite's starter forwards SIGTERM to Electron and waits for
+#   its clean stop. Vite must not exit first in that development process.
+#   Re-make this patch on an upgrade.
 # - playwright and playwright-core: on an ordinary run every wait deadline -
 #   test, hook, fixture, step, expect, poll, action and event - reads the load
 #   clock `tests/helpers/budgets.ts` starts in each test worker, and ends by
@@ -90,6 +93,7 @@ patchedDependencies:
   electron-vite@5.0.0: patches/electron-vite@5.0.0.patch
   playwright-core@1.62.1: patches/playwright-core@1.62.1.patch
   playwright@1.62.1: patches/playwright@1.62.1.patch
+  vite@7.3.7: patches/vite@7.3.7.patch
   vitest@4.1.12: patches/vitest@4.1.12.patch
 # Security fixes a package's own range leaves out: each pins the patched
 # release of one package for the one parent that pulls it in. Drop an entry

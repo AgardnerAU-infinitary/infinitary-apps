@@ -624,6 +624,7 @@
         "!tests/compile-cache.test.ts",
         "!tests/frame-lib.test.ts",
         "!tests/dev-starter.test.ts",
+        "!tests/source-home-vite-stop.test.ts",
         "!src/core/update/sourceUpdates.test.ts",
         "!src/core/tasks/firstTag.integration.test.ts"
       ],
