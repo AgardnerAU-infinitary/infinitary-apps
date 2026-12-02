@@ -34,6 +34,7 @@ Copy `scripts/combined-source-home/infinitary-combined-source.service` to `~/.co
 Create a private `~/.config/infinitary-combined-source.env` containing absolute `SOURCE_DIR` and `NODE_DIR` paths and the full 40-character `SOURCE_COMMIT`.
 `NODE_DIR` contains the tested `node` and `pnpm` executables.
 The launcher refuses a different commit, a branch checkout, tracked edits or missing runtime and dependencies.
+It runs the development preparation and then starts the source starter directly, so the service's stop signal reaches the app.
 
 During the approved cutover, move the installed unit file and its temporary drop-in folder into a private archive, then remove the broken source boot link.
 Mask the installed launcher, reload the user service manager, and enable and start only the source unit.

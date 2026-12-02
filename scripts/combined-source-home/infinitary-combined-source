@@ -14,4 +14,5 @@ if git symbolic-ref -q HEAD >/dev/null; then echo 'The source checkout must be d
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo 'The source checkout has tracked changes.' >&2; exit 78; }
 [ -x node_modules/.bin/electron-vite ] || { echo 'The frozen dependencies are unavailable.' >&2; exit 78; }
 PATH="$NODE_DIR:/usr/local/bin:/usr/bin:/bin"; export PATH
-exec "$NODE_DIR/pnpm" dev -- --ozone-platform=x11 run
+"$NODE_DIR/pnpm" run predev
+exec "$NODE_DIR/node" scripts/dev.ts -- --ozone-platform=x11 run
