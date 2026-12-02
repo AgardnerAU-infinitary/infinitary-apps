@@ -66,6 +66,7 @@ import { copyStream, type FarBuild } from "../devices/farBuilds";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
 import { listenAddresses, listenOn } from "./addresses";
+import { automationFor } from "./automationCompatibility";
 import {
   CARD_ANSWER_SKIPPED,
   CARD_ANSWERED_BY_CREWMATE,
@@ -77,6 +78,7 @@ import {
   decisionsFor,
   legacyCardSnapshot,
   lookFor,
+  MERGE_CARD_FILES,
   pastCardFor,
   SENT_PICTURES,
   threadAnswerFor,
@@ -115,17 +117,7 @@ const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
 import { Outbox } from "./outbox";
-import {
-  type ActionReads,
-  readsAutoSavedResets,
-  readsEventScreenOffer,
-  readsKeepGoing,
-  readsSavedReset,
-  readsSecretBring,
-  readsSecretKeep,
-  readsTaskAllow,
-  withoutUnreadActions,
-} from "./taskAllow";
+import { type ActionReads, actionReadsFor, withoutUnreadActions } from "./taskAllow";
 import {
   COMPUTER_READINGS_LIVE,
   EVERY_VIEW_ASKS,
@@ -762,6 +754,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         annotations: viewHas(hello, "card-annotations"),
         // An older desktop reads a card strictly; a phone ignores the field and draws no Save.
         files: hello.system === "ios" || viewHas(hello, "card-files"),
+        // An older desktop reads a card's file strictly; a phone ignores the origin.
+        fileOrigins: hello.system === "ios" || listsChange(hello.changes, MERGE_CARD_FILES),
         // A view without the command's mark, the phone included, gets the line without it.
         through: viewHas(hello, "from-the-command"),
         // An older desktop or phone reads answers strictly: a view gets the mark once its hello lists it.
@@ -777,15 +771,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       };
       client.sharedCards =
         hello.system === "ios" || readsSharedCards(hello.protocolVersion, hello.changes);
-      client.actionReads = {
-        taskAllow: readsTaskAllow(hello.protocolVersion, hello.changes),
-        keepGoing: readsKeepGoing(hello.protocolVersion, hello.changes, hello.system),
-        secretKeep: readsSecretKeep(hello.changes),
-        eventScreen: readsEventScreenOffer(hello.changes, hello.system),
-        secretBring: readsSecretBring(hello.changes),
-        savedReset: readsSavedReset(hello.changes),
-        autoSavedResets: readsAutoSavedResets(hello.changes),
-      };
+      client.actionReads = actionReadsFor(hello);
       client.streamed = unnumberedFor(hello, STREAMED_EVENTS_LIVE);
       client.readings = unnumberedFor(hello, COMPUTER_READINGS_LIVE);
       client.drafts = listsChange(hello.changes, CARD_DRAFTS_CHANGE) ? "live" : "none";
@@ -894,6 +880,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           takesWork: client.takesWork,
           ...(hello.changes?.length ? { changes: hello.changes } : {}),
           ...(hello.failedUpdate ? { failedUpdate: hello.failedUpdate } : {}),
+          ...(hello.systemPackage ? { systemPackage: hello.systemPackage } : {}),
           ...(hello.build ? { build: hello.build } : {}),
         });
       if (client.takesWork) tellWork({ deviceId: client.device.id, contact: "in-reach" });
@@ -990,7 +977,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           channel,
           channel.startsWith("inf:cards")
             ? withoutUnreadActions(answered, client.actionReads)
-            : answered,
+            : automationFor(channel, answered, client.changes),
           client.unreadLook,
         );
         const value = decisionsFor(
@@ -1044,6 +1031,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ended: false,
           annotations: false,
           files: false,
+          fileOrigins: false,
           through: false,
           skipped: false,
           places: false,
@@ -1060,6 +1048,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           secretBring: false,
           savedReset: false,
           autoSavedResets: false,
+          runCard: false,
         },
         streamed: "none",
         readings: "none",

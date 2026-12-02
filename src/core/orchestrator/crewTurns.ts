@@ -52,7 +52,7 @@ import { sortReport } from "./reportSort";
 import { ReportSorting, relayRecovery } from "./reportSorting";
 import { PENDING_RESPONSES_END, PENDING_RESPONSES_OPENING } from "./reportWakes";
 import { installText, ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
-import { keptReportNote, laneTurnText, type TypedWake } from "./wakes";
+import { batchWakeKind, keptReportNote, laneTurnText, type TypedWake, wakeTakenBy } from "./wakes";
 
 /**
  * The task timeline's line for a turn whose end never arrived, ended once
@@ -367,7 +367,11 @@ export class CrewTurns {
     task.lastTurnContextOverflow = undefined;
     task.lastTurnRefused = undefined;
     task.lastEventAt = this.core.now();
+    task.clientLetGo = undefined;
     task.turnStartedAt = this.core.now();
+    task.wokenBy = batchWakeKind(this.core.options.inbox, inboxIds, (id) =>
+      this.core.options.tasks.turns.steerSender(task.id, id),
+    );
     task.quietLevel = 0;
     task.wallClockEscalated = false;
     this.clearWait(task);
@@ -1068,7 +1072,7 @@ export class CrewTurns {
       // computer is back, and the feed says so once.
       this.core.options.broadcastEvent({
         type: "firstmate_note",
-        text: updatePauseLine(task.title, paused.computer, paused.behind),
+        text: updatePauseLine(task.title, paused.computer, paused.behind, paused.restart),
       });
     } else if (report && isRepairAssessment(this.core.options.tasks.get(task.id)?.shape)) {
       // An independent repair assessment's one report decides the kept
@@ -1099,9 +1103,12 @@ export class CrewTurns {
 
   /**
    * The turn is over, wherever it goes idle: a build whose browser stopped
-   * during it stops now (docs/task-browser.md, "Starting a page again").
+   * during it stops now (docs/task-browser.md, "Starting a page again"),
+   * and a waiting client counts from here (`letGoIdleClients`).
    */
   private turnEnded(taskId: string): void {
+    const task = this.core.tasks.get(taskId);
+    if (task) task.turnEndedAt = this.core.now();
     this.core.options.browsers?.turn?.(taskId, false);
   }
 
@@ -1668,20 +1675,29 @@ export class CrewTurns {
     );
   }
 
+  /**
+   * `observed` usage (`FmEvent` `observed`) had no accounting record: Observe
+   * keeps it with its wake, and no cost limit checks it.
+   */
   recordUsage(
     task: TaskRuntime,
     usage: NonNullable<Extract<FmEvent, { type: "turn_end" }>["usage"]>,
+    observed = false,
   ): void {
     const model = task.session?.modelRef();
     const accountId = this.servingAccount(task);
+    const wokenBy = wakeTakenBy(usage.request, task.wokenBy);
+    if (wokenBy !== undefined) task.wokenBy = undefined;
     this.core.options.recordUsage?.({
       taskId: task.id,
       ...(accountId ? { accountId } : {}),
       ...(model ? { model } : {}),
       usage,
+      ...(wokenBy !== undefined ? { wokenBy } : {}),
+      ...(observed ? { observed } : {}),
     });
     // Each recorded response is where a task meets its cost limit.
-    this.core.costLimits.recorded(task.id);
+    if (!observed) this.core.costLimits.recorded(task.id);
   }
 
   /**

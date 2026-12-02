@@ -92,6 +92,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | issue (where the project lives) | 議題 | |
 | join (the phone joins a computer) | 加入 |  |
 | key (an integration's key) | 金鑰 | Taiwan's word; 密鑰 reads as mainland. |
+| keyring (a Linux secret store's) | 金鑰圈 | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (the panel) | 知識 | The panel's name. |
 | land, ship (never said) | 合併 | Never 落地 or 上線. |
 | Leave (a device) | 退出 | As in {name} 已退出. |
@@ -183,6 +184,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | story (a change's) | 變更說明 | |
 | subscription | 訂閱方案 | Used on the first-run screen. |
 | tab | 分頁 | Taiwan writes 分頁, not 標籤頁. |
+| tag (a name a project gives one commit, such as v1.2.0) | 標籤 | Git's word in GitHub's Traditional Chinese; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | 標籤 | The catalog's word, as in 新增標籤 and 依標籤; Taiwan's everyday word for a label. A tab stays 分頁. Counter 個. |
 | take over (another computer's first mate) | 接手 | The Devices button and its confirm say the same. |
 | task | 任務 | Counter 項, as in 另一項任務. |

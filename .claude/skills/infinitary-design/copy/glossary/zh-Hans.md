@@ -93,6 +93,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | issue (where the project lives) | 议题 | |
 | join (the phone joins a computer) | 连接 |  |
 | key (an integration's key) | 密钥 | Named by its place, such as Linear 密钥, instead of token or secret. |
+| keyring (a Linux secret store's) | 密钥环 | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (the panel) | 知识 | The panel's name. |
 | Leave (a device) | 离开 | |
 | level (a model's level; also "slot") | 级别 | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
@@ -175,6 +176,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | stop | 停止 | |
 | story (a change's) | 改动说明 | |
 | subscription | 订阅 | |
+| tag (a name a project gives one commit, such as v1.2.0) | 标签 | Git's word in GitHub's Simplified Chinese; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | 标签 | The app's own word in Settings → Projects and in Tasks, and GitHub's Simplified Chinese word for a label; counted with 个. A tab is written 标签页 to keep the two apart. |
 | take over (another computer's first mate) | 接手 | The app's own button. |
 | task | 任务 | |

@@ -7622,29 +7622,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiCapabilityHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `يفحص الحفظ الملف المختار وإعداد الذاكرة المؤقتة. قد تترتب على الفحوصات رسوم، ولا تُثبت الاستدلال ولا الاستفادة من الذاكرة المؤقتة. قد يستخدم خادمك الذاكرة المؤقتة تلقائيًا، حتى مع «لا شيء». «غير محدد» لا يرسل أي إعدادات استدلال، وبعض النماذج تستدل رغم ذلك وفق إعدادها الافتراضي.`;
+        return `يفحص الحفظ الملف المختار وإعداد الذاكرة المؤقتة. قد تترتب على الفحوصات رسوم، ولا تُثبت الاستدلال ولا الاستفادة من الذاكرة المؤقتة. قد يستخدم خادمك الذاكرة المؤقتة تلقائيًا، حتى مع «لا شيء». «افتراضي النموذج» لا يرسل أي إعدادات استدلال، لذا لا يصل مستوى الاستدلال الذي تختاره إلى النموذج، وبعض النماذج تستدل رغم ذلك وفق إعدادها الافتراضي.`;
       case "de":
-        return `Speichern prüft das gewählte Profil und die Cache-Einstellung. Prüfungen können Kosten verursachen; sie beweisen weder Denkaufwand noch einen Cache-Treffer. Dein Server kann auch bei „Keine“ automatisch zwischenspeichern. „Nicht festgelegt“ sendet keine Denkaufwand-Einstellungen; manche Modelle denken trotzdem mit ihrem eigenen Standard.`;
+        return `Speichern prüft das gewählte Profil und die Cache-Einstellung. Prüfungen können Kosten verursachen; sie beweisen weder Denkaufwand noch einen Cache-Treffer. Dein Server kann auch bei „Keine“ automatisch zwischenspeichern. „Modellstandard“ sendet keine Denkaufwand-Einstellung, also erreicht der Denkaufwand, den du wählst, das Modell nicht; manche Modelle denken trotzdem mit ihrem eigenen Standard.`;
       case "es":
-        return `Guardar comprueba el perfil y la caché elegidos. Las comprobaciones pueden tener costo; no demuestran el razonamiento ni un acierto de caché. Tu servidor puede usar caché por su cuenta, incluso con «Ninguna». «Sin definir» no envía ajustes de razonamiento; algunos modelos razonan igualmente con su propio valor predeterminado.`;
+        return `Guardar comprueba el perfil y la caché elegidos. Las comprobaciones pueden tener costo; no demuestran el razonamiento ni un acierto de caché. Tu servidor puede usar caché por su cuenta, incluso con «Ninguna». «El del modelo» no envía ajustes de razonamiento, así que el nivel de razonamiento que eliges no le llega al modelo; algunos modelos razonan igualmente con su propio valor predeterminado.`;
       case "fr":
-        return `Enregistrer vérifie le profil et le réglage de cache choisis. Les vérifications peuvent être facturées ; elles ne prouvent ni le raisonnement ni l’utilisation du cache. Votre serveur peut mettre en cache de lui-même, même avec « Aucune ». « Non défini » n’envoie aucun réglage de raisonnement ; certains modèles raisonnent quand même selon leur propre réglage.`;
+        return `Enregistrer vérifie le profil et le réglage de cache choisis. Les vérifications peuvent être facturées ; elles ne prouvent ni le raisonnement ni l’utilisation du cache. Votre serveur peut mettre en cache de lui-même, même avec « Aucune ». « Celui du modèle » n’envoie aucun réglage de raisonnement : le niveau de raisonnement que vous choisissez ne parvient pas au modèle ; certains modèles raisonnent quand même selon leur propre réglage.`;
       case "ja":
-        return `「保存」で、選んだプロファイルとキャッシュ設定をチェックします。チェックには料金がかかることがあり、推論やキャッシュヒットを証明するものではありません。「なし」でも、サーバーが自動でキャッシュすることがあります。「未設定」では推論の設定を送りません。モデルによっては、それでも既定の設定で推論します。`;
+        return `「保存」で、選んだプロファイルとキャッシュ設定をチェックします。チェックには料金がかかることがあり、推論やキャッシュヒットを証明するものではありません。「なし」でも、サーバーが自動でキャッシュすることがあります。「モデルの既定値」では推論の設定を送らないため、選んだ推論レベルはモデルに届きません。モデルによっては、それでも既定の設定で推論します。`;
       case "ko":
-        return `저장하면 선택한 프로필과 캐시 설정을 확인해요. 확인에 요금이 청구될 수 있으며, 확인했다고 추론이나 캐시 적중이 보장되지는 않아요. ‘없음’으로 두어도 서버가 자동으로 캐시할 수 있어요. ‘설정 안 함’은 추론 설정을 보내지 않아요. 일부 모델은 그래도 자체 기본값으로 추론해요.`;
+        return `저장하면 선택한 프로필과 캐시 설정을 확인해요. 확인에 요금이 청구될 수 있으며, 확인했다고 추론이나 캐시 적중이 보장되지는 않아요. ‘없음’으로 두어도 서버가 자동으로 캐시할 수 있어요. ‘모델 기본값’은 추론 설정을 보내지 않아서, 고른 추론 수준이 모델에 전달되지 않아요. 일부 모델은 그래도 자체 기본값으로 추론해요.`;
       case "pt-BR":
-        return `Salvar verifica o perfil e a configuração de cache escolhidos. As verificações podem gerar cobranças; elas não provam o raciocínio nem um acerto de cache. Seu servidor pode usar cache por conta própria, mesmo com “Nenhuma”. “Não definido” não envia configurações de raciocínio; alguns modelos raciocinam mesmo assim, no padrão deles.`;
+        return `Salvar verifica o perfil e a configuração de cache escolhidos. As verificações podem gerar cobranças; elas não provam o raciocínio nem um acerto de cache. Seu servidor pode usar cache por conta própria, mesmo com “Nenhuma”. “Padrão do modelo” não envia configurações de raciocínio, então o nível de raciocínio que você escolhe não chega ao modelo; alguns modelos raciocinam mesmo assim, no padrão deles.`;
       case "zh-Hans":
-        return `“保存”会检查所选的推理配置和缓存设置。检查可能产生费用；它们并不能证明推理或缓存命中。即使选择“无”，你的服务器也可能自动缓存。“未设置”不会发送推理设置；有些模型仍会按自身默认设置进行推理。`;
+        return `“保存”会检查所选的推理配置和缓存设置。检查可能产生费用；它们并不能证明推理或缓存命中。即使选择“无”，你的服务器也可能自动缓存。“模型默认”不会发送推理设置，所以你选的推理级别不会传给模型；有些模型仍会按自身默认设置进行推理。`;
       case "zh-Hant":
-        return `「儲存」會檢查所選的設定檔和快取設定。檢查可能產生費用；檢查結果不代表確實有推理或命中快取。即使選「無」，你的伺服器也可能自動快取。「未設定」不會傳送推理設定；有些模型仍會依自身預設進行推理。`;
+        return `「儲存」會檢查所選的設定檔和快取設定。檢查可能產生費用；檢查結果不代表確實有推理或命中快取。即使選「無」，你的伺服器也可能自動快取。「模型預設」不會傳送推理設定，所以你選的推理等級不會傳給模型；有些模型仍會依自身預設進行推理。`;
       case "en-XA":
-        return `[Šáṽé çĥéçķš ţĥé çĥöšéñ þŕöƒîļé áñð çáçĥé šéţţîñĝ. Çĥéçķš ɱáý îñçûŕ çĥáŕĝéš; ţĥéý ðö ñöţ þŕöṽé ŕéášöñîñĝ öŕ á çáçĥé ĥîţ. Ýöûŕ šéŕṽéŕ ɱáý çáçĥé áûţöɱáţîçáļļý, éṽéñ ŵîţĥ Ñöñé. Ñöţ šéţ šéñðš ñö ŕéášöñîñĝ šéţţîñĝš; šöɱé ɱöðéļš šţîļļ ţĥîñķ áţ ţĥéîŕ öŵñ ðéƒáûļţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šáṽé çĥéçķš ţĥé çĥöšéñ þŕöƒîļé áñð çáçĥé šéţţîñĝ. Çĥéçķš ɱáý îñçûŕ çĥáŕĝéš; ţĥéý ðö ñöţ þŕöṽé ŕéášöñîñĝ öŕ á çáçĥé ĥîţ. Ýöûŕ šéŕṽéŕ ɱáý çáçĥé áûţöɱáţîçáļļý, éṽéñ ŵîţĥ Ñöñé. Ṁöðéļ'š öŵñ šéñðš ñö ŕéášöñîñĝ šéţţîñĝ, šö ţĥé ŕéášöñîñĝ ļéṽéļ ýöû þîçķ ðöéš ñöţ ŕéáçĥ ţĥé ɱöðéļ; šöɱé ɱöðéļš šţîļļ ţĥîñķ áţ ţĥéîŕ öŵñ ðéƒáûļţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Save checks the chosen profile and cache setting. Checks may incur charges; they do not prove reasoning or a cache hit. Your server may cache automatically, even with None. Not set sends no reasoning settings; some models still think at their own default.‬`;
+        return `‮Save checks the chosen profile and cache setting. Checks may incur charges; they do not prove reasoning or a cache hit. Your server may cache automatically, even with None. Model's own sends no reasoning setting, so the reasoning level you pick does not reach the model; some models still think at their own default.‬`;
     }
-    return `Save checks the chosen profile and cache setting. Checks may incur charges; they do not prove reasoning or a cache hit. Your server may cache automatically, even with None. Not set sends no reasoning settings; some models still think at their own default.`;
+    return `Save checks the chosen profile and cache setting. Checks may incur charges; they do not prove reasoning or a cache hit. Your server may cache automatically, even with None. Model's own sends no reasoning setting, so the reasoning level you pick does not reach the model; some models still think at their own default.`;
   }
   function accountsCustomApiCertificate(input2) {
     const host = input2.host;
@@ -12158,29 +12158,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiReasoningOff() {
     switch (currentLanguage()) {
       case "ar":
-        return `غير محدد (الافتراضي للنموذج)`;
+        return `افتراضي النموذج · لا يُرسل شيء`;
       case "de":
-        return `Nicht festgelegt (Standard des Modells)`;
+        return `Modellstandard · nichts gesendet`;
       case "es":
-        return `Sin definir (predeterminado del modelo)`;
+        return `El del modelo · no se envía nada`;
       case "fr":
-        return `Non défini (réglage du modèle)`;
+        return `Celui du modèle · rien n'est envoyé`;
       case "ja":
-        return `未設定（モデルの既定）`;
+        return `モデルの既定値 · 何も送信しない`;
       case "ko":
-        return `설정 안 함(모델 기본값)`;
+        return `모델 기본값 · 아무것도 보내지 않음`;
       case "pt-BR":
-        return `Não definido (padrão do modelo)`;
+        return `Padrão do modelo · nada é enviado`;
       case "zh-Hans":
-        return `未设置（模型默认）`;
+        return `模型默认 · 不发送任何设置`;
       case "zh-Hant":
-        return `未設定（模型預設）`;
+        return `模型預設 · 不傳送任何設定`;
       case "en-XA":
-        return `[Ñöţ šéţ (ɱöðéļ'š ðéƒáûļţ) ~~~~~~~~~]`;
+        return `[Ṁöðéļ'š öŵñ · ñöţĥîñĝ šéñţ ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Not set (model's default)‬`;
+        return `‮Model's own · nothing sent‬`;
     }
-    return `Not set (model's default)`;
+    return `Model's own · nothing sent`;
+  }
+  function accountsCustomApiReasonsOnItsOwn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستدل من تلقاء نفسه`;
+      case "de":
+        return `Denkt von sich aus`;
+      case "es":
+        return `Razona por su cuenta`;
+      case "fr":
+        return `Raisonne de lui-même`;
+      case "ja":
+        return `自ら推論する`;
+      case "ko":
+        return `스스로 추론함`;
+      case "pt-BR":
+        return `Raciocina por conta própria`;
+      case "zh-Hans":
+        return `自行推理`;
+      case "zh-Hant":
+        return `自行推理`;
+      case "en-XA":
+        return `[Ŕéášöñš öñ îţš öŵñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reasons on its own‬`;
+    }
+    return `Reasons on its own`;
   }
   function accountsCustomApiRedirect() {
     switch (currentLanguage()) {
@@ -16074,6 +16101,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate may have missed your message`;
   }
+  function cardAskWaitsForBuild(input2) {
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تُرسَل إلا بعد أن تختار في صف Build للبلاغ #${number2}، وهو على بطاقة أخرى.`;
+      case "de":
+        return `Geht erst raus, nachdem du in der Build-Zeile von Issue #${number2} gewählt hast, die auf einer anderen Karte steht.`;
+      case "es":
+        return `Solo sale después de que elijas en la fila de Build de la incidencia #${number2}, que está en otra tarjeta.`;
+      case "fr":
+        return `Ne part qu’après votre choix sur la ligne Build du ticket #${number2}, qui est sur une autre carte.`;
+      case "ja":
+        return `別のカードにある Issue #${number2} の Build 行を選んだ後にだけ送られます。`;
+      case "ko":
+        return `다른 카드에 있는 이슈 #${number2}의 Build 행을 고른 뒤에만 보내집니다.`;
+      case "pt-BR":
+        return `Só sai depois que você escolher na linha de Build da issue #${number2}, que está em outro cartão.`;
+      case "zh-Hans":
+        return `只有在你为议题 #${number2} 的 Build 行做出选择后才会发出，该行在另一张卡片上。`;
+      case "zh-Hant":
+        return `只有在你為議題 #${number2} 的 Build 列做出選擇後才會送出，該列在另一張卡片上。`;
+      case "en-XA":
+        return `[Ĝöéš öûţ öñļý áƒţéŕ ýöû þîçķ ƒöŕ îššûé #${number2}'š Ɓûîļð ŕöŵ, ŵĥîçĥ îš öñ áñöţĥéŕ çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Goes out only after you pick for issue #‬${number2}‮'s Build row, which is on another card.‬`;
+    }
+    return `Goes out only after you pick for issue #${number2}'s Build row, which is on another card.`;
+  }
   function cardAskedAutomation() {
     switch (currentLanguage()) {
       case "ar":
@@ -16412,6 +16467,154 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮You said‬`;
     }
     return `You said`;
+  }
+  function cardAsksMoreHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر على بطاقة خاصة بها بمجرد أن تجيب على هذه البطاقة. لا يُسقَط أي منها قبل أن تراه.`;
+      case "de":
+        return `Sie erscheinen auf einer eigenen Karte, sobald du diese beantwortest. Keiner wird verworfen, bevor du ihn siehst.`;
+      case "es":
+        return `Aparecen en una tarjeta propia en cuanto respondas esta. Ninguna se descarta antes de que la veas.`;
+      case "fr":
+        return `Ils apparaissent sur une carte à eux dès que vous répondez à celle-ci. Aucun n’est écarté avant que vous l’ayez vu.`;
+      case "ja":
+        return `このカードに答えると、別のカードに表示されます。あなたが見る前に取り下げられるものはありません。`;
+      case "ko":
+        return `이 카드에 답하면 별도의 카드에 나타납니다. 보기 전에 버려지는 호출은 없습니다.`;
+      case "pt-BR":
+        return `Elas aparecem em um cartão próprio assim que você responder a este. Nenhuma é descartada antes de você vê-la.`;
+      case "zh-Hans":
+        return `你回答这张卡片后，它们会出现在一张单独的卡片上。在你看到之前，不会丢弃任何一个。`;
+      case "zh-Hant":
+        return `你回答這張卡片後，它們會出現在一張單獨的卡片上。在你看到之前，不會捨棄任何一個。`;
+      case "en-XA":
+        return `[Ţĥéý çöɱé ûþ öñ á çáŕð öƒ ţĥéîŕ öŵñ öñçé ýöû áñšŵéŕ ţĥîš öñé. Ñöñé îš ðŕöþþéð ƀéƒöŕé ýöû šéé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They come up on a card of their own once you answer this one. None is dropped before you see it.‬`;
+    }
+    return `They come up on a card of their own once you answer this one. None is dropped before you see it.`;
+  }
+  function cardAsksMoreHowHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر على بطاقة خاصة بها بمجرد أن تجيب على هذه البطاقة، إلا كتابة إلى بلاغ تضع عليه هنا «لا تُدرج»، أو إلى بلاغ له صف Build على هذه البطاقة حين تضغط «ليس الآن»، فلا تُرسَل أبدًا.`;
+      case "de":
+        return `Sie erscheinen auf einer eigenen Karte, sobald du diese beantwortest, außer einem Schreibzugriff auf ein Issue, das du hier auf Nicht ablegen setzt oder dessen Build-Zeile auf dieser Karte steht, wenn du Nicht jetzt drückst; der wird nie gesendet.`;
+      case "es":
+        return `Aparecen en una tarjeta propia en cuanto respondas esta, salvo una escritura a una incidencia que marques aquí como No anotar, o cuya fila de Build está en esta tarjeta cuando pulses Ahora no, que nunca se envía.`;
+      case "fr":
+        return `Ils apparaissent sur une carte à eux dès que vous répondez à celle-ci, sauf une écriture vers un ticket que vous marquez ici Ne pas classer, ou dont la ligne Build est sur cette carte quand vous appuyez sur Pas maintenant, qui n’est jamais envoyée.`;
+      case "ja":
+        return `このカードに答えると、別のカードに表示されます。ただし、ここで 登録しない にした Issue への書き込みと、今はしない を押したときにこのカードに Build 行がある Issue への書き込みは送られません。`;
+      case "ko":
+        return `이 카드에 답하면 별도의 카드에 나타납니다. 단, 여기서 등록 안 함으로 표시한 이슈나, 나중에를 누를 때 이 카드에 Build 행이 있는 이슈에 대한 쓰기는 보내지지 않습니다.`;
+      case "pt-BR":
+        return `Elas aparecem em um cartão próprio assim que você responder a este, exceto uma escrita para uma issue que você marcar aqui como Não registrar, ou cuja linha de Build está neste cartão quando você toca em Agora não, que nunca é enviada.`;
+      case "zh-Hans":
+        return `你回答这张卡片后，它们会出现在一张单独的卡片上；写给你在这里标记为不放入的议题的写入除外，你按暂不时，写给这张卡片上有 Build 行的议题的写入也除外，它们永远不会发出。`;
+      case "zh-Hant":
+        return `你回答這張卡片後，它們會出現在一張單獨的卡片上；寫給你在這裡標記為不排入的議題的寫入除外，你按暫時不要時，寫給這張卡片上有 Build 列的議題的寫入也除外，它們永遠不會送出。`;
+      case "en-XA":
+        return `[Ţĥéý çöɱé ûþ öñ á çáŕð öƒ ţĥéîŕ öŵñ öñçé ýöû áñšŵéŕ ţĥîš öñé, éẋçéþţ á ŵŕîţé ţö áñ îššûé ýöû ɱáŕķ Ðöñ'ţ ƒîļé ĥéŕé, öŕ ŵĥöšé Ɓûîļð ŕöŵ ţĥîš çáŕð ĥöļðš ŵĥéñ ýöû þŕéšš Ñöţ ñöŵ, ŵĥîçĥ îš ñéṽéŕ šéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They come up on a card of their own once you answer this one, except a write to an issue you mark Don't file here, or whose Build row this card holds when you press Not now, which is never sent.‬`;
+    }
+    return `They come up on a card of their own once you answer this one, except a write to an issue you mark Don't file here, or whose Build row this card holds when you press Not now, which is never sent.`;
+  }
+  function cardAsksMoreWaiting(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا تنتظر استدعاءات أخرى`;
+          case "one":
+            return `ينتظر استدعاء واحد آخر`;
+          case "two":
+            return `ينتظر استدعاءان آخران`;
+          case "few":
+            return `تنتظر ${count} استدعاءات أخرى`;
+          case "many":
+            return `ينتظر ${count} استدعاءً آخر`;
+          default:
+            return `ينتظر ${count} استدعاء آخر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} weiterer Aufruf wartet`;
+          default:
+            return `${count} weitere Aufrufe warten`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} llamada más espera`;
+          case "many":
+            return `${count} llamadas más esperan`;
+          default:
+            return `${count} llamadas más esperan`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} autre appel attend`;
+          case "many":
+            return `${count} autres appels attendent`;
+          default:
+            return `${count} autres appels attendent`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほかに ${count} 件の呼び出しが待っています`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `호출 ${count}개가 더 기다립니다`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mais ${count} chamada espera`;
+          case "many":
+            return `Mais ${count} chamadas esperam`;
+          default:
+            return `Mais ${count} chamadas esperam`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `还有 ${count} 个调用在等待`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `還有 ${count} 個呼叫在等待`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱöŕé çáļļ ŵáîţš ~~~~~~]`;
+          default:
+            return `[${count} ɱöŕé çáļļš ŵáîţ ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ more call waits‬`;
+          default:
+            return `${count}‮ more calls wait‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} more call waits`;
+      default:
+        return `${count} more calls wait`;
+    }
   }
   function cardBodyDrawingsOff() {
     switch (currentLanguage()) {
@@ -17426,6 +17629,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Goal‬`;
     }
     return `Goal`;
+  }
+  function cardBuildRowHoldsLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `«لا تُدرج» أو «ليس الآن» يحجز أيضًا الكتابات إلى هذا البلاغ التي تنتظر على بطاقات أخرى.`;
+      case "de":
+        return `Nicht ablegen oder Nicht jetzt hält auch die Schreibzugriffe auf dieses Issue zurück, die auf anderen Karten warten.`;
+      case "es":
+        return `No anotar o Ahora no también retiene las escrituras a esta incidencia que esperan en otras tarjetas.`;
+      case "fr":
+        return `Ne pas classer ou Pas maintenant retient aussi les écritures vers ce ticket qui attendent sur d’autres cartes.`;
+      case "ja":
+        return `登録しない または 今はしない を選ぶと、他のカードで待っているこの Issue への書き込みも送られなくなります。`;
+      case "ko":
+        return `등록 안 함이나 나중에를 고르면 다른 카드에서 기다리는 이 이슈의 쓰기도 보내지지 않습니다.`;
+      case "pt-BR":
+        return `Não registrar ou Agora não também segura as escritas para esta issue que esperam em outros cartões.`;
+      case "zh-Hans":
+        return `不放入或暂不也会扣下这个议题在其他卡片上等待的写入。`;
+      case "zh-Hant":
+        return `不排入或暫時不要也會扣下這個議題在其他卡片上等待的寫入。`;
+      case "en-XA":
+        return `[Ðöñ'ţ ƒîļé öŕ Ñöţ ñöŵ áļšö ĥöļðš ƀáçķ ţĥîš îššûé'š ŵŕîţéš ŵáîţîñĝ öñ öţĥéŕ çáŕðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Don't file or Not now also holds back this issue's writes waiting on other cards.‬`;
+    }
+    return `Don't file or Not now also holds back this issue's writes waiting on other cards.`;
   }
   function cardBuildRowIssue(input2) {
     const number2 = input2.number;
@@ -19331,6 +19561,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Decline`;
   }
+  function cardFileInChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضمن التغيير`;
+      case "de":
+        return `in der Änderung`;
+      case "es":
+        return `en el cambio`;
+      case "fr":
+        return `dans la modification`;
+      case "ja":
+        return `変更に含まれる`;
+      case "ko":
+        return `변경에 포함됨`;
+      case "pt-BR":
+        return `na mudança`;
+      case "zh-Hans":
+        return `在这次更改中`;
+      case "zh-Hant":
+        return `在這次變更中`;
+      case "en-XA":
+        return `[îñ ţĥé çĥáñĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮in the change‬`;
+    }
+    return `in the change`;
+  }
   function cardFileInFolder(input2) {
     const folder = input2.folder;
     switch (currentLanguage()) {
@@ -19385,6 +19642,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮File‬`;
     }
     return `File`;
+  }
+  function cardFileMadeEarlier() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مصنوع من نسخة سابقة`;
+      case "de":
+        return `aus einer früheren Version erstellt`;
+      case "es":
+        return `hecho a partir de una versión anterior`;
+      case "fr":
+        return `créé à partir d’une version précédente`;
+      case "ja":
+        return `以前のバージョンから作成`;
+      case "ko":
+        return `이전 버전으로 만듦`;
+      case "pt-BR":
+        return `feito a partir de uma versão anterior`;
+      case "zh-Hans":
+        return `由较早的版本生成`;
+      case "zh-Hant":
+        return `由較早的版本產生`;
+      case "en-XA":
+        return `[ɱáðé ƒŕöɱ áñ éáŕļîéŕ ṽéŕšîöñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮made from an earlier version‬`;
+    }
+    return `made from an earlier version`;
+  }
+  function cardFileMadeHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مصنوع من هذه النسخة`;
+      case "de":
+        return `aus dieser Version erstellt`;
+      case "es":
+        return `hecho a partir de esta versión`;
+      case "fr":
+        return `créé à partir de cette version`;
+      case "ja":
+        return `このバージョンから作成`;
+      case "ko":
+        return `이 버전으로 만듦`;
+      case "pt-BR":
+        return `feito a partir desta versão`;
+      case "zh-Hans":
+        return `由此版本生成`;
+      case "zh-Hant":
+        return `由此版本產生`;
+      case "en-XA":
+        return `[ɱáðé ƒŕöɱ ţĥîš ṽéŕšîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮made from this version‬`;
+    }
+    return `made from this version`;
   }
   function cardFileMissing(input2) {
     const name = input2.name;
@@ -24045,6 +24356,615 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show fewer‬`;
     }
     return `Show fewer`;
+  }
+  function cardRunDecline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Agora não`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫時不要`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function cardRunDeclineWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب بلا عن كل صف أعلاه، كلٌّ بطريقته.`;
+      case "de":
+        return `Sagt Nein zu jeder Zeile oben, jeweils auf ihre eigene Art.`;
+      case "es":
+        return `Responde que no a cada fila de arriba, cada una a su manera.`;
+      case "fr":
+        return `Répond non à chaque ligne ci-dessus, chacune à sa façon.`;
+      case "ja":
+        return `上の各行に、それぞれの方法で「いいえ」と答えます。`;
+      case "ko":
+        return `위의 모든 행에 각자의 방식으로 아니요라고 답합니다.`;
+      case "pt-BR":
+        return `Responde não a cada linha acima, cada uma do seu jeito.`;
+      case "zh-Hans":
+        return `对上面每一行都回答不，各按其方式。`;
+      case "zh-Hant":
+        return `對上面每一列都回答不，各依其方式。`;
+      case "en-XA":
+        return `[Åñšŵéŕš ñö ţö éṽéŕý ŕöŵ áƀöṽé, éáçĥ îñ îţš öŵñ ŵáý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Answers no to every row above, each in its own way.‬`;
+    }
+    return `Answers no to every row above, each in its own way.`;
+  }
+  function cardRunFinished(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لم يكتمل شيء`;
+          case "one":
+            return `اكتمل صف واحد`;
+          case "two":
+            return `اكتمل صفان`;
+          case "few":
+            return `اكتملت ${count} صفوف`;
+          case "many":
+            return `اكتمل ${count} صفًا`;
+          default:
+            return `اكتمل ${count} صف`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 erledigt`;
+          default:
+            return `${count} erledigt`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 terminada`;
+          case "many":
+            return `${count} terminadas`;
+          default:
+            return `${count} terminadas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 terminée`;
+          case "many":
+            return `${count} terminées`;
+          default:
+            return `${count} terminées`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件完了`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개 완료`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 concluída`;
+          case "many":
+            return `${count} concluídas`;
+          default:
+            return `${count} concluídas`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已完成 ${count} 个`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已完成 ${count} 個`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[1 ƒîñîšĥéð ~~~~]`;
+          default:
+            return `[${count} ƒîñîšĥéð ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮1 finished‬`;
+          default:
+            return `${count}‮ finished‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `1 finished`;
+      default:
+        return `${count} finished`;
+    }
+  }
+  function cardRunHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يأتي كل صف واختيار الطاقم محدد فيه. غيّر ما تشاء ثم أرسلها كلها دفعة واحدة.`;
+      case "de":
+        return `In jeder Zeile ist die Wahl der Crew schon ausgewählt. Ändere, was du willst, und sende dann alles auf einmal.`;
+      case "es":
+        return `Cada fila trae elegida la opción de la tripulación. Cambia la que quieras y envíalas todas a la vez.`;
+      case "fr":
+        return `Chaque ligne arrive avec le choix de l'équipage sélectionné. Modifie ce que tu veux, puis envoie tout d'un coup.`;
+      case "ja":
+        return `各行にはクルーの選択があらかじめ選ばれています。必要なら変えてから、まとめて送信してください。`;
+      case "ko":
+        return `각 행에는 크루의 선택이 미리 골라져 있습니다. 원하는 대로 바꾼 뒤 한꺼번에 보내세요.`;
+      case "pt-BR":
+        return `Cada linha vem com a escolha da tripulação marcada. Mude o que quiser e envie tudo de uma vez.`;
+      case "zh-Hans":
+        return `每一行都已选好船员的选择。按需修改后一次全部发送。`;
+      case "zh-Hant":
+        return `每一列都已選好船員的選擇。依需要修改後一次全部送出。`;
+      case "en-XA":
+        return `[Éáçĥ ŕöŵ çöɱéš ŵîţĥ ţĥé çŕéŵ'š þîçķ çĥöšéñ. Çĥáñĝé áñý þîçķ, ţĥéñ šéñð ţĥéɱ áļļ áţ öñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each row comes with the crew's pick chosen. Change any pick, then send them all at once.‬`;
+    }
+    return `Each row comes with the crew's pick chosen. Change any pick, then send them all at once.`;
+  }
+  function cardRunLead(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا توجد مهام تحتاج إلى إجابتك.`;
+          case "one":
+            return `مهمة واحدة من تشغيلات هذه الأتمتة تحتاج إلى إجابتك.`;
+          case "two":
+            return `مهمتان من تشغيلات هذه الأتمتة تحتاجان إلى إجابتك.`;
+          case "few":
+            return `${count} مهام من تشغيلات هذه الأتمتة تحتاج إلى إجابتك.`;
+          case "many":
+            return `${count} مهمة من تشغيلات هذه الأتمتة تحتاج إلى إجابتك.`;
+          default:
+            return `${count} مهمة من تشغيلات هذه الأتمتة تحتاج إلى إجابتك.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Eine Aufgabe aus den Läufen dieser Automatisierung braucht deine Antwort.`;
+          default:
+            return `${count} Aufgaben aus den Läufen dieser Automatisierung brauchen deine Antwort.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Una tarea de las ejecuciones de esta automatización necesita tu respuesta.`;
+          case "many":
+            return `${count} tareas de las ejecuciones de esta automatización necesitan tu respuesta.`;
+          default:
+            return `${count} tareas de las ejecuciones de esta automatización necesitan tu respuesta.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Une tâche issue des exécutions de cette automatisation attend ta réponse.`;
+          case "many":
+            return `${count} tâches issues des exécutions de cette automatisation attendent ta réponse.`;
+          default:
+            return `${count} tâches issues des exécutions de cette automatisation attendent ta réponse.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `この自動化の実行から生まれた ${count} 件のタスクが回答を待っています。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이 자동화의 실행에서 나온 작업 ${count}개가 답을 기다립니다.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Uma tarefa das execuções desta automação precisa da sua resposta.`;
+          case "many":
+            return `${count} tarefas das execuções desta automação precisam da sua resposta.`;
+          default:
+            return `${count} tarefas das execuções desta automação precisam da sua resposta.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `这项自动化的运行带来的 ${count} 个任务需要你回答。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `這項自動化的執行帶來的 ${count} 個任務需要你回答。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Öñé ţášķ ƒŕöɱ ţĥîš áûţöɱáţîöñ'š ŕûñš ñééðš ýöûŕ áñšŵéŕ. ~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${count} ţášķš ƒŕöɱ ţĥîš áûţöɱáţîöñ'š ŕûñš ñééð ýöûŕ áñšŵéŕ. ~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮One task from this automation's runs needs your answer.‬`;
+          default:
+            return `${count}‮ tasks from this automation's runs need your answer.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `One task from this automation's runs needs your answer.`;
+      default:
+        return `${count} tasks from this automation's runs need your answer.`;
+    }
+  }
+  function cardRunMeta() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأتمتة`;
+      case "de":
+        return `Automatisierung`;
+      case "es":
+        return `Automatización`;
+      case "fr":
+        return `Automatisation`;
+      case "ja":
+        return `自動化`;
+      case "ko":
+        return `자동화`;
+      case "pt-BR":
+        return `Automação`;
+      case "zh-Hans":
+        return `自动化`;
+      case "zh-Hant":
+        return `自動化`;
+      case "en-XA":
+        return `[Åûţöɱáţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮Automation‬`;
+    }
+    return `Automation`;
+  }
+  function cardRunRowChoice(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إجابتك عن ${task}`;
+      case "de":
+        return `Deine Antwort für ${task}`;
+      case "es":
+        return `Tu respuesta para ${task}`;
+      case "fr":
+        return `Ta réponse pour ${task}`;
+      case "ja":
+        return `${task} への回答`;
+      case "ko":
+        return `${task}에 대한 답`;
+      case "pt-BR":
+        return `Sua resposta para ${task}`;
+      case "zh-Hans":
+        return `你对 ${task} 的回答`;
+      case "zh-Hant":
+        return `你對 ${task} 的回答`;
+      case "en-XA":
+        return `[Ýöûŕ áñšŵéŕ ƒöŕ ${task} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Your answer for ‬${task}`;
+    }
+    return `Your answer for ${task}`;
+  }
+  function cardRunRowLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُجيب عنها أو أُغلقت في مكان آخر`;
+      case "de":
+        return `anderswo beantwortet oder geschlossen`;
+      case "es":
+        return `respondida o cerrada en otro lugar`;
+      case "fr":
+        return `répondue ou fermée ailleurs`;
+      case "ja":
+        return `別の場所で回答または終了`;
+      case "ko":
+        return `다른 곳에서 답했거나 닫힘`;
+      case "pt-BR":
+        return `respondida ou fechada em outro lugar`;
+      case "zh-Hans":
+        return `已在别处回答或关闭`;
+      case "zh-Hant":
+        return `已在別處回答或關閉`;
+      case "en-XA":
+        return `[áñšŵéŕéð öŕ çļöšéð éļšéŵĥéŕé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮answered or closed elsewhere‬`;
+    }
+    return `answered or closed elsewhere`;
+  }
+  function cardRunRowUnsafe() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقرأ هذه المهمة بيانات خارجية غير موثوقة، فتعامل مع كلماتها بحذر.`;
+      case "de":
+        return `Diese Aufgabe liest nicht vertrauenswürdige Daten von außen; lies ihre Worte mit Vorsicht.`;
+      case "es":
+        return `Esta tarea lee datos externos no confiables; trata sus palabras con cuidado.`;
+      case "fr":
+        return `Cette tâche lit des données extérieures non fiables ; lis ses mots avec prudence.`;
+      case "ja":
+        return `このタスクは信頼できない外部データを読みます。その言葉は慎重に扱ってください。`;
+      case "ko":
+        return `이 작업은 신뢰할 수 없는 외부 데이터를 읽으니 그 내용을 조심해서 읽으세요.`;
+      case "pt-BR":
+        return `Esta tarefa lê dados externos não confiáveis; trate as palavras dela com cuidado.`;
+      case "zh-Hans":
+        return `这个任务会读取不可信的外部数据，请谨慎对待它的话。`;
+      case "zh-Hant":
+        return `這個任務會讀取不可信的外部資料，請謹慎看待它的話。`;
+      case "en-XA":
+        return `[Ţĥîš ţášķ ŕéáðš ûñţŕûšţéð öûţšîðé ðáţá, šö ţŕéáţ îţš ŵöŕðš ŵîţĥ çáŕé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This task reads untrusted outside data, so treat its words with care.‬`;
+    }
+    return `This task reads untrusted outside data, so treat its words with care.`;
+  }
+  function cardRunSend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرسل اختياراتي`;
+      case "de":
+        return `Meine Wahl senden`;
+      case "es":
+        return `Enviar mis opciones`;
+      case "fr":
+        return `Envoyer mes choix`;
+      case "ja":
+        return `選択を送信`;
+      case "ko":
+        return `내 선택 보내기`;
+      case "pt-BR":
+        return `Enviar minhas escolhas`;
+      case "zh-Hans":
+        return `发送我的选择`;
+      case "zh-Hant":
+        return `送出我的選擇`;
+      case "en-XA":
+        return `[Šéñð ɱý þîçķš ~~~~~]`;
+      case "ar-XB":
+        return `‮Send my picks‬`;
+    }
+    return `Send my picks`;
+  }
+  function cardRunSendWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرسل اختيار كل صف إلى المهمة التي سألت.`;
+      case "de":
+        return `Sendet die Wahl jeder Zeile an die Aufgabe, die gefragt hat.`;
+      case "es":
+        return `Envía la opción de cada fila a la tarea que preguntó.`;
+      case "fr":
+        return `Envoie le choix de chaque ligne à la tâche qui a demandé.`;
+      case "ja":
+        return `各行の選択を、尋ねたタスクに送ります。`;
+      case "ko":
+        return `각 행의 선택을 물어본 작업에 보냅니다.`;
+      case "pt-BR":
+        return `Envia a escolha de cada linha para a tarefa que perguntou.`;
+      case "zh-Hans":
+        return `把每一行的选择发送给提问的任务。`;
+      case "zh-Hant":
+        return `把每一列的選擇送給提問的任務。`;
+      case "en-XA":
+        return `[Šéñðš ţĥé þîçķ îñ éáçĥ ŕöŵ ţö ţĥé ţášķ ţĥáţ ášķéð. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sends the pick in each row to the task that asked.‬`;
+    }
+    return `Sends the pick in each row to the task that asked.`;
+  }
+  function cardRunTitle(input2) {
+    const rule = input2.rule;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${rule} · ${time2}`;
+      case "de":
+        return `${rule} · ${time2}`;
+      case "es":
+        return `${rule} · ${time2}`;
+      case "fr":
+        return `${rule} · ${time2}`;
+      case "ja":
+        return `${rule} · ${time2}`;
+      case "ko":
+        return `${rule} · ${time2}`;
+      case "pt-BR":
+        return `${rule} · ${time2}`;
+      case "zh-Hans":
+        return `${rule} · ${time2}`;
+      case "zh-Hant":
+        return `${rule} · ${time2}`;
+      case "en-XA":
+        return `[${rule} · ${time2} ~]`;
+      case "ar-XB":
+        return `${rule}‮ · ‬${time2}`;
+    }
+    return `${rule} · ${time2}`;
+  }
+  function cardRunUnnamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أتمتة`;
+      case "de":
+        return `Eine Automatisierung`;
+      case "es":
+        return `Una automatización`;
+      case "fr":
+        return `Une automatisation`;
+      case "ja":
+        return `自動化`;
+      case "ko":
+        return `자동화`;
+      case "pt-BR":
+        return `Uma automação`;
+      case "zh-Hans":
+        return `一项自动化`;
+      case "zh-Hant":
+        return `一項自動化`;
+      case "en-XA":
+        return `[Åñ áûţöɱáţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮An automation‬`;
+    }
+    return `An automation`;
+  }
+  function cardRunWaiting(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا شيء ينتظر`;
+          case "one":
+            return `صف آخر ينتظر الجولة التالية`;
+          case "two":
+            return `صفان آخران ينتظران الجولة التالية`;
+          case "few":
+            return `${count} صفوف أخرى تنتظر الجولة التالية`;
+          case "many":
+            return `${count} صفًا آخر ينتظر الجولة التالية`;
+          default:
+            return `${count} صف آخر ينتظر الجولة التالية`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 weitere wartet auf die nächste Runde`;
+          default:
+            return `${count} weitere warten auf die nächste Runde`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 más espera a la siguiente ronda`;
+          case "many":
+            return `${count} más esperan a la siguiente ronda`;
+          default:
+            return `${count} más esperan a la siguiente ronda`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `1 autre attend le tour suivant`;
+          case "many":
+            return `${count} autres attendent le tour suivant`;
+          default:
+            return `${count} autres attendent le tour suivant`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `あと ${count} 件が次の回を待っています`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개가 다음 차례를 기다립니다`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mais 1 espera a próxima rodada`;
+          case "many":
+            return `Mais ${count} esperam a próxima rodada`;
+          default:
+            return `Mais ${count} esperam a próxima rodada`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `还有 ${count} 个等待下一轮`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `還有 ${count} 個等待下一輪`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[1 ɱöŕé ŵáîţš ƒöŕ ţĥé ñéẋţ ŕöûñð ~~~~~~~~~~~]`;
+          default:
+            return `[${count} ɱöŕé ŵáîţ ƒöŕ ţĥé ñéẋţ ŕöûñð ~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮1 more waits for the next round‬`;
+          default:
+            return `${count}‮ more wait for the next round‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `1 more waits for the next round`;
+      default:
+        return `${count} more wait for the next round`;
+    }
+  }
+  function cardRunWaitingHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بمجرد أن ترسل هذه الإجابات، تظهر الصفوف التالية على هذه البطاقة.`;
+      case "de":
+        return `Sobald du diese Antworten sendest, erscheinen die nächsten Zeilen auf dieser Karte.`;
+      case "es":
+        return `Cuando envíes estas respuestas, las siguientes filas aparecerán en esta tarjeta.`;
+      case "fr":
+        return `Dès que tu envoies ces réponses, les lignes suivantes apparaissent sur cette carte.`;
+      case "ja":
+        return `これらの回答を送ると、次の行がこのカードに表示されます。`;
+      case "ko":
+        return `이 답을 보내면 다음 행이 이 카드에 나타납니다.`;
+      case "pt-BR":
+        return `Quando você enviar essas respostas, as próximas linhas aparecem neste cartão.`;
+      case "zh-Hans":
+        return `你发送这些回答后，接下来的行会出现在这张卡片上。`;
+      case "zh-Hant":
+        return `你送出這些回答後，接下來的列會出現在這張卡片上。`;
+      case "en-XA":
+        return `[Öñçé ýöû šéñð ţĥéšé áñšŵéŕš, ţĥé ñéẋţ ŕöŵš çöɱé ûþ öñ ţĥîš çáŕð. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Once you send these answers, the next rows come up on this card.‬`;
+    }
+    return `Once you send these answers, the next rows come up on this card.`;
   }
   function cardSavedResetCrewWaits() {
     switch (currentLanguage()) {
@@ -34442,6 +35362,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary ${version2} is not a published version, so install it there by hand.`;
   }
+  function devicesAwayRestarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيد إعادة التشغيل`;
+      case "de":
+        return `wird neu gestartet`;
+      case "es":
+        return `reiniciándose`;
+      case "fr":
+        return `en cours de redémarrage`;
+      case "ja":
+        return `再起動中`;
+      case "ko":
+        return `다시 시작하는 중`;
+      case "pt-BR":
+        return `reiniciando`;
+      case "zh-Hans":
+        return `正在重启`;
+      case "zh-Hant":
+        return `正在重新啟動`;
+      case "en-XA":
+        return `[ŕéšţáŕţîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮restarting‬`;
+    }
+    return `restarting`;
+  }
   function devicesAwayUpdating() {
     switch (currentLanguage()) {
       case "ar":
@@ -37312,6 +38259,196 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its SSH server, or Remote Login on a Mac, must be on.`;
   }
+  function devicesPackageByAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على Ubuntu، قد يطلب تثبيت حزمته كلمة مرور حسابه هناك.`;
+      case "de":
+        return `Unter Ubuntu kann das Installieren seines Pakets nach dem Passwort seines Kontos dort fragen.`;
+      case "es":
+        return `En Ubuntu, instalar su paquete puede pedir la contraseña de su cuenta allí.`;
+      case "fr":
+        return `Sous Ubuntu, l’installation de son paquet peut demander le mot de passe de son compte là-bas.`;
+      case "ja":
+        return `Ubuntu では、パッケージのインストール時にそのコンピューターのアカウントのパスワードを求められることがあります。`;
+      case "ko":
+        return `Ubuntu에서는 패키지를 설치할 때 그 컴퓨터 계정의 암호를 물어볼 수 있어요.`;
+      case "pt-BR":
+        return `No Ubuntu, instalar o pacote dele pode pedir a senha da conta dele lá.`;
+      case "zh-Hans":
+        return `在 Ubuntu 上，安装它的软件包时可能会要求输入它那边账户的密码。`;
+      case "zh-Hant":
+        return `在 Ubuntu 上，安裝它的套件時可能會要求輸入它那邊帳號的密碼。`;
+      case "en-XA":
+        return `[Öñ Ûƀûñţû, îñšţáļļîñĝ îţš þáçķáĝé ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On Ubuntu, installing its package may ask for the password of its account there.‬`;
+    }
+    return `On Ubuntu, installing its package may ask for the password of its account there.`;
+  }
+  function devicesPackageMaybeCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يذكر إصداره الأقدم من Infinitary كيف ثُبّت. إذا كان يحتفظ بنسخة خاصة به، فتستبدل الأجهزة تلك النسخة عبر هذا الاتصال. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث الأجهزة تلك الحزمة عبر «تسجيل الدخول عن بُعد» بدلًا من ذلك. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+      case "de":
+        return `Sein älteres Infinitary sagt nicht, wie es installiert wurde. Wenn er eine eigene Kopie hat, ersetzt Geräte diese Kopie über diese Verbindung. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Geräte stattdessen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+      case "es":
+        return `Su Infinitary anterior no dice cómo se instaló. Si guarda una copia propia, Dispositivos reemplaza esa copia por esta conexión. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Dispositivos actualiza ese paquete por Sesión remota en su lugar. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+      case "fr":
+        return `Son ancien Infinitary ne dit pas comment il a été installé. S’il garde une copie à lui, Appareils remplace cette copie par cette connexion. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Appareils met plutôt à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+      case "ja":
+        return `古い Infinitary のため、インストール方法がわかりません。独自のコピーがある場合は、「デバイス」がこの接続でそのコピーを置き換えます。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、代わりに「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+      case "ko":
+        return `이전 Infinitary라서 어떻게 설치됐는지 알 수 없어요. 자체 사본이 있다면 기기에서 이 연결로 그 사본을 바꿔요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 기기에서 대신 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `O Infinitary antigo dele não diz como foi instalado. Se ele guarda uma cópia própria, Dispositivos substitui essa cópia por esta conexão. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Dispositivos atualiza esse pacote por Login Remoto em vez disso. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+      case "zh-Hans":
+        return `它的旧版 Infinitary 不会说明自己是如何安装的。如果它保留着自己的副本，“设备”会通过这个连接替换这个副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“设备”会改为通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `它的舊版 Infinitary 不會說明自己是如何安裝的。如果它保留著自己的副本，「裝置」會透過這個連線取代這個副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「裝置」會改為透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Îţš öļðéŕ Îñƒîñîţáŕý ðöéš ñöţ šáý ĥöŵ îţ ŵáš îñšţáļļéð. Îƒ îţ ķééþš á çöþý öƒ îţš öŵñ, Ðéṽîçéš ŕéþļáçéš ţĥáţ çöþý öṽéŕ ţĥîš çöññéçţîöñ. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ðéṽîçéš ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ îñšţéáð. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Devices replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+    }
+    return `Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Devices replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+  }
+  function devicesPackageMaybeMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يذكر إصداره الأقدم من Infinitary كيف ثُبّت. إذا كان يحتفظ بنسخة خاصة به، فتستبدل «مطابقة» تلك النسخة عبر هذا الاتصال. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث «مطابقة» تلك الحزمة عبر «تسجيل الدخول عن بُعد» بدلًا من ذلك. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+      case "de":
+        return `Sein älteres Infinitary sagt nicht, wie es installiert wurde. Wenn er eine eigene Kopie hat, ersetzt Angleichen diese Kopie über diese Verbindung. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Angleichen stattdessen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+      case "es":
+        return `Su Infinitary anterior no dice cómo se instaló. Si guarda una copia propia, Igualar reemplaza esa copia por esta conexión. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Igualar actualiza ese paquete por Sesión remota en su lugar. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+      case "fr":
+        return `Son ancien Infinitary ne dit pas comment il a été installé. S’il garde une copie à lui, Aligner remplace cette copie par cette connexion. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Aligner met plutôt à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+      case "ja":
+        return `古い Infinitary のため、インストール方法がわかりません。独自のコピーがある場合は、「合わせる」がこの接続でそのコピーを置き換えます。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、代わりに「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+      case "ko":
+        return `이전 Infinitary라서 어떻게 설치됐는지 알 수 없어요. 자체 사본이 있다면 맞추기가 이 연결로 그 사본을 바꿔요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 맞추기가 대신 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `O Infinitary antigo dele não diz como foi instalado. Se ele guarda uma cópia própria, Igualar substitui essa cópia por esta conexão. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Igualar atualiza esse pacote por Login Remoto em vez disso. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+      case "zh-Hans":
+        return `它的旧版 Infinitary 不会说明自己是如何安装的。如果它保留着自己的副本，“对齐”会通过这个连接替换这个副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“对齐”会改为通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `它的舊版 Infinitary 不會說明自己是如何安裝的。如果它保留著自己的副本，「對齊」會透過這個連線取代這個副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「對齊」會改為透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Îţš öļðéŕ Îñƒîñîţáŕý ðöéš ñöţ šáý ĥöŵ îţ ŵáš îñšţáļļéð. Îƒ îţ ķééþš á çöþý öƒ îţš öŵñ, Ṁáţçĥ ŕéþļáçéš ţĥáţ çöþý öṽéŕ ţĥîš çöññéçţîöñ. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ṁáţçĥ ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ îñšţéáð. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+    }
+    return `Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+  }
+  function devicesPackageOnly(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتفظ ${device} بأي نسخة من Infinitary يمكن لهذا الاتصال أن يستبدلها.`;
+      case "de":
+        return `${device} hat keine eigene Kopie von Infinitary, die diese Verbindung ersetzen kann.`;
+      case "es":
+        return `${device} no guarda ninguna copia de Infinitary que esta conexión pueda reemplazar.`;
+      case "fr":
+        return `${device} ne garde aucune copie d’Infinitary que cette connexion puisse remplacer.`;
+      case "ja":
+        return `${device} には、この接続で置き換えられる Infinitary のコピーがありません。`;
+      case "ko":
+        return `${device}에는 이 연결로 바꿀 수 있는 Infinitary 사본이 없어요.`;
+      case "pt-BR":
+        return `${device} não guarda nenhuma cópia do Infinitary que esta conexão possa substituir.`;
+      case "zh-Hans":
+        return `${device} 上没有可供这个连接替换的 Infinitary 副本。`;
+      case "zh-Hant":
+        return `${device} 上沒有可供這個連線取代的 Infinitary 副本。`;
+      case "en-XA":
+        return `[${device} ķééþš ñö çöþý öƒ Îñƒîñîţáŕý ƒöŕ ţĥîš çöññéçţîöñ ţö ŕéþļáçé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ keeps no copy of Infinitary for this connection to replace.‬`;
+    }
+    return `${device} keeps no copy of Infinitary for this connection to replace.`;
+  }
+  function devicesPackageOnlyCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتفظ بأي نسخة من Infinitary يمكن لهذا الاتصال أن يستبدلها. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث الأجهزة تلك الحزمة عبر «تسجيل الدخول عن بُعد». قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+      case "de":
+        return `Er hat keine eigene Kopie von Infinitary, die diese Verbindung ersetzen kann. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Geräte dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+      case "es":
+        return `No guarda ninguna copia de Infinitary que esta conexión pueda reemplazar. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Dispositivos actualiza ese paquete por Sesión remota. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+      case "fr":
+        return `Il ne garde aucune copie d’Infinitary que cette connexion puisse remplacer. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Appareils met à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+      case "ja":
+        return `この接続で置き換えられる Infinitary のコピーがありません。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、「デバイス」が「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+      case "ko":
+        return `이 연결로 바꿀 수 있는 Infinitary 사본이 없어요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 기기에서 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Ele não guarda nenhuma cópia do Infinitary que esta conexão possa substituir. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Dispositivos atualiza esse pacote por Login Remoto. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+      case "zh-Hans":
+        return `它上面没有可供这个连接替换的 Infinitary 副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“设备”会通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `它上面沒有可供這個連線取代的 Infinitary 副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「裝置」會透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Îţ ķééþš ñö çöþý öƒ Îñƒîñîţáŕý ƒöŕ ţĥîš çöññéçţîöñ ţö ŕéþļáçé. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ðéṽîçéš ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+    }
+    return `It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+  }
+  function devicesPackageOnlyMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتفظ بأي نسخة من Infinitary يمكن لهذا الاتصال أن يستبدلها. إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فتحدّث «مطابقة» تلك الحزمة عبر «تسجيل الدخول عن بُعد». قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+      case "de":
+        return `Er hat keine eigene Kopie von Infinitary, die diese Verbindung ersetzen kann. Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiert Angleichen dieses Paket über „Entfernte Anmeldung“. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+      case "es":
+        return `No guarda ninguna copia de Infinitary que esta conexión pueda reemplazar. Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, Igualar actualiza ese paquete por Sesión remota. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+      case "fr":
+        return `Il ne garde aucune copie d’Infinitary que cette connexion puisse remplacer. S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, Aligner met à jour ce paquet par Session à distance. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+      case "ja":
+        return `この接続で置き換えられる Infinitary のコピーがありません。Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、「合わせる」が「リモートログイン」経由でそのパッケージをアップデートします。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+      case "ko":
+        return `이 연결로 바꿀 수 있는 Infinitary 사본이 없어요. Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 맞추기가 원격 로그인으로 그 패키지를 업데이트해요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Ele não guarda nenhuma cópia do Infinitary que esta conexão possa substituir. Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, Igualar atualiza esse pacote por Login Remoto. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+      case "zh-Hans":
+        return `它上面没有可供这个连接替换的 Infinitary 副本。如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，“对齐”会通过“远程登录”更新这个软件包。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `它上面沒有可供這個連線取代的 Infinitary 副本。如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，「對齊」會透過「遠端登入」更新這個套件。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Îţ ķééþš ñö çöþý öƒ Îñƒîñîţáŕý ƒöŕ ţĥîš çöññéçţîöñ ţö ŕéþļáçé. Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, Ṁáţçĥ ûþðáţéš ţĥáţ þáçķáĝé öṽéŕ Ŕéɱöţé Ļöĝîñ. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+    }
+    return `It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+  }
+  function devicesPackageOnlyUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كان يشغّل حزمة Ubuntu من Infinitary على Ubuntu 24.04 أو 26.04 بشريحة Intel أو AMD، فحدّثه عبر «تسجيل الدخول عن بُعد» من الأجهزة على الحاسوب الذي يقيم عليه نائب القبطان. قد يطلب «تسجيل الدخول عن بُعد» كلمة مرور حسابه هناك. وإلا، فحدّث Infinitary على ذلك الحاسوب.`;
+      case "de":
+        return `Wenn er das Ubuntu-Paket von Infinitary unter Ubuntu 24.04 oder 26.04 mit einem Intel- oder AMD-Chip nutzt, aktualisiere ihn über „Entfernte Anmeldung“ unter Geräte auf dem Computer, auf dem dein erster Offizier lebt. Dabei kann nach dem Passwort seines Kontos dort gefragt werden. Sonst aktualisiere Infinitary auf diesem Computer.`;
+      case "es":
+        return `Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04 con un chip Intel o AMD, actualízala por Sesión remota en Dispositivos, en la computadora donde vive tu primer oficial. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.`;
+      case "fr":
+        return `S’il utilise le paquet Ubuntu d’Infinitary sous Ubuntu 24.04 ou 26.04 avec une puce Intel ou AMD, mettez-le à jour par Session à distance dans Appareils, sur l’ordinateur où vit votre second. Session à distance peut demander le mot de passe de son compte là-bas. Sinon, mettez à jour Infinitary sur cet ordinateur.`;
+      case "ja":
+        return `Intel または AMD チップの Ubuntu 24.04 または 26.04 で Infinitary の Ubuntu パッケージを使っている場合は、一等航海士がいるコンピューターの「デバイス」から「リモートログイン」経由でアップデートしてください。「リモートログイン」では、そのコンピューターのアカウントのパスワードを求められることがあります。それ以外の場合は、そのコンピューターで Infinitary をアップデートしてください。`;
+      case "ko":
+        return `Intel 또는 AMD 칩의 Ubuntu 24.04 또는 26.04에서 Infinitary의 Ubuntu 패키지를 쓰고 있다면, 일등항해사가 있는 컴퓨터의 기기에서 원격 로그인으로 업데이트하세요. 원격 로그인은 그 컴퓨터 계정의 암호를 물어볼 수 있어요. 그렇지 않다면 그 컴퓨터에서 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04 com um chip Intel ou AMD, atualize-o por Login Remoto em Dispositivos, no computador onde seu imediato mora. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.`;
+      case "zh-Hans":
+        return `如果它在使用 Intel 或 AMD 芯片的 Ubuntu 24.04 或 26.04 上运行 Infinitary 的 Ubuntu 软件包，请在你的大副所在电脑的“设备”中通过“远程登录”更新它。“远程登录”可能会要求输入它那边账户的密码。否则，请在那台电脑上更新 Infinitary。`;
+      case "zh-Hant":
+        return `如果它在使用 Intel 或 AMD 晶片的 Ubuntu 24.04 或 26.04 上執行 Infinitary 的 Ubuntu 套件，請在你的大副所在電腦的「裝置」中透過「遠端登入」更新它。「遠端登入」可能會要求輸入它那邊帳號的密碼。否則，請在那台電腦上更新 Infinitary。`;
+      case "en-XA":
+        return `[Îƒ îţ ŕûñš Îñƒîñîţáŕý'š Ûƀûñţû þáçķáĝé öñ Ûƀûñţû 24.04 öŕ 26.04 ŵîţĥ áñ Îñţéļ öŕ ÅṀÐ çĥîþ, ûþðáţé îţ öṽéŕ Ŕéɱöţé Ļöĝîñ îñ Ðéṽîçéš öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš. Ŕéɱöţé Ļöĝîñ ɱáý ášķ ƒöŕ ţĥé þáššŵöŕð öƒ îţš áççöûñţ ţĥéŕé. Öţĥéŕŵîšé, ûþðáţé Îñƒîñîţáŕý öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.‬`;
+    }
+    return `If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, update it over Remote Login in Devices on the computer where your first mate lives. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.`;
+  }
   function devicesReachAskAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -38003,6 +39140,641 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name} is out of reach`;
   }
+  function devicesRestart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تشغيل Infinitary`;
+      case "de":
+        return `Infinitary neu starten`;
+      case "es":
+        return `Reiniciar Infinitary`;
+      case "fr":
+        return `Redémarrer Infinitary`;
+      case "ja":
+        return `Infinitary を再起動`;
+      case "ko":
+        return `Infinitary 다시 시작`;
+      case "pt-BR":
+        return `Reiniciar o Infinitary`;
+      case "zh-Hans":
+        return `重启 Infinitary`;
+      case "zh-Hant":
+        return `重新啟動 Infinitary`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ Îñƒîñîţáŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Restart Infinitary‬`;
+    }
+    return `Restart Infinitary`;
+  }
+  function devicesRestartBusy(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري الآن تحديث ${device} أو نقله أو إزالته.`;
+      case "de":
+        return `${device} wird gerade aktualisiert, verschoben oder entfernt.`;
+      case "es":
+        return `${device} se está actualizando, moviendo o quitando ahora.`;
+      case "fr":
+        return `${device} est en cours de mise à jour, de déplacement ou de retrait.`;
+      case "ja":
+        return `${device} は今、アップデート、移動、または削除の途中です。`;
+      case "ko":
+        return `${device}은(는) 지금 업데이트, 이동 또는 제거 중이에요.`;
+      case "pt-BR":
+        return `${device} está sendo atualizado, movido ou removido agora.`;
+      case "zh-Hans":
+        return `${device} 正在更新、迁移或移除。`;
+      case "zh-Hant":
+        return `${device} 正在更新、搬移或移除。`;
+      case "en-XA":
+        return `[${device} îš ƀéîñĝ ûþðáţéð, ɱöṽéð öŕ ŕéɱöṽéð ñöŵ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ is being updated, moved or removed now.‬`;
+    }
+    return `${device} is being updated, moved or removed now.`;
+  }
+  function devicesRestartBusyNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعد تشغيله بعد انتهاء ذلك.`;
+      case "de":
+        return `Starte es neu, sobald das erledigt ist.`;
+      case "es":
+        return `Reinícialo cuando eso termine.`;
+      case "fr":
+        return `Redémarrez-le une fois cela terminé.`;
+      case "ja":
+        return `それが終わってから再起動してください。`;
+      case "ko":
+        return `그게 끝나면 다시 시작하세요.`;
+      case "pt-BR":
+        return `Reinicie-o quando isso terminar.`;
+      case "zh-Hans":
+        return `等它完成后再重启。`;
+      case "zh-Hant":
+        return `等它完成後再重新啟動。`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ îţ öñçé ţĥáţ îš ðöñé. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Restart it once that is done.‬`;
+    }
+    return `Restart it once that is done.`;
+  }
+  function devicesRestartDone(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعاد تشغيل Infinitary على ${device}`;
+      case "de":
+        return `Infinitary auf ${device} neu gestartet`;
+      case "es":
+        return `reinició Infinitary en ${device}`;
+      case "fr":
+        return `a redémarré Infinitary sur ${device}`;
+      case "ja":
+        return `${device} の Infinitary を起動し直した`;
+      case "ko":
+        return `${device}의 Infinitary를 다시 시작함`;
+      case "pt-BR":
+        return `reiniciou o Infinitary em ${device}`;
+      case "zh-Hans":
+        return `重新启动了 ${device} 上的 Infinitary`;
+      case "zh-Hant":
+        return `重新啟動了 ${device} 上的 Infinitary`;
+      case "en-XA":
+        return `[ŕéšţáŕţéð Îñƒîñîţáŕý öñ ${device} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮restarted Infinitary on ‬${device}`;
+    }
+    return `restarted Infinitary on ${device}`;
+  }
+  function devicesRestartFailed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إعادة تشغيل Infinitary على ${device}.`;
+      case "de":
+        return `Infinitary auf ${device} konnte nicht neu gestartet werden.`;
+      case "es":
+        return `No se pudo reiniciar Infinitary en ${device}.`;
+      case "fr":
+        return `Impossible de redémarrer Infinitary sur ${device}.`;
+      case "ja":
+        return `${device} の Infinitary を再起動できませんでした。`;
+      case "ko":
+        return `${device}에서 Infinitary를 다시 시작하지 못했어요.`;
+      case "pt-BR":
+        return `Não foi possível reiniciar o Infinitary em ${device}.`;
+      case "zh-Hans":
+        return `无法重启 ${device} 上的 Infinitary。`;
+      case "zh-Hant":
+        return `無法重新啟動 ${device} 上的 Infinitary。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéšţáŕţ Îñƒîñîţáŕý öñ ${device}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not restart Infinitary on ‬${device}‮.‬`;
+    }
+    return `Could not restart Infinitary on ${device}.`;
+  }
+  function devicesRestartFailedNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتغيّر شيء هناك. حاول مرة أخرى، أو أغلق Infinitary وافتحه هناك.`;
+      case "de":
+        return `Dort hat sich nichts geändert. Versuche es noch einmal, oder beende Infinitary dort und öffne es wieder.`;
+      case "es":
+        return `Allí no cambió nada. Inténtalo de nuevo, o cierra y abre Infinitary allí.`;
+      case "fr":
+        return `Rien n’a changé là-bas. Réessayez, ou quittez et rouvrez Infinitary là-bas.`;
+      case "ja":
+        return `向こうでは何も変わっていません。もう一度試すか、向こうで Infinitary を終了して開き直してください。`;
+      case "ko":
+        return `그곳에서는 아무것도 바뀌지 않았어요. 다시 시도하거나, 그곳에서 Infinitary를 종료하고 다시 여세요.`;
+      case "pt-BR":
+        return `Nada mudou lá. Tente de novo, ou feche e abra o Infinitary lá.`;
+      case "zh-Hans":
+        return `那里没有任何改变。请重试，或在那里退出并重新打开 Infinitary。`;
+      case "zh-Hant":
+        return `那裡沒有任何改變。請再試一次，或在那裡結束並重新開啟 Infinitary。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. Ţŕý áĝáîñ, öŕ ǫûîţ áñð öþéñ Îñƒîñîţáŕý ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing changed there. Try again, or quit and open Infinitary there.‬`;
+    }
+    return `Nothing changed there. Try again, or quit and open Infinitary there.`;
+  }
+  function devicesRestartLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة التشغيل لاحقًا`;
+      case "de":
+        return `Später neu starten`;
+      case "es":
+        return `Reiniciar más tarde`;
+      case "fr":
+        return `Redémarrer plus tard`;
+      case "ja":
+        return `後で再起動`;
+      case "ko":
+        return `나중에 다시 시작`;
+      case "pt-BR":
+        return `Reiniciar mais tarde`;
+      case "zh-Hans":
+        return `稍后重启`;
+      case "zh-Hant":
+        return `稍後重新啟動`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ ļáţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Restart later‬`;
+    }
+    return `Restart later`;
+  }
+  function devicesRestartLaterNamed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تشغيل ${device} لاحقًا`;
+      case "de":
+        return `${device} später neu starten`;
+      case "es":
+        return `Reiniciar ${device} más tarde`;
+      case "fr":
+        return `Redémarrer ${device} plus tard`;
+      case "ja":
+        return `${device} を後で再起動`;
+      case "ko":
+        return `${device}을(를) 나중에 다시 시작`;
+      case "pt-BR":
+        return `Reiniciar ${device} mais tarde`;
+      case "zh-Hans":
+        return `稍后重启 ${device}`;
+      case "zh-Hant":
+        return `稍後重新啟動 ${device}`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ ${device} ļáţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Restart ‬${device}‮ later‬`;
+    }
+    return `Restart ${device} later`;
+  }
+  function devicesRestartLetGo(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُعَد تشغيل Infinitary على ${device}، لأنك اخترت إعادة التشغيل لاحقًا. يستمر عمله.`;
+      case "de":
+        return `Infinitary auf ${device} wurde nicht neu gestartet, weil du „Später neu starten“ gewählt hast. Die Arbeit dort läuft weiter.`;
+      case "es":
+        return `Infinitary en ${device} no se reinició porque elegiste Reiniciar más tarde. Su trabajo continúa.`;
+      case "fr":
+        return `Infinitary sur ${device} n’a pas été redémarré, car vous avez choisi Redémarrer plus tard. Son travail continue.`;
+      case "ja":
+        return `「後で再起動」を選んだため、${device} の Infinitary は再起動されませんでした。作業はそのまま続きます。`;
+      case "ko":
+        return `나중에 다시 시작을 선택해서 ${device}의 Infinitary는 다시 시작되지 않았어요. 작업은 계속돼요.`;
+      case "pt-BR":
+        return `O Infinitary em ${device} não foi reiniciado porque você escolheu Reiniciar mais tarde. O trabalho nele continua.`;
+      case "zh-Hans":
+        return `你选择了稍后重启，因此 ${device} 上的 Infinitary 没有重启。它的工作会继续。`;
+      case "zh-Hant":
+        return `你選擇了稍後重新啟動，因此 ${device} 上的 Infinitary 沒有重新啟動。它的工作會繼續。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ${device} ŵáš ñöţ ŕéšţáŕţéð, šîñçé ýöû çĥöšé Ŕéšţáŕţ ļáţéŕ. Îţš ŵöŕķ çáŕŕîéš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on ‬${device}‮ was not restarted, since you chose Restart later. Its work carries on.‬`;
+    }
+    return `Infinitary on ${device} was not restarted, since you chose Restart later. Its work carries on.`;
+  }
+  function devicesRestartNamed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تشغيل Infinitary على ${device}`;
+      case "de":
+        return `Infinitary auf ${device} neu starten`;
+      case "es":
+        return `Reiniciar Infinitary en ${device}`;
+      case "fr":
+        return `Redémarrer Infinitary sur ${device}`;
+      case "ja":
+        return `${device} の Infinitary を再起動`;
+      case "ko":
+        return `${device}에서 Infinitary 다시 시작`;
+      case "pt-BR":
+        return `Reiniciar o Infinitary em ${device}`;
+      case "zh-Hans":
+        return `重启 ${device} 上的 Infinitary`;
+      case "zh-Hant":
+        return `重新啟動 ${device} 上的 Infinitary`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ Îñƒîñîţáŕý öñ ${device} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Restart Infinitary on ‬${device}`;
+    }
+    return `Restart Infinitary on ${device}`;
+  }
+  function devicesRestartNotBack(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبدأ Infinitary على ${device} من جديد بعد.`;
+      case "de":
+        return `Infinitary auf ${device} ist noch nicht wieder gestartet.`;
+      case "es":
+        return `Infinitary en ${device} aún no ha vuelto a iniciarse.`;
+      case "fr":
+        return `Infinitary sur ${device} n’a pas encore redémarré.`;
+      case "ja":
+        return `${device} の Infinitary はまだ起動し直していません。`;
+      case "ko":
+        return `${device}의 Infinitary가 아직 다시 시작되지 않았어요.`;
+      case "pt-BR":
+        return `O Infinitary em ${device} ainda não voltou a iniciar.`;
+      case "zh-Hans":
+        return `${device} 上的 Infinitary 还没有重新启动。`;
+      case "zh-Hant":
+        return `${device} 上的 Infinitary 還沒有重新啟動。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ${device} ĥáš ñöţ šţáŕţéð áĝáîñ ýéţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on ‬${device}‮ has not started again yet.‬`;
+    }
+    return `Infinitary on ${device} has not started again yet.`;
+  }
+  function devicesRestartNotBackNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربما لا يزال يبدأ. تحقّق من الأجهزة قبل أن تعيد تشغيله مرة أخرى.`;
+      case "de":
+        return `Es startet vielleicht noch. Sieh unter Geräte nach, bevor du es noch einmal neu startest.`;
+      case "es":
+        return `Puede que aún se esté iniciando. Revisa Dispositivos antes de reiniciarlo otra vez.`;
+      case "fr":
+        return `Il démarre peut-être encore. Vérifiez Appareils avant de le redémarrer à nouveau.`;
+      case "ja":
+        return `まだ起動中かもしれません。もう一度再起動する前にデバイスを確認してください。`;
+      case "ko":
+        return `아직 시작하는 중일 수 있어요. 다시 시작하기 전에 기기를 확인하세요.`;
+      case "pt-BR":
+        return `Ele ainda pode estar iniciando. Confira Dispositivos antes de reiniciá-lo de novo.`;
+      case "zh-Hans":
+        return `它可能仍在启动。再次重启前请先查看设备。`;
+      case "zh-Hant":
+        return `它可能仍在啟動。再次重新啟動前請先查看裝置。`;
+      case "en-XA":
+        return `[Îţ ɱáý šţîļļ ƀé šţáŕţîñĝ. Çĥéçķ Ðéṽîçéš ƀéƒöŕé ýöû ŕéšţáŕţ îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It may still be starting. Check Devices before you restart it again.‬`;
+    }
+    return `It may still be starting. Check Devices before you restart it again.`;
+  }
+  function devicesRestartNotLoggedIn(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا أحد مسجّل الدخول على ${device} بالمستخدم الذي يعمل به Infinitary.`;
+      case "de":
+        return `Auf ${device} ist niemand als der Benutzer angemeldet, unter dem Infinitary läuft.`;
+      case "es":
+        return `Nadie ha iniciado sesión en ${device} como el usuario con el que se ejecuta Infinitary.`;
+      case "fr":
+        return `Personne n’est connecté sur ${device} avec l’utilisateur sous lequel Infinitary s’exécute.`;
+      case "ja":
+        return `${device} には、Infinitary を実行するユーザーで誰もログインしていません。`;
+      case "ko":
+        return `${device}에 Infinitary를 실행하는 사용자로 로그인한 사람이 없어요.`;
+      case "pt-BR":
+        return `Ninguém está conectado em ${device} como o usuário com que o Infinitary roda.`;
+      case "zh-Hans":
+        return `${device} 上没有人以运行 Infinitary 的用户登录。`;
+      case "zh-Hant":
+        return `${device} 上沒有人以執行 Infinitary 的使用者登入。`;
+      case "en-XA":
+        return `[Ñöƀöðý îš ļöĝĝéð îñ öñ ${device} áš ţĥé ûšéŕ Îñƒîñîţáŕý ŕûñš áš. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nobody is logged in on ‬${device}‮ as the user Infinitary runs as.‬`;
+    }
+    return `Nobody is logged in on ${device} as the user Infinitary runs as.`;
+  }
+  function devicesRestartNotLoggedInNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول هناك، وسيبدأ Infinitary تلقائيًا.`;
+      case "de":
+        return `Melde dich dort an, dann startet Infinitary von selbst.`;
+      case "es":
+        return `Inicia sesión allí e Infinitary se inicia solo.`;
+      case "fr":
+        return `Connectez-vous là-bas, et Infinitary démarre tout seul.`;
+      case "ja":
+        return `向こうでログインすると、Infinitary は自動で起動します。`;
+      case "ko":
+        return `그곳에서 로그인하면 Infinitary가 저절로 시작돼요.`;
+      case "pt-BR":
+        return `Entre lá, e o Infinitary inicia sozinho.`;
+      case "zh-Hans":
+        return `在那里登录后，Infinitary 会自动启动。`;
+      case "zh-Hant":
+        return `在那裡登入後，Infinitary 會自動啟動。`;
+      case "en-XA":
+        return `[Ļöĝ îñ ţĥéŕé, áñð Îñƒîñîţáŕý šţáŕţš ƀý îţšéļƒ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Log in there, and Infinitary starts by itself.‬`;
+    }
+    return `Log in there, and Infinitary starts by itself.`;
+  }
+  function devicesRestartOtherFirstmate(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل ${device} الآن لصالح نائب قبطان آخر.`;
+      case "de":
+        return `${device} arbeitet jetzt für einen anderen ersten Offizier.`;
+      case "es":
+        return `${device} ahora trabaja para otro primer oficial.`;
+      case "fr":
+        return `${device} travaille maintenant pour un autre second.`;
+      case "ja":
+        return `${device} は今、別の一等航海士のために作業しています。`;
+      case "ko":
+        return `${device}은(는) 이제 다른 일등항해사를 위해 작업해요.`;
+      case "pt-BR":
+        return `${device} agora trabalha para outro imediato.`;
+      case "zh-Hans":
+        return `${device} 现在为另一位大副工作。`;
+      case "zh-Hant":
+        return `${device} 現在為另一位大副工作。`;
+      case "en-XA":
+        return `[${device} ŕûñš ŵöŕķ ƒöŕ áñöţĥéŕ ƒîŕšţ ɱáţé ñöŵ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ runs work for another first mate now.‬`;
+    }
+    return `${device} runs work for another first mate now.`;
+  }
+  function devicesRestartOtherFirstmateNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعَد تشغيل أي شيء هناك.`;
+      case "de":
+        return `Dort wurde nichts neu gestartet.`;
+      case "es":
+        return `No se reinició nada allí.`;
+      case "fr":
+        return `Rien n’a été redémarré là-bas.`;
+      case "ja":
+        return `向こうでは何も再起動されていません。`;
+      case "ko":
+        return `그곳에서는 아무것도 다시 시작되지 않았어요.`;
+      case "pt-BR":
+        return `Nada foi reiniciado lá.`;
+      case "zh-Hans":
+        return `那里没有重启任何东西。`;
+      case "zh-Hant":
+        return `那裡沒有重新啟動任何東西。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš ŕéšţáŕţéð ţĥéŕé. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was restarted there.‬`;
+    }
+    return `Nothing was restarted there.`;
+  }
+  function devicesRestartOutOfReach(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ${device} لإعادة تشغيل Infinitary.`;
+      case "de":
+        return `${device} war nicht erreichbar, um Infinitary neu zu starten.`;
+      case "es":
+        return `No se pudo llegar a ${device} para reiniciar Infinitary.`;
+      case "fr":
+        return `Impossible de joindre ${device} pour redémarrer Infinitary.`;
+      case "ja":
+        return `Infinitary を再起動するために ${device} に接続できませんでした。`;
+      case "ko":
+        return `Infinitary를 다시 시작하려고 ${device}에 연결하지 못했어요.`;
+      case "pt-BR":
+        return `Não foi possível alcançar ${device} para reiniciar o Infinitary.`;
+      case "zh-Hans":
+        return `无法连接到 ${device} 来重启 Infinitary。`;
+      case "zh-Hant":
+        return `無法連線到 ${device} 來重新啟動 Infinitary。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ ${device} ţö ŕéšţáŕţ Îñƒîñîţáŕý. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach ‬${device}‮ to restart Infinitary.‬`;
+    }
+    return `Could not reach ${device} to restart Infinitary.`;
+  }
+  function devicesRestartOutOfReachNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أغلق Infinitary وافتحه هناك، أو أضف الكمبيوتر بعنوانه.`;
+      case "de":
+        return `Beende Infinitary dort und öffne es wieder, oder füge den Computer über seine Adresse hinzu.`;
+      case "es":
+        return `Cierra y abre Infinitary allí, o agrega la computadora por su dirección.`;
+      case "fr":
+        return `Quittez et rouvrez Infinitary là-bas, ou ajoutez l’ordinateur par son adresse.`;
+      case "ja":
+        return `向こうで Infinitary を終了して開き直すか、コンピューターをアドレスで追加してください。`;
+      case "ko":
+        return `그곳에서 Infinitary를 종료하고 다시 열거나, 컴퓨터를 주소로 추가하세요.`;
+      case "pt-BR":
+        return `Feche e abra o Infinitary lá, ou adicione o computador pelo endereço.`;
+      case "zh-Hans":
+        return `在那里退出并重新打开 Infinitary，或按地址添加这台电脑。`;
+      case "zh-Hant":
+        return `在那裡結束並重新開啟 Infinitary，或依位址加入這台電腦。`;
+      case "en-XA":
+        return `[Ǫûîţ áñð öþéñ Îñƒîñîţáŕý ţĥéŕé, öŕ áðð ţĥé çöɱþûţéŕ ƀý îţš áððŕéšš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Quit and open Infinitary there, or add the computer by its address.‬`;
+    }
+    return `Quit and open Infinitary there, or add the computer by its address.`;
+  }
+  function devicesRestartUpdateInstead(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إصدار Infinitary على ${device} قديم جدًا لإعادة تشغيله من هنا.`;
+      case "de":
+        return `Infinitary auf ${device} ist zu alt, um es von hier aus neu zu starten.`;
+      case "es":
+        return `Infinitary en ${device} es demasiado antiguo para reiniciarlo desde aquí.`;
+      case "fr":
+        return `Infinitary sur ${device} est trop ancien pour être redémarré d’ici.`;
+      case "ja":
+        return `${device} の Infinitary は古すぎて、ここから再起動できません。`;
+      case "ko":
+        return `${device}의 Infinitary는 너무 오래되어 여기서 다시 시작할 수 없어요.`;
+      case "pt-BR":
+        return `O Infinitary em ${device} é antigo demais para reiniciar daqui.`;
+      case "zh-Hans":
+        return `${device} 上的 Infinitary 太旧，无法从这里重启。`;
+      case "zh-Hant":
+        return `${device} 上的 Infinitary 太舊，無法從這裡重新啟動。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ${device} îš ţöö öļð ţö ŕéšţáŕţ ƒŕöɱ ĥéŕé. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on ‬${device}‮ is too old to restart from here.‬`;
+    }
+    return `Infinitary on ${device} is too old to restart from here.`;
+  }
+  function devicesRestartUpdateInsteadNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّثه بدلًا من ذلك: التحديث يبدأ تشغيله من جديد.`;
+      case "de":
+        return `Aktualisiere es stattdessen: Beim Aktualisieren startet es neu.`;
+      case "es":
+        return `Actualízalo en su lugar: al actualizarse vuelve a iniciarse.`;
+      case "fr":
+        return `Mettez-le plutôt à jour : la mise à jour le redémarre.`;
+      case "ja":
+        return `代わりにアップデートしてください。アップデートすると起動し直します。`;
+      case "ko":
+        return `대신 업데이트하세요. 업데이트하면 다시 시작돼요.`;
+      case "pt-BR":
+        return `Atualize-o em vez disso: a atualização o inicia de novo.`;
+      case "zh-Hans":
+        return `请改为更新它：更新会让它重新启动。`;
+      case "zh-Hant":
+        return `請改為更新它：更新會讓它重新啟動。`;
+      case "en-XA":
+        return `[Ûþðáţé îţ îñšţéáð: ûþðáţîñĝ šţáŕţš îţ áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update it instead: updating starts it again.‬`;
+    }
+    return `Update it instead: updating starts it again.`;
+  }
+  function devicesRestarted(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ Infinitary على ${device} من جديد.`;
+      case "de":
+        return `Infinitary auf ${device} wurde neu gestartet.`;
+      case "es":
+        return `Infinitary en ${device} volvió a iniciarse.`;
+      case "fr":
+        return `Infinitary sur ${device} a redémarré.`;
+      case "ja":
+        return `${device} の Infinitary が起動し直しました。`;
+      case "ko":
+        return `${device}의 Infinitary가 다시 시작됐어요.`;
+      case "pt-BR":
+        return `O Infinitary em ${device} iniciou de novo.`;
+      case "zh-Hans":
+        return `${device} 上的 Infinitary 已重新启动。`;
+      case "zh-Hant":
+        return `${device} 上的 Infinitary 已重新啟動。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ${device} šţáŕţéð áĝáîñ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on ‬${device}‮ started again.‬`;
+    }
+    return `Infinitary on ${device} started again.`;
+  }
+  function devicesRestarting(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إعادة تشغيل Infinitary على ${device}.`;
+      case "de":
+        return `Infinitary auf ${device} wird neu gestartet.`;
+      case "es":
+        return `Reiniciando Infinitary en ${device}.`;
+      case "fr":
+        return `Redémarrage d’Infinitary sur ${device}.`;
+      case "ja":
+        return `${device} の Infinitary を再起動しています。`;
+      case "ko":
+        return `${device}에서 Infinitary를 다시 시작하는 중이에요.`;
+      case "pt-BR":
+        return `Reiniciando o Infinitary em ${device}.`;
+      case "zh-Hans":
+        return `正在重启 ${device} 上的 Infinitary。`;
+      case "zh-Hant":
+        return `正在重新啟動 ${device} 上的 Infinitary。`;
+      case "en-XA":
+        return `[Ŕéšţáŕţîñĝ Îñƒîñîţáŕý öñ ${device}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Restarting Infinitary on ‬${device}‮.‬`;
+    }
+    return `Restarting Infinitary on ${device}.`;
+  }
+  function devicesRestartingRow(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إعادة تشغيل Infinitary على ${device}…`;
+      case "de":
+        return `Infinitary auf ${device} wird neu gestartet …`;
+      case "es":
+        return `Reiniciando Infinitary en ${device}…`;
+      case "fr":
+        return `Redémarrage d’Infinitary sur ${device}…`;
+      case "ja":
+        return `${device} の Infinitary を再起動しています…`;
+      case "ko":
+        return `${device}에서 Infinitary를 다시 시작하는 중…`;
+      case "pt-BR":
+        return `Reiniciando o Infinitary em ${device}…`;
+      case "zh-Hans":
+        return `正在重启 ${device} 上的 Infinitary…`;
+      case "zh-Hant":
+        return `正在重新啟動 ${device} 上的 Infinitary…`;
+      case "en-XA":
+        return `[Ŕéšţáŕţîñĝ Îñƒîñîţáŕý öñ ${device}… ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Restarting Infinitary on ‬${device}‮…‬`;
+    }
+    return `Restarting Infinitary on ${device}…`;
+  }
   function devicesSourceBuilding(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -38536,29 +40308,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const device = input2.device;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يبني Infinitary من الشيفرة إلا حاسوب Mac، و${device} ليس حاسوب Mac.`;
+        return `لا يمكن لـ ${device} بناء Infinitary من الشيفرة.`;
       case "de":
-        return `Nur ein Mac baut Infinitary aus Code, und ${device} ist kein Mac.`;
+        return `${device} kann Infinitary nicht aus dem Quellcode erstellen.`;
       case "es":
-        return `Solo un Mac compila Infinitary desde el código, y ${device} no es un Mac.`;
+        return `${device} no puede compilar Infinitary desde el código.`;
       case "fr":
-        return `Seul un Mac compile Infinitary à partir du code, et ${device} n’est pas un Mac.`;
+        return `${device} ne peut pas compiler Infinitary à partir du code.`;
       case "ja":
-        return `コードから Infinitary をビルドできるのは Mac だけで、${device} は Mac ではありません。`;
+        return `${device} ではコードから Infinitary をビルドできません。`;
       case "ko":
-        return `코드로 Infinitary를 빌드하는 건 Mac뿐인데, ${device}은(는) Mac이 아니에요.`;
+        return `${device}은(는) 코드로 Infinitary를 빌드할 수 없어요.`;
       case "pt-BR":
-        return `Só um Mac faz o build do Infinitary a partir do código, e ${device} não é um Mac.`;
+        return `${device} não pode compilar o Infinitary a partir do código.`;
       case "zh-Hans":
-        return `只有 Mac 能从代码构建 Infinitary，而 ${device} 不是 Mac。`;
+        return `${device} 无法从代码构建 Infinitary。`;
       case "zh-Hant":
-        return `只有 Mac 能從程式碼建置 Infinitary，而 ${device} 不是 Mac。`;
+        return `${device} 無法從程式碼建置 Infinitary。`;
       case "en-XA":
-        return `[Öñļý á Ṁáç ƀûîļðš Îñƒîñîţáŕý ƒŕöɱ çöðé, áñð ${device} îš ñöţ á Ṁáç. ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${device} çáññöţ ƀûîļð Îñƒîñîţáŕý ƒŕöɱ çöðé. ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Only a Mac builds Infinitary from code, and ‬${device}‮ is not a Mac.‬`;
+        return `${device}‮ cannot build Infinitary from code.‬`;
     }
-    return `Only a Mac builds Infinitary from code, and ${device} is not a Mac.`;
+    return `${device} cannot build Infinitary from code.`;
   }
   function devicesSourceOtherBuild(input2) {
     const commit = input2.commit;
@@ -45174,6 +46946,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Deleting anything in it still asks.`;
   }
+  function integrationsAskStillScreened() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند تشغيل فحص طلبات الموافقة، قد يشغّل نموذج القرار أيضًا إضافة أو تغييرًا في مشروع آخر عندما ينتمي بوضوح إلى مهمة سمحت بها لهذه المهمة.`;
+      case "de":
+        return `Ist Freigabeanfragen prüfen eingeschaltet, darf ein Entscheidungsmodell auch ein Hinzufügen oder Ändern in einem anderen Projekt ausführen, wenn es eindeutig zu einem Auftrag gehört, den du dieser Aufgabe erlaubt hast.`;
+      case "es":
+        return `Con Revisar solicitudes de aprobación activado, un modelo de decisión también puede ejecutar una adición o un cambio en otro proyecto cuando pertenece claramente a un trabajo que permitiste a esta tarea.`;
+      case "fr":
+        return `Avec Filtrer les demandes d’approbation activé, un modèle de décision peut aussi exécuter un ajout ou une modification dans un autre projet quand il appartient clairement à un travail que vous avez autorisé pour cette tâche.`;
+      case "ja":
+        return `承認リクエストを審査するがオンのときは、このタスクに許可したジョブに明らかに属する場合、判断モデルが別のプロジェクトでの追加や変更も実行することがあります。`;
+      case "ko":
+        return `승인 요청 검토하기가 켜져 있으면, 이 작업에 허용한 일에 분명히 속하는 경우 결정 모델이 다른 프로젝트의 추가나 변경도 실행할 수 있습니다.`;
+      case "pt-BR":
+        return `Com Triar pedidos de aprovação ativado, um modelo de decisão também pode executar uma adição ou alteração em outro projeto quando ela claramente pertence a um trabalho que você permitiu para esta tarefa.`;
+      case "zh-Hans":
+        return `开启筛查批准请求后，如果另一个项目中的添加或更改明显属于你为此任务允许的工作，决策模型也可能运行它。`;
+      case "zh-Hant":
+        return `開啟篩查核准請求後，如果另一個專案中的新增或變更明顯屬於你為此任務允許的工作，決策模型也可能執行它。`;
+      case "en-XA":
+        return `[Ŵîţĥ Šçŕééñ áþþŕöṽáļ ŕéǫûéšţš öñ, á ðéçîšîöñ ɱöðéļ ɱáý áļšö ŕûñ áñ áðð öŕ çĥáñĝé îñ áñöţĥéŕ þŕöĵéçţ ŵĥéñ îţ þļáîñļý ƀéļöñĝš ţö á ĵöƀ ýöû áļļöŵéð ţĥîš ţášķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮With Screen approval requests on, a decision model may also run an add or change in another project when it plainly belongs to a job you allowed this task.‬`;
+    }
+    return `With Screen approval requests on, a decision model may also run an add or change in another project when it plainly belongs to a job you allowed this task.`;
+  }
   function integrationsAskTask() {
     switch (currentLanguage()) {
       case "ar":
@@ -45668,6 +47467,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connect ${name}`;
   }
+  function integrationsGoogleAgentOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صارت Google تقبل عميلك.`;
+      case "de":
+        return `Google nimmt deinen Client jetzt an.`;
+      case "es":
+        return `Google ya acepta tu cliente.`;
+      case "fr":
+        return `Google accepte désormais votre client.`;
+      case "ja":
+        return `Google がクライアントを受け付けるようになりました。`;
+      case "ko":
+        return `이제 Google이 클라이언트를 받아들여요.`;
+      case "pt-BR":
+        return `O Google agora aceita seu cliente.`;
+      case "zh-Hans":
+        return `Google 现在接受你的客户端了。`;
+      case "zh-Hant":
+        return `Google 現在接受你的用戶端了。`;
+      case "en-XA":
+        return `[Ĝööĝļé ñöŵ ţáķéš ýöûŕ çļîéñţ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google now takes your client.‬`;
+    }
+    return `Google now takes your client.`;
+  }
   function integrationsGoogleAgentRefused() {
     switch (currentLanguage()) {
       case "ar":
@@ -45698,29 +47524,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsGoogleAgentRefusedDetail() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا تقبل خوادم Gmail والتقويم وDrive من Google إلا عميلًا مميّزًا لوكيل مدعوم بالذكاء الاصطناعي. افتح عميلك في Google Cloud، وحدّد «Use this client for an AI-powered agent» واحفظ، ثم اختر «التحقق الآن» من قائمة هذا الصف.`;
+        return `لا تقبل خوادم Gmail والتقويم وDrive من Google إلا عميلًا محددًا لوكيل مدعوم بالذكاء الاصطناعي. افتح عميلك في Google Cloud، وحدّد «Use this client for an AI-powered agent» واحفظ. يتحقق Infinitary مجددًا عند عودتك.`;
       case "de":
-        return `Die Gmail-, Kalender- und Drive-Server von Google nehmen nur einen Client an, der für einen KI-gestützten Agenten gekennzeichnet ist. Öffne deinen Client in Google Cloud, setz das Häkchen bei „Use this client for an AI-powered agent“ und speichere. Wähl dann „Jetzt prüfen“ im Menü dieser Zeile.`;
+        return `Die Gmail-, Kalender- und Drive-Server von Google nehmen nur einen Client an, der für einen KI-gestützten Agenten gekennzeichnet ist. Öffne deinen Client in Google Cloud, setz das Häkchen bei „Use this client for an AI-powered agent“ und speichere. Infinitary prüft erneut, wenn du zurückkommst.`;
       case "es":
-        return `Los servidores de Gmail, Calendar y Drive de Google solo aceptan un cliente marcado para un agente con IA. Abre tu cliente en Google Cloud, marca «Use this client for an AI-powered agent» y guarda; luego elige Comprobar ahora en el menú de esta fila.`;
+        return `Los servidores de Gmail, Calendar y Drive de Google solo aceptan un cliente marcado para un agente con IA. Abre tu cliente en Google Cloud, marca “Use this client for an AI-powered agent” y guarda. Infinitary vuelve a comprobarlo cuando regresas.`;
       case "fr":
-        return `Les serveurs Gmail, Agenda et Drive de Google n’acceptent qu’un client marqué pour un agent basé sur l’IA. Ouvrez votre client dans Google Cloud, cochez « Use this client for an AI-powered agent » et enregistrez, puis choisissez Vérifier maintenant dans le menu de cette ligne.`;
+        return `Les serveurs Gmail, Agenda et Drive de Google n’acceptent qu’un client marqué pour un agent IA. Ouvrez votre client dans Google Cloud, cochez « Use this client for an AI-powered agent » et enregistrez. Infinitary vérifie de nouveau à votre retour.`;
       case "ja":
-        return `Google の Gmail、カレンダー、ドライブのサーバーは、AI エージェント用に設定されたクライアントしか受け付けません。Google Cloud でクライアントを開き、「Use this client for an AI-powered agent」にチェックを入れて保存してから、この行のメニューで「今すぐ確認」を選んでください。`;
+        return `Google の Gmail、カレンダー、ドライブのサーバーは、AI エージェント用に設定されたクライアントしか受け付けません。Google Cloud でクライアントを開き、「Use this client for an AI-powered agent」にチェックを入れて保存してください。戻ってくると Infinitary がもう一度確認します。`;
       case "ko":
-        return `Google의 Gmail, 캘린더 및 드라이브 서버는 AI 기반 에이전트용으로 표시된 클라이언트만 받아요. Google Cloud에서 클라이언트를 열고 “Use this client for an AI-powered agent”에 체크한 뒤 저장하고, 이 행의 메뉴에서 지금 확인을 고르세요.`;
+        return `Google의 Gmail, 캘린더, 드라이브 서버는 AI 에이전트용으로 표시된 클라이언트만 받아요. Google Cloud에서 클라이언트를 열고 “Use this client for an AI-powered agent”를 체크한 뒤 저장하세요. 돌아오면 Infinitary가 다시 확인해요.`;
       case "pt-BR":
-        return `Os servidores do Gmail, da Agenda e do Drive do Google só aceitam um cliente marcado para um agente com IA. Abra seu cliente no Google Cloud, marque “Use this client for an AI-powered agent” e salve; depois escolha Verificar agora no menu desta linha.`;
+        return `Os servidores do Gmail, da Agenda e do Drive do Google só aceitam um cliente marcado para um agente com IA. Abra seu cliente no Google Cloud, marque “Use this client for an AI-powered agent” e salve. O Infinitary verifica de novo quando você voltar.`;
       case "zh-Hans":
-        return `Google 的 Gmail、日历和云端硬盘服务器只接受标记为供 AI 智能体使用的客户端。在 Google Cloud 中打开你的客户端，勾选“Use this client for an AI-powered agent”并保存，然后在这一行的菜单中选择“立即检查”。`;
+        return `Google 的 Gmail、日历和云端硬盘服务器只接受标记为 AI 代理使用的客户端。在 Google Cloud 中打开你的客户端，勾选“Use this client for an AI-powered agent”并保存。你回来时，Infinitary 会再次检查。`;
       case "zh-Hant":
-        return `Google 的 Gmail、日曆和雲端硬碟伺服器只接受標示為供 AI 代理程式使用的用戶端。在 Google Cloud 中開啟你的用戶端，勾選「Use this client for an AI-powered agent」並儲存，然後在這一列的選單中選擇「立即檢查」。`;
+        return `Google 的 Gmail、日曆和雲端硬碟伺服器只接受標記為 AI 代理使用的用戶端。在 Google Cloud 中開啟你的用戶端，勾選「Use this client for an AI-powered agent」並儲存。你回來時，Infinitary 會再次檢查。`;
       case "en-XA":
-        return `[Ĝööĝļé'š Ĝɱáîļ, Çáļéñðáŕ áñð Ðŕîṽé šéŕṽéŕš öñļý ţáķé á çļîéñţ ɱáŕķéð ƒöŕ áñ ÅÎ-þöŵéŕéð áĝéñţ. Öþéñ ýöûŕ çļîéñţ îñ Ĝööĝļé Çļöûð, ţîçķ “Ûšé ţĥîš çļîéñţ ƒöŕ áñ ÅÎ-þöŵéŕéð áĝéñţ” áñð šáṽé, ţĥéñ çĥööšé Çĥéçķ ñöŵ ƒŕöɱ ţĥîš ŕöŵ'š ɱéñû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĝööĝļé'š Ĝɱáîļ, Çáļéñðáŕ áñð Ðŕîṽé šéŕṽéŕš öñļý ţáķé á çļîéñţ ɱáŕķéð ƒöŕ áñ ÅÎ-þöŵéŕéð áĝéñţ. Öþéñ ýöûŕ çļîéñţ îñ Ĝööĝļé Çļöûð, ţîçķ “Ûšé ţĥîš çļîéñţ ƒöŕ áñ ÅÎ-þöŵéŕéð áĝéñţ” áñð šáṽé. Îñƒîñîţáŕý çĥéçķš áĝáîñ ŵĥéñ ýöû çöɱé ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google's Gmail, Calendar and Drive servers only take a client marked for an AI-powered agent. Open your client in Google Cloud, tick “Use this client for an AI-powered agent” and save, then choose Check now from this row's menu.‬`;
+        return `‮Google's Gmail, Calendar and Drive servers only take a client marked for an AI-powered agent. Open your client in Google Cloud, tick “Use this client for an AI-powered agent” and save. Infinitary checks again when you come back.‬`;
     }
-    return `Google's Gmail, Calendar and Drive servers only take a client marked for an AI-powered agent. Open your client in Google Cloud, tick “Use this client for an AI-powered agent” and save, then choose Check now from this row's menu.`;
+    return `Google's Gmail, Calendar and Drive servers only take a client marked for an AI-powered agent. Open your client in Google Cloud, tick “Use this client for an AI-powered agent” and save. Infinitary checks again when you come back.`;
+  }
+  function integrationsGoogleChecking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التحقق…`;
+      case "de":
+        return `Wird geprüft …`;
+      case "es":
+        return `Comprobando…`;
+      case "fr":
+        return `Vérification…`;
+      case "ja":
+        return `確認中…`;
+      case "ko":
+        return `확인 중…`;
+      case "pt-BR":
+        return `Verificando…`;
+      case "zh-Hans":
+        return `正在检查…`;
+      case "zh-Hant":
+        return `正在檢查…`;
+      case "en-XA":
+        return `[Çĥéçķîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Checking…‬`;
+    }
+    return `Checking…`;
   }
   function integrationsGoogleClientFileIncomplete() {
     switch (currentLanguage()) {
@@ -45884,6 +47737,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A new Google sign-in, kept in Secrets and the app's memory`;
   }
+  function integrationsGoogleNotOnYet(input2) {
+    formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.`;
+          case "one":
+            return `لم تفعّله Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.`;
+          case "two":
+            return `لم تفعّلهما Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.`;
+          case "few":
+            return `لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.`;
+          case "many":
+            return `لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.`;
+          default:
+            return `لم تفعّلها Google بعد. قد يستغرق ذلك بضع دقائق بعد Enable. يواصل Infinitary التحقق.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Google hat ihn noch nicht eingeschaltet. Das kann nach Enable einige Minuten dauern. Infinitary prüft weiter.`;
+          default:
+            return `Google hat sie noch nicht eingeschaltet. Das kann nach Enable einige Minuten dauern. Infinitary prüft weiter.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Google todavía no lo ha activado. Puede tardar unos minutos después de Enable. Infinitary sigue comprobándolo.`;
+          case "many":
+            return `Google todavía no los ha activado. Puede tardar unos minutos después de Enable. Infinitary sigue comprobándolo.`;
+          default:
+            return `Google todavía no los ha activado. Puede tardar unos minutos después de Enable. Infinitary sigue comprobándolo.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Google ne l’a pas encore activé. Cela peut prendre quelques minutes après Enable. Infinitary continue de vérifier.`;
+          case "many":
+            return `Google ne les a pas encore activés. Cela peut prendre quelques minutes après Enable. Infinitary continue de vérifier.`;
+          default:
+            return `Google ne les a pas encore activés. Cela peut prendre quelques minutes après Enable. Infinitary continue de vérifier.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Google はまだオンにしていません。Enable のあと数分かかることがあります。Infinitary は確認を続けます。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Google이 아직 켜지 않았어요. Enable 후 몇 분 걸릴 수 있어요. Infinitary가 계속 확인해요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `O Google ainda não o ativou. Isso pode levar alguns minutos depois de Enable. O Infinitary continua verificando.`;
+          case "many":
+            return `O Google ainda não os ativou. Isso pode levar alguns minutos depois de Enable. O Infinitary continua verificando.`;
+          default:
+            return `O Google ainda não os ativou. Isso pode levar alguns minutos depois de Enable. O Infinitary continua verificando.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Google 还没有开启。按 Enable 后可能需要几分钟。Infinitary 会继续检查。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Google 還沒有開啟。按 Enable 後可能需要幾分鐘。Infinitary 會繼續檢查。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ĝööĝļé ĥáš ñöţ šŵîţçĥéð îţ öñ ýéţ. Ţĥîš çáñ ţáķé á ƒéŵ ɱîñûţéš áƒţéŕ Éñáƀļé. Îñƒîñîţáŕý ķééþš çĥéçķîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ĝööĝļé ĥáš ñöţ šŵîţçĥéð ţĥéɱ öñ ýéţ. Ţĥîš çáñ ţáķé á ƒéŵ ɱîñûţéš áƒţéŕ Éñáƀļé. Îñƒîñîţáŕý ķééþš çĥéçķîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Google has not switched it on yet. This can take a few minutes after Enable. Infinitary keeps checking.‬`;
+          default:
+            return `‮Google has not switched them on yet. This can take a few minutes after Enable. Infinitary keeps checking.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Google has not switched it on yet. This can take a few minutes after Enable. Infinitary keeps checking.`;
+      default:
+        return `Google has not switched them on yet. This can take a few minutes after Enable. Infinitary keeps checking.`;
+    }
+  }
   function integrationsGoogleOpenCloud() {
     switch (currentLanguage()) {
       case "ar":
@@ -46019,33 +47966,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Gmail`;
   }
-  function integrationsGoogleServiceOff() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إحدى خدمات Google معطّلة`;
-      case "de":
-        return `Ein Google-Dienst ist ausgeschaltet`;
-      case "es":
-        return `Un servicio de Google está desactivado`;
-      case "fr":
-        return `Un service Google est désactivé`;
-      case "ja":
-        return `Google のサービスがオフです`;
-      case "ko":
-        return `Google 서비스가 꺼져 있어요`;
-      case "pt-BR":
-        return `Um serviço do Google está desativado`;
-      case "zh-Hans":
-        return `有一项 Google 服务已关闭`;
-      case "zh-Hant":
-        return `有一項 Google 服務已關閉`;
-      case "en-XA":
-        return `[Å Ĝööĝļé šéŕṽîçé îš öƒƒ ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮A Google service is off‬`;
-    }
-    return `A Google service is off`;
-  }
   function integrationsGoogleServiceOffDetail(input2) {
     formatNumber(input2.count);
     const services = input2.services;
@@ -46053,92 +47973,92 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `خدمات MCP الخاصة بـ ${services} معطّلة في مشروعك على Google Cloud، لذا لا يستطيع Infinitary الوصول إليها. فعّلها في Google Cloud، ثم اختر «التحقق الآن» من قائمة هذا الصف.`;
+            return `${services} معطّلة في مشروعك على Google Cloud.`;
           case "one":
-            return `خدمة MCP الخاصة بـ ${services} معطّلة في مشروعك على Google Cloud، لذا لا يستطيع Infinitary الوصول إليها. فعّلها في Google Cloud، ثم اختر «التحقق الآن» من قائمة هذا الصف.`;
+            return `${services} معطّل في مشروعك على Google Cloud.`;
           case "two":
-            return `خدمتا MCP الخاصتان بـ ${services} معطّلتان في مشروعك على Google Cloud، لذا لا يستطيع Infinitary الوصول إليهما. فعّلهما في Google Cloud، ثم اختر «التحقق الآن» من قائمة هذا الصف.`;
+            return `${services} معطّلان في مشروعك على Google Cloud.`;
           case "few":
-            return `خدمات MCP الخاصة بـ ${services} معطّلة في مشروعك على Google Cloud، لذا لا يستطيع Infinitary الوصول إليها. فعّلها في Google Cloud، ثم اختر «التحقق الآن» من قائمة هذا الصف.`;
+            return `${services} معطّلة في مشروعك على Google Cloud.`;
           case "many":
-            return `خدمات MCP الخاصة بـ ${services} معطّلة في مشروعك على Google Cloud، لذا لا يستطيع Infinitary الوصول إليها. فعّلها في Google Cloud، ثم اختر «التحقق الآن» من قائمة هذا الصف.`;
+            return `${services} معطّلة في مشروعك على Google Cloud.`;
           default:
-            return `خدمات MCP الخاصة بـ ${services} معطّلة في مشروعك على Google Cloud، لذا لا يستطيع Infinitary الوصول إليها. فعّلها في Google Cloud، ثم اختر «التحقق الآن» من قائمة هذا الصف.`;
+            return `${services} معطّلة في مشروعك على Google Cloud.`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Der MCP-Dienst für ${services} ist in deinem Google-Cloud-Projekt ausgeschaltet, daher erreicht Infinitary ihn nicht. Schalt ihn in Google Cloud ein und wähl dann „Jetzt prüfen“ im Menü dieser Zeile.`;
+            return `${services} ist in deinem Google-Cloud-Projekt ausgeschaltet.`;
           default:
-            return `Die MCP-Dienste für ${services} sind in deinem Google-Cloud-Projekt ausgeschaltet, daher erreicht Infinitary sie nicht. Schalt sie in Google Cloud ein und wähl dann „Jetzt prüfen“ im Menü dieser Zeile.`;
+            return `${services} sind in deinem Google-Cloud-Projekt ausgeschaltet.`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `El servicio MCP de ${services} está desactivado en tu proyecto de Google Cloud, así que Infinitary no puede acceder a él. Actívalo en Google Cloud y luego elige Comprobar ahora en el menú de esta fila.`;
+            return `${services} está desactivado en tu proyecto de Google Cloud.`;
           case "many":
-            return `Los servicios MCP de ${services} están desactivados en tu proyecto de Google Cloud, así que Infinitary no puede acceder a ellos. Actívalos en Google Cloud y luego elige Comprobar ahora en el menú de esta fila.`;
+            return `${services} están desactivados en tu proyecto de Google Cloud.`;
           default:
-            return `Los servicios MCP de ${services} están desactivados en tu proyecto de Google Cloud, así que Infinitary no puede acceder a ellos. Actívalos en Google Cloud y luego elige Comprobar ahora en el menú de esta fila.`;
+            return `${services} están desactivados en tu proyecto de Google Cloud.`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Le service MCP pour ${services} est désactivé dans votre projet Google Cloud, donc Infinitary ne peut pas l’atteindre. Activez-le dans Google Cloud, puis choisissez Vérifier maintenant dans le menu de cette ligne.`;
+            return `${services} est désactivé dans votre projet Google Cloud.`;
           case "many":
-            return `Les services MCP pour ${services} sont désactivés dans votre projet Google Cloud, donc Infinitary ne peut pas les atteindre. Activez-les dans Google Cloud, puis choisissez Vérifier maintenant dans le menu de cette ligne.`;
+            return `${services} sont désactivés dans votre projet Google Cloud.`;
           default:
-            return `Les services MCP pour ${services} sont désactivés dans votre projet Google Cloud, donc Infinitary ne peut pas les atteindre. Activez-les dans Google Cloud, puis choisissez Vérifier maintenant dans le menu de cette ligne.`;
+            return `${services} sont désactivés dans votre projet Google Cloud.`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Google Cloud プロジェクトで ${services} の MCP サービスがオフになっているため、Infinitary からアクセスできません。Google Cloud でオンにしてから、この行のメニューで「今すぐ確認」を選んでください。`;
+            return `Google Cloud プロジェクトで ${services} がオフになっています。`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Google Cloud 프로젝트에서 ${services} MCP 서비스가 꺼져 있어서 Infinitary가 닿을 수 없어요. Google Cloud에서 켠 다음, 이 행의 메뉴에서 지금 확인을 고르세요.`;
+            return `Google Cloud 프로젝트에서 ${services}이(가) 꺼져 있어요.`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `O serviço MCP de ${services} está desativado no seu projeto do Google Cloud, então o Infinitary não consegue acessá-lo. Ative-o no Google Cloud e depois escolha Verificar agora no menu desta linha.`;
+            return `${services} está desativado no seu projeto do Google Cloud.`;
           case "many":
-            return `Os serviços MCP de ${services} estão desativados no seu projeto do Google Cloud, então o Infinitary não consegue acessá-los. Ative-os no Google Cloud e depois escolha Verificar agora no menu desta linha.`;
+            return `${services} estão desativados no seu projeto do Google Cloud.`;
           default:
-            return `Os serviços MCP de ${services} estão desativados no seu projeto do Google Cloud, então o Infinitary não consegue acessá-los. Ative-os no Google Cloud e depois escolha Verificar agora no menu desta linha.`;
+            return `${services} estão desativados no seu projeto do Google Cloud.`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `你的 Google Cloud 项目中 ${services} 的 MCP 服务已关闭，所以 Infinitary 无法访问。请在 Google Cloud 中开启，然后在这一行的菜单中选择“立即检查”。`;
+            return `你的 Google Cloud 项目中已关闭${services}。`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `你的 Google Cloud 專案中 ${services} 的 MCP 服務已關閉，所以 Infinitary 無法存取。請在 Google Cloud 中開啟，然後在這一列的選單中選擇「立即檢查」。`;
+            return `你的 Google Cloud 專案中已關閉${services}。`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[Ţĥé ${services} ṀÇÞ šéŕṽîçé îš öƒƒ îñ ýöûŕ Ĝööĝļé Çļöûð þŕöĵéçţ, šö Îñƒîñîţáŕý çáñ'ţ ŕéáçĥ îţ. Ţûŕñ îţ öñ îñ Ĝööĝļé Çļöûð, ţĥéñ çĥööšé Çĥéçķ ñöŵ ƒŕöɱ ţĥîš ŕöŵ'š ɱéñû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+            return `[${services} îš šŵîţçĥéð öƒƒ îñ ýöûŕ Ĝööĝļé Çļöûð þŕöĵéçţ. ~~~~~~~~~~~~~~~~]`;
           default:
-            return `[Ţĥé ${services} ṀÇÞ šéŕṽîçéš áŕé öƒƒ îñ ýöûŕ Ĝööĝļé Çļöûð þŕöĵéçţ, šö Îñƒîñîţáŕý çáñ'ţ ŕéáçĥ ţĥéɱ. Ţûŕñ ţĥéɱ öñ îñ Ĝööĝļé Çļöûð, ţĥéñ çĥööšé Çĥéçķ ñöŵ ƒŕöɱ ţĥîš ŕöŵ'š ɱéñû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+            return `[${services} áŕé šŵîţçĥéð öƒƒ îñ ýöûŕ Ĝööĝļé Çļöûð þŕöĵéçţ. ~~~~~~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `‮The ‬${services}‮ MCP service is off in your Google Cloud project, so Infinitary can't reach it. Turn it on in Google Cloud, then choose Check now from this row's menu.‬`;
+            return `${services}‮ is switched off in your Google Cloud project.‬`;
           default:
-            return `‮The ‬${services}‮ MCP services are off in your Google Cloud project, so Infinitary can't reach them. Turn them on in Google Cloud, then choose Check now from this row's menu.‬`;
+            return `${services}‮ are switched off in your Google Cloud project.‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `The ${services} MCP service is off in your Google Cloud project, so Infinitary can't reach it. Turn it on in Google Cloud, then choose Check now from this row's menu.`;
+        return `${services} is switched off in your Google Cloud project.`;
       default:
-        return `The ${services} MCP services are off in your Google Cloud project, so Infinitary can't reach them. Turn them on in Google Cloud, then choose Check now from this row's menu.`;
+        return `${services} are switched off in your Google Cloud project.`;
     }
   }
   function integrationsGoogleServiceSheets() {
@@ -46167,6 +48087,196 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sheets‬`;
     }
     return `Sheets`;
+  }
+  function integrationsGoogleServiceWorks(input2) {
+    formatNumber(input2.count);
+    const services = input2.services;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${services} تعمل.`;
+          case "one":
+            return `${services} يعمل.`;
+          case "two":
+            return `${services} يعملان.`;
+          case "few":
+            return `${services} تعمل.`;
+          case "many":
+            return `${services} تعمل.`;
+          default:
+            return `${services} تعمل.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} funktioniert.`;
+          default:
+            return `${services} funktionieren.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} funciona.`;
+          case "many":
+            return `${services} funcionan.`;
+          default:
+            return `${services} funcionan.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} fonctionne.`;
+          case "many":
+            return `${services} fonctionnent.`;
+          default:
+            return `${services} fonctionnent.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services} は使えます。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services}은(는) 작동해요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} funciona.`;
+          case "many":
+            return `${services} funcionam.`;
+          default:
+            return `${services} funcionam.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services}可用。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services}可用。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${services} ŵöŕķš. ~~~]`;
+          default:
+            return `[${services} ŵöŕķ. ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${services}‮ works.‬`;
+          default:
+            return `${services}‮ work.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${services} works.`;
+      default:
+        return `${services} work.`;
+    }
+  }
+  function integrationsGoogleServicesOn(input2) {
+    formatNumber(input2.count);
+    const services = input2.services;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${services} مفعّلة.`;
+          case "one":
+            return `${services} مفعّل.`;
+          case "two":
+            return `${services} مفعّلان.`;
+          case "few":
+            return `${services} مفعّلة.`;
+          case "many":
+            return `${services} مفعّلة.`;
+          default:
+            return `${services} مفعّلة.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} ist eingeschaltet.`;
+          default:
+            return `${services} sind eingeschaltet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} está activado.`;
+          case "many":
+            return `${services} están activados.`;
+          default:
+            return `${services} están activados.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} est activé.`;
+          case "many":
+            return `${services} sont activés.`;
+          default:
+            return `${services} sont activés.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services} がオンになりました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services}이(가) 켜졌어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${services} está ativado.`;
+          case "many":
+            return `${services} estão ativados.`;
+          default:
+            return `${services} estão ativados.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services}已开启。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${services}已開啟。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${services} îš öñ. ~~~]`;
+          default:
+            return `[${services} áŕé öñ. ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${services}‮ is on.‬`;
+          default:
+            return `${services}‮ are on.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${services} is on.`;
+      default:
+        return `${services} are on.`;
+    }
   }
   function integrationsGoogleSetUp() {
     switch (currentLanguage()) {
@@ -46415,29 +48525,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsGoogleSetupLead() {
     switch (currentLanguage()) {
       case "ar":
-        return `يصل Infinitary إلى Gmail والتقويم وDrive عبر عميل تنشئه في مشروعك الخاص على Google Cloud، في الوضع الشخصي من Google. لا تراجعه Google، ولا تعرض تحذيرًا، ولا تُنهي تسجيل دخوله بعد 7 أيام.`;
+        return `تطلب Google من كل شخص أن ينشئ اتصاله الخاص، ويُسمّى عميلًا، لتطبيق مثل Infinitary. يستغرق ذلك نحو دقيقتين في صفحة واحدة من Google، ولا يستطيع استخدامه إلا حسابك على Google.`;
       case "de":
-        return `Infinitary erreicht Gmail, Kalender und Drive über einen Client, den du in deinem eigenen Google-Cloud-Projekt im persönlichen Modus von Google erstellst. Google prüft ihn nicht, zeigt keine Warnung und beendet seine Anmeldung nicht nach 7 Tagen.`;
+        return `Google lässt jede Person für eine App wie Infinitary eine eigene Verbindung erstellen, einen sogenannten Client. Das dauert etwa zwei Minuten auf einer Google-Seite, und nur dein Google-Konto kann ihn nutzen.`;
       case "es":
-        return `Infinitary accede a Gmail, Calendar y Drive con un cliente que creas en tu propio proyecto de Google Cloud, en el modo personal de Google. Google no lo revisa, no muestra ninguna advertencia y no cierra su sesión a los 7 días.`;
+        return `Google pide a cada persona que cree su propia conexión, llamada cliente, para una app como Infinitary. Se tarda unos dos minutos en una sola página de Google, y solo tu cuenta de Google puede usarlo.`;
       case "fr":
-        return `Infinitary accède à Gmail, à Agenda et à Drive par un client que vous créez dans votre propre projet Google Cloud, en mode personnel de Google. Google ne l’examine pas, n’affiche aucun avertissement et ne met pas fin à sa connexion au bout de 7 jours.`;
+        return `Google demande à chaque personne de créer sa propre connexion, appelée client, pour une app comme Infinitary. Cela prend environ deux minutes sur une seule page de Google, et seul votre compte Google peut l’utiliser.`;
       case "ja":
-        return `Infinitary は、あなたが自分の Google Cloud プロジェクトに Google の個人モードで作成するクライアントを通じて Gmail、カレンダー、ドライブを使います。Google による審査や警告はなく、サインインが 7 日で切れることもありません。`;
+        return `Google では、Infinitary のようなアプリ用に、一人ひとりがクライアントと呼ばれる自分専用の接続を作ります。Google のページ 1 つで 2 分ほどで済み、使えるのはあなたの Google アカウントだけです。`;
       case "ko":
-        return `Infinitary는 내 Google Cloud 프로젝트에서 Google의 개인 모드로 만든 클라이언트를 통해 Gmail, 캘린더, 드라이브에 접근합니다. Google의 검토나 경고가 없고, 로그인이 7일 후에 끝나지도 않습니다.`;
+        return `Google은 Infinitary 같은 앱을 위해 사람마다 클라이언트라는 자기만의 연결을 만들게 해요. Google 페이지 한 곳에서 2분 정도 걸리고, 내 Google 계정만 쓸 수 있어요.`;
       case "pt-BR":
-        return `O Infinitary acessa o Gmail, o Agenda e o Drive por um cliente que você cria no seu próprio projeto do Google Cloud, no modo pessoal do Google. O Google não o revisa, não mostra aviso e não encerra o login dele depois de 7 dias.`;
+        return `O Google pede que cada pessoa crie a própria conexão, chamada cliente, para um app como o Infinitary. Leva cerca de dois minutos em uma única página do Google, e só a sua conta do Google pode usá-lo.`;
       case "zh-Hans":
-        return `Infinitary 通过你在自己的 Google Cloud 项目中以 Google 个人模式创建的客户端访问 Gmail、日历和云端硬盘。Google 不会审核它，不显示警告，也不会在 7 天后结束它的登录。`;
+        return `Google 要求每个人为 Infinitary 这样的应用创建自己的连接，称为客户端。在一个 Google 页面上大约两分钟即可完成，而且只有你的 Google 账号能使用它。`;
       case "zh-Hant":
-        return `Infinitary 透過你在自己的 Google Cloud 專案中以 Google 個人模式建立的用戶端存取 Gmail、日曆和雲端硬碟。Google 不會審核它，不顯示警告，也不會在 7 天後結束它的登入。`;
+        return `Google 要求每個人為 Infinitary 這樣的應用程式建立自己的連線，稱為用戶端。在一個 Google 頁面上大約兩分鐘即可完成，而且只有你的 Google 帳號能使用它。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý ŕéáçĥéš Ĝɱáîļ, Çáļéñðáŕ áñð Ðŕîṽé ţĥŕöûĝĥ á çļîéñţ ýöû ɱáķé îñ ýöûŕ öŵñ Ĝööĝļé Çļöûð þŕöĵéçţ, îñ Ĝööĝļé'š Þéŕšöñáļ ɱöðé. Ĝööĝļé ðöéšñ'ţ ŕéṽîéŵ îţ, šĥöŵš ñö ŵáŕñîñĝ, áñð ðöéšñ'ţ éñð îţš šîĝñ-îñ áƒţéŕ 7 ðáýš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĝööĝļé ĥáš éáçĥ þéŕšöñ ɱáķé ţĥéîŕ öŵñ çöññéçţîöñ, çáļļéð á çļîéñţ, ƒöŕ áñ áþþ ļîķé Îñƒîñîţáŕý. Îţ ţáķéš áƀöûţ ţŵö ɱîñûţéš öñ öñé Ĝööĝļé þáĝé, áñð öñļý ýöûŕ Ĝööĝļé áççöûñţ çáñ ûšé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary reaches Gmail, Calendar and Drive through a client you make in your own Google Cloud project, in Google's Personal mode. Google doesn't review it, shows no warning, and doesn't end its sign-in after 7 days.‬`;
+        return `‮Google has each person make their own connection, called a client, for an app like Infinitary. It takes about two minutes on one Google page, and only your Google account can use it.‬`;
     }
-    return `Infinitary reaches Gmail, Calendar and Drive through a client you make in your own Google Cloud project, in Google's Personal mode. Google doesn't review it, shows no warning, and doesn't end its sign-in after 7 days.`;
+    return `Google has each person make their own connection, called a client, for an app like Infinitary. It takes about two minutes on one Google page, and only your Google account can use it.`;
   }
   function integrationsGoogleSetupOpenPage() {
     switch (currentLanguage()) {
@@ -46493,59 +48603,167 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary keeps the client's secret in Secrets on this computer. Your first mate and your crew never see it.`;
   }
+  function integrationsGoogleSetupStepContinue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط Continue، ثم Download JSON.`;
+      case "de":
+        return `Drück Continue und dann Download JSON.`;
+      case "es":
+        return `Pulsa Continue y luego Download JSON.`;
+      case "fr":
+        return `Appuyez sur Continue, puis sur Download JSON.`;
+      case "ja":
+        return `Continue を押してから、Download JSON を押します。`;
+      case "ko":
+        return `Continue를 누른 뒤 Download JSON을 누르세요.`;
+      case "pt-BR":
+        return `Toque em Continue e depois em Download JSON.`;
+      case "zh-Hans":
+        return `按 Continue，然后按 Download JSON。`;
+      case "zh-Hant":
+        return `按 Continue，然後按 Download JSON。`;
+      case "en-XA":
+        return `[Þŕéšš Çöñţîñûé, ţĥéñ Ðöŵñļöáð ĴŠÖÑ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Continue, then Download JSON.‬`;
+    }
+    return `Press Continue, then Download JSON.`;
+  }
   function integrationsGoogleSetupStepFile() {
     switch (currentLanguage()) {
       case "ar":
-        return `نزّل ملف العميل الذي تعرضه Google بزر Download JSON، ثم أفلته هنا أو اختره أو الصق محتواه.`;
+        return `أفلت هنا الملف الذي نزّلته Google، أو اختره، أو الصق محتواه.`;
       case "de":
-        return `Lade die Client-Datei, die Google zeigt, mit Download JSON herunter. Lege sie dann hier ab, wähle sie aus oder füge ihren Inhalt ein.`;
+        return `Leg die Datei, die Google heruntergeladen hat, hier ab, wähl sie aus oder füge ihren Inhalt ein.`;
       case "es":
-        return `Descarga con Download JSON el archivo de cliente que muestra Google y luego suéltalo aquí, elígelo o pega su contenido.`;
+        return `Suelta aquí el archivo que descargó Google, elígelo o pega su contenido.`;
       case "fr":
-        return `Téléchargez avec Download JSON le fichier de client que Google affiche, puis déposez-le ici, choisissez-le ou collez son contenu.`;
+        return `Déposez ici le fichier que Google a téléchargé, choisissez-le ou collez son contenu.`;
       case "ja":
-        return `Google に表示されるクライアント ファイルを Download JSON でダウンロードし、ここにドロップするか、選択するか、中身を貼り付けてください。`;
+        return `Google がダウンロードしたファイルをここにドロップするか、選択するか、中身を貼り付けてください。`;
       case "ko":
-        return `Google에 표시되는 클라이언트 파일을 Download JSON으로 내려받은 뒤 여기에 놓거나, 선택하거나, 내용을 붙여넣으세요.`;
+        return `Google이 내려받은 파일을 여기에 놓거나, 선택하거나, 내용을 붙여넣으세요.`;
       case "pt-BR":
-        return `Baixe com Download JSON o arquivo de cliente que o Google mostra e depois solte-o aqui, escolha-o ou cole o conteúdo dele.`;
+        return `Solte aqui o arquivo que o Google baixou, escolha-o ou cole o conteúdo dele.`;
       case "zh-Hans":
-        return `用 Download JSON 下载 Google 显示的客户端文件，然后拖到这里、选择它，或粘贴它的内容。`;
+        return `把 Google 下载的文件拖到这里、选择它，或粘贴它的内容。`;
       case "zh-Hant":
-        return `用 Download JSON 下載 Google 顯示的用戶端檔案，然後拖到這裡、選擇它，或貼上它的內容。`;
+        return `把 Google 下載的檔案拖到這裡、選擇它，或貼上它的內容。`;
       case "en-XA":
-        return `[Ðöŵñļöáð ţĥé çļîéñţ ƒîļé Ĝööĝļé šĥöŵš ŵîţĥ Ðöŵñļöáð ĴŠÖÑ, ţĥéñ ðŕöþ îţ ĥéŕé, çĥööšé îţ, öŕ þášţé ŵĥáţ îţ ĥöļðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ðŕöþ ţĥé ƒîļé Ĝööĝļé ðöŵñļöáðéð ĥéŕé, çĥööšé îţ, öŕ þášţé ŵĥáţ îţ ĥöļðš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Download the client file Google shows with Download JSON, then drop it here, choose it, or paste what it holds.‬`;
+        return `‮Drop the file Google downloaded here, choose it, or paste what it holds.‬`;
     }
-    return `Download the client file Google shows with Download JSON, then drop it here, choose it, or paste what it holds.`;
+    return `Drop the file Google downloaded here, choose it, or paste what it holds.`;
+  }
+  function integrationsGoogleSetupStepLeave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اترك كل ما عدا ذلك كما هو.`;
+      case "de":
+        return `Lass alles andere, wie es ist.`;
+      case "es":
+        return `Deja todo lo demás como está.`;
+      case "fr":
+        return `Laissez tout le reste tel quel.`;
+      case "ja":
+        return `ほかはそのままにしてください。`;
+      case "ko":
+        return `나머지는 그대로 두세요.`;
+      case "pt-BR":
+        return `Deixe todo o resto como está.`;
+      case "zh-Hans":
+        return `其他都保持原样。`;
+      case "zh-Hant":
+        return `其他都保持原樣。`;
+      case "en-XA":
+        return `[Ļéáṽé éṽéŕýţĥîñĝ éļšé áš îţ îš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Leave everything else as it is.‬`;
+    }
+    return `Leave everything else as it is.`;
+  }
+  function integrationsGoogleSetupStepName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب أي اسم، مثل Infinitary.`;
+      case "de":
+        return `Gib einen beliebigen Namen ein, zum Beispiel Infinitary.`;
+      case "es":
+        return `Escribe cualquier nombre, por ejemplo Infinitary.`;
+      case "fr":
+        return `Saisissez un nom quelconque, par exemple Infinitary.`;
+      case "ja":
+        return `Infinitary など、好きな名前を入力します。`;
+      case "ko":
+        return `Infinitary처럼 아무 이름이나 입력하세요.`;
+      case "pt-BR":
+        return `Digite qualquer nome, como Infinitary.`;
+      case "zh-Hans":
+        return `输入任意名称，例如 Infinitary。`;
+      case "zh-Hant":
+        return `輸入任意名稱，例如 Infinitary。`;
+      case "en-XA":
+        return `[Ţýþé áñý ñáɱé, šûçĥ áš Îñƒîñîţáŕý. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type any name, such as Infinitary.‬`;
+    }
+    return `Type any name, such as Infinitary.`;
   }
   function integrationsGoogleSetupStepPage() {
     switch (currentLanguage()) {
       case "ar":
-        return `افتح صفحة Google وسجّل الدخول بحساب Google الذي ستربطه. سمِّ المشروع، وحدّد «Use this client for an AI-powered agent»، وفعّل خدمات MCP الخاصة بـ Gmail والتقويم وDrive والمستندات وجداول البيانات. ثم اقبل سياسة Google، واضغط Continue.`;
+        return `اضغط «فتح صفحة Google» وسجّل الدخول بحساب Google الذي ستربطه. تملأ Google الصفحة. افعل هناك ثلاثة أشياء:`;
       case "de":
-        return `Öffne Googles Seite und melde dich mit dem Google-Konto an, das du verbinden willst. Gib dem Projekt einen Namen, setz das Häkchen bei „Use this client for an AI-powered agent“ und schalt die MCP-Dienste für Gmail, Kalender, Drive, Docs und Tabellen ein. Akzeptiere dann Googles Richtlinie und drücke Continue.`;
+        return `Drück „Googles Seite öffnen“ und melde dich mit dem Google-Konto an, das du verbinden willst. Google füllt die Seite aus. Dort tust du drei Dinge:`;
       case "es":
-        return `Abre la página de Google e inicia sesión con la cuenta de Google que vas a conectar. Ponle nombre al proyecto, marca «Use this client for an AI-powered agent» y activa los servicios MCP de Gmail, Calendar, Drive, Documentos y Hojas de cálculo. Luego acepta la política de Google y pulsa Continue.`;
+        return `Pulsa Abrir la página de Google e inicia sesión con la cuenta de Google que vas a conectar. Google rellena la página. Haz tres cosas allí:`;
       case "fr":
-        return `Ouvrez la page de Google et connectez-vous avec le compte Google que vous allez relier. Nommez le projet, cochez « Use this client for an AI-powered agent » et activez les services MCP de Gmail, Agenda, Drive, Docs et Sheets. Acceptez ensuite la règle de Google et appuyez sur Continue.`;
+        return `Appuyez sur Ouvrir la page de Google et connectez-vous avec le compte Google que vous allez relier. Google remplit la page. Faites-y trois choses :`;
       case "ja":
-        return `Google のページを開き、接続する Google アカウントでサインインします。プロジェクトに名前を付け、「Use this client for an AI-powered agent」にチェックを入れて、Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシートの MCP サービスをオンにします。そのあと、Google のポリシーに同意して Continue を押します。`;
+        return `「Google のページを開く」を押し、接続する Google アカウントでサインインします。ページは Google が入力します。そこで次の 3 つを行います。`;
       case "ko":
-        return `Google 페이지를 열고 연결할 Google 계정으로 로그인하세요. 프로젝트 이름을 정하고, “Use this client for an AI-powered agent”에 체크하고, Gmail, 캘린더, 드라이브, 문서, 스프레드시트 MCP 서비스를 켜세요. 그런 다음 Google의 정책에 동의하고 Continue를 누르세요.`;
+        return `Google 페이지 열기를 누르고 연결할 Google 계정으로 로그인하세요. Google이 페이지를 채워 줘요. 거기서 세 가지를 하세요.`;
       case "pt-BR":
-        return `Abra a página do Google e faça login com a conta do Google que você vai conectar. Dê um nome ao projeto, marque “Use this client for an AI-powered agent” e ative os serviços MCP de Gmail, Agenda, Drive, Documentos e Planilhas. Depois aceite a política do Google e pressione Continue.`;
+        return `Toque em Abrir a página do Google e faça login com a conta do Google que você vai conectar. O Google preenche a página. Faça três coisas lá:`;
       case "zh-Hans":
-        return `打开 Google 的页面，用你要连接的 Google 账户登录。为项目命名，勾选“Use this client for an AI-powered agent”，并开启 Gmail、日历、云端硬盘、文档和表格的 MCP 服务。然后接受 Google 的政策，按 Continue。`;
+        return `按“打开 Google 的页面”，用你要连接的 Google 账号登录。Google 会填好页面。你在那里做三件事：`;
       case "zh-Hant":
-        return `開啟 Google 的頁面，用你要連接的 Google 帳號登入。為專案命名，勾選「Use this client for an AI-powered agent」，並開啟 Gmail、日曆、雲端硬碟、文件和試算表的 MCP 服務。然後接受 Google 的政策，按 Continue。`;
+        return `按「開啟 Google 的頁面」，用你要連接的 Google 帳號登入。Google 會填好頁面。你在那裡做三件事：`;
       case "en-XA":
-        return `[Öþéñ Ĝööĝļé'š þáĝé áñð šîĝñ îñ ŵîţĥ ţĥé Ĝööĝļé áççöûñţ ýöû'ļļ çöññéçţ. Ñáɱé ţĥé þŕöĵéçţ, ţîçķ “Ûšé ţĥîš çļîéñţ ƒöŕ áñ ÅÎ-þöŵéŕéð áĝéñţ” áñð ţûŕñ öñ ţĥé Ĝɱáîļ, Çáļéñðáŕ, Ðŕîṽé, Ðöçš áñð Šĥééţš ṀÇÞ šéŕṽîçéš. Ţĥéñ áççéþţ Ĝööĝļé'š þöļîçý áñð þŕéšš Çöñţîñûé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕéšš Öþéñ Ĝööĝļé'š þáĝé áñð šîĝñ îñ ŵîţĥ ţĥé Ĝööĝļé áççöûñţ ýöû'ļļ çöññéçţ. Ĝööĝļé ƒîļļš ţĥé þáĝé îñ. Ðö ţĥŕéé ţĥîñĝš ţĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Open Google's page and sign in with the Google account you'll connect. Name the project, tick “Use this client for an AI-powered agent” and turn on the Gmail, Calendar, Drive, Docs and Sheets MCP services. Then accept Google's policy and press Continue.‬`;
+        return `‮Press Open Google's page and sign in with the Google account you'll connect. Google fills the page in. Do three things there:‬`;
     }
-    return `Open Google's page and sign in with the Google account you'll connect. Name the project, tick “Use this client for an AI-powered agent” and turn on the Gmail, Calendar, Drive, Docs and Sheets MCP services. Then accept Google's policy and press Continue.`;
+    return `Press Open Google's page and sign in with the Google account you'll connect. Google fills the page in. Do three things there:`;
+  }
+  function integrationsGoogleSetupStepPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّد «I agree to the Google API Services: User Data Policy.»`;
+      case "de":
+        return `Setz das Häkchen bei „I agree to the Google API Services: User Data Policy.”`;
+      case "es":
+        return `Marca “I agree to the Google API Services: User Data Policy.”`;
+      case "fr":
+        return `Cochez « I agree to the Google API Services: User Data Policy. »`;
+      case "ja":
+        return `「I agree to the Google API Services: User Data Policy.」にチェックを入れます。`;
+      case "ko":
+        return `“I agree to the Google API Services: User Data Policy.”를 체크하세요.`;
+      case "pt-BR":
+        return `Marque “I agree to the Google API Services: User Data Policy.”`;
+      case "zh-Hans":
+        return `勾选“I agree to the Google API Services: User Data Policy.”`;
+      case "zh-Hant":
+        return `勾選「I agree to the Google API Services: User Data Policy.」`;
+      case "en-XA":
+        return `[Ţîçķ “Î áĝŕéé ţö ţĥé Ĝööĝļé ÅÞÎ Šéŕṽîçéš: Ûšéŕ Ðáţá Þöļîçý.” ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tick “I agree to the Google API Services: User Data Policy.”‬`;
+    }
+    return `Tick “I agree to the Google API Services: User Data Policy.”`;
   }
   function integrationsGoogleSetupTitle() {
     switch (currentLanguage()) {
@@ -46577,29 +48795,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsGoogleSignInHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `سجّل الدخول بحساب Google الذي أنشأ عميلك: فهو لا يخدم إلا ذلك الحساب.`;
+        return `في صفحة Google، اختر الحساب الذي أنشأ عميلك، واضغط Select all، ثم Continue.`;
       case "de":
-        return `Melde dich mit dem Google-Konto an, das deinen Client erstellt hat: Er dient nur diesem Konto.`;
+        return `Wähl auf Googles Seite das Konto, das deinen Client erstellt hat, drück Select all und dann Continue.`;
       case "es":
-        return `Inicia sesión con la cuenta de Google que creó tu cliente: solo sirve para esa cuenta.`;
+        return `En la página de Google, elige la cuenta que creó tu cliente, pulsa Select all y luego Continue.`;
       case "fr":
-        return `Connectez-vous avec le compte Google qui a créé votre client : il ne sert que ce compte.`;
+        return `Sur la page de Google, choisissez le compte qui a créé votre client, appuyez sur Select all, puis sur Continue.`;
       case "ja":
-        return `クライアントを作成した Google アカウントでサインインしてください。そのアカウントでしか使えません。`;
+        return `Google のページで、クライアントを作成したアカウントを選び、Select all を押してから Continue を押してください。`;
       case "ko":
-        return `클라이언트를 만든 Google 계정으로 로그인하세요. 그 계정에서만 쓸 수 있습니다.`;
+        return `Google 페이지에서 클라이언트를 만든 계정을 고르고 Select all을 누른 뒤 Continue를 누르세요.`;
       case "pt-BR":
-        return `Faça login com a conta do Google que criou seu cliente: ele só atende essa conta.`;
+        return `Na página do Google, escolha a conta que criou seu cliente, toque em Select all e depois em Continue.`;
       case "zh-Hans":
-        return `请用创建客户端的 Google 账号登录：它只为该账号服务。`;
+        return `在 Google 的页面上，选择创建你客户端的账号，按 Select all，然后按 Continue。`;
       case "zh-Hant":
-        return `請用建立用戶端的 Google 帳戶登入：它只為該帳戶服務。`;
+        return `在 Google 的頁面上，選擇建立你用戶端的帳號，按 Select all，然後按 Continue。`;
       case "en-XA":
-        return `[Šîĝñ îñ ŵîţĥ ţĥé Ĝööĝļé áççöûñţ ţĥáţ ɱáðé ýöûŕ çļîéñţ: îţ šéŕṽéš öñļý ţĥáţ áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öñ Ĝööĝļé'š þáĝé, çĥööšé ţĥé áççöûñţ ţĥáţ ɱáðé ýöûŕ çļîéñţ, þŕéšš Šéļéçţ áļļ, ţĥéñ Çöñţîñûé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Sign in with the Google account that made your client: it serves only that account.‬`;
+        return `‮On Google's page, choose the account that made your client, press Select all, then Continue.‬`;
     }
-    return `Sign in with the Google account that made your client: it serves only that account.`;
+    return `On Google's page, choose the account that made your client, press Select all, then Continue.`;
   }
   function integrationsGoogleStopped() {
     switch (currentLanguage()) {
@@ -46711,6 +48929,115 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This client isn't in Personal mode, so Google ends its sign-in ${date2}. Set up a client in Personal mode to keep Google connected.`;
   }
+  function integrationsGoogleTurnOn(input2) {
+    const services = input2.services;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل ${services}`;
+      case "de":
+        return `${services} einschalten`;
+      case "es":
+        return `Activar ${services}`;
+      case "fr":
+        return `Activer ${services}`;
+      case "ja":
+        return `${services} をオンにする`;
+      case "ko":
+        return `${services} 켜기`;
+      case "pt-BR":
+        return `Ativar ${services}`;
+      case "zh-Hans":
+        return `开启${services}`;
+      case "zh-Hant":
+        return `開啟${services}`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ${services} ~~~]`;
+      case "ar-XB":
+        return `‮Turn on ‬${services}`;
+    }
+    return `Turn on ${services}`;
+  }
+  function integrationsGoogleTurnOnAll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل خدمات Google`;
+      case "de":
+        return `Googles Dienste einschalten`;
+      case "es":
+        return `Activar los servicios de Google`;
+      case "fr":
+        return `Activer les services de Google`;
+      case "ja":
+        return `Google のサービスをオンにする`;
+      case "ko":
+        return `Google 서비스 켜기`;
+      case "pt-BR":
+        return `Ativar os serviços do Google`;
+      case "zh-Hans":
+        return `开启 Google 的服务`;
+      case "zh-Hant":
+        return `開啟 Google 的服務`;
+      case "en-XA":
+        return `[Ţûŕñ öñ Ĝööĝļé'š šéŕṽîçéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on Google's services‬`;
+    }
+    return `Turn on Google's services`;
+  }
+  function integrationsGoogleTurnOnCloud() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التفعيل في Google Cloud`;
+      case "de":
+        return `In Google Cloud einschalten`;
+      case "es":
+        return `Activar en Google Cloud`;
+      case "fr":
+        return `Activer dans Google Cloud`;
+      case "ja":
+        return `Google Cloud でオンにする`;
+      case "ko":
+        return `Google Cloud에서 켜기`;
+      case "pt-BR":
+        return `Ativar no Google Cloud`;
+      case "zh-Hans":
+        return `在 Google Cloud 中开启`;
+      case "zh-Hant":
+        return `在 Google Cloud 中開啟`;
+      case "en-XA":
+        return `[Ţûŕñ öñ îñ Ĝööĝļé Çļöûð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on in Google Cloud‬`;
+    }
+    return `Turn on in Google Cloud`;
+  }
+  function integrationsGoogleTurnOnSteps() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط «التفعيل في Google Cloud»، ثم Next وEnable في صفحة Google. يتحقق Infinitary مجددًا عند عودتك.`;
+      case "de":
+        return `Drück „In Google Cloud einschalten“ und dann auf Googles Seite Next und Enable. Infinitary prüft erneut, wenn du zurückkommst.`;
+      case "es":
+        return `Pulsa Activar en Google Cloud y luego Next y Enable en la página de Google. Infinitary vuelve a comprobarlo cuando regresas.`;
+      case "fr":
+        return `Appuyez sur Activer dans Google Cloud, puis sur Next et Enable sur la page de Google. Infinitary vérifie de nouveau à votre retour.`;
+      case "ja":
+        return `「Google Cloud でオンにする」を押し、Google のページで Next、Enable の順に押してください。戻ってくると Infinitary がもう一度確認します。`;
+      case "ko":
+        return `Google Cloud에서 켜기를 누른 뒤 Google 페이지에서 Next와 Enable을 누르세요. 돌아오면 Infinitary가 다시 확인해요.`;
+      case "pt-BR":
+        return `Toque em Ativar no Google Cloud e depois em Next e Enable na página do Google. O Infinitary verifica de novo quando você voltar.`;
+      case "zh-Hans":
+        return `按“在 Google Cloud 中开启”，然后在 Google 的页面上按 Next 和 Enable。你回来时，Infinitary 会再次检查。`;
+      case "zh-Hant":
+        return `按「在 Google Cloud 中開啟」，然後在 Google 的頁面上按 Next 和 Enable。你回來時，Infinitary 會再次檢查。`;
+      case "en-XA":
+        return `[Þŕéšš Ţûŕñ öñ îñ Ĝööĝļé Çļöûð, ţĥéñ Ñéẋţ áñð Éñáƀļé öñ Ĝööĝļé'š þáĝé. Îñƒîñîţáŕý çĥéçķš áĝáîñ ŵĥéñ ýöû çöɱé ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Turn on in Google Cloud, then Next and Enable on Google's page. Infinitary checks again when you come back.‬`;
+    }
+    return `Press Turn on in Google Cloud, then Next and Enable on Google's page. Infinitary checks again when you come back.`;
+  }
   function integrationsGoogleWithoutDrive() {
     switch (currentLanguage()) {
       case "ar":
@@ -46741,29 +49068,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsGoogleWithoutDriveDetail() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يشمل تسجيل دخولك إلى Google كلًّا من Drive والمستندات وجداول البيانات. يواصل Gmail والتقويم العمل. لإضافتها، سجّل الدخول مجددًا واترك Drive محددًا في صفحة Google.`;
+        return `لا يشمل تسجيل دخولك إلى Google كلًّا من Drive والمستندات وجداول البيانات. يواصل Gmail والتقويم العمل. لإضافتها، سجّل الدخول مجددًا واضغط Select all في صفحة Google.`;
       case "de":
-        return `Deine Google-Anmeldung lässt Drive, Docs und Tabellen aus. Gmail und Kalender funktionieren weiter. Um sie hinzuzufügen, melde dich erneut an und lass auf der Seite von Google das Häkchen bei Drive gesetzt.`;
+        return `Deine Google-Anmeldung lässt Drive, Docs und Tabellen aus. Gmail und Kalender funktionieren weiter. Um sie hinzuzufügen, melde dich erneut an und drück auf Googles Seite Select all.`;
       case "es":
-        return `Tu inicio de sesión de Google deja fuera Drive, Documentos y Hojas de cálculo. Gmail y Calendar siguen funcionando. Para añadirlos, vuelve a iniciar sesión y deja Drive marcado en la página de Google.`;
+        return `Tu inicio de sesión de Google deja fuera Drive, Documentos y Hojas de cálculo. Gmail y Calendar siguen funcionando. Para añadirlos, vuelve a iniciar sesión y pulsa Select all en la página de Google.`;
       case "fr":
-        return `Votre connexion Google laisse de côté Drive, Docs et Sheets. Gmail et Agenda continuent de fonctionner. Pour les ajouter, reconnectez-vous et laissez Drive coché sur la page de Google.`;
+        return `Votre connexion Google laisse de côté Drive, Docs et Sheets. Gmail et Agenda continuent de fonctionner. Pour les ajouter, reconnectez-vous et appuyez sur Select all sur la page de Google.`;
       case "ja":
-        return `Google のサインインにドライブ、ドキュメント、スプレッドシートが含まれていません。Gmail とカレンダーはそのまま使えます。追加するには、もう一度サインインし、Google のページでドライブにチェックを入れたままにしてください。`;
+        return `Google のサインインにドライブ、ドキュメント、スプレッドシートが含まれていません。Gmail とカレンダーはそのまま使えます。追加するには、もう一度サインインし、Google のページで Select all を押してください。`;
       case "ko":
-        return `Google 로그인에 드라이브, 문서, 스프레드시트가 빠져 있어요. Gmail과 캘린더는 계속 작동해요. 추가하려면 다시 로그인하고 Google 페이지에서 드라이브를 체크한 채로 두세요.`;
+        return `Google 로그인에 드라이브, 문서, 스프레드시트가 빠져 있어요. Gmail과 캘린더는 계속 작동해요. 추가하려면 다시 로그인하고 Google 페이지에서 Select all을 누르세요.`;
       case "pt-BR":
-        return `Seu login do Google deixa de fora o Drive, o Documentos e o Planilhas. O Gmail e a Agenda continuam funcionando. Para adicioná-los, faça login de novo e deixe o Drive marcado na página do Google.`;
+        return `Seu login do Google deixa de fora o Drive, o Documentos e o Planilhas. O Gmail e a Agenda continuam funcionando. Para adicioná-los, faça login de novo e toque em Select all na página do Google.`;
       case "zh-Hans":
-        return `你的 Google 登录未包含云端硬盘、文档和表格。Gmail 和日历照常可用。要添加它们，请重新登录，并在 Google 的页面上保持勾选云端硬盘。`;
+        return `你的 Google 登录未包含云端硬盘、文档和表格。Gmail 和日历照常可用。要添加它们，请重新登录，并在 Google 的页面上按 Select all。`;
       case "zh-Hant":
-        return `你的 Google 登入未包含雲端硬碟、文件和試算表。Gmail 和日曆照常可用。若要新增，請重新登入，並在 Google 的頁面上保持勾選雲端硬碟。`;
+        return `你的 Google 登入未包含雲端硬碟、文件和試算表。Gmail 和日曆照常可用。若要新增，請重新登入，並在 Google 的頁面上按 Select all。`;
       case "en-XA":
-        return `[Ýöûŕ Ĝööĝļé šîĝñ-îñ ļéáṽéš öûţ Ðŕîṽé, Ðöçš áñð Šĥééţš. Ĝɱáîļ áñð Çáļéñðáŕ ķééþ ŵöŕķîñĝ. Ţö áðð ţĥéɱ, šîĝñ îñ áĝáîñ áñð ļéáṽé Ðŕîṽé ţîçķéð öñ Ĝööĝļé'š þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ Ĝööĝļé šîĝñ-îñ ļéáṽéš öûţ Ðŕîṽé, Ðöçš áñð Šĥééţš. Ĝɱáîļ áñð Çáļéñðáŕ ķééþ ŵöŕķîñĝ. Ţö áðð ţĥéɱ, šîĝñ îñ áĝáîñ áñð þŕéšš Šéļéçţ áļļ öñ Ĝööĝļé'š þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your Google sign-in leaves out Drive, Docs and Sheets. Gmail and Calendar keep working. To add them, sign in again and leave Drive ticked on Google's page.‬`;
+        return `‮Your Google sign-in leaves out Drive, Docs and Sheets. Gmail and Calendar keep working. To add them, sign in again and press Select all on Google's page.‬`;
     }
-    return `Your Google sign-in leaves out Drive, Docs and Sheets. Gmail and Calendar keep working. To add them, sign in again and leave Drive ticked on Google's page.`;
+    return `Your Google sign-in leaves out Drive, Docs and Sheets. Gmail and Calendar keep working. To add them, sign in again and press Select all on Google's page.`;
   }
   function integrationsMcpAdd(input2) {
     const name = input2.name;
@@ -53152,6 +55479,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The other computer`;
   }
+  function placePremiumModelWait(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: ${model}، النموذج المسمّى لهذه المهمة، صار الآن في مستوى ممتاز، ولم يُطلب ممتاز. يبقى العمل الحالي حيث بدأ.`;
+      case "de":
+        return `Wartet: ${model}, das für diese Aufgabe genannte Modell, liegt jetzt auf Premium, und Premium wurde nicht angefragt. Bestehende Arbeit bleibt, wo sie begonnen hat.`;
+      case "es":
+        return `Esperando: ${model}, el modelo indicado para esta tarea, ahora está en Premium, y no se pidió Premium. El trabajo existente se queda donde empezó.`;
+      case "fr":
+        return `En attente : ${model}, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.`;
+      case "ja":
+        return `待機中: このタスクに指定されたモデル ${model} が今はプレミアムに置かれていますが、プレミアムは頼まれていません。既存の作業は始まった場所に残ります。`;
+      case "ko":
+        return `대기 중: 이 작업에 지정된 모델 ${model}이(가) 지금 프리미엄에 있지만, 프리미엄은 요청되지 않았어요. 기존 작업은 시작한 곳에 그대로 있어요.`;
+      case "pt-BR":
+        return `Aguardando: ${model}, o modelo indicado para esta tarefa, agora está em Premium, e Premium não foi pedido. O trabalho existente fica onde começou.`;
+      case "zh-Hans":
+        return `等待中：为此任务指定的模型 ${model} 现在位于顶级，但没有请求顶级。已有的工作留在开始的地方。`;
+      case "zh-Hant":
+        return `等待中：為此任務指定的模型 ${model} 現在位於頂級，但沒有要求頂級。現有的工作留在開始的地方。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ: ${model}, ţĥé ɱöðéļ ñáɱéð ƒöŕ ţĥîš ţášķ, îš ñöŵ áţ Þŕéɱîûɱ, áñð þŕéɱîûɱ ŵáš ñöţ ášķéð ƒöŕ. Éẋîšţîñĝ ŵöŕķ šţáýš ŵĥéŕé îţ šţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting: ‬${model}‮, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.‬`;
+    }
+    return `Waiting: ${model}, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.`;
+  }
   function placeRunningAs(input2) {
     const user = input2.user;
     switch (currentLanguage()) {
@@ -53180,6 +55535,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Running as ${user}`;
   }
+  function placeTaskWait(input2) {
+    const title = input2.title;
+    const wait = input2.wait;
+    switch (currentLanguage()) {
+      case "ar":
+        return `«${title}»: ${wait}`;
+      case "de":
+        return `„${title}“: ${wait}`;
+      case "es":
+        return `«${title}»: ${wait}`;
+      case "fr":
+        return `« ${title} » : ${wait}`;
+      case "ja":
+        return `「${title}」: ${wait}`;
+      case "ko":
+        return `"${title}": ${wait}`;
+      case "pt-BR":
+        return `“${title}”: ${wait}`;
+      case "zh-Hans":
+        return `“${title}”：${wait}`;
+      case "zh-Hant":
+        return `「${title}」：${wait}`;
+      case "en-XA":
+        return `["${title}": ${wait} ~~]`;
+      case "ar-XB":
+        return `‮"‬${title}‮": ‬${wait}`;
+    }
+    return `"${title}": ${wait}`;
+  }
   function placeThisComputer() {
     switch (currentLanguage()) {
       case "ar":
@@ -53206,6 +55590,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮this computer‬`;
     }
     return `this computer`;
+  }
+  function planNeedEvent(input2) {
+    const event = input2.event;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وصول ${event}`;
+      case "de":
+        return `${event} da ist`;
+      case "es":
+        return `llegue ${event}`;
+      case "fr":
+        return `${event} arrive`;
+      case "ja":
+        return `${event}が届く`;
+      case "ko":
+        return `${event}이(가) 오면`;
+      case "pt-BR":
+        return `${event} chegar`;
+      case "zh-Hans":
+        return `${event}到来`;
+      case "zh-Hant":
+        return `${event}到來`;
+      case "en-XA":
+        return `[${event} áŕŕîṽéš ~~~]`;
+      case "ar-XB":
+        return `${event}‮ arrives‬`;
+    }
+    return `${event} arrives`;
   }
   function planNeedPartApproved(input2) {
     const part = input2.part;
@@ -61198,6 +63610,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing was reset.`;
   }
+  function restartNotCarriedOn(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتابع بعد إعادة فتح التطبيق. ${reason}`;
+      case "de":
+        return `Hat nach dem erneuten Öffnen der App nicht weitergemacht. ${reason}`;
+      case "es":
+        return `No ha continuado tras reabrir la app. ${reason}`;
+      case "fr":
+        return `N’a pas repris après la réouverture de l’app. ${reason}`;
+      case "ja":
+        return `アプリを再び開いた後、続行していません。${reason}`;
+      case "ko":
+        return `앱을 다시 연 뒤 이어서 진행하지 않았습니다. ${reason}`;
+      case "pt-BR":
+        return `Não continuou depois que o app foi reaberto. ${reason}`;
+      case "zh-Hans":
+        return `应用重新打开后未继续。${reason}`;
+      case "zh-Hant":
+        return `應用程式重新開啟後未繼續。${reason}`;
+      case "en-XA":
+        return `[Ĥáš ñöţ çáŕŕîéð öñ áƒţéŕ ţĥé áþþ ŕéöþéñéð. ${reason} ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Has not carried on after the app reopened. ‬${reason}`;
+    }
+    return `Has not carried on after the app reopened. ${reason}`;
+  }
   function riskBehavior() {
     switch (currentLanguage()) {
       case "ar":
@@ -63803,6 +66243,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Written by the first mate. Check each address before you sign in.`;
   }
+  function secretsAskCheckAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق مرة أخرى`;
+      case "de":
+        return `Erneut prüfen`;
+      case "es":
+        return `Comprobar de nuevo`;
+      case "fr":
+        return `Vérifier à nouveau`;
+      case "ja":
+        return `もう一度確認`;
+      case "ko":
+        return `다시 확인`;
+      case "pt-BR":
+        return `Verificar de novo`;
+      case "zh-Hans":
+        return `再次检查`;
+      case "zh-Hant":
+        return `再次檢查`;
+      case "en-XA":
+        return `[Çĥéçķ áĝáîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Check again‬`;
+    }
+    return `Check again`;
+  }
   function secretsAskClosed() {
     switch (currentLanguage()) {
       case "ar":
@@ -64126,6 +66593,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Secrets storage is locked‬`;
     }
     return `Secrets storage is locked`;
+  }
+  function secretsAskNoKeyringHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح «إعداد سلسلة المفاتيح» نافذة نظامك على حاسوب Linux نفسه. اختر هناك كلمة مرور تسجيل الدخول، لتُفتح سلسلة المفاتيح في كل مرة تسجّل فيها الدخول.`;
+      case "de":
+        return `Schlüsselbund einrichten öffnet die Abfrage deines Systems direkt auf dem Linux-Computer. Wähle dort dein Anmeldepasswort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet.`;
+      case "es":
+        return `Configurar llavero abre el aviso de tu sistema en el propio ordenador Linux. Elige allí tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.`;
+      case "fr":
+        return `Configurer le trousseau ouvre l'invite de votre système sur l'ordinateur Linux lui-même. Choisissez-y votre mot de passe de session, pour que le trousseau s'ouvre à chaque connexion.`;
+      case "ja":
+        return `「キーリングを設定」を押すと、Linux コンピュータ本体でシステム自身の確認画面が開きます。そこでログインパスワードを選ぶと、ログインのたびにキーリングが開きます。`;
+      case "ko":
+        return `키링 설정을 누르면 Linux 컴퓨터 자체에서 시스템의 안내 창이 열려요. 거기서 로그인 비밀번호를 고르면 로그인할 때마다 키링이 열려요.`;
+      case "pt-BR":
+        return `Configurar chaveiro abre o aviso do próprio sistema no computador Linux. Escolha ali sua senha de login, para que o chaveiro abra sempre que você entrar.`;
+      case "zh-Hans":
+        return `“设置密钥环”会在这台 Linux 电脑上打开系统自己的提示。请在那里使用你的登录密码，这样每次登录时密钥环都会打开。`;
+      case "zh-Hant":
+        return `「設定金鑰圈」會在這台 Linux 電腦上開啟系統自己的提示。請在那裡使用你的登入密碼，這樣每次登入時金鑰圈都會開啟。`;
+      case "en-XA":
+        return `[Šéţ ûþ ķéýŕîñĝ öþéñš ýöûŕ šýšţéɱ'š öŵñ þŕöɱþţ öñ ţĥé Ļîñûẋ çöɱþûţéŕ îţšéļƒ. Çĥööšé ýöûŕ ļöĝîñ þáššŵöŕð ţĥéŕé, šö ţĥé ķéýŕîñĝ öþéñš éáçĥ ţîɱé ýöû ļöĝ îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set up keyring opens your system's own prompt on the Linux computer itself. Choose your login password there, so the keyring opens each time you log in.‬`;
+    }
+    return `Set up keyring opens your system's own prompt on the Linux computer itself. Choose your login password there, so the keyring opens each time you log in.`;
+  }
+  function secretsAskNoKeyringTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد سلسلة مفاتيح في مخزن الأسرار بعد`;
+      case "de":
+        return `Dein Geheimnisspeicher hat noch keinen Schlüsselbund`;
+      case "es":
+        return `Tu almacén de secretos aún no tiene llavero`;
+      case "fr":
+        return `Votre stockage des secrets n'a pas encore de trousseau`;
+      case "ja":
+        return `シークレットの保管場所にまだキーリングがありません`;
+      case "ko":
+        return `비밀 저장소에 아직 키링이 없어요`;
+      case "pt-BR":
+        return `Seu armazenamento de segredos ainda não tem chaveiro`;
+      case "zh-Hans":
+        return `你的机密存储还没有密钥环`;
+      case "zh-Hant":
+        return `你的機密儲存區還沒有金鑰圈`;
+      case "en-XA":
+        return `[Ýöûŕ šéçŕéţ šţöŕé ĥáš ñö ķéýŕîñĝ ýéţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your secret store has no keyring yet‬`;
+    }
+    return `Your secret store has no keyring yet`;
+  }
+  function secretsAskNoStoreHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحفظ «الأسرار» مفتاحها في مخزن الأسرار في نظامك. ثبّت GNOME Keyring، أو شغّل مخزن الأسرار في KWallet أو KeePassXC، ثم اضغط «التحقق مرة أخرى».`;
+      case "de":
+        return `Geheimnisse bewahrt seinen Schlüssel im Geheimnisspeicher deines Systems auf. Installiere GNOME Keyring oder schalte den Geheimnisspeicher in KWallet oder KeePassXC ein und drücke dann Erneut prüfen.`;
+      case "es":
+        return `Secretos guarda su clave en el almacén de secretos de tu sistema. Instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa Comprobar de nuevo.`;
+      case "fr":
+        return `Secrets garde sa clé dans le stockage des secrets de votre système. Installez GNOME Keyring, ou activez le stockage des secrets dans KWallet ou KeePassXC, puis appuyez sur Vérifier à nouveau.`;
+      case "ja":
+        return `シークレットは鍵をシステムのシークレット保管場所に置きます。GNOME Keyring をインストールするか、KWallet または KeePassXC でシークレット保管場所をオンにしてから、「もう一度確認」を押してください。`;
+      case "ko":
+        return `비밀 정보는 시스템 비밀 저장소에 키를 보관해요. GNOME Keyring을 설치하거나 KWallet 또는 KeePassXC에서 비밀 저장소를 켠 다음 다시 확인을 누르세요.`;
+      case "pt-BR":
+        return `Segredos guarda a chave no armazenamento de segredos do sistema. Instale o GNOME Keyring, ou ative o armazenamento de segredos no KWallet ou no KeePassXC, e pressione Verificar de novo.`;
+      case "zh-Hans":
+        return `机密把它的密钥存放在系统的机密存储中。请安装 GNOME Keyring，或在 KWallet 或 KeePassXC 中打开机密存储，然后按“再次检查”。`;
+      case "zh-Hant":
+        return `機密把它的金鑰存放在系統的機密儲存區中。請安裝 GNOME Keyring，或在 KWallet 或 KeePassXC 中開啟機密儲存區，然後按「再次檢查」。`;
+      case "en-XA":
+        return `[Šéçŕéţš ķééþš îţš ķéý îñ ýöûŕ šýšţéɱ'š šéçŕéţ šţöŕé. Îñšţáļļ ĜÑÖṀÉ Ķéýŕîñĝ, öŕ ţûŕñ öñ ţĥé šéçŕéţ šţöŕé îñ ĶŴáļļéţ öŕ ĶééÞáššẊÇ, ţĥéñ þŕéšš Çĥéçķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets keeps its key in your system's secret store. Install GNOME Keyring, or turn on the secret store in KWallet or KeePassXC, then press Check again.‬`;
+    }
+    return `Secrets keeps its key in your system's secret store. Install GNOME Keyring, or turn on the secret store in KWallet or KeePassXC, then press Check again.`;
+  }
+  function secretsAskNoStoreTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل أي مخزن للأسرار`;
+      case "de":
+        return `Kein Geheimnisspeicher läuft`;
+      case "es":
+        return `No hay ningún almacén de secretos en marcha`;
+      case "fr":
+        return `Aucun stockage des secrets n'est lancé`;
+      case "ja":
+        return `シークレットの保管場所が動いていません`;
+      case "ko":
+        return `실행 중인 비밀 저장소가 없어요`;
+      case "pt-BR":
+        return `Nenhum armazenamento de segredos está em execução`;
+      case "zh-Hans":
+        return `没有正在运行的机密存储`;
+      case "zh-Hant":
+        return `沒有正在執行的機密儲存區`;
+      case "en-XA":
+        return `[Ñö šéçŕéţ šţöŕé îš ŕûññîñĝ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No secret store is running‬`;
+    }
+    return `No secret store is running`;
   }
   function secretsAskNotSaved() {
     switch (currentLanguage()) {
@@ -64523,6 +67098,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Save secret`;
   }
+  function secretsAskSetUpKeyring() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعداد سلسلة المفاتيح`;
+      case "de":
+        return `Schlüsselbund einrichten`;
+      case "es":
+        return `Configurar llavero`;
+      case "fr":
+        return `Configurer le trousseau`;
+      case "ja":
+        return `キーリングを設定`;
+      case "ko":
+        return `키링 설정`;
+      case "pt-BR":
+        return `Configurar chaveiro`;
+      case "zh-Hans":
+        return `设置密钥环`;
+      case "zh-Hant":
+        return `設定金鑰圈`;
+      case "en-XA":
+        return `[Šéţ ûþ ķéýŕîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Set up keyring‬`;
+    }
+    return `Set up keyring`;
+  }
   function secretsAskStale() {
     switch (currentLanguage()) {
       case "ar":
@@ -64630,6 +67232,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Secrets storage is still locked‬`;
     }
     return `Secrets storage is still locked`;
+  }
+  function secretsAskStillNoKeyringHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط «إعداد سلسلة المفاتيح» مرة أخرى واختر كلمة مرور في نافذة حاسوب Linux.`;
+      case "de":
+        return `Drücke erneut Schlüsselbund einrichten und wähle in der Abfrage auf dem Linux-Computer ein Passwort.`;
+      case "es":
+        return `Vuelve a pulsar Configurar llavero y elige una contraseña en el aviso del ordenador Linux.`;
+      case "fr":
+        return `Appuyez de nouveau sur Configurer le trousseau et choisissez un mot de passe dans l'invite de l'ordinateur Linux.`;
+      case "ja":
+        return `もう一度「キーリングを設定」を押し、Linux コンピュータの確認画面でパスワードを選んでください。`;
+      case "ko":
+        return `키링 설정을 다시 누르고 Linux 컴퓨터의 안내 창에서 비밀번호를 고르세요.`;
+      case "pt-BR":
+        return `Pressione Configurar chaveiro de novo e escolha uma senha no aviso do computador Linux.`;
+      case "zh-Hans":
+        return `请再次按“设置密钥环”，并在这台 Linux 电脑的提示中选择一个密码。`;
+      case "zh-Hant":
+        return `請再次按「設定金鑰圈」，並在這台 Linux 電腦的提示中選擇一個密碼。`;
+      case "en-XA":
+        return `[Þŕéšš Šéţ ûþ ķéýŕîñĝ áĝáîñ áñð çĥööšé á þáššŵöŕð îñ ţĥé þŕöɱþţ öñ ţĥé Ļîñûẋ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Set up keyring again and choose a password in the prompt on the Linux computer.‬`;
+    }
+    return `Press Set up keyring again and choose a password in the prompt on the Linux computer.`;
+  }
+  function secretsAskStillNoKeyringTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يزال مخزن الأسرار بلا سلسلة مفاتيح`;
+      case "de":
+        return `Dein Geheimnisspeicher hat immer noch keinen Schlüsselbund`;
+      case "es":
+        return `Tu almacén de secretos sigue sin llavero`;
+      case "fr":
+        return `Votre stockage des secrets n'a toujours pas de trousseau`;
+      case "ja":
+        return `シークレットの保管場所にまだキーリングがありません`;
+      case "ko":
+        return `비밀 저장소에 여전히 키링이 없어요`;
+      case "pt-BR":
+        return `Seu armazenamento de segredos continua sem chaveiro`;
+      case "zh-Hans":
+        return `你的机密存储仍然没有密钥环`;
+      case "zh-Hant":
+        return `你的機密儲存區仍然沒有金鑰圈`;
+      case "en-XA":
+        return `[Ýöûŕ šéçŕéţ šţöŕé šţîļļ ĥáš ñö ķéýŕîñĝ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your secret store still has no keyring‬`;
+    }
+    return `Your secret store still has no keyring`;
+  }
+  function secretsAskStillNoStoreTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد مخزن للأسرار بعد`;
+      case "de":
+        return `Immer noch kein Geheimnisspeicher`;
+      case "es":
+        return `Sigue sin haber almacén de secretos`;
+      case "fr":
+        return `Toujours aucun stockage des secrets`;
+      case "ja":
+        return `まだシークレットの保管場所がありません`;
+      case "ko":
+        return `아직 비밀 저장소가 없어요`;
+      case "pt-BR":
+        return `Ainda sem armazenamento de segredos`;
+      case "zh-Hans":
+        return `仍然没有机密存储`;
+      case "zh-Hant":
+        return `仍然沒有機密儲存區`;
+      case "en-XA":
+        return `[Šţîļļ ñö šéçŕéţ šţöŕé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Still no secret store‬`;
+    }
+    return `Still no secret store`;
   }
   function secretsAskTitleMany(input2) {
     const count = formatNumber(input2.count);
@@ -67541,6 +70224,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${percent}% opacity`;
   }
+  function settingsAutomationAddTime() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة وقت`;
+      case "de":
+        return `Uhrzeit hinzufügen`;
+      case "es":
+        return `Añadir una hora`;
+      case "fr":
+        return `Ajouter une heure`;
+      case "ja":
+        return `時刻を追加`;
+      case "ko":
+        return `시간 추가`;
+      case "pt-BR":
+        return `Adicionar horário`;
+      case "zh-Hans":
+        return `添加时间`;
+      case "zh-Hant":
+        return `新增時間`;
+      case "en-XA":
+        return `[Åðð á ţîɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Add a time‬`;
+    }
+    return `Add a time`;
+  }
   function settingsAutomationBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -68193,6 +70903,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `An integration not connected now`;
   }
+  function settingsAutomationEventReleasePublished() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُنشر إصدار`;
+      case "de":
+        return `Ein Release wird veröffentlicht`;
+      case "es":
+        return `Se publica una versión`;
+      case "fr":
+        return `Une version est publiée`;
+      case "ja":
+        return `リリースが公開される`;
+      case "ko":
+        return `릴리스가 게시됨`;
+      case "pt-BR":
+        return `Uma versão é publicada`;
+      case "zh-Hans":
+        return `发布了新版本`;
+      case "zh-Hant":
+        return `發布了新版本`;
+      case "en-XA":
+        return `[Å ŕéļéášé îš þûƀļîšĥéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A release is published‬`;
+    }
+    return `A release is published`;
+  }
   function settingsAutomationEventTaskClosed() {
     switch (currentLanguage()) {
       case "ar":
@@ -68247,6 +70984,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Work ships in a release`;
   }
+  function settingsAutomationEventTaskTagged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يصل العمل إلى وسم`;
+      case "de":
+        return `Arbeit erreicht ein Tag`;
+      case "es":
+        return `El trabajo llega a un tag`;
+      case "fr":
+        return `Le travail atteint un tag`;
+      case "ja":
+        return `作業がタグに含まれる`;
+      case "ko":
+        return `작업이 태그에 포함됨`;
+      case "pt-BR":
+        return `O trabalho chega a uma tag`;
+      case "zh-Hans":
+        return `工作进入标签`;
+      case "zh-Hant":
+        return `工作進入標籤`;
+      case "en-XA":
+        return `[Ŵöŕķ ŕéáçĥéš á ţáĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Work reaches a tag‬`;
+    }
+    return `Work reaches a tag`;
+  }
   function settingsAutomationEventsPreview() {
     switch (currentLanguage()) {
       case "ar":
@@ -68300,6 +71064,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Search words (Gmail's own, such as from:ada@example.com; empty for every message)‬`;
     }
     return `Search words (Gmail's own, such as from:ada@example.com; empty for every message)`;
+  }
+  function settingsAutomationFilterReleaseAtLeast() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدنى إصدار (اتركه فارغًا لأي إصدار جديد)`;
+      case "de":
+        return `Niedrigste Version (leer für jedes neue Release)`;
+      case "es":
+        return `Versión mínima (vacío para cualquier versión nueva)`;
+      case "fr":
+        return `Version minimale (vide pour toute nouvelle version)`;
+      case "ja":
+        return `最低バージョン（空欄なら新しいリリースすべて）`;
+      case "ko":
+        return `최저 버전(비워 두면 모든 새 릴리스)`;
+      case "pt-BR":
+        return `Versão mínima (vazio para qualquer versão nova)`;
+      case "zh-Hans":
+        return `最低版本（留空则接收任何新版本）`;
+      case "zh-Hant":
+        return `最低版本（留空則接收任何新版本）`;
+      case "en-XA":
+        return `[Ļöŵéšţ ṽéŕšîöñ (éɱþţý ƒöŕ áñý ñéŵ ŕéļéášé) ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Lowest version (empty for any new release)‬`;
+    }
+    return `Lowest version (empty for any new release)`;
+  }
+  function settingsAutomationFilterReleaseRepository() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستودع (المالك/الاسم)`;
+      case "de":
+        return `Repository (Besitzer/Name)`;
+      case "es":
+        return `Repositorio (propietario/nombre)`;
+      case "fr":
+        return `Dépôt (propriétaire/nom)`;
+      case "ja":
+        return `リポジトリ（所有者/名前）`;
+      case "ko":
+        return `저장소(소유자/이름)`;
+      case "pt-BR":
+        return `Repositório (dono/nome)`;
+      case "zh-Hans":
+        return `仓库（所有者/名称）`;
+      case "zh-Hant":
+        return `存放庫（擁有者/名稱）`;
+      case "en-XA":
+        return `[Ŕéþöšîţöŕý (öŵñéŕ/ñáɱé) ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Repository (owner/name)‬`;
+    }
+    return `Repository (owner/name)`;
+  }
+  function settingsAutomationFilterTaggedTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نمط اسم الوسم، مثل ^v[0-9]`;
+      case "de":
+        return `Muster für den Tag-Namen, etwa ^v[0-9]`;
+      case "es":
+        return `Patrón del nombre del tag, como ^v[0-9]`;
+      case "fr":
+        return `Motif du nom du tag, comme ^v[0-9]`;
+      case "ja":
+        return `タグ名のパターン（例：^v[0-9]）`;
+      case "ko":
+        return `태그 이름 패턴(예: ^v[0-9])`;
+      case "pt-BR":
+        return `Padrão do nome da tag, como ^v[0-9]`;
+      case "zh-Hans":
+        return `标签名称模式，例如 ^v[0-9]`;
+      case "zh-Hant":
+        return `標籤名稱模式，例如 ^v[0-9]`;
+      case "en-XA":
+        return `[Ţáĝ ñáɱé þáţţéŕñ, šûçĥ áš ^ṽ[0-9] ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tag name pattern, such as ^v[0-9]‬`;
+    }
+    return `Tag name pattern, such as ^v[0-9]`;
+  }
+  function settingsAutomationFilterTaggedTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهام (واحدة أو أكثر، مفصولة بفواصل)`;
+      case "de":
+        return `Aufgaben (eine oder mehrere, durch Kommas getrennt)`;
+      case "es":
+        return `Tareas (una o más, separadas por comas)`;
+      case "fr":
+        return `Tâches (une ou plusieurs, séparées par des virgules)`;
+      case "ja":
+        return `タスク（1 つ以上をカンマ区切りで）`;
+      case "ko":
+        return `작업(하나 이상, 쉼표로 구분)`;
+      case "pt-BR":
+        return `Tarefas (uma ou mais, separadas por vírgulas)`;
+      case "zh-Hans":
+        return `任务（一个或多个，用逗号分隔）`;
+      case "zh-Hant":
+        return `任務（一個或多個，以逗號分隔）`;
+      case "en-XA":
+        return `[Ţášķš (öñé öŕ ɱöŕé, šéþáŕáţéð ƀý çöɱɱáš) ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tasks (one or more, separated by commas)‬`;
+    }
+    return `Tasks (one or more, separated by commas)`;
   }
   function settingsAutomationFirstMateGets() {
     switch (currentLanguage()) {
@@ -70513,6 +73385,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Review my open tasks and suggest this week's priorities.`;
   }
+  function settingsAutomationRemoveTime(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة ${time2}`;
+      case "de":
+        return `${time2} entfernen`;
+      case "es":
+        return `Quitar ${time2}`;
+      case "fr":
+        return `Retirer ${time2}`;
+      case "ja":
+        return `${time2} を削除`;
+      case "ko":
+        return `${time2} 삭제`;
+      case "pt-BR":
+        return `Remover ${time2}`;
+      case "zh-Hans":
+        return `移除 ${time2}`;
+      case "zh-Hant":
+        return `移除 ${time2}`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ${time2} ~~~]`;
+      case "ar-XB":
+        return `‮Remove ‬${time2}`;
+    }
+    return `Remove ${time2}`;
+  }
   function settingsAutomationRemovedProject() {
     switch (currentLanguage()) {
       case "ar":
@@ -71424,6 +74324,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Time of day`;
   }
+  function settingsAutomationTimeTwice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اذكر كل وقت مرة واحدة فقط.`;
+      case "de":
+        return `Jede Uhrzeit nur einmal angeben.`;
+      case "es":
+        return `Indica cada hora solo una vez.`;
+      case "fr":
+        return `Indiquez chaque heure une seule fois.`;
+      case "ja":
+        return `同じ時刻は一度だけ指定してください。`;
+      case "ko":
+        return `같은 시간은 한 번만 넣어 주세요.`;
+      case "pt-BR":
+        return `Informe cada horário só uma vez.`;
+      case "zh-Hans":
+        return `每个时间只能填写一次。`;
+      case "zh-Hant":
+        return `每個時間只能填寫一次。`;
+      case "en-XA":
+        return `[Ĝîṽé éáçĥ ţîɱé öñļý öñçé. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Give each time only once.‬`;
+    }
+    return `Give each time only once.`;
+  }
   function settingsAutomationTimeZone() {
     switch (currentLanguage()) {
       case "ar":
@@ -71450,6 +74377,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Time zone‬`;
     }
     return `Time zone`;
+  }
+  function settingsAutomationTimesApart(input2) {
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اترك ${minutes} دقيقة على الأقل بين كل وقت والذي يليه.`;
+      case "de":
+        return `Zwischen zwei Uhrzeiten liegen mindestens ${minutes} Minuten.`;
+      case "es":
+        return `Deja al menos ${minutes} minutos entre una hora y la siguiente.`;
+      case "fr":
+        return `Laissez au moins ${minutes} minutes entre deux heures.`;
+      case "ja":
+        return `各時刻は次の時刻から${minutes}分以上あけてください。`;
+      case "ko":
+        return `각 시간은 다음 시간과 ${minutes}분 이상 떨어뜨려 주세요.`;
+      case "pt-BR":
+        return `Deixe pelo menos ${minutes} minutos entre um horário e o seguinte.`;
+      case "zh-Hans":
+        return `每个时间与下一个时间至少相隔 ${minutes} 分钟。`;
+      case "zh-Hant":
+        return `每個時間與下一個時間至少相隔 ${minutes} 分鐘。`;
+      case "en-XA":
+        return `[Ķééþ éáçĥ ţîɱé áţ ļéášţ ${minutes} ɱîñûţéš ƒŕöɱ ţĥé ñéẋţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep each time at least ‬${minutes}‮ minutes from the next.‬`;
+    }
+    return `Keep each time at least ${minutes} minutes from the next.`;
   }
   function settingsAutomationTitle() {
     switch (currentLanguage()) {
@@ -71612,6 +74567,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Turn on this automation?‬`;
     }
     return `Turn on this automation?`;
+  }
+  function settingsAutomationUpdateForTimes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل هذه الأتمتة عدة مرات في اليوم، وهذا ما لا يستطيع هذا الإصدار من التطبيق عرضه. حدّث التطبيق لتغييرها.`;
+      case "de":
+        return `Diese Automatisierung läuft mehrmals am Tag, was diese Version der App nicht anzeigen kann. Aktualisiere die App, um sie zu ändern.`;
+      case "es":
+        return `Esta automatización se ejecuta varias veces al día, algo que esta versión de la app no puede mostrar. Actualiza la app para cambiarla.`;
+      case "fr":
+        return `Cette automatisation s’exécute plusieurs fois par jour, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.`;
+      case "ja":
+        return `この自動化は1日に複数回実行されますが、このバージョンのアプリでは表示できません。変更するにはアプリをアップデートしてください。`;
+      case "ko":
+        return `이 자동화는 하루에 여러 번 실행되며, 이 버전의 앱에서는 표시할 수 없습니다. 변경하려면 앱을 업데이트하세요.`;
+      case "pt-BR":
+        return `Esta automação roda várias vezes ao dia, o que esta versão do app não consegue mostrar. Atualize o app para alterá-la.`;
+      case "zh-Hans":
+        return `此自动化每天运行多次，此版本的应用无法显示。请更新应用后再更改它。`;
+      case "zh-Hant":
+        return `此自動化每天執行多次，此版本的應用程式無法顯示。請更新應用程式後再變更它。`;
+      case "en-XA":
+        return `[Ţĥîš áûţöɱáţîöñ ŕûñš áţ šéṽéŕáļ ţîɱéš á ðáý, ŵĥîçĥ ţĥîš ṽéŕšîöñ öƒ ţĥé áþþ çáññöţ šĥöŵ. Ûþðáţé ţĥé áþþ ţö çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This automation runs at several times a day, which this version of the app cannot show. Update the app to change it.‬`;
+    }
+    return `This automation runs at several times a day, which this version of the app cannot show. Update the app to change it.`;
+  }
+  function settingsAutomationUpdateHomeForTimes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تعطي أتمتةً عدة أوقات في اليوم.`;
+      case "de":
+        return `Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du einer Automatisierung mehrere Uhrzeiten am Tag gibst.`;
+      case "es":
+        return `Actualiza Infinitary en la computadora donde vive tu primer oficial antes de dar a una automatización varias horas al día.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de donner plusieurs heures par jour à une automatisation.`;
+      case "ja":
+        return `自動化に1日複数の時刻を設定する前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。`;
+      case "ko":
+        return `자동화에 하루 여러 시간을 지정하기 전에 일등항해사가 있는 컴퓨터의 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Atualize o Infinitary no computador onde seu imediato mora antes de dar a uma automação vários horários por dia.`;
+      case "zh-Hans":
+        return `在为自动化设置每天多个时间之前，请先更新你的大副所在的电脑上的 Infinitary。`;
+      case "zh-Hant":
+        return `在為自動化設定每天多個時間之前，請先更新你的大副所在的電腦上的 Infinitary。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš ƀéƒöŕé ĝîṽîñĝ áñ áûţöɱáţîöñ šéṽéŕáļ ţîɱéš á ðáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on the computer where your first mate lives before giving an automation several times a day.‬`;
+    }
+    return `Update Infinitary on the computer where your first mate lives before giving an automation several times a day.`;
   }
   function settingsAutomationVersion(input2) {
     const version2 = input2.version;
@@ -72628,6 +75637,141 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Ask before a task spends more than‬`;
     }
     return `Ask before a task spends more than`;
+  }
+  function settingsDecisionUseInsideJobChoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل دون ردك إلا طلب جزء من ذلك العمل بوضوح، ومرة واحدة، ويذكره سجل المهمة. وتبقى عمليات الحذف وإعدادات المشروع وكل ما هو غير مؤكد تسألك. يمكنك إيقاف هذا في أي وقت.`;
+      case "de":
+        return `Nur eine Anfrage, die eindeutig zu diesem Auftrag gehört, läuft ohne deine Antwort, einmal, und das Protokoll der Aufgabe nennt sie. Löschungen, die Einstellungen eines Projekts und alles Unsichere fragen dich weiterhin. Du kannst das jederzeit ausschalten.`;
+      case "es":
+        return `Solo una solicitud que claramente pertenece a ese trabajo se ejecuta sin tu respuesta, una vez, y el registro de la tarea la nombra. Las eliminaciones, los ajustes de un proyecto y todo lo dudoso te siguen preguntando. Puedes desactivarlo en cualquier momento.`;
+      case "fr":
+        return `Seule une demande qui fait clairement partie de ce travail s’exécute sans votre réponse, une fois, et l’historique de la tâche la mentionne. Les suppressions, les réglages d’un projet et tout ce qui est incertain vous sont toujours demandés. Vous pouvez désactiver ceci à tout moment.`;
+      case "ja":
+        return `その作業にはっきり含まれるリクエストだけが、あなたの返事なしに一度だけ実行され、タスクの記録に残ります。削除、プロジェクトの設定、確信の持てないものは引き続きあなたに確認します。いつでもオフにできます。`;
+      case "ko":
+        return `그 일에 분명히 속하는 요청만 내 답 없이 한 번 실행되고, 작업 기록에 남아요. 삭제, 프로젝트 설정, 확실하지 않은 요청은 계속 물어봐요. 언제든 끌 수 있어요.`;
+      case "pt-BR":
+        return `Só uma solicitação que claramente pertence a esse trabalho roda sem sua resposta, uma vez, e o registro da tarefa a cita. Remoções, configurações de um projeto e tudo o que for incerto continuam perguntando a você. Você pode desligar isso a qualquer momento.`;
+      case "zh-Hans":
+        return `只有明确属于那项工作的请求才会不经你答复运行一次，并记在任务记录里。删除、项目设置以及任何不确定的请求仍会问你。你可以随时关闭。`;
+      case "zh-Hant":
+        return `只有明確屬於那項工作的請求才會不經你答覆執行一次，並記在任務記錄裡。刪除、專案設定以及任何不確定的請求仍會詢問你。你可以隨時關閉。`;
+      case "en-XA":
+        return `[Öñļý á ŕéǫûéšţ ţĥáţ þļáîñļý ƀéļöñĝš ţö ţĥáţ ĵöƀ ŕûñš ŵîţĥöûţ ýöûŕ áñšŵéŕ, öñçé, áñð ţĥé ţášķ'š ŕéçöŕð ñáɱéš îţ. Ŕéɱöṽáļš, á þŕöĵéçţ'š šéţţîñĝš áñð áñýţĥîñĝ ûñšûŕé šţîļļ ášķ ýöû. Ţûŕñ ţĥîš öƒƒ áţ áñý ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only a request that plainly belongs to that job runs without your answer, once, and the task's record names it. Removals, a project's settings and anything unsure still ask you. Turn this off at any time.‬`;
+    }
+    return `Only a request that plainly belongs to that job runs without your answer, once, and the task's record names it. Removals, a project's settings and anything unsure still ask you. Turn this off at any time.`;
+  }
+  function settingsDecisionUseInsideJobCost() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لكل طلب كان سينتظر ردك، سؤال قصير واحد على الأكثر عن كل مهمة سمحت بها لتلك المهمة، وكلها خلال 15 ثانية. وإن لم يستطع نموذج القرارات المختار أن يجيب، فقد يجيب أحد نماذجك بدلًا منه. وحين تجيب نماذجك أنت، يستغرق كل سؤال بضع ثوانٍ وقدرًا قليلًا من رصيد باقتك.`;
+      case "de":
+        return `Für jede Anfrage, die sonst auf deine Antwort warten würde, höchstens eine kurze Frage pro Auftrag, den du dieser Aufgabe erlaubt hast, alle zusammen innerhalb von 15 Sekunden. Kann das gewählte Entscheidungsmodell nicht antworten, antwortet stattdessen vielleicht eines deiner eigenen Modelle. Wenn deine eigenen Modelle antworten, dauert jede Frage ein paar Sekunden und kostet etwas vom Kontingent deines Tarifs.`;
+      case "es":
+        return `Por cada solicitud que de otro modo esperaría tu respuesta, como mucho una pregunta breve por cada trabajo que permitiste a esa tarea, todas en 15 segundos. Si el modelo de decisiones elegido no puede responder, puede responder en su lugar uno de tus propios modelos. Si responden tus propios modelos, cada pregunta tarda unos segundos y gasta un poco de la asignación de tu plan.`;
+      case "fr":
+        return `Pour chaque demande qui attendrait sinon votre réponse, au plus une courte question par travail que vous avez autorisé à cette tâche, le tout en 15 secondes. Si le modèle de décision choisi ne peut pas répondre, l’un de vos propres modèles peut répondre à sa place. Si vos propres modèles répondent, chaque question prend quelques secondes et un peu de l’allocation de votre forfait.`;
+      case "ja":
+        return `返事を待つことになるリクエストごとに、そのタスクに許可した作業1つにつき短い質問を最大1つ、合わせて15秒以内に行います。選んだ判断モデルが答えられない場合は、代わりにあなた自身のモデルが答えることがあります。あなた自身のモデルが答える場合、質問ごとに数秒とプランの利用枠を少し使います。`;
+      case "ko":
+        return `내 답을 기다리게 될 요청마다, 그 작업에 허락한 일 하나당 짧은 질문을 최대 하나씩, 모두 15초 안에 해요. 고른 결정 모델이 답하지 못하면 내 모델 중 하나가 대신 답할 수 있어요. 내 모델이 답하면 질문마다 몇 초와 사용 한도를 조금 써요.`;
+      case "pt-BR":
+        return `Para cada solicitação que de outro modo esperaria sua resposta, no máximo uma pergunta curta para cada trabalho que você permitiu a essa tarefa, tudo em até 15 segundos. Se o modelo de decisões escolhido não conseguir responder, um dos seus próprios modelos pode responder no lugar. Com seus próprios modelos respondendo, cada pergunta leva alguns segundos e um pouco da franquia do seu plano.`;
+      case "zh-Hans":
+        return `每个原本要等你答复的请求，会就你允许该任务的每项工作最多问一个简短问题，总共不超过 15 秒。若所选的决策模型无法回答，可能改由你自己的某个模型回答。由你自己的模型回答时，每个问题需要几秒钟和少量套餐额度。`;
+      case "zh-Hant":
+        return `每個原本要等你答覆的請求，會就你允許該任務的每項工作最多問一個簡短問題，總共不超過 15 秒。若所選的決策模型無法回答，可能改由你自己的某個模型回答。由你自己的模型回答時，每個問題需要幾秒鐘和少量方案額度。`;
+      case "en-XA":
+        return `[Ƒöŕ éáçĥ ŕéǫûéšţ ţĥáţ ŵöûļð öţĥéŕŵîšé ŵáîţ ƒöŕ ýöûŕ áñšŵéŕ, ûþ ţö öñé šĥöŕţ ǫûéšţîöñ ƒöŕ éáçĥ ĵöƀ ýöû áļļöŵéð ţĥáţ ţášķ, áļļ ŵîţĥîñ 15 šéçöñðš. Îƒ ţĥé çĥöšéñ ðéçîšîöñ ɱöðéļ çáññöţ áñšŵéŕ, öñé öƒ ýöûŕ öŵñ ɱöðéļš ɱáý áñšŵéŕ îñšţéáð. Ŵîţĥ ýöûŕ öŵñ ɱöðéļš áñšŵéŕîñĝ, éáçĥ ǫûéšţîöñ ţáķéš á ƒéŵ šéçöñðš áñð á ļîţţļé öƒ ýöûŕ þļáñ'š áļļöŵáñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮For each request that would otherwise wait for your answer, up to one short question for each job you allowed that task, all within 15 seconds. If the chosen decision model cannot answer, one of your own models may answer instead. With your own models answering, each question takes a few seconds and a little of your plan's allowance.‬`;
+    }
+    return `For each request that would otherwise wait for your answer, up to one short question for each job you allowed that task, all within 15 seconds. If the chosen decision model cannot answer, one of your own models may answer instead. With your own models answering, each question takes a few seconds and a little of your plan's allowance.`;
+  }
+  function settingsDecisionUseInsideJobName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فحص طلبات الموافقة`;
+      case "de":
+        return `Freigabeanfragen prüfen`;
+      case "es":
+        return `Revisar solicitudes de aprobación`;
+      case "fr":
+        return `Filtrer les demandes d’approbation`;
+      case "ja":
+        return `承認リクエストを審査する`;
+      case "ko":
+        return `승인 요청 검토하기`;
+      case "pt-BR":
+        return `Triar pedidos de aprovação`;
+      case "zh-Hans":
+        return `筛查批准请求`;
+      case "zh-Hant":
+        return `篩查核准請求`;
+      case "en-XA":
+        return `[Šçŕééñ áþþŕöṽáļ ŕéǫûéšţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Screen approval requests‬`;
+    }
+    return `Screen approval requests`;
+  }
+  function settingsDecisionUseInsideJobReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حين ينتظر طلب من فرد الطاقم ردك، يتحقق مما إذا كان الطلب جزءًا من عمل سمحت به لتلك المهمة من قبل، ويتركه يعمل مرة واحدة إن كان جزءًا منه بوضوح. ويقرأ لذلك ذلك العمل ومشروع الطلب الجديد ومساره.`;
+      case "de":
+        return `Wenn eine Anfrage eines Crewmitglieds auf deine Antwort warten würde, prüft es, ob sie zu einem Auftrag gehört, den du dieser Aufgabe schon erlaubt hast, und lässt sie einmal laufen, wenn das eindeutig so ist. Gelesen werden dieser Auftrag sowie Projekt und Pfad der neuen Anfrage.`;
+      case "es":
+        return `Cuando una solicitud de un tripulante quedaría esperando tu respuesta, comprueba si pertenece a un trabajo que ya permitiste a esa tarea y la deja ejecutarse una vez si claramente pertenece. Lee ese trabajo y el proyecto y la ruta de la nueva solicitud.`;
+      case "fr":
+        return `Quand une demande d’un équipier attendrait votre réponse, elle vérifie si la demande fait partie d’un travail que vous avez déjà autorisé pour cette tâche, et la laisse s’exécuter une fois si c’est clairement le cas. Elle lit ce travail ainsi que le projet et le chemin de la nouvelle demande.`;
+      case "ja":
+        return `乗組員のリクエストがあなたの返事を待つことになるとき、そのリクエストがこのタスクにすでに許可した作業に含まれるかを確かめ、はっきり含まれるなら一度だけ実行します。その作業と、新しいリクエストのプロジェクトとパスを読み取ります。`;
+      case "ko":
+        return `선원의 요청이 내 답을 기다리게 될 때, 그 요청이 이 작업에 이미 허용한 일에 속하는지 확인하고, 분명히 속하면 한 번 실행해요. 그 일과 새 요청의 프로젝트와 경로를 읽어요.`;
+      case "pt-BR":
+        return `Quando uma solicitação de um tripulante ficaria esperando sua resposta, verifica se ela pertence a um trabalho que você já permitiu para essa tarefa e a deixa rodar uma vez se claramente pertencer. Lê esse trabalho e o projeto e o caminho da nova solicitação.`;
+      case "zh-Hans":
+        return `当船员的请求需要等你答复时，它会先检查这个请求是否属于你已允许该任务做的工作，明确属于时就让它运行一次。它会读取那项工作，以及新请求的项目和路径。`;
+      case "zh-Hant":
+        return `當船員的請求需要等你答覆時，它會先檢查這個請求是否屬於你已允許該任務做的工作，明確屬於時就讓它執行一次。它會讀取那項工作，以及新請求的專案和路徑。`;
+      case "en-XA":
+        return `[Ŵĥéñ á çŕéŵɱáţé'š ŕéǫûéšţ ŵöûļð ŵáîţ ƒöŕ ýöûŕ áñšŵéŕ, îţ çĥéçķš ŵĥéţĥéŕ ţĥé ŕéǫûéšţ ƀéļöñĝš ţö á ĵöƀ ýöû áļŕéáðý áļļöŵéð ţĥáţ ţášķ, áñð ļéţš îţ ŕûñ öñçé îƒ îţ þļáîñļý ðöéš. Îţ ŕéáðš ţĥáţ ĵöƀ áñð ţĥé ñéŵ ŕéǫûéšţ'š þŕöĵéçţ áñð þáţĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When a crewmate's request would wait for your answer, it checks whether the request belongs to a job you already allowed that task, and lets it run once if it plainly does. It reads that job and the new request's project and path.‬`;
+    }
+    return `When a crewmate's request would wait for your answer, it checks whether the request belongs to a job you already allowed that task, and lets it run once if it plainly does. It reads that job and the new request's project and path.`;
+  }
+  function settingsDecisionUseInsideJobShared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب أسطر عمل سمحت به لمهمة وسببه، وطريقة طلب تلك المهمة الجديد ومشروعه ومساره، إلى النموذج الذي يجيب عن القرارات. أما سبب الطلب الجديد نفسه فلا يذهب.`;
+      case "de":
+        return `Die Zeilen und der Grund eines Auftrags, den du einer Aufgabe erlaubt hast, sowie Methode, Projekt und Pfad der neuen Anfrage dieser Aufgabe gehen an das Modell, das Entscheidungen beantwortet. Der eigene Grund der neuen Anfrage nicht.`;
+      case "es":
+        return `Las líneas y el motivo de un trabajo que permitiste a una tarea, y el método, el proyecto y la ruta de la nueva solicitud de esa tarea, van al modelo que responde las decisiones. El motivo propio de la nueva solicitud no.`;
+      case "fr":
+        return `Les lignes et la raison d’un travail que vous avez autorisé pour une tâche, ainsi que la méthode, le projet et le chemin de la nouvelle demande de cette tâche, vont au modèle qui répond aux décisions. La raison propre à la nouvelle demande, non.`;
+      case "ja":
+        return `タスクに許可した作業の各行と理由、そしてそのタスクの新しいリクエストのメソッド、プロジェクト、パスが、判断に答えるモデルに送られます。新しいリクエスト自体の理由は送られません。`;
+      case "ko":
+        return `작업에 허용한 일의 줄과 이유, 그리고 그 작업의 새 요청의 메서드, 프로젝트, 경로가 결정에 답하는 모델로 가요. 새 요청 자체의 이유는 가지 않아요.`;
+      case "pt-BR":
+        return `As linhas e o motivo de um trabalho que você permitiu para uma tarefa, e o método, o projeto e o caminho da nova solicitação dessa tarefa, vão para o modelo que responde às decisões. O motivo da própria nova solicitação, não.`;
+      case "zh-Hans":
+        return `你允许某个任务做的工作的各行和理由，以及该任务新请求的方法、项目和路径，会发送给回答判断的模型。新请求自己的理由不会发送。`;
+      case "zh-Hant":
+        return `你允許某項任務做的工作的各行和理由，以及該任務新請求的方法、專案和路徑，會傳送給回答判斷的模型。新請求本身的理由不會傳送。`;
+      case "en-XA":
+        return `[Ţĥé ļîñéš áñð ŕéášöñ öƒ á ĵöƀ ýöû áļļöŵéð á ţášķ, áñð ţĥé ɱéţĥöð, þŕöĵéçţ áñð þáţĥ öƒ ţĥáţ ţášķ'š ñéŵ ŕéǫûéšţ, ĝö ţö ţĥé ɱöðéļ áñšŵéŕîñĝ ðéçîšîöñš. Ţĥé ñéŵ ŕéǫûéšţ'š öŵñ ŕéášöñ ðöéš ñöţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The lines and reason of a job you allowed a task, and the method, project and path of that task's new request, go to the model answering decisions. The new request's own reason does not.‬`;
+    }
+    return `The lines and reason of a job you allowed a task, and the method, project and path of that task's new request, go to the model answering decisions. The new request's own reason does not.`;
   }
   function settingsDecisionUseKindReads() {
     switch (currentLanguage()) {
@@ -76553,6 +79697,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reconnecting via SSH‬`;
     }
     return `Reconnecting via SSH`;
+  }
+  function settingsDevicesMapRestarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إعادة التشغيل`;
+      case "de":
+        return `Neustart`;
+      case "es":
+        return `Reiniciando`;
+      case "fr":
+        return `Redémarrage`;
+      case "ja":
+        return `再起動中`;
+      case "ko":
+        return `다시 시작 중`;
+      case "pt-BR":
+        return `Reiniciando`;
+      case "zh-Hans":
+        return `正在重启`;
+      case "zh-Hant":
+        return `正在重新啟動`;
+      case "en-XA":
+        return `[Ŕéšţáŕţîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮Restarting‬`;
+    }
+    return `Restarting`;
   }
   function settingsDevicesMapTrying() {
     switch (currentLanguage()) {
@@ -98968,6 +102139,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Storage locked`;
   }
+  function settingsSecretsStorageNoKeyring() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد سلسلة مفاتيح`;
+      case "de":
+        return `Kein Schlüsselbund`;
+      case "es":
+        return `Sin llavero`;
+      case "fr":
+        return `Aucun trousseau`;
+      case "ja":
+        return `キーリングなし`;
+      case "ko":
+        return `키링 없음`;
+      case "pt-BR":
+        return `Sem chaveiro`;
+      case "zh-Hans":
+        return `没有密钥环`;
+      case "zh-Hant":
+        return `沒有金鑰圈`;
+      case "en-XA":
+        return `[Ñö ķéýŕîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮No keyring‬`;
+    }
+    return `No keyring`;
+  }
+  function settingsSecretsStorageNoStore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد مخزن للأسرار`;
+      case "de":
+        return `Kein Geheimnisspeicher`;
+      case "es":
+        return `Sin almacén de secretos`;
+      case "fr":
+        return `Aucun stockage des secrets`;
+      case "ja":
+        return `保管場所なし`;
+      case "ko":
+        return `비밀 저장소 없음`;
+      case "pt-BR":
+        return `Sem armazenamento de segredos`;
+      case "zh-Hans":
+        return `没有机密存储`;
+      case "zh-Hant":
+        return `沒有機密儲存區`;
+      case "en-XA":
+        return `[Ñö šéçŕéţ šţöŕé ~~~~~]`;
+      case "ar-XB":
+        return `‮No secret store‬`;
+    }
+    return `No secret store`;
+  }
   function settingsSecretsStorageUnavailable() {
     switch (currentLanguage()) {
       case "ar":
@@ -99619,6 +102844,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No decision records yet.‬`;
     }
     return `No decision records yet.`;
+  }
+  function settingsSharingPrivacyPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياسة الخصوصية`;
+      case "de":
+        return `Datenschutzerklärung`;
+      case "es":
+        return `Política de privacidad`;
+      case "fr":
+        return `Politique de confidentialité`;
+      case "ja":
+        return `プライバシーポリシー`;
+      case "ko":
+        return `개인정보 처리방침`;
+      case "pt-BR":
+        return `Política de privacidade`;
+      case "zh-Hans":
+        return `隐私政策`;
+      case "zh-Hant":
+        return `隱私權政策`;
+      case "en-XA":
+        return `[Þŕîṽáçý þöļîçý ~~~~~]`;
+      case "ar-XB":
+        return `‮Privacy policy‬`;
+    }
+    return `Privacy policy`;
   }
   function settingsSharingReading() {
     switch (currentLanguage()) {
@@ -116535,6 +119787,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${who}`;
   }
+  function taskQueueWaitEvent(input2) {
+    const event = input2.event;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار ${event}`;
+      case "de":
+        return `Wartet auf ${event}`;
+      case "es":
+        return `Esperando ${event}`;
+      case "fr":
+        return `Attend ${event}`;
+      case "ja":
+        return `${event} を待っています`;
+      case "ko":
+        return `${event} 대기 중`;
+      case "pt-BR":
+        return `Aguardando ${event}`;
+      case "zh-Hans":
+        return `正在等待 ${event}`;
+      case "zh-Hant":
+        return `正在等待 ${event}`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${event} ~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${event}`;
+    }
+    return `Waiting for ${event}`;
+  }
   function taskQueueWaitPlanParts() {
     switch (currentLanguage()) {
       case "ar":
@@ -116589,6 +119869,91 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting for ‬${tasks}‮ to ship in a release‬`;
     }
     return `Waiting for ${tasks} to ship in a release`;
+  }
+  function taskQueueWaitSince(input2) {
+    const since = input2.since;
+    const wait = input2.wait;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${wait} · منذ ${since}`;
+      case "de":
+        return `${wait} · seit ${since}`;
+      case "es":
+        return `${wait} · desde ${since}`;
+      case "fr":
+        return `${wait} · depuis ${since}`;
+      case "ja":
+        return `${wait} · ${since} から`;
+      case "ko":
+        return `${wait} · ${since}부터`;
+      case "pt-BR":
+        return `${wait} · desde ${since}`;
+      case "zh-Hans":
+        return `${wait} · 自 ${since} 起`;
+      case "zh-Hant":
+        return `${wait} · 自 ${since} 起`;
+      case "en-XA":
+        return `[${wait} · šîñçé ${since} ~~~]`;
+      case "ar-XB":
+        return `${wait}‮ · since ‬${since}`;
+    }
+    return `${wait} · since ${since}`;
+  }
+  function taskQueueWaitSinceUnrecorded(input2) {
+    const wait = input2.wait;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${wait} · لم يُسجَّل بدء الانتظار`;
+      case "de":
+        return `${wait} · Beginn der Wartezeit nicht erfasst`;
+      case "es":
+        return `${wait} · inicio de la espera no registrado`;
+      case "fr":
+        return `${wait} · début de l’attente non enregistré`;
+      case "ja":
+        return `${wait} · 待機開始時刻は記録されていません`;
+      case "ko":
+        return `${wait} · 대기 시작 시각이 기록되지 않음`;
+      case "pt-BR":
+        return `${wait} · início da espera não registrado`;
+      case "zh-Hans":
+        return `${wait} · 未记录等待开始时间`;
+      case "zh-Hant":
+        return `${wait} · 未記錄等待開始時間`;
+      case "en-XA":
+        return `[${wait} · šţáŕţ öƒ ŵáîţ ñöţ ŕéçöŕðéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${wait}‮ · start of wait not recorded‬`;
+    }
+    return `${wait} · start of wait not recorded`;
+  }
+  function taskQueueWaitTag(input2) {
+    const tasks = input2.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار وسم يتضمن ${tasks}`;
+      case "de":
+        return `Wartet auf ein Tag, das ${tasks} enthält`;
+      case "es":
+        return `Esperando un tag que contenga ${tasks}`;
+      case "fr":
+        return `Attend un tag qui contienne ${tasks}`;
+      case "ja":
+        return `${tasks} を含むタグ待ち`;
+      case "ko":
+        return `${tasks}을(를) 포함한 태그 대기 중`;
+      case "pt-BR":
+        return `Aguardando uma tag que contenha ${tasks}`;
+      case "zh-Hans":
+        return `正在等待包含 ${tasks} 的标签`;
+      case "zh-Hant":
+        return `正在等待包含 ${tasks} 的標籤`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ţáĝ ĥöļðîñĝ ${tasks} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a tag holding ‬${tasks}`;
+    }
+    return `Waiting for a tag holding ${tasks}`;
   }
   function taskReleaseCheckClosed() {
     switch (currentLanguage()) {
@@ -116670,6 +120035,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Find the first release of merged work‬`;
     }
     return `Find the first release of merged work`;
+  }
+  function taskStartWaitsTag(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن بدء ${task} بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.`;
+      case "de":
+        return `${task} kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.`;
+      case "es":
+        return `Todavía no se puede iniciar ${task}: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.`;
+      case "fr":
+        return `Impossible de démarrer ${task} pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.`;
+      case "ja":
+        return `${task} はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。`;
+      case "ko":
+        return `${task}은(는) 아직 시작할 수 없어요. 기다리는 병합된 일을 프로젝트의 태그 하나가 모두 담게 되면 시작해요.`;
+      case "pt-BR":
+        return `Ainda não é possível iniciar ${task}: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.`;
+      case "zh-Hans":
+        return `暂时无法开始 ${task}：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。`;
+      case "zh-Hant":
+        return `暫時無法開始 ${task}：當其專案的某個標籤包含它所等待的全部已合併工作時，它才會開始。`;
+      case "en-XA":
+        return `[Çáññöţ šţáŕţ ${task} ýéţ: îţ šţáŕţš öñçé öñé öƒ îţš þŕöĵéçţ'š ţáĝš ĥöļðš áļļ ţĥé ɱéŕĝéð ŵöŕķ îţ ŵáîţš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot start ‬${task}‮ yet: it starts once one of its project's tags holds all the merged work it waits on.‬`;
+    }
+    return `Cannot start ${task} yet: it starts once one of its project's tags holds all the merged work it waits on.`;
+  }
+  function taskStatusComputerRestarting(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} قيد إعادة التشغيل`;
+      case "de":
+        return `${computer} wird neu gestartet`;
+      case "es":
+        return `${computer} se está reiniciando`;
+      case "fr":
+        return `${computer} redémarre`;
+      case "ja":
+        return `${computer} は再起動中`;
+      case "ko":
+        return `${computer} 다시 시작하는 중`;
+      case "pt-BR":
+        return `${computer} está reiniciando`;
+      case "zh-Hans":
+        return `${computer} 正在重启`;
+      case "zh-Hant":
+        return `${computer} 正在重新啟動`;
+      case "en-XA":
+        return `[${computer} îš ŕéšţáŕţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ is restarting‬`;
+    }
+    return `${computer} is restarting`;
   }
   function taskStatusComputerUpdating(input2) {
     const computer = input2.computer;
@@ -123501,6 +126922,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiReasoning,
     accountsCustomApiReasoningFor,
     accountsCustomApiReasoningOff,
+    accountsCustomApiReasonsOnItsOwn,
     accountsCustomApiRedirect,
     accountsCustomApiRefreshAfter,
     accountsCustomApiRefused,
@@ -123628,6 +127050,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAskNoticeNothingSeen,
     cardAskNoticeQuoteLabel,
     cardAskNoticeTitle,
+    cardAskWaitsForBuild,
     cardAskedAutomation,
     cardAskedChoseOn,
     cardAskedFrom,
@@ -123638,6 +127061,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAskedYouAsked,
     cardAskedYouChose,
     cardAskedYouSaid,
+    cardAsksMoreHow,
+    cardAsksMoreHowHeld,
+    cardAsksMoreWaiting,
     cardBodyDrawingsOff,
     cardBodyFailed,
     cardBodyFrameTitle,
@@ -123675,6 +127101,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserWord,
     cardBuildRowChoice,
     cardBuildRowGoal,
+    cardBuildRowHoldsLater,
     cardBuildRowIssue,
     cardBuildRowLater,
     cardBuildRowPlan,
@@ -123725,8 +127152,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCrewmateSendFailed,
     cardCrewmateSurface,
     cardDecline,
+    cardFileInChange,
     cardFileInFolder,
     cardFileLabel,
+    cardFileMadeEarlier,
+    cardFileMadeHere,
     cardFileMissing,
     cardFileNotSaved,
     cardFileOpen,
@@ -123873,6 +127303,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRevisionLinksUnavailable,
     cardRevisionMore,
     cardRevisionShowFewer,
+    cardRunDecline,
+    cardRunDeclineWords,
+    cardRunFinished,
+    cardRunHow,
+    cardRunLead,
+    cardRunMeta,
+    cardRunRowChoice,
+    cardRunRowLeft,
+    cardRunRowUnsafe,
+    cardRunSend,
+    cardRunSendWords,
+    cardRunTitle,
+    cardRunUnnamed,
+    cardRunWaiting,
+    cardRunWaitingHow,
     cardSavedResetCrewWaits,
     cardSavedResetCrewWaitsThere,
     cardSavedResetsNow,
@@ -124236,6 +127681,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesAppWhyOwnWindow,
     devicesAppWhyPackageManager,
     devicesAppWhyUnpublished,
+    devicesAwayRestarting,
     devicesAwayUpdating,
     devicesCarriedOn,
     devicesCarryNotRemoved,
@@ -124333,6 +127779,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesNearbyPortPlaceholder,
     devicesNearbyRemoteLoginOn,
     devicesNearbySshOn,
+    devicesPackageByAddress,
+    devicesPackageMaybeCard,
+    devicesPackageMaybeMatch,
+    devicesPackageOnly,
+    devicesPackageOnlyCard,
+    devicesPackageOnlyMatch,
+    devicesPackageOnlyUpdate,
     devicesReachAskAgain,
     devicesReachCheck,
     devicesReachCheckNoKey,
@@ -124358,6 +127811,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesRemoteLineReadOnly,
     devicesRemoteLineReadingAgain,
     devicesRemoteOutOfReach,
+    devicesRestart,
+    devicesRestartBusy,
+    devicesRestartBusyNext,
+    devicesRestartDone,
+    devicesRestartFailed,
+    devicesRestartFailedNext,
+    devicesRestartLater,
+    devicesRestartLaterNamed,
+    devicesRestartLetGo,
+    devicesRestartNamed,
+    devicesRestartNotBack,
+    devicesRestartNotBackNext,
+    devicesRestartNotLoggedIn,
+    devicesRestartNotLoggedInNext,
+    devicesRestartOtherFirstmate,
+    devicesRestartOtherFirstmateNext,
+    devicesRestartOutOfReach,
+    devicesRestartOutOfReachNext,
+    devicesRestartUpdateInstead,
+    devicesRestartUpdateInsteadNext,
+    devicesRestarted,
+    devicesRestarting,
+    devicesRestartingRow,
     devicesSourceBuilding,
     devicesSourceCardAgainTitle,
     devicesSourceCardBody,
@@ -124600,6 +128076,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsAskStillChanges,
     integrationsAskStillElse,
     integrationsAskStillRemovals,
+    integrationsAskStillScreened,
     integrationsAskTask,
     integrationsAskTaskChanges,
     integrationsAskTaskExact,
@@ -124618,22 +128095,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
     integrationsConnectOfferTitle,
+    integrationsGoogleAgentOn,
     integrationsGoogleAgentRefused,
     integrationsGoogleAgentRefusedDetail,
+    integrationsGoogleChecking,
     integrationsGoogleClientFileIncomplete,
     integrationsGoogleClientFileNotJson,
     integrationsGoogleClientFileWeb,
     integrationsGoogleExchangeOperation,
     integrationsGoogleExchangeReason,
     integrationsGoogleExchangeResult,
+    integrationsGoogleNotOnYet,
     integrationsGoogleOpenCloud,
     integrationsGoogleServiceCalendar,
     integrationsGoogleServiceDocs,
     integrationsGoogleServiceDrive,
     integrationsGoogleServiceGmail,
-    integrationsGoogleServiceOff,
     integrationsGoogleServiceOffDetail,
     integrationsGoogleServiceSheets,
+    integrationsGoogleServiceWorks,
+    integrationsGoogleServicesOn,
     integrationsGoogleSetUp,
     integrationsGoogleSetUpAgain,
     integrationsGoogleSetUpFirst,
@@ -124646,14 +128127,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleSetupLead,
     integrationsGoogleSetupOpenPage,
     integrationsGoogleSetupStays,
+    integrationsGoogleSetupStepContinue,
     integrationsGoogleSetupStepFile,
+    integrationsGoogleSetupStepLeave,
+    integrationsGoogleSetupStepName,
     integrationsGoogleSetupStepPage,
+    integrationsGoogleSetupStepPolicy,
     integrationsGoogleSetupTitle,
     integrationsGoogleSignInHint,
     integrationsGoogleStopped,
     integrationsGoogleStoppedDetail,
     integrationsGoogleStops,
     integrationsGoogleStopsDetail,
+    integrationsGoogleTurnOn,
+    integrationsGoogleTurnOnAll,
+    integrationsGoogleTurnOnCloud,
+    integrationsGoogleTurnOnSteps,
     integrationsGoogleWithoutDrive,
     integrationsGoogleWithoutDriveDetail,
     integrationsMcpAdd,
@@ -124885,8 +128374,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeOn,
     placeOnOther,
     placeOther,
+    placePremiumModelWait,
     placeRunningAs,
+    placeTaskWait,
     placeThisComputer,
+    planNeedEvent,
     planNeedPartApproved,
     planNeedPartDone,
     planNeedPartMerged,
@@ -125126,6 +128618,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     resetRunEnded,
     resetScreenKeeps,
     resetScreenKept,
+    restartNotCarriedOn,
     riskBehavior,
     riskBehaviorHigh,
     riskBehaviorLow,
@@ -125212,6 +128705,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskAskedTask,
     secretsAskByCrewmate,
     secretsAskByFirstMate,
+    secretsAskCheckAgain,
     secretsAskClosed,
     secretsAskDontSave,
     secretsAskElsewhere,
@@ -125224,6 +128718,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskLockedHow,
     secretsAskLockedHowMac,
     secretsAskLockedTitle,
+    secretsAskNoKeyringHow,
+    secretsAskNoKeyringTitle,
+    secretsAskNoStoreHow,
+    secretsAskNoStoreTitle,
     secretsAskNotSaved,
     secretsAskNoteMany,
     secretsAskNoteOne,
@@ -125236,10 +128734,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskReplaces,
     secretsAskSaveMany,
     secretsAskSaveOne,
+    secretsAskSetUpKeyring,
     secretsAskStale,
     secretsAskStillLocked,
     secretsAskStillLockedMac,
     secretsAskStillLockedTitle,
+    secretsAskStillNoKeyringHow,
+    secretsAskStillNoKeyringTitle,
+    secretsAskStillNoStoreTitle,
     secretsAskTitleMany,
     secretsAskTitleOne,
     secretsAskTitleTwo,
@@ -125339,6 +128841,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceWash,
     settingsAppearanceWashDescription,
     settingsAppearanceWashValue,
+    settingsAutomationAddTime,
     settingsAutomationBack,
     settingsAutomationBroughtNote,
     settingsAutomationCancelCleared,
@@ -125363,10 +128866,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationEnable,
     settingsAutomationEventIn,
     settingsAutomationEventNotConnected,
+    settingsAutomationEventReleasePublished,
     settingsAutomationEventTaskClosed,
     settingsAutomationEventTaskReleased,
+    settingsAutomationEventTaskTagged,
     settingsAutomationEventsPreview,
     settingsAutomationFilterGmailSearch,
+    settingsAutomationFilterReleaseAtLeast,
+    settingsAutomationFilterReleaseRepository,
+    settingsAutomationFilterTaggedTag,
+    settingsAutomationFilterTaggedTasks,
     settingsAutomationFirstMateGets,
     settingsAutomationFri,
     settingsAutomationFriday,
@@ -125448,6 +128957,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationPrompt,
     settingsAutomationPromptAsSent,
     settingsAutomationPromptPlaceholder,
+    settingsAutomationRemoveTime,
     settingsAutomationRemovedProject,
     settingsAutomationRepeatsAtMost,
     settingsAutomationResume,
@@ -125474,13 +128984,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationThu,
     settingsAutomationThursday,
     settingsAutomationTimeOfDay,
+    settingsAutomationTimeTwice,
     settingsAutomationTimeZone,
+    settingsAutomationTimesApart,
     settingsAutomationTitle,
     settingsAutomationTue,
     settingsAutomationTuesday,
     settingsAutomationTurnOn,
     settingsAutomationTurnOnLabel,
     settingsAutomationTurnOnQuestion,
+    settingsAutomationUpdateForTimes,
+    settingsAutomationUpdateHomeForTimes,
     settingsAutomationVersion,
     settingsAutomationWed,
     settingsAutomationWednesday,
@@ -125518,6 +129032,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCostLimitDescriptionUnread,
     settingsCostLimitSwitchLabel,
     settingsCostLimitTitle,
+    settingsDecisionUseInsideJobChoice,
+    settingsDecisionUseInsideJobCost,
+    settingsDecisionUseInsideJobName,
+    settingsDecisionUseInsideJobReads,
+    settingsDecisionUseInsideJobShared,
     settingsDecisionUseKindReads,
     settingsDecisionUseSavedResetName,
     settingsDecisionUseSavedResetReads,
@@ -125656,6 +129175,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMapPage,
     settingsDevicesMapPrevious,
     settingsDevicesMapReconnectingSsh,
+    settingsDevicesMapRestarting,
     settingsDevicesMapTrying,
     settingsDevicesMapUpdating,
     settingsDevicesMapWaitingForWork,
@@ -126419,6 +129939,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsRowOfferTitle,
     settingsSecretsSaving,
     settingsSecretsStorageLocked,
+    settingsSecretsStorageNoKeyring,
+    settingsSecretsStorageNoStore,
     settingsSecretsStorageUnavailable,
     settingsSecretsUnlockAgain,
     settingsSecretsUnlockBeforeRestore,
@@ -126443,6 +129965,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingInstallIdNote,
     settingsSharingNoInstallId,
     settingsSharingNoRecords,
+    settingsSharingPrivacyPolicy,
     settingsSharingReading,
     settingsSharingRecordsWaiting,
     settingsSharingRecordsWaitingNewest,
@@ -127041,11 +130564,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPosturePutOffEvent,
     taskPosturePutOffWord,
     taskPostureWaitingFor,
+    taskQueueWaitEvent,
     taskQueueWaitPlanParts,
     taskQueueWaitRelease,
+    taskQueueWaitSince,
+    taskQueueWaitSinceUnrecorded,
+    taskQueueWaitTag,
     taskReleaseCheckClosed,
     taskReleaseCheckReported,
     taskReleaseCheckTitle,
+    taskStartWaitsTag,
+    taskStatusComputerRestarting,
     taskStatusComputerUpdating,
     taskTabActivity,
     taskTabCards,
@@ -127475,6 +131004,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiReasoning": [],
     "accountsCustomApiReasoningFor": ["name"],
     "accountsCustomApiReasoningOff": [],
+    "accountsCustomApiReasonsOnItsOwn": [],
     "accountsCustomApiRedirect": [],
     "accountsCustomApiRefreshAfter": [],
     "accountsCustomApiRefused": [],
@@ -127602,6 +131132,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAskNoticeNothingSeen": [],
     "cardAskNoticeQuoteLabel": ["time"],
     "cardAskNoticeTitle": [],
+    "cardAskWaitsForBuild": ["number"],
     "cardAskedAutomation": [],
     "cardAskedChoseOn": ["card"],
     "cardAskedFrom": ["key"],
@@ -127612,6 +131143,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAskedYouAsked": [],
     "cardAskedYouChose": [],
     "cardAskedYouSaid": [],
+    "cardAsksMoreHow": [],
+    "cardAsksMoreHowHeld": [],
+    "cardAsksMoreWaiting": ["count"],
     "cardBodyDrawingsOff": [],
     "cardBodyFailed": [],
     "cardBodyFrameTitle": ["title"],
@@ -127649,6 +131183,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserWord": [],
     "cardBuildRowChoice": [],
     "cardBuildRowGoal": [],
+    "cardBuildRowHoldsLater": [],
     "cardBuildRowIssue": ["number"],
     "cardBuildRowLater": [],
     "cardBuildRowPlan": [],
@@ -127699,8 +131234,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCrewmateSendFailed": [],
     "cardCrewmateSurface": [],
     "cardDecline": [],
+    "cardFileInChange": [],
     "cardFileInFolder": ["folder"],
     "cardFileLabel": [],
+    "cardFileMadeEarlier": [],
+    "cardFileMadeHere": [],
     "cardFileMissing": ["name"],
     "cardFileNotSaved": ["name"],
     "cardFileOpen": [],
@@ -127847,6 +131385,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRevisionLinksUnavailable": [],
     "cardRevisionMore": ["count"],
     "cardRevisionShowFewer": [],
+    "cardRunDecline": [],
+    "cardRunDeclineWords": [],
+    "cardRunFinished": ["count"],
+    "cardRunHow": [],
+    "cardRunLead": ["count"],
+    "cardRunMeta": [],
+    "cardRunRowChoice": ["task"],
+    "cardRunRowLeft": [],
+    "cardRunRowUnsafe": [],
+    "cardRunSend": [],
+    "cardRunSendWords": [],
+    "cardRunTitle": ["rule", "time"],
+    "cardRunUnnamed": [],
+    "cardRunWaiting": ["count"],
+    "cardRunWaitingHow": [],
     "cardSavedResetCrewWaits": [],
     "cardSavedResetCrewWaitsThere": ["where"],
     "cardSavedResetsNow": ["account", "count"],
@@ -128210,6 +131763,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesAppWhyOwnWindow": [],
     "devicesAppWhyPackageManager": [],
     "devicesAppWhyUnpublished": ["version"],
+    "devicesAwayRestarting": [],
     "devicesAwayUpdating": [],
     "devicesCarriedOn": ["to"],
     "devicesCarryNotRemoved": ["from", "why"],
@@ -128307,6 +131861,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesNearbyPortPlaceholder": [],
     "devicesNearbyRemoteLoginOn": [],
     "devicesNearbySshOn": [],
+    "devicesPackageByAddress": [],
+    "devicesPackageMaybeCard": [],
+    "devicesPackageMaybeMatch": [],
+    "devicesPackageOnly": ["device"],
+    "devicesPackageOnlyCard": [],
+    "devicesPackageOnlyMatch": [],
+    "devicesPackageOnlyUpdate": [],
     "devicesReachAskAgain": [],
     "devicesReachCheck": [],
     "devicesReachCheckNoKey": ["port"],
@@ -128332,6 +131893,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesRemoteLineReadOnly": [],
     "devicesRemoteLineReadingAgain": [],
     "devicesRemoteOutOfReach": ["name"],
+    "devicesRestart": [],
+    "devicesRestartBusy": ["device"],
+    "devicesRestartBusyNext": [],
+    "devicesRestartDone": ["device"],
+    "devicesRestartFailed": ["device"],
+    "devicesRestartFailedNext": [],
+    "devicesRestartLater": [],
+    "devicesRestartLaterNamed": ["device"],
+    "devicesRestartLetGo": ["device"],
+    "devicesRestartNamed": ["device"],
+    "devicesRestartNotBack": ["device"],
+    "devicesRestartNotBackNext": [],
+    "devicesRestartNotLoggedIn": ["device"],
+    "devicesRestartNotLoggedInNext": [],
+    "devicesRestartOtherFirstmate": ["device"],
+    "devicesRestartOtherFirstmateNext": [],
+    "devicesRestartOutOfReach": ["device"],
+    "devicesRestartOutOfReachNext": [],
+    "devicesRestartUpdateInstead": ["device"],
+    "devicesRestartUpdateInsteadNext": [],
+    "devicesRestarted": ["device"],
+    "devicesRestarting": ["device"],
+    "devicesRestartingRow": ["device"],
     "devicesSourceBuilding": ["device"],
     "devicesSourceCardAgainTitle": ["device"],
     "devicesSourceCardBody": ["commit", "device"],
@@ -128574,6 +132158,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsAskStillChanges": [],
     "integrationsAskStillElse": [],
     "integrationsAskStillRemovals": [],
+    "integrationsAskStillScreened": [],
     "integrationsAskTask": [],
     "integrationsAskTaskChanges": [],
     "integrationsAskTaskExact": [],
@@ -128592,22 +132177,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
     "integrationsConnectOfferTitle": ["name"],
+    "integrationsGoogleAgentOn": [],
     "integrationsGoogleAgentRefused": [],
     "integrationsGoogleAgentRefusedDetail": [],
+    "integrationsGoogleChecking": [],
     "integrationsGoogleClientFileIncomplete": [],
     "integrationsGoogleClientFileNotJson": [],
     "integrationsGoogleClientFileWeb": [],
     "integrationsGoogleExchangeOperation": [],
     "integrationsGoogleExchangeReason": [],
     "integrationsGoogleExchangeResult": [],
+    "integrationsGoogleNotOnYet": ["count"],
     "integrationsGoogleOpenCloud": [],
     "integrationsGoogleServiceCalendar": [],
     "integrationsGoogleServiceDocs": [],
     "integrationsGoogleServiceDrive": [],
     "integrationsGoogleServiceGmail": [],
-    "integrationsGoogleServiceOff": [],
     "integrationsGoogleServiceOffDetail": ["count", "services"],
     "integrationsGoogleServiceSheets": [],
+    "integrationsGoogleServiceWorks": ["count", "services"],
+    "integrationsGoogleServicesOn": ["count", "services"],
     "integrationsGoogleSetUp": [],
     "integrationsGoogleSetUpAgain": [],
     "integrationsGoogleSetUpFirst": [],
@@ -128620,14 +132209,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleSetupLead": [],
     "integrationsGoogleSetupOpenPage": [],
     "integrationsGoogleSetupStays": [],
+    "integrationsGoogleSetupStepContinue": [],
     "integrationsGoogleSetupStepFile": [],
+    "integrationsGoogleSetupStepLeave": [],
+    "integrationsGoogleSetupStepName": [],
     "integrationsGoogleSetupStepPage": [],
+    "integrationsGoogleSetupStepPolicy": [],
     "integrationsGoogleSetupTitle": [],
     "integrationsGoogleSignInHint": [],
     "integrationsGoogleStopped": [],
     "integrationsGoogleStoppedDetail": [],
     "integrationsGoogleStops": ["date"],
     "integrationsGoogleStopsDetail": ["date"],
+    "integrationsGoogleTurnOn": ["services"],
+    "integrationsGoogleTurnOnAll": [],
+    "integrationsGoogleTurnOnCloud": [],
+    "integrationsGoogleTurnOnSteps": [],
     "integrationsGoogleWithoutDrive": [],
     "integrationsGoogleWithoutDriveDetail": [],
     "integrationsMcpAdd": ["name"],
@@ -128859,8 +132456,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeOn": ["computer"],
     "placeOnOther": [],
     "placeOther": [],
+    "placePremiumModelWait": ["model"],
     "placeRunningAs": ["user"],
+    "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],
+    "planNeedEvent": ["event"],
     "planNeedPartApproved": ["part"],
     "planNeedPartDone": ["part"],
     "planNeedPartMerged": ["part"],
@@ -129100,6 +132700,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "resetRunEnded": [],
     "resetScreenKeeps": [],
     "resetScreenKept": [],
+    "restartNotCarriedOn": ["reason"],
     "riskBehavior": [],
     "riskBehaviorHigh": [],
     "riskBehaviorLow": [],
@@ -129186,6 +132787,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskAskedTask": ["task"],
     "secretsAskByCrewmate": [],
     "secretsAskByFirstMate": [],
+    "secretsAskCheckAgain": [],
     "secretsAskClosed": [],
     "secretsAskDontSave": [],
     "secretsAskElsewhere": [],
@@ -129198,6 +132800,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskLockedHow": [],
     "secretsAskLockedHowMac": [],
     "secretsAskLockedTitle": [],
+    "secretsAskNoKeyringHow": [],
+    "secretsAskNoKeyringTitle": [],
+    "secretsAskNoStoreHow": [],
+    "secretsAskNoStoreTitle": [],
     "secretsAskNotSaved": [],
     "secretsAskNoteMany": [],
     "secretsAskNoteOne": [],
@@ -129210,10 +132816,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskReplaces": ["version"],
     "secretsAskSaveMany": [],
     "secretsAskSaveOne": [],
+    "secretsAskSetUpKeyring": [],
     "secretsAskStale": [],
     "secretsAskStillLocked": [],
     "secretsAskStillLockedMac": [],
     "secretsAskStillLockedTitle": [],
+    "secretsAskStillNoKeyringHow": [],
+    "secretsAskStillNoKeyringTitle": [],
+    "secretsAskStillNoStoreTitle": [],
     "secretsAskTitleMany": ["count"],
     "secretsAskTitleOne": ["name"],
     "secretsAskTitleTwo": ["first", "second"],
@@ -129313,6 +132923,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceWash": [],
     "settingsAppearanceWashDescription": [],
     "settingsAppearanceWashValue": ["percent"],
+    "settingsAutomationAddTime": [],
     "settingsAutomationBack": [],
     "settingsAutomationBroughtNote": [],
     "settingsAutomationCancelCleared": [],
@@ -129337,10 +132948,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationEnable": [],
     "settingsAutomationEventIn": ["event", "integration"],
     "settingsAutomationEventNotConnected": [],
+    "settingsAutomationEventReleasePublished": [],
     "settingsAutomationEventTaskClosed": [],
     "settingsAutomationEventTaskReleased": [],
+    "settingsAutomationEventTaskTagged": [],
     "settingsAutomationEventsPreview": [],
     "settingsAutomationFilterGmailSearch": [],
+    "settingsAutomationFilterReleaseAtLeast": [],
+    "settingsAutomationFilterReleaseRepository": [],
+    "settingsAutomationFilterTaggedTag": [],
+    "settingsAutomationFilterTaggedTasks": [],
     "settingsAutomationFirstMateGets": [],
     "settingsAutomationFri": [],
     "settingsAutomationFriday": [],
@@ -129422,6 +133039,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationPrompt": [],
     "settingsAutomationPromptAsSent": [],
     "settingsAutomationPromptPlaceholder": [],
+    "settingsAutomationRemoveTime": ["time"],
     "settingsAutomationRemovedProject": [],
     "settingsAutomationRepeatsAtMost": ["minutes"],
     "settingsAutomationResume": [],
@@ -129448,13 +133066,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationThu": [],
     "settingsAutomationThursday": [],
     "settingsAutomationTimeOfDay": [],
+    "settingsAutomationTimeTwice": [],
     "settingsAutomationTimeZone": [],
+    "settingsAutomationTimesApart": ["minutes"],
     "settingsAutomationTitle": [],
     "settingsAutomationTue": [],
     "settingsAutomationTuesday": [],
     "settingsAutomationTurnOn": [],
     "settingsAutomationTurnOnLabel": [],
     "settingsAutomationTurnOnQuestion": [],
+    "settingsAutomationUpdateForTimes": [],
+    "settingsAutomationUpdateHomeForTimes": [],
     "settingsAutomationVersion": ["version"],
     "settingsAutomationWed": [],
     "settingsAutomationWednesday": [],
@@ -129492,6 +133114,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCostLimitDescriptionUnread": [],
     "settingsCostLimitSwitchLabel": [],
     "settingsCostLimitTitle": [],
+    "settingsDecisionUseInsideJobChoice": [],
+    "settingsDecisionUseInsideJobCost": [],
+    "settingsDecisionUseInsideJobName": [],
+    "settingsDecisionUseInsideJobReads": [],
+    "settingsDecisionUseInsideJobShared": [],
     "settingsDecisionUseKindReads": [],
     "settingsDecisionUseSavedResetName": [],
     "settingsDecisionUseSavedResetReads": [],
@@ -129630,6 +133257,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMapPage": ["page", "total"],
     "settingsDevicesMapPrevious": [],
     "settingsDevicesMapReconnectingSsh": [],
+    "settingsDevicesMapRestarting": [],
     "settingsDevicesMapTrying": [],
     "settingsDevicesMapUpdating": [],
     "settingsDevicesMapWaitingForWork": [],
@@ -130393,6 +134021,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsRowOfferTitle": ["secret"],
     "settingsSecretsSaving": [],
     "settingsSecretsStorageLocked": [],
+    "settingsSecretsStorageNoKeyring": [],
+    "settingsSecretsStorageNoStore": [],
     "settingsSecretsStorageUnavailable": [],
     "settingsSecretsUnlockAgain": [],
     "settingsSecretsUnlockBeforeRestore": [],
@@ -130417,6 +134047,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingInstallIdNote": ["place"],
     "settingsSharingNoInstallId": [],
     "settingsSharingNoRecords": [],
+    "settingsSharingPrivacyPolicy": [],
     "settingsSharingReading": [],
     "settingsSharingRecordsWaiting": [],
     "settingsSharingRecordsWaitingNewest": ["shown", "total"],
@@ -131015,11 +134646,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPosturePutOffEvent": ["source"],
     "taskPosturePutOffWord": [],
     "taskPostureWaitingFor": ["who"],
+    "taskQueueWaitEvent": ["event"],
     "taskQueueWaitPlanParts": [],
     "taskQueueWaitRelease": ["tasks"],
+    "taskQueueWaitSince": ["since", "wait"],
+    "taskQueueWaitSinceUnrecorded": ["wait"],
+    "taskQueueWaitTag": ["tasks"],
     "taskReleaseCheckClosed": [],
     "taskReleaseCheckReported": [],
     "taskReleaseCheckTitle": [],
+    "taskStartWaitsTag": ["task"],
+    "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
     "taskTabActivity": [],
     "taskTabCards": [],
@@ -131404,7 +135041,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secrets-decision",
     "secrets-keep",
     "turn-on-event-screen",
-    "secrets-bring"
+    "secrets-bring",
+    "answer-run-card"
   ];
   const settleEffectSchema = object({
     kind: literal("settle"),
@@ -131516,7 +135154,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     bytes: number().int().positive(),
     sha256: string().regex(/^[0-9a-f]{64}$/),
     path: string().min(1).max(4096),
-    computer: string().min(1).max(128).optional()
+    computer: string().min(1).max(128).optional(),
+    /**
+     * Only on a merge card's file from its saved story (docs/forge.md, "Files
+     * on a merge card"): what the row says the file is beside the version the
+     * card offers. A view whose hello lacks `merge-card-files` gets the file
+     * without it (`legacyCardSnapshot`).
+     */
+    origin: _enum(["change", "made", "earlier"]).optional()
   });
   object({
     name: string(),
@@ -138063,6 +141708,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "copy-stop": true,
     "device-fix-work": true,
     "device-try-again": true,
+    "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
     "kept-job-check": true
   };
   const PANEL_CHANGE_NAMES = Object.keys(PANEL_CHANGES).filter((name) => PANEL_CHANGES[name] === true);
@@ -143510,6 +147156,25 @@ ${startersHtml()}`;
      */
     updating: literal(true).optional(),
     /**
+     * The update the home follows (`updating`) is a restart (docs/devices.md,
+     * "Restarting"): every place that names it says restarting, except the
+     * center crew animation, which says updating. A view that does not list
+     * `computer-restarting` is sent the list without it, and reads this
+     * computer updating.
+     */
+    restarting: literal(true).optional(),
+    /**
+     * The update order over its connection may meet a Linux system package
+     * with no copy of its own to replace (docs/devices.md, "Updating";
+     * `system-package-hello`). `true`: its work said so, so only the package
+     * route over Remote Login updates it, on Ubuntu, with the password of its
+     * account there. `"maybe"`: its Linux work is older than that hello and
+     * could run either, so nothing updates it before a click. Said while its
+     * work is connected over a joined connection. A view that does not list
+     * `system-package-hello` is sent the list without it.
+     */
+    systemPackage: union([literal(true), literal("maybe")]).optional(),
+    /**
      * Out of reach, and this Mac's address changed since it was last in
      * reach: it still looks for this Mac where it found it then, until it
      * hears where this Mac is now (docs/devices.md, "Finding the home again").
@@ -144109,6 +147774,8 @@ ${startersHtml()}`;
       }).optional()
     }),
     strictObject({ firstmate: literal("updated"), background: backgroundStateSchema }),
+    /** Its background's run stopped and started again, with nothing changed (`work restart`). */
+    strictObject({ firstmate: literal("restarted") }),
     strictObject({
       firstmate: literal("removed"),
       kept: array(string().max(4096)).max(64),
@@ -145106,7 +148773,7 @@ ${startersHtml()}`;
     id: string().min(1).max(256),
     context: number().int().nonnegative(),
     output: number().int().nonnegative(),
-    /** Absent on older connections: reasoning off and explicit caching off. */
+    /** Absent on older connections and for Model's own: no reasoning setting is sent. */
     reasoningProfile: string().max(512).optional(),
     cacheRetention: customCacheRetentionSchema.optional(),
     /**
@@ -145232,6 +148899,8 @@ ${startersHtml()}`;
       customModelInputSchema.extend({
         checked: boolean(),
         readsPictures: boolean().optional(),
+        /** Its check saw it reason with no reasoning level sent. */
+        reasonsOnItsOwn: boolean().optional(),
         state: _enum([
           "untested",
           "checking",
@@ -146030,6 +149699,8 @@ ${startersHtml()}`;
     reach: computerReachSchema,
     /** It is being updated (`DeviceView.updating`): its words say updating rather than out of reach. */
     updating: literal(true).optional(),
+    /** That update is a restart (`DeviceView.restarting`): its words say restarting. */
+    restarting: literal(true).optional(),
     /** What it last said, or null before it said anything since this home started. */
     signIns: computerSignInsSchema$1.nullable(),
     /** When it last said it, in ms since the epoch. */
@@ -146205,6 +149876,8 @@ ${startersHtml()}`;
         reach: computerReachSchema.optional(),
         /** It was being updated when it was compared (`DeviceView.updating`); absent otherwise. */
         updating: literal(true).optional(),
+        /** That update was a restart (`DeviceView.restarting`); absent otherwise. */
+        restarting: literal(true).optional(),
         missingTools: array(string().max(80)).max(RESOLVED_TOOL_LIMIT),
         /** What its fresh reading said it runs; absent when unread and on a historical row. */
         system: deviceSystemSchema.optional(),
@@ -146230,6 +149903,11 @@ ${startersHtml()}`;
   const placementWaitSchema = object({
     kind: placementWaitKindSchema,
     words: string(),
+    /**
+     * The words as a fact, worded where they are shown; `words` is its English
+     * (docs/i18n.md, "Saved facts"). Only the premium-model wait carries one yet.
+     */
+    said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
     since: number().optional()
   });
@@ -146541,14 +150219,58 @@ ${startersHtml()}`;
     }).optional(),
     costSource: usageCostSourceSchema.optional()
   });
+  const USAGE_REQUEST_KINDS = ["turn", "summary", "warm"];
+  const USAGE_MEASURED_COUNTS = ["input", "output", "cacheRead", "cacheWrite"];
+  const usageMeasuredSchema = array(_enum(USAGE_MEASURED_COUNTS)).optional();
+  const usageRequestSchema = union([
+    object({
+      kind: literal("turn"),
+      measured: usageMeasuredSchema,
+      /** Milliseconds from the end of the conversation's previous request to this one's start. */
+      pauseMs: number().optional(),
+      /**
+       * A turn that read its conversation again after a pause: the pause was
+       * longer than the cache lifetime and the cache served under half its
+       * prompt. Absent when the counts or the lifetime cannot tell.
+       */
+      reread: boolean().optional(),
+      /**
+       * Neither the model's catalog nor the app's own measurement gives a cache
+       * lifetime, so the re-read was judged against
+       * an assumed five minutes (`UNLISTED_CACHE_LIFETIME_MS`): a possible re-read.
+       */
+      assumedLifetime: literal(true).optional(),
+      /** An attempt the provider failed and Pi retried; the wake stays with the retry. */
+      dropped: literal(true).optional()
+    }).refine((turn) => turn.reread === void 0 || turn.pauseMs !== void 0, {
+      message: "a re-read names its pause"
+    }).refine((turn) => turn.assumedLifetime === void 0 || turn.reread !== void 0, {
+      message: "an assumed lifetime judges a re-read"
+    }),
+    object({ kind: _enum(["summary", "warm"]), measured: usageMeasuredSchema })
+  ]);
   const usageSchema = usageCountsSchema.extend({
+    /** Set by the Pi session for each of its requests; Claude's usage leaves it out. */
+    request: usageRequestSchema.optional(),
     /**
      * Each model that served the turn, with its own share, when the session
      * names them (Claude does: a turn can call several). The counts above are
      * their sum.
      */
-    models: array(usageCountsSchema.extend({ model: string().min(1) })).optional()
+    models: array(usageCountsSchema.extend({ model: string().min(1) })).optional(),
+    /**
+     * Each model request's own counts, when one event carries several (a
+     * summary Pi made in two calls). The counts above stay Pi's combined
+     * result, one record as Settings counts it; Observe counts each request.
+     */
+    requests: array(usageCountsSchema.extend({ measured: usageMeasuredSchema })).optional(),
+    /**
+     * The counts the provider measured for a record with no request kind: a
+     * failed request it measured nothing for keeps its record, measuring none.
+     */
+    measured: usageMeasuredSchema
   });
+  const observedSchema = usageSchema.optional();
   const cutOffSchema = object({
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
@@ -146580,9 +150302,15 @@ ${startersHtml()}`;
       toolName: string(),
       isError: boolean(),
       /** Usage reported by model-powered tool work, separate from a conversational turn. */
-      usage: usageSchema.optional()
+      usage: usageSchema.optional(),
+      observed: observedSchema
     }),
-    object({ type: literal("turn_end"), taskId: string(), usage: usageSchema.optional() }),
+    object({
+      type: literal("turn_end"),
+      taskId: string(),
+      usage: usageSchema.optional(),
+      observed: observedSchema
+    }),
     /**
      * A turn that ended in a provider error (Pi resolves these instead of
      * throwing, so without this event the failure would be invisible). The
@@ -146794,6 +150522,8 @@ ${startersHtml()}`;
       stage: _enum(["updating", "done", "refused"]),
       text: string(),
       tone: _enum(["info", "warn"]),
+      /** The line as a saved fact, worded in each reader's language (docs/i18n.md, "Saved facts"); `text` is its English. */
+      said: saidSchema.optional(),
       /**
        * How far Firstmate has gone there (docs/devices.md, "Downloading over
        * the connection"): its download's count, this computer's send's, or
@@ -147212,10 +150942,34 @@ ${startersHtml()}`;
     title: string(),
     messages: array(cardMessageSchema)
   });
+  const observeRequestsSchema = object({
+    kinds: array(
+      observeRecordedUsageSchema.extend({ kind: _enum([...USAGE_REQUEST_KINDS, "unmarked"]) })
+    ),
+    /**
+     * Turns that read the conversation again after a pause, by the kind of
+     * message that woke them (null when the record names none), with possible
+     * re-reads, judged against an assumed cache lifetime, apart.
+     */
+    rereadsBy: array(
+      observeRecordedUsageSchema.extend({ wokenBy: string().nullable(), possible: boolean() })
+    ),
+    /** The newest re-reads, newest first, at most `OBSERVE_REREADS_SHOWN`. */
+    rereads: array(
+      observeRecordedUsageSchema.extend({
+        at: number(),
+        pauseMs: number(),
+        wokenBy: string().nullable(),
+        possible: boolean()
+      })
+    )
+  });
   observeSessionSummarySchema.extend({
     turns: array(observeTurnSchema),
     /** Open cards on this session that have a thread, oldest message first. */
-    threads: array(observeCardThreadSchema).default([])
+    threads: array(observeCardThreadSchema).default([]),
+    /** Absent on a core built before request kinds, and when the session has no records. */
+    requests: observeRequestsSchema.optional()
   });
   const observeLiveToolSchema = object({
     callId: string(),
@@ -148062,10 +151816,17 @@ ${startersHtml()}`;
      * mate from how the project ships (docs/task-graph.md, "A side-effect
      * task"): `release` keeps it unstarted while any merged work it waits
      * on, a merged wait or a finished wait's merged part, has no recorded
-     * first release; `merge`, or none, starts it once every wait closed
-     * done. Only on a task marked `side_effect`.
+     * first release; `tag` keeps it unstarted until one tag, matching
+     * `side_effect_tag` when set, holds all of that merged work; `merge`, or
+     * none, starts it once every wait closed done. Only on a task marked
+     * `side_effect`.
      */
-    side_effect_moment: _enum(["release", "merge"]).optional(),
+    side_effect_moment: _enum(["release", "tag", "merge"]).optional(),
+    /**
+     * The regular expression a tag-moment task's tag name must match, such as
+     * `^v[0-9]`; none means any tag. Refused when it does not compile.
+     */
+    side_effect_tag: string().optional(),
     /**
      * The approved version of an earlier part this task's working copy
      * started on (`start_at_approval`): that task, its pushed branch and the
@@ -148109,7 +151870,9 @@ ${startersHtml()}`;
       hash: string(),
       label: string(),
       /** The script's choice, not a model pin or permission to use premium. */
-      intelligence: intelligenceBucketSchema.optional()
+      intelligence: intelligenceBucketSchema.optional(),
+      /** The model the captain named for the part; the pin itself is `override_model_id`. */
+      model: string().optional()
     }).optional(),
     /** Firstmate's stated reason for skipping a plan; the host does not judge it. */
     skipped_plan_because: string().optional(),
@@ -148244,6 +152007,7 @@ ${startersHtml()}`;
     needs_merge: true,
     side_effect: true,
     side_effect_moment: true,
+    side_effect_tag: true,
     branch: true,
     program: true
   }).extend({
@@ -148584,6 +152348,12 @@ ${startersHtml()}`;
          * sent. Said until the home has heard it.
          */
         failedUpdate: literal(true).optional(),
+        /**
+         * A Linux computer that runs work keeping no copy of its own for the
+         * update order to replace, such as Ubuntu's system package
+         * (`system-package-hello`; docs/devices.md, "Updating"). Absent from any other.
+         */
+        systemPackage: literal(true).optional(),
         /**
          * The build it runs (`source-builds`; docs/devices.md, "Matching the
          * home's build"): a release's commit, or that it runs from source
@@ -149053,7 +152823,7 @@ ${startersHtml()}`;
     const updating = task.place?.reach !== void 0 && task.place.updating === true;
     const catchingUpSince = task.place?.reach === "in-reach" && !updating ? task.place.catchingUpSince : void 0;
     const away = task.place?.reach !== void 0 && (task.place.reach !== "in-reach" || catchingUpSince !== void 0 || updating) ? task.place.name : null;
-    const awayWords = updating ? taskStatusComputerUpdating({ computer: away ?? "" }) : catchingUpSince !== void 0 ? `Catching up with ${away} since ${waitRecordedTime(catchingUpSince, now)}` : connecting ? `${away} is connecting` : task.place?.noNewWork ? `${away} takes no new work` : `${away} is out of reach`;
+    const awayWords = updating ? task.place?.restarting ? taskStatusComputerRestarting({ computer: away ?? "" }) : taskStatusComputerUpdating({ computer: away ?? "" }) : catchingUpSince !== void 0 ? `Catching up with ${away} since ${waitRecordedTime(catchingUpSince, now)}` : connecting ? `${away} is connecting` : task.place?.noNewWork ? `${away} takes no new work` : `${away} is out of reach`;
     const awayReading = (mark, reason2) => ({
       ...reading(mark, reason2 ?? awayWords),
       ...updating || connecting || catchingUpSince !== void 0 ? {} : { outOfReach: true }
@@ -149467,6 +153237,8 @@ ${startersHtml()}`;
      * updating, with its mark as it was, whatever its reach.
      */
     updating: literal(true).optional(),
+    /** That update is a restart (`DeviceView.restarting`): the task reads restarting instead. */
+    restarting: literal(true).optional(),
     /**
      * In reach and still catching up with this task, since this time (epoch
      * ms): its computer came back, or its conversation is opening on this Mac.
@@ -149653,7 +153425,12 @@ ${startersHtml()}`;
     /** Confirmed manual start failure. Absent once cleared. */
     startNotice: startNoticeSchema.optional(),
     /** One dated start wait, shared with the first mate. Absent after starting. */
-    queueWait: object({ line: string(), since: number().optional() }).optional(),
+    queueWait: object({
+      line: string(),
+      since: number().optional(),
+      /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
+      said: saidPartSchema.optional()
+    }).optional(),
     /**
      * Started work that went back to the backlog (INF-2062): when it went.
      * It waits there for Start with its work kept. Absent otherwise, and on an older home.
@@ -150191,8 +153968,9 @@ ${startersHtml()}`;
         );
       case "device_joined":
         return { kind: "info", text: deviceJoinedLine(event) };
-      case "device_setup":
       case "device_update":
+        return { kind: event.tone, text: event.text, ...event.said ? { said: event.said } : {} };
+      case "device_setup":
       case "device_connection":
         return { kind: event.tone, text: event.text };
       case "device_left":
@@ -150664,7 +154442,11 @@ ${startersHtml()}`;
       channel: "inf:observe:detail",
       args: sessionArgs,
       toRequest: (args) => [args.id],
-      invalidate: { events: (event) => OBSERVE_RELOAD_EVENTS.has(event.type) },
+      invalidate: {
+        // A summary's usage arrives on a tool_end, after which no turn_end may follow for a while;
+        // Observe also counts the calls of a summary only it records (`observed`).
+        events: (event, args) => OBSERVE_RELOAD_EVENTS.has(event.type) || event.type === "tool_end" && (event.usage !== void 0 || event.observed !== void 0) && event.taskId === args.id
+      },
       description: "One session's header and transcript, read from its file."
     }),
     "observe.live": entry({

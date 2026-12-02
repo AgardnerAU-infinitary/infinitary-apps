@@ -8,6 +8,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HERE, HOME } from "@shared/deviceNames";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/personalSet";
+import { type PlacementWait, placementPremiumModelWait } from "@shared/placement";
 import type { InterruptEventData, TASK_CARD_VIA } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair, levelDefaultReasoning } from "@shared/routingPolicy";
@@ -15,6 +16,8 @@ import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
 import { sameModel } from "../placed/placedSpecs";
+import { namedPremiumUnasked } from "../program/programScript";
+import type { PiModelRef } from "../routing/routingEngine";
 import { crewRunbookText } from "../runbooks/runbooks";
 import { summaryCompaction } from "../session/compaction";
 import { OpenReads } from "../session/openReads";
@@ -62,6 +65,14 @@ function distinctFrom(token: string | undefined, from: string): boolean {
   return token !== undefined && token !== from && basename(token) !== basename(from);
 }
 
+/**
+ * How long a Claude crewmate waits with nothing running before its client
+ * process lets go (`letGoIdleClients`). Over 14 days of crewmate waits
+ * between turns (median 5.3 minutes), 5 minutes let go of 84% of the
+ * waiting time, and the provider's cache outlasts it.
+ */
+export const IDLE_CLIENT_MS = 5 * 60 * 1000;
+
 export class CrewSessions {
   /** Each task's conversation opening here now (`resumeTask`), which a plain resume joins. */
   private readonly resuming = new Map<string, Promise<TaskRuntime>>();
@@ -87,6 +98,42 @@ export class CrewSessions {
     return this.releasing.values();
   }
 
+  /** The model a part's script named that now sits at premium without its program's ask (`namedPremiumUnasked`). */
+  premiumUnasked(taskId: string): string | undefined {
+    const record = this.core.options.tasks.get(taskId);
+    const shape = record?.shape;
+    return namedPremiumUnasked(
+      this.core.options.router,
+      { model: shape?.program_part?.model, override_model_id: shape?.override_model_id?.trim() },
+      record?.parentId ? this.core.options.tasks.get(record.parentId) : undefined,
+    );
+  }
+
+  /**
+   * The wait a new conversation on `model` takes instead of opening, when
+   * it is a part's named model now at premium without its program's ask
+   * (INF-7694). Read at the factory's open, by a start and a fresh reopen.
+   */
+  premiumWaitAt(taskId: string, model: PiModelRef | undefined): PlacementWait | undefined {
+    const premium = this.premiumUnasked(taskId);
+    if (!premium) return undefined;
+    // Without a model in the spec its backend picks one, so the name decides.
+    const at = model
+      ? this.core.options.router?.namedSlots(`${model.provider}/${model.id}`)
+      : ["premium"];
+    return at?.includes("premium") ? placementPremiumModelWait(premium) : undefined;
+  }
+
+  /**
+   * `premiumWaitAt` for the model routing serves the task now, read by a
+   * reopen on another computer before routing again: a reattach-only
+   * computer is asked to keep what it holds before this, and the ordinary
+   * resume holds the rest.
+   */
+  premiumWaitServed(taskId: string): PlacementWait | undefined {
+    return this.premiumWaitAt(taskId, this.core.options.router?.servedChoice(taskId)?.model);
+  }
+
   /**
    * Open a crewmate's session: its account's binding, the crewmate preset on
    * it, and the factory of that binding's backend. A recorded conversation
@@ -103,6 +150,8 @@ export class CrewSessions {
     accountId: string | undefined,
     servedModel?: string,
     movedTo?: string,
+    /** The start's last say, with the model the factory is about to receive; it throws to open nothing. */
+    beforeOpen?: (model: SessionSpec["model"]) => void,
   ): Promise<ModelSession> {
     const binding =
       crewmate.machineId === LOCAL_MACHINE_ID
@@ -186,6 +235,7 @@ export class CrewSessions {
     if (commitName && crewmate.machineId === LOCAL_MACHINE_ID && !spec.fenced)
       spec.shell = withCommitName(spec.shell, await commitName(spec.cwd));
     if (this.core.disposed()) throw new Error("This computer is stopping.");
+    beforeOpen?.(spec.model);
     const session = await factory.open(spec);
     if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId);
     // Unopenable: the backend could not take the recorded conversation, or
@@ -850,9 +900,20 @@ export class CrewSessions {
         rerouted?.binding ?? attachment.accountId,
         record.model ?? undefined,
         target?.providerName,
+        // An open that may make a new conversation - a restart, or a resume
+        // whose transcript its backend cannot reopen - is a start of its own:
+        // one on a part's named model now at premium without the ask waits
+        // on its lane instead. Only a reattach to what is held there opens.
+        creation
+          ? (model) => {
+              const wait = this.premiumWaitAt(record.id, model);
+              if (wait) throw new ModelWaitError(wait.words, wait.said);
+            }
+          : undefined,
       );
     } catch (caught) {
       if (this.core.tasks.get(record.id) === task) this.core.tasks.delete(record.id);
+      if (caught instanceof ModelWaitError) throw caught;
       // Nothing is held there: a new conversation opens, routed first.
       if (reattaching && caught instanceof NeedsNewConversation)
         return this.openResumed(taskId, move, restart, true);
@@ -1351,8 +1412,9 @@ export class CrewSessions {
     // each conversation is written down before the new copy reads it.
     if (session?.isStreaming() || (session && this.core.updates.savedHere())) {
       const unsubscribe = session.subscribe((event) => {
-        if ((event.type === "turn_end" || event.type === "tool_end") && event.usage) {
-          this.core.turns.recordUsage(runtime, event.usage);
+        if (event.type === "turn_end" || event.type === "tool_end") {
+          if (event.usage) this.core.turns.recordUsage(runtime, event.usage);
+          if (event.observed) this.core.turns.recordUsage(runtime, event.observed, true);
         }
       });
       const released: Promise<void> = session
@@ -1388,6 +1450,50 @@ export class CrewSessions {
       runtime.session.isStreaming() ||
       runtime.clientTasks.size > 0
     );
+  }
+
+  /**
+   * The idle tick (docs/claude-client.md, "A waiting client lets go"): a
+   * Claude crewmate that has waited `IDLE_CLIENT_MS` with nothing of its
+   * task running lets its client process go, and the crewmate stays - its
+   * runtime, its conversation and what it was told - so its next message
+   * reattaches the same conversation. Kept while a turn, an opening, a
+   * move or a settle runs, while its client runs background work, while a
+   * job of the task's runs in the app's runner and while a message waits
+   * on its lane (a steer queued for the next turn is one of its rows). It
+   * counts from the later of the turn's end and its last event: a turn can
+   * settle well after its last event. Where the client runs on a computer
+   * that runs work, that computer decides again from its live session
+   * (`letGoIdle`).
+   */
+  letGoIdleClients(now: number): void {
+    for (const runtime of this.core.tasks.values()) {
+      if (!this.idleClient(runtime, now)) continue;
+      const session = runtime.session as ModelSession;
+      runtime.clientLetGo = true;
+      const letGo = session.letGoIdle ? session.letGoIdle() : session.detach().then(() => true);
+      void letGo
+        .then((done) => {
+          if (done) console.info(`[crew] let ${runtime.id}'s waiting client go`);
+          // Kept there: the tick asks again once the computer's work is over.
+          else if (this.core.tasks.get(runtime.id) === runtime) runtime.clientLetGo = undefined;
+        })
+        .catch((caught: unknown) => {
+          runtime.clientLetGo = undefined;
+          console.warn(`[crew] could not let ${runtime.id}'s waiting client go:`, caught);
+        });
+    }
+  }
+
+  private idleClient(runtime: TaskRuntime, now: number): boolean {
+    const session = runtime.session;
+    if (!session || runtime.clientLetGo || runtime.backend !== "claude") return false;
+    if (now - Math.max(runtime.lastEventAt, runtime.turnEndedAt ?? 0) < IDLE_CLIENT_MS)
+      return false;
+    if (this.conversationBusy(runtime.id) || (runtime.clientJobs ?? 0) > 0) return false;
+    const options = this.core.options;
+    if (options.hasRunningJobs?.(runtime.id) === true) return false;
+    return options.inbox.deliverable(runtime.id, INBOX_ATTEMPT_MAX).length === 0;
   }
 
   /** A live crewmate holds its conversation's files. */

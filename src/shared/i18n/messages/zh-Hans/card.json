@@ -30,6 +30,7 @@
   "cardAskNoticeNothingSeen": "应用没有看到你的大副为它发出的卡片或回复。",
   "cardAskNoticeQuoteLabel": "你的消息，{time}",
   "cardAskNoticeTitle": "你的大副可能漏看了你的消息",
+  "cardAskWaitsForBuild": "只有在你为议题 #{number} 的 Build 行做出选择后才会发出，该行在另一张卡片上。",
   "cardAskedAutomation": "由自动化运行",
   "cardAskedChoseOn": "你在“{card}”上选择了",
   "cardAskedFrom": "来自 {key}",
@@ -43,6 +44,12 @@
   "cardAskedYouAsked": "你问了",
   "cardAskedYouChose": "你选择了",
   "cardAskedYouSaid": "你说了",
+  "cardAsksMoreHow": "你回答这张卡片后，它们会出现在一张单独的卡片上。在你看到之前，不会丢弃任何一个。",
+  "cardAsksMoreHowHeld": "你回答这张卡片后，它们会出现在一张单独的卡片上；写给你在这里标记为不放入的议题的写入除外，你按暂不时，写给这张卡片上有 Build 行的议题的写入也除外，它们永远不会发出。",
+  "cardAsksMoreWaiting": {
+    "plural": "count",
+    "other": "还有 {count} 个调用在等待"
+  },
   "cardBodyDrawingsOff": "这张卡片太大，无法运行其中的绘图，所以绘图已关闭。它的文字和图片在下方。",
   "cardBodyFailed": "打开的带绘图卡片太多，无法绘制这张卡片。",
   "cardBodyFrameTitle": "{title} 正文",
@@ -80,6 +87,7 @@
   "cardBrowserWord": "浏览器",
   "cardBuildRowChoice": "何时开始",
   "cardBuildRowGoal": "目标",
+  "cardBuildRowHoldsLater": "不放入或暂不也会扣下这个议题在其他卡片上等待的写入。",
   "cardBuildRowIssue": "议题 #{number}",
   "cardBuildRowLater": "留待以后",
   "cardBuildRowPlan": "先规划",
@@ -154,8 +162,11 @@
   "cardCrewmateSendFailed": "这条消息暂时无法发送。",
   "cardCrewmateSurface": "船员",
   "cardDecline": "拒绝",
+  "cardFileInChange": "在这次更改中",
   "cardFileInFolder": "已保存到文件夹 {folder}",
   "cardFileLabel": "文件",
+  "cardFileMadeEarlier": "由较早的版本生成",
+  "cardFileMadeHere": "由此版本生成",
   "cardFileMissing": "“下载”中已没有 {name}。请重新保存。",
   "cardFileNotSaved": "{name} 未保存。请再次保存。",
   "cardFileOpen": "打开",
@@ -332,6 +343,30 @@
   "cardRevisionLinksUnavailable": "改动链接不可用",
   "cardRevisionMore": "还有 {count} 个",
   "cardRevisionShowFewer": "收起",
+  "cardRunDecline": "暂不",
+  "cardRunDeclineWords": "对上面每一行都回答不，各按其方式。",
+  "cardRunFinished": {
+    "plural": "count",
+    "other": "已完成 {count} 个"
+  },
+  "cardRunHow": "每一行都已选好船员的选择。按需修改后一次全部发送。",
+  "cardRunLead": {
+    "plural": "count",
+    "other": "这项自动化的运行带来的 {count} 个任务需要你回答。"
+  },
+  "cardRunMeta": "自动化",
+  "cardRunRowChoice": "你对 {task} 的回答",
+  "cardRunRowLeft": "已在别处回答或关闭",
+  "cardRunRowUnsafe": "这个任务会读取不可信的外部数据，请谨慎对待它的话。",
+  "cardRunSend": "发送我的选择",
+  "cardRunSendWords": "把每一行的选择发送给提问的任务。",
+  "cardRunTitle": "{rule} · {time}",
+  "cardRunUnnamed": "一项自动化",
+  "cardRunWaiting": {
+    "plural": "count",
+    "other": "还有 {count} 个等待下一轮"
+  },
+  "cardRunWaitingHow": "你发送这些回答后，接下来的行会出现在这张卡片上。",
   "cardSavedResetCrewWaits": "除非你使用一次已保存的重置，否则船员的工作会改用较弱的模型，或等到额度重置。",
   "cardSavedResetCrewWaitsThere": "除非你使用一次已保存的重置，否则船员{where}进行的工作会改用较弱的模型，或等到额度重置。",
   "cardSavedResetsNow": {

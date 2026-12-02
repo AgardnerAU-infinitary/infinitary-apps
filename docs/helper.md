@@ -394,6 +394,7 @@ On the same major, a home and a computer may still be built from different contr
 ## Updated by its home
 
 A separate Linux worker with no kept copy answers `needsPackage` without stopping when its home advertises `joined-ubuntu-update`.
+Its hello says the same fact as `systemPackage` (`system-package-hello`), read from the work folder at each hello, so its home knows before it saves any work that the update order cannot replace Infinitary there.
 A home that reads that answer can try a package update over verified Remote Login.
 
 On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update order, `fm:firstmate:update`, whether or not it takes work (`updateHere`, `src/core/helper/update.ts`; `docs/devices.md`, "Updating over the connection"):
@@ -430,6 +431,17 @@ From `WORK_DOWNLOAD_SINCE` on, on any major, a Mac's run also answers the downlo
 
 One update runs at a time: the download order asked while either runs answers `{ updating }` and changes nothing, and the update order asked while a download runs waits for it, as a home that could not look its version up asks it: a download that kept its copy answers that update's `{ restarts }`, and one that ended with nothing changed lets the update go on.
 A development run may stand in the publisher check with `INFINITARY_CODESIGN`; an installed app never reads it.
+
+### Restarted by its home
+
+From `work-restart` on, the run answers its home's restart order, `fm:firstmate:restart` (`docs/devices.md`, "Restarting"): it answers `{ restarts }`, whether a background is set up here, then ends as `restarted`, as an update ends it, with nothing copied or changed here, and the work mode exits 75 ("try again") so its service manager starts it again.
+With no background here it answers `{ restarts: false }` and goes on, since nothing would start it again, and the home reads that as a restart that failed.
+Asked while an update, a download or a source build runs here, it answers `{ busy }` and nothing ends.
+
+A home that reaches this computer over its own SSH starts the copy kept here as `work restart --from-home --home <pin> --device <id>` instead, which needs nothing of the run, so it works when the run is stuck (`restartFromHome`, `src/core/helper/fromHome.ts`).
+It checks the folder runs work for that home as that computer (`not-joined`, `other-home`), then has the background restart the run (`restartInBackground`, `src/core/helper/background.ts`): launchd boots the agent out, which stops the run and forces a stop that hangs, and bootstraps it again once it let the label go; systemd restarts the unit, whose `TimeoutStopSec` forces a stop that hangs; on Windows the run is asked to stop and the task's repeat starts it again.
+It answers `restarted`, or refuses `not-set-up` with no background here, `not-logged-in` when nobody is logged in as this user, or `failed` when the service manager refused.
+A copy from before the restart prints its usage and exits 2, which the home reads as one to update instead.
 
 ### Saving its work before an update
 
@@ -497,16 +509,22 @@ A Windows PC keeps no trial, since a newer Infinitary reaches it only by an inst
 
 ### Building the home's source
 
-A home run from source at a commit asks a Mac that runs work for it to run the same commit with the source order, `inf:source:build` (`sourceOrders`, `src/shared/workUpdate.ts`; `buildSourceHere`, `src/core/helper/sourceBuild.ts`; `docs/devices.md`, "Matching the home's build").
-A run whose hello lists the `source-builds` change answers it:
+A home run from source at a commit asks a Mac or a bootstrapped Linux amd64 worker to run the same commit with the source order, `inf:source:build` (`sourceOrders`, `src/shared/workUpdate.ts`; `buildSourceHere`, `src/core/helper/sourceBuild.ts`; `docs/devices.md`, "Matching the home's build").
+A Mac whose hello lists `source-builds`, or a Linux worker whose hello lists both `linux-source-builds` and `linux-source-bootstrap-ready`, answers it:
 
-1. It refuses at once, changing nothing, on a computer that is not a Mac (`system`), with no background whose agent launchd can start (`keep`), or without this user's own Node and pnpm on the search path the app reads for its children (`tools`).
-2. It gets the home's committed tree at that commit from `/infinitary-source` with its own key (`fetchFromHome`, `src/core/devices/dial.ts`) and unpacks it with the Mac's own tar into `source/.<commit>.partial` in its work folder (`fetching`).
-3. It runs `pnpm install --frozen-lockfile` there (`installing`), then `node scripts/prepare-local-codesign.mjs` and electron-vite's build (`building`), each through `hostEnv()` with a thirty-minute limit.
+1. It refuses at once, changing nothing, on an unsupported system (`system`), without a usable background and rollback watcher (`keep`), or without the build tools (`tools`).
+   A Linux worker also checks its bootstrap, user-systemd manager and sandbox before it advertises support and again before building.
+2. It gets the home's committed tree at that commit from `/infinitary-source` with its own key (`fetchFromHome`, `src/core/devices/dial.ts`) and unpacks it with the system's tar into `source/.<commit>.partial` in its work folder (`fetching`).
+3. It runs `pnpm install --frozen-lockfile` there (`installing`), then electron-vite's build (`building`), each with a thirty-minute limit and the selected Node and pnpm folders first on the host search path.
+   A Mac also prepares its local development signature; Linux does not use a signing identity.
    A step that fails takes the partial folder away, changes nothing else, and answers which step with the last of what it printed (`fetch`, `install`, `build`).
 4. It writes what it built beside it (`infinitary-build.json`: the commit) and renames the folder to `source/<commit>`; a build of that commit kept there already is used again without building.
 5. It rewrites its agent to start that build's own Electron (`node_modules/electron/dist/`, as `path.txt` names it) with the build's folder, and takes away every other build but the one this run started from.
-   That is on trial as an update's copy is (above, "A copy that does not start"): the agent's file and `installed.json` are set aside first, and a build that does not reach the home in the update's wait has them put back, the build taken away and launchd read the agent anew, so the copy before it starts again and its hello says `failedUpdate`.
+   That is on trial as an update's copy is (above, "A copy that does not start"): the service file and `installed.json` are set aside first.
+   A build that does not reach the home in the update's wait has them put back, the build taken away and the service manager read the service anew.
+   The previous copy starts again and its hello says `failedUpdate`.
+   A Linux worker starts its supervised watcher and runs `systemctl --user daemon-reload` before this run exits, so systemd starts the new unit.
+   It restores the previous service if it cannot create the trial, start its watcher or reload the unit.
 6. It answers `{ restarts }`, and its run ends as `updated`, as the update order's does.
 
 The run it starts reads `infinitary-build.json` and says that commit in its hello (`buildIdentityOf`), so the home sees it matched.
@@ -780,6 +798,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 - **Whether a turn works there.**
   The computer answers it from the task's live session, never from notes of its own: its roster row says working while a prompt it took has not ended or its session streams, which covers a turn Claude carries on by itself (INF-2332).
   A conversation is busy while it works or an open is in flight (`SessionHost.busy`); while busy, a home's detach leaves its client running, a move to another computer is refused, and a reopen for moved instructions or another model keeps the conversation as it is and answers that it still streams.
+  The idle form of the detach (`idle: true`, contract change `idle-let-go`), which the home sends a waiting Claude crewmate after 5 minutes (`docs/claude-client.md`, "A waiting client lets go"), also leaves the client running while it is working by `SessionHost.working`, which counts the client's own background tasks, and answers `letGo` with whether no client runs for the conversation once it is done; the home sends it only to a computer that lists the change.
   An idle conversation an open names another model or another account of that computer's for, because the home routed it off a model that left every level, opens again on that model and account (`SessionHost.contractMoved`; `docs/routing.md`, "A model that left every level").
   A reattach-only open keeps a held idle conversation on whatever model it runs and answers it, opening nothing new.
   The home then asks that open again once the turn ends here - its end taken, or an answer of not working with every event in - and never on an event mid-turn (`PlacedSessions.reopenIfOwed`); one that fails stays owed for the next end, so a conversation that starts over for the moved instructions reaches the supervisor as any reopen's does: the record names it, the timeline says why, and the next turn hears the brief and where the earlier transcript is ("That computer restarts", below).

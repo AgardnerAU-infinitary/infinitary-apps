@@ -223,6 +223,13 @@ export type TaskRuntime = {
   /** Watchdog signals (P4): any session event counts as activity. */
   lastEventAt: number;
   /**
+   * The idle tick let this conversation's client go (`letGoIdleClients`):
+   * it is not asked again until a turn begins and reattaches it.
+   */
+  clientLetGo?: true;
+  /** When its last turn ended: a turn can settle well after its last event. */
+  turnEndedAt?: number;
+  /**
    * When its model last answered in this runtime: a word or a tool call it
    * streamed, which only an answering provider sends. The still-down wake
    * reads it against `failedAt`, so a lane that has worked since its last
@@ -232,6 +239,11 @@ export type TaskRuntime = {
   /** When a turn of its last failed in this runtime (`turn_failed`). */
   failedAt?: number;
   turnStartedAt: number;
+  /**
+   * The kind of lane message that started the running turn (`wakeKindOf`),
+   * until the turn's first model request records it on the usage ledger.
+   */
+  wokenBy?: string;
   /** 0 = active, 1 = quiet feed line sent, 2 = quiet card raised. */
   quietLevel: 0 | 1 | 2;
   /** When the watchdog last asked the live session whether this quiet turn still works (INF-2332). */

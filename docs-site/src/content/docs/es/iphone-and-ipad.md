@@ -1,5 +1,5 @@
 ---
-source: da19b10c457c3ff5
+source: 4912d179a1caf0db
 title: iPhone y iPad
 description: Pide una invitación privada de TestFlight para Infinitary en iPhone y iPad, y luego únete a tu computadora para leer tarjetas y enviar mensajes.
 ---
@@ -24,12 +24,24 @@ Infinitary para iPhone y iPad está en TestFlight privado.
 3. Elige **Escanea el código** y apunta la cámara al código de tu computadora.
 4. Comprueba el nombre de la computadora y luego presiona **Unirse a** y ese nombre.
 
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Una demo: la computadora muestra un código en Configuración, Dispositivos; el teléfono pega su enlace y se une; una tarjeta respondida en el teléfono luego sale también de la computadora."></video>
+
+La demo muestra un teléfono que se une con **Pega su enlace** y luego responde una tarjeta de la computadora.
+
 El código funciona una vez, durante diez minutos.
 Si la cámara no está permitida, pega el enlace.
 **Unirse por su dirección** recibe la dirección que usas con SSH para tu computadora, como `you@studio.local`, cuando Sesión remota está activada ahí.
 
 Tu teléfono y tu computadora necesitan compartir una red: la misma Wi-Fi, o la misma red privada cuando estás fuera.
 Únete solo a tu propia computadora.
+
+## Ver un ejemplo {#look-around-a-sample}
+
+Si aún no tienes una computadora a la que unirte, toca **Ver un ejemplo** debajo de las tres formas de entrar.
+Abre una computadora inventada con algunas tarjetas, tareas y Actividad, para que respondas una tarjeta y envíes un mensaje.
+Todo se queda en tu teléfono, y un mensaje recibe una respuesta que lo dice.
+Para volver, toca **Salir del ejemplo** debajo de la barra superior, o en Configuración → **Tu computadora**.
+La primera pantalla también enlaza **Consigue Infinitary para tu computadora**, porque la app funciona con Infinitary en tu computadora.
 
 ## Más de una computadora {#more-than-one-computer}
 
@@ -53,6 +65,14 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 - **Actividad** muestra lo que pasó, lo más reciente abajo.
 
 Cuando tus paneles están activados, una cuarta pestaña, **Paneles**, los muestra uno debajo de otro.
+
+## Abrir los archivos de una tarjeta {#open-a-cards-files}
+
+Cuando un tripulante te entrega archivos en una tarjeta, cada uno aparece bajo la tarjeta con su nombre, su tamaño y **Abrir**.
+Con cinco archivos o más, la tarjeta muestra los tres primeros; **Mostrar todo** lista el resto.
+**Abrir** trae el archivo desde tu computadora y muestra cuánto ha llegado, con **Cancelar** para detenerlo.
+Después el archivo se abre en el visor de tu teléfono, donde **Compartir** lo envía a otra app, a Archivos o, si es una imagen o un video, a Fotos.
+Tu teléfono guarda el archivo solo mientras el visor lo muestra.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 

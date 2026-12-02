@@ -315,10 +315,17 @@ export const workShapeSchema = z.object({
    * mate from how the project ships (docs/task-graph.md, "A side-effect
    * task"): `release` keeps it unstarted while any merged work it waits
    * on, a merged wait or a finished wait's merged part, has no recorded
-   * first release; `merge`, or none, starts it once every wait closed
-   * done. Only on a task marked `side_effect`.
+   * first release; `tag` keeps it unstarted until one tag, matching
+   * `side_effect_tag` when set, holds all of that merged work; `merge`, or
+   * none, starts it once every wait closed done. Only on a task marked
+   * `side_effect`.
    */
-  side_effect_moment: z.enum(["release", "merge"]).optional(),
+  side_effect_moment: z.enum(["release", "tag", "merge"]).optional(),
+  /**
+   * The regular expression a tag-moment task's tag name must match, such as
+   * `^v[0-9]`; none means any tag. Refused when it does not compile.
+   */
+  side_effect_tag: z.string().optional(),
   /**
    * The approved version of an earlier part this task's working copy
    * started on (`start_at_approval`): that task, its pushed branch and the
@@ -366,6 +373,8 @@ export const workShapeSchema = z.object({
       label: z.string(),
       /** The script's choice, not a model pin or permission to use premium. */
       intelligence: intelligenceBucketSchema.optional(),
+      /** The model the captain named for the part; the pin itself is `override_model_id`. */
+      model: z.string().optional(),
     })
     .optional(),
   /** Firstmate's stated reason for skipping a plan; the host does not judge it. */
@@ -538,6 +547,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "needs_merge",
   "side_effect",
   "side_effect_moment",
+  "side_effect_tag",
   "branch",
   "program",
 ] as const satisfies readonly (keyof WorkShape)[];
@@ -627,6 +637,7 @@ export const workShapeAskSchema = workShapeSchema
     needs_merge: true,
     side_effect: true,
     side_effect_moment: true,
+    side_effect_tag: true,
     branch: true,
     program: true,
   })

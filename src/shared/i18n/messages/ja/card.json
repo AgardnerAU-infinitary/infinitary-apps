@@ -30,6 +30,7 @@
   "cardAskNoticeNothingSeen": "アプリはこのメッセージに対する一等航海士のカードも返信も確認できませんでした。",
   "cardAskNoticeQuoteLabel": "あなたのメッセージ、{time}",
   "cardAskNoticeTitle": "一等航海士があなたのメッセージを見落としたかもしれません",
+  "cardAskWaitsForBuild": "別のカードにある Issue #{number} の Build 行を選んだ後にだけ送られます。",
   "cardAskedAutomation": "自動化による実行",
   "cardAskedChoseOn": "「{card}」で選択",
   "cardAskedFrom": "{key} から",
@@ -43,6 +44,12 @@
   "cardAskedYouAsked": "あなたの依頼",
   "cardAskedYouChose": "あなたの選択",
   "cardAskedYouSaid": "あなたの発言",
+  "cardAsksMoreHow": "このカードに答えると、別のカードに表示されます。あなたが見る前に取り下げられるものはありません。",
+  "cardAsksMoreHowHeld": "このカードに答えると、別のカードに表示されます。ただし、ここで 登録しない にした Issue への書き込みと、今はしない を押したときにこのカードに Build 行がある Issue への書き込みは送られません。",
+  "cardAsksMoreWaiting": {
+    "plural": "count",
+    "other": "ほかに {count} 件の呼び出しが待っています"
+  },
   "cardBodyDrawingsOff": "このカードは大きすぎて描画を実行できないため、描画はオフになっています。言葉と画像は下にあります。",
   "cardBodyFailed": "描画のあるカードが多く開いているため、このカードを描画できません。",
   "cardBodyFrameTitle": "{title} の本文",
@@ -80,6 +87,7 @@
   "cardBrowserWord": "ブラウザ",
   "cardBuildRowChoice": "開始のタイミング",
   "cardBuildRowGoal": "目標",
+  "cardBuildRowHoldsLater": "登録しない または 今はしない を選ぶと、他のカードで待っているこの Issue への書き込みも送られなくなります。",
   "cardBuildRowIssue": "Issue #{number}",
   "cardBuildRowLater": "後で行う",
   "cardBuildRowPlan": "まず計画",
@@ -154,8 +162,11 @@
   "cardCrewmateSendFailed": "この行は今は送信できませんでした。",
   "cardCrewmateSurface": "乗組員",
   "cardDecline": "お断り",
+  "cardFileInChange": "変更に含まれる",
   "cardFileInFolder": "フォルダ {folder} に保存しました",
   "cardFileLabel": "ファイル",
+  "cardFileMadeEarlier": "以前のバージョンから作成",
+  "cardFileMadeHere": "このバージョンから作成",
   "cardFileMissing": "「ダウンロード」に {name} がありません。もう一度保存してください。",
   "cardFileNotSaved": "{name} は保存されませんでした。もう一度保存してください。",
   "cardFileOpen": "開く",
@@ -332,6 +343,30 @@
   "cardRevisionLinksUnavailable": "変更箇所へのリンクは利用できません",
   "cardRevisionMore": "ほか{count}件",
   "cardRevisionShowFewer": "表示を減らす",
+  "cardRunDecline": "今はしない",
+  "cardRunDeclineWords": "上の各行に、それぞれの方法で「いいえ」と答えます。",
+  "cardRunFinished": {
+    "plural": "count",
+    "other": "{count} 件完了"
+  },
+  "cardRunHow": "各行にはクルーの選択があらかじめ選ばれています。必要なら変えてから、まとめて送信してください。",
+  "cardRunLead": {
+    "plural": "count",
+    "other": "この自動化の実行から生まれた {count} 件のタスクが回答を待っています。"
+  },
+  "cardRunMeta": "自動化",
+  "cardRunRowChoice": "{task} への回答",
+  "cardRunRowLeft": "別の場所で回答または終了",
+  "cardRunRowUnsafe": "このタスクは信頼できない外部データを読みます。その言葉は慎重に扱ってください。",
+  "cardRunSend": "選択を送信",
+  "cardRunSendWords": "各行の選択を、尋ねたタスクに送ります。",
+  "cardRunTitle": "{rule} · {time}",
+  "cardRunUnnamed": "自動化",
+  "cardRunWaiting": {
+    "plural": "count",
+    "other": "あと {count} 件が次の回を待っています"
+  },
+  "cardRunWaitingHow": "これらの回答を送ると、次の行がこのカードに表示されます。",
   "cardSavedResetCrewWaits": "保存済みのリセットを使わない限り、乗組員の作業は弱いモデルに切り替わるか、利用枠がリセットされるまで待ちます。",
   "cardSavedResetCrewWaitsThere": "保存済みのリセットを使わない限り、乗組員が{where}行う作業は弱いモデルに切り替わるか、利用枠がリセットされるまで待ちます。",
   "cardSavedResetsNow": {

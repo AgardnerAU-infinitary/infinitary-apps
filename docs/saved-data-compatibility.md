@@ -311,6 +311,16 @@ Answers saved before it read the same.
 An older build reads an answer set that has `written` as no answers at all, because its schema is strict: a past card shows no picks and a reply its whole saved text, and nothing is rewritten or misread as an option.
 The format revision therefore stays at 1.
 
+## Files on a merge card
+
+A saved change story may carry an optional `files` list (`docs/forge.md`, "Files on a merge card"): each file's id, name, size, SHA-256, kept copy, the computer holding it, its `project` path for a file in the change, and `from`, the version it was read or made from.
+A card file may carry an optional `origin`, `change`, `made` or `earlier`, which the merge card's rows read.
+The story is saved in the task's delivery JSON and the card's files in `cards.files_json`, so no migration adds them, and the copies are files in the task's `cards/` folder beside its pictures.
+Stories and cards saved before it read the same.
+An older build reads a card's files with `origin` as unreadable, because its schema is strict: the card shows without its file rows, and nothing is rewritten.
+An older build refuses to show or republish a saved story with `files` for the same reason, so a change prepared with files waits for a build that knows the field, or for a new story revision without them.
+The format revision therefore stays at 1.
+
 ## Brief receipts by reference
 
 A `briefed` receipt stores each long report its brief copied as a short stand-in, such as `[report event 9540 of task 68d38170, kept on the record by reference]`, with the reference in the event's `data.reports` (FI3-390).
@@ -395,9 +405,17 @@ Nothing reverses it, and nothing needs to: an older build reading the cleared li
 
 ## What an automation run found
 
-The newest migration adds nullable `schedule_runs.found`, the closing words of the first mate's turn that handled the run (`docs/automation.md`, "Deliveries").
+A migration adds nullable `schedule_runs.found`, the closing words of the first mate's turn that handled the run (`docs/automation.md`, "Deliveries").
 Runs handled before it, waiting runs and cancelled runs keep null, and History shows no Found line for them.
 The retention rewrite of words from outside covers it as it covers the run's prompt and event summaries.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+
+## What each request was
+
+The newest migration adds nullable `usage_events.request_kind`, `pause_ms`, `reread`, `assumed_lifetime`, `woken_by`, `measured_counts` and `request_calls`, and the table `usage_requests` for requests that never had an accounting record, with their kind, calls, pause and wake (`docs/usage.md`, "What a request was").
+A Pi session may save an `fm-request-end` custom entry; an older release's Pi reads a custom entry as no message, so the conversation it sends is unchanged.
+Records written before it, and Claude's, keep null, and Observe counts them as unmarked.
+`UsageStore.record` is the only writer; no published view, daily total, report or cost limit reads them.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 
 ## What each device is
@@ -428,6 +446,12 @@ The observation intervals themselves are not saved.
 The optional `tasks_status` index on `status`, `tasks_kind_status` index on `(kind, status)` and `tasks_closed_at` index on `closed_at` are installed on opening the current schema, without a migration version or changed table shape.
 They let the crew's status reads and the Tasks board read the live set and the last week without scanning a long record's older closed rows, and the first launch's crew facts find one task of a kind without reading every task.
 An older build reads the table as before and keeps the indexes up to date on its own writes.
+
+## Unfiled plan index
+
+The optional `task_permissions_unfiled_chain` index, over the permission rows whose plan chain was neither filed nor reminded, is installed on opening the current schema, without a migration version or changed table shape.
+It lets the gate sweep's reminder (`TaskStore.listUnfiledPlans`) seek those few rows instead of reading every finished task.
+An older build opens the same database, reads the table as before and keeps the index up to date on its own writes.
 
 ## Task event reference index
 
@@ -671,6 +695,9 @@ An older build drops `pick` as an unknown field and reads the choice from the ca
 Always allow here's places live in their own file, `place-approvals.json`, beside `action-approvals.json` in the integrations folder (`docs/integrations.md`, "The rules"), so the older strict files keep their shape and no migration runs.
 An older build never reads that file: every call a place covers asks there again, and its Always allow keeps the whole action as it always did; back on this build, a place stands unless its rule, switch, connection or action changed meanwhile.
 An integration ask may carry an optional `always`, what its card's Always allow keeps, and a task's `integrationAllowances` and a place may carry `forge`, the place as typed facts for Settings' words; each rides the existing JSON.
+A task's `integrationAllowances` may also carry an optional `reason`, the crewmate's reason on the card the person said yes on, which only the inside-job question reads (`docs/integrations.md`, "Inside a job you allowed"); an allowance kept without it is never screened against, and an older build ignores the field.
+Its `card` names the approval card the person clicked, which several rows of a grouped or asked-ahead card share, and an optional `ask` names the row; an allowance kept before names the row in `card` alone, and an older build ignores `ask`.
+A task's delivery facts may carry `integrationDeclines`, one connection and action per entry the person turned down a crewmate's ask of, and a refused write ask's outcome may carry `declined`; a decision model never screens a declined connection and action on that task, a close drops the list, and an older build ignores both.
 An ask kept before `always` keeps the whole action's Always allow its card showed; an older build ignores the field, so its card for a removal kept by this build offers Always allow for the whole action, as every card there does.
 
 ## Asking ahead
@@ -697,3 +724,10 @@ The `decisions` settings row saves a provider's decision model as `{ kind: "prov
 A row saved as `{ kind: "openrouter", model }` reads as the provider `openrouter` with that model, and the next save writes the new shape; nothing asks the person for a step.
 An older build reads a provider pick as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
 A view from before the change reads a Go pick as Auto and an OpenRouter pick in its old shape; a newer view on an older home writes the old shape.
+
+## A reword and a full approval card
+
+A reword keeps its ask's id and adds `revision` to the `ForgeWriteAsk` in a task's `writeAsks`, and an approval card's ninth ask waits there unpruned until its own card comes up (`docs/forge.md`, "A write that asks"); both ride the existing delivery JSON.
+A migration that changes nothing marks the boundary (`guardStableWriteAsks`), and an older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+That build would otherwise send a reword from a card still showing its earlier words, and prune asks past eight that nobody answered.
+Removing the migration's history row undoes it; the older build then reads `revision` as an unknown field it drops, and the two risks above come back for any ask still waiting.

@@ -159,9 +159,10 @@ function fillRecord(recordPath: string, started = 0): void {
 
 /** Busy work on the main thread, the way a long synchronous database walk is. */
 function walkEveryRow(ms: number): number {
-  const until = Date.now() + ms;
+  // Use PassSteps' clock so whole wall-clock milliseconds cannot shorten the hold it measures.
+  const until = performance.now() + ms;
   let sum = 0;
-  while (Date.now() < until) sum += Math.sqrt(sum + 1);
+  while (performance.now() < until) sum += Math.sqrt(sum + 1);
   return sum;
 }
 
@@ -327,8 +328,6 @@ describe("the freeze recorder", () => {
         for (let each = 0; each < 3; each += 1)
           steps.run("message:listTasks", () => walkEveryRow(5), { tally: true });
         steps.run("turn-end", () => {
-          // Twice the line: the walk ends on Date.now's whole milliseconds,
-          // so a walk of exactly the line can time a little under it.
           walkEveryRow(FREEZE_THRESHOLD_MS * 2);
           steps.run("board-push", () => walkEveryRow(FREEZE_THRESHOLD_MS * 8));
         });
@@ -650,6 +649,14 @@ describe("the freeze recorder", () => {
       console.info("Before native wait replies:", JSON.stringify(started));
       child.kill("SIGKILL");
       await ended;
+      // The watchdog rewrites a start as its capture facts arrive, each time
+      // with the system's newest memory reading (docs/freeze-recorder.md,
+      // "The record"), so the start read above can be an earlier snapshot
+      // than the one the process died with, which recovery keeps (INF-7713).
+      const last = readFreezes(recordPath).find((line) => line.incidentId === started.incidentId);
+      const { system: _readingThen, ...observed } = started;
+      expect(last).toMatchObject(observed);
+      console.info("At process death:", JSON.stringify(last));
       // The next version's first start recovers the stall, then summarizes
       // the version that had it, counting it (INF-3044).
       let interrupted: FreezeIncident | undefined;
@@ -668,7 +675,7 @@ describe("the freeze recorder", () => {
       expect(summaries).toMatchObject([
         { version: ENDED, interrupted: 1, stalls: 0, example: { incidentId: started.incidentId } },
       ]);
-      expect(interrupted).toMatchObject({ ...started, status: "interrupted" });
+      expect(interrupted).toMatchObject({ ...last, status: "interrupted" });
       expect(interrupted).toHaveProperty("interruptedAt");
       expect(interrupted).not.toHaveProperty("completedAt");
       expect(interrupted).not.toHaveProperty("wallMs");
@@ -692,8 +699,6 @@ describe("the freeze recorder", () => {
   // size, were never recorded.
   it("records every gap just past the line at its real length, with a full record", async () => {
     const stamps = watchHeartbeatStamps();
-    // A walk ends on Date.now's whole milliseconds, so each holds at least
-    // a millisecond less than asked, still past the line.
     for (const ms of [FREEZE_THRESHOLD_MS + 3, FREEZE_THRESHOLD_MS + 6, FREEZE_THRESHOLD_MS + 9]) {
       recorder?.stop();
       stamps.length = 0;

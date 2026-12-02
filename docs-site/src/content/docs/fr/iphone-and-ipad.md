@@ -1,5 +1,5 @@
 ---
-source: da19b10c457c3ff5
+source: 4912d179a1caf0db
 title: iPhone et iPad
 description: Demandez une invitation TestFlight privée pour Infinitary sur iPhone et iPad, puis rejoignez votre ordinateur pour lire les cartes et envoyer des messages.
 ---
@@ -24,12 +24,24 @@ Infinitary pour iPhone et iPad est disponible en TestFlight privé.
 3. Choisissez **Scanner le code** et pointez votre appareil photo vers le code sur votre ordinateur.
 4. Vérifiez le nom de l’ordinateur, puis appuyez sur **Rejoindre** suivi de ce nom.
 
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Une démo : l’ordinateur affiche un code dans Réglages, Appareils ; le téléphone colle son lien et rejoint l’ordinateur ; une carte répondue sur le téléphone quitte ensuite aussi l’ordinateur."></video>
+
+La démo montre un téléphone qui rejoint l’ordinateur avec **Coller son lien**, puis répond à une carte venue de l’ordinateur.
+
 Le code fonctionne une fois, pendant dix minutes.
 Si l’appareil photo n’est pas autorisé, collez plutôt le lien.
 **Rejoindre par son adresse** prend l’adresse que vous utilisez avec SSH pour votre ordinateur, comme `you@studio.local`, quand Session à distance y est activée.
 
 Votre téléphone et votre ordinateur doivent partager un réseau : le même Wi-Fi, ou le même réseau privé quand vous êtes ailleurs.
 Ne rejoignez que votre propre ordinateur.
+
+## Découvrir un exemple {#look-around-a-sample}
+
+Si vous n’avez pas encore d’ordinateur à rejoindre, touchez **Découvrir un exemple** sous les trois façons d’entrer.
+Il ouvre un ordinateur inventé avec quelques cartes, tâches et Activité, pour répondre à une carte et envoyer un message.
+Tout reste sur votre téléphone, et un message reçoit une réponse qui le dit.
+Pour revenir, touchez **Quitter l’exemple** sous la barre du haut, ou dans Réglages → **Votre ordinateur**.
+Le premier écran donne aussi le lien **Obtenir Infinitary pour votre ordinateur**, car l’app fonctionne avec Infinitary sur votre ordinateur.
 
 ## Plus d’un ordinateur {#more-than-one-computer}
 
@@ -53,6 +65,14 @@ La barre du haut comporte **Accueil**, **Tâches** et **Activité**.
 - **Activité** montre ce qui s’est passé, le plus récent en bas.
 
 Quand vos panneaux sont activés, un quatrième onglet, **Panneaux**, les affiche les uns sous les autres.
+
+## Ouvrir les fichiers d’une carte {#open-a-cards-files}
+
+Quand un équipier vous remet des fichiers sur une carte, chacun s’affiche sous la carte avec son nom, sa taille et **Ouvrir**.
+À partir de cinq fichiers, la carte affiche les trois premiers ; **Tout afficher** liste les autres.
+**Ouvrir** fait venir le fichier depuis votre ordinateur et indique ce qui est déjà arrivé, avec **Annuler** pour arrêter.
+Le fichier s’ouvre ensuite dans le lecteur de votre téléphone, où **Partager** l’envoie vers une autre app, vers Fichiers ou, pour une image ou une vidéo, vers Photos.
+Votre téléphone ne garde le fichier que tant que le lecteur l’affiche.
 
 ## Le thème propre à votre téléphone {#your-phones-own-theme}
 

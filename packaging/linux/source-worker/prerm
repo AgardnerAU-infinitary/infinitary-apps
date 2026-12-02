@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+if [ "$1" = remove ]; then
+  source=/opt/infinitary-source-worker/share/infinitary-source-worker.apparmor
+  target=/etc/apparmor.d/infinitary-source-worker
+  state=/var/lib/infinitary-source-worker
+  if [ -f "$target" ] && [ -f "$state/user" ]; then
+    worker=$(cat "$state/user")
+    case "$worker" in ''|*[!a-z0-9_-]*|[0-9-]*) exit 1;; esac
+    candidate=$(mktemp /etc/apparmor.d/.infinitary-source-worker.XXXXXX)
+    trap 'rm -f "$candidate"' EXIT HUP INT TERM
+    sed "s/@WORKER@/$worker/g" "$source" > "$candidate"
+    if cmp -s "$candidate" "$target"; then
+      /sbin/apparmor_parser -R "$target"
+      rm -f "$target" "$state/user"
+      if [ -z "$(ls -A "$state")" ]; then rmdir "$state"; fi
+    fi
+  fi
+fi

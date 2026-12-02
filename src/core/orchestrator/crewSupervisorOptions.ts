@@ -286,6 +286,8 @@ export type CrewSupervisorOptions = {
    * (`Computers.updatingOf`): its open tasks read updating, not out of reach.
    */
   updatingOf?: (deviceId: string) => boolean;
+  /** That followed update is a restart (`Computers.restartingOf`): its open tasks read restarting. */
+  restartingOf?: (deviceId: string) => boolean;
   /** A task began waiting for that computer's update: its Update card returns, even after Not now. */
   recallUpdateCard?: (deviceId: string) => void;
   /**
@@ -394,6 +396,9 @@ export type CrewSupervisorOptions = {
     accountId?: string;
     model?: { provider: string; id: string };
     usage: NonNullable<Extract<FmEvent, { type: "turn_end" }>["usage"]>;
+    wokenBy?: string;
+    /** A request no accounting reader had a record for, kept for Observe alone (`FmEvent` `observed`). */
+    observed?: true;
   }) => void;
   paths: AppPaths;
   /**

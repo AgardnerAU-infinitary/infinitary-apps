@@ -36,14 +36,17 @@ import { placedTaskFolders, worktreesDirOf } from "@shared/work";
 import { isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
   downloadOrders,
+  restartOrders,
   sourceOrders,
   type UpdateProgress,
   updateOrders,
   WORK_DOWNLOAD_ORDER,
   WORK_PROGRESS_ORDER,
+  WORK_RESTART_ORDER,
   WORK_SOURCE_ORDER,
   WORK_UPDATE_ORDER,
   type WorkDownloadAnswer,
+  type WorkRestartAnswer,
   type WorkSourceAnswer,
   type WorkUpdateAnswer,
 } from "@shared/workUpdate";
@@ -52,7 +55,7 @@ import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
 import { computerName } from "../devices/computerName";
 import { dialHome } from "../devices/dial";
-import { HomeLink, type HomeLinkState } from "../devices/homeLink";
+import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "../devices/homeLink";
 import { JoinedHome } from "../devices/joinedHome";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import type { MoveDeps } from "../folderMove/move";
@@ -79,6 +82,7 @@ import type { ComputerAccounts } from "./accounts";
 import {
   type BackgroundContext,
   readAutomaticStartup,
+  readInstalled,
   retireStrays,
   separateMac,
 } from "./background";
@@ -87,13 +91,21 @@ import type { ComputerBrowserParts, Conversations } from "./conversations";
 import { configureComputerGit, holdsForgeSignIn } from "./forges";
 import { homePlace } from "./homePlace";
 import { homeDialAddress } from "./join";
+import { linuxSourceBootstrapReady } from "./linuxSourceBootstrap";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { PlacedTasks } from "./placedTasks";
 import { homeDialOptions } from "./route";
 import type { HeldSignIns } from "./signIns";
 import { buildSourceHere, type SourceBuilt } from "./sourceBuild";
-import { type DownloadedHere, downloadHere, type UpdatedHere, updateHere } from "./update";
-import { endTrial, forgetWentBack, readWentBack } from "./updateTrial";
+import {
+  canRestart,
+  type DownloadedHere,
+  downloadHere,
+  runsSystemPackage,
+  type UpdatedHere,
+  updateHere,
+} from "./update";
+import { endTrial, forgetWentBack, readWentBack, trialWatchOf } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 
 /**
@@ -114,9 +126,10 @@ import { helperWords, homeLabel } from "./words";
 /**
  * How a run ended: `removed` when the home took it off its list, `updated`
  * when the home updated Firstmate here and the background starts it again,
- * `stopped` otherwise.
+ * `restarted` when the home asked it to restart and the background starts it
+ * again unchanged, `stopped` otherwise.
  */
-export type HelperEnded = "removed" | "updated" | "stopped";
+export type HelperEnded = "removed" | "updated" | "restarted" | "stopped";
 
 export type HelperRun = {
   state: () => HomeLinkState;
@@ -187,6 +200,8 @@ export type StartHelperOptions = {
    * test stands in a computer from before one (`HomeLinkOptions.changes`).
    */
   changes?: readonly string[];
+  /** What its hello says it is; this computer's own system and chip unless a test stands in another (`HomeLinkOptions.system`). */
+  system?: HomeLinkOptions["system"];
   /** The version of Firstmate it runs, which its hello tells the home; unsaid when absent. */
   appVersion?: string;
   /** Which build it runs (`buildIdentityOf`, ./sourceBuild.ts), which its hello tells the home; unsaid when absent. */
@@ -278,6 +293,12 @@ export type StartHelperOptions = {
    * the run stops part way, which lets the copy go.
    */
   update?: (grant: DeviceGrant, signal: AbortSignal) => Promise<UpdatedHere>;
+  /**
+   * This Linux computer keeps no copy of its own for an update to replace,
+   * as on Ubuntu's system package, which its hello tells the home
+   * (`system-package-hello.md`); read from the work folder unless a test says.
+   */
+  systemPackage?: boolean;
   /**
    * The program a download here checks its publisher with (`downloadHere`):
    * this Mac's own codesign unless a development run or a test stands in
@@ -723,6 +744,30 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return answer;
   };
 
+  // Restarted by its home (docs/helper.md, "Restarted by its home"): the
+  // answer goes, then this run ends as an update ends it, so the background
+  // starts it again from what is kept here, unchanged. With no background to
+  // start it again the run goes on, since ending it would leave this computer
+  // stopped, and the home reads `restarts: false` as a restart that failed.
+  const restart = async (args: unknown): Promise<WorkRestartAnswer> => {
+    restartOrders[WORK_RESTART_ORDER].request.parse(args);
+    if (downloading || updating || building) return { busy: true };
+    const restarts = await canRestart(
+      { background: options.background ?? null },
+      readInstalled(dataDir).service,
+    );
+    if (!restarts) {
+      // i18n-exempt: a line in that computer's own log, never shown
+      log("not restarting, as nothing here would start this run again");
+      return { restarts };
+    }
+    // i18n-exempt: a line in that computer's own log, never shown
+    log("restarting, as the home asked");
+    // The answer is written before the connection closes.
+    setImmediate(() => void end("restarted"));
+    return { restarts };
+  };
+
   // Downloaded by itself (docs/helper.md, "Updated by its home"): the home
   // names where its version is published, and this Mac gets and checks it
   // itself, saying how far it got to the home's progress order. One that
@@ -787,7 +832,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   };
 
   // Built from the home's source (docs/helper.md, "Building the home's
-  // source"): the home names its commit, and this Mac gets that tree, installs
+  // source"): the home names its commit, and this computer gets that tree, installs
   // and builds it, and moves its background to the build, saying each step
   // to the home's progress order. One that failed changes nothing here and
   // answers the step; one asked while an update or a build runs answers that
@@ -844,18 +889,42 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // On the home's own Mac the home is always at loopback (`homeDialOptions`):
   // no other route or announcement is a way to it, and none is kept.
   const routesFor = (dialing: DeviceGrant) => !homePlace(dialing, options.interfaces).thisMac;
+  let linuxSourceReadiness: Promise<boolean> | undefined;
   const link: HomeLink = new HomeLink({
     grant,
+    ...(options.background && "systemctl" in options.background.context
+      ? {
+          linuxSourceBuilds: () =>
+            (linuxSourceReadiness ??= (async () => {
+              const service = readInstalled(dataDir).service;
+              const background = options.background;
+              if (!background || !service || !trialWatchOf(background.context, service)) {
+                // i18n-exempt: a log line, never shown
+                log("Linux source bootstrap not ready: supervised trial is unavailable");
+                return false;
+              }
+              return linuxSourceBootstrapReady(dataDir, log);
+            })()),
+        }
+      : {}),
     // A Mac that also controls its home says this connection is its work.
     as: "work",
     ...(automaticStartup ? { automaticStartup } : {}),
     ...(options.protocolVersion ? { protocolVersion: options.protocolVersion } : {}),
     ...(options.changes ? { changes: options.changes } : {}),
+    ...(options.system ? { system: options.system } : {}),
     ...(options.appVersion ? { appVersion: options.appVersion } : {}),
     ...(options.build ? { build: options.build } : {}),
     // A copy an update brought that did not reach the home, which this one
     // went back from, said until the home has heard it.
     failedUpdate: () => readWentBack(dataDir),
+    systemPackage: () =>
+      options.systemPackage ??
+      runsSystemPackage({
+        dataDir,
+        background: options.background ?? null,
+        ...(options.sourceRun ? { fromSource: true } : {}),
+      }),
     // A home that reaches this computer through its own SSH connection is
     // dialed at the route its connection keeps now, never at the grant's
     // address; with no route the dial fails, and the link keeps trying.
@@ -919,6 +988,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
       if (channel === WORK_UPDATE_ORDER) return update(args);
+      if (channel === WORK_RESTART_ORDER) return restart(args);
       if (channel === WORK_DOWNLOAD_ORDER) return download(args);
       if (channel === WORK_SOURCE_ORDER) return sourceBuild(args);
       if (channel === WORK_PROGRESS_ORDER) {

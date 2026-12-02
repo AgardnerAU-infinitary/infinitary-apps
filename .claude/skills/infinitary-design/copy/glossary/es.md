@@ -87,6 +87,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | join (the phone joins a computer) | unirse a | "Unirse a tu computadora", "Volver a unirse". |
 | key (an integration's key) | clave | "clave de API" where the provider calls it that. |
 | key (on the keyboard) | tecla | |
+| keyring (a Linux secret store's) | llavero | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (the panel) | Conocimiento | The panel's name: "Abrir Conocimiento". |
 | land, ship (never said) | fusionar | |
 | Leave (a device) | Salir | "{name} salió." |
@@ -168,6 +169,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | stop | detener | "Detenida". |
 | story (a change's) | historia | |
 | subscription | suscripción | |
+| tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it, masculine ("un tag"), so it never reads as a task's "etiqueta". |
 | tag (a project's name for a kind of task) | etiqueta | The app's own word ("Etiquetas", "Por etiqueta"), the usual Spanish for a label that sorts things; feminine, plural "etiquetas"; the verb is "etiquetar" and a task "lleva" a tag ("las tareas que la llevan"). |
 | task | tarea | Feminine, so feed lines agree: "Iniciada", "Terminada", "Fusionada". |
 | task board / its lanes | tablero de tareas / Esperándote, Pendientes, En cola, Trabajando, Terminadas · 7 d | |

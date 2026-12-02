@@ -6316,9 +6316,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return rules.select(count);
   }
+  function formatList(items, join = "and") {
+    if (currentLanguage() !== SOURCE_LANGUAGE) {
+      const type = join === "and" ? "conjunction" : "disjunction";
+      return new Intl.ListFormat(languageLocale(), { style: "long", type }).format(items);
+    }
+    if (items.length <= 1) return items.join("");
+    return `${items.slice(0, -1).join(", ")} ${join} ${items.at(-1)}`;
+  }
   const hourSchema = number().int().min(0).max(23);
   const minuteSchema = number().int().min(0).max(59);
   const timeZoneSchema = string().min(1).max(64);
+  const alsoAtSchema = array(strictObject({ hour: hourSchema, minute: minuteSchema })).min(1).optional();
   const automationEventFilterSchema = record(string(), string());
   const automationSpecSchema = discriminatedUnion("kind", [
     strictObject({ kind: literal("every"), minutes: number().int().min(1) }),
@@ -6326,6 +6335,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       kind: literal("daily"),
       hour: hourSchema,
       minute: minuteSchema,
+      alsoAt: alsoAtSchema,
       /** Absent on a rule made before time zones: it follows this computer's clock. */
       timeZone: timeZoneSchema.optional()
     }),
@@ -6335,6 +6345,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       days: array(number().int().min(0).max(6)).min(1).max(7),
       hour: hourSchema,
       minute: minuteSchema,
+      alsoAt: alsoAtSchema,
       timeZone: timeZoneSchema
     }),
     strictObject({ kind: literal("once"), at: number().int() }),
@@ -6359,6 +6370,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       waitsFor: string().min(1).optional()
     })
   ]);
+  function automationTimes(spec) {
+    return [{ hour: spec.hour, minute: spec.minute }, ...spec.alsoAt ?? []];
+  }
   const automationStateSchema = _enum(["draft", "enabled", "paused", "completed"]);
   strictObject({
     version: number().int(),
@@ -6869,6 +6883,33 @@ ${events}` : prompt;
         return `‮Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.‬`;
     }
     return `Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.`;
+  }
+  function devicesAwayRestarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيد إعادة التشغيل`;
+      case "de":
+        return `wird neu gestartet`;
+      case "es":
+        return `reiniciándose`;
+      case "fr":
+        return `en cours de redémarrage`;
+      case "ja":
+        return `再起動中`;
+      case "ko":
+        return `다시 시작하는 중`;
+      case "pt-BR":
+        return `reiniciando`;
+      case "zh-Hans":
+        return `正在重启`;
+      case "zh-Hant":
+        return `正在重新啟動`;
+      case "en-XA":
+        return `[ŕéšţáŕţîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮restarting‬`;
+    }
+    return `restarting`;
   }
   function devicesAwayUpdating() {
     switch (currentLanguage()) {
@@ -14074,6 +14115,10 @@ ${events}` : prompt;
       minute: "2-digit"
     });
   }
+  function automationClocksWords(spec) {
+    const clocks = automationTimes(spec).sort((a, b) => a.hour * 60 + a.minute - (b.hour * 60 + b.minute)).map((time2) => automationClockWords(time2.hour, time2.minute));
+    return formatList(clocks);
+  }
   function automationDaysWords(days) {
     const set = [...new Set(days)].sort((a, b) => a - b);
     if (set.length === 7) return "Every day";
@@ -14113,9 +14158,9 @@ ${events}` : prompt;
       case "every":
         return spec.minutes % 60 === 0 ? spec.minutes === 60 ? "Every hour" : `Every ${spec.minutes / 60} hours` : `Every ${spec.minutes} minutes`;
       case "daily":
-        return `Every day at ${automationClockWords(spec.hour, spec.minute)}`;
+        return `Every day at ${automationClocksWords(spec)}`;
       case "weekly":
-        return `${automationDaysWords(spec.days)} at ${automationClockWords(spec.hour, spec.minute)}`;
+        return `${automationDaysWords(spec.days)} at ${automationClocksWords(spec)}`;
       case "once":
         return `Once, ${automationDateWords(spec.at)}`;
     }
@@ -14257,7 +14302,7 @@ ${events}` : prompt;
     id: string().min(1).max(256),
     context: number().int().nonnegative(),
     output: number().int().nonnegative(),
-    /** Absent on older connections: reasoning off and explicit caching off. */
+    /** Absent on older connections and for Model's own: no reasoning setting is sent. */
     reasoningProfile: string().max(512).optional(),
     cacheRetention: customCacheRetentionSchema.optional(),
     /**
@@ -14383,6 +14428,8 @@ ${events}` : prompt;
       customModelInputSchema.extend({
         checked: boolean(),
         readsPictures: boolean().optional(),
+        /** Its check saw it reason with no reasoning level sent. */
+        reasonsOnItsOwn: boolean().optional(),
         state: _enum([
           "untested",
           "checking",
@@ -15446,7 +15493,8 @@ ${events}` : prompt;
     "reconnecting",
     "out-of-reach"
   ]);
-  function awayWord(connecting, updating) {
+  function awayWord(connecting, updating, restarting) {
+    if (updating && restarting) return devicesAwayRestarting();
     if (updating) return devicesAwayUpdating();
     return connecting ? "connecting" : "out of reach";
   }
@@ -15532,6 +15580,25 @@ ${events}` : prompt;
      * list without it.
      */
     updating: literal(true).optional(),
+    /**
+     * The update the home follows (`updating`) is a restart (docs/devices.md,
+     * "Restarting"): every place that names it says restarting, except the
+     * center crew animation, which says updating. A view that does not list
+     * `computer-restarting` is sent the list without it, and reads this
+     * computer updating.
+     */
+    restarting: literal(true).optional(),
+    /**
+     * The update order over its connection may meet a Linux system package
+     * with no copy of its own to replace (docs/devices.md, "Updating";
+     * `system-package-hello`). `true`: its work said so, so only the package
+     * route over Remote Login updates it, on Ubuntu, with the password of its
+     * account there. `"maybe"`: its Linux work is older than that hello and
+     * could run either, so nothing updates it before a click. Said while its
+     * work is connected over a joined connection. A view that does not list
+     * `system-package-hello` is sent the list without it.
+     */
+    systemPackage: union([literal(true), literal("maybe")]).optional(),
     /**
      * Out of reach, and this Mac's address changed since it was last in
      * reach: it still looks for this Mac where it found it then, until it
@@ -17153,6 +17220,8 @@ ${events}` : prompt;
     reach: computerReachSchema,
     /** It is being updated (`DeviceView.updating`): its words say updating rather than out of reach. */
     updating: literal(true).optional(),
+    /** That update is a restart (`DeviceView.restarting`): its words say restarting. */
+    restarting: literal(true).optional(),
     /** What it last said, or null before it said anything since this home started. */
     signIns: computerSignInsSchema.nullable(),
     /** When it last said it, in ms since the epoch. */
@@ -17358,6 +17427,8 @@ ${events}` : prompt;
         reach: computerReachSchema.optional(),
         /** It was being updated when it was compared (`DeviceView.updating`); absent otherwise. */
         updating: literal(true).optional(),
+        /** That update was a restart (`DeviceView.restarting`); absent otherwise. */
+        restarting: literal(true).optional(),
         missingTools: array(string().max(80)).max(RESOLVED_TOOL_LIMIT),
         /** What its fresh reading said it runs; absent when unread and on a historical row. */
         system: deviceSystemSchema.optional(),
@@ -17383,6 +17454,11 @@ ${events}` : prompt;
   object({
     kind: placementWaitKindSchema,
     words: string(),
+    /**
+     * The words as a fact, worded where they are shown; `words` is its English
+     * (docs/i18n.md, "Saved facts"). Only the premium-model wait carries one yet.
+     */
+    said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
     since: number().optional()
   });
@@ -17836,6 +17912,8 @@ ${events}` : prompt;
       }).optional()
     }),
     strictObject({ firstmate: literal("updated"), background: backgroundStateSchema }),
+    /** Its background's run stopped and started again, with nothing changed (`work restart`). */
+    strictObject({ firstmate: literal("restarted") }),
     strictObject({
       firstmate: literal("removed"),
       kept: array(string().max(4096)).max(64),
@@ -17977,14 +18055,57 @@ ${events}` : prompt;
     }).optional(),
     costSource: usageCostSourceSchema.optional()
   });
+  const USAGE_MEASURED_COUNTS = ["input", "output", "cacheRead", "cacheWrite"];
+  const usageMeasuredSchema = array(_enum(USAGE_MEASURED_COUNTS)).optional();
+  const usageRequestSchema = union([
+    object({
+      kind: literal("turn"),
+      measured: usageMeasuredSchema,
+      /** Milliseconds from the end of the conversation's previous request to this one's start. */
+      pauseMs: number().optional(),
+      /**
+       * A turn that read its conversation again after a pause: the pause was
+       * longer than the cache lifetime and the cache served under half its
+       * prompt. Absent when the counts or the lifetime cannot tell.
+       */
+      reread: boolean().optional(),
+      /**
+       * Neither the model's catalog nor the app's own measurement gives a cache
+       * lifetime, so the re-read was judged against
+       * an assumed five minutes (`UNLISTED_CACHE_LIFETIME_MS`): a possible re-read.
+       */
+      assumedLifetime: literal(true).optional(),
+      /** An attempt the provider failed and Pi retried; the wake stays with the retry. */
+      dropped: literal(true).optional()
+    }).refine((turn) => turn.reread === void 0 || turn.pauseMs !== void 0, {
+      message: "a re-read names its pause"
+    }).refine((turn) => turn.assumedLifetime === void 0 || turn.reread !== void 0, {
+      message: "an assumed lifetime judges a re-read"
+    }),
+    object({ kind: _enum(["summary", "warm"]), measured: usageMeasuredSchema })
+  ]);
   const usageSchema = usageCountsSchema.extend({
+    /** Set by the Pi session for each of its requests; Claude's usage leaves it out. */
+    request: usageRequestSchema.optional(),
     /**
      * Each model that served the turn, with its own share, when the session
      * names them (Claude does: a turn can call several). The counts above are
      * their sum.
      */
-    models: array(usageCountsSchema.extend({ model: string().min(1) })).optional()
+    models: array(usageCountsSchema.extend({ model: string().min(1) })).optional(),
+    /**
+     * Each model request's own counts, when one event carries several (a
+     * summary Pi made in two calls). The counts above stay Pi's combined
+     * result, one record as Settings counts it; Observe counts each request.
+     */
+    requests: array(usageCountsSchema.extend({ measured: usageMeasuredSchema })).optional(),
+    /**
+     * The counts the provider measured for a record with no request kind: a
+     * failed request it measured nothing for keeps its record, measuring none.
+     */
+    measured: usageMeasuredSchema
   });
+  const observedSchema = usageSchema.optional();
   const cutOffSchema = object({
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
@@ -18016,9 +18137,15 @@ ${events}` : prompt;
       toolName: string(),
       isError: boolean(),
       /** Usage reported by model-powered tool work, separate from a conversational turn. */
-      usage: usageSchema.optional()
+      usage: usageSchema.optional(),
+      observed: observedSchema
     }),
-    object({ type: literal("turn_end"), taskId: string(), usage: usageSchema.optional() }),
+    object({
+      type: literal("turn_end"),
+      taskId: string(),
+      usage: usageSchema.optional(),
+      observed: observedSchema
+    }),
     /**
      * A turn that ended in a provider error (Pi resolves these instead of
      * throwing, so without this event the failure would be invisible). The
@@ -18230,6 +18357,8 @@ ${events}` : prompt;
       stage: _enum(["updating", "done", "refused"]),
       text: string(),
       tone: _enum(["info", "warn"]),
+      /** The line as a saved fact, worded in each reader's language (docs/i18n.md, "Saved facts"); `text` is its English. */
+      said: saidSchema.optional(),
       /**
        * How far Firstmate has gone there (docs/devices.md, "Downloading over
        * the connection"): its download's count, this computer's send's, or
@@ -19203,7 +19332,7 @@ ${events}` : prompt;
   };
   function awayNote(device) {
     if (device.reach === "in-reach" && !device.updating) return null;
-    const away = awayWord(device.reach === "connecting", device.updating);
+    const away = awayWord(device.reach === "connecting", device.updating, device.restarting);
     if (!device.asOf) return away;
     const time2 = formatTime(device.asOf, { hour: "2-digit", minute: "2-digit" });
     return `${away} · ${settingsDevicesSignInsAsOf({ time: time2 })}`;

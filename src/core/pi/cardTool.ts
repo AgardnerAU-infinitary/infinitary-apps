@@ -49,7 +49,7 @@ import {
 import { parsePlanParts } from "../tasks/planChain";
 import { MAX_CARD_BODY_LENGTH, readCardBodyFile } from "./cardBodyFile";
 import { figureLabelFacts } from "./cardFigureFit";
-import { type CardFileRoot, keepCardFiles } from "./cardFiles";
+import { type CardFileRoot, cardFileRoot, keepCardFiles } from "./cardFiles";
 import { type CardPictureRoot, cardPictureRoot, verifyCardImages } from "./cardImages";
 
 /**
@@ -618,6 +618,8 @@ export const CARD_FILES_PARAM = [
   "Files for the captain to open, edit, attach or send: absolute or working-copy-relative paths, at most 1 GB each.",
   "The app keeps copies; the captain's Save moves each to Downloads.",
   "Never give a path instead, least of all one on another computer or in temporary or evidence folders. A revision passes files again; the list replaces the card's.",
+  // i18n-exempt: a parameter description served only to the crewmate's model
+  "A merge card's files go in its story's files instead.",
 ].join(" ");
 
 function cardReadsRefusal(what: string): CardRefusedError {
@@ -662,7 +664,7 @@ export function cardReadsOf(
  * contract left the question off every two-part card. It stays until the
  * planner cases of that evaluation pass without it.
  */
-const PLAN_PARTS_DESCRIPTION = `Only on an answer task's plan card: the tasks its approval files, each {id (kebab-case), title (at most ${TASK_TITLE_MAX} characters), goal, repo? (project name, the plan's own when absent), kind? (plan: a read-only plan of its own), when? {question, values, careful?}: filed only when the captain's answer holds one of values, and at Careful when it holds one of careful, needs: [{on: a part id, step id or task key, moment: approved (default) or merged}], [] when none}. A step's prerequisites may name part ids. With two or more parts, the card's body also asks the careful question: one optional checkbox per part with no when, its value the part's id, in a fieldset marked data-inf-options-only; a part with a when asks its careful review in its own question. The first mate's one start_plan files them all.`;
+const PLAN_PARTS_DESCRIPTION = `Only on an answer task's plan card: the tasks its approval files, each {id (kebab-case), title (at most ${TASK_TITLE_MAX} characters), goal, repo? (project name, the plan's own when absent), kind? (plan: a read-only plan of its own), when? {question, values, careful?}: filed only when the captain's answer holds one of values, and at Careful when it holds one of careful, needs: [{on: a part id, step id or task key, moment: approved (default) or merged}], [] when none, waits_for?: {integration, event, filter?, why: a few words read after Waiting for, such as the runtime library's 1.8.0 release}: an outside event as an Automation rule names it, such as another project's release, which the part also waits for}. A step's prerequisites may name part ids. With two or more parts, the card's body also asks the careful question: one optional checkbox per part with no when, its value the part's id, in a fieldset marked data-inf-options-only; a part with a when asks its careful review in its own question. The first mate's one start_plan files them all.`;
 
 const crewmateCardParams = Type.Object({
   ...sharedCardParams,
@@ -906,11 +908,15 @@ function savedStoryRefusedFields(params: EmitCardParams, note = false): string[]
         "design_only",
         "continues",
       ] as const
-    ).filter((field) => {
-      const value = params[field];
-      if (field === "body" || field === "body_file") return value !== undefined;
-      return Array.isArray(value) ? value.length > 0 : Boolean(value);
-    }),
+    )
+      .filter((field) => {
+        const value = params[field];
+        if (field === "body" || field === "body_file") return value !== undefined;
+        return Array.isArray(value) ? value.length > 0 : Boolean(value);
+      })
+      // The story's own files ride its merge card (`STORY_FILES_RULE`).
+      // i18n-exempt: a refusal served only to the crewmate's model
+      .map((field) => (field === "files" ? "files (name them in the story's files)" : field)),
   ];
 }
 
@@ -1198,15 +1204,7 @@ function crewmateEmitCard(
   browserButton: boolean,
 ): (params: EmitCardParams, signal?: AbortSignal) => Promise<ToolOutput> {
   const pictures = cardPictureRoot(delegate);
-  const files =
-    delegate.picturesDir && delegate.cwd && delegate.taskId
-      ? {
-          worktree: delegate.cwd,
-          dir: delegate.picturesDir,
-          taskId: delegate.taskId,
-          protectedPlaces: delegate.protectedPlaces ?? [],
-        }
-      : undefined;
+  const files = cardFileRoot(delegate);
   return async (params, signal) => {
     try {
       return {

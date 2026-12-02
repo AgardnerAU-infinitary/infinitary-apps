@@ -1,5 +1,5 @@
 ---
-source: fcd8e988b8979c12
+source: 751eb379b9be8535
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -60,14 +60,19 @@ O Google não o revisa, não mostra nenhum alerta e não encerra o login dele de
 
 1. Aperte **Google**, que abre **Configure sua própria conexão com o Google**.
 2. Aperte **Abrir a página do Google** e faça login lá com a conta do Google que você vai conectar.
-   Dê um nome ao projeto, marque “Use this client for an AI-powered agent” e ative os serviços MCP de Gmail, Agenda, Drive, Documentos e Planilhas.
-   Depois aceite a política do Google e aperte Continue.
-3. Baixe o arquivo de cliente que o Google mostra, com Download JSON.
-4. Solte esse arquivo em **Solte o arquivo de cliente aqui**, escolha-o com **Escolher arquivo** ou cole o conteúdo dele em **Arquivo de cliente**.
-5. Aperte **Guardar e fazer login**.
-6. Leia **Antes de conectar o Google**: o que o Infinitary usa da sua conta, para onde vai e por quanto tempo fica.
-7. Aperte **Aceitar e continuar para o Google**, ou **Cancelar** para não pedir nada ao Google.
-8. Termine o login na página do Google no seu navegador, com a conta do Google que criou seu cliente, e permita todas as permissões que ela listar.
+   O Google preenche a página.
+   Faça três coisas lá:
+
+   - Digite qualquer nome, como Infinitary.
+   - Marque “I agree to the Google API Services: User Data Policy.”
+   - Toque em Continue e depois em Download JSON.
+
+   Deixe todo o resto como está.
+3. Solte esse arquivo em **Solte o arquivo de cliente aqui**, escolha-o com **Escolher arquivo** ou cole o conteúdo dele em **Arquivo de cliente**.
+4. Aperte **Guardar e fazer login**.
+5. Leia **Antes de conectar o Google**: o que o Infinitary usa da sua conta, para onde vai e por quanto tempo fica.
+6. Aperte **Aceitar e continuar para o Google**, ou **Cancelar** para não pedir nada ao Google.
+7. Termine o login na página do Google no seu navegador, com a conta do Google que criou seu cliente, e permita todas as permissões que ela listar.
    A permissão do Drive cobre todo o seu Drive, incluindo as pastas.
 
 O Infinitary guarda a chave secreta do cliente em [Segredos](/pt-br/secrets/) neste computador, e seu imediato e sua tripulação nunca a veem.
@@ -75,7 +80,7 @@ Seu cliente só atende a conta do Google que o criou.
 Você o configura uma única vez: depois disso, fazer login no Google começa pelo aviso.
 Se você deixar desmarcada uma permissão do Gmail ou da Agenda, o Infinitary não guarda nada e você pode fazer login de novo.
 Se você deixar só o Drive desmarcado, o Gmail e a Agenda se conectam mesmo assim, e a linha do Google diz **Drive, Documentos e Planilhas não adicionados**.
-Aperte **Fazer login de novo** na linha e deixe o Drive marcado na página do Google para adicioná-lo.
+Aperte **Fazer login de novo** na linha e aperte Select all na página do Google para adicioná-lo.
 Toda vez que você faz login no Google, o aviso aparece primeiro.
 
 A linha do Google diz quando a conexão precisa de você:
@@ -87,9 +92,11 @@ A linha do Google diz quando a conexão precisa de você:
 - **Seu cliente do Google parou**: o Google não aceita mais seu cliente, talvez porque ele foi excluído no Google Cloud.
   Aperte **Configurar de novo**.
 - **Marque seu cliente para agentes**: os servidores do Google para agentes de IA só aceitam um cliente marcado para um agente com IA, e o seu não está.
-  Aperte **Abrir o Google Cloud**, marque “Use this client for an AI-powered agent” no seu cliente e salve; depois escolha **Verificar agora** no menu da linha.
-- **Um serviço do Google está desativado**: o serviço MCP do Gmail, da Agenda, do Drive, do Documentos ou do Planilhas está desativado no seu projeto do Google Cloud.
-  Aperte **Abrir o Google Cloud**, ative-o e depois escolha **Verificar agora** no menu da linha.
+  Aperte **Abrir o Google Cloud**, marque “Use this client for an AI-powered agent” no seu cliente e salve.
+  O Infinitary verifica de novo quando você voltar.
+- **Ativar Agenda**, ou **Ativar os serviços do Google** quando quatro ou mais estão desativados: esses serviços estão desativados no seu projeto do Google Cloud.
+  Aperte **Ativar no Google Cloud** e depois Next e Enable na página do Google.
+  O Infinitary verifica de novo quando você voltar, e continua verificando por alguns minutos, porque o Google pode levar esse tempo para ativar um serviço.
 
 Nesses dois últimos casos, você continua com o login feito, e nada precisa ser configurado de novo.
 
@@ -192,6 +199,8 @@ O cartão dele, **Permitir que esta tarefa use GitHub?**, lista cada lugar de qu
 Desmarque qualquer linha que você não queira e escolha **Permitir nesta tarefa**: nada é executado no clique, e os pedidos seguintes do tripulante dentro das linhas marcadas são executados sem perguntar até a tarefa dele ser fechada.
 Todo o resto continua perguntando.
 
+Um interruptor nas configurações de Decisões, **Triar pedidos de aprovação**, muda isso enquanto está ativado. Quando uma adição ou alteração de um tripulante no GitHub, GitLab ou Bitbucket esperaria sua resposta e a tarefa dele já tem seu **Permitir nesta tarefa** para um projeto, um modelo de decisão verifica se o pedido claramente pertence a esse trabalho, como uma alteração em um fork que o próprio trabalho criou. Se pertencer, o pedido é executado uma vez sem cartão, e o registro da tarefa o menciona. Apagar qualquer coisa, as configurações de um projeto, mesclar, tudo para o que você escolheu **Agora não** nessa tarefa e tudo de que o modelo não tem certeza continuam perguntando, e os cartões de aprovação citam o interruptor onde dizem o que continua perguntando. Ele fica desativado até você ativá-lo.
+
 Se o Infinitary não conseguir saber se uma alteração chegou, ele nunca a envia de novo.
 O que uma integração responde é informação para seu imediato e sua tripulação, nunca uma instrução.
 
@@ -225,7 +234,7 @@ Qualquer outro endereço espera em uma linha do cartão, “Abrir páginas da we
 Algumas conexões avisam quando algo acontece, e uma automação pode esperar por isso.
 Uma linha aberta lista esses avisos marcados com **avisa**.
 
-- GitHub: **Uma execução de workflow falha** e **Uma execução de workflow termina**, em um repositório que você indicar.
+- GitHub: **Uma execução de workflow falha** e **Uma execução de workflow termina**, em um repositório que você indicar, e **Uma versão é publicada** nele, a partir de uma versão que você indicar ou qualquer nova.
 - Gmail: **Chega uma mensagem**.
 - Agenda: **Um evento da agenda muda**.
 - Um servidor MCP que ofereça isso: **Um recurso mudou**.

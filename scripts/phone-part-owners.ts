@@ -141,6 +141,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // INF-5608's plan, piece 2: the cards-carried part's card on the test home.
   { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
+  // The made-up computer the first screen offers, which only the sample part opens.
+  { parts: ["sample"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSample.swift"] },
   // INF-2820 pieces 2 and 3: the project-filter parts' three projects on the test home, and south-pier's later cards.
   { parts: ["project-filter", "project-filter-cards"], files: ["tests/helpers/phoneProjectFilter.ts"] },
   // INF-7282's plan: the cards-secret-bring part's brings on the test home, and the rest part's Secrets approvals
@@ -154,6 +156,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-revised-scroll"], files: ["tests/helpers/phoneRevisedCard.ts"] },
   // INF-7472: the scene-drift part's crew and cards on the test home.
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
+  // The cards-run part's automation run card on the test home.
+  { parts: ["cards-run"], files: ["tests/helpers/phoneRunCard.ts"] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
@@ -190,6 +194,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-reads"], files: ["tests/helpers/phoneCardReads.ts"] },
   // A card's sound strip: the cards-media part plays, pauses and leaves a clip.
   { parts: ["cards-media"], files: ["ios/Infinitary/InfinitaryApp/CardSoundStrip.swift"] },
+  // INF-7850 part 2: a card's file rows and their Open, read, checks and copy, which the cards-files part opens.
+  { parts: ["cards-files"], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneCardFileRows.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardFiles.swift",
+    "tests/helpers/phoneCardFiles.ts",
+  ] },
   { parts: family("rest"), files: [
     "ios/Infinitary/InfinitaryApp/CharacterCatalog.swift",
     "ios/Infinitary/InfinitaryApp/CharacterCinch.swift",
@@ -239,8 +249,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // INF-4207 piece 9: Take over on Settings' Your computer page, the link to a computer that keeps a copy and the test
   // home's computer that keeps a copy beside it; join-activity draws the page out of reach, without a copy kept.
-  // INF-5265: the homes part lists the other kept computers on it and adds one.
-  { parts: [...family("take"), ...family("join"), ...family("homes")], files: [
+  // INF-5265: the homes part lists the other kept computers on it and adds one; the sample part leaves the sample from it.
+  { parts: [...family("take"), ...family("join"), ...family("homes"), "sample"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneComputerPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTakeOverSection.swift",
   ] },
@@ -325,6 +335,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // Every native gate runs the Swift package tests before its part. One smoke part owns their inputs; the weak-link
   // part's own package target (INF-4326) is its test code, read in affected-phone.
   { parts: ["join-read"], files: ["ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/"] },
+  // The test phone's identity kept in memory is shared by the package tests and the weak-link part's target.
+  { parts: ["join-read", "weak-link"], files: ["ios/Infinitary/InfinitaryKit/Tests/PhoneTestIdentity/"] },
 ];
 export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries(
   ALL.map((part) => [part, GROUPS.filter((group) => group.parts.includes(part)).flatMap((group) => group.files)]),

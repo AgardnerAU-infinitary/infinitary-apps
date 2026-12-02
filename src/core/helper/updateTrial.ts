@@ -230,13 +230,14 @@ export function trialWatchOf(context: BackgroundContext, service: Service): Tria
 export async function watchTrial(
   dataDir: string,
   watch: TrialWatch,
-  options: { seconds?: number; restore?: TrialRestore } = {},
+  options: { seconds?: number; restore?: TrialRestore; requireStart?: boolean } = {},
 ): Promise<void> {
   const path = trialPath(dataDir);
   let trial: Trial;
   try {
     trial = trialSchema.parse(JSON.parse(readFileSync(path, "utf8")));
   } catch {
+    if (options.requireStart) throw new Error("Trial record is missing or invalid");
     return;
   }
   const seconds = options.seconds ?? Math.ceil(UPDATE_RETURN_MS / 1000);
@@ -250,15 +251,23 @@ export async function watchTrial(
     restore,
   );
   const args = ["/bin/sh", "-c", script, "infinitary-update-watch"];
+  if (options.requireStart && watch.wrap.length === 0)
+    throw new Error("Trial watcher is not supervised");
   const [program, ...rest] = [...watch.wrap, ...args] as [string, ...string[]];
   const child = spawn(program, rest, { detached: true, stdio: "ignore", env: hostEnv() });
   if (watch.wrap.length === 0) {
     child.unref();
     return;
   }
-  await new Promise<void>((resolve) => {
-    child.once("exit", () => resolve());
-    child.once("error", () => resolve());
+  await new Promise<void>((resolve, reject) => {
+    child.once("exit", (code) => {
+      if (options.requireStart && code !== 0) reject(new Error(`Trial watcher exited ${code}`));
+      else resolve();
+    });
+    child.once("error", (error) => {
+      if (options.requireStart) reject(error);
+      else resolve();
+    });
   });
 }
 

@@ -258,9 +258,9 @@ That copy outlives the temporary folder the file came from and goes with the tas
 Two files of one name, the same file twice, a folder and an empty file are refused, and a refusal names the path, never the content.
 The app's own sign-ins and keys on that computer are refused by place, as the files command refuses them, links and other names followed (`isProtectedFile`, `protectedPlaces`, `src/core/files/fileReach.ts`).
 The card carries only the reference (`cardFileSchema`, `src/shared/cardFiles.ts`): the name, size, sha256 and where the copy is, and the home stamps `computer` with the computer the task runs on, never what the crewmate claimed.
-The bytes never ride the card: they move only when the captain clicks Save.
+The bytes never ride the card: they move only when the captain clicks Save on a computer or presses Open on the iPhone or iPad.
 
-Each file draws one row of host chrome between the body and the buttons (`CardFiles`, `src/renderer/src/cards/CardFiles.tsx`; the design skill's ResponseCard, "Files for the captain"): its name, its size and Save.
+Each file draws one row of host chrome between the body and the buttons (`CardFiles`, `src/renderer/src/cards/CardFiles.tsx`; the design skill's ResponseCard, "Files for the captain"): its name, its size and Save, and on a merge card where the file came from.
 Save is never a card action: it answers nothing, runs no effect, and the body's frame never sees it.
 The click asks the window's own process (`inf:cards:save-file`, a host channel), which asks the home for the file a piece of 1 MB at a time (`inf:cards:file`, a `views` read) and saves it into Downloads on the computer whose window was clicked (`saveIntoDownloads`, `src/core/files/downloadsSave.ts`).
 The pieces land in a hidden part file, checked against the card's size and sha256, and only then take a name.
@@ -281,12 +281,13 @@ Each file is read and checked as a single Save is; one that cannot be saved is n
 Saved rows then offer Open and name the folder, while the counting row offers Open folder.
 
 A revision passes its files again, and its list replaces the card's; a revision with none draws none.
-Files ride only the crewmate's own task's card, never a contribution to someone else's, and never a saved-story card.
+Files ride only the crewmate's own task's card, never a contribution to someone else's.
+A saved-story merge card takes its files only from its story's `files`, never from emit_card's, and each of its rows also says whether the file is in the change, made from this version or made from an earlier one (`docs/forge.md`, "Files on a merge card").
 The first mate's cards carry none.
 A past card draws no Save rows.
 A desktop older than major 16 whose hello does not list `card-files` gets the card without them (`legacyCardSnapshot`, `src/core/connection/cardCompatibility.ts`), and a computer that runs work sends a card's files to every home it takes work from.
 The crewmate's instructions tell it to hand the captain files on its card only where its computer takes work on the home's own major, and the first mate's sends a file for the captain back to its card only while every computer that runs work does (`computersFor`, `everyComputerTakesCardFiles`, `src/core/orchestrator/taskPlacement.ts`).
-Saving on the phone is not built: the phone counts a card's files on one line under the body that says to save them on a computer, and draws no rows (`PhoneCards.swift`).
+On the iPhone and iPad (INF-7850 part 2) each file is a row with Open in place of Save, folding at five as the window's do, with no Save all; Open reads the file a piece at a time through the same `inf:cards:file` read and shows it in the system viewer, whose Share hands it on, keeping its copy only while the viewer shows it (`docs/ios.md`, "Files on a card").
 
 ## The picture check
 
@@ -1220,6 +1221,10 @@ A crewmate's prompt keeps only what every crewmate needs - the question-card fla
   The builder first checks the plan against the current code and asks one specific question on a card only when something the plan relied on changed or a question was left unanswered.
 - The captain's **Approve and build** submits the current values, including unchanged defaults, and authorizes implementation, not merging; the captain's explicit build or ship words do the same, in a reply too, with no second approval.
   Selection, praise, finish/keep, dismissal, script-triggered actions, a preview's own report, settings capture and controls do not; feedback revises the preview.
+- Before a plan card goes up, its planner checks the plan against what the project does now, work merged or under way on the same part (closed tasks included, found by several of the ask's words), and the captain's earlier choices there, in a few searches (INF-7851's approved plan).
+  Every plan card folds the result in a closed part, its first folded part after the questions, whose summary reads "How this fits" in the captain's language, a few lines kept current on each revision: what already exists, each closest related task by key with its state, each earlier choice the plan keeps or changes, or the searches that found nothing (the captain's words on INF-7809's How this fits line: "this should be hidden in an expand").
+  A finding that changes the captain's decision is in the open too: an ask already met leads the card, and a plan that would undo an earlier choice asks about it in its own question, naming the card where it was made.
+  No host check reads the part, and the host never judges whether two pieces of work overlap; the plan fit evaluation shows whether a planner follows it (`docs/account-evaluation.md`).
 - A planner never edits product code: on an approval by reply it reports the approval words and current settings with needs_firstmate, and the first mate starts a builder grounded on that answer.
 - The first mate starts the builder without planning again, naming the answer's task as `basis`; the host carries its report, card, thread, choice and latest answers into the brief (`docs/sequences.md`).
 - The latest submitted values supersede earlier ones; the builder records and acknowledges the resolved spec, product settings apart from demo-only ones, before product edits and without reopening approval.
@@ -1379,11 +1384,13 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
 - **What the app saves.**
   Each `ask` event says whether its message filed or started the task (`starts`): `spawn_crewmate`, `create_task`, a start through `update_task`, a card or operation the first mate filed for it, and the host's fallback question.
   An event saved before `starts` counts when `spawn_crewmate` or `create_task` attached it, or when it was the message's first task and a card the first mate filed or the fallback attached it.
-  A task the first mate files or starts while answering an automation run, a card click or a crewmate's report, with no message of the captain's, saves that origin on a `note` event (`TaskService.capture.saveOrigin`): the automation's id and its name as it ran, since a one-time automation leaves Settings and runs are kept only 30 days; the card, the button's words and what was written; or the reporting task, whose own origin the line reads.
+  A task the first mate files or starts while answering an automation run, a card click or a crewmate's report, with no message of the captain's, saves that origin on a `note` event (`TaskService.capture.saveOrigin`): the automation's id, its name as it ran and the run's number, since a one-time automation leaves Settings and runs are kept only 30 days; the card, the button's words and what was written; or the reporting task, whose own origin the line reads, with the automation run that task came from kept beside it (`RUN_NOTE_KEY`), which rule notes and the run's history read and the line does not.
+  A turn serving a notice about a task an automation run led to offers that run as its origin, unless the notice tells of the captain's own Start (`turnOriginOf`).
   A crewmate's report names where the captain typed the words it passes on with `captain_words_from`: a card of its own task by id, or `crewmate-tab` (INF-3202).
   The host reads the captain's newest words there with when they were typed, through the reader an override citation uses (`CaptainOverrides.relayedCaptainWords`), keeps them on the report's event and in its wake's `captainWords`, and refuses a card on another task or one with none of the captain's words.
   Work filed from that report keeps those words and their time with its reporting task, and the line quotes them instead of reading on to the reporting task's own origin; a report that names none leads on to it as before.
-  When one turn read several, the first mate names the one it answers with `origin` on `spawn_crewmate` or `create_task`, and the host refuses a name the turn did not read; with several and none named it saves none, except that a filing answering no captain message after the turn read more than one automation run is refused with each run's automation named, so the work keeps its automation and its notes (INF-6250).
+  When one turn read several (a run, a notice about work that same run led to and a word-less report of such work count as one, the report kept as the origin with the run beside it), the first mate names the one it answers with `origin` on `spawn_crewmate` or `create_task`, and the host refuses a name the turn did not read; with several and none named it saves none, except that a filing answering no captain message after the turn read more than one automation run, a word-less report's run counted, is refused with each run named, so the work keeps its automation and its notes (INF-6250).
+  A run is named by its automation's id, or by that id and its number (`r-intake#41`, `runSelector`), and a notice about work it led to also by that task's id or key; an automation's id two read runs share names neither, and the refusal names each by its number, or a run saved before runs had numbers, or a report's, by the key of the task its notice or report is about (`AskCapture.runNames`).
   The host never guesses an origin from timing, and tasks filed before the change are not filled in afterwards.
 - **A long message.**
   The grey bubble shows the start of the message, cut after two lines with an ellipsis; clicking or tapping the bubble opens the whole of it with its paragraphs, and again folds it.

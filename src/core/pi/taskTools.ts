@@ -88,8 +88,10 @@ export type TaskToolsDelegate = {
     needsMerge?: string[];
     /** Whether it is a side-effect task, every wait needing the merge, before it starts. */
     sideEffect?: boolean;
-    /** A side-effect task's moment, release or merge, before it starts. */
-    moment?: "release" | "merge";
+    /** A side-effect task's moment, release, tag or merge, before it starts. */
+    moment?: "release" | "tag" | "merge";
+    /** A tag-moment task's tag name expression, before it starts; empty clears it. */
+    momentTag?: string;
     /** Whether the work is the first mate's own, not the captain's ask (INF-1467). */
     internalStep?: boolean;
     /** A program's new bound on its task() calls (INF-799), on the captain's words. */
@@ -272,9 +274,15 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         }),
       ),
       moment: Type.Optional(
-        stringEnum(["release", "merge"], {
+        stringEnum(["release", "tag", "merge"], {
           description:
-            "A side_effect task's moment, from how the project ships: release keeps it unstarted until each merge its blocked_by shipped, a parent's merged parts included, has a recorded first release; merge, the default, starts it once each closed done.",
+            "A side_effect task's moment, from how the project ships: release keeps it unstarted until each merge its blocked_by shipped, a parent's merged parts included, has a recorded first release; tag until one of the project's tags, matching moment_tag when given, holds every such merge; merge, the default, starts it once each closed done.",
+        }),
+      ),
+      moment_tag: Type.Optional(
+        Type.String({
+          description:
+            "With moment tag: a regular expression the tag's name must match, such as ^v[0-9] for one kind of tag; never a predicted tag name. Refused when it does not compile.",
         }),
       ),
       unsafe_data_reader: Type.Optional(
@@ -296,7 +304,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.ongoing !== undefined ? { ongoing: params.ongoing } : {}),
         ...(params.intelligence ? { intelligence: params.intelligence } : {}),
         ...(params.kind ? { kind: params.kind } : {}),
-        ...(params.internal_step ? { internal_step: true } : {}),
+        // Read by presence, as spawn_crewmate's (INF-7712 part 1).
+        ...(params.internal_step !== undefined ? { internal_step: params.internal_step } : {}),
         ...(params.result_schema
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
@@ -307,6 +316,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.needs_merge?.length ? { needs_merge: params.needs_merge } : {}),
         ...(params.side_effect ? { side_effect: true } : {}),
         ...(params.moment ? { side_effect_moment: params.moment } : {}),
+        ...(params.moment_tag?.trim() ? { side_effect_tag: params.moment_tag.trim() } : {}),
         ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
         ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
       };
@@ -413,7 +423,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         Type.Boolean({ description: "As create_task's side_effect, before start." }),
       ),
       moment: Type.Optional(
-        stringEnum(["release", "merge"], { description: "As create_task's moment, before start." }),
+        stringEnum(["release", "tag", "merge"], {
+          description: "As create_task's moment, before start.",
+        }),
+      ),
+      moment_tag: Type.Optional(
+        Type.String({ description: "As create_task's moment_tag, before start; empty clears it." }),
       ),
       program_bound: Type.Optional(Type.Integer()),
       crew_speed: Type.Optional(
@@ -496,7 +511,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           },
           {
             description:
-              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part whose when the answers missed, title?, goal?, repo?, needs?: replaces its needs}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
+              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part whose when the answers missed, title?, goal?, repo?, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
           },
         ),
       ),
@@ -547,7 +562,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         Type.Unsafe<HoldParam | null>({
           anyOf: [{ type: "object", additionalProperties: true }, { type: "null" }],
           description:
-            "Hold started idle work for time, an outside event or an app update no message can speed. A wait on another task's end, or on the captain's go for it, is a link_tasks blocks from that task alone, never a hold beside it; file that task first if needed, captain_stop true when it waits on their word. until: ISO deadline; reason: one-line wait; on_event?: {integration, event, filter?} as in Automation; on_update?: {version?} waits for that Infinitary update or a newer one on its computer. Only unanswered captain replies remind; one notice at the deadline. Any turn, on_event or on_update ends it sooner, telling the task what arrived. null lifts it. Hold keeps work started; park for backlog.",
+            "Hold started idle work for time, an outside event or an app update no message can speed. A wait on another task's end, or on the captain's go for it, is a link_tasks blocks from that task alone, never a hold beside it; file that task first if needed, captain_stop true when it waits on their word. until: ISO deadline; reason: one-line wait; on_event?: {integration, event, filter?} as in Automation; on_update?: {version?} waits for that Infinitary update or a newer one on its computer. Only unanswered captain replies remind; one notice at the deadline. Any turn, on_event or on_update ends it sooner, telling the task what arrived. null lifts it, or an unstarted part's wait for its outside event; on such a part, on_event watches for the event again, reason becomes what it waits for, and its until goes unused. Hold keeps work started; park for backlog.",
         }),
       ),
       take_back_yes: Type.Optional(
@@ -787,6 +802,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.needs_merge !== undefined ? { needsMerge: params.needs_merge } : {}),
         ...(params.side_effect !== undefined ? { sideEffect: params.side_effect } : {}),
         ...(params.moment !== undefined ? { moment: params.moment } : {}),
+        ...(params.moment_tag !== undefined ? { momentTag: params.moment_tag } : {}),
         ...(params.internal_step !== undefined ? { internalStep: params.internal_step } : {}),
         ...(params.program_bound !== undefined ? { programBound: params.program_bound } : {}),
         ...(params.crew_speed !== undefined ? { speed: params.crew_speed } : {}),

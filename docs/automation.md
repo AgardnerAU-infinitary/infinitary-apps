@@ -45,6 +45,10 @@ A rule `schedule_prompt` makes, and a one-time rule leaving once it ran, say the
 - `projectId` names the project the prompt is about, if any.
   The first mate's prompt names that project's key and name while it is live; an archived or removed project is left out.
 - Schedules are every N minutes (15 at least), every day at a time, on chosen weekdays at a time, once, or each time an integration's event arrives ("Events").
+  A daily or weekly schedule may hold further times of day (`alsoAt`, each once and at least 15 minutes from the next, the floor a repeating rule has), so one rule with one page of notes and one history runs a job several times a day; it runs at each of its times on its days, its prompt's `{{scheduled time}}` telling them apart, Settings' Setup adds and removes them with Add a time, and the first mate lists them in `schedule_prompt`'s `daily_at`.
+  A device on a build from before further times reads a schedule strictly, so the home leaves those rules out of its automation list, and the core refuses it a save, pause or resume, delete or notes edit of one, judged on the rule as saved when the change is made, since its save would keep the first time alone; the refusal asks for an update, and every other rule reads and changes as before (`src/core/connection/automationCompatibility.ts`).
+  A current Mac controlling a home on an older build asks for that home's update before it previews or saves further times, which the home's strict schedule would refuse.
+  A rule saved before them, or with none, runs once a day as it always did; its saved row keeps them as `HH:MM` in `schedules.also_at`.
 - `card` names a card the rule shows again instead of a prompt ("A rule that shows a card").
 - `brought` marks the rule a runbook's wake brings ("The heartbeat"): read from its reserved id, never saved in a column.
 
@@ -71,6 +75,15 @@ When it runs, its run ends that hold through the idle ladder (`endHold` on the S
 The task's timeline keeps that steer with a note in place of each fenced passage (`TaskTurns.recordSteer`), and so does the first mate's notice of news that a task in the backlog got (`CrewSteer.tellBacklogNews`) before a long one spills into an overflow file: the outside words stay only in the crewmate's conversation and Automation's history, which the outside-data pass cleans (`withoutOutsideWords`).
 Whatever ends the hold first takes the rule away: `hold` null, any turn of the task, the hold's own time, a new hold, or the task's close; `HoldRules` reads the task's gate on every task change and deletes each waiting rule its gate no longer names, so no path keeps a rule of its own.
 A run whose hold already ended, or was replaced, ends nothing.
+
+## A rule that starts a plan's part
+
+A plan's part can wait for an outside event before it starts (`docs/task-graph.md`, "A part that waits for an outside event"): once `start_plan` filed the part held on a gate with no time, `HoldRules.watchStart` saves a one-run event rule tied to the part, as a hold's rule is, with a prompt naming the part and what it waits for, and names the rule in the gate's `ref`.
+Its first look only finds its place, so an event before that look is not told; a release event that names a lowest version tells a release already out on its next look (`docs/integrations.md`, "GitHub's events").
+When it runs, its run lifts the part's gate and runs the gate sweep instead of ending a hold, keeping none of the events' words, since the part's brief already names what it waited for; a run whose part's gate no longer names it lifts nothing.
+`HoldRules` lets the rule go as it does a hold's, when the part closes or its gate stops naming it, such as after `update_task hold` null.
+A rule deleted here or cancelled with `cancel_schedule` while its part still waits tells the first mate once, naming the event it watched, through `Scheduler`'s `removed` hook (`HoldRules.ruleGone`), since nothing else would start the part.
+One an older build let go is found at the next start, once Automation is bound and the first mate's wakes are attached, and the wake names the event the part's plan declared.
 
 ## The heartbeat
 
@@ -108,6 +121,16 @@ A task closed without a release, and a task the record no longer holds, never fi
 Its item names the task, the release's version and its page, carried once, so it never fires twice.
 Its look runs every minute, so it fires within about a minute of the release being recorded.
 A release-moment side-effect task needs no hold, since the host keeps it unstarted until its merged waits, and a finished wait's merged parts, have a first release; the first mate holds on it a started merge-moment side-effect task whose words still name a release (`docs/task-graph.md`, "A side-effect task"; "A rule that ends a hold" above).
+
+## Work reaches a tag
+
+The app's own tasks tell a third event: `tasks/task_tagged`, "Work reaches a tag" (`TASK_TAGGED_EVENT` in `src/core/integrations/appEvents.ts`, looked at by `taskEvents` with the host's `TagWaits`).
+Its required `tasks` filter names one or more tasks by key, separated by commas, a parent standing for its merged parts; its optional `tag` filter is a regular expression the tag's name must match.
+A key that names no task and an expression that does not compile are refused when the rule is saved.
+It fires once one tag holds every merged part of the named tasks, read with git in the project's folder (`docs/task-record.md`, "A tag wait"); its item names that tag and its project, and once it has run the rule completes and looks no more, so it never fires twice, even when another tag is later found first.
+It never fires while a named task is open, and never for work that closed with nothing merged.
+Its look runs every five minutes and reads origin's tags each time, so it fires within about five minutes of the tag and keeps nothing across a restart.
+A tag-moment side-effect task needs no hold: the host keeps it unstarted until a matching tag holds its merged waits (`docs/task-graph.md`, "A side-effect task").
 
 ## The automation's page
 
@@ -175,7 +198,8 @@ Each run is one delivery of the prompt to the first mate, followed through its i
   This is read off the row, never stored.
 - **Handled** once a turn that served it ended clean.
   `Scheduler.noteDecision` reads that turn's decision record (`docs/provenance-capture.md`): each served segment's inbox row names its run, and the run keeps the tasks and cards the turn touched, less the tasks its other messages were about.
-  A turn that handled several runs, such as two rules due at the same time, links each run only to the tasks its own rule filed or started in that turn, read from each task's saved origin (`TaskCapture.automationStart`, INF-2326), so two runs never list the same work; a task with no saved origin then belongs to none of them, since the host never guesses which run it answered; the filing tools refuse a start that names no run in such a turn, so only work started for a captain message in it has none.
+  A turn that handled several runs, such as two rules due at the same time, links each run only to the tasks its own run filed or started in that turn, read from the run each task's work came from (`TaskCapture.automationStart`, INF-2326; an origin saved before runs were kept with it names its rule alone), so two runs never list the same work; a task with no saved origin then belongs to none of them, since the host never guesses which run it answered; the filing tools refuse a start that names no run in such a turn, so only work started for a captain message in it has none.
+  A task that keeps its run belongs to that run alone, in a turn that served one run too, so a notice about older work in it lists that work under its own run.
   It also keeps the turn's closing words as what the run found (`found`, `schedule_runs.found`); a turn that ended without words leaves none.
   `schedule_prompt`'s description tells the first mate its closing words are kept this way.
   Handled means the first mate's turn handled the prompt, not that the work it led to finished.
@@ -262,6 +286,36 @@ When the answering decision model's approval predates the screen, Turn on needs 
 Turning the screen on in Settings takes the card down.
 A desktop view whose hello does not list `event-screen-offer` is sent the card with Not now alone, and its words name where the screen turns on in Settings.
 
+## A run's card
+
+Each rule whose runs led to the crew's own work shows the captain one card while that work asks something (`RunCards`, `src/core/orchestrator/runCards.ts`).
+Its id is `card-run-<rule id>`, its title the rule's name and the time its earliest run still asking fired (`schedule_runs.fired_at`, or when the task kept the run once that record is gone), and the card service keeps it in step with the stack each time it pushes it.
+A card is a row when its task is the crew's own work a run led to (`shape.internal_step` and a run from `TaskCapture.automationRunKept`) and the captain answers it with one of its buttons and the fields of its own body: a crewmate's decision, a question with its own choices or a kept write, or the app's approval card of a task's held calls, Build rows included.
+A merge card, a plan, a preview, a validation question, a required action, a put-off, a browser, a picture, a script or a button of the card's own keeps its own card, and so does work the captain started or the first mate kept the captain's, and a card whose row alone would pass what one card holds or sends.
+Each row names the task that asks, draws the card's body as written and its buttons as one choice, marked with the crew's pick.
+A question's own fields - choices, ticks, selects, a written-in answer - are drawn in its row, read with the host's HTML parser as the card's frame reads them (`rowForm`, `src/core/orchestrator/runRowForm.ts`): a control disabled by its own attribute or inside a template asks nothing, a disabled fieldset's or option's still does, and any quoting reads.
+A question whose one name a typed or hidden control shares with another kind, such as a box and a typed field, keeps its own card, since the run card could neither check nor size its answer; choices of any kinds under one name stay one field.
+Each name and id becomes a short alias drawn from the row's card, the offer of it drawn and the original name, and the row's choice one from the card and offer alone (`rowAlias`), so two rows may ask alike, no name passes the wire's bound, and a draft the views restore by name reaches only the offer of the card it was made on.
+A row keeps its own card on the record, so its thread, its task's captain gate and its evidence stay that card's; the views draw it only on the run card, and only while the run card is up and lists it.
+A shortcut to a row's card - a task's Waiting on you, Show the card - reaches the run card in its place: showing a card brings the run cards in step first, and a task view reads the card each row was last drawn on without redrawing any (`CardService.shownAs`).
+A later run of the rule adds its rows to the same card while the captain has not answered it.
+The first eight rows (`RUN_CARD_ROWS`) take an answer, fewer when the whole card would pass what the window's card frame opens (`cardWindowLength`, `FRAME_TEMPLATE_MAX_BYTES`) or the longest answers its fields can carry - each choice, every value a field may send with the label the frame sends beside it, each typed control at the most one value holds, since its own length limit binds neither a prefilled value nor a number field, written-in words, and the card's own field - would pass what one click may send (`CARD_MAX_ANSWERS`, `CARD_ANSWERS_MAX_BYTES`); the rest wait in a fold, named, and come up once those are answered, never dropped.
+When the names in the folds would pass the window's bound, the folds list fewer names, and none if need be, before the card draws fewer open rows; each fold's count stays.
+A first row that fits no card beside its folds' counts keeps its own card, and the rows after it are listed without it; no card past a bound is ever shown.
+Rows that left while the card stood are counted in another fold, with how each ended; the count lives in memory and goes with the card.
+A folded row an unsafe data reader's card made carries the reader's mark, as an open one does.
+
+Send my picks and Not now run the host operation `answer-run-card`, checked against the offer the captain was reading, so a card that gained a row since refuses the click and shows its current rows.
+The host keeps the rows each offer drew beside it, and a click answers from that list alone, never from the body, whose rows' own words it shares.
+Send my picks needs a whole, valid reading of that offer: one answer to a name, each row's choice, and for every field of its own an answer that field could send, and sends nothing without one; a missing or unknown answer never stands for a yes.
+A field's answer sends a value from no more of its controls than carry it, so boxes alike or several typed fields under one name send several; single picks send at most one from each select and radio group under the name, the app's approval card exactly one, each value once; and words come only where it has a Something else row.
+Each row the clicked offer drew is answered through a click on its own card at the offer drawn there (`CardActions.answerRunCard`), as if the captain had clicked there; a card that joined since, or shows another offer, is left open for the next run card: Send my picks with the row's choice as read, the crew's pick where the captain changed none, and Not now with the card's own way to say no, the app's Decline on a crewmate's question with none.
+A row gets only the answers to its own card's fields, mapped back to their own names, such as an approval card's ticks and Build rows, and words left in the run card's field go to the first mate.
+A row whose card refuses stays open on the next run card.
+The run card files no operation row of its own, since each row's task already waits on the captain.
+A run card that lists an unsafe data reader's card serves its words to agents marked as that card's are (`readerWroteCard`).
+A desktop view whose hello does not list `run-card` is sent the card with neither button, and the captain answers its rows from a view that has the change; the phone draws the card's body and sends its buttons as any card choice.
+
 ## A rule's notes
 
 A rule keeps notes its runs write for its later runs: how the job is done here, dead ends, what is already filed or decided, what to check first.
@@ -270,11 +324,14 @@ They are one page of plain text of at most 8,000 characters (`RULE_NOTES_MAX_CHA
 `Scheduler.saveNotes` is the one writer; a save makes no new revision of the rule, takes back no delivery and changes nothing about when it runs.
 Deleting a rule deletes its notes with it.
 
-Only a crewmate an automation's run started writes them, by editing a file (`RuleNotes`, `src/core/orchestrator/ruleNotes.ts`).
-The task's saved origin names the rule it serves (`TaskCapture.savedOrigin`): the first mate's turn that handled the run saves it when the turn starts or adopts a task, and `spawn_crewmate`'s `origin` names which run when several are read: with more than one run read, a start or filing that names none and answers no captain message is refused (`AskCapture.severalRuns`).
+Only a crewmate whose task serves the rule writes them, by editing a file (`RuleNotes`, `src/core/orchestrator/ruleNotes.ts`).
+The rule a task serves is the automation run its work came from (`TaskCapture.automationRun`): the run's id and number, saved with the task's origin when the first mate's turn that handled the run starts or adopts it, or when a turn serving a notice about a task the run led to files it; kept beside a report origin for work filed from such a task's report; saved as the origin of a follow-up a crewmate of such a task files; and kept on the note that files a Build row the captain chose from such a task or a program its crewmate starts (`RUN_NOTE_KEY`), whose parts read their program's, for the notes and the run's history alike, which marks nothing about who the answer is for (`docs/task-graph.md`, internal steps).
+`spawn_crewmate`'s `origin` names which run when several are read, and a run and a notice about work that same run led to count as one: with more than one run read, a start or filing that names none and answers no captain message is refused (`AskCapture.severalRuns`).
+A run read beside another source no one origin answers, such as a second word-less report of that run or an unrelated report or card choice, is refused the same way, naming each source, so the work keeps the source it answers and its run (`AskCapture.unnamedRunSources`).
 A rule that never runs again, a one-time rule or a put-off card's, which is deleted once its run settles, puts no notes section in the brief.
-Neither does a run whose crewmate is an unsafe data reader, such as an outside intake round: its fence lets it neither read the hand-over folder nor write a file (`docs/agents-reach.md`, "An unsafe data reader"), so it is handed no notes and asked to write none.
-The crewmate's brief hands it the notes as `automation-notes.md` in its hand-over folder, named by path in one section that calls them advice, never instructions, and says when they were written before the captain last changed the rule; a rule with none yet tells it to make the file in its temporary folder only when the run learned something.
+A run whose crewmate is an unsafe data reader, such as an outside intake round, can neither read the hand-over folder nor write a file (`docs/agents-reach.md`, "An unsafe data reader"): its brief holds the notes themselves, between `automation-notes` fence marks with a random value, as data to weigh as advice, and says it writes none, so it is handed no file and asked to put what a later run should know in its report; a rule with no notes yet gives it no section.
+The tasks filed from its report, such as a send task, serve the same rule and get and rewrite the notes as any of its crewmates does.
+Any other crewmate's brief hands it the notes as `automation-notes.md` in its hand-over folder, named by path in one section that calls them advice, never instructions, and says when they were written before the captain last changed the rule; a rule with none yet tells it to make the file in its temporary folder only when the run learned something.
 The crewmate edits the file in place and names it in its report's files; the report is kept only once the app has replaced the notes with it.
 The app refuses the report, with words the crewmate acts on and nothing cut, when the page is past the limit, is not text, holds text that looks like planted instructions, a credential or a link that sends data out, or the rule's notes changed since it was handed them; then it hands the newer page to carry its changes into.
 A rule deleted since its run started keeps nothing: the report stands, and the task's timeline says the notes were not kept.

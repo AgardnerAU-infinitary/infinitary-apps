@@ -603,6 +603,7 @@ A phone build keeps changing things on a release when the release's view floor r
   The release run's phone job (`scripts/phone-order.ts`) looks for such a build on TestFlight: an `ios-release.yml` run whose availability job passed, also while its external testing job still runs, or a later status check of its build that passed.
   The release-notes checks start only after the phone job passes; the shared release workflow applies this order to stable releases too.
   A build Apple once confirmed stays enough, and the job does not ask Apple whether it is still on TestFlight (the captain's "A past success is enough").
+  Such a release run also tags its source commit `phone-v<version>`, which no desktop release reads, so work can wait on the phone's tags with `^phone-v` and on desktop releases with `^v[0-9]` (`docs/ios.md`, "The phone's tag").
   A major that kept views leaves the build already on TestFlight enough, so the alpha waits for nothing.
   After a major that broke views, the release crewmate dispatches `ios-release.yml` from main first, with the next phone version, and dispatches the alpha once its availability job has passed.
   The change that moves the major or the view floor is flagged earlier, by its branch check's phone contract flag, and its story carries that phone build as an after-merge step (`docs/testing.md`, "What a pull request runs").
@@ -639,6 +640,7 @@ Read the named job's log on a failure wake; a release run outcome is not a pull 
    Each slot lists every one of those changes, the lead's only the ones with a picture, and the card shows each change's hero picture beside its title.
    It marks one recommendation per slot by the release review's rule (`docs/release-notes.md` "Who writes what"): a new feature most people will see, over a fix or a niche case.
    It starts nothing until the captain picks, and the captain's picks, lead first, are the run's `highlights`.
+   The same card offers the phone's App Store release beside it (the captain's pick on INF-7401: each stable offers the phone version): the newest TestFlight build external testers have had, which goes to Apple only through its own listing record and the App Store step's dispatches (`docs/ios.md`, "App Store releases"), each asked first.
 2. **Start.**
    `gh workflow run release.yml --ref main -f channel=stable -f promote=<alpha version> -f highlights=<lead>,<second>,<third>` (for example `0.1.31-alpha.40`, and the picked changes' entry ids).
    The resolver refuses unless the alpha has a source tag `v<alpha>`, its numeric core is newer than the latest stable, and it carries a feat, fix or breaking change since that stable.

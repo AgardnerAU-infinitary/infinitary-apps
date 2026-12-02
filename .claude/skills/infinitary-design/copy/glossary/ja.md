@@ -100,6 +100,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | issue (where the project lives) | Issue | As GitHub's Japanese pages keep it. |
 | join (the phone joins a computer) | 接続する | 「{computer} に接続しますか？」 |
 | key (an integration's key) | キー | 「Linear キー」; never シークレット or トークン. |
+| keyring (a Linux secret store's) | キーリング | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (the panel) | ナレッジ | The panel's name; 知識 reads as schooling. |
 | land / ship (avoided) | マージ | Never 反映 or 取り込み for a merge. |
 | Leave (a device) | 離脱 | At a computer that controls the first mate. |
@@ -180,6 +181,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | story (a change's) | ストーリー | |
 | subscription | サブスクリプション | The name on the bill. |
 | System Settings (macOS) | システム設定 | macOS's own name. |
+| tag (a name a project gives one commit, such as v1.2.0) | タグ | Git's word, as Japanese developer tools say it; the sentence names commits or patterns, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | タグ | The app's own word and the standard loanword in Japanese software; no plural form. 「タグを付ける」 for tagging a task, 「タグ別」 for By tag. |
 | task | タスク | Standard in Japanese software. |
 | task board | タスクボード | The Tasks panel's board; 列 for its columns. |

@@ -1,9 +1,23 @@
 import { regionalLocale } from "@shared/i18n/current";
 import { dateTimeFormat, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { wordSaid } from "@shared/i18n/said";
 import { providerLabel } from "@shared/modelSlots";
 import type { TaskView } from "@shared/tasks";
 import type { TaskRecord } from "../storage/taskRecords";
+
+/**
+ * What an unstarted part's start waits for when it waits for an outside
+ * event (docs/task-graph.md, "A part that waits for an outside event"): an
+ * `at-time` gate with no time, whose reason names the event. Every other
+ * `at-time` gate of an unstarted row has its time.
+ */
+export function eventStartWait(record: Pick<TaskRecord, "status" | "gate">): string | undefined {
+  const gate = record.status === "open" ? record.gate : undefined;
+  return gate?.kind === "at-time" && gate.until === undefined && gate.reason
+    ? gate.reason
+    : undefined;
+}
 
 /** Only unstarted work reads a start wait; callers can avoid fetching its unused inputs. */
 export function hasStartQueueWait(
@@ -50,6 +64,11 @@ export function queueWaitOf(
    * ship (`TaskGraph.awaitingRelease`).
    */
   unreleased: readonly TaskRecord[] = [],
+  /**
+   * The merged work a tag-moment side-effect task still waits on a tag to
+   * hold (`TaskGraph.awaitingTag`).
+   */
+  untagged: readonly TaskRecord[] = [],
 ): TaskView["queueWait"] {
   if (!hasStartQueueWait(record)) return undefined;
   const dated = (reason: string, since?: number): NonNullable<TaskView["queueWait"]> => ({
@@ -94,12 +113,21 @@ export function queueWaitOf(
       merged.every((at) => at != null) ? Math.max(...(merged as number[])) : undefined,
     );
   }
+  if (untagged.length) {
+    const merged = untagged.map((task) => task.closedAt);
+    return dated(
+      m.taskQueueWaitTag({ tasks: formatList(untagged.map((task) => task.key || task.id)) }),
+      merged.every((at) => at != null) ? Math.max(...(merged as number[])) : undefined,
+    );
+  }
   const holdingParts = parts.filter((part) => part.status === "open" || part.status === "active");
   if (holdingParts.length) {
     return dated("Waiting for its parts", Math.min(...holdingParts.map((part) => part.createdAt)));
   }
   const gate = record.gate;
   const stamps = record.shape?.start_wait_since;
+  const event = eventStartWait(record);
+  if (event) return dated(m.taskQueueWaitEvent({ event }), stamps?.gate);
   if (gate) {
     const reason =
       gate.kind === "captain"
@@ -122,10 +150,20 @@ export function queueWaitOf(
   if (record.startPolicy === "on-request" || awaitsGo)
     return dated("Waiting for the first mate’s go", since);
   const placement = record.shape?.placement_wait;
-  if (placement)
-    return dated(
-      placement.words,
-      placement.since === undefined ? undefined : Math.max(since, placement.since),
-    );
+  if (placement) {
+    const at = placement.since === undefined ? undefined : Math.max(since, placement.since);
+    const wait = placement.said && wordSaid(placement.said);
+    if (!placement.said || !wait) return dated(placement.words, at);
+    // A wait saved with its fact is worded whole in each display's language:
+    // the phone words `said` and `since` itself (`PhoneTask.QueueWait`).
+    return {
+      line:
+        at === undefined
+          ? m.taskQueueWaitSinceUnrecorded({ wait })
+          : m.taskQueueWaitSince({ wait, since: sinceWords(at) }),
+      said: placement.said,
+      ...(at === undefined ? {} : { since: at }),
+    };
+  }
   return dated("Waiting for a computer to start it", since);
 }

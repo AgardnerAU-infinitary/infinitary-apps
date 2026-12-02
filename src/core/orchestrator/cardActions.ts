@@ -56,7 +56,7 @@ import {
   type NotePress,
   withoutCarried,
 } from "./cardSubmissionValue";
-import { CardWriteAsks } from "./cardWriteAsks";
+import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import { standingAuthorization } from "./mergeAuthorization";
@@ -64,6 +64,7 @@ import { MergeCardActions } from "./mergeCardActions";
 import type { ProjectFilter } from "./projectFilter";
 import { reviewedTaskOf } from "./reviewCard";
 import { reviewHistory } from "./reviewHistory";
+import { decliningAction, parseRunCardArg, rowOwnAnswers } from "./runCards";
 import { holdsMerge, type MergeBehind } from "./settleCardFacts";
 import { askedUnderCardLine } from "./threadWords";
 import type { TypedWake } from "./wakes";
@@ -335,6 +336,53 @@ export class CardActions {
         });
     }
     return this.core.cards.thread(id);
+  }
+
+  /**
+   * The captain's Send my picks or Not now on a rule's run card (docs/automation.md,
+   * "A run's card"), already checked against the offer it showed and, for a
+   * send, a whole reading of it (`RunCards.complete`): each row the host
+   * kept for that offer, whose own card still shows the offer drawn there,
+   * is answered through a click on its own card at that offer, with the
+   * row's choice, or its own way to say no, and only the answers to its own
+   * fields. A row that joined or changed since, or whose card refuses, stays
+   * open, and the run card raised next lists it again.
+   */
+  answerRunCard(
+    runCard: Card,
+    arg: string | undefined,
+    answers: readonly CardAnswer[] | undefined,
+  ): void {
+    const parsed = parseRunCardArg(arg);
+    if (!parsed || !runCard.offerId) return;
+    const runs = this.core.cards.runs;
+    runs.holding(() => {
+      for (const { row, drawn } of runs.answerable(parsed.ruleId, runCard.offerId ?? "")) {
+        const card = row.card;
+        const choice = answers?.find((answer) => answer.name === drawn.field)?.values[0];
+        const picked =
+          parsed.answer === "decline"
+            ? decliningAction(card)
+            : card.actions.find((action) => action.id === choice);
+        if (!picked) continue;
+        try {
+          this.act(
+            card.id,
+            picked.id,
+            "chrome",
+            { answers: rowOwnAnswers(drawn, answers) },
+            {
+              id: randomUUID(),
+              offerId: drawn.offerId,
+              ...(drawn.lifecycleId ? { lifecycleId: drawn.lifecycleId } : {}),
+            },
+          );
+          runs.noteAnswered(card.id, picked.label);
+        } catch (caught) {
+          console.warn(`[crew] a run card's row ${card.id} was not answered:`, caught);
+        }
+      }
+    });
   }
 
   /** A task's title for a feed line, or what the caller had when there is no record. */
@@ -642,19 +690,59 @@ export class CardActions {
     }
     // A crewmate's approval card lists the asks that joined it while it
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
-    // offer it showed, so a click on an older offer is refused and the card
-    // shows its current list.
+    // offer it showed, so a click on an older offer, or a yes that names no
+    // offer, is refused and the card shows its current list. A Not now that
+    // names no offer stands only while it refuses nothing on another card,
+    // since that refusal is disclosed by the offer it never named.
+    if (
+      card.taskId &&
+      card.author === "host" &&
+      effect?.kind === "request_write" &&
+      effect.integration
+    ) {
+      const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
+      if (
+        gesture === undefined
+          ? effect.integration !== "deny" ||
+            this.core.integrationAsks.declineReachesOtherCards(card.taskId, card.id)
+          : !gesture.success || gesture.data.remounted || gesture.data.offerId !== card.offerId
+      ) {
+        this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError("action-changed");
+      }
+    }
+    // The same offer can still draw other asks than now name its card, as
+    // when the app stopped between keeping an ask and drawing it: the click
+    // is refused before it resolves the card, so its saved picks stay, and
+    // the card is drawn again from the asks now naming it.
     if (
       card.taskId &&
       card.author === "host" &&
       effect?.kind === "request_write" &&
       effect.integration &&
-      submission !== undefined
+      !this.core.integrationAsks.drewAsks(card.taskId, card.id, card.body, effect.ask)
     ) {
+      this.core.integrationAsks.showAsks(card.taskId, card.id);
+      throw new CardChoiceUnavailableError("action-changed");
+    }
+    // A rule's run card answers only the rows the offer it showed drew, and
+    // a send only with every row's answers read: a click with no reading of
+    // that offer, or a row it left unread, sends nothing (docs/automation.md,
+    // "A run's card").
+    if (effect?.kind === "host" && effect.op === "answer-run-card") {
       const gesture = gestureSchema.safeParse(submission);
       if (!gesture.success || gesture.data.remounted || gesture.data.offerId !== card.offerId) {
         this.core.cards.showOpenCard(card.id);
         throw new CardChoiceUnavailableError("action-changed");
+      }
+      const run = parseRunCardArg(effect.arg);
+      if (
+        !run ||
+        (run.answer === "send" &&
+          !this.core.cards.runs.complete(run.ruleId, card.offerId ?? "", answers))
+      ) {
+        this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError("not-ready");
       }
     }
     // INF-1108: the first mate's held call waits on its card's own row, which
@@ -676,6 +764,9 @@ export class CardActions {
           }
         : undefined;
     let takenFirstmateAsk: IntegrationAskTaken | undefined;
+    // A crewmate's approval card: the click takes its rows in the write that
+    // resolves it, so a stop after the click never offers them again.
+    let takenCard: TakenCard | undefined;
     // INF-4446: the captain's yes to a check, kept with their other yeses.
     let checkYes = false;
     // What else the field sent goes on the choice's record, its pictures
@@ -706,6 +797,20 @@ export class CardActions {
             takenFirstmateAsk = this.core.options.tasks.delivery.takeWriteAsk(
               firstmateAsk.rowId,
               firstmateAsk.ask,
+            );
+          if (
+            card.taskId &&
+            source === "chrome" &&
+            card.author === "host" &&
+            effect?.kind === "request_write" &&
+            effect.integration
+          )
+            takenCard = this.writeAsks.takeIntegrationCard(
+              card.id,
+              card.taskId,
+              effect.integration,
+              notAllowedAsks(answers),
+              answers,
             );
           if (validationDecision && card.taskId && card.offerId)
             checkYes = this.core.options.tasks.delivery.decideLiveValidation(card.taskId, {
@@ -896,18 +1001,16 @@ export class CardActions {
         if (effect.integration) {
           // Integration asks can only be answered on the app's own card.
           if (card.author !== "host") return {};
-          // The rows the captain unticked; a row the click carries no
-          // reading of (an older card, a key with no frame) stays allowed.
-          const refused = notAllowedAsks(answers);
-          void this.writeAsks.answerIntegrationCard(
-            card.id,
-            taskId,
-            askId,
-            effect.integration,
-            refused,
-            answers,
-            effect.pick,
-          );
+          if (takenCard)
+            void this.writeAsks.answerIntegrationCard(
+              card.id,
+              taskId,
+              askId,
+              effect.integration,
+              takenCard,
+              answers,
+              effect.pick,
+            );
           return {};
         }
         this.writeAsks.answerWriteAsk(card.id, taskId, askId);
@@ -941,6 +1044,11 @@ export class CardActions {
           },
         };
       case "host":
+        // A run card answers the rows the host kept for the clicked offer, so it takes that card.
+        if (effect.op === "answer-run-card") {
+          this.answerRunCard(card, effect.arg, answers);
+          return {};
+        }
         return this.core.hostOps.runHostOp(effect, answers);
       default:
         break;

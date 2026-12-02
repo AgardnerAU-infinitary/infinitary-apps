@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import {
   ASK_ROW_WORDS,
   allowFieldOf,
@@ -28,7 +29,7 @@ export const APPROVAL_CARD_META = "Integration approval";
 export function integrationApprovalCard(
   asked: IntegrationAsk | readonly IntegrationAsk[],
   task?: { id: string; title: string },
-  options: { id?: string; joined?: ReadonlySet<string> } = {},
+  options: ApprovalCardOptions = {},
 ): Card {
   const listed: readonly IntegrationAsk[] = Array.isArray(asked)
     ? asked
@@ -80,15 +81,16 @@ export function integrationApprovalCard(
     // with its task; a panel cannot answer one, so the first mate does.
     meta: task ? task.title : APPROVAL_CARD_META,
     answeredBy: task ? "crewmate" : "firstmate",
-    body: scope
-      ? scopedAskBody(ask, scope)
-      : [
-          `<p>${asker} wants to use this action. ${effect}</p>`,
-          `<p>${text(ask.description ?? "")}</p>`,
-          `<h3>Why, in ${words}</h3><blockquote>${text(ask.reason ?? "")}</blockquote>`,
-          alwaysParagraph(ask),
-          writeAskStrip(ask),
-        ].join(""),
+    body:
+      (scope
+        ? scopedAskBody(ask, scope)
+        : [
+            `<p>${asker} wants to use this action. ${effect}</p>`,
+            `<p>${text(ask.description ?? "")}</p>`,
+            `<h3>Why, in ${words}</h3><blockquote>${text(ask.reason ?? "")}</blockquote>`,
+            alwaysParagraph(ask),
+            writeAskStrip(ask),
+          ].join("")) + moreWaitingFold(options.more),
     actions: choices.map((choice) => ({
       id: choice,
       label: choiceLabel(choice, ask.always),
@@ -119,6 +121,18 @@ function alwaysParagraph(ask: IntegrationAsk): string {
   if (ask.always === "place" && ask.scope)
     return `<dl class="inf-asks-buttons" data-inf-ask-reach><dt>${text(INTEGRATION_ASK_WORDS.alwaysHere)}</dt><dd>${text(INTEGRATION_ASK_WORDS.alwaysPlaceLine(placeWords(ask.scope)))}</dd></dl>`;
   return `<p>Always allow lasts until you change it in Settings, replace the connection, or the action changes.</p>`;
+}
+
+/**
+ * The fold under a card's rows counting the asks on the cards waiting their
+ * turn behind it, which come up once the captain answers it
+ * (`IntegrationAsks.showWaiting`); empty when none waits.
+ */
+export function moreWaitingFold(more: number | undefined, builds = false): string {
+  if (!more) return "";
+  // A card with a Build row says what Don't file holds back (`takeHeldBehind`).
+  const how = builds ? m.cardAsksMoreHowHeld() : m.cardAsksMoreHow();
+  return `<details class="inf-asks-more" data-inf-asks-more="${more}"><summary>${escapeCardText(m.cardAsksMoreWaiting({ count: more }))}</summary><p>${escapeCardText(how)}</p></details>`;
 }
 
 /**
@@ -182,15 +196,45 @@ function scopedAskBody(ask: IntegrationAsk, scope: IntegrationScope): string {
 /**
  * What the task's yes on these scopes leaves asking: removals when every one
  * is an add or change in a project, adds and changes when every one is a
- * removal there, and anything else otherwise.
+ * removal there, and anything else otherwise. A forge's card also says a
+ * decision model may run an add or change elsewhere that belongs to the job
+ * while Screen approval requests is on (`screenedWords`).
  */
 function stillAsks(scopes: readonly (IntegrationScope | undefined)[]): string {
   const words = INTEGRATION_ASK_WORDS;
   const sizes = new Set(scopes.map((scope) => scope?.forge?.size));
-  if (sizes.size === 1 && sizes.has("changes")) return words.stillRemovals;
-  if (sizes.size === 1 && sizes.has("removals")) return words.stillChanges;
-  return words.stillElse;
+  const still =
+    sizes.size === 1 && sizes.has("changes")
+      ? words.stillRemovals
+      : sizes.size === 1 && sizes.has("removals")
+        ? words.stillChanges
+        : words.stillElse;
+  return screenedWords(still, scopes);
 }
+
+/**
+ * A promise that what the yes leaves still asks, qualified on a forge's asks,
+ * the only ones a decision model screens (docs/integrations.md, "Inside a job
+ * you allowed"). The qualification names the switch it depends on, so a card
+ * that waits while the captain turns Screen approval requests on or off stays
+ * true either way.
+ */
+export function screenedWords(
+  still: string,
+  scopes: readonly (IntegrationScope | undefined)[],
+): string {
+  return scopes.some((scope) => scope?.forge)
+    ? `${still} ${INTEGRATION_ASK_WORDS.stillScreened}`
+    : still;
+}
+
+/** What an approval card is drawn with: its id, the asks that joined, and how many wait behind it. */
+export type ApprovalCardOptions = {
+  id?: string;
+  joined?: ReadonlySet<string>;
+  /** How many asks wait on cards behind this one (`moreWaitingFold`). */
+  more?: number;
+};
 
 /**
  * A catalog sentence with one fill, escaped as a whole: the catalog's own
@@ -216,7 +260,7 @@ export function withMono(sentence: (fill: string) => string, value: string): str
 function integrationApprovalsCard(
   listed: readonly IntegrationAsk[],
   task: { id: string; title: string },
-  options: { id?: string; joined?: ReadonlySet<string> },
+  options: ApprovalCardOptions,
 ): Card {
   const text = escapeCardText;
   const first = listed[0] as IntegrationAsk;
@@ -279,6 +323,7 @@ function integrationApprovalsCard(
       `<p>The crewmate on “${text(task.title)}” asks to run these on ${place}. ${effect} ${descriptions.map((description) => text(description)).join(" ")}</p>`,
       `<p>Each row is one call: the input it runs, then the crewmate's reason. Every row comes ticked; untick ${ASK_ROW_WORDS.allow} on any you do not want to run.</p>`,
       `<ol class="inf-asks">${rows.join("")}<li class="inf-asks-tally" data-of="${ASK_ROW_WORDS.of}" data-ticked="${ASK_ROW_WORDS.ticked}"></li></ol>`,
+      moreWaitingFold(options.more),
       '<dl class="inf-asks-buttons">',
       ...legend.map(
         ({ choice, words }) =>
@@ -287,7 +332,9 @@ function integrationApprovalsCard(
       "</dl>",
       ...(scoped
         ? [
-            `<p class="inf-grants-note" data-inf-ask-still>${text(stillAsks(listed.map((ask) => ask.scope)))}</p>`,
+            `<p class="inf-grants-note" data-inf-ask-still>${text(
+              stillAsks(listed.map((ask) => ask.scope)),
+            )}</p>`,
           ]
         : []),
       `<p class="inf-muted">Calls run oldest first, each once, with your ${place} sign-in.</p>`,

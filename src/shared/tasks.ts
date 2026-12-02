@@ -4,7 +4,7 @@ import { checkSnapshotSchema } from "./checkSnapshot";
 import { taskCostViewSchema } from "./costLimit";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
 import { computerReachSchema } from "./devices";
-import { saidSchema } from "./i18n/said";
+import { saidPartSchema, saidSchema } from "./i18n/said";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import { modelChoiceSchema } from "./modelChoice";
 import { modelReasonSchema } from "./modelReason";
@@ -318,6 +318,8 @@ export const taskPlaceSchema = z.object({
    * updating, with its mark as it was, whatever its reach.
    */
   updating: z.literal(true).optional(),
+  /** That update is a restart (`DeviceView.restarting`): the task reads restarting instead. */
+  restarting: z.literal(true).optional(),
   /**
    * In reach and still catching up with this task, since this time (epoch
    * ms): its computer came back, or its conversation is opening on this Mac.
@@ -528,7 +530,14 @@ export const taskViewSchema = z.object({
   /** Confirmed manual start failure. Absent once cleared. */
   startNotice: startNoticeSchema.optional(),
   /** One dated start wait, shared with the first mate. Absent after starting. */
-  queueWait: z.object({ line: z.string(), since: z.number().optional() }).optional(),
+  queueWait: z
+    .object({
+      line: z.string(),
+      since: z.number().optional(),
+      /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
+      said: saidPartSchema.optional(),
+    })
+    .optional(),
   /**
    * Started work that went back to the backlog (INF-2062): when it went.
    * It waits there for Start with its work kept. Absent otherwise, and on an older home.

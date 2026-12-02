@@ -33,6 +33,7 @@ import {
 import { ReleaseChecks, releaseCheckReported } from "./releaseChecks";
 import type { SettleOwners } from "./settleOwners";
 import { folderMissingText } from "./settleWords";
+import { TagWaits } from "./tagWaits";
 
 /** What the in-place work reaches of the supervisor beyond its options. */
 export type InPlaceWorkHost = {
@@ -64,12 +65,15 @@ export class InPlaceWork {
   private readonly closingFolders = new Set<string>();
   /** The host's release check for each project with work waiting on a release. */
   readonly releaseChecks: ReleaseChecks;
+  /** The host's tag waits: task_tagged rules and tag-moment tasks. */
+  readonly tagWaits: TagWaits;
 
   constructor(
     private readonly options: CrewSupervisorOptions,
     private readonly host: InPlaceWorkHost,
   ) {
     this.releaseChecks = new ReleaseChecks(options, host);
+    this.tagWaits = new TagWaits(options, host);
   }
 
   /**
@@ -352,8 +356,11 @@ export class InPlaceWork {
     const live = [...this.options.tasks.listOpen(), ...this.options.tasks.listActive()];
     for (const record of live) {
       const facts = record.shape?.in_place;
+      if (!facts || isFolderWork(facts) || this.closingFolders.has(record.id)) continue;
+      // Only work in place needs its project: this pass goes over every live
+      // task each minute.
       const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-      if (!facts || isFolderWork(facts) || !repo || this.closingFolders.has(record.id)) continue;
+      if (!repo) continue;
       if (isPullRepair(facts) && !this.options.readPull) continue;
       const state = this.host.runtime(record.id)?.turn.busy;
       if (state) continue;

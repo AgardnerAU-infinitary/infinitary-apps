@@ -30,6 +30,7 @@ import {
 } from "@shared/devices";
 import { HOME_MOVED_LIVE, type HomeMoved, homeMovedSchema } from "@shared/homeMove";
 import { type CoreInvokeChannel, invokeContract, PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
+import { sourceHelloChanges } from "@shared/linuxSourceBuild";
 import {
   HOME_ROUTES_LIVE,
   homeRoutesSchema,
@@ -167,6 +168,7 @@ export type HomeLinkOptions = {
    * and an empty list says none, as a device from before names.
    */
   changes?: readonly string[];
+  linuxSourceBuilds?: () => Promise<boolean>;
   /**
    * The spelling of channel names it writes to a home that reads it
    * (docs/connection.md, "Two spellings"). Defaults to this build's own; a
@@ -185,6 +187,12 @@ export type HomeLinkOptions = {
    * Unsaid when it answers false.
    */
   failedUpdate?: () => boolean;
+  /**
+   * A Linux computer that runs work with no copy of its own for an update to
+   * replace, as on Ubuntu's system package (`system-package-hello`): read at each
+   * hello, which then says it. Unsaid when absent or false.
+   */
+  systemPackage?: () => boolean;
   /**
    * Which build of Infinitary the device runs (docs/devices.md, "Matching
    * the home's build"), said in its hello beside its version. Unsaid when absent.
@@ -527,6 +535,10 @@ export class HomeLink {
     this.attempting = true;
     let ending: Ending = { welcomed: false };
     try {
+      const capable = this.options.linuxSourceBuilds
+        ? await this.options.linuxSourceBuilds().catch(() => false)
+        : false;
+      if (this.stopped) return;
       this.reachedAt = this.grant.at;
       const socket = await this.dial(this.grant, (at) => {
         this.reachedAt = at;
@@ -539,7 +551,7 @@ export class HomeLink {
         socket.terminate();
       } else {
         this.socket = socket;
-        ending = await this.run(socket);
+        ending = await this.run(socket, capable === true);
       }
     } catch {
       // Unreachable, refused, or another computer answered at the address:
@@ -561,7 +573,7 @@ export class HomeLink {
    * result in arrival order, until it closes. One listener reads every frame,
    * so the pushes a welcome replays are handled in the same turn it is.
    */
-  private run(socket: WebSocket): Promise<Ending> {
+  private run(socket: WebSocket, linuxSourceBuilds: boolean): Promise<Ending> {
     return new Promise((resolve) => {
       let welcomed = false;
       let older = false;
@@ -581,13 +593,15 @@ export class HomeLink {
         socket.terminate();
       });
       socket.once("open", () => {
-        const changes = this.options.changes ?? CONTRACT_CHANGES.names;
+        const changes =
+          this.options.changes ?? sourceHelloChanges(CONTRACT_CHANGES.names, linuxSourceBuilds);
         socket.send(
           JSON.stringify({
             t: "hello",
             protocolVersion: this.protocolVersion,
             ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
             ...failedUpdateOf(this.options.failedUpdate),
+            ...(this.options.systemPackage?.() ? { systemPackage: true } : {}),
             ...(this.options.build ? { build: this.options.build } : {}),
             ...(this.cursor ? { cursor: this.cursor } : {}),
             ...(this.options.nameOnly ? { nameOnly: true } : {}),

@@ -1,5 +1,5 @@
 ---
-source: da19b10c457c3ff5
+source: 4912d179a1caf0db
 title: iPhone e iPad
 description: Peça um convite privado do TestFlight para o Infinitary no iPhone e no iPad e depois conecte-se ao seu computador para ler cartões e enviar mensagens.
 ---
@@ -24,12 +24,24 @@ O Infinitary para iPhone e iPad está no TestFlight privado.
 3. Escolha **Ler o código** e aponte a câmera para o código no seu computador.
 4. Confira o nome do computador e depois aperte **Conectar a** seguido desse nome.
 
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Uma demonstração: o computador mostra um código em Ajustes, Dispositivos; o celular cola o link e se conecta; um cartão respondido no celular depois sai também do computador."></video>
+
+A demonstração mostra um celular se conectando com **Colar o link** e depois respondendo a um cartão do computador.
+
 O código funciona uma vez, por dez minutos.
 Se a câmera não tiver permissão, cole o link no lugar.
 **Conectar pelo endereço** aceita o endereço que você usa com SSH para o seu computador, como `you@studio.local`, quando o Login Remoto está ativado nele.
 
 Seu celular e seu computador precisam estar na mesma rede: o mesmo Wi-Fi, ou a mesma rede privada quando você está fora.
 Conecte-se só ao seu próprio computador.
+
+## Conhecer um exemplo {#look-around-a-sample}
+
+Se você ainda não tem um computador para se conectar, toque em **Conhecer um exemplo** abaixo das três formas de entrar.
+Ele abre um computador inventado com alguns cartões, tarefas e Atividade, para você responder a um cartão e enviar uma mensagem.
+Tudo fica no seu celular, e uma mensagem recebe uma resposta dizendo isso.
+Para voltar, toque em **Sair do exemplo** abaixo da barra superior, ou em Ajustes → **Seu computador**.
+A primeira tela também tem o link **Baixe o Infinitary para o seu computador**, porque o app funciona com o Infinitary no seu computador.
 
 ## Mais de um computador {#more-than-one-computer}
 
@@ -53,6 +65,14 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 - **Atividade** mostra o que aconteceu, com o mais recente embaixo.
 
 Quando seus painéis estão ativados, uma quarta aba, **Painéis**, mostra todos eles, um embaixo do outro.
+
+## Abrir os arquivos de um cartão {#open-a-cards-files}
+
+Quando um tripulante entrega arquivos para você em um cartão, cada um aparece abaixo do cartão com o nome, o tamanho e **Abrir**.
+Com cinco arquivos ou mais, o cartão mostra os três primeiros; **Mostrar tudo** lista o resto.
+**Abrir** traz o arquivo do seu computador e mostra quanto já chegou, com **Cancelar** para parar.
+Depois o arquivo abre no visualizador do celular, onde **Compartilhar** o envia para outro app, para Arquivos ou, se for uma imagem ou um vídeo, para Fotos.
+Seu celular guarda o arquivo só enquanto o visualizador o mostra.
 
 ## O tema próprio do seu celular {#your-phones-own-theme}
 

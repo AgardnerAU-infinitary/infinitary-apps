@@ -306,9 +306,9 @@ export class TaskPlacement {
    */
   sayAutomaticWait(record: TaskRecord, wait = UNCOMPARED_WAIT): void {
     // The record, not this process: a restart still knows what was said.
-    const said = this.options.tasks.get(record.id)?.shape?.placement_wait;
+    const before = this.options.tasks.get(record.id)?.shape?.placement_wait;
     this.options.tasks.placement.setPlacementWait(record.id, wait);
-    if (said?.kind === wait.kind) return;
+    if (before?.kind === wait.kind) return;
     this.options.broadcastEvent({
       type: "firstmate_note",
       taskId: record.id,
@@ -317,6 +317,9 @@ export class TaskPlacement {
         record.placement && wait.kind !== "model"
           ? `"${record.title}" waits for its chosen computer to confirm preparation. It will not start elsewhere.`
           : `"${record.title}": ${wait.words}`,
+      ...(wait.said && wait.kind === "model"
+        ? { said: said("placeTaskWait", { title: record.title, wait: wait.said }) }
+        : {}),
     });
   }
 
@@ -567,6 +570,7 @@ export class TaskPlacement {
       (away || (live && !settled)) && this.options.takesNoWorkUntilUpdated?.(device) === true;
     // Its computer's update, followed from its crew's pause to its end, reads updating whatever its reach.
     const updating = live && this.options.updatingOf?.(device) === true;
+    const restarting = updating && this.options.restartingOf?.(device) === true;
     return {
       name: label,
       where,
@@ -579,6 +583,7 @@ export class TaskPlacement {
           : "in-reach",
       ...(older ? { noNewWork: true as const } : {}),
       ...(updating ? { updating: true as const } : {}),
+      ...(restarting ? { restarting: true as const } : {}),
       ...(catchingUpSince !== undefined ? { catchingUpSince } : {}),
     };
   }

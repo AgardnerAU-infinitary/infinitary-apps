@@ -37,13 +37,17 @@ export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");
 
 /** A computer the home follows the update of reads updating (`computer-updating.md`). */
 export const COMPUTER_UPDATING = contractChange("computer-updating");
+/** A computer the home follows the restart of reads restarting (`computer-restarting.md`). */
+export const COMPUTER_RESTARTING = contractChange("computer-restarting");
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */
 const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:set"]);
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
+/** A Linux computer on its system package says so, and the device list carries it (`system-package-hello.md`). */
+export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
-const DEVICE_FIELDS = ["updateWork", "updating"];
+const DEVICE_FIELDS = ["updateWork", "updating", "restarting", "systemPackage"];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
 export const CARD_ANSWER_SKIPPED = contractChange("card-answer-skipped");
@@ -117,6 +121,9 @@ export function pastCardFor(
   return { ...rest, carried: kept };
 }
 
+/** A merge card's files from its saved story and their rows' origins (`merge-card-files.md`). */
+export const MERGE_CARD_FILES = contractChange("merge-card-files");
+
 /** A crewmate card's declared live reads and views (`card-live-reads.md`). */
 export const CARD_LIVE_READS = contractChange("card-live-reads");
 
@@ -181,8 +188,9 @@ export function threadLinesFor(
  * name; a view keeps its own look and never needs the home's. Where
  * devices find a home is read as strictly, so a Windows home's
  * `addsByAddress` (`device-adds-by-address`) is left out the same way, and
- * so are a device's `updateWork` (`work-update-saving`) and `updating`
- * (`computer-updating`) on the device list.
+ * so are a device's `updateWork` (`work-update-saving`), `updating`
+ * (`computer-updating`), `restarting` (`computer-restarting`) and
+ * `systemPackage` (`system-package-hello`) on the device list.
  */
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
@@ -232,6 +240,8 @@ export type CardReads = {
   ended: boolean;
   annotations: boolean;
   files: boolean;
+  /** Whether the view reads a card file's origin (`MERGE_CARD_FILES`). */
+  fileOrigins: boolean;
   through: boolean;
   skipped: boolean;
   /** Whether the view reads a note's place and page (`card-note-places.md`). */
@@ -264,7 +274,13 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       ...card,
       ...(reads.updates ? { currentUpdateId, currentUpdateSeen } : {}),
       ...(reads.ended ? { ended } : {}),
-      ...(reads.files && files ? { files } : {}),
+      ...(reads.files && files
+        ? {
+            files: reads.fileOrigins
+              ? files
+              : (files as { origin?: unknown }[]).map(({ origin: _origin, ...file }) => file),
+          }
+        : {}),
       ...(reads.liveReads && live ? { reads: live } : {}),
       ...(reads.liveReads && sql ? { sql } : {}),
       // Such a view draws the card as before, with no reply row: it would put a
@@ -278,7 +294,14 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
 }
 
 function readsEveryCardField(reads: CardReads): boolean {
-  return reads.updates && reads.ended && reads.files && reads.liveReads && reads.answeredByCrewmate;
+  return (
+    reads.updates &&
+    reads.ended &&
+    reads.files &&
+    reads.fileOrigins &&
+    reads.liveReads &&
+    reads.answeredByCrewmate
+  );
 }
 
 /**

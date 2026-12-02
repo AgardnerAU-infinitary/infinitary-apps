@@ -89,6 +89,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | join (the phone joins a computer) | rejoindre | "Rejoindre votre ordinateur"; "In reach" is "À portée". |
 | key (an integration's key) | clé | "clé Linear"; also "clé de récupération" for Secrets. |
 | keyboard key / shortcut | touche / raccourci | "Reset All Keys" is "Réinitialiser tous les raccourcis", because it resets shortcuts. |
+| keyring (a Linux secret store's) | trousseau | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (the panel) | Connaissances | The panel's name: "Ouvrir Connaissances". |
 | land, ship (never said) | fusionner | |
 | Leave (a device) | Quitter | |
@@ -169,6 +170,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | stop | arrêter | |
 | story (a change's) | récit | |
 | subscription | abonnement | "Connectez un abonnement pour commencer". |
+| tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it, masculine ("un tag"), so it never reads as a task's "étiquette". |
 | tag (a project's name for a kind of task) | étiquette | The catalog's own word ("Étiquettes", "Ajouter une étiquette"), plain French for a label put on a thing; feminine, so "une étiquette renommée"; a task "porte" one and the verb is "étiqueter". |
 | task | tâche | Feminine, so feed lines about a task agree ("Terminée", "Écartée"). |
 | task board / its lanes | tableau des tâches / En attente de vous, Réserve, En attente, En cours, Terminées · 7 j | |

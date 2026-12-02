@@ -108,6 +108,7 @@ Because the phone updates slowest, a desktop release waits for a phone build tha
 
 A home and a computer that runs work on the same major may still be built from different changes, so a feature that needs the other side to have a change waits for that change's name, never for a number.
 Each side lists its changes in its hello and its welcome (`changes`, `docs/connection.md`, "The handshake and the numbering"): one name per minor file in `src/shared/contract-changes/`, the file's name without `.md`.
+The `linux-source-builds` change also defines a runtime readiness marker, `linux-source-bootstrap-ready`, which only a prepared Linux worker appends to its hello.
 A packaged app's build lists the folder once and bakes the list in (`electron.vite.config.ts`); tests read the folder (`src/core/connection/contractChanges.ts`).
 The home keeps what a computer listed beside that computer's version (`WorkDeviceVersion.changes`), and a computer keeps what its home listed (`HomeLinkState.homeChanges`).
 A feature names its change once with `contractChange`, which refuses a name no file has when its module loads, and asks `listsChange` of the other side's list.
@@ -178,7 +179,7 @@ A view's `inf:cards:minimize` changes saved stack visibility without resolving a
 The optional fourth boolean argument of `inf:cards:reply`, an older view's send-time decision that an ordinary card leaves the stack, is read no more (INF-770).
 Every replied-under card stays, and the home keeps the hold in the existing awaiting and reply-stamp fields; waiting stamped cards keep their place until answered.
 
-A card's files for the captain (`docs/card-authoring.md`, "Files for the captain") ride the card as references in its optional `files` (added before major 16 as `card-files`), and travel only by the `inf:cards:file` view read, a piece of 1 MB at a time, when the captain clicks Save.
+A card's files for the captain (`docs/card-authoring.md`, "Files for the captain") ride the card as references in its optional `files` (added before major 16 as `card-files`), and travel only by the `inf:cards:file` view read, a piece of 1 MB at a time, when the captain clicks Save on the desktop or Open on the phone.
 A preview's project fonts (`docs/card-authoring.md`, "Fonts by reference") travel by the `inf:cards:typeface` view read, which answers the home's own copy of a font by its minted name, and by the `inf:work:typeface` work request, which carries a kept font home before the card that names it.
 A card's data files (`docs/card-authoring.md`, "Data by reference"; added before major 16 as `card-data`) travel by the `inf:cards:data` view read, which answers the home's own copy of one as text by its minted name, and as a card's media by the `inf:work:media` work request before the card that names them.
 

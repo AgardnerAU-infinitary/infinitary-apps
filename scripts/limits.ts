@@ -273,6 +273,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/hostEnv.ts": {
     SHELL_CAP_ENV: record("the operation goes on; the command prints running: and how to read it"),
   },
+  "src/core/integrations/insideJob.ts": {
+    JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),
+  },
   "src/core/integrations/readerReach.ts": {
     READER_INTEGRATION_ANSWER_MAX: outside(
       "not served, in words naming the length and asking for fewer items, one item or a narrower query",
@@ -545,6 +548,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/main/host/claudeKeychainTool.ts": {
     MAX_OUTPUT: physical("the read counts as incomplete or untrusted; the next refresh retries"),
+  },
+  "src/main/host/linuxSecretCustody.ts": {
+    KEYRING_PROMPT_LIMIT_MS: physical("Unlock cancels the store's prompt and stops waiting on it, and the card offers Set up keyring again, whose next press opens a fresh prompt"),
   },
   "src/main/host/panelCapture.ts": {
     CAPTURE_STABLE_MAX_POLLS: physical("photographs the last measured box anyway"),

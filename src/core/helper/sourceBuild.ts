@@ -8,7 +8,7 @@ import {
   renameSync,
   rmSync,
 } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
 import type { Writable } from "node:stream";
 import { type BuildIdentity, buildIdentitySchema } from "@shared/buildIdentity";
 import { FETCH_SOURCE_PATH } from "@shared/connection";
@@ -27,20 +27,23 @@ import {
   readInstalled,
   reloadInBackground,
   rewriteInBackground,
+  systemctlOf,
 } from "./background";
+import { LINUX_SOURCE_TOOLS, linuxSourceBootstrapReady } from "./linuxSourceBootstrap";
 import { homeDialOptions } from "./route";
 import {
   beginTrial,
   putBack,
   setAside,
   setAsidePath,
+  trialPathOf,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
 
 /**
  * Building the home's source here (docs/helper.md, "Building the home's
- * source"): a home run from source asks a Mac that runs work for it to run
+ * source"): a home run from source asks a computer that runs work for it to run
  * the same commit (`inf:source:build`). This computer gets the home's
  * committed tree at that commit with its own key (`FETCH_SOURCE_PATH`),
  * unpacks it in a private folder of its work folder, installs its packages
@@ -95,9 +98,8 @@ export type SourceBuildOptions = {
   run?: StepRunner;
   /** Gets the home's source into a sink; `fetchFromHome` unless a test stands in its own. */
   fetch?: typeof fetchFromHome;
-  /** The Node and pnpm a build uses; found on this user's search path unless a test names them. */
+  /** A test may name tools; otherwise Linux uses its bootstrap and a Mac uses this user's path. */
   tools?: { node: string; pnpm: string } | null;
-  /** The system it runs: a build runs on a Mac alone. */
   platform?: string;
   /** The folder this run's app was loaded from: a build there stays, since a trial goes back to it. */
   running?: string;
@@ -202,7 +204,6 @@ function ownTools(): { node: string; pnpm: string } | null {
   return node && pnpm ? { node, pnpm } : null;
 }
 
-/** Unpacks the home's gzipped tar into `into` with the Mac's own tar. */
 async function getSource(
   options: SourceBuildOptions,
   into: string,
@@ -236,13 +237,27 @@ async function getSource(
  */
 export async function buildSourceHere(options: SourceBuildOptions): Promise<SourceBuilt> {
   const { dataDir, commit, log } = options;
-  if ((options.platform ?? hostPlatform()) !== "darwin") return { failed: "system" };
+  const platform = options.platform ?? hostPlatform();
+  if (platform !== "darwin" && platform !== "linux") return { failed: "system" };
   const installed = readInstalled(dataDir);
   const background = options.background;
-  if (!background || !("launchctl" in background.context) || !installed.service)
-    // No background runs work here to start the build.
+  if (platform === "linux" && background && !("systemctl" in background.context))
+    return { failed: "system" };
+  if (
+    !background ||
+    !installed.service ||
+    (platform === "darwin" && !("launchctl" in background.context)) ||
+    (platform === "linux" &&
+      (!trialWatchOf(background.context, installed.service) ||
+        !(await linuxSourceBootstrapReady(dataDir, log))))
+  )
     return { failed: "keep" };
-  const tools = options.tools === undefined ? ownTools() : options.tools;
+  const tools =
+    options.tools === undefined
+      ? platform === "linux"
+        ? LINUX_SOURCE_TOOLS
+        : ownTools()
+      : options.tools;
   if (!tools) return { failed: "tools" };
   const dir = sourceBuildDir(dataDir, commit);
   if (readBuildFile(dir)?.commit !== commit) {
@@ -253,6 +268,12 @@ export async function buildSourceHere(options: SourceBuildOptions): Promise<Sour
     log?.(`the build of ${commit} kept here is used again`);
   }
   return keepSource(options, background, installed.service, dir);
+}
+
+export function sourceBuildEnvironment(tools: { node: string; pnpm: string }): NodeJS.ProcessEnv {
+  const env = hostEnv({ CI: "1" });
+  env.PATH = [dirname(tools.node), dirname(tools.pnpm), env.PATH ?? ""].join(delimiter);
+  return env;
 }
 
 /** Gets, installs and builds into a partial folder, renamed to `dir` once whole; answers a failure, or null. */
@@ -282,11 +303,7 @@ async function build(
   };
   if (!(await getSource(options, partial, dial))) return failed("fetch");
   if (!existsSync(join(partial, "package.json"))) return failed("fetch");
-  // The build's own tools first on its search path, then this user's.
-  const env = hostEnv({
-    CI: "1",
-    PATH: [join(tools.node, ".."), join(tools.pnpm, ".."), hostEnv().PATH ?? ""].join(":"),
-  });
+  const env = sourceBuildEnvironment(tools);
   options.onStep?.("installing");
   const install = await run(tools.pnpm, ["install", "--frozen-lockfile"], {
     cwd: partial,
@@ -295,11 +312,13 @@ async function build(
   });
   if (install.code !== 0) return failed("install", install.tail);
   options.onStep?.("building");
-  for (const args of [
-    // The dev Electron signed with this Mac's local development identity, as `pnpm dev` signs it.
-    ["scripts/prepare-local-codesign.mjs"],
+  const steps = [
+    ...((options.platform ?? hostPlatform()) === "darwin"
+      ? [["scripts/prepare-local-codesign.mjs"]]
+      : []),
     ["node_modules/electron-vite/bin/electron-vite.js", "build"],
-  ]) {
+  ];
+  for (const args of steps) {
     const step = await run(tools.node, args, {
       cwd: partial,
       env: { ...env, NODE_ENV: "production" },
@@ -321,8 +340,7 @@ async function build(
 }
 
 /**
- * Moves the background to a build, on trial where launchctl can be asked
- * from outside the run, and takes away every other build but the one this
+ * Moves the background to a build on trial, and takes away every other build but the one this
  * run started from, which the trial goes back to.
  */
 function keepSource(
@@ -335,6 +353,8 @@ function keepSource(
   const { context } = background;
   const installed = readInstalled(dataDir);
   const watch = trialWatchOf(context, service);
+  const requiresTrial = (options.platform ?? hostPlatform()) === "linux";
+  if (requiresTrial && !watch) return { failed: "keep" };
   const previous = setAsidePath(dataDir);
   const pairs = watch
     ? setAside(previous, [{ path: service.file }, { path: join(dataDir, "installed.json") }])
@@ -352,25 +372,48 @@ function keepSource(
     return { failed: "keep", detail: String(error) };
   }
   pruneBuilds(dataDir, [dir, ...(options.running ? [options.running] : [])]);
-  const reload = () => reloadInBackground(context, service);
+  const reload = async () => {
+    if ("systemctl" in context) {
+      const result = await systemctlOf(context)(["daemon-reload"]);
+      if (!result.ok) throw new Error(`Could not reload the systemd user unit: ${result.output}`);
+      return;
+    }
+    await reloadInBackground(context, service);
+  };
   if (!watch) return { restarts: true, afterRun: reload };
   try {
     beginTrial(dataDir, dir, previous);
   } catch (error) {
-    rmSync(previous, { recursive: true, force: true });
     // i18n-exempt: a log line, never shown
     log?.(`could not keep the previous copy on trial: ${String(error)}`);
+    if (requiresTrial) {
+      putBack(pairs, previous);
+      return { failed: "keep", detail: String(error) };
+    }
+    rmSync(previous, { recursive: true, force: true });
     return { restarts: true, afterRun: reload };
   }
-  const restore = { restore: pairs, remove: [dir], commands: watch.reload(service) };
+  const remove = options.running && resolve(options.running) === resolve(dir) ? [] : [dir];
+  const restore = { restore: pairs, remove, commands: watch.reload(service) };
   return {
     restarts: true,
     afterRun: async () => {
-      await watchTrial(dataDir, watch, {
-        ...(options.trialSeconds ? { seconds: options.trialSeconds } : {}),
-        restore,
-      });
-      await reload();
+      try {
+        await watchTrial(dataDir, watch, {
+          ...(options.trialSeconds ? { seconds: options.trialSeconds } : {}),
+          restore,
+          ...(requiresTrial ? { requireStart: true } : {}),
+        });
+        await reload();
+      } catch (error) {
+        if (!requiresTrial) throw error;
+        rmSync(trialPathOf(dataDir), { force: true });
+        putBack(pairs, previous);
+        for (const path of remove) rmSync(path, { recursive: true, force: true });
+        // i18n-exempt: a log line, never shown
+        log?.(`could not start the source trial: ${String(error)}`);
+        await reload();
+      }
     },
   };
 }

@@ -93,6 +93,14 @@ export const ASK_THREAD_CARRIES = `
     WHERE followed = 1 AND answered_at IS NULL AND delivery != 'unresolved';
 `;
 
+/**
+ * A reword keeps its write ask's id and an approval card's ninth ask waits
+ * unpruned, so an older build would send a reword from a card that shows its
+ * earlier words and prune unanswered asks past eight; its migration history
+ * check refuses the profile instead.
+ */
+export const guardStableWriteAsks = (_db: AppDatabase): void => {};
+
 export const MIGRATIONS: readonly Migration[] = [
   // 1: work substrate - registered repos and tasks (worktree per task).
   `
@@ -1597,6 +1605,45 @@ export const MIGRATIONS: readonly Migration[] = [
   // is the only writer; no published view reads it. Dropping the column
   // reverses it.
   addCardMessagePictures,
+  // Changes nothing; an older build refuses the profile on this entry alone
+  // (docs/saved-data-compatibility.md, "A reword and a full approval card").
+  guardStableWriteAsks,
+  // What each Pi request was (docs/usage.md, "What a request was"): its
+  // kind, the pause before a turn, whether that turn read its conversation
+  // again, whether that was judged against an assumed cache lifetime, the
+  // inbox message that woke the run, which counts the provider's reply
+  // itself reported, and each request's own counts when one record holds
+  // several. Null on every existing row and on Claude's. Requests that never
+  // had an accounting record (one with no counts, or a summary's calls Pi
+  // gave no result for) go in their own table, which no Settings reader sees.
+  // `UsageStore.record` is the only writer; no published view reads them.
+  // Dropping the seven columns and the table reverses it.
+  (db) => {
+    addColumn(db, "usage_events", "request_kind", "TEXT");
+    addColumn(db, "usage_events", "pause_ms", "INTEGER");
+    addColumn(db, "usage_events", "reread", "INTEGER");
+    addColumn(db, "usage_events", "assumed_lifetime", "INTEGER");
+    addColumn(db, "usage_events", "woken_by", "TEXT");
+    addColumn(db, "usage_events", "measured_counts", "TEXT");
+    addColumn(db, "usage_events", "request_calls", "TEXT");
+    // i18n-exempt: SQL, never shown to a person
+    db.exec(`CREATE TABLE IF NOT EXISTS usage_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      task_id TEXT NOT NULL,
+      request_kind TEXT,
+      request_calls TEXT NOT NULL,
+      pause_ms INTEGER,
+      woken_by TEXT,
+      at INTEGER NOT NULL
+    )`);
+    // i18n-exempt: SQL, never shown to a person
+    db.exec("CREATE INDEX IF NOT EXISTS usage_requests_task ON usage_requests (task_id)");
+  },
+  // A calendar rule's further times of day (docs/automation.md, "A rule"),
+  // as `HH:MM` comma-separated: null on every existing rule, which runs once
+  // a day. `ScheduleStore` is the only writer; no published view reads it.
+  // Dropping the column reverses it.
+  (db) => addColumn(db, "schedules", "also_at", "TEXT"),
 ];
 
 /**

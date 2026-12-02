@@ -26,6 +26,7 @@ import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
 import { RELEASE_LOOK_MS } from "./releaseChecks";
 import { RunWatcher } from "./runWatch";
+import { TAG_LOOK_MS } from "./tagWaits";
 import { ModelWaitError, NotAcceptedError } from "./taskMoves";
 import type { Ticker } from "./ticker";
 import type { OpenCallFact } from "./turnWakes";
@@ -328,12 +329,16 @@ export class CrewWatch {
         this.core.hooks().checkQuiet?.(now),
       ),
       ticker.register("gate-sweep", WATCHDOG_TICK_MS, (now) => this.sweepGates(now)),
+      ticker.register("idle-clients", WATCHDOG_TICK_MS, (now) =>
+        this.core.sessions.letGoIdleClients(now),
+      ),
       ticker.register("in-place-folders", WATCHDOG_TICK_MS, () =>
         this.core.inPlaceWork.closeCurrentFolders(),
       ),
       ticker.register("release-checks", RELEASE_LOOK_MS, () =>
         this.core.inPlaceWork.releaseChecks.look(),
       ),
+      ticker.register("tag-waits", TAG_LOOK_MS, () => this.core.inPlaceWork.tagWaits.look()),
       ticker.register("check-watch", WATCHDOG_TICK_MS, (now) => this.pollCheckWatches(now)),
       ticker.register("kept-merges", WATCHDOG_TICK_MS, (now) =>
         this.core.settling.kept.reconcileMergeAuthorizations(now),
@@ -518,7 +523,7 @@ export class CrewWatch {
       // unspent, and the lane holds until a model can take it.
       if (caught instanceof ModelWaitError) {
         this.core.options.inbox.reparkUndelivered(ids);
-        this.core.restarts.recordRestartOutcome(taskId, "waiting", caught.message);
+        this.core.restarts.recordRestartOutcome(taskId, "waiting", caught.message, caught.said);
         return;
       }
       // A conversation that opened but was not accepted took no words: the
