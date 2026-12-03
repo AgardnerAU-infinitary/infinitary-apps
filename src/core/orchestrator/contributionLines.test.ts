@@ -3,7 +3,7 @@ import { CONTRIBUTION_DIFF } from "../../../tests/helpers/contributionDiff";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { changeLinesShortWords } from "../../shared/vocabulary";
-import type { ForgePull } from "../forge";
+import type { Forge, ForgePull } from "../forge";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { SettleFacts } from "./settleCardFacts";
 
@@ -39,8 +39,8 @@ class ContributionForge extends FakeForge {
   }
 }
 
-async function world() {
-  const forge = new ContributionForge();
+async function world(kind: Forge["kind"] = "github") {
+  const forge = new ContributionForge({ kind });
   forge.change = { number: 50, url: URL, headSha: HEAD, branch: "fm/task-ab12cd34", base: "main" };
   const harness = setup({ forge, now: () => 1000 });
   await insertDirectPrTask(harness.tasks, harness.repos, { repoDir: undefined });
@@ -323,21 +323,41 @@ describe("approved contribution totals through checks, storage and rendered fact
         },
       });
       expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
+      console.log("Preserved local facts", JSON.stringify({ html: w.strip() }));
     } finally {
       w.db.close();
     }
   });
 
-  it("leaves another provider's contribution figures unchanged", async () => {
-    const w = await world();
+  it("leaves another provider's figures and contribution state unchanged", async () => {
+    const w = await world("gitlab");
     try {
+      const url = "https://gitlab.com/x/y/-/merge_requests/50";
       seedDelivery(w.tasks, "ab12cd34", {
+        prUrl: url,
         contribution: {
           ...route,
           upstream: { ...route.upstream, origin: "https://gitlab.com/x/y.git" },
+          fork: { ...route.fork, origin: "https://gitlab.com/contributor/y.git" },
         },
       });
+      w.forge.reading = { ...reading, url, diff: undefined };
+      w.forge.change = { number: 50, url, headSha: HEAD, branch: "fm/task-ab12cd34", base: "main" };
+      await w.service.checks.run("ab12cd34");
+      expect(w.tasks.get("ab12cd34")?.delivery?.contributionState?.state).toBe("open");
       expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
+      w.forge.change = null;
+      w.forge.reading.merged = true;
+      await w.service.checks.readWatched("ab12cd34");
+      expect(w.tasks.get("ab12cd34")?.delivery?.contributionState?.state).toBe("merged");
+      expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
+      console.log(
+        "Preserved provider facts",
+        JSON.stringify({
+          state: w.tasks.get("ab12cd34")?.delivery?.contributionState,
+          html: w.strip(),
+        }),
+      );
     } finally {
       w.db.close();
     }
@@ -348,6 +368,7 @@ describe("approved contribution totals through checks, storage and rendered fact
     try {
       seedDelivery(w.tasks, "ab12cd34", { contribution: undefined });
       expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
+      console.log("Preserved local facts", JSON.stringify({ html: w.strip() }));
     } finally {
       w.db.close();
     }

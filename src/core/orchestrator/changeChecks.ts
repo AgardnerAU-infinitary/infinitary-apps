@@ -947,44 +947,46 @@ export class ChangeChecks {
   ): void {
     if (!contributesUpstream(record.delivery?.contribution)) return;
     if (!pull) return;
-    const current = this.options.tasks.get(record.id)?.delivery;
-    if (!current) return;
-    const binding = expected
-      ? {
-          ...current,
-          prNumber: expected.number,
-          prUrl: expected.url ?? pull.url ?? undefined,
-          prBase: expected.base,
-          headSha: expected.headSha,
-        }
-      : { ...current, headSha: pull.headSha, prBase: pull.base };
-    const matches =
-      contributionRequestMatches(binding, pull.number, pull.url) &&
-      binding.headSha === pull.headSha &&
-      (!binding.prBase || binding.prBase === pull.base);
-    this.options.tasks.delivery.recordChangeEvidence(record.id, {
-      ...(matches
+    if (forge.kind === "github") {
+      const current = this.options.tasks.get(record.id)?.delivery;
+      if (!current) return;
+      const binding = expected
         ? {
-            prNumber: pull.number,
-            prUrl: pull.url ?? undefined,
-            prBase: pull.base,
-            headSha: pull.headSha,
+            ...current,
+            prNumber: expected.number,
+            prUrl: expected.url ?? pull.url ?? undefined,
+            prBase: expected.base,
+            headSha: expected.headSha,
           }
-        : {}),
-      upstreamLines:
-        matches && forge.kind === "github" && pull.diff && current.contribution
+        : { ...current, headSha: pull.headSha, prBase: pull.base };
+      const matches =
+        contributionRequestMatches(binding, pull.number, pull.url) &&
+        binding.headSha === pull.headSha &&
+        (!binding.prBase || binding.prBase === pull.base);
+      this.options.tasks.delivery.recordChangeEvidence(record.id, {
+        ...(matches
           ? {
-              ...pull.diff,
-              source: "github",
-              origin: current.contribution.upstream.origin,
-              number: pull.number,
-              head: pull.headSha,
-              baseBranch: pull.base,
-              at: this.context.now(),
+              prNumber: pull.number,
+              prUrl: pull.url ?? undefined,
+              prBase: pull.base,
+              headSha: pull.headSha,
             }
-          : undefined,
-    });
-    if (!matches) return;
+          : {}),
+        upstreamLines:
+          matches && forge.kind === "github" && pull.diff && current.contribution
+            ? {
+                ...pull.diff,
+                source: "github",
+                origin: current.contribution.upstream.origin,
+                number: pull.number,
+                head: pull.headSha,
+                baseBranch: pull.base,
+                at: this.context.now(),
+              }
+            : undefined,
+      });
+      if (!matches) return;
+    }
     const next: ContributionState = {
       number: pull.number,
       state: pull.merged ? "merged" : pull.state,
