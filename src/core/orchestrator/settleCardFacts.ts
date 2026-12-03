@@ -59,7 +59,6 @@ import {
   saidTitle,
   saidWords,
 } from "@shared/i18n/said";
-import * as m from "@shared/i18n/messages.generated";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
   type ProjectFileChange,

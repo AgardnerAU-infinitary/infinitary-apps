@@ -1,11 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { CONTRIBUTION_DIFF } from "../../../tests/helpers/contributionDiff";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { inLanguage } from "../../shared/i18n/current";
+import { wordSaidMarks } from "../../shared/i18n/said";
 import { changeLinesShortWords } from "../../shared/vocabulary";
 import type { Forge, ForgePull } from "../forge";
+import { InboxStore } from "../storage/inboxStore";
+import { CheckWatcher } from "./checkWatch";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { SettleFacts } from "./settleCardFacts";
+import type { TypedWake } from "./wakes";
 
 const URL = "https://github.com/x/y/pull/50";
 const HEAD = CONTRIBUTION_DIFF.head;
@@ -39,10 +44,21 @@ class ContributionForge extends FakeForge {
   }
 }
 
-async function world(kind: Forge["kind"] = "github") {
+async function world(
+  kind: Forge["kind"] = "github",
+  options: {
+    other?: { origin: string; forge: FakeForge };
+    now?: () => number;
+  } = {},
+) {
   const forge = new ContributionForge({ kind });
   forge.change = { number: 50, url: URL, headSha: HEAD, branch: "fm/task-ab12cd34", base: "main" };
-  const harness = setup({ forge, now: () => 1000 });
+  const harness = setup({
+    forge,
+    now: options.now ?? (() => 1000),
+    forgeFor: (repo) =>
+      repo?.origin === options.other?.origin && options.other ? options.other.forge : forge,
+  });
   await insertDirectPrTask(harness.tasks, harness.repos, { repoDir: undefined });
   seedDelivery(harness.tasks, "ab12cd34", {
     mode: "direct-pr",
@@ -243,6 +259,17 @@ describe("approved contribution totals through checks, storage and rendered fact
         });
         expect(w.strip()).toContain(`${CONTRIBUTION_DIFF.files} files`);
         expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+        expect(
+          w.tasks.timeline("ab12cd34").filter((event) => event.kind === "pr_opened"),
+        ).toHaveLength(1);
+        await w.service.checks[method]("ab12cd34");
+        expect(
+          w.tasks.timeline("ab12cd34").filter((event) => event.kind === "pr_opened"),
+        ).toHaveLength(1);
+        expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
+          "pull 50",
+          "pull 50",
+        ]);
       } finally {
         w.db.close();
       }
@@ -300,6 +327,160 @@ describe("approved contribution totals through checks, storage and rendered fact
       }
     },
   );
+
+  // The matching-reading requirement in docs/forge.md also governs the named fallback's outcome.
+  it.each(
+    (["run", "readWatched"] as const).flatMap((method) =>
+      (["wrong repository", "unavailable"] as const).map((fault) => ({ method, fault })),
+    ),
+  )(
+    "$method rejects a named fallback that is $fault after a successful read",
+    async ({ method, fault }) => {
+      const w = await world();
+      try {
+        await w.service.checks.run("ab12cd34");
+        expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toBeDefined();
+        w.forge.change = null;
+        if (fault === "unavailable")
+          w.forge.answer = async () => {
+            throw new Error("Pull request unavailable");
+          };
+        else
+          w.forge.reading = {
+            ...reading,
+            url: "https://github.com/other/y/pull/50",
+            merged: true,
+            headSha: CONTRIBUTION_DIFF.target,
+          };
+        await w.service.checks[method]("ab12cd34");
+        const delivery = w.tasks.get("ab12cd34")?.delivery;
+        expect(delivery?.ci).toBe("no-pr");
+        expect(delivery?.headSha).toBe(HEAD);
+        expect(delivery?.contributionState?.state).toBe("open");
+        expect(delivery?.upstreamLines).toBeUndefined();
+        expect(w.strip()).not.toContain('data-fact="lines"');
+        expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
+          "pull 50",
+          "pull 50",
+        ]);
+        console.log(
+          "Unverified named fallback",
+          JSON.stringify({ fault, method, delivery, html: w.strip() }),
+        );
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  // The contribution contract preserves existing watches (docs/forge.md): a superseded reading is not their outcome.
+  it("keeps a superseded poll's watch until its real completion", async () => {
+    let now = 1000;
+    const w = await world("github", { now: () => now });
+    try {
+      w.forge.states = ["pending"];
+      await w.service.checks.run("ab12cd34");
+      const wakes: TypedWake[] = [];
+      const watcher = new CheckWatcher({
+        tasks: w.tasks,
+        inbox: new InboxStore(w.db),
+        runKept: () => {},
+        read: (id) => w.service.checks.readWatched(id),
+        steer: async (_id, wake) => {
+          wakes.push(wake);
+        },
+      });
+      let answer!: (pull: ForgePull) => void;
+      let started!: () => void;
+      const atPull = new Promise<void>((resolve) => {
+        started = resolve;
+      });
+      w.forge.answer = () =>
+        new Promise<ForgePull>((resolve) => {
+          answer = resolve;
+          started();
+        });
+      now = 61_000;
+      const poll = watcher.poll(now);
+      await atPull;
+      w.forge.answer = undefined;
+      await w.service.checks.run("ab12cd34");
+      answer(reading);
+      await poll;
+      expect(wakes).toEqual([]);
+      expect(w.tasks.get("ab12cd34")?.delivery?.ciWatch).toMatchObject({ head: HEAD, since: 1000 });
+      w.forge.states = ["success"];
+      now = w.tasks.get("ab12cd34")?.delivery?.ciWatch?.nextAt ?? 121_000;
+      await watcher.poll(now);
+      expect(w.tasks.get("ab12cd34")?.delivery?.ciWatch).toBeUndefined();
+      expect(wakes.map((wake) => wake.facts)).toMatchObject([
+        { kind: "checks-settled", outcome: "finished", head: HEAD },
+      ]);
+      console.log("Surviving contribution watch", JSON.stringify(wakes));
+    } finally {
+      w.db.close();
+    }
+  });
+
+  // The contribution contract (docs/forge.md) pins the exception to the upstream request, not the last selected provider.
+  it("keeps the pinned provider when switching back from a selected GitLab request", async () => {
+    const other = new ContributionForge({ kind: "gitlab" });
+    const origin = "https://gitlab.com/other/y.git";
+    const url = "https://gitlab.com/other/y/-/merge_requests/50";
+    other.change = { number: 50, url, headSha: HEAD, branch: "fm/task-ab12cd34", base: "main" };
+    other.reading = { ...reading, url, diff: undefined };
+    const w = await world("github", { other: { origin, forge: other } });
+    try {
+      await w.service.checks.run("ab12cd34");
+      const { repo } = await w.repos.setup({ kind: "init", name: "other-project" });
+      w.repos.configure(repo.id, { origin });
+      seedDelivery(w.tasks, "ab12cd34", {
+        checkTarget: {
+          id: "other-request",
+          repoId: repo.id,
+          at: 1000,
+          kind: "gitlab",
+          host: "gitlab.com",
+          owner: "other",
+          name: "y",
+          number: 50,
+          headSha: HEAD,
+          base: "main",
+          branch: "fm/task-ab12cd34",
+          method: "squash",
+          title: "A different change",
+        },
+      });
+      await w.service.checks.readWatched("ab12cd34");
+      expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
+      seedDelivery(w.tasks, "ab12cd34", { checkTarget: undefined, prUrl: URL });
+      expect(w.strip()).toContain(
+        changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
+      );
+      expect(w.strip()).not.toContain(changeLinesShortWords(1197, 750));
+      expect(other.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+    } finally {
+      w.db.close();
+    }
+  });
+
+  // The visible file total follows docs/i18n.md and reuses the existing localized card fact.
+  it("words the file total in the reader's French from an English host fact", async () => {
+    const w = await world();
+    try {
+      await w.service.checks.run("ab12cd34");
+      const saved = w.strip();
+      assert.isDefined(saved);
+      expect(saved).toContain(`${CONTRIBUTION_DIFF.files} files`);
+      const french = inLanguage("fr", () => wordSaidMarks(saved));
+      expect(french).toContain(`${CONTRIBUTION_DIFF.files} fichiers`);
+      expect(french).not.toContain(`${CONTRIBUTION_DIFF.files} files`);
+      console.log("French contribution facts", french);
+    } finally {
+      w.db.close();
+    }
+  });
 
   it("preserves counts for a selected request outside the pinned upstream in another managed project", async () => {
     const w = await world();

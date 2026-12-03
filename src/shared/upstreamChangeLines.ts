@@ -38,7 +38,7 @@ type ContributionDelivery = {
   checkTarget?: { host: string; owner: string; name: string; number: number; branch: string };
 };
 
-export function usesGitHubContributionLines(
+export function displaysPinnedContribution(
   delivery: ContributionDelivery | null | undefined,
   branch?: string,
 ): boolean {
@@ -55,7 +55,18 @@ export function usesGitHubContributionLines(
       selected.number !== delivery?.prNumber)
   )
     return false;
-  return (delivery?.contributionRead?.kind ?? upstream.kind) === "github";
+  return true;
+}
+
+export function usesGitHubContributionLines(
+  delivery: ContributionDelivery | null | undefined,
+  branch?: string,
+): boolean {
+  return (
+    displaysPinnedContribution(delivery, branch) &&
+    (delivery?.contributionRead?.kind ?? forgeOf(delivery?.contribution?.upstream.origin).kind) ===
+      "github"
+  );
 }
 
 export function contributionRequestMatches(
