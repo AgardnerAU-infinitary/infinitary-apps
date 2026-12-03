@@ -60,6 +60,7 @@ test("Copy on select copies a drag and double-click only while enabled", async (
   test.skip(!DISPOSABLE_DESKTOP, "requires the private system clipboard of a Linux CI desktop");
   const { page, app, close } = await launchApp();
   try {
+    await mainProcessSettled(app);
     await watchWindowMenus(app);
     const control = await openAppearance(page);
     const description = m.settingsAppearanceCopyOnSelectDescription();
@@ -102,6 +103,7 @@ test("a draft drag and the Copy key preserve the same trailing space", async () 
   test.skip(!DISPOSABLE_DESKTOP, "requires the private system clipboard of a Linux CI desktop");
   const { page, app, close } = await launchApp({ withMockProvider: true });
   try {
+    await mainProcessSettled(app);
     await watchWindowMenus(app);
     await enable(page);
     const draft = "Remind me to send the invoice ";
