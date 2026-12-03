@@ -41,6 +41,13 @@ The captain chose complete keyboard access with conventional controls and custom
 | A panel's commands: told to the window, run and refused | `src/renderer/src/plugins/panelCommands.ts` (`startPanelCommands`, `runPanelCommand`, `panelCommandRefusal`), the `inf:keyboard:panels` request; their keys in `src/shared/keyboard.ts` (`PanelCommand`, `panelCommandFor`) and `src/shared/keymap.ts` (`resolveBindings`) |
 | A DOM keydown as a press | `src/renderer/src/design/core/composing.ts` (`keyPress`) |
 
+## Copy on select
+
+Settings → Appearance offers Copy on select, off by default and saved on this computer.
+With it on, a pointer drag or repeated click that selects new text in the main window runs native Copy when released, without moving the selection.
+Keyboard selection alone, password fields, links, authored card and panel frames, and the separate card overlay do not use automatic Copy.
+The existing Copy key and explicit Copy actions work with either setting.
+
 ## A new feature
 
 Every feature works from the keyboard.

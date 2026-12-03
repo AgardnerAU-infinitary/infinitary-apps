@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { followAmbientMusic } from "./ambient/ambient";
 import { followColorTheme } from "./app/colorTheme";
+import { followCopyOnSelect } from "./app/copyOnSelect";
 import { followFonts } from "./app/fonts";
 import { LanguageRoot } from "./app/LanguageRoot";
 import { documentLanguage, followLanguage } from "./app/language";
@@ -57,7 +58,8 @@ function startWindow(): void {
 // The window's language is the one the captain chose, or the computer's own
 // its preload marked on the document, read before anything is worded and
 // followed after (docs/i18n.md, "The language choice").
-void Promise.all([hydratePreferences(), documentLanguage()]).then(([, computer]) => {
+const copyOnSelect = overlay ? undefined : useShellStore.getState().refreshCopyOnSelect();
+void Promise.all([hydratePreferences(), documentLanguage(), copyOnSelect]).then(([, computer]) => {
   followLanguage(
     computer,
     () => useShellStore.getState().language,
@@ -102,6 +104,7 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(([, computer])
   }
   // The ambient music, while its switch is on (docs/ambient-music.md).
   followAmbientMusic();
+  followCopyOnSelect();
   // Words not yet sent hold an app's restart onto its home's version (docs/view.md).
   followUnsentWords();
   createRoot(container).render(

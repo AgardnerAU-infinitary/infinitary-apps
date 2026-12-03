@@ -63,6 +63,8 @@ Database format changes continue to require an embedded migration.
 Do not use app-version comparisons to substitute for either boundary.
 The window host keeps `saved-card-files/<card-id-hash>.json` under its profile, one private record per card with saved file IDs, destinations and the latest Save all folder.
 A missing record means nothing has been saved on that computer; the record is not copied to a paired device.
+The desktop writes Copy on select as a boolean in `copy-on-select.json` under its own profile.
+A missing record means Off, an older build never reads it, and a paired first mate never receives it.
 The installer-owned channel marker is a different file and contract (`update-channel.json`, `docs/alpha.md` "Update channels").
 
 ## Folders that moved or are moving

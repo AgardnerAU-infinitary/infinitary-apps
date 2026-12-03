@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: da39d513ea6d8095
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -65,6 +65,9 @@ No computador em que seu imediato vive, eles ficam em **Sites com login** em **S
 - **Tamanho padrão dos cartões** escolhe como os cartões se abrem: **Normal**, **Largo**, **Completo** ou **Maximizado**.
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
+- **Copiar ao selecionar** copia as palavras que você seleciona com o ponteiro quando você solta, então você não precisa apertar a tecla de copiar.
+  Vem desativado por padrão.
+  O texto dentro de um cartão ou de um painel continua usando a tecla de copiar de sempre.
 - **Nomes dos modelos da tripulação** mostra os nomes dos modelos enquanto seus tripulantes usam só uma órbita.
 - **Agrupar a animação da tripulação por projeto** reúne os tripulantes de cada projeto na animação da tripulação, seja qual for o computador que os executa.
   Vem desligado e aparece enquanto você tiver dois projetos ou mais.

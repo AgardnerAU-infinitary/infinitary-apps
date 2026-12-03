@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { importChosenFile, inspectPath } from "@core/attachments";
 import type { BrowserViewer } from "@core/browser/browserViews";
+import { writePrivate } from "@core/devices/identity";
 import { setUpHere, setUpStandIns } from "@core/devices/setUpHere";
 import {
   saveAllIntoDownloads,
@@ -332,6 +334,20 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:window:browser-menu", rendererSource, (event) => showBrowserMenu(event.sender));
   // The card's Copy beside Annotate: the asking window's own copy command.
   handleInvoke("inf:window:copy", rendererSource, (event) => copyInWindow(event.sender));
+  // Never inherit permission to write to this desktop's clipboard from another computer.
+  const copyOnSelectPath = join(dataDir, "copy-on-select.json");
+  handleInvoke("inf:window:copy-on-select:get", rendererSource, () => {
+    try {
+      return readFileSync(copyOnSelectPath, "utf8") === "true";
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+      throw error;
+    }
+  });
+  handleInvoke("inf:window:copy-on-select:set", rendererSource, (_event, on) => {
+    writePrivate(copyOnSelectPath, JSON.stringify(on));
+    return on;
+  });
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };

@@ -308,6 +308,18 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  "inf:window:copy-on-select:get": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.boolean(),
+  },
+  "inf:window:copy-on-select:set": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: z.boolean(),
+  },
   "inf:window:state": {
     effect: "read",
     surface: "host",

@@ -94,6 +94,10 @@ export type AppearanceSlice = {
   setWashStrength: (strength: number) => void;
   setShowCrewModelNames: (shown: boolean) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
+  copyOnSelect: boolean;
+  copyOnSelectError: string | null;
+  refreshCopyOnSelect: () => Promise<void>;
+  setCopyOnSelect: (on: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
   setAmbientVolume: (volume: number) => void;
@@ -141,6 +145,10 @@ const NO_OWN_STYLES: SavedOwnStyle[] = [];
 const NO_OWN_THEMES: SavedOwnTheme[] = [];
 
 export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
+  const copyOnSelect = new SettingSave(
+    () => window.infinitary.app.getCopyOnSelect(),
+    ({ value, error }) => set({ copyOnSelect: value ?? false, copyOnSelectError: error }),
+  );
   /** The choice whose write is running, so a refusal is told beside its own control. */
   let appearanceChoice: AppearanceChoice | null = null;
 
@@ -218,6 +226,12 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: DEFAULT_APPEARANCE.showCrewModelNames ?? true,
     crewGrouping: "computer",
+    copyOnSelect: false,
+    copyOnSelectError: null,
+    refreshCopyOnSelect: copyOnSelect.refresh,
+    setCopyOnSelect: (on) => {
+      void copyOnSelect.save(() => window.infinitary.app.setCopyOnSelect(on));
+    },
     ambientMusic: false,
     ambientPlaysWhenAway: false,
     ambientVolume: DEFAULT_AMBIENT_VOLUME,

@@ -151,6 +151,9 @@ export function AppearanceTab() {
   const setKeepCardsMaximized = useShellStore((s) => s.setKeepCardsMaximized);
   const washStrength = useShellStore((s) => s.washStrength);
   const setWashStrength = useShellStore((s) => s.setWashStrength);
+  const copyOnSelect = useShellStore((s) => s.copyOnSelect);
+  const copyOnSelectError = useShellStore((s) => s.copyOnSelectError);
+  const setCopyOnSelect = useShellStore((s) => s.setCopyOnSelect);
   const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
   const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
@@ -228,6 +231,19 @@ export function AppearanceTab() {
               checked={keepCardsMaximized}
               aria-label={m.settingsAppearanceKeepMaximized()}
               onChange={setKeepCardsMaximized}
+            />
+          }
+        />
+        <SettingRow
+          id="copy-on-select"
+          error={copyOnSelectError}
+          title={m.settingsAppearanceCopyOnSelect()}
+          description={m.settingsAppearanceCopyOnSelectDescription()}
+          control={
+            <Switch
+              checked={copyOnSelect}
+              aria-label={m.settingsAppearanceCopyOnSelect()}
+              onChange={setCopyOnSelect}
             />
           }
         />

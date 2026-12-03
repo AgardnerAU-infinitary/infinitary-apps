@@ -156,6 +156,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       windowState: () => invoke("inf:window:state"),
       browserMenu: () => invoke("inf:window:browser-menu"),
       copy: () => invoke("inf:window:copy"),
+      getCopyOnSelect: () => invoke("inf:window:copy-on-select:get"),
+      setCopyOnSelect: (on) => invoke("inf:window:copy-on-select:set", on),
       onWindowState: (listener) => subscribe("inf:window:state", listener),
       presence: () => invoke("inf:window:presence"),
       onPresence: (listener) => subscribe("inf:window:presence", listener),

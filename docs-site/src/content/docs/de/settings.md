@@ -1,5 +1,5 @@
 ---
-source: 45d40eff87505e7d
+source: da39d513ea6d8095
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -65,6 +65,9 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
 - **Standardgröße der Karten** legt fest, wie Karten sich öffnen: **Normal**, **Breit**, **Voll** oder **Maximiert**.
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
+- **Beim Auswählen kopieren** kopiert die Wörter, die du mit dem Zeiger auswählst, sobald du loslässt, sodass du die Kopiertaste nicht drücken musst.
+  Es ist standardmäßig aus.
+  Text in einer Karte oder einem Panel behält die gewohnte Kopiertaste.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.

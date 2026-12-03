@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "copy-on-select",
+      "kind": "feature",
+      "title": "Copy on select",
+      "body": "Copy on select is now in Settings → Appearance. Turn it on to copy words you select with the pointer in the main window, including in the message box. It starts off on each computer. In cards and panels, keep using regular Copy.",
+      "area": "settings",
+      "picture": {
+        "dark": "copy-on-select-dark.webp",
+        "light": "copy-on-select-light.webp",
+        "alt": "Settings, Appearance: the new Copy on select row, switched on, between Keep cards maximized and Crew model names"
+      },
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -411,6 +411,9 @@ describe("ipc contract", () => {
       "inf:window:control",
       // The card's Copy beside Annotate (docs/card-threads.md, "Pointing at a card").
       "inf:window:copy",
+      // The opt-in Appearance switch belongs to the desktop that writes its own clipboard.
+      "inf:window:copy-on-select:get",
+      "inf:window:copy-on-select:set",
       // The window's fence, pushed back behind every push sent before it.
       "inf:window:fence",
       // How long this computer went untouched, for a card's seen report (src/main/presence.ts).
