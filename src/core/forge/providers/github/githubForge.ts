@@ -1139,7 +1139,7 @@ export class GitHubForge implements Forge {
         : undefined;
     const review = read && asks ? { ...read, asks } : read;
     const diff = pullDiffSchema.safeParse({
-      base: pull.base.sha,
+      target: pull.base.sha,
       added: pull.additions,
       deleted: pull.deletions,
       files: pull.changed_files,

@@ -268,7 +268,7 @@ The strip is at most two parts: the status line, and under it what needs the cap
   "Someone else's own story").
   The reference wraps under the states as a whole when they do not fit one line together, so no state is cut while the reference could move under it; only a state or a reference wider than the card is cut by an ellipsis, never widening the card.
   The strip names no model and no computer, because the card's top line shows both; the branch is deliberately not shown.
-  A GitHub contribution note instead uses the numbered upstream pull request's totals from its existing read, matched to repository, request, head and target branch; an unavailable reading shows no count and triggers no extra request.
+  A GitHub contribution note instead shows the numbered upstream pull request's additions, deletions and file total from its existing read, matched to repository, request, head and target branch; an unavailable reading shows no count and triggers no extra request.
   For other changes the host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.
   It counts from the merge base with the branch work goes into, the project's working branch when set,
   with the recorded batch version the change builds on and every approved version of another task's change under it merged in (`ownChangeLines`,

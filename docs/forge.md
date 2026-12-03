@@ -190,9 +190,10 @@ A reading that does not answer leaves the facts unknown and the words as before;
 Evidence: `src/core/orchestrator/openRefusal.test.ts`.
 
 The contributor's published story is a note without merge actions, not a merge offer.
-For GitHub contributions, the existing numbered pull request reads retain GitHub's additions, deletions, changed-file total and base commit; neither rendering nor missing totals adds a request.
+For GitHub contributions, the existing numbered pull request reads retain GitHub's additions, deletions, changed-file total and target commit; neither rendering nor missing totals adds a request.
 The task keeps this optional `upstreamLines` reading separately from local Git figures, and the change record exposes it under the version's check facts.
-The contribution note uses it only for the matching upstream repository, request number, head and target branch, with its comparison base retained in the reading.
+The contribution note shows its file total beside additions and deletions and uses it only for the matching upstream repository, request number, head and target branch, with its target commit retained in the reading.
+GitHub’s `base.sha` is the target tip, not necessarily the merge base used for its diff.
 Absent or mismatched totals leave the line count blank, never replaced with local totals or a guessed zero.
 Other providers supply no such reading and keep their existing counts; local, stacked, batch and non-contribution comparisons also keep their existing Git measurements.
 Card bindings explicitly advertise support for contribution notes; the home still checks each task's saved route.

@@ -4,12 +4,12 @@
       "id": "contribution-upstream-totals",
       "kind": "fix",
       "title": "Contribution notes match GitHub’s line counts",
-      "body": "GitHub contribution notes show the pull request’s own additions and deletions instead of counting from a local starting point. The count stays blank until GitHub supplies matching totals, without extra requests.",
+      "body": "GitHub contribution notes show the pull request’s own additions, deletions and file total instead of counting from a local starting point. The count stays blank until GitHub supplies matching totals, without extra requests.",
       "area": "cards",
       "picture": {
         "dark": "contribution-upstream-totals-dark.webp",
         "light": "contribution-upstream-totals-light.webp",
-        "alt": "A contribution note shows +1 added and −1 deleted beside its upstream pull request. Its story body is scrollable."
+        "alt": "A contribution note shows +1 added, −1 deleted and 1 file beside its upstream pull request. Its story body is scrollable."
       },
       "provenance": { "origin": "change" }
     }

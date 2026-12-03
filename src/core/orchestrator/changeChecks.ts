@@ -227,7 +227,8 @@ export class ChangeChecks {
   ): Promise<WatchedReading> {
     const located = this.context.locate(taskId);
     if ("said" in located) return { kind: "failed", transient: false, problem: located.said };
-    const { record, forge } = located;
+    const { forge } = located;
+    const record = this.beginContributionRead(located.record, forge.kind);
     const project = projectOf(located);
     const current = currentChange(record.delivery, located.branch);
     const branch = current.branch;
@@ -271,7 +272,7 @@ export class ChangeChecks {
       if (!change) {
         const pull = await inTurn(this.namedPull(forge, current.number));
         this.assertCheckTarget(record);
-        if (pull) this.observeContribution(record, forge, pull);
+        this.observeContribution(record, forge, pull);
         this.record(record.id, pull?.merged ? "merged" : "no-pr");
         if (pull?.merged)
           this.options.tasks.delivery.recordChangeEvidence(record.id, { headSha: pull.headSha });
@@ -557,12 +558,29 @@ export class ChangeChecks {
     }
   }
 
+  private beginContributionRead(record: TaskRecord, kind: Forge["kind"]): TaskRecord {
+    if (!record.delivery || !contributesUpstream(record.delivery.contribution)) return record;
+    const contributionRead = { id: randomUUID(), kind };
+    this.options.tasks.delivery.recordChangeEvidence(record.id, { contributionRead });
+    return { ...record, delivery: { ...record.delivery, contributionRead } };
+  }
+
   private assertCheckTarget(
     record: NonNullable<ReturnType<TaskService["get"]>>,
     read?: ForgeChange,
   ): void {
     const before = record.delivery;
     const now = this.options.tasks.get(record.id)?.delivery;
+    if (
+      contributesUpstream(record.delivery?.contribution) &&
+      (now?.contributionRead?.id !== record.delivery?.contributionRead?.id ||
+        now?.headSha !== record.delivery?.headSha ||
+        now?.prBase !== record.delivery?.prBase ||
+        now?.prNumber !== record.delivery?.prNumber ||
+        now?.prUrl !== record.delivery?.prUrl ||
+        JSON.stringify(now?.contribution) !== JSON.stringify(record.delivery?.contribution))
+    )
+      throw new Error("A newer contribution observation superseded this check reading.");
     if (
       now?.checkTarget?.id !== before?.checkTarget?.id ||
       // open_change made another of the branch's requests current meanwhile (#354).
@@ -703,7 +721,8 @@ export class ChangeChecks {
   async run(taskId: string, audience: Audience = "firstmate"): Promise<CheckRun> {
     const located = this.context.locate(taskId);
     if ("said" in located) return { text: located.said, recorded: false };
-    const { record, forge } = located;
+    const { forge } = located;
+    const record = this.beginContributionRead(located.record, forge.kind);
     const project = projectOf(located);
     const current = currentChange(record.delivery, located.branch);
     const branch = current.branch;
@@ -727,7 +746,7 @@ export class ChangeChecks {
         // absence among the open ones (FI3-213).
         const pull = await this.namedPull(forge, current.number);
         this.assertCheckTarget(record);
-        if (pull) this.observeContribution(record, forge, pull);
+        this.observeContribution(record, forge, pull);
         if (pull?.merged) {
           this.record(record.id, "merged");
           this.options.tasks.delivery.recordChangeEvidence(record.id, { headSha: pull.headSha });
@@ -923,41 +942,49 @@ export class ChangeChecks {
   private observeContribution(
     record: TaskRecord,
     forge: Forge,
-    pull: ForgePull,
+    pull: ForgePull | undefined,
     expected?: ForgeChange,
   ): void {
     if (!contributesUpstream(record.delivery?.contribution)) return;
+    if (!pull) return;
     const current = this.options.tasks.get(record.id)?.delivery;
-    // A concurrent push, target change or completed pull read supersedes this response.
-    if (
-      !current ||
-      current.headSha !== record.delivery?.headSha ||
-      current.prBase !== record.delivery?.prBase ||
-      current.prNumber !== record.delivery?.prNumber ||
-      current.prUrl !== record.delivery?.prUrl ||
-      JSON.stringify(current.contribution) !== JSON.stringify(record.delivery?.contribution) ||
-      JSON.stringify(current.upstreamLines) !== JSON.stringify(record.delivery?.upstreamLines)
-    )
-      return;
-    if (forge.kind === "github" && contributionRequestMatches(current, pull.number, pull.url)) {
-      const head = expected?.headSha ?? current.headSha;
-      const base = expected?.base ?? current.prBase;
-      const matches = head === pull.headSha && (!base || base === pull.base);
-      this.options.tasks.delivery.recordChangeEvidence(record.id, {
-        upstreamLines:
-          matches && pull.diff && current.contribution
-            ? {
-                ...pull.diff,
-                source: "github",
-                origin: current.contribution.upstream.origin,
-                number: pull.number,
-                head: pull.headSha,
-                baseBranch: pull.base,
-                at: this.context.now(),
-              }
-            : undefined,
-      });
-    }
+    if (!current) return;
+    const binding = expected
+      ? {
+          ...current,
+          prNumber: expected.number,
+          prUrl: expected.url ?? pull.url ?? undefined,
+          prBase: expected.base,
+          headSha: expected.headSha,
+        }
+      : { ...current, headSha: pull.headSha, prBase: pull.base };
+    const matches =
+      contributionRequestMatches(binding, pull.number, pull.url) &&
+      binding.headSha === pull.headSha &&
+      (!binding.prBase || binding.prBase === pull.base);
+    this.options.tasks.delivery.recordChangeEvidence(record.id, {
+      ...(matches
+        ? {
+            prNumber: pull.number,
+            prUrl: pull.url ?? undefined,
+            prBase: pull.base,
+            headSha: pull.headSha,
+          }
+        : {}),
+      upstreamLines:
+        matches && forge.kind === "github" && pull.diff && current.contribution
+          ? {
+              ...pull.diff,
+              source: "github",
+              origin: current.contribution.upstream.origin,
+              number: pull.number,
+              head: pull.headSha,
+              baseBranch: pull.base,
+              at: this.context.now(),
+            }
+          : undefined,
+    });
+    if (!matches) return;
     const next: ContributionState = {
       number: pull.number,
       state: pull.merged ? "merged" : pull.state,

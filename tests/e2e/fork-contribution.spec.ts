@@ -13,6 +13,8 @@ import {
   CONTRIBUTION_TITLE,
   forkContribution,
   READ_CONTRIBUTION_STATUS,
+  REFRESH_CONTRIBUTION_FACTS,
+  REFRESHED_FACTS_TITLE,
 } from "./scenarios/forkContribution";
 import { factsStrip, showCard, shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
@@ -61,10 +63,20 @@ test("a contribution asks once for its fork, publishes text upstream and waits w
     ).toHaveCount(0);
     // Approved count fix: the upstream-only file and stale local base must not inflate this README-only edit.
     const facts = factsStrip(cardBody(page, CONTRIBUTION_TITLE));
-    await expect(facts.lines).toHaveText("+1 −1");
+    await expect(facts.lines).toHaveText("+1 −1 · 1 file");
     const beforeRefresh = [...world.forge.reads];
-    await page.evaluate(() => window.infinitary.cards.list());
-    await expect(facts.lines).toHaveText("+1 −1");
+    await prompt.fill(`${STEER_PROMPT_MARKER} ${CONTRIBUTION_TASK}: ${REFRESH_CONTRIBUTION_FACTS}`);
+    await prompt.press("Enter");
+    await expect
+      .poll(async () =>
+        (await page.evaluate(() => window.infinitary.cards.list())).some(
+          (card) => card.title === REFRESHED_FACTS_TITLE,
+        ),
+      )
+      .toBe(true);
+    await showCard(page, REFRESHED_FACTS_TITLE);
+    await showCard(page, CONTRIBUTION_TITLE);
+    await expect(facts.lines).toHaveText("+1 −1 · 1 file");
     expect(world.forge.reads).toEqual(beforeRefresh);
     expect(world.forge.reads.some((path) => /\/compare\/|\/pulls\/\d+\/files/.test(path))).toBe(
       false,

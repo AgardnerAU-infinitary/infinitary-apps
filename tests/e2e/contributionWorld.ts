@@ -42,7 +42,7 @@ export async function startContributionWorld(imported = false, scenarios: Scenar
     const stats = await git(forkDir, ["diff", "--numstat", mergeBase, head]);
     const files = stats ? stats.split("\n") : [];
     return {
-      base,
+      target: base,
       files: files.length,
       added: files.reduce((total, row) => total + (Number(row.split("\t")[0]) || 0), 0),
       deleted: files.reduce((total, row) => total + (Number(row.split("\t")[1]) || 0), 0),

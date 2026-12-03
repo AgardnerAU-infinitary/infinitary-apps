@@ -23,7 +23,7 @@ const reading: ForgePull = {
   merged: false,
   readiness: "clean",
   diff: {
-    base: CONTRIBUTION_DIFF.base,
+    target: CONTRIBUTION_DIFF.target,
     added: CONTRIBUTION_DIFF.added,
     deleted: CONTRIBUTION_DIFF.deleted,
     files: CONTRIBUTION_DIFF.files,
@@ -82,7 +82,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       });
       expect(w.tasks.changeFor("ab12cd34")?.versions.at(-1)?.checks?.upstreamLines).toMatchObject({
         files: CONTRIBUTION_DIFF.files,
-        base: CONTRIBUTION_DIFF.base,
+        target: CONTRIBUTION_DIFF.target,
         head: HEAD,
       });
       console.log(
@@ -97,6 +97,7 @@ describe("approved contribution totals through checks, storage and rendered fact
       expect(w.strip()).toContain(
         changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
       );
+      expect(w.strip()).toContain(`${CONTRIBUTION_DIFF.files} files`);
       expect(w.strip()).not.toContain(changeLinesShortWords(1197, 750));
       expect(w.forge.calls).toEqual(calls);
       expect(calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
@@ -120,7 +121,7 @@ describe("approved contribution totals through checks, storage and rendered fact
   });
 
   it.each([
-    { headSha: CONTRIBUTION_DIFF.base },
+    { headSha: CONTRIBUTION_DIFF.target },
     { number: 51 },
     { url: "https://github.com/other/y/pull/50" },
     { base: "release" },
@@ -130,50 +131,60 @@ describe("approved contribution totals through checks, storage and rendered fact
       w.forge.reading = { ...w.forge.reading, ...other };
       await w.service.checks.run("ab12cd34");
       expect(w.forge.calls).toContain("pull 50");
-      expect(w.strip()).not.toContain('data-fact="lines"');
-    } finally {
-      w.db.close();
-    }
-  });
-
-  it.each([
-    { headSha: CONTRIBUTION_DIFF.base },
-    { prBase: "release" },
-    { prNumber: 51, prUrl: "https://github.com/x/y/pull/51" },
-    {
-      contribution: {
-        ...route,
-        upstream: {
-          ...route.upstream,
-          fullName: "other/y",
-          origin: "https://github.com/other/y.git",
-        },
-      },
-    },
-  ])("rejects a late response after the current comparison changes: %j", async (changed) => {
-    const w = await world();
-    try {
-      let answer: ((pull: ForgePull) => void) | undefined;
-      let started: (() => void) | undefined;
-      const atPull = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      w.forge.answer = () =>
-        new Promise<ForgePull>((resolve) => {
-          answer = resolve;
-          started?.();
-        });
-      const pending = w.service.checks.run("ab12cd34");
-      await atPull;
-      seedDelivery(w.tasks, "ab12cd34", changed);
-      answer?.(reading);
-      await pending;
       expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toBeUndefined();
       expect(w.strip()).not.toContain('data-fact="lines"');
     } finally {
       w.db.close();
     }
   });
+
+  it.each(
+    [
+      { headSha: CONTRIBUTION_DIFF.target },
+      { prBase: "release" },
+      { prNumber: 51, prUrl: "https://github.com/x/y/pull/51" },
+      {
+        contribution: {
+          ...route,
+          upstream: {
+            ...route.upstream,
+            fullName: "other/y",
+            origin: "https://github.com/other/y.git",
+          },
+        },
+      },
+    ].flatMap((changed) =>
+      (["run", "readWatched"] as const).map((method) => ({ changed, method })),
+    ),
+  )(
+    "rejects a late response after the current comparison changes: %j",
+    async ({ changed, method }) => {
+      const w = await world();
+      try {
+        let answer: ((pull: ForgePull) => void) | undefined;
+        let started: (() => void) | undefined;
+        const atPull = new Promise<void>((resolve) => {
+          started = resolve;
+        });
+        w.forge.answer = () =>
+          new Promise<ForgePull>((resolve) => {
+            answer = resolve;
+            started?.();
+          });
+        const pending = w.service.checks[method]("ab12cd34");
+        await atPull;
+        seedDelivery(w.tasks, "ab12cd34", changed);
+        const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
+        answer?.(reading);
+        await pending;
+        expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
+        expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toBeUndefined();
+        expect(w.strip()).not.toContain('data-fact="lines"');
+      } finally {
+        w.db.close();
+      }
+    },
+  );
 
   it("does not replace a newer completed comparison with a late missing reading", async () => {
     const w = await world();
@@ -193,13 +204,125 @@ describe("approved contribution totals through checks, storage and rendered fact
       w.forge.answer = undefined;
       await w.service.checks.run("ab12cd34");
       const newer = w.tasks.get("ab12cd34")?.delivery?.upstreamLines;
-      expect(newer?.base).toBe(CONTRIBUTION_DIFF.base);
+      expect(newer?.target).toBe(CONTRIBUTION_DIFF.target);
       answer?.({ ...reading, diff: undefined });
       await pending;
       expect(w.tasks.get("ab12cd34")?.delivery?.upstreamLines).toEqual(newer);
       expect(w.strip()).toContain(
         changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
       );
+    } finally {
+      w.db.close();
+    }
+  });
+
+  it.each(["run", "readWatched"] as const)(
+    "%s binds a newly discovered request and its existing totals",
+    async (method) => {
+      const w = await world();
+      try {
+        seedDelivery(w.tasks, "ab12cd34", {
+          prNumber: undefined,
+          prUrl: undefined,
+          headSha: undefined,
+          prBase: undefined,
+        });
+        w.forge.change = {
+          number: 50,
+          url: null,
+          headSha: HEAD,
+          branch: "fm/task-ab12cd34",
+          base: "main",
+        };
+        await w.service.checks[method]("ab12cd34");
+        expect(w.tasks.get("ab12cd34")?.delivery).toMatchObject({
+          prNumber: 50,
+          prUrl: URL,
+          headSha: HEAD,
+          upstreamLines: { files: CONTRIBUTION_DIFF.files },
+        });
+        expect(w.strip()).toContain(`${CONTRIBUTION_DIFF.files} files`);
+        expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  it.each(["run", "readWatched"] as const)(
+    "%s binds the named merged request's new head and totals",
+    async (method) => {
+      const w = await world();
+      try {
+        seedDelivery(w.tasks, "ab12cd34", { headSha: CONTRIBUTION_DIFF.target });
+        w.forge.change = null;
+        w.forge.reading.merged = true;
+        await w.service.checks[method]("ab12cd34");
+        expect(w.tasks.get("ab12cd34")?.delivery).toMatchObject({
+          headSha: HEAD,
+          contributionState: { state: "merged" },
+          upstreamLines: { head: HEAD, files: CONTRIBUTION_DIFF.files },
+        });
+        expect(w.strip()).toContain(`${CONTRIBUTION_DIFF.files} files`);
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  it.each(["run", "readWatched"] as const)(
+    "%s never restores totals after a newer absent reading",
+    async (method) => {
+      const w = await world();
+      try {
+        let answer!: (pull: ForgePull) => void;
+        let started!: () => void;
+        const atPull = new Promise<void>((resolve) => {
+          started = resolve;
+        });
+        w.forge.answer = () =>
+          new Promise<ForgePull>((resolve) => {
+            answer = resolve;
+            started();
+          });
+        const pending = w.service.checks[method]("ab12cd34");
+        await atPull;
+        w.forge.answer = undefined;
+        w.forge.reading.diff = undefined;
+        await w.service.checks[method]("ab12cd34");
+        const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
+        answer(reading);
+        await pending;
+        expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
+        expect(w.strip()).not.toContain('data-fact="lines"');
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  it("preserves counts for a selected request outside the pinned upstream in another managed project", async () => {
+    const w = await world();
+    try {
+      const { repo } = await w.repos.setup({ kind: "init", name: "other-project" });
+      seedDelivery(w.tasks, "ab12cd34", {
+        checkTarget: {
+          id: "other-request",
+          repoId: repo.id,
+          at: 1000,
+          kind: "github",
+          host: "github.com",
+          owner: "other",
+          name: "y",
+          number: 50,
+          headSha: HEAD,
+          base: "main",
+          branch: "fm/task-ab12cd34",
+          method: "squash",
+          title: "A different change",
+        },
+      });
+      expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
     } finally {
       w.db.close();
     }

@@ -7,14 +7,14 @@ const pull = {
   html_url: "https://github.com/infinitary-labs/infinitary-apps/pull/50",
   state: "open",
   head: { sha: CONTRIBUTION_DIFF.head },
-  base: { ref: "main", sha: CONTRIBUTION_DIFF.base },
+  base: { ref: "main", sha: CONTRIBUTION_DIFF.target },
   additions: CONTRIBUTION_DIFF.added,
   deletions: CONTRIBUTION_DIFF.deleted,
   changed_files: CONTRIBUTION_DIFF.files,
 };
 
 describe("the approved contribution count uses the existing numbered GitHub read", () => {
-  it("normalizes the historical line and file totals with the comparison base in one request", async () => {
+  it("normalizes the historical line and file totals with the target tip in one request", async () => {
     const { forge, seen } = await stub({
       "GET /repos/octo/meter/pulls/50": () => ({ json: pull }),
     });
@@ -23,7 +23,7 @@ describe("the approved contribution count uses the existing numbered GitHub read
       headSha: CONTRIBUTION_DIFF.head,
       base: "main",
       diff: {
-        base: CONTRIBUTION_DIFF.base,
+        target: CONTRIBUTION_DIFF.target,
         added: CONTRIBUTION_DIFF.added,
         deleted: CONTRIBUTION_DIFF.deleted,
         files: CONTRIBUTION_DIFF.files,

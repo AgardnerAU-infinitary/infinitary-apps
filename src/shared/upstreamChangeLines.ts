@@ -9,7 +9,8 @@ import { type ForgeKind, forgeOf, sameRequestLink } from "./forge";
 const commit = z.string().regex(/^[a-f0-9]{40}$/i);
 
 export const pullDiffSchema = z.object({
-  base: commit,
+  /** The target tip returned as base.sha, not the comparison merge base. */
+  target: commit,
   added: z.number().int().nonnegative(),
   deleted: z.number().int().nonnegative(),
   files: z.number().int().nonnegative(),
@@ -33,16 +34,28 @@ type ContributionDelivery = {
   prUrl?: string;
   prBase?: string;
   upstreamLines?: UpstreamChangeLines;
+  contributionRead?: { id: string; kind: ForgeKind };
+  checkTarget?: { host: string; owner: string; name: string; number: number; branch: string };
 };
 
 export function usesGitHubContributionLines(
   delivery: ContributionDelivery | null | undefined,
-  kind?: ForgeKind,
+  branch?: string,
 ): boolean {
-  return (
-    contributesUpstream(delivery?.contribution) &&
-    (kind ?? forgeOf(delivery?.contribution?.upstream.origin).kind) === "github"
-  );
+  const route = delivery?.contribution;
+  if (!route || !contributesUpstream(route)) return false;
+  const upstream = forgeOf(route.upstream.origin);
+  const selected = delivery?.checkTarget;
+  if (
+    selected &&
+    (selected.branch !== branch ||
+      selected.host !== upstream.host ||
+      `${selected.owner}/${selected.name}`.toLowerCase() !==
+        route.upstream.fullName.toLowerCase() ||
+      selected.number !== delivery?.prNumber)
+  )
+    return false;
+  return (delivery?.contributionRead?.kind ?? upstream.kind) === "github";
 }
 
 export function contributionRequestMatches(

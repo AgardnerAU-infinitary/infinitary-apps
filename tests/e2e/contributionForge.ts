@@ -106,7 +106,7 @@ export async function startContributionForge() {
         const diff = await pullDiff(pull.head.sha);
         value = {
           ...pull,
-          base: { ...pull.base, sha: diff.base },
+          base: { ...pull.base, sha: diff.target },
           additions: diff.added,
           deletions: diff.deleted,
           changed_files: diff.files,
