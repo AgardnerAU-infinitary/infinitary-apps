@@ -12,8 +12,9 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { atRest } from "./layout";
+import { mainProcessSettled } from "./mainProcess";
 import { promptInput } from "./prompt";
-import { feedLine, linkedTaskKeys, recordCard, taskKeyLinks } from "./rails";
+import { feedLine, hideRecord, linkedTaskKeys, recordCard, taskKeyLinks } from "./rails";
 import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
 import { showCard, shownCard, stageAtRest } from "./stack";
 import { pressKey } from "./windowKeys";
@@ -21,6 +22,9 @@ import {
   clipboardWords,
   DISPOSABLE_DESKTOP,
   holdOnClipboard,
+  pickInMenu,
+  rightClickAt,
+  shownMenus,
   watchWindowMenus,
 } from "./windowMenu";
 
@@ -40,14 +44,14 @@ async function enable(page: Page): Promise<void> {
   await expect(control).toHaveCount(0);
 }
 
-async function drag(page: Page, words: Locator, left = 1): Promise<void> {
+async function drag(page: Page, words: Locator, startInset = 1, endInset = 0): Promise<void> {
   await atRest(words);
   const box = await words.boundingBox();
   if (!box) throw new Error("The text to select is not visible");
   const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + left, y);
+  await page.mouse.move(box.x + startInset, y);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width - 2, y, { steps: 12 });
+  await page.mouse.move(box.x + box.width - endInset, y, { steps: 12 });
   await page.mouse.up();
 }
 
@@ -96,7 +100,7 @@ test("Copy on select copies a drag and double-click only while enabled", async (
 // Intent: the focused setting copies precisely the draft selection made with the pointer, never a keyboard selection.
 test("a draft drag and the Copy key preserve the same trailing space", async () => {
   test.skip(!DISPOSABLE_DESKTOP, "requires the private system clipboard of a Linux CI desktop");
-  const { page, app, close } = await launchApp();
+  const { page, app, close } = await launchApp({ withMockProvider: true });
   try {
     await watchWindowMenus(app);
     await enable(page);
@@ -114,7 +118,7 @@ test("a draft drag and the Copy key preserve the same trailing space", async () 
     const left = await prompt.evaluate((element) =>
       parseFloat(getComputedStyle(element).paddingLeft),
     );
-    await drag(page, prompt, left + 1);
+    await drag(page, prompt, left + 1, 2);
     const selection = await prompt.evaluate((element) => {
       const field = element as HTMLTextAreaElement;
       return field.value.slice(field.selectionStart, field.selectionEnd);
@@ -167,6 +171,7 @@ test("Copy on select preserves both saved states across desktop restarts", async
   }
 });
 
+const taskId = "reconcile-invoice";
 const cardTitle = "Reconcile the invoice";
 const cardWords = "Match the payment to the invoice.";
 const panelWords = "Outstanding invoices by month";
@@ -179,7 +184,7 @@ test("card and panel text keep regular Copy and task links still open", async ()
   let key: string;
   try {
     const task = seedTask(new TaskService({ db, strict: true }), {
-      id: "reconcile-invoice",
+      id: taskId,
       title: cardTitle,
       status: "queued",
       startPolicy: "on-request",
@@ -208,6 +213,7 @@ test("card and panel text keep regular Copy and task links still open", async ()
     scenarios: [installPanel],
   });
   try {
+    await mainProcessSettled(app);
     await watchWindowMenus(app);
     const folder = join(scratchDir("infinitary-copy-on-select-panel-"), "invoices");
     mkdirSync(folder, { recursive: true });
@@ -222,36 +228,54 @@ test("card and panel text keep regular Copy and task links still open", async ()
     const prompt = promptInput(page);
     await prompt.fill(`${ADD_PANEL_PROMPT_MARKER}${folder}`);
     await pressKey(prompt, "Enter");
-    await expect(shownCard(page, panelConsentTitle("Payments", "Invoices"))).toBeVisible();
+    await showCard(page, panelConsentTitle("Payments", "Invoices"));
     await page.getByRole("button", { name: "Add it", exact: true }).click();
     await expect(feedLine(page, panelAddedLine("Payments", "Invoices"))).toBeVisible();
     await enable(page);
     await showCard(page, title);
     await stageAtRest(page);
 
-    for (const [target, text] of [
-      [cardBody(page, title).getByText(cardWords, { exact: true }), cardWords],
-      [panelBody(page, "invoices").getByText(panelWords, { exact: true }), panelWords],
-    ] as const) {
-      await holdOnClipboard(app, earlier);
-      await drag(page, target);
-      expect(await target.evaluate(() => getSelection()?.toString())).toBe(text);
-      expect(await clipboardWords(app)).toBe(earlier);
-      await page.keyboard.press("ControlOrMeta+C");
-      await expect.poll(() => clipboardWords(app)).toBe(text);
-    }
+    const cardText = cardBody(page, title).getByText(cardWords, { exact: true });
+    await holdOnClipboard(app, earlier);
+    await drag(page, cardText);
+    expect(await cardText.evaluate(() => getSelection()?.toString())).toBe(cardWords);
+    expect(await clipboardWords(app)).toBe(earlier);
+    await page.getByRole("button", { name: new RegExp(`^${m.cardNoteCopy()}`) }).click();
+    await expect(
+      page.getByRole("button", { name: new RegExp(`^${m.cardNoteCopied()}`) }),
+    ).toBeVisible();
+    await expect.poll(() => clipboardWords(app)).toBe(cardWords);
+    expect(await cardText.evaluate(() => getSelection()?.toString())).toBe(cardWords);
+
+    await holdOnClipboard(app, earlier);
+    const box = await cardText.boundingBox();
+    if (!box) throw new Error("The card's selection is not visible");
+    await rightClickAt(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+    await expect.poll(() => shownMenus(app)).toEqual([[{ id: "copy", enabled: true }]]);
+    await pickInMenu(app, "copy");
+    await expect.poll(() => clipboardWords(app)).toBe(cardWords);
+
+    const panelText = panelBody(page, "invoices").getByText(panelWords, { exact: true });
+    await holdOnClipboard(app, earlier);
+    await drag(page, panelText);
+    expect(await panelText.evaluate(() => getSelection()?.toString())).toBe(panelWords);
+    expect(await clipboardWords(app)).toBe(earlier);
+    await page.keyboard.press("ControlOrMeta+C");
+    await expect.poll(() => clipboardWords(app)).toBe(panelWords);
 
     await holdOnClipboard(app, earlier);
     const framed = linkedTaskKeys(cardBody(page, title)).first();
     await expect(framed).toHaveText(key);
     await pressKey(framed, "Enter");
-    await expect(recordCard(page)).toBeVisible();
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", taskId);
+    expect(await clipboardWords(app)).toBe(earlier);
+    await hideRecord(page).click();
     await showCard(page, title);
     await stageAtRest(page);
     const drawn = taskKeyLinks(shownCard(page, title)).first();
     await expect(drawn).toHaveText(key);
     await drawn.click();
-    await expect(recordCard(page)).toBeVisible();
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", taskId);
     expect(await clipboardWords(app)).toBe(earlier);
   } finally {
     await close();
