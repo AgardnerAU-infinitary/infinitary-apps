@@ -113,6 +113,14 @@ export const forkContribution: Scenario = () => {
         return {
           calls: [
             {
+              name: "bash",
+              args: {
+                command:
+                  "git for-each-ref --format='%(refname)' refs/remotes | grep '/main$' | while read -r ref; do git update-ref \"$ref\" \"$(git rev-parse HEAD~2)\"; done",
+                description: "Reproduce a stale local comparison after the upstream read",
+              },
+            },
+            {
               name: "emit_card",
               args: {
                 title: CONTRIBUTION_TITLE,

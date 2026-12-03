@@ -1,0 +1,76 @@
+import { z } from "zod";
+import {
+  type ContributionRoute,
+  contributesUpstream,
+  contributionOriginMatches,
+} from "./contributions";
+import { type ForgeKind, forgeOf, sameRequestLink } from "./forge";
+
+const commit = z.string().regex(/^[a-f0-9]{40}$/i);
+
+export const pullDiffSchema = z.object({
+  base: commit,
+  added: z.number().int().nonnegative(),
+  deleted: z.number().int().nonnegative(),
+  files: z.number().int().nonnegative(),
+});
+export type PullDiff = z.infer<typeof pullDiffSchema>;
+
+/** GitHub's numbered pull reading, kept separately from local Git measurements. */
+export const upstreamChangeLinesSchema = pullDiffSchema.extend({
+  source: z.literal("github"),
+  origin: z.string(),
+  number: z.number().int().positive(),
+  head: commit,
+  baseBranch: z.string().min(1),
+  at: z.number(),
+});
+export type UpstreamChangeLines = z.infer<typeof upstreamChangeLinesSchema>;
+
+type ContributionDelivery = {
+  contribution?: ContributionRoute;
+  prNumber?: number;
+  prUrl?: string;
+  prBase?: string;
+  upstreamLines?: UpstreamChangeLines;
+};
+
+export function usesGitHubContributionLines(
+  delivery: ContributionDelivery | null | undefined,
+  kind?: ForgeKind,
+): boolean {
+  return (
+    contributesUpstream(delivery?.contribution) &&
+    (kind ?? forgeOf(delivery?.contribution?.upstream.origin).kind) === "github"
+  );
+}
+
+export function contributionRequestMatches(
+  delivery: ContributionDelivery | null | undefined,
+  number: number,
+  url: string | null | undefined,
+): boolean {
+  const route = delivery?.contribution;
+  if (!contributesUpstream(route) || !route || delivery?.prNumber !== number) return false;
+  const target = forgeOf(route.upstream.origin);
+  return (
+    sameRequestLink(url, `https://${target.host}/${route.upstream.fullName}/pull/${number}`) &&
+    sameRequestLink(url, delivery.prUrl)
+  );
+}
+
+/** A head match alone cannot distinguish another request or a retargeted comparison. */
+export function contributionLinesAt(
+  delivery: ContributionDelivery | null | undefined,
+  head: string | undefined,
+): UpstreamChangeLines | undefined {
+  const reading = upstreamChangeLinesSchema.safeParse(delivery?.upstreamLines);
+  if (!reading.success || !head || !delivery?.contribution) return undefined;
+  const lines = reading.data;
+  return lines.head === head &&
+    lines.baseBranch === delivery.prBase &&
+    contributionRequestMatches(delivery, lines.number, delivery.prUrl) &&
+    contributionOriginMatches(delivery.contribution.upstream, lines.origin, "github")
+    ? lines
+    : undefined;
+}

@@ -24,6 +24,7 @@ import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
+import { contributionRequestMatches } from "@shared/upstreamChangeLines";
 import {
   allowanceResetOf,
   BATCH_CHECK,
@@ -298,7 +299,7 @@ export class ChangeChecks {
       ) {
         const pull = await inTurn(forge.pull(change.number));
         this.assertCheckTarget(record, change);
-        this.observeContribution(record, forge, pull);
+        this.observeContribution(record, forge, pull, change);
       }
       const words = changeWords(forge, change);
       // Finished checks are when the merge card goes up: the review that may
@@ -776,7 +777,7 @@ export class ChangeChecks {
         change.number !== undefined && forge.pull ? await forge.pull(change.number) : undefined;
       this.assertCheckTarget(record, change);
       if (mergeability) {
-        this.observeContribution(record, forge, mergeability);
+        this.observeContribution(record, forge, mergeability, change);
         this.observeReview(taskId, mergeability);
       }
       this.observeChecks(taskId, change.headSha, checks, audience === "crewmate");
@@ -919,8 +920,44 @@ export class ChangeChecks {
   }
 
   /** Keep the latest maintainer reading; only a known change wakes the author. */
-  private observeContribution(record: TaskRecord, forge: Forge, pull: ForgePull): void {
+  private observeContribution(
+    record: TaskRecord,
+    forge: Forge,
+    pull: ForgePull,
+    expected?: ForgeChange,
+  ): void {
     if (!contributesUpstream(record.delivery?.contribution)) return;
+    const current = this.options.tasks.get(record.id)?.delivery;
+    // A concurrent push, target change or completed pull read supersedes this response.
+    if (
+      !current ||
+      current.headSha !== record.delivery?.headSha ||
+      current.prBase !== record.delivery?.prBase ||
+      current.prNumber !== record.delivery?.prNumber ||
+      current.prUrl !== record.delivery?.prUrl ||
+      JSON.stringify(current.contribution) !== JSON.stringify(record.delivery?.contribution) ||
+      JSON.stringify(current.upstreamLines) !== JSON.stringify(record.delivery?.upstreamLines)
+    )
+      return;
+    if (forge.kind === "github" && contributionRequestMatches(current, pull.number, pull.url)) {
+      const head = expected?.headSha ?? current.headSha;
+      const base = expected?.base ?? current.prBase;
+      const matches = head === pull.headSha && (!base || base === pull.base);
+      this.options.tasks.delivery.recordChangeEvidence(record.id, {
+        upstreamLines:
+          matches && pull.diff && current.contribution
+            ? {
+                ...pull.diff,
+                source: "github",
+                origin: current.contribution.upstream.origin,
+                number: pull.number,
+                head: pull.headSha,
+                baseBranch: pull.base,
+                at: this.context.now(),
+              }
+            : undefined,
+      });
+    }
     const next: ContributionState = {
       number: pull.number,
       state: pull.merged ? "merged" : pull.state,

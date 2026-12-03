@@ -190,6 +190,11 @@ A reading that does not answer leaves the facts unknown and the words as before;
 Evidence: `src/core/orchestrator/openRefusal.test.ts`.
 
 The contributor's published story is a note without merge actions, not a merge offer.
+For GitHub contributions, the existing numbered pull request reads retain GitHub's additions, deletions, changed-file total and base commit; neither rendering nor missing totals adds a request.
+The task keeps this optional `upstreamLines` reading separately from local Git figures, and the change record exposes it under the version's check facts.
+The contribution note uses it only for the matching upstream repository, request number, head and target branch, with its comparison base retained in the reading.
+Absent or mismatched totals leave the line count blank, never replaced with local totals or a guessed zero.
+Other providers supply no such reading and keep their existing counts; local, stacked, batch and non-contribution comparisons also keep their existing Git measurements.
 Card bindings explicitly advertise support for contribution notes; the home still checks each task's saved route.
 The host refuses both direct and reviewed merges on that contribution.
 The existing change watcher keeps reading the upstream request, records its open, merged or closed state, and steers the crewmate when the host reports new activity; while a runbook asks for the comment wake and the crewmate's conversation holds that guidance, only a change of state steers it, and new comments reach it as that wake ("Comments on a pull request").

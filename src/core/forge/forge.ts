@@ -5,6 +5,7 @@ import { changeRequestHost } from "@shared/forgeKinds";
 import type { ForgeProject } from "@shared/forges";
 import type { PresentationDestination } from "@shared/presentationDestination";
 import type { ProjectBlock } from "@shared/projectBlocks";
+import type { PullDiff } from "@shared/upstreamChangeLines";
 import type { ForgeApi } from "./api";
 import type { ForgeAttachments } from "./attachments";
 import type { ForgeContributions } from "./contributions";
@@ -248,6 +249,8 @@ export type ForgePull = {
   updatedAt?: string;
   headSha: string;
   base: string;
+  /** Optional authoritative totals supplied by the existing numbered pull read. */
+  diff?: PullDiff;
   branch?: string;
   title?: string;
   /** Only requested by the fork story reader; ordinary status reads carry no description. */

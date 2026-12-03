@@ -75,6 +75,7 @@ import {
 } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import { crewSectionsOf, projectRunbookId, type RunbookManifest } from "@shared/runbooks";
+import { contributionLinesAt, usesGitHubContributionLines } from "@shared/upstreamChangeLines";
 import {
   BATCH_CHECK_SAID,
   CHECK_SAID,
@@ -935,16 +936,14 @@ export class SettleFacts {
             : "",
       );
     }
-    // What the whole offered change adds and deletes (INF-820), read from
-    // git by the host, beside the change it measures: the signed counts in
-    // the open, the words on rest. Shown only while it was read at the
-    // version on offer; an unread change shows nothing, never a zero.
-    // Files the project marks generated are counted apart and named after
-    // the written lines, so a regenerated table neither swells the count nor
-    // hides.
-    const lines = factsDelivery?.changeLines;
+    // GitHub contributions never substitute a local comparison for the numbered request's totals.
+    // Generated local files stay separate so regeneration cannot swell the written-line count.
+    const localLines = factsDelivery?.changeLines;
+    const lines = usesGitHubContributionLines(factsDelivery, repo?.host?.kind)
+      ? contributionLinesAt(factsDelivery, offered)
+      : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
-      const made = lines.generated;
+      const made = "generated" in lines ? lines.generated : undefined;
       ref(
         "lines",
         made
@@ -964,11 +963,13 @@ export class SettleFacts {
     // What merging changes in the repository's own rules (docs/project-files.md,
     // "On a merge card"), from the paths the same reading found.
     const filesLine =
-      part === "whole" && lines?.projectFiles && (offered === undefined || lines.head === offered)
+      part === "whole" &&
+      localLines?.projectFiles &&
+      (offered === undefined || localLines.head === offered)
         ? this.projectFilesLine(
             record.repoId ?? undefined,
-            lines.projectFiles,
-            lines.projectSettings ?? [],
+            localLines.projectFiles,
+            localLines.projectSettings ?? [],
           )
         : "";
     if (!scoped) this.readChangeLines(record);

@@ -14,7 +14,7 @@ import {
   forkContribution,
   READ_CONTRIBUTION_STATUS,
 } from "./scenarios/forkContribution";
-import { showCard, shownCard } from "./stack";
+import { factsStrip, showCard, shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -59,6 +59,20 @@ test("a contribution asks once for its fork, publishes text upstream and waits w
     await expect(
       card.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true }),
     ).toHaveCount(0);
+    // Approved count fix: the upstream-only file and stale local base must not inflate this README-only edit.
+    const facts = factsStrip(cardBody(page, CONTRIBUTION_TITLE));
+    await expect(facts.lines).toHaveText("+1 −1");
+    const beforeRefresh = [...world.forge.reads];
+    await page.evaluate(() => window.infinitary.cards.list());
+    await expect(facts.lines).toHaveText("+1 −1");
+    expect(world.forge.reads).toEqual(beforeRefresh);
+    expect(world.forge.reads.some((path) => /\/compare\/|\/pulls\/\d+\/files/.test(path))).toBe(
+      false,
+    );
+    console.log(
+      "Contribution request ledger",
+      JSON.stringify({ lines: await facts.lines.textContent(), reads: world.forge.reads }),
+    );
     expect(world.forge.createCalls()).toBe(1);
     const opened = world.forge.writes.find((call) => call.path === "/repos/examples/project/pulls");
     expect(opened?.body.head).toContain(`${world.forge.fork.full_name.split("/")[0]}:`);
