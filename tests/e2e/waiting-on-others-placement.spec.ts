@@ -1,9 +1,11 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import type { KeptPutOff } from "../../src/shared/putOff";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { expandDock, nowFrame, nowRow, nowRowGroup } from "./rails";
@@ -24,6 +26,7 @@ import { pressKey } from "./windowKeys";
 
 const HALL_OWNER = "the hall manager";
 const CATERER_OWNER = "the caterer";
+const EVENT_SOURCE = "gmail";
 
 function fixture(): string {
   const userDataDir = scratchDir("infinitary-outside-placement-");
@@ -61,6 +64,32 @@ function fixture(): string {
   seedTask(tasks, { id: "shelf", title: "Someday: repaint the sign", ...onRequest });
   // Held behind a task that never starts, so Queued stays populated.
   seedTask(tasks, { id: "band", title: "Book the band", status: "queued", blockedBy: ["shelf"] });
+  // Started tasks the captain put off on a card: an event a connected app tells lists with
+  // the others, the captain's own word stays at Working's end.
+  const cards = new CardStore(db);
+  const putOff = (id: string, title: string, until: KeptPutOff["until"]) => {
+    seedTask(tasks, { id, title, status: "idle", worktreeDir: worktreeOf(id) });
+    cards.upsert({
+      id: `card-${id}`,
+      author: "crewmate",
+      meta: "crewmate",
+      title: `Decide on ${title}`,
+      priority: 20,
+      status: "ready",
+      createdAt: Date.now(),
+      body: "<p>Not now.</p>",
+      actions: [{ id: "later", label: "Not now" }],
+      taskId: id,
+    });
+    cards.resolve(`card-${id}`, "later");
+    cards.keepPutOff(`card-${id}`, { action: "later", until, at: Date.now(), task: id });
+  };
+  putOff("po-event", "Read the supplier reply", {
+    kind: "event",
+    integration: "gmail",
+    event: "mail",
+  });
+  putOff("po-word", "Settle the invoice", { kind: "word" });
   db.close();
   return userDataDir;
 }
@@ -111,6 +140,15 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       await expect(
         nowRow(page, await keyOf("Confirm the caterer")).locator("[data-now-word]"),
       ).toHaveAttribute("data-now-word", CATERER_OWNER);
+      // A put-off until an event a connected app tells rests in the group, its source as the dim word.
+      expect(await nowRowGroup(page, await keyOf("Read the supplier reply"))).toBe("others");
+      await expect(
+        nowRow(page, await keyOf("Read the supplier reply")).locator("[data-now-word]"),
+      ).toHaveAttribute("data-now-word", EVENT_SOURCE);
+      // A put-off until the captain's own word stays in Working, under its sub-line at the end.
+      expect(await nowRowGroup(page, await keyOf("Settle the invoice"))).toBe("working");
+      await expect(list.locator('[data-now-subline="you"]')).toHaveCount(1);
+      await expect(list.locator('[data-now-subline="others"]')).toHaveCount(0);
       expect(await nowRowGroup(page, await keyOf("Print the menus"))).toBe("working");
       expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");
     });
