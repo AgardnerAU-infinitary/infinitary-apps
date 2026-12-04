@@ -94,7 +94,7 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
  * window and the notices put the foot (`data-prompt-on-panels`). Returns how
  * far the headers lift the foot now, which the composer's growth gives up
  * so its top stays clear of the Firstmate's frame. It also marks each rail
- * with an expanded panel whose columns the input shares (`data-rail-lifted`).
+ * with an expanded or lift-held panel whose columns the input shares (`data-rail-lifted`).
  *
  * A header that steps aside while a card is up keeps its box, so what this
  * reads never depends on what it decided, and the two cannot take turns.

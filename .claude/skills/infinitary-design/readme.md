@@ -95,7 +95,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   When it runs out of room, middle panels fold to headers, then into a counted More row; `components/panel/Panel.prompt.md` owns the four-row minimum, pin and lasting More move.
   Every panel's header is its handle: dragging it moves the panel along its rail or to the other, with no arrange mode, and Settings → Panels lists the same saved arrangement (`components/panel/Panel.prompt.md`, "Moving a panel"; `components/core/PanelsSettings.prompt.md`).
   The stage insets and is never covered.
-  Nothing on a rail is drawn under the message box: where the window-centred box reaches into a rail's columns on a narrow page, a rail with an expanded panel ends above the box and its last-turn lane, and the box stands on a collapsed header at a rail's foot.
+  Nothing on a rail is drawn under the message box: where the window-centred box reaches into a rail's columns on a narrow page, a rail with an expanded panel, or one folded only for that room, ends above the box and its last-turn lane, and the box stands on a collapsed header at a rail's foot.
   A feed that gets shorter there keeps its newest line in sight.
   Rails carry contributed UX (the plugin system's `side-panel` slot); the app's own feed is the one panel on the left, and the now panel the one on the right.
   Once three of the captain's crewmates have finished their tasks and the captain has no panel of their own, the left rail opens with the create-your-own-panel slot, an empty dashed outline that invites one (`components/panel/Panel.prompt.md`); a panel of the captain's that names no place lands there.

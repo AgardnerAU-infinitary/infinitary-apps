@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "message-box",
       "title": "A short window no longer flickers between two layouts",
-      "body": "At some window sizes, a side panel kept folding and reopening while the message box jumped. The panel now stays folded to its header until the window has room for it.",
+      "body": "At some window sizes, a side panel kept folding and reopening while the message box jumped. The layout now holds still, with the panel folded until the window has room for it.",
       "noPicture": "The defect is movement over time, which a still picture does not show.",
       "provenance": { "origin": "change" }
     }
