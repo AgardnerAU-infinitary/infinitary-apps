@@ -334,10 +334,12 @@ describe("approved contribution totals through checks, storage and rendered fact
     },
   );
 
-  // Open and failed probes supply no observation and must not cancel a usable check (docs/forge.md).
+  // Rejected, open and failed probes must preserve cached totals and usable checks (docs/forge.md).
   it.each(
     (["run", "readWatched"] as const).flatMap((method) =>
-      (["open", "refused", "sign-in"] as const).map((reply) => ({ method, reply })),
+      (
+        ["open", "refused", "sign-in", "wrong repository", "wrong number", "missing link"] as const
+      ).map((reply) => ({ method, reply })),
     ),
   )(
     "$method records matching totals across an overlapping $reply merge probe",
@@ -346,7 +348,9 @@ describe("approved contribution totals through checks, storage and rendered fact
       try {
         seedDelivery(w.tasks, "ab12cd34", { publicationOrigin: route.upstream.origin });
         w.forge.states = ["pending"];
-        w.forge.reading.diff = undefined;
+        const rejected =
+          reply === "wrong repository" || reply === "wrong number" || reply === "missing link";
+        if (!rejected) w.forge.reading.diff = undefined;
         await w.service.checks.run("ab12cd34");
         let answer!: (pull: ForgePull) => void;
         let started!: () => void;
@@ -361,10 +365,11 @@ describe("approved contribution totals through checks, storage and rendered fact
         const pending = w.service.checks[method]("ab12cd34");
         await atPull;
         w.forge.answer = undefined;
+        const beforeProbe = structuredClone(w.tasks.get("ab12cd34")?.delivery);
         if (reply === "open") {
           const probe = await w.service.merges.pullState("ab12cd34", reading.number);
           expect(probe?.merged).toBe(false);
-        } else {
+        } else if (reply === "refused" || reply === "sign-in") {
           w.forge.answer = async () => {
             throw new ForgeError(reply, "Current merge probe failed");
           };
@@ -374,9 +379,24 @@ describe("approved contribution totals through checks, storage and rendered fact
             failure: reply,
             message: "Current merge probe failed",
           });
+        } else {
+          w.forge.reading = {
+            ...reading,
+            merged: true,
+            number: reply === "wrong number" ? 51 : reading.number,
+            url:
+              reply === "wrong repository"
+                ? "https://github.com/other/y/pull/50"
+                : reply === "wrong number"
+                  ? "https://github.com/x/y/pull/51"
+                  : undefined,
+          };
+          expect(await w.service.merges.pullState("ab12cd34", reading.number)).toBeUndefined();
         }
+        const afterProbe = structuredClone(w.tasks.get("ab12cd34")?.delivery);
         answer(structuredClone(reading));
         const checked = await pending;
+        if (rejected) expect(afterProbe).toEqual(beforeProbe);
         const delivery = w.tasks.get("ab12cd34")?.delivery;
         expect(delivery?.upstreamLines).toMatchObject({ ...reading.diff, head: HEAD });
         expect(w.strip()).toContain(
@@ -391,8 +411,15 @@ describe("approved contribution totals through checks, storage and rendered fact
           "pull 50",
         ]);
         console.log(
-          "Open merge probe overlap",
-          JSON.stringify({ method, checked, delivery, html: w.strip(), calls: w.forge.calls }),
+          "Merge probe overlap",
+          JSON.stringify({
+            method,
+            reply,
+            checked,
+            delivery,
+            html: w.strip(),
+            calls: w.forge.calls,
+          }),
         );
       } finally {
         w.db.close();

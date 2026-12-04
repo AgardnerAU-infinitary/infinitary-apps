@@ -198,7 +198,8 @@ Absent or mismatched totals leave the line count blank, never replaced with loca
 A numbered fallback supplies an outcome only after its upstream identity is confirmed; an unavailable reading clears the current totals.
 A confirmed named request retains its outcome after retargeting and binds its totals to the comparison that reply names.
 Automatic merge reconciliation shares the ordered contribution observer through its existing numbered pull read, retaining or clearing those totals before refreshing the note or closing the task.
-An open or failed merge probe retains its starting freshness fence without claiming an observation, so it cannot cancel a matching check reading; only accepting a merged reply claims the observation.
+An open, failed or identity-rejected merge probe retains its starting freshness fence without claiming an observation or clearing cached totals, so it cannot cancel a matching check reading.
+A merge probe claims an observation only for a merged reply matching the pinned repository and request.
 Discovery binds through the ordinary change writer, so refreshing the same request retains its single opening event.
 A different selected request never replaces the pinned upstream provider, and the file-total fact is worded in the reader’s language.
 Other providers supply no such reading and keep their existing counts; local, stacked, batch and non-contribution comparisons also keep their existing Git measurements.

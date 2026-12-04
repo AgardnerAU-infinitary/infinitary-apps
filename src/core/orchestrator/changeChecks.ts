@@ -569,7 +569,7 @@ export class ChangeChecks {
     }
   }
 
-  // Open or failed reconciliation probes must not supersede a usable check reading.
+  // A probe that supplies no matching merge must not supersede a usable check reading.
   async readContributionMerge(
     record: TaskRecord,
     forge: Forge,
@@ -590,6 +590,8 @@ export class ChangeChecks {
       const pull = await read();
       this.assertCheckTarget(observation);
       if (!pull.merged) return pull;
+      if (!contributionRequestMatches(observation.delivery, pull.number, pull.url))
+        return undefined;
       observation = this.beginContributionRead(observation, forge.kind);
       // Reconciliation already owns the merge wake; this observation must not send another.
       return this.observeContribution(observation, forge, pull, undefined, false);
