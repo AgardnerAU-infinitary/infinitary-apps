@@ -1066,6 +1066,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           ref={groupsRef}
           onKeyDown={onListKey}
           onFocus={headerFocus.onFocus}
+          onBlur={headerFocus.onBlur}
           style={edges.length > 0 ? { paddingInlineStart: DEPENDENCY_VISUAL.gutterPx } : undefined}
         >
           {edges.length > 0 && (

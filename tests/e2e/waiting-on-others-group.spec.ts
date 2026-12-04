@@ -1,10 +1,15 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { dockSummaryParts, expandDock, nowFrame } from "./rails";
-import { OUTSIDE_WAIT_PROMPT, OUTSIDE_WAIT_TITLE, outsideWait } from "./scenarios/outsideWait";
+import {
+  CLOCK_WAIT_TITLE,
+  OUTSIDE_WAIT_PROMPT,
+  OUTSIDE_WAIT_TITLE,
+  outsideWait,
+} from "./scenarios/outsideWait";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -15,8 +20,9 @@ import { pressKey } from "./windowKeys";
  * groups the task is no longer in; Working lists no row and no sub-line for
  * it; → opens the header, ↓ reaches the row, ← goes back to the header and
  * ← again folds it; typed search words open the fold and clearing them
- * folds it again; the collapsed header's working count leaves the task out.
- * Data: one scripted crewmate. Platforms: any. Shared resources: the app.
+ * folds it again; the collapsed rail counts the clock wait as working and leaves the outside wait out.
+ * Data: two scripted crewmates, one waiting on the caterer and one on a clock.
+ * Platforms: any. Shared resources: the app.
  */
 
 test("a task waiting on a person outside lists in its own folded group, opened and folded by keys and search", async () => {
@@ -34,13 +40,25 @@ test("a task waiting on a person outside lists in its own folded group, opened a
         async () => {
           const board = await page.evaluate(() => window.infinitary.tasks.board());
           const task = board.tasks.find((one) => one.title === OUTSIDE_WAIT_TITLE);
-          id = task?.workPosture?.outside ? task.id : "";
+          const clock = board.tasks.find((one) => one.title === CLOCK_WAIT_TITLE);
+          id =
+            task?.workPosture?.outside && clock?.workPosture?.reason === "timed-wait"
+              ? task.id
+              : "";
           return id;
         },
         { timeout: 60_000 },
       )
       .not.toBe("");
     await waitForFirstmateIdle(page);
+    await test.step("the collapsed rail counts the clock wait as working and leaves the outside wait out", async () => {
+      await expandDock(page, "now");
+      await page
+        .locator('[data-side-panel="now"]')
+        .getByRole("button", { name: "Collapse Tasks" })
+        .click();
+      await expect.poll(() => dockSummaryParts(page, "now")).toEqual(["0 waiting", "1 working"]);
+    });
     await expandDock(page, "now");
 
     const header = list.locator('[data-now-group-header="others"]');
@@ -49,9 +67,11 @@ test("a task waiting on a person outside lists in its own folded group, opened a
       await expect(header).toHaveAttribute("aria-expanded", "false");
       await expect(header.locator("[data-now-count]")).toHaveText("1");
       await expect(rows).toHaveCount(0);
-      await expect(list.locator('[data-now-group="working"] [data-now-row]')).toHaveCount(0);
+      await expect(list.locator('[data-now-group="working"] [data-now-row]')).toHaveCount(1);
+      await expect(list.locator('[data-now-group="working"] [data-now-row]')).toContainText(
+        CLOCK_WAIT_TITLE,
+      );
       await expect(list.locator('[data-now-subline="others"]')).toHaveCount(0);
-      expect((await dockSummaryParts(page, "now")).join(" ")).not.toMatch(/[1-9]\d* working/);
     });
 
     await test.step("→ opens the header, ↓ reaches the row, ← returns to the header and ← folds it", async () => {
@@ -79,6 +99,7 @@ test("a task waiting on a person outside lists in its own folded group, opened a
       await expect(rows).toHaveCount(1);
       if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR) {
         await heroShot(app, page, {
+          dir: process.env.INFINITARY_TASK_EVIDENCE_DIR,
           region: page.locator('[data-side-panel="now"]'),
           name: "waiting-on-others-own-group",
         });

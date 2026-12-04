@@ -34,7 +34,9 @@ import {
  * section 10, P4; the design skill's NowPanel). Pure, so the panel
  * (./panel.tsx) renders it and a unit test reads it. Which group a row is
  * in is the app's shared rule, from the panel library (`nowGroupsOf`): the
- * same one the task board names its lanes by.
+ * same one the task board names its lanes by. The panel alone then lists
+ * work only someone outside can move in its own `others` group, which the
+ * board and the phone do not have.
  */
 
 export { NOW_GROUPS, type NowGroup };
@@ -43,7 +45,8 @@ export { NOW_GROUPS, type NowGroup };
  * `earlier` is the search's own group (FI3-579 piece 3): closed work the
  * board does not list, found only by typed words. `pinned` is the panel's
  * own group at its top (INF-3127): every task the captain pinned, whatever
- * its state, with its parts under it. Neither is a board group, so the
+ * its state, with its parts under it. `others` (waiting on others) is the
+ * panel's third. None of them is a board group, so the
  * shared rule the board and the phone read (`nowGroupOf`) keeps its five.
  */
 export type PanelGroup = "pinned" | NowGroup | "others" | "earlier";
@@ -109,9 +112,10 @@ export type NowRow = {
   /** Where a row in Pinned would list otherwise (INF-3127): its Start and wait line follow it. */
   home?: NowGroup | null;
   /**
-   * A row resting (`workingRestOf`): in Working at the group's end under that
-   * rest's sub-line, or, as `others`, in its own group, which draws no sub-line
-   * and keeps the mark for the phone, whose Working still lists it there.
+   * A row resting (`workingRestOf`) in Working, at the group's end under that
+   * rest's sub-line; or one in the panel's `others` group, which draws no
+   * sub-line. Read without that group (`othersGroup: false`, as the phone
+   * scene does), `others` rests list in Working with their sub-line again.
    */
   rest?: WorkingRest;
 };
@@ -459,29 +463,40 @@ export function restingLast(
   live?: LiveTrees,
 ): { root: PanelTaskRow; rest: WorkingRest | null }[] {
   if (!rests) return roots.map((root) => ({ root, rest: null }));
+  // The rest as Working has always read it: only the parts this group lists count.
   const restOfTree = (task: PanelTaskRow): WorkingRest | null => {
-    // `live` is the whole live tree, for the Tasks panel's Waiting on others
-    // group: a part another group lists, or a search hides, still keeps a tree
-    // in Working. Without it, only the parts this group lists count.
-    const parts = (live?.parts ?? childrenOf).get(task.id) ?? [];
     const own = workingRestOf(task);
-    // An unstarted parent has no wait of its own: it moves with its live
-    // parts when every one of them waits on others.
-    if (
-      live &&
-      own === null &&
-      task.status === "open" &&
-      task.firstmate !== "handed" &&
-      parts.length > 0
-    ) {
-      return parts.every((child) => restOfTree(child) === "others") ? "others" : null;
-    }
     if (own === null) return null;
-    for (const child of parts) if (restOfTree(child) !== own) return null;
+    for (const child of childrenOf.get(task.id) ?? []) if (restOfTree(child) !== own) return null;
     return own;
   };
-  // A part listed on its own, its parent being hidden or in another group, rests with its whole tree.
-  const marked = roots.map((root) => ({ root, rest: restOfTree(live ? live.top(root) : root) }));
+  // Whether only someone outside can move the whole live tree, for the Tasks
+  // panel's Waiting on others group: a part another group lists, or a search
+  // hides, still keeps a tree in Working. An unstarted parent has no wait of
+  // its own and moves with its parts, unless a start is under way or a
+  // decision of its own is waiting for the captain.
+  const outsideOnly = (task: PanelTaskRow): boolean => {
+    const parts = live?.parts.get(task.id) ?? [];
+    const own = workingRestOf(task);
+    if (own !== null) return own === "others" && parts.every(outsideOnly);
+    const marks = task as PanelTaskRow & StartMarks;
+    const unstarted =
+      task.status === "open" &&
+      task.firstmate !== "handed" &&
+      task.activity !== "starting" &&
+      marks.startAttempt?.phase !== "preparing" &&
+      marks.startAttempt?.phase !== "checking" &&
+      !task.waitingCardId &&
+      !task.requiredAction;
+    return unstarted && parts.length > 0 && parts.every(outsideOnly);
+  };
+  const marked = roots.map((root) => {
+    // A part listed on its own, its parent being hidden or elsewhere, goes with its whole tree.
+    if (live && outsideOnly(live.top(root))) return { root, rest: "others" as WorkingRest };
+    const rest = restOfTree(root);
+    // Waiting on others leaves Working only through the whole-tree rule above.
+    return { root, rest: live && rest === "others" ? null : rest };
+  });
   return [
     ...marked.filter((one) => one.rest === null),
     ...WORKING_RESTS.flatMap((rest) => marked.filter((one) => one.rest === rest)),

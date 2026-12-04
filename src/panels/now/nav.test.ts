@@ -122,36 +122,3 @@ describe("a key in the Tasks list", () => {
     expect(nowNavMove(ITEMS, rowNavKey("x"), "ArrowDown")).toBeNull();
   });
 });
-
-// INA-101's accepted plan: the Waiting on others header is a keyboard stop;
-// → opens it and ← folds it.
-describe("the Waiting on others group in the Tasks list", () => {
-  const others: NavGroup[] = [
-    { group: "queued", open: true, collapsible: false, taskIds: ["q1"] },
-    { group: "others", open: false, collapsible: true, taskIds: ["o1", "o2"] },
-    { group: "backlog", open: false, collapsible: true, taskIds: ["c1"] },
-  ];
-  it("stops at its folded header between Queued and Backlog and opens and folds by arrows", () => {
-    let items = nowNavItems(others);
-    expect(items.map((item) => item.key)).toEqual([
-      rowNavKey("q1"),
-      groupNavKey("others"),
-      groupNavKey("backlog"),
-    ]);
-    expect(nowNavMove(items, groupNavKey("others"), "ArrowRight")).toEqual({ toggle: "others" });
-    items = nowNavItems(
-      others.map((one) => (one.group === "others" ? { ...one, open: true } : one)),
-    );
-    expect(items.map((item) => item.key)).toEqual([
-      rowNavKey("q1"),
-      groupNavKey("others"),
-      rowNavKey("o1"),
-      rowNavKey("o2"),
-      groupNavKey("backlog"),
-    ]);
-    expect(nowNavMove(items, groupNavKey("others"), "ArrowLeft")).toEqual({ toggle: "others" });
-    expect(nowNavMove(items, rowNavKey("o2"), "ArrowLeft")).toEqual({
-      focus: groupNavKey("others"),
-    });
-  });
-});
