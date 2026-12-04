@@ -16,9 +16,9 @@ export type RailRoomPanel = {
 export type RailRoom = { folded: ReadonlySet<string>; hidden: ReadonlySet<string> };
 
 /**
- * The panels folded only because the rail ends above the input: those of
- * `now` that the ladder would draw in `unlifted`, the same rail's room down
- * to the window's bottom.
+ * The panels folded only for the input, by the lift or the header-only
+ * fallback: those of `now` that the ladder would draw
+ * in `unlifted`, the same rail's room down to the window's bottom.
  */
 export function heldByLift(now: RailRoom, unlifted: RailRoom): ReadonlySet<string> {
   return new Set([...now.folded].filter((id) => !unlifted.folded.has(id)));

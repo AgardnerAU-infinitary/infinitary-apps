@@ -11,7 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { HEADERS_ONLY } from "../app/promptFoot";
+import { FOOT_COUNT, HEADER_COUNT, HEADERS_ONLY } from "../app/promptFoot";
 import { RowMenu } from "../design/core/RowMenu";
 import { focusWithRing } from "../design/focus";
 import { hasShellPainted } from "../design/reveals";
@@ -27,7 +27,7 @@ import { isPanelRemoveKey, PANEL_MOVE_KEYS, PANEL_REMOVE_KEYS, panelStepOf } fro
 import { panelRail, type RailSaid, summaryLine, useRailSaid } from "./panelRail";
 import { removablePanel } from "./panelRemoveQuestion";
 import { railFolds, useRailFolds } from "./railFolds";
-import { headersOnlyRoom, heldByLift, railRoom } from "./railRoom";
+import { headersOnlyRoom, heldByLift, type RailRoom, railRoom } from "./railRoom";
 import { railStore, useBodyFocusAsk, usePanelCollapsed, useRailLayout } from "./railStore";
 import { SaidLine } from "./SaidLine";
 import { SaidParts } from "./SaidParts";
@@ -119,7 +119,18 @@ export function Rail({
       const picked = layout.morePick ?? layout.panelOrder?.[0];
       const ladder = rail.hasAttribute(HEADERS_ONLY) ? headersOnlyRoom : railRoom;
       const now = ladder(readings, height, gap, header, picked);
-      const held = heldByLift(now, railRoom(readings, unlifted, gap, header, picked));
+      const full = railRoom(readings, unlifted, gap, header, picked);
+      const held = heldByLift(now, full);
+      const alone = headersOnlyRoom(readings, unlifted, gap, header, picked);
+      const atFoot = readings.filter(
+        (panel) =>
+          panel.end === "bottom" &&
+          !full.hidden.has(panel.id) &&
+          (panel.collapsed || full.folded.has(panel.id)),
+      ).length;
+      const more = (room: RailRoom) => (room.hidden.size ? 1 : 0);
+      rail.setAttribute(FOOT_COUNT, String(atFoot && atFoot + more(full)));
+      rail.setAttribute(HEADER_COUNT, String(readings.length - alone.hidden.size + more(alone)));
       railFolds.note(side, { ...now, held });
     };
     const schedule = () => {

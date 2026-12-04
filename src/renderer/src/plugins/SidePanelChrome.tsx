@@ -42,7 +42,7 @@ export type SidePanelChromeProps = {
   hidden?: boolean;
   offRail?: boolean;
   folded?: boolean;
-  /** Folded only because its rail ends above the input (`heldByLift`, ./railRoom.ts). */
+  /** Folded only because its rail ends above the input, or is drawn as headers only for lack of room there (`heldByLift`, ./railRoom.ts). */
   held?: boolean;
   /** The body stays mounted, out of sight, while collapsed: its page keeps running. */
   keepBody?: boolean;

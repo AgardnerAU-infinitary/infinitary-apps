@@ -57,7 +57,10 @@ html[data-card-stack-open][data-prompt-on-panels]
   > :is(
     [data-side-panel][data-side-panel-collapsed][data-side-panel-placement-y="bottom"],
     [data-rail-more]
-  ) {
+  ),
+html[data-card-stack-open][data-prompt-on-panels]
+  [data-rail][data-rail-headers-only]
+  > [data-side-panel][data-side-panel-collapsed] {
   visibility: hidden;
 }
 /* Registered as lengths so HomePrompt reads them back in px: the composer's
@@ -309,6 +312,16 @@ html[data-card-maximized] [data-prompt-notices] {
 /* Dock the bottom group together: only its first shown panel takes the
    spare height. Hidden panels must not claim the group's leading margin. */
 [data-side-panel-placement-y="bottom"]:not([hidden]) ~ [data-side-panel-placement-y="bottom"] {
+  margin-top: 0;
+}
+
+/* A rail with no room for its headers above the input stacks them all at its
+   foot, top group included, where the input stands on them
+   (docs/renderer.md, "Expanded panels beside the input"). */
+[data-rail][data-rail-headers-only] {
+  justify-content: flex-end;
+}
+[data-rail][data-rail-headers-only] > [data-side-panel] {
   margin-top: 0;
 }
 
