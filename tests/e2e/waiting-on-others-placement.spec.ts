@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -61,6 +62,47 @@ function fixture(): string {
   seedTask(tasks, { id: "shelf", title: "Someday: repaint the sign", ...onRequest });
   // Held behind a task that never starts, so Queued stays populated.
   seedTask(tasks, { id: "band", title: "Book the band", status: "queued", blockedBy: ["shelf"] });
+  // A decision for the captain on a task that also carries an outside report.
+  const decisionDir = worktreeOf("sign");
+  seedTask(tasks, {
+    id: "sign",
+    title: "Sign the contract",
+    status: "idle",
+    worktreeDir: decisionDir,
+  });
+  tasks.turns.recordReport("sign", {
+    text: "Waiting for the lawyer.",
+    summary: "Waiting for the lawyer.",
+    declared: {
+      workWait: {
+        owner: "the lawyer",
+        observation: "The draft is with them.",
+        cheapestWay: "None: only they can answer.",
+        outside: true,
+      },
+    },
+  });
+  tasks.turns.recordReport("sign", {
+    text: "Which draft should we sign?",
+    summary: "Which draft should we sign?",
+    declared: { wait: { reason: "The draft needs your pick." } },
+  });
+  tasks.placement.setGate("sign", { kind: "captain" });
+  new CardStore(db).upsert({
+    id: "pick-draft",
+    taskId: "sign",
+    author: "firstmate",
+    title: "Which draft should we sign?",
+    meta: "firstmate",
+    body: "<p>Pick one.</p>",
+    priority: 0,
+    actions: [
+      { id: "a", label: "Draft A" },
+      { id: "b", label: "Draft B" },
+    ],
+    status: "ready",
+    createdAt: Date.now(),
+  });
   db.close();
   return userDataDir;
 }
@@ -104,8 +146,14 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       expect(await nowRowGroup(page, await keyOf("Confirm the hall"))).toBe("others");
       expect(await depthOf("Confirm the hall")).toBe("1");
       expect(await nowRowGroup(page, await keyOf("Confirm the caterer"))).toBe("others");
-      await expect(nowRow(page, await keyOf("Confirm the hall"))).toContainText(HALL_OWNER);
-      await expect(nowRow(page, await keyOf("Confirm the caterer"))).toContainText(CATERER_OWNER);
+      // The caterer's title holds its owner's words too, so read the dim word itself.
+      await expect(
+        nowRow(page, await keyOf("Confirm the hall")).locator("[data-now-word]"),
+      ).toHaveAttribute("data-now-word", HALL_OWNER);
+      await expect(
+        nowRow(page, await keyOf("Confirm the caterer")).locator("[data-now-word]"),
+      ).toHaveAttribute("data-now-word", CATERER_OWNER);
+      expect(await nowRowGroup(page, await keyOf("Sign the contract"))).toBe("waiting");
       expect(await nowRowGroup(page, await keyOf("Print the menus"))).toBe("working");
       expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");
     });
@@ -121,6 +169,10 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       await query.fill("paper");
       await expect(nowRow(page, await keyOf("Approve the proof"))).toHaveCount(0);
       expect(await nowRowGroup(page, await keyOf("Choose the paper"))).toBe("working");
+      // Hiding the backlogged part leaves its outside sibling in Working with the parent.
+      await query.fill("proof");
+      await expect(nowRow(page, await keyOf("Choose the paper"))).toHaveCount(0);
+      expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");
     });
   } finally {
     await launched.close();
