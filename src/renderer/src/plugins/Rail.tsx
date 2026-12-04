@@ -129,7 +129,7 @@ export function Rail({
           (panel.collapsed || full.folded.has(panel.id)),
       ).length;
       const more = (room: RailRoom) => (room.hidden.size ? 1 : 0);
-      rail.setAttribute(FOOT_COUNT, String(atFoot && atFoot + more(full)));
+      rail.setAttribute(FOOT_COUNT, String(atFoot + more(full)));
       rail.setAttribute(HEADER_COUNT, String(readings.length - alone.hidden.size + more(alone)));
       railFolds.note(side, { ...now, held });
     };

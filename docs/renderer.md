@@ -414,7 +414,7 @@ With no card up no card folds the rails, so the input would keep only the room b
 Then the rails fold as they do for a card, through the same mark (`data-rails-folded`, `design/styles.css`): they give their width back, keep their panels and running pages, and come back when a wider window or a smaller Size gives the room back.
 The mark has one writer, `foldRails` (`app/shellLayout.ts`), which holds it while either the card layer or `PromptRoom` needs it, so a card leaving never unfolds rails the input still needs folded.
 Reading the ask, not the effective width, keeps the fold from undoing itself; saved panel choices never change.
-A panel the rail's room ladder folded or gathered into More only because the rail ends above the input (`data-side-panel-held`: it would be drawn were the rail to reach the window's bottom) still asks for its rail, here and for a card's clearance.
+A held panel (`data-side-panel-held`: its body would be open at the rail's full height, and it is folded or gathered into More only to clear the input, by the lift or "The header-only fallback") still asks for its rail, here and for a card's clearance.
 Were the ask to follow that fold, the input would widen as Tasks folded, wrap onto fewer lines, give the rail back the room, and narrow again as Tasks returned.
 A panel too tall to be drawn even down to the window's bottom, or one that left its rail, asks for nothing.
 At 100% it never folds, since the smallest window leaves exactly 328px; with both panels expanded it folds at 110% in a window under 1,056px wide, at 125% under 1,200px, and at 150% under 1,440px, and with one panel expanded only at 150% under 990px.
@@ -445,7 +445,7 @@ Panels the full-height ladder would draw stay held, so the width the rails ask f
 The room is judged against the headers the other rail leaves under the input, as the ladder run over that rail's whole height counts them, More included (`data-rail-foot`, or `data-rail-headers` once that rail is itself header-only).
 None of that reads the draft's growth or the lift's own folds, so the mark cannot undo itself; a long draft may therefore still gather headers of a lifted rail into More.
 A window too short for every header on a full-height rail still gathers some into More.
-Elsewhere, what is said of a lifted rail or a held panel leaves this fallback to this paragraph.
+A held panel (`data-side-panel-held`) is one that would have its body open at the rail's full height but is folded to clear the message box, by the lift or by the header-only fallback.
 The room down to the window's bottom is read from the rail row (`[data-rail-row]`), never the rail: a rail is never shorter than its padding, which over a tall stack of headers passes the row's height.
 `window-size.spec.ts` ("a short window's full right rail settles") holds a rail of five panels still at two window sizes where these rules once took turns, and ("two tall header stacks") keeps the headers on a rail the lift would not help.
 A window only narrowed moves the input across the rails without resizing either, so the hook also listens for the window's resize.

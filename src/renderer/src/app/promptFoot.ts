@@ -61,11 +61,12 @@ function sharesColumns(
 }
 
 /**
- * A rail's expanded panels: what ends above the input when it shares their
- * columns. One folded or gathered into More only because the rail ends there
- * still counts (`data-side-panel-held`): dropping the mark for that fold
- * would bring the panel back, and the two would take turns. One that would
- * not fit even down to the window's bottom, or that left its rail, does not.
+ * A rail's expanded panels, what has the input to clear when it shares their
+ * columns. A held one still counts (`data-side-panel-held`: open at the
+ * rail's full height, folded only to clear the input, by the lift or the
+ * header-only fallback): dropping the mark for that fold would bring the
+ * panel back, and the two would take turns. One too tall even there, or that
+ * left its rail, does not.
  */
 const EXPANDED_PANEL =
   ":scope > [data-side-panel]:not([data-side-panel-off-rail]):is(:not([data-side-panel-collapsed], [hidden]), [data-side-panel-held])";
@@ -110,6 +111,18 @@ function liftedRoomShowsHeaders(rail: HTMLElement, stacked: number): boolean {
 }
 
 /**
+ * Whether `input` is drawn over the headers on `rail`: the rail inside its
+ * padding, without the air a lift keeps.
+ */
+function overHeaders(input: Pick<Edges, "left" | "right">, rail: HTMLElement): boolean {
+  const box = rail.getBoundingClientRect();
+  const style = getComputedStyle(rail);
+  const left = Math.max(input.left, box.left + (Number.parseFloat(style.paddingLeft) || 0));
+  const right = Math.min(input.right, box.right - (Number.parseFloat(style.paddingRight) || 0));
+  return right - left > ROUNDING;
+}
+
+/**
  * Which of the `wanted` rails have no room for their headers above `input`.
  * A rail drawn as headers only puts all of them under the input, which can
  * only take room from another, so each pass adds rails and none leaves.
@@ -125,7 +138,7 @@ function railsWithoutRoom(
     Math.max(
       0,
       ...rails
-        .filter((other) => other !== rail && sharesColumns(input, other.getBoundingClientRect()))
+        .filter((other) => other !== rail && overHeaders(input, other))
         .map((other) => Number(other.getAttribute(without.has(other) ? HEADER_COUNT : FOOT_COUNT))),
     );
   for (let added = true; added; ) {
@@ -174,7 +187,7 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
  * window and the notices put the foot (`data-prompt-on-panels`). Returns how
  * far the headers lift the foot now, which the composer's growth gives up
  * so its top stays clear of the Firstmate's frame. It also marks each rail
- * with an expanded or lift-held panel whose columns the input shares and room
+ * with an expanded or held panel whose columns the input shares and room
  * above it for its headers (`data-rail-lifted`), or without that room
  * `data-rail-headers-only`.
  *

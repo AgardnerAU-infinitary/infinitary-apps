@@ -1141,8 +1141,10 @@ test("a rail keeps its body open when the other rail's headers partly gather int
   // The captain's report, "layout reflow is fighting": ending the loop must
   // not take away a body that still fits above the main message.
   const userDataDir = scratchDir("infinitary-gathered-foot-");
-  seedHeaderStack(userDataDir, "left", 6, "top");
-  seedHeaderStack(userDataDir, "left", 8);
+  // The app holds at most 16 panel frames, and a panel reopening over that
+  // cap shows its refusal instead of its body.
+  seedHeaderStack(userDataDir, "left", 5, "top");
+  seedHeaderStack(userDataDir, "left", 7);
   seedHeaderStack(userDataDir, "right", 1);
   const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
@@ -1152,8 +1154,8 @@ test("a rail keeps its body open when the other rail's headers partly gather int
     await resizeWindow(app, page, { width: 1350, height: 1035 });
     await page.evaluate(() => {
       const collapsed: Record<string, boolean> = { activity: true, right1: false };
-      for (let i = 1; i <= 8; i += 1) collapsed[`left${i}`] = true;
-      for (let i = 1; i <= 6; i += 1) collapsed[`lefttop${i}`] = true;
+      for (let i = 1; i <= 7; i += 1) collapsed[`left${i}`] = true;
+      for (let i = 1; i <= 5; i += 1) collapsed[`lefttop${i}`] = true;
       return window.infinitary.settings.setLayout({
         collapsedPanels: collapsed,
         hiddenPanels: {},
@@ -1165,6 +1167,122 @@ test("a rail keeps its body open when the other rail's headers partly gather int
     await expect.poll(() => layoutChanges(page)).toBe(0);
     await expect(page.locator('[data-side-panel="right1"] [data-side-panel-body]')).toBeVisible();
     await capture(launched, "gathered-foot.png");
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a rail counts the other rail's lone More row under the main message", async () => {
+  // The captain's choice for very short windows: "Show panel headers".
+  const userDataDir = scratchDir("infinitary-lone-more-");
+  seedHeaderStack(userDataDir, "left", 12, "top");
+  seedHeaderStack(userDataDir, "right", 5);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator('[data-side-panel="right5"]')).toBeAttached({ timeout: 30_000 });
+    await chooseSize(page, 150);
+    await resizeWindow(app, page, { width: 1350, height: 795 });
+    await page.evaluate(() => {
+      const collapsed: Record<string, boolean> = { right1: false };
+      for (let i = 1; i <= 12; i += 1) collapsed[`lefttop${i}`] = true;
+      for (let i = 2; i <= 5; i += 1) collapsed[`right${i}`] = true;
+      return window.infinitary.settings.setLayout({
+        collapsedPanels: collapsed,
+        hiddenPanels: { activity: true },
+        placements: {},
+      });
+    });
+    const rail = page.locator('[data-rail="right"]');
+    await expect(page.locator('[data-rail="left"] [data-rail-more]')).toBeVisible();
+    await expect(rail).toHaveAttribute("data-rail-headers-only", "");
+    await expect(rail.locator("[data-rail-more]")).toHaveCount(0);
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    await capture(launched, "lone-more.png");
+  } finally {
+    await launched.close();
+  }
+});
+
+test("headers only beside the main message leave the other rail's body open", async () => {
+  // The captain's report, "layout reflow is fighting": ending the loop must
+  // not take away a body that still fits above the main message.
+  const userDataDir = scratchDir("infinitary-side-margin-");
+  seedHeaderStack(userDataDir, "left", 8);
+  seedHeaderStack(userDataDir, "right", 1);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator('[data-side-panel="right1"]')).toBeAttached({ timeout: 30_000 });
+    // The 560 px message starts 5 px past the left rail: in its air, not on it.
+    await resizeWindow(app, page, { width: 1170, height: 650 });
+    await page.evaluate(() => {
+      const collapsed: Record<string, boolean> = { activity: true, right1: false };
+      for (let i = 1; i <= 8; i += 1) collapsed[`left${i}`] = true;
+      return window.infinitary.settings.setLayout({
+        collapsedPanels: collapsed,
+        hiddenPanels: {},
+        placements: {},
+      });
+    });
+    await expect(page.locator('[data-rail="right"]')).toHaveAttribute("data-rail-lifted", "");
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    await expect(page.locator('[data-side-panel="right1"] [data-side-panel-body]')).toBeVisible();
+    await capture(launched, "side-margin.png");
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a header-only rail keeps the create-panel invitation at its top, in reach", async () => {
+  // The captain's choice for very short windows: "Show panel headers".
+  const userDataDir = scratchDir("infinitary-invitation-");
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  // Three finished tasks bring the slot (docs/first-launch.md); the backlog
+  // item and the scheduled prompt dock Tasks and Automation on the right.
+  for (let n = 1; n <= 3; n += 1) {
+    seedTask(tasks, { id: `done${n}`, title: `Finished work ${n}`, status: "completed" });
+    tasks.close(`done${n}`, { status: "done", reason: "merged", actor: "captain" });
+  }
+  seedTask(tasks, { id: "t1", title: "Backlog item", status: "queued", startPolicy: "on-request" });
+  new Scheduler({
+    store: new ScheduleStore(db),
+    notify: () => null,
+    broadcastEvent: () => {},
+  }).create(
+    { kind: "once", at: Date.now() + 28 * 24 * 60 * 60_000 },
+    "Audit the dependencies.",
+    true,
+    "Weekly audit",
+  );
+  db.close();
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator("[data-create-panel-slot]")).toBeVisible({ timeout: 30_000 });
+    await chooseSize(page, 150);
+    await resizeWindow(app, page, { width: 1350, height: 660 });
+    await page.evaluate(() =>
+      window.infinitary.settings.setLayout({
+        collapsedPanels: { activity: false, now: true, automation: true },
+        hiddenPanels: {},
+        placements: {},
+      }),
+    );
+    const rail = page.locator('[data-rail="left"]');
+    await expect(rail).toHaveAttribute("data-rail-headers-only", "");
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    await capture(launched, "invitation.png");
+    // A trial click fails on a control drawn under the message.
+    await page.locator("[data-create-panel-slot-ask]").click({ trial: true });
+    await page.locator("[data-create-panel-slot-hide]").click({ trial: true });
+    const slot = await page.locator("[data-create-panel-slot]").boundingBox();
+    const header = await page.locator('[data-side-panel="activity"] > header').boundingBox();
+    const dock = await page.locator("[data-prompt-dock]").boundingBox();
+    if (!slot || !header || !dock) throw new Error("not drawn");
+    expect(intersects(slot, dock), "invitation clear of the message").toBe(false);
+    expect(slot.y + slot.height, "invitation above the headers").toBeLessThan(header.y);
   } finally {
     await launched.close();
   }

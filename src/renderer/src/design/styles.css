@@ -189,9 +189,9 @@ html[data-rails-folded-for-prompt] {
    collapsed, or too tall even unlifted, stay on their rail but do not narrow the window-centered card or thread pair. The
    create-your-own-panel slot reserves it as an expanded panel does, so a
    wide card never covers it.
-   A panel the rail's room ladder folded, or gathered into More, only
-   because the rail ends above the input (`data-side-panel-held`) still
-   counts as expanded: this ask sets the input's width, so its lines and the
+   A held panel (`data-side-panel-held`: open at the rail's full height,
+   folded or gathered into More only to clear the input, by the lift or the
+   header-only fallback) still counts as expanded: this ask sets the input's width, so its lines and the
    rail's room, and an ask the fold changed would fold and unfold the panel
    without end. One that left its rail counts for nothing. */
 html:has(
@@ -323,6 +323,10 @@ html[data-card-maximized] [data-prompt-notices] {
 }
 [data-rail][data-rail-headers-only] > [data-side-panel] {
   margin-top: 0;
+}
+/* The create-your-own-panel slot is no header: it stays at the top. */
+[data-rail][data-rail-headers-only] > [data-create-panel-slot] {
+  margin-bottom: auto;
 }
 
 /* A panel a crewmate is building (docs/personal-panels.md, "Built apart"):

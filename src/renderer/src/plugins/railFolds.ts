@@ -2,7 +2,7 @@ import type { RailSide } from "@shared/plugins/manifest";
 import { useSyncExternalStore } from "react";
 import type { RailRoom } from "./railRoom";
 
-/** A rail's room, and which of its folded panels the lift alone folded (`heldByLift`). */
+/** A rail's room, and which of its panels are folded only to clear the input (`heldByLift`). */
 export type RailFold = RailRoom & { held?: ReadonlySet<string> };
 
 /**
