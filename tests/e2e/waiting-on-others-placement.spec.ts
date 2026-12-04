@@ -1,0 +1,119 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { scratchDir } from "../helpers/scratchDirs";
+import { launchApp } from "./launch";
+import { expandDock, nowFrame, nowRowGroup } from "./rails";
+
+/**
+ * Where Tasks lists trees that wait on someone outside (INA-101's accepted
+ * plan, scope outside). Seeded rows: an unstarted parent whose two parts
+ * both wait on outside owners, an unstarted parent whose parts are one
+ * outside wait and one backlog part, a queued task held behind a backlog task.
+ * Completion: the group order reads Queued, Waiting on others, Backlog with a
+ * chevron on the header; the all-outside tree lists in the group with its
+ * parts one level in; the mixed tree stays in Working with no group row; a
+ * search that hides one part of the all-outside tree leaves it in the group.
+ * Data: seeded through the task service. Platforms: any. Shared resources: the app.
+ */
+
+function fixture(): string {
+  const userDataDir = scratchDir("infinitary-outside-placement-");
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  const worktreeOf = (id: string) => {
+    const worktreeDir = join(userDataDir, "worktrees", id);
+    mkdirSync(worktreeDir, { recursive: true });
+    return worktreeDir;
+  };
+  const waits = (id: string, title: string, owner: string, parentId: string) => {
+    seedTask(tasks, { id, title, status: "idle", worktreeDir: worktreeOf(id), parentId });
+    tasks.turns.recordReport(id, {
+      text: `Waiting for ${owner}.`,
+      summary: `Waiting for ${owner}.`,
+      declared: {
+        workWait: {
+          owner,
+          observation: "The request went out and no answer has come.",
+          cheapestWay: "None: only they can answer.",
+          outside: true,
+        },
+      },
+    });
+  };
+  const onRequest = { status: "queued", startPolicy: "on-request" } as const;
+  seedTask(tasks, { id: "venue", title: "Plan the venue", ...onRequest });
+  waits("venue-a", "Confirm the hall", "the hall manager", "venue");
+  waits("venue-b", "Confirm the caterer", "the caterer", "venue");
+  seedTask(tasks, { id: "menus", title: "Print the menus", ...onRequest });
+  waits("menus-a", "Approve the proof", "the printer", "menus");
+  seedTask(tasks, {
+    id: "menus-b",
+    title: "Choose the paper",
+    status: "queued",
+    parentId: "menus",
+  });
+  seedTask(tasks, { id: "shelf", title: "Someday: repaint the sign", ...onRequest });
+  // Held behind a task that never starts, so Queued stays populated.
+  seedTask(tasks, { id: "band", title: "Book the band", status: "queued", blockedBy: ["shelf"] });
+  db.close();
+  return userDataDir;
+}
+
+test("an all-outside tree lists in the folded group between Queued and Backlog, a mixed tree stays in Working, and search does not move it", async () => {
+  test.setTimeout(180_000);
+  const launched = await launchApp({ userDataDir: fixture(), withMockProvider: true });
+  try {
+    const { page } = launched;
+    const list = nowFrame(page);
+    await expandDock(page, "now");
+    const keyOf = async (title: string) => {
+      const board = await page.evaluate(() => window.infinitary.tasks.board());
+      return board.tasks.find((task) => task.title === title)?.key ?? "";
+    };
+    await test.step("the group sits between populated Queued and Backlog, folded, with its chevron", async () => {
+      const header = list.locator('[data-now-group-header="others"]');
+      await expect(header).toHaveAttribute("aria-expanded", "false");
+      await expect(header.locator("svg")).toHaveCount(1);
+      await expect
+        .poll(() =>
+          list
+            .locator("[data-now-group-header]")
+            .evaluateAll((all) => all.map((one) => one.getAttribute("data-now-group-header"))),
+        )
+        .toEqual(expect.arrayContaining(["queued", "others", "backlog"]));
+      const order = await list
+        .locator("[data-now-group-header]")
+        .evaluateAll((all) => all.map((one) => one.getAttribute("data-now-group-header")));
+      expect(order.indexOf("queued")).toBeLessThan(order.indexOf("others"));
+      expect(order.indexOf("others")).toBeLessThan(order.indexOf("backlog"));
+    });
+    await test.step("opened, the parent lists with its parts one level in; the mixed tree stays in Working", async () => {
+      await list.locator('[data-now-group-header="others"]').click();
+      const depthOf = async (title: string) =>
+        list
+          .locator(`[data-now-row][data-now-key="${await keyOf(title)}"]`)
+          .evaluate((row) => (row as HTMLElement).style.getPropertyValue("--depth"));
+      expect(await nowRowGroup(page, await keyOf("Plan the venue"))).toBe("others");
+      expect(await depthOf("Plan the venue")).toBe("0");
+      expect(await nowRowGroup(page, await keyOf("Confirm the hall"))).toBe("others");
+      expect(await depthOf("Confirm the hall")).toBe("1");
+      expect(await nowRowGroup(page, await keyOf("Confirm the caterer"))).toBe("others");
+      expect(await nowRowGroup(page, await keyOf("Print the menus"))).toBe("working");
+      expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");
+    });
+    await test.step("a search that hides one part leaves the tree in the group", async () => {
+      await page
+        .locator('[data-side-panel="now"] header')
+        .getByRole("button", { name: "Search tasks" })
+        .click();
+      await list.locator("[data-now-query]").fill("hall");
+      expect(await nowRowGroup(page, await keyOf("Confirm the hall"))).toBe("others");
+    });
+  } finally {
+    await launched.close();
+  }
+});
