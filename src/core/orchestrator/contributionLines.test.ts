@@ -334,6 +334,117 @@ describe("approved contribution totals through checks, storage and rendered fact
     },
   );
 
+  // Open and failed probes supply no observation and must not cancel a usable check (docs/forge.md).
+  it.each(
+    (["run", "readWatched"] as const).flatMap((method) =>
+      (["open", "refused", "sign-in"] as const).map((reply) => ({ method, reply })),
+    ),
+  )(
+    "$method records matching totals across an overlapping $reply merge probe",
+    async ({ method, reply }) => {
+      const w = await world();
+      try {
+        seedDelivery(w.tasks, "ab12cd34", { publicationOrigin: route.upstream.origin });
+        w.forge.states = ["pending"];
+        w.forge.reading.diff = undefined;
+        await w.service.checks.run("ab12cd34");
+        let answer!: (pull: ForgePull) => void;
+        let started!: () => void;
+        const atPull = new Promise<void>((resolve) => {
+          started = resolve;
+        });
+        w.forge.answer = () =>
+          new Promise<ForgePull>((resolve) => {
+            answer = resolve;
+            started();
+          });
+        const pending = w.service.checks[method]("ab12cd34");
+        await atPull;
+        w.forge.answer = undefined;
+        if (reply === "open") {
+          const probe = await w.service.merges.pullState("ab12cd34", reading.number);
+          expect(probe?.merged).toBe(false);
+        } else {
+          w.forge.answer = async () => {
+            throw new ForgeError(reply, "Current merge probe failed");
+          };
+          await expect(
+            w.service.merges.pullState("ab12cd34", reading.number),
+          ).rejects.toMatchObject({
+            failure: reply,
+            message: "Current merge probe failed",
+          });
+        }
+        answer(structuredClone(reading));
+        const checked = await pending;
+        const delivery = w.tasks.get("ab12cd34")?.delivery;
+        expect(delivery?.upstreamLines).toMatchObject({ ...reading.diff, head: HEAD });
+        expect(w.strip()).toContain(
+          changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
+        );
+        expect(delivery?.ciWatch).toMatchObject({ head: HEAD, since: 1000 });
+        if (method === "run") expect(checked).toMatchObject({ recorded: true });
+        else expect(checked).toMatchObject({ kind: "pending" });
+        expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
+          "pull 50",
+          "pull 50",
+          "pull 50",
+        ]);
+        console.log(
+          "Open merge probe overlap",
+          JSON.stringify({ method, checked, delivery, html: w.strip(), calls: w.forge.calls }),
+        );
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  // Delaying a probe's claim must retain the existing stale-reply and stale-error fence (docs/forge.md).
+  it.each(["merged", "refused", "sign-in"] as const)(
+    "discards an obsolete merge probe's %s reply after a newer check",
+    async (reply) => {
+      const w = await world();
+      try {
+        seedDelivery(w.tasks, "ab12cd34", { publicationOrigin: route.upstream.origin });
+        await w.service.checks.run("ab12cd34");
+        let answer!: (pull: ForgePull) => void;
+        let reject!: (error: Error) => void;
+        let started!: () => void;
+        const atPull = new Promise<void>((resolve) => {
+          started = resolve;
+        });
+        w.forge.answer = () =>
+          new Promise<ForgePull>((resolve, fail) => {
+            answer = resolve;
+            reject = fail;
+            started();
+          });
+        const probe = w.service.merges.pullState("ab12cd34", reading.number).then(
+          (pull) => pull,
+          (caught: unknown) => caught,
+        );
+        await atPull;
+        w.forge.answer = undefined;
+        await w.service.checks.run("ab12cd34");
+        const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
+        if (reply === "merged") answer({ ...reading, merged: true });
+        else reject(new ForgeError(reply, "Obsolete merge probe failed"));
+        const obsolete = await probe;
+        expect(obsolete).toBeInstanceOf(Error);
+        expect(obsolete).toMatchObject({ message: expect.stringContaining("superseded") });
+        expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
+        expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
+          "pull 50",
+          "pull 50",
+          "pull 50",
+        ]);
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
   // The contribution contract retains the comparison from the watch's existing merge read (docs/forge.md).
   it.each(["new head", "retarget", "missing totals"] as const)(
     "retains the automatic watcher merge reading for %s without another request",

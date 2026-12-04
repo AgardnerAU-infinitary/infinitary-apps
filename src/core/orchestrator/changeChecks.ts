@@ -569,7 +569,7 @@ export class ChangeChecks {
     }
   }
 
-  // Reconciliation shares the check reader's fence without issuing a second pull read.
+  // Open or failed reconciliation probes must not supersede a usable check reading.
   async readContributionMerge(
     record: TaskRecord,
     forge: Forge,
@@ -585,14 +585,14 @@ export class ChangeChecks {
       !contributionOriginMatches(route.upstream, request.origin, forge.kind)
     )
       return read();
-    const observation = this.beginContributionRead(record, forge.kind);
+    let observation = record;
     try {
       const pull = await read();
       this.assertCheckTarget(observation);
+      if (!pull.merged) return pull;
+      observation = this.beginContributionRead(observation, forge.kind);
       // Reconciliation already owns the merge wake; this observation must not send another.
-      return pull.merged
-        ? this.observeContribution(observation, forge, pull, undefined, false)
-        : pull;
+      return this.observeContribution(observation, forge, pull, undefined, false);
     } catch (caught) {
       throw this.readingError(observation, caught);
     }
