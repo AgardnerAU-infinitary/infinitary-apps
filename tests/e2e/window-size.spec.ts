@@ -1,7 +1,13 @@
+import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { type ElectronApplication, expect, type Locator, type Page, test } from "@playwright/test";
+import { Scheduler } from "../../src/core/orchestrator/scheduler";
 import { ActivityStore } from "../../src/core/storage/activityStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { ScheduleStore } from "../../src/core/storage/scheduleStore";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import { ACTIONS } from "../../src/shared/actions";
 import { TURN_IMAGE_MAX_BYTES } from "../../src/shared/cards";
 import { FILE_WORDS } from "../../src/shared/composer";
@@ -9,11 +15,13 @@ import { UI_SIZES, type UiSize } from "../../src/shared/preferences";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { HAS_APP_MENU } from "./desktop";
-import { cardBody, cardBodyElement } from "./frames";
+import { cardBody, cardBodyElement, panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { intersects, minimumWindowSize, type Rect, resizeWindow, settled, within } from "./layout";
 import { readInMain } from "./mainProcess";
 import { APP_CATALOG_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { seedRightRailPanels } from "./personalFixtures";
+import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { pastePictures, promptInput } from "./prompt";
 import { feedLineOf, newestFeedLine } from "./rails";
 import {
@@ -29,7 +37,15 @@ import {
   MOCK_CHOICE_DEFAULT_LABEL,
   MOCK_LONG_ACTION_LABEL,
 } from "./scenarios/everyCardKind";
-import { cardLeave, cardReply, cardSurface, pager, showCard, shownEntry } from "./stack";
+import {
+  cardLeave,
+  cardReply,
+  cardSurface,
+  clickInBody,
+  pager,
+  showCard,
+  shownEntry,
+} from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressWindowKey } from "./windowKeys";
 
@@ -726,3 +742,170 @@ for (const size of UI_SIZES) {
     }
   });
 }
+
+/**
+ * A Tasks board with a backlog, and a right rail as full as the one that
+ * started fighting itself: a person's own clock panel above the Tasks panel,
+ * and Automation and two more collapsed panels at the rail's foot.
+ */
+function seedFullRightRail(userDataDir: string): void {
+  seedRightRailPanels(userDataDir);
+  const repo = join(userDataDir, "app");
+  const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" });
+  git("init", "--initial-branch=main", repo);
+  git(
+    "-C",
+    repo,
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@localhost",
+    "commit",
+    "--allow-empty",
+    "-m",
+    "init",
+  );
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: "repo-app",
+    path: repo,
+    name: "app",
+    setupKind: "clone",
+    origin: "https://github.com/o/app.git",
+    runsOn: null,
+    delivery: "direct-pr",
+    addedAt: Date.now(),
+    key: "APP",
+  });
+  seedHostedOrigins(db, userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  for (let i = 1; i <= 12; i += 1) {
+    seedTask(tasks, {
+      id: `t${i}`,
+      repoId: "repo-app",
+      title: `Backlog item number ${i}`,
+      status: "queued",
+      startPolicy: "on-request",
+    });
+  }
+  // A scheduled prompt docks Automation.
+  new Scheduler({
+    store: new ScheduleStore(db),
+    notify: () => null,
+    broadcastEvent: () => {},
+  }).create(
+    { kind: "once", at: Date.now() + 28 * 24 * 60 * 60_000 },
+    "Audit the dependencies.",
+    true,
+    "Weekly audit",
+  );
+  db.close();
+}
+
+/**
+ * How often, over a second of frames, the right rail's lift or a panel's
+ * fold changed. Two layout rules undoing each other change them every one
+ * to three frames, so any change in a window left alone is that loop.
+ */
+function layoutChanges(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    let changes = 0;
+    const observer = new MutationObserver((records) => {
+      changes += records.length;
+    });
+    observer.observe(document.documentElement, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-rail-lifted", "data-side-panel-folded", "data-side-panel-collapsed"],
+    });
+    for (let frame = 0; frame < 60; frame += 1) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    }
+    observer.disconnect();
+    return changes;
+  });
+}
+
+test("a short window's full right rail settles with Tasks folded beside the main message", async () => {
+  // The report: "There is some screen size where layout reflow is fighting".
+  const userDataDir = scratchDir("infinitary-full-rail-");
+  seedFullRightRail(userDataDir);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    for (const id of ["now", "clock", "automation", "notes", "links"]) {
+      await expect(page.locator(`[data-side-panel="${id}"]`)).toBeAttached({ timeout: 30_000 });
+    }
+    await chooseSize(page, 125);
+    await resizeWindow(app, page, { width: 1200, height: 1000 });
+    await page.evaluate(() =>
+      window.infinitary.settings.setLayout({
+        collapsedPanels: {
+          activity: true,
+          now: false,
+          automation: true,
+          clock: true,
+          notes: true,
+          links: true,
+        },
+        hiddenPanels: {},
+        placements: {},
+      }),
+    );
+    await clickInBody(panelBody(page, "now").getByText("Backlog", { exact: false }).first());
+    await expect(panelBody(page, "now").getByText("Backlog item number 12")).toBeVisible();
+    const rail = page.locator('[data-rail="right"]');
+    const tasks = page.locator('[data-side-panel="now"]');
+    const input = promptInput(page);
+    // Polled: a resize may fold and lift once on its way, a loop never stops.
+    const expectStill = () => expect.poll(() => layoutChanges(page)).toBe(0);
+    const expectFoldedAndStill = async () => {
+      await expectStill();
+      await expect(tasks).toHaveAttribute("data-side-panel-folded", "");
+      await expect(rail).toHaveAttribute("data-rail-lifted", "");
+    };
+
+    // The lift takes the room Tasks needs.
+    await resizeWindow(app, page, { width: 1200, height: 790 });
+    await expectFoldedAndStill();
+    await capture(launched, "full-rail-recording-size.png");
+
+    // The input's width, and so its lines, follow what the rails ask for.
+    await resizeWindow(app, page, { width: 1000, height: 980 });
+    await input.fill(
+      "A longer message for the first mate that wraps onto a second line and then a third line, as a person types a fuller request into the message box.",
+    );
+    await expectFoldedAndStill();
+    await capture(launched, "full-rail-long-message.png");
+    await input.fill("");
+
+    // Given the room, Tasks is drawn again.
+    await resizeWindow(app, page, { width: 1200, height: 1000 });
+    await expect(tasks).not.toHaveAttribute("data-side-panel-folded", "");
+    await expect(panelBody(page, "now").getByText("Backlog item number 1").first()).toBeVisible();
+    await expectStill();
+
+    // Collapsed by the person, nothing on the rail asks to end above the input.
+    await resizeWindow(app, page, { width: 1200, height: 790 });
+    await expect(tasks).toHaveAttribute("data-side-panel-folded", "");
+    await page.evaluate(() =>
+      window.infinitary.settings.setLayout({
+        collapsedPanels: {
+          activity: true,
+          now: true,
+          automation: true,
+          clock: true,
+          notes: true,
+          links: true,
+        },
+        hiddenPanels: {},
+        placements: {},
+      }),
+    );
+    await expect(tasks).not.toHaveAttribute("data-side-panel-folded", "");
+    await expect(rail).not.toHaveAttribute("data-rail-lifted", "");
+    await expectStill();
+  } finally {
+    await launched.close();
+  }
+});

@@ -48,6 +48,31 @@ export function seedClockPanels(
   }
 }
 
+/**
+ * The panels that fill a right rail as the one in the "layout reflow is
+ * fighting" report was filled: a person's own clock at its top and two more
+ * of their panels at its foot, each only its header while collapsed.
+ */
+export function seedRightRailPanels(userDataDir: string): void {
+  const workspace = appPathsFor(userDataDir).personalWorkspaceDir;
+  for (const [id, title, y] of [
+    ["clock", "Clock", "top"],
+    ["notes", "Notes", "bottom"],
+    ["links", "Links", "bottom"],
+  ] as const) {
+    const dir = join(workspace, id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, "manifest.json"),
+      JSON.stringify({ title, placement: { x: "right", y } }),
+    );
+    writeFileSync(
+      join(dir, "panel.tsx"),
+      `export default function Panel() {\n  return <p style={{ margin: 0 }}>${title}</p>;\n}\n`,
+    );
+  }
+}
+
 /** INF-2205: a real panel process wedges during spin, rather than faking the stopped signal. */
 export function seedUnresponsivePanel(workspace: string): void {
   const spinner = join(workspace, "spinner");
