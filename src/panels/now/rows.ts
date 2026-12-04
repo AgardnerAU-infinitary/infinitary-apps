@@ -473,9 +473,10 @@ export function restingLast(
   // Whether only someone outside can move the whole live tree, for the Tasks
   // panel's Waiting on others group: a part another group lists, or a search
   // hides, still keeps a tree in Working. An unstarted parent has no wait of
-  // its own and moves with its parts, unless a start is under way or a
-  // decision of its own is waiting for the captain.
+  // its own and moves with its parts, unless a start is under way.
   const outsideOnly = (task: PanelTaskRow): boolean => {
+    // A decision for the captain outranks any posture: the shared rule decides.
+    if (nowGroupOf(task) === "waiting") return false;
     const parts = live?.parts.get(task.id) ?? [];
     const own = workingRestOf(task);
     if (own !== null) return own === "others" && parts.every(outsideOnly);
@@ -485,9 +486,7 @@ export function restingLast(
       task.firstmate !== "handed" &&
       task.activity !== "starting" &&
       marks.startAttempt?.phase !== "preparing" &&
-      marks.startAttempt?.phase !== "checking" &&
-      !task.waitingCardId &&
-      !task.requiredAction;
+      marks.startAttempt?.phase !== "checking";
     return unstarted && parts.length > 0 && parts.every(outsideOnly);
   };
   const marked = roots.map((root) => {
