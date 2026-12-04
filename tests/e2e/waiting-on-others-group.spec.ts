@@ -3,10 +3,11 @@ import { waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
-import { dockSummaryParts, expandDock, nowFrame } from "./rails";
+import { dockSummaryParts, expandDock, nowFrame, nowRowGroup } from "./rails";
 import {
   CLOCK_WAIT_TITLE,
   OUTSIDE_WAIT_ANSWER,
+  OUTSIDE_WAIT_DECISION,
   OUTSIDE_WAIT_PROMPT,
   OUTSIDE_WAIT_TITLE,
   outsideWait,
@@ -149,6 +150,33 @@ test("a focus that left the group header is not taken back when the header goes"
     ] as const);
     await expect(header).toHaveCount(0);
     await expect(list.locator("[data-now-nav]:focus")).toHaveCount(0);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a decision arriving on an outside wait moves its row from the fold to Waiting on you", async () => {
+  test.setTimeout(180_000);
+  const launched = await launchApp({ withMockProvider: true, scenarios: [outsideWait] });
+  try {
+    const { page } = launched;
+    const list = nowFrame(page);
+    const id = await startOutsideWait(page);
+    await expandDock(page, "now");
+    const keyOf = async () =>
+      (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+        (task) => task.id === id,
+      )?.key ?? "";
+    const header = list.locator('[data-now-group-header="others"]');
+    await expect(header.locator("[data-now-count]")).toHaveText("1");
+    await pressKey(header, "ArrowRight");
+    expect(await nowRowGroup(page, await keyOf())).toBe("others");
+    await page.evaluate(([taskId, words]) => window.infinitary.task.steer(taskId, words), [
+      id,
+      OUTSIDE_WAIT_DECISION,
+    ] as const);
+    await expect.poll(async () => nowRowGroup(page, await keyOf())).toBe("waiting");
+    await expect(header).toHaveCount(0);
   } finally {
     await launched.close();
   }
