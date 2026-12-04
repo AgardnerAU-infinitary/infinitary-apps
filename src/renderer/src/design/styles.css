@@ -182,8 +182,8 @@ html[data-rails-folded-for-prompt] {
   direction: ltr;
   unicode-bidi: isolate;
 }
-/* Expanded panels reserve card clearance. Collapsed headers stay on their
-   rail, but do not narrow the window-centered card or thread pair. The
+/* Expanded panels reserve card clearance. The headers of panels the person
+   collapsed, or too tall even unlifted, stay on their rail but do not narrow the window-centered card or thread pair. The
    create-your-own-panel slot reserves it as an expanded panel does, so a
    wide card never covers it.
    A panel the rail's room ladder folded, or gathered into More, only
@@ -215,8 +215,8 @@ html:has(
 /* The fold (cards-as-threads phase 1, the captain's tweak 2): while a
    card's thread is open beside it and the pair would leave the card under
    400px, the docked rails give their width back and the stage becomes the
-   whole window. Collapsed headers reserve no card clearance. The rails keep
-   their panels, so --rail-docked-* still says what expanded panels ask for and the
+   whole window. The headers of panels the person collapsed reserve no card
+   clearance. The rails keep their panels, so --rail-docked-* still says what expanded panels ask for and the
    ladder that folded them can un-fold them; only the effective width goes.
    The panels return when the thread closes. The main message folds them
    the same way, with or without a card, where they would leave it under

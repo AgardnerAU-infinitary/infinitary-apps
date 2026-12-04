@@ -18,7 +18,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { intersects, minimumWindowSize, type Rect, resizeWindow, settled, within } from "./layout";
 import { readInMain } from "./mainProcess";
 import { APP_CATALOG_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { seedPlanUsagePanel, seedRightRailPanels } from "./personalFixtures";
+import { seedHeaderStack, seedPlanUsagePanel, seedRightRailPanels } from "./personalFixtures";
 import { pastePictures, promptInput } from "./prompt";
 import { feedLineOf, newestFeedLine } from "./rails";
 import {
@@ -949,18 +949,79 @@ test("the Activity panel stays still while the main message grows in a 1200 × 8
     );
     const activity = page.locator('[data-side-panel="activity"]');
     await expect(activity).not.toHaveAttribute("data-side-panel-collapsed", "");
+    const body = activity.locator("[data-side-panel-body]");
+    await expect(body).toBeVisible();
+    const dockHeight = async () =>
+      (await page.locator("[data-prompt-dock]").boundingBox())?.height ?? 0;
+    const empty = await dockHeight();
     // A slash command's hint, then a message past one line.
     for (const [name, words] of [
       ["slash", "/feedback "],
       ["two-lines", "A longer message for the first mate that wraps onto a second line."],
     ] as const) {
       await promptInput(page).fill(words);
+      if (name === "slash")
+        await expect(page.locator('[data-voice-input-hint="command"]')).toBeVisible();
+      await expect.poll(dockHeight).toBeGreaterThan(empty);
       await expect.poll(() => layoutChanges(page)).toBe(0);
       await expect(page.locator("[data-prompt-dock]")).toHaveCount(1);
       await capture(launched, `growing-message-${name}.png`);
       await promptInput(page).fill("");
+      await expect(body).toBeVisible();
       await expect.poll(() => layoutChanges(page)).toBe(0);
     }
+  } finally {
+    await launched.close();
+  }
+});
+
+test("two tall header stacks leave the right rail's headers on the rail", async () => {
+  // The captain's report, "layout reflow is fighting": ending the loop must
+  // not send away headers that fit a rail reaching the window's bottom.
+  const userDataDir = scratchDir("infinitary-header-stacks-");
+  seedHeaderStack(userDataDir, "left", 8);
+  seedHeaderStack(userDataDir, "right", 7);
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  // A board long enough that Tasks asks for its full folded-ladder body.
+  for (let i = 1; i <= 12; i += 1) {
+    seedTask(tasks, {
+      id: `t${i}`,
+      title: `Backlog item number ${i}`,
+      status: "queued",
+      startPolicy: "on-request",
+    });
+  }
+  db.close();
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator('[data-side-panel="right7"]')).toBeAttached({ timeout: 30_000 });
+    await chooseSize(page, 150);
+    await resizeWindow(app, page, { width: 1350, height: 750 });
+    await page.evaluate(() => {
+      const collapsed: Record<string, boolean> = { now: false, left8: true };
+      for (let i = 1; i <= 7; i += 1) {
+        collapsed[`left${i}`] = true;
+        collapsed[`right${i}`] = true;
+      }
+      return window.infinitary.settings.setLayout({
+        collapsedPanels: collapsed,
+        hiddenPanels: {},
+        placements: {},
+      });
+    });
+    const rail = page.locator('[data-rail="right"]');
+    await expect(page.locator('[data-side-panel="now"]')).toHaveAttribute(
+      "data-side-panel-folded",
+      "",
+    );
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    await expect(rail).not.toHaveAttribute("data-rail-lifted", "");
+    await expect(rail.locator("[data-rail-more]")).toHaveCount(0);
+    for (const id of ["now", "right1", "right7"])
+      await expect(page.locator(`[data-side-panel="${id}"]`)).toBeVisible();
+    await capture(launched, "header-stacks.png");
   } finally {
     await launched.close();
   }

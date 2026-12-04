@@ -105,7 +105,10 @@ export function Rail({
       const height = rail.clientHeight - px("padding-top") - px("padding-bottom") - slotRoom;
       // A lifted rail's margin is the composer's growth: unlifted, it has none.
       // Read from tokens, not the current padding, which folding the rails zeroes.
-      const unlifted = rail.clientHeight + px("margin-bottom") - ownPadding - slotRoom;
+      // The row's height, not the rail's: a rail is never shorter than its
+      // padding, which under a tall main message passes the row's.
+      const row = rail.parentElement?.clientHeight ?? 0;
+      const unlifted = row - ownPadding - slotRoom;
       for (const element of rail.querySelectorAll(
         "[data-side-panel-body], [data-side-panel-body] > *, [data-side-panel-body] iframe",
       ))
@@ -123,6 +126,8 @@ export function Rail({
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(rail);
+    // A rail held taller than its row keeps its box as the row resizes.
+    if (rail.parentElement) observer.observe(rail.parentElement);
     const mutations = new MutationObserver((changes) => {
       if (changes.some((change) => change.target !== rail)) schedule();
     });

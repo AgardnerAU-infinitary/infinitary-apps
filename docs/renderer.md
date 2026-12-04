@@ -357,7 +357,7 @@ The picker shows a choice at once, as every appearance control does, and the win
 The character checks its backing against current device sharpness each frame without restarting its pose.
 Regular cards use the existing temporary rail fold whenever expanded side panels leave too little room for their requested width.
 The main message folds them the same way, with no card up too, where they would leave it too narrow ("Docked rails and the input's room").
-A collapsed panel header takes no card room, so it never causes a fold.
+The header of a panel the person collapsed, or of one too tall to be drawn even down to the window's bottom, takes no card room, so it never causes a fold; a panel held by the lift still does ("Docked rails and the input's room").
 Window minimums and the thread's separate placement ladder are unchanged.
 
 `window-size.spec.ts` exercises all four choices, regular-card room at the normal and minimum window, the collapsed panel headers kept clear of the main message, the main message usable between two expanded panels, a lone expanded panel kept clear of it, live canvas backing, other appearance writes, menu and shortcut synchronization, each change's feed line, the first mate's change when asked, and restart persistence using throwaway data.
@@ -437,7 +437,8 @@ The input keeps its place; a panel that no longer fits above it folds to its hea
 Where the input already clears a rail, nothing changes.
 A card changes nothing either: no card is narrower than the input's 560px, so a card folds the rails wherever the input would share their columns ("Whole-window size"), and its room and place are what they were.
 The mark reads columns, which the rail ending higher leaves alone, and which panels fit down to the window's bottom, which the rail ending higher does not change; a marked rail's collapsed headers lift nothing, so the mark cannot undo itself.
-`window-size.spec.ts` ("a short window's full right rail settles") holds a rail of five panels still at two window sizes where these rules once took turns.
+The room down to the window's bottom is read from the rail row (`[data-rail-row]`), never the rail: a rail is never shorter than its padding, which over a tall stack of headers passes the row's height.
+`window-size.spec.ts` ("a short window's full right rail settles") holds a rail of five panels still at two window sizes where these rules once took turns, and ("two tall header stacks") keeps the headers on a rail the lift would not help.
 A window only narrowed moves the input across the rails without resizing either, so the hook also listens for the window's resize.
 
 A panel the rail makes shorter keeps its page at full height and scrolls its body from the top, as any panel with less room than its page asks does: Tasks keeps its first group, waiting on you, in sight.

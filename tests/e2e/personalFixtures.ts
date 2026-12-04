@@ -273,3 +273,21 @@ export function seedChattyPanel(workspace: string): void {
     ].join("\n"),
   );
 }
+
+/** A stack of panels at one rail's foot, such as one tall enough that the main message stands on it. */
+export function seedHeaderStack(userDataDir: string, side: "left" | "right", count: number): void {
+  const workspace = appPathsFor(userDataDir).personalWorkspaceDir;
+  for (let index = 1; index <= count; index += 1) {
+    const dir = join(workspace, `${side}${index}`);
+    mkdirSync(dir, { recursive: true });
+    const title = `${side === "left" ? "Left" : "Right"} ${index}`;
+    writeFileSync(
+      join(dir, "manifest.json"),
+      JSON.stringify({ title, placement: { x: side, y: "bottom" } }),
+    );
+    writeFileSync(
+      join(dir, "panel.tsx"),
+      `export default function Panel() {\n  return <p style={{ margin: 0 }}>${title}</p>;\n}\n`,
+    );
+  }
+}
