@@ -683,6 +683,13 @@ try {
       const chips = tagChipsOf(panel, { query, projectId });
       const filter = { query, projectId, tag: chips.some((chip) => chip.id === asked) ? asked : null };
       const groups = rowsOf(panel, filter);
+      // The phone keeps its Working sub-lines: the panel's own Waiting on others rows list there again, in the order Working had.
+      const held = groups.get("others") ?? [];
+      if (held.length > 0) {
+        const inWorking = groups.get("working") ?? [];
+        groups.set("working", [...inWorking.filter((row) => !row.rest), ...held.map((row) => ({ ...row, group: "working" })),
+          ...inWorking.filter((row) => row.rest)]);
+      }
       const older = earlierRowsOf(found as unknown as Board["tasks"], groups, filter);
       const sections = [["pinned" as const, groups.get("pinned") ?? []] as const,
         ...NOW_GROUPS.map((group) => [group, groups.get(group) ?? []] as const), ["earlier" as const, older] as const]

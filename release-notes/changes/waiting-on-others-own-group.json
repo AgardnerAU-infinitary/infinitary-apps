@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "waiting-on-others-own-group",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Tasks waiting on others fold into their own group",
+      "body": "A started task that only someone else can move, such as a contribution waiting for another project's maintainers, now lists in its own waiting on others group below Queued. The group starts folded with its count, opens from the keyboard with the right arrow and folds with the left. A parent task that has not started moves there with its parts when all of them are waiting on others.",
+      "docsSite": ["tasks-and-crewmates"],
+      "noPicture": "The group is a folded header with a count in the Tasks list.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

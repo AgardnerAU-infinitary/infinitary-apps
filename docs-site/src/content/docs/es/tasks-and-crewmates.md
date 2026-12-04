@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "dd7d3b13d856fb59"
+    "9617a97520d119e8"
   "#the-mark-beside-each-task":
     "5aef6f4313035048"
   "#the-task-board":
@@ -41,8 +41,10 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
 
 - **Esperándote**: una tarjeta de la tarea necesita tu decisión.
 - **Trabajando**: un tripulante está en ella ahora.
-  Una tarea que solo otra persona puede mover, como los mantenedores de otro proyecto, aparece al final bajo **esperando a otros**, y una que pospusiste hasta que tú lo digas aparece bajo **pospuesto por ti**; ninguna cuenta como trabajando.
+  Una tarea que pospusiste hasta que tú lo digas aparece al final bajo **pospuesto por ti** y no cuenta como trabajando.
 - **En cola**: empieza sola cuando termina aquello que espera, como otra tarea.
+- **Esperando a otros**: aquí aparece una tarea iniciada que solo otra persona puede mover, como los mantenedores de otro proyecto, plegada hasta que la abras y con su cuenta.
+  No cuenta como trabajando. Una tarea con una parte que aún avanza se queda en **Trabajando**.
 - **Pendientes**: espera a que la inicies.
   Presiona **Iniciar** en su fila cuando quieras que empiece.
   Una tarea asignada a tu primer oficial, como un paso que hace por sí mismo después de una fusión, también espera aquí: su **Iniciar** se la entrega a tu primer oficial en lugar de a un tripulante. Cuando tu primer oficial la tiene, pasa a **Trabajando**, dice *Con tu primer oficial* y ya no tiene **Iniciar**, y sigue ahí hasta que tu primer oficial la cierra.

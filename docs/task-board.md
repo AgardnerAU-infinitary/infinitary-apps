@@ -57,7 +57,7 @@ Find reaches a part by its key or title, and each part keeps its full record.
 Ordinary parent/child tasks keep the lane and nesting rules above.
 Lanes sort by priority, then oldest first; Done and Dropped newest first.
 Backlog leads with the tasks that could not start, by priority then oldest among them, since someone already pressed Start on them (`backlogOrder` in `src/panels/now/rows.ts`); the Tasks panel's Backlog group and the phone's Backlog list them first too, and a folded Backlog group still lists them.
-Working lists last the tasks resting at its end, waiting on others and then put off by you, as the panel does (`restingLast`), and their tiles read the posture's words, such as Waiting for the maintainers.
+Working lists last the tasks resting at its end, put off by you, as the panel does (`restingLast`); the board has no Waiting on others lane, so tasks waiting on others still list in Working there, ahead of those put off, and their tiles read the posture's words, such as Waiting for the maintainers.
 An empty lane says so in its place ("Nothing queued").
 Unstarted list rows name their wait and its recorded time from the shared `queueWait`; kanban tiles use the optional grouped wait projection described below.
 
