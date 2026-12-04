@@ -126,10 +126,11 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
 }
 
 /**
- * Where a started task rests at the end of Working (INF-7344's plan, the
+ * Where a started task rests (INF-7344's plan, the
  * captain's choices "At the end of Working, under 'waiting on others', out
  * of its count" and "waits on a clock should count. my own put off should
- * not"): `others` while only someone outside the captain and crew can move
+ * not"; INA-101 moved `others` into the Tasks panel's own group, Working's
+ * end on the phone and the board): `others` while only someone outside the captain and crew can move
  * it - another project's maintainers, an event something connected tells,
  * or a person its crewmate declared - and `you` while a card of it waits
  * for the captain's own word. Null for every other task, a timed wait

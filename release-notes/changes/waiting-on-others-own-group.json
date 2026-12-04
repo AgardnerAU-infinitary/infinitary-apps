@@ -7,7 +7,11 @@
       "title": "Tasks waiting on others fold into their own group",
       "body": "A started task that only someone else can move, such as a contribution waiting for another project's maintainers, now lists in its own waiting on others group below Queued. The group starts folded with its count, opens from the keyboard with the right arrow and folds with the left. A parent task that has not started moves there with its parts when all of them are waiting on others.",
       "docsSite": ["tasks-and-crewmates"],
-      "noPicture": "The group is a folded header with a count in the Tasks list.",
+      "picture": {
+        "dark": "waiting-on-others-own-group-dark.webp",
+        "light": "waiting-on-others-own-group-light.webp",
+        "alt": "The Tasks panel searching for caterer, showing an open waiting on others group with a count of one and one task waiting for the caterer"
+      },
       "provenance": { "origin": "change" }
     }
   ],
