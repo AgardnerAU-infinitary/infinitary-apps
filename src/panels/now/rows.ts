@@ -360,14 +360,10 @@ export function rowsOf(
   const taskGroups = groupsOf(board);
   // The desktop panel alone gives waiting on others its own group; the phone
   // and the board read Working with its sub-lines, as before.
-  const parts = new Map<string, PanelTaskRow[]>();
+  const parts = openPartsOf(board);
   const byId = new Map(board.tasks.map((task) => [task.id, task]));
   const isLive = (task: PanelTaskRow | undefined): task is PanelTaskRow =>
     task !== undefined && task.status !== "done" && task.status !== "dropped";
-  for (const task of board.tasks) {
-    if (task.parentId === null || !isLive(task)) continue;
-    parts.set(task.parentId, [...(parts.get(task.parentId) ?? []), task]);
-  }
   const top = (task: PanelTaskRow) => {
     const seen = new Set([task.id]);
     let at = task;
@@ -474,12 +470,24 @@ export function restingLast(
   // panel's Waiting on others group: a part another group lists, or a search
   // hides, still keeps a tree in Working. An unstarted parent has no wait of
   // its own and moves with its parts, unless a start is under way.
+  const verdicts = new Map<string, boolean>();
   const outsideOnly = (task: PanelTaskRow): boolean => {
-    // A decision for the captain outranks any posture: the shared rule decides.
-    if (nowGroupOf(task) === "waiting") return false;
+    const known = verdicts.get(task.id);
+    if (known !== undefined) return known;
+    const verdict = outsideOnlyUncached(task);
+    verdicts.set(task.id, verdict);
+    return verdict;
+  };
+  const outsideOnlyUncached = (task: PanelTaskRow): boolean => {
     const parts = live?.parts.get(task.id) ?? [];
     const own = workingRestOf(task);
-    if (own !== null) return own === "others" && parts.every(outsideOnly);
+    if (own !== null) {
+      // A decision for the captain outranks any posture, and a task the shared
+      // rule lists outside Working (a backlogged part keeping its report) still
+      // needs its start: only a task listed in Working rests outside.
+      return nowGroupOf(task) === "working" && own === "others" && parts.every(outsideOnly);
+    }
+    if (nowGroupOf(task) === "waiting") return false;
     const marks = task as PanelTaskRow & StartMarks;
     const unstarted =
       task.status === "open" &&

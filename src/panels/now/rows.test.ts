@@ -1544,6 +1544,21 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
         expect(keys(rows, "working")).toEqual(["FI3-60", "FI3-61"]);
       }
     });
+    it("keeps the tree in Working when a part sent back to Backlog still carries its outside report", () => {
+      const sentBack = resting("b", "FI3-62", outside, { parentId: "top", backlogSince: 5 });
+      const rows = rowsOf(board({ tasks: [top, waiting, sentBack] }), noFilter);
+      expect(keys(rows, "others")).toEqual([]);
+      expect(keys(rows, "working")).toEqual(["FI3-60", "FI3-61", "FI3-62"]);
+    });
+    it("moves an all-outside tree even when a search hides one of its parts", () => {
+      const second = resting("c", "FI3-64", outside, { parentId: "top" });
+      const rows = rowsOf(board({ tasks: [top, waiting, second] }), {
+        ...noFilter,
+        query: "FI3-64",
+      });
+      expect(keys(rows, "others")).toEqual(["FI3-64"]);
+      expect(keys(rows, "working")).toEqual([]);
+    });
     it("keeps a put-off row's sub-line when a search hides its moving part", () => {
       const putOff = resting(
         "off",
