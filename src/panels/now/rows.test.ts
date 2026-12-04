@@ -1360,6 +1360,19 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
       expect(keys(decided, "working")).toEqual(["FI3-61"]);
       expect(keys(decided, "waiting")).toEqual(["FI3-60"]);
     });
+    it("keeps the tree in Working when a part is waiting on you through a presented card or note", () => {
+      const presented = resting("b", "FI3-62", outside, {
+        parentId: "top",
+        minimizedCardId: "card-3",
+      });
+      const answered = resting("c", "FI3-64", outside, { parentId: "top", answerNoteId: "note-1" });
+      for (const part of [presented, answered]) {
+        const rows = rowsOf(board({ tasks: [top, waiting, part] }), noFilter);
+        expect(keys(rows, "others")).toEqual([]);
+        expect(keys(rows, "waiting")).toEqual([part.key]);
+        expect(keys(rows, "working")).toEqual(["FI3-60", "FI3-61"]);
+      }
+    });
     it("keeps a put-off row's sub-line when a search hides its moving part", () => {
       const putOff = resting(
         "off",

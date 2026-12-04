@@ -6,6 +6,7 @@ import { promptInput } from "./prompt";
 import { dockSummaryParts, expandDock, nowFrame } from "./rails";
 import {
   CLOCK_WAIT_TITLE,
+  OUTSIDE_WAIT_ANSWER,
   OUTSIDE_WAIT_PROMPT,
   OUTSIDE_WAIT_TITLE,
   outsideWait,
@@ -20,7 +21,8 @@ import { pressKey } from "./windowKeys";
  * groups the task is no longer in; Working lists no row and no sub-line for
  * it; → opens the header, ↓ reaches the row, ← goes back to the header and
  * ← again folds it; typed search words open the fold and clearing them
- * folds it again; the collapsed rail counts the clock wait as working and leaves the outside wait out.
+ * folds it again; the collapsed rail counts the clock wait as working and leaves
+ * the outside wait out; when the wait ends under the focused header, focus moves to a stop in the list.
  * Data: two scripted crewmates, one waiting on the caterer and one on a clock.
  * Platforms: any. Shared resources: the app.
  */
@@ -106,6 +108,17 @@ test("a task waiting on a person outside lists in its own folded group, opened a
       }
       await query.fill("");
       await expect(header).toHaveAttribute("aria-expanded", "false");
+    });
+
+    await test.step("focus stays in the list when the last outside wait ends under the focused header", async () => {
+      await pressKey(header, "ArrowLeft");
+      await expect(list.locator('[data-now-nav="group:others"]:focus')).toHaveCount(1);
+      await page.evaluate(([taskId, words]) => window.infinitary.task.steer(taskId, words), [
+        id,
+        OUTSIDE_WAIT_ANSWER,
+      ] as const);
+      await expect(header).toHaveCount(0);
+      await expect(list.locator("[data-now-nav]:focus")).toHaveCount(1);
     });
   } finally {
     await launched.close();
