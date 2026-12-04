@@ -17,8 +17,8 @@ import { runFromSearch } from "./windowKeys";
  * A task waiting on someone outside keeps its place in By tag grouping: in
  * its tag's group it lists after the moving and before the queued and
  * backlog rows (INA-101's accepted plan), and the top bar's project pill
- * leaves it out of its working count. Data: one project with the tag bug on
- * an outside wait and on a backlog task. Platforms: any. Shared resources: the app.
+ * leaves it out of its working count, which reads exactly the one moving task.
+ * Data: one project with the tag bug on an outside wait and on a backlog task, and a moving task. Platforms: any. Shared resources: the app.
  */
 
 function seeded(): string {
@@ -75,6 +75,16 @@ function seeded(): string {
     status: "queued",
   });
   tasks.replaceTags("tg-later", { names: ["bug"] }, "captain");
+  // Moving work beside the outside wait, so the pill's one working count is the moving task.
+  const movingDir = join(userDataDir, "worktrees", "tg-moving");
+  mkdirSync(movingDir, { recursive: true });
+  seedTask(tasks, {
+    id: "tg-moving",
+    repoId: "repo-harbour",
+    title: "Caulk the hull",
+    status: "running",
+    worktreeDir: movingDir,
+  });
   db.close();
   return userDataDir;
 }
@@ -101,7 +111,8 @@ test("an outside wait lists in its tag's group before the backlog row, and the p
       );
     expect(keys).toEqual(["tg-out", "tg-later"]);
     await expect(page.locator("[data-project-focus-pill]")).toHaveCount(1);
-    await expect(page.locator('[data-pf-count="working"]')).toHaveCount(0);
+    // Exactly the moving task: counting the outside wait too would read 2, a dropped count none.
+    await expect(page.locator('[data-pf-count="working"]')).toHaveText(/1$/);
   } finally {
     await launched.close();
   }
