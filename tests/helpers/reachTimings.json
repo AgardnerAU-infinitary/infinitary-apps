@@ -36,6 +36,7 @@
   "src/core/core.contract.test.ts": 7.8,
   "src/core/core.projects.test.ts": 5,
   "src/core/core.settings.test.ts": 5.7,
+  "src/core/core.settings.copyOnSelect.test.ts": 5.7,
   "src/core/core.settings.trail.test.ts": 3.6,
   "src/core/core.settingsParity.test.ts": 0.7,
   "src/core/core.wiring.test.ts": 3.7,

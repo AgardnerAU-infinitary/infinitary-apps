@@ -1,5 +1,5 @@
 ---
-source: 2d05233d6543dc89
+source: 8900361bf21377a7
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
