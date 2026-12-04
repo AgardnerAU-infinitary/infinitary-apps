@@ -97,8 +97,12 @@ test("an outside wait lists in its tag's group before the backlog row, and the p
     const list = nowFrame(page);
     await expandDock(page, "now");
     await runFromSearch(app, page, panelCommandId("now", GROUP_ASK));
+    // The menu opens with focus on By status; ↓ before it has focus would pick the wrong item.
+    const menu = list.locator('[role="menu"]');
+    await expect(menu.locator('[role="menuitemradio"][aria-checked="true"]:focus')).toHaveCount(1);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
+    await expect(menu).toHaveCount(0);
     await expect(list.locator("[data-now-grouping]")).toHaveAttribute("data-now-grouping", "tag");
     const header = list.locator('[data-now-group-header^="tag:"]').first();
     await expect(header).toHaveCount(1);
