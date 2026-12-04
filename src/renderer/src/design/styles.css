@@ -186,15 +186,18 @@ html[data-rails-folded-for-prompt] {
    rail, but do not narrow the window-centered card or thread pair. The
    create-your-own-panel slot reserves it as an expanded panel does, so a
    wide card never covers it.
-   A panel the rail's room ladder folded to its header, or gathered into
-   More (`data-side-panel-folded`), still counts as expanded: this ask sets
-   the input's width, so its lines and the room the ladder measures, and an
-   ask the fold changed would fold and unfold the panel without end. */
+   A panel the rail's room ladder folded, or gathered into More, only
+   because the rail ends above the input (`data-side-panel-held`) still
+   counts as expanded: this ask sets the input's width, so its lines and the
+   rail's room, and an ask the fold changed would fold and unfold the panel
+   without end. One that left its rail counts for nothing. */
 html:has(
   [data-rail="left"]
     > :is(
-      [data-side-panel]:not([data-side-panel-collapsed], [hidden]),
-      [data-side-panel][data-side-panel-folded],
+      [data-side-panel]:not([data-side-panel-off-rail]):is(
+        :not([data-side-panel-collapsed], [hidden]),
+        [data-side-panel-held]
+      ),
       [data-create-panel-slot]:not([hidden])
     )
 ) {
@@ -202,14 +205,13 @@ html:has(
 }
 html:has(
   [data-rail="right"]
-    > :is(
-      [data-side-panel]:not([data-side-panel-collapsed], [hidden]),
-      [data-side-panel][data-side-panel-folded]
+    > [data-side-panel]:not([data-side-panel-off-rail]):is(
+      :not([data-side-panel-collapsed], [hidden]),
+      [data-side-panel-held]
     )
 ) {
   --rail-docked-right: var(--rail-width);
 }
-
 /* The fold (cards-as-threads phase 1, the captain's tweak 2): while a
    card's thread is open beside it and the pair would leave the card under
    400px, the docked rails give their width back and the stage becomes the

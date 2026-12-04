@@ -1,6 +1,4 @@
-import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { type ElectronApplication, expect, type Locator, type Page, test } from "@playwright/test";
 import { Scheduler } from "../../src/core/orchestrator/scheduler";
 import { ActivityStore } from "../../src/core/storage/activityStore";
@@ -21,7 +19,6 @@ import { intersects, minimumWindowSize, type Rect, resizeWindow, settled, within
 import { readInMain } from "./mainProcess";
 import { APP_CATALOG_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedRightRailPanels } from "./personalFixtures";
-import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { pastePictures, promptInput } from "./prompt";
 import { feedLineOf, newestFeedLine } from "./rails";
 import {
@@ -750,39 +747,11 @@ for (const size of UI_SIZES) {
  */
 function seedFullRightRail(userDataDir: string): void {
   seedRightRailPanels(userDataDir);
-  const repo = join(userDataDir, "app");
-  const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" });
-  git("init", "--initial-branch=main", repo);
-  git(
-    "-C",
-    repo,
-    "-c",
-    "user.name=Test",
-    "-c",
-    "user.email=test@localhost",
-    "commit",
-    "--allow-empty",
-    "-m",
-    "init",
-  );
   const db = openDatabase(userDataDir);
-  seedProject(db, {
-    id: "repo-app",
-    path: repo,
-    name: "app",
-    setupKind: "clone",
-    origin: "https://github.com/o/app.git",
-    runsOn: null,
-    delivery: "direct-pr",
-    addedAt: Date.now(),
-    key: "APP",
-  });
-  seedHostedOrigins(db, userDataDir);
   const tasks = new TaskService({ db, strict: true });
   for (let i = 1; i <= 12; i += 1) {
     seedTask(tasks, {
       id: `t${i}`,
-      repoId: "repo-app",
       title: `Backlog item number ${i}`,
       status: "queued",
       startPolicy: "on-request",
@@ -804,11 +773,18 @@ function seedFullRightRail(userDataDir: string): void {
 
 /**
  * How often, over a second of frames, the right rail's lift or a panel's
- * fold changed. Two layout rules undoing each other change them every one
- * to three frames, so any change in a window left alone is that loop.
+ * fold changed or the main message's box moved. Two layout rules undoing
+ * each other do so every one to three frames, so any change in a window
+ * left alone is that loop.
  */
 function layoutChanges(page: Page): Promise<number> {
   return page.evaluate(async () => {
+    const dock = document.querySelector("[data-prompt-dock]");
+    if (!dock) throw new Error("no main message");
+    const box = () => {
+      const { x, y, width, height } = dock.getBoundingClientRect();
+      return [x, y, width, height].map(Math.round).join();
+    };
     let changes = 0;
     const observer = new MutationObserver((records) => {
       changes += records.length;
@@ -818,11 +794,35 @@ function layoutChanges(page: Page): Promise<number> {
       attributes: true,
       attributeFilter: ["data-rail-lifted", "data-side-panel-folded", "data-side-panel-collapsed"],
     });
+    let last = box();
     for (let frame = 0; frame < 60; frame += 1) {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      const next = box();
+      if (next !== last) changes += 1;
+      last = next;
     }
     observer.disconnect();
     return changes;
+  });
+}
+
+/** The right rail's drawn headers that share area with the main message. */
+function headersUnderInput(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const input = document.querySelector("[data-prompt-dock]")?.getBoundingClientRect();
+    if (!input) throw new Error("no main message");
+    return [...document.querySelectorAll('[data-rail="right"] > [data-side-panel] > header')]
+      .filter((header) => {
+        const box = header.getBoundingClientRect();
+        return (
+          box.height > 0 &&
+          box.left < input.right &&
+          box.right > input.left &&
+          box.top < input.bottom &&
+          box.bottom > input.top
+        );
+      })
+      .map((header) => header.textContent ?? "");
   });
 }
 
@@ -836,22 +836,26 @@ test("a short window's full right rail settles with Tasks folded beside the main
     for (const id of ["now", "clock", "automation", "notes", "links"]) {
       await expect(page.locator(`[data-side-panel="${id}"]`)).toBeAttached({ timeout: 30_000 });
     }
+    const setTasksCollapsed = (now: boolean) =>
+      page.evaluate(
+        (now) =>
+          window.infinitary.settings.setLayout({
+            collapsedPanels: {
+              activity: true,
+              now,
+              automation: true,
+              clock: true,
+              notes: true,
+              links: true,
+            },
+            hiddenPanels: {},
+            placements: {},
+          }),
+        now,
+      );
     await chooseSize(page, 125);
     await resizeWindow(app, page, { width: 1200, height: 1000 });
-    await page.evaluate(() =>
-      window.infinitary.settings.setLayout({
-        collapsedPanels: {
-          activity: true,
-          now: false,
-          automation: true,
-          clock: true,
-          notes: true,
-          links: true,
-        },
-        hiddenPanels: {},
-        placements: {},
-      }),
-    );
+    await setTasksCollapsed(false);
     await clickInBody(panelBody(page, "now").getByText("Backlog", { exact: false }).first());
     await expect(panelBody(page, "now").getByText("Backlog item number 12")).toBeVisible();
     const rail = page.locator('[data-rail="right"]');
@@ -863,6 +867,7 @@ test("a short window's full right rail settles with Tasks folded beside the main
       await expectStill();
       await expect(tasks).toHaveAttribute("data-side-panel-folded", "");
       await expect(rail).toHaveAttribute("data-rail-lifted", "");
+      expect(await headersUnderInput(page)).toEqual([]);
     };
 
     // The lift takes the room Tasks needs.
@@ -888,23 +893,26 @@ test("a short window's full right rail settles with Tasks folded beside the main
     // Collapsed by the person, nothing on the rail asks to end above the input.
     await resizeWindow(app, page, { width: 1200, height: 790 });
     await expect(tasks).toHaveAttribute("data-side-panel-folded", "");
-    await page.evaluate(() =>
-      window.infinitary.settings.setLayout({
-        collapsedPanels: {
-          activity: true,
-          now: true,
-          automation: true,
-          clock: true,
-          notes: true,
-          links: true,
-        },
-        hiddenPanels: {},
-        placements: {},
-      }),
-    );
+    await setTasksCollapsed(true);
     await expect(tasks).not.toHaveAttribute("data-side-panel-folded", "");
     await expect(rail).not.toHaveAttribute("data-rail-lifted", "");
     await expectStill();
+
+    // Too short for Tasks even down to the window's bottom: it asks for
+    // neither the lift nor the card's clearance, so its rail keeps its room.
+    await setTasksCollapsed(false);
+    await chooseSize(page, 150);
+    // The ladder reads a panel's height while it draws it, so Tasks draws whole first.
+    await resizeWindow(app, page, { width: 1200, height: 1050 });
+    // A new Size draws the panels afresh, with the Backlog group closed.
+    await clickInBody(panelBody(page, "now").getByText("Backlog", { exact: false }).first());
+    await expect(panelBody(page, "now").getByText("Backlog item number 12")).toBeVisible();
+    await expectStill();
+    await resizeWindow(app, page, { width: 1200, height: 660 });
+    await expectStill();
+    await expect(tasks).toHaveAttribute("data-side-panel-folded", "");
+    await expect(rail).not.toHaveAttribute("data-rail-lifted", "");
+    await expect(page.locator("html")).toHaveCSS("--rail-docked-right", "0px");
   } finally {
     await launched.close();
   }

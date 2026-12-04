@@ -62,13 +62,13 @@ function sharesColumns(
 
 /**
  * A rail's expanded panels: what ends above the input when it shares their
- * columns. One the room ladder folded or gathered into More still counts
- * (`data-side-panel-folded`): ending above the input is what took its room,
- * so dropping the mark for the fold would bring the panel back, and the two
- * would take turns.
+ * columns. One folded or gathered into More only because the rail ends there
+ * still counts (`data-side-panel-held`): dropping the mark for that fold
+ * would bring the panel back, and the two would take turns. One that would
+ * not fit even down to the window's bottom, or that left its rail, does not.
  */
 const EXPANDED_PANEL =
-  ":scope > [data-side-panel]:is(:not([data-side-panel-collapsed], [hidden]), [data-side-panel-folded])";
+  ":scope > [data-side-panel]:not([data-side-panel-off-rail]):is(:not([data-side-panel-collapsed], [hidden]), [data-side-panel-held])";
 
 /** Set on a rail that ends above the input (design/styles.css). */
 const LIFTED = "data-rail-lifted";
@@ -99,8 +99,8 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
  * A header that steps aside while a card is up keeps its box, so what this
  * reads never depends on what it decided, and the two cannot take turns.
  * A rail's mark reads columns, which ending above the input leaves alone,
- * and which panels the person left expanded, which the room it takes does
- * not change; a marked rail's headers lift nothing, so neither can a rail.
+ * and which panels fit down to the window's bottom, which the room it takes
+ * does not change; a marked rail's headers lift nothing, so neither can a rail.
  */
 export function usePromptFoot(
   dockRef: RefObject<HTMLElement | null>,
@@ -157,7 +157,8 @@ export function usePromptFoot(
           attributeFilter: [
             "hidden",
             "data-side-panel-collapsed",
-            "data-side-panel-folded",
+            "data-side-panel-held",
+            "data-side-panel-off-rail",
             "data-side-panel-placement-y",
           ],
         });

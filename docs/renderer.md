@@ -393,7 +393,7 @@ Its heading clips the tab underline, and keyboard focus scrolls the tabs back in
 
 ### Collapsed headers under the input
 
-A collapsed side panel at a rail's foot keeps its header on the rail and takes no card room, so on a narrow page the input shares columns with the Activity and Tasks headers.
+A collapsed side panel at a rail's foot keeps its header on the rail and, unless the lift holds it ("Expanded panels beside the input"), takes no card room, so on a narrow page the input shares columns with the Activity and Tasks headers.
 Where the input's foot comes down to their top it would be drawn over them: in a short page (a narrow window under 864px tall, such as 1100 × 720 or the smallest window, or a short window at a larger size), or over a stack of collapsed headers at any size.
 `usePromptFoot` (`app/promptFoot.ts`, in `HomePrompt`) measures the collapsed panels at a rail's foot that share columns with the input, each only within its rail so a folded rail counts for nothing, and publishes how high the highest reaches above the floor as `--prompt-panels`.
 A rail that already ends above the input, because it holds an expanded panel ("Expanded panels beside the input"), has no header at its foot for the input to stand on, so its collapsed panels count for nothing either.
@@ -414,8 +414,9 @@ With no card up no card folds the rails, so the input would keep only the room b
 Then the rails fold as they do for a card, through the same mark (`data-rails-folded`, `design/styles.css`): they give their width back, keep their panels and running pages, and come back when a wider window or a smaller Size gives the room back.
 The mark has one writer, `foldRails` (`app/shellLayout.ts`), which holds it while either the card layer or `PromptRoom` needs it, so a card leaving never unfolds rails the input still needs folded.
 Reading the ask, not the effective width, keeps the fold from undoing itself; saved panel choices never change.
-A panel the rail's room ladder folded or gathered into More (`data-side-panel-folded`) still asks for its rail, here and for a card's clearance.
-Were the ask to follow the ladder, the input would widen as Tasks folded, wrap onto fewer lines, give the rail back the room, and narrow again as Tasks returned.
+A panel the rail's room ladder folded or gathered into More only because the rail ends above the input (`data-side-panel-held`: it would be drawn were the rail to reach the window's bottom) still asks for its rail, here and for a card's clearance.
+Were the ask to follow that fold, the input would widen as Tasks folded, wrap onto fewer lines, give the rail back the room, and narrow again as Tasks returned.
+A panel too tall to be drawn even down to the window's bottom, or one that left its rail, asks for nothing.
 At 100% it never folds, since the smallest window leaves exactly 328px; with both panels expanded it folds at 110% in a window under 1,056px wide, at 125% under 1,200px, and at 150% under 1,440px, and with one panel expanded only at 150% under 990px.
 With no card up there is nothing to give up for the room, so no Show panels edge tab shows.
 Whenever it folds, any card would have folded the rails too, since no card is narrower than 480px, so a card coming up or going changes nothing.
@@ -427,15 +428,15 @@ A folded rail's panels are out of sight, so they are out of reach too: the rail 
 The input is centred on the window, and its width leaves room for the rails on both sides together, so with one rail docked it reaches across into that rail's columns on a narrow page.
 An expanded panel stands on its rail's floor, so there it would run under the input.
 `usePromptFoot` marks each rail with an expanded panel whose columns the input shares, with `--space-4` of air to either side, as `data-rail-lifted`; a folded rail is drawn nowhere and shares nothing.
-A panel the room ladder folded or gathered into More counts as expanded: ending above the input is what took its room, so unmarking the rail for the fold would bring the panel back and mark it again.
+A panel held by the lift ("Docked rails and the input's room") counts as expanded: unmarking the rail for its fold would bring the panel back and mark it again.
 With a 300px rail that is a page narrower than 1,192px (twice the rail, the 560px input and the air): a window under 1,192px wide at 100%, about 1,311px at 110%, 1,490px at 125% and 1,788px at 150%.
 A marked rail ends `--space-4` above the input's top, less the last turn's whole 108px lane (`LAST_TURN_LANE`): its bottom padding is `--prompt-floor` plus `--prompt-height`, the lane and the air (`design/styles.css`).
 The lane is kept whether a turn shows or not, so a message coming or fading never moves the panel.
 The padding eases with the rail's own transition, a cut under reduced motion, so a resize that brings the mark moves the panel smoothly; the composer's growth, published alone as `--prompt-growth`, is the rail's bottom margin, which no transition eases, so the panel moves with each new line at once.
-The input keeps its width and place, and nothing folds that did not fold before.
+The input keeps its place; a panel that no longer fits above it folds to its header.
 Where the input already clears a rail, nothing changes.
 A card changes nothing either: no card is narrower than the input's 560px, so a card folds the rails wherever the input would share their columns ("Whole-window size"), and its room and place are what they were.
-The mark reads columns, which the rail ending higher leaves alone, and which panels the person left expanded, which the room does not change; a marked rail's collapsed headers lift nothing, so the mark cannot undo itself.
+The mark reads columns, which the rail ending higher leaves alone, and which panels fit down to the window's bottom, which the rail ending higher does not change; a marked rail's collapsed headers lift nothing, so the mark cannot undo itself.
 `window-size.spec.ts` ("a short window's full right rail settles") holds a rail of five panels still at two window sizes where these rules once took turns.
 A window only narrowed moves the input across the rails without resizing either, so the hook also listens for the window's resize.
 

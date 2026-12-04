@@ -26,7 +26,7 @@ import { isPanelRemoveKey, PANEL_MOVE_KEYS, PANEL_REMOVE_KEYS, panelStepOf } fro
 import { panelRail, type RailSaid, summaryLine, useRailSaid } from "./panelRail";
 import { removablePanel } from "./panelRemoveQuestion";
 import { railFolds, useRailFolds } from "./railFolds";
-import { railRoom } from "./railRoom";
+import { heldByLift, railRoom } from "./railRoom";
 import { railStore, useBodyFocusAsk, usePanelCollapsed, useRailLayout } from "./railStore";
 import { SaidLine } from "./SaidLine";
 import { SaidParts } from "./SaidParts";
@@ -72,10 +72,15 @@ export function Rail({
       // Resolve design tokens through a physical probe, including calc() and zoom.
       const probe = document.createElement("div");
       probe.style.cssText =
-        "position:absolute;visibility:hidden;height:var(--rail-body-min-height);width:var(--rail-header-height)";
+        "position:absolute;visibility:hidden;height:var(--rail-body-min-height);width:var(--rail-header-height);" +
+        // The rail's own padding when it does not end above the input (design/styles.css).
+        "margin-top:var(--space-8);margin-bottom:max(var(--space-4),env(safe-area-inset-bottom))";
       rail.append(probe);
       const minimum = probe.getBoundingClientRect().height;
       const header = probe.getBoundingClientRect().width;
+      const probed = getComputedStyle(probe);
+      const ownPadding =
+        Number.parseFloat(probed.marginTop) + Number.parseFloat(probed.marginBottom);
       probe.remove();
       const readings = panels.flatMap((panel) => {
         const node = rail.querySelector<HTMLElement>(`[data-side-panel="${CSS.escape(panel.id)}"]`);
@@ -96,21 +101,21 @@ export function Rail({
         ];
       });
       const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
-      const height =
-        rail.clientHeight -
-        px("padding-top") -
-        px("padding-bottom") -
-        (slot ? slot.offsetHeight + gap : 0);
+      const slotRoom = slot ? slot.offsetHeight + gap : 0;
+      const height = rail.clientHeight - px("padding-top") - px("padding-bottom") - slotRoom;
+      // A lifted rail's margin is the composer's growth: unlifted, it has none.
+      // Read from tokens, not the current padding, which folding the rails zeroes.
+      const unlifted = rail.clientHeight + px("margin-bottom") - ownPadding - slotRoom;
       for (const element of rail.querySelectorAll(
         "[data-side-panel-body], [data-side-panel-body] > *, [data-side-panel-body] iframe",
       ))
         observer.observe(element);
       // Before the core writes the arrangement, the newest More pick still
       // leads the saved priority list.
-      railFolds.note(
-        side,
-        railRoom(readings, height, gap, header, layout.morePick ?? layout.panelOrder?.[0]),
-      );
+      const picked = layout.morePick ?? layout.panelOrder?.[0];
+      const now = railRoom(readings, height, gap, header, picked);
+      const held = heldByLift(now, railRoom(readings, unlifted, gap, header, picked));
+      railFolds.note(side, { ...now, held });
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -145,6 +150,7 @@ export function Rail({
           panel={panel}
           theme={theme}
           folded={room.folded.has(panel.id)}
+          held={room.held?.has(panel.id) === true}
           overflow={room.hidden.has(panel.id)}
         />
       ))}
@@ -209,11 +215,13 @@ function PanelMount({
   panel,
   theme,
   folded,
+  held,
   overflow,
 }: {
   panel: SidePanelContribution;
   theme: FrameTheme;
   folded: boolean;
+  held: boolean;
   overflow: boolean;
 }) {
   const content = useSyncExternalStore(panel.source.subscribe, panel.source.get, panel.source.get);
@@ -311,6 +319,7 @@ function PanelMount({
       hidden={offRail || overflow}
       offRail={offRail}
       folded={folded}
+      held={held}
       keepBody={speaks || folded || overflow}
       title={panel.title}
       attribution={panel.attribution}

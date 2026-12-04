@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RailRoomPanel, railRoom } from "./railRoom";
+import { heldByLift, type RailRoomPanel, railRoom } from "./railRoom";
 
 // INF-609's accepted middle-first ladder: real header and four-row body readings.
 const panels: RailRoomPanel[] = [
@@ -57,4 +57,19 @@ it("INF-609 write-move: a More choice returns even when the other panels were ex
   const result = railRoom(pinned, 144, 12, 40, "Open changes");
   expect(result.hidden.has("Open changes")).toBe(false);
   expect(result.hidden.size).toBe(3);
+});
+
+// The captain's report, "layout reflow is fighting": only a panel the lift
+// itself folded may keep the rail lifted; one that never fit must not.
+describe("what the lift alone folded", () => {
+  const [tasks] = panels.slice(-1);
+  const rail = tasks ? [tasks] : [];
+  const room = (height: number) => railRoom(rail, height, 12, 40);
+
+  it("holds a panel that fits down to the window's bottom and not above the input", () => {
+    expect([...heldByLift(room(150), room(200))]).toEqual(["Tasks"]);
+  });
+  it("holds no panel that would be folded either way", () => {
+    expect([...heldByLift(room(100), room(150))]).toEqual([]);
+  });
 });
