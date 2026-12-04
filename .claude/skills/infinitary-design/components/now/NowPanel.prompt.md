@@ -5,7 +5,7 @@ The list starts below that row with rows for "waiting on you", "working" and "qu
 The order is nearest to happening first: waiting on you, working, queued, waiting on others, backlog, done · 7d.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), and a task that is starting until its crewmate begins; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
-The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words.
+The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words; the panel alone adds a sixth listed group, Waiting on others, between Queued and Backlog.
 Empty groups are absent.
 When collapsed, the host header draws what the panel says it holds, in order of who moves next, `N waiting · N could not start · N working`, the middle part only while a task could not start and `0 waiting` then said only on rest, so "1 could not start" shows whole on the narrowest rail (`Panel.prompt.md`, "The collapsed summary"), and Open task board beside the chevron; Search tasks and Group tasks are drawn only while the panel is expanded.
 

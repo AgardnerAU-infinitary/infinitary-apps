@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
@@ -27,32 +27,36 @@ import { pressKey } from "./windowKeys";
  * Platforms: any. Shared resources: the app.
  */
 
+/** Has the Firstmate start both crewmates and returns the caterer task's id once both wait. */
+async function startOutsideWait(page: Page): Promise<string> {
+  const input = promptInput(page);
+  await input.fill(OUTSIDE_WAIT_PROMPT);
+  await input.press("Enter");
+  let id = "";
+  await expect
+    .poll(
+      async () => {
+        const board = await page.evaluate(() => window.infinitary.tasks.board());
+        const task = board.tasks.find((one) => one.title === OUTSIDE_WAIT_TITLE);
+        const clock = board.tasks.find((one) => one.title === CLOCK_WAIT_TITLE);
+        id =
+          task?.workPosture?.outside && clock?.workPosture?.reason === "timed-wait" ? task.id : "";
+        return id;
+      },
+      { timeout: 60_000 },
+    )
+    .not.toBe("");
+  await waitForFirstmateIdle(page);
+  return id;
+}
+
 test("a task waiting on a person outside lists in its own folded group, opened and folded by keys and search", async () => {
   test.setTimeout(180_000);
   const launched = await launchApp({ withMockProvider: true, scenarios: [outsideWait] });
   try {
     const { app, page } = launched;
     const list = nowFrame(page);
-    const input = promptInput(page);
-    await input.fill(OUTSIDE_WAIT_PROMPT);
-    await input.press("Enter");
-    let id = "";
-    await expect
-      .poll(
-        async () => {
-          const board = await page.evaluate(() => window.infinitary.tasks.board());
-          const task = board.tasks.find((one) => one.title === OUTSIDE_WAIT_TITLE);
-          const clock = board.tasks.find((one) => one.title === CLOCK_WAIT_TITLE);
-          id =
-            task?.workPosture?.outside && clock?.workPosture?.reason === "timed-wait"
-              ? task.id
-              : "";
-          return id;
-        },
-        { timeout: 60_000 },
-      )
-      .not.toBe("");
-    await waitForFirstmateIdle(page);
+    const id = await startOutsideWait(page);
     await test.step("the collapsed rail counts the clock wait as working and leaves the outside wait out", async () => {
       await expandDock(page, "now");
       await page
@@ -120,6 +124,31 @@ test("a task waiting on a person outside lists in its own folded group, opened a
       await expect(header).toHaveCount(0);
       await expect(list.locator("[data-now-nav]:focus")).toHaveCount(1);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a focus that left the group header is not taken back when the header goes", async () => {
+  test.setTimeout(180_000);
+  const launched = await launchApp({ withMockProvider: true, scenarios: [outsideWait] });
+  try {
+    const { page } = launched;
+    const list = nowFrame(page);
+    const id = await startOutsideWait(page);
+    await expandDock(page, "now");
+    const header = list.locator('[data-now-group-header="others"]');
+    await pressKey(header, "ArrowLeft");
+    await expect(list.locator('[data-now-nav="group:others"]:focus')).toHaveCount(1);
+    // Focus falling to the page body is the case a remembered header would reclaim.
+    await header.evaluate((node) => (node as HTMLElement).blur());
+    await expect(list.locator("[data-now-nav]:focus")).toHaveCount(0);
+    await page.evaluate(([taskId, words]) => window.infinitary.task.steer(taskId, words), [
+      id,
+      OUTSIDE_WAIT_ANSWER,
+    ] as const);
+    await expect(header).toHaveCount(0);
+    await expect(list.locator("[data-now-nav]:focus")).toHaveCount(0);
   } finally {
     await launched.close();
   }

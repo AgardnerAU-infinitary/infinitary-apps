@@ -10,8 +10,9 @@ import type { TaskView } from "./tasks";
  * tasks may; the record card's meta line names a row's state in the same
  * words.
  *
- * Five groups, in the order the panel lists them - nearest to happening
- * first. The kanban board (FI3-979) names its row and columns with the same
+ * Five shared groups, in the order the panel lists them - nearest to happening
+ * first (the Tasks panel alone adds a sixth, Waiting on others, between Queued and
+ * Backlog). The kanban board (FI3-979) names its row and columns with the same
  * five words.
  *
  * - `waiting` - a live task with a reachable ready decision. Rows shown by default.
