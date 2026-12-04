@@ -11,30 +11,63 @@ import { sinceLastUser } from "../providerRequest";
 export const OUTSIDE_WAIT_PROMPT = "exercise an outside wait";
 export const OUTSIDE_WAIT_TITLE = "Confirm the caterer's quote";
 export const OUTSIDE_WAIT_OWNER = "the caterer";
+/** A second crewmate waiting on a clock, which counts as working. */
+export const CLOCK_WAIT_MARKER = "clock wait fixture";
+export const CLOCK_WAIT_TITLE = "Renew the certificate";
 
 function outsideWaitMove(
   body: string,
   firstmate: boolean,
 ): { calls: ScriptedCall[] } | { text: string } | undefined {
   const { user, results } = sinceLastUser(body);
-  if (!user.includes(OUTSIDE_WAIT_PROMPT)) return undefined;
   if (firstmate) {
-    return results.length === 0
-      ? {
+    if (!user.includes(OUTSIDE_WAIT_PROMPT)) return undefined;
+    if (results.length === 0)
+      return {
+        calls: [
+          {
+            name: "spawn_crewmate",
+            args: {
+              title: OUTSIDE_WAIT_TITLE,
+              goal: "Confirm the quote once the caterer answers.",
+              user_words: OUTSIDE_WAIT_PROMPT,
+              shape: { rigor_ask: "quick" },
+            },
+          },
+        ],
+      };
+    if (results.length === 1)
+      return {
+        calls: [
+          {
+            name: "spawn_crewmate",
+            args: {
+              title: CLOCK_WAIT_TITLE,
+              goal: "Renew the certificate when the hour is up.",
+              user_words: CLOCK_WAIT_MARKER,
+              shape: { rigor_ask: "quick" },
+            },
+          },
+        ],
+      };
+    return { text: "Started both." };
+  }
+  if (user.includes(CLOCK_WAIT_MARKER)) {
+    return results.length
+      ? { text: "Reported." }
+      : {
           calls: [
             {
-              name: "spawn_crewmate",
+              name: "report",
               args: {
-                title: OUTSIDE_WAIT_TITLE,
-                goal: "Confirm the quote once the caterer answers.",
-                user_words: OUTSIDE_WAIT_PROMPT,
-                shape: { rigor_ask: "quick" },
+                text: "Checking back in an hour.",
+                check_back: { minutes: 60, waiting_for: "the hour to pass" },
               },
             },
           ],
-        }
-      : { text: "Started it." };
+        };
   }
+  if (!user.includes(OUTSIDE_WAIT_PROMPT)) return undefined;
   return results.length
     ? { text: "Reported." }
     : {
