@@ -18,7 +18,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { intersects, minimumWindowSize, type Rect, resizeWindow, settled, within } from "./layout";
 import { readInMain } from "./mainProcess";
 import { APP_CATALOG_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { seedRightRailPanels } from "./personalFixtures";
+import { seedPlanUsagePanel, seedRightRailPanels } from "./personalFixtures";
 import { pastePictures, promptInput } from "./prompt";
 import { feedLineOf, newestFeedLine } from "./rails";
 import {
@@ -912,7 +912,55 @@ test("a short window's full right rail settles with Tasks folded beside the main
     await expectStill();
     await expect(tasks).toHaveAttribute("data-side-panel-folded", "");
     await expect(rail).not.toHaveAttribute("data-rail-lifted", "");
-    await expect(page.locator("html")).toHaveCSS("--rail-docked-right", "0px");
+    const clearanceAsked = () =>
+      page.evaluate(() =>
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--rail-docked-right"),
+        ),
+      );
+    await expect.poll(clearanceAsked).toBe(0);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("the Activity panel stays still while the main message grows in a 1200 × 800 window", async () => {
+  // Issue #420: "the main window flashes as soon as the message box on the
+  // home view grows taller. The Activity list flashes on and off".
+  const userDataDir = scratchDir("infinitary-growing-message-");
+  seedPlanUsagePanel(userDataDir);
+  const db = openDatabase(userDataDir);
+  const feed = new ActivityStore(db);
+  for (let line = 1; line <= 20; line += 1) feed.record({ kind: "info", text: `Earlier ${line}` });
+  db.close();
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator('[data-side-panel="usage"]')).toBeAttached({ timeout: 30_000 });
+    await chooseSize(page, 150);
+    // 801 pt, not 800: a whole number of CSS px at this Size.
+    await resizeWindow(app, page, { width: 1200, height: 801 });
+    await page.evaluate(() =>
+      window.infinitary.settings.setLayout({
+        collapsedPanels: { activity: false, usage: true },
+        hiddenPanels: {},
+        placements: {},
+      }),
+    );
+    const activity = page.locator('[data-side-panel="activity"]');
+    await expect(activity).not.toHaveAttribute("data-side-panel-collapsed", "");
+    // A slash command's hint, then a message past one line.
+    for (const [name, words] of [
+      ["slash", "/feedback "],
+      ["two-lines", "A longer message for the first mate that wraps onto a second line."],
+    ] as const) {
+      await promptInput(page).fill(words);
+      await expect.poll(() => layoutChanges(page)).toBe(0);
+      await expect(page.locator("[data-prompt-dock]")).toHaveCount(1);
+      await capture(launched, `growing-message-${name}.png`);
+      await promptInput(page).fill("");
+      await expect.poll(() => layoutChanges(page)).toBe(0);
+    }
   } finally {
     await launched.close();
   }

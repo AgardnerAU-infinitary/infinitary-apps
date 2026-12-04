@@ -73,6 +73,20 @@ export function seedRightRailPanels(userDataDir: string): void {
   }
 }
 
+/** The folded "Plan usage" panel at the left rail's foot, as issue #420 describes the window. */
+export function seedPlanUsagePanel(userDataDir: string): void {
+  const dir = join(appPathsFor(userDataDir).personalWorkspaceDir, "usage");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "manifest.json"),
+    JSON.stringify({ title: "Plan usage", placement: { x: "left", y: "bottom" } }),
+  );
+  writeFileSync(
+    join(dir, "panel.tsx"),
+    "export default function Panel() {\n  return <p style={{ margin: 0 }}>Plan usage</p>;\n}\n",
+  );
+}
+
 /** INF-2205: a real panel process wedges during spin, rather than faking the stopped signal. */
 export function seedUnresponsivePanel(workspace: string): void {
   const spinner = join(workspace, "spinner");
