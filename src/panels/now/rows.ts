@@ -359,7 +359,7 @@ export function rowsOf(
 ): Map<PanelGroup, NowRow[]> {
   const taskGroups = groupsOf(board);
   // The desktop panel alone gives waiting on others its own group; the phone
-  // and the board read Working with its sub-lines, as before.
+  // reads it as a Working sub-line and the board lists it at Working's end.
   const parts = openPartsOf(board);
   const byId = new Map(board.tasks.map((task) => [task.id, task]));
   const isLive = (task: PanelTaskRow | undefined): task is PanelTaskRow =>
@@ -467,9 +467,10 @@ export function restingLast(
     return own;
   };
   // Whether only someone outside can move the whole live tree, for the Tasks
-  // panel's Waiting on others group: a part another group lists, or a search
-  // hides, still keeps a tree in Working. An unstarted parent has no wait of
-  // its own and moves with its parts, unless a start is under way.
+  // panel's Waiting on others group: a part that moves, or one its own state
+  // lists elsewhere, keeps a tree in Working; a part a search hides does not.
+  // An unstarted parent has no wait of its own and moves with its parts,
+  // unless a start is under way.
   const verdicts = new Map<string, boolean>();
   const outsideOnly = (task: PanelTaskRow): boolean => {
     const known = verdicts.get(task.id);
