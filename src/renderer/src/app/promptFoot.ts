@@ -70,8 +70,63 @@ function sharesColumns(
 const EXPANDED_PANEL =
   ":scope > [data-side-panel]:not([data-side-panel-off-rail]):is(:not([data-side-panel-collapsed], [hidden]), [data-side-panel-held])";
 
+/**
+ * The panels a person collapsed at a rail's foot: not the ladder's folds,
+ * which the other rail's mark changes.
+ */
+const STACKED_HEADERS =
+  ':scope > [data-side-panel][data-side-panel-collapsed][data-side-panel-placement-y="bottom"]:not([data-side-panel-folded], [data-side-panel-off-rail])';
+
+/**
+ * Whether `rail`, ended above a one-line input, could still show a header for
+ * each of its panels. Lifting one that could not would send panels into More
+ * with no room to bring any back.
+ *
+ * Read only from what no lift decides: the row, the panels there, and the
+ * headers a person stacked at another rail's foot (`standsOn`). The typed
+ * draft and the ladder's folds would let the answer undo itself.
+ */
+function liftedRoomShowsHeaders(
+  rail: HTMLElement,
+  others: readonly HTMLElement[],
+  cardUp: boolean,
+): boolean {
+  const probe = document.createElement("div");
+  const gap = Number.parseFloat(getComputedStyle(rail).rowGap) || 0;
+  // Outside the rail, whose children these observers watch.
+  document.body.append(probe);
+  const px = (value: string) => {
+    probe.style.cssText = `position:absolute;visibility:hidden;height:${value}`;
+    return probe.getBoundingClientRect().height;
+  };
+  const header = px("var(--rail-header-height)");
+  const stack = (count: number) => Math.max(0, count * (header + gap) - gap);
+  const stacked = Math.max(
+    0,
+    ...others.map((other) => other.querySelectorAll(STACKED_HEADERS).length),
+  );
+  const standsOn = cardUp || stacked === 0 ? 0 : stack(stacked) + px("var(--space-4)");
+  const taken = px(
+    `calc(var(--space-8) + max(var(--prompt-floor-base), ${standsOn}px) + var(--prompt-height) + 108px + var(--space-4))`,
+  );
+  probe.remove();
+  const slot = rail.querySelector<HTMLElement>("[data-create-panel-slot]:not([hidden])");
+  const panels = rail.querySelectorAll(
+    ":scope > [data-side-panel]:not([data-side-panel-off-rail])",
+  ).length;
+  const need = stack(panels) + (slot ? slot.offsetHeight + gap : 0);
+  return (rail.parentElement?.clientHeight ?? 0) - taken >= need;
+}
+
 /** Set on a rail that ends above the input (design/styles.css). */
 const LIFTED = "data-rail-lifted";
+
+/**
+ * Set instead on a rail that should end above the input and has no room there
+ * for its headers: it keeps the window's height with its panels folded to
+ * their headers (plugins/Rail.tsx), which the input stands on.
+ */
+export const HEADERS_ONLY = "data-rail-headers-only";
 
 /**
  * The headers an input can come down onto: collapsed panels at the foot of
@@ -94,7 +149,9 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
  * window and the notices put the foot (`data-prompt-on-panels`). Returns how
  * far the headers lift the foot now, which the composer's growth gives up
  * so its top stays clear of the Firstmate's frame. It also marks each rail
- * with an expanded or lift-held panel whose columns the input shares (`data-rail-lifted`).
+ * with an expanded or lift-held panel whose columns the input shares and room
+ * above it for its headers (`data-rail-lifted`), or without that room
+ * `data-rail-headers-only`.
  *
  * A header that steps aside while a card is up keeps its box, so what this
  * reads never depends on what it decided, and the two cannot take turns.
@@ -119,7 +176,12 @@ export function usePromptFoot(
       const input = dock.getBoundingClientRect();
       for (const rail of rails) {
         const shares = sharesColumns(input, rail.getBoundingClientRect());
-        rail.toggleAttribute(LIFTED, shares && rail.querySelector(EXPANDED_PANEL) !== null);
+        const others = rails.filter((other) => other !== rail);
+        const wanted = shares && rail.querySelector(EXPANDED_PANEL) !== null;
+        const fits =
+          wanted && liftedRoomShowsHeaders(rail, others, root.hasAttribute("data-card-stack-open"));
+        rail.toggleAttribute(LIFTED, fits);
+        rail.toggleAttribute(HEADERS_ONLY, wanted && !fits);
       }
       const headers = [...document.querySelectorAll<HTMLElement>(FOOT_HEADERS)].flatMap((header) =>
         header.parentElement
@@ -157,6 +219,7 @@ export function usePromptFoot(
           attributeFilter: [
             "hidden",
             "data-side-panel-collapsed",
+            "data-side-panel-folded",
             "data-side-panel-held",
             "data-side-panel-off-rail",
             "data-side-panel-placement-y",
@@ -175,7 +238,10 @@ export function usePromptFoot(
       root.style.removeProperty("--prompt-notices");
       root.style.removeProperty("--prompt-panels");
       root.removeAttribute(ON_PANELS);
-      for (const rail of rails) rail.removeAttribute(LIFTED);
+      for (const rail of rails) {
+        rail.removeAttribute(LIFTED);
+        rail.removeAttribute(HEADERS_ONLY);
+      }
     };
   }, [dockRef, noticesRef]);
   return lift;

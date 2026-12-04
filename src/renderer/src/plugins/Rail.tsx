@@ -11,6 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { HEADERS_ONLY } from "../app/promptFoot";
 import { RowMenu } from "../design/core/RowMenu";
 import { focusWithRing } from "../design/focus";
 import { hasShellPainted } from "../design/reveals";
@@ -26,7 +27,7 @@ import { isPanelRemoveKey, PANEL_MOVE_KEYS, PANEL_REMOVE_KEYS, panelStepOf } fro
 import { panelRail, type RailSaid, summaryLine, useRailSaid } from "./panelRail";
 import { removablePanel } from "./panelRemoveQuestion";
 import { railFolds, useRailFolds } from "./railFolds";
-import { heldByLift, railRoom } from "./railRoom";
+import { headersOnlyRoom, heldByLift, railRoom } from "./railRoom";
 import { railStore, useBodyFocusAsk, usePanelCollapsed, useRailLayout } from "./railStore";
 import { SaidLine } from "./SaidLine";
 import { SaidParts } from "./SaidParts";
@@ -116,7 +117,8 @@ export function Rail({
       // Before the core writes the arrangement, the newest More pick still
       // leads the saved priority list.
       const picked = layout.morePick ?? layout.panelOrder?.[0];
-      const now = railRoom(readings, height, gap, header, picked);
+      const ladder = rail.hasAttribute(HEADERS_ONLY) ? headersOnlyRoom : railRoom;
+      const now = ladder(readings, height, gap, header, picked);
       const held = heldByLift(now, railRoom(readings, unlifted, gap, header, picked));
       railFolds.note(side, { ...now, held });
     };
@@ -129,14 +131,15 @@ export function Rail({
     // A rail held taller than its row keeps its box as the row resizes.
     if (rail.parentElement) observer.observe(rail.parentElement);
     const mutations = new MutationObserver((changes) => {
-      if (changes.some((change) => change.target !== rail)) schedule();
+      if (changes.some((change) => change.target !== rail || change.attributeName === HEADERS_ONLY))
+        schedule();
     });
     mutations.observe(rail, {
       childList: true,
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["data-side-panel-off-rail"],
+      attributeFilter: ["data-side-panel-off-rail", HEADERS_ONLY],
     });
     measure();
     return () => {

@@ -437,6 +437,9 @@ The input keeps its place; a panel that no longer fits above it folds to its hea
 Where the input already clears a rail, nothing changes.
 A card changes nothing either: no card is narrower than the input's 560px, so a card folds the rails wherever the input would share their columns ("Whole-window size"), and its room and place are what they were.
 The mark reads columns, which the rail ending higher leaves alone, and which panels fit down to the window's bottom, which the rail ending higher does not change; a marked rail's collapsed headers lift nothing, so the mark cannot undo itself.
+A rail whose room above a one-line input could not show a header for each of its panels is not lifted: it is marked `data-rail-headers-only` instead, keeps the window's height, folds every panel to its header, and the input stands on those headers as on any others.
+Its panels the full-height ladder would draw stay held, so the width the rails ask for does not change, and More never offers a panel it cannot return.
+That answer reads only the rail row, the rail's panels, the create slot and the headers a person collapsed at the other rail's foot, never the draft's growth or a ladder's fold, so the mark cannot undo itself; a long draft may therefore still gather headers of a lifted rail into More.
 The room down to the window's bottom is read from the rail row (`[data-rail-row]`), never the rail: a rail is never shorter than its padding, which over a tall stack of headers passes the row's height.
 `window-size.spec.ts` ("a short window's full right rail settles") holds a rail of five panels still at two window sizes where these rules once took turns, and ("two tall header stacks") keeps the headers on a rail the lift would not help.
 A window only narrowed moves the input across the rails without resizing either, so the hook also listens for the window's resize.

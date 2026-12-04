@@ -792,7 +792,12 @@ function layoutChanges(page: Page): Promise<number> {
     observer.observe(document.documentElement, {
       subtree: true,
       attributes: true,
-      attributeFilter: ["data-rail-lifted", "data-side-panel-folded", "data-side-panel-collapsed"],
+      attributeFilter: [
+        "data-rail-lifted",
+        "data-rail-headers-only",
+        "data-side-panel-folded",
+        "data-side-panel-collapsed",
+      ],
     });
     let last = box();
     for (let frame = 0; frame < 60; frame += 1) {
@@ -1022,6 +1027,74 @@ test("two tall header stacks leave the right rail's headers on the rail", async 
     for (const id of ["now", "right1", "right7"])
       await expect(page.locator(`[data-side-panel="${id}"]`)).toBeVisible();
     await capture(launched, "header-stacks.png");
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a rail with no room for headers above the main message keeps them, without a loop", async () => {
+  // The captain's report, "layout reflow is fighting", and their choice for
+  // very short windows: "Show panel headers; add a layout rule".
+  const userDataDir = scratchDir("infinitary-headers-only-");
+  seedHeaderStack(userDataDir, "left", 8);
+  seedHeaderStack(userDataDir, "right", 4);
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  for (let i = 1; i <= 12; i += 1) {
+    seedTask(tasks, {
+      id: `t${i}`,
+      title: `Backlog item number ${i}`,
+      status: "queued",
+      startPolicy: "on-request",
+    });
+  }
+  db.close();
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator('[data-side-panel="right4"]')).toBeAttached({ timeout: 30_000 });
+    await chooseSize(page, 150);
+    await resizeWindow(app, page, { width: 1350, height: 750 });
+    await page.evaluate(() => {
+      const collapsed: Record<string, boolean> = { now: false, activity: true };
+      for (let i = 1; i <= 8; i += 1) collapsed[`left${i}`] = true;
+      for (let i = 1; i <= 4; i += 1) collapsed[`right${i}`] = true;
+      return window.infinitary.settings.setLayout({
+        collapsedPanels: collapsed,
+        hiddenPanels: {},
+        placements: {},
+      });
+    });
+    const rail = page.locator('[data-rail="right"]');
+    const ids = ["now", "right1", "right2", "right3", "right4"];
+    const expectEveryHeader = async () => {
+      await expect.poll(() => layoutChanges(page)).toBe(0);
+      await expect(rail.locator("[data-rail-more]")).toHaveCount(0);
+      const dock = await page.locator("[data-prompt-dock]").boundingBox();
+      if (!dock) throw new Error("no main message");
+      for (const id of ids) {
+        const header = page.locator(`[data-side-panel="${id}"] > header`);
+        await expect(header).toBeVisible();
+        const box = await header.boundingBox();
+        expect(box && !intersects(box, dock), `${id}'s header clear of the message`).toBe(true);
+      }
+    };
+    await expect(rail).toHaveAttribute("data-rail-headers-only", "");
+    await expect(rail).not.toHaveAttribute("data-rail-lifted", "");
+    await expectEveryHeader();
+    await capture(launched, "headers-only.png");
+
+    // A longer message, then the heights either side of the one where the
+    // room above it first holds all five headers, and back.
+    await promptInput(page).fill("line\n".repeat(6));
+    await expectEveryHeader();
+    await promptInput(page).fill("");
+    for (const height of [1380, 1440, 1380, 750]) {
+      await resizeWindow(app, page, { width: 1350, height });
+      if (height === 1440) await expect(rail).toHaveAttribute("data-rail-lifted", "");
+      else await expect(rail).toHaveAttribute("data-rail-headers-only", "");
+      await expectEveryHeader();
+    }
   } finally {
     await launched.close();
   }

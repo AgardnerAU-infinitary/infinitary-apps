@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heldByLift, type RailRoomPanel, railRoom } from "./railRoom";
+import { headersOnlyRoom, heldByLift, type RailRoomPanel, railRoom } from "./railRoom";
 
 // INF-609's accepted middle-first ladder: real header and four-row body readings.
 const panels: RailRoomPanel[] = [
@@ -71,5 +71,17 @@ describe("what the lift alone folded", () => {
   });
   it("holds no panel that would be folded either way", () => {
     expect([...heldByLift(room(100), room(150))]).toEqual([]);
+  });
+});
+
+// The captain's choice for very short windows: "Show panel headers; add a
+// layout rule".
+describe("a rail with no room above the main message", () => {
+  const shown = panels.map((panel) => ({ ...panel, collapsed: false }));
+
+  it("folds every panel to its header and gathers none where the headers fit", () => {
+    const room = headersOnlyRoom(shown, 2_000, 12, 40);
+    expect([...room.folded]).toEqual(shown.map((panel) => panel.id));
+    expect(room.hidden.size).toBe(0);
   });
 });
