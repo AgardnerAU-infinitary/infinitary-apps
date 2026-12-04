@@ -16,6 +16,7 @@ import {
   type TaskPriorityGroup,
   taskPriorityGroupOf,
   taskStatusOf,
+  WORKING_REST_TITLES,
   WORKING_RESTS,
   type WorkingRest,
   workingCountsOf,
@@ -49,9 +50,23 @@ export { NOW_GROUPS, type NowGroup };
  * its state, with its parts under it. Neither is a board group, so the
  * shared rule the board and the phone read (`nowGroupOf`) keeps its five.
  */
-export type PanelGroup = "pinned" | NowGroup | "earlier";
+export type PanelGroup = "pinned" | NowGroup | "others" | "earlier";
 
-export const PANEL_GROUPS: readonly PanelGroup[] = ["pinned", ...NOW_GROUPS, "earlier"];
+/**
+ * `others` is the panel's own group too: started work only someone outside
+ * can move (`workingRestOf`), folded below Queued. It lists between Queued
+ * and Backlog, so it is placed by hand, not by `NOW_GROUPS`.
+ */
+export const PANEL_GROUPS: readonly PanelGroup[] = [
+  "pinned",
+  "waiting",
+  "working",
+  "queued",
+  "others",
+  "backlog",
+  "landed",
+  "earlier",
+];
 
 export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   get pinned() {
@@ -65,6 +80,9 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
   get queued() {
     return NOW_GROUP_TITLES.queued;
+  },
+  get others() {
+    return WORKING_REST_TITLES.others;
   },
   get backlog() {
     return NOW_GROUP_TITLES.backlog;
@@ -94,7 +112,11 @@ export type NowRow = {
   depth: number;
   /** Where a row in Pinned would list otherwise (INF-3127): its Start and wait line follow it. */
   home?: NowGroup | null;
-  /** A Working row resting at the group's end (`workingRestOf`), under that rest's sub-line. */
+  /**
+   * A row resting (`workingRestOf`): in Working at the group's end under that
+   * rest's sub-line, or, as `others`, in its own group, which draws no sub-line
+   * and keeps the mark for the phone, whose Working still lists it there.
+   */
   rest?: WorkingRest;
 };
 
@@ -379,7 +401,19 @@ export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup
     };
     for (const { root, rest } of restingLast(roots, childrenOf, group === "working"))
       place(root, 0, rest ?? undefined);
-    rows.set(group, ordered);
+    if (group !== "working") {
+      rows.set(group, ordered);
+      continue;
+    }
+    // A tree only someone outside can move leaves Working for its own group.
+    const held = ordered.filter((row) => row.rest === "others");
+    const staying = ordered.filter((row) => row.rest !== "others");
+    if (staying.length > 0) rows.set("working", staying);
+    if (held.length > 0)
+      rows.set(
+        "others",
+        held.map((row) => ({ ...row, group: "others" as const })),
+      );
   }
   return rows;
 }
@@ -397,9 +431,15 @@ export function restingLast(
 ): { root: PanelTaskRow; rest: WorkingRest | null }[] {
   if (!rests) return roots.map((root) => ({ root, rest: null }));
   const restOfTree = (task: PanelTaskRow): WorkingRest | null => {
+    const parts = childrenOf.get(task.id) ?? [];
     const own = workingRestOf(task);
+    // An unstarted parent has no wait of its own: it moves with its live
+    // parts when every one of them waits on others.
+    if (own === null && task.status === "open" && parts.length > 0) {
+      return parts.every((child) => restOfTree(child) === "others") ? "others" : null;
+    }
     if (own === null) return null;
-    for (const child of childrenOf.get(task.id) ?? []) if (restOfTree(child) !== own) return null;
+    for (const child of parts) if (restOfTree(child) !== own) return null;
     return own;
   };
   const marked = roots.map((root) => ({ root, rest: restOfTree(root) }));
@@ -670,7 +710,13 @@ export type TagGroup = GatheredGroup<TagGroupKey>;
 export type PriorityGroup = GatheredGroup<PriorityGroupKey>;
 
 /** The status groups a gathered group takes its rows from, in the order it lists them. */
-const GATHERED_SOURCES: readonly NowGroup[] = ["waiting", "working", "queued", "backlog"];
+const GATHERED_SOURCES: readonly PanelGroup[] = [
+  "waiting",
+  "working",
+  "others",
+  "queued",
+  "backlog",
+];
 
 /**
  * Every task waiting on you, working, queued or in the backlog, once, flat,

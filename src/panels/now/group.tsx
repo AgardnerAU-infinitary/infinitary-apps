@@ -122,7 +122,7 @@ export function Group({
     const listed = open ? (fold?.shown ?? rows) : foldedRowsOf(group, rows);
     if (listed.length === 0) return null;
     const names = { projects };
-    const starts = gathered ? new Map() : restStartsOf(listed);
+    const starts = gathered || group === "others" ? new Map() : restStartsOf(listed);
     return listed.flatMap(({ task, depth, home, group: rowGroup }) => {
       const rest = starts.get(task.id);
       // A row in a gathered group reads as it does in the group it lists in by status.
