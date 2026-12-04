@@ -7,6 +7,7 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import type { KeptPutOff } from "../../src/shared/putOff";
 import { scratchDir } from "../helpers/scratchDirs";
+import { seedDelivery } from "../helpers/taskDelivery";
 import { launchApp } from "./launch";
 import { expandDock, nowFrame, nowRow, nowRowGroup } from "./rails";
 import { pressKey } from "./windowKeys";
@@ -27,6 +28,7 @@ import { pressKey } from "./windowKeys";
 const HALL_OWNER = "the hall manager";
 const CATERER_OWNER = "the caterer";
 const EVENT_SOURCE = "gmail";
+const MAINTAINERS_WORD = "maintainers";
 
 function fixture(): string {
   const userDataDir = scratchDir("infinitary-outside-placement-");
@@ -84,6 +86,32 @@ function fixture(): string {
     cards.resolve(`card-${id}`, "later");
     cards.keepPutOff(`card-${id}`, { action: "later", until, at: Date.now(), task: id });
   };
+  // An open contribution upstream whose checks finished waits on the other project's maintainers.
+  const head = "a".repeat(40);
+  seedTask(tasks, {
+    id: "maint",
+    title: "Land the upstream fix",
+    status: "idle",
+    worktreeDir: worktreeOf("maint"),
+  });
+  seedDelivery(tasks, "maint", {
+    mode: "direct-pr",
+    prNumber: 41,
+    headSha: head,
+    contribution: {
+      upstream: { id: 11, fullName: "acme/widgets", origin: "https://github.com/acme/widgets.git" },
+      fork: { id: 12, fullName: "o/widgets", origin: "https://github.com/o/widgets.git" },
+      destination: "upstream",
+    },
+    contributionState: { number: 41, state: "open" },
+    checks: {
+      headSha: head,
+      prNumber: 41,
+      items: [{ name: "test", state: "success" }],
+      complete: true,
+      absenceDeclared: false,
+    },
+  });
   putOff("po-event", "Read the supplier reply", {
     kind: "event",
     integration: "gmail",
@@ -140,6 +168,11 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       await expect(
         nowRow(page, await keyOf("Confirm the caterer")).locator("[data-now-word]"),
       ).toHaveAttribute("data-now-word", CATERER_OWNER);
+      // A contribution waiting on the other project's maintainers rests in the group with their word.
+      expect(await nowRowGroup(page, await keyOf("Land the upstream fix"))).toBe("others");
+      await expect(
+        nowRow(page, await keyOf("Land the upstream fix")).locator("[data-now-word]"),
+      ).toHaveAttribute("data-now-word", MAINTAINERS_WORD);
       // A put-off until an event a connected app tells rests in the group, its source as the dim word.
       expect(await nowRowGroup(page, await keyOf("Read the supplier reply"))).toBe("others");
       await expect(
@@ -148,6 +181,19 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       // A put-off until the captain's own word stays in Working, under its sub-line at the end.
       expect(await nowRowGroup(page, await keyOf("Settle the invoice"))).toBe("working");
       await expect(list.locator('[data-now-subline="you"]')).toHaveCount(1);
+      // The sub-line sits inside Working, after the ordinary rows, directly above the put-off row.
+      const order = await list
+        .locator('[data-now-group="working"]')
+        .evaluate((group) =>
+          [...group.querySelectorAll("[data-now-subline], [data-now-row]")].map((one) =>
+            one.hasAttribute("data-now-subline")
+              ? "subline"
+              : (one.getAttribute("data-now-key") ?? ""),
+          ),
+        );
+      const sub = order.indexOf("subline");
+      expect(sub).toBeGreaterThan(0);
+      expect(order[sub + 1]).toBe(await keyOf("Settle the invoice"));
       await expect(list.locator('[data-now-subline="others"]')).toHaveCount(0);
       expect(await nowRowGroup(page, await keyOf("Print the menus"))).toBe("working");
       expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");

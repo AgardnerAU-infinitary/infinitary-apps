@@ -112,7 +112,9 @@ test("an outside wait lists in its tag's group before the backlog row, and the p
     expect(keys).toEqual(["tg-out", "tg-later"]);
     await expect(page.locator("[data-project-focus-pill]")).toHaveCount(1);
     // Exactly the moving task: counting the outside wait too would read 2, a dropped count none.
-    await expect(page.locator('[data-pf-count="working"]')).toHaveText(/1$/);
+    await expect(page.locator('[data-project-focus-pill] [data-pf-count="working"]')).toHaveText(
+      "1",
+    );
   } finally {
     await launched.close();
   }
