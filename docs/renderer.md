@@ -357,7 +357,7 @@ The picker shows a choice at once, as every appearance control does, and the win
 The character checks its backing against current device sharpness each frame without restarting its pose.
 Regular cards use the existing temporary rail fold whenever expanded side panels leave too little room for their requested width.
 The main message folds them the same way, with no card up too, where they would leave it too narrow ("Docked rails and the input's room").
-The header of a panel the person collapsed, or of one too tall to be drawn even down to the window's bottom, takes no card room, so it never causes a fold; a panel held by the lift still does ("Docked rails and the input's room").
+The header of a panel the person collapsed, or of one too tall to be drawn even down to the window's bottom, takes no card room, so it never causes a fold; a held panel still does ("Docked rails and the input's room", "The header-only fallback").
 Window minimums and the thread's separate placement ladder are unchanged.
 
 `window-size.spec.ts` exercises all four choices, regular-card room at the normal and minimum window, the collapsed panel headers kept clear of the main message, the main message usable between two expanded panels, a lone expanded panel kept clear of it, live canvas backing, other appearance writes, menu and shortcut synchronization, each change's feed line, the first mate's change when asked, and restart persistence using throwaway data.
@@ -393,7 +393,7 @@ Its heading clips the tab underline, and keyboard focus scrolls the tabs back in
 
 ### Collapsed headers under the input
 
-A collapsed side panel at a rail's foot keeps its header on the rail and, unless the lift holds it ("Expanded panels beside the input"), takes no card room, so on a narrow page the input shares columns with the Activity and Tasks headers.
+A collapsed side panel at a rail's foot keeps its header on the rail and, unless it is held ("The header-only fallback"), takes no card room, so on a narrow page the input shares columns with the Activity and Tasks headers.
 Where the input's foot comes down to their top it would be drawn over them: in a short page (a narrow window under 864px tall, such as 1100 × 720 or the smallest window, or a short window at a larger size), or over a stack of collapsed headers at any size.
 `usePromptFoot` (`app/promptFoot.ts`, in `HomePrompt`) measures the collapsed panels at a rail's foot that share columns with the input, each only within its rail so a folded rail counts for nothing, and publishes how high the highest reaches above the floor as `--prompt-panels`.
 A rail that already ends above the input, because it holds an expanded panel ("Expanded panels beside the input"), has no header at its foot for the input to stand on, so its collapsed panels count for nothing either; a header-only rail is the exception ("The header-only fallback").
@@ -414,7 +414,7 @@ With no card up no card folds the rails, so the input would keep only the room b
 Then the rails fold as they do for a card, through the same mark (`data-rails-folded`, `design/styles.css`): they give their width back, keep their panels and running pages, and come back when a wider window or a smaller Size gives the room back.
 The mark has one writer, `foldRails` (`app/shellLayout.ts`), which holds it while either the card layer or `PromptRoom` needs it, so a card leaving never unfolds rails the input still needs folded.
 Reading the ask, not the effective width, keeps the fold from undoing itself; saved panel choices never change.
-A held panel (`data-side-panel-held`: its body would be open at the rail's full height, and it is folded or gathered into More only to clear the input, by the lift or "The header-only fallback") still asks for its rail, here and for a card's clearance.
+A held panel ("The header-only fallback") still asks for its rail, here and for a card's clearance.
 Were the ask to follow that fold, the input would widen as Tasks folded, wrap onto fewer lines, give the rail back the room, and narrow again as Tasks returned.
 A panel too tall to be drawn even down to the window's bottom, or one that left its rail, asks for nothing.
 At 100% it never folds, since the smallest window leaves exactly 328px; with both panels expanded it folds at 110% in a window under 1,056px wide, at 125% under 1,200px, and at 150% under 1,440px, and with one panel expanded only at 150% under 990px.
@@ -428,7 +428,7 @@ A folded rail's panels are out of sight, so they are out of reach too: the rail 
 The input is centred on the window, and its width leaves room for the rails on both sides together, so with one rail docked it reaches across into that rail's columns on a narrow page.
 An expanded panel stands on its rail's floor, so there it would run under the input.
 `usePromptFoot` marks each rail with an expanded panel whose columns the input shares, with `--space-4` of air to either side, as `data-rail-lifted`; a folded rail is drawn nowhere and shares nothing.
-A panel held by the lift ("Docked rails and the input's room") counts as expanded: unmarking the rail for its fold would bring the panel back and mark it again.
+A held panel ("The header-only fallback") counts as expanded: unmarking the rail for its fold would bring the panel back and mark it again.
 With a 300px rail that is a page narrower than 1,192px (twice the rail, the 560px input and the air): a window under 1,192px wide at 100%, about 1,311px at 110%, 1,490px at 125% and 1,788px at 150%.
 A marked rail ends `--space-4` above the input's top, less the last turn's whole 108px lane (`LAST_TURN_LANE`): its bottom padding is `--prompt-floor` plus `--prompt-height`, the lane and the air (`design/styles.css`).
 The lane is kept whether a turn shows or not, so a message coming or fading never moves the panel.
@@ -441,11 +441,11 @@ The mark reads columns, which the rail ending higher leaves alone, and which pan
 **The header-only fallback.**
 A rail whose room above a one-line input could not show a header for each of its panels does not end above the input: it is marked `data-rail-headers-only` instead.
 It keeps the window's height, folds every panel to its header and stacks them all at its foot, its top group included, and the input stands on all of them.
-Panels the full-height ladder would draw stay held, so the width the rails ask for does not change.
+Its held panels stay held, so the width the rails ask for does not change; a visible header alone does not make a panel held.
 The room is judged against the headers the other rail leaves under the input, as the ladder run over that rail's whole height counts them, More included (`data-rail-foot`, or `data-rail-headers` once that rail is itself header-only).
 None of that reads the draft's growth or the lift's own folds, so the mark cannot undo itself; a long draft may therefore still gather headers of a lifted rail into More.
 A window too short for every header on a full-height rail still gathers some into More.
-A held panel (`data-side-panel-held`) is one that would have its body open at the rail's full height but is folded to clear the message box, by the lift or by the header-only fallback.
+A held panel (`data-side-panel-held`) is one that would have its body open at the rail's full height but is folded, or gathered into More, only to clear the message box, by the lift or by the header-only fallback.
 The room down to the window's bottom is read from the rail row (`[data-rail-row]`), never the rail: a rail is never shorter than its padding, which over a tall stack of headers passes the row's height.
 `window-size.spec.ts` ("a short window's full right rail settles") holds a rail of five panels still at two window sizes where these rules once took turns, and ("two tall header stacks") keeps the headers on a rail the lift would not help.
 A window only narrowed moves the input across the rails without resizing either, so the hook also listens for the window's resize.

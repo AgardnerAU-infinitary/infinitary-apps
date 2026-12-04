@@ -14,9 +14,9 @@
  *  2. **Fold the docks** (tweak 2). When the pair would leave the card
  *     under `CARD_MIN`, the docked rails give their width back - the stage
  *     becomes the whole window - and the pair is placed again. Headers of
- *     panels the person collapsed reserve no card clearance; a panel the
- *     rail's lift holds folded does. An edge tab says the panels are one
- *     click away.
+ *     panels the person collapsed reserve no card clearance; a held panel
+ *     (docs/renderer.md, "The header-only fallback") does. An edge tab says
+ *     the panels are one click away.
  *  3. **In place.** The card's body becomes the thread, behind a segmented
  *     control in its head. It needs a stage under 720px, which the
  *     window's 960px minimum never gives; the card overlay's panel
@@ -67,7 +67,7 @@ function pairIn(stage: number, cardMax: number): { card: number; thread: number;
  * The ladder, for a window of `windowWidth` with `railsWidth` of docked
  * rails beside the stage. `railsWidth` is the symmetric clearance from
  * twice the larger rail that asks for room (`--rail-docked-*`: an expanded
- * panel, one the lift holds folded, or the create slot), even when folded;
+ * panel, a held one, or the create slot), even when folded;
  * a window whose rails ask for none passes 0 and can never fold.
  *
  * `cardMax` is the width the card asks for (`requestedCardWidth`): 560 for

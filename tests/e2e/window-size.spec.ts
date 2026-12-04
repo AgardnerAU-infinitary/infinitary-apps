@@ -1165,7 +1165,9 @@ test("a rail keeps its body open when the other rail's headers partly gather int
     await expect(page.locator('[data-rail="left"] [data-rail-more]')).toBeVisible();
     await expect(page.locator('[data-rail="right"]')).toHaveAttribute("data-rail-lifted", "");
     await expect.poll(() => layoutChanges(page)).toBe(0);
-    await expect(page.locator('[data-side-panel="right1"] [data-side-panel-body]')).toBeVisible();
+    // The panel's own words, in its frame: the body also holds a frame's refusal.
+    const frame = panelBody(page, "right1");
+    await expect(frame.getByText("right1")).toBeVisible();
     await capture(launched, "gathered-foot.png");
   } finally {
     await launched.close();
@@ -1198,6 +1200,10 @@ test("a rail counts the other rail's lone More row under the main message", asyn
     await expect(rail).toHaveAttribute("data-rail-headers-only", "");
     await expect(rail.locator("[data-rail-more]")).toHaveCount(0);
     await expect.poll(() => layoutChanges(page)).toBe(0);
+    for (let i = 1; i <= 5; i += 1) {
+      await expect(page.locator(`[data-side-panel="right${i}"] > header`)).toBeVisible();
+    }
+    await expect.poll(() => headersUnderInput(page)).toEqual([]);
     await capture(launched, "lone-more.png");
   } finally {
     await launched.close();
@@ -1227,7 +1233,9 @@ test("headers only beside the main message leave the other rail's body open", as
     });
     await expect(page.locator('[data-rail="right"]')).toHaveAttribute("data-rail-lifted", "");
     await expect.poll(() => layoutChanges(page)).toBe(0);
-    await expect(page.locator('[data-side-panel="right1"] [data-side-panel-body]')).toBeVisible();
+    // The panel's own words, in its frame: the body also holds a frame's refusal.
+    const frame = panelBody(page, "right1");
+    await expect(frame.getByText("right1")).toBeVisible();
     await capture(launched, "side-margin.png");
   } finally {
     await launched.close();
