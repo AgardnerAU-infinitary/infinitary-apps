@@ -479,10 +479,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "ios-release.yml:external",
     // Its token alone may write, so it never reaches the fleet (INF-7716's plan, part 4).
     "ios-release.yml:tag",
-    // The App Store step and its watch hold the Apple key and the release settings, as the readiness job does.
+    // The App Store step, its watch and its preflight hold the Apple key and the release settings, as the readiness job does.
     "app-store.yml:prepare",
     "app-store.yml:apple",
     "app-store-watch.yml:watch",
+    // The read-only watch cannot wait on a fleet runner before reaching its hosted job.
+    "app-store-watch.yml:submitted-version",
+    "app-store-preflight.yml:tool",
+    "app-store-preflight.yml:contact",
     // Its callers (INF-2441): main.yml, the swept batch and a Linux-only request.
     "linux-startup.yml:runtime-facts",
     // INF-2465: main's wait for the alpha cut, which main.yml alone calls;
@@ -503,6 +507,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // hosted on Linux (INF-3012's direction A), beside each Linux test group
     // (INF-4382) and for the other failed jobs once the checks ended.
     "batch-checks.yml:batch",
+    "batch-checks.yml:read-mac-retry",
+    "batch-checks.yml:mac-retry-proof",
     "batch-checks.yml:failures",
     "batch-checks.yml:confirm-later",
     "batch-checks.yml:passed",
@@ -515,6 +521,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // (INF-6038's plan): the same reading and echoes as the batch's.
     "release.yml:watch",
     "release.yml:stop",
+    // A cut's reading of the hosted Mac lanes GitHub never placed, as the batch's.
+    "release.yml:read-mac-retry",
     // The batch's reading of its Windows-relevant files (INF-4243's pick:
     // "On each combined batch that touches Windows-relevant files").
     "batch-checks.yml:windows-paths",
@@ -526,8 +534,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "batch-checks.yml:push-regenerated",
     // The docs site's publish, which holds its publishing key (docs/docs-site.md, "Publishing").
     "docs-site-publish.yml:publish",
-    // The Discord announcement, which holds the webhook (docs/alpha.md, "Announcing a stable").
+    // Both announcement jobs hold channel credentials (docs/alpha.md, "Announcing a stable").
     "release-announce.yml:announce",
+    "release-announce.yml:announce-x",
     // An outside contributor's pull request reads what its change reaches
     // on GitHub's machines alone (docs/public-ci.md, "Outside contributors").
     "contributors.yml:paths",
@@ -553,6 +562,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",
+    // The Mac placement probe's Linux jobs, which keep the disposable probe
+    // on GitHub's own machines and off the project's (docs/testing.md, "A
+    // probe of a job GitHub never placed").
+    "mac-placement-probe.yml:read",
+    "mac-placement-probe.yml:unless-cancelled",
+    "mac-placement-probe.yml:when-cancelled",
+    "mac-placement-probe.yml:on-failure",
+    "mac-placement-probe.yml:verdict",
   ];
   // DOP-251's plan: each kind is one stage of moving Linux jobs to the Mac
   // mini's Linux guests (docs/testing.md, "Each Linux job's kind").
@@ -593,6 +610,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "ci.yml:code-checks",
       "ci.yml:reached-tests",
       "ci.yml:reached-tests-parts",
+      "ci.yml:reached-tests-wide-parts",
       "ci.yml:browser-tests",
       "ci.yml:build",
       // The batch's regeneration of the phone's generated files, which installs as the code checks do.
@@ -1026,6 +1044,7 @@ describe("a release's hosted machines", () => {
       // full check (INF-2430's plan, piece 3), on a batch pull request
       // (INF-3759's plan, piece 2).
       "batch-checks.yml:critical-path",
+      "batch-checks.yml:mac-retry",
       "batch-checks.yml:sweep",
       // An outside contributor's pull request (docs/public-ci.md, "Outside
       // contributors"): the swept batch's full check, its edited journeys'
@@ -1037,6 +1056,7 @@ describe("a release's hosted machines", () => {
       "journeys.yml:linux-overflow",
       "main.yml:verify",
       "release.yml:linux",
+      "release.yml:mac-retry",
       "release.yml:verify",
       "verify.yml:linux-e2e",
     ]);

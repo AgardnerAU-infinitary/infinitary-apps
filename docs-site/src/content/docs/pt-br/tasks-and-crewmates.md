@@ -1,12 +1,13 @@
 ---
-source: 0c16e716bf888b12
+source: 1697944468ddfaa0
 title: Tarefas e tripulantes
 description: O que é uma tarefa, como ela vai do backlog até concluída, onde acompanhá-la e como orientar o tripulante que a faz.
 ---
 
 Uma tarefa é um trabalho que seu imediato está acompanhando, com uma chave como `WEB-12`.
 Um tripulante é o ajudante de IA que faz o trabalho de uma tarefa, na própria cópia de trabalho do seu projeto.
-Toda tarefa guarda um registro do que você pediu, do que mudou, das evidências e do que você decidiu.
+Toda tarefa guarda um registro do que você pediu, do que mudou e do que você decidiu.
+As evidências e outros arquivos de trabalho de um tripulante ficam uma semana depois que a tarefa fecha, ou mais se você escolher isso nos [Ajustes](/pt-br/settings/#general).
 
 ## Onde a tarefa está {#where-a-task-stands}
 
@@ -18,6 +19,7 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.
 - **Backlog**: ela espera você iniciá-la.
   Pressione **Iniciar** na linha dela quando quiser que ela comece.
+  Uma tarefa atribuída ao seu imediato, como uma etapa que ele faz sozinho depois de uma mesclagem, também espera aqui: o **Iniciar** dela a entrega ao seu imediato em vez de a um tripulante. Quando seu imediato a recebe, ela passa para **Trabalhando**, mostra *Com seu imediato* e não tem mais **Iniciar**, e fica até seu imediato fechá-la.
 - **Concluídas · 7 d**: terminadas nesta semana.
 
 Uma linha pode trazer uma palavra depois do título, como “bloqueada”, “retida”, “verificações” ou “não iniciou”.
@@ -133,6 +135,7 @@ Você pode dizer algo a um tripulante de três jeitos:
 
 1. Digite embaixo de um dos cartões dele e pressione **Chat**.
 2. Digite na caixa no pé da aba **Tripulante** dele.
+   Você também pode colar, soltar ou adicionar imagens e arquivos ali, e enviá-los sem digitar nada.
    Um tripulante trabalhando recebe suas palavras enquanto trabalha; um ocioso recomeça a partir delas.
    Um tripulante fazendo uma revisão independente só as recebe quando o turno atual dele termina; até lá, a aba **Atividade** as mostra como aguardando entrega.
 3. Diga ao seu imediato, na caixa de mensagem.
@@ -176,8 +179,8 @@ Ela espera cada tarefa que faz o trabalho, inclusive as partes adicionadas depoi
 
 - Ela só começa quando cada uma dessas tarefas mesclou a sua mudança, ou terminou sem nada para mesclar.
 - Se uma delas for abandonada, o passo não faz nada e seu imediato avisa você.
-- Se você pediu o passo para quando o trabalho estiver em uma versão publicada, ele espera até sua tripulação registrar uma versão que contenha o trabalho; veja [Automação](/pt-br/automation/#when-it-runs).
-  Enquanto espera, o Infinitary inicia uma tarefa curta, **Encontrar a primeira versão com o trabalho mesclado**, logo depois que uma etiqueta nova aparece no seu projeto e pelo menos uma vez por dia; ela procura essa versão do jeito que seu projeto publica e se fecha sozinha.
+- Se você pediu o passo para quando o trabalho estiver em uma versão publicada, ele espera até uma das tags do seu projeto conter o trabalho; veja [Automação](/pt-br/automation/#when-it-runs).
+  O Infinitary lê por conta própria as tags do seu projeto a cada 5 minutos, então o passo começa logo depois que uma tag contém o trabalho; um projeto que nunca coloca tags nas suas versões não tem pelo que esperar.
 
 O Infinitary não adiciona a uma mudança mesclada palavras que fechem uma issue, então uma issue se fecha pela própria tarefa desse passo.
 

@@ -52,7 +52,7 @@ import {
   seatPausedLine,
   seatSessionSpec,
 } from "./seat";
-import { digestFor, seatIdentity } from "./seatDigest";
+import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 
 /**
  * Consecutive flagship runaways (max_time_limit / token-generation /
@@ -79,6 +79,15 @@ export function formatFlagshipError(
   const prefix = `${name} ${model.id}: `;
   if (trimmed.startsWith(prefix)) return trimmed;
   return `${prefix}${trimmed}`;
+}
+
+/**
+ * The feed line once the seat moves by itself to another account of the
+ * same provider (ladder rung 1, or off credits): the account it moved to,
+ * and why.
+ */
+export function seatSiblingLine(to: string, why: string): string {
+  return `Your first mate moved to ${to} - ${why}`;
 }
 
 /**
@@ -202,6 +211,16 @@ export class FirstmateSeat {
   }
 
   /**
+   * Retry on the first mate's failure card: an idle seat lets go of its
+   * session, so the retried turn opens it again from its saved id, as a
+   * restart does, and nothing a stale open session holds can fail it again.
+   */
+  reopenForRetry(): void {
+    if (this.host.running() || this.session?.isStreaming()) return;
+    this.detach();
+  }
+
+  /**
    * The quit: let go of the session, and let no attach still in flight make
    * a folder, open a session or write the record after it. An attach waiting
    * on its model or account stops at its next step; one already opening is
@@ -242,6 +261,7 @@ export class FirstmateSeat {
     // Every backend keeps its own rolling session; the purge forgets them all.
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
+    this.options.settings.setFirstmateAntigravitySession(null);
     // The turns the digest carries across belong to the sessions just forgotten.
     this.options.settings.setFirstmateSeatDigest([]);
     // The Claude seat copies its transcript as the client exits. Wait for that
@@ -252,6 +272,7 @@ export class FirstmateSeat {
     await Promise.all([
       rm(this.options.paths.firstmateSessionsDir, { recursive: true, force: true }),
       rm(this.options.paths.firstmateClaudeDir, { recursive: true, force: true }),
+      rm(this.options.paths.firstmateAntigravityDir, { recursive: true, force: true }),
       rm(this.options.paths.supervisionSessionsDir, { recursive: true, force: true }),
     ]);
   }
@@ -342,7 +363,16 @@ export class FirstmateSeat {
     this.boundLocal = Boolean(local);
     await mkdir(this.options.paths.firstmateHomeDir, { recursive: true });
     await mkdir(this.options.paths.firstmateSessionsDir, { recursive: true });
-    const resume = this.recordedResume(binding.backend);
+    // A move from another backend starts a new conversation from the
+    // digest: that backend's own last session may be weeks old and would
+    // read as the current one. Its file stays where it is.
+    const fromBackend = this.pendingMove?.fromIdentity
+      ? seatBackendOf(this.pendingMove.fromIdentity)
+      : undefined;
+    const resume =
+      fromBackend && fromBackend !== binding.backend
+        ? undefined
+        : this.recordedResume(binding.backend);
     const tools = this.host.tools();
     this.toolsSha = toolsFingerprint(tools);
     this.promptSha = firstmatePromptSha(binding.backend);
@@ -485,6 +515,10 @@ export class FirstmateSeat {
    */
   private recordedResume(backend: SeatBackend): SessionResume | undefined {
     const settings = this.options.settings;
+    if (backend === "antigravity") {
+      const sessionId = settings.getFirstmateAntigravitySession();
+      return sessionId ? { backend, sessionId } : undefined;
+    }
     if (backend === "claude") {
       const sessionId = settings.getFirstmateClaudeSession();
       return sessionId ? { backend, sessionId } : undefined;
@@ -498,6 +532,8 @@ export class FirstmateSeat {
     const resume = session.resume();
     if (resume?.backend === "claude") {
       settings.setFirstmateClaudeSession(resume.sessionId);
+    } else if (resume?.backend === "antigravity") {
+      settings.setFirstmateAntigravitySession(resume.sessionId);
     } else if (resume?.backend === "pi") {
       settings.setFirstmateSessionFile(resume.sessionFile);
     }
@@ -651,7 +687,10 @@ export class FirstmateSeat {
         ]);
         return this.rebind(
           sibling.id,
-          `Your first mate moved to ${sibling.label} - ${label} has used up its allowance, and ${sibling.label} still has some.`,
+          seatSiblingLine(
+            sibling.label,
+            `${label} has used up its allowance, and ${sibling.label} still has some.`,
+          ),
         );
       }
       // A saved reset is weighed now, when its switch is on; credits serve this turn until it lands.
@@ -693,7 +732,10 @@ export class FirstmateSeat {
         label && pause.class !== "unavailable"
           ? flagship.pauseSentence(accountId, pause)
           : "its previous account is no longer available.";
-      return this.rebind(sibling.id, `Your first mate moved to ${sibling.label} - ${why}`);
+      // What the cut-off turn read was held for this account's reset or
+      // sign-in; the sibling serves it now (INF-8296).
+      this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+      return this.rebind(sibling.id, seatSiblingLine(sibling.label, why));
     }
     // No sibling has room: a saved reset may end the pause, when the account's
     // switch is on and it beats waiting; a higher reading then resumes the seat.

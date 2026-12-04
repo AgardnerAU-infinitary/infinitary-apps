@@ -24,8 +24,51 @@ When the sign-in does not name the account, a name box opens so you can type one
 To change it later, open the account's menu and choose **Rename**.
 
 A Claude account is different.
-It follows the Claude Code sign-in on your computer, so its row shows whoever is signed in there now.
-It has no **Rename**, and if you switch the Claude Code sign-in, the row follows.
+Each one signs in through Claude Code's own sign-in in your browser, into a Claude Code folder of its own in your home folder, beside Claude Code's own, so you can add more than one.
+Its row shows who is signed in and their plan, and it has no **Rename**.
+Its row also says which login it uses: one signed in for Infinitary only, or the Claude sign-in your terminal uses.
+A subscription's limits assume ordinary use by one person.
+Each must be your own Claude subscription, and the same Claude account cannot be added twice.
+A Claude account added before this keeps using your Terminal's Claude login until it signs in once more; a card asks for that sign-in, and your Terminal's login stays as it is.
+Your own Claude Code setup, such as your instructions, skills and plugins, still comes from your Claude Code folder.
+
+When a Claude account runs out of allowance, the tasks on it move by themselves, between turns, to the Claude account of the same kind with the most allowance left, and each conversation carries on there.
+Your first mate moves the same way, and Activity says so each time; nothing moves back when the first account resets.
+If only a Claude account of the other kind has allowance, the work waits for the reset, and your first mate offers on a card to move it there.
+A work seat, such as a Claude Team or Enterprise plan, and a personal plan are kept apart: your crew never moves between them by itself.
+
+## More than one Claude subscription
+
+On this computer, add one Claude account for each Claude subscription you have: each signs in to a folder of its own, as above, so your crew can use them side by side.
+
+A computer that runs work for you holds its Claude accounts the same way.
+Under that computer in **Settings → Intelligence**, press **Claude** under **Add account**, open the link, sign in to Claude in your browser, and paste the code Claude shows into the box: it goes to that computer once.
+Each account keeps its login in a folder of its own there, so the Claude sign-in a terminal there uses stays as it is.
+To add another Claude subscription there, press **Add another Claude account** and sign in the same way.
+Work that runs on that computer uses its own Claude accounts, the account set to **Prefer for crew work** first, then the one with the most allowance to spend.
+A work seat and a personal plan stay apart there too: a project's work starts on an account on the same side as the project's other work.
+When an account there runs out mid-task, the tasks on it move by themselves, between turns, to another Claude account there of the same kind with allowance left, and the work stays on that computer.
+When only an account there of the other kind has allowance, your first mate offers on a card to move the waiting work to it.
+**Disconnect** signs that account's folder out there.
+
+A Claude account connected there before this keeps the terminal's sign-in, with **Claude sign-in on** and that computer's name under its name.
+Your first mate asks once on a card to sign it in once more: press **Sign in**, open the link and paste the code, and the account moves into a folder of its own there.
+See [A computer that runs work](/your-other-computers/#a-computer-that-runs-work).
+
+Each Claude account must be your own subscription.
+Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordinary, individual use.
+
+## Your Google AI plan through Antigravity
+
+If Google's Antigravity is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
+Your first mate can run on it too: pick a Gemini model under **First mate model**.
+While it runs on Antigravity, your first mate does not read Gmail, Calendar or other Google content itself, because Antigravity keeps its own copy of the conversation, which **Delete Google content** cannot reach; your crewmates still read it.
+Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
+Antigravity's own Google sign-in signs you in, so Infinitary never sees your password or tokens, and you can connect one Antigravity account.
+If Antigravity is already signed in on your computer, **Sign in with Google** uses that sign-in without opening Google's page, and the account shows your plan, such as Antigravity Starter Quota.
+Infinitary asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
+To use another Google account, choose **Sign in with another Google account** in the account's menu; it also switches the account Antigravity uses in your terminal.
+Its allowance is read every five minutes while your crew or first mate works on it, and when you open **Intelligence**.
 
 ## Read your plan's allowance
 
@@ -40,6 +83,8 @@ Rest the pointer on a meter to see when it resets.
 - The number turns amber below half, and red below a fifth.
 - Beside the meters, one word sums up the account: **on pace**, **empty in** a time, or **empty now**.
 - **as of 3h ago** means the last reading is old, so its numbers are dimmed.
+  A Claude reading stays old while Claude refuses the saved sign-in or asks Infinitary to wait, since Infinitary then stops reading it.
+  It is read again once the sign-in changes or work runs on that account, after Claude's wait, or when you press **Refresh**.
 - A dash means that allowance was not read.
 - A Codex account that holds [saved resets](#saved-codex-resets) says how many under its meters.
 
@@ -70,6 +115,13 @@ Its settings come first, each with a switch that shows whether it is on; picking
 
 When you have two or more accounts of the provider your first mate uses, Settings lets you pick which one your first mate answers on.
 A **firstmate** tag marks that account.
+
+## New models
+
+When a provider starts offering one of your accounts a new model, it appears under **Not in use** in **Models**, and a line in your feed says so.
+Infinitary checks each account's models when it starts, about every four hours, soon after your plan changes, and when you open **Intelligence**.
+A check sends no prompt, so it uses none of your allowance.
+Amazon Bedrock and custom API connections are not checked this way.
 
 ## When an allowance runs out
 
@@ -118,12 +170,16 @@ This renews the same account, with its label and choices kept.
 
 If your organization runs its own AI server, choose **Custom API** under **Add account**.
 Give it a name, the server's address, a key if it needs one, and the models to use.
+**Fetch from server** lists the server's models: type in **Filter models** to narrow the list, press a model to add it or press it again to take it away, or press **Add N shown** to add every chat model the list shows.
 **Save** checks each model before your crew can use it.
 You then choose on the **Models** board whether your crew uses these models.
 
 ### Reasoning on your own server
 
-When no **Reasoning profile** fits a model, Infinitary sends it no reasoning level, so the level you pick for your crew does not reach it.
+When no **Reasoning profile** fits a model, leave **Find when checking** selected to let Save look for a setting the server follows.
+Save keeps a setting only after it observes a change in the model's reasoning and checks the levels the setting offers. It can make up to four extra short discovery requests per model; a paid server may charge for them.
+When Save finds a setting, the model's line says **Follows your reasoning level**, or **Reasoning on at every level** when the server only has a switch.
+Choose **Model's own · nothing sent** to skip discovery. If you choose it or Save finds nothing, Infinitary sends no reasoning setting.
 The **Models** board then shows its reasoning as **Model's own**: the model reasons, or not, as its server decides.
 If **Save** sees the model reason anyway, its line shows **Reasons on its own**.
 
@@ -145,7 +201,8 @@ A connection that leaves the file is paused, never deleted.
 ### On your other computers
 
 When another computer runs work for you, a custom connection's row offers **Use**, naming that computer.
-You type that computer's own key, and it checks each model and keeps the key itself; this computer keeps no copy.
+You type that computer's own key, and it keeps the key itself; this computer keeps no copy.
+With that key it checks the first model this computer already checked, then reuses this computer's checks for the other models its own model list names; it checks any other model itself.
 Later changes to the connection follow it there.
 See [Your other computers](/your-other-computers/).
 

@@ -1,7 +1,7 @@
 import { cardTakesReplies, isPlayableBody } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import {
-  type CARD_CHOICE_COMMANDS,
+  CARD_CHOICE_COMMANDS,
   isPanelCommandId,
   isShellCommand,
   type PanelCommandId,
@@ -27,6 +27,8 @@ import {
   waitsForUpdate,
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
+import { searchableCard } from "./cardSearchRows";
+import { cardStage } from "./cardStage";
 import { mainMessageRefusal } from "./composer";
 import {
   cardFindable,
@@ -73,7 +75,12 @@ export type RefusalState = Pick<
   Partial<
     Pick<
       ShellState,
-      "replyNotes" | "letThroughCardIds" | "letThroughFocus" | "goingAsideCardIds" | "cardAnswers"
+      | "replyNotes"
+      | "letThroughCardIds"
+      | "letThroughFocus"
+      | "goingAsideCardIds"
+      | "cardAnswers"
+      | "newPass"
     >
   >;
 
@@ -84,6 +91,8 @@ export type WindowFacts = {
   viewerPointAt?: boolean;
   /** The picture viewer is open over a card, with its picture or recording to save. */
   viewerOpen?: boolean;
+  /** The selection is not the stage entry that finished appearing. */
+  cardArriving?: boolean;
   /** The shown Browser tab offers Point at over its page. */
   browserPointAt?: boolean;
   browserControl?: boolean;
@@ -91,6 +100,8 @@ export type WindowFacts = {
   browserReply?: boolean;
   /** The shown browser's page takes the captain's keys. */
   browserPage?: boolean;
+  /** The shown browser's address field takes what the captain types. */
+  browserAddress?: boolean;
   /** Whether the shown browser view docks a card with Back to the card. */
   browserCard?: boolean;
   /** The find field is open on the shown card (docs/keyboard.md, "Finding in the shown card"). */
@@ -120,6 +131,8 @@ export type WindowFacts = {
   checksUpdates?: boolean;
   /** An update is saving the crew's work, so Update later can let it go. */
   savingForUpdate?: boolean;
+  /** An update was let go at its save's limit, so Update now can take it. */
+  letGoUpdate?: boolean;
   /**
    * Why a panel's command cannot run now beyond what holds every key
    * (docs/keyboard.md, "A panel's commands"), from its panel as it stands.
@@ -247,6 +260,27 @@ function choiceRefusals(): {
   };
 }
 
+const WAITS_FOR_CARD = new Set<ShellCommandId>([
+  ...CARD_CHOICE_COMMANDS,
+  "cards.done",
+  "cards.decline",
+  "cards.minimize",
+  "cards.maximize",
+  "cards.thread",
+  "cards.thread-new",
+  "cards.show-info",
+  "cards.show-cards",
+  "cards.show-activity",
+  "cards.show-crewmate",
+  "cards.show-browser",
+  "cards.next-tab",
+  "cards.previous-tab",
+  "cards.find",
+  "cards.find-next",
+  "cards.find-previous",
+  "focus.card-reply",
+]);
+
 const REFUSALS: Readonly<
   Record<ShellCommandId, (s: RefusalState, facts: WindowFacts) => string | null>
 > = {
@@ -317,6 +351,7 @@ const REFUSALS: Readonly<
         : null,
   "project-focus.clear": (_s, facts) =>
     facts.projectFocus?.focus ? null : m.refuseEveryProjectIsShown(),
+  "cards.go-to": (s) => (s.cards.some(searchableCard) ? null : m.refuseNoCardsAreOpen()),
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,
   "cards.next-new": (s) => {
@@ -324,7 +359,16 @@ const REFUSALS: Readonly<
     if (refused) return refused;
     const shown = stackOf(s);
     const index = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
-    return newCardIndex(shown, index, s.unreadCardIds) < 0 ? m.refuseNoOtherCardIsNew() : null;
+    const stage = cardStage();
+    const visible =
+      stage?.shownId === shown[index]?.id
+        ? shown.findIndex((entry) => entry.id === stage?.visibleId)
+        : -1;
+    const at = visible >= 0 ? visible : index;
+    if (newCardIndex(shown, at, s.unreadCardIds) < 0) return m.refuseNoOtherCardIsNew();
+    return newCardIndex(shown, at, s.unreadCardIds, s.newPass) < 0
+      ? m.refuseEachNewCardWasAlreadyShown()
+      : null;
   },
   "cards.minimize": cardRefusal,
   // Every entry aside, or on an empty stage every card put aside back
@@ -376,6 +420,12 @@ const REFUSALS: Readonly<
     s.recording
       ? m.refuseARecordingIsRunning()
       : facts.browserPage
+        ? null
+        : m.refuseShowABrowserPageYouControlFirst(),
+  "browser.address": (s, facts) =>
+    s.recording
+      ? m.refuseARecordingIsRunning()
+      : facts.browserAddress
         ? null
         : m.refuseShowABrowserPageYouControlFirst(),
   "browser.card": (s, facts) =>
@@ -436,6 +486,8 @@ const REFUSALS: Readonly<
   // Only while an update saves work: once the copy is replaced, it cannot wait.
   "updates.later": (_s, facts) =>
     facts.savingForUpdate ? null : m.refuseNoUpdateIsSavingWorkNow(),
+  // Only once an update was let go: otherwise nothing waits to go now.
+  "updates.now": (_s, facts) => (facts.letGoUpdate ? null : m.refuseNoUpdateWasLetGo()),
   // From anywhere, Settings included: it goes to General and checks there.
   "updates.check": (_s, facts) =>
     facts.checksUpdates ? null : m.refuseInfinitaryCouldNotConfirmHowThisCopy(),
@@ -485,6 +537,7 @@ const REFUSALS: Readonly<
   // The allowance is read where the first mate lives, from any Mac.
   "allowance.recheck": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).
+  "devices.update-now": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
   "devices.try-again": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
 };
 
@@ -510,5 +563,7 @@ export function commandRefusal(
   if (!s.commandSearchOpen && facts.dialogOpen && !viewerOwn)
     return m.refuseCloseTheOpenDialogFirst();
   if (isPanelCommandId(id)) return facts.panelCommand?.(id, s.recording) ?? null;
+  if (s.view === "home" && facts.cardArriving && WAITS_FOR_CARD.has(id))
+    return m.refuseCardIsComingUp();
   return REFUSALS[id](s, facts);
 }

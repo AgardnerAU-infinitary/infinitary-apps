@@ -1,7 +1,7 @@
 # Project agent memory
 
-This file holds what almost every session needs and cannot find by reading: the captain's principles, the rules no check will stop you from breaking, and where the ground truth for everything else lives.
-How a feature behaves is in its code and its page under `docs/`; read those when the work reaches them.
+This file holds the captain's principles, the rules no check will stop you from breaking, and where the ground truth lives.
+How a feature behaves is in its code and its page under `docs/`.
 
 ## What this project is
 
@@ -12,7 +12,7 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 ## Principles (captain; the record is `docs/principles.md`)
 
 - **Hide the machinery.** A person meets the first mate and a few settings; the fewer concepts we expose, the better.
-- **Subscriptions run through Pi**; Claude is the sole exception.
+- **Subscriptions run through Pi**; Claude and Antigravity are the two exceptions (`docs/antigravity-client.md`).
 - **The iOS app adds no feature the desktop app lacks** unless the captain approves it first (`docs/ios.md`). VoiceOver and accessibility work there waits until the captain asks.
 - **The center crew animation changes on the desktop and iOS apps in the same change.**
 - **Every feature works from the keyboard** (`docs/keyboard.md`, "A new feature").
@@ -21,6 +21,7 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 - **Build the agent's reach, never its verdicts.** The host hard-codes only a typed fact it holds, consent for an effect, or a physical limit (`docs/delivery-rigor.md`).
 - **A test runs on the Mac only when it needs a Mac.**
 - **Integrations reach every surface the same way** (`docs/integrations.md`).
+- **A rule about what every computer keeps is written once, for every computer** (`docs/helper.md`, "A new feature").
 - **The captain decides and the fleet does the work** (`docs/required-actions.md`).
 
 ## Rules no check will stop you from breaking
@@ -48,6 +49,7 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 6. An edited test file needs three passing runs with no retries: unit files locally, journeys and phone parts through the requests in `docs/testing.md`, "What a task branch requests", made once at the final version.
 7. This project merges in batches: a change is a task's pushed branch with no pull request of its own (`docs/testing.md`, "The swept batch").
 8. Commit subjects are `type(scope): summary` (`CONTRIBUTING.md`). Final reports carry Intent, What changed, Verified, Risk, Not done (`docs/delivery-rigor.md`).
+9. When proposing changes (plans, merge cards, reports), label each piece plainly as a repo rule (only how we work in our own repositories) or an app change (exposed to all Infinitary users).
 
 ## Where the ground truth lives
 

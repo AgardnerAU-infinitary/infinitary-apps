@@ -12,12 +12,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Four rules that must not regress:
   - **The vendor's verdict drives reactive recovery.**
     A 401 - and only a 401, never a 403, which is also how a WAF refuses - makes `fetchOneAccount` (`src/core/quota/fetchQuota.ts`) ask `AccountBackend.renew` (`vendor_rejected`), then retry once after an observed credential change.
+    A Claude rejection the renewal did not fix is then held until a release fact ("A rejected sign-in is held" below).
     Claude sessions renew their own sign-in; health reads the modification-date-cached store without a client status poll or an advance renewal.
-    Only after a rejection, with no live session and the store slot free, `ClaudeAuthBackend.renew` asks `auth status --json` once and rereads the store (`docs/claude-renew-probe.md`).
+    Only after a rejection, with no live session and the store slot free, `ClaudeAuthBackend.renew` starts the installed client idle in the account's folder, asks its own usage read once (the client refreshes its saved sign-in before sending it; no model turn), closes it and rereads the store; only a changed saved sign-in counts as renewal (`docs/claude-renew-probe.md`).
     It runs no fallback command and never speaks Anthropic OAuth.
     Pi accounts keep their existing proactive health policy and resolve-is-renewal: `getAuth` already refreshed.
   - **One session count and one store slot.**
-    `src/core/claude/claudeStoreLease.ts` counts live clients and owns the slot shared by login, logout, catalog reads and the one idle status request.
+    `src/core/claude/claudeStoreLease.ts` counts live clients and owns the slot shared by login, logout, catalog reads and the one idle renewal.
     Claim and check happen in the same tick, so a background request cannot race a live session over its single-use refresh token.
     A session waits for an occupied slot before attaching; a background request defers immediately while a session or slot is active, without a renewal queue or thirty-second wait.
     User-initiated login and logout still serialize through the slot, with the seat detached by their existing owner.
@@ -59,8 +60,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `quotaSignals.test.ts` pins constructed readings whose expected values are worked out by hand from those formulas.
   Signals are recomputed from a snapshot's cycle evidence (`resetsAtMs`/`windowSeconds` on windows) at read time, never persisted.
   Provider rules that must not regress: model/product windows bound only their own scope (never the account-wide min); a signed-in account with no readable window renders a disclosed detail line, never a silent blank (`GROK_NO_WINDOW_DETAIL` is the Grok case when the meter answers with nothing readable or refuses a live sign-in - it states what happened on that read, never that the credential cannot expose usage).
-  Claude is SENSED: `src/core/claude/claudeQuota.ts` reads the machine's default login (`.credentials.json` in `~/.claude`, else the bare Keychain item `Claude Code-credentials` - presence-probe first).
-  What it reads never leaves the computer except the token's own request to Anthropic: `~/.claude.json`'s email, account ID and organization ID only label the account, and `docs/sharing.md`, "What the app reads and never sends", is the promise.
+  Claude is SENSED: `src/core/claude/claudeQuota.ts` reads each account's own login live (`.credentials.json` in the account's Claude Code folder, else that folder's Keychain item by its exact name - presence-probe first): `Claude Code-credentials-` and the first eight hex digits of the folder path's SHA-256 for an account's own folder, the bare `Claude Code-credentials` for the Terminal's `~/.claude`, which an account connected before each account had its own folder still uses (`docs/claude-client.md`, "Each Claude account's own folder").
+  What it reads never leaves the computer except the token's own request to Anthropic: the folder's `.claude.json` (`~/.claude.json` for the Terminal's) email, account ID and organization ID only label the account, and `docs/sharing.md`, "What the app reads and never sends", is the promise.
   The item is found under whatever account the client keyed it on: the client names it after `USER`, but it runs on Bun, which names an unset `USER` `unknown` where the app would name the real user.
   So the presence probe asks for the `USER` name first, which is the item the client itself reads when both exist, and on a definite miss for the service alone; the value read, the unlock and the Apple tool then name the account that probe found (INF-1798).
   A host `absent` outcome (`errSecItemNotFound`, OSStatus -25300) is absence, and so is a value that parses and holds no login, which Claude Code leaves behind when its sign-out keeps other entries or a refused renewal blanks its tokens; a thrown presence-probe or an unparseable value is a named `keychain_*` read failure (`locked` / `unavailable` with `detail` and Retry), never an empty store and never `credential_unavailable` with the reason erased.
@@ -70,7 +71,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A sign-in asks macOS nothing itself (`ClaudeAuthBackend.login`, INF-2319); the allowance reading the Subscriptions tab asks for once it ends, a `demand` refresh, is the moment a permission prompt is expected.
   A LOCKED store is `keychain_locked`, never held: macOS fixes a process's unlock-dialog policy at its first touch of the store (the silent startup tick), so a tick skips the VALUE read and a user-initiated read first unlocks in a fresh `src/main/host/keychainProcessMain.ts` utility process, then reads in another fresh process (`docs/architecture.md` §16.6; the host sets the interaction flag before EVERY Security call).
   `providers/claude.ts` calls the vendor's OAuth usage endpoint; renewal is delegated to the client, never reimplemented.
-  A computer that runs work reads its own Claude login the same way, but never lets macOS ask, holds no refusal and offers no Retry (`docs/helper.md`, "Claude's allowance, never asking").
+  Its dev/e2e override is `INFINITARY_CLAUDE_USAGE_URL`, and `tests/e2e/launch.ts` points it at a local port nothing listens on, so no journey sends a seeded Claude login to Anthropic.
+  A computer that runs work reads each of its Claude accounts' logins the same way, each from its own folder, but never lets macOS ask, holds no refusal and offers no Retry (`docs/helper.md`, "Claude's allowance, never asking").
   Pace vocabulary: "ahead" = burning faster than the reset clock = the WARN state ("behind" is calm) - an earlier UI had this inverted; don't bring that back.
 
 ## Keeping the Claude reading current
@@ -79,13 +81,41 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A token command set up for Claude Code comes first: while one is set, health is that access, the allowance is not measured and the store is not read for it (`docs/claude-client.md`, "Access a company set up").
   File credentials and the account config are cached by modification date; a Keychain value is cached only when the item reports its modification date, and is invalidated by a changed item or config.
   Access expiry alone does not discard a cached value, and concurrent equivalent reads share their work.
-  Retry and the read around the idle status request bypass the value cache; an explicit permission request never joins a silent read.
+  Retry and the reads around the idle renewal bypass the value cache; an explicit permission request never joins a silent read.
   An unreadable result stays stale or degraded, never signed out, and never replaces the last known account label.
 - A read through Apple's tool that fails or runs out of time is `keychain_read_incomplete`: retryable on the next refresh, never held until Retry, and its words never mention Always Allow.
   Every silent operation keeps the existing five-second read allowance, including its metadata, access-rule and value work in the child.
   An explicit interactive operation keeps the existing two-minute dialog allowance; a stalled or failed child never blocks the main thread and is never a false absence.
-- Claude's usage service is asked at most once per account every five minutes (`CLAUDE_ASK_INTERVAL_MS`), and ten minutes after a 429 whatever its retry-after says.
-  Refreshes between asks resolve the store first and serve the last answer only for the same login; a person's Retry always asks.
+- Claude's usage service is asked at most once per account every five minutes (`CLAUDE_ASK_INTERVAL_MS`).
+  Refreshes between asks resolve the store first and serve the last answer only for the same login; a person's Retry always asks, once per press, also inside Claude's wait below.
+
+### Claude's wait
+
+A 429 waits the longer of ten minutes and its Retry-After, read as whole seconds or as an HTTP date and capped at 24 hours (`claudeRateLimitWaitMs`); a missing, past or unreadable Retry-After waits ten minutes.
+The deadline is saved on the account's own registry row on that computer (`AccountRecord.quotaWait`, with the login it was given under), so an app start reads it and asks nothing before it.
+Until then the row keeps its last windows with their age and the reason `rate_limited`.
+A changed login ends the wait (`AccountVault`'s login change), a reading Claude answers clears it, the first tick after it ends removes it from the row, and a 429 never starts a renewal.
+
+### A rejected sign-in is held
+
+After a 401 that renewal did not fix (`renewal_unchanged`, `renewal_failed` and the other `renewal_*` reasons, a renewer that cannot renew, or `rejected_after_renewal`), the account sends no allowance request with that same sign-in.
+The hold lives in the fetcher's memory with a SHA-256 of the rejected access token, never the token, and ends when:
+
+- the saved sign-in changes, which each tick's local store read sees without asking Claude;
+- a turn is served on the account (`AccountVault.acceptedMark`, moved by `noteAccepted`);
+- the account's login changes;
+- a person rechecks: the renewal runs at once, then one request is sent.
+
+A renewal stopped by a live session or a busy store (`renewal_deferred_session`, `renewal_deferred_busy`) is tried again on the next tick; the request with the rejected sign-in is not.
+A held row keeps its last windows with their age and never shows zero; only `rejected_after_renewal` asks for a sign-in, as before.
+The hold is not saved, since saving it would mean saving a fingerprint of the access token: after an app start the first tick sends the sign-in once more.
+Each account keeps its own hold and wait, the home and every computer that runs work alike, and a 403 stays an ordinary failure asked again after five minutes.
+`src/core/quota/claudeHold.test.ts` replays a recorded morning of rejected and limited asks, and `claudeHold.property.test.ts` checks these rules over seeded sequences.
+
+## Allowances read while work runs and on a press
+
+Antigravity's allowance has no sensor: the program's own usage report is read every five minutes while a turn runs on it, and when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`), never while the account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance").
+Its Gemini weekly limit is kept as a `seven_day` pushed reading and drawn like Claude's pushed windows (`pushedProviderViews`), marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
 
 ## Typed cut-offs
 
@@ -112,6 +142,7 @@ Three product-neutral classes ride `turn_failed.cutOff` (`src/shared/events.ts`)
 - `signed_out`: a result with `api_error_status: 401`, or the assistant's `authentication_failed` with no status beside it.
   The client labels every 401 and 403 `authentication_failed`, and a 403 is also a firewall's block page in front of the API, which no sign-in changes; so `authentication_failed` beside a 403 is an ordinary failed turn, never "sign in again".
 - `refused`: `oauth_org_not_allowed` or `billing_error`; a bare `api_error_status: 403` is not a refusal.
+  The client types Anthropic's "Credit balance is too low" as `billing_error` and nothing else, so that refusal carries `credits` (`CutOff.credits`): the vault keeps it on the account's hold, and the Subscriptions row says the credit balance is too low rather than that the sign-in is refused.
 - `no_headroom`: a pushed rate-limit `status: "rejected"` in the same failed turn, with `rate_limit` or no typed error at all; it carries that reading's `resetsAt` (epoch ms).
   A reading whose `overageStatus` is `allowed` or `allowed_warning` is not one: extra usage still answers past the plan window there ("Credits past the allowance"), so a turn that failed on it is an ordinary failed turn.
   `rate_limit` alone is not enough: the client also types a transient capacity 429 and a model it has switched off that way, so without the vendor's rejected reading it is an ordinary failed turn, and a typed error that is not a cut-off beats a reading.
@@ -182,7 +213,8 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   - `refused` clears only on the captain's "Try Claude again" (`AccountVault.tryAgain`, which the seat's refused card calls through its `try-again` host op), another login, or another client version.
     A live credential renews itself routinely, so a rewrite alone is not a changed login here - which also means signing in again to the same account and organisation does not clear a refusal; "Try Claude again" is the way back after a fix that keeps the same login.
 - **A changed login** (INF-1079).
-  A person may switch the machine's Claude login outside the app when one runs out, and the account row stays the same, so the vault keeps the login its store last named on the row (`AccountRecord.login`, kept across a restart).
+  This applies to an account still on the Terminal's login (`default-login`): a person may switch the machine's Claude login outside the app when one runs out, and the account row stays the same, so the vault keeps the login its store last named on the row (`AccountRecord.login`, kept across a restart).
+  An account with a folder of its own is not touched by the Terminal's login changing; its login changes only through its own Sign in (`docs/claude-client.md`, "Each Claude account's own folder").
   Each health or allowance read passes its non-secret projection to `AccountVault.noteCredentialRead`; the vault compares that login and updates Claude's row label from the current identity.
   There is no separate focus-time identity scan; the next ordinary reading observes a swap.
   The first login seen is adopted and an unreadable one is no change; a different one clears whatever cut-off stood on the account and is heard through `AccountVault.onLoginChange`.

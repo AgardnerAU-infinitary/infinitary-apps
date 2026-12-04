@@ -227,6 +227,21 @@ describe("Subscriptions rowView: the machine has no Claude Code (F14)", () => {
   });
 });
 
+// The approved plan: each Claude row says which login it uses, so a person
+// can tell an account signed in for Infinitary only from one still on the
+// Terminal's login (docs/claude-client.md).
+describe("Subscriptions rowView: which login a Claude row uses", () => {
+  it("names an own folder's login and the Terminal's after the plan and email", () => {
+    const own = { ...account, plan: "Max", identity: "alex@example.com" };
+    expect(rowView({ ...own, claudeLogin: "own-folder" }, undefined, 0).sub).toBe(
+      "Max · alex@example.com · signed in for Infinitary only",
+    );
+    expect(rowView({ ...own, claudeLogin: "terminal" }, undefined, 0).sub).toBe(
+      "Max · alex@example.com · the Claude sign-in your terminal uses",
+    );
+  });
+});
+
 describe("Subscriptions rowView: Claude first-run", () => {
   const unsigned: AccountView = { ...account, connected: false };
 
@@ -521,6 +536,22 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
   it("shows a refusal without offering Sign in", () => {
     const view = rowView({ ...account, cutOff: { class: "refused", since: 1 } }, ok, Date.now());
     expect(view.stateText).toBe(SUBSCRIPTIONS_WORDS.refusedHoldText);
+    expect(view.signIn).toBe(false);
+    expect(view.meters).toHaveLength(1);
+  });
+
+  // INF-8330: Claude's "Credit balance is too low" read as "This sign-in is
+  // being refused." beside "Extra usage off", naming neither credits nor
+  // extra usage.
+  it("names a credits refusal as credits, not as a refused sign-in", () => {
+    const view = rowView(
+      { ...account, cutOff: { class: "refused", since: 1, credits: true } },
+      ok,
+      Date.now(),
+    );
+    expect(view.dotLabel).toBe("needs credits");
+    expect(view.stateText).toBe("This sign-in's credit balance is too low.");
+    expect(view.stateTone).toBe("danger");
     expect(view.signIn).toBe(false);
     expect(view.meters).toHaveLength(1);
   });

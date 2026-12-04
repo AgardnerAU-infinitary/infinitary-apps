@@ -1,7 +1,7 @@
 import { existsSync, renameSync, statSync } from "node:fs";
 import { speaksChangePresentations, speaksKnowledge, speaksSeed } from "@shared/contractFeatures";
 import { COMPUTER, HERE, PLACE_SAID } from "@shared/deviceNames";
-import { awayWord, type ComputerReach } from "@shared/devices";
+import { awayWord, type ComputerReach, ownPlaceWord } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/ipc";
@@ -10,21 +10,21 @@ import {
   type PlacedEventRecord,
   type PlacedRosterTask,
   type PlacedSpec,
-  type PlacedState,
   placedTaskFolders,
   type WorkingCopyBase,
   type WorkOrderChannel,
-  type WorkOrderRequest,
   type WorkOrderResponse,
   workOrders,
 } from "@shared/work";
-import type { CheckedOut } from "@shared/workCopies";
+import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
 import {
+  ComputerBehindError,
   type ContractChangeName,
   contractChange,
   listsChange,
 } from "../connection/contractChanges";
+import { frameRoom } from "../connection/orderFrame";
 import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
@@ -69,7 +69,6 @@ import {
   askReopen,
   confirmedSpec,
   type HeldSpec,
-  type OpenOutcome,
   openOutcome,
   type ReopenProgress,
   reopenedSpec,
@@ -134,6 +133,7 @@ const SECRET_BRINGS_ELSEWHERE = contractChange("secret-brings-elsewhere");
 
 /** Jobs the captain asked to keep running past a close (`kept-jobs.md`). */
 const KEPT_JOBS = contractChange("kept-jobs");
+const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 /** The idle form of the detach order (`idle-let-go.md`). */
 const IDLE_LET_GO = contractChange("idle-let-go");
 
@@ -163,9 +163,15 @@ export type PlacedSessionsOptions = {
   /** The home's record of kept jobs, at `<userData>/kept` when absent (docs/leftover-programs.md). */
   keptJobs?: KeptJobs;
   /** Each backend's control plane on this Mac, which it presents from there. */
-  profiles: { pi: ControlProfile; claude?: ControlProfile };
+  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
   /** A paired computer's name, as Devices lists it. */
   deviceName: (deviceId: string) => string | undefined;
+  /** A paired computer as the list shows it, for its own name and its user (`ownNameOf`, `ownWordOf`). */
+  deviceView?: (
+    deviceId: string,
+  ) =>
+    | { ownName?: string | undefined; user?: string | undefined; onThisMac?: boolean | undefined }
+    | undefined;
   /** The computers that run work on the list, by device id; absent, none. */
   computers?: () => readonly string[];
   /** How the home's words place a paired computer (`devicePlace`); absent, by its name alone. */
@@ -224,7 +230,7 @@ export type PlacedSessionsOptions = {
    * the switch is on (`PersonalSync`); absent, none is sent.
    */
   personal?: HomePersonal;
-} & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels">;
+} & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "projectSide">;
 
 const rosterSchema = workOrders["inf:session:roster"].response;
 
@@ -543,12 +549,27 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     name: string,
     file: string,
     into?: "handover",
+    sha256?: string,
   ): Promise<string> {
     if (statSync(file).size === 0 && !this.options.devices.takesCurrentWork(machine))
       throw new Error(
         "Update Infinitary on the work computer before it can receive an empty attached file.",
       );
-    return sendSourceFile(this.options.devices, machine, taskId, name, file, into);
+    return sendSourceFile(
+      this.options.devices,
+      machine,
+      taskId,
+      name,
+      file,
+      into,
+      undefined,
+      sha256,
+    );
+  }
+
+  frameRoom(machine: string, channel: string): number | undefined {
+    const framing = this.options.devices.framing(machine, channel);
+    return framing ? frameRoom(channel, framing) : undefined;
   }
 
   takesHandover(machine: string): boolean {
@@ -575,8 +596,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     taskId: string,
     headSha?: string,
     builtOn?: string,
+    batchBases?: readonly string[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
-    return this.copies.revision(machine, taskId, headSha, builtOn);
+    return this.copies.revision(machine, taskId, headSha, builtOn, batchBases);
   }
 
   install(machine: string, taskId: string): Promise<DependencyInstall> {
@@ -638,12 +660,16 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.copies.checkoutThere(taskId);
   }
 
+  unpushed(taskId: string, pushed: string): Promise<Unpushed | undefined | null> {
+    return this.copies.unpushedThere(taskId, pushed);
+  }
+
   signInsOf(machine: string): Promise<ComputerSignIns | null> {
     return this.accounts.signInsOf(machine);
   }
 
-  served(machine: string, fresh = false): Promise<ComputerPool> {
-    return this.accounts.served(machine, fresh);
+  served(machine: string, fresh = false, taskId?: string): Promise<ComputerPool> {
+    return this.accounts.served(machine, fresh, taskId);
   }
 
   refuseHeld(taskId: string, refused: boolean): void {
@@ -669,9 +695,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   accountOf(machine: string, taskId: string): string | undefined {
     const placed = this.placed.get(taskId);
+    const listed = this.devices.get(machine)?.roster?.tasks.get(taskId);
     const accountId =
       (placed && heldSession(placed)?.servingAccount()) ??
-      this.devices.get(machine)?.roster?.tasks.get(taskId)?.state?.accountId;
+      listed?.state?.accountId ??
+      listed?.accountId;
     return accountId ? accountKey(machine, accountId) : undefined;
   }
 
@@ -998,19 +1026,24 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
           const words = channel === "inf:session:prompt" || channel === "inf:session:steer";
           if (words && (await placed.reopening) === false) throw new NotOpenThere(task);
           if (channel === "inf:session:prompt") {
+            if (state.backend === "claude") {
+              if (!this.options.devices.version(deviceId)) throw new DeviceOutOfReachError();
+              if (!this.listsChange(deviceId, JOINED_CREW_PROMPT))
+                throw new ComputerBehindError(
+                  `${this.nameOf(deviceId)} must be updated before it can safely deliver a message to this Claude conversation.`,
+                  deviceId,
+                  JOINED_CREW_PROMPT,
+                );
+            }
             turnOrigin = await this.copies.followProject(deviceId, task, turnOrigin);
             // A reopen that began while the project was followed is waited for too.
             if ((await placed.reopening) === false) throw new NotOpenThere(task);
-            // The home's summary rule as it is now, so a changed Settings
-            // choice reaches the conversation at this message (`summary-point.md`).
-            const rule = compactionNow(spec.compaction);
-            if (rule) {
-              const [prompt] = args as WorkOrderRequest<"inf:session:prompt">;
-              args = [{ ...prompt, compaction: rule }];
-            }
           }
           return this.options.devices.ask(deviceId, channel, args) as Promise<WorkOrderResponse<C>>;
         },
+        // The home's summary rule as it is now, so a changed Settings
+        // choice reaches the conversation at its next message (`summary-point.md`).
+        compaction: () => compactionNow(spec.compaction),
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.listsChange(deviceId, IDLE_LET_GO),
         copy: () => placed.record.copy(),
@@ -1683,6 +1716,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   nameOf(deviceId: string): string {
     return this.options.deviceName(deviceId) ?? `The other ${COMPUTER.one}`;
+  }
+
+  ownNameOf(deviceId: string): string | undefined {
+    return this.options.deviceView?.(deviceId)?.ownName;
+  }
+
+  ownWordOf(deviceId: string): string | undefined {
+    return ownPlaceWord(this.options.deviceView?.(deviceId));
   }
 
   placeOf(deviceId: string): ReturnType<typeof signInPlace> {

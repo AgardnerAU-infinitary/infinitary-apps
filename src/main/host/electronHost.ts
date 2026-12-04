@@ -1,3 +1,4 @@
+import { packageLauncher } from "@core/helper/launcher";
 import type { HostCapabilities } from "@core/host";
 import type { SecretClipboard } from "@core/secrets/clipboard";
 import * as m from "@shared/i18n/messages.generated";
@@ -11,6 +12,7 @@ import { appWindows, frontWindows } from "../windows";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
+import { diskDiscovery } from "./diskDiscovery";
 import { createDesktopKeychain } from "./electronKeychain";
 import { createLinuxSecretClipboard } from "./linuxSecretClipboard";
 import { macUpdateStandIn } from "./macUpdateStandIn";
@@ -60,6 +62,7 @@ export type ElectronHostOptions = {
   keychainProcessPath?: string | undefined;
   /** The built `sqlProcess` entry: the query process behind the `sql` read. */
   sqlProcessPath?: string | undefined;
+  diskVolumeProcessPath?: string | undefined;
   recordProcessPath?: string | undefined;
   /** The built `axiProcess` entry: the process that runs one task command. */
   axiProcessPath?: string | undefined;
@@ -84,15 +87,24 @@ export type ElectronHostOptions = {
 
 /**
  * This app's autostart entry on a Linux desktop (./autostartEntry.ts): one
- * per data folder, named as that folder is, starting this AppImage, this
- * installed program, or in development Electron with this app.
+ * per data folder, named as that folder is, starting this AppImage, the
+ * Ubuntu, Fedora or Arch package's launcher (src/core/helper/launcher.ts),
+ * this installed program, or in development Electron with this app.
  */
 function autostartEntry(name: string): AutostartEntry {
   return {
     configDir: app.getPath("appData"),
     name,
     exec: app.isPackaged
-      ? [process.env.APPIMAGE || process.execPath]
+      ? [
+          process.env.APPIMAGE ||
+            packageLauncher({
+              resourcesDir: process.resourcesPath,
+              execPath: process.execPath,
+              env: process.env,
+            }) ||
+            process.execPath,
+        ]
       : [process.execPath, app.getAppPath()],
   };
 }
@@ -169,6 +181,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     isolatedUserDataDir,
     keychainProcessPath,
     sqlProcessPath,
+    diskVolumeProcessPath,
     recordProcessPath,
     axiProcessPath,
     programProcessPath,
@@ -308,6 +321,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       });
       return picked.canceled ? [] : picked.filePaths;
     }),
+    ...(diskVolumeProcessPath ? { diskDiscovery: diskDiscovery(diskVolumeProcessPath) } : {}),
     ...(recordProcessPath ? { recordProcess: createSqlProcessSpawner(recordProcessPath) } : {}),
     ...(sqlProcessPath ? { sqlProcess: createSqlProcessSpawner(sqlProcessPath) } : {}),
     ...(axiProcessPath ? { axiProcess: createAxiProcessSpawner(axiProcessPath) } : {}),

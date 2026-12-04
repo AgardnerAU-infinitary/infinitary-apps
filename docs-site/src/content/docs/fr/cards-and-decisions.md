@@ -1,5 +1,5 @@
 ---
-source: a80c41331de10143
+source: bfbb15fbf3e50758
 title: Cartes et décisions
 description: Comment votre second et votre équipage vous apportent réponses et décisions sous forme de cartes, et comment y répondre.
 ---
@@ -15,6 +15,10 @@ Une nouvelle carte arrive sans écarter celle que vous lisez.
 
 - **Afficher la carte suivante** : ⇧⌘] (Ctrl+Shift+] sous Linux et Windows).
 - **Afficher la carte précédente** : ⇧⌘[ (Ctrl+Shift+[ sous Linux et Windows).
+
+Pour trouver directement une carte, ouvrez la recherche de commandes avec ⌘K (Ctrl+K sous Linux et Windows) et saisissez une partie de son titre, de son projet ou de sa clé de tâche.
+Sélectionnez la carte sous **Cartes** et appuyez sur Entrée pour la ramener au premier plan, même si vous l’avez mise de côté ou si le projet sélectionné la masque.
+Choisissez **Aller à une carte** dans la recherche de commandes pour afficher toutes les cartes ouvertes sans saisir de filtre.
 
 Une tâche dont une carte vous attend est listée sous En attente de vous dans Tâches.
 Les touches de cette page sont les touches standard ; [Clavier](/fr/keyboard/) liste toutes les touches, pour chaque ensemble de touches que vous pouvez choisir.
@@ -76,6 +80,9 @@ Pour dire de quelle partie d’une carte parlent vos mots, désignez-la.
 3. Tapez un commentaire, ou laissez-le vide, et appuyez sur **Garder**.
 
 Vous pouvez aussi sélectionner des mots dans la carte et appuyer sur **Annoter**, juste en dessous.
+Juste à côté, **Copier** copie les mots sélectionnés en entier, comme ⌘C (Ctrl+C sous Linux et Windows).
+Un clic droit sur des mots sélectionnés dans la fenêtre principale d’Infinitary ouvre un menu avec **Copier** ; dans un champ de texte, il propose aussi **Couper**, **Coller** et **Tout sélectionner**.
+Une page web dans l’onglet Navigateur d’une tâche, une image ouverte et le graphe des connaissances gardent leur propre clic droit.
 
 Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et **Retirer**.
 **Désigner** se désactive après chaque note : appuyez de nouveau dessus pour la partie suivante.
@@ -93,7 +100,7 @@ Là, appuyez sur **Désigner** pour marquer un endroit sur l’image.
 
 Chaque repère reçoit un numéro, et sa note attend dans le fil avec une petite copie de l’image.
 Quand vous envoyez, l’auteur reçoit l’image avec chaque repère dessiné dessus.
-Une réponse porte jusqu’à quatre images.
+Une réponse porte des images jusqu’à 25 Mo au total.
 
 ## Mettre une carte de côté {#putting-a-card-aside}
 
@@ -160,12 +167,17 @@ Voir [Votre première tâche](/fr/your-first-task/) pour ce que fait chaque bout
 ## Ce que vous seul pouvez faire {#things-only-you-can-do}
 
 Parfois, un changement demande après sa fusion quelque chose que vous seul pouvez faire, comme mettre à jour une app sur un autre ordinateur.
-La carte de fusion le liste alors en haut, sous « Après la fusion, vous devez… », avec ce qui se passe si vous attendez.
+La carte de fusion le liste alors après la description du changement, sous « Après la fusion, vous devez… », avec ce qui se passe si vous attendez.
 Un plan peut aussi demander une telle étape, comme un achat ou une demande en votre nom.
-Sa carte la liste en haut, sous « Étapes que vous seul pouvez faire », et une fois le plan approuvé, les parties qui en ont besoin l’attendent.
-En dessous, un plan en plusieurs parties affiche « Quand chaque partie et chaque étape démarre » : quand chaque partie démarre, par exemple quand vous approuvez le plan ou quand une partie précédente est fusionnée, et quand la carte de chaque étape vous sollicite.
+Sa carte la liste sous « Étapes que vous seul pouvez faire », et une fois le plan approuvé, les parties qui en ont besoin l’attendent.
+Un plan en plusieurs parties affiche « Quand chaque partie et chaque étape démarre » sous forme de graphique après son propre texte et ses questions, avec ces étapes juste après ; tout autre plan liste ses étapes en haut.
+Dans le graphique, chaque partie et chaque étape est une barre placée là où elle démarre, par exemple quand vous approuvez le plan ou quand une partie précédente est fusionnée, avec une ligne pointillée depuis chaque chose qu’elle attend.
+Chaque barre a la même longueur : l’app connaît l’ordre de démarrage des parties, pas leur durée.
+Une légende sous le graphique nomme chaque marque qu’il dessine, et la case de revue minutieuse d'une partie se trouve sur sa ligne.
+Quand chaque partie et chaque étape démarre dès que vous approuvez le plan, la carte les liste sans le graphique, chacune avec son démarrage, sa condition et sa case de revue minutieuse.
 La carte d’une étape n’arrive qu’une fois que l’équipage a fini le travail dont elle a besoin.
 
+La carte qui annonce l’étape et la carte de l’étape elle-même expliquent pourquoi l’équipage ne peut pas la faire à votre place.
 Après la fusion du changement ou l’approbation du plan, chacune de ces actions revient sous forme de carte à part.
 Faites ce qu’elle dit, puis appuyez sur son bouton pour confirmer.
 Si cela n’a pas marché, collez ce que vous avez vu dans son champ et choisissez **Ça n’a pas marché**, et votre second organise une correction.

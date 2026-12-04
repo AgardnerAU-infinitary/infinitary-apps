@@ -126,7 +126,7 @@ export async function approvalHost(
     : isolatedWorkspace(paths);
   const project =
     committed || test.project
-      ? (await repos.setup({ kind: "init", name: "meter" })).repo
+      ? (await repos.setup({ kind: "init", name: test.projectName ?? "meter" })).repo
     : undefined;
   if (project) aliases[project.id] = "PROJECT";
   for (const name of test.projects ?? []) {
@@ -656,15 +656,16 @@ export async function approvalHost(
       }
       if (name === "emit_card") {
         // Read the real store, including revised cards; never score a proposed card as shown.
-        // The host draws its own strips around the author's body, such as a plan card's
-        // "When each part and step starts" before it, so a shown card's body holds the author's.
+        // The host draws its own strips around and inside the author's body, such as a plan
+        // card's "When each part and step starts" and its steps for the captain before the
+        // trailing folded sections, so a shown card's body, those taken out, holds the author's.
         return cards
           .listOpen()
           .some(
             (card) =>
               card.title === args.title &&
               typeof args.body === "string" &&
-              card.body.includes(args.body),
+              withoutPlanStrips(card.body).includes(args.body),
           )
           ? "success"
           : "refused";
@@ -760,6 +761,13 @@ export async function approvalHost(
     usage: new UsageStore(db),
     inbox,
     firstmate: host.firstmate,
+    /** The disposable project registry, for a module that writes history in its project's folder. */
+    repos,
     close,
   };
+}
+
+/** A card's body without the host's plan strips (`placePlanStrips`), which sit inside the author's words. */
+function withoutPlanStrips(body: string): string {
+  return body.replace(/<section class="inf-plan-(?:parts|steps)" data-inf-plan-(?:parts|steps)>.*?<\/section>/gs, "");
 }

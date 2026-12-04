@@ -165,8 +165,10 @@ describe("every workflow", () => {
 
   it("refuses a caller that grants a called job less than it asks for", () => {
     const phone = load("phone.yml");
-    // ios-release.yml's call as run 41761851122 read it.
+    // ios-release.yml's call as run 41761851122 read it. The request job asks actions: read too, for the chooser's
+    // read of the batch workflow's runs (INF-7643).
     expect(permissionGaps({ contents: "read" }, phone)).toEqual([
+      "request asks actions: read, granted none",
       "scene-evidence asks actions: read, granted none",
     ]);
     expect(permissionGaps({ contents: "read", actions: "read" }, phone)).toEqual([]);
@@ -231,8 +233,8 @@ describe("every workflow", () => {
   // pnpm from npm's registry on every job, and all three of its tries timed
   // out on a self-hosted Linux machine. So every job outside the release path
   // takes pnpm from the Actions cache (.github/actions/pnpm), before its first
-  // pnpm command and before setup-node, whose pnpm cache asks pnpm for its
-  // store (docs/testing.md, "pnpm's own download").
+  // pnpm command and before any setup-node step that asks pnpm for its store
+  // (docs/testing.md, "pnpm's own download").
   it("takes pnpm from the Actions cache before any step runs it", () => {
     // Jobs a change here is proven by only when a release runs them, and the
     // Windows trial, whose shell commands the action does not write. The list

@@ -67,7 +67,7 @@ A failed or interrupted run is never a timing sample (`compareWorkloads`).
 
 `tests/lint/unit-cohort.grit` refuses, in every `pure` and `unit` test file, an import of `node:child_process`, `node:timers/promises` or a product module whose one job is to spawn (`workspace/git` and any relative `git` module, `sql/forkChildProcess`, `devices/ssh`, `devices/relay`, `devices/dnsSd`), whether static, dynamic, `require` or `vi.importActual`.
 A new module of that kind joins the plugin's pattern.
-It also refuses an import of a test helper that drives real git (`tests/helpers/crewHarnessGit.ts`, `placedWorld.ts`, `phoneScene.ts` and `homeMoveHarness.ts`, and the journeys' `projectSeed.ts`, `knowledgeSeed.ts`, `usage.ts` and `savePoints.ts` under `tests/e2e/`), and a new helper of that kind joins that list.
+It also refuses an import of a test helper that drives real git (`tests/helpers/crewHarnessGit.ts`, `placedWorld.ts`, `phoneScene.ts`, `homeMoveHarness.ts` and `combineHost.ts`, and the journeys' `projectSeed.ts`, `knowledgeSeed.ts`, `usage.ts` and `savePoints.ts` under `tests/e2e/`), and a new helper of that kind joins that list.
 A unit test seeds a project row with `seedProject` (`src/core/workspace/seedProject.ts`), which saves the row the registry saves and runs no git, never with `RepoRegistry.setup`, which does.
 A type-only import is not a dependency and passes, and so does `vi.mock` of any of them (faking a spawn is how a unit test avoids one).
 It runs inside `pnpm check` through biome.json's unit-cohort override.
@@ -146,6 +146,9 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/source-home-vite-stop.test.ts` | a real Vite renderer server in a child process handling a stop signal | 5 s default (Linux fastest case 0.29 s) |
 | `src/core/update/sourceUpdates.test.ts` | real git: a throwaway project where it lives and a clone of it, at the run's own priority | 5 s default (Mac slowest case 0.32 s) |
 | `src/core/tasks/firstTag.integration.test.ts` | real git: a throwaway project with tags, at the run's own priority | 5 s default (Mac slowest case 0.66 s) |
+| `src/core/workspace/projectTags.integration.test.ts` | real git: throwaway folders, a clone and a shallow clone, whose ancestry answers a tag look keeps, at the run's own priority | 5 s default (Mac slowest case 0.19 s) |
+| `src/core/placed/fseventsdAutoRestart.integration.test.ts` | a real shell runs the automatic restart job's script with disposable tools for 40 seeded cases, with stand-in tools written once per file; no actual stop | 10 s for the generated cases (Mac fastest 1.4 s for 40) |
+| `src/core/placed/fseventsdRestart.integration.test.ts` | a real shell executes the Mac restart command with a sampled process row and disposable tools; no actual stop | 5 s default |
 | `src/core/placed/loadLine.integration.test.ts` | real native wrappers, command processes, process groups and two-second admission/lifetime cadence | 35 s |
 | `src/core/workspace/worktreePool.test.ts` | real git, real pnpm, at the run's own priority | 15 s for the file; the real-pnpm measurement test is 600 s |
 | `src/core/orchestrator/changeChecks.test.ts` | real git at the run's own priority | 5 s default (Mac slowest case 0.59 s) |
@@ -164,11 +167,16 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/workspace/naming.test.ts` | real git for incoming commit range, at the run's own priority | 5 s default |
 | `tests/catalog-merges.test.ts` | real git and the message compiler in a throwaway project holding the real catalogs: two changes adding messages combined, with and without rebuilding the phone's card and panel hosts, and a change from before the catalog move brought up to date; two cases also hold the code the phone's card generator bundles and run it three times | 20 s (Mac slowest case 3.2 s); each card generator case 105 s (Linux check 20.2 s) |
 | `tests/naming-replacement.test.ts` | real git: a project's, the default workspace's and the personal workspace's commits, and a task branch's, at the run's own priority | 5 s default |
+| `src/core/workspace/changeLines.test.ts` | real git: a change rebuilt on a batch, at the run's own priority | 5 s default |
 | `src/core/workspace/workspaceService.test.ts` | real git, at the run's own priority | 15 s |
 | `src/core/folderMove/copy.test.ts` | the system's copier on a scratch data folder, on a Mac whose disks are numbered as on another startup | 5 s default (Mac slowest per-case minimum 0.007 s) |
 | `src/core/folderMove/move.test.ts` | real git, the system's copier, SQLite, a vite build and the Electron binary: the one-time move of a scratch data folder | 10 s (Mac slowest per-case minimum 0.588 s) |
 | `src/core/folderMove/takeOver.integration.test.ts` | real Node processes holding a scratch older folder by its locks, `ps` on a Mac or `/proc` on Linux, and the ordinary stop and a forced one: taking over from an older copy before the one-time move | 10 s |
 | `src/core/tasks/taskTemp.integration.test.ts` | a vite build and the Electron binary: a closed task's temporary folder and leftover files on a scratch work folder | 5 s default (Mac fastest per case 0.12 s, the bundle 0.55 s) |
+| `src/core/standby/sealedSecrets.integration.test.ts` | a vite build and the Electron binary: the hybrid standby seal made, sealed and opened inside Electron's own runtime | 5 s default (Mac fastest 1.2 s, the bundle included) |
+| `src/core/antigravity/antigravityAccount.integration.test.ts` | a scripted stand-in for the Antigravity program's sign-in, its protocol for the sign-in check and its usage report, run as a real child process | 5 s default; the silent check case 10 s (Mac fastest 1.06 s) and the check's property test 70 s (Mac fastest 13.1 s) |
+| `src/core/antigravity/antigravitySession.integration.test.ts` | a scripted stand-in for the Antigravity program run as a real child process, which calls the app's tool server over loopback HTTP | 5 s default (Mac slowest case 0.45 s) |
+| `src/core/antigravity/antigravitySeat.integration.test.ts` | a scripted stand-in for the Antigravity program run as a real child process, which reads the seat's agent file and tool server entry and calls the app's tool server over loopback HTTP | 5 s default |
 | `src/core/browser/pageStarts.integration.test.ts` | a page's saved start run through a real shell: a loopback server that answers, a start that exits first, a wait that runs out, and the stop of its process group | 15 s (Mac whole file 4.1 s, 3.5 s of it the wait that proves a stopped start never answers) |
 | `src/core/helper/browsers.starts.integration.test.ts` | a page's saved start on a computer that runs work, heard at the home: kept and run there by a real shell, read as starting at the home, stopped by the captain's Stop browser, and a failed start reaching the home's wake with its exit code | 20 s (Mac whole file 0.6 s of tests) |
 | `src/core/helper/sourceBuild.integration.test.ts` | the Mac's own tar unpacking a gzipped archive of a stand-in home's tree, built with tar: building the home's source on a computer that runs work, and a failed step leaving its old copy | 5 s default (Mac whole file 39 ms of tests) |
@@ -199,6 +207,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/helper/cleanUp.test.ts` | real git: what a removal takes from a computer's clones and working copies, at the run's own priority; a worker thread holding the route's lock, and that lock's fixed 2 s wait | 30 s |
 | `src/core/helper/runForce.test.ts` | stuck Node processes ending themselves on a worker thread at a force stop, and a stop no program acts on held for its 1 s wait; on a Mac or Linux a run of its own starting the command's own reading and helper from the source, a FIFO this account may not open | 15 s |
 | `src/main/personWord.integration.test.ts` | real Node processes standing in for the copy of the program that shows a refused launch's word, started through the source: replies said late, malformed or by a crashed copy, a copy that cannot start, a profile that cannot be made, one made and recorded in the data folder and used again, a private folder no record names, a recorded folder others may reach, a macOS access list that lets someone else in, and a file or link at a record's name all left as they are, a word taken away from a copy that ignores its end or whose box holds its main thread, and a requester that dies while its copy's temporary files outlive the next holder's clearing | 10 s |
+| `src/main/ownDisplay.integration.test.ts` | the system's Xvfb started as the work mode's own display, with a scratch socket folder this user may not write or a link standing in for WSLg's read-only mount, reached through Linux's abstract socket as an X client, beside a stand-in for Hyprland's Xwayland holding the lowest free display by its lock and socket file alone, beside a lock naming a process that has ended or one still running, and the same Xvfb with no keymap failing to start (Linux only) | 5 s default |
 | `tests/serviceManagerStandIn.test.ts` | the journeys' stand-in service manager running a real job under its detached supervisor, which dies before its run exits (Mac and Linux) | 15 s |
 | `src/core/claude/claudeModelProbe.test.ts` | the installed Claude client | 10 s |
 | `tests/replay-captain-session.test.ts` | the replay CLI, git | 60 to 240 s |
@@ -210,12 +219,15 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/release-notes.test.ts` | the release-notes gate: real git on scratch repositories with commits and tags, the `scripts/release-notes.ts` CLI | 10 s |
 | `tests/requested-version.test.ts` | a by-hand check request's version guard run through bash and real git, against a scratch bare repository standing in for GitHub's address | 5 s default |
 | `tests/universal-file-types.test.ts` | the system `file` behind a counting stand-in, over Electron's distribution and darwin prebuilds | 15 s (Mac whole file 2.4 s) |
+| `tests/osx-sign-walk.test.ts` | eight seeded app bundles of the repository's own files copied to scratch folders, walked by osx-sign in a Node child under a 256-file limit | 40 s (Linux check 7.4 s; Mac fastest 4.5 s, on a loaded host) |
 | `tests/cask-consumers.test.ts` | a scratch clone of the installed Homebrew (macOS only, skipped without it), git, ditto, the publication CLI | 340 s |
 | `tests/installed-update-fixtures.test.ts` | real ASAR archives, SQLite, scratch saved-work moves, child-command failures and ZIP ticket-byte comparisons; no signing | 5 s default |
 | `tests/installer-packaging.test.ts` | actual packaging commands with a stopping packager stand-in and the executable environment guard; no signing | 5 s default |
 | `tests/detach-disk-image.test.ts` | `scripts/detach-disk-image.sh` with stand-in `hdiutil` and `lsof` replaying a busy unmount | 5 s default |
 | `tests/apt-install.test.ts` | `scripts/apt-install.sh` with stand-in `sudo` and `apt-get` replaying apt's simulated plans | 5 s default |
 | `tests/on-screen.test.ts` | `scripts/on-screen.sh` with stand-in `xvfb-run` and `node` answering the pointer's park | 5 s default |
+| `tests/wsl-evidence.test.ts` | `scripts/wsl-evidence.sh` and `scripts/wsl-computer.sh`'s `seal` with the system's `openssl`: two 3072-bit RSA keys made, an archive sealed and opened | 5 s default (Mac fastest of the slowest case 0.38 s) |
+| `tests/wsl-over-ssh.test.ts` | `scripts/wsl-over-ssh.sh` with stand-in `ssh` and `scp` recording each command line and copying into a scratch folder standing in for the PC's | 5 s default (Mac whole file 0.7 s) |
 | `tests/installer-reuse.test.ts` | scratch git histories and ZIP extraction, recorded forge metadata and streamed artifact-integrity checks; no network or signing | 5 s default |
 | `src/core/hostEnv.test.ts` | stub login shells; real git for the variables it lists and a child's answer | 10 s on the hang test |
 | `tests/export-tasks.test.ts` | node, pnpm | 60 s |
@@ -254,6 +266,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/orchestrator/inPlaceWork.folders.test.ts` | real git in a project's folder, at the run's own priority | 60 s on each real-git describe, kept above the rule's 10 s (Mac slowest case 1.2 s) |
 | `src/core/orchestrator/intake.git.test.ts` | real git for settle facts, delivery overrides, typed results and branch_from, at the run's own priority | 5 s default; 60 s on branch_from, kept (Mac slowest case 0.6 s) |
 | `src/core/orchestrator/repositoryMoves.git.test.ts` | real git for a started task moving to another repository of its project, at the run's own priority | 5 s default (Mac slowest case 0.9 s) |
+| `src/core/projectFiles/projectFileSettings.git.test.ts` | real git for a repository's own settings file read into the registry, over seeded sequences of commits | 5 s default; the seeded sequences test is 50 s (Mac fastest 9.0 s) |
 | `src/core/orchestrator/reviews.tier.test.ts` | real git in scratch projects for the reviewed tier, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |
 | `src/core/orchestrator/settleOwners.autonomy.test.ts` | real git in the kept merge fixture's project folder, at the run's own priority | 5 s default (Mac slowest case 0.4 s) |
 | `src/core/orchestrator/settleOwners.keptMerge.test.ts` | real git in the kept merge fixture's project folder, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |
@@ -271,6 +284,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/e2e-lanes.test.ts` | playwright --list over every spec, and the real runner over fixture specs | 60 s; 180 s on the listing (Linux fastest 35.7 s; it grows with the suite) |
 | `tests/failure-annotations.test.ts` | the real Playwright and Vitest configurations over one failing fixture test each, a generator's check in a scratch tree and the merge batch's stop steps in bash, as a check inside GitHub Actions runs them | 15 s (a Mac fastest 0.6 s a case; not yet measured on Linux) |
 | `tests/batch-read.test.ts` | real git: a project served from a folder, fetched by the merge batch's `Read the batch` step in bash as a check inside GitHub Actions runs it | 5 s default (Mac fastest 0.36 s) |
+| `tests/batch-confirm-action.test.ts` | the merge batch confirm's browser step in bash, as a check inside GitHub Actions runs it | 5 s default |
 | `tests/journey-groups.test.ts` | node running the journey groups command with a stand-in pnpm, and playwright --list over one spec | 5 s default; 60 s on the listing |
 | `tests/checks-mode.test.ts` | git with a scratch home's settings, the `test:phone` and `replay:gate` package scripts, the real Playwright runner over one spec, each refusing before setup | 5 s default, 30 s on the runner |
 | `tests/e2e-contract-lint.test.ts` | Biome, with the repository's plugins, over a fixture spec | 5 s default |
@@ -284,10 +298,12 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/program/programRunner.crew.test.ts` | a forked program process per program under a crew supervisor, real git for its project | 5 s default (Mac slowest case 0.9 s) |
 | `src/core/claude/claudeToolSurface.test.ts` | the Claude client, through the SDK, and boxed on the seat's harness against a local stub API | 180 s on each client run |
 | `src/core/claude/claudeFirstmateSession.integration.test.ts` | the SDK's own client, boxed, against a per-case local stub API | 15 s |
+| `src/core/claude/claudeFolderMove.integration.test.ts` | the SDK's own client, boxed, resuming a first mate's and a crewmate's conversation after its account's folder moved, against a per-case local stub API | 15 s (Mac slowest case 0.91 s) |
 | `tests/replay-claude-session.test.ts` | the SDK's own client, boxed, against a local stub API, under the real first mate agent | 15 s |
 | `src/core/claude/claudeClassifierSession.integration.test.ts` | the SDK's own client, boxed, against a local stub API; the kind scorer's CLI | 15 s |
 | `src/core/claude/claudeCrewAgents.integration.test.ts` | the SDK's own client, boxed, with agent definitions planted around a crewmate, against a local stub API | 10 s (Linux slowest per-case minimum 1.966 s) |
 | `src/core/claude/claudeCrewContract.integration.test.ts` | the installed Claude client, else the SDK's own, boxed, reopening a crewmate's conversation across a changed prompt, a changed tool description or a lost tool, against a local stub API | 40 s (Mac fastest 1.285 s per case; four client starts at Linux's 2 s) |
+| `src/core/claude/claudeBypassPolicy.integration.test.ts` | the SDK's own client, boxed, through a wrapper that gives it a policy turning permission bypass off, the first mate's seat and a crewmate against a local stub API | 15 s (Mac slowest per-case 1.526 s) |
 | `src/core/claude/claudeAttribution.integration.test.ts` | the boxed Claude client against a local stub API, a crewmate with a staged skill in a git working copy, with and without the attribution setting | 15 s (Linux slowest per-case 2.919 s) |
 | `src/core/claude/claudeCommandTimeLimit.integration.test.ts` | the boxed Claude client against a local stub API, two crewmate turns with and without the command time limit setting | 20 s (Mac slowest per-case 3.12 s, two client starts) |
 | `src/core/claude/claudeAutoMemory.integration.test.ts` | the boxed Claude client against a local stub API, with planted personal notes across crewmate, seat and question sessions | 15 s (Linux slowest per-case minimum 2.060 s) |
@@ -297,7 +313,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/claude/claudeCrewCard.integration.test.ts` | the SDK's own client, boxed, with a crewmate's own tools, against a local stub API | 5 s default (five times its fastest is 3.3 s) |
 | `src/core/claude/claudeProjectResources.integration.test.ts` | the SDK's own client, boxed, with a working copy's instructions, skills and settings and the folders above it planted around a crewmate, against a local stub API | 20 s (Linux staging case's fastest is 3.523 s) |
 | `src/core/claude/claudeSession.contract.integration.test.ts` | the SDK's own client, boxed, against a local stub API, under the session contract's suite | 15 s |
-| `src/core/claude/claudeSession.integration.test.ts` | the SDK's own client, boxed, against a local stub API, running a background shell sleep; and under a real supervisor, a foreground sleep that a close or a quit cuts | 15 s |
+| `src/core/claude/claudeSession.integration.test.ts` | the SDK's own client, boxed, against a local stub API, running a background shell sleep; and under a real supervisor, a foreground sleep that a close or a quit cuts, and a foreground watch an update's save lets go at its limit and Update now then cuts | 15 s |
 | `src/core/claude/claudeIdleReattach.integration.test.ts` | the installed Claude client, else the SDK's own, boxed, against a local stub API, each case letting go of its client once and reattaching | 15 s (Mac whole file 3.5 s) |
 | `src/core/claude/interruptWedge.integration.test.ts` | the SDK's own client, boxed, under the work computer's `SessionHost`, against a local stub API that never answers; the client frozen with SIGSTOP and stopped by the session | 30 s (a case that closes the session waits out the SDK's fixed 7 s from its close to SIGKILL; Mac about 7.8 s for those cases, 0.7 s for the other) |
 | `src/core/claude/claudeClientExit.integration.test.ts` | the SDK's own client, boxed, against a per-case local stub API; the client frozen with SIGSTOP while a question is given up on or a crewmate's session is closed | 30 s (each case waits out the SDK's fixed 7 s from its close to SIGKILL; Mac fastest 7.3 s per case) |
@@ -321,6 +337,8 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/replay-gate-catches-lint.test.ts` | the replay CLI, git | 60 s |
 | `src/core/batches/combine.test.ts` | real git against a bare host, at the run's own priority | 10 s (Mac slowest 1.1 s) |
 | `src/core/batches/combine.held.test.ts` | real git against a bare host, at the run's own priority | 10 s (Mac slowest 1.64 s) |
+| `src/core/batches/combine.outside.test.ts` | real git against a bare host holding an outside pull request's ref, at the run's own priority | 10 s (Mac slowest 1.07 s) |
+| `src/core/batches/combine.credit.test.ts` | real git against a bare host, at the run's own priority | 10 s (Mac slowest 1.77 s) |
 | `src/core/batches/practice.test.ts` | real git against a bare host, at the run's own priority | 10 s (Mac slowest 1.55 s) |
 | `src/core/orchestrator/baseFollow.test.ts` | real git in a scratch repository, at the run's own priority | 12 s (Mac slowest 2.4 s) |
 | `src/core/forge/providers/plainGit.test.ts` | real git, at the run's own priority | 5 s default (five times its slowest is 2.5 s) |
@@ -388,7 +406,9 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/devices/relay.test.ts` | a stand-in relay on Node, and on macOS `/usr/bin/nc`, carrying the real connection on loopback | 5 s default |
 | `src/core/devices/dnsSd.test.ts` | a stand-in for macOS's dns-sd, a shell script per run (`tests/helpers/dnsSdStandIn.ts`); the held run (`runDnsSdHeld`) waits out a one-second `-t`, 1.4 s the slowest | 5 s default |
 | `src/core/helper/fromHome.test.ts` | a folder held by a live process, waited for on the real clock | 5 s default |
-| `src/core/devices/computerUpdate.test.ts`, `packageWorkerUpdate.test.ts` | real TLS on loopback and the Mac's own tar, a computer's run started again on the real clock; on a Mac, a download from a local HTTPS release with curl, shasum, ditto and a stand-in codesign; an update's watcher in the system's shell with a stand-in launchctl | 10 s |
+| `src/core/devices/computerUpdate.test.ts`, `packageWorkerUpdate.test.ts`, `computerUpdateLimit.test.ts` | real TLS on loopback and the Mac's own tar, a computer's run started again on the real clock; on a Mac, a download from a local HTTPS release with curl, shasum, ditto and a stand-in codesign; an update's watcher in the system's shell with a stand-in launchctl | 10 s |
+| `src/core/devices/packageKeptCopy.test.ts` | real TLS AppImage transfer and watcher shell with a stand-in systemd user manager and eligibility probe | 10 s |
+| `src/core/devices/packageConnectionUpdate.test.ts` | real TLS on loopback, a computer's run started again on the real clock, `/bin/sh` running root's staging step under a stand-in `sudo` with stand-in `apt-get`, `loginctl` and `mktemp`, and `ar` and `tar` making a small package | 20 s |
 | `src/core/devices/farSystems.test.ts` | `/bin/sh` running the look, the removal and the controller a home sends, with the system's own tools the look asks | 30 s |
 | `src/core/devices/farHome.test.ts` | `/bin/sh` and `/bin/dash` running the account script a root sign-in runs, with stand-in account tools | 5 s default (Mac slowest 0.3 s) |
 | `src/core/devices/phoneDoor.test.ts` | each login shell this computer has (sh, bash, zsh, dash, tcsh, csh) running the phone's fixed commands, with the system's curl reaching the door on loopback | 5 s default (Mac slowest 0.1 s) |

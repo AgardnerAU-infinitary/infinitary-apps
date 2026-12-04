@@ -2,10 +2,11 @@ import { type IntegrationApprovalChoice, NOT_ALLOWED_WHY } from "@shared/integra
 import {
   allowanceCovers,
   type BuildRowAsk,
+  buildRowAlwaysOf,
   buildRowChoiceOf,
   type IntegrationAllowance,
 } from "@shared/writeAsk";
-import { type IntegrationAskTaken, NOT_NOW_WHY } from "../integrations";
+import { type IntegrationAskTaken, NOT_NOW_WHY, withRan } from "../integrations";
 import { TaskService } from "../tasks/taskService";
 import {
   addressesRowIssue,
@@ -31,9 +32,18 @@ import {
 export class CardWriteAsks {
   constructor(private readonly core: CrewCore) {}
 
-  /** The captain's click on a kept write where a project lives: sent once, its crewmate told once. */
-  answerWriteAsk(cardId: string, taskId: string, askId: string): void {
+  /**
+   * The captain's click on a kept write where a project lives: sent once, its
+   * crewmate told once; `settled` hears the send's outcome, whatever it was.
+   */
+  answerWriteAsk(
+    cardId: string,
+    taskId: string,
+    askId: string,
+    settled?: (sent: WriteAskSent) => void,
+  ): void {
     void this.core.options.sendWriteAsk?.(taskId, askId).then((sent) => {
+      settled?.(sent);
       const still = this.core.options.tasks.get(taskId);
       if (!still || TaskService.isClosed(still)) return;
       if (sent.ask)
@@ -91,9 +101,9 @@ export class CardWriteAsks {
           ? NOT_NOW_WHY
           : undefined;
       if (why && "ask" in took) {
-        const outcome = { kind: "refused" as const, why, declined: true as const };
-        delivery.recordWriteAskOutcome(taskId, id, outcome);
         const ask = took.ask;
+        const outcome = withRan(ask, { kind: "refused", why, declined: true });
+        delivery.recordWriteAskOutcome(taskId, id, outcome);
         outcomes.push({
           id,
           sent: { ok: false, ask, call: askCall(ask), place: ask.place, outcome },
@@ -176,18 +186,25 @@ export class CardWriteAsks {
         return;
       }
       const sending = build
-        ? this.core.buildRows.answer(taskId, build, as, buildRowChoiceOf(answers, id))
+        ? this.core.buildRows.answer(
+            taskId,
+            build,
+            as,
+            buildRowChoiceOf(answers, id),
+            buildRowAlwaysOf(answers, id),
+          )
         : send(taskId, took, as, id === askId ? pick : undefined);
       const sent: WriteAskSent = await sending.catch((caught: unknown) => {
         const why = caught instanceof Error ? caught.message : String(caught);
         const ask = "ask" in took ? took.ask : undefined;
-        if (ask) delivery.recordWriteAskOutcome(taskId, id, { kind: "unknown", why });
+        const unknown = ask ? withRan(ask, { kind: "unknown", why }) : undefined;
+        if (ask && unknown) delivery.recordWriteAskOutcome(taskId, id, unknown);
         return {
           ok: false,
           ...(ask ? { ask } : {}),
           call: ask ? askCall(ask) : "",
           place: ask?.place ?? "",
-          outcome: ask ? { kind: "unknown" as const, why } : { kind: "refused" as const, why },
+          outcome: unknown ?? { kind: "refused" as const, why },
         };
       });
       if (sent.allowance) allowances.push(sent.allowance);

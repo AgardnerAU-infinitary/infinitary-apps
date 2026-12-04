@@ -43,10 +43,7 @@ Nothing is sent.
 - **On chosen days** runs on the weekdays you pick, at a time of day.
 - **Add a time** gives **Every day** or **On chosen days** another time of day, at least 15 minutes from the others, so one automation and its notes cover several runs a day.
 - **Once** runs at one date and time.
-- **When something happens** runs each time something new happens, such as **A task closes**, **Work ships in a release**, or an event from something you connected in Settings.
-
-**Work ships in a release** happens when your crew first records a task's work in a release of your project, which it does when it publishes or checks one.
-A project that never records releases never has it.
+- **When something happens** runs each time something new happens, such as **A task closes**, **Work reaches a tag**, or an event from something you connected in Settings.
 
 **Work reaches a tag** happens once one of your project's tags holds all the merged work of the tasks you name, and it says which tag. You can give a tag name pattern, such as `^v[0-9]`, so only tags whose names match count. Infinitary looks every 5 minutes, and a tag made while the app was closed counts at its next look.
 
@@ -84,6 +81,19 @@ A repeating automation your first mate makes on its own waits as a draft until y
   You can also search for **Pause all automations** in the command search.
 - **Delete**, then **Delete for good**, removes it with its history.
   The tasks and cards it led to stay.
+
+## Automations from a project's files
+
+A project can keep automations beside its code, in a `.infinitary` folder at the top of its repository.
+Each automation is two files in `.infinitary/rules`: a `.json` file with its name and when it runs, and a `.md` file with its prompt.
+Infinitary reads them from the project's default branch and lists them in **Settings → Automation**, with the file and the version they came from.
+
+- A new automation from a project's files starts as a draft and runs only once you turn it on.
+- To change its name, times or prompt, change its files on the default branch.
+  **Setup** shows them but does not edit them.
+- A change you merged yourself takes effect at once.
+  Any other change waits: the automation shows **Before**, **After** and **Apply**, and keeps running what you approved until you choose **Apply**.
+- A file Infinitary cannot use is named on the project's page in **Settings → Projects**, and the automation it declares keeps its last applied version.
 
 ## When Infinitary is closed
 

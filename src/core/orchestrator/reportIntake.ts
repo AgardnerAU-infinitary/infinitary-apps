@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { cardWord } from "@shared/cards";
 import {
   type AskedResponsePolicy,
   type CrewResponse,
@@ -30,6 +31,7 @@ import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import type { FollowupInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
+import { DELIVERED_ASK_LIMIT, deliveredAsk, type WholeAsks } from "../tasks/reportEntry";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { resultRefusal } from "../tasks/taskResult";
 import { TaskService } from "../tasks/taskService";
@@ -476,7 +478,7 @@ export class ReportIntake {
       throw new Error(CREWMATE_ANSWER_ASK);
     }
     const heldSummary = summary?.replace(/\s+/g, " ").trim();
-    const { recordedReleases, linked, responseReceipts } = this.options.tasks.atomic(
+    const { linked, responseReceipts } = this.options.tasks.atomic(
       () => ({
         // Saved now, counted at the turn's end (INF-3165): a turn the
         // provider fails after this call keeps the words on the record, and
@@ -493,9 +495,6 @@ export class ReportIntake {
             responseText,
           ),
         ),
-        recordedReleases: declaration?.firstRelease
-          ? this.options.tasks.delivery.recordFirstRelease(task.id, declaration.firstRelease)
-          : undefined,
         linked: this.linkReportedWaits(task, declaration?.waitsOn),
       }),
       () => {},
@@ -506,16 +505,17 @@ export class ReportIntake {
     this.host.noteTaskActivity(task);
     if (responseReceipts.length) this.host.pokeInbox();
     const receipt = ["Reported."];
+    const cut = wholeAsksReceipt(
+      declaration?.whole,
+      this.options.tasks.get(task.id)?.key || task.id,
+    );
+    if (cut) receipt.push(cut);
     if (responseReceipts.length)
       receipt.push(
         ...responseReceipts.map(
           (response) =>
             `Saved response ${response.responseId}; first mate notification ${response.handledAt !== null ? "already handled (delivery handling, not correctness)" : response.deliveredAt !== null ? "delivered to its session; handling still pending" : "queued immediately (not yet confirmed delivered or handled)"}. Later reports do not replace it.`,
         ),
-      );
-    if (recordedReleases !== undefined)
-      receipt.push(
-        `Recorded ${recordedReleases} first-release attribution(s); existing attributions kept unless explicitly corrected.`,
       );
     if (declaration?.wait) {
       receipt.push(
@@ -555,7 +555,7 @@ export class ReportIntake {
       );
     } else if (declaration?.finished && this.host.cards.answerNoteForTask(task.id)) {
       receipt.push(
-        "Your saved answer still waits for the captain's Done on its note or record. This report does not close it or wake the first mate; putting it away is not an acknowledgement.",
+        "Your saved answer still waits for the captain's Done on its note or record. This report does not close it, and the first mate reads a finish once, not after every reply; putting it away is not an acknowledgement.",
       );
     } else if (
       declaration?.finished &&
@@ -566,11 +566,14 @@ export class ReportIntake {
       // INF-1879: an open card, including one put away, still owns its explicit ending.
       // Its reviewer's question card (INF-5004) keeps the task open, while
       // who reads the report is the review's to route, so it promises none.
-      const reviewers = this.host.cards
-        .openCardsFor(task.id)
-        .some((card) => Boolean(card.taskId) && card.taskId !== task.id);
+      const open = this.host.cards.openCardsFor(task.id);
+      const reviewers = open.some((card) => Boolean(card.taskId) && card.taskId !== task.id);
+      // An open decision keeps the report on the captain's turn with no
+      // wake (row 1), so only a note promises the first mate's one read.
+      const decision = open.some((card) => cardWord(card) === "decision");
+      // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
       receipt.push(
-        `${reviewers ? "A card about your task is still open, so finished does not close your task while it is up." : "A card of yours is still open, so finished does not wake the first mate while it is up."} ${ORDINARY_NOTE_READ_ACK} When the captain reads your note, the first mate is woken to close your task and no new turn starts for you. A decision waits for its choice; Done receipts a marked answer note or its record.`,
+        `${reviewers ? "A card about your task is still open, so finished does not close your task while it is up." : decision ? "A card of yours is still open, so finished does not close your task while it is up." : "A card of yours is still open, so finished does not close your task while it is up; the first mate reads a finish once, not after every reply."} ${ORDINARY_NOTE_READ_ACK} When the captain reads your note, the first mate is woken to close your task and no new turn starts for you. A decision waits for its choice; Done receipts a marked answer note or its record.`,
       );
     } else if (declaration?.finished) {
       receipt.push("The first mate hears it when this turn ends and closes your task.");
@@ -672,12 +675,17 @@ export class ReportIntake {
       );
     }
     const ask = declared?.needsFirstmate?.replace(/\s+/g, " ").trim();
+    const record = this.options.tasks.get(task.id);
+    const taskKey = record?.key || task.id;
+    const whole: WholeAsks = {};
     // A reader's ask and reason arrive cut and marked (`readerReport`): a
     // second cut would drop its words and their closing mark.
-    const kept = (words: string) =>
-      this.options.tasks.get(task.id)?.shape?.unsafe_data_reader === true
-        ? words
-        : cutText(words, 300);
+    const kept = (words: string, field: string, name: keyof WholeAsks) => {
+      if (record?.shape?.unsafe_data_reader === true) return words;
+      const cut = deliveredAsk(words, field, taskKey);
+      if (cut.whole) whole[name] = cut.whole;
+      return cut.delivered;
+    };
     if (declared?.needsFirstmate !== undefined && !ask) {
       throw new Error(
         "Report refused: needs_firstmate needs a reason - what the first mate must do.",
@@ -689,7 +697,10 @@ export class ReportIntake {
       ? declared.recoveryWays.map((way) => keptRecoveryWaySchema.parse(way))
       : undefined;
     const result = this.checkResult(task, declared);
-    const checkBack = checkBackOf(declared);
+    const checkBack = checkBackOf(declared, (words) =>
+      // i18n-exempt: a field name in the mark served to the first mate's model.
+      kept(words, "check_back waiting_for", "waitingFor"),
+    );
     const waitsOn = this.reportedWaits(task, declared);
     const responses = declared?.responses?.map((response) => crewResponseSchema.parse(response));
     for (const response of responses ?? []) {
@@ -702,14 +713,14 @@ export class ReportIntake {
       ...(waitsOn ? { waitsOn } : {}),
       ...(workWait ? { workWait } : {}),
       ...(recoveryWays ? { recoveryWays } : {}),
-      ...(ask ? { needsFirstmate: kept(ask) } : {}),
+      ...(ask ? { needsFirstmate: kept(ask, "needs_firstmate", "needsFirstmate") } : {}),
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),
-      ...(declared?.firstRelease ? { firstRelease: declared.firstRelease } : {}),
       ...(result ? { result } : {}),
       ...(checkBack ? { checkBack } : {}),
     };
-    if (declared?.finished) return { finished: true, ...needs };
-    if (!wait) return Object.keys(needs).length > 0 ? needs : undefined;
+    const withWhole = () => (Object.keys(whole).length ? { whole } : {});
+    if (declared?.finished) return { finished: true, ...needs, ...withWhole() };
+    if (!wait) return Object.keys(needs).length > 0 ? { ...needs, ...withWhole() } : undefined;
     const reason = wait.reason.replace(/\s+/g, " ").trim();
     if (!reason) {
       throw new Error(
@@ -718,7 +729,13 @@ export class ReportIntake {
     }
     const named = wait.cardId?.trim();
     const cardId = named ? this.ownOpenCard(task, named) : undefined;
-    return { wait: { reason: kept(reason), ...(cardId ? { cardId } : {}) }, ...needs };
+    // i18n-exempt: a field name in the mark served to the first mate's model.
+    const waitReason = kept(reason, "waiting_on_captain reason", "waitReason");
+    return {
+      wait: { reason: waitReason, ...(cardId ? { cardId } : {}) },
+      ...needs,
+      ...withWhole(),
+    };
   }
 
   /**
@@ -951,11 +968,29 @@ export class ReportIntake {
 }
 
 /**
+ * What the crewmate hears when a declared field was longer than the
+ * first mate and the task's wait receive: each field's counts, and the
+ * read that returns its whole words.
+ */
+function wholeAsksReceipt(whole: WholeAsks | undefined, taskKey: string): string | undefined {
+  // i18n-exempt: served to the crewmate's model, which reads English.
+  const fields = [
+    ["needs_firstmate", whole?.needsFirstmate],
+    ["waiting_on_captain reason", whole?.waitReason],
+    ["check_back waiting_for", whole?.waitingFor],
+  ].flatMap(([field, words]) => (words ? [`${field} (${words.length} characters)`] : []));
+  if (!fields.length) return undefined;
+  // i18n-exempt: served to the crewmate's model, which reads English.
+  return `Delivered cut to its first ${DELIVERED_ASK_LIMIT} characters, with a mark naming its counts: ${fields.join(", ")}. This report keeps the whole words; you and the first mate read them with tasks key ${taskKey} field reports.`;
+}
+
+/**
  * A report's check-back, normalized, or a refusal with the fix (INF-1244):
  * a positive number of minutes and what the crewmate waits for.
  */
 function checkBackOf(
   declared: ReportDeclaration | undefined,
+  kept: (words: string) => string,
 ): ReportDeclaration["checkBack"] | undefined {
   const back = declared?.checkBack;
   if (!back) return undefined;
@@ -968,7 +1003,7 @@ function checkBackOf(
   if (!waitingFor) {
     throw new Error("Report refused: check_back needs waiting_for - what you wait for.");
   }
-  return { minutes: back.minutes, waitingFor: cutText(waitingFor, 300) };
+  return { minutes: back.minutes, waitingFor: kept(waitingFor) };
 }
 
 /**

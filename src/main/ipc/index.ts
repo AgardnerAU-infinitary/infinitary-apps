@@ -33,11 +33,11 @@ import {
   shell as systemShell,
   type WebContents,
 } from "electron";
-import { showBrowserMenu } from "../browserMenu";
+import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import { copyInputOf, giveBackPauseWithPage, pauseCopyOnSelect } from "../copyOnSelect";
 import type { FrameMountRegistry } from "../frames/frameMounts";
-import { offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
+import { focusedFrameName, offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
@@ -205,8 +205,8 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:keyboard:keymap", rendererSource, () => shell.keymap.current());
   handleInvoke("inf:keyboard:save", rendererSource, (_event, keymap) => shell.keymap.save(keymap));
   handleInvoke("inf:keyboard:reminders", rendererSource, () => keyReminders.current());
-  handleInvoke("inf:keyboard:reminders:set", rendererSource, (_event, on) =>
-    keyReminders.setOn(on),
+  handleInvoke("inf:keyboard:reminders:set", rendererSource, (_event, next) =>
+    keyReminders.change(next),
   );
   handleInvoke("inf:overlay:settings", rendererSource, () => cardOverlay.controller.current());
   handleInvoke("inf:overlay:settings:set", rendererSource, (_event, next) => cardOverlay.set(next));
@@ -272,6 +272,10 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
   handleInvoke("inf:copy-on-select:input", rendererSource, () => copyInputOf());
+  handleInvoke("inf:keyboard:letter-ran", rendererSource, () => {
+    keyReminders.letterCommandRan();
+    return { ok: true as const };
+  });
   handleInvoke("inf:keyboard:record", rendererSource, (event, recording) => {
     recordWindowKeys(event.sender, recording);
     return { ok: true as const };
@@ -312,6 +316,16 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
+  handleInvoke("inf:app:open-kept-files", rendererSource, async () => {
+    // The Kept working files folder is on the first mate's computer, so only a window there opens it.
+    const services = shell.core()?.services;
+    if (shell.thisMac().role === "view" || !services)
+      throw new Error("Open this folder on the computer where your first mate lives.");
+    const error = await systemShell.openPath(services.keptFiles.folder());
+    if (error) throw new Error("The system could not open this folder. Try again.");
+    return { ok: true as const };
+  });
+
   // The notice over a window whose command stopped (docs/run.md, "When the command stops").
   handleInvoke("inf:app:start-here", rendererSource, () => shell.startHere());
   handleInvoke("inf:app:restart-command", rendererSource, () => shell.restartCommand());
@@ -340,6 +354,8 @@ export function registerIpc(options: IpcOptions): void {
   });
   // A right click a task's page left to the browser: the asking window's own menu.
   handleInvoke("inf:window:browser-menu", rendererSource, (event) => showBrowserMenu(event.sender));
+  // The card's Copy beside Annotate: the asking window's own copy command.
+  handleInvoke("inf:window:copy", rendererSource, (event) => copyInWindow(event.sender));
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };
@@ -519,6 +535,8 @@ export function registerIpc(options: IpcOptions): void {
   });
 
   handleInvoke("inf:frames:alive", rendererSource, () => ({ ok: true as const }));
+
+  handleInvoke("inf:frames:focused", rendererSource, (event) => focusedFrameName(event.sender));
 
   // Whether macOS lets this app use the microphone, for the line under the
   // input (docs/composer.md, "Voice"); reading it never asks. Voice stays

@@ -152,19 +152,22 @@ Authors set no reminder of their own for a put-off.
 
 On any card carrying a `settle` effect, and on the story note of a task that merges on its own (INF-1219, "Work that closed without the captain's click"), the host appends its own fact strip (`SettleFacts.strip`, captain ruling D4 of the v2.0 audit; the fact strip of v2.7, rebuilt as a status line by INF-3709's plan after the captain found its eleven equal cells too much, with no arrangement).
 The strip is at most two parts, each the card's full width: the status line, and under it what needs the captain.
-- The status line holds one state per fact the task has: its checks (`checks`), each requested run the app watches (`run`), the batch check (`batch`), a review (`review`) and the captain's override (`override`).
+- The status line holds one state per fact the task has: its checks (`checks`), each requested run the app watches (`run`), the batch check (`batch`), a review (`review`), the captain's override (`override`) and each section of the offered change's story whose runbook gives it a foot state, a runbook's section drawn from a host record included (`section`, `docs/forge.md`, "A section").
   Each state is a `StatusDot`-language mark and its words on one line.
   The line sorts them failing, warning, running or waiting, passed (`SETTLE_LEVELS`, `src/shared/cards.ts`, each state's `data-level`), and a failing or warning state reads in the primary text color.
   The Checks state says one word for the reading (`running`, `passed`, `failed`; `checkSnapshotState`), with how long running checks have run and how long ago finished ones finished (`running for 15m`, `passed · 5m ago`), or "not read yet" on a direct-pr task no check has read yet.
   Words that say the whole state stand without the Checks label, their first letter drawn as a capital: `No checks`, `Cannot read all checks`, a change merged elsewhere.
-  A state keeps its detail for rest: the checks' counts, how long they took, when they started and when they were last read (`3 skipped · 1 passed in 7m · started 9:01 PM · read 9:13 PM`, `docs/forge.md` "The checks cell's time"); a review's version, risk and risk note; a batch check's own words while nothing is wrong; the captain's words behind an override and how long they stand.
+  A state keeps its detail for rest: the checks' counts, how long they took, when they started and when they were last read (`3 skipped · 1 passed in 7m · started 9:01 PM · read 9:13 PM`, `docs/forge.md` "The checks cell's time"); a review's version, risk and risk note; a batch check's own words while nothing is wrong; the captain's words behind an override and how long they stand; the plain words a section's runbook draws for rest.
   Words on rest ride the state's `title` for the pointer.
   For the keyboard a state with such words is a Tab stop, by itself or through the link its words hold, and while it holds focus the same words show on a line under the states (`data-rest`), which never moves the reference.
   At the line's far end stands the reference, in quiet mono: the project (or "Default workspace"), the PR number as a link when one is recorded on the task, the lines the offered change adds and deletes (`+128 −42`, with `+128 added · −42 deleted` on rest, INF-820), and the task's effective care only when it is not Default (`Quick care`, `Careful care`, including a per-task ask).
   The reference wraps under the states as a whole when the card is narrow, and a state or a reference wider than the card is cut by an ellipsis, never widening the card.
   The strip names no model and no computer, because the card's top line shows both; the branch is deliberately not shown.
-  The host reads the lines from git at the offered version - the head the last check reading saw, else the task's branch - against the merge base with the default branch, with renames found and binary files adding no text lines (`WorkspaceService.changeLines`), and keeps it on the task's delivery facts with both versions.
-  For work on another computer, its host measures the same git diff and returns optional counts with its revision read; an older computer returns no counts.
+  The host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.
+  It counts from the recorded batch version the change builds on, the approved version a stacked part still builds on, or the merge base with the default branch (`WorkspaceService.changeLines`).
+  Git uses histogram alignment for repetitive text, detects renames, and counts no text lines for binary files.
+  The task keeps the count with both versions.
+  For work on another computer, the computer holding the Git history measures the count with its revision read; an older build may still use the old count.
   The lines show only while that reading is of the version on offer and are read again when that version or its base moves; an unread change shows nothing, never a zero.
   A reading that finishes after the offered version or placement changes is discarded.
   An Override state names the holds the captain's recorded words pass, and says the merge goes without live proof when they pass it (`docs/delivery-rigor.md`, "The holds").
@@ -302,7 +305,7 @@ The refusal names the fix, the figure that holds it.
 
 ## Proof logs
 
-A merge card's live validation table names each transcript a live validation run kept by one line: its words, a button, and its size beside it (`validationCard`, `src/core/forge/presentationValidation.ts`).
+A merge card's live validation table names each transcript a live validation run kept by one line: its words, a button, and its size beside it (the app's Live validation section, `resources/card-sections/live-validation/evidence.card.html`, drawn by `src/core/forge/recordSections.ts`).
 The button carries `data-inf-log`, the log's address, `app-frame://logs/` and its kept name (`cardLogUrl`, `src/shared/cardPictures.ts`), and `data-inf-log-bytes`, its size; the log's text never rides the card (INF-3887: a card that pasted 37 transcripts was 1,383,135 characters long and could not open).
 A press on the button, by pointer or key, asks the frame bridge to open the log (the `log` message, `src/shared/plugins/frameScript.ts`), and the window opens it only when the card's own body names that address (`logSources`).
 The log reader opens over the whole window, the way a picture opens in the picture viewer (`LogReader`, `src/renderer/src/design/cards/LogReader.tsx`; the design skill's `components/cards/PictureViewer.prompt.md`, "A proof log"): the line's words and the size in its header, the log's text below in the mono face, Esc or its close button to leave.
@@ -474,7 +477,8 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A click on a group's `+N` tile opens the set at the first picture the strip does not show.
   A diagram opens in the same viewer (INF-3107): a click, or `Enter` or `Space` after Tab reaches it, on the outermost inline drawing in a figure, or on one drawn the width of what holds it, posts the same message with one picture - the drawing as it stands, each element's look read off the card and written on it, with the card's faces for the families it uses, at its own size, as an SVG picture with no script or handler.
   The viewer fits it to the window, larger than its own size where there is room, and toggles its own size; a small mark beside words, a drawing in a control or a caption, and a playable preview's drawings open nothing from a press.
-  A click that ends a drag selecting words in a diagram opens nothing and keeps the selection; any other click, one after words selected earlier included, opens it at once (`frameScript.ts`, the document click listener).
+  A drag selecting words in a diagram keeps them selected and opens nothing, even when the mouse ends on the box past the last letter.
+  A deliberate click, including after words were selected earlier, opens the diagram at once (`frameScript.ts`).
   A body's own script may ask for one of its drawings with `inf.picture(svg)`, which posts the same message marked `asked`; a playable preview's drawing opens then, as the map part's Full screen does where the app opens no part full screen.
   A picture inside a link, a button, a `summary`, a `label` or a `data-inf-action` element is that control's, and a body script that handles the click first (`preventDefault`) keeps it.
   The host shows only its own `images` copies, `data:` raster pictures and the bridge's own diagrams (`isDrawingSource`); any other source opens nothing.
@@ -864,9 +868,12 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   The mark picks nothing, never joins the answer and leaves `changed` alone; the review findings wake asks for it on every finding's question, which always includes an option for what the code does now.
   A text field's proposal is still its own `value` (a hidden field's, its first value), and a preview's controls keep their current settings, which its footer choices submit.
   A card with no mark - one written before 4.56 - falls back on `defaultChecked` and the `selected` option.
-  One question is the exception: a plan card with more than one part lists every part each answer builds as an optional tick box for a careful review, and the parts its planner recommends arrive both `checked` and marked (the captain's written-in answer on the smoother-delivery plan: "when there are pieces that are recommended to do careful review, their checkbox should be checked by default").
-  The question is optional, so the lint passes it, and an untouched list reads `as proposed`; the first mate files each ticked part at Careful and each unticked one at the project's default (the handoff text in `src/core/prompts/cardContract.ts`).
-  A part only some answers build stays out of that list, so the captain is never asked to review a part their other answer leaves out: its own question offers building it with careful review as one more option, which its `when.careful` names (INF-7784, `docs/task-graph.md`, "An approved plan's chain").
+  One question is the exception: a plan card's careful review ticks, where the parts its planner recommends arrive both `checked` and marked (the captain's written-in answer on the smoother-delivery plan: "when there are pieces that are recommended to do careful review, their checkbox should be checked by default").
+  On a card that declares two or more parts the app draws them, one tick named `careful` on each part's row of "When each part and step starts", beside the answer that builds the part, and a part's `review` reason ticks and marks it (`planPartsStrip`).
+  Careful review is never an option of another question, so the captain can pick any approach and still have its part reviewed carefully (the captain's words on INF-7994: "careful review vs not is an orthogonal choice that should not affect the technical decisions"); a tick on a part their answer leaves out files nothing.
+  The `emit_card` tool refuses a part declaring `when.careful` and, on such a card, a part whose `when` names the ticks' answer or a careful question written in the body (`carefulAskRefusal`); a card saved with `when.careful` before the ticks was carried into them once (`docs/saved-data-compatibility.md`, "Plan chains saved before the careful review ticks").
+  A plan card naming several pieces without declaring parts still writes that list itself, as an optional checkbox question.
+  The ticks are optional, so an untouched list reads `as proposed`; the first mate files each ticked part at Careful and each unticked one at the project's default (the handoff text in `src/core/prompts/cardContract.ts`).
   Review carefully stays on merge cards.
 - **`required` marks a question the captain must answer.**
   An answer is there when the control is non-empty, or when the question is not `required`.
@@ -995,7 +1002,8 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
 - **Files, pictures and notes go with the press.**
   The captain asked that attachments and queued notes in a card's field go along with a button's click, not only as a reply (INF-5608).
   While a file, picture or queued note waits, every button stays lit and takes ⌘1 to ⌘4, and one line at the row's left names what goes with it ("1 picture and 2 notes go with your choice", `carriedWithChoiceWords`).
-  The press sends the choice, the words, the notes, the files and the pictures in one request: `inf:cards:act`'s chrome value, or `inf:cards:note-done`'s third argument, carries optional `notes`, `files` and `images` beside `answers` (`cardChromeValueSchema`, `src/shared/choiceCarried.ts`), each marked picture drawn at the press, at most four pictures in all and a reply's 4,000 characters of words.
+  The press sends the choice, the words, the notes, the files and the pictures in one request: `inf:cards:act`'s chrome value, or `inf:cards:note-done`'s third argument, carries optional `notes`, `files` and `images` beside `answers` (`cardChromeValueSchema`, `src/shared/choiceCarried.ts`), each marked picture drawn at the press, with a reply's 4,000 characters of words.
+  The pictures follow a message's own budget, 25 MB together and 5 MB each (`docs/composer.md`, "Paste and limits"), checked again once the marked pictures are drawn: a press past it is refused in the shared notice's words, and the field keeps everything; against a home that does not list `message-picture-sets`, four is the most.
   On acceptance the field, its chips and its notes empty; on a refusal they all come back as they were.
   The home keeps what went on the choice's `action` observation as `carried`: the notes, the files as an author reads them and its own copies of the pictures (`choiceCarriedRecordSchema`).
   A crewmate's choice message reads the files, each note with where it points, and the pictures by name after its answers, with the pictures in its turn; a first mate card's choice turn reads the same, its pictures loaded from the row.
@@ -1014,7 +1022,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
 - **Closing, revisions and past cards.**
   Putting a decision away retains its unsent field and picks without asking a question.
   A revision keeps the words, because they belong to the card's id; a restart keeps them where the first mate's computer keeps drafts ("Unsent picks follow you").
-  A past card shows what went with its choice under its dimmed buttons: the words as one quiet line ("Sent with your choice:", `PAST_CARD_WORDS_LEAD`), the notes as a sent reply draws them and the pictures by name (`PastCard.carried`, left out for a reader whose hello does not list `choice-attachments`), and nothing when none went.
+  A past card shows what went with its choice under its dimmed buttons: the words as one quiet line ("Sent with your choice:", `PAST_CARD_WORDS_LEAD`), the notes as a sent reply draws them, each picture as a thumbnail that opens in the picture viewer and each text file as a row with its name and size (`PastCard.carried`, left out for a reader whose hello does not list `choice-attachments`; `sent` and `files` need `sent-pictures` and `sent-files`, and a reader without them gets the pictures by name), and nothing when none went.
 
 ### Unsent picks follow you
 
@@ -1110,9 +1118,9 @@ A crewmate whose task merges on its own shows its merge card like any other task
 The captain's words on INF-1219: "it misses the radar chart, and also it's not clear that this was a change merged by itself."
 The host opens that note with the merge line, written after the card lint: "Merges on its own", what happens next, and who set it, in the app's words from the setting (`pendingMergeLine`, `src/core/orchestrator/settleWords.ts`).
 The captain's words on INF-2533: "we should probably not show the note card and wait for the final update with "merged on its own" already present".
-So the note stays off the stack, on the window and the iPhone, until its merge has a result: it stays in its close-out wait while its task is open, still merges on its own, and its change has not merged (`CardService.release` asks `CrewSupervisor.holdsUntilMerge`, which reads those typed facts and never the card's words), and a restart keeps it there.
+So the note stays off the stack, on the window and the iPhone, until its merge has a result: it stays in its close-out wait while its task is open, still merges on its own, and its change has not merged (`CardService.release` asks `StoryNoteReads.holdsUntilMerge`, `src/core/orchestrator/storyNoteReads.ts`, which reads those typed facts and never the card's words), and a restart keeps it there.
 The merge record alone owns that line and when the held note shows (INF-2678): the captain asked why the line was tied to how the task closed, and the plan they approved made the change's receipt its one owner.
-The card stack redraws it in the same pass that keeps the fact strip current (`CardService.refreshSettleFacts`, on every task change and at start): once the receipt says merged (`currentReceipt`, `src/core/storage/changeProjection.ts`), `CrewSupervisor.mergedLineOf` draws the merged line from it - when, on its own or by the captain (a captain's own click is named on its review's receipt), the pull request linked, that the task continued when the merge kept it open, and the first mate's closing sentence when the close that merged recorded one (`receiptMergedLine`, `src/core/orchestrator/settleWords.ts`).
+The card stack redraws it in the same pass that keeps the fact strip current (`CardService.refreshSettleFacts`, on every task change and at start): once the receipt says merged (`currentReceipt`, `src/core/storage/changeProjection.ts`), `StoryNoteReads.mergedLineOf` draws the merged line from it - when, on its own or by the captain (a captain's own click is named on its review's receipt), the pull request linked, that the task continued when the merge kept it open, and the first mate's closing sentence when the close that merged recorded one (`receiptMergedLine`, `src/core/orchestrator/settleWords.ts`).
 A later close that merged nothing leaves the line as the merge drew it.
 A merge that kept the task open tells only of the notes made before it, and a local merge only of the version it landed, which it records as `landedHead`: a story note made after it, or revised under the same id for a later version of the same change, waits for its own merge with its pending line, since a revision keeps the note's first time.
 A pull request merged past its story's version, such as outside the app after a later push, still tells its note, since a later story of a pull request needs a change of its own.
@@ -1263,7 +1271,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `src/core/pi/cardImages.test.ts` binds the copy and the rewrite, and `tests/browser/card-picture-fit.test.tsx` a picture shown whole in its card.
   Phase 3, the viewer: the bridge's `image` message (any `<img>` click, or a group's `+N` tile) carries the clicked index and every picture of the body, in reading order; `viewablePictures` admits only the host's minted copies, `data:` rasters and the bridge's own diagrams (INF-3107); `design/cards/PictureViewer.tsx` (design skill `PictureViewer.prompt.md`) is window-wide host chrome whose keys are a window capture listener, so they never reach the stack or the shell's Escape; `tests/e2e/card-pictures.spec.ts` is its binding test.
 
-When a crewmate must put its own change in before the rest can proceed, an intermediate card cannot do that: it lists the rest as after-merge steps on its change's story, and the merge card draws them under "After merging, the crew starts", at the top of its body ("After-merge steps", `docs/task-graph.md`).
+When a crewmate must put its own change in before the rest can proceed, an intermediate card cannot do that: it lists the rest as after-merge steps on its change's story, and the merge card draws them under "After merging, the crew starts", at the end of its body ("After-merge steps", `docs/task-graph.md`).
 The list is optional; a card with nothing to continue lists nothing.
 Only the ordinary merge card puts that change in, and its merge files each step as a task that starts on its own.
 If a later landing belongs to no task, the continuation may ask once for that outside change with an effect-free plain-reply button.
@@ -1390,6 +1398,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
   The host reads the captain's newest words there with when they were typed, through the reader an override citation uses (`CaptainOverrides.relayedCaptainWords`), keeps them on the report's event and in its wake's `captainWords`, and refuses a card on another task or one with none of the captain's words.
   Work filed from that report keeps those words and their time with its reporting task, and the line quotes them instead of reading on to the reporting task's own origin; a report that names none leads on to it as before.
   When one turn read several (a run, a notice about work that same run led to and a word-less report of such work count as one, the report kept as the origin with the run beside it), the first mate names the one it answers with `origin` on `spawn_crewmate` or `create_task`, and the host refuses a name the turn did not read; with several and none named it saves none, except that a filing answering no captain message after the turn read more than one automation run, a word-less report's run counted, is refused with each run named, so the work keeps its automation and its notes (INF-6250).
+  A filing that names an `origin` saves it even when a message of the captain's was read in the same turn, and one that names neither while the turn read a message and an automation's run is refused, so the line never names a message the work did not answer (INF-8162).
   A run is named by its automation's id, or by that id and its number (`r-intake#41`, `runSelector`), and a notice about work it led to also by that task's id or key; an automation's id two read runs share names neither, and the refusal names each by its number, or a run saved before runs had numbers, or a report's, by the key of the task its notice or report is about (`AskCapture.runNames`).
   The host never guesses an origin from timing, and tasks filed before the change are not filled in afterwards.
 - **A long message.**
@@ -1444,7 +1453,7 @@ This is generic card behavior, not a lesson type or a new action effect.
 ## Required actions after merging
 
 New merge cards declare `required_actions`, including an empty list when none exist (`docs/required-actions.md`).
-The host draws their action, target and consequence at the top of the card's body, where they scroll away with it, before the crew's after-merge steps.
+The host draws their action, target and consequence at the end of the card's body, where they scroll with it, before the crew's after-merge steps.
 A declaration grants no execution permission; a successful merge creates durable captain confirmation records, not crewmate continuations.
 
 ## Review finding attribution

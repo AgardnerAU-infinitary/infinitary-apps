@@ -199,7 +199,7 @@ export class TaskPlacement {
       publish?.(undefined);
       return undefined;
     }
-    const pool = machine ? await this.options.machines?.served(machine) : undefined;
+    const pool = machine ? await this.options.machines?.served(machine, false, taskId) : undefined;
     if (machine && !pool) {
       publish?.(undefined);
       return undefined;
@@ -247,9 +247,12 @@ export class TaskPlacement {
     provider: string | undefined,
     selectedAccount?: string,
     model?: { provider: string; id: string },
+    taskId?: string,
   ): Promise<SessionBinding> {
     if (!provider) return this.options.bind(undefined, undefined);
-    const pool = selectedAccount ? undefined : await this.options.machines?.served(machine);
+    const pool = selectedAccount
+      ? undefined
+      : await this.options.machines?.served(machine, false, taskId);
     const there =
       selectedAccount ??
       (model?.provider === provider ? pool?.modelAccounts?.get(offeringKey(model)) : undefined) ??
@@ -260,6 +263,10 @@ export class TaskPlacement {
       );
     if (backendForProvider(provider) === "claude")
       return { backend: "claude", accountId: there ?? "claude" };
+    // Antigravity runs only on the computer it is signed in on
+    // (docs/antigravity-client.md); a computer that runs work holds none.
+    if (backendForProvider(provider) === "antigravity")
+      throw new Error("This computer cannot run Antigravity conversations.");
     // Only the control-plane runtime is needed here. The provider's checked
     // connection belongs to that computer, and is resolved by bindHere there.
     const binding = await this.options.bind(undefined, undefined);
@@ -470,7 +477,10 @@ export class TaskPlacement {
     const machines = this.options.machines;
     return resolveWorkComputer(
       ask,
-      (machines?.computers() ?? []).map((id) => ({ id, name: machines?.nameOf(id) ?? id })),
+      (machines?.computers() ?? []).map((id) => {
+        const ownName = machines?.ownNameOf?.(id);
+        return { id, name: machines?.nameOf(id) ?? id, ...(ownName ? { ownName } : {}) };
+      }),
     );
   }
 
@@ -607,9 +617,11 @@ export class TaskPlacement {
     const workers = machines.computers().map((device) => {
       const place = machines.placeOf(device);
       const ssh = home && machines.reachedBySsh?.(device) === true ? { ssh: true as const } : {};
+      const ownName = machines.ownWordOf?.(device);
+      const own = ownName ? { ownName } : {};
       return place.where.startsWith("as ")
-        ? { name: place.who, sameComputer: true, ...ssh }
-        : { name: machines.nameOf(device), ...ssh };
+        ? { name: place.who, sameComputer: true, ...own, ...ssh }
+        : { name: machines.nameOf(device), ...own, ...ssh };
     });
     const here = home
       ? undefined

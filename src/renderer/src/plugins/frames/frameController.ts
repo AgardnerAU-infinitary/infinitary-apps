@@ -78,7 +78,7 @@ export type FrameMountSpec = {
   pluginId: string;
   onAnnotation?: (target: FrameAnnotationTarget, box: FrameBox, focusComment: boolean) => void;
   onPointExit?: () => void;
-  /** The selection an Annotate offer was shown for is gone. */
+  /** The selection a Copy and Annotate offer was shown for is gone. */
   onSelectionCleared?: () => void;
   /** The captain pressed inside the frame's annotated document. */
   onPointerDown?: () => void;
@@ -213,6 +213,8 @@ export type FrameMountSpec = {
   onExpand?: (index: number, state: string) => void;
   /** An unused key offered by the document; the mount checks focus before forwarding it. */
   onKey?: (press: import("@shared/keyboard").KeyPress) => void;
+  /** Display only; undefined forgets the document's last report. */
+  onTyping?: (typing: boolean | undefined) => void;
   /**
    * View state pushed down to the frame, re-pushed on every document birth
    * (`inf.state` / `inf.onState`). Host-owned and not app data: the now
@@ -427,6 +429,8 @@ export class FrameController {
    */
   private watched: { seq: number; judgedBy: number }[] = [];
   private answeredSeq = 0;
+  /** Presses the frame said began in its window (`pressed`), counted from its birth. */
+  private pressed = 0;
   /** Each `heard` waiting on the pong to its own ping, by that ping's number. */
   private readonly hearing = new Map<number, () => void>();
   private missed = 0;
@@ -783,12 +787,18 @@ export class FrameController {
         return;
       // The window's own focus guards read it (`guardFrameActivation`).
       case "focused":
+        if (!message.focused && message.document === this.documentId)
+          this.spec.onTyping?.(undefined);
         return;
-      // The window's own press count reads it (app/presses.ts).
+      // The window's own press count reads it too (app/presses.ts).
       case "pressed":
+        this.pressed += 1;
         return;
       case "key":
         if (message.document === this.documentId) this.spec.onKey?.(message.press);
+        return;
+      case "typing":
+        if (message.document === this.documentId) this.spec.onTyping?.(message.typing);
         return;
       case "expand":
         this.spec.onExpand?.(message.index, message.state);
@@ -1108,9 +1118,15 @@ export class FrameController {
     });
   }
 
+  /** How many presses the frame has said began in its window. */
+  pressesBegun(): number {
+    return this.pressed;
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    if (this.documentId !== undefined) this.spec.onTyping?.(undefined);
     this.revealing?.resolve(undefined);
     this.questioning?.resolve(undefined);
     for (const resolve of this.collecting.values()) resolve(undefined);
@@ -1157,6 +1173,7 @@ export class FrameController {
   private retireDocument(): void {
     this.revealing?.resolve(undefined);
     if (!this.documentId) return;
+    this.spec.onTyping?.(undefined);
     this.retiredDocuments.add(this.documentId);
     // A bounded birth history rejects queued notices without retaining an
     // unbounded amount of agent-authored message data.

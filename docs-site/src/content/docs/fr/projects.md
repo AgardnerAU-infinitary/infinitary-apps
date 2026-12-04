@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: 094c188eba624425
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---
@@ -164,6 +164,13 @@ Quand un changement est prêt, son équipier vous apporte une carte de fusion.
 Le bouton de la carte dit ce qu’il fait, comme **Fusionner la demande de tirage**, **Fusionner la branche** ou **Fusionner dans le prochain lot**.
 Si les vérifications sont encore en cours, le bouton indique **Fusionner une fois les vérifications réussies**, et Infinitary fusionne dès qu’elles réussissent.
 
+Sur un projet en demandes de tirage groupées, le panneau **Lots** vous laisse gérer ses lots à la main, et votre second fait de même quand vous le lui demandez.
+**Démarrer maintenant** lance le lot en attente avant la fin de l’attente entre les lots.
+**Mettre en pause** retient les nouveaux lots, même au-delà de cette attente et après un redémarrage, jusqu’à ce que vous appuyiez sur **Reprendre**.
+**Arrêter** ferme le lot en cours de vérification après vous l’avoir demandé : ses modifications reviennent en tête de file, gardent leur approbation et attendent en pause jusqu’à ce que vous les lanciez.
+Ses vérifications encore en cours là où se trouve le projet sont annulées, sauf sur Bitbucket Data Center, dont les vérifications sont lancées par un autre service.
+**Réessayer** relance les vérifications d’un lot retenu.
+
 **Demander avant de fusionner** décide qui fusionne.
 Il est activé pour un nouveau projet, si bien que le travail terminé attend votre feu vert.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
@@ -175,6 +182,28 @@ Sur GitHub, un changement **Minutieux** la termine par une fiche de revue seulem
 **Signaler l’aide de l’IA** est activé pour un projet dont les changements passent par des demandes de tirage.
 Quand un équipier relit la demande de tirage d’une autre personne, le commentaire qu’il publie commence par une ligne qui dit qu’un équipier d’Infinitary l’a écrit.
 Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteur pour ne pas l’ajouter.
+
+## Réglages depuis les fichiers d’un projet {#settings-from-a-projects-files}
+
+Un dépôt peut définir son propre **Périmètre**, son **Soin** et **Exiger les vérifications des demandes de tirage** dans `.infinitary/settings.json` sur sa branche par défaut.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` vaut `quick`, `standard` ou `reviewed`, pour **Rapide**, **Par défaut** ou **Minutieux**.
+
+- Un réglage que le fichier nomme apparaît sur la page du projet dans **Réglages → Projets** avec le fichier et la version dont il vient, et ne change que dans le fichier.
+- Un réglage que le fichier omet reste modifiable dans les Réglages, et retirer un réglage du fichier rend la valeur que les Réglages ont gardée.
+- Dans un projet de plusieurs dépôts, chaque fichier ne règle que son propre dépôt.
+- Une modification que tu as fusionnée toi-même s’applique tout de suite.
+  Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
+- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner** et la limite de coût restent dans les Réglages.
 
 ## Retirer un projet {#remove-a-project}
 

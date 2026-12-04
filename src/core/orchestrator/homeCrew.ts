@@ -2,6 +2,9 @@ import { join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
+import { claudeRunOutTargetThere } from "../accounts/claudeAccountCardsThere";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import type { DecisionModels } from "../decisions/decisionModel";
@@ -23,6 +26,7 @@ import type { cardNotifiers } from "../phonePush";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
+import { parseAccountKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { ProgramQuestions } from "../program/programQuestions";
 import type { HomeQuota } from "../quota/homeQuota";
@@ -31,6 +35,7 @@ import type { RecordReader } from "../recordReads/recordReader";
 import type { DecisionKindClassifier } from "../routing/decisionKindClassifier";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { ModelSlots } from "../routing/modelSlots";
+import { waitingApart } from "../routing/projectSide";
 import { quotaGateCleared, quotaGateRefValid } from "../routing/quotaGate";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretBrings } from "../secrets/bring";
@@ -57,6 +62,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
+import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { runBatchFacts } from "./ownBatches";
 import { ReaderWebService } from "./readerWeb";
@@ -151,7 +157,7 @@ export function startHomeCrew({
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
   reachOf: HomeDevices["reachOf"];
-  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf">;
+  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
   crewBinder: SessionBinder;
   vault: AccountVault;
   classifier: DecisionKindClassifier;
@@ -207,6 +213,7 @@ export function startHomeCrew({
     projectContributions: () => ProjectContributions;
     secrets: () => SecretsSettings;
     secretBrings: () => SecretBrings;
+    fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -219,8 +226,18 @@ export function startHomeCrew({
     network: webReadNetwork(host.app.packaged),
     now: ticker.now,
   });
+  // The one run-out rule the Claude moves read too, here and on each
+  // computer that runs work (claudeAccountCardsHost.ts, claudeAccountCardsThere.ts).
+  const servedModel = (taskId: string) => router.servedChoice(taskId)?.model;
+  const runOutTarget = claudeRunOutTarget({ vault, accounts, servedModel });
+  const runOutTargetThere = claudeRunOutTargetThere({
+    saidSignIns: (deviceId) => homeDevices.signIns.lastSaid(deviceId),
+    servedModel,
+    now: ticker.now,
+  });
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
+    fileRules: (repoId) => later.fileRules(repoId),
     commitName: resolveCommitName,
     readerCheck: cardReader(decisions),
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
@@ -273,6 +290,13 @@ export function startHomeCrew({
       accessOf: (accountId) => vault.accessSync(accountId),
       servingState: () => accounts.servingState(),
       serves: (accountId, model) => accounts.servesNow(accountId, model),
+      waitingApart: (from) =>
+        waitingApart(
+          tasks.listOpen(),
+          (taskId, account) => accounts.waitsApartOn(taskId, account),
+          from,
+        ).map((record) => record.id),
+      cross: (taskId, accountId) => accounts.cross(taskId, accountId),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
@@ -286,6 +310,11 @@ export function startHomeCrew({
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";
       },
+      // An account a computer that runs work holds is named by its key there.
+      movesByItself: (taskId, accountId) =>
+        (parseAccountKey(accountId)
+          ? runOutTargetThere(taskId, accountId)
+          : runOutTarget(taskId, accountId)) !== undefined,
     },
     costLimits: {
       store: costLimitStore,
@@ -303,7 +332,22 @@ export function startHomeCrew({
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
+    lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
+    moveChangedLine: (computerId) =>
+      computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
     oldestRunningJob: (taskId) => jobs.oldestRunningJob(taskId),
+    oldestLineJob: (taskId, now) => {
+      const computerId = tasks.get(taskId)?.deviceId ?? null;
+      return computerLoads.oldestLineJob(
+        taskId,
+        {
+          id: computerId,
+          // i18n-exempt: computer name in the instruction served to the first mate
+          label: computerId === null ? "this computer" : placed.nameOf(computerId),
+        },
+        now,
+      );
+    },
     // Every whose-turn sort is one `sort` row in the decision ledger, with
     // its rule and the wake's typed facts (S7c, R4.4; P6). The wake rides
     // the store's transaction, so a decision and its effect still commit

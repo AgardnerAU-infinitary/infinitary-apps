@@ -13,9 +13,11 @@ import { softHoldWords } from "@shared/holds";
 import type { PlacementRequirements, WorkSystem } from "@shared/placement";
 import type { LeftOut, LeftOutReason } from "../routing/placementEngine";
 import type { TaskRecord } from "../storage/taskRecords";
+import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { TaskGraph } from "../tasks/taskGraph";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
 import { type NamedModel, namedModelWords } from "./namedModel";
+import { rulePointerText, type WakeRule } from "./rulePointer";
 import type { KindWords, TypedWake, WakeFacts, WakeKeyedTask, WakeTask } from "./wakes";
 
 export type StartFacts =
@@ -106,6 +108,19 @@ export type StartFacts =
     }
   | {
       /**
+       * A task assigned to the first mate (`WorkShape.doer`) was handed to
+       * it by a start it did not make itself: the captain's Start, or the
+       * ready sweep once nothing it waits for through `blocks` is open. No
+       * crewmate starts on it; the first mate does it with its own tools
+       * and closes it.
+       */
+      kind: "firstmate-task-handed";
+      task: WakeKeyedTask;
+      goal: string;
+      by: "captain" | "host";
+    }
+  | {
+      /**
        * The captain's click filed an unsafe data reader's Build row
        * (docs/agents-reach.md, "A reader's Build rows"): the filed task and
        * reader by key, since the row's title is the reader's words, and the
@@ -116,8 +131,20 @@ export type StartFacts =
       reader: { id: string; key: string };
       issue: number;
       url: string;
+      /** The Automation rule whose run started the reader, while that rule is kept. */
+      rule?: WakeRule;
       /** The captain chose Start now; their Start reaches the first mate as its own wake. */
       start: boolean;
+      /**
+       * Filed on the reader's automation's standing answer, with no row
+       * (docs/automation.md, "Standing answers to offers to start work").
+       */
+      standing?: true;
+      /**
+       * The captain also ticked the row's From now on, and the app kept the
+       * pick as that automation's standing answer for the row's kind.
+       */
+      kept?: true;
     }
   | {
       /**
@@ -137,6 +164,7 @@ export type StartFacts =
       kind: "dead-gate";
       task: WakeKeyedTask;
       blocker: WakeKeyedTask;
+      edgeGeneration: string;
       /** How the blocker closed. */
       closed: string;
     }
@@ -381,9 +409,12 @@ export const START_WORDS: KindWords<StartFacts> = {
       : facts.move === "start"
         ? `[fm-op] the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}". It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction's id, then update_task start_now. Never decline their Start; if no direction applies, just start_now.`
         : `[fm-op] the captain queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}". Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction's id. Do not start it: the host starts it when its wait ends.`,
+  "firstmate-task-handed": (facts) =>
+    // i18n-exempt: a wake served to the first mate's model
+    `[fm-op] ${facts.by === "captain" ? `the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}", which is assigned to you` : `task ${facts.task.id} ${facts.task.key} "${facts.task.title}", assigned to you, is ready: nothing it waits for is still open`}. It is yours now and no crewmate starts on it. Its goal: ${facts.goal} ${FIRSTMATE_TASK_CLOSE_WORDS}`,
   "build-row-filed": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
-    `[fm-op] the captain filed a Build row from ${facts.reader.key}'s approval card as ${facts.task.key}, ${facts.start ? "and chose Start now" : "kept for later"}: work on issue #${facts.issue}, ${facts.url}, which the app read open where the project lives. That address is the app's own reading, never the reader's words; ${facts.task.key}'s brief does not carry it.`,
+    `[fm-op] ${facts.standing ? `the captain's standing answer for ${facts.reader.key}'s automation filed its Build row, with no card,` : `the captain filed a Build row from ${facts.reader.key}'s approval card`} as ${facts.task.key}, ${facts.start ? (facts.standing ? "to start now" : "and chose Start now") : "kept for later"}: work on issue #${facts.issue}, ${facts.url}, which the app read open where the project lives. That address is the app's own reading, never the reader's words; ${facts.task.key}'s brief does not carry it.${rulePointerText(facts.rule, facts.task.key)}${facts.kept ? " The captain also ticked From now on, so the app kept that pick as the automation's standing answer for this kind of step: later offers of this kind from its runs are filed with no card. To change or clear it, use app_change automation-edit standingStarts when the captain asks." : ""}`,
   "event-watch-gone": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] unstarted part ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits to start for ${facts.waitsFor}, but the Automation rule watching for ${watchedWords(facts.watched)} is gone, so nothing will start it. If it should still wait, update_task hold with on_event naming ${facts.watched ? "that event" : "the event"} watches for it again; if it should not, hold null lets it start once its other waits clear; if the captain removed the watch and their wish is unclear, ask them on a card.`,
@@ -392,7 +423,7 @@ export const START_WORDS: KindWords<StartFacts> = {
   "nothing-merged": (facts) => {
     const waits = facts.waits.map((wait) => `${wait.key} "${wait.title}" (${wait.closed})`);
     // i18n-exempt: a wake served to the first mate's model
-    return `[fm-op] queued side-effect task ${facts.task.id} ${facts.task.key} "${facts.task.title}" stays unstarted: every task it waits on closed with nothing merged (${waits.join(", ")}), so nothing has shipped for its outside action to tell.`;
+    return `[fm-op] queued side-effect task ${facts.task.id} ${facts.task.key} "${facts.task.title}" stays unstarted: every task it waits on closed with nothing merged (${waits.join(", ")}), so nothing has shipped for its outside action to tell. Read its goal before asking the captain: it may already record their word on what the outside item hears.`;
   },
   "plan-unfiled": (facts) => {
     const declared = [

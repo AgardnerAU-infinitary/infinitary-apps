@@ -8,7 +8,7 @@ import {
   WRITE_ASK_CAP,
   type WriteAsk,
 } from "@shared/writeAsk";
-import type { IntegrationAskTaken } from "../integrations";
+import { type IntegrationAskTaken, withRan } from "../integrations";
 import { TaskService } from "../tasks/taskService";
 import {
   addressesRowIssue,
@@ -33,6 +33,11 @@ export type IntegrationAsksHost = {
   notifyOp: FirstmateHooks["notifyOp"];
   /** Steer a task's crewmate with the host's own notice (`SUPERVISOR_STEER`). */
   steer: (taskId: string, wake: TypedWake) => Promise<unknown>;
+  /**
+   * The name of the turned-on rule whose run started a reader, whose Build
+   * rows then offer to keep their pick as that rule's standing answer.
+   */
+  standingRule?: (taskId: string) => string | undefined;
 };
 
 /**
@@ -214,12 +219,14 @@ export class IntegrationAsks {
           if (later > 0) holds.set(ask.id, later);
         }
       }
+    const rule = this.host.standingRule?.(taskId);
     const options = {
       id: cardId,
       ...(joined ? { joined } : {}),
       ...(more > 0 ? { more } : {}),
       ...(waits.size > 0 ? { waits } : {}),
       ...(holds.size > 0 ? { holds } : {}),
+      ...(rule !== undefined ? { rule } : {}),
     };
     // A reader's one card lists every kind of call it makes; any other
     // crewmate's card lists asks of one kind, each joining only its own.
@@ -533,14 +540,14 @@ export class IntegrationAsks {
       .then(tell, (caught: unknown) => {
         const why = caught instanceof Error ? caught.message : String(caught);
         const ask = "ask" in taken ? taken.ask : undefined;
-        if (ask)
-          this.options.tasks.delivery.recordWriteAskOutcome(rowId, askId, { kind: "unknown", why });
+        const unknown = ask ? withRan(ask, { kind: "unknown", why }) : undefined;
+        if (unknown) this.options.tasks.delivery.recordWriteAskOutcome(rowId, askId, unknown);
         tell({
           ok: false,
           ...(ask ? { ask } : {}),
           call: ask?.kind === "integration" ? ask.action : "",
           place: ask?.place ?? "",
-          outcome: ask ? { kind: "unknown", why } : { kind: "refused", why },
+          outcome: unknown ?? { kind: "refused", why },
         });
       })
       .catch((caught: unknown) => {

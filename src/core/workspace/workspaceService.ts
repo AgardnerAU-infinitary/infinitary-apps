@@ -9,10 +9,12 @@ import { HERE } from "@shared/deviceNames";
 import type { FolderRefreshCause, FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import { forgeOf } from "@shared/forge";
+import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
 import type { NamingRule } from "../../shared/runbooks";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
+import { projectFolderChanges } from "../projectFiles/readFolder";
 import { atUtilityQos } from "../utilityQos";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
@@ -23,6 +25,7 @@ import {
   gitFailure,
   inheritWorktreeRemotes,
   isGitRepo,
+  nearestAncestor,
   REMOTE_TIMEOUT_MS,
   readFilesTree,
   releaseTaskRemote,
@@ -67,8 +70,16 @@ export type TaskWorkspace = {
  * this machine last saw. A repository without `origin` starts from its own
  * checked-out commit, as before.
  */
-/** What a change adds and deletes in text lines, against the merge base it was read from. */
-export type ChangeLineCount = { base: string; added: number; deleted: number };
+/** What a change adds and deletes in text lines, against the commit it was read from. */
+export type ChangeLineCount = {
+  base: string;
+  added: number;
+  deleted: number;
+  /** What the change does under `.infinitary/`, for the merge card's line (docs/project-files.md). */
+  projectFiles?: ProjectFileChange[];
+  /** What it does to each setting `settings.json` sets, when it changes that file. */
+  projectSettings?: ProjectSettingChange[];
+};
 
 export type DispatchBase = {
   sha: string;
@@ -437,12 +448,9 @@ export class WorkspaceService {
   }
 
   /**
-   * The lines the whole offered change adds and deletes (INF-820): every
-   * commit from where the commit leaves the default branch to the commit,
-   * as `reviewChangedFiles` compares them, with renames found so a moved
-   * file counts only its edited lines. A binary file adds no text lines.
-   * `base` is the merge base the counts were read against. Null when the
-   * commit or its base cannot be read here, never a zero.
+   * The offered change's net text edits. A batch it was rebuilt on is not
+   * part of the change, so prefer that verified ancestor to the fork point.
+   * Histogram keeps repetitive regenerated text aligned.
    */
   async changeLines(
     repoDir: string,
@@ -451,18 +459,24 @@ export class WorkspaceService {
     builtOn?: string,
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
+    batchBases: readonly string[] = [],
   ): Promise<ChangeLineCount | null> {
     if (!(await resolveCommit(repoDir, headSha))) return null;
     try {
-      const base = await git(repoDir, [
+      const fork = await git(repoDir, [
         "merge-base",
-        (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch)) ??
-          (await reviewDiffBase(repoDir, defaultBranch)),
+        await reviewDiffBase(repoDir, defaultBranch),
         headSha,
       ]);
+      const startingPoint =
+        (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch)) ?? fork;
+      const batch = await nearestAncestor(repoDir, headSha, batchBases);
+      const base =
+        batch && !(await isAncestor(repoDir, batch, startingPoint)) ? batch : startingPoint;
       const out = await git(repoDir, [
         "diff",
         "--numstat",
+        "--diff-algorithm=histogram",
         "-M",
         "--ignore-submodules=none",
         "--no-ext-diff",
@@ -478,7 +492,7 @@ export class WorkspaceService {
         if (plus && /^\d+$/.test(plus)) added += Number(plus);
         if (minus && /^\d+$/.test(minus)) deleted += Number(minus);
       }
-      return { base, added, deleted };
+      return { base, added, deleted, ...(await projectFolderChanges(repoDir, base, headSha)) };
     } catch {
       return null;
     }
@@ -747,7 +761,11 @@ export class WorkspaceService {
    * started from (`landTaskWork`); the checked-out commit only when no
    * default branch exists.
    */
-  async dispatchBase(repo: string, remoteName = "origin"): Promise<DispatchBase> {
+  async dispatchBase(
+    repo: string,
+    remoteName = "origin",
+    { fetch: fetchFirst = true }: { fetch?: boolean } = {},
+  ): Promise<DispatchBase> {
     const remotes = await git(repo, ["remote"]).catch(() => "");
     if (!remotes.split("\n").some((remote) => remote.trim() === remoteName)) {
       const name = await defaultBranchName(repo);
@@ -761,10 +779,10 @@ export class WorkspaceService {
     }
     const origin = await git(repo, ["remote", "get-url", remoteName]).catch(() => "");
     const name = await defaultBranchName(repo);
-    let fetch: DispatchBase["fetch"] = "fetched";
+    let fetch: DispatchBase["fetch"] = fetchFirst ? "fetched" : "none";
     let fetchError: string | undefined;
     try {
-      await this.fetchDefaultBranch(repo, name, remoteName);
+      if (fetchFirst) await this.fetchDefaultBranch(repo, name, remoteName);
     } catch (caught) {
       const authRequired = forgeAuthRequired(origin, caught, this.options.knownHosts?.() ?? []);
       if (authRequired) throw authRequired;
@@ -952,25 +970,6 @@ export class WorkspaceService {
     return git(repoDir, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"])
       .then((head) => (head.startsWith("origin/") ? head.slice("origin/".length) : ""))
       .catch(() => "");
-  }
-
-  /**
-   * A digest of the tags `origin` holds now, each name with its commit, read
-   * where the project lives without changing the folder (docs/task-record.md,
-   * "A release check"). The folder's own fetches skip tags (`--no-tags`), so
-   * its local tags say nothing of a new one. Throws when origin cannot be read.
-   */
-  async originTags(repoDir: string): Promise<string> {
-    const listed = await git(repoDir, ["ls-remote", "--tags", "--refs", "--", "origin"], {
-      timeoutMs: this.options.fetchTimeoutMs ?? REMOTE_TIMEOUT_MS,
-      env: { GIT_TERMINAL_PROMPT: "0" },
-    });
-    const lines = listed
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .sort();
-    return createHash("sha256").update(lines.join("\n")).digest("hex");
   }
 
   /**

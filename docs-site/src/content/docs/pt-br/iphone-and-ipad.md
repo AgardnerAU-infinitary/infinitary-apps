@@ -1,7 +1,7 @@
 ---
-source: 4912d179a1caf0db
+source: 30c80dd96979cd70
 title: iPhone e iPad
-description: Peça um convite privado do TestFlight para o Infinitary no iPhone e no iPad e depois conecte-se ao seu computador para ler cartões e enviar mensagens.
+description: Baixe o Infinitary para iPhone e iPad na App Store e depois conecte-se ao seu computador para ler cartões e enviar mensagens.
 ---
 
 O Infinitary no iPhone e no iPad mostra o imediato que está no seu computador.
@@ -12,19 +12,20 @@ Ele precisa do iOS 18 ou posterior.
 
 ## Como obter {#getting-it}
 
-O Infinitary para iPhone e iPad está no TestFlight privado.
-[Envie um e-mail para help@getinfinitary.com para pedir um convite](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Baixe o Infinitary para iPhone e iPad na [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+Para experimentar as versões novas antes, [envie um e-mail para help@getinfinitary.com para entrar no TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Conectar-se ao seu computador {#join-your-computer}
 
 1. No seu computador, abra Ajustes → **Dispositivos** e aperte **+ Um celular**.
-   Aparece um código para ler, com o link dele ao lado.
+   Se nenhum celular se conectou ainda, primeiro aparece um código que abre a App Store: leia-o com a câmera do celular para baixar o Infinitary.
+   Depois aperte **Já tenho o app**, e aparece um código para ler, com o link dele ao lado.
 2. Abra o Infinitary no seu celular.
    Ele dá as boas-vindas com três formas de entrar: **Ler o código**, **Colar o link** e **Conectar pelo endereço**.
 3. Escolha **Ler o código** e aponte a câmera para o código no seu computador.
 4. Confira o nome do computador e depois aperte **Conectar a** seguido desse nome.
 
-<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Uma demonstração: o computador mostra um código em Ajustes, Dispositivos; o celular cola o link e se conecta; um cartão respondido no celular depois sai também do computador."></video>
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Uma demonstração: em Ajustes, Dispositivos, o computador mostra primeiro o código da App Store e depois o código para conectar. O celular cola o link para conectar e responde a um cartão, que desaparece também do computador."></video>
 
 A demonstração mostra um celular se conectando com **Colar o link** e depois respondendo a um cartão do computador.
 
@@ -101,6 +102,8 @@ Ela também volta quando a janela fica larga o suficiente.
 
 A caixa de mensagem fica no pé de **Início**.
 Digite, ou use o ditado do próprio teclado, e anexe fotos da sua biblioteca.
+Uma mensagem leva fotos de até 25 MB no total; de um computador com uma versão mais antiga do Infinitary, leva quatro.
+No registro de uma tarefa, a caixa no pé da aba **Tripulante** também leva fotos e as envia mesmo sem nada digitado.
 Suas últimas mensagens e as respostas do seu imediato aparecem acima da caixa.
 
 ## Infinitary na sua tela de início {#infinitary-on-your-home-screen}

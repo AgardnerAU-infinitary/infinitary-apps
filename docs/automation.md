@@ -13,12 +13,15 @@ The `inf:automation:*` channels (`src/shared/channels/activity.ts`, reach `views
 The first mate reads a rule's runs, the jobs kept running and a schedule's next dates through `app_state`'s named reads (`src/core/pi/appReads.ts`).
 `automation.list` answers `ready` with every rule, or `unavailable` with the app's words when the rules cannot be read, never an empty list in its place.
 The window reads it every 30 seconds while it is connected, since the Automation panel's gate follows it, so one read reads what is connected at most once for all its event rules (`automationRulesOf`, `SchedulerEvents.snapshot`), never once per rule.
+For each rule, the list seeks the most recently recorded run's `fired_at` from an index, without loading the run history.
 Each tick, and each round of looks an arrival starts at once (`Scheduler.lookNow`), reads what is connected once for all the event rules it walks, both to find each rule's event and for each rule's look (`IntegrationsService.reading`).
 
 Settings and the first mate change a rule through one path: each change channel is a line of the app action catalog (`src/shared/actions.ts`, `docs/orchestrator-contract.md` "App action catalog"), run by the dispatcher.
+The one other path is a ticked From now on on a reader's Build row, which sets only the rule's standing answer for that row's kind (`RuleNotes.keepStandingStart`, "Standing answers to offers to start work" below).
 `automation-edit` is Save in Setup and its Turn on, `automation-state` is Pause and Resume, `automation-pause-all` is Pause all and `automation-delete` is Delete.
 The first mate runs them with `app_change`, and its `cancel_schedule` is `automation-delete`.
 What it reads of each rule in `app_state` is `automation.list`'s record, as Settings shows it: its last run (`lastFired`) and an event rule's failing mark (`failing`) among the rest, and `automation-edit`'s line names the `automation.history` read for a rule's runs.
+Its context cuts each rule's prompt to 80 characters; the read `automation.rule` answers one rule whole by its id, its full prompt included ("A rule's pointer on a wake").
 Pausing, resuming, pausing all and deleting are its own judgment at any turn, as making a schedule is (captain decision Q4); it edits a rule, or turns one on, when the captain asks.
 
 ## Who changed it
@@ -26,6 +29,7 @@ Pausing, resuming, pausing all and deleting are its own judgment at any turn, as
 A change the dispatcher runs, the captain's in Settings or the first mate's, leaves the catalog's trail: an operation on the task record and one Activity line that names who made it, such as "Captain · Automation paused - Weekly dependency audit".
 Its words are the Scheduler's (`automationWords`), handed to the dispatcher in place of a line of the Scheduler's own (`SaysChange`).
 A change that changes nothing leaves no line.
+The captain's ticked From now on leaves the same trail from the card, naming the captain and the answer kept, such as "Captain · Automation now files every idea's plan step for later, with no card - Outside intake" (`RuleNotes.keepStandingStart`); a tick that keeps the answer the rule already has leaves none.
 A rule `schedule_prompt` makes, and a one-time rule leaving once it ran, say their own line with no name before it (`firstmate_note`).
 `automation.list` and `automation.history` read again on either line.
 
@@ -103,6 +107,15 @@ INF-6664 piece 2: while a runbook that is on names the `heartbeat` wake (the bui
 - What the first mate does with a beat is in the runbook's guide: act on a row whose next move is already its own, a held or linked row whose end has happened included, ask the captain once on one card when only they can move it and something changed since they decided, such as a wait only they can end, or leave it; a beat gives no new permission.
   A part the app already asked about on its own card, such as the last-part card (`card-last-part-<task>`, `docs/report-sort.md`, "The last part the captain stopped"), counts as asked, so a beat never asks about it again.
 
+## A rule from the project file
+
+A repository may declare rules in its own `.infinitary` folder, read from its default branch (`docs/project-files.md`).
+Each is a rule of the project the repository is in, with `source` naming its repository, files and commit.
+It arrives as a draft with no captain behind it and runs only text the captain approved: through a merge they clicked, or Apply on a change that waits.
+Its name, schedule, prompt and project change only in its files: `automation-edit` refuses a change to them, naming the files, and `automation-delete` and `cancel_schedule` refuse to delete it.
+Turning it on, pausing and resuming work as for any rule; `automation-apply` takes a waiting change, and is the captain's alone.
+Its runs keep the commit they took their text from, and the first mate's prompt for a run names the repository, the file and that commit.
+
 ## A task closes
 
 The app's own tasks tell one event an event rule can listen for beside the integrations' (`taskEvents` in `src/core/orchestrator/taskEvents.ts`): `tasks/task_closed`, "A task closes", with a required `task` filter naming the task by key or id.
@@ -113,24 +126,16 @@ It fires once the named task is closed, whatever closed it, and a task the recor
 Its cursor only marks that the rule looked, so a task that closed before the rule's first look still fires it on the next one.
 It declares `atOnce`, and every close looks at once at the rules listening to it (`lookOnClose`), so nothing waits for the next minute.
 
-## Work ships in a release
-
-The app's own tasks tell a second event beside "A task closes": `tasks/task_released`, "Work ships in a release", with the same required `task` filter (`TASK_RELEASED_EVENT` in `src/core/integrations/appEvents.ts`, looked at by `taskEvents`).
-It fires once the record holds the named task's first release (`delivery.firstRelease`), which a crewmate records after verifying a published release (`docs/task-record.md`, `report.first_release`), never from merge time; while a release-moment task waits on that work, the host's release check is the crewmate that looks (`docs/task-record.md`, "A release check").
-A task closed without a release, and a task the record no longer holds, never fires it.
-Its item names the task, the release's version and its page, carried once, so it never fires twice.
-Its look runs every minute, so it fires within about a minute of the release being recorded.
-A release-moment side-effect task needs no hold, since the host keeps it unstarted until its merged waits, and a finished wait's merged parts, have a first release; the first mate holds on it a started merge-moment side-effect task whose words still name a release (`docs/task-graph.md`, "A side-effect task"; "A rule that ends a hold" above).
-
 ## Work reaches a tag
 
-The app's own tasks tell a third event: `tasks/task_tagged`, "Work reaches a tag" (`TASK_TAGGED_EVENT` in `src/core/integrations/appEvents.ts`, looked at by `taskEvents` with the host's `TagWaits`).
+The app's own tasks tell a second event beside "A task closes": `tasks/task_tagged`, "Work reaches a tag" (`TASK_TAGGED_EVENT` in `src/core/integrations/appEvents.ts`, looked at by `taskEvents` with the host's `TagWaits`).
 Its required `tasks` filter names one or more tasks by key, separated by commas, a parent standing for its merged parts; its optional `tag` filter is a regular expression the tag's name must match.
 A key that names no task and an expression that does not compile are refused when the rule is saved.
 It fires once one tag holds every merged part of the named tasks, read with git in the project's folder (`docs/task-record.md`, "A tag wait"); its item names that tag and its project, and once it has run the rule completes and looks no more, so it never fires twice, even when another tag is later found first.
 It never fires while a named task is open, and never for work that closed with nothing merged.
 Its look runs every five minutes and reads origin's tags each time, so it fires within about five minutes of the tag and keeps nothing across a restart.
-A tag-moment side-effect task needs no hold: the host keeps it unstarted until a matching tag holds its merged waits (`docs/task-graph.md`, "A side-effect task").
+A tag-moment side-effect task needs no hold: the host keeps it unstarted until a matching tag holds its merged waits (`docs/task-graph.md`, "A side-effect task"); the first mate holds on it a started merge-moment side-effect task whose words name a release or a tag, with the expression for the product the work ships in ("A rule that ends a hold" above).
+A rule or hold an earlier build saved on "Work ships in a release" (`tasks/task_released`) waits on this event instead, naming the same task with no expression (`docs/saved-data-compatibility.md`, "Release waits moved to tags").
 
 ## The automation's page
 
@@ -186,6 +191,7 @@ History keeps the prompt as it was sent.
 - Pause all pauses enabled rules only.
 - Setup's When caption and Preview list the next three dates.
   They send nothing and change no due time.
+  A running or paused interval rule whose interval is left as it is lists them from its own next run, the one Save keeps and Resume finds, so they match the header's Next run; a draft, a new rule and an edited interval count from now, as their save does (`inf:automation:preview` with `{ rule }`, `Scheduler.preview`).
 - Delivery stays at least once through the inbox ("Deliveries").
 
 ## Deliveries
@@ -327,6 +333,7 @@ Deleting a rule deletes its notes with it.
 Only a crewmate whose task serves the rule writes them, by editing a file (`RuleNotes`, `src/core/orchestrator/ruleNotes.ts`).
 The rule a task serves is the automation run its work came from (`TaskCapture.automationRun`): the run's id and number, saved with the task's origin when the first mate's turn that handled the run starts or adopts it, or when a turn serving a notice about a task the run led to files it; kept beside a report origin for work filed from such a task's report; saved as the origin of a follow-up a crewmate of such a task files; and kept on the note that files a Build row the captain chose from such a task or a program its crewmate starts (`RUN_NOTE_KEY`), whose parts read their program's, for the notes and the run's history alike, which marks nothing about who the answer is for (`docs/task-graph.md`, internal steps).
 `spawn_crewmate`'s `origin` names which run when several are read, and a run and a notice about work that same run led to count as one: with more than one run read, a start or filing that names none and answers no captain message is refused (`AskCapture.severalRuns`).
+A run read in the same turn as a message of the captain's, such as words parked while the first mate was busy, is refused the same way when the filing names neither, and a filing that names the run keeps it whatever message is open (`withAskAttribution`).
 A run read beside another source no one origin answers, such as a second word-less report of that run or an unrelated report or card choice, is refused the same way, naming each source, so the work keeps the source it answers and its run (`AskCapture.unnamedRunSources`).
 A rule that never runs again, a one-time rule or a put-off card's, which is deleted once its run settles, puts no notes section in the brief.
 A run whose crewmate is an unsafe data reader, such as an outside intake round, can neither read the hand-over folder nor write a file (`docs/agents-reach.md`, "An unsafe data reader"): its brief holds the notes themselves, between `automation-notes` fence marks with a random value, as data to weigh as advice, and says it writes none, so it is handed no file and asked to put what a later run should know in its report; a rule with no notes yet gives it no section.
@@ -342,6 +349,28 @@ Settings → Automation shows a saved rule's notes in its Notes tab, where the c
 The tab reads only the newest version, and Earlier versions reads every version only while it is open, since versions are never pruned.
 A captain's save leaves an operation and an Activity line, as every catalog change does; a rule itself carries no notes, so a view on an older build reads rules unchanged.
 The notes are the rule's own page, not knowledge: they reach only the rule's own crewmates, never the knowledge graph, the first mate or standing directions.
+
+## A rule's pointer on a wake
+
+The first mate reads a rule's whole prompt on that rule's own wake, and a compaction of its session may drop it before the work the run led to comes back.
+A wake about such a task names the rule by its name and id, says to follow the rule's prompt for the task, and says to read the prompt first with `app_state`'s read `automation.rule` when it is not in context whole (`rulePointerText`, `src/core/orchestrator/rulePointer.ts`).
+The pointer never carries the prompt itself, so the context holds at most one copy, read only when it is missing.
+Two wakes carry it: a crewmate's report on a task the run led to (`ReportSorting.reportWake`), and the filing of a Build row from a reader the run started (`build-row-filed`, `BuildRows.file`).
+The rule is the one a task serves, as its notes are read ("A rule's notes"; `RuleNotes.pointer`), so work filed from such a task points to the same rule, and a task whose rule was deleted since points to none.
+
+## Standing answers to offers to start work
+
+A rule keeps the captain's standing answer to offers to start work that readers of its runs propose, one per kind: reproducing a bug (`reproduce`) and planning an idea (`plan`), each `start` (file and start it) or `later` (file it to wait on request), or absent, which asks on the reader's card as before (`AutomationStandingStarts`, `src/shared/automation.ts`).
+They are the rule's one typed setting beside its schedule, kept in the `standing_starts` column of its row; a save without them keeps them, `{}` clears them, and changing them makes no new revision and changes nothing about when it runs (`Scheduler.update`).
+The captain sets one where the offer is: a Build row of a reader a turned-on rule's run started carries an unticked From now on, and ticked beside Start now or Keep for later, once the row is filed its pick becomes the rule's answer for the row's kind, the rule's others kept (`BuildRows.answer`, `RuleNotes.keepStandingStart`); the first mate hears it on that row's `build-row-filed`, and Activity names the captain ("Who changed it").
+A card holding only Build rows names its yes File as picked, never Only this time, so the click that keeps a lasting answer does not read as a one-time yes; a card that also holds a write keeps Only this time (`readerApprovalCard`).
+A reader no turned-on rule started shows no tick, and Don't file or Not now keeps nothing.
+The Setup shows no answers and a save there keeps them; the first mate changes or clears them on the captain's word through `automation-edit`'s `standingStarts`.
+While the rule is turned on, a Build row a reader its run started proposes is filed on its kind's answer with no row on the card, through the same filing a click makes (`RuleNotes.standingStart`, `BuildRows.keep`; `docs/agents-reach.md`, "A reader's Build rows").
+Only the rule's state gates them: a paused, completed or draft rule's answers wait, and its runs' offers ask again, while a turned-on rule whose runs fail keeps them.
+A round files at most 8 rows this way (`WRITE_ASK_CAP`), a full card's worth, counted across the readers of the run that started them, never the rows the captain's clicks filed, by the filed task's typed mark (`BUILD_ROW_SOURCE.standing`; `RuleNotes.roundOf`, `BuildRows.standingFiled`); later ones ask on the card.
+A run's readers are the tasks the turn answering its wake filed or started, by the run their saved origin names (`SavedOrigin.run`), so a delivery handled after a newer run still counts as its own round, and trimming the rule's history never starts a new one.
+Only offers to start work have standing answers: the reader's writes and integration calls still wait for the captain's tick on its card.
 
 ## History and retention
 

@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: 094c188eba624425
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -164,6 +164,13 @@ Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusam
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.
 Laufen die Überprüfungen noch, steht auf der Schaltfläche **Zusammenführen, sobald die Überprüfungen erfolgreich sind**, und Infinitary führt zusammen, sobald sie erfolgreich waren.
 
+Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel** seine Bündel von Hand steuern, und dein erster Offizier tut dasselbe, wenn du ihn darum bittest.
+**Jetzt starten** startet das wartende Bündel, bevor die Wartezeit zwischen Bündeln endet.
+**Pausieren** hält neue Bündel zurück, auch über diese Wartezeit hinaus und nach einem Neustart, bis du **Fortsetzen** drückst.
+**Stoppen** schließt nach einer Rückfrage das Bündel, das gerade überprüft wird: Seine Änderungen kommen zurück an den Anfang der Reihe, behalten ihre Genehmigung und warten pausiert, bis du sie startest.
+Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebrochen, außer bei Bitbucket Data Center, dessen Überprüfungen ein anderer Dienst ausführt.
+**Erneut versuchen** lässt die Überprüfungen eines angehaltenen Bündels noch einmal laufen.
+
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.
 Bei einem neuen Projekt ist es an, damit fertige Arbeit auf dein Wort wartet.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
@@ -175,6 +182,28 @@ Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit
 **KI-Unterstützung offenlegen** ist bei einem Projekt an, dessen Änderungen über Pull Requests laufen.
 Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein Kommentar mit einer Zeile, die sagt, dass ein Infinitary-Crewmitglied ihn geschrieben hat.
 Ändere die Zeile und drücke **Speichern**, oder schalte den Schalter aus, um sie wegzulassen.
+
+## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
+
+Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt** und **Überprüfungen für Pull Requests verlangen** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` ist `quick`, `standard` oder `reviewed`, für **Schnell**, **Standard** oder **Sorgfältig**.
+
+- Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts unter **Einstellungen → Projekte** mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
+- Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.
+- In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
+- Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
+  Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
+- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen** und das Kostenlimit bleiben in den Einstellungen.
 
 ## Ein Projekt entfernen {#remove-a-project}
 

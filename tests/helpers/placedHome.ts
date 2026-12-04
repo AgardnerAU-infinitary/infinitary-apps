@@ -178,8 +178,10 @@ export function startPlacedHome(options: {
   scheduleRequestLimit?: (ms: number, run: () => void) => () => void;
   /** What every task's account binds to here; the computer binds its own. */
   binding: SessionBinding;
+  /** The package this Mac's connection sends a computer for its system (`startConnection`'s `build`). */
+  build?: Parameters<typeof startConnection>[0]["build"];
   /** The backends' control planes, as this Mac's factories declare them. */
-  profiles: { pi: ControlProfile; claude?: ControlProfile };
+  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
   /** Where each project lives, for the crew's change and artifact tools. */
   forgeFor?: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   /**
@@ -514,7 +516,7 @@ export function startPlacedHome(options: {
     ? startHomeFiles({
         paths,
         home: options.files.home,
-        homeName: options.files.name,
+        homeName: () => options.files?.name,
         machines: placed,
         onThisMac: (deviceId) => options.pairing().onThisMac(deviceId),
         work: devices,
@@ -530,8 +532,9 @@ export function startPlacedHome(options: {
       ? { personalVersion: async () => (await homePersonalSet.current()).version }
       : {}),
     sessions: {
-      pi: options.here ?? { ...nothingHere, backend: "pi" },
-      claude: { ...nothingHere, backend: "claude" },
+      pi: options.here?.backend === "pi" ? options.here : { ...nothingHere, backend: "pi" },
+      claude:
+        options.here?.backend === "claude" ? options.here : { ...nothingHere, backend: "claude" },
     },
     machines: placed,
     recallUpdateCard: (deviceId) => updateCards.push(deviceId),
@@ -605,7 +608,7 @@ export function startPlacedHome(options: {
           tasks: () => tasks.list(),
           kept: () => composed.kept(),
           legacy: () => composed.legacyCalls(),
-          claudeConfigDir: () => join(options.userData, "claude"),
+          claudeConfigDirs: () => [join(options.userData, "claude")],
           firstmateClaudeSessions: () => [],
           conversations: {
             busy: (reader) =>
@@ -696,6 +699,7 @@ export function startPlacedHome(options: {
       devices: options.pairing(),
       port: options.port,
       name: () => "MacBook Pro",
+      ...(options.build ? { build: options.build } : {}),
     });
     devices.attach(connection);
     await connection.settled();

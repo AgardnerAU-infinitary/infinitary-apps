@@ -1,5 +1,5 @@
 ---
-source: 58914135720b7fbc
+source: 5fd224ac58250390
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -37,7 +37,8 @@ Ein ausgeschalteter Leitfaden leitet niemanden an, bleibt aber in der Liste, dam
 ## Die mitgelieferten Leitfäden {#the-built-in-runbooks}
 
 Die meisten mitgelieferten Leitfäden sind anfangs eingeschaltet.
-Fünf sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Erweiterte Architektur** und **Formale Verifikation**.
+Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, **Pull-Request-Kommentare**, **Herzschlag**, **Computer aufräumen**, **Erweiterte Architektur** und **Formale Verifikation**.
+**Computer aufräumen** ist nur bei einer neuen Installation anfangs aus: Wenn du Infinitary schon vorher benutzt hast, bleibt es so eingestellt, wie du es hattest.
 
 - **Gängige Abläufe**: wie dein erster Offizier an Planung, Bau, Fehlerbehebung und Recherche herangeht.
 - **Lieferurteil**: wie Crewmitglieder Überprüfungen und Reparaturen beurteilen und wann eine Änderung bereit zum Zusammenführen ist, bei Arbeit, die über einen Pull Request läuft.
@@ -53,6 +54,7 @@ Fünf sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Gebündelte Pull Requests**: fasst deine genehmigten Änderungen in einem gebündelten Pull Request zusammen und führt sie gemeinsam zusammen, damit ihre Überprüfungen nur einmal laufen.
   Schalte ihn ein, um in Einstellungen → **Projekte** gebündelte Pull Requests für ein Projekt zu wählen.
+  Sein Panel **Bündel** kann die Bündel eines Projekts starten, pausieren, fortsetzen und stoppen.
   Siehe [Projekte](/de/projects/#how-changes-reach-your-project).
 - **Pull-Request-Kommentare**: Ein Crewmitglied beantwortet Kommentare zu seinem Pull Request, bis er zusammengeführt ist.
   Eindeutige Korrekturen macht es selbst, unklare bringt es dir als Entscheidung.
@@ -63,6 +65,8 @@ Fünf sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Er bringt eine Automatisierung mit, die du in Einstellungen → **Automatisierung** pausieren kannst; schaltest du den Leitfaden aus, verschwindet sie.
 - **Computer aufräumen**: ein Blick, der nur liest, nachdem du zugestimmt hast, und eine Karte, auf der du wählst, welche Überbleibsel gestoppt werden.
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
+  Solange es an ist, beobachtet Infinitary auch den macOS-Dateiänderungsdienst auf jedem Mac und zeigt eine Karte, wenn er zu viel Speicher belegt, die **Neu starten und im Blick behalten** anbietet; solange es aus ist, prüft Infinitary diesen Dienst gar nicht.
+  Beim Ausschalten bietet eine Karte an, den automatischen Neustart von jedem Mac zu entfernen, auf dem er an ist.
 - **Geheimnisse übernehmen**: wie ein Crewmitglied Geheimnisse aus einem anderen Werkzeug in **Geheimnisse** übernimmt, ohne dass ein Agent einen Wert sieht.
   Ein Crewmitglied liest ihn nur bei einer solchen Übernahme.
   Siehe [Geheimnisse](/de/secrets/).
@@ -70,7 +74,8 @@ Fünf sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Es enthält Fakten über die App und dein System, nie deine Namen, Pfade oder Projekte.
 - **Erweiterte Architektur**: zeichnet die Teile eines Projekts und ihre Verbindungen und zeigt, was eine Änderung auf dieser Karte verschiebt.
   Sie ist ein Experiment.
-- **Formale Verifikation**: Wenn eine Änderung eine Regel schafft oder ändert, die in jedem Fall gelten muss, etwa wer was darf oder in welcher Reihenfolge Dinge geschehen dürfen, prüft ein Crewmitglied diese Regel am echten Code deines Projekts, standardmäßig über viele erzeugte Fälle, oder mit einem kleinen Modell oder einem Beweis, wo diese passen, und seine Merge-Karte nennt die Regel, wie sie geprüft wurde und was ungeprüft blieb.
+- **Formale Verifikation**: Wenn eine Änderung eine Regel schafft oder ändert, die in jedem Fall gelten muss, etwa wer was darf oder in welcher Reihenfolge Dinge geschehen dürfen, prüft ein Crewmitglied diese Regel am echten Code deines Projekts, mit der stärksten Methode, die passt: einem Beweis, einer Prüfung jeder Reihenfolge von Ereignissen oder jedes Falls bis zu einer Grenze, sonst über viele erzeugte Fälle, und seine Merge-Karte nennt die Regel, wie sie geprüft wurde und was ungeprüft blieb.
+  Die Karte zeigt sie in einem Block mit der englischen Überschrift Formal verification, der jede Regel als Zeile auflistet, angeführt davon, wie sie geprüft wurde, auf Englisch etwa Property test · 2,000 cases tried, und Proof nur bei einem echten Beweis schreibt; ein Druck auf die Zeile zeigt, was die Prüfung fand, jeder nicht geprüfte Punkt hat eine eigene Zeile Not checked, und die Fußzeile der Karte zählt die geprüften Regeln.
   Eine Änderung ohne solche Regel kostet nur eine Zeile in ihrem Bericht.
   Sie ist ein Experiment.
 
@@ -95,6 +100,15 @@ Er steht unter **Deine** und ist sofort eingeschaltet, es sei denn, du hast daru
 
 **Ordner öffnen** öffnet **Dein Leitfäden-Ordner** auf deinem Computer.
 Eine Änderung an einem Leitfaden dort erreicht deinen ersten Offizier und deine Crew auf dieselbe Weise wie ein Schalter.
+
+Ein Leitfaden kann Merge-Karten auch einen eigenen Abschnitt hinzufügen.
+Er hält in seinem eigenen Ordner ein Schema für das, was das Crewmitglied angibt, und je eine Vorlage für die Karte und den Pull Request.
+Bitte deinen ersten Offizier um einen, etwa „Erstelle einen Leitfaden, der Merge-Karten einen Abschnitt Bildschirmleser hinzufügt, mit jeder vorgelesenen Seite.“
+Die nächste Merge-Karte zeigt den Abschnitt, ohne ein Update von Infinitary.
+Ein Leitfaden kann die Tabelle Live validation der Merge-Karte auf dieselbe Weise neu zeichnen, etwa „Erstelle einen Leitfaden, der Live validation als eine Zeile pro Szenario zeigt.“
+Infinitary füllt sie aus seiner eigenen Aufzeichnung dessen, was live geprüft wurde, sodass das Crewmitglied sie nie schreibt.
+Er kann auch die Liste der Prüfungen unter Checked und den aufklappbaren Bereich How it was checked neu zeichnen, etwa „Erstelle einen Leitfaden, der die Prüfungen als Tabelle zeigt.“
+Das Crewmitglied schreibt weiterhin die Prüfungen, die es ausgeführt hat, und Infinitary zeichnet sie mit den Vorlagen des Leitfadens.
 
 ## Einen mitgelieferten Leitfaden zu deinem eigenen machen {#make-a-built-in-runbook-yours}
 

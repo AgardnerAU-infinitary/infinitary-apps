@@ -20,6 +20,7 @@ import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18
 import { INTEGRATIONS_WORDS } from "@shared/integrations";
 import { SAVED_RESETS_PAGE } from "@shared/quota";
 import type { SignInPlace } from "@shared/signIns";
+import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import type { SeatPauseClass } from "./seat";
 
 /**
@@ -803,6 +804,162 @@ export function signInAgainCard(
   });
 }
 
+export const CLAUDE_BYPASS_CARD_ID = "card-claude-bypass-withheld";
+
+/** The app's own allow rule, as the notice names it for an administrator (`CLAUDE_TOOL_SERVER_RULE`). */
+const CLAUDE_BYPASS_RULE = `mcp__${CLAUDE_SEAT_TOOL_SERVER}`;
+
+/**
+ * The notice that a Claude Code policy turned permission bypass off
+ * (docs/claude-client.md, "A policy that turns bypass off"): what still
+ * works, what stops, and the two ways out. A note: nothing in the app can
+ * answer for the policy, so it asks for no choice.
+ */
+export function claudeBypassWithheldCard(): HostCard {
+  const marker = "\u0000rule\u0000";
+  const ways = escapeHtml(m.cardClaudeBypassWays({ rule: marker })).replace(
+    marker,
+    `<span class="inf-mono">${CLAUDE_BYPASS_RULE}</span>`,
+  );
+  return hostCard(
+    {
+      id: CLAUDE_BYPASS_CARD_ID,
+      title: m.cardClaudeBypassTitle(),
+      meta: FIRSTMATE_CARD_META,
+      body: [
+        `<p>${escapeHtml(m.cardClaudeBypassBody())}</p>`,
+        `<p>${escapeHtml(m.cardClaudeBypassCrew())}</p>`,
+        `<p>${ways}</p>`,
+      ].join(""),
+      actions: [],
+    },
+    { note: true },
+  );
+}
+
 export function systemNoteCard(id: string, title: string, body: string): HostCard {
   return hostCard({ id, title, meta: FIRSTMATE_CARD_META, body, actions: [] }, { note: true });
+}
+
+/** The card asking an account connected before per-account folders to sign in once (`claudeOwnFolderCard`). */
+export function claudeOwnFolderCardId(accountId: string): string {
+  return `card-claude-own-folder-${accountId}`;
+}
+
+/**
+ * The one sign-in a Claude account connected before each account kept its
+ * own Claude Code folder is asked for (docs/claude-client.md, "Accounts
+ * connected before the update"): until then it keeps the Terminal's login,
+ * and its Sign in moves it into a folder of its own.
+ */
+export function claudeOwnFolderCard(input: {
+  accountId: string;
+  label: string;
+  /** The organization the login signs in under, when its client named one. */
+  organization?: string;
+  /**
+   * Where a computer that runs work holds the account ("on Mac mini"), whose
+   * Terminal login it still uses; absent for this Mac's own.
+   */
+  where?: string;
+}): HostCard {
+  const account = input.label;
+  const organization = input.organization;
+  const where = input.where;
+  return hostCard({
+    id: claudeOwnFolderCardId(input.accountId),
+    title:
+      where !== undefined
+        ? m.cardClaudeOwnFolderTitleThere({ account, where })
+        : m.cardClaudeOwnFolderTitle({ account }),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(where !== undefined ? m.cardClaudeOwnFolderBodyThere({ account, where }) : m.cardClaudeOwnFolderBody({ account }))}</p>`,
+      `<p>${escapeHtml(where !== undefined ? m.cardClaudeOwnFolderKeepsThere({ account }) : m.cardClaudeOwnFolderKeeps({ account }))}</p>`,
+      ...(organization
+        ? [`<p>${escapeHtml(m.cardClaudeOwnFolderWho({ account, organization }))}</p>`]
+        : []),
+    ].join(""),
+    actions: [
+      {
+        id: "sign-in",
+        label: m.cardClaudeOwnFolderSignIn(),
+        variant: "primary",
+        default: true,
+        effect: restoreAccountEffect(input.accountId),
+      },
+    ],
+  });
+}
+
+/** The switch card for work waiting on one Claude account (`claudeSwitchCard`). */
+export function claudeSwitchCardId(fromAccountId: string): string {
+  return `card-claude-switch-${fromAccountId}`;
+}
+
+/** The switch op's argument: the account work leaves and the one it moves to. */
+export function claudeSwitchArg(from: string, to: string): string {
+  return `${from}:${to}`;
+}
+
+/**
+ * The offer to move work waiting on a spent Claude account to another one
+ * with allowance (docs/claude-client.md, "Moving work between Claude
+ * accounts"): a running conversation moves by itself only to the same
+ * side, so the captain's click is the move across. `starting` is work not yet started that
+ * waits because its project's plan side, last run on `from`, has no room.
+ * `across` says the two accounts sit on different sides, work and
+ * personal, which the app keeps apart.
+ */
+export function claudeSwitchCard(input: {
+  from: { id: string; label: string };
+  to: { id: string; label: string };
+  tasks: string[];
+  starting?: string[];
+  across: boolean;
+  /** Where a computer that runs work holds both accounts ("on Mac mini"); absent for this Mac's own. */
+  where?: string;
+}): HostCard {
+  const from = input.from.label;
+  const to = input.to.label;
+  const list = (titles: string[]) =>
+    `<ul>${titles.map((title) => `<li>${escapeHtml(title)}</li>`).join("")}</ul>`;
+  const starting = input.starting ?? [];
+  return hostCard({
+    id: claudeSwitchCardId(input.from.id),
+    title: m.cardClaudeSwitchTitle({ to }),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      ...(input.tasks.length > 0
+        ? [`<p>${escapeHtml(m.cardClaudeSwitchBody({ from }))}</p>`, list(input.tasks)]
+        : []),
+      ...(starting.length > 0
+        ? [`<p>${escapeHtml(m.cardClaudeSwitchStarting({ from }))}</p>`, list(starting)]
+        : []),
+      ...(input.where !== undefined
+        ? [`<p>${escapeHtml(m.cardClaudeSwitchThere({ where: input.where, to }))}</p>`]
+        : []),
+      `<p>${escapeHtml(input.tasks.length > 0 ? m.cardClaudeSwitchRoom({ to }) : m.cardClaudeSwitchRoomStart({ to }))}</p>`,
+      ...(input.across ? [`<p>${escapeHtml(m.cardClaudeSwitchAcross({ to }))}</p>`] : []),
+    ].join(""),
+    actions: [
+      {
+        id: "move",
+        label: m.cardClaudeSwitchMove({ to }),
+        variant: "primary",
+        default: true,
+        effect: {
+          kind: "host",
+          op: "switch-claude-account",
+          arg: claudeSwitchArg(input.from.id, input.to.id),
+        },
+      },
+      {
+        id: "keep-waiting",
+        label: m.cardClaudeSwitchKeepWaiting(),
+        variant: "secondary",
+        declines: true,
+      },
+    ],
+  });
 }

@@ -17,11 +17,11 @@ import {
   CARD_REPLY_MAX_CHARS,
   cardAnswersBytes,
   cardQuestionsBytes,
-  TURN_IMAGES_MAX,
   withAnythingElse,
 } from "@shared/cards";
 import { homeTakesChoiceAttachments } from "@shared/choiceCarried";
 import {
+  COMPOSER_NOTICE_WORDS,
   type ComposerNotice,
   composeTurnText,
   type PastedText,
@@ -29,7 +29,8 @@ import {
 } from "@shared/composer";
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
-import { openedSection } from "@shared/integrations";
+import { integrationSignIn, openedSection } from "@shared/integrations";
+import { messagePicturesGo, picturesBytes } from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { isPreparing } from "../attachments/intake";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
@@ -38,7 +39,7 @@ import { readBringPicks } from "../cards/SecretBringPicks";
 import type { ImageAttachment } from "../design";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
-import { takePictures } from "./composer";
+import { picturesRefusal, takePictures, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
 import { messageProjectFilter } from "./projectFocus";
 import { pickProjectFolder } from "./projectFolder";
@@ -74,7 +75,7 @@ export type CardSlice = {
   replyNotes: Record<string, CardNote[]>;
   pointAtCard: string | null;
   annotationPick: { cardId: string; note: CardNote; box: FrameBox } | null;
-  /** Selected words with Point at off: the host offers Annotate under them, and opens no editor yet. */
+  /** Selected words with Point at off: the host offers Copy and Annotate under them, and opens no editor yet. */
   annotationOffer: { cardId: string; note: CardNote; box: FrameBox } | null;
   /** Replies in flight, by card: the send control's own guard. */
   sendingReplies: Record<string, true>;
@@ -218,10 +219,15 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
    * being read, or pictures past a message's, keep it and the press, and the field says why.
    */
   const heldCanGo = (cardId: string, held: FieldHeld): boolean => {
+    const sets = takesPictureSets(get());
     const notice = isPreparing(cardId)
       ? ("files-preparing" as const)
-      : markedPictureCount(cardId, held.notes) + held.images.length > TURN_IMAGES_MAX
-        ? ("pictures-max" as const)
+      : !messagePicturesGo(
+            markedPictureCount(cardId, held.notes) + held.images.length,
+            picturesBytes(held.images),
+            sets,
+          )
+        ? picturesRefusal(sets)
         : undefined;
     if (notice) set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: notice } }));
     return notice === undefined;
@@ -240,6 +246,16 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       replyPastes: { ...s.replyPastes, [cardId]: held.pastes },
       replyImages: { ...s.replyImages, [cardId]: held.images },
     }));
+  /**
+   * A marked picture weighs what it is drawn to, known only once drawn, and the home may have
+   * changed while it drew: the send is checked again by the rule the home takes now, refused
+   * in the shared words past it, and the field gets everything back as on any refusal.
+   */
+  const drawnFit = (images: readonly TurnImage[]): void => {
+    const sets = takesPictureSets(get());
+    if (!messagePicturesGo(images.length, picturesBytes(images), sets))
+      throw new Error(COMPOSER_NOTICE_WORDS[picturesRefusal(sets)]);
+  };
   /** The value's part beside the answers: marked pictures drawn now, before the queue clears. */
   const carriedOf = async (marked: Promise<TurnImage[]>, held: FieldHeld) => {
     const drawn = await marked;
@@ -251,6 +267,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       })),
       ...drawn,
     ];
+    drawnFit(images);
     const files = held.pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) }));
     return {
       ...(held.notes.length ? { notes: held.notes } : {}),
@@ -530,7 +547,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
               : {}),
             ...(effect.useSavedReset ? { pendingUseSavedReset: effect.useSavedReset } : {}),
             ...(effect.useSavedResets ? { pendingUseSavedResets: effect.useSavedResets } : {}),
-            ...(effect.signIn ? { pendingForgeSignIn: effect.signIn } : {}),
+            ...(effect.signIn ? { pendingForgeSignIn: integrationSignIn(effect.signIn) } : {}),
             ...(effect.target === "devices" ? deviceArrival(effect) : {}),
             ...(effect.target === "settings" && effect.privateSite
               ? { settingsSection: "integrations", pendingPrivateSite: effect.privateSite }
@@ -696,12 +713,13 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         const held = s.replyImages[cardId] ?? [];
         // Each marked picture of the queued notes rides the reply as one of its pictures.
         const marked = markedPictureCount(cardId, s.replyNotes[cardId] ?? []);
-        const { taken, refused } = takePictures(held, items, marked);
+        const sets = takesPictureSets(s);
+        const { taken, refused } = takePictures(held, items, sets, marked);
         return {
           replyImages: { ...s.replyImages, [cardId]: [...held, ...taken] },
           replyErrors: withoutKey(s.replyErrors, cardId),
           ...(refused
-            ? { replyNotices: { ...s.replyNotices, [cardId]: "pictures-max" as const } }
+            ? { replyNotices: { ...s.replyNotices, [cardId]: picturesRefusal(sets) } }
             : {}),
         };
       }),
@@ -750,8 +768,15 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       if (text.length > CARD_REPLY_MAX_CHARS) return;
       // One picture per marked picture rides the reply beside the attached ones (docs/card-threads.md,
       // "Pointing at a place"): past a message's pictures nothing leaves, and the row says so.
-      if (markedPictureCount(cardId, notes) + images.length > TURN_IMAGES_MAX) {
-        set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: "pictures-max" as const } }));
+      const sets = takesPictureSets(get());
+      if (
+        !messagePicturesGo(
+          markedPictureCount(cardId, notes) + images.length,
+          picturesBytes(images),
+          sets,
+        )
+      ) {
+        set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: picturesRefusal(sets) } }));
         return;
       }
       // Drawn now, from each picture as it was marked, before the queue is cleared.
@@ -775,6 +800,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           throw new Error(CARD_ANSWERS_TOO_LONG);
         }
         const drawn = await marked;
+        drawnFit([...images, ...drawn]);
         // The window's project filter rides a reply too: the first mate hears
         // it under its own card, a crewmate's ignores it (docs/project-focus.md).
         const filter = messageProjectFilter();

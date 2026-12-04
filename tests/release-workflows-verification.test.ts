@@ -82,7 +82,8 @@ describe("the signed channel workflow", () => {
     );
     // The whole browser project, in one group of one part.
     const everyBrowserFile = steps.findIndex(
-      ({ run }) => run === "pnpm test --project browser --shard=1/1",
+      ({ run }) =>
+        run === 'pnpm test --project browser --shard=1/1 2>&1 | tee "$RUNNER_TEMP/linux-tests.log"',
     );
     expect(chromium).toBeGreaterThanOrEqual(0);
     expect(everyBrowserFile).toBeGreaterThan(chromium);
@@ -155,6 +156,8 @@ describe("the signed channel workflow", () => {
       "resolve",
       "notes",
       "verify",
+      "read-mac-retry",
+      "mac-retry",
       "linux",
       "windows",
       "phone",
@@ -435,7 +438,9 @@ describe("the signed channel workflow", () => {
     );
     expect(linuxTests).toHaveLength(8);
     for (const run of linuxTests)
-      expect(run).toMatch(/^pnpm test( --project [\w-]+)+ --shard=\d+\/\d+$/);
+      expect(run).toMatch(
+        /^pnpm test( --project [\w-]+)+ --shard=\d+\/\d+ 2>&1 \| tee "\$RUNNER_TEMP\/linux-tests\.log"$/,
+      );
     const filters = execFileSync(process.execPath, ["scripts/mac-unit-tests.ts"], {
       cwd: root,
       encoding: "utf8",

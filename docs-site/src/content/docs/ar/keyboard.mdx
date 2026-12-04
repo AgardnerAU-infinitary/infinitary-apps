@@ -15,6 +15,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 اضغط <kbd>⌘K</kbd> على Mac، أو <kbd>Ctrl+K</kbd> على Linux وWindows، لفتح البحث في الأوامر.
 اكتب بضع كلمات، واختر أمرًا بالأسهم، ثم اضغط Enter.
 كل أمر في هذه الصفحة موجود هناك، ومفتاحه بجانبه، بما في ذلك الأوامر التي ليس لها مفتاح.
+تعثر الكتابة أيضًا على البطاقات المفتوحة حسب العنوان أو المشروع أو مفتاح المهمة أو المؤلف.
+اختر **الانتقال إلى بطاقة** لعرض البطاقات المفتوحة دون تصفية.
 
 ## الإعدادات المسبقة {#presets}
 
@@ -28,6 +30,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 في **الإعدادات**، تحت **لوحة المفاتيح**، لكل أمر **تسجيل** و**إزالة** و**إعادة تعيين**.
 اضغط **تسجيل**، ثم المفاتيح التي تريدها، ثم Enter لحفظها.
 إذا كان أمر آخر يستخدم تلك المفاتيح بالفعل، يخبرك Infinitary بأيّ أمر هو قبل أن يتغير أي شيء.
+
+بعد استخدام أول اختصار بحرف واحد، يعرض مربع الرسالة **متابعة الكتابة** ومفتاح العودة إلى الرسالة عندما تُشغّل الحروف الاختصارات. تعرض البطاقة المكبّرة التلميح في حقل الرد بدلًا من ذلك. يمكنك إيقاف **إظهار تلميح المفتاح عندما لا يكون حقل الإدخال محددًا** في الإعدادات ← لوحة المفاتيح.
 
 ## البطاقات فوق لعبة بملء الشاشة {#cards-over-a-full-screen-game}
 
@@ -103,6 +107,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | عرض النشاط | — | — |
 | عرض فرد الطاقم | — | — |
 | تول&#1617;ي التحكم في المتصفح أو إعادته | — | — |
+| الانتقال إلى عنوان المتصفح | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | الانتقال إلى صفحة المتصفح | — | — |
 | العودة إلى البطاقة | — | — |
 | نقل المهمة إلى حاسوب آخر | — | — |
@@ -129,6 +134,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | ترتيب اللوحات | — | — |
 | عرض التحديث المتاح | — | — |
 | التحديث لاحق&#1611;ا | — | — |
+| التحديث الآن | — | — |
 | التحقق من وجود تحديثات | — | — |
 | تحديث حاسوب نائب القبطان | — | — |
 | عرض ما الجديد | — | — |
@@ -149,6 +155,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -158,6 +165,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | الحذف حتى نهاية السطر | <kbd>⌃K</kbd> | — |
 | حذف الكلمة التي قبل المؤشر | <kbd>⌃W</kbd> | — |
 | إرجاع آخر ما ح&#1615;ذف | <kbd>⌃Y</kbd> | — |
+| تمرير البطاقة لأسفل | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| تمرير البطاقة لأعلى | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
 
 **في الرسالة الرئيسية**
 
@@ -225,6 +234,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | عرض النشاط | — | — |
 | عرض فرد الطاقم | — | — |
 | تول&#1617;ي التحكم في المتصفح أو إعادته | — | — |
+| الانتقال إلى عنوان المتصفح | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | الانتقال إلى صفحة المتصفح | — | — |
 | العودة إلى البطاقة | — | — |
 | نقل المهمة إلى حاسوب آخر | — | — |
@@ -251,6 +261,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | ترتيب اللوحات | — | — |
 | عرض التحديث المتاح | — | — |
 | التحديث لاحق&#1611;ا | — | — |
+| التحديث الآن | — | — |
 | التحقق من وجود تحديثات | — | — |
 | تحديث حاسوب نائب القبطان | — | — |
 | عرض ما الجديد | <kbd>⌃H N</kbd> في غير أثناء الكتابة | <kbd>Ctrl+H N</kbd> في غير أثناء الكتابة |
@@ -271,6 +282,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌃X ⌃+</kbd>, <kbd>⌃X ⌃=</kbd>, <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+X Ctrl+Plus</kbd> في غير أثناء الكتابة, <kbd>Ctrl+X Ctrl+=</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌃X ⌃-</kbd>, <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+X Ctrl+Minus</kbd> في غير أثناء الكتابة, <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌃X ⌃0</kbd>, <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+X Ctrl+0</kbd> في غير أثناء الكتابة, <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -280,6 +292,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | الحذف حتى نهاية السطر | <kbd>⌃K</kbd> | <kbd>Ctrl+K</kbd> |
 | حذف الكلمة التي قبل المؤشر | <kbd>⌃W</kbd> | — |
 | إرجاع آخر ما ح&#1615;ذف | <kbd>⌃Y</kbd> | <kbd>Alt+Y</kbd> |
+| تمرير البطاقة لأسفل | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| تمرير البطاقة لأعلى | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
 
 **في الرسالة الرئيسية**
 
@@ -347,6 +361,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | عرض النشاط | — | — |
 | عرض فرد الطاقم | <kbd>⌃&#96;</kbd> | — |
 | تول&#1617;ي التحكم في المتصفح أو إعادته | — | — |
+| الانتقال إلى عنوان المتصفح | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | الانتقال إلى صفحة المتصفح | — | — |
 | العودة إلى البطاقة | — | — |
 | نقل المهمة إلى حاسوب آخر | — | — |
@@ -373,6 +388,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | ترتيب اللوحات | — | — |
 | عرض التحديث المتاح | — | — |
 | التحديث لاحق&#1611;ا | — | — |
+| التحديث الآن | — | — |
 | التحقق من وجود تحديثات | — | — |
 | تحديث حاسوب نائب القبطان | — | — |
 | عرض ما الجديد | — | — |
@@ -393,6 +409,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -402,6 +419,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | الحذف حتى نهاية السطر | <kbd>⌃K</kbd> | — |
 | حذف الكلمة التي قبل المؤشر | <kbd>⌃W</kbd> | — |
 | إرجاع آخر ما ح&#1615;ذف | <kbd>⌃Y</kbd> | — |
+| تمرير البطاقة لأسفل | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| تمرير البطاقة لأعلى | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
 
 **في الرسالة الرئيسية**
 
@@ -469,6 +488,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | عرض النشاط | — | — |
 | عرض فرد الطاقم | — | — |
 | تول&#1617;ي التحكم في المتصفح أو إعادته | — | — |
+| الانتقال إلى عنوان المتصفح | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | الانتقال إلى صفحة المتصفح | — | — |
 | العودة إلى البطاقة | — | — |
 | نقل المهمة إلى حاسوب آخر | — | — |
@@ -495,6 +515,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | ترتيب اللوحات | — | — |
 | عرض التحديث المتاح | — | — |
 | التحديث لاحق&#1611;ا | — | — |
+| التحديث الآن | — | — |
 | التحقق من وجود تحديثات | — | — |
 | تحديث حاسوب نائب القبطان | — | — |
 | عرض ما الجديد | — | — |
@@ -515,6 +536,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -524,6 +546,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | الحذف حتى نهاية السطر | <kbd>⌃K</kbd> | — |
 | حذف الكلمة التي قبل المؤشر | <kbd>⌃W</kbd> | — |
 | إرجاع آخر ما ح&#1615;ذف | <kbd>⌃Y</kbd> | — |
+| تمرير البطاقة لأسفل | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| تمرير البطاقة لأعلى | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
 
 **في الرسالة الرئيسية**
 
@@ -591,6 +615,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | عرض النشاط | — | — |
 | عرض فرد الطاقم | — | — |
 | تول&#1617;ي التحكم في المتصفح أو إعادته | — | — |
+| الانتقال إلى عنوان المتصفح | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
 | الانتقال إلى صفحة المتصفح | — | — |
 | العودة إلى البطاقة | — | — |
 | نقل المهمة إلى حاسوب آخر | — | — |
@@ -617,6 +642,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | ترتيب اللوحات | — | — |
 | عرض التحديث المتاح | — | — |
 | التحديث لاحق&#1611;ا | — | — |
+| التحديث الآن | — | — |
 | التحقق من وجود تحديثات | — | — |
 | تحديث حاسوب نائب القبطان | — | — |
 | عرض ما الجديد | — | — |
@@ -637,6 +663,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | تكبير كل شيء | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
 | تصغير كل شيء | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
 | العودة إلى الحجم المعتاد | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| الانتقال إلى بطاقة | — | — |
 
 **في الرسالة الرئيسية وفي رد البطاقة**
 
@@ -646,6 +673,8 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 | الحذف حتى نهاية السطر | <kbd>⌃K</kbd> | — |
 | حذف الكلمة التي قبل المؤشر | <kbd>⌃W</kbd> | — |
 | إرجاع آخر ما ح&#1615;ذف | <kbd>⌃Y</kbd> | — |
+| تمرير البطاقة لأسفل | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| تمرير البطاقة لأعلى | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
 
 **في الرسالة الرئيسية**
 

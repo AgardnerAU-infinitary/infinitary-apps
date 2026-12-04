@@ -695,19 +695,60 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_PRESS_SCRIPT}
-  // What a press left to tell its own words from earlier ones, read in place because the browser queues selectionchange apart from the gesture: the selection's ends, which a drag moves, and where it went down, which a drag that selects the same words again still leaves. A click the card's script or a held touch sends ahead of the browser's own clearing moves neither. Only a mouse's travel counts, four pixels of it: a held touch may move further and is still a press, and its click is sent at the release.
-  var pressed = { ends: [], x: 0, y: 0, mouse: false };
-  function selectionEnds() {
-    var selection = getSelection();
+  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+  function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
+  function movedFromPress(event) {
+    return Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 4;
+  }
+  function selectionMoved(ends) {
+    return ends.some(function (end, at) { return end !== pressed.ends[at]; });
+  }
   document.addEventListener("pointerdown", function (event) {
-    pressed = { ends: selectionEnds(), x: event.clientX, y: event.clientY, mouse: event.pointerType === "mouse" };
+    var mouse = event.pointerType === "mouse";
+    var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
+      ? outermostDrawing(event.target) : null;
+    pressed = {
+      ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
+      drag: isDiagram(drawing) ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false } : null
+    };
+  }, true);
+  // Chromium can clear an SVG text selection when the mouse reaches a shape past the label.
+  // Keep the range while it is visible, and restore it before annotation reads the release.
+  document.addEventListener("pointermove", function (event) {
+    var drag = pressed.drag;
+    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var selection = getSelection();
+    if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
+    var range = selection.getRangeAt(0);
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) {
+      drag.range = null;
+      return;
+    }
+    drag.range = range.cloneRange();
+    drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
+  }, true);
+  document.addEventListener("pointercancel", function (event) {
+    if (event.isTrusted && pressed.drag?.pointer === event.pointerId) pressed.drag = null;
+  }, true);
+  document.addEventListener("pointerup", function (event) {
+    var drag = pressed.drag;
+    if (!drag || !event.isTrusted || event.pointerId !== drag.pointer) return;
+    pressed.drag = null;
+    var range = drag.range;
+    if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
+      || event.target.closest("text, foreignObject, " + DRAWING_CONTROL)
+      || outermostDrawing(event.target) !== drag.drawing) return;
+    var selection = getSelection();
+    if (!selection.isCollapsed || !drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
+    selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
   }, true);
   document.addEventListener("click", function (event) {
-    var ends = selectionEnds();
-    var selecting = (pressed.mouse && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 4)
-      || ends.some(function (end, at) { return end !== pressed.ends[at]; });
+    // Selection change notices are queued apart from a gesture; the click must read the ends in place.
+    // Only mouse travel counts: a held touch can move farther than this and still be a press.
+    var selecting = (pressed.mouse && movedFromPress(event)) || selectionMoved(selectionEnds(getSelection()));
     var target = event.target;
     var action = target && target.closest ? target.closest("[data-inf-action]") : null;
     if (action) {
@@ -828,11 +869,27 @@ ${FRAME_FORM_SCRIPT}
   sizeWatch.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
 ${FRAME_LINK_SCRIPT}
 ${FRAME_KEYBOARD_SCRIPT}
+  function typingControl(node) {
+    return node && node.nodeType === 1 && (node.isContentEditable || node.matches(${JSON.stringify(TYPING_CONTROL_SELECTOR)}));
+  }
+  window.addEventListener("focusin", function (event) {
+    post({ type: "typing", typing: event.composedPath().some(typingControl) });
+  }, true);
+  function reportTypingFocus() {
+    if (!document.hasFocus()) return;
+    var active = document.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
+    var typing = !active;
+    for (var node = active; node && !typing; node = node.parentNode || node.host) typing = !!typingControl(node);
+    post({ type: "typing", typing: typing });
+  }
+  window.addEventListener("focusout", function () {
+    // Null relatedTarget also occurs when an editing control is blurred into the body.
+    queueMicrotask(reportTypingFocus);
+  }, true);
   // Observe at capture, offer after every handler: a body's own used key stays its own.
   window.addEventListener("keydown", function (event) {
-    var typing = event.composedPath().some(function (node) {
-      return node && node.nodeType === 1 && (node.isContentEditable || node.matches(${JSON.stringify(TYPING_CONTROL_SELECTOR)}));
-    });
+    var typing = event.composedPath().some(typingControl);
     setTimeout(function () {
       if (!event.isTrusted || event.defaultPrevented || event.isComposing || event.keyCode === 229 || !document.hasFocus()) return;
       if (typing) return;
@@ -856,6 +913,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     window.addEventListener(type, function (event) {
       if (apply(targetOf, event, []) !== window) return;
       host.postMessage({ fm: VERSION, type: "focused", document: documentId, focused: type === "focus" }, "*");
+      if (type === "focus") reportTypingFocus();
     }, true);
   });
   // A press beginning in the frame passes the page by too: the frame says
@@ -876,4 +934,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-Hn7al59KaYaQa10VBqvHS7lcoiaNGMhY2feO9bJP9nE=";
+export const FRAME_BRIDGE_SHA256 = "sha256-1kKt+yfC6lQDtiSo9tJgzbqDQEiCBIo1Skc4O3kIgro=";

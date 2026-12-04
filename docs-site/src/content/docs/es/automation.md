@@ -1,5 +1,5 @@
 ---
-source: f220caed83de3d3f
+source: 3d160e079879448b
 title: Automatización
 description: Dale a tu primer oficial una indicación que se ejecuta según un horario o cuando pasa algo, y pausa, cambia o vuelve a leer cualquiera de ellas en Configuración.
 ---
@@ -44,10 +44,7 @@ No se envía nada.
 - **Los días elegidos** se ejecuta los días de la semana que elijas, a una hora del día.
 - **Añadir una hora** da a **Todos los días** o **Los días elegidos** otra hora del día, al menos 15 minutos separada de las demás, para que una sola automatización y sus notas cubran varias ejecuciones al día.
 - **Una vez** se ejecuta en una fecha y hora.
-- **Cuando pasa algo** se ejecuta cada vez que pasa algo nuevo, como **Una tarea se cierra**, **El trabajo sale en una versión publicada**, o un evento de algo que conectaste en Configuración.
-
-**El trabajo sale en una versión publicada** ocurre cuando tu tripulación registra por primera vez el trabajo de una tarea en una versión de tu proyecto, lo que hace cuando publica o comprueba una.
-Un proyecto que nunca registra versiones nunca lo tiene.
+- **Cuando pasa algo** se ejecuta cada vez que pasa algo nuevo, como **Una tarea se cierra**, **El trabajo llega a un tag**, o un evento de algo que conectaste en Configuración.
 
 **El trabajo llega a un tag** ocurre cuando uno de los tags de tu proyecto contiene todo el trabajo fusionado de las tareas que nombras, y dice qué tag es. Puedes dar un patrón de nombre de tag, como `^v[0-9]`, para que solo cuenten los tags cuyo nombre coincide. Infinitary mira cada 5 minutos, y un tag creado mientras la app estaba cerrada cuenta en la siguiente revisión.
 
@@ -85,6 +82,19 @@ Una automatización que se repite y que tu primer oficial crea por su cuenta esp
   También puedes buscar **Pausar todas las automatizaciones** en la búsqueda de comandos.
 - **Eliminar**, y luego **Eliminar para siempre**, la quita con su historial.
   Las tareas y tarjetas a las que dio lugar se quedan.
+
+## Automatizaciones desde los archivos de un proyecto {#automations-from-a-projects-files}
+
+Un proyecto puede guardar automatizaciones junto a su código, en una carpeta `.infinitary` en la raíz de su repositorio.
+Cada automatización son dos archivos en `.infinitary/rules`: un archivo `.json` con su nombre y cuándo se ejecuta, y un archivo `.md` con su mensaje.
+Infinitary los lee de la rama predeterminada del proyecto y los muestra en **Configuración → Automatización**, con el archivo y la versión de la que vienen.
+
+- Una automatización nueva desde los archivos de un proyecto empieza como borrador y solo se ejecuta cuando la activas.
+- Para cambiar su nombre, sus horas o su mensaje, cambia sus archivos en la rama predeterminada.
+  **Configuración** los muestra pero no los edita.
+- Un cambio que fusionaste tú mismo se aplica de inmediato.
+  Cualquier otro cambio espera: la automatización muestra **Antes**, **Después** y **Aplicar**, y sigue ejecutando lo que aprobaste hasta que eliges **Aplicar**.
+- Un archivo que Infinitary no puede usar aparece en la página del proyecto en **Configuración → Proyectos**, y la automatización que declara conserva su última versión aplicada.
 
 ## Cuando Infinitary está cerrado {#when-infinitary-is-closed}
 

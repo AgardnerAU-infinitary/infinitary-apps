@@ -55,10 +55,23 @@ export const CLAUDE_MODEL_PROVIDER = "anthropic-claude";
 
 export type ClaudeSessionDeps = {
   /**
-   * The machine's default Claude config root: the store the lease guards,
-   * and where the client keeps a rolling session's own transcript.
+   * The terminal's own Claude config folder (`~/.claude`): the folder an
+   * account without one of its own runs in.
    */
   configDir: string;
+  /**
+   * The config folder an account's sessions run in: the store the lease
+   * guards, the folder CLAUDE_CONFIG_DIR names for its client, and where the
+   * client keeps a rolling session's own transcript. Absent, every account
+   * runs in `configDir`.
+   */
+  configDirOf?: (accountId: string) => string;
+  /**
+   * Every Claude login folder on this computer - each account's own and the
+   * Terminal's - where a resumed conversation's transcript may have been
+   * left when it last ran on another account. Absent, none is searched.
+   */
+  loginFolders?: () => string[];
   /** Whether managed settings permit app-local cost exports; absence keeps terminal accounting. */
   costReportingAllowed?: () => Promise<boolean>;
   /**
@@ -82,6 +95,12 @@ export type ClaudeSessionDeps = {
   records?: (dir: string) => SessionRecordStore;
   /** A plan-window reading the client pushed, for the account's quota. */
   onRateLimit?: (accountId: string, reading: ClaudeRateLimit) => void;
+  /**
+   * The client reported a permission mode other than bypass at start: a
+   * Claude Code policy turned bypass off for this account's sessions
+   * (`ClaudeRollingSession.notePermissionMode`).
+   */
+  onBypassWithheld?: (accountId: string) => void;
   /** A turn succeeded on this account: the provider accepted its login. */
   onServed?: (accountId: string) => void;
   /** The client's own stderr, and the session's notes about the client. */
@@ -101,6 +120,10 @@ export type ClaudeSessionDeps = {
   accessSettings?: () => Promise<ClaudeAccessSettings>;
   resolveWorkSettings?: ResolveClaudeSettings;
 };
+
+export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {
+  return deps.configDirOf?.(accountId) ?? deps.configDir;
+}
 
 export function noteTo(deps: ClaudeSessionDeps): (line: string) => void {
   return deps.log ?? ((line) => console.warn(`[claude] ${line}`));
@@ -260,7 +283,7 @@ export abstract class ClaudeQueryCore<E extends { type: string }> {
     }
   }
 
-  private apply(message: unknown): void {
+  protected apply(message: unknown): void {
     this.normalizer.model = this.modelRef()?.id;
     const result = this.normalized(
       fmEventsFromClaudeMessage(message, this.taskId, this.normalizer),

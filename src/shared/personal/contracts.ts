@@ -232,6 +232,8 @@ export type PanelTaskRow = {
   parentId: string | null;
   /** A script-run program; its direct children are its parts. Absent on older homes. */
   program?: true;
+  /** Assigned to the first mate: `handed` once it has the task, `assigned` before. Absent otherwise, and on older homes. */
+  firstmate?: "assigned" | "handed";
   kind: "work" | "question" | "decision" | "operation";
   title: string;
   goal: string | null;
@@ -544,11 +546,15 @@ export type PanelBatchRepo = {
   gap: number | null;
   /** When the next batch may form under the gap, or null for at once. */
   nextBatchAt: number | null;
+  /** When the captain paused new batches, or null while they form; absent from a home before batch controls. */
+  paused?: number | null;
   /** The approved changes waiting, in approval order. */
   line: (PanelBatchTask & { at: number; afterKey: string | null; fix: boolean })[];
   open: {
     number: number | null;
     url: string | null;
+    /** Its version, which `project-batch-control`'s stop names. */
+    head?: string;
     since: number;
     members: PanelBatchTask[];
     hold: {
@@ -593,6 +599,8 @@ export type PanelBatchRepo = {
     formed: number;
     ended: number;
     outcome: "merged" | "closed";
+    /** Closed by the captain's Stop. */
+    stopped?: boolean;
     /** How many times it was held. */
     holds: number;
     members: PanelBatchTask[];
@@ -1134,6 +1142,7 @@ export type PanelChangeSetting =
   | "decision-use-off"
   | "device-fix-work"
   | "device-keep"
+  | "device-rename"
   | "device-try-again"
   | "dictation"
   | "firstmate-account"
@@ -1152,6 +1161,7 @@ export type PanelChangeSetting =
   | "personal-resources"
   | "private-site-remove"
   | "project-batch-answer"
+  | "project-batch-control"
   | "project-move"
   | "project-name"
   | "project-runs-on"
@@ -1190,9 +1200,15 @@ export type PanelSettingChanges = {
 
 /**
  * One part of what a collapsed panel says it holds: short words, the one
- * that matters strong, or a line (`PanelSummaryLine`).
+ * that matters strong, or a line (`PanelSummaryLine`). The header draws
+ * whole parts only, in order, and leaves out whole each part that does not
+ * fit; an `onRest` part it never draws, such as a zero that would push the
+ * news out. Resting on the summary, or its keyboard focus, reads every part
+ * whole while any is left out, and assistive technology always does.
  */
-export type PanelSummaryPart = { text: string; strong?: boolean } | PanelSummaryLine;
+export type PanelSummaryPart =
+  | { text: string; strong?: boolean; onRest?: boolean }
+  | PanelSummaryLine;
 
 /**
  * The newest thing a collapsed panel holds, as one line that takes its

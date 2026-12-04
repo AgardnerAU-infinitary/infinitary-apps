@@ -1,3 +1,4 @@
+import type { AccountView } from "@shared/accounts";
 import type { AuthPromptView } from "@shared/providers";
 import {
   ACCOUNT_LIST_ID_MAX,
@@ -18,6 +19,7 @@ import {
   setOwnUseSavedResets,
   signOutCodexHome,
 } from "../codex/savedResets";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import type { HostKeychain } from "../host";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import {
@@ -55,6 +57,30 @@ type Running = {
   >;
 };
 
+/** The home reads which login a Claude account uses (`claude-login-on-account-rows.md`). */
+const CLAUDE_LOGIN_ROWS = contractChange("claude-login-on-account-rows");
+/** The home reads which side a Claude account's plan is on (`claude-plan-side-on-rows.md`). */
+const CLAUDE_PLAN_SIDE_ROWS = contractChange("claude-plan-side-on-rows");
+
+/**
+ * This computer's account rows as its home reads them: which login a Claude
+ * account uses and which side its plan is on go only to a home that lists
+ * each change. That `claudeLogin` is there at all tells the home this
+ * computer keeps each Claude account in a folder of its own.
+ */
+export function rowsForHome(
+  views: readonly AccountView[],
+  homeChanges: readonly string[] | null | undefined,
+): AccountView[] {
+  const login = listsChange(homeChanges, CLAUDE_LOGIN_ROWS);
+  const side = listsChange(homeChanges, CLAUDE_PLAN_SIDE_ROWS);
+  return views.map(({ claudeLogin, planSide, ...view }) => ({
+    ...view,
+    ...(login && claudeLogin ? { claudeLogin } : {}),
+    ...(side && planSide ? { planSide } : {}),
+  }));
+}
+
 export type SignInHostOptions = {
   accounts: ComputerAccounts;
   forges: HeldForges;
@@ -63,6 +89,8 @@ export type SignInHostOptions = {
   log: (line: string) => void;
   /** This computer's reach for using an account's saved Codex reset (`savedResetReach`). */
   savedResets?: SavedResetReach;
+  /** The contract changes its home listed (`HomeLinkState.homeChanges`); absent, none. */
+  homeChanges?: () => readonly string[] | null | undefined;
 };
 
 export class SignInHost {
@@ -90,7 +118,10 @@ export class SignInHost {
     const { accounts, forges } = this.options;
     return {
       providers: accounts.providers(),
-      accounts: await accounts.vault.views(),
+      // Which login a Claude account uses (`AccountView.claudeLogin`) goes
+      // only to a home that reads it; that it is there at all tells the
+      // home this computer keeps each Claude account in a folder of its own.
+      accounts: rowsForHome(await accounts.vault.views(), this.options.homeChanges?.()),
       quota: accounts.allowance(),
       forges: forges.view(),
       // Always present, so a home can tell this computer from one too old to say.
@@ -547,6 +578,8 @@ export async function startSignIns(options: {
   codex?: Parameters<typeof savedResetReach>[2];
   accounts?: (options: ComputerAccountsOptions) => Promise<ComputerAccounts>;
   forges?: (options: ComputerForgesOptions) => HeldForges;
+  /** The contract changes its home listed (`SignInHostOptions.homeChanges`). */
+  homeChanges?: () => readonly string[] | null | undefined;
 }): Promise<HeldSignIns> {
   let host: SignInHost | undefined;
   const version = options.appVersion ?? "0.0.0";
@@ -574,6 +607,7 @@ export async function startSignIns(options: {
     tell: options.tell,
     log: options.log,
     savedResets: savedResetReach(accounts.vault, version, options.codex),
+    ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
   });
   const held = host;
   // A cut-off a turn here met, or its end, is news to the home: a task it

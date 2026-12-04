@@ -2,6 +2,7 @@ import { type Card, isReadyDecision } from "@shared/cards";
 import { overridePasses } from "@shared/holds";
 import type { Slot } from "@shared/modelSlots";
 import { captainActionResult } from "@shared/requiredActions";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
 import { BOARD_RECENT_MS, type ProjectView, type TaskPlace, type TaskView } from "@shared/tasks";
@@ -221,12 +222,10 @@ export function viewOf(
   facts: LiveFacts,
 ): TaskView {
   const blockers = graph.blockersOf.get(record.id) ?? [];
-  const unreleased = options.tasks.graph.awaitingRelease(record);
   const untagged = options.tasks.graph.awaitingTag(record);
-  const unshipped = [...unreleased, ...untagged];
   const waiting = [
     ...blockers.filter((blocker) => !TaskService.blockerCleared(blocker)),
-    ...unshipped,
+    ...untagged,
   ];
   const liveBlockers = blockers.filter(TaskService.blockerHoldsClose);
   const { repo, posture, place, startAttempt, computerMove } = facts;
@@ -313,6 +312,13 @@ export function viewOf(
     parentId: record.parentId,
     ...(record.kind === "work" ? { reviewOf, executionDeviceId: record.deviceId } : {}),
     ...(record.shape?.program ? { program: true as const } : {}),
+    ...(assignedToFirstmate(record)
+      ? {
+          firstmate: options.tasks.starts.handedToFirstmate(record.id)
+            ? ("handed" as const)
+            : ("assigned" as const),
+        }
+      : {}),
     ...(place ? { place } : {}),
     ...computerMove,
     kind: record.kind,
@@ -331,6 +337,7 @@ export function viewOf(
       decision:
         waitingCardId !== null || gateCard !== null || graph.durableDecisions.has(record.id),
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
+      handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
     }),
     closedReason: record.closedReason,
     ...(replaced(record) ? { replacedBy: graph.replacedBy.get(record.id) } : {}),
@@ -343,7 +350,6 @@ export function viewOf(
           graph.linksInto.get(record.id) ?? [],
           graph.parts.get(record.id) ?? [],
           awaitsGo,
-          unreleased,
           untagged,
         ),
     flags: {

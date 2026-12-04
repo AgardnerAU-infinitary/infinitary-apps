@@ -21,8 +21,10 @@ import {
   guardStableWriteAsks,
   MIGRATIONS,
 } from "./migrations";
+import { stampPlanChainTicks } from "./planChainTicks";
 import { privateCopy } from "./privateCopy";
 import { createQueryIndexes } from "./queryIndexes";
+import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import {
   assertPersistedFormatsSupported,
   recordPersistedFormat,
@@ -110,6 +112,12 @@ export const TASK_RECORD_RETIREMENT_VERSION = MIGRATIONS.indexOf(migrateTaskReco
 
 /** The migration that added when a task was pinned (INF-3127 piece 1). */
 export const TASK_PIN_VERSION = MIGRATIONS.indexOf(addTaskPin) + 1;
+
+/** The migration that moved saved release waits, holds and moments to tags (INF-7716 Part 3). */
+export const RELEASE_WAITS_TO_TAGS_VERSION = MIGRATIONS.indexOf(moveReleaseWaitsToTags) + 1;
+
+/** The migration that carried plan chains saved before the careful review ticks into the tick reading. */
+export const PLAN_CHAIN_TICKS_VERSION = MIGRATIONS.indexOf(stampPlanChainTicks) + 1;
 
 /** The migration that published the views; every later one re-creates them. */
 const VIEWS_VERSION = MIGRATIONS.indexOf(migratePublishedViews) + 1;

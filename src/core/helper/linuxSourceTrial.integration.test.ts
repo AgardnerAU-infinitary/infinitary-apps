@@ -48,8 +48,16 @@ describe("the approved Linux source update rollback", () => {
     writeFileSync(service, "[Service]\nExecStart=/usr/local/bin/infinitary --work\n");
     writeFileSync(installed, '{"version":"1.1.0"}\n');
     beginTrial(dataDir, build, previous);
+    const trial = trialPathOf(dataDir);
+    const { id } = JSON.parse(readFileSync(trial, "utf8")) as { id?: string };
     const script = watcherScript(
-      { trial: trialPathOf(dataDir), previous, back: join(appDir, "went-back.json"), seconds: 0 },
+      {
+        trial,
+        claim: id ? `${trial}.${id}` : trial,
+        previous,
+        back: join(appDir, "went-back.json"),
+        seconds: 0,
+      },
       { restore: pairs, remove: [build], commands: [] },
     );
 
@@ -69,7 +77,7 @@ describe("the approved Linux source update rollback", () => {
     beginTrial(dataDir, join(dataDir, "source", "new"), join(dataDir, "app", "before-update"));
     const watch: TrialWatch = { wrap: [], restart: [], reload: () => [], unload: () => [] };
 
-    await expect(watchTrial(dataDir, watch, { requireStart: true })).rejects.toThrow(
+    await expect(watchTrial(dataDir, watch, { required: true })).rejects.toThrow(
       "Trial watcher is not supervised",
     );
     expect(existsSync(trialPathOf(dataDir))).toBe(true);
@@ -86,7 +94,7 @@ describe("the approved Linux source update rollback", () => {
       unload: () => [],
     };
 
-    await expect(watchTrial(dataDir, watch, { requireStart: true })).rejects.toThrow();
+    await expect(watchTrial(dataDir, watch, { required: true })).rejects.toThrow();
     expect(existsSync(trialPathOf(dataDir))).toBe(true);
   });
 });

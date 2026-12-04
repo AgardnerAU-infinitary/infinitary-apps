@@ -67,6 +67,13 @@ export const requestWriteEffectSchema = z.object({
    * declares it.
    */
   pick: z.string().min(1).max(256).optional(),
+  /**
+   * The project direction's words the click also asks the first mate to
+   * keep, heard from this card: only the host's Yes, and make it standing
+   * beside a crewmate's kept write carries it (docs/forge.md, "A yes that
+   * still stands").
+   */
+  standing: z.string().min(1).optional(),
 });
 export type RequestWriteEffect = z.infer<typeof requestWriteEffectSchema>;
 
@@ -147,6 +154,9 @@ export const openEffectSchema = z.object({
   // (docs/devices.md, "Asking the first mate").
   addressForm: z.literal(true).optional(),
   update: z.string().min(1).max(64).optional(),
+  // Update now on the card the host raises when a computer's update by itself
+  // was let go at its save's limit (docs/devices.md, "Saving work before an update").
+  updateNow: z.string().min(1).max(64).optional(),
   privateSite: z.string().min(1).max(253).optional(),
   signInOn: signInOnSchema.optional(),
   forgeSignInOn: forgeSignInOnSchema.optional(),

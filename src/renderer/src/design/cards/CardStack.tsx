@@ -38,6 +38,8 @@ type CommandKeyHint = { keys?: string | undefined; "aria-keyshortcuts"?: string 
 export type CardStackProps = {
   index?: number;
   count?: number;
+  /** The number names a destination whose drawing has not replaced the held one yet. */
+  pendingPage?: boolean;
   /** Unseen cards before the shown one: a dot on "Previous card". */
   unreadBefore?: number;
   /** Unseen cards after the shown one: a dot on "Next card". */
@@ -48,8 +50,10 @@ export type CardStackProps = {
   onNext?: () => void;
   /** A press on "N new": shows the next new card besides the shown one (INF-4541). */
   onNew?: () => void;
+  /** A new card besides the shown one that "N new" has not yet shown (`newCardIndex`). */
+  newLeft?: boolean;
   /**
-   * How the shown card came up, for the page number's slide: 1 or -1 an
+   * How the destination was selected, for the page number's slide: 1 or -1 an
    * arrow's way, so going round from the last card to the first still slides
    * forward; 0 a jump, which changes the number at once. Unset reads the way
    * from the numbers.
@@ -69,12 +73,14 @@ export type CardStackProps = {
 export function CardStack({
   index = 0,
   count = 1,
+  pendingPage = false,
   unreadBefore = 0,
   unreadAfter = 0,
   unreadCurrent = false,
   onPrev,
   onNext,
   onNew,
+  newLeft = true,
   turn,
   prevKeys,
   nextKeys,
@@ -85,6 +91,10 @@ export function CardStack({
   envelopeHeight,
 }: CardStackProps) {
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
+  // Once "N new" has shown each new card besides the shown one it goes away,
+  // as on the phone, rather than going round (INF-7399); the arrows' dots
+  // still mark the cards that stay new.
+  const badge = unread > 0 && (newLeft || unreadBefore + unreadAfter === 0);
   return (
     <div
       data-card-envelope={envelopeHeight ? "" : undefined}
@@ -131,7 +141,10 @@ export function CardStack({
                 color: "var(--fg-3)",
               }}
             >
-              <PagerNumber value={index + 1} count={count} turn={turn} /> / {count}
+              <span data-pager-number="" style={{ opacity: pendingPage ? 0.4 : undefined }}>
+                <PagerNumber value={index + 1} count={count} turn={turn} />
+              </span>{" "}
+              / {count}
             </span>
             <span style={{ position: "relative", display: "inline-flex" }}>
               <IconButton label={m.uiCardStackNext()} size={28} onClick={onNext} {...nextKeys}>
@@ -141,7 +154,7 @@ export function CardStack({
               </IconButton>
               {unreadAfter > 0 && <span data-unread-dot="after" style={unreadDot} />}
             </span>
-            {unread > 0 && (
+            {badge && (
               // Outside the centred arrow group's flow, so the arrows never
               // move under the pointer as the badge comes and goes.
               <span
@@ -269,8 +282,8 @@ export function CardPeeks({ count, style }: { count: number; style?: React.CSSPr
 const PAGER_NUMBER_TRAVEL = 12;
 
 /**
- * The shown card's place in the pager. Paging slides the old number out and
- * the new one in from the arrow's side, over `--dur-page` like the card, so
+ * The selected position slides at the arrow press, even if the previous
+ * drawing has to stay while the destination gets ready. It uses `--dur-page`, so
  * 20 → 1 by the next arrow slides as a step forward; a jump ("N new") and a
  * change of count (a close, an arrival) change it at once.
  */

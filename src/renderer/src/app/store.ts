@@ -53,6 +53,10 @@ export type ShellView = "home" | "settings";
 /** The window's own state: where it is, what it read from the core, and its boot. */
 type ShellCore = {
   view: ShellView;
+  /** The stage entry that has finished appearing, or null while none can take card commands. */
+  readyCardId: string | null;
+  /** This window is the card overlay and its outer entrance has not finished. */
+  cardOverlayArriving: boolean;
   /** The Firstmate agent is mid-turn: the character thinks while no entry is on the stack. */
   firstmateBusy: boolean;
   /** The Firstmate agent is shortening its conversation: the character's cinch. */
@@ -208,7 +212,8 @@ type ShellCore = {
   setView: (view: ShellView) => void;
   /** Command search is open over the window (docs/keyboard.md). */
   commandSearchOpen: boolean;
-  setCommandSearchOpen: (open: boolean) => void;
+  commandSearchCardsOnly: boolean;
+  setCommandSearchOpen: (open: boolean, cardsOnly?: boolean) => void;
   clearSettingsSection: () => void;
   clearSettingsItem: () => void;
   clearPendingRestore: () => void;
@@ -308,6 +313,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   ...voiceSlice(set, get),
   ...cardSlice(set, get),
   view: "home",
+  readyCardId: null,
+  cardOverlayArriving: false,
   firstmateBusy: false,
   firstmateFolding: false,
   firstmateFoldStarts: 0,
@@ -557,7 +564,12 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   },
   setView: (view) => set({ view }),
   commandSearchOpen: false,
-  setCommandSearchOpen: (commandSearchOpen) => set({ commandSearchOpen }),
+  commandSearchCardsOnly: false,
+  setCommandSearchOpen: (commandSearchOpen, cardsOnly) =>
+    set({
+      commandSearchOpen,
+      ...(cardsOnly === undefined ? {} : { commandSearchCardsOnly: cardsOnly }),
+    }),
   clearSettingsSection: () => set({ settingsSection: null }),
   clearSettingsItem: () => set({ settingsItem: null }),
   clearPendingRestore: () => set({ pendingRestoreAccountId: null }),
@@ -638,6 +650,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           ...(event.through ? { through: event.through } : {}),
           ...(event.askId !== undefined ? { askId: event.askId } : {}),
           ...(event.sentAt !== undefined ? { sentAt: event.sentAt } : {}),
+          ...(event.files && event.words !== undefined
+            ? { files: event.files, words: event.words }
+            : {}),
           previous: s.lastTurn ? olderRound(s.lastTurn) : null,
         },
         lastTurnSeq: s.lastTurnSeq + 1,

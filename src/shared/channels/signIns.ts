@@ -27,6 +27,7 @@ import {
   integrationActionNameSchema,
   integrationAddHowSchema,
   integrationClientFileSchema,
+  integrationConfigureSchema,
   integrationIdSchema,
   integrationKindSchema,
   integrationMcpAddSchema,
@@ -34,7 +35,6 @@ import {
   integrationPlacesViewSchema,
   integrationSecretNameSchema,
   integrationSecretValueSchema,
-  integrationSettingsPatchSchema,
   integrationSignInConsentSchema,
   integrationsViewSchema,
 } from "../integrations";
@@ -192,11 +192,14 @@ export const signInChannels = {
     ]),
     response: accountViewSchema,
   },
+  // The second part asks for another account of the provider's: Antigravity's
+  // "Sign in with another Google account" runs the program's own sign-in at
+  // once (`antigravity-another-sign-in`).
   "inf:accounts:sign-in": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string()]),
+    request: z.tuple([z.string(), z.strictObject({ another: z.literal(true) }).optional()]),
     response: accountViewSchema,
   },
   // A last element names the computer that runs work whose own account it
@@ -369,14 +372,19 @@ export const signInChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([integrationIdSchema, integrationSettingsPatchSchema]),
+    request: z.tuple([integrationIdSchema, integrationConfigureSchema]),
     response: integrationsViewSchema,
   },
   "inf:integrations:rule": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([integrationIdSchema, integrationActionNameSchema, z.boolean()]),
+    request: z.tuple([
+      integrationIdSchema,
+      integrationActionNameSchema,
+      z.boolean(),
+      z.string().length(64).optional(),
+    ]),
     response: integrationsViewSchema,
   },
   // Always allow here's saved places and open tasks' yeses (INF-7339 piece

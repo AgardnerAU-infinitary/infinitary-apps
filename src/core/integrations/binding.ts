@@ -62,6 +62,18 @@ export type IntegrationActionSpec = {
   effect: IntegrationEffect;
   /** What it does and how to call it, for the first mate and the crew. */
   description: string;
+  /**
+   * What the place offers for this action right now (an MCP server's
+   * resource addresses), read by the crew after `description`. No yes binds
+   * it (`actionSignature`), so a change in what is on offer keeps them.
+   */
+  offers?: string;
+  /**
+   * The description an earlier build gave this action, worked out from what
+   * the place offers now: a yes kept under it carries over to `description`
+   * (`signatureHolds`), so rewording the action's own text asks nothing again.
+   */
+  earlier?: string;
   /** Its input, checked before the call; its JSON Schema is what `show` lists. */
   input: z.ZodType;
   /**
@@ -157,6 +169,7 @@ export type IntegrationConnection = {
   name?: string;
   /** What it runs, for Settings alone (`IntegrationView.runs`). */
   runs?: string;
+  canEditRuns?: true;
   actions: readonly IntegrationActionSpec[];
   events?: readonly IntegrationEventSpec[];
   /** The inbox's door, for Settings alone (`IntegrationView.door`). */
@@ -203,7 +216,11 @@ export type IntegrationAnswer = {
  * A place's question for the person about one call: its words, its question
  * line, its choices, and the state to answer it with. `asker` is the
  * service within the place that asks, such as Gmail within Google, which
- * the card names as the one asking.
+ * the card names as the one asking. `step` names the call asked about when
+ * it only reads, as a step of an action that changes or sends something,
+ * such as Gmail's get_message before a reply's send. `ran` is words for the
+ * crew naming what the action already changed before the place asked,
+ * which the crew hears with every outcome of the question.
  */
 export type IntegrationConfirm = {
   message: string;
@@ -211,6 +228,8 @@ export type IntegrationConfirm = {
   options: { value: string; label: string }[];
   state: string;
   asker?: string;
+  step?: string;
+  ran?: string;
 };
 
 /** The captain's pick for a place's question, with the state the question came with. */
@@ -310,6 +329,8 @@ export type IntegrationBinding = {
   keepClientFile?: (text: string) => Promise<void>;
   /** Ask the place who the person is now, and keep its answer as the health. */
   check: (id: string) => Promise<void>;
+  /** Discover the replacement before handing its synchronous publish to the service. */
+  editRuns?: (id: string, runs: string, commit: (save: () => void) => void) => Promise<void>;
   /** Forget the connection's sign-in, and tell the place to forget it where it can. */
   remove: (id: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */

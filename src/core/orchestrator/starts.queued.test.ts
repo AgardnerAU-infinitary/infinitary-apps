@@ -29,7 +29,7 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { crewmateEvidenceDir } from "../paths";
 import type { KindInput } from "../routing/kindClassifier";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import { FIRSTMATE_RECIPIENT, INBOX_DEDUPE_WINDOW_MS } from "../storage/inboxStore";
 import type { TaskEvent } from "../storage/taskEventStore";
 import { legacyStateOf, seedTask } from "../tasks/seedTask";
 import { TaskProtocol } from "../tasks/taskProtocol";
@@ -278,9 +278,11 @@ describe("the task graph (R1)", () => {
     ).rejects.toThrow(/Unknown task/);
   });
 
+  // Session audit, finding 1: repeated sweeps must not wake the first mate on an unchanged dead edge.
   it("turns a dead gate into one deduped wake, no card and no hold (P0, WI-3)", async () => {
     const crewmate = fakeCrewmate();
-    const { supervisor, tasks, cards, sessions, inbox } = setup(crewmate);
+    let clock = Date.now();
+    const { supervisor, tasks, cards, sessions, inbox } = setup(crewmate, { now: () => clock });
     // The real agent's notifyOp is the inbox's deduped wake path.
     supervisor.setFirstmateHooks({
       notifyOp: (text, origin, ref) => {
@@ -318,6 +320,19 @@ describe("the task graph (R1)", () => {
     await supervisor.watch.sweepGates(Date.now());
     await supervisor.watch.sweepGates(Date.now());
     expect(wakes()).toHaveLength(1);
+    if (!row) throw new Error("The first mate did not receive the dead wait.");
+    inbox.ack([row.id]);
+    expect(tasks.graph.unlink(first.taskId, second.taskId, "blocks", "firstmate")).toBe(true);
+    expect(supervisor.intake.linkTasks(first.taskId, second.taskId, "blocks")).toMatch(/^Recorded/);
+    await supervisor.watch.sweepGates(Date.now());
+    expect(wakes()).toHaveLength(1);
+    const recreated = wakes()[0];
+    if (!recreated) throw new Error("The first mate did not receive the recreated wait.");
+    inbox.ack([recreated.id]);
+    clock += INBOX_DEDUPE_WINDOW_MS + 60_000;
+    vi.setSystemTime(clock);
+    await supervisor.watch.sweepGates(Date.now());
+    expect(wakes()).toEqual([]);
     expect(legacyStateOf(tasks.get(second.taskId))).toBe("queued");
 
     // start_now refuses while the dead edge stands: the wait is the edge,
@@ -329,6 +344,29 @@ describe("the task graph (R1)", () => {
       `Cannot start ${dependent?.key} "Dependent" now: it waits on ${doomed} "Doomed"`,
     );
     expect(refusal).toContain(`remove the dead edge blocks ${doomed} -> ${dependent?.key}`);
+    const other = seedTask(tasks, {
+      id: "other-blocker",
+      title: "Unavailable check",
+      status: "failed",
+    });
+    expect(tasks.graph.link(other.id, second.taskId, "blocks", "firstmate")).toBe(true);
+    await supervisor.watch.sweepGates(Date.now());
+    expect(wakes().map((entry) => entry.facts)).toEqual([
+      expect.objectContaining({ blocker: expect.objectContaining({ id: other.id }) }),
+    ]);
+    inbox.ack(wakes().map((entry) => entry.id));
+    await supervisor.watch.sweepGates(Date.now());
+    expect(wakes()).toEqual([]);
+    expect(tasks.graph.unlink(other.id, second.taskId, "blocks", "firstmate")).toBe(true);
+    expect(tasks.graph.link(other.id, second.taskId, "blocks", "firstmate")).toBe(true);
+    await supervisor.watch.sweepGates(Date.now());
+    expect(wakes().map((entry) => entry.facts)).toEqual([
+      expect.objectContaining({ blocker: expect.objectContaining({ id: other.id }) }),
+    ]);
+    inbox.ack(wakes().map((entry) => entry.id));
+    await supervisor.watch.sweepGates(Date.now());
+    expect(wakes()).toEqual([]);
+    expect(tasks.graph.unlink(other.id, second.taskId, "blocks", "firstmate")).toBe(true);
     // Removing the edge is the way out the wake named; the sweep starts it.
     expect(supervisor.intake.unlinkTasks(first.taskId, second.taskId, "blocks")).toMatch(
       /^Removed/,
@@ -529,7 +567,7 @@ describe("the task graph (R1)", () => {
 
   // INF-6776 part 1: a side-effect task's brief names each wait and how the record says
   // it closed, so its crewmate acts only on merged work and does nothing on dropped work.
-  it("briefs a started side-effect task with each wait's close and first release", async () => {
+  it("briefs a started side-effect task with each wait's close and merge commit", async () => {
     const crew = fakeCrewmate();
     const { supervisor, tasks } = setup(crew);
     seedTask(tasks, {
@@ -586,21 +624,11 @@ describe("the task graph (R1)", () => {
         status: "consumed",
         lineage: [],
       },
-      firstRelease: {
-        version: "1.4.0-alpha.2",
-        url: "https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.2",
-        evidence: "The release's notes list the fix.",
-      },
+      mergedSha: "8b1d4e7a2c5f9e0b3d6a1c4f7e2b5d8a0c3f6e9b",
     });
     tasks.close("fix", { status: "done", reason: "merged", actor: "host" });
     // A local land keeps no consumed approval; its closed reason is the merge.
-    seedDelivery(tasks, "land", {
-      firstRelease: {
-        version: "1.4.0-alpha.3",
-        url: "https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.3",
-        evidence: "The release's notes list the export fix.",
-      },
-    });
+    seedDelivery(tasks, "land", { mergedSha: "c7e2a9f4b1d6083e5a2c7f9b4d1e6a3c8f5b0d27" });
     tasks.close("land", { status: "done", reason: "landed", actor: "host" });
     await supervisor.watch.sweepGates(Date.now());
     await tick();
@@ -608,108 +636,16 @@ describe("the task graph (R1)", () => {
     expect(crew.promptCalls).toHaveLength(2);
     const served = crew.promptCalls.join("\n=====\n");
     expect(served).toContain(
-      `- ${tasks.get("fix")?.key} "Fix the negative reading": merged; first shipped in release 1.4.0-alpha.2 (https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.2)`,
+      `- ${tasks.get("fix")?.key} "Fix the negative reading": merged at commit 8b1d4e7a2c5f9e0b3d6a1c4f7e2b5d8a0c3f6e9b`,
     );
     expect(served).toContain(
       `- ${tasks.get("plan")?.key} "Plan the weekly view": done (answered), with no merge`,
     );
     expect(served).toContain(
-      `- ${tasks.get("land")?.key} "Land the export fix": merged; first shipped in release 1.4.0-alpha.3 (https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.3)`,
+      `- ${tasks.get("land")?.key} "Land the export fix": merged at commit c7e2a9f4b1d6083e5a2c7f9b4d1e6a3c8f5b0d27`,
     );
     // Only the side-effect task reads the section.
     expect(served.match(/This is a side-effect task/g)).toHaveLength(1);
-  });
-
-  // INF-7198 part 1, the captain's "Approve and build": the start sweep leaves a
-  // release-moment side-effect task unstarted after its wait merged, starts it once that
-  // work has a first release, and its brief names the moment and the release.
-  it("starts a release-moment side-effect task at its wait's first release, not its merge", async () => {
-    const crew = fakeCrewmate();
-    const { supervisor, tasks } = setup(crew);
-    seedTask(tasks, {
-      id: "fix",
-      title: "Fix the negative reading",
-      status: "queued",
-      startPolicy: "on-request",
-    });
-    seedTask(tasks, {
-      id: "tell-item",
-      title: "Tell the issue how the fix ended",
-      status: "queued",
-      blockedBy: ["fix"],
-      shape: { kind: "unclear", side_effect: true, side_effect_moment: "release" },
-    });
-    tasks.close("fix", { status: "done", reason: "merged", actor: "host" });
-    await supervisor.watch.sweepGates(Date.now());
-    await tick();
-    expect(crew.promptCalls).toHaveLength(0);
-    expect(tasks.get("tell-item")?.status).toBe("open");
-
-    seedDelivery(tasks, "fix", {
-      firstRelease: {
-        version: "1.4.0-alpha.2",
-        url: "https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.2",
-        evidence: "The release's notes list the fix.",
-      },
-    });
-    await supervisor.watch.sweepGates(Date.now());
-    await tick();
-    expect(crew.promptCalls).toHaveLength(1);
-    expect(crew.promptCalls[0]).toContain(
-      `- ${tasks.get("fix")?.key} "Fix the negative reading": merged; first shipped in release 1.4.0-alpha.2 (https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.2)`,
-    );
-    expect(crew.promptCalls[0]).toContain(
-      "Its moment is the release: act only once every merged wait or part above shows its first release.",
-    );
-    expect(crew.promptCalls[0]).not.toContain("so the first mate holds you");
-  });
-
-  // INF-7238 review, from the approved plan's INF-6932 row: a parent the host closes finished
-  // when its last part merges shipped in that part, so a release-moment task waiting on it
-  // starts at the part's first release, and its brief names the part.
-  it("holds a release-moment side-effect task on a finished parent until its merged part ships", async () => {
-    const crew = fakeCrewmate();
-    const { supervisor, tasks } = setup(crew);
-    seedTask(tasks, {
-      id: "export",
-      title: "Rework the export",
-      status: "queued",
-      startPolicy: "on-request",
-    });
-    seedTask(tasks, {
-      id: "writer",
-      title: "Write the new export file",
-      status: "queued",
-      startPolicy: "on-request",
-      parentId: "export",
-    });
-    seedTask(tasks, {
-      id: "tell-item",
-      title: "Tell the issue the export works",
-      status: "queued",
-      blockedBy: ["export"],
-      shape: { kind: "unclear", side_effect: true, side_effect_moment: "release" },
-    });
-    tasks.close("writer", { status: "done", reason: "merged", actor: "host" });
-    tasks.close("export", { status: "done", reason: "finished", actor: "host" });
-    await supervisor.watch.sweepGates(Date.now());
-    await tick();
-    expect(crew.promptCalls).toHaveLength(0);
-    expect(tasks.get("tell-item")?.status).toBe("open");
-
-    seedDelivery(tasks, "writer", {
-      firstRelease: {
-        version: "1.4.0-alpha.2",
-        url: "https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.2",
-        evidence: "The release's notes list the new export file.",
-      },
-    });
-    await supervisor.watch.sweepGates(Date.now());
-    await tick();
-    expect(crew.promptCalls).toHaveLength(1);
-    expect(crew.promptCalls[0]).toContain(
-      `- ${tasks.get("export")?.key} "Rework the export": done (finished), shipped by its merged parts: ${tasks.get("writer")?.key} (merged; first shipped in release 1.4.0-alpha.2 (https://github.com/example/nimbus-api/releases/tag/v1.4.0-alpha.2))`,
-    );
   });
 
   // INF-6845's piece 1: the waiting task's brief carries what each finished wait reported, so
@@ -784,7 +720,7 @@ describe("the task graph (R1)", () => {
     expect(marked).toEqual(["The reporter resets the meter twice, then reads it."]);
     expect(waiting).not.toContain(readerSummary);
     expect(waiting).toContain(
-      `- ${tasks.get("fix")?.key} "Fix the negative reading": merged; in no release yet\n  Reported: A reset now leaves the meter at zero.`,
+      `- ${tasks.get("fix")?.key} "Fix the negative reading": merged\n  Reported: A reset now leaves the meter at zero.`,
     );
     const runbookText = (id: string) => specs.find((spec) => spec.taskId === id)?.runbookText ?? "";
     expect(runbookText("tell-item")).toContain(section);
@@ -836,7 +772,7 @@ describe("the task graph (R1)", () => {
     expect(wakes().map((row) => [row.ref, renderWake(row)])).toEqual([
       [
         "tell-item",
-        `[fm-op] queued side-effect task tell-item ${tasks.get("tell-item")?.key} "Tell the issue how the fix ended" stays unstarted: every task it waits on closed with nothing merged (${tasks.get("plan")?.key} "Plan the negative reading fix" (answered)), so nothing has shipped for its outside action to tell.`,
+        `[fm-op] queued side-effect task tell-item ${tasks.get("tell-item")?.key} "Tell the issue how the fix ended" stays unstarted: every task it waits on closed with nothing merged (${tasks.get("plan")?.key} "Plan the negative reading fix" (answered)), so nothing has shipped for its outside action to tell. Read its goal before asking the captain: it may already record their word on what the outside item hears.`,
       ],
     ]);
 
@@ -859,7 +795,7 @@ describe("the task graph (R1)", () => {
     await tick();
     expect(crew.promptCalls).toHaveLength(1);
     expect(crew.promptCalls[0]).toContain(
-      `- ${tasks.get("fix")?.key} "Fix the negative reading": merged; in no release yet`,
+      `- ${tasks.get("fix")?.key} "Fix the negative reading": merged`,
     );
   });
 
@@ -1482,39 +1418,24 @@ describe("the task graph (R1)", () => {
   });
 
   // Intent: INF-6426 piece A. A Build row's reproduce step started again is
-  // the same captain-picked step on the same outside issue, and a fix's
-  // closing link is the work's, not its attempt's.
-  it("start again keeps a Build row's reproduce step, its typed result and a fix's issue link", async () => {
+  // the same captain-picked step, with its kind and typed result.
+  it("start again keeps a Build row's reproduce step and its typed result", async () => {
     const { supervisor, tasks } = setup(fakeCrewmate());
-    const url = "https://github.com/octo/meter/issues/7";
     const step = seedTask(tasks, {
       id: "dropped-step",
       title: "Reproduce the negative reading",
       status: "cancelled",
-      shape: buildRowShape({ start: "reproduce", issue: 7, issueUrl: url }),
+      shape: buildRowShape({ start: "reproduce" }),
     });
-    const fix = seedTask(tasks, {
-      id: "dropped-fix",
-      title: "Fix the negative reading",
-      status: "cancelled",
-      shape: { kind: "fix", issue: { number: 7, url } },
-    });
-    for (const old of [step, fix]) tasks.placement.markWorkspaceRemoved(old.id);
-    const again = (id: string) => {
-      const result = supervisor.starts.startAgain(id);
-      if (!result.ok) throw new Error(result.text);
-      return result.task;
-    };
-    const freshStep = again(step.id);
-    const freshFix = again(fix.id);
-    expect(tasks.get(freshStep.id)?.shape).toMatchObject({
+    tasks.placement.markWorkspaceRemoved(step.id);
+    const result = supervisor.starts.startAgain(step.id);
+    if (!result.ok) throw new Error(result.text);
+    expect(tasks.get(result.task.id)?.shape).toMatchObject({
       kind: "reproduce",
       kind_source: "firstmate:build-row",
       deliverable: "answer",
       internal_step: true,
       result_schema: REPRODUCE_RESULT_SCHEMA,
-      issue: { number: 7, url },
     });
-    expect(tasks.get(freshFix.id)?.shape?.issue).toEqual({ number: 7, url });
   });
 });

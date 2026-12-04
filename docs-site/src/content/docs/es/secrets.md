@@ -1,5 +1,5 @@
 ---
-source: 121c4c47432e95b1
+source: d1606a057a235d76
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---
@@ -22,7 +22,12 @@ En una Mac, la línea debajo de la lista dice «Se guardan en esta computadora. 
 En Linux y Windows, dice que tu tripulación solo los usa con tu aprobación, pero que cualquier programa que ejecutes puede alcanzarlos mientras el almacén de secretos de tu sistema esté desbloqueado.
 
 Los secretos se quedan en la computadora donde vive tu primer oficial.
-Una computadora que controla a tu primer oficial desde otro lugar no tiene una sección Secretos propia.
+En una computadora que controla a tu primer oficial desde otro lugar, **Configuración** y luego **Secretos** muestra los mismos secretos.
+Ahí puedes agregar, reemplazar y olvidar un secreto, terminar un acceso, revisar o cancelar una petición en espera, y exportar o eliminar el **Historial de uso**.
+**Desbloquear o volver a revisar**, **Copia de seguridad y restauración**, **Empezar de nuevo** y configurar dispositivos que aprueban se quedan en la computadora donde vive tu primer oficial.
+**Copiar valor** también funciona en una ventana vinculada de Mac configurada para aprobar, tras confirmar con Touch ID en ese Mac.
+Una ventana enlazada de una Mac ya configurada para aprobar te permite quitar una decisión guardada o detener las aprobaciones de un dispositivo con Touch ID o la contraseña de esa Mac.
+Los cambios en secretos, accesos e historial de uso aparecen en **Actividad** con el nombre de la computadora.
 
 ## Guardar un secreto {#keep-a-secret}
 
@@ -35,7 +40,7 @@ Una computadora que controla a tu primer oficial desde otro lugar no tiene una s
 El valor se queda oculto después de guardarlo.
 Solo lo recibe un uso que permitas, salvo que lo copies tú mismo.
 Abre la fila de un secreto para [copiar su valor](#copy-a-value), **Reemplazarlo** u **Olvidarlo**.
-Olvidar lo quita de esta computadora, pero no desactiva la clave donde se creó.
+Olvidar lo quita de la computadora donde vive tu primer oficial, pero no desactiva la clave donde se creó.
 
 ### Cuando un tripulante necesita uno que no has guardado {#when-a-crewmate-needs-one-you-have-not-kept}
 
@@ -53,9 +58,10 @@ Escribe un secreto solo en un campo que dibuje Infinitary, nunca en el campo de 
 ## Copiar un valor {#copy-a-value}
 
 Cuando necesitas tú mismo un valor, por ejemplo para pegar una clave en un sitio web, abre la fila del secreto y elige **Copiar valor**.
-Cada vez, tu computadora te pide confirmar que eres tú: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows.
+En la computadora del primer oficial, macOS acepta Touch ID o tu contraseña, Linux solicita tu contraseña y Windows acepta Windows Hello o tu contraseña de Windows.
+En una ventana vinculada de Mac configurada para aprobar, se requiere Touch ID en ese Mac; la contraseña no confirma esa copia.
 
-El valor va al portapapeles de esta computadora, y a ningún otro.
+El valor va solo al portapapeles de la computadora en la que confirmaste la copia.
 En una Mac y en Windows, no viaja a tus otros dispositivos.
 En Linux, una herramienta de historial del portapapeles podría conservarlo de todos modos, y la fila lo dice.
 
@@ -63,7 +69,7 @@ La fila dice entonces «Copiado. Sale del portapapeles a las» y una hora, 90 se
 Infinitary lo borra entonces, o cuando eliges **Borrar ahora**, o cuando sales de Infinitary.
 Si desde entonces copiaste otra cosa, deja tu portapapeles como está.
 
-La fila del secreto dice entonces **Copiado por ti** y cuándo, y [Historial de uso](#use-history-and-backups) enumera la copia de la misma forma.
+En la computadora del primer oficial, la fila del secreto y el [Historial de uso](#use-history-and-backups) muestran **Copiado por ti**. En un Mac vinculado, la fila muestra cuándo autorizaste la copia y el historial indica qué Mac la autorizó, no si el valor llegó a su portapapeles.
 Si tu computadora no puede confirmar que eres tú, el botón está desactivado y la fila dice por qué.
 
 Tu primer oficial nunca copia un valor.
@@ -174,7 +180,9 @@ Allí, Secretos sigue guardando los inicios de sesión de **Integraciones**, per
 Un aviso arriba de la sección Secretos lo dice, y cómo cambiarlo, por ejemplo instalando el paquete .deb, .rpm o Arch.
 **Agregar secreto** y **Traer de otra herramienta** quedan desactivados, y también **Aprueba usos de secretos** en Configuración → **Dispositivos**, **Quitar** en **Decisiones guardadas** y **Dejar de aprobar**.
 Un uso que guardaste con **Permitir siempre** sigue ejecutándose.
-Si un teléfono o Mac ya aprueba usos de secretos, la sección lo nombra: permite cada uso una vez desde allí, y **Agregar secreto** y **Traer de otra herramienta** siguen activados, mientras que las decisiones guardadas y los dispositivos que aprueban solo cambian en una computadora que puede confirmar que eres tú.
+Si un teléfono o Mac ya aprueba usos de secretos, la sección lo nombra: permite cada uso una vez desde allí, y **Agregar secreto** y **Traer de otra herramienta** siguen activados.
+Si una ventana enlazada de Mac ya puede aprobar, Quitar y Dejar de aprobar vuelven a estar disponibles en Secretos del primer oficial.
+Responde la pregunta allí y abre Secretos en la Mac indicada para confirmar con su Touch ID o contraseña.
 
 ## Cuando Secretos no puede abrirse {#when-secrets-cannot-open}
 

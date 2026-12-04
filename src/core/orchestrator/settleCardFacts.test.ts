@@ -1,4 +1,11 @@
-import { type Card, SETTLE_FACT_VALUE_CLASS, type TaskFactsPart } from "@shared/cards";
+import {
+  type Card,
+  RISK_DIMENSIONS,
+  type RiskDeclaration,
+  SETTLE_FACT_VALUE_CLASS,
+  type TaskFactsPart,
+} from "@shared/cards";
+import type { ChangePresentation } from "@shared/changePresentation";
 import { checkSnapshotState, checkSnapshotSummary } from "@shared/checkSnapshot";
 import {
   checksDuration,
@@ -7,17 +14,35 @@ import {
   checksSpanOf,
   checksSpanWords,
 } from "@shared/checksSpan";
+import { inLanguage } from "@shared/i18n/current";
+import * as m from "@shared/i18n/messages.generated";
+import { wordSaidBody } from "@shared/i18n/said";
+import type { ProjectSettingChange } from "@shared/projectFiles";
 import { BATCH_CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
 import { describe, expect, it } from "vitest";
+import {
+  SHORT_VALIDATION_MANIFEST,
+  SHORT_VALIDATION_SECTION,
+  screenReaderLookup,
+  writeShortValidationRunbook,
+} from "../../../tests/helpers/cardSectionRunbook";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { WorkflowJobLine } from "../forge";
+import { readCardSections } from "../runbooks/cardSections";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { CHECK_VERDICT_WORDS } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { RUN_WATCH_TICK_MS, type RunReading, RunWatcher } from "./runWatch";
-import { emittedSettleFacts, SettleFacts, settleCardFacts } from "./settleCardFacts";
+import {
+  emittedSettleFacts,
+  heldLine,
+  type MergeBehind,
+  SettleFacts,
+  settleCardFacts,
+} from "./settleCardFacts";
+import { filledSections } from "./storySections";
 
 /**
  * INF-3220: a merge card's Checks state read passed while the crewmate held
@@ -483,5 +508,265 @@ describe("a Review finding card's strip", () => {
     const refreshed = settleCardFacts(shown, read).body;
     expect(factsOf(refreshed)).toEqual(["project", "change", "lines"]);
     expect(refreshed).toBe(`${finding.body}${read.facts("reference")}`);
+  });
+});
+
+// Intent: the captain's pick on INF-8206's review, "Keep the held card's line current; test
+// what you see": a merge card held for unpushed commits kept saying they must be pushed after
+// the push landed, while it waited to be shown again at the pushed version.
+describe("a held merge card's line", () => {
+  const merge = {
+    id: "merge",
+    label: "Merge",
+    effect: { kind: "merge" as const, after: "close" as const },
+  };
+  const why = "<p>Edit command moves into the three-dot menu.</p>";
+  const held = {
+    id: "merge-edit-in-menu",
+    title: "Edit command sits in the three-dot menu",
+    body: `${heldLine("unpushed", [merge])}${why}`,
+    actions: [{ id: "not-now", label: "Not now", declines: true as const }],
+  } as Card;
+  const settled = (behind: MergeBehind | null, card: Card = held) =>
+    settleCardFacts(card, {
+      facts: () => undefined,
+      othersOpen: () => false,
+      behind: () => behind,
+    });
+
+  it("says a newer version was pushed once the push lands, keeping the Merge it holds", () => {
+    const card = settled({ why: "pushed", shown: EARLIER, current: HEAD });
+    expect(card.body).toContain(m.mergeHeldPushed());
+    expect(card.body).not.toContain(m.mergeHeldUnpushed());
+    expect(card.body).toContain(why);
+    expect(card.actions).toEqual(held.actions);
+    expect(settled(null, card).actions).toEqual([merge, ...held.actions]);
+  });
+});
+
+/**
+ * INF-8259's approved plan, the captain's answer: a section may add a state
+ * to the merge card's foot, its runbook giving the words in each language.
+ * The state counts the list its runbook names in the offered change's
+ * story, and shows nothing for a section without a foot or a story written
+ * for another version.
+ */
+describe("a merge card's section state", () => {
+  const lookup = screenReaderLookup();
+  const pages = [
+    { page: "Sign in", result: "passed" },
+    { page: "Settings", result: "passed" },
+  ];
+  const story = (head: string, sections: Parameters<typeof filledSections>[0]) =>
+    ({
+      version: 2,
+      taskId: "t1",
+      revision: 1,
+      title: "fix: name the sign in button",
+      base: EARLIER,
+      head,
+      destination: { kind: "branch", origin: "https://github.com/example-studio/sign-in" },
+      why: ["A screen reader read the sign in button only as button."],
+      whatChanged: ["The sign in button has a name."],
+      before: ["The screen reader said button."],
+      after: ["It says Sign in, button."],
+      views: [],
+      noPicture: "Nothing on screen changed.",
+      checked: [],
+      cardSections: filledSections(sections, lookup),
+      verification: [],
+      risk: Object.fromEntries(
+        RISK_DIMENSIONS.map((dimension) => [dimension, { level: "low", why: "One label" }]),
+      ) as RiskDeclaration,
+      requiredActions: [],
+      unfinished: [],
+      projectText: "",
+      pictures: [],
+      assets: [],
+    }) as ChangePresentation;
+  const strip = (saved: ChangePresentation, runbooks?: CrewSupervisorOptions["runbooks"]) => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => 0 });
+    seedTask(tasks, { id: "t1", title: "Name the sign in button", status: "completed" });
+    seedDelivery(tasks, "t1", { mode: "local-only", headSha: HEAD });
+    tasks.delivery.updateChangePresentation("t1", () => ({ revisions: [saved], receipts: [] }));
+    const facts = new SettleFacts(
+      { tasks, repos: { get: () => undefined }, runbooks } as unknown as CrewSupervisorOptions,
+      { now: () => 0, taskDelivery: () => "local-only", reviewOpen: () => false },
+    );
+    return facts.strip("t1") ?? "";
+  };
+  const section = (body: string) =>
+    body.match(
+      /<span class="inf-foot-state[^"]*" data-fact="section".*?class="inf-foot-v">.*?<\/span><\/span>/,
+    )?.[0];
+
+  it("counts the list its runbook names, worded in the window's language", () => {
+    const state = section(strip(story(HEAD, [{ id: "screen-reader", data: { pages } }]))) ?? "";
+    expect(state).toContain('data-section="screen-reader"');
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">Screen reader<");
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">2 pages<");
+    expect(inLanguage("de", () => wordSaidBody(state).body)).toContain(">Bildschirmleser<");
+    expect(inLanguage("de", () => wordSaidBody(state).body)).toContain(">2 Seiten<");
+    // A language the runbook does not word falls back to its English.
+    expect(inLanguage("fr", () => wordSaidBody(state).body)).toContain(">2 pages<");
+  });
+
+  it("counts the record for a runbook that redraws Live validation with a foot (the captain's choice on the review)", () => {
+    const counted = {
+      ...SHORT_VALIDATION_MANIFEST,
+      cardSections: [
+        {
+          ...SHORT_VALIDATION_SECTION,
+          foot: { label: "footLabel", value: "footRows", count: "rows" },
+        },
+      ],
+    };
+    const root = writeShortValidationRunbook({
+      "runbook.json": JSON.stringify(counted),
+      "messages/en.json": JSON.stringify({
+        footLabel: "Live",
+        footRows: { plural: "count", one: "{count} scenario", other: "{count} scenarios" },
+      }),
+    });
+    const [redrawn] = readCardSections(root, counted);
+    const runbooks = {
+      cardSection: (id: string) => (id === "live-validation" ? redrawn : undefined),
+    } as unknown as CrewSupervisorOptions["runbooks"];
+    const validated = {
+      ...story(HEAD, []),
+      liveValidation: {
+        label: "Demonstrated for this version",
+        reason: "Every required scenario passed live on this version.",
+        revision: 1,
+        rows: [
+          {
+            id: "sign-in",
+            action: "Sign in with a screen reader on",
+            result: "Passed live",
+            reason: "The reader said Sign in, button.",
+            evidence: [],
+          },
+          {
+            id: "settings",
+            action: "Open settings with a screen reader on",
+            result: "Passed live",
+            reason: "The reader named every row.",
+            evidence: [],
+          },
+        ],
+      },
+    } as ChangePresentation;
+    const state = section(strip(validated, runbooks)) ?? "";
+    expect(state).toContain('data-section="live-validation"');
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">Live<");
+    expect(inLanguage("en", () => wordSaidBody(state).body)).toContain(">2 scenarios<");
+    // The app's own Live validation declares no foot.
+    expect(section(strip(validated))).toBeUndefined();
+  });
+
+  it("shows nothing for the crewmate's own section, or a story written for another version", () => {
+    const own = {
+      title: "Load test",
+      place: "checked" as const,
+      card: "<p>Held 200 sign ins a second.</p>",
+      text: ["Held 200 sign ins a second."],
+    };
+    expect(section(strip(story(HEAD, [own])))).toBeUndefined();
+    expect(
+      section(strip(story(EARLIER, [{ id: "screen-reader", data: { pages } }]))),
+    ).toBeUndefined();
+  });
+});
+
+// INF-8221's approved plan, the project-file-rules part: the merge card's
+// host strip says what merging does to the repository's own rules, one
+// sentence each, from the paths the change touches under `.infinitary/`.
+describe("a merge card's project files line", () => {
+  const now = Date.parse("2026-12-01T20:00:00Z");
+  const strip = (
+    projectFiles: { path: string; change: "add" | "edit" | "remove" }[],
+    head = HEAD,
+    projectSettings?: ProjectSettingChange[],
+  ) => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => now });
+    seedTask(tasks, {
+      id: "t1",
+      title: "Reword the intake rule",
+      status: "completed",
+      repoId: "repo-harbour",
+    });
+    seedDelivery(tasks, "t1", {
+      mode: "queue-pr",
+      headSha: HEAD,
+      changeLines: {
+        head,
+        base: EARLIER,
+        added: 4,
+        deleted: 1,
+        at: now,
+        projectFiles,
+        ...(projectSettings ? { projectSettings } : {}),
+      },
+    });
+    const facts = new SettleFacts(
+      {
+        tasks,
+        repos: { get: () => undefined },
+        fileRules: () => [
+          {
+            name: "Outside intake",
+            source: { repoId: "repo-harbour", key: "outside-intake", commit: HEAD },
+          },
+        ],
+      } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "queue-pr", reviewOpen: () => false },
+    );
+    const html = facts.strip("t1") ?? "";
+    const line = html.match(/<div class="inf-foot-files" data-project-files>(.*?)<\/div>/)?.[1];
+    return line === undefined
+      ? undefined
+      : [...line.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map((each) => each[1]);
+  };
+
+  it("names each rule by its name, the settings and any other file the change reaches", () => {
+    expect(
+      strip([
+        { path: ".infinitary/rules/outside-intake.md", change: "edit" },
+        { path: ".infinitary/rules/triage.json", change: "add" },
+        { path: ".infinitary/rules/triage.md", change: "add" },
+        { path: ".infinitary/settings.json", change: "edit" },
+        { path: ".infinitary/notes.txt", change: "add" },
+      ]),
+    ).toEqual([
+      "Merging changes the Outside intake rule's prompt.",
+      "Merging adds the triage rule, turned off.",
+      "Merging changes the project's settings file.",
+      "Merging changes .infinitary/notes.txt, which the app does not read.",
+    ]);
+  });
+
+  // The plan's project-file-settings part: the merge card line names what
+  // merging does to each setting the repository's settings file sets.
+  it("names what merging does to each setting the settings file sets", () => {
+    expect(
+      strip([{ path: ".infinitary/settings.json", change: "edit" }], HEAD, [
+        { key: "rigor", change: "set", to: "reviewed" },
+        { key: "requireChecks", change: "set", to: false },
+        { key: "scope", change: "remove" },
+      ]),
+    ).toEqual([
+      "Merging sets this repository's rigor to Careful.",
+      "Merging stops requiring pull request checks for this repository.",
+      "Merging returns this repository's scope to the one saved in the app.",
+    ]);
+  });
+
+  it("shows no line for a change outside the folder, or one read at another version", () => {
+    expect(strip([])).toBeUndefined();
+    expect(
+      strip([{ path: ".infinitary/rules/outside-intake.md", change: "edit" }], EARLIER),
+    ).toBeUndefined();
   });
 });

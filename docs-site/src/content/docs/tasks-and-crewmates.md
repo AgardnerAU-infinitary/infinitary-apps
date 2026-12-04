@@ -5,7 +5,8 @@ description: What a task is, how it moves from backlog to done, where to follow 
 
 A task is one piece of work your first mate is tracking, with a key such as `WEB-12`.
 A crewmate is the AI helper that does a task's work, in its own working copy of your project.
-Every task keeps a record of what you asked, what changed, the evidence and what you decided.
+Every task keeps a record of what you asked, what changed and what you decided.
+A crewmate's evidence and other working files stay a week after the task closes, or longer if you choose so in [Settings](/settings/#general).
 
 ## Where a task stands
 
@@ -17,6 +18,7 @@ Tasks, on the right of the window, lists your tasks by where they stand:
 - **Queued**: it starts by itself once what it waits on is done, such as another task.
 - **Backlog**: it waits for you to start it.
   Press **Start** on its row when you want it to begin.
+  A task assigned to your first mate, such as a step it does itself after a merge, waits here too: its **Start** hands it to your first mate instead of a crewmate. Once your first mate has it, it moves to **Working**, reads *With your first mate* and has no **Start**, and it stays until your first mate closes it.
 - **Done · 7d**: finished this week.
 
 A row may add a word after its title, such as "blocked", "held", "checks" or "could not start".
@@ -132,6 +134,7 @@ You can tell a crewmate something three ways:
 
 1. Type under one of its cards, and press **Chat**.
 2. Type in the box at the foot of its **Crewmate** tab.
+   You can also paste, drop or add pictures and files there, and send them with nothing typed.
    A working crewmate takes your words in while it works; an idle one starts again from them.
    A crewmate doing an independent review takes them in only once its current turn ends; until then its **Activity** tab shows them as waiting to be delivered.
 3. Tell your first mate, in the message box.
@@ -175,8 +178,8 @@ It waits on every task that does the work, including parts added later.
 
 - It starts only once each of those tasks has merged its change, or finished with nothing to merge.
 - If one of them is dropped, the step does nothing and your first mate tells you.
-- If you asked for the step once the work is in a release, it waits until your crew records a release that has the work; see [Automation](/automation/#when-it-runs).
-  While it waits, Infinitary starts a short task, **Find the first release of merged work**, soon after a new tag appears in your project and at least once a day, which looks for that release however your project ships and closes itself.
+- If you asked for the step once the work is in a release, it waits until one of your project's tags holds the work; see [Automation](/automation/#when-it-runs).
+  Infinitary reads your project's tags itself every 5 minutes, so the step starts soon after a tag holds the work; a project that never tags its releases has nothing for it to wait on.
 
 Infinitary adds no closing words to a merged change, so an issue closes through that step's own task.
 

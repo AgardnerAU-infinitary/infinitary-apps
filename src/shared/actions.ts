@@ -3,14 +3,8 @@ import { z } from "zod";
 import type { AccountView } from "./accounts";
 import { ambientLines } from "./ambientActions";
 import { appearanceLines } from "./appearanceActions";
-import {
-  type AutomationList,
-  type AutomationRule,
-  automationSpecSchema,
-  scheduleDetailsWords,
-} from "./automation";
-import { automationValue } from "./automationActionValue";
-import { type BatchAnswer, batchAnswerSchema } from "./batches";
+import { automationLines } from "./automationActions";
+import { batchLines } from "./batchActions";
 import { shortCommit } from "./buildIdentity";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
@@ -45,6 +39,7 @@ import {
   integrationIdSchema,
 } from "./integrations";
 import { type CoreInvokeChannel, invokeContract } from "./ipc";
+import { keptFilesLines } from "./keptFilesActions";
 import type { KeptJobsView } from "./keptJobs";
 import {
   type KnowledgeDirectionHeard,
@@ -60,7 +55,7 @@ import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry } from "./providers";
 import { type RoutingSettings, restoredPins } from "./quota";
-import { reasoningWord } from "./reasoning";
+import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
 import { remoteLoginAddressSchema, remoteLoginWords } from "./remoteLogin";
 import {
@@ -273,14 +268,6 @@ function cardSlug(id: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
-function automationRule(current: unknown, id: unknown): AutomationRule {
-  const list = current as AutomationList;
-  if (list.state === "unavailable") throw new Error(list.reason);
-  const rule = list.rules.find((entry) => entry.id === id);
-  if (!rule) throw new Error(`No automation ${id}. Its id is in this action's current value.`);
-  return rule;
-}
-const automationIdSchema = z.string().trim().min(1).max(64);
 function presence(field: "startAtLogin" | "showInDock", label: string): ActionLine {
   return {
     area: "general",
@@ -409,7 +396,7 @@ const actionLines = {
       repoId: z.string().min(1),
       changes: repoPolicyPatchSchema,
     }),
-    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; a held batch's repair never waits), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder, with no planned or working tasks), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay.",
+    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; for one early batch, use project-batch-control's start-now instead; a held batch's repair never waits), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder, with no planned or working tasks), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay. A repository's own .infinitary/settings.json may set its scope, rigor and requireChecks: a value its fileSettings.settings names is refused here, so propose a change to that file instead, and fileSettings.pending is a change to it that applies only after the captain's Apply in Settings.",
     toRequest: (v) => [v.repoId, v.changes],
     readValue: (c) => ({
       projects: (c as RepoView[]).map(
@@ -429,6 +416,7 @@ const actionLines = {
           noChecks,
           batchGap,
           contributorDisclosure,
+          fileSettings,
         }) => ({
           id,
           name,
@@ -445,10 +433,34 @@ const actionLines = {
           requireChecks: !noChecks,
           batchGap: batchGap ?? null,
           contributorDisclosure: contributorDisclosure ?? null,
+          ...(fileSettings ? { fileSettings } : {}),
         }),
       ),
     }),
     done: (v) => (v.description as string | undefined) ?? repoPolicyOutcome(v.repo as RepoView),
+  },
+  // A repository's own settings file (docs/project-files.md, "Settings"):
+  // a change to it the captain did not merge applies only on their Apply.
+  "project-file-apply": {
+    area: "projects",
+    tier: "yours",
+    change: "inf:repos:apply-file-settings",
+    current: "inf:repos:list",
+    value: z.strictObject({
+      repoId: z.string().min(1),
+      commit: z.string().regex(/^[0-9a-f]{40}$/),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "A change to a repository's .infinitary/settings.json that the captain did not merge applies only after their Apply in Settings.",
+    toRequest: (v) => [v.repoId, v.commit],
+    readValue: (c) => ({
+      projects: (c as RepoView[]).flatMap(({ id, name, fileSettings }) =>
+        fileSettings ? [{ id, name, fileSettings }] : [],
+      ),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) =>
+      `Applied the change to ${(v.repo as RepoView).name}'s .infinitary/settings.json. ${repoPolicyOutcome(v.repo as RepoView)}`,
   },
   // Repositories join another project with their tasks, keys kept (INF-5005,
   // docs/fleet.md "Moving a repository to another project"): asked, through
@@ -577,9 +589,9 @@ const actionLines = {
           title: name ? `Connect your ${name}` : "Connect your phone",
           paragraphs: [
             LINK_SAY.phone[0],
-            "Make a link here, then scan its code inside Infinitary on your phone. It works once, for ten minutes. Only your click can make it, so I never see it.",
+            "Open Devices here. If no phone has joined yet, it first shows a code to get Infinitary from the App Store, then the code to scan inside Infinitary on your phone. That link works once, for ten minutes. Only your click can make it, so I never see it.",
           ],
-          label: "Make a link",
+          label: "Show the code",
           decline: "Not now",
           arrival: { phone: true },
         };
@@ -1293,7 +1305,7 @@ const actionLines = {
     toRequest: (v) => [v.key, v.slot, v.level],
     readValue: (c) => ({ slots: c }),
     done: (v) =>
-      `${v.key} at ${v.slot}: ${v.level === null ? "Use level default" : reasoningWord({ level: reasoningChoiceSchema.parse(v.level) })}`,
+      `${v.key} at ${v.slot}: ${v.level === null ? "Use level default" : reasoningWordInEnglish({ level: reasoningChoiceSchema.parse(v.level) })}`,
   },
   "crew-slots-reset": {
     area: "intelligence",
@@ -1480,24 +1492,7 @@ const actionLines = {
     readValue: (current) => ({ path: (current as { path: string }).path }),
     done: (v) => `new projects now go in ${v.path}`,
   },
-  "project-batch-answer": {
-    area: "projects",
-    tier: "judgment",
-    change: "inf:repos:batch-answer",
-    current: "inf:repos:list",
-    value: z.strictObject({ repoId: z.string().min(1), answer: batchAnswerSchema }),
-    line: "Try a project's held batch of the captain's approved changes again on your own judgment, with its approved fix and nothing else from the line; or send changes back from it, each by its taskId with the captain's reason, only on their own words. head is the held version.",
-    toRequest: (v) => [v.repoId, v.answer],
-    readValue: (c) => ({
-      held: (c as RepoView[])
-        .filter((repo) => repo.batch?.open?.hold)
-        .map(({ id, name, batch }) => ({ id, name, batch: batch?.open })),
-    }),
-    done: (v) =>
-      (v.answer as BatchAnswer).action === "try-again"
-        ? "asked for the held batch to be tried again"
-        : `sent ${(v.answer as Extract<BatchAnswer, { action: "send-back" }>).changes.length} of the held batch's changes back`,
-  },
+  ...batchLines,
   "cost-limit": {
     area: "intelligence",
     tier: "asked",
@@ -1580,99 +1575,7 @@ const actionLines = {
     readValue: (current) => ({ collapsedPanels: (current as Layout).collapsedPanels }),
     done: (v) => `${v.surface} ${v.collapsed ? "collapsed" : "expanded"}`,
   },
-  // Settings → Automation's own changes (docs/automation.md, "One owner").
-  // The words are the Scheduler's, and the trail is the dispatcher's.
-  "automation-edit": {
-    fields: ["id", "name", "spec", "prompt", "projectId", "enable", "reconnect"],
-    area: "automation",
-    tier: "asked",
-    change: "inf:automation:save",
-    current: "inf:automation:list",
-    value: z.strictObject({
-      id: automationIdSchema,
-      name: z.string().max(80).optional(),
-      spec: automationSpecSchema.optional(),
-      prompt: z.string().trim().min(1).optional(),
-      projectId: z.string().min(1).nullable().optional(),
-      enable: z.boolean().optional(),
-      reconnect: z.literal(true).optional(),
-    }),
-    line: `Edit one automation by id when asked: its name, spec, prompt or projectId (null takes it off); what you leave out stays. enable true turns a draft or a paused one on. reconnect true has an event rule that waits (stopped) listen to what its integration's id is connected to now. ${scheduleDetailsWords()} Its current value is the app's record of each rule: lastFired is when it last ran (null if never), and failing says since when an event rule's every look has failed; app_state read automation.history with its id lists its recent runs.`,
-    toRequest: (v, current) => {
-      const rule = automationRule(current, v.id);
-      const projectId =
-        v.projectId === undefined ? rule.projectId : ((v.projectId as string | null) ?? undefined);
-      return [
-        {
-          id: rule.id,
-          name: (v.name as string | undefined) ?? rule.name ?? "",
-          spec: v.spec ?? rule.spec,
-          prompt: (v.prompt as string | undefined) ?? rule.prompt,
-          ...(projectId ? { projectId } : {}),
-          ...(v.enable === true ? { enable: true } : {}),
-          ...(v.reconnect === true ? { reconnect: true } : {}),
-        },
-      ];
-    },
-    readValue: (current) => automationValue(current),
-    done: (v) => String(v.text),
-  },
-  "automation-state": {
-    area: "automation",
-    tier: "judgment",
-    change: "inf:automation:state",
-    current: "inf:automation:list",
-    value: z.strictObject({ id: automationIdSchema, change: z.enum(["pause", "resume"]) }),
-    line: "Pause or resume one automation by id on your own judgment: a paused one sends nothing, and its unsent prompts are taken back. A draft turns on only through automation-edit.",
-    toRequest: (v, current) => {
-      const rule = automationRule(current, v.id);
-      if (v.change === "resume" && rule.state === "draft")
-        throw new Error(
-          "This automation is a draft: turn it on with automation-edit, enable true.",
-        );
-      return [rule.id, v.change];
-    },
-    readValue: (current) => automationValue(current, true),
-    done: (v) => String(v.text),
-  },
-  "automation-pause-all": {
-    area: "automation",
-    tier: "judgment",
-    change: "inf:automation:pause-all",
-    current: "inf:automation:list",
-    value: z.strictObject({}),
-    line: "Pause every running automation at once on your own judgment; drafts and paused ones stay as they are.",
-    toRequest: () => [],
-    readValue: (current) => automationValue(current, true),
-    done: (v) => String(v.text),
-  },
-  // A rule's notes are the captain's to change in Settings and its runs'
-  // crewmates' by file (docs/automation.md, "A rule's notes"); never the
-  // first mate's.
-  "automation-notes": {
-    area: "automation",
-    tier: "yours",
-    // A notes save changes nothing the list reads back, so it always trails.
-    alwaysTrail: true,
-    change: "inf:automation:notes-save",
-    current: "inf:automation:list",
-    value: z.strictObject({ id: automationIdSchema, text: z.string() }),
-    line: "An automation's notes change only in Settings or by its run's crewmate.",
-    toRequest: (v, current) => [automationRule(current, v.id).id, v.text],
-    readValue: (current) => automationValue(current, true),
-    done: (v) => String(v.text),
-  },
-  "automation-delete": {
-    area: "automation",
-    tier: "judgment",
-    change: "inf:automation:delete",
-    current: "inf:automation:list",
-    value: z.strictObject({ id: automationIdSchema }),
-    line: "Delete one automation and its run history by id on your own judgment, as cancel_schedule does.",
-    toRequest: (v, current) => [automationRule(current, v.id).id],
-    readValue: (current) => automationValue(current, true),
-    done: (v) => String(v.text),
-  },
+  ...automationLines,
   // Kept running's Remove (docs/leftover-programs.md, "Kept running"): a job
   // the captain asked to keep past its task's close, removed on the
   // computer it runs on by the command its crewmate recorded.
@@ -1703,6 +1606,7 @@ const actionLines = {
   ...handoverLines,
   ...showLines,
   ...summaryPointLines,
+  ...keptFilesLines,
   ...settingsActs,
 } as const satisfies Record<string, ActionLine>;
 export type ActionName = keyof typeof actionLines;

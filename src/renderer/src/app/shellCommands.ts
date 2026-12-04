@@ -29,11 +29,12 @@ import { boardOnScreen } from "../plugins/reads/appExecutor";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
-import { cardStage } from "./cardStage";
+import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, type WindowFacts } from "./commandRefusals";
 import { mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
+import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
@@ -42,6 +43,8 @@ import { type ShellState, useShellStore } from "./store";
 import {
   checkForUpdates,
   checksUpdates,
+  installOfferedUpdate,
+  letGoUpdate,
   savingForUpdate,
   setUpdateNoticeOpen,
   updateLater,
@@ -65,9 +68,18 @@ const PANELS_ROW = '[data-panels-settings] [data-panels-row][tabindex="0"]';
 /** Usage's unit switch, its first control, where Open Usage puts focus. */
 const USAGE_UNIT = '[data-settings-section="usage"] [data-usage-unit] input:checked';
 
-function onShownCard(act: (stage: NonNullable<ReturnType<typeof cardStage>>) => void): void {
+function onShownCard(
+  act: (stage: NonNullable<ReturnType<typeof cardStage>>) => void,
+  allowArrival = false,
+): void {
   const stage = cardStage();
-  if (stage && stage.shownId === shownEntry(useShellStore.getState())?.id) act(stage);
+  const s = useShellStore.getState();
+  if (
+    stage &&
+    stage.shownId === shownEntry(s)?.id &&
+    (allowArrival || cardReadyForCommands(s, stage.shownId))
+  )
+    act(stage);
 }
 
 /** A tab command on the shown task card's strip, while the store still shows that card. */
@@ -187,6 +199,10 @@ const chatOpens = (entryId: string) => shownPart(entryId, "[data-card-chat-opens
 const browserPage = (entryId: string) =>
   shownPart(entryId, '[data-browser-page][data-browser-input="captain"]');
 
+/** The shown browser's address field, while the captain holds its page and may type there. */
+const browserAddress = (entryId: string) =>
+  shownPart(entryId, "[data-browser-address] input:not([readonly])");
+
 /** Back to the card docked beside the shown browser's page, where its choices are. */
 const browserCardBack = (entryId: string) =>
   shownPart(entryId, "[data-browser-request] button[data-browser-card-back]");
@@ -204,8 +220,9 @@ const cardButton = (cardId: string) =>
  * would make, saying that `command` pressed it and how it came (./pressInput).
  */
 function pressCardChoice(index: number, command: ShellCommandId, via: CommandVia): void {
-  const entryId = shownEntry(useShellStore.getState())?.id;
-  if (!entryId) return;
+  const s = useShellStore.getState();
+  const entryId = shownEntry(s)?.id;
+  if (!entryId || !cardReadyForCommands(s, entryId)) return;
   const button = shownPart(entryId, `[data-card-actions] [data-card-choice="${index}"]`);
   if (button) pressForCommand(button, command, via);
 }
@@ -219,19 +236,48 @@ function pressCardChoice(index: number, command: ShellCommandId, via: CommandVia
 function toShownPart(
   find: (entryId: string) => HTMLElement | null,
   enter: (place: HTMLElement) => void,
+  beforeReply?: (entryId: string) => void,
 ): void {
   const s = useShellStore.getState();
   const entryId = shownEntry(s)?.id;
   if (!entryId) return;
+  const returningToReply = beforeReply !== undefined && s.view !== "home";
+  const press = pressesSoFar();
   if (s.view !== "home") s.setView("home");
-  const stillShown = () => shownEntry(useShellStore.getState())?.id === entryId;
-  whenReady(
-    () => !stillShown() || find(entryId) !== null,
-    () => {
-      const place = stillShown() ? find(entryId) : null;
-      if (place) enter(place);
-    },
-  );
+  const stillShown = (state = useShellStore.getState()) =>
+    state.view === "home" &&
+    shownEntry(state)?.id === entryId &&
+    // The native main-message shortcut is intercepted before the page sees a keydown.
+    (!returningToReply || (pressesSoFar() === press && state.focusRequest === s.focusRequest));
+  const part = () => {
+    const state = useShellStore.getState();
+    return stillShown(state) && (!beforeReply || cardReadyForCommands(state, entryId))
+      ? find(entryId)
+      : null;
+  };
+  const focus = () => {
+    beforeReply?.(entryId);
+    whenReady(
+      () => !stillShown() || part() !== null,
+      () => {
+        const place = part();
+        if (place) enter(place);
+      },
+    );
+  };
+  // Settings takes the app home first. Drawing the card is separate from
+  // the frame budget for the field; cancel the handoff if the visit changes.
+  if (returningToReply) {
+    const followArrival = (state: ShellState) => {
+      if (!stillShown(state)) stop();
+      else if (cardReadyForCommands(state, entryId)) {
+        stop();
+        focus();
+      }
+    };
+    const stop = useShellStore.subscribe(followArrival);
+    followArrival(useShellStore.getState());
+  } else focus();
 }
 
 /**
@@ -265,11 +311,11 @@ function searchField(): HTMLElement | null {
   return field && available(field) ? field : null;
 }
 
-export function openCommandSearch(): void {
+export function openCommandSearch(cardsOnly = false): void {
   const s = useShellStore.getState();
   if (s.commandSearchOpen) return;
   searchOpener = document.activeElement;
-  s.setCommandSearchOpen(true);
+  s.setCommandSearchOpen(true, cardsOnly);
   // Every opening puts the caret in the field, also one that arrives before
   // the window has drawn the last closing, which leaves the field drawn.
   const open = () => useShellStore.getState().commandSearchOpen;
@@ -312,35 +358,58 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "focus.main-message": () => useShellStore.getState().focusMainMessage(),
   // From Settings it goes home first; the words and caret wait in the field.
-  "focus.card-reply": () => {
-    // A request folded under its browser's page opens beside it, its field with it,
-    // and so does the thread of a card whose Chat opens it.
-    const id = shownEntry(useShellStore.getState())?.id;
-    if (id && replyField(id) === null && (foldedRequest(id) !== null || chatOpens(id) !== null))
-      onShownCard((stage) => stage.thread?.());
-    toShownPart(replyField, (field) => field.focus());
-  },
-  "focus.card-body": () => toShownPart(cardBody, enterBody),
+  "focus.card-reply": () =>
+    toShownPart(
+      replyField,
+      (field) => field.focus(),
+      (id) => {
+        // A folded request or Chat-first card opens its thread before the field appears.
+        if (replyField(id) === null && (foldedRequest(id) !== null || chatOpens(id) !== null))
+          onShownCard((stage) => stage.thread?.());
+      },
+    ),
+  "focus.card-body": (via) =>
+    toShownPart(cardBody, (body) => {
+      if (via === "key") noteNativeFocusPress();
+      enterBody(body);
+    }),
   // Focus only: the button is pressed by its own key, through the click's checks.
-  "focus.card-actions": () => toShownPart(cardButton, (button) => focusWithRing(button)),
+  "focus.card-actions": (via) =>
+    toShownPart(cardButton, (button) => {
+      if (via === "key") noteNativeFocusPress();
+      focusWithRing(button);
+    }),
   // The click itself: unanswered questions, pending and disabled stay the button's.
   "cards.choice-1": (via) => pressCardChoice(0, "cards.choice-1", via),
   "cards.choice-2": (via) => pressCardChoice(1, "cards.choice-2", via),
   "cards.choice-3": (via) => pressCardChoice(2, "cards.choice-3", via),
   "cards.choice-4": (via) => pressCardChoice(3, "cards.choice-4", via),
-  "regions.next": () => moveToRegion(1),
-  "regions.previous": () => moveToRegion(-1),
-  "regions.left": () => moveToRegionToward("left"),
-  "regions.down": () => moveToRegionToward("down"),
-  "regions.up": () => moveToRegionToward("up"),
-  "regions.right": () => moveToRegionToward("right"),
+  "regions.next": (via) => {
+    if (moveToRegion(1) && via === "key") noteNativeFocusPress();
+  },
+  "regions.previous": (via) => {
+    if (moveToRegion(-1) && via === "key") noteNativeFocusPress();
+  },
+  "regions.left": (via) => {
+    if (moveToRegionToward("left") && via === "key") noteNativeFocusPress();
+  },
+  "regions.down": (via) => {
+    if (moveToRegionToward("down") && via === "key") noteNativeFocusPress();
+  },
+  "regions.up": (via) => {
+    if (moveToRegionToward("up") && via === "key") noteNativeFocusPress();
+  },
+  "regions.right": (via) => {
+    if (moveToRegionToward("right") && via === "key") noteNativeFocusPress();
+  },
   "computers.previous": () => crewOrbit().setPage(crewOrbit().page - 1),
   "computers.next": () => crewOrbit().setPage(crewOrbit().page + 1),
   "project-focus.open": () => projectFocus.askOpen(),
   "project-focus.clear": () => projectFocus.pick(null),
-  "cards.previous": () => onShownCard((stage) => stage.page(-1)),
-  "cards.next": () => onShownCard((stage) => stage.page(1)),
-  "cards.next-new": () => onShownCard((stage) => stage.showNew()),
+  "cards.go-to": () => openCommandSearch(true),
+  "cards.previous": () => onShownCard((stage) => stage.page(-1), true),
+  "cards.next": () => onShownCard((stage) => stage.page(1), true),
+  "cards.next-new": () => onShownCard((stage) => stage.showNew(), true),
   "cards.minimize": () => onShownCard((stage) => stage.minimize?.()),
   // INF-4002: every entry aside, or on an empty stage every card put aside back.
   "cards.minimize-all": () => {
@@ -386,6 +455,13 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.show-crewmate": () => toTab("cards.show-crewmate"),
   "browser.control": () => toShownPart(browserControlButton, (button) => button.click()),
   "browser.page": () => toShownPart(browserPage, (page) => focusWithRing(page)),
+  // Focus selects the whole address, so typing or pasting replaces it.
+  // Pressed again in the field, the key selects the whole address once more, as a browser's does.
+  "browser.address": () =>
+    toShownPart(browserAddress, (field) => {
+      field.focus();
+      if (field instanceof HTMLInputElement) field.select();
+    }),
   "browser.card": () => toShownPart(browserCardBack, (button) => button.click()),
   // The click itself: the picker opens with focus on its first computer.
   "task.move-computer": () => toShownPart(moveComputerButton, (button) => button.click()),
@@ -403,6 +479,11 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "updates.show": () => setUpdateNoticeOpen(true),
   "updates.later": () => {
     void updateLater();
+  },
+  // The update panel's Update now: the update goes with no wait for running work.
+  "updates.now": () => {
+    setUpdateNoticeOpen(true);
+    void installOfferedUpdate({ now: true });
   },
   // Settings → General, with focus on Check for updates, which it presses.
   "updates.check": () => {
@@ -444,6 +525,22 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   // The first mate's recheck: a card paused on a spent allowance says it checks.
   "allowance.recheck": () => {
     void window.infinitary.quota.refresh().catch(() => {});
+  },
+  // Settings → Devices with the first let-go computer chosen and focus on its
+  // Update now: the person's own press updates that one computer with no wait.
+  "devices.update-now": () => {
+    void window.infinitary.devices.list().then(
+      (devices) => {
+        const letGo = devices.find((device) => device.updateLetGo);
+        if (!letGo) {
+          useShellStore.setState({ view: "settings", settingsSection: "devices" });
+          return;
+        }
+        useShellStore.setState({ settingsItem: { section: "devices", item: letGo.id } });
+        openSettingsAt("devices", `[data-device-update-now="${CSS.escape(letGo.id)}"]`);
+      },
+      () => useShellStore.setState({ view: "settings", settingsSection: "devices" }),
+    );
   },
   // Settings → Devices, where each Mac this Mac stopped trying over its own
   // SSH is tried once more and says how it went.
@@ -534,8 +631,10 @@ function openUsage(): void {
   openSettingsAt("usage", USAGE_UNIT);
 }
 
-function windowFacts(): WindowFacts {
+function windowFacts(s: ShellState): WindowFacts {
+  const entryId = shownEntry(s)?.id;
   return {
+    cardArriving: entryId !== undefined && !cardReadyForCommands(s, entryId),
     dialogOpen: modalOpen(),
     viewerPointAt: viewerPointAt() !== null,
     viewerOpen: document.querySelector("[data-picture-viewer]") !== null,
@@ -564,6 +663,10 @@ function windowFacts(): WindowFacts {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && browserPage(id) !== null;
     })(),
+    browserAddress: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && browserAddress(id) !== null;
+    })(),
     browserCard: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && browserCardBack(id) !== null;
@@ -591,6 +694,7 @@ function windowFacts(): WindowFacts {
     updateAvailable: useUpdateState.getState().status?.updateAvailable ?? false,
     checksUpdates: checksUpdates(useUpdateState.getState().status),
     savingForUpdate: savingForUpdate(useUpdateState.getState().status),
+    letGoUpdate: letGoUpdate(useUpdateState.getState().status),
     computers: {
       page: crewOrbit().page,
       pages: crewOrbit().pages,
@@ -610,7 +714,7 @@ export function windowCommandRefusal(
   id: WindowCommandId | PanelCommandId,
   s: ShellState = useShellStore.getState(),
 ): string | null {
-  return commandRefusal(id, s, windowFacts());
+  return commandRefusal(id, s, windowFacts(s));
 }
 
 /**
@@ -682,9 +786,10 @@ export function followShellCommands(): () => void {
   // The main process names a command for its key, or for an app menu item;
   // no menu item presses a card's button (src/main/appMenu.ts), so a card's
   // press it names came from its key.
-  const stopCommands = window.infinitary.keyboard.onCommand(({ command }) =>
-    runWindowCommand(command, "key"),
-  );
+  const stopCommands = window.infinitary.keyboard.onCommand(({ command, letter }) => {
+    if (runWindowCommand(command, "key") && letter)
+      void window.infinitary.keyboard.letterCommandRan().catch(() => {});
+  });
   // A movement command's key for a frame (docs/keyboard.md, "Moving by a key of your own").
   const stopMoves = window.infinitary.keyboard.onMove(({ key, frame }) => moveInFrame(key, frame));
   const stop = () => {

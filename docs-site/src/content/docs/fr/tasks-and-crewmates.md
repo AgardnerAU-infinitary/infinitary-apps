@@ -1,12 +1,13 @@
 ---
-source: 0c16e716bf888b12
+source: 1697944468ddfaa0
 title: Tâches et équipiers
 description: Ce qu’est une tâche, comment elle passe de la réserve à terminée, où la suivre et comment orienter l’équipier qui s’en charge.
 ---
 
 Une tâche est un travail que suit votre second, avec une clé comme `WEB-12`.
 Un équipier est l’assistant d’IA qui fait le travail d’une tâche, dans sa propre copie de travail de votre projet.
-Chaque tâche garde une fiche de ce que vous avez demandé, de ce qui a changé, des éléments et de ce que vous avez décidé.
+Chaque tâche garde une fiche de ce que vous avez demandé, de ce qui a changé et de ce que vous avez décidé.
+Les preuves et autres fichiers de travail d’un équipier restent une semaine après la clôture de la tâche, ou plus longtemps si vous le choisissez dans les [Réglages](/fr/settings/#general).
 
 ## Où en est une tâche {#where-a-task-stands}
 
@@ -18,6 +19,7 @@ Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 - **En attente** : elle démarre d’elle-même une fois terminé ce qu’elle attend, comme une autre tâche.
 - **Réserve** : elle attend que vous la démarriez.
   Appuyez sur **Démarrer** sur sa ligne quand vous voulez qu’elle commence.
+  Une tâche confiée à votre second, comme une étape qu’il fait lui-même après une fusion, attend aussi ici : son bouton **Démarrer** la remet à votre second plutôt qu’à un membre d’équipage. Une fois que votre second l’a, elle passe dans **En cours**, affiche *Avec votre second* et n’a plus de bouton **Démarrer**, et elle reste jusqu’à ce que votre second la ferme.
 - **Terminées · 7 j** : finies cette semaine.
 
 Une ligne peut ajouter un mot après son titre, comme « bloquée », « retenue », « vérifications » ou « n’a pas pu démarrer ».
@@ -133,6 +135,7 @@ Vous pouvez dire quelque chose à un équipier de trois façons :
 
 1. Tapez sous l’une de ses cartes, et appuyez sur **Discuter**.
 2. Tapez dans la zone au pied de son onglet **Équipier**.
+   Vous pouvez aussi y coller, déposer ou ajouter des images et des fichiers, et les envoyer sans rien taper.
    Un équipier en cours de travail prend en compte vos mots tout en travaillant ; un équipier inactif repart de ces mots.
    Un équipier qui fait une revue indépendante ne les prend en compte qu’à la fin de son tour en cours ; d’ici là, son onglet **Activité** les montre comme en attente de remise.
 3. Dites-le à votre second, dans la zone de message.
@@ -176,8 +179,8 @@ Elle attend chaque tâche qui fait le travail, y compris les parties ajoutées p
 
 - Elle ne démarre qu’une fois que chacune de ces tâches a fusionné son changement, ou s’est terminée sans rien à fusionner.
 - Si l’une d’elles est abandonnée, l’étape ne fait rien et votre second vous prévient.
-- Si vous avez demandé l’étape pour quand le travail sera dans une version publiée, elle attend que votre équipage enregistre une version qui contient le travail ; voir [Automatisation](/fr/automation/#when-it-runs).
-  Pendant qu’elle attend, Infinitary lance une courte tâche, **Trouver la première version contenant le travail fusionné**, peu après l’apparition d’une nouvelle étiquette dans votre projet et au moins une fois par jour ; elle cherche cette version comme votre projet publie les siennes, puis se ferme d’elle-même.
+- Si vous avez demandé l’étape pour quand le travail sera dans une version publiée, elle attend qu’un des tags de votre projet contienne le travail ; voir [Automatisation](/fr/automation/#when-it-runs).
+  Infinitary lit lui-même les tags de votre projet toutes les 5 minutes, donc l’étape démarre peu après qu’un tag contient le travail ; un projet qui ne pose jamais de tag sur ses versions n’a rien à attendre.
 
 Infinitary n’ajoute à un changement fusionné aucun mot qui ferme un ticket, donc un ticket se ferme par la tâche propre à cette étape.
 

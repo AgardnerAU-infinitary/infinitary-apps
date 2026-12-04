@@ -41,6 +41,12 @@ import {
  * `SubscriptionsTab.tsx` only draws what this answers.
  */
 
+/** Which login a Claude subscription's row says it uses (`AccountView.claudeLogin`). */
+const CLAUDE_LOGIN_WORDS = {
+  "own-folder": m.settingsSubscriptionsClaudeOwnLogin,
+  terminal: m.settingsSubscriptionsClaudeTerminalLogin,
+} as const;
+
 function kindCopy(kind: AccountView["kind"]): string {
   return kind === "api_key" ? API_KEY_LABEL : m.settingsSubscriptionsKindSubscription();
 }
@@ -230,6 +236,10 @@ export function rowView(
     : [
         plan ?? kindCopy(account.kind),
         identity,
+        // A row signed out names no login; its state says what to do instead.
+        account.claudeLogin && account.connected
+          ? CLAUDE_LOGIN_WORDS[account.claudeLogin]()
+          : undefined,
         account.gateway ? CLAUDE_GATEWAY_LABEL[account.gateway] : undefined,
         account.sentThrough
           ? m.settingsSubscriptionsSentThrough({ host: account.sentThrough })
@@ -360,11 +370,15 @@ function withHold(view: RowView, account: AccountView, now: number): RowView {
   view.dotLabel =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel
-      : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
+      : hold.credits
+        ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldLabel
+        : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
   view.stateText =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldText
-      : SUBSCRIPTIONS_WORDS.refusedHoldText;
+      : hold.credits
+        ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText
+        : SUBSCRIPTIONS_WORDS.refusedHoldText;
   view.stateTone = "danger";
   if (hold.class === "signed_out") {
     view.signIn = true;

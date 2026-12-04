@@ -1,5 +1,5 @@
 ---
-source: 58914135720b7fbc
+source: 5fd224ac58250390
 title: Manuais
 description: As orientações escritas que seu imediato e sua tripulação seguem em cada tipo de trabalho, e como ativá-las ou desativá-las, lê-las e criar ou adicionar as suas.
 ---
@@ -37,7 +37,8 @@ Um manual desativado não orienta ninguém, mas continua na lista, então você 
 ## Os manuais incluídos {#the-built-in-runbooks}
 
 A maioria dos manuais incluídos começa ativada.
-Cinco começam desativados até você ativá-los: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Advanced architecture** e **Formal verification**.
+Seis começam desativados até você ativá-los: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture** e **Formal verification**.
+**Computer cleanup** começa desativado só em uma instalação nova: se você já usava o Infinitary, ele mantém a configuração que você tinha.
 
 - **Common workflows**: como seu imediato encara o planejamento, a construção, as correções e a pesquisa.
 - **Delivery judgment**: como os tripulantes avaliam as verificações, os reparos e quando uma mudança está pronta para ser mesclada, no trabalho que passa por uma solicitação de pull.
@@ -53,6 +54,7 @@ Cinco começam desativados até você ativá-los: **Batched pull requests**, **P
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Batched pull requests**: mescla suas mudanças aprovadas juntas, como uma única solicitação de pull em lote, para que as verificações delas rodem uma vez só.
   Ative-o para poder escolher solicitações de pull em lote para um projeto em Ajustes → **Projetos**.
+  O painel **Lotes** dele pode começar, pausar, retomar e parar os lotes de um projeto.
   Veja [Projetos](/pt-br/projects/#how-changes-reach-your-project).
 - **Pull request comments**: um tripulante responde aos comentários na solicitação de pull dele até ela ser mesclada.
   Ele faz sozinho as correções claras e traz as que não estão claras para você, como uma escolha.
@@ -63,6 +65,8 @@ Cinco começam desativados até você ativá-los: **Batched pull requests**, **P
   Ele traz uma automação que você pode pausar em Ajustes → **Automação**, e desativar o manual a remove.
 - **Computer cleanup**: uma análise que só lê, depois que você concorda, e um cartão para escolher quais sobras parar.
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
+  Enquanto ele está ativado, o Infinitary também acompanha o serviço de alterações de arquivos do macOS em cada Mac e mostra um cartão quando ele usa memória demais, que oferece **Reiniciar e manter sob controle**; enquanto está desativado, o Infinitary não verifica esse serviço.
+  Ao desativá-lo, um cartão oferece remover o reinício automático de cada Mac em que ele está ativado.
 - **Moving secrets in**: como um tripulante traz segredos de outra ferramenta para **Segredos** sem que nenhum agente veja um valor.
   Um tripulante só o lê durante uma transferência desse tipo.
   Veja [Segredos](/pt-br/secrets/).
@@ -70,7 +74,8 @@ Cinco começam desativados até você ativá-los: **Batched pull requests**, **P
   Ela leva fatos sobre o app e o seu sistema, nunca seus nomes, caminhos ou projetos.
 - **Advanced architecture**: mapeia as partes de um projeto e como elas se conectam, e mostra o que uma mudança mexe nesse mapa.
   É um experimento.
-- **Formal verification**: quando uma mudança cria ou altera uma regra que precisa valer em todos os casos, como quem pode fazer o quê ou em que ordem as coisas podem acontecer, um tripulante verifica essa regra no código real do seu projeto, por padrão em muitos casos gerados, ou com um modelo pequeno ou uma prova quando eles servem, e o cartão de merge dele nomeia a regra, como ela foi verificada e o que ficou sem verificar.
+- **Formal verification**: quando uma mudança cria ou altera uma regra que precisa valer em todos os casos, como quem pode fazer o quê ou em que ordem as coisas podem acontecer, um tripulante verifica essa regra no código real do seu projeto, com o método mais forte que servir: uma prova, uma verificação de cada ordem de eventos ou de cada caso até um limite, ou então em muitos casos gerados, e o cartão de merge dele nomeia a regra, como ela foi verificada e o que ficou sem verificar.
+  O cartão mostra isso em um bloco chamado Formal verification que lista cada regra em uma linha que começa, em inglês, por como ela foi verificada, como Property test · 2,000 cases tried, e só escreve Proof para uma prova de verdade; tocar na linha mostra o que a verificação encontrou, cada ponto sem verificar tem sua própria linha Not checked, e o rodapé do cartão conta as regras verificadas.
   Uma mudança sem uma regra assim custa só uma linha no relatório.
   É um experimento.
 
@@ -95,6 +100,15 @@ Ele aparece em **Seus** e já fica ativado, a não ser que você tenha pedido pa
 
 **Abrir pasta** abre **Sua pasta de manuais** no seu computador.
 Uma mudança em um manual ali chega ao seu imediato e à sua tripulação do mesmo jeito que um interruptor.
+
+Um manual também pode adicionar sua própria seção aos cartões de merge.
+Ele guarda na própria pasta um esquema do que o tripulante informa e um modelo para o cartão e outro para o pull request.
+Peça um ao seu imediato, como "Crie um manual que adicione uma seção Leitor de tela aos cartões de merge, listando cada página lida em voz alta."
+O próximo cartão de merge mostra a seção, sem atualizar o Infinitary.
+Um manual pode redesenhar da mesma forma a tabela Live validation do cartão de merge, como "Crie um manual que mostre Live validation em uma linha por cenário."
+O Infinitary a preenche com o próprio registro do que foi verificado ao vivo, então o tripulante nunca a escreve.
+Ele também pode redesenhar a lista de verificações em Checked e a seção recolhida How it was checked, como "Crie um manual que mostre as verificações em uma tabela."
+O tripulante continua escrevendo as verificações que fez, e o Infinitary as desenha com os modelos do manual.
 
 ## Tornar seu um manual incluído {#make-a-built-in-runbook-yours}
 

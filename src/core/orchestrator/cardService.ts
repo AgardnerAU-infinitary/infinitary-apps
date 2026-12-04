@@ -1070,6 +1070,7 @@ export class CardService {
         ...(who === "captain" && facts.attachments?.length
           ? { attachments: facts.attachments }
           : {}),
+        ...(who === "captain" && facts.files?.length ? { files: facts.files } : {}),
         ...(revision ? { revision } : {}),
         ...(facts.contributor ? { contributor: facts.contributor } : {}),
         ...(records ? { answersMessage } : {}),
@@ -1413,6 +1414,7 @@ export class CardService {
     // A card a run card lists is shown as it, the run cards brought in step first.
     this.runCardRows();
     const cardId = this.runs.showing(shown) ?? shown;
+    this.releases.shown(cardId);
     this.setMinimized(cardId, false);
     this.broadcastSnapshot();
     this.host.broadcastEvent({ type: "open_card_shown", cardId });

@@ -20,6 +20,7 @@ import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
+import { diskPausesAt } from "../placed/diskPauses";
 import {
   heldAgainst,
   sensedLeftOf,
@@ -31,6 +32,7 @@ import { placedLeftovers } from "../tasks/leftoverPrograms";
 import { resolveCommitName } from "../workspace/commitName";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
+import { claudeFoldersHere } from "./claudeFolders";
 import { computerForgesDir, computerKnownHosts } from "./forges";
 import { PersonalCopy } from "./personalCopy";
 import { PlacedTasks } from "./placedTasks";
@@ -42,7 +44,7 @@ import { WorkingCopies } from "./workingCopies";
  * The conversations a computer that runs work holds, composed with this
  * computer's own parts (docs/helper.md, "Holding a conversation"): Pi with
  * an agent folder of its own, Claude on this macOS user's own client and
- * login, a crewmate's shell whose long commands are background jobs here,
+ * each account's own folder, a crewmate's shell whose long commands are background jobs here,
  * and the working copies they run in (docs/helper.md, "Its working
  * copies"). The helper loads this only once a home asks for work, or when a
  * conversation from an earlier run is still on disk, so a computer that is
@@ -66,8 +68,8 @@ export const CLAUDE_LOGIN_HERE = "claude";
 
 /**
  * The binding a home described, with this computer's own sign-ins and never
- * the home's (docs/helper.md, "Its own sign-ins"): Claude on this user's
- * login, which the client holds, named as this computer's own Claude account
+ * the home's (docs/helper.md, "Its own sign-ins"): Claude on one of this
+ * computer's own Claude accounts (`claudeFoldersHere` says which login),
  * when it has one - the one the home named when it is this computer's, else
  * the one preferred here, else the first one on - and a Pi binding on one of
  * this computer's own accounts for that provider, chosen the same way among
@@ -287,6 +289,7 @@ export async function startConversations(options: {
   await rm(secretRunsDir, { recursive: true, force: true }).catch((error: unknown) =>
     log(`could not remove the Secrets runs an earlier start left: ${messageOf(error)}`),
   );
+  const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
   host = new SessionHost({
     tasks,
     copies,
@@ -306,6 +309,8 @@ export async function startConversations(options: {
       }),
       claude: createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
+        configDirOf: claudeFolders.folderOf,
+        loginFolders: claudeFolders.all,
         clock: ticker,
         env: () => hostEnv(PLACED_CLAUDE_ENV),
         onServed: (accountId) => {
@@ -353,10 +358,10 @@ export async function startConversations(options: {
           },
         }
       : {}),
-    claudeConfigDir: () => defaultClaudeConfigDir(),
+    claudeConfigDirs: claudeFolders.all,
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
-    leftovers: placedLeftovers(tasks),
+    leftovers: placedLeftovers(tasks, { pauses: diskPausesAt(options.dataDir) }),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

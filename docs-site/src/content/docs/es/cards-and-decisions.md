@@ -1,5 +1,5 @@
 ---
-source: a80c41331de10143
+source: bfbb15fbf3e50758
 title: Tarjetas y decisiones
 description: Cómo tu primer oficial y tu tripulación te traen respuestas y decisiones como tarjetas, y cómo responderlas.
 ---
@@ -15,6 +15,10 @@ Una tarjeta nueva llega sin apartar la que estás leyendo.
 
 - **Mostrar la tarjeta siguiente**: ⇧⌘] (Ctrl+Shift+] en Linux y Windows).
 - **Mostrar la tarjeta anterior**: ⇧⌘[ (Ctrl+Shift+[ en Linux y Windows).
+
+Para encontrar una tarjeta directamente, abre la búsqueda de comandos con ⌘K (Ctrl+K en Linux y Windows) y escribe parte de su título, proyecto o clave de tarea.
+Selecciona la tarjeta en **Tarjetas** y pulsa Enter para traerla al frente, incluso si la apartaste o el enfoque del proyecto la oculta.
+Elige **Ir a una tarjeta** en la búsqueda de comandos para ver todas las tarjetas abiertas sin escribir un filtro.
 
 Una tarea con una tarjeta que te espera aparece en Esperándote, en Tareas.
 Las teclas de esta página son las estándar; [Teclado](/es/keyboard/) enumera cada tecla, para cada conjunto de teclas que puedes elegir.
@@ -76,6 +80,9 @@ Para decir de qué parte de una tarjeta hablan tus palabras, señálala.
 3. Escribe un comentario, o déjalo vacío, y presiona **Poner en cola**.
 
 También puedes seleccionar palabras de la tarjeta y presionar **Anotar** debajo de ellas.
+A su lado está **Copiar**, que copia las palabras seleccionadas completas, como ⌘C (Ctrl+C en Linux y Windows).
+Un clic derecho sobre palabras seleccionadas en la ventana principal de Infinitary abre un menú con **Copiar**; en un campo de texto también tiene **Cortar**, **Pegar** y **Seleccionar todo**.
+Una página web en la pestaña Navegador de una tarea, una imagen abierta y el grafo de conocimiento conservan su propio clic derecho.
 
 Cada nota espera en el hilo, marcada **Sin enviar**, con **Editar** y **Quitar**.
 **Señalar** se desactiva después de cada nota, así que presiónalo otra vez para la parte siguiente.
@@ -93,7 +100,7 @@ Ahí, presiona **Señalar** para marcar un lugar en ella.
 
 Cada marca recibe un número, y su nota espera en el hilo con una copia pequeña de la imagen.
 Cuando envías, el autor recibe la imagen con todas las marcas dibujadas en ella.
-Una respuesta lleva hasta cuatro imágenes.
+Una respuesta lleva imágenes hasta 25 MB en total.
 
 ## Apartar una tarjeta {#putting-a-card-aside}
 
@@ -160,12 +167,17 @@ Consulta [Tu primera tarea](/es/your-first-task/) para saber qué hace cada bot�
 ## Cosas que solo tú puedes hacer {#things-only-you-can-do}
 
 A veces un cambio necesita, después de fusionarse, algo que solo tú puedes hacer, como actualizar una app en otra computadora.
-La tarjeta de fusión lo enumera entonces en su parte superior, bajo «Después de fusionar, necesitas…», con lo que pasa si esperas.
+La tarjeta de fusión lo enumera entonces después de describir el cambio, bajo «Después de fusionar, necesitas…», con lo que pasa si esperas.
 Un plan también puede necesitar un paso así, como una compra o una solicitud a tu nombre.
-Su tarjeta lo enumera en su parte superior, bajo «Pasos que solo tú puedes hacer», y cuando apruebas el plan, las partes que necesitan el paso lo esperan.
-Debajo, un plan dividido en partes muestra «Cuándo empieza cada parte y cada paso»: cuándo empieza cada parte, como cuando apruebas el plan o cuando se fusiona una parte anterior, y cuándo te pregunta la tarjeta de cada paso.
+Su tarjeta lo enumera bajo «Pasos que solo tú puedes hacer», y cuando apruebas el plan, las partes que necesitan el paso lo esperan.
+Un plan dividido en partes muestra «Cuándo empieza cada parte y cada paso» como un gráfico después de su propio texto y sus preguntas, con esos pasos justo después; cualquier otro plan enumera sus pasos en su parte superior.
+En el gráfico, cada parte y cada paso es una barra donde empieza, como cuando apruebas el plan o cuando se fusiona una parte anterior, con una línea discontinua desde cada cosa que espera.
+Todas las barras miden lo mismo: la app sabe en qué orden empiezan las partes, no cuánto tarda cada una.
+Una leyenda bajo el gráfico nombra cada marca que dibuja, y la casilla de revisión cuidadosa de cada parte está en su fila.
+Cuando cada parte y cada paso empiezan en cuanto apruebas el plan, la tarjeta los enumera sin el gráfico, cada uno con su inicio, su condición y su casilla de revisión cuidadosa.
 La tarjeta de un paso llega solo cuando la tripulación termina el trabajo que el paso necesita.
 
+La tarjeta que anuncia el paso y la tarjeta del propio paso explican por qué la tripulación no puede hacerlo por ti.
 Después de fusionar el cambio o aprobar el plan, cada una de estas cosas vuelve como una tarjeta propia.
 Haz lo que dice y luego presiona su botón para confirmarlo.
 Si no funcionó, pega lo que viste en su campo y elige **Falló**, y tu primer oficial organiza una corrección.

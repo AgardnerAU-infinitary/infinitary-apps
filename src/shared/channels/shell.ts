@@ -10,7 +10,7 @@ import { crewWordSchema, firstRunViewSchema } from "../firstRun";
 import { MAIN_COMMAND_IDS, type MainCommandId } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
 import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "../keymap";
-import { keyRemindersSchema } from "../keyReminders";
+import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
@@ -83,6 +83,14 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([runbookFolderRequestSchema]),
+    response: okSchema,
+  },
+  // The Kept working files folder (docs/task-retention.md), shown only by a
+  // window on the first mate's own computer, where the folder is.
+  "inf:app:open-kept-files": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
     response: okSchema,
   },
   // The notice over the window opened beside Infinitary started by a command
@@ -164,7 +172,7 @@ export const shellChannels = {
   "inf:keyboard:reminders:set": {
     effect: "change",
     surface: "host",
-    request: z.tuple([z.boolean()]),
+    request: z.tuple([keyReminderChangeSchema]),
     response: keyRemindersSchema,
   },
   // The card overlay's switch and key, this computer's own (docs/card-overlay.md).
@@ -281,6 +289,13 @@ export const shellChannels = {
     request: z.tuple([]),
     response: z.object({ doubleClickMs: z.number().int() }),
   },
+  // The trusted window accepted a command dispatched from a single-letter shortcut.
+  "inf:keyboard:letter-ran": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // While recording, keys go only to Keyboard settings, never to a command.
   "inf:keyboard:record": {
     effect: "change",
@@ -306,6 +321,15 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([]),
     response: browserMenuPickSchema.nullable(),
+  },
+  // The card's Copy beside Annotate (docs/card-threads.md, "Pointing at a
+  // card"): the asking window's own copy command, the one its copy key runs,
+  // in the frame holding focus.
+  "inf:window:copy": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
   },
   "inf:window:state": {
     effect: "read",

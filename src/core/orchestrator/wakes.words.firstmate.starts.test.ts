@@ -214,6 +214,36 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] the captain queued task 479823ee INF-2696 "Restructure the wakes file". Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction\'s id. Do not start it: the host starts it when its wait ends.',
     },
   ],
+  // INF-8452, the captain's "assigned to first mate": a start the first mate
+  // did not make hands it the task, with its goal and how it closes.
+  "firstmate-task-handed": [
+    {
+      name: "the captain's Start",
+      wake: {
+        facts: {
+          kind: "firstmate-task-handed",
+          task: { id: "6a0c71d2", key: "INF-8460", title: "Delete the batch repair rule" },
+          goal: "Automation no longer has the rule that started a repair when a merge batch failed.",
+          by: "captain",
+        },
+      },
+      words:
+        '[fm-op] the captain pressed Start on task 6a0c71d2 INF-8460 "Delete the batch repair rule", which is assigned to you. It is yours now and no crewmate starts on it. Its goal: Automation no longer has the rule that started a repair when a merge batch failed. Do it with your own tools, then close it with settle_task done, why finished, with evidence of what you changed and what shows it, and a closing sentence naming it; drop it with update_task drop and a reason when other work covers it.',
+    },
+    {
+      name: "the ready sweep, once its waits closed",
+      wake: {
+        facts: {
+          kind: "firstmate-task-handed",
+          task: { id: "6a0c71d2", key: "INF-8460", title: "Delete the batch repair rule" },
+          goal: "Automation no longer has the rule that started a repair when a merge batch failed.",
+          by: "host",
+        },
+      },
+      words:
+        '[fm-op] task 6a0c71d2 INF-8460 "Delete the batch repair rule", assigned to you, is ready: nothing it waits for is still open. It is yours now and no crewmate starts on it. Its goal: Automation no longer has the rule that started a repair when a merge batch failed. Do it with your own tools, then close it with settle_task done, why finished, with evidence of what you changed and what shows it, and a closing sentence naming it; drop it with update_task drop and a reason when other work covers it.',
+    },
+  ],
   "build-row-filed": [
     {
       name: "kept for later",
@@ -244,6 +274,24 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       },
       words:
         "[fm-op] the captain filed a Build row from INF-2696's approval card as INF-2697, and chose Start now: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it.",
+    },
+    {
+      // INF-8353's fix, part 1: the reader came from a rule's run, so the
+      // filing names the rule whose prompt says how its tasks are filed.
+      name: "from a reader an automation's run started",
+      wake: {
+        facts: {
+          kind: "build-row-filed",
+          task: { id: "b9299a73", key: "INF-2697" },
+          reader: { id: TASK.id, key: "INF-2696" },
+          issue: 7,
+          url: "https://github.com/octo/meter/issues/7",
+          rule: { id: "5f1c2b7e-intake", name: "Outside intake" },
+          start: false,
+        },
+      },
+      words:
+        "[fm-op] the captain filed a Build row from INF-2696's approval card as INF-2697, kept for later: work on issue #7, https://github.com/octo/meter/issues/7, which the app read open where the project lives. That address is the app's own reading, never the reader's words; INF-2697's brief does not carry it. INF-2697's work came from a run of the automation \"Outside intake\" (rule 5f1c2b7e-intake). Follow that rule's prompt for it; if the prompt is not in your context whole, read it first with app_state read automation.rule, args {\"id\":\"5f1c2b7e-intake\"}.",
     },
   ],
   "event-watch-gone": [
@@ -294,6 +342,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
           kind: "dead-gate",
           task: { id: "b9299a73", key: "INF-2697", title: "Restructure the first mate files" },
           blocker: { ...TASK, key: "INF-2696" },
+          edgeGeneration: "linked:42",
           closed: "dropped",
         },
       },
@@ -316,7 +365,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         },
       },
       words:
-        '[fm-op] queued side-effect task b9299a73 INF-2697 "Tell issue #78 how it ended" stays unstarted: every task it waits on closed with nothing merged (INF-2695 "Reproduce issue #78" (answered), INF-2696 "Restructure the wakes file" (done)), so nothing has shipped for its outside action to tell.',
+        '[fm-op] queued side-effect task b9299a73 INF-2697 "Tell issue #78 how it ended" stays unstarted: every task it waits on closed with nothing merged (INF-2695 "Reproduce issue #78" (answered), INF-2696 "Restructure the wakes file" (done)), so nothing has shipped for its outside action to tell. Read its goal before asking the captain: it may already record their word on what the outside item hears.',
     },
   ],
   "plan-unfiled": [

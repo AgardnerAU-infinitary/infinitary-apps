@@ -43,10 +43,13 @@ Its fork is a repository forked from the project in the person's own project, fo
 Its project identity names the repository by its HTTPS clone address, `scm/<key>/<slug>`, so only a project read over HTTPS is offered a fork.
 Its fork is a repository whose parent is the project, in a workspace the person administers (`/forks?role=admin`); a new fork goes to the person's own workspace, or the only one they administer, and with several to choose from nothing is sent and the refusal asks the person to make the fork on Bitbucket.
 A project the sign-in cannot push to uses an existing verified owned fork, or asks on an app-authored project-change card before creating one.
+Until that card is answered, every start and publication in the project waits, and each one reads the sign-in's push access again: once the sign-in can push, the saved route is cleared, the card is taken down and the project's tasks go on as ordinary pull requests.
+Not now on that card moves the change tasks it holds, those with no branch or working copy yet, to local-only delivery, so they start and end as local branches; the route stays, and a later task asks again.
 The project keeps the confirmed fork and reuses it; its route stores host project identities, not credentials.
 A create request is marked attempted before sending, so a lost response is reconciled by reading for the fork and is never automatically repeated.
 A definite refusal clears that attempt and permits another explicit consent-button attempt.
 A fork that the person adds as a project asks once whether changes should contribute to its original project or stay in the fork.
+Not now on that question does the same as on the fork card: the change tasks it holds move to local-only delivery, and a later task asks again.
 Settings → Projects exposes that choice as Target project, with Original project and My fork.
 The first destination choice works for an imported project with prepared working copies; those tasks keep their previous push and publication targets.
 A later destination change waits until the project's current code working copies finish.
@@ -179,6 +182,7 @@ The app's OAuth App lives on github.com alone and does not exist there, so such 
   `forgeOf(origin, known)` reads a public host by its name, a `<name>.ghe.com` host as GitHub by its name alone, and any other host as the kind `known` names, else a plain Git host.
   `ForgeSignIns.knownHosts()` is every host with a key sign-in on file (its file names its kind) and every host the person's projects are stamped with, for a kind the app offers a sign-in to.
   Nothing is guessed from a host's name beyond `.ghe.com`, and nothing asks a host what it runs: a GitHub Enterprise Server is known once the person signs in to it.
+  An ssh address's host may be an alias of the person's SSH config, read as the host it names ("An SSH host alias" below).
 - **Its projects** (`RepoRegistry`): a new project on a known host is stamped that kind at setup, and `stampKnownHosts` stamps the ones already there - at a key sign-in, and at each start (a `.ghe.com` project an earlier run stamped a plain host, or an unstamped row).
   Nothing is stamped back: after a sign-out the host stays GitHub, as a github.com project does, and asks for its sign-in the same way.
 - **The kinds of server** (`ForgeServer`, `forgeSignInServers` in `src/core/forge/index.ts`): what it is called ("GitHub Enterprise"), the user name git gives it (`x-access-token`), and one host's sign-in check (`createGitHubServer`, `providers/github/oauth.ts`: `GET /user` at the host's API).
@@ -200,6 +204,23 @@ The app's OAuth App lives on github.com alone and does not exist there, so such 
 - **How GitLab fits**: a self-hosted GitLab is one more `ForgeServer` (kind `gitlab`, git user `oauth2`, its own `whoAmI`), one more binding for `gitlab`, and its kind in `forgeAuthRequired`'s list; the known hosts, the stamping, the key form, the store's `kind`/`gitUser`, the helper and the host-keyed waits are already its.
 - **On a computer that runs work**: the same key form signs that computer in to a GitHub Enterprise server with a key of its own ("A computer's own sign-in" below).
 - **Not yet**: a host whose certificate comes from a company's own authority is not trusted by the app's requests; a workflow artifact a server keeps on storage other than its own host or GitHub's is refused as an unsafe download; and only the captain's own words sign the first mate out of github.com, not another host.
+
+### An SSH host alias
+
+A person with two GitHub accounts often reaches one through an alias in their SSH config (`Host gh-work` with `HostName github.com`), so their project's origin is `git@gh-work:owner/name.git`.
+
+- **What it is**: an ssh address (scp-like `git@host:path`, or `ssh://`) whose host reads as a plain Git host is read as the host its alias names, when that host is a forge by the rules above: a public host, a `.ghe.com` host or a known host.
+  The project is then that forge's, and its pull requests, checks and merges go through that forge's API and sign-in like any other project there.
+  An alias naming a plain Git host, an address that is not ssh, and a host already known as a forge keep the host as written.
+- **What git keeps**: the origin stays the address the person wrote, so fetches and pushes keep going through the alias and the key it names.
+  Only where the project lives changes, never how git reaches it.
+- **How it is read**: `readSshHostNames` (`src/core/workspace/sshHostName.ts`) runs `ssh -G <alias>`, which prints the resolved options and connects to nothing, and keeps its `hostname`; it runs off the main thread, before a project is added or its address changes and once at start for every project already here.
+  It reads each alias once per run, so an SSH config edited later is read at the next start.
+  An alias ssh cannot read at start, a failure or the 3-second limit, keeps the forge host its project is already stamped with (`readProjectSshHosts`), as nothing is stamped back.
+  The core installs the kept answers once at start with its known hosts (`installSshHostName`, `src/shared/forge.ts`), so every reading of an address in the core agrees on the host, a known server's alias included, even where a caller passes no known hosts; the window installs none and reads the host as written.
+- **Whose SSH config**: the computer that keeps the task record reads its own SSH config, and only that computer: a project is stamped there when it is added or its address changes, and `stampKnownHosts` re-stamps one an earlier run stamped a plain Git host at each start.
+  The stamp travels with the project, so a task on another computer works on the same forge whatever that computer's SSH config says.
+  That computer's git still reaches the alias through its own SSH config, as it does for any ssh address.
 
 ## GitHub CLI's sign-in
 
@@ -723,10 +744,15 @@ The crewmate hears the host's answer in the tool's answer, and the task's timeli
 A named yes that does not stand keeps and sends nothing, and its refusal ends with the hold's sentence.
 An unsafe data reader's write and a write to another project by a task whose own project has an API where it lives are kept for the click whatever allowance they name (a write through the github.com sign-in is soft whichever repository it names, since the sign-in route keeps every write alike), and the answer says the allowance passed nothing; the GitHub integration's actions keep their Settings rule and the captain's click (`docs/integrations.md`, "The rules").
 A crewmate on another computer names the yes the same way; the home checks it.
+A crewmate whose card asks to send one write kept on its own project may offer to make that yes standing, with `emit_card`'s `standing` and the direction's words in `covers`, when the task record, the rule's notes or its Already allowed list show the captain approved the same kind of write before.
+The host then adds Yes, and make it standing beside the send, the same send with the words on its effect (`RequestWriteEffect.standing`), and draws the words under the body; it refuses `standing` for an integration's ask, a page read, a Build row, a `/feedback` draft, a write through the github.com sign-in or to another repository than the task's own (`ForgeWriteAsk.own`, the route's own reading of the path), a task with no project, an unsafe data reader, a card with more than its send and one other action, a declared action taking the host's button's id (`STANDING_YES_ACTION_ID`), and words the direction writer would refuse or change, such as past its length or with space around them; a crewmate's own send never carries the words.
+That click sends the write once as Send does, and once the send has an outcome wakes the first mate on the captain's choice with how it ended, the words and the project (`CardActions.standingYes`, `standingText`): the first mate keeps them as one of that project's directions with `app_change`, citing the card, so the direction is heard from that click (`docs/knowledge.md`, "Heard from the captain").
+Such a card hears a direction only from that click, with exactly the words its strip showed and the task's project as scope, or a revision of a direction of that project; its Send or Not now is a yes to one write and hears none (`CaptainOverrides.directionWords`).
+The host keeps nothing of its own; the captain takes the direction back through the first mate, as any direction.
 Evidence: `tests/e2e/forge-signin.spec.ts` - a write to another repository, a project kept on this computer creating its GitHub repository through the github.com sign-in, and a task that only answers writing to its own project - each shows the exact call on the card, nothing sent before the captain's key, one request after it, the crewmate hearing the answer, and the same ask on a revised card refused; `tests/e2e/gitlab-delivery.spec.ts` keeps a write to another GitLab project unsent.
 The gateway tests (`src/core/forge/providers/github/gateway.test.ts`, `src/core/forge/providers/gitlab/gateway.test.ts`) send a task that only answers' run start and rerun at once, watch the run, and keep its cancel, its other writes, a start elsewhere and a start through the github.com sign-in; the GitHub one keeps a side-effect task's reply and close the same way.
 `src/core/forge/providers/github/gatewayKeptWrite.test.ts` sends a side-effect task's reply on a heard direction and on the standing override, an answer task's reply on its own project on a heard direction, and a write through the github.com sign-in on an Already allowed card; it refuses a direction not heard or retired, `standing` with no override and a card taken back, keeps a reader's write and another project's whatever yes they name, and never sends an unknown outcome again.
-`tests/e2e/kept-write-yes.spec.ts` sends a side-effect task's reply on a heard direction with no card, keeps one that names none for the captain's click, refuses one that names a direction never heard, and keeps an unsafe data reader's reply on its approval card whatever direction it names.
+`tests/e2e/kept-write-yes.spec.ts` sends a side-effect task's reply on a heard direction with no card, keeps one that names none for the captain's click, refuses one that names a direction never heard, keeps an unsafe data reader's reply on its approval card whatever direction it names, and, after the captain's one-time click sends a reply and makes nothing standing, refuses a standing offer on a card that sends no kept write and sends the next reply once on Yes, and make it standing, after which the first mate hears the send's answer and the card's words for the project, keeps them as the project's direction heard from that card, and the next reply naming it goes with no card.
 
 ### A reader's writes
 
@@ -738,12 +764,12 @@ The click takes every row it showed before the first is sent: an unticked row an
 One `write-answered` steer names every outcome, each sent write's answer fenced under its host's label like the reader's reads; past `WRITE_ASK_CAP` rows a new call waits on the next card, counted in a fold and up once the click takes the card's asks, as an integration's asks do; a write to an issue whose Build row waits on another card stays in its row, which says it goes out only after the captain picks for that Build row, and Only this time moves it, still ticked, onto the Build row's card, or a card behind that one (`~2`, `~3`) while that card is full (`IntegrationAsks.deferForBuilds`), so a reply never goes before the captain picks for its row; and a reword keeps its row (`replaces`, above).
 A write outside the project, a release file and a validation effect are refused, and `emit_card` refuses a card naming a reader's ask.
 A web page the reader waits to open (`WebReadAsk`, `docs/agents-reach.md`, "Web pages") joins the same card as a row showing `GET` and its whole address, and the card adds a lead about pages, its title naming pages alone, writes on one place and pages, or calls and pages; its click opens the page once through `ReaderWebService.sendTaken`, and the steer carries the page's first part fenced under `web-data`.
-A reader's Build row joins the same card but is never sent: the click files it as the captain picked on its row (`docs/agents-reach.md`, "A reader's Build rows").
+A reader's Build row joins the same card but is never sent: the click files it as the captain picked on its row (`docs/agents-reach.md`, "A reader's Build rows"); a card holding only Build rows names its yes File as picked in place of Only this time.
 A reader that is the crew's own work from an automation's run, such as an outside intake round, keeps this card on the record, and the captain answers it as a row of the rule's run card, whose Send my picks clicks it with that row's ticks and Build rows (`docs/automation.md`, "A run's card").
 
 ### A change that answers an issue
 
-A task filed from a reader's Build row, and every task built on it, keeps the outside issue it answers (`WorkShape.issue`) as a fact for the intake round.
+A task filed from a reader's Build row, and every task built on it, keeps no link to the outside issue it answers (`docs/agents-reach.md`, "A reader's Build rows").
 The app writes no closing words of its own for it: a published change, a batch's description and its squash message carry only the crewmate's words around the story, the story, and the changes' titles.
 An outside action that waits on work, such as closing a work item, is its own task waiting on that work (`docs/task-graph.md`, "A side-effect task"), and a filed Build row's notice names its issue's address for that task's words (`docs/agents-reach.md`, "A reader's Build rows").
 
@@ -889,7 +915,12 @@ The switch is offered only where checks can run: a project that ships through pu
 A plain Git host, a project kept on this Mac or one that merges locally reads no pull request checks already, so it needs no record.
 `RepoRegistry.checkConfigure` refuses to turn the switch off for such a project, as the patch leaves it, whoever asks (`NO_CHECKS_REFUSAL`); turning it on is always accepted.
 
-Three ways start the record, and the same three end it by hand:
+A repository's own `.infinitary/settings.json` may set `requireChecks` instead (`docs/project-files.md`, "Settings").
+While its applied file sets it, the file alone decides: `false` stands as the record, `true` keeps checks required, and nothing below starts or ends the record.
+The switch and `app_change project-settings` are refused with the file named, and `check_change`'s `project: true` answers that the file keeps checks required (`PROJECT_ABSENCE_WORDS.fileRequires`).
+Once the file leaves the key out, the saved record beneath applies again as it was.
+
+Where the file does not set it, three ways start the record, and the same three end it by hand:
 
 - The crewmate's own absence declaration with `project: true` (`check_change`'s `absentChecks`, for its own change only, never beside `pull`).
   It is kept only once that version's own declaration is stored and no check ran at that version, and it names the task, the version and the evidence (`CheckChangeTool.declareProjectAbsence`).
@@ -904,7 +935,7 @@ A batch of the captain's own reads each of the project's changes as declared (`d
 An empty list alone never starts the record, and the app never infers it from missing workflow files.
 An empty, undeclared reading names this way to the crewmate, and its two-hour wake does too ("Check facts and crew judgment" above, `emptyWords` in `src/core/orchestrator/changeChecks.ts`).
 
-The first reading where a check ran on any of the project's changes ends the record: a check that is queued, running or finished counts, while a skipped check and the app's own batch check do not (`checksThatRan` in `src/shared/checkSnapshot.ts`).
+The first reading where a check ran on any of the project's changes ends the record, unless the project's own file sets it: a check that is queued, running or finished counts, while a skipped check and the app's own batch check do not (`checksThatRan` in `src/shared/checkSnapshot.ts`).
 Every reading of a change's checks ends it: a task's reading and the merge's own (`ChangeChecks.endNoChecks`), and the batch pull request's (`Batches.follow`), where a project whose workflows run only on pull requests runs them.
 Its checks then hold the merge again, and one Activity line names the check and the change it ran on (`noChecksSaid`, `RepoRegistry.onNoChecks`).
 A pull request that adds a recorded project's first check can merge before that check registers; the record ends at the first reading that sees it.
@@ -1246,6 +1277,11 @@ The person's own contribution through a fork joins no batch (`ChangeContext.ownB
 
 Evidence: `src/core/batches/line.test.ts`, `combine.test.ts` and `combine.held.test.ts` (real git against a bare repository) and `batches.test.ts`, `batches.held.test.ts` and `batches.trial.test.ts` (a held batch's early run with its fix); `src/shared/batches.test.ts`; `batches.unconfirmed.test.ts`; `src/core/forge/providers/github/batches.test.ts`, `gitlab/batches.test.ts`, `bitbucket/bitbucketForge.test.ts` and `mergeWays.test.ts`; `src/core/orchestrator/ownBatchChange.test.ts`, `ownBatchChange.held.test.ts`, `ownBatches.test.ts` and `mergeReviews.test.ts` (a pull request named by number); and the journeys `tests/e2e/own-batches.spec.ts` on GitHub, `tests/e2e/gitlab-own-batches.spec.ts` on GitLab and `tests/e2e/bitbucket-own-batches.spec.ts` on Bitbucket, whose last batch goes through Bitbucket's merge queue.
 
+### Line counts on merge cards
+
+The merge card measures a change rebuilt on a batch from the batch version it builds on, using the same recorded rebuild versions and Git ancestry as the batch.
+The count is the net diff from that version, not a sum of each commit's edits or of the batch's changes.
+
 ### Credit on a batch's commit
 
 The commit the combine writes for a change names everyone who wrote that change's own commits, so a batch never leaves the default branch with only the name of whoever made the branch's last commit (`changeCredit`, `src/core/batches/combine.ts`).
@@ -1388,6 +1424,7 @@ The app sends no merge against that reading, says so once in the feed, on each c
 The commits the app combines carry no signature, so under a rule that requires signed commits every batch holds, of one or of several, until that rule is lifted; choosing batched pull requests does not read that rule, so such a project is one to leave on pull requests.
 Nothing in it merges, and changes approved meanwhile wait in line behind it.
 The app runs no check again and files no issue, label or claim.
+For this project’s own GitHub batch workflow, an allocation cancellation from a hosted Mac is pending during the same-attempt retry and stays red unless the finished attempt’s successful verdict and retry replace that exact check (`docs/testing.md`, "A job GitHub never placed").
 A batch of one that fails wakes its own crewmate through the failed-check wake like any failed check, and its merge reads that the checks of its batch failed.
 At a version the captain's approval still covers, that wake and a merge card's refusal give the repair's route alone, a new version declared with `conflictRepair` (`coveredNextStep`, `docs/delivery-rigor.md` "No second card for an approved version").
 A batch of several reaches the first mate once for each held version, as the `batch-held` wake (`BATCH_HELD_OPENING`, `src/core/orchestrator/noticeWakes.ts`).
@@ -1448,6 +1485,7 @@ Once the fix's story is confirmed on its own branch at a version that builds on 
 It is kept as the batch's early run (`OpenBatch.trial`): the batch's version, its members and its hold stay as they were, the fix is no member, and nothing waiting in line joins.
 It starts only while the batch is held for its checks at its version, with no rerun declared passed and nothing queued or unconfirmed, the fix declared and its task open, the awaited fix after a send-back, and that version not approved yet; otherwise nothing is pushed.
 A new version of the fix, or its story confirmed in new words, starts a new run in place of the earlier one; the same story confirmed again starts nothing.
+The batch route reads a story's live validation only once the story carries an accepted verdict (`confirmBranch`, `src/core/orchestrator/changePresentations.ts`), so a Careful fix confirms its story, and starts the run, before its proof is accepted; the Batched pull requests runbook's Careful section has it do so once its code review passes and count the run as its delivery check, never a proof scenario, and its story prepared again once the proof is accepted, with the same title and What changed, starts no second run (`docs/runbooks.md`, "Built-ins").
 Each pass reads the run's checks at its commit (`followTrial`), and the batch's pull request description, the Batches panel and the batch's box in Settings say its checks run with the fix before approval.
 A generated commit the project's checks add on the run is written again and stands as the run's commit, as on any batch.
 A run that fails keeps the hold at the batch's version, its fix's version stands failed on the fix's batch check, and the fix's crewmate and the batch's repair, where another task, each hear it once in the `batch-trial-failed` wake; an approval of that version leaves the batch held and puts the fix in line at the next pass, or at Try again or a send-back when either comes first, so the combine takes it (`approvedFixInLine`).
@@ -1518,13 +1556,14 @@ The pass on the tick forms it on its first run once the gap has passed (`forms`,
 A held batch's repair never waits for the gap: a declared fix, Try again and a send-back each combine the open batch again with its held changes and approved fixes alone, which forms no new batch and moves no `formed`.
 A held batch leaves every change waiting in line there, however it merges, and they form the next batch once the gap has passed since the held batch formed ("A held batch").
 While a change waits in line under a gap, its batch check says when the next batch starts (`BATCH_STATUS_WORDS.waitingUntil`, `Batches.status`).
+The captain's Pause holds the line past the gap until Resume, and Start now forms the waiting batch before the gap has passed and moves `formed` to now, so the gap counts from it ("Batch controls").
 
 Evidence: `src/core/batches/line.test.ts` and `batches.test.ts` ("the batch gap"), and the journey `tests/e2e/batch-gap.spec.ts`, which sets it by keys.
 
 ### The Batches panel
 
 The Batched pull requests runbook carries a panel of its own, Batches, in its folder `resources/runbooks/batches/panel/` (`"panels": ["panel"]` in its `runbook.json`), shown on the right rail while the runbook is on ("Built-in panels" in `docs/runbooks.md`).
-It only points: nothing in it merges, answers or moves a change.
+Its controls start, pause, resume and stop batches and try a held batch's checks again, through the same action the first mate calls ("Batch controls"); nothing in it merges a change.
 It reads `batches.list` and `tasks.board`, and shows only the focused project's repositories while the project focus is on one (`docs/project-focus.md`).
 
 `batches.list` (`batchesView`, `src/core/batches/view.ts`) answers each project repository on batched pull requests, or whose record still holds something, from the app's own record alone: its line with why each change waits, its open batch with its state, hold, members, declared fixes, the fix its early run carries and checks, the changes left out and why, and the batches that ended in the last day.
@@ -1541,8 +1580,10 @@ Open, it shows:
 
 - the open batch: a dot for its state, its number and size, its state and how long beside them (for a hold, only how long, since the line below says who has it), for a hold a sentence saying who has it ("A held batch") with the repair's key as a button and its latest report line, its checks as a bar with how many passed, the failed checks by name on one line that shows the name's end, a line naming the declared fix the checks run with before approval while that early run has not failed (`checkingFix`), the declared fix's key unless the sentence names it, its members as task chips (six, then "+N more"), and Open in Settings while Settings holds the captain's next step: a setting, a rule or no repair;
 - one row for the changes waiting, and why;
-- a row for each change left out, ending with its next step and who has it, in one rule the panel and its details card share (`leftOutNext`, `src/shared/batches.ts`; the panel keeps a copy in its `words.ts`, and `src/shared/batches.test.ts` holds the two equal), the first that holds winning: "needs your merge" while its task waits on its merge card, "needs your answer" while it waits on another card of the captain's, "rejoins after checks" while its kept approval carries to a newer version whose checks run, "rebuilding" while its crewmate's turn runs or starts, "in review" while a review of it is open, "after" and the key of the change ahead it clashes with, "merges alone" for an outside pull request its kept approval merges alone, and "no one on it" otherwise; a carried approval comes before the crew, since an open review never holds its merge.
-  The captain's steps and no one's are bright, and the dot follows the held batch's rule: the captain's color for the captain's, busy for the crew's, a ring when nothing is needed and danger for no one.
+- a row for each change left out, ending with its next step and who has it, in one rule the panel and its details card share (`leftOutNext`, `src/shared/batches.ts`; the panel keeps a copy in its `words.ts`, and `src/shared/batches.test.ts` holds the two equal), the first that holds winning: "needs your merge" while its task waits on its merge card, "needs your answer" while it waits on another card of the captain's, "rejoins after checks" while its kept approval carries to a newer version whose checks run, "rebuilding" while its crewmate's turn runs or starts, "in review" while a review of it is open, "waiting for checks" while the app watches its checks or a run for its crewmate (a `checks` or `run` wait on its board row, `waits`), "after" and the key of the change ahead it clashes with, "merges alone" for an outside pull request its kept approval merges alone, "crewmate idle" while its task is still open with none of these, and "no one on it" only once its task closed or the board does not list it; a carried approval comes before the crew, since an open review never holds its merge.
+  A batch pass drops the left-out note of a task that closed (`pruned`, `src/core/batches/line.ts`), so "no one on it" shows only until then.
+  The captain's steps and no one's are bright.
+  Each row leads with its task's mark as the Tasks panel draws it (`TaskStatusMark` from `taskStatusOf`, in `Row`'s `mark`); a change whose task the board does not list keeps a dot by the held batch's rule: the captain's color for the captain's, busy for the crew's, a ring when nothing is needed and danger for no one.
   Resting on a row, or the keyboard's focus on it, shows its next step in a sentence and why it was left out in the app's label (`docs/keyboard.md`, "Facts shown on rest"), and its name carries the same words; the reason keeps its English words, as its crewmate reads them;
 - Last day, closed until opened, with each batch that ended.
 
@@ -1552,7 +1593,40 @@ Its rows and chips are one Tab stop, inside which the arrows, Home and End move;
 Its header button and the command Show your batches put up its wide details card (`cards/details.tsx`), the same groups in full words - the state with its time, the checks counts and when they were read, each change and why it waits, each change left out with its next step in a sentence and then why - and a table of the last day's batches: batch, changes, formed, ended, how long it took and times held.
 The panel has no link to the batch's pull request, since a panel's frame opens no links; Open in Settings reaches the button that opens it.
 
+Under the waiting row the panel offers Start now and Pause, or Start now and Resume while new batches are paused; under a checking batch it offers Stop, which asks inline first ("Stop batch #N?"), and under a held batch Try again beside Open in Settings, folded under "Answer it yourself" while the crew repairs.
+A held batch offers no Stop.
+A refused control says why in the panel, under the row it belongs to.
+The controls join the rows' Tab stop, and the commands Start the next batch now, Pause new batches, Resume new batches and Stop the open batch reach them with no default keys.
+A window that views another computer gets no settings from its panels, so it shows no controls.
+While new batches are paused the waiting row trails "paused" and how long in the captain's color, the line says when the captain paused them, the collapsed header is bright, the panel stays on the rail, and the details card says so; a stopped batch shows in Last day as "stopped by you".
+
 Evidence: `src/core/batches/view.test.ts`, `line.test.ts` ("a batch that ended"), `batches.test.ts` ("the open batch's checks reading"), `src/shared/batches.test.ts` ("what happens next to a change left out of its batch"), and the journey `tests/e2e/batch-panel.spec.ts`, which walks the panel and its details card by keys on a disposable GitHub.
+
+### Batch controls
+
+The captain controls a batched project's batches by hand from the Batches panel or by asking the first mate, which both call one asked-tier action, `project-batch-control` (`inf:repos:batch-control`, `Batches.control`).
+An app panel may call the actions its manifest names (`appPanelChangeGrant`), and the Batches panel names `project-batch-control` and `project-batch-answer`.
+Each control's feed line names who did it.
+
+- **Start now** forms the waiting batch at once, clearing a pause, and moves `formed` to now.
+  It is refused while a batch is open or when nothing in line can go.
+- **Pause** saves a pause on the project's record (`BatchRecord.paused`), and no batch forms from the line while it is set (`forms`); it survives a restart, and a second pause keeps the first one's time.
+  Nothing else takes the line into a batch while it is set: a batch every member left ends instead of taking the line, and a batch closed to replace a merge the host waited on goes up again with its own changes alone (`follow`, `replaceWaited`).
+  A held batch's own approved fix still joins its held batch, as its repair needs.
+  Each waiting change's batch check says new batches are paused, whether a batch is open or not (`BATCH_STATUS_WORDS.paused`).
+- **Resume** clears the pause; the next pass forms the waiting batch once the gap has passed.
+- **Stop** names the open batch's version and closes it: the app closes its pull request, reads it back, deletes its branch, puts its changes back at the front of the line in their order with their approvals, records it in Last day as stopped by the captain (`stopped` on its `finished` entry) and pauses new batches.
+  It is refused once the batch ended or moved to another version, while it is held (its repair or Try again answers it), once it is in the host's merge queue, and while its merge is sent but unconfirmed.
+  A pull request that merged meanwhile is followed as merged; a close the host refuses keeps the batch open and says so.
+  When the pull request cannot be read back after the close, the app saves the pause and says the close is unconfirmed; a later pass that reads it closed puts its changes back in line, still paused.
+  Stop closes and reads back the same way the app replaces a batch whose checks the host waited on (`closeAndReadBack`, which `replaceWaited` also calls).
+
+Once the stopped batch's pull request reads closed, the app cancels the runs still queued or running at its version (`Forge.cancelChecks`), since they can no longer merge anything: GitHub Actions runs that a push to the batch's branch or its pull request started (GitHub lists a run's pull requests only while they are open, so the branch decides), GitLab pipelines that speak for its version on its branch or its merge request's refs, and Bitbucket Pipelines at its version on its branch or for its pull request.
+Bitbucket Data Center offers no cancel, since another service posts its build statuses.
+A cancel the host refuses is one Activity line naming the host's words (`feedBatchChecksNotCancelled`), and the stop stands; a Stop that is refused, or whose close is not read back closed, cancels nothing.
+A project on another delivery refuses every control.
+
+Evidence: `src/core/batches/batches.controls.test.ts`, the seeded property test `batches.controls.property.test.ts` (no batch forms while paused, Start now forms only with none open, a stopped batch never merges at its stopped version and its changes return in order with their approvals, and checks are cancelled only at a stopped version whose pull request read closed, once per stop), the provider tests of each host's cancel (`providers/github/batches.test.ts`, `providers/gitlab/batches.test.ts`, `providers/bitbucket/bitbucketForge.test.ts`), `src/core/core.settings.test.ts` ("pauses and resumes a batched project's new batches from the first mate"), and the journey `tests/e2e/batch-panel.spec.ts`.
 
 ## A project that still carries the team queue's files
 
@@ -1850,6 +1924,7 @@ Every new branch-based change and its merge card read one immutable `ChangePrese
 A hosted story is read by everyone who can see the project, and by anyone when the project is public, so the crewmate writes it for a stranger (INF-2142).
 `PUBLIC_WRITING` (`src/core/prompts/publicWriting.ts`) is that rule's one home in the crewmate core, served once on Pi and on Claude, and covers everything sent where the project lives: stories, descriptions, commit messages, comments and releases.
 It keeps out the captain's own setup by name, keys and what they reach, addresses, paths, clock times, time zones, other projects, task keys and the captain's words; a local-only project's story, shown only on its merge card, is exempt.
+It also keeps out the app's own words for its people and steps, such as captain, crewmate and merge card, unless the project's own documents use them (INF-8275): the host shows who wrote each item, so the ask is told as the need itself, a later step by what it is and when, and a person who must act by their handle where the project lives.
 `publishable: true` is the author's declaration that it read the story once as that stranger, and the prepare answer names the destination's visibility it read (`storyAudience`, `src/core/orchestrator/changePublication.ts`).
 When the project's visibility changed since its newest revision was saved, the next revision is prepared at the visibility read now, so the author declares it publishable again for that audience; the host, project identity, full name, format, media and Before base must still match (`sameProjectAnyAudience`, `src/shared/presentationDestination.ts`).
 Every publication check still compares the audience: a saved revision is never published, confirmed or shown at a visibility other than its own.
@@ -1872,9 +1947,10 @@ Preparation refuses the story while any fault's cause is `change`, so the crewma
 The answer stays with the `prepare_change` call on the task's record: the saved story keeps no `faults`, so the merge card and the pull request show the fixed pictures with no list, and the work order to the home is unchanged.
 When a live validation record exists, the author supplies `validationRows`: one public scenario and evidence account per scenario id, exactly once.
 Preparation fills the recorded order, results and live counts from `liveValidationSummary`, never from those public words, and refuses missing, repeated or unknown scenario ids.
-The open Live validation table starts Checked on both the merge card and the Markdown description, with Scenario, Result and Evidence columns; live is part of Result.
+The open Live validation table starts Checked on both the merge card and the Markdown description, after any section ordered before it ("A section"), with Scenario, Result and Evidence columns; live is part of Result.
 Checked facts cover only checks and review outside those scenarios.
-A merge card's Evidence cell opens the retained pictures in the picture viewer, and names each retained transcript by one line, its name and size, that opens it in the log reader over the card (`validationCard`, `src/core/forge/presentationValidation.ts`; `docs/card-authoring.md`, "Proof logs"): a transcript's text never rides the card.
+The table is the app's default Live validation section ("A section"), and a runbook may redraw it.
+A merge card's Evidence cell opens the retained pictures in the picture viewer, and names each retained transcript by one line, its name and size, that opens it in the log reader over the card (`resources/card-sections/live-validation/`; `docs/card-authoring.md`, "Proof logs"): a transcript's text never rides the card.
 The public description contains only the author's evidence sentence and uploads none of those files.
 Preparing a story and completing its merge card both measure the card as the window will receive it (`cardSizeRefusal`, `docs/card-authoring.md`, "The size check"), and a card past the window's limit is refused to the author with its size, the limit and each part's size, before anything is saved or shown.
 Awaiting live validation and No running surface show their line without a table; no-surface includes the reviewer's reason.
@@ -1920,6 +1996,35 @@ Each picture or recording the part names by its path is checked and kept as a ca
 The saved part counts toward the story's 60,000-character limit, and a changed part is a new story revision.
 The pull request and the squash message keep the `whatChanged` bullets, because a description cannot run the part and the commit needs words; the part's pictures are never uploaded.
 A crewmate that wants a drawing in the pull request adds a picture of it as a view.
+
+### A section
+
+A story may carry up to eight `sections` (`src/shared/cardSections.ts`), each a title, a place on the card and a body, so a runbook or the crewmate shapes the merge card without the app knowing what the section says.
+A section a runbook declares (`docs/runbooks.md`, "Card sections") is given as its id and data; the crewmate's own is given as a title, a place, an optional order, a body file read as the free-form part is, and one to twenty lines for the pull request; the home draws its title above its body on the card and in bold above its lines in the pull request, or as the heading at the `heading` place.
+The places are `why`, `what-changed`, `before-after` and `checked`, under the story's own headings, `how-it-was-checked`, inside that fold, and `heading`, under a heading of its own after Checked.
+At each place a section's `order` sorts it against the app's own content: under Checked, the app's default Live validation section is 20 and its checked facts section 30; inside How it was checked its section of the crewmate's lines is 50; elsewhere the app's words are 50; a section without an order comes after them, and the app's content comes first on a tie, its default sections included (`CARD_SECTION_APP_ORDER`, `src/core/forge/presentationSections.ts`).
+The home fills a declared section once, when it saves the story (`filledSections`, `src/core/orchestrator/storySections.ts`): it checks the data against the runbook's JSON Schema, refusing data that does not match with the path and the schema file named, draws the card template with each value escaped as HTML and the pull request template with each value escaped as Markdown, and refuses card markup a merge card cannot hold, as it does the free-form part.
+The saved story keeps each filled section in `cardSections`, apart from the draft's `sections`, with its card markup, its pull request Markdown and its data, so a later runbook edit or switch never changes a story already saved; the pull request carries the Markdown on every host, and a section's pictures, like the part's, are never uploaded.
+A declared section may add a state to the merge card's foot (`docs/card-authoring.md`, "The fact strip"), its words saved in each language its runbook gives.
+A task served a crew section that asks for a section has a story without it refused at prepare, naming the section and its schema file; a task never served the ask is never refused (`docs/runbooks.md`, "Card sections").
+A computer whose home predates sections (`story-sections`) refuses such a story before sending it, as it does a story's files.
+
+A section may be drawn from what the host holds in place of the crewmate's data (`from`, a closed list, `CARD_SECTION_RECORDS`): `live-validation`, the validation record, and `checked` and `verification`, the story's own checked facts and How it was checked lines, which the crewmate keeps giving as `checked` and `verification`.
+The app's own sections for its records are files, `resources/card-sections/`, in the same format a runbook uses, its manifest listing them under `cardSections`; every bundle reads them from a generated copy (`src/core/forge/appCardSections.generated.json`, written by `node scripts/generate-card-sections.ts`, whose drift `pnpm check` refuses).
+Live validation is one of them: under Checked at order 20, its schema naming the data the host gives (`live-validation/schema.json`) and its templates drawing the line, the Scenario, Result and Evidence table and the approvals fold.
+The checked facts are another, under Checked at order 30 (`checked/`): a ticked list on the card, which shows an empty list for a story saved without facts, and a checklist in the pull request, which leaves it out.
+The How it was checked lines are the third, inside that fold at order 50 (`verification/`): a paragraph per line, so a story with none and no section in the fold has no fold.
+A version-one story keeps its own drawing of its checked facts and lines.
+The home trims what each fills, so a template may end each item of a list with a line break.
+A record's section is drawn each time the home draws the merge card or the pull request (`recordSections`, `src/core/forge/recordSections.ts`), never saved in `cardSections`, because the card joins the record's kept files when it is drawn; a saved story keeps only the record's summary, `liveValidation`, and its own `checked` and `verification`, so a story saved before these files draws the same words.
+The home draws it first among the sections at its order, so a section with the same number follows it.
+The pull request's data carries no kept files and no approvals, so no template can publish them.
+A runbook that is on replaces a record's section by declaring the record's id with `from` naming the record; that id belongs to the record, so a manifest declaring it without `from`, or `from` under another id, is invalid.
+The replacement draws at its own title, place and order; when its schema refuses the record's data, or its card holds a question, field or button other than the log reader's, or fails the card shape check, the app's own section draws instead, so the record is always shown.
+Then the answer of prepare_change, or of show_merge_card when it prepares the story or saves it again with proof accepted since, names the replacement and why, for the crewmate to report to the first mate; the story is still saved.
+A replacement may declare a foot, counted in the record's card data and drawn on the fact strip like any section's (`docs/card-authoring.md`, "The host's settle facts"); the app's own Live validation declares none.
+A story that gives a record's id in its `sections` is refused at prepare, and an ask naming a record's id asks only for its other ids.
+The Careful hold and the review attestation read the record itself, never the drawing.
 
 ### Files on a merge card
 
@@ -2153,7 +2258,7 @@ A validation effect cannot accompany a release `file`: JSON-bound permission doe
 The write gateway checks those facts at execution, also when sending a kept write, and marks its result unknown before sending so it cannot be repeated after a lost answer.
 A changed call needs fresh review and consent; a refused validation check sends nothing and returns its reason.
 A new request identity cannot repeat the same host, method, path and body while an earlier declared write on that task is started or unknown; the builder reconciles that outcome first.
-Code clearance and the captain's action-specific approval must both be current; ordinary forge permissions remain separate.
+Code clearance, or a diagnostic's own clearance (`docs/delivery-rigor.md`, "Visible validation effects"), and the captain's action-specific approval must both be current; ordinary forge permissions remain separate.
 An approved prerequisite publication names the task's own project and branch and uses a draft pull request or merge request where supported.
 On a saved-story host it uses the existing publisher and attachment barrier, carrying the draft flag through the same opening rather than bypassing the story.
 The publisher rechecks and consumes that authority after its preflight and before any upload; a failed preflight leaves the permission unused.

@@ -2,9 +2,10 @@ import type { AccountView } from "@shared/accounts";
 import { automationRuleSchema, automationRunSchema, eventsWords } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
+import { repoViewSchema } from "@shared/repos";
 import { deviceSignInsSchema } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
-import { automationRulePage, intelligencePage } from "./phonePages";
+import { automationRulePage, intelligencePage, projectsPage } from "./phonePages";
 
 /**
  * INF-3563's Intelligence page groups accounts by the computer they are on
@@ -202,5 +203,92 @@ describe("the phone's page of an event rule that says what it waits for", () => 
       `${WAITS_FOR}. ${m.automationWaitsForNote()}`,
     );
     expect(review?.save).toMatchObject({ enable: true, spec: { waitsFor: WAITS_FOR } });
+  });
+});
+
+/**
+ * A draft from a repository's files was not set up by the first mate, so its
+ * page names its file and never says it was (docs/project-files.md, "In
+ * Settings and on the phone"). Fixture: a rule as the home lists a file
+ * rule's draft, parsed by the published schema.
+ */
+describe("the phone's page of a draft from a repository's files", () => {
+  it("names its file and commit, and does not say the first mate set it up", () => {
+    const rule = automationRuleSchema.parse({
+      id: "rule_weekly",
+      name: "Weekly summary",
+      state: "draft",
+      spec: { kind: "weekly", days: [5], hour: 16, minute: 0, timeZone: "America/Los_Angeles" },
+      prompt: "Sum up what merged this week and what still waits.",
+      revision: 1,
+      nextFire: null,
+      lastFired: null,
+      captainRequested: false,
+      when: "Fridays at 4:00 PM",
+      source: {
+        repoId: "repo-harbour",
+        repository: "harbour",
+        json: ".infinitary/rules/weekly-summary.json",
+        md: ".infinitary/rules/weekly-summary.md",
+        commit: "35d8cfbed0331dcbd0768a72b2d3a3e616ba5291",
+      },
+    });
+    const { notes } = automationRulePage({
+      rule,
+      dates: [],
+      runs: [],
+      projects: [],
+      integrations: null,
+      home: "Studio",
+      now: NOW,
+    });
+    expect(notes).toContain("From harbour/.infinitary/rules/weekly-summary.md at 35d8cfb");
+    expect(notes).not.toContain(m.settingsPhoneByFirstMate());
+  });
+});
+
+// INF-8221's plan, its project-file-settings part: a rigor a repository's own
+// settings file sets reads without a choice, naming the file, as on the computer.
+describe("the phone's project page for a repository whose file sets its rigor", () => {
+  const harbour = (fileSettings?: object) =>
+    repoViewSchema.parse({
+      id: "repo-harbour",
+      name: "harbour",
+      path: "/Users/sam/Projects/harbour",
+      setupKind: "clone",
+      kind: "project",
+      origin: "https://github.com/sam/harbour.git",
+      host: { kind: "github", name: null },
+      delivery: "direct-pr",
+      autonomy: false,
+      rigor: fileSettings ? "reviewed" : "quick",
+      runsOn: null,
+      ...(fileSettings ? { fileSettings } : {}),
+    });
+  const rigorRow = (repo: ReturnType<typeof harbour>) =>
+    projectsPage({ repos: [repo], folder: null, devices: null, home: "Mac mini" }).projects[0]
+      ?.rigor;
+
+  it("shows the file's rigor fixed, with the file and commit, and the app's own choices otherwise", () => {
+    const commit = "dc078f1a2b3c4d5e6f708192a3b4c5d6e7f80912";
+    expect(
+      rigorRow(
+        harbour({
+          commit,
+          settings: { rigor: "reviewed" },
+          saved: { scope: null, rigor: "quick", requireChecks: true },
+        }),
+      ),
+    ).toEqual({
+      title: "Rigor",
+      description:
+        "From .infinitary/settings.json at dc078f1. Change that file on the default branch to change this.",
+      fixed: "Careful",
+      value: "reviewed",
+      choices: [],
+    });
+    expect(rigorRow(harbour())).toMatchObject({ value: "quick", choices: expect.any(Array) });
+    expect(rigorRow(harbour())?.fixed).toBeUndefined();
+    expect(rigorRow(harbour())?.choices).toHaveLength(3);
   });
 });

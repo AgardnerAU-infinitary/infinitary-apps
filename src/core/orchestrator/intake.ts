@@ -5,6 +5,7 @@ import { validationAssignment } from "@shared/liveValidation";
 import type { InterruptEventData } from "@shared/provenance";
 import { deliveryFor, type RepoDelivery, type RepoView } from "@shared/repos";
 import {
+  assignedToFirstmate,
   isFolderWork,
   planSkippedText,
   type WorkShape,
@@ -757,7 +758,7 @@ export class TaskIntake {
     const handOff = handOffShape(this.options.tasks, input.shape, placement.repoId);
     if ("refused" in handOff) throw new TaskGraphRefusal(`Nothing was filed. ${handOff.refused}`);
     const program = input.shape?.program
-      ? programShape(input.shape, placement.repoId, placement.personal, this.options.programProcess)
+      ? programShape(input.shape, placement.personal, this.options.programProcess)
       : undefined;
     if (typeof program === "string") throw new TaskGraphRefusal(`Nothing was filed. ${program}`);
     const startAt = this.startAtApproval(input.shape?.start_at_approval, placement.blockedBy);
@@ -828,8 +829,21 @@ export class TaskIntake {
       return filed;
     };
     // The feed line and the sweep below follow the one commit.
-    const record = alongside ? this.options.tasks.atomic(file, () => {}) : file();
-    if (quiet) return record;
+    const filed = alongside ? this.options.tasks.atomic(file, () => {}) : file();
+    if (quiet) return filed;
+    // A task assigned to the first mate, filed by it to start with nothing in
+    // its way, is its own at once: the ready sweep's hand-off wake would only
+    // repeat this filing's answer (docs/task-graph.md, "A task assigned to
+    // the first mate").
+    if (
+      assignedToFirstmate(filed) &&
+      filed.startPolicy === "when-ready" &&
+      !filed.gate &&
+      !eventStartWait(filed) &&
+      this.options.tasks.graph.waitingOn(filed.id).length === 0
+    )
+      this.options.tasks.starts.handToFirstmate(filed.id, "firstmate");
+    const record = this.options.tasks.get(filed.id) ?? filed;
     this.announcePlanned([record]);
     // A when-ready plan with nothing in its way starts on this very sweep.
     void this.host.sweepGates(this.host.now());
@@ -853,6 +867,9 @@ export class TaskIntake {
    * starts with its moment (INF-2715: file means the backlog).
    */
   plannedWaiting(record: TaskRecord): string {
+    if (this.options.tasks.starts.handedToFirstmate(record.id))
+      // i18n-exempt: a tool answer served to the first mate, as the other waiting words are
+      return "is handed to the first mate, since nothing it waits for is open";
     if (record.startPolicy === "on-request") return "waits in the backlog";
     const waiting = this.options.tasks.graph.waitingOn(record.id);
     const event = eventStartWait(record);
@@ -1452,7 +1469,7 @@ export class TaskIntake {
     );
     this.host.cards.retireTaskCards(record.id, replacement ? "superseded" : "dropped");
     for (const child of dropped) this.host.cards.retireTaskCards(child.id, "superseded");
-    // Work another task carries on closed done through it (INF-1825).
+    const droppedStep = replacement && this.options.tasks.get(record.id)?.status === "dropped";
     const other = replacement ? replacement.key || replacement.id : "";
     const parts =
       dropped.length > 0
@@ -1460,13 +1477,17 @@ export class TaskIntake {
         : "";
     this.options.broadcastEvent({
       type: "firstmate_note",
-      text: replacement
-        ? `"${record.title}" (${record.key}) is carried on by ${other}${parts ? `; dropped ${parts}` : ""}.`
-        : `Dropped "${record.title}" (${record.key})${parts ? ` and ${parts}` : ""} - ${input.reason}.`,
+      text:
+        replacement && !droppedStep
+          ? `"${record.title}" (${record.key}) is carried on by ${other}${parts ? `; dropped ${parts}` : ""}.`
+          : `Dropped "${record.title}" (${record.key})${parts ? ` and ${parts}` : ""} - ${input.reason}.`,
     });
     this.host.cards.scheduleBroadcast();
     this.graphChanged();
     const named = dropped.map((child) => child.key || child.id).join(", ");
+    if (droppedStep)
+      // i18n-exempt: update_task result served to the first mate
+      return `Dropped ${handle} as superseded. Any tasks waiting on it now wait on ${other}.${named ? ` Dropped ${named} as superseded.` : ""}`;
     if (replacement)
       return `Closed ${handle} as done: ${other} carries on its work.${named ? ` Dropped ${named} as superseded.` : ""}`;
     return dropped.length > 0

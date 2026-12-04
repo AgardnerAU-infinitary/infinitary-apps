@@ -86,7 +86,7 @@ This is a transport lifetime, not the account Pause policy.
   Caller abort and terminal close apply before DNS completes and during streaming.
   Stream cancellation destroys the native request.
   Fixed keys have no automatic retries; token commands have the one 401 renewal described below.
-- Redirects, 401 key rejection, 403 access refusal, 404 path/model and 429 rate limit are translated before their bodies or headers are read.
+- Redirects, 401 key rejection, 403 access refusal, 404 path/model and 429 rate limit are translated before their bodies are read, and a 429's only header read is Retry-After: whole seconds or a date to come, kept as `retryAfterMs` on the error and on the checked model (`customRetryAfterMs`).
   A generation request's other server failure is read only far enough to tell whether it is a context overflow, at most 16 KiB, and the text is then discarded.
   An overflow becomes the context refusal a rolling session already compacts and retries on, and any other wording stays a server failure.
   A 4xx among them is a refusal, and it also keeps the server's own reason, read from a JSON error's message or a plain-text body: one line, without control or direction marks, cut to `CUSTOM_API_REASON_MAX` characters, and dropped whole when it or the reason it was cut from carries the key, a token or a secret header value, raw or JSON-escaped (the transport's echo guard).
@@ -107,6 +107,9 @@ This is a transport lifetime, not the account Pause policy.
    Each model row has its check status, ID, context and output tokens, Reasoning profile, Cache retention and a remove button.
    A folded **Name and price** part under it takes an optional display name, four prices in US dollars per million tokens (input, output, cache read, cache write) and a **Free** switch that sets all four to zero (INF-6581's plan, piece 1); it opens on its own when the line already states one.
    **Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
+   A listed model already added shows a check mark, and pressing it again removes its line.
+   Above the listed models, **Filter models** narrows the list to the IDs that hold the typed words anywhere, ignoring case, beside a count of how many it shows ("12 of 41"); **Add N shown** adds a line for every shown chat model not yet added, each with the limits the server states, and reads **All shown are added**, disabled, when none is left, putting the keyboard on the filter.
+   Escape in the filter while it holds words empties it and keeps the form open; the next Escape closes the form, as the app's other searches do.
    Unknown/zero limits block checks and use rather than inventing limits.
 2. Save, with the address shown above it, is the approval to send the key, headers and content there: the form passes the displayed canonical address as `approvedDestination`, and the owner refuses any other.
    There is no Review step and no general approval checkbox.
@@ -114,14 +117,21 @@ This is a transport lifetime, not the account Pause policy.
    An approval holds for the address it was given for: a changed address asks again, and the form's one-press /v1 correction keeps it.
    Key input stays in the form until the dialog closes.
 3. Save runs four stages and stops at the first problem (`inf:accounts:custom:connect`, then `check` per model, then `save`).
-   It checks the form, sending nothing; it reaches the server, reading the network, preparing a draft and reading the model list; it tests each model one at a time, with progress on its line; and it saves checked and returns to the list, where first setup then asks which model the first mate answers with.
-   An edit that changes nothing but model names and prices keeps the saved checks: Save reads the model list again and sends no check.
-   Any other Save, one with no change included, tests every model again, so Save is how a check is retried.
+   It checks the form, sending nothing; it reaches the server, reading the network, preparing a draft and reading the model list; it tests the models several at once ("Checking several models at once" below), with progress on each line and a count of finished models beside Save, such as "Checking 14 of 40"; and it saves checked and returns to the list, where first setup then asks which model the first mate answers with.
+   Save tests only the models whose check no longer counts (INF-8364's plan, part 1).
+   On an edit at the same address, or a retry after a failed Save, the owner keeps the credential revision while the key, the no-key choice, the token command and every secret header value stay as they were, keeps the storage revision while the storage choice does, and carries each saved check from the saved connection or the failed Save's draft whose model line still sends what it checked.
+   `customModelProofMatches` then decides each model: an added model is the only one tested, a removed one costs nothing, a changed size, reasoning, cache or pictures setting tests that line alone, and names, prices and compaction test nothing.
+   A changed key, token command, secret header value, address, protocol, visible header, certificate or storage choice tests every model.
+   Reasoning a check discovered stays on its line when Save retries from that check's draft, as it does on the saved connection.
+   A Save that changes nothing on a connection whose every check counts tests every model again, so Save is how a check is retried; until that Save's draft tests a model, a later Save from it, such as after Fetch from server, still builds on the checks it set aside.
+   Once that draft has tested a model, a later Save builds on the draft, so a model whose check failed or never ran there is tested again rather than counted on its old check; as Save starts, each line shows Checked only where the prepared draft holds a check that counts.
+   A line under Save says how many models Save will test and how many keep their checks.
    A failure keeps the form open and saves nothing, with a plain sentence beside the field at fault: the address (unreachable, redirected, refused, untrusted certificate, or nothing at the path, with a one-press `/v1` when the path has no version), the key (refused, needed, access refused), a model's line (sizes unknown, no tool call, too slow, not offered) or above Save (rate limit, server error, or a refusal with the server's own reason and no advice to try again).
    The line under it asks to fix the marked field only when a field is marked, the marked row when only a model's line is, and otherwise says only that nothing was saved.
    The owner returns each failure as a closed category (`customApiFailureSchema`, and `category` on a checked model), never text the form parses; `customApiFailures.ts` places it and words it, and no raw state word reaches the screen.
    A 404 is the model's when the model list answered, and the address's when it did not.
    A server with no model list still saves: its models' checks tell.
+   After a failure that left model lines marked failed, and no field, one press of **Remove the failing models** removes those lines, so the next Save tests nothing the failed Save already checked.
    After a failure, a quiet **Save paused without checking** saves that attempt's draft unchecked, except on a same-address edit, which only a checked replacement may apply.
 4. Listing (`GET {base}/models`) runs only on Fetch from server or Save, which are approvals to send to the address.
    It is bounded and keeps each listed ID with the context and output limits the server states (FI3-412, captain: "most expose all model info via /v1/models including limits and names").
@@ -132,12 +142,15 @@ This is a transport lifetime, not the account Pause policy.
    A limit that is not a positive whole number is unknown, and so is an output limit that is not below the stated context.
    A bare `max_tokens` is not read; beside `max_input_tokens` (Anthropic's list) it is the output limit.
    A model typed without limits takes the listed ones; a typed number always stands.
-   An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, since every first mate and crew turn calls tools and its check could never pass.
+   An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, by itself or by **Add N shown**, since every first mate and crew turn calls tools and its check could never pass.
    Typing its ID by hand still adds it, and Save's check decides.
    Listing never imports endpoints, headers, executable configuration, prices or any other capability claim.
    It never checks or activates a model, and saving still needs at least one model.
    Startup and Settings never wait for discovery.
-5. A model's check uses fixed synthetic instructions and the in-memory `firstmate_echo` tool only: two text requests per offered reasoning level (once with no level when none is offered) followed by an optional tool-picture request, 60 seconds total, each request first sent with at most 128 output tokens (or the smaller documented output cap).
+5. Discovery, when selected, compares the first reply with up to four short probes before the offered-level check.
+   A reply cut short without visible reasoning cannot establish the baseline.
+   Probing and qualifying candidates together have a separate 32-second budget, so a stalled candidate cannot consume the remaining ordinary check time.
+   A model's check uses fixed synthetic instructions and the in-memory `firstmate_echo` tool only: two text requests per offered reasoning level (once with no level when none is offered) followed by an optional tool-picture request, 60 seconds total, each request first sent with at most 128 output tokens (or the smaller documented output cap).
    The two text requests must finish valid text/tool/result replay.
    A reply that stops at that allowance having only reasoned (thinking blocks or counted reasoning tokens, with no words or tool call) is asked once more, that request alone, with room to reason: 2,048 output tokens or the smaller documented output cap, inside the same 60 seconds; a model that thinks by default spends its first 128 tokens thinking.
    A reply that reasoned to a request whose body carried no reasoning field (no level and no explicit off, `sendsReasoning`), the first try and the retry alike, marks that model **Reasons on its own**, saved beside the check and bound to its fingerprint like the picture result.
@@ -176,6 +189,21 @@ Reported reasoning tokens remain an optional subset of output in the event and s
 An unmatched id with no stated price, missing counts or missing rates leaves the estimate unavailable; nothing reprices older records.
 Allowance remains unknown.
 
+## Checking several models at once
+
+Save's checks, the first-launch gate's fresh check and the background checks after a connection file or home change check up to four models at once (`runCustomChecks` and `CUSTOM_CHECKS_AT_ONCE`, `src/shared/customCheckPool.ts`; INF-8364's plan, part 2).
+An address on this computer gets one check at a time (`customChecksAtOnce`): a server there often serves one request at a time, so a second check would only wait behind the first and spend its own time limit there.
+The owner keeps the models whose check is in flight per draft, so a draft takes several checks at once, refuses a second check of a model already checking, and refuses Save while any check runs.
+Each check keeps its own 60-second limit.
+
+- Save still goes past a model's own failure and stops every check at an address or key failure, and the gate's fresh check stops at its first failure: once a stopping failure is final no check starts, the checks in flight finish and report, and Save shows the first stopping failure.
+- A refusal for rate limits (429) drops the rest of the run to one check at a time, waits as its Retry-After says once the checks in flight end, at most 60 seconds and 60 when it names none or cannot be read, then tries that model once more; a second refusal is that model's result.
+- A model whose check ran past its time limit while another check was in flight is tried once more alone, after the other models, before it is reported too slow.
+- A line still waiting for its second try when a stopping failure ends the run goes back to how it was before Save.
+
+The pool's rules are checked by a fixed-seed property test over generated runs of outcomes and finishing orders (`src/shared/customCheckPool.test.ts`), and the owner's by `customApiParallelChecks.test.ts`.
+A computer that runs work takes several checks of one draft at once only once it lists `custom-checks-at-once`; the home sends an older computer's checks one at a time (`DeviceSignIns.custom`).
+
 ## Token commands
 
 **Connect with → Token command** replaces the fixed key with a command the person types in the connection form.
@@ -209,7 +237,9 @@ A home receiving a command from a view, and a work computer, must be on major 16
 
 ## Checked reasoning and cache settings
 
-A model line nobody chose a profile for takes the first profile on its protocol whose model ID is exactly the line's, in catalog order (`customExactProfile`), and Reasoning profile Model's own when none is; a person's choice and a saved line's profile are never replaced.
+A new model line takes the first profile on its protocol whose model ID exactly matches, in catalog order (`customExactProfile`).
+With no match, **Find when checking** is the default for a typed line; an existing unlisted line with nothing set offers it on its next checked Save.
+An explicit profile, Model's own, or file definition is never replaced.
 Model's own sends no reasoning settings, so the model reasons at its own default: some models, such as Claude Fable 5.2, always think.
 The form's option reads Model's own · nothing sent, and the hint under it says the reasoning level picked for the crew does not reach the model.
 Such a model reports `{ levels: [], fixed: "default" }` and its sessions open at `default`, so the Models board and a task's recorded reasoning read Model's own, never None (`isUnprofiledCustomModel`, `piReasoningCapabilities`, `clampThinkingLevel`).
@@ -225,7 +255,14 @@ The form uses the same typed reader locally or on the computer that runs work.
 Only cache retentions that profile supports are offered.
 Save captures the profile and checks a synthetic tool/result roundtrip at every level the existing reasoning selector can offer, plus the optional picture request.
 The notice names possible charges, automatic server caching and the difference between accepted options and actual reasoning/cache hits.
-A successful check proves interoperability, not that reasoning ran or a cache hit occurred.
+A successful ordinary check proves interoperability, not that reasoning ran or a cache hit occurred.
+For **Find when checking**, a checked Save compares the first unprofiled reply with one short request per way: Chat tries effort, chat-template switch, top-level switch and DeepSeek switch, in that order; Responses and Messages try their native setting.
+It keeps the first way that visibly stops reasoning at None or starts it at High, and passes the check at every offered level.
+A refusal or no visible change leaves the baseline check intact; the connection's approved address and output limit still apply.
+Save binds the discovered way to the proof as stated reasoning.
+Startup and launch rechecks use that checked way, never discover a new one.
+The checked model line says **Follows your reasoning level** for effort, or **Reasoning on at every level** for a switch.
+The model's folded detail names the way.
 The private connection record saves that exact capability snapshot with its proof, so a catalog refresh cannot silently change checked behavior.
 Profile and retention edits require a new check; a failed replacement leaves the old connection intact.
 The check, model menu and actual request share `customPiModel`; no parallel reduced definition exists.
@@ -277,7 +314,8 @@ Chat's checked profile is `pi-capabilities-v4` and Responses' is `pi-capabilitie
 A saved check never counts for another profile.
 When the first mate was chosen on a connection whose saved checks no longer count, the first-launch gate names that connection and runs its fresh check in place (`docs/first-launch.md`).
 That check, `CustomApiAccountOwner.recheck` over `inf:accounts:custom:recheck`, sends Check model's text and optional picture requests for each unchecked model to the saved address, key and settings, which the person already approved, and changes only the proofs.
-It saves each passing model at once, stops at the first failure with that model's reason, and gives the connection its runtime once every model passes, as a checked replacement does.
+It checks the models several at once, as Save does ("Checking several models at once" above), saves each passing model at once, starts no further check after the first failure and returns that model's reason, and gives the connection its runtime once every model passes, as a checked replacement does.
+The background checks after a connection file or home change (`applyDefinition`, then `customRecheck` with the changed models) run the same way.
 Disconnect or an applied replacement meanwhile ends it.
 A crewmate or the first mate that cannot reach its custom connection raises the usual sign-in card, which names the connection and says to press Edit and then Save in Settings → Intelligence to check it again (`CrewTurns.signInCardBody`, `FirstmateSeat.signInCardBody`).
 Like every sign-in card, it never quotes the failure: Pi's own text names its terminal sign-in and paths into the app's files, so the raw text stays on the task's timeline or the first mate turn's records.
@@ -355,8 +393,19 @@ Stated compaction values replace Pi's own (20,000 tokens kept, 16,384 reserved),
 
 A connection on the first mate's computer, typed or from the connection file, can be used on each computer that runs work and lists the `custom-connection-from-home` change (`docs/contract.md`).
 Its row offers **Use** for each such computer in reach that does not already follow it; an older computer is not offered, and one that is asked anyway is refused with words that ask to update it there.
-Use opens the connection form for that computer with the name, address, protocol, headers and models fixed, as Approve does for the connection file; the person types that computer's key, secret header values and any size left out, and that computer checks each model and keeps the key, sent once in `inf:sign-ins:custom-connect` with the home connection's account id as `home`.
+Use opens the connection form for that computer with the name, address, protocol, headers and models fixed, as Approve does for the connection file; the person types that computer's key, secret header values and any size left out, and that computer keeps the key, sent once in `inf:sign-ins:custom-connect` with the home connection's account id as `home`.
 The first mate's computer keeps no copy.
+
+Each definition the home sends, in that order's `homeChecks` and in `inf:sign-ins:custom-definitions` below, says for each model line whether the home's own check counts for it, and whether that check found it reads pictures and reasons on its own (`homeCheck`, built by `customHomeDefinition`); never a key, a secret value or a fingerprint (`src/shared/contract-changes/custom-home-checks.md`).
+On Save there, from Use or from **Approve again**, that computer reads its model list with its own key, then checks the first model whose home check counts first, in full (`CustomApiAccountOwner.connect` and `check`).
+Once that check passes, each other model takes a proof bound to that computer's own fingerprint and marked as checked on the home (`customHomeProof`), when the home's check counts for it, its line there is the home's (no size typed differently there; the reasoning choice aside, since a connection from the home never looks for reasoning there) and that computer's list names it.
+A model the list does not name, a server with no model list, a differing line or a failed first check leaves that model to its own check there, as before.
+So does a model that computer's own check already failed on, in that Save or the one it retries.
+Save there checks that first model alone and waits for it before the others start (`checkForSave`, `src/renderer/src/accounts/customSaveChecks.ts`), then sends no check for a model that took the home's check and checks the rest several at once, as in "Checking several models at once" above; a model whose own check is still in flight as the first model passes keeps the result of that check.
+An **Edit** there, a new key or a Save with nothing changed among them, sends no home checks and checks every model there, as before; only Approve again of a connection the home's change holds takes them again.
+Such a model's folded detail reads **Checked on** and the first mate's computer's name, in that computer's row and in its form.
+A later change from the home checks a model there with that computer's own key, as below; a borrowed proof otherwise keeps counting, as any check does, until something it checked changes.
+An older computer drops `homeChecks` and checks each model itself.
 
 The connection saved there follows the home's by that account id.
 `DeviceSignIns.sendCustomDefinitions` (`src/core/devices/deviceSignIns.ts`) sends each computer in reach that takes the change the definitions of the home connections it follows, with secret headers by name only and never a key, in `inf:sign-ins:custom-definitions`: after any change to the home's models, whenever that computer's sign-ins change, and again after each contact, since it may have restarted.

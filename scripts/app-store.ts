@@ -3,11 +3,11 @@
  * (.github/workflows/app-store.yml; docs/ios.md, "App Store releases"):
  *
  *   node scripts/app-store.ts release                 refuses a listing record that does not go live on approval
- *   node scripts/app-store.ts config --out <file>     the tool's settings with the review contact, for one run
+ *   node scripts/app-store.ts contact --out <file>    the tool's settings with TestFlight's review contact, read from Apple
  *   node scripts/app-store.ts evidence --out <file>   the readiness evidence the tool checks, as base64
- *   node scripts/app-store.ts watch-variable          creates the watch's variable, naming no version, if it is missing
  *
- * It holds no Apple credential; watch-variable is its only write where the project lives.
+ * It holds no Apple credential: contact reads Apple with GET alone, through the team key its step passes in the
+ * environment.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -15,7 +15,7 @@ import { pathToFileURL } from "node:url";
 
 import { legacyJobName } from "./ci-job-names.mjs";
 import { type Run, testFlightBuilds } from "./phone-order.ts";
-import { EXTERNAL_TESTERS_HAVE_IT } from "./phone-release.ts";
+import { type AppleRead, appleReader, EXTERNAL_TESTERS_HAVE_IT } from "./phone-release.ts";
 import { readPhoneReleaseArchive } from "./phone-release-archive.ts";
 import { PHONE_PARTS, phonePassName } from "./phone-test-plan.ts";
 
@@ -23,9 +23,9 @@ const ROOT = resolve(import.meta.dirname, "..");
 const CONFIG = join(ROOT, "packaging/app-store/app-review.config.json");
 type Environment = Record<string, string | undefined>;
 type Config = {
+  app: { appId: string };
   github: { repository: string };
-  env: { version: string; monitorVariableToken: string };
-  monitor: { variableName: string };
+  env: { version: string };
   manifest: { directory: string[] };
   listing: { sourcePath: string[]; localizations: { locale: string; sourcePath: string[] }[] };
   evidence: { gateName: string; schemaVersion: number; layers: string[] };
@@ -33,37 +33,25 @@ type Config = {
 };
 const readConfig = (): Config => JSON.parse(readFileSync(CONFIG, "utf8"));
 
-/** The review contact Apple's reviewers reach: release settings, never the public project. */
-export const REVIEW_CONTACT = {
-  contactFirstName: "APP_STORE_REVIEW_FIRST_NAME",
-  contactLastName: "APP_STORE_REVIEW_LAST_NAME",
-  contactPhone: "APP_STORE_REVIEW_PHONE",
-  contactEmail: "APP_STORE_REVIEW_EMAIL",
-} as const;
+const CONTACT_FIELDS = ["contactFirstName", "contactLastName", "contactPhone", "contactEmail"] as const;
+type ContactField = typeof CONTACT_FIELDS[number];
 
-/** The watch's variable while no version was ever submitted, which the watch skips. The shared tool arms the watch by
- * reading the variable and then changing it, and refuses to finish a submission while the variable is missing, so the
- * first submission needs it to exist first; a version cannot stand in, because a version with no submission reads to
- * the watch as an App Review it cannot read, which opens an issue. */
-export const UNARMED = "none";
-
-type GitHubRequest = (method: "GET" | "POST", path: string, body?: unknown) => Promise<number>;
-/** Creates the watch's variable as `UNARMED` when it is missing and leaves one that exists. */
-export async function prepareWatchVariable(request: GitHubRequest, repository: string, name: string): Promise<"created" | "kept"> {
-  const read = await request("GET", `/repos/${repository}/actions/variables/${name}`);
-  if (read === 200) return "kept";
-  if (read !== 404) throw new Error(`The ${name} variable could not be read (${read})`);
-  const created = await request("POST", `/repos/${repository}/actions/variables`, { name, value: UNARMED });
-  if (created !== 201) throw new Error(`The ${name} variable could not be created (${created})`);
-  return "created";
-}
-
-/** The committed settings with the review contact from `env`; a first release refuses a missing field, so this does too. */
-export function runConfig(config: Config, env: Environment) {
-  const missing = Object.values(REVIEW_CONTACT).filter((name) => !env[name]?.trim());
-  if (missing.length) throw new Error(`Add ${missing.join(", ")} to the ios-release environment's secrets: Apple's reviewers reach this contact.`);
-  return { ...config, reviewDetails: { ...config.reviewDetails,
-    ...Object.fromEntries(Object.entries(REVIEW_CONTACT).map(([field, name]) => [field, env[name]!.trim()])) } };
+/**
+ * The committed settings with the contact TestFlight's Test Information holds for the settings' app, which Apple required
+ * before Beta App Review took a build. One GET that asks for those four fields alone, so the demo account's sign-in never
+ * leaves Apple. A refusal names the missing fields and never a value, since the step's log is public.
+ */
+export async function testFlightContactConfig(config: Config, read: AppleRead) {
+  const app = config.app.appId;
+  if (!/^\d+$/.test(app)) throw new Error("The App Store settings name no numeric app");
+  const answer = await read(`/v1/betaAppReviewDetails?filter[app]=${app}&fields[betaAppReviewDetails]=${CONTACT_FIELDS.join(",")}`);
+  const [details, ...more] = answer.data;
+  if (!details || more.length) throw new Error(`App Store Connect answered ${answer.data.length} sets of TestFlight review details for app ${app}, not one`);
+  const attributes = details.attributes ?? {};
+  const value = (field: ContactField) => { const each = attributes[field]; return typeof each === "string" ? each.trim() : ""; };
+  const missing = CONTACT_FIELDS.filter((field) => !value(field));
+  if (missing.length) throw new Error(`TestFlight's Test Information for app ${app} has no ${missing.join(", ")}: Apple's reviewers reach this contact, so fill it in App Store Connect.`);
+  return { ...config, reviewDetails: { ...config.reviewDetails, ...Object.fromEntries(CONTACT_FIELDS.map((field) => [field, value(field)])) } };
 }
 
 /** Every version goes live as soon as Apple approves it, the first one too: the captain's pick on INF-7401. The tool
@@ -232,9 +220,10 @@ async function main(env: Environment) {
     console.log(`The listing record names build ${build} and goes live on approval`);
     return;
   }
-  if (command === "config") {
+  if (command === "contact") {
     if (!out) throw new Error("Pass --out with the run's own settings file");
-    writeFileSync(out, `${JSON.stringify(runConfig(config, env), null, 2)}\n`, { mode: 0o600 });
+    writeFileSync(out, `${JSON.stringify(await testFlightContactConfig(config, appleReader(env)), null, 2)}\n`, { mode: 0o600 });
+    console.log(`Wrote the run's settings with TestFlight's review contact for app ${config.app.appId}: ${CONTACT_FIELDS.join(", ")} are all present; no value is printed`);
     return;
   }
   if (command === "evidence") {
@@ -266,23 +255,7 @@ async function main(env: Environment) {
     writeFileSync(out, Buffer.from(JSON.stringify(document)).toString("base64"), { mode: 0o600 });
     return;
   }
-  if (command === "watch-variable") {
-    const repository = env.GITHUB_REPOSITORY ?? "";
-    if (repository !== config.github.repository) throw new Error(`The watch's variable lives only in ${config.github.repository}`);
-    const token = env[config.env.monitorVariableToken];
-    if (!token) throw new Error(`Pass ${config.env.monitorVariableToken} to create the watch's variable`);
-    const request: GitHubRequest = async (method, path, body) => (await fetch(`https://api.github.com${path}`, {
-      method,
-      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28",
-        ...(body === undefined ? {} : { "content-type": "application/json" }) },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })).status;
-    const name = config.monitor.variableName;
-    const outcome = await prepareWatchVariable(request, repository, name);
-    console.log(outcome === "created" ? `Created ${name} naming no version yet (${UNARMED})` : `${name} exists`);
-    return;
-  }
-  throw new Error("Use release, config --out <file>, evidence --out <file> or watch-variable");
+  throw new Error("Use release, contact --out <file> or evidence --out <file>");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main(process.env);

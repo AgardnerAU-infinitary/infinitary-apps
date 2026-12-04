@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: 094c188eba624425
 title: Projetos
 description: Como adicionar um projeto ao Infinitary, reunir vários repositórios em um só, criar etiquetas para ele, focar a janela em um deles, escolher como as mudanças dele são mescladas e removê-lo.
 ---
@@ -164,6 +164,13 @@ Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem
 O botão do cartão diz o que ele faz, como **Mesclar a solicitação de pull**, **Mesclar o branch** ou **Mesclar no próximo lote**.
 Se as verificações ainda estiverem em execução, o botão diz **Mesclar quando as verificações passarem**, e o Infinitary mescla assim que elas passarem.
 
+Em um projeto com solicitações de pull em lote, o painel **Lotes** deixa você conduzir os lotes à mão, e seu imediato faz o mesmo quando você pede.
+**Começar agora** começa o lote em espera antes de acabar a espera entre lotes.
+**Pausar** segura os novos lotes, mesmo depois dessa espera e de um reinício, até você apertar **Retomar**.
+**Parar** fecha o lote em verificação depois de perguntar: as mudanças dele voltam para o começo da fila, mantêm a aprovação e esperam pausadas até você começá-las.
+As verificações dele ainda em andamento onde o projeto fica são canceladas, exceto no Bitbucket Data Center, cujas verificações outro serviço executa.
+**Tentar de novo** roda de novo as verificações de um lote retido.
+
 **Perguntar antes de mesclar** decide quem mescla.
 Ele vem ligado em um projeto novo, então o trabalho terminado espera a sua palavra.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
@@ -175,6 +182,28 @@ No GitHub, uma mudança **Cuidadoso** termina a descrição com um registro de r
 **Informar a ajuda de IA** fica ligado em um projeto cujas mudanças passam por solicitações de pull.
 Quando um tripulante revisa a solicitação de pull de outra pessoa, o comentário que ele publica começa com uma linha dizendo que um tripulante do Infinitary o escreveu.
 Mude a linha e pressione **Salvar**, ou desligue a chave para deixá-la de fora.
+
+## Ajustes a partir dos arquivos de um projeto {#settings-from-a-projects-files}
+
+Um repositório pode definir seu próprio **Escopo**, **Cuidado** e **Exigir verificações nas solicitações de pull** em `.infinitary/settings.json` no seu branch padrão.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` é `quick`, `standard` ou `reviewed`, para **Rápido**, **Padrão** ou **Cuidadoso**.
+
+- Um ajuste que o arquivo nomeia aparece na página do projeto em **Ajustes → Projetos** com o arquivo e a versão de onde veio, e só muda no arquivo.
+- Um ajuste que o arquivo deixa de fora continua sendo seu para mudar em Ajustes, e remover um ajuste do arquivo traz de volta o valor que Ajustes guardou.
+- Num projeto de vários repositórios, cada arquivo define só o próprio repositório.
+- Uma alteração que você mesmo mesclou vale na hora.
+  Qualquer outra alteração espera na página do repositório com **Antes**, **Depois** e **Aplicar**.
+- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar** e o limite de custo ficam em Ajustes.
 
 ## Remover um projeto {#remove-a-project}
 

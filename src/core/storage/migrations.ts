@@ -6,12 +6,14 @@ import {
   addCardContributions,
   addCardFiles,
   addCardLiveReads,
+  addCardMessageFiles,
   addCardMessagePictures,
   clearInterimAnswers,
   migrateCardEffects,
   migrateOneMergeEffect,
   restoreCloseControls,
 } from "./cardMigrations";
+import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
 import {
@@ -25,6 +27,10 @@ import { migrateAlwaysRoute } from "./migrateAlwaysRoute";
 import { migrateChanges } from "./migrateChanges";
 import { migrateGpt6Slots, migrateModelSlots } from "./migrateModelSlots";
 import { migrateOngoingWork } from "./migrateOngoingWork";
+import { stampPlanChainTicks } from "./planChainTicks";
+import { addProjectFileRuleColumns } from "./projectFileMigration";
+import { addProjectFileSettingsColumn } from "./projectFileSettingsMigration";
+import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
 import {
   migrateCapGates,
@@ -1644,6 +1650,29 @@ export const MIGRATIONS: readonly Migration[] = [
   // a day. `ScheduleStore` is the only writer; no published view reads it.
   // Dropping the column reverses it.
   (db) => addColumn(db, "schedules", "also_at", "TEXT"),
+  // A rule's standing answers to offers to start work (docs/automation.md,
+  // "Standing answers to offers to start work"), as JSON such as
+  // {"reproduce":"start"}: null on every existing rule, which keeps asking
+  // on a Build row as before. `ScheduleStore` is the only writer; no
+  // published view reads it. Dropping the column reverses it.
+  (db) => addColumn(db, "schedules", "standing_starts", "TEXT"),
+  // Release waits move to tags once (docs/saved-data-compatibility.md,
+  // "Release waits moved to tags"); its own comment says what and how to undo it.
+  moveReleaseWaitsToTags,
+  // Files you sent: a card line's text files, and older first mate replies
+  // linked from their message, and a receipt for each older message that
+  // sent files (`addCardMessageFiles`). `CardStore` and `AskStore` are the
+  // writers; no published view reads either. Dropping the column and the
+  // added `receipt` keys reverses it.
+  addCardMessageFiles,
+  computerCleanupStaysOn,
+  // Plan chains saved before the careful review ticks take the tick reading
+  // once (docs/saved-data-compatibility.md); its own comment says what and how to undo it.
+  stampPlanChainTicks,
+  // A rule from a project's own files (docs/project-files.md); its own comment says what and how to undo it.
+  addProjectFileRuleColumns,
+  // A repository's settings from its own files (docs/project-files.md); its own comment says what and how to undo it.
+  addProjectFileSettingsColumn,
 ];
 
 /**

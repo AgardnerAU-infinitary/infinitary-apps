@@ -16,6 +16,7 @@ import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import {
   AuthMethodChoice,
+  asksFirst,
   CONNECT_CHIP_NOTES,
   connectMethods,
   ProviderChips,
@@ -154,7 +155,7 @@ export function DeviceSignInGroups({
   const connect = useCallback(
     (deviceId: string, provider: ProviderView) => {
       const methods = connectMethods(provider);
-      if (methods.length > 1) {
+      if (asksFirst(provider)) {
         setChoice({ deviceId, provider });
         return;
       }
@@ -177,6 +178,25 @@ export function DeviceSignInGroups({
     useShellStore.getState().clearPendingDeviceSignIn();
     connect(device.deviceId, provider);
   }, [pending, groups, connect]);
+
+  // A card's Sign in lands here with that computer's account (`accountId@deviceId`),
+  // whose sign-in there starts as its row's own Sign in does.
+  const pendingRestore = useShellStore((s) => s.pendingRestoreAccountId);
+  useEffect(() => {
+    const at = pendingRestore?.lastIndexOf("@") ?? -1;
+    if (!pendingRestore || at <= 0) return;
+    const device = groups.find((entry) => entry.deviceId === pendingRestore.slice(at + 1));
+    const account = device?.signIns?.accounts.find((row) => row.id === pendingRestore.slice(0, at));
+    if (!device || !account) return;
+    useShellStore.getState().clearPendingRestore();
+    if (device.reach !== "in-reach") return;
+    start(
+      device.deviceId,
+      account.providerId,
+      account.kind === "api_key" ? "api_key" : "oauth",
+      account.id,
+    );
+  }, [pendingRestore, groups, start]);
 
   // A card's Use a saved reset lands here with that computer's account (`accountId@deviceId`).
   const pendingUse = useShellStore((s) => s.pendingUseSavedReset);

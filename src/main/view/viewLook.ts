@@ -175,11 +175,38 @@ export class ViewLook implements PreferenceSource {
   }
 
   /**
+   * The controlling window's own save, kept only here: a failed write
+   * throws and leaves the saved look in place, so Settings says why and
+   * shows the saved look again. The Copy on select switch is this Mac's own
+   * record, not part of the look.
+   */
+  setAppearance(appearance: Appearance): Appearance {
+    const { stored, shown } = this.takeChoice(appearance, true);
+    this.keep({ ...this.own(), appearance: stored });
+    return shown;
+  }
+
+  setLayout(layout: Layout): Layout {
+    this.keep({ ...this.own(), layout });
+    return layout;
+  }
+
+  /**
+   * The beside window's copy of a look its first mate just kept, which a failed write leaves in place.
    * `named` says the change names the switch itself. A change that does not,
    * made while a choice waits for its first mate, takes nothing of the
    * switch from the answer: the first mate's own value is not the choice.
    */
-  setAppearance(appearance: Appearance, named = true): Appearance {
+  followAppearance(appearance: Appearance, named = true): Appearance {
+    const { stored, shown } = this.takeChoice(appearance, named);
+    this.save({ ...this.own(), appearance: stored });
+    return shown;
+  }
+
+  private takeChoice(
+    appearance: Appearance,
+    named: boolean,
+  ): { stored: Appearance; shown: Appearance } {
     const folded = foldAmbientPause(appearance);
     const waiting = this.unsent && this.followsHome() && !named;
     // An omitted switch is no change, as at the core; only an explicit value sets it.
@@ -196,8 +223,10 @@ export class ViewLook implements PreferenceSource {
       this.store.setCopyOnSelect(next, unsent);
     this.unsent = unsent;
     this.copyOnSelect = next;
-    this.save({ ...this.own(), appearance: withoutCopyOnSelect(folded) });
-    return next ? { ...folded, copyOnSelect: true } : withoutCopyOnSelect(folded);
+    return {
+      stored: withoutCopyOnSelect(folded),
+      shown: next ? { ...folded, copyOnSelect: true } : withoutCopyOnSelect(folded),
+    };
   }
 
   /** The choice a first mate that could not keep it now can, to be given it once; null when none waits. */
@@ -225,7 +254,7 @@ export class ViewLook implements PreferenceSource {
     }
   }
 
-  setLayout(layout: Layout): Layout {
+  followLayout(layout: Layout): Layout {
     this.save({ ...this.own(), layout });
     return layout;
   }
@@ -253,6 +282,12 @@ export class ViewLook implements PreferenceSource {
     return this.look?.keyboard === undefined
       ? { appearance: kept, layout }
       : { appearance: kept, layout, keyboard: this.look.keyboard };
+  }
+
+  private keep(look: OwnLook): void {
+    this.store.setLook(look);
+    this.look = look;
+    this.tell();
   }
 
   private save(look: OwnLook): void {

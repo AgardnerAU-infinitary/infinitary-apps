@@ -32,8 +32,14 @@ import {
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
-import { said, saidMark } from "@shared/i18n/said";
+import { said, saidMark, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
+import {
+  type ProjectFileChange,
+  type ProjectSettingChange,
+  projectFileReach,
+  projectSettingSaid,
+} from "@shared/projectFiles";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import {
   BATCH_CHECK_WORDS,
@@ -50,6 +56,8 @@ import {
   RUN_WATCH_WORDS,
   reviewSameFilesWords,
 } from "@shared/vocabulary";
+import { changeLineBatchBases } from "../batches/line";
+import { recordSections } from "../forge/recordSections";
 import type { EmittedCardInput } from "../session/tools";
 import { currentReceipt, mergingClose } from "../storage/changeProjection";
 import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords";
@@ -191,6 +199,13 @@ export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
       body: card.body.replace(HELD_LINE, ""),
       actions: [...back.filter((action) => !ids.has(action.id)), ...card.actions],
     };
+  } else if (line && holdsMerge(behind)) {
+    // The line follows its reason while it holds (INF-8206's review): a
+    // card held for unpushed commits says a newer version was pushed once
+    // the push lands, never that the commits still need pushing.
+    const why = behind.why === "story" ? "pushed" : behind.why;
+    const body = card.body.replace(HELD_LINE, () => heldLine(why, heldMerges(card.body) ?? []));
+    if (body !== card.body) card = { ...card, body };
   } else if (holdsMerge(behind) && card.actions.some(merges)) {
     const taken = card.actions.filter(merges);
     card = {
@@ -379,13 +394,15 @@ export class SettleFacts {
       label: string | undefined,
       value: string,
       rest?: string,
+      /** More attributes for the state, such as which section it counts. */
+      attributes = "",
     ) => {
       const level = LEVEL_OF_DOT[dot];
       const stop = rest && !value.includes("<a ") ? ' tabindex="0"' : "";
       const title = rest ? ` title="${escapeCardText(rest)}"` : "";
       states.push({
         level,
-        html: `<span class="inf-foot-state${label ? "" : " inf-foot-alone"}" data-fact="${fact}" data-level="${level}"${title}${stop}>${statusDot(dot)}${label ? `<span class="inf-foot-k">${label}</span> ` : ""}<span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span></span>${rest ? `<span class="inf-foot-rest" data-rest="${fact}" aria-hidden="true">${escapeCardText(rest)}</span>` : ""}`,
+        html: `<span class="inf-foot-state${label ? "" : " inf-foot-alone"}" data-fact="${fact}"${attributes ? ` ${attributes}` : ""} data-level="${level}"${title}${stop}>${statusDot(dot)}${label ? `<span class="inf-foot-k">${label}</span> ` : ""}<span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span></span>${rest ? `<span class="inf-foot-rest" data-rest="${fact}" aria-hidden="true">${escapeCardText(rest)}</span>` : ""}`,
       });
     };
     const ci = record.delivery?.ci;
@@ -524,6 +541,29 @@ export class SettleFacts {
         overrideWords(override),
       );
     }
+    // A state for each section of the offered change's story that counts
+    // something (docs/card-authoring.md, "The fact strip"): its runbook's
+    // words in each language, saved with the story, so whoever draws the
+    // strip words it in its own language and a reader that does not shows
+    // the English. A section the host draws from its record, such as a
+    // runbook's Live validation, counts the record as its card draws it.
+    const story = this.options.tasks.delivery.changePresentation(taskId)?.revisions.at(-1);
+    if (story && (offered === undefined || story.head === offered)) {
+      const records = recordSections(story, (id) =>
+        this.options.runbooks?.cardSection(id, record.repoId ?? undefined),
+      );
+      for (const section of [...records, ...(story.cardSections ?? [])]) {
+        if (!section.foot) continue;
+        state(
+          "section",
+          "ok",
+          saidMark(saidWords(section.foot.label)),
+          saidMark(saidWords(section.foot.value)),
+          section.foot.rest,
+          section.id ? `data-section="${escapeCardText(section.id)}"` : "",
+        );
+      }
+    }
     // The reference, at the line's far end: what the card is about, never
     // a state.
     const refs: string[] = [];
@@ -564,6 +604,16 @@ export class SettleFacts {
         changeLinesWords(lines.added, lines.deleted),
       );
     }
+    // What merging changes in the repository's own rules (docs/project-files.md,
+    // "On a merge card"), from the paths the same reading found.
+    const filesLine =
+      part === "whole" && lines?.projectFiles && (offered === undefined || lines.head === offered)
+        ? this.projectFilesLine(
+            record.repoId ?? undefined,
+            lines.projectFiles,
+            lines.projectSettings ?? [],
+          )
+        : "";
     this.readChangeLines(record);
     // The stamped tier is the care this task actually ran at, including
     // the captain's per-task ask, not the project's standing setting; it
@@ -587,8 +637,39 @@ export class SettleFacts {
             .map((each) => each.html)
             .join("")}</span>`
         : ""
-    }<span class="inf-foot-ref">${refs.join("")}</span></p>`;
+    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}`;
     return `${SETTLE_FACTS_OPEN}${line}${needed.length > 0 ? `<section class="inf-foot-needs">${needed.join("")}</section>` : ""}</div>`;
+  }
+
+  /** One sentence per rule or file the change reaches under `.infinitary/`, or nothing. */
+  private projectFilesLine(
+    repoId: string | undefined,
+    changes: readonly ProjectFileChange[],
+    settings: readonly ProjectSettingChange[],
+  ): string {
+    const names = new Map(
+      (repoId ? (this.options.fileRules?.(repoId) ?? []) : []).flatMap((rule) =>
+        rule.source && rule.name ? [[rule.source.key, rule.name] as const] : [],
+      ),
+    );
+    const sentences = projectFileReach(changes).flatMap((reach) => {
+      if (reach.kind === "settings")
+        return settings.length > 0
+          ? settings.map(projectSettingSaid)
+          : [said("projectFilesMergeSettings")];
+      if (reach.kind === "other") return said("projectFilesMergeOther", { path: reach.path });
+      const rule = names.get(reach.key) ?? reach.key;
+      if (reach.change === "add") return said("projectFilesMergeAdd", { rule });
+      if (reach.change === "remove") return said("projectFilesMergeRemove", { rule });
+      return reach.part === "prompt"
+        ? said("projectFilesMergePrompt", { rule })
+        : reach.part === "times"
+          ? said("projectFilesMergeTimes", { rule })
+          : said("projectFilesMergeBoth", { rule });
+    });
+    return sentences.length
+      ? `<div class="inf-foot-files" data-project-files>${sentences.map((words) => saidMark(words, "p")).join("")}</div>`
+      : "";
   }
 
   /**
@@ -607,12 +688,17 @@ export class SettleFacts {
       const workspace = this.options.workspace;
       // Counted from the approved version a part started on while its version still builds on it.
       const builtOn = this.options.tasks.graph.startedOn(record);
+      const batch = record.repoId ? this.options.repos.get(record.repoId)?.batch : undefined;
+      const batchBases = batch
+        ? changeLineBatchBases(batch, record.id, record.delivery?.headSha)
+        : [];
       const remote = record.deviceId
         ? await this.options.machines?.revision(
             record.deviceId,
             record.id,
             record.delivery?.headSha,
             builtOn?.head,
+            ...(batchBases.length ? [batchBases] : []),
           )
         : undefined;
       const head = record.deviceId
@@ -622,7 +708,7 @@ export class SettleFacts {
       if (!head || (record.delivery?.headSha && record.delivery.headSha !== head)) return;
       const reading = record.deviceId
         ? remote?.changeLines
-        : await workspace.changeLines(record.repoDir, head, ...(builtOn ? [builtOn.head] : []));
+        : await workspace.changeLines(record.repoDir, head, builtOn?.head, undefined, batchBases);
       if (!reading) return;
       const current = this.options.tasks.get(record.id);
       // A read crossing the connection may finish after the offered version or placement moved.
@@ -637,7 +723,9 @@ export class SettleFacts {
         kept?.head === head &&
         kept.base === reading.base &&
         kept.added === reading.added &&
-        kept.deleted === reading.deleted
+        kept.deleted === reading.deleted &&
+        JSON.stringify(kept.projectFiles ?? []) === JSON.stringify(reading.projectFiles ?? []) &&
+        JSON.stringify(kept.projectSettings ?? []) === JSON.stringify(reading.projectSettings ?? [])
       )
         return;
       this.options.tasks.delivery.recordChangeEvidence(record.id, {

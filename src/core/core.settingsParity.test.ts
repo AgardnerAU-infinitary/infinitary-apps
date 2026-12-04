@@ -701,6 +701,65 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     }
   });
 
+  // INF-7970's plan, part 1 (docs/secrets.md, "From a window on another computer"): End access
+  // pressed in a window on another computer writes one feed line, the one Secrets writes naming
+  // that computer, and keeps the operation on the record; the same press on the first mate's own
+  // window keeps the Activity line it has.
+  it("writes no second feed line, but keeps the operation, for a read the captain ends in a window on another computer", async () => {
+    const real = await core.dispatch("inf:secrets:view", []);
+    const read = {
+      id: "read-1",
+      key: "k1",
+      label: "the deploy token",
+      destination: "INF-12",
+      secrets: ["deploy"],
+      expires: Date.now() + 600_000,
+      remaining: 1,
+    };
+    let reads = [read];
+    const view = vi
+      .spyOn(core.services.secrets, "view")
+      .mockImplementation(async () => ({ ...real, reads }) as SecretsView);
+    const action = vi.spyOn(core.services.secrets, "action").mockImplementation(async () => {
+      reads = [];
+      return { ...real, reads } as SecretsView;
+    });
+    const operations = () =>
+      core.services.tasks
+        .list()
+        .filter((task) => task.kind === "operation" && task.title.includes("the deploy token"))
+        .length;
+    const lines: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (
+        channel === "inf:event" &&
+        event.type === "personalized" &&
+        event.text.includes("the deploy token")
+      )
+        lines.push(event.text);
+    });
+    try {
+      const before = operations();
+      await core.dispatch("inf:secrets:action", [{ kind: "end-read", id: "read-1" }], {
+        kind: "captain",
+        view: "air",
+      });
+      expect(operations()).toBe(before + 1);
+      expect(lines).toEqual([]);
+      reads = [read];
+      await core.dispatch("inf:secrets:action", [{ kind: "end-read", id: "read-1" }], {
+        kind: "captain",
+      });
+      expect(operations()).toBe(before + 2);
+      expect(lines).toHaveLength(1);
+    } finally {
+      detach();
+      view.mockRestore();
+      action.mockRestore();
+    }
+  });
+
   it("keeps a computer waiting to be removed, and asks a Mac to set up its work again", async () => {
     let removal: DeviceView["removal"] = "when-back";
     const list = vi
@@ -725,6 +784,38 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       list.mockRestore();
       keep.mockRestore();
       fixWork.mockRestore();
+    }
+  });
+
+  // Intent: the approved plan's first mate device-rename and the captain's own rename each leave
+  // one Activity line naming the device as it showed and the name it now shows.
+  it("names a renamed device by what it showed and its new name, from the first mate or the captain", async () => {
+    let shown: Partial<DeviceView> = {};
+    const list = vi
+      .spyOn(core.services.computers, "list")
+      .mockImplementation(() => [device({ kind: "work", ...shown })]);
+    const rename = vi.spyOn(core.services.devices, "rename").mockImplementation((_target, name) => {
+      shown = name ? { name, ownName: "Mac mini" } : {};
+      return { ok: true };
+    });
+    const lines: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (channel === "inf:event" && event.type === "personalized") lines.push(event.text);
+    });
+    try {
+      const named = await asked("device-rename", { deviceId: "mini", name: "Build box" });
+      expect(rename).toHaveBeenCalledWith("mini", "Build box", expect.anything());
+      expect(named.lines).toEqual(["renamed Mac mini to Build box"]);
+      const cleared = await asked("device-rename", { deviceId: "mini", name: null });
+      expect(cleared.lines).toEqual(["Build box goes by its own name again"]);
+      lines.length = 0;
+      await core.dispatch("inf:devices:rename", ["mini", "Rack mini"], { kind: "captain" });
+      expect(lines).toEqual(["renamed Mac mini to Rack mini"]);
+    } finally {
+      detach();
+      list.mockRestore();
+      rename.mockRestore();
     }
   });
 
@@ -996,6 +1087,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       appearance: Appearance;
       layout?: Layout;
       reminders?: boolean;
+      typingMark?: boolean;
       update?: UpdateStatus;
       /** The window's own Settings edit, made after the first mate read its look. */
       editsAfterRead?: (appearance: Appearance) => Appearance;
@@ -1026,10 +1118,15 @@ describe("the first mate's Settings actions, driven through the whole core", () 
               return own.update;
             return answerKeyReminders(
               {
-                current: () => ({ on: own.reminders ?? true, pressed: {} }),
-                setOn: (on) => {
-                  own.reminders = on;
-                  return { on, pressed: {} };
+                current: () => ({
+                  on: own.reminders ?? true,
+                  pressed: {},
+                  typingMark: own.typingMark,
+                }),
+                change: (next) => {
+                  if (typeof next === "boolean") own.reminders = next;
+                  else own.typingMark = next.typingMark;
+                  return { on: own.reminders ?? true, pressed: {}, typingMark: own.typingMark };
                 },
               },
               asked,
@@ -1227,8 +1324,12 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     const window = playWindow("local", { appearance: await appearance(), reminders: true });
     try {
       const switched = await asked("key-reminders", { on: false });
-      expect(switched.reply.current).toEqual({ on: false });
+      expect(switched.reply.current).toEqual({ on: false, typingMark: false });
       expect(switched.lines).toEqual(["key reminders off on this computer"]);
+      // The approved keyboard mark uses the same action without changing the other switch.
+      const mark = await asked("key-reminders", { typingMark: true });
+      expect(mark.reply.current).toEqual({ on: false, typingMark: true });
+      expect(mark.lines).toEqual(["letter shortcut mark enabled on this computer"]);
     } finally {
       window.mockRestore();
     }

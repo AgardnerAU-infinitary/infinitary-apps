@@ -1,12 +1,13 @@
 ---
-source: 0c16e716bf888b12
+source: 1697944468ddfaa0
 title: Aufgaben und Crewmitglieder
 description: Was eine Aufgabe ist, wie sie vom Backlog bis zu „Fertig“ wandert, wo du sie verfolgst und wie du das Crewmitglied lenkst, das sie bearbeitet.
 ---
 
 Eine Aufgabe ist ein Stück Arbeit, das dein erster Offizier im Blick behält, mit einem Kürzel wie `WEB-12`.
 Ein Crewmitglied ist der KI-Helfer, der die Arbeit einer Aufgabe erledigt, in seiner eigenen Arbeitskopie deines Projekts.
-Jede Aufgabe führt ein Protokoll darüber, worum du gebeten hast, was sich geändert hat, welche Belege es gibt und was du entschieden hast.
+Jede Aufgabe führt ein Protokoll darüber, worum du gebeten hast, was sich geändert hat und was du entschieden hast.
+Die Belege und anderen Arbeitsdateien eines Crewmitglieds bleiben eine Woche nach dem Abschluss der Aufgabe, oder länger, wenn du es in den [Einstellungen](/de/settings/#general) so wählst.
 
 ## Wo eine Aufgabe steht {#where-a-task-stands}
 
@@ -18,6 +19,7 @@ Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
 - **Eingereiht**: Sie startet von selbst, sobald erledigt ist, worauf sie wartet, zum Beispiel eine andere Aufgabe.
 - **Backlog**: Sie wartet darauf, dass du sie startest.
   Drück in ihrer Zeile auf **Starten**, wenn sie beginnen soll.
+  Eine Aufgabe, die deinem ersten Offizier zugewiesen ist, etwa ein Schritt, den er nach dem Zusammenführen selbst erledigt, wartet ebenfalls hier: Ihr **Starten** übergibt sie deinem ersten Offizier statt einem Crewmitglied. Sobald er sie hat, wandert sie nach **Arbeitet**, zeigt *Bei deinem ersten Offizier* und hat kein **Starten** mehr, und sie bleibt, bis dein erster Offizier sie schließt.
 - **Fertig · 7 T.**: in dieser Woche abgeschlossen.
 
 Eine Zeile kann nach ihrem Titel ein Wort ergänzen, etwa „blockiert“, „zurückgehalten“, „Überprüfungen“ oder „nicht gestartet“.
@@ -133,6 +135,7 @@ Du kannst einem Crewmitglied auf drei Wegen etwas sagen:
 
 1. Schreib unter eine seiner Karten und drück auf **Chat**.
 2. Schreib in das Feld am Fuß seines Tabs **Crewmitglied**.
+   Du kannst dort auch Bilder und Dateien einfügen, ablegen oder hinzufügen und sie ohne Text senden.
    Ein arbeitendes Crewmitglied nimmt deine Worte während der Arbeit auf; ein freies beginnt von ihnen aus neu.
    Ein Crewmitglied, das ein unabhängiges Review macht, nimmt sie erst auf, wenn sein aktueller Durchgang endet; bis dahin zeigt sein Tab **Aktivität** sie als noch nicht zugestellt.
 3. Sag es deinem ersten Offizier, im Nachrichtenfeld.
@@ -176,8 +179,8 @@ Sie wartet auf jede Aufgabe, die die Arbeit macht, auch auf Teile, die später d
 
 - Sie startet erst, wenn jede dieser Aufgaben ihre Änderung zusammengeführt hat oder ohne etwas zum Zusammenführen fertig ist.
 - Wird eine davon aufgegeben, tut der Schritt nichts, und dein erster Offizier sagt es dir.
-- Hast du den Schritt erst verlangt, wenn die Arbeit in einem Release ist, wartet er, bis deine Crew ein Release mit der Arbeit festhält; siehe [Automatisierung](/de/automation/#when-it-runs).
-  Solange er wartet, startet Infinitary eine kurze Aufgabe, **Erste Version mit der zusammengeführten Arbeit finden**, bald nachdem ein neuer Tag in deinem Projekt erscheint und mindestens einmal am Tag; sie sucht dieses Release so, wie dein Projekt veröffentlicht, und schließt sich selbst.
+- Hast du den Schritt erst verlangt, wenn die Arbeit in einem Release ist, wartet er, bis eines der Tags deines Projekts die Arbeit enthält; siehe [Automatisierung](/de/automation/#when-it-runs).
+  Infinitary liest die Tags deines Projekts alle 5 Minuten selbst, also startet der Schritt bald, nachdem ein Tag die Arbeit enthält; in einem Projekt, das seine Releases nie mit Tags versieht, gibt es nichts, worauf er warten kann.
 
 Infinitary fügt einer zusammengeführten Änderung keine Worte hinzu, die ein Issue schließen, also schließt sich ein Issue über die eigene Aufgabe dieses Schritts.
 

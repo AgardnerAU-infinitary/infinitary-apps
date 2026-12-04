@@ -7,7 +7,7 @@ import { compileFunction, constants } from "node:vm";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { expect } from "vitest";
 import { SIGNING_TEAMS } from "../../scripts/release-signing-team.ts";
-import { laterParts } from "../../scripts/unit-repeats.ts";
+import { laterParts, needsPart } from "../../scripts/unit-repeats.ts";
 import { hostEnv } from "../../src/core/hostEnv";
 import { scratchDir } from "./scratchDirs";
 
@@ -61,6 +61,23 @@ export function workflowValue(
   const context = JSON.parse(JSON.stringify(contexts), data.reviver) as data.Dictionary;
   const result = new Evaluator(ast, context, new Map(functions.map((f) => [f.name, f]))).evaluate();
   return JSON.parse(JSON.stringify(result, data.replacer));
+}
+
+/**
+ * Whether a job's `if:` lets it start, as GitHub reads it: a condition that
+ * calls no status function is read as `success() && (condition)`, so it
+ * fails whenever a job before it, even one it does not name, did not pass.
+ */
+export function jobStarts(
+  condition: string,
+  contexts: Record<string, unknown>,
+  status: Record<"success" | "failure" | "always" | "cancelled", boolean>,
+): boolean {
+  const expression = condition.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
+  const checked = /\b(success|failure|always|cancelled)\s*\(/.test(expression)
+    ? expression
+    : `success() && (${expression})`;
+  return Boolean(workflowValue(checked, contexts, status));
 }
 
 /** A string carrying `${{ }}` expressions, interpolated as GitHub Actions does. */
@@ -248,7 +265,8 @@ export function ciJobs(
   // as a held batch's repair is; empty for every other branch.
   batch = "",
   // How many parts the tests a change reaches take (scripts/unit-repeats.ts,
-  // reachParts), which the code checks count for reached-tests-parts.
+  // reachParts), which each later part's machine counts for itself and the
+  // code checks count for reached-tests-wide-parts.
   parts = 1,
   // A request's `branch_check` input, which runs the branch check as a push
   // of its branch does (docs/testing.md, "A diagnostic branch").
@@ -317,6 +335,26 @@ export function ciJobs(
         matrix: entry,
         strategy: { "job-index": index, "job-total": entries.length },
       };
+      // A later part's machine counts the parts itself, when its count step
+      // runs, in the output its own script writes.
+      const own = job.steps.find((step) => step.id === "count");
+      const counts =
+        own &&
+        typeof entry.part === "number" &&
+        (own.if === undefined || workflowValue(own.if, { github, inputs, steps }) === true)
+          ? {
+              count: {
+                outputs: {
+                  run: String(
+                    needsPart(
+                      Array.from({ length: parts }, () => []),
+                      entry.part,
+                    ),
+                  ),
+                },
+              },
+            }
+          : {};
       return {
         id,
         name: workflowString(job.name ?? id, { github, inputs, ...contexts }),
@@ -325,7 +363,12 @@ export function ciJobs(
         runs: job.steps.flatMap((step) =>
           step.run &&
           (step.if === undefined ||
-            workflowValue(step.if, { github, inputs, steps, ...contexts }) === true)
+            workflowValue(step.if, {
+              github,
+              inputs,
+              steps: { ...steps, ...counts },
+              ...contexts,
+            }) === true)
             ? [interpolated(step, { github, ...contexts })]
             : [],
         ),
@@ -396,8 +439,16 @@ export function verifyLinuxTests(given: Record<string, unknown>): {
   const entries = (job.strategy?.matrix.include ?? []) as Record<string, unknown>[];
   return entries.map((matrix) => {
     const contexts = { inputs, matrix };
+    // On a passing run every earlier step succeeded.
+    const outcomes = Object.fromEntries(
+      job.steps.flatMap(({ id }) => (id ? [[id, { outcome: "success" }]] : [])),
+    );
     const steps = firstTry(job.steps)
-      .filter((step) => step.if === undefined || workflowValue(step.if, contexts) === true)
+      .filter(
+        (step) =>
+          step.if === undefined ||
+          workflowValue(step.if, { ...contexts, steps: outcomes }) === true,
+      )
       .map((step) => (step.run ? { run: interpolated(step, contexts) } : { uses: step.uses }));
     return {
       name: workflowString(job.name ?? "linux-tests", contexts),

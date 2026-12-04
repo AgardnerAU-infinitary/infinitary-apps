@@ -15,6 +15,11 @@ import {
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
+import {
+  DEFAULT_KEPT_FILES_LENGTH,
+  type KeptFilesLength,
+  keptFilesLengthSchema,
+} from "@shared/keptFiles";
 import { readSavedKeymap, type SavedKeymap, type SavedKeymapRead } from "@shared/keymap";
 import {
   DEFAULT_LOCAL_ORCHESTRATOR_SETTING,
@@ -216,6 +221,47 @@ export class SettingsStore {
     this.db.prepare("DELETE FROM settings WHERE key = ?").run(key);
   }
 
+  fseventsdRestartPending(deviceId: string | null): string | undefined {
+    const value = this.get(`file-events:pending:${deviceId ?? "home"}`);
+    return typeof value === "string" ? value : undefined;
+  }
+
+  setFseventsdRestartPending(deviceId: string | null, incident?: string): void {
+    const key = `file-events:pending:${deviceId ?? "home"}`;
+    if (incident === undefined) this.remove(key);
+    else this.set(key, incident);
+  }
+
+  fseventsdAutoNoted(deviceId: string | null): number | undefined {
+    const value = this.get(`file-events:auto-noted:${deviceId ?? "home"}`);
+    return typeof value === "number" ? value : undefined;
+  }
+
+  setFseventsdAutoNoted(deviceId: string | null, at: number): void {
+    this.set(`file-events:auto-noted:${deviceId ?? "home"}`, at);
+  }
+
+  /** The computers whose last reading named their automatic restart on, by name. */
+  fseventsdOptedIn(): { computerId: string | null; name: string }[] {
+    const value = this.get("file-events:opted-in");
+    if (!Array.isArray(value)) return [];
+    return value.flatMap((entry) =>
+      entry &&
+      typeof entry === "object" &&
+      typeof entry.name === "string" &&
+      (entry.computerId === null || typeof entry.computerId === "string")
+        ? [{ computerId: entry.computerId as string | null, name: entry.name as string }]
+        : [],
+    );
+  }
+
+  setFseventsdOptedIn(computerId: string | null, name?: string): void {
+    const rest = this.fseventsdOptedIn().filter((entry) => entry.computerId !== computerId);
+    const next = name === undefined ? rest : [...rest, { computerId, name }];
+    if (next.length === 0) this.remove("file-events:opted-in");
+    else this.set("file-events:opted-in", next);
+  }
+
   getRoutingSettings(): RoutingSettings {
     return this.projected("routing", () => {
       const parsed = routingSettingsSchema.safeParse(this.get("routing"));
@@ -350,6 +396,15 @@ export class SettingsStore {
         this.set("appearance", appearance);
       }
       this.set("wash-default-zero-v1", true);
+    }
+    // 0% left the window unreadable over a bright desktop; everyone at 0%
+    // moves to the 40% default once, and a 0% chosen afterwards stays.
+    if (!this.has("wash-default-forty-v1")) {
+      if (appearance.washStrength === 0) {
+        appearance = { ...appearance, washStrength: 40 };
+        this.set("appearance", appearance);
+      }
+      this.set("wash-default-forty-v1", true);
     }
     const maximize = cardMaximizeRowSchema.safeParse(this.get("card-maximize"));
     const language = languageRowSchema.safeParse(this.get("language"));
@@ -650,6 +705,21 @@ export class SettingsStore {
   }
 
   /**
+   * How long a closed task's working files stay after its close (Settings →
+   * General; docs/task-retention.md, "Keeping working files longer"): a
+   * week until the person picks a longer time. A value this build does not
+   * offer reads as a week, the rule it had before.
+   */
+  getKeptFilesLength(): KeptFilesLength {
+    const parsed = keptFilesLengthSchema.safeParse(this.get("kept-files-length"));
+    return parsed.success ? parsed.data : DEFAULT_KEPT_FILES_LENGTH;
+  }
+
+  setKeptFilesLength(length: KeptFilesLength): void {
+    this.set("kept-files-length", keptFilesLengthSchema.parse(length));
+  }
+
+  /**
    * The home's personal set as it last read it: its fingerprint and since
    * when it has had it (docs/personal-resources.md, "One set, kept on each
    * computer"); undefined before the first read.
@@ -820,6 +890,19 @@ export class SettingsStore {
 
   setFirstmateClaudeSession(sessionId: string | null): void {
     this.set("firstmate-claude-session", sessionId);
+  }
+
+  /**
+   * The Firstmate's rolling session on the Antigravity seat, by the
+   * program's conversation id, kept in the seat's own folder.
+   */
+  getFirstmateAntigravitySession(): string | null {
+    const value = this.get("firstmate-antigravity-session");
+    return typeof value === "string" && value.length > 0 ? value : null;
+  }
+
+  setFirstmateAntigravitySession(sessionId: string | null): void {
+    this.set("firstmate-antigravity-session", sessionId);
   }
 
   /**

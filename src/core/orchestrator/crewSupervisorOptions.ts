@@ -6,6 +6,7 @@ import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import type { ComputerReach } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice } from "@shared/integrations";
+import type { LoadRun } from "@shared/load";
 import type { RepoView } from "@shared/repos";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type {
@@ -46,6 +47,7 @@ import type { SessionBinding, SessionFactories, SessionSpec, TaskShell } from ".
 import type { DeclaredCardInput, SecretUsesElsewhere } from "../session/tools";
 import type { CardStore } from "../storage/cardStore";
 import type { InboxStore } from "../storage/inboxStore";
+import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskService } from "../tasks/taskService";
 import type { WebReadInput } from "../web/publicPage";
 import type { CommitName } from "../workspace/commitName";
@@ -59,6 +61,7 @@ import type { RunBatchFacts } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
 import type { AccountServeability } from "./idleLadder";
 import type { PersonalBriefFacts } from "./intentBrief";
+import type { BoundJob } from "./jobWakes";
 import type { MainBranchReading } from "./mainCheckWake";
 import type { MergedStory } from "./mergedStory";
 import type { ProjectFilter } from "./projectFilter";
@@ -214,9 +217,23 @@ export type AccountAttachment = {
    * names it - so a conversation bound to it opens on that model.
    */
   serves?(accountId: string, model: { provider: string; id: string }): boolean;
+  /**
+   * The ids of this Mac's work waiting to start because its project's plan
+   * side, last run on the account, has no room (`waitingApart`), which the
+   * switch card offers to move across.
+   */
+  waitingApart?(fromAccountId: string): string[];
+  /** The switch card's click moves that work to the account (`AccountSelector.cross`). */
+  cross?(taskId: string, accountId: string): void;
 };
 
 export type CrewSupervisorOptions = {
+  /**
+   * The rules a repository's own files declare, for a merge card's line on
+   * what merging changes (docs/project-files.md, "On a merge card"), which
+   * names each by its name. Absent, the line names each rule by its key.
+   */
+  fileRules?: (repoId: string) => readonly Pick<ScheduleRecord, "name" | "source">[];
   /**
    * The cancellable timer the home's limit on crewmate requests runs on
    * (`RequestLimit`), for deterministic checks. Absent, `setTimeout`.
@@ -417,6 +434,23 @@ export type CrewSupervisorOptions = {
   /** A task's running background jobs count as liveness (R2 + P4). */
   hasRunningJobs?: (taskId: string) => boolean;
   /**
+   * The task's first run waiting in its computer's heavy-run line, from a
+   * fresh reading of that line (docs/heavy-runs.md). Absent means none is told.
+   */
+  lineRun?: (taskId: string) => LoadRun | undefined;
+  /**
+   * Tells the heavy-run line of a computer (its device id, or this-mac) that
+   * a move off it was asked or cancelled (ComputerLoads.confirm): `confirmed`
+   * says whether that line answered the changed order, and `applied`
+   * resolves once it answered that order or a later one (docs/heavy-runs.md,
+   * "A task that moves"). Absent in tests, where every change counts as
+   * applied at once.
+   */
+  moveChangedLine?: (computerId: string) => {
+    confirmed: Promise<boolean>;
+    applied: Promise<void>;
+  };
+  /**
    * A task's longest-running background job (the job registry's), for the
    * bound on jobs as proof of life (docs/report-sort.md). Absent means a
    * running job counts as moving however old it is (tests).
@@ -424,6 +458,7 @@ export type CrewSupervisorOptions = {
   oldestRunningJob?: (
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
+  oldestLineJob?: (taskId: string, now: number) => BoundJob | undefined;
   /** Kills a task's background jobs when the task ends (R2). */
   killJobs?: (taskId: string) => void;
   /** What a closed task left running here, stopped at its close (docs/leftover-programs.md). */

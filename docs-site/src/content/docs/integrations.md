@@ -23,6 +23,7 @@ The menu at the end of a row has:
 
 - **Paused**: while its switch is on, nobody reaches it.
 - **Check now**, which checks that the connection still works.
+- **Edit command**, available for a local MCP server.
 - **Sign out and remove**, or **Remove** for an MCP server.
 
 The buttons under the list connect something new, such as **GitHub**, **Google** or **MCP server**.
@@ -148,6 +149,14 @@ The server gets the key each time it starts, without asking you.
 Your first mate and your crew never see it.
 Removing the server forgets its keys.
 
+To change a local server’s command, open the menu at the end of its row, choose **Edit command**, then **Save**.
+Infinitary keeps the saved keys, checks the new program’s actions, and clears previous approvals only once the new program answers.
+If the new program cannot connect, the saved command stays in place.
+You can also ask your first mate to make the change; give it the new command without the keys.
+
+If a save is interrupted, Infinitary restores the previous approvals on restart only when it can verify that the original command is still saved.
+If you use an older paired app to view Settings, update that app before granting **Always allow** for a local MCP command. You can still remove approvals without updating.
+
 ### A server that asks you to sign in
 
 Some servers at an address ask for a sign-in, not a key.
@@ -222,6 +231,8 @@ Whatever it wants to change or call waits for you, as a ticked row on one approv
 That card offers only **Only this time** and **Not now**.
 A read through an integration runs without asking only when you set that action to **Always allowed**, and never on an MCP server.
 A task it proposes from an issue waits on the card too, with **Start now**, **Keep for later** and **Don't file**.
+A card that only proposes tasks says **File as picked** in place of **Only this time**.
+When that card is a row of an automation's card, **File as picked** is the row's answer, and **Send my picks** sends it.
 
 While it holds nothing of yours, it opens any public web page at once.
 It holds something once it has read a project that is not public, or an integration's answer.

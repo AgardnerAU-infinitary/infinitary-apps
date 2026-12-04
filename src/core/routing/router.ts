@@ -1,4 +1,5 @@
 import { type Slot, slotSchema } from "@shared/modelSlots";
+import { providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
   type IntelligenceBucket,
@@ -153,6 +154,12 @@ export type RouteOptions = {
    * at its first prompt.
    */
   images?: boolean;
+  /**
+   * The task routed for: a model is ranked by the account that task's
+   * project side would bind (`AccountSelector.sideOf`), the same one its
+   * pick binds.
+   */
+  taskId?: string;
 };
 
 export type PreparedRouteOptions = RouteOptions & { placed: PlacedWorkData };
@@ -198,6 +205,7 @@ export class Router {
         piProviderId: string,
         model: string,
         placed: PlacedWorkData,
+        taskId?: string,
       ) => string | undefined;
       /**
        * A committed decision dropped a level or waits because these
@@ -247,7 +255,7 @@ export class Router {
     shape: WorkShape,
     options: PreparedRouteOptions,
   ): RouteResult {
-    return this.commit(taskId, this.preview(prompt, shape, options));
+    return this.commit(taskId, this.preview(prompt, shape, { ...options, taskId }));
   }
 
   /** Record the preview chosen by atomic placement, never another speculative candidate. */
@@ -332,8 +340,14 @@ export class Router {
     // provider out of what serves leaves it out of the pick.
     const without = options.withoutProvider;
     const only = options.only;
+    const reader = shape.unsafe_data_reader === true;
     const kept = <T extends { provider: string; id: string }>(models: T[]): T[] =>
-      models.filter((model) => (!without || model.provider !== without) && (!only || only(model)));
+      models.filter(
+        (model) =>
+          (!without || model.provider !== without) &&
+          (!only || only(model)) &&
+          (!reader || providerFencesReaders(servedProviderOf(model.provider))),
+      );
     const rawCatalog = options.pool
       ? options.pool.catalog
       : (this.options.quota.latestModels()?.models ?? []);
@@ -347,7 +361,7 @@ export class Router {
           pool.accounts?.get(servedProviderOf(model.provider))
       : crewAccount
         ? (model: CatalogModelView, placed: PlacedWorkData) =>
-            crewAccount(servedProviderOf(model.provider), model.id, placed)
+            crewAccount(servedProviderOf(model.provider), model.id, placed, options.taskId)
         : undefined;
     const catalog =
       this.options.placedWork?.catalog(

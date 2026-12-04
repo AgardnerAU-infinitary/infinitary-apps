@@ -21,33 +21,6 @@ extension ActivityLine {
     }
 }
 
-/// Which side a reads-only phone updates (INF-1649): the older one, named in the line under the message box.
-public enum PhoneUpdate: Equatable, Sendable {
-    case phone, computer
-
-    /// The computer is older when its contract's major is below the phone's; otherwise the phone updates.
-    public static func side(phone: String, computer: String?) -> PhoneUpdate {
-        func major(_ version: String?) -> Int? { version?.split(separator: ".").first.flatMap { Int($0) } }
-        guard let mine = major(phone), let theirs = major(computer) else { return .phone }
-        return theirs < mine ? .computer : .phone
-    }
-
-    public var words: String {
-        switch self {
-        case .phone: return PhoneMessages.phoneSessionUpdatePhone()
-        case .computer: return PhoneMessages.phoneSessionUpdateComputer()
-        }
-    }
-
-    /// The line under the message box while the computer still hears this phone's words (`messages-while-reading`).
-    public var hearsWords: String {
-        switch self {
-        case .phone: return PhoneMessages.phoneSessionHearsThisPhone()
-        case .computer: return PhoneMessages.phoneSessionHearsComputer()
-        }
-    }
-}
-
 /// One card's arrival: a new card, or its author's answer to the captain's reply.
 public struct PhoneNotice: Equatable, Sendable {
     public let cardID: String
@@ -158,6 +131,11 @@ public struct PhoneNotice: Equatable, Sendable {
     /// INF-5608 piece 2: the home takes a card button's press that carries the field's photos and queued notes
     /// (`choice-attachments`); against one that does not, the buttons wait while either waits, as the Mac's do.
     public private(set) var homeTakesChoiceAttachments = false
+    /// The home takes a whole set of pictures in one message, up to `PhoneLimits.messagePictures` together
+    /// (`message-picture-sets`); against one that does not, each box takes `PhoneLimits.images` (`PhonePictureBudget`).
+    public private(set) var homeTakesPictureSets = false
+    /// The home takes a Crewmate tab line of pictures alone (`crewmate-tab-files`), so the record's steer box offers Photos.
+    public private(set) var homeTakesCrewmateFiles = false
     /// INF-5445 piece 2: each open card's unsent picks, the words in its field and its queued notes, which follow the
     /// captain between the phone and every other screen through a computer whose welcome lists `card-drafts`
     /// (docs/ios.md, "Unsent picks on the phone"); a computer without it leaves them on this phone, in memory, as before.
@@ -173,6 +151,9 @@ public struct PhoneNotice: Equatable, Sendable {
     public private(set) var crewGrouping = "computer"
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
+    /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
+    /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
+    public private(set) var homePreviewsRule = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
     public var openStack: [PhoneCard] { cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.minimized } }
@@ -1296,7 +1277,8 @@ public struct PhoneNotice: Equatable, Sendable {
                         PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
-                        PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes]]
+                        PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
+                        PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }
@@ -1431,37 +1413,41 @@ public struct PhoneNotice: Equatable, Sendable {
                     mac.addresses = refreshed; onMacChanged?(mac)
                 }
             }
+            let homeChanges = PhoneChangeNames.listed(inWelcome: frame)
             // A major folds every earlier change name in, so a home from sceneObservationsSince on has them without naming them.
             let homeMajor = ((frame["protocolVersion"] as? String)?.split(separator: ".").first).flatMap { Int($0) } ?? 0
             sharedCardSeen = homeMajor >= PhoneContract.cardCurrentUpdateSeenSince
-                || (frame["changes"] as? [String] ?? []).contains(PhoneContract.cardCurrentUpdateSeen)
+                || homeChanges.contains(PhoneContract.cardCurrentUpdateSeen)
             sceneObservations = homeMajor >= PhoneContract.sceneObservationsSince
-                || (frame["changes"] as? [String] ?? []).contains(PhoneContract.sceneObservations)
+                || homeChanges.contains(PhoneContract.sceneObservations)
             // Major 16 folded the names below in and kept views: a home from it on has them, and one on major 15 lists them.
             let folded = homeMajor >= PhoneContract.foldedInto16Since
-            cardNotes = folded || (frame["changes"] as? [String] ?? []).contains(PhoneContract.cardAnnotations)
+            cardNotes = folded || homeChanges.contains(PhoneContract.cardAnnotations)
             homeTakesUsage = homeMajor >= PhoneContract.phoneDiagnosticsSince
-                || (frame["changes"] as? [String] ?? []).contains(PhoneDiagnosticEvent.change)
-            homeTakesSignInReturn = folded || (frame["changes"] as? [String] ?? []).contains(PhoneGoogleWords.signInReturn)
-            homeLeavesClosed = folded || (frame["changes"] as? [String] ?? []).contains(PhoneContract.boardWithoutClosed)
-            homeReadsSkips = (frame["changes"] as? [String] ?? []).contains(PhoneContract.cardAnswerSkipped)
-            homeKeepsDrafts = (frame["changes"] as? [String] ?? []).contains(PhoneContract.cardDrafts)
-            homeTakesChoiceAttachments = (frame["changes"] as? [String] ?? []).contains(PhoneContract.choiceAttachments)
-            homeHearsShown = (frame["changes"] as? [String] ?? []).contains(PhoneContract.catchUpShown)
-            homeTakesBack = (frame["changes"] as? [String] ?? []).contains(PhoneContract.takeBackMessage)
-            homeGroupsCrew = (frame["changes"] as? [String] ?? []).contains(PhoneContract.crewGrouping)
+                || homeChanges.contains(PhoneDiagnosticEvent.change)
+            homeTakesSignInReturn = folded || homeChanges.contains(PhoneGoogleWords.signInReturn)
+            homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
+            homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
+            homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
+            homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
+            homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)
+            homeTakesCrewmateFiles = homeChanges.contains(PhoneContract.crewmateTabFiles)
+            homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
+            homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
+            homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
+            homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             if !homeGroupsCrew { crewGrouping = "computer" }
-            homeWorksOutOwnThemes = (frame["changes"] as? [String] ?? []).contains(PhoneContract.ownThemesWorked)
-            homeTakesPushes = (frame["changes"] as? [String] ?? []).contains(PhoneContract.phonePush)
-            homeTakesWithdrawals = (frame["changes"] as? [String] ?? []).contains(PhoneContract.phonePushWithdraw)
-            servesPanels = folded || (frame["changes"] as? [String] ?? []).contains(PhonePanelRequest.change)
-            servesAppPanels = servesPanels && (frame["changes"] as? [String] ?? []).contains(PhonePanelRequest.appPanelsChange)
+            homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
+            homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
+            homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
+            servesPanels = folded || homeChanges.contains(PhonePanelRequest.change)
+            servesAppPanels = servesPanels && homeChanges.contains(PhonePanelRequest.appPanelsChange)
             if catchUp == "reload" { onPanelResync?(); for page in readPages.values { page.resync() } }
             homeUpdates = PhoneHomeUpdate.supported(homeVersion: frame["protocolVersion"] as? String,
-                                                    changes: frame["changes"] as? [String] ?? [])
+                                                    changes: homeChanges)
             if !homeUpdates { homeUpdate = nil }
             homeHearsWhileReading = folded
-                || (frame["changes"] as? [String] ?? []).contains(PhoneContract.messagesWhileReading)
+                || homeChanges.contains(PhoneContract.messagesWhileReading)
             closedRowsWanted = false
             if !sceneObservations { computers = [] }
             sceneGeneration += 1

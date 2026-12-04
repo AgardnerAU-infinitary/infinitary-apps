@@ -2,7 +2,7 @@ import type { CutOffClass } from "@shared/authFailure";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@shared/work";
-import type { CheckedOut } from "@shared/workCopies";
+import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
 import type { ComputerPool } from "../routing/computerPool";
@@ -180,6 +180,13 @@ export type CrewMachines = {
   /** The task's computer is in reach and caught up, so its lane may go on. */
   ready(machine: string, taskId: string): boolean;
   /**
+   * The bytes that computer's link would add now to an order on `channel` past the frame
+   * `orderFrameBytes` gives it under the shortest request id in its shortest spelling (`frameRoom`),
+   * read from the connection that owns the count whether or not a conversation is open there;
+   * undefined while no link reaches it.
+   */
+  frameRoom?(machine: string, channel: string): number | undefined;
+  /**
    * Whether the task's conversation is open there, as that computer's
    * roster says: an open reattaches to it rather than starting a new one.
    * True while the roster is unread, since nothing new can open then.
@@ -276,6 +283,8 @@ export type CrewMachines = {
   /**
    * Copy a source file to the task folder, returning its verified path
    * there; `handover` keeps it in the task's hand-over folder instead.
+   * `sha256`, when given, is the digest the delivered bytes must match,
+   * such as the one a message recorded when it kept the file.
    */
   sourceFile?(
     machine: string,
@@ -283,6 +292,7 @@ export type CrewMachines = {
     name: string,
     file: string,
     into?: "handover",
+    sha256?: string,
   ): Promise<string>;
   /**
    * Whether the computer takes files one task hands another
@@ -309,6 +319,8 @@ export type CrewMachines = {
     headSha?: string,
     /** The approved version the task started on, read from there while its head builds on it. */
     builtOn?: string,
+    /** Recorded batch versions, for the line count only. */
+    batchBases?: readonly string[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
   /**
    * Whether the computer takes a task with no project (`speaksSeed`); absent
@@ -431,10 +443,23 @@ export type CrewMachines = {
    * whether it holds work left to commit.
    */
   checkedOut(taskId: string): Promise<CheckedOut | null>;
+  /**
+   * The commits the task's working copy there holds past `pushed`
+   * (INF-8206): undefined when none are, null when nobody can tell.
+   */
+  unpushed?(taskId: string, pushed: string): Promise<Unpushed | undefined | null>;
   /** The computers that run work on the list, by device id. */
   computers(): readonly string[];
   /** The computer's name, as Devices lists it. */
   nameOf(machine: string): string;
+  /** Its own name while the person chose another (`nameOf`), which selects it too. */
+  ownNameOf?(machine: string): string | undefined;
+  /**
+   * The crew's and the files command's second word for it while the person
+   * chose another name (`ownPlaceWord`): its own name, or its user for
+   * another user on this Mac, whose own name selects the home there.
+   */
+  ownWordOf?(machine: string): string | undefined;
   /** How the home's words place the computer (`signInPlace`): "Mac mini", "Running as Builder". */
   placeOf(machine: string): ReturnType<typeof signInPlace>;
   /**
@@ -443,9 +468,11 @@ export type CrewMachines = {
    * for each model and each provider (docs/helper.md, "Its own sign-ins").
    * Never this Mac's sign-ins. `fresh` asks the computer again first, so an
    * open is accepted on what it serves now, not a report a change outran,
-   * and throws when it did not answer.
+   * and throws when it did not answer. `taskId` names a task starting
+   * there, whose project keeps to one plan side: a Claude account there on
+   * the other side is left out (`keptToSide`).
    */
-  served(machine: string, fresh?: boolean): Promise<ComputerPool>;
+  served(machine: string, fresh?: boolean, taskId?: string): Promise<ComputerPool>;
   /**
    * Marks, or clears, that the conversation the task's computer holds was
    * refused words here (`TaskMoves.refuseOpened`), kept across a restart of

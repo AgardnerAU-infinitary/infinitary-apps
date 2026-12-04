@@ -38,6 +38,7 @@ import type {
 } from "../storage/taskEventStore";
 import type {
   PartCounts,
+  ProjectRun,
   TaskActivity,
   TaskClosedReason,
   TaskDelivery,
@@ -182,10 +183,9 @@ export type UpdateTaskPatch = {
   /**
    * When a side-effect task that has not started may act
    * (`shape.side_effect_moment`, docs/task-graph.md, "A side-effect task"):
-   * at the first release of the work its waits merged, once a tag holds
-   * it, or at their merge.
+   * once a tag holds the work its waits merged, or at their merge.
    */
-  moment?: "release" | "tag" | "merge";
+  moment?: "tag" | "merge";
   /**
    * A tag-moment task's tag name expression (`shape.side_effect_tag`);
    * empty clears it.
@@ -554,7 +554,7 @@ export class TaskService {
     }
   }
 
-  /** First first-mate action after a request, including closed successor work. */
+  /** First first-mate action after a request, including closed successor work and a waited-on start. */
   firstmateActedSince(record: TaskRecord, since: number): number | undefined {
     let first = this.writer.events.firstFirstmateActAfter(record.id, since);
     const take = (at: number | null | undefined) => {
@@ -564,6 +564,13 @@ export class TaskService {
     for (const other of this.graph.builtOn(record.id)) {
       take(other.createdAt);
       take(other.startedAt);
+    }
+    // A report's waits_on is recorded as a `blocks` link from the named task
+    // (INF-1428), and the first mate's start lands on that task's row, not
+    // the asker's (INF-8303's finding 2). Only its start counts: the named
+    // task already existed when the report named it.
+    for (const link of this.graph.linksTo(record.id)) {
+      if (link.type === "blocks") take(this.get(link.fromId)?.startedAt);
     }
     return first;
   }
@@ -613,6 +620,11 @@ export class TaskService {
 
   list(): TaskRecord[] {
     return this.writer.store.list();
+  }
+
+  /** A project's tasks that ran on an account or another computer, plan-side fields only (`TaskStore.ranInProject`). */
+  ranInProject(projectId: string): ProjectRun[] {
+    return this.writer.store.ranInProject(projectId);
   }
 
   /** Every row's id and status, without composing a record. */
@@ -688,9 +700,8 @@ export class TaskService {
     return this.writer.store.listWithComputerMove();
   }
 
-  /** A project's tasks linked to an outside issue, oldest first, read without the rest. */
-  listIssueLinked(repoId: string): TaskRecord[] {
-    return this.writer.store.listIssueLinked(repoId);
+  movingOffComputer(computerId: string): string[] {
+    return this.writer.store.shapes.movingOffComputer(computerId);
   }
 
   /** Closed plans whose declared chain was never filed nor reminded of. */
@@ -911,8 +922,14 @@ export class TaskService {
    * reference to its event where that is smaller (`./briefReceipt.ts`);
    * `servedBrief` reads it back whole.
    */
-  recordBrief(id: string, brief: readonly BriefPart[]): void {
+  recordBrief(id: string, brief: readonly BriefPart[], row?: number): void {
     const { text, refs } = compactBrief(brief);
+    // The lane row that carries the brief - the first turn's leading row, as `Starts` mints it - so
+    // a turn knows it serves the brief by its rows alone.
+    const data = {
+      ...(refs.length > 0 ? { reports: refs } : {}),
+      ...(row !== undefined ? { row } : {}),
+    };
     const run = this.writer.write(() => {
       this.writer.mustGet(id);
       this.writer.addEvent({
@@ -921,7 +938,7 @@ export class TaskService {
         actor: "host",
         kind: "briefed",
         text,
-        ...(refs.length > 0 ? { data: { reports: refs } } : {}),
+        ...(Object.keys(data).length > 0 ? { data } : {}),
         feed: false,
       });
     });
@@ -1549,9 +1566,11 @@ export class TaskService {
         });
         dropped.push(this.writer.mustGet(descendant.id));
       }
-      // Work another task carries on closes done through it (INF-1825):
-      // the drop's word is kept for work nobody carries on.
-      if (replacement) {
+      const action = record.delivery?.captainAction;
+      const unconfirmedAction =
+        action && action.state !== "confirmed" && action.state !== "checked";
+      // A replacement can carry the work, but it cannot confirm the captain’s step.
+      if (replacement && !unconfirmedAction) {
         this.close(id, carriedOnClose(replacement, input.actor));
         return dropped;
       }
@@ -1560,10 +1579,17 @@ export class TaskService {
       const closingSentence = input.actor === "firstmate" ? input.reason.trim() : "";
       this.close(id, {
         status: "dropped",
-        reason: "cancelled",
+        reason: replacement ? "superseded" : "cancelled",
         actor: input.actor,
         text: input.text ?? `dropped - ${input.reason}`,
-        ...(closingSentence ? { data: { closingSentence } } : {}),
+        ...(closingSentence || replacement
+          ? {
+              data: {
+                ...(closingSentence ? { closingSentence } : {}),
+                ...(replacement ? { replacedBy: replacement.id } : {}),
+              },
+            }
+          : {}),
       });
       return dropped;
     });
@@ -1656,7 +1682,7 @@ export class TaskService {
         action.state !== "checked"
       )
         throw new TaskGraphRefusal(
-          "This required action needs your confirmation on its card or a supported Infinitary check.",
+          "A step closes as done only on the captain’s confirmation or a supported Infinitary check. To take it down, use update_task drop with a reason and replaced_by if another task carries its work.",
         );
       const closedPolicies = this.policiesOf(record);
       // A closed task's writes that were never sent can no longer be (FI3-1571):
@@ -1706,6 +1732,7 @@ export class TaskService {
       if (input.reason === "merged" || input.reason === "landed") {
         this.delivery.activateRequiredActions(id);
         this.delivery.activateAfterMergeSteps(id, input.actor);
+        this.delivery.activateFirstmateSteps(id);
       }
       this.writer.addEvent({
         taskId: id,

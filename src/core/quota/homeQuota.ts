@@ -1,3 +1,4 @@
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import {
   accountIdFromNeedsReauthCard,
@@ -11,6 +12,7 @@ import {
   CLAUDE_PROVIDER_ID,
 } from "@shared/providers";
 import { formatBedrockSpend, type QuotaSnapshotView } from "@shared/quota";
+import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
@@ -20,6 +22,7 @@ import {
   readClaudeStore,
 } from "../claude/claudeQuota";
 import type { HostCapabilities } from "../host";
+import { PlanWatch } from "../models/planWatch";
 import type { ServedModels } from "../models/servedModels";
 import type { CardService } from "../orchestrator/cardService";
 import type { AccountVault } from "../pi/accountVault";
@@ -96,16 +99,34 @@ export type HomeQuota = {
 };
 
 /**
- * The machine's default Claude config root when this account is Claude,
- * or nothing. Locations only - never a credential. CD-1=B: not the vault
- * account directory, which is bookkeeping only.
+ * The Claude Code config folder this Claude account's login lives in, or
+ * nothing for another provider: its own folder, or the terminal's
+ * `~/.claude` for an account connected before accounts had folders.
+ * Locations only - never a credential. Not the vault account directory,
+ * which is bookkeeping only.
  */
 export function claudeStoreDirOf(vault: AccountVault, accountId: string): string | undefined {
   const account = vault.list().find((row) => row.id === accountId);
   if (!account || quotaEntryForPiProvider(account.providerId)?.quotaId !== "claude") {
     return undefined;
   }
-  return defaultClaudeConfigDir();
+  const binding = vault.binding(accountId);
+  return binding.via === "own-folder" ? binding.configDir : defaultClaudeConfigDir();
+}
+
+/**
+ * Every folder Claude sessions live in: the Terminal's, and each Claude
+ * account's own (docs/claude-client.md, "Each Claude account's own folder").
+ */
+export function claudeLoginFoldersOf(vault: AccountVault): string[] {
+  return [
+    ...new Set([
+      defaultClaudeConfigDir(),
+      ...vault
+        .list(CLAUDE_PROVIDER_ID)
+        .flatMap((account) => claudeStoreDirOf(vault, account.id) ?? []),
+    ]),
+  ];
 }
 
 export function startHomeQuota(options: {
@@ -119,8 +140,14 @@ export function startHomeQuota(options: {
   broadcast: (snapshot: QuotaSnapshotView) => void;
   /** Claude access an organization or the person set up for Claude Code (`ClaudeAuthBackend.access`). */
   claudeAccess?: () => Promise<ClaudeAccess | undefined>;
+  /**
+   * A fresh reading named another plan than the account's previous reading
+   * did (`PlanWatch`), which can change the models it is offered.
+   */
+  planChanged?: (accountId: string) => void;
 }): HomeQuota {
   const { host, db, vault, served, auth } = options;
+  const plans = new PlanWatch();
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
   // The row carries the switch only while the provider has not refused the
@@ -150,11 +177,13 @@ export function startHomeQuota(options: {
   const catalogModels = () => [
     ...auth.catalogModels(vault.piModelRuntimes()),
     ...servedCatalogModels(CLAUDE_PROVIDER_ID, CLAUDE_MODELS),
+    ...servedCatalogModels(ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_MODELS),
   ];
   const resolveQuotaAuth = async (accountId: string, resolve?: { allowPrompt?: boolean }) => {
-    // A Claude account's usage credential is the machine's default
-    // login (bare Keychain item / ~/.claude). Every other sensed account
-    // resolves through its Pi runtime. Infinitary never mints Anthropic OAuth.
+    // A Claude account's usage credential is the login in its own config
+    // folder, read by that folder's exact Keychain name (`keychainServiceFor`).
+    // Every other sensed account resolves through its Pi runtime. Infinitary
+    // never mints Anthropic OAuth.
     const claudeDir = claudeStoreDirOf(vault, accountId);
     if (claudeDir !== undefined) {
       // Access set up for Claude Code serves no subscription allowance, and
@@ -247,10 +276,16 @@ export function startHomeQuota(options: {
         ...(options.standIns.quotaEndpoints ? { endpoints: options.standIns.quotaEndpoints } : {}),
         models: () => catalogModels(),
         loginOf: (accountId) => vault.loginSync(accountId),
+        acceptedMark: (accountId) => vault.acceptedMark(accountId),
+        savedWait: {
+          read: (accountId) => vault.quotaWait(accountId),
+          write: (accountId, wait) => vault.setQuotaWait(accountId, wait),
+        },
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
-        onAccepted: (accountId, windows) => {
+        onAccepted: (accountId, windows, plan) => {
           vault.noteAccepted(accountId);
+          if (plans.changed(accountId, plan)) options.planChanged?.(accountId);
           // More left than when the allowance was refused: credits were
           // added, so the hold and its refused reading end now.
           const left = lowestLeft(windows);
@@ -321,7 +356,17 @@ export function startHomeQuota(options: {
         ],
       });
   const quota = new QuotaService({
-    refresh: quotaRefresh,
+    refresh: async (reason) => {
+      try {
+        return await quotaRefresh(reason);
+      } finally {
+        // A list read a session's hold on its store deferred is tried again
+        // here, not a day later, and never on a snapshot push: a list read's
+        // own settle pushes the snapshot again (`QuotaService.recatalog`), so
+        // a retry started from a push would start itself.
+        void served.retryDeferred();
+      }
+    },
     db,
     // The fixture seam (dev/e2e) supplies its own catalog; only the real
     // fetcher's catalog is rebuilt when a read lands.

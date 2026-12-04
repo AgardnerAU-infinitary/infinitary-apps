@@ -1,10 +1,18 @@
+import { type SentFile, type SentPictures, shownLineText } from "@shared/attachments";
 import { withoutSkipped } from "@shared/cardAnswerLines";
 import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNotes";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
 import { type DecisionsView, decisionsViewBeforeProviders } from "@shared/decisions";
+import {
+  FSEVENTSD_AUTO_OFF_OP,
+  FSEVENTSD_AUTO_RESTART_OP,
+  FSEVENTSD_RESTART_OP,
+} from "@shared/hostOps";
+import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import { secretKeepFields } from "@shared/secrets";
+import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
 import { contractChange, listsChange } from "./contractChanges";
 import { type JournalEntry, pushFrameIn } from "./journal";
 import { type ActionReads, frameWithoutUnreadActions } from "./taskAllow";
@@ -39,15 +47,37 @@ export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");
 export const COMPUTER_UPDATING = contractChange("computer-updating");
 /** A computer the home follows the restart of reads restarting (`computer-restarting.md`). */
 export const COMPUTER_RESTARTING = contractChange("computer-restarting");
+/** A device's own name beside the name the person chose for it (`device-saved-names.md`). */
+export const DEVICE_SAVED_NAMES = contractChange("device-saved-names");
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */
 const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:set"]);
+
+/** A view that can edit a local MCP command reads the row’s capability flag. */
+export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
 /** A Linux computer on its system package says so, and the device list carries it (`system-package-hello.md`). */
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
+/** A computer's package install order, and its line by hand, on the device list (`package-install-order.md`). */
+export const PACKAGE_INSTALL_ORDER = contractChange("package-install-order");
+/** A computer's update its save's limit let go, with Update now (`update-save-limit.md`). */
+export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
-const DEVICE_FIELDS = ["updateWork", "updating", "restarting", "systemPackage"];
+export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
+
+const DEVICE_FIELDS = [
+  "keepsOwnCopy",
+  "updateWork",
+  "updating",
+  "restarting",
+  "systemPackage",
+  "packageOrder",
+  "packageLine",
+  "packageLineUbuntu",
+  "updateLetGo",
+  "ownName",
+];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
 export const CARD_ANSWER_SKIPPED = contractChange("card-answer-skipped");
@@ -81,6 +111,12 @@ const CHOICE_ATTACHMENTS_CHANGE = contractChange(CHOICE_ATTACHMENTS);
 /** The pictures a captain's line or choice sent, each read with `inf:pictures:sent` (`sent-pictures.md`). */
 export const SENT_PICTURES = contractChange("sent-pictures");
 
+/** A captain's line's text files and their words apart from them (`sent-files.md`). */
+export const SENT_FILES = contractChange("sent-files");
+
+/** A plan card's steps for the captain drawn in its body, beside when each part starts (`plan-steps-in-body.md`). */
+export const PLAN_STEPS_IN_BODY = contractChange("plan-steps-in-body");
+
 /** The replies that may hold a past card. */
 const PAST_CARD_CHANNELS = new Set(["inf:cards:show", "inf:cards:past", "inf:cards:show-past"]);
 
@@ -90,8 +126,11 @@ export const PAST_CARD_TASK_KEY = contractChange("past-card-task-key");
 /**
  * A past card for its reader, which reads it strictly: one whose hello does not list
  * `choice-attachments` gets it without what its closing choice carried, one that lists it but not
- * `sent-pictures` gets what was carried without the pictures' `sent`, and one that does not list
- * `past-card-task-key` gets it without its task key, which such a window reads for itself.
+ * `sent-pictures` gets what was carried without the pictures' `sent`, one that does not list
+ * `sent-files` gets it without its text files' `files`, and one that does not list
+ * `past-card-task-key` gets it without its task key, which such a window reads for itself. One that
+ * does not list `plan-steps-in-body` draws a plan's steps above the body itself, so it gets the body
+ * without the host's panel of them.
  */
 export function pastCardFor(
   channel: string,
@@ -104,21 +143,30 @@ export function pastCardFor(
     ...(readsCarried ? [] : ["carried"]),
     ...(listsChange(changes, PAST_CARD_TASK_KEY) ? [] : ["taskKey"]),
   ];
-  const record = value as Record<string, unknown>;
-  const carried = record.carried;
-  const dropsSent =
-    readsCarried &&
-    !listsChange(changes, SENT_PICTURES) &&
-    !!carried &&
-    typeof carried === "object" &&
-    "sent" in carried;
-  if (!dropsSent && !unread.some((field) => field in record)) return value;
+  const asSent = value as Record<string, unknown>;
+  const record =
+    typeof asSent.body === "string" && !listsChange(changes, PLAN_STEPS_IN_BODY)
+      ? { ...asSent, body: withoutPlanStepsPanel(asSent.body) }
+      : asSent;
+  const carried =
+    readsCarried && record.carried && typeof record.carried === "object"
+      ? (record.carried as Record<string, unknown>)
+      : undefined;
+  const carriedUnread = [
+    ...(listsChange(changes, SENT_PICTURES) ? [] : ["sent"]),
+    ...(listsChange(changes, SENT_FILES) ? [] : ["files"]),
+  ].filter((field) => carried && field in carried);
+  if (!carriedUnread.length && !unread.some((field) => field in record)) return record;
   const rest = Object.fromEntries(
     Object.entries(record).filter(([field]) => !unread.includes(field)),
   );
-  if (!dropsSent) return rest;
-  const { sent: _sent, ...kept } = carried as Record<string, unknown>;
-  return { ...rest, carried: kept };
+  if (!carried || !carriedUnread.length) return rest;
+  return {
+    ...rest,
+    carried: Object.fromEntries(
+      Object.entries(carried).filter(([field]) => !carriedUnread.includes(field)),
+    ),
+  };
 }
 
 /** A merge card's files from its saved story and their rows' origins (`merge-card-files.md`). */
@@ -140,6 +188,7 @@ export function threadLinesFor(
     skipped?: boolean;
     places?: boolean;
     sent?: boolean;
+    sentFiles?: boolean;
   },
 ): unknown {
   if (Array.isArray(value)) return value.map((entry) => threadLinesFor(entry, reads));
@@ -156,13 +205,37 @@ export function threadLinesFor(
     ...("answers" in record ? { answers: answers(record.answers) } : {}),
     messages: record.messages.map((message) => {
       if (!message || typeof message !== "object") return message;
-      const { contributor, answersMessage, clarification, notes, through, sent, ...line } =
-        message as Record<string, unknown>;
+      const {
+        contributor,
+        answersMessage,
+        clarification,
+        notes,
+        through,
+        sent,
+        files,
+        words,
+        ...line
+      } = message as Record<string, unknown>;
+      // A reader without the file rows reads the captain's words and the files' names, never the preview.
+      if (
+        !reads.sentFiles &&
+        Array.isArray(files) &&
+        typeof words === "string" &&
+        typeof line.text === "string"
+      )
+        line.text = shownLineText({
+          text: line.text,
+          words,
+          files: files as SentFile[],
+          sent: sent as SentPictures | undefined,
+        });
       return {
         ...line,
         ...("answers" in line ? { answers: answers(line.answers) } : {}),
         ...(reads.through && through ? { through } : {}),
         ...(reads.sent && sent ? { sent } : {}),
+        ...(reads.sentFiles && files ? { files } : {}),
+        ...(reads.sentFiles && words !== undefined ? { words } : {}),
         ...(reads.sharing ? { contributor, answersMessage, clarification } : {}),
         ...(reads.annotations
           ? notes
@@ -190,7 +263,10 @@ export function threadLinesFor(
  * `addsByAddress` (`device-adds-by-address`) is left out the same way, and
  * so are a device's `updateWork` (`work-update-saving`), `updating`
  * (`computer-updating`), `restarting` (`computer-restarting`) and
- * `systemPackage` (`system-package-hello`) on the device list.
+ * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `packageOrder`, `packageLine`
+ * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
+ * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),
+ * whose answer then saves as Update does.
  */
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
@@ -198,11 +274,32 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
-    const drop = (device: unknown) => without(device, fields);
+    // An update's question for the address carries the line by hand, and a
+    // password asked again its name, which an older view's strict question
+    // cannot read either.
+    const asked =
+      "asks" in value
+        ? [
+            ...(unread.includes("packageLine") ? ["line", "lineUbuntu"] : []),
+            ...(unread.includes("updateLetGo") ? ["continues"] : []),
+          ]
+        : [];
+    const drop = (device: unknown) => without(device, [...fields, ...asked]);
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
+  }
+  if (integrationRowsRead(channel, unread)) {
+    const view = value as { integrations?: object[]; view?: { integrations: object[] } };
+    const strip = (rows: object[]) => rows.map((row) => without(row, ["runsRevision"]));
+    if (Array.isArray(view.integrations))
+      return {
+        ...(without(view, ["refreshPending"]) as object),
+        integrations: strip(view.integrations),
+      };
+    if (Array.isArray(view.view?.integrations))
+      return { ...view, view: { ...view.view, integrations: strip(view.view.integrations) } };
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
@@ -227,11 +324,32 @@ function devicesRead(channel: string, unread: readonly string[]): boolean {
   return channel.startsWith("inf:devices") && DEVICE_FIELDS.some((field) => unread.includes(field));
 }
 
+function integrationRowsRead(channel: string, unread: readonly string[]): boolean {
+  return (
+    (channel === "inf:integrations" || channel.startsWith("inf:integrations:")) &&
+    unread.includes("runsRevision")
+  );
+}
+
 function without(appearance: unknown, unread: readonly string[]): unknown {
   if (!appearance || typeof appearance !== "object") return appearance;
   return Object.fromEntries(
     Object.entries(appearance as Record<string, unknown>).filter(([key]) => !unread.includes(key)),
   );
+}
+
+export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
+export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
+
+function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
+  if (!Array.isArray(actions)) return actions;
+  return actions.filter((action) => !ops.includes(action?.effect?.op)) as T;
+}
+
+function unreadFseventsdOps(reads: CardReads): string[] {
+  if (!reads.fseventsd)
+    return [FSEVENTSD_RESTART_OP, FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
+  return reads.fseventsdAutomatic ? [] : [FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
 }
 
 /** Which added card fields a view's card decoder reads. */
@@ -252,6 +370,13 @@ export type CardReads = {
   answeredByCrewmate: boolean;
   /** A captain's line's pictures (`SENT_PICTURES`). */
   sent: boolean;
+  /** A captain's line's text files and their own words (`SENT_FILES`). */
+  sentFiles?: boolean;
+  /** Whether the view leaves out its own steps lead for a body holding the host's (`PLAN_STEPS_IN_BODY`). */
+  planSteps?: boolean;
+  fseventsd?: boolean;
+  /** Whether the view reads the automatic restart's op (`fseventsd-auto-restart.md`). */
+  fseventsdAutomatic?: boolean;
 };
 
 /**
@@ -269,9 +394,14 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       reads: live,
       sql,
       answeredBy,
+      actions,
       ...card
     }) => ({
       ...card,
+      ...(!reads.planSteps && typeof card.body === "string"
+        ? { body: withoutPlanStepsPanel(card.body) }
+        : {}),
+      actions: withoutFseventsdAction(actions, unreadFseventsdOps(reads)),
       ...(reads.updates ? { currentUpdateId, currentUpdateSeen } : {}),
       ...(reads.ended ? { ended } : {}),
       ...(reads.files && files
@@ -286,7 +416,8 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       // Such a view draws the card as before, with no reply row: it would put a
       // plain field beside a secret's masked one, whoever answers.
       ...(answeredBy &&
-      (reads.answeredByCrewmate || (answeredBy !== "crewmate" && !secretKeepFields(card)))
+      (reads.answeredByCrewmate ||
+        (answeredBy !== "crewmate" && !secretKeepFields({ ...card, actions })))
         ? { answeredBy }
         : {}),
     }),
@@ -300,7 +431,10 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.files &&
     reads.fileOrigins &&
     reads.liveReads &&
-    reads.answeredByCrewmate
+    reads.answeredByCrewmate &&
+    reads.planSteps === true &&
+    reads.fseventsd === true &&
+    reads.fseventsdAutomatic === true
   );
 }
 
@@ -319,7 +453,13 @@ export const THREAD_CHANNELS = new Set([
 
 function readsEveryLineField(reads: CardReads, sharedCards: boolean): boolean {
   return (
-    sharedCards && reads.annotations && reads.through && reads.skipped && reads.places && reads.sent
+    sharedCards &&
+    reads.annotations &&
+    reads.through &&
+    reads.skipped &&
+    reads.places &&
+    reads.sent &&
+    reads.sentFiles === true
   );
 }
 
@@ -338,6 +478,7 @@ export function threadAnswerFor(
     skipped: reads.skipped,
     places: reads.places,
     sent: reads.sent,
+    sentFiles: reads.sentFiles === true,
   });
 }
 
@@ -372,6 +513,7 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
     entry.channel === "inf:shell:preferences" ||
     entry.channel === "inf:plugins:personal" ||
     ADDRESS_CHANNELS.has(entry.channel) ||
+    integrationRowsRead(entry.channel, unread) ||
     devicesRead(entry.channel, unread);
   if (unread.length === 0 || !looks) return spelled;
   const frame = JSON.parse(spelled);

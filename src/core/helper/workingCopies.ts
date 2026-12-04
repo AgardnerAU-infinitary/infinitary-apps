@@ -24,7 +24,13 @@ import type { BundledRef, ReadableRef } from "@shared/workCopies";
 import { writeArtifact } from "../workspace/artifacts";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { forgeAuthRequired } from "../workspace/forgeAuth";
-import { checkoutOf, git, inheritWorktreeRemotes, renamedFrom } from "../workspace/git";
+import {
+  checkoutOf,
+  git,
+  inheritWorktreeRemotes,
+  renamedFrom,
+  unpushedPast,
+} from "../workspace/git";
 import { branchOfTask, defaultTaskBranch } from "../workspace/taskBranches";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
 import {
@@ -471,6 +477,7 @@ export class WorkingCopies {
     headSha?: string,
     /** The approved version the part started on: its own difference is read from there while its head builds on it. */
     builtOn?: string,
+    batchBases?: readonly string[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) throw new Error("The source task has no working copy here.");
@@ -489,7 +496,13 @@ export class WorkingCopies {
     if (!changedFiles) throw new Error("The requested commit is not on this computer.");
     const changeReading = await this.workspace.reviewChangeReading(workspace.repoDir, head, base);
     const filesTree = await this.workspace.filesTree(workspace.repoDir, head);
-    const changeLines = await this.workspace.changeLines(workspace.repoDir, head, from, base);
+    const changeLines = await this.workspace.changeLines(
+      workspace.repoDir,
+      head,
+      from,
+      base,
+      batchBases,
+    );
     return {
       headSha: head,
       ...(from ? { builtOn: from } : {}),
@@ -506,7 +519,10 @@ export class WorkingCopies {
    * where the project it was cloned from lives (`inf:working-copy:status`):
    * null for one of this computer's own local workspace, which has none.
    */
-  async status(task: string): Promise<WorkOrderResponse<"inf:working-copy:status">> {
+  async status(
+    task: string,
+    pushed?: string,
+  ): Promise<WorkOrderResponse<"inf:working-copy:status">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) return { present: false, dirty: false, unlandedCommits: 0 };
     const held = await this.workspace.taskWorkStatus(workspace, { strict: true });
@@ -522,6 +538,8 @@ export class WorkingCopies {
     // branch from another branch (INF-7081).
     const checkedOut = await checkoutOf(workspace.cwd);
     const former = checkedOut?.branch ? await renamedFrom(workspace.cwd, checkedOut.branch) : [];
+    const unpushed =
+      pushed && checkedOut ? await unpushedPast(workspace.cwd, pushed, checkedOut.head) : undefined;
     return {
       present: true,
       ...held,
@@ -529,6 +547,7 @@ export class WorkingCopies {
       ...(checkedOut
         ? { checkedOut: { ...checkedOut, ...(former.length ? { renamedFrom: former } : {}) } }
         : {}),
+      ...(unpushed ? { unpushed } : {}),
     };
   }
 

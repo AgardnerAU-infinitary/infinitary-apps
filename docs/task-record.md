@@ -28,9 +28,31 @@ The ready sweep (`CrewWatch.sweepGates`, after every close and every minute) rea
 A posture's blocker reads (`liveBlocks`, `waitingOn`, `blockersHoldingClose`) select the blockers in the statuses they need before composing records, leaving finished blockers' retained payloads unread (`TaskStore.getAmong`).
 The unanswered-request witness seeks the first real first-mate action and child activity times instead of decoding the task's timeline or its children's records.
 Task writes suspend the task and relationship reads and clear them, including derived facts, on success or rollback.
-Completing the synchronous projection drops its shared facts, rather than keeping operational facts across turns.
+Completing the synchronous projection drops its shared facts and derived facts; the task records it built stay in the kept copy below.
 Recent supervision outcomes seek the newest sort ids through their ledger index before reading payloads, rather than sorting the retained history.
 The former public `recordDelivery` field bag is private; fixture injection of older mixed records lives only in the test helper.
+
+## The kept copy
+
+`TaskStore` keeps each task record it built between reads, so a pass that reads the same tasks again builds only what changed (`src/core/storage/keptTaskRecords.ts`).
+The rule: a task record read at any moment equals a fresh build of that task's saved rows at that moment, delivery facts included.
+It keeps every live task's record and the 256 most recently read closed ones (`KEPT_CLOSED`).
+The live lists (`listByStatus`, `listLive`, `listOpen`, `listActive`, `listChildren`, `listLiveChildren`) and `getMany` select ids in their usual order and build only the records the copy lacks, in one read of their rows; `getAmong` answers held records from it.
+A record's delivery facts are still composed on first read, and the composed value stays with the kept record until a write drops it.
+
+There is one copy per database connection, shared by every `TaskStore` and `TaskWriter` on it, and these drop records from it:
+
+- `TaskWriter.write` drops, after its commit and before any listener reads, each task its change names and each task it removed.
+- A row write through the writer outside any `write()`, such as a graph move called on its own, has committed already, so `TaskWriter.touch` drops its task at once.
+- A reset drops everything; a presentation republish alone wrote no row and drops nothing.
+- `interruptLeftRunning`, which writes past the writer when `TaskService` is built, drops everything, so a service starts with an empty copy.
+- Another connection's commit drops everything: the copy compares SQLite's `PRAGMA data_version` before it serves, once per synchronous projection.
+
+The copy is never read or filled inside a transaction, so every read inside a write is fresh and nothing a rollback takes back is kept.
+Only the task writer's store serves from it; a `TaskStore` built on its own keeps nothing and reads afresh.
+In strict mode (`TaskServiceOptions.strict`, every unpackaged build) a kept record is frozen through every nested object, delivery facts included, so a caller that changes a record it read fails instead of changing every later reader's copy.
+A test that writes task rows with raw SQL or a `TaskStore` of its own on the same connection models a write past the app, so it drops the copy (`KeptTaskRecords.of(db).forgetAll()`) or reads through a newly built `TaskService`, as a start would.
+`src/core/tasks/keptTaskRecords.test.ts` checks the rule over fixed-seed sequences of real `TaskService` writes, another connection's write, refused writes and resets, each followed by every read kind compared with a store that keeps nothing.
 
 ## A task's title
 
@@ -281,6 +303,9 @@ A result that does not fit, or a missing one where a schema stands, is refused a
 A task with no schema keeps whatever object its report carried.
 A checked result is stored on the report's event (`data.result`) and nowhere else: the report event is the one record of a report and the result it carried.
 `reportEntryOf` (`src/core/tasks/reportEntry.ts`) reads a report event as a typed, versioned entry - its words, summary, result and what it declared - and leaves out, never guesses, a field an older writer stored in another shape.
+A report's `needs_firstmate`, `waiting_on_captain` reason and `check_back` `waiting_for` reach the first mate and the task's wait up to 4,000 characters (`DELIVERED_ASK_LIMIT`).
+A longer one is delivered as its first 4,000 characters followed by a mark naming how many it shows, its whole length and the read that returns the rest; the crewmate's receipt says the same, and the report's event keeps the whole words in `data.whole`.
+The by-key `tasks` read lists each report with what it asked (`needs_firstmate`, `waiting_on_captain`, `check_back`), whole, so the first mate and every crewmate read the rest with `tasks` key and field `reports`.
 The task's latest result is the newest report entry that carried one (`TaskService.latestResult`), and it stands until a later report carries another.
 A release before INF-1296 also copied the latest result onto the task's delivery facts (`delivery.result`); that copy stays saved as it was and is still read with the precedence it had, so it stands unless a report written after it carried a newer result.
 The by-key `tasks` read, the program runner and a brief's basis all read the latest result through `latestResult`.
@@ -452,7 +477,7 @@ Every event kind has one place: a `row` of its own, `folded` under the row it le
 | `answered` | row | |
 | `briefed` | evidence | The brief as sent, read on the timeline and by the `tasks` query. |
 | `dispatched` | row | |
-| `steered` | row | A reply the captain typed under a card reads as the captain's words and the card's title; a line the captain typed in the Crewmate tab reads as the captain's words. One kept for the next turn reads as waiting to be delivered until the record names its lane row delivered (`data.delivered` on the delivery note), the crewmate reports or the task closes. |
+| `steered` | row | A reply the captain typed under a card reads as the captain's words and the card's title; a line the captain typed in the Crewmate tab reads as the captain's words. One kept for the next turn reads as waiting to be delivered until the record names its lane row delivered (`data.delivered` on the delivery note), the crewmate reports or the task closes; for a conversation on a computer that runs work, the note is written once that computer's session reads the prompt, by its read naming the prompt's order (`ModelSession.answersPrompts`, `CrewSteer.readInput`), so a prompt its link refused, or one it answered and then stopped before its model, leaves the line waiting; a prompt an earlier launch handed, whose turn this launch follows there, is noted the same way, from the order its turn started with (`CrewSteer.adoptPrompt`). |
 | `progress` | row | The update just before a crewmate's report folds under the report, which restates it. |
 | `report` | row | |
 | `failed` | row | |
@@ -559,7 +584,8 @@ Never-started work has no crewmate, copy or pull request, so its record closes w
 
 ## Work carried on by another task
 
-Work another task carries on closes done, never dropped (INF-1825): "dropped" is kept for work that was really abandoned.
+Crew work another task carries on closes done, not dropped (INF-1825).
+An unconfirmed required action instead closes dropped and superseded; it is never marked done for the captain (`docs/required-actions.md`).
 The first mate closes work another task carries on with `settle_task` done, why `carried_on`, and `carried_by`, the task carrying it (`DoneClose`); its open parts stay planned, and a part of its own may carry it.
 It is also the close for work another task delivered in its merged pull request while the old task's own pull request closed unmerged (INF-2626), since the merge close reads that closed pull request and cannot close the task.
 The close writes the `replaced-by` link first, so the old task's live waits move to that task before the close clears them (`docs/task-graph.md`, "A wait follows moved work").
@@ -827,40 +853,21 @@ That agent-facing record carries proof identities and digests, not duplicate tra
 
 Proof for a different committed version remains readable, with its scenario result marked Another version rather than a current live pass.
 
-## First release of merged work
+## First tag of merged work
 
 The delivery evidence keeps `mergedSha` from the forge's merge receipt, distinct from the proposed branch's `headSha`.
-A merged or locally landed task's `tasks` read exposes `merge_commit` when known and `first_release`, which is null until verified, not a claim that it is unreleased.
+A merged or locally landed task's `tasks` read exposes `merge_commit` when known.
 It also gives `first_tag`, the earliest tag in the project folder whose history holds the merge commit, ordered by the tagged commit's date.
 The read works it out with git each time and stores nothing, so it is null while no tag holds the commit, when the folder lacks the commit, or when the task has no merge commit.
 A keyed read's `tag` names a regular expression, and `first_tag` then counts only tags whose names match, such as one product's tags in a project that tags several.
 A tag means only what the project tagged, not that people can download a release.
-A crewmate verifying a published release declares `report.first_release`: its earliest published version, release page, included merged task keys and evidence of membership and earliest publication.
-The agent verifies publication and source membership; the host stores that declaration rather than guessing from merge time, release names or version ordering.
-The report parameter instructs the releasing crewmate to verify every included merged task, including changes with no release note, and report groups sharing an earliest release.
-`TaskService.delivery.recordFirstRelease` records an entire same-project batch atomically with the reporting task as provenance, and refuses unknown, unmerged or other-project tasks before writing any attribution.
-Later release reports preserve existing first releases; an explicit `corrects` names the previous version before replacing an attribution and keeps both declarations in the timeline.
-Repeating an attribution adds no event.
-Old tasks and projects with no verified release remain unknown until that verification, and no release attribution changes their closed status or merge permissions.
-The crewmate's `tasks skip` pages row lists beyond the per-read limit; release verifiers collect all keys before attribution writes change the list's ordering.
-
-## A release check
-
-While an open release-moment side-effect task waits on merged work with no recorded first release (`TaskGraph.awaitingRelease`), the host files one short read-only check in that work's project, "Find the first release of merged work" (`ReleaseChecks`, `src/core/orchestrator/releaseChecks.ts`).
-A project with nothing listed is never read, and a project whose folder is missing gets no check.
-The host looks every five minutes: a project gets a check when origin shows tags its last check did not see and that check started at least three hours ago, or when a day has passed since its last check or, with none, since its oldest listed merge.
-The host reads origin's tags itself (`WorkspaceService.originTags`), since the folder's own fetches skip tags; a tag is only a hint to look sooner, never a release, and the host knows nothing else of how a project ships.
-At most one check of a project is open at a time.
-It is a task that works in place, like "Close the pull request" ("A folder a merge left behind"): its shape's `in_place.release` names the listed tasks and the tags it was filed on, and it ships nothing.
-Its brief lists each listed task still merged with no first release, with its key, title, merge time and merge commit, and tells the crewmate to find how the project publishes from the project itself, to count only a published release and to declare what it verifies through `report.first_release` ("First release of merged work").
-A report that hands nothing on wakes nobody (`docs/report-sort.md`, `rule:host-check`) and the host closes the check as soon as it reported; one that declares a wait on the captain, `needs_firstmate`, a work wait, recovery ways or a check-back sorts as any task's report does and keeps the check open for whoever it names, so a check that could not look never closes quietly.
-It is filed with deliverable `change`, as the folder and pull request repairs are, so its brief carries no answer's card or free edits in the folder.
-A declared release fires "Work ships in a release" (`docs/automation.md`) and the next start sweep starts the waiting task.
-A task still in no published release keeps its waiting task unstarted until a later check finds it.
+The record keeps no first release and no crewmate declares one: whether merged work shipped is read from the project's tags, and work waits for a tag through a tag wait ("A tag wait").
+A `delivery.firstRelease` an earlier build saved stays in the record, and nothing reads or writes it (`docs/saved-data-compatibility.md`, "Release waits moved to tags").
 
 ## A tag wait
 
 A `tasks/task_tagged` rule or a tag-moment side-effect task waits until one of the project's tags holds every merged part of the work it names (`TagWaits`, `src/core/orchestrator/tagWaits.ts`).
+The host files no task to look for a release: it reads the tags itself, and a project that makes no tags never ends a tag wait, so the first mate tells the person a tag wait needs their releases tagged.
 A tag holds a merge once the merge commit (`mergedSha`) is in the tag's history, which git answers in the project's folder with `merge-base --is-ancestor`.
 A wait may give a regular expression the tag's name must match, such as `^v[0-9]` for one kind of tag; it names a kind of tag, never a predicted tag name, and one that does not compile is refused when the wait is made (`tagExpressionRefusal`, `src/shared/tagExpression.ts`).
 The answer is the earliest matching tag, by its commit's time, that holds every merge; a tag belongs to one project, so work merged in more than one project never reaches one.
@@ -868,7 +875,9 @@ A merge the record names no commit for is in no tag, and work that closed with n
 The host reads origin's tags with `git ls-remote --tags`, each annotated tag peeled to its commit, and a folder with no origin reads its own tags (`projectTags`, `src/core/workspace/projectTags.ts`).
 The folder's own fetches skip tags, so the host fetches the commits of matching tags the folder lacks with `fetchTagCommits` (`src/core/workspace/projectTags.ts`), run as one of the folder's fetches through `WorkspaceService.oneFetchAtATime`, which writes objects only: no tag, branch or `FETCH_HEAD`.
 Its reads ask no partial clone's remote for a missing object.
-It keeps no memory of tags it has seen: every look works the answer out again, so a tag that came while the app was closed is found at the first look.
+It keeps no list of tags it has seen: every look lists them again, so a tag that came while the app was closed is found at the first look.
+It keeps, in memory only, git's answer for each pair of commits it asked about (`holds`): a commit names its parents, so the answer never changes and a later look asks git only about a tag or merge it has not met.
+It keeps "not an ancestor" only from git's own answer in a folder with complete history, so a failed read, or a shallow folder that could later be deepened, is asked again; it keeps at most `ANCESTRY_ANSWERS_KEPT` answers, dropping the one asked longest ago.
 The waits read at the same time, those of one look and the rules one tick looks at, share one listing of each project's tags, dropped once read so the next look lists them again.
 An expression runs over the tag names on a thread of its own with a one-second limit, so a slow one fails that look and never holds the app; a fetch first reads again, inside the folder's fetch turn, which commits a wait read at the same time already fetched.
 A rule looks every five minutes (`TAG_LOOK_MINUTES`), and the host looks at the open tag-moment tasks whose waits all finished on the same cadence; only those rules' and tasks' projects are read.

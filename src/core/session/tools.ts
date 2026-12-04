@@ -161,6 +161,12 @@ export type EmittedCardInput = {
    */
   allows?: { action: string; covers: string };
   /**
+   * The standing yes the host offers beside a kept write's send, and the
+   * project direction's words it asks the first mate to keep (`standing`,
+   * docs/forge.md "A yes that still stands").
+   */
+  standing?: { covers: string };
+  /**
    * The HTML file in its task's project that a crewmate's browser button
    * opens (`browser_page`, docs/task-browser.md "A page from the project"):
    * the host checks it and turns the button into `attachment`, or refuses.
@@ -720,6 +726,10 @@ export function zodParameter<T>(
       delete jsonSchema.maxItems;
       if (options?.dropPatterns) delete jsonSchema.pattern;
       if (jsonSchema.additionalProperties === false) delete jsonSchema.additionalProperties;
+      // A JSON object's keys are always strings: a record's string key says nothing more.
+      const keys = jsonSchema.propertyNames as Record<string, unknown> | undefined;
+      if (keys && Object.keys(keys).length === 1 && keys.type === "string")
+        delete jsonSchema.propertyNames;
       if (jsonSchema.type !== "integer") return;
       if (jsonSchema.maximum === Number.MAX_SAFE_INTEGER) delete jsonSchema.maximum;
       if (jsonSchema.minimum === Number.MIN_SAFE_INTEGER) delete jsonSchema.minimum;

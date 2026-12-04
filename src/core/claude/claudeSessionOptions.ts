@@ -104,8 +104,8 @@ export function claudeCompactionSettings(compaction: SessionCompaction | undefin
 }
 
 /** A person's client switches must not disable or enlarge the app's compaction budget. */
-function claudeSessionEnv(base?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const env = claudeEnvFor(base);
+function claudeSessionEnv(base?: NodeJS.ProcessEnv, configDir?: string): NodeJS.ProcessEnv {
+  const env = claudeEnvFor(base, configDir);
   for (const key of [
     "DISABLE_COMPACT",
     "DISABLE_AUTO_COMPACT",
@@ -157,6 +157,8 @@ type ClaudeSessionOptionsInput = {
   spec: SessionSpec;
   /** The host environment; the client's own is derived from it. */
   env: NodeJS.ProcessEnv;
+  /** The account's config folder, which the client's environment names (`claudeEnvFor`). */
+  configDir?: string;
   executable: string | undefined;
   stderr: (data: string) => void;
   /**
@@ -189,6 +191,17 @@ type ClaudeSessionOptionsInput = {
     shellFolder?: HookCallback;
   };
 };
+
+/**
+ * The allow rule for every tool on the app's own server. Bypass already lets
+ * them run; a Claude Code policy that turns bypass off
+ * (`permissions.disableBypassPermissionsMode`) drops the session to ask-first
+ * mode, where only an allow rule lets a call run without a yes nobody can
+ * give (docs/claude-client.md, "A policy that turns bypass off"). A policy
+ * that accepts only its own rules (`allowManagedPermissionRulesOnly`) still
+ * ignores it.
+ */
+export const CLAUDE_TOOL_SERVER_RULE = `mcp__${CLAUDE_SEAT_TOOL_SERVER}`;
 
 /**
  * The app's in-process server for the spec's tools, served always-load, with
@@ -274,12 +287,12 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...(coding && hostPlatform() !== "win32" ? { owner: spec.owner } : {}),
         ...(input.exit ? { exit: input.exit } : {}),
       }),
-      // The machine's default login and nothing ambient, none of the
+      // The account's own login and nothing ambient, none of the
       // person's Claude notes, plus the session state events the settle rule
       // reads, the output bound, for the seat none of the client's per-turn
       // extras, and for a coding session the longest command time limit.
       env: {
-        ...claudeSessionEnv(input.env),
+        ...claudeSessionEnv(input.env, input.configDir),
         ...CLAUDE_SESSION_ENV,
         ...CLAUDE_ROLLING_ENV,
         ...(coding ? CLAUDE_CODING_ENV : CLAUDE_SEAT_ENV),
@@ -333,6 +346,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
               spec.tools,
               coding ? undefined : CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
             ),
+            allowedTools: [CLAUDE_TOOL_SERVER_RULE],
           }
         : {}),
       // Only the app's tool server: nothing of the person's mounts.
@@ -400,10 +414,10 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       stderr: input.stderr,
       ...(input.exit ? { exit: input.exit } : {}),
     }),
-    // The machine's default login and nothing ambient, none of the person's
+    // The account's own login and nothing ambient, none of the person's
     // Claude notes, plus the output bound.
     env: {
-      ...claudeSessionEnv(input.env),
+      ...claudeSessionEnv(input.env, input.configDir),
       ...CLAUDE_SESSION_ENV,
       // A one-shot without an explicit bound uses the client's allowance,
       // never an answer-only cap inherited from the shell (INF-1451).
@@ -423,6 +437,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
     ...(spec.tools.length > 0
       ? {
           mcpServers: toolServer(spec.tools),
+          allowedTools: [CLAUDE_TOOL_SERVER_RULE],
           permissionMode: "bypassPermissions" as const,
           allowDangerouslySkipPermissions: true,
         }

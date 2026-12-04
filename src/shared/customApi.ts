@@ -132,6 +132,20 @@ export const CUSTOM_THINKING_LEVELS = [
   "xhigh",
   "max",
 ] as const;
+export const customReasoningWaySchema = z.enum([
+  "effort",
+  "chat-template",
+  "top-level",
+  "deepseek",
+  "responses",
+  "messages",
+]);
+export type CustomReasoningWay = z.infer<typeof customReasoningWaySchema>;
+
+export function customReasoningSwitch(way: CustomReasoningWay): boolean {
+  return way === "chat-template" || way === "top-level" || way === "deepseek";
+}
+
 /**
  * Reasoning a connection file states for a model with no catalog profile:
  * the provider's own value for each level (null where it refuses one) and
@@ -139,6 +153,7 @@ export const CUSTOM_THINKING_LEVELS = [
  * and history. Checked like a profile's, at every level it offers.
  */
 export const customStatedReasoningSchema = z.object({
+  discovered: customReasoningWaySchema.optional(),
   thinkingLevelMap: z
     .partialRecord(z.enum(CUSTOM_THINKING_LEVELS), z.string().max(64).nullable())
     .optional(),
@@ -151,6 +166,7 @@ export const customModelInputSchema = z.object({
   output: z.number().int().nonnegative(),
   /** Absent on older connections and for Model's own: no reasoning setting is sent. */
   reasoningProfile: z.string().max(512).optional(),
+  reasoningChoice: z.enum(["find", "own"]).optional(),
   cacheRetention: customCacheRetentionSchema.optional(),
   /**
    * What the person calls the model and what it costs, both winning over the
@@ -239,7 +255,23 @@ export type CustomApiInput = z.infer<typeof customApiInputSchema>;
  * reads it from the address's DNS answers, and a same-address edit keeps the
  * class the connection was saved with.
  */
-export const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true });
+export const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true }).extend({
+  /**
+   * On a computer that runs work, Use or Approve again from one of the first
+   * mate's computer's connections: each model line whose check counts there,
+   * as that computer holds it, with what its check found. Never a key, a
+   * secret or a fingerprint. Once the first of them passes its own check
+   * here, each other one that this computer's model list names and whose
+   * line here is the same counts as checked on the home (docs/custom-api.md,
+   * "On other computers"). An older computer drops it and checks each model.
+   */
+  homeChecks: z
+    .array(
+      customModelInputSchema.extend({ readsPictures: z.boolean(), reasonsOnItsOwn: z.boolean() }),
+    )
+    .max(100)
+    .optional(),
+});
 export type CustomApiConnectInput = z.infer<typeof customApiConnectInputSchema>;
 /** One model from the server's own list; a limit it does not state stays absent. */
 export const customListedModelSchema = z.object({
@@ -330,6 +362,8 @@ export const customApiViewSchema = z.object({
       readsPictures: z.boolean().optional(),
       /** Its check saw it reason with no reasoning level sent. */
       reasonsOnItsOwn: z.boolean().optional(),
+      /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
+      checkedOnHome: z.boolean().optional(),
       state: z.enum([
         "untested",
         "checking",
@@ -348,10 +382,23 @@ export const customApiViewSchema = z.object({
         .string()
         .max(CUSTOM_API_REASON_MAX + 1)
         .optional(),
+      /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
+      retryAfterMs: z.number().int().nonnegative().optional(),
     }),
   ),
 });
 export type CustomApiView = z.infer<typeof customApiViewSchema>;
+/**
+ * What the first mate's computer's own check of a model line says, beside
+ * that line in each definition it sends: whether it counts for the line as
+ * it stands, and what it found.
+ */
+export const customHomeCheckSchema = z.object({
+  counts: z.boolean(),
+  readsPictures: z.boolean(),
+  reasonsOnItsOwn: z.boolean(),
+});
+export type CustomHomeCheck = z.infer<typeof customHomeCheckSchema>;
 export const customApiFailureSchema = z.object({
   category: customApiFailureCategorySchema,
   /** A base address to offer instead, when the one entered ends in an operation. */

@@ -1,6 +1,6 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { once } from "node:events";
-import { cpSync, mkdirSync, readFileSync, realpathSync, renameSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync } from "node:fs";
 import { createConnection } from "node:net";
 import { join, resolve } from "node:path";
 import { loadSnapshotSchema } from "@shared/load";
@@ -107,7 +107,12 @@ function run(
 describe("the declared heavy-run line through its native command", () => {
   it("starts a lone group on a busy CPU, queues another, and keeps running through pressure", async () => {
     const dir = scratchDir("infinitary-load-command-");
-    const line = new LoadLine({ stateFile: join(dir, "load.json"), now: stillClock });
+    // A still wall clock: these answers are compared whole, and a run's age is not their subject.
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      wallClock: stillClock,
+    });
     lines.push(line);
     // INF-1685 direction A: replay the recorded fully busy CPU state from placementCpu.ts.
     line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 0 } }, null);
@@ -250,9 +255,11 @@ describe("the declared heavy-run line through its native command", () => {
       let slow = false;
       let interruptProcess = false;
       let interrupted = false;
+      // A still wall clock: these answers are compared whole, and a run's age is not their subject.
       const line = new LoadLine({
         stateFile: join(dir, "load.json"),
         now: stillClock,
+        wallClock: stillClock,
         processes: async () => {
           if (slow) {
             slow = false;
@@ -501,6 +508,168 @@ describe("the declared heavy-run line through its native command", () => {
     }
   });
 
+  // The captain's approved plan for long heavy-run line waits, part 3: a move ends a
+  // run still waiting in the line it leaves, before its program starts, and a cancel
+  // lets the task's runs in again.
+  it("ends a moving task's waiting command with the run-it-again words and starts nothing", async () => {
+    const dir = scratchDir("infinitary-load-moving-");
+    const moving = new Set<string>();
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      moving: (taskId) => moving.has(taskId),
+    });
+    lines.push(line);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const shell = channel.grant("moving", { load: line.forTask("moving") });
+    // With no reading yet the run waits in line, as one behind a full computer does.
+    const waiting = run(shell, dir, [process.execPath, "-e", "console.log('should not run')"]);
+    let again: ReturnType<typeof run> | undefined;
+    try {
+      await expect.poll(() => line.snapshot().runs.map((run) => run.state)).toEqual(["waiting"]);
+      moving.add("moving");
+      expect(await waiting.ended).not.toBe(0);
+      expect(waiting.output()).toBe("");
+      await expect
+        .poll(waiting.errors)
+        .toContain(
+          "This task is moving to another computer, so this run left the line before it started; nothing ran. End this turn and run it again once the task continues there.",
+        );
+      expect(line.snapshot().runs).toEqual([]);
+      console.info("Moving refusal proof", JSON.stringify({ refused: waiting.errors() }));
+
+      moving.delete("moving");
+      line.observe(reading, null);
+      again = run(shell, dir, [process.execPath, "-e", "console.log('admitted after cancel')"]);
+      expect(await again.ended).toBe(0);
+      await expect.poll(again.output).toContain("admitted after cancel");
+    } finally {
+      channel.close();
+      await Promise.all([waiting.ended, again?.ended]);
+    }
+  });
+
+  // The same plan part: room can free and the line admit the waiting run just before
+  // the move arrives, while its wrapper has not yet heard it may start. Its program
+  // still never starts, and the refusal comes within the wrapper's claim cadence.
+  it("refuses a moving task's run the moment room frees, before its program starts", async () => {
+    const dir = scratchDir("infinitary-load-moving-room-");
+    const marker = join(dir, "payload-started");
+    const moving = new Set<string>();
+    const small = { processors: "2", memoryMiB: "64" };
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      moving: (taskId) => moving.has(taskId),
+    });
+    lines.push(line);
+    // A fully busy CPU: the lone front group runs and the moving task's run waits.
+    line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 0 } }, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const front = run(
+      channel.grant("front", { load: line.forTask("front") }),
+      dir,
+      [
+        process.execPath,
+        "-e",
+        "console.log('front ready');process.stdin.resume();process.stdin.on('end',()=>process.exit(0))",
+      ],
+      small,
+    );
+    let waiting: ReturnType<typeof run> | undefined;
+    try {
+      await expect.poll(front.output).toContain("front ready");
+      // Each claim's answer once the move is known, so the first one after it is seen.
+      const afterMove: string[] = [];
+      const load = line.forTask("moving");
+      const watched = {
+        ...load,
+        claim: (input: Parameters<typeof load.claim>[0]) => {
+          const known = moving.has("moving");
+          return load.claim(input).then(
+            (answer) => {
+              if (known) afterMove.push(answer.state);
+              return answer;
+            },
+            (error: unknown) => {
+              if (known) afterMove.push("refused");
+              throw error;
+            },
+          );
+        },
+      };
+      waiting = run(
+        channel.grant("moving", { load: watched }),
+        dir,
+        [
+          process.execPath,
+          "-e",
+          `require('fs').writeFileSync(${JSON.stringify(marker)},'started')`,
+        ],
+        small,
+      );
+      await expect
+        .poll(() => line.snapshot().runs.map((row) => [row.taskId, row.state]))
+        .toEqual([
+          ["front", "running"],
+          ["moving", "waiting"],
+        ]);
+      // The recorded reading gives 6.16 processors, room for both: admission saves the run as running at once,
+      // and the move arrives before the wrapper's next claim hears that.
+      line.observe(reading, null);
+      expect(line.snapshot().runs.map((row) => [row.taskId, row.state])).toEqual([
+        ["front", "running"],
+        ["moving", "running"],
+      ]);
+      moving.add("moving");
+      const asked = Date.now();
+      expect(await waiting.ended).not.toBe(0);
+      const refusedAfterMs = Date.now() - asked;
+      // The very first claim after the move is refused; none waits first.
+      expect(afterMove).toEqual(["refused"]);
+      // Two claim rounds of two seconds, with room for a loaded runner's handoffs.
+      expect(refusedAfterMs).toBeLessThan(6_000);
+      expect(waiting.errors()).toContain(
+        "This task is moving to another computer, so this run left the line before it started; nothing ran.",
+      );
+      expect(waiting.output()).toBe("");
+      expect(existsSync(marker)).toBe(false);
+      expect(line.snapshot().runs.map((row) => [row.taskId, row.state])).toEqual([
+        ["front", "running"],
+      ]);
+      const journal = readFileSync(join(dir, "journal.jsonl"), "utf8")
+        .trim()
+        .split("\n")
+        .map((text) => JSON.parse(text) as { event: string; taskId: string; why?: string });
+      expect(
+        journal.filter((entry) => entry.taskId === "moving").map((entry) => entry.event),
+      ).toContain("release");
+      expect(
+        journal.find((entry) => entry.taskId === "moving" && entry.event === "release")?.why,
+      ).toBe("its task is moving to another computer");
+      console.info(
+        "Moving refusal as room frees",
+        JSON.stringify({ refusedAfterMs, refused: waiting.errors(), journal }),
+      );
+    } finally {
+      front.child.stdin.end();
+      channel.close();
+      await Promise.all([front.ended, waiting?.ended]);
+    }
+  });
+
   // INF-6381, the captain's 10 minutes: behind a first in line that does not fit, a
   // run that fits the measured room starts during that run's first 10 minutes there,
   // and after them a fitting run waits until the first in line starts.
@@ -588,6 +757,76 @@ describe("the declared heavy-run line through its native command", () => {
     }
   });
 
+  // INF-7916 part 1: the waiting wrapper says how long its run has waited, counted on
+  // the line's own clock, again at each five minutes, without repeating the whole answer.
+  it("tells a waiting crewmate how many minutes its run has waited, every five minutes", async () => {
+    const dir = scratchDir("infinitary-load-waited-");
+    const wall = { now: Date.parse("2026-11-30T05:59:00Z") };
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      wallClock: () => wall.now,
+    });
+    lines.push(line);
+    // The recorded reading gives 6.16 processors: A takes 4, so B's 4 waits.
+    line.observe(reading, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const program = `console.log('started');process.stdin.resume();process.stdin.on('end',()=>{})`;
+    // Claims answered for B, so the test knows its wrapper asked again.
+    let asked = 0;
+    const counted = (task: string) => {
+      const load = line.forTask(task);
+      return {
+        ...load,
+        claim: (input: Parameters<typeof load.claim>[0]) => {
+          if (task === "B") asked++;
+          return load.claim(input);
+        },
+      };
+    };
+    const start = (task: string) =>
+      run(channel.grant(task, { load: counted(task) }), dir, [process.execPath, "-e", program], {
+        processors: "4",
+        memoryMiB: "64",
+      });
+    const started: ReturnType<typeof run>[] = [];
+    try {
+      const a = start("A");
+      started.push(a);
+      await expect.poll(a.output).toContain("started");
+      const b = start("B");
+      started.push(b);
+      await expect.poll(b.errors).toContain("waitedMinutes: 0\n");
+      wall.now += 5 * 60_000 + 30_000;
+      await expect.poll(b.errors).toMatch(/\nwaitedMinutes: 5\n/);
+      // Within the same five minutes nothing more is printed.
+      wall.now += 3 * 60_000;
+      const told = b.errors();
+      const before = asked;
+      await expect.poll(() => asked).toBeGreaterThan(before + 1);
+      expect(b.errors()).toBe(told);
+      wall.now += 76 * 60_000 - 8 * 60_000 - 30_000;
+      await expect.poll(b.errors).toMatch(/\nwaitedMinutes: 76\n/);
+      expect(b.errors().slice(0, told.length)).toBe(told);
+      expect(told).not.toContain("waitedMinutes: 8");
+      expect(b.errors().match(/state: waiting/g)).toHaveLength(1);
+      expect(b.output()).toBe("");
+      a.child.stdin.end();
+      expect(await a.ended).toBe(0);
+      await expect.poll(b.output).toContain("started");
+    } finally {
+      for (const each of started) each.child.stdin.end();
+      channel.close();
+      await Promise.all(started.map((each) => each.ended));
+    }
+  });
+
   // INF-6381: a run asking more memory than the computer can ever give could never
   // start and held every run behind it; its wrapper now ends at once, naming the most.
   it("refuses at once a run too big for its computer, and the run behind it starts", async () => {
@@ -640,6 +879,7 @@ describe("the declared heavy-run line through its native command", () => {
     const reader = new ComputerLoads({
       local: line,
       overrides: () => [],
+      moving: () => [],
       work: {
         ask: async () => {
           throw new Error("No work computer");

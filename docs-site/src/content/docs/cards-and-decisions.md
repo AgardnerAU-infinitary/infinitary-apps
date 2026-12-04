@@ -15,6 +15,10 @@ A new card arrives without pushing aside the one you are reading.
 - **Show the next card**: ⇧⌘] (Ctrl+Shift+] on Linux and Windows).
 - **Show the previous card**: ⇧⌘[ (Ctrl+Shift+[ on Linux and Windows).
 
+To find a card directly, open command search with ⌘K (Ctrl+K on Linux and Windows) and type part of its title, project or task key.
+Select the card under **Cards** and press Enter to bring it forward, even if you put it aside or your project focus holds it back.
+Choose **Go to a card** in command search to list all open cards without typing a filter.
+
 A task with a card waiting for you is listed under Waiting on you in Tasks.
 The keys on this page are the standard ones; [Keyboard](/keyboard/) lists every key, for each set of keys you can choose.
 
@@ -75,6 +79,9 @@ To say which part of a card your words are about, point at it.
 3. Type a comment, or leave it empty, and press **Queue**.
 
 You can also select words in the card and press **Annotate** under them.
+**Copy** sits beside it and copies the selected words whole, as ⌘C does (Ctrl+C on Linux and Windows).
+A right-click on selected words in Infinitary's main window opens a menu with **Copy**; in a text field it also has **Cut**, **Paste** and **Select All**.
+A web page on a task's Browser tab, an opened picture and the knowledge graph keep their own right-click.
 
 Each note waits in the thread, marked **Not sent**, with **Edit** and **Remove**.
 **Point at** turns off after each note, so press it again for the next part.
@@ -92,7 +99,7 @@ There, press **Point at** to mark a place on it.
 
 Each mark gets a number, and its note waits in the thread with a small copy of the picture.
 When you send, the author gets the picture with every mark drawn on it.
-A reply carries up to four pictures.
+A reply carries pictures up to 25 MB together.
 
 ## Putting a card aside
 
@@ -159,12 +166,17 @@ See [Your first task](/your-first-task/) for what each button does while the che
 ## Things only you can do
 
 Sometimes a change needs something after it merges that only you can do, such as updating an app on another computer.
-The merge card then lists it at the top, under "After merging, you need to…", with what happens if you wait.
+The merge card then lists it after its account of the change, under "After merging, you need to…", with what happens if you wait.
 A plan can need such a step too, such as a purchase or a request in your name.
-Its card lists it at the top, under "Steps only you can do", and once you approve the plan, the parts that need the step wait for it.
-Under it, a plan split into parts shows "When each part and step starts": when each part starts, such as when you approve the plan or once an earlier part merges, and when each step's card asks you.
+Its card lists it under "Steps only you can do", and once you approve the plan, the parts that need the step wait for it.
+A plan split into parts shows "When each part and step starts" as a chart after its own words and questions, with these steps right after it; any other plan lists its steps at the top.
+In the chart, each part and step is a bar where it starts, such as when you approve the plan or once an earlier part merges, with a dashed line from each thing it waits for.
+Every bar is the same length: the app knows the order parts start in, not how long each takes.
+A key under the chart names each mark it draws, and a part's careful review tick sits in that part's row.
+When every part and step starts as soon as you approve the plan, the card lists them without the chart, each with its start, its condition and its careful review tick.
 A step's card comes only once the crew has finished the work the step needs.
 
+The offer and the step’s own card explain why the crew cannot do the step for you.
 After you merge the change or approve the plan, each of these comes back as a card of its own.
 Do what it says, then press its button to confirm.
 If it did not work, paste what you saw into its field and choose **It failed**, and your first mate arranges a fix.

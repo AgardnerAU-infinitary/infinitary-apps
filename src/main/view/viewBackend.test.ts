@@ -5,6 +5,7 @@ import { JoinedHome } from "@core/devices/joinedHome";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import { withAnythingElse } from "@shared/cards";
 import { customApiConnectInputSchema } from "@shared/customApi";
+import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
@@ -138,6 +139,56 @@ it("refuses command settings before forwarding to an old or unknown home, withou
       expect(invoke).toHaveBeenCalledExactlyOnceWith(channel, args(command));
     }
   }
+});
+
+// INF-7970's approved plan, part 1: Settings -> Secrets shows on a window of a first mate
+// without `secrets-from-a-view` with one line saying to update it there, and sends nothing.
+it("keeps Secrets' requests from a first mate there without the change, and sends them to one with it", async () => {
+  let changes: HomeLinkState["homeChanges"] = [];
+  const invoke = vi.fn(async () => ({ shown: true, crewOff: false }));
+  const state: HomeLinkState = {
+    contact: "in-reach",
+    access: "full",
+    homeVersion: PROTOCOL_VERSION,
+    homeChanges: [],
+    name: "MacBook Pro",
+    takesWork: null,
+    onHomeMac: null,
+    heardAt: null,
+    removed: false,
+  };
+  const view = viewOf(() => ({ ...state, homeChanges: changes }), invoke);
+  expect(view.thisMac()).toMatchObject({ secretsNeedUpdateThere: true });
+  await expect(view.dispatch("inf:secrets:shown", [])).resolves.toEqual({ shown: true });
+  for (const [channel, args] of [
+    ["inf:secrets:view", []],
+    [
+      "inf:secrets:entry",
+      [
+        {
+          label: "Sentry DSN",
+          value: "invented",
+          expectedVersion: 0,
+          expectedRevision: null,
+          environment: "",
+        },
+      ],
+    ],
+    ["inf:secrets:action", [{ kind: "delete-history" }]],
+    ["inf:secrets:history", []],
+  ] as const)
+    await expect(view.dispatch(channel, args as never)).rejects.toThrow(
+      m.viewSecretsUpdateThere({ mac: "MacBook Pro" }),
+    );
+  expect(invoke).not.toHaveBeenCalled();
+
+  changes = ["secrets-from-a-view"];
+  expect(view.thisMac()).not.toHaveProperty("secretsNeedUpdateThere");
+  await expect(view.dispatch("inf:secrets:shown", [])).resolves.toEqual({
+    shown: true,
+    crewOff: false,
+  });
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:secrets:shown", []);
 });
 
 // INF-3750's option D: the home sends streamed reply pieces and tool starts and ends as `live` frames, and the
@@ -888,6 +939,57 @@ it("tells the first mate there whether someone is at this Mac, again at each wel
   expect(said()).toEqual([[true], [false], [false]]);
 });
 
+// INF-7970's plan, part 1 (docs/secrets.md, "From a window on another computer"): Settings ->
+// Secrets on a window follows a change made at the first mate's computer or in another window.
+it("hands a Secrets change the first mate pushed to this Mac's windows", () => {
+  const sent: string[] = [];
+  let pushed: HomeLinkOptions["onPush"] | undefined;
+  const view = new ViewBackend({
+    joined: new JoinedHome(scratchDir("view-secrets-changed-")),
+    record: {
+      version: 1,
+      grant: {
+        at: "127.0.0.1:1",
+        homeKey: "unused",
+        deviceId: "view",
+        kind: "view",
+        key: "unused",
+        cert: "unused",
+      },
+      name: null,
+      joinedAt: 1,
+    },
+    broadcast: (channel) => sent.push(channel),
+    notifications: { supported: () => false, focused: () => true, show: () => {} },
+    onThisMac: () => {},
+    onRemoved: () => {},
+    updates: unusedUpdates,
+    link: (options) => {
+      pushed = options.onPush;
+      return {
+        start: () => {},
+        state: () => ({
+          contact: "in-reach",
+          access: "full",
+          homeVersion: PROTOCOL_VERSION,
+          homeChanges: [...CONTRACT_CHANGES.names],
+          name: null,
+          takesWork: null,
+          onHomeMac: null,
+          heardAt: null,
+          removed: false,
+        }),
+        invoke: (async () => null) as never,
+        leave: async () => true,
+        close: () => {},
+      };
+    },
+  });
+  views.push(view);
+  pushed?.("inf:secrets:changed", {}, false);
+  expect(sent).toContain("inf:secrets:changed");
+});
+
 // INF-5326's piece 4 review: a panel in this Mac's window reads this Mac's own
 // look (docs/view.md, "The switch and the layout"), which a change here never
 // sends to the other Mac, and only the settings the other Mac holds are asked
@@ -1009,6 +1111,48 @@ it("says to update an older home before sending further times, and sends one tim
   expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:automation:preview", [several]);
 });
 
+// Review of the typed address (`browser-typed-address`): a home without the change refuses a
+// typed address as malformed, so a window controlling it answers with an update line and sends
+// nothing, while the task browser's other input still goes there.
+it("says to update an older home before a typed address goes there, and sends it to a home that has the change", async () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const invoke = vi.fn(async () => ({ ok: true }));
+  const view = viewOf(
+    () => ({
+      contact: "in-reach",
+      access: "full",
+      homeVersion: PROTOCOL_VERSION,
+      homeChanges: changes,
+      name: null,
+      takesWork: null,
+      onHomeMac: null,
+      heardAt: null,
+      removed: false,
+    }),
+    invoke,
+  );
+  const typed = ["t-1", { kind: "open", url: "example.com" }] as const;
+  for (const older of [null, [], ["paired-project-edits"]]) {
+    changes = older;
+    const answer = await view.dispatch("inf:browser:input", [...typed] as never);
+    expect(answer).toMatchObject({ ok: false });
+    expect((answer as { text: string }).text).toMatch(
+      /^Update Infinitary on .+ before typing an address here\.$/,
+    );
+  }
+  expect(invoke).not.toHaveBeenCalled();
+  const key = [
+    "t-1",
+    { kind: "key", type: "down", key: "Enter", code: "Enter", keyCode: 13, modifiers: 0 },
+  ] as const;
+  await view.dispatch("inf:browser:input", [...key] as never);
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:browser:input", [...key]);
+  changes = ["browser-typed-address"];
+  invoke.mockClear();
+  expect(await view.dispatch("inf:browser:input", [...typed] as never)).toEqual({ ok: true });
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:browser:input", [...typed]);
+});
+
 // INF-6679: a project's Name and Tags box, changed on a computer that controls the first mate,
 // are answered there (docs/view.md, "Settings on a view"); a home without `paired-project-edits`
 // refuses both from a view, so the press says to update it instead of sending.
@@ -1126,4 +1270,19 @@ it("answers a Copy on select turn-off only after this Mac's windows settled thei
   } finally {
     pause.mockRestore();
   }
+});
+
+// A message takes a whole set of pictures only from a home that lists the change (docs/composer.md,
+// "Paste and limits"): this Mac's window reads it from the welcome there, and keeps four otherwise.
+it("tells the window a whole set of pictures may go only while the home's welcome lists it", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-picture-sets-", () => changes, vi.fn());
+  expect(view.thisMac()).not.toHaveProperty("pictureSets");
+  changes = ["home-reset"];
+  expect(view.thisMac()).not.toHaveProperty("pictureSets");
+  changes = ["home-reset", "message-picture-sets"];
+  expect(view.thisMac()).toMatchObject({ pictureSets: true });
+  // A welcome from an older home, after an update there was undone, takes it back.
+  changes = [];
+  expect(view.thisMac()).not.toHaveProperty("pictureSets");
 });

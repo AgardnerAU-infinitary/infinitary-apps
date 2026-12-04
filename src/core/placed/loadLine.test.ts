@@ -1,5 +1,5 @@
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type LoadRun, loadRunWords } from "@shared/load";
@@ -7,6 +7,7 @@ import { RESOURCE_MAX_AGE_MS, type ResourceObservation } from "@shared/resources
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { ComputerLoads } from "./computerLoads";
 import {
   JOURNAL_FILE,
   JOURNAL_MAX_BYTES,
@@ -128,6 +129,8 @@ describe("queued identity checks", () => {
       stateFile,
       processes: async () => rows,
       groupExists: () => true,
+      // A still wall clock: these answers are compared whole, and a run's age is not their subject.
+      wallClock: () => 0,
     });
     lines.push(line);
     const input = { pid: rowAt(identities, 0).pid, demand: { cpu: 4, memoryBytes: 1024 ** 3 } };
@@ -160,6 +163,8 @@ describe("queued identity checks", () => {
       stateFile: join(scratchDir("identity-refusal-"), "holds.json"),
       processes: async () => rows,
       groupExists: () => true,
+      // A still wall clock: these answers are compared whole, and a run's age is not their subject.
+      wallClock: () => 0,
     });
     lines.push(line);
     const input = { pid: rowAt(identities, 0).pid, demand: { cpu: 4, memoryBytes: 1024 ** 3 } };
@@ -1010,6 +1015,287 @@ describe("reservations that nothing uses", () => {
           }),
         }),
       );
+    });
+  });
+});
+
+// INF-7916 part 1 (INF-7904's step 4a): a waiting run says how long it has waited,
+// counted on the computer that owns the line from the join time it saved.
+describe("how long a run has waited", () => {
+  const minute = 60_000;
+  // A wall-clock reading from the field: 9:59 PM on Nov 29, 2026, Pacific time.
+  const joinedAt = Date.parse("2026-11-30T05:59:00Z");
+  function waiting(stateFile: string, wall: { now: number }) {
+    const line = new LoadLine({
+      stateFile,
+      processes: async () => identities,
+      groupExists: () => true,
+      wallClock: () => wall.now,
+    });
+    lines.push(line);
+    return line;
+  }
+  const input = { pid: rowAt(identities, 0).pid, demand: { cpu: 4, memoryBytes: 1024 ** 3 } };
+
+  it("says a run that waited 76 minutes waited 76 minutes", async () => {
+    const wall = { now: joinedAt };
+    const line = waiting(join(scratchDir("waited-"), "holds.json"), wall);
+    // No reading has come, so the run waits.
+    const run = await held(line.forTask("INF-7904").claim(input));
+    expect(run).toMatchObject({ state: "waiting", ageMs: 0 });
+    wall.now = joinedAt + 76 * minute + 30_000;
+    const later = line.snapshot().runs[0];
+    if (!later) throw new Error("The waiting run left the line");
+    expect(later.ageMs).toBe(76 * minute + 30_000);
+    expect(loadRunWords(later, "Mac mini")).toBe(
+      "Waiting in line to run on Mac mini · waited 76 minutes · readings unavailable · 4 processors · 1.00 GB declared",
+    );
+    expect(loadRunWords({ ...later, ageMs: 59_999 }, "Mac mini")).toContain(
+      "waited under a minute",
+    );
+  });
+
+  it("reaches the home with the owner's age, whatever the home's own clock reads", async () => {
+    const wall = { now: joinedAt };
+    const owner = waiting(join(scratchDir("waited-owner-"), "holds.json"), wall);
+    await owner.forTask("INF-7904").claim(input);
+    wall.now = joinedAt + 76 * minute;
+    // The home's clock reads only 3 minutes after the join: a home-clock count would say 3.
+    vi.useFakeTimers({ now: joinedAt + 3 * minute });
+    const home = new ComputerLoads({
+      local: { snapshot: () => ({ runs: [] }), taskIds: () => [], reconsider: () => {} },
+      overrides: () => [],
+      moving: () => [],
+      work: {
+        ask: async () => owner.snapshot(),
+        inReach: () => true,
+        takesCurrentWork: () => true,
+        onWorkDevice: () => () => {},
+      },
+    });
+    try {
+      await home.refresh("mini");
+      const run = home.waitingRun("INF-7904", "mini");
+      expect(run?.ageMs).toBe(76 * minute);
+      expect(home.waitingRun("INF-7904", null)).toBeUndefined();
+    } finally {
+      home.dispose();
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the join time it saved across a restart", async () => {
+    const stateFile = join(scratchDir("waited-restart-"), "holds.json");
+    const wall = { now: joinedAt };
+    const first = waiting(stateFile, wall);
+    await first.forTask("INF-7904").claim(input);
+    expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBe(joinedAt);
+    first.dispose();
+    wall.now = joinedAt + 76 * minute;
+    const restarted = waiting(stateFile, wall);
+    expect(restarted.snapshot().runs[0]?.ageMs).toBe(76 * minute);
+    // Its next claim keeps the run's place and its wait.
+    expect(await restarted.forTask("INF-7904").claim(input)).toMatchObject({
+      state: "waiting",
+      ageMs: 76 * minute,
+    });
+  });
+
+  it("gives a hold saved before join times the first time it is read, saved once", async () => {
+    const stateFile = join(scratchDir("waited-legacy-"), "holds.json");
+    const wall = { now: joinedAt };
+    const first = waiting(stateFile, wall);
+    await first.forTask("INF-7904").claim(input);
+    first.dispose();
+    // The shape older code saved: no join time.
+    const legacy = JSON.parse(readFileSync(stateFile, "utf8"));
+    delete legacy[0].joined;
+    writeFileSync(stateFile, JSON.stringify(legacy));
+    const readAt = joinedAt + 20 * minute;
+    wall.now = readAt;
+    const upgraded = waiting(stateFile, wall);
+    expect(upgraded.snapshot().runs[0]?.ageMs).toBe(0);
+    expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBe(readAt);
+    upgraded.dispose();
+    wall.now = readAt + 5 * minute;
+    const again = waiting(stateFile, wall);
+    expect(again.snapshot().runs[0]?.ageMs).toBe(5 * minute);
+    expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBe(readAt);
+  });
+
+  it("still shows restored holds when their join time cannot be saved, and saves it with the next change", async () => {
+    const stateFile = join(scratchDir("waited-unwritable-"), "holds.json");
+    const wall = { now: joinedAt };
+    const first = waiting(stateFile, wall);
+    await first.forTask("INF-7904").claim(input);
+    first.dispose();
+    const legacy = JSON.parse(readFileSync(stateFile, "utf8"));
+    delete legacy[0].joined;
+    writeFileSync(stateFile, JSON.stringify(legacy));
+    const readAt = joinedAt + 20 * minute;
+    wall.now = readAt;
+    chmodSync(dirname(stateFile), 0o500);
+    let restored: LoadLine;
+    try {
+      restored = waiting(stateFile, wall);
+      expect(restored.snapshot().runs.map((run) => [run.taskId, run.state, run.ageMs])).toEqual([
+        ["INF-7904", "waiting", 0],
+      ]);
+      expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBeUndefined();
+    } finally {
+      chmodSync(dirname(stateFile), 0o700);
+    }
+    wall.now = readAt + 5 * minute;
+    await restored.forTask("INF-7905").claim({ ...input, pid: rowAt(identities, 1).pid });
+    expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBe(readAt);
+    expect(restored.snapshot().runs[0]?.ageMs).toBe(5 * minute);
+  });
+});
+
+// The captain's approved plan for long heavy-run line waits, part 3: while a task's
+// move waits for its safe pause, the line it leaves takes out its waiting runs and
+// refuses their claims; a running run keeps its place, and a cancel lets claims in.
+// Recorded Mac ps rows: three wrappers, each its own group under one shell.
+describe("a task that moves", () => {
+  const gib = 1024 ** 3;
+  const busy = { ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } };
+  const rows =
+    processesFromPs(`  4301  4210  4210 0:00.02  2800 Tue Nov  3 21:20:01 2026
+  4302  4301  4302 0:00.04  3120 Tue Nov  3 21:20:01 2026
+  4402  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026
+  4403  4402  4403 0:00.03  3100 Tue Nov  3 21:25:10 2026
+  4502  4210  4210 0:00.02  2800 Tue Nov  3 21:31:40 2026
+  4503  4502  4503 0:00.03  3100 Tue Nov  3 21:31:40 2026
+`) ?? [];
+  const run = { pid: 4302, demand: { cpu: 8, memoryBytes: 8 * gib } };
+  const waits = { pid: 4403, demand: { cpu: 6, memoryBytes: 10 * gib } };
+  const behind = { pid: 4503, demand: { cpu: 2, memoryBytes: 10 * gib } };
+  const words =
+    "This task is moving to another computer, so this run left the line before it started; nothing ran. End this turn and run it again once the task continues there.";
+
+  function movingLine(folder = scratchDir("moving-line-"), observed = true) {
+    const moving = new Set<string>();
+    // `reading` runs while the table is read, as a move asked meanwhile would.
+    const table: { rows: ProcessReading[] | null; reading?: () => void } = { rows };
+    const line = new LoadLine({
+      stateFile: join(folder, "holds.json"),
+      now: () => 0,
+      processes: async () => {
+        table.reading?.();
+        return table.rows;
+      },
+      groupExists: () => true,
+      moving: (taskId) => moving.has(taskId),
+    });
+    lines.push(line);
+    if (observed) line.observe(busy, rows);
+    const journal = (): LoadJournalEntry[] =>
+      readFileSync(join(folder, JOURNAL_FILE), "utf8")
+        .trim()
+        .split("\n")
+        .map((text) => JSON.parse(text));
+    return { line, moving, journal, table, folder };
+  }
+
+  it("takes a moving task's waiting run out at the next pass and refuses its next claim", async () => {
+    const f = movingLine();
+    const front = await held(f.line.forTask("front").claim(run));
+    expect(front.state).toBe("running");
+    expect((await f.line.forTask("moving").claim(waits)).state).toBe("waiting");
+    expect((await f.line.forTask("behind").claim(behind)).ahead).toBe(1);
+
+    f.moving.add("moving");
+    f.line.reconsider();
+    expect(f.line.snapshot().runs).toMatchObject([
+      { taskId: "front", state: "running" },
+      { taskId: "behind", state: "waiting", ahead: 0 },
+    ]);
+    expect(f.line.taskIds()).not.toContain("moving");
+    await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
+    expect(f.line.taskIds()).toEqual(["front", "behind"]);
+    expect(f.journal().filter((entry) => entry.taskId === "moving")).toMatchObject([
+      { event: "wait" },
+      { event: "blocked" },
+      { event: "release", why: "it left the line: its task is moving to another computer" },
+      { event: "refuse", why: words },
+    ]);
+  });
+
+  it("refuses a moving task's first claim before it joins the line", async () => {
+    const f = movingLine();
+    f.moving.add("moving");
+    await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
+    expect(f.line.snapshot().runs).toEqual([]);
+  });
+
+  it("keeps a moving task's running run in its place", async () => {
+    const f = movingLine();
+    const front = await held(f.line.forTask("moving").claim(run));
+    f.moving.add("moving");
+    f.line.reconsider();
+    expect(await f.line.forTask("moving").claim(run)).toMatchObject({
+      id: front.id,
+      state: "running",
+    });
+    expect(f.line.taskIds()).toEqual(["moving"]);
+  });
+
+  it("lets a task's claims into the line again once its move is cancelled", async () => {
+    const f = movingLine();
+    await held(f.line.forTask("front").claim(run));
+    f.moving.add("moving");
+    await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
+    f.moving.delete("moving");
+    expect(await f.line.forTask("moving").claim(waits)).toMatchObject({
+      taskId: "moving",
+      state: "waiting",
+      ahead: 0,
+    });
+  });
+
+  it("takes out a run admission reserved before its wrapper was told, and refuses that wrapper", async () => {
+    const f = movingLine(scratchDir("moving-line-"), false);
+    // No reading yet: the run waits; the next reading admits it before its wrapper asks again.
+    expect((await f.line.forTask("moving").claim(waits)).state).toBe("waiting");
+    f.line.observe(busy, rows);
+    expect(f.line.snapshot().runs).toMatchObject([{ taskId: "moving", state: "running" }]);
+    f.moving.add("moving");
+    await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
+    expect(f.line.snapshot().runs).toEqual([]);
+  });
+
+  it("refuses a moving task's claim on an unreadable process table instead of keeping it waiting", async () => {
+    const f = movingLine();
+    await held(f.line.forTask("front").claim(run));
+    expect((await f.line.forTask("moving").claim(waits)).state).toBe("waiting");
+    f.table.rows = null;
+    f.moving.add("moving");
+    await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
+    expect(f.line.taskIds()).toEqual(["front"]);
+  });
+
+  it("refuses a claim whose task's move arrives while an unreadable table is read", async () => {
+    const f = movingLine();
+    await held(f.line.forTask("front").claim(run));
+    expect((await f.line.forTask("moving").claim(waits)).state).toBe("waiting");
+    f.table.rows = null;
+    f.table.reading = () => f.moving.add("moving");
+    // The waiting run's own claim, and a new run's first claim.
+    await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
+    await expect(f.line.forTask("moving").claim(behind)).rejects.toThrow(words);
+    expect(f.line.taskIds()).toEqual(["front"]);
+  });
+
+  it("keeps a running run restored after a restart, whose wrapper may already have started it", async () => {
+    const f = movingLine();
+    const front = await held(f.line.forTask("moving").claim(run));
+    f.line.dispose();
+    const again = movingLine(f.folder);
+    again.moving.add("moving");
+    again.line.reconsider();
+    expect(await again.line.forTask("moving").claim(run)).toMatchObject({
+      id: front.id,
+      state: "running",
     });
   });
 });

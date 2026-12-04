@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: 094c188eba624425
 title: Proyectos
 description: Cómo agregar un proyecto a Infinitary, reunir varios repositorios en uno, darle etiquetas, centrar la ventana en uno, elegir cómo se fusionan sus cambios y quitarlo.
 ---
@@ -164,6 +164,13 @@ Cuando un cambio está listo, su tripulante te trae una tarjeta de fusión.
 El botón de la tarjeta dice lo que hace, como **Fusionar la solicitud de incorporación de cambios**, **Fusionar la rama** o **Fusionar en el próximo lote**.
 Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando se superen las comprobaciones**, e Infinitary fusiona cuando se superen.
 
+En un proyecto con solicitudes de incorporación de cambios por lotes, el panel **Lotes** te deja llevar sus lotes a mano, y tu primer oficial hace lo mismo cuando se lo pides.
+**Empezar ahora** empieza el lote en espera antes de que termine la espera entre lotes.
+**Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que pulses **Reanudar**.
+**Detener** cierra el lote que se está comprobando después de preguntarte: sus cambios vuelven al principio de la fila, conservan su aprobación y esperan en pausa hasta que los empieces.
+Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salvo en Bitbucket Data Center, cuyas comprobaciones ejecuta otro servicio.
+**Volver a intentar** vuelve a ejecutar las comprobaciones de un lote retenido.
+
 **Preguntar antes de fusionar** decide quién fusiona.
 Está activado para un proyecto nuevo, así que el trabajo terminado espera tu palabra.
 Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin preguntarte.
@@ -175,6 +182,28 @@ En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión solo 
 **Indicar la ayuda de IA** está activado en un proyecto cuyos cambios pasan por solicitudes de incorporación de cambios.
 Cuando un tripulante revisa la solicitud de incorporación de cambios de otra persona, el comentario que publica empieza con una línea que dice que lo escribió un tripulante de Infinitary.
 Cambia la línea y pulsa **Guardar**, o desactiva el interruptor para no incluirla.
+
+## Ajustes desde los archivos de un proyecto {#settings-from-a-projects-files}
+
+Un repositorio puede fijar su propio **Alcance**, **Cuidado** y **Exigir comprobaciones en las solicitudes de incorporación de cambios** en `.infinitary/settings.json` de su rama predeterminada.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` es `quick`, `standard` o `reviewed`, para **Rápido**, **Predeterminado** o **Cuidadoso**.
+
+- Un ajuste que el archivo nombra aparece en la página del proyecto en **Configuración → Proyectos** con el archivo y la versión de la que viene, y solo cambia en el archivo.
+- Un ajuste que el archivo omite sigue siendo tuyo para cambiarlo en Configuración, y quitar un ajuste del archivo devuelve el valor que guardó Configuración.
+- En un proyecto de varios repositorios, cada archivo fija solo su propio repositorio.
+- Un cambio que fusionaste tú surte efecto enseguida.
+  Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
+- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar** y el límite de coste se quedan en Configuración.
 
 ## Quitar un proyecto {#remove-a-project}
 

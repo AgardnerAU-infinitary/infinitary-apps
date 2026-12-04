@@ -9,6 +9,7 @@ import type { TurnTrigger } from "@shared/diagnostics";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { LastTurnReply } from "@shared/lastTurn";
+import { ridingAndMore } from "@shared/pictureSets";
 import { plainProblem } from "@shared/plainProblem";
 import type { QuotaSnapshotView } from "@shared/quota";
 import {
@@ -170,6 +171,8 @@ export class FirstmateAgent {
   private limitCut: TurnTimeLimit | undefined;
   /** The captain's steers the session accepted since the last turn ended, oldest first. */
   private acceptedSteers: AcceptedSteer[] = [];
+  /** The text each accepted steer went to the session as, which it hands back unread. */
+  private readonly steerTexts = new WeakMap<AcceptedSteer, string>();
   /**
    * The coalescing window's re-poke timer (WI-13): armed while the first
    * pending wake waits out `WAKE_COALESCE_MS` for its siblings, so a lone
@@ -235,6 +238,7 @@ export class FirstmateAgent {
       await this.converse({
         text: ask.text,
         receipt: ask.deliveryFacts.receipt,
+        captainText: this.options.tasks.capture.captainAskText(askId),
         ...(images.length ? { images } : {}),
         ...(ask.messageFiles?.length ? { messageFiles: ask.messageFiles } : {}),
         ...(ask.hintTaskId ? { taskId: ask.hintTaskId } : {}),
@@ -257,9 +261,12 @@ export class FirstmateAgent {
    * the turn has read, or for the messages the action named with `ask_id`
    * (INF-6115, INF-6769): a card shown for one message is shown for it alone.
    */
-  private noteDelivery(entry: DeliveryNote): void {
-    const named = this.asks.namedAsks();
-    this.delivery.note(entry, named.length ? named : [...this.turn.read]);
+  private noteDelivery(entry: DeliveryNote, under?: string): void {
+    const credited = this.asks.credited(this.turn.read);
+    this.delivery.note(
+      entry,
+      under === undefined ? credited : this.delivery.typedUnder(under, credited),
+    );
     // The same typed facts choose the reply line (./replyLine).
     if (!this.running || entry.outcome !== "action") return;
     this.turn.replyFacts.acted = true;
@@ -376,6 +383,7 @@ export class FirstmateAgent {
       retryConverse: () => {
         this.seat.runawayRefused = false;
         this.seat.runawayStreak = 0;
+        this.seat.reopenForRetry();
         // The failed turn's words wait on the lane: Retry makes them due now.
         this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
         void this.drainInbox();
@@ -469,9 +477,7 @@ export class FirstmateAgent {
     });
     // The feed line is the receipt: fire before session work so submit
     // is visible even when Firstmate is already mid-turn (steer path).
-    this.options.broadcastEvent(
-      receiptOf(typeof turn === "string" ? trimmed : (turn.receipt ?? trimmed), ask),
-    );
+    this.options.broadcastEvent(receiptOf(ask));
     this.asks.select([...this.turn.read].at(-1));
     this.takeBacks.handing(ask.id);
     if (correctionOf) this.takeBacks.replaced(correctionOf, trimmed);
@@ -527,8 +533,10 @@ export class FirstmateAgent {
     // the next context complete.
     const contextNow = () =>
       this.context.forTurn(visibleCardId, hintTaskId, typedUnder, pastCardId, sourceFacts);
+    // Only the first pictures ride to the model; the words say how many more came.
+    const riding = images ? ridingAndMore(images).riding : undefined;
     const userBody = renderWake(
-      captainTurn(trimmed, false, undefined, undefined, ask.through, tagSuggestion),
+      captainTurn(trimmed, false, attachments, undefined, ask.through, tagSuggestion),
     );
     const userSegment: ServedSegmentInput = { kind: "user", body: userBody, origin: "captain" };
     const captainOnly = (context: string): ServedInput => ({
@@ -553,7 +561,7 @@ export class FirstmateAgent {
       // level even when it began as a low operational drain (WI-13).
       if (images && this.pictures.holds(session, () => this.park(accepted))) return;
       session.setThinkingLevel(FIRSTMATE_CAPTAIN_THINKING_LEVEL);
-      await this.steerRecorded(session, captainOnly(contextNow()), accepted, images);
+      await this.steerRecorded(session, captainOnly(contextNow()), accepted, riding);
       return;
     }
     // The pre-turn admission check: the flagship binding is re-decided only
@@ -573,7 +581,7 @@ export class FirstmateAgent {
     if (admitted.isStreaming() || this.running) {
       if (images && this.pictures.holds(admitted, () => this.park(accepted))) return;
       admitted.setThinkingLevel(FIRSTMATE_CAPTAIN_THINKING_LEVEL);
-      await this.steerRecorded(admitted, captainOnly(contextNow()), accepted, images);
+      await this.steerRecorded(admitted, captainOnly(contextNow()), accepted, riding);
       return;
     }
     if (images && this.pictures.holds(admitted, () => this.park(accepted))) {
@@ -605,7 +613,7 @@ export class FirstmateAgent {
       admitted,
     );
     const pending = served.rows;
-    const turnImages = [...(images ?? []), ...(served.images ?? [])];
+    const turnImages = [...(riding ?? []), ...(served.images ?? [])];
     const context = contextNow();
     const input =
       pending.length > 0 ? this.servedTurn(context, pending, userSegment) : captainOnly(context);
@@ -751,6 +759,7 @@ export class FirstmateAgent {
       this.options.inbox.ack([id]);
       this.decisions.noteSteer(input);
       this.acceptedSteers.push(steer);
+      this.steerTexts.set(steer, input.framed.text);
       this.turn.asked.push(words);
       this.turn.typed = true;
     } catch {
@@ -783,12 +792,23 @@ export class FirstmateAgent {
       .filter((text) => !this.recoverySteers.has(text));
     this.recoverySteers.clear();
     if (undelivered.length === 0) return accepted;
-    // The queue delivers oldest first, so what is left is the newest steers.
-    for (const steer of accepted.slice(-undelivered.length)) {
+    // Each text handed back is the steer it was sent as, oldest first: a
+    // session may refuse one steer and take a later one. A text matching
+    // none falls back to the newest steer left, as a queue delivering
+    // oldest first leaves its newest.
+    const left = [...accepted];
+    const unread = new Set<AcceptedSteer>();
+    for (const text of undelivered) {
+      const at = left.findIndex((steer) => this.steerTexts.get(steer) === text);
+      const [steer] = left.splice(at >= 0 ? at : left.length - 1, 1);
+      if (steer) unread.add(steer);
+    }
+    for (const steer of accepted) {
+      if (!unread.has(steer)) continue;
       this.park(steer);
       if (steer.askId) this.unreadAsks.add(steer.askId);
     }
-    return accepted.slice(0, accepted.length - undelivered.length);
+    return accepted.filter((steer) => !unread.has(steer));
   }
 
   /**
@@ -986,7 +1006,7 @@ export class FirstmateAgent {
       decisions: this.decisions,
       delivery: this.delivery,
       appDispatch: () => this.appDispatch,
-      noteDelivery: (entry) => this.noteDelivery(entry),
+      noteDelivery: (entry, under) => this.noteDelivery(entry, under),
       replyEmote: (emote) => this.replyEmote(emote),
       sessionFile: () => this.sessionFile(),
     };
@@ -1252,7 +1272,9 @@ export class FirstmateAgent {
       // resume pointer. The normal durable lane owns redelivery, including steers.
       const backend = session.resume()?.backend;
       if (backend === "claude") this.options.settings.setFirstmateClaudeSession(null);
-      else this.options.settings.setFirstmateSessionFile(null);
+      else if (backend === "antigravity") {
+        this.options.settings.setFirstmateAntigravitySession(null);
+      } else this.options.settings.setFirstmateSessionFile(null);
       const recent = digestFor(this.options.settings.getFirstmateSeatDigest(), "");
       this.options.inbox.enqueue(
         FIRSTMATE_RECIPIENT,
@@ -1446,7 +1468,8 @@ export class FirstmateAgent {
         row.facts?.kind === "device-add" ||
         row.facts?.kind === "panel-update-asked" ||
         row.facts?.kind === "move-space-asked" ||
-        (row.facts?.kind === "captain-start" && row.facts.move === "start"),
+        (row.facts?.kind === "captain-start" && row.facts.move === "start") ||
+        (row.facts?.kind === "firstmate-task-handed" && row.facts.by === "captain"),
     );
     if (waited < this.coalesceMs && !waiting) {
       this.scheduleCoalesceDrain(this.coalesceMs - waited);

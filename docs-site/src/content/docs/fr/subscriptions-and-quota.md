@@ -1,5 +1,5 @@
 ---
-source: 5e1308b756e3a412
+source: f70a38a190654dd7
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -25,8 +25,51 @@ Quand la connexion ne nomme pas le compte, un champ s’ouvre pour que vous en t
 Pour le changer plus tard, ouvrez le menu du compte et choisissez **Renommer**.
 
 Un compte Claude est différent.
-Il suit la connexion de Claude Code sur votre ordinateur, donc sa ligne affiche la personne qui y est connectée en ce moment.
-Il n’a pas de **Renommer**, et si vous changez la connexion de Claude Code, la ligne suit.
+Chacun se connecte avec la connexion de Claude Code dans votre navigateur, dans un dossier Claude Code à lui dans votre dossier de départ, à côté de celui de Claude Code, vous pouvez donc en ajouter plusieurs.
+Sa ligne affiche la personne connectée et son forfait, et il n’a pas de **Renommer**.
+Sa ligne indique aussi quelle connexion il utilise : une connexion pour Infinitary uniquement, ou la connexion Claude de votre terminal.
+Les limites d’un abonnement supposent un usage ordinaire par une seule personne.
+Chacun doit être votre propre abonnement Claude, et le même compte Claude ne peut pas être ajouté deux fois.
+Un compte Claude ajouté avant cela continue d’utiliser la connexion Claude de votre Terminal jusqu’à ce qu’il se reconnecte ; une carte vous le demande, et la connexion de votre Terminal reste telle quelle.
+Votre propre configuration de Claude Code, comme vos instructions, vos skills et vos plugins, vient toujours de votre dossier Claude Code.
+
+Quand un compte Claude épuise son allocation, les tâches qui l’utilisent passent d’elles-mêmes, entre deux tours, au compte Claude du même type qui a le plus d’allocation, et chaque conversation continue là-bas.
+Votre second fait de même, et Activité le signale à chaque fois ; rien ne revient en arrière quand le premier compte est réinitialisé.
+Si seul un compte Claude de l’autre type a de l’allocation, le travail attend la réinitialisation, et votre second vous propose sur une carte de l’y déplacer.
+Un poste professionnel, comme un forfait Claude Team ou Enterprise, et un forfait personnel restent séparés : votre équipage ne passe jamais de l’un à l’autre de lui-même.
+
+## Plus d’un abonnement Claude {#more-than-one-claude-subscription}
+
+Sur cet ordinateur, ajoutez un compte Claude pour chaque abonnement Claude que vous avez : chacun se connecte dans un dossier qui lui est propre, comme ci-dessus, pour que votre équipage puisse les utiliser côte à côte.
+
+Un ordinateur qui exécute le travail pour vous garde ses comptes Claude de la même façon.
+Sous cet ordinateur dans **Réglages → Intelligence**, appuyez sur **Claude** sous **Ajouter un compte**, ouvrez le lien, connectez-vous à Claude dans votre navigateur et collez dans la case le code que Claude affiche : il part une seule fois vers cet ordinateur.
+Chaque compte garde sa connexion dans un dossier qui lui est propre sur cet ordinateur, si bien que la connexion Claude d’un terminal sur cet ordinateur reste telle quelle.
+Pour y ajouter un autre abonnement Claude, appuyez sur **Ajouter un autre compte Claude** et connectez-vous de la même façon.
+Le travail qui s’exécute sur cet ordinateur utilise ses propres comptes Claude : d’abord le compte réglé sur **Privilégier pour le travail de l’équipage**, puis celui qui a le plus d’allocation à dépenser.
+Un poste professionnel et un forfait personnel restent aussi séparés sur cet ordinateur : le travail d’un projet démarre sur un compte du même côté que le reste du travail du projet.
+Quand un compte de cet ordinateur épuise son allocation au milieu d’une tâche, les tâches qui l’utilisent passent d’elles-mêmes, entre deux tours, à un autre compte Claude du même type sur cet ordinateur à qui il reste de l’allocation, et le travail reste sur cet ordinateur.
+Quand seul un compte de l’autre type sur cet ordinateur a de l’allocation, votre second vous propose sur une carte d’y déplacer le travail en attente.
+**Déconnecter** déconnecte le dossier de ce compte sur cet ordinateur.
+
+Un compte Claude connecté sur cet ordinateur avant cela garde la connexion du terminal, avec **connexion Claude de** et le nom de cet ordinateur sous son nom.
+Votre second vous demande une fois sur une carte de le connecter à nouveau : appuyez sur **Se connecter**, ouvrez le lien et collez le code, et le compte passe dans un dossier qui lui est propre sur cet ordinateur.
+Voir [Un ordinateur qui exécute le travail](/fr/your-other-computers/#a-computer-that-runs-work).
+
+Chaque compte Claude doit être votre propre abonnement.
+Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et les limites de ses forfaits supposent un usage ordinaire et individuel.
+
+## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
+
+Si Antigravity de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
+Votre second peut aussi l’utiliser : choisissez un modèle Gemini sous **Modèle du second**.
+Tant qu’il fonctionne avec Antigravity, votre second ne lit pas lui-même Gmail, Agenda ni d’autres contenus Google, car Antigravity garde sa propre copie de la conversation, que **Supprimer le contenu Google** n’atteint pas ; vos équipiers continuent de les lire.
+Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
+La connexion Google propre à Antigravity vous connecte, donc Infinitary ne voit jamais votre mot de passe ni vos jetons, et vous pouvez connecter un seul compte Antigravity.
+Si Antigravity est déjà connecté sur votre ordinateur, **Se connecter avec Google** utilise cette connexion sans ouvrir la page de Google, et le compte affiche votre forfait, par exemple Antigravity Starter Quota.
+Infinitary demande à Antigravity quels modèles Gemini votre forfait propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait apparaît tout seul.
+Pour utiliser un autre compte Google, choisissez **Se connecter avec un autre compte Google** dans le menu du compte ; cela change aussi le compte qu’utilise Antigravity dans votre terminal.
+Son allocation est lue toutes les cinq minutes pendant que votre équipage ou votre second y travaille, et quand vous ouvrez **Intelligence**.
 
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 
@@ -41,6 +84,8 @@ Laissez le pointeur sur une jauge pour voir quand elle se réinitialise.
 - Le nombre devient orange sous la moitié, et rouge sous un cinquième.
 - À côté des jauges, un mot résume le compte : **dans le rythme**, **épuisée dans** suivi d’une durée, ou **épuisée**.
 - **il y a 3 h** signifie que la dernière lecture est ancienne, donc ses nombres sont estompés.
+  Une lecture de Claude reste ancienne tant que Claude refuse la connexion enregistrée ou demande à Infinitary d’attendre, car Infinitary cesse alors de la lire.
+  Elle est relue dès que la connexion change ou qu’un travail s’exécute sur ce compte, après l’attente de Claude, ou quand vous appuyez sur **Actualiser**.
 - Un tiret signifie que cette allocation n’a pas été lue.
 - Un compte Codex qui détient des [réinitialisations enregistrées](#saved-codex-resets) en indique le nombre sous ses jauges.
 
@@ -71,6 +116,13 @@ Ses réglages viennent en premier, chacun avec un interrupteur qui montre s’il
 
 Quand vous avez au moins deux comptes du fournisseur qu’utilise votre second, les Réglages vous laissent choisir celui sur lequel votre second répond.
 Une étiquette **second** signale ce compte.
+
+## Nouveaux modèles {#new-models}
+
+Quand un fournisseur propose un nouveau modèle à l’un de vos comptes, il apparaît sous **Inutilisés** dans **Modèles**, et une ligne de votre fil vous le signale.
+Infinitary vérifie les modèles de chaque compte au démarrage, environ toutes les quatre heures, peu après un changement de votre forfait, et quand vous ouvrez **Intelligence**.
+Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre allocation.
+Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
 
 ## Quand une allocation est épuisée {#when-an-allowance-runs-out}
 
@@ -119,12 +171,16 @@ Cela renouvelle le même compte, en gardant son libellé et ses choix.
 
 Si votre organisation fait tourner son propre serveur d’IA, choisissez **API personnalisée** sous **Ajouter un compte**.
 Donnez-lui un nom, l’adresse du serveur, une clé si elle en demande une, et les modèles à utiliser.
+**Récupérer depuis le serveur** liste les modèles du serveur : tapez dans **Filtrer les modèles** pour réduire la liste, appuyez sur un modèle pour l’ajouter ou appuyez de nouveau pour le retirer, ou appuyez sur **Ajouter les N affichés** pour ajouter chaque modèle de chat que la liste affiche.
 **Enregistrer** vérifie chaque modèle avant que votre équipage puisse l’utiliser.
 Vous choisissez ensuite sur le tableau **Modèles** si votre équipage utilise ces modèles.
 
 ### Le raisonnement sur votre propre serveur {#reasoning-on-your-own-server}
 
-Quand aucun **Profil de raisonnement** ne convient à un modèle, Infinitary ne lui envoie aucun niveau de raisonnement : le niveau que vous choisissez pour votre équipage ne lui parvient pas.
+Si aucun **Profil de raisonnement** ne convient, laissez **Détecter lors de la vérification** sélectionné pour rechercher un réglage que le serveur respecte.
+L’enregistrement ne garde un réglage qu’après avoir observé un changement dans le raisonnement et vérifié les niveaux proposés. Il peut envoyer jusqu’à quatre courtes requêtes de détection par modèle, que le serveur peut facturer.
+S’il trouve un réglage, la ligne indique **Suit votre niveau de raisonnement** ou **Raisonnement actif à tous les niveaux** si le serveur n’a qu’un interrupteur.
+Choisissez **Celui du modèle · rien n’est envoyé** pour ignorer la détection. Avec ce choix ou si rien n’est trouvé, Infinitary n’envoie aucun réglage.
 Le tableau **Modèles** affiche alors son raisonnement comme **Celui du modèle** : le modèle raisonne, ou non, selon son serveur.
 Si **Enregistrer** voit le modèle raisonner malgré tout, sa ligne affiche **Raisonne de lui-même**.
 
@@ -146,7 +202,8 @@ Une connexion qui disparaît du fichier est mise en pause, jamais supprimée.
 ### Sur vos autres ordinateurs {#on-your-other-computers}
 
 Quand un autre ordinateur exécute du travail pour vous, la ligne d’une connexion personnalisée propose **Utiliser**, qui nomme cet ordinateur.
-Vous saisissez la clé propre à cet autre ordinateur, et il vérifie chaque modèle et garde lui-même la clé ; cet ordinateur-ci n’en garde aucune copie.
+Vous saisissez la clé propre à cet autre ordinateur, et il garde lui-même la clé ; cet ordinateur-ci n’en garde aucune copie.
+Avec cette clé, il vérifie le premier modèle que cet ordinateur-ci a déjà vérifié, puis reprend les vérifications de cet ordinateur-ci pour les autres modèles que nomme sa propre liste de modèles ; il vérifie lui-même tout autre modèle.
 Les changements apportés ensuite à la connexion la suivent là-bas.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 

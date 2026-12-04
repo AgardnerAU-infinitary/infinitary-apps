@@ -75,6 +75,7 @@ import { crewmateCardId } from "./cardEmit";
 import type { CardService } from "./cardService";
 import { escapeCardText } from "./cardText";
 import type { CardCaller } from "./cardThreads";
+import { allowsRefusal, standingAction, standingRefusal, standingStrip } from "./cardYeses";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { manualHoldWords } from "./deliveryWakes";
@@ -85,7 +86,7 @@ import {
   keptApprovalLine,
 } from "./mergeAuthorization";
 import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
-import { planPartsStrip } from "./planPartsStrip";
+import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
 import type { MergeBehind } from "./settleCardFacts";
@@ -842,6 +843,12 @@ export class CrewmateCards {
         );
       }
     }
+    if (input.standing)
+      standingRefusal(
+        input,
+        writes[0] ? this.writeAskOf(task.id, writes[0].ask) : undefined,
+        this.options.tasks.get(task.id),
+      );
     // The merge card's BUTTONS are the host's (contract v3.6, captain
     // lock 3; audit 4.4b row 2): a crewmate declares the merge and the host
     // attaches the pair the task's posture calls for, so no agent learns
@@ -910,6 +917,7 @@ export class CrewmateCards {
               input.validationDecision.action,
           )
         : "") +
+      (input.standing ? standingStrip(input.standing.covers) : "") +
       (input.allows
         ? allowsStrip(
             shown.actions.find((action) => action.id === input.allows?.action)?.label ??
@@ -930,11 +938,11 @@ export class CrewmateCards {
     };
     const seen = ownMerge ? seenBefore(record?.delivery, offered) : undefined;
     const summary = seen ? sinceSeenSection(sinceSeen, seen) : "";
-    // When each part and step starts sits first, under the plan's steps lead.
-    const parts = planPartsStrip(this.options, task.id, input);
+    const merges = mergeOf(shown.actions) !== undefined || riskDeclaration !== undefined;
+    const body = planCardBody(this.options, task.id, { ...input, body: shown.body }, merges);
     const card =
-      strip || summary || parts
-        ? { ...shown, body: `${summary}${parts}${shown.body}${strip}` }
+      strip || summary || body !== shown.body
+        ? { ...shown, body: `${summary}${body}${strip}` }
         : shown;
     // The merge card of a task that merges on its own is the app's own
     // merge (INF-2744): the app approves it as it goes up (`mergeFromCard`).
@@ -1381,8 +1389,10 @@ export class CrewmateCards {
       // Submit feedback for a /feedback report; the crewmate's own Not now
       // stays beside it.
       const labeled = actions.map((action) => {
-        const effect = requestWriteEffectOf(action);
-        if (!effect) return action;
+        const declared = requestWriteEffectOf(action);
+        if (!declared) return action;
+        // Only the host's own standing yes carries words to keep.
+        const { standing: _words, ...effect } = declared;
         const ask = this.writeAskOf(taskId, effect.ask);
         return {
           ...action,
@@ -1398,7 +1408,7 @@ export class CrewmateCards {
           effect,
         };
       });
-      return { ...input, actions: labeledActions(labeled) };
+      return { ...input, actions: labeledActions([...labeled, ...standingAction(input, labeled)]) };
     }
     const declaredMerge = mergeOf(actions);
     if (!declaredMerge) return { ...input, actions: labeledActions(actions) };
@@ -1750,30 +1760,6 @@ function cardRefusedMutation(
     display: "available",
     refusal,
   };
-}
-
-/**
- * A crewmate's marked yes (`allows`, INF-3170 piece 2) names one ordinary
- * action of the card - no effect, and not the validation approval, whose
- * click the app keeps on its own (a check's yes among the captain's other
- * yeses, INF-4446) - and says what the yes covers.
- */
-function allowsRefusal(input: DeclaredCardInput): void {
-  const allows = input.allows;
-  if (!allows) return;
-  const action = input.actions.find((entry) => entry.id === allows.action);
-  if (!action || action.effect)
-    throw new Error(
-      `Card refused: allows names "${allows.action}", which is not an ordinary action of this card. Name the action whose click is the captain's yes, one with no effect.`,
-    );
-  if (input.validationDecision?.action === allows.action)
-    throw new Error(
-      "Card refused: allows and validation_request name the same action. The app keeps that approval itself, a check's as the captain's yes; mark a different yes, or leave allows out.",
-    );
-  if (!allows.covers.trim())
-    throw new Error(
-      "Card refused: allows needs covers, saying what the captain's yes allows, as the card asks it.",
-    );
 }
 
 /**

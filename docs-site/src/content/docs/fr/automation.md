@@ -1,5 +1,5 @@
 ---
-source: f220caed83de3d3f
+source: 3d160e079879448b
 title: Automatisation
 description: Donnez à votre second une consigne qui s’exécute selon un horaire ou quand quelque chose se produit, et mettez en pause, modifiez ou relisez chacune dans les Réglages.
 ---
@@ -44,10 +44,7 @@ Rien n’est envoyé.
 - **Les jours choisis** s’exécute les jours de la semaine que vous choisissez, à une heure de la journée.
 - **Ajouter une heure** donne à **Tous les jours** ou **Les jours choisis** une autre heure de la journée, à au moins 15 minutes des autres, pour qu’une seule automatisation et ses notes couvrent plusieurs exécutions par jour.
 - **Une fois** s’exécute à une date et une heure.
-- **Quand quelque chose se produit** s’exécute chaque fois que quelque chose de nouveau se produit, comme **Une tâche se termine**, **Le travail paraît dans une version publiée**, ou un événement venant de quelque chose que vous avez connecté dans les Réglages.
-
-**Le travail paraît dans une version publiée** se produit quand votre équipage enregistre pour la première fois le travail d’une tâche dans une version de votre projet, ce qu’il fait quand il en publie ou en vérifie une.
-Un projet qui n’enregistre jamais de versions ne l’a jamais.
+- **Quand quelque chose se produit** s’exécute chaque fois que quelque chose de nouveau se produit, comme **Une tâche se termine**, **Le travail atteint un tag**, ou un événement venant de quelque chose que vous avez connecté dans les Réglages.
 
 **Le travail atteint un tag** se produit dès qu’un des tags de votre projet contient tout le travail fusionné des tâches que vous nommez, et il indique quel tag. Vous pouvez donner un motif de nom de tag, comme `^v[0-9]`, pour que seuls comptent les tags dont le nom correspond. Infinitary regarde toutes les 5 minutes, et un tag créé pendant que l’app était fermée compte au passage suivant.
 
@@ -85,6 +82,19 @@ Une automatisation récurrente que votre second crée de lui-même attend comme 
   Vous pouvez aussi chercher **Mettre en pause toutes les automatisations** dans la recherche de commandes.
 - **Supprimer**, puis **Supprimer définitivement**, la retire avec son historique.
   Les tâches et les cartes auxquelles elle a mené restent.
+
+## Automatisations issues des fichiers d'un projet {#automations-from-a-projects-files}
+
+Un projet peut garder des automatisations à côté de son code, dans un dossier `.infinitary` à la racine de son dépôt.
+Chaque automatisation tient en deux fichiers dans `.infinitary/rules` : un fichier `.json` avec son nom et le moment où elle s'exécute, et un fichier `.md` avec son message.
+Infinitary les lit sur la branche par défaut du projet et les affiche dans **Réglages → Automatisation**, avec le fichier et la version dont elles viennent.
+
+- Une nouvelle automatisation issue des fichiers d'un projet commence comme brouillon et ne s'exécute qu'une fois que vous l'activez.
+- Pour changer son nom, ses horaires ou son message, modifiez ses fichiers sur la branche par défaut.
+  **Configuration** les affiche sans les modifier.
+- Une modification que vous avez fusionnée vous-même s'applique tout de suite.
+  Toute autre modification attend : l'automatisation affiche **Avant**, **Après** et **Appliquer**, et continue d'exécuter ce que vous avez approuvé jusqu'à ce que vous choisissiez **Appliquer**.
+- Un fichier qu'Infinitary ne peut pas utiliser est nommé sur la page du projet dans **Réglages → Projets**, et l'automatisation qu'il déclare garde sa dernière version appliquée.
 
 ## Quand Infinitary est fermé {#when-infinitary-is-closed}
 

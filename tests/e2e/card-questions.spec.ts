@@ -62,6 +62,7 @@ import {
   showCard,
   shownCard,
   shownEntry,
+  stageAtRest,
 } from "./stack";
 import {
   focusOn,
@@ -1410,6 +1411,9 @@ test("the card's one field replies on Chat and goes with whichever choice the ca
       shownEntry(page).locator("[data-card-actions] button").last(),
     ).toHaveAccessibleName(CARD_CHAT_LABEL);
     // Command search goes to it; typing there sends nothing and picks nothing.
+    // The card paged in a moment ago, and Go to the card's reply waits for its
+    // incoming move to end (docs/e2e-contracts.md).
+    await stageAtRest(page);
     await runFromSearch(app, page, "focus.card-reply");
     await expect(field).toBeFocused();
     await typeInto(field, COMMENT);
@@ -1476,17 +1480,17 @@ test("the card's one field replies on Chat and goes with whichever choice the ca
       ]),
     });
 
-    // The past card shows what went with the choice: the words as one quiet line, and the
-    // picture by name (INF-5608's plan, item 11).
+    // The past card shows what went with the choice: the words as one quiet line (INF-5608's
+    // plan, item 11), and the picture small, read from its kept copy (INF-7521's plan, part 2).
     await page.evaluate((id) => window.infinitary.cards.showPast(id), card?.id as string);
     const past = page.locator(`[data-past-card="${card?.id}"]`);
     await expect(past).toBeVisible();
     await expect(shownEntry(page).locator("[data-past-card-words]")).toHaveText(
       `${PAST_CARD_WORDS_LEAD} ${COMMENT}`,
     );
-    await expect(shownEntry(page).locator("[data-past-card-pictures]")).toHaveText(
-      m.cardPastPictures({ count: 1, names: "theme.png" }),
-    );
+    const picture = shownEntry(page).locator('[data-sent-picture="1"]');
+    await expect(picture).toHaveAccessibleName("theme.png");
+    await expect(picture.locator("img")).toHaveAttribute("src", /^data:image\/png;base64,/);
     await expect(shownEntry(page).getByRole("textbox")).toHaveCount(0);
   } finally {
     await launched.close();
@@ -1574,6 +1578,9 @@ test("a note's Done and Got it take the words left in the card's field with them
     );
     await expect(shownEntry(page).locator("[data-card-files-first]")).toHaveCount(0);
     await cardReply(page).field.fill(NOTE_WORDS);
+    // The note paged in a moment ago, and ⌘1 waits for its incoming move to end
+    // (docs/e2e-contracts.md).
+    await stageAtRest(page);
     await focusOn(cardReply(page).field);
     await pressWindowKey(app, "1", ["meta"]);
     await expectNoCard(page, NOTE_TITLE);

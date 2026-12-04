@@ -31,15 +31,19 @@ import {
   isHeldEntry,
   isPanelCard,
   isTaskTab,
+  type NewPass,
+  NO_NEW_PASS,
   newCardIndex,
+  newPassAfter,
+  newPassDrawn,
   type OpenRecord,
   type PanelCardEntry,
   pagedIndex,
   panelCardEntryId,
-  passedAfterNew,
   patchPanelCard,
   type RecordView,
   reconcileStack,
+  type StackEntry,
   shownEntry,
   stackOf,
   withoutKey,
@@ -210,9 +214,11 @@ export type StackSlice = {
   prevCard: () => void;
   nextCard: () => void;
   /** "N new": shows the first new card in the pager's order besides the shown one (INF-4541). */
-  showNewCard: () => void;
-  /** The cards "N new" showed and that are still new, which later presses pass over (`newCardIndex`). Window memory only. */
-  newShownIds: string[];
+  showNewCard: (visibleId?: string) => void;
+  /** What "N new" remembers of the cards still new (`newCardIndex`). Window memory only. */
+  newPass: NewPass;
+  /** The shown entry's body drew at rest, so "N new" never comes back to it (`newCardIndex`). */
+  noteNewDrawn: (entry: StackEntry) => void;
 };
 
 /** A seen intent of the shared intent table (`src/shared/intents.ts`). */
@@ -372,7 +378,13 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     goingAsideCardIds: [],
     seenIntents: [],
     ownedCards: [],
-    newShownIds: [],
+    newPass: NO_NEW_PASS,
+    noteNewDrawn: (entry) =>
+      set((s) => {
+        if (!s.unreadCardIds.includes(entry.id)) return s;
+        const newPass = newPassDrawn(s.newPass, entry);
+        return newPass === s.newPass ? s : { newPass };
+      }),
     seeUpdate: (card) => {
       const shown = get().cards.find((entry) => entry.id === card.id);
       if (
@@ -716,17 +728,18 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     prevCard: () => set((s) => pageTo(s, -1)),
     nextCard: () => set((s) => pageTo(s, 1)),
-    showNewCard: () =>
+    showNewCard: (visibleId) =>
       set((s) => {
         const shown = stackOf(s);
-        const at = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
-        const cardIndex = newCardIndex(shown, at, s.unreadCardIds, s.newShownIds);
+        const visible = shown.findIndex((entry) => entry.id === visibleId);
+        const at = visible >= 0 ? visible : Math.min(Math.max(0, s.cardIndex), shown.length - 1);
+        const cardIndex = newCardIndex(shown, at, s.unreadCardIds, s.newPass);
         const entry = shown[cardIndex];
         if (!entry) return {};
         return {
           cardIndex,
           unreadCardIds: withoutShown(s, cardIndex),
-          newShownIds: passedAfterNew(shown[at]?.id, entry.id, s.unreadCardIds, s.newShownIds),
+          newPass: newPassAfter(shown, shown[at], entry, s.unreadCardIds, s.newPass),
         };
       }),
   };

@@ -150,12 +150,12 @@ describe("the choice waiting for a first mate that could not keep it", () => {
     const look = beside(() => keeps);
     look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: true });
     keeps = true;
-    const answered = look.setAppearance({ ...DEFAULT_APPEARANCE, size: 125 }, false);
+    const answered = look.followAppearance({ ...DEFAULT_APPEARANCE, size: 125 }, false);
     expect(answered.copyOnSelect).toBe(true);
     expect(look.get().appearance.copyOnSelect).toBe(true);
     expect(look.handOver()).toBe(true);
     // Naming the switch is the person's own new choice, which that first mate keeps and settles.
-    look.setAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: false }, true);
+    look.followAppearance({ ...DEFAULT_APPEARANCE, copyOnSelect: false }, true);
     expect(look.get().appearance.copyOnSelect).toBeUndefined();
     expect(look.handOver()).toBeNull();
   });

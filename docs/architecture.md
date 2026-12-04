@@ -259,11 +259,12 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
 - **Auth (decision D-5, generalized by rev-7)**: **app-scoped auth stores under `userData`, using Pi's own `login()` flows** via `ModelRuntime.create({ authPath })` - Pi implements the OAuth dance (external browser + loopback callback) per provider; auto-refresh is Pi's.
   We hand-roll nothing.
   Since the account broker (§16) there is one store *per account* under `userData/accounts/`, each with its own `ModelRuntime`; the base `userData/auth/` runtime serves custom providers (models.json) and account-less sessions.
-- **Provider set (current offering)**: **Codex, xAI, Kimi Code, GitHub Copilot and OpenCode Go** are Pi subscriptions (OpenCode Go signs in only with a pasted key); a key sign-in to any of them or to OpenRouter is read from the account's own store and never from a variable on the computer such as `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY`, `COPILOT_GITHUB_TOKEN` or `OPENCODE_API_KEY`, so such a variable signs no account in and lends no account's runtime that provider's models (`storedKeyOnly`, registered for every catalog Pi provider but Amazon Bedrock in `src/core/pi/modelRuntime.ts`); every runtime, the catalog runtime included, also registers Infinitary's own `google-ai-plan` provider with no sign-in and no models in place of Pi's, so no runtime offers a Google sign-in through Pi's own Google client (`googleAiPlanGuard`); **Claude** is the one subscription on its own client, and serves the first mate as well as crew (rev-9); **OpenRouter** connects either by signing in with a browser or with an API key (labeled "API key", the same words as every other API-key sign-in).
+- **Provider set (current offering)**: **Codex, xAI, Kimi Code, GitHub Copilot and OpenCode Go** are Pi subscriptions (OpenCode Go signs in only with a pasted key); a key sign-in to any of them or to OpenRouter is read from the account's own store and never from a variable on the computer such as `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY`, `COPILOT_GITHUB_TOKEN` or `OPENCODE_API_KEY`, so such a variable signs no account in and lends no account's runtime that provider's models (`storedKeyOnly`, registered for every catalog Pi provider but Amazon Bedrock in `src/core/pi/modelRuntime.ts`); every runtime, the catalog runtime included, also registers Infinitary's own `google-ai-plan` provider with no sign-in and no models in place of Pi's, so no runtime offers a Google sign-in through Pi's own Google client (`googleAiPlanGuard`); **Claude** runs on its own client and serves the first mate as well as crew (rev-9), and **Antigravity** runs crewmates and the first mate on the person's installed program (`docs/antigravity-client.md`); **OpenRouter** connects either by signing in with a browser or with an API key (labeled "API key", the same words as every other API-key sign-in).
   Amazon Bedrock serves Claude models through the built-in agent after connecting a named AWS profile or a Bedrock API key with an AWS region, sent straight to AWS or through the organization's own address; with that address it may connect with no key (§1).
   Browser sign-in opens `openrouter.ai/auth`, exchanges the returned authorization with `POST openrouter.ai/api/v1/auth/keys`, and listens on a local loopback callback while sign-in is underway.
-  The standing rule (captain, 2026-09-24): supported subscriptions are only those that run through Pi; Claude is the sole exception.
-  Cursor was removed, and so was Antigravity, which an alpha offered for crewmates on a Google AI plan; a stored account for either is skipped on load (`isRetiredProvider`) and its files stay on disk.
+  The standing rule (captain, 2026-09-24, widened 2026-11-11): supported subscriptions are only those that run through Pi; Claude and Antigravity are the two exceptions.
+  Antigravity runs crewmates and the first mate on the person's installed program, signed in by that program under its catalog entry `google-antigravity` (`docs/antigravity-client.md`).
+  Cursor was removed; a stored account for it is skipped on load (`isRetiredProvider`) and its files stay on disk.
   Kimi Code and GitHub Copilot were removed with it and came back through Pi on 2026-10-19 (INF-560): an account stored under `kimi-coding` or `github-copilot` before then loads again, and once its sign-in has lapsed its row says sign in again.
   Pi's Copilot sign-in presents itself to GitHub as VS Code's Copilot Chat (its client id and editor headers are fixed inside Pi's provider); the captain chose to proceed through Pi, and the code step says GitHub will ask to approve a GitHub Copilot app (INF-842 dropped the chip's "connects through Pi" note).
   Stored Anthropic auth must not crash the app; the bare `anthropic` Pi provider is not listed.
@@ -370,7 +371,7 @@ Persistence:
   A temporary folder the app provisioned, `crewmates/<taskId>/temp/`, goes when the task closes, after its writers stop; evidence keeps the week (FI3-1701, `docs/task-retention.md`).
   The purge in Settings is the ONE control that deletes the record: every task, event, link, ask, card, lane and session directory; projects stay.
   Those session directories are each crewmate's `sessions/`, `firstmate/sessions/`, `firstmate/claude/` and a retired `supervision/sessions/` if one remains.
-  The Claude client's own copies under `~/.claude/projects/` stay.
+  The Claude client's own copies under `~/.claude/projects/` and each Claude account's own folder stay.
   The purge itself then leaves one fresh captain-attributed operation and feed line, as every act in the catalog does.
   Session JSONL is the one unbounded store by choice - `pnpm measure:sessions` sizes it by byte class and `docs/task-retention.md` scopes the scrubbing pass the captain may one day order; nothing prunes on its own.
   The record leaves the box only on request: `pnpm export:tasks` (JSONL, round-trip tested).
@@ -497,6 +498,9 @@ The app's own release workflows and Homebrew cask distribution carry the release
 - **Signing (decision from review pass 2)**: Developer ID Application identity of the team `packaging/release-identity.json` names (**Infinitary Labs, Inc., team Y44V95NP6K**; a source from before the move names the personal team 9T2J7MNUP9, `docs/alpha.md`, "Moving releases to another Apple team") - reuse that team's existing certificate, never create a new one; Apple caps them, hardened runtime, secure timestamps, inside-out signing of every nested Mach-O, **minimal entitlements**: `com.apple.security.cs.allow-jit` (V8) and `com.apple.security.device.audio-input` (microphone) only.
   CI decodes the p12 into a throwaway keychain and validates the identity before signing.
   That keychain's search-list edits hold the same lock as local signing (`scripts/with-search-list-lock.mjs`), so they can run beside a journeys check.
+  Both the release and the local signing hook sign through `@electron/osx-sign`, whose walk of the bundle checks each file for a binary before signing inside-out.
+  `patches/@electron__osx-sign@1.3.3.patch` lets at most 64 of those checks hold a file open at once: the unpatched walk opens every file of the bundle together, about 10,000 at once for the bundled source, and failed with EMFILE on a Mac whose open-file limit sat below that.
+  `tests/osx-sign-walk.test.ts` holds the walk's list, in signing order, to a one-file-at-a-time walk's under a 256-file limit across seeded generated bundles.
   **Local signing (2026-09-14)**: the dev overlay and `pnpm dev` no longer sign ad-hoc.
   Ad-hoc code has no designated requirement beyond `cdhash H"..."`, and macOS pins a Keychain "Always Allow" grant to that requirement, so every rebuild, `node_modules` wipe, or Electron bump cost the captain a fresh credential prompt.
   Both local forms now sign with a **machine-local self-signed certificate** generated the first time either form signs - never by an install (`scripts/local-codesign.mjs`; material in `~/.infinitary/local-codesign/`, never committed and never shared; Firstmate 3000's `~/.firstmate-3000/local-codesign/` stays as it was), under the same signing identifier, so one grant covers both and survives rebuilds.
@@ -576,7 +580,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | D-10 | Voice keybind: focused-window quick press toggles talking; a hold ends on release; never ask for Input Monitoring |
 | D-11 | Machines cut from v1 entirely; architecture must keep them cheap to add (the session factory, `machine` on every spec; amended 2026-09-27). **Amended 2026-10-03**: the captain's multi-machine plan (FI3-673) adds them back - one home Mac, views and computers that run work over one paired connection (§9, `docs/connection.md`). The captain held it development-only behind one switch, `multiMachineEnabled`, so a release never showed a partial build; on 2026-10-07 the captain lifted it ("let's also remove gating for the multi-machine setup"): the switch is gone, and every build offers it |
 | D-12 | Telemetry: Umami with build-time config. **Revised 2026-09-21 (roadmap 1.4, captain lock F4c)**: off by default behind the Diagnostics switch, payload shown before the first send. **Revised 2026-09-22 (EONA alpha decision)**: on by default, disclosed in the alpha notice and on the first launch, opt-out; the same day the captain set the payload to an allowlisted event set (launch, first mate turn end/failure, the first-run funnel) with an anonymous random install ID for funnel and retention accounting - §12, `docs/sharing.md` |
-| D-13 | Retention: audio never persisted; purge control. **Amended 2026-09-08 (task-system D2)**: a task row, its timeline and its session JSONL are durable - settling removes only the worktree and branch; the purge is the one destructive control; session pruning is a measured proposal (`docs/task-retention.md`), never automatic. **Amended by FI3-1199**: a closed task's leftover files go a week after the close; its sessions, card copies and record stay |
+| D-13 | Retention: audio never persisted; purge control. **Amended 2026-09-08 (task-system D2)**: a task row, its timeline and its session JSONL are durable - settling removes only the worktree and branch; the purge is the one destructive control; session pruning is a measured proposal (`docs/task-retention.md`), never automatic. **Amended by FI3-1199**: a closed task's leftover files go a week after the close; its sessions, card copies and record stay. **Amended by INF-8658**: the person may keep a closed task's working files longer (30 days, 90 days, a year, or until they remove them), moved apart into a kept folder that is not the record; the purge deletes them too (`docs/task-retention.md`, "Keeping working files longer") |
 | D-15 | Naming: "Firstmate 3000" · `com.kunchenguid.firstmate3000` · cask `firstmate-3000` · repo `kunchenguid/firstmate-3000` |
 | D-16 | Dark + light themes both ship in v1 |
 | D-17 | Presence: dock on, tray off, start-at-login off |
@@ -592,6 +596,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | rev-10 | The task browser (2026-10-04, the captain's Build it on the FI3-835 prototype over FI3-831's plan): a browser belongs to any task, as a core capability with task-owned isolated sessions, never a new task kind, runner or global browsing surface. The captain, not the crewmate, makes the final consequential submission on a website; control moves only by an explicit take and return; website sign-ins may be remembered on this Mac per site and reach a task only after the captain allows it on that task's request. §4 names the isolated page. Task-relevant public HTTPS browsing is part of the approved design; it joins §1's outbound list with the piece that enforces it at the connection, where an address that names a public host can still resolve to a private one. Personal browser profiles, subscription sign-ins and control from another device stay out. The same day the captain held it development-only, so a release never showed a partial build, behind one switch, `taskBrowserEnabled`. On 2026-10-07 the captain lifted it ("now let's flip the task browser feature on. remove gating"): the switch is gone, and every build has the task browser. On 2026-10-26 the captain chose, on INF-1454, that a crewmate attaches a file a page asks for from its own task's working copy, rather than always asking the captain. |
 | rev-11 | A project holds several repositories (2026-11, the captain's Approve and build on a plan of its own; amends rev-8's D5, one project per managed repository): a repository joins an existing project when it is added, from Settings' Add a repository row or the first mate's setup card, and its tasks take that project's task key; each task still works in one repository. Ask before merging and Care stay with each repository, and the project's directions reach every repository in it. A repository moves to another project only by removing it and adding it again; there is no move action. A project of one repository is named with that repository, and one of several has a name of its own. |
 | rev-12 | Repositories move between projects (2026-11, the captain's Approve and build on a plan of its own, with each task keeping its key; amends rev-11's remove-and-add-back): `project-move` moves repositories into another project in one transaction, each keeping its name, folder and settings. A project it empties joins the target whole, tasks and automations included, and is archived with its key reserved; a project that keeps repositories gives up only the moved repositories' tasks. An open task and its part never end up in different projects. Projects are combined by moving, never by removing and adding back (`docs/fleet.md`, "Moving a repository to another project"). |
+| rev-13 | One rule for every computer (2026-12-03, the captain's Approve and build on INF-8661's plan; extends D-11's session factory seam to every area a computer keeps): a computer's own parts (sign-ins, allowance reads, model lists, clones and working copies, task files, jobs, browsers, resources, background start) are built once, by one function on every computer that the home's services and the work mode both call; each computer reports what it holds in one typed shape per area, which the home builds of itself too; and the home reads and acts on every computer through one computer port, where null is the home, so a rule never asks whether it runs at home. A difference stands only for one of seven listed reasons: owns, one record, link, older, nobody there, platform or captain (`docs/principles.md`, `docs/helper.md` "A new feature"). §9 stands: the routing engine still takes no machine. `scripts/second-copies.ts` holds today's second copies and place branches, which only fall. |
 
 ## 16. The account broker (captain-approved expansion, 2026-08-17)
 
@@ -610,47 +615,51 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   Spawn and resume are the only attachment points; resume re-checks the account and moves to a sibling with a feed line.
   A task has one crewmate at a time (`CrewSessions.resumeTask`): a resume joins the open already under way, or the crewmate already holding the conversation, and is refused while that crewmate is starting or stopping.
   A move waits for an open under way to end, and an open whose crewmate a move, stop or close let go meanwhile disposes the session it opened.
-- **The flagship**: the first mate agent pins one account - a Pi account, or since rev-9 the Claude login (`firstmate-account` setting, derived once like the fixed model).
+- **The flagship**: the first mate agent pins one account - a Pi account, since rev-9 the Claude login, or the installed Antigravity program's sign-in (`firstmate-account` setting, derived once like the fixed model).
   Rebind happens only at attachment points - app start, explicit pin change, or the exhaustion ladder at an idle boundary - never mid-turn.
   A quit or a home move stops an attachment under way (`FirstmateSeat.dispose`): one still waiting on its model or account makes no folder and opens no session, and one already opening is waited for, at most `QUIT_SETTLE_MS`, and the session it opened is closed.
   The ladder: sibling rebind (feed line) → cross-provider decision card (a model change always asks) → paused with its class's card while the durable inbox holds turns, for every cut-off class, not only a spent allowance (§16.8).
   The rebind is contract-tested against real Pi (`firstmateSession.rebind.contract.test.ts`).
 - **Backend admission** (`admits` in `src/core/session/session.ts`): every session factory declares a `ControlProfile`; the first mate seat needs native steer; followup-queue backends serve crewmates only; `steer: none` is not representable.
-  Both registered backends, Pi and Claude, serve every role (`sessionFactories` in `src/core/services.ts`).
+  Pi and Claude serve every role, and Antigravity serves crewmates and the seat but not the one-shot roles (`sessionFactories` in `src/core/services.ts`).
 - **Product surface**: the Subscriptions tab shows provider groups of labeled accounts with per-account meters - and never the word "harness" (e2e-asserted).
 
 ### 16.1 The Claude Max backend (phase 7)
 
-The one non-Pi backend.
+Claude and [Antigravity](antigravity-client.md) are the two non-Pi backends.
 A Claude subscription is reachable only through Claude's own client - its OAuth is refused for third-party clients - so Infinitary runs that client rather than reimplementing it, and hides the fact completely.
 
 - **Two seams, not one abstraction per vendor.**
   `AccountBackend` (`src/core/accounts/accountBackend.ts`) owns what happens *inside* one store (login, logout, `health()`, `renew()`, `status()` as a projection of health, `binding()`); the vault still owns the matrix.
-  The `SessionBinder` (`src/core/session/binding.ts`) turns an account into a binding by its provider's backend, and the binding's backend picks the session factory out of the one `sessionFactories` pair.
-  Adding a backend is a `SessionFactory` registered in `src/core/services.ts` plus a `PROVIDER_CATALOG` entry - no call site changes.
+  The `SessionBinder` (`src/core/session/binding.ts`) turns an account into a binding by its provider's backend, and the binding's backend picks the session factory from `sessionFactories`.
+  Adding a backend requires registering its `SessionFactory` in `src/core/services.ts` and adding a `PROVIDER_CATALOG` entry.
+  Shared call sites branch on the backend where session behavior differs.
+  For example, `crewmateResume` in `src/core/orchestrator/crewSession.ts` reads a Pi session file, a Claude session ID, or a prefixed Antigravity conversation ID.
 - **The catalog carries the routing.**
   `PROVIDER_CATALOG` entries name their `backend` and the `roles` they may serve (`src/shared/providers.ts`).
   Claude is `backend: "claude"`, `roles: ["firstmate", "crewmate"]` (rev-9; `["crewmate"]` before it).
 - **Eligibility, asserted at every binding path.**
-  `Flagship.isEligible` checks three things no single edit can widen - the catalog role lists `firstmate`, the provider's backend has a seat (`SEAT_BINDINGS`), and the vault binding is the one that seat stands on (`pi-runtime` for Pi, `default-login` for Claude) - plus the one serveability predicate (a cut-off or a missing client withholds the account).
+  `Flagship.isEligible` checks three things no single edit can widen - the catalog role lists `firstmate`, the provider's backend has a seat (`SEAT_BINDINGS`), and the vault binding is one that seat stands on (`pi-runtime` for Pi, `own-folder` or `default-login` for Claude, `antigravity-login` for Antigravity) - plus the one serveability predicate (a cut-off or a missing client withholds the account).
   `deriveForProvider`, a persisted pin, both exhaustion-ladder rungs, and both IPC setters (`firstmate-account`, and `firstmate-model` through `Flagship.servesFirstmate`) go through it, refusing with a user-facing reason.
-  `resolveModel` (`firstmateModelPick.ts`) derives only a model that can answer the first mate (its role, and an account the seat can stand on), and ranks high → medium → premium → low across Pi and Claude without provider preference; within a level a model whose description says it reads pictures goes first, so a pasted picture reaches a first mate that can read it, while the level still outranks pictures.
-  An Auto derivation may choose Claude, while a later cross-provider move still asks the captain.
+  `resolveModel` (`firstmateModelPick.ts`) derives only a model that can answer the first mate (its role, and an account the seat can stand on), and ranks high → medium → premium → low across Pi, Claude and Antigravity without provider preference; within a level a model whose description says it reads pictures goes first, so a pasted picture reaches a first mate that can read it, while the level still outranks pictures.
+  An Auto derivation may choose Claude or Antigravity, while a later cross-provider move still asks the captain.
   The first-run gate counts the same models, and stays down while an account the seat could stand on is only paused by a typed cut-off (`Flagship.standsOnCutOff`): the pause card speaks for it.
   Before rev-9 the same gate made Claude crewmate-only.
   Asserted in `flagship.test.ts` and e2e.
-- **Direct injection, no proxy**: Claude's `binding()` is `{ via: "default-login" }` (CD-1=B).
-  The transport leaves `CLAUDE_CONFIG_DIR` unset so the client uses the bare Keychain item `Claude Code-credentials` and `~/.claude`; a set variable would hash a suffix onto the service name and miss the everyday login (`docs/claude-client.md`).
+- **Direct injection, no proxy**: each Claude account on this computer has its own Claude Code folder, `~/.claude-infinitary-<account>`, beside Claude Code's own and never inside Infinitary's data, and its `binding()` is `{ via: "own-folder", configDir }` (amended 2026-12-01; `docs/claude-client.md`, "Each Claude account's own folder").
+  The transport sets `CLAUDE_CONFIG_DIR` to that folder, so the client keeps the account's login under the suffixed Keychain item it names for the folder; Connect signs in afresh through the client's own browser sign-in there and never copies the Terminal's login.
+  An account connected before the amendment has no folder record and keeps `{ via: "default-login" }`: `CLAUDE_CONFIG_DIR` unset, the bare item `Claude Code-credentials` and `~/.claude`, until one sign-in the first mate asks for on a card moves it.
   Infinitary never mints Anthropic OAuth.
-  The vault still keeps a bookkeeping directory per registry row; it is not the credential store.
-  One Claude account ever; unbind does not run `claude auth logout`, but for a login the first mate made on a computer that runs work from a pasted code (`docs/helper.md`, "Its own sign-ins").
+  The vault keeps a bookkeeping directory per registry row, which holds the folder record; it is not the credential store.
+  Several Claude accounts may connect, the same Claude account never twice; disconnecting an own-folder account signs that folder out and removes it, and a `default-login` account's unbind does not run `claude auth logout`, but for a login the first mate made on a computer that runs work from a pasted code (`docs/helper.md`, "Its own sign-ins").
+  Before the amendment the decision was one Claude account ever, on the machine's default login (CD-1=B, 2026-09-10); the captain amended it so a person with more than one subscription of their own can use each.
 - **Control contract, measured**: native mid-turn steer, turn-granular interrupt, deltas, resume.
   Two behaviours the code exists to absorb: cost arrives cumulative per session (the ledger stores deltas), and a steer rides `priority: "next"` and folds into the running turn after the tool in flight, so a turn settles when the client says it is idle, never on a result.
   One Claude session serves all three presets - the seat's and the crewmate's rolling session and the question's one-shot - behind one factory (`createClaudeSessionFactory`, `src/core/claude/session.ts`, `docs/claude-client.md`); a rolling session's record is the app's copy of the client's transcript (`SessionRecordStore`), in the seat's or the task's folder.
   See `docs/claude-client.md`.
-- **Quota is sensed, with pushed readings laid over**: the sensor reads the machine's default login and asks the vendor's usage endpoint (`src/core/claude/claudeQuota.ts`, `docs/quota.md`); the plan windows a session pushes are stored per account (`src/core/quota/pushedQuota.ts`, `pushed_quota` table), and a `rejected` reading is a zero window until its reset, laid over the sensed row.
+- **Quota is sensed, with pushed readings laid over**: the sensor reads each account's own login, by its exact Keychain item name, and asks the vendor's usage endpoint (`src/core/claude/claudeQuota.ts`, `docs/quota.md`); the plan windows a session pushes are stored per account (`src/core/quota/pushedQuota.ts`, `pushed_quota` table), and a `rejected` reading is a zero window until its reset, laid over the sensed row.
 - **The first mate on Claude** (rev-9; `docs/claude-client.md`): the composition root injects `createClaudeSessionFactory` beside Pi's factory, and `Flagship.resolveBinding` binds a Claude account as `{backend: "claude", accountId}`, never building a runtime for it.
-  The seat runs the client the person installed on the machine's default login; its durable record is the app's own copy under `userData/firstmate/claude/`.
+  The seat runs the client the person installed on its account's own login; its durable record is the app's own copy under `userData/firstmate/claude/`.
   It lets go of the client (`detach`) before a sign-in or sign-out rewrites the store and whenever it pauses.
   An attach that fails for a fact on its account - no Claude Code to run it - pauses through the ladder with the client's own sentence rather than raising the failure card.
   A Pi seat that runs out may be offered "Move your first mate to Claude" as its rung-2 card, which still asks (the owner's Q6 a).
@@ -670,6 +679,23 @@ Infinitary runs the unmodified client the person installed, never holds a token,
 The seat changes the blast radius (a first mate that stops is the app) and the usage shape (always on); the concern sharpens at the public beta, when Infinitary is the developer.
 A paused repricing (announced 2026-05-14, paused 2026-06-15 "for now") would, if it returned, meter the seat and the crewmates together.
 The mitigation is the cut-off contract (§16.8); the standing clean exit is a first-party Anthropic API key through Pi.
+
+#### The terms, as read on 2026-12-01
+
+Re-read when the captain amended the one-login decision so each Claude account keeps its own Claude Code folder (above); quoted as read.
+
+- The Agent SDK overview (code.claude.com/docs/en/agent-sdk/overview): "Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products, including agents built on the Claude Agent SDK."
+- The legal and compliance page (code.claude.com/docs/en/legal-and-compliance) does not prevent "an end user from signing in to the unmodified Claude Code binary with their own Claude subscription".
+  It adds: "Anthropic does not permit third-party developers to offer Claude.ai login into their own applications, or to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users", "developers may not collect, store, or intermediate Claude.ai credentials or session tokens", and "Advertised usage limits for Pro, Max, and Ultra plans assume ordinary, individual usage of Claude Code and the Agent SDK."
+  It still reserves enforcement "without prior notice".
+- The Consumer Terms (anthropic.com/legal/consumer-terms): "You may not share your Account login information, Anthropic API key, or Account credentials with anyone else." and "You also may not make your Account available to anyone else."
+  They say nothing about one person holding more than one account.
+- The Help Center ("Use Claude Code with your Pro, Max, or Ultra plan"): "These limits are shared across Claude and Claude Code, meaning all activity in both tools counts against the same limits."
+  The article no longer names third-party app usage.
+
+Each folder is signed in by the person through the unmodified client's own browser sign-in, and the client keeps its own login there; the app does not copy, store or send a credential, and the meter's read of a login asks only Anthropic's usage endpoint with it.
+The docs say each account must be the person's own subscription, never one shared with or borrowed from someone else (`docs/claude-client.md`), since the Consumer Terms forbid making an account available to anyone else.
+The exposure the 2026-09-26 entry names is unchanged in kind; more than one subscription of one person's widens the always-on usage across accounts, which the "ordinary, individual usage" sentence speaks to.
 
 ### 16.2 The Cursor backend
 
@@ -718,7 +744,7 @@ Spec: `fm3000-claude-meter-stale-refresh-s1` §11.2.
   Claude reports a readable store as healthy regardless of advisory expiry and makes no proactive renewal or status request on this tick.
   A degraded no-interactive-session block has no in-process remedy and is explicitly not terminal.
 - **Ceilings stay honest.**
-  Unifying the seam does not rewrite shipped CD decisions: Claude is still one default login (CD-1=B), Keychain VALUE still rides the host capability (the read order is amended in the host section), and the needs_reauth card is still proof-gated (CD-3=A).
+  Unifying the seam does not rewrite shipped CD decisions: Claude was one default login (CD-1=B, amended 2026-12-01 in §16.1 to one folder per account), Keychain VALUE still rides the host capability (the read order is amended in the host section), and the needs_reauth card is still proof-gated (CD-3=A).
 
 ### 16.5 One macOS grant carries a session (2026-09-14)
 
@@ -730,7 +756,7 @@ Two things kept turning that into a repeat ask on a Mac whose Claude login lives
   Claude Code's account config lookup gives `<config_home>/.config.json` legacy precedence, then uses `(CLAUDE_CONFIG_DIR || HOME)/.claude.json` - not `~/.claude/.claude.json`.
   Without the cache every quota tick - five minutes, plus window focus, resume and startup - spent its own VALUE read, so a grant that did not stick bought exactly one measurement and the meter failed again inside the same launch.
   The credential is never persisted, logged, or sent across the preload boundary.
-  Health shares the same reader and cache; the one idle status request bypasses the cache before and after running so a rewrite inside the modification date’s resolution remains observable.
+  Health shares the same reader and cache; the one idle renewal bypasses the cache before and after running so a rewrite inside the modification date’s resolution remains observable.
   A user-initiated read (Retry, or the reading asked for once a sign-in ends) bypasses it too - "look again" is what the click means.
 - **A suppressed dialog is not an absent session.**
   Background reads pass `interactive: false`, so macOS refuses an item Infinitary has not been granted access to with the same status an SSH session gets.
@@ -848,8 +874,9 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   The refused card's "Try again" clears the refusal (S7's `tryAgain`) and drains once: that drain is the attempt.
   The spent-allowance card's "Recheck allowance" reads the account's login and its allowance again (`FirstmateAgent.recheckAllowance`), then reads the way back and drains once; a switched login clears the old login's spent allowance, so the kept words go through once.
   Its attempt, offered once a recheck from the card leaves the seat paused (whether or not its reading was taken), ends the hold and its refused reading on the captain's word (`Flagship.tryPastSpent`) and drains once: that drain is the attempt, and the provider's answer to it decides, as for a refusal (`docs/quota.md`, "Clearing, only when a fact changes").
-- **Moving across backends** (the owner's Q4 b): each backend resumes its own last session.
+- **Moving across backends** (the owner's Q4 b, amended INF-8592 finding 4): a move between Claude, Antigravity and the subscriptions that run through Pi starts a new conversation on the backend it reaches, however recent that backend's last session is, and the old session's file is kept; a move that stays on one backend keeps its conversation.
   The attachment that carries out a move queues a typed `seat-moved` wake for its first turn, naming where the seat was and why; when the move changed sessions it carries a bounded digest of the turns that session has not seen (`seatDigest.ts`: at most six turns, 280 characters per quoted excerpt, eight tool names per turn, the whole wake under 5,500 characters) - what the host saw on its own seam, never the other backend's transcript.
+  A failed turn that called no tool is left out of the digest, so turns that did something fill its six.
   The context block stays the host's truth.
   A move makes the rows held for the account it left due at once.
 - **The ledger.**
@@ -864,6 +891,7 @@ A command's first mate has no window, and the Electron host's channels stay in t
 An app that controls the first mate on another Mac starts no core: its main process answers the window from that Mac over the connection (`src/main/shell.ts`, `docs/view.md`).
 
 **`src/core/` is the application** - the first mate agent, the crew supervisor, the model sessions, the durable inbox, jobs, the scheduler, quota, the account vault, routing, workspaces, memory, the stores, telemetry.
+The composition root (`src/core/services.ts`) keeps boot order; placed sessions and file-event recovery are wired in `src/core/placed/`, and outside-data retention is wired in `src/core/integrations/`.
 It is plain Node and **imports no Electron**.
 The fence is mechanical: `biome.json` restricts `electron` (static *and* dynamic imports, type-only included) and any relative escape into `src/main/` for every file under `src/core/**`, so an accidental entanglement fails `pnpm lint` rather than being discovered at D2.
 
@@ -967,7 +995,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A frame body's height reaches the host asynchronously (frame ResizeObserver -> bridge message -> React state), so an e2e layout claim waits until the body fits its frame and reads every box it compares in ONE evaluate once they hold still, never several `boundingBox()` calls.
 - The account broker (rev-7, `docs/architecture.md` §16): provider sign-ins live in per-account stores owned by `AccountVault` (`src/core/pi/accountVault.ts`) - one 0700 dir per account, Infinitary never reads a token, removal cannot touch a sibling.
   Direct injection only (NO proxy): a crewmate's account → its binding through the `SessionBinder` - the account's own `ModelRuntime` on Pi, the account itself on Claude.
-  The first mate flagship is one account (Pi, or the Claude login since rev-9) rebindable ONLY at attachment points (app start, explicit pin, exhaustion ladder at idle) - never mid-turn; the real-Pi rebind contract test (`firstmateSession.rebind.contract.test.ts`) gates that path.
+  The first mate flagship is one account (Pi, the Claude login since rev-9, or the Antigravity program's sign-in) rebindable ONLY at attachment points (app start, explicit pin, exhaustion ladder at idle) - never mid-turn; the real-Pi rebind contract test (`firstmateSession.rebind.contract.test.ts`) gates that path.
   Backend admission: `ControlProfile` and `admits` in `src/core/session/session.ts` - the seat preset needs native steer; followup-queue backends serve crewmates only, and each session repeats its factory's profile so the supervisor can decide per task.
 - Credential health (provider-agnostic, `docs/architecture.md` §16.4): `AccountBackend.health()` / `renew()` is the one owner of "keep every account healthy".
   `status()` is a projection of health.
@@ -980,7 +1008,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Never read `~/.pi`; e2e proves it via a HOME override.
   User-turn images ride Pi's `PromptOptions.images` / `steer(text, images)` as flat `{ type, data, mimeType }` parts, never as a content array in the text position - Pi's `prompt()` does string work on `text` and crashes on an array (`firstmateSession.realSession.test.ts` pins the shape).
 - A provider is served by the backend its `PROVIDER_CATALOG` entry names (`src/shared/providers.ts`), and may only serve the `roles` it lists.
-  Claude Max rides its own first-party client because Pi's Anthropic OAuth is refused for third-party clients, serves both roles since rev-9 (it was `crewmate`-only before), and uses the machine's default `claude login` as its one credential (CD-1=B: one Claude account ever, `binding()` is `{ via: "default-login" }`, `CLAUDE_CONFIG_DIR` left unset so the client uses the bare Keychain item, unbind does not run `claude auth logout` but for a login the first mate made on a computer that runs work); the bare `anthropic` Pi provider is still not offered, and leftover Anthropic auth/sessions must not crash the app.
+  Claude Max rides its own first-party client because Pi's Anthropic OAuth is refused for third-party clients, serves both roles since rev-9 (it was `crewmate`-only before), and signs each Claude account in through the client into its own Claude Code folder (§16.1, amended 2026-12-01: `binding()` is `{ via: "own-folder", configDir }`, `CLAUDE_CONFIG_DIR` names that folder; an account connected before then keeps `{ via: "default-login" }` on the bare Keychain item until one sign-in moves it; the same Claude account never connects twice); the bare `anthropic` Pi provider is still not offered, and leftover Anthropic auth/sessions must not crash the app.
   Cursor was removed (on 2026-09-24, under the 2026-09-24 standing product principle in `docs/principles.md`): a stored account for a retired id is skipped on load (`isRetiredProvider`), its files stay, and a task that ran on Cursor is never resumed into another transport (`CrewSessions.retiredProviderOf`).
   A backend is a catalog entry plus a registration in `src/core/services.ts` - see `docs/architecture.md` section 16.1.
 - Crewmate isolation is social (system prompt + git worktree), not a filesystem jail.

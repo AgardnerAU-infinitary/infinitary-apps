@@ -36,6 +36,7 @@ import {
   putBack,
   setAside,
   setAsidePath,
+  trialInProgress,
   trialPathOf,
   trialWatchOf,
   watchTrial,
@@ -239,6 +240,7 @@ export async function buildSourceHere(options: SourceBuildOptions): Promise<Sour
   const { dataDir, commit, log } = options;
   const platform = options.platform ?? hostPlatform();
   if (platform !== "darwin" && platform !== "linux") return { failed: "system" };
+  if (trialInProgress(dataDir)) return { failed: "keep" };
   const installed = readInstalled(dataDir);
   const background = options.background;
   if (platform === "linux" && background && !("systemctl" in background.context))
@@ -402,7 +404,7 @@ function keepSource(
         await watchTrial(dataDir, watch, {
           ...(options.trialSeconds ? { seconds: options.trialSeconds } : {}),
           restore,
-          ...(requiresTrial ? { requireStart: true } : {}),
+          ...(requiresTrial ? { required: true } : {}),
         });
         await reload();
       } catch (error) {

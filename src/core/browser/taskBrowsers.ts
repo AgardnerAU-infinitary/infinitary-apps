@@ -21,14 +21,13 @@ import {
   type TaskBrowserSize,
   type TaskBrowserStop,
 } from "@shared/taskBrowser";
-import {
-  FORM_RESEND,
-  type HostBrowserPage,
-  type HostBrowserViewport,
-  type HostFileChooser,
-  type HostLoadOutcome,
-  type HostPageEvents,
-  type HostPopup,
+import type {
+  HostBrowserPage,
+  HostBrowserViewport,
+  HostFileChooser,
+  HostLoadOutcome,
+  HostPageEvents,
+  HostPopup,
 } from "../host";
 import { hideKeys } from "../keyFormats";
 import {
@@ -49,6 +48,7 @@ import {
   siteOf,
   titleOf,
 } from "./browserRecord";
+import { CaptainInput } from "./captainInput";
 import { browserCommand } from "./commandWords";
 import { type ConnectionGuardHandle, startConnectionGuard } from "./connectionGuard";
 import { type BrowserAnswer, CrewmateCommands, refused } from "./crewmateCommands";
@@ -82,6 +82,7 @@ import { type SignedInSite, signInSite } from "./webSignIns";
 export type {
   BrowserFrameSink,
   BrowserReturned,
+  BrowserSlotFree,
   CrewmateBrowser,
   PageUnanswered,
   ProjectPage,
@@ -114,8 +115,9 @@ export type {
  * (`pageActions.ts`), the signed-in sites it allows and the kept profile
  * they live in (`savedSignInGrants.ts`), what a browser keeps to tell its crewmate
  * (`pageNotices.ts`), the files it writes (`evidenceFiles.ts`), a site's asks
- * of its pages (`siteAsks.ts`) and whether anything answers at its page's
- * loopback address (`pageOutages.ts`).
+ * of its pages (`siteAsks.ts`), whether anything answers at its page's
+ * loopback address (`pageOutages.ts`) and the captain's own input while
+ * holding the page (`captainInput.ts`).
  *
  * The captain reads each task's browser here too (docs/task-browser.md,
  * "The view"): its fact - the site, what the crewmate did last, or why it
@@ -155,12 +157,7 @@ const TASK_BROWSERS_MAX = 4;
 /** A browser no command touched for this long stops, and says so on its task's record. */
 export const TASK_BROWSER_IDLE_MS = 30 * 60 * 1000;
 
-/**
- * The captain's Reload on a page that answers a form (docs/task-browser.md,
- * "A final submission"): the browser never sends a form twice.
- */
-export const FORM_RESEND_CAPTAIN_WORDS =
-  "This page is the answer to a form that was sent, so reloading it would send the form again. The browser never sends a form twice: use the site's own links to see what became of it.";
+export { FORM_RESEND_CAPTAIN_WORDS } from "./captainInput";
 
 /** The page's place as the crewmate names it, from 1. */
 const PAGE_WORDS = ["", "first", "second"];
@@ -198,6 +195,16 @@ export class TaskBrowsers {
   private readonly browsers = new Map<string, Browser>();
   /** Why a task's last browser stopped, told to its crewmate once. */
   private readonly stopped = new Map<string, string>();
+  /**
+   * The tasks whose crewmate's open the limit refused, in the order they
+   * were refused, until a browser here stops and wakes them or they open one
+   * (docs/task-browser.md, "What a crewmate has").
+   */
+  private readonly waiting = new Set<string>();
+  /** Browsers whose start has claimed room under the limit and not yet opened or failed. */
+  private starting = 0;
+  /** The app quits: no room it frees is offered to anyone, since nothing opens again in this run. */
+  private quitting = false;
   /** A task's last browser, stopped, as the captain reads it until the app quits. */
   private readonly ended = new Map<string, Extract<TaskBrowserFact, { state: "stopped" }>>();
   /** The project folder a task's stopped browser served, so Open again serves it afresh. */
@@ -254,6 +261,7 @@ export class TaskBrowsers {
   private readonly grants: SavedSignInGrants;
   private readonly asks: SiteAsks;
   private readonly outages: PageOutages;
+  private readonly captain: CaptainInput;
   /** The private sites list as last read: what the guard and the policy check a name against. */
   private sites: readonly string[] = [];
   /**
@@ -275,7 +283,9 @@ export class TaskBrowsers {
       session: this.session,
       browsers: this.browsers,
       stopped: this.stopped,
+      waiting: this.waiting,
       max: this.max,
+      full: () => this.full(),
       timer: this.timer,
       lastBook: (taskId) => this.books.get(taskId) ?? 0,
       fact: (taskId) => this.fact(taskId),
@@ -306,6 +316,7 @@ export class TaskBrowsers {
     this.grants = grants;
     this.asks = new SiteAsks(core);
     this.outages = new PageOutages(core);
+    this.captain = new CaptainInput(core);
   }
 
   /**
@@ -736,37 +747,9 @@ export class TaskBrowsers {
     });
   }
 
-  /**
-   * The captain's own input while he has control: sent to the page as it
-   * came and recorded nowhere - no line, no fact, no notice. Refused in
-   * words while he does not hold it.
-   */
-  async captainInput(taskId: string, input: TaskBrowserInput): Promise<TaskBrowserInputResult> {
-    const browser = this.browsers.get(taskId);
-    if (browser?.control !== "captain") {
-      return { ok: false, text: "You do not have control of this browser." };
-    }
-    try {
-      if (input.kind === "page") {
-        const entry = browser.pages[input.page - 1];
-        if (!entry) return { ok: false, text: "That page is no longer open." };
-        this.select(taskId, browser, entry);
-        return { ok: true };
-      }
-      const page = browser.current.page;
-      if (input.kind === "go") {
-        const outcome = await (input.go === "reload" ? page.reload() : page.history(input.go));
-        if (!outcome.ok && outcome.code === FORM_RESEND) {
-          return { ok: false, text: FORM_RESEND_CAPTAIN_WORDS };
-        }
-      } else {
-        // A window on another computer gets back what the page copied here.
-        return { ok: true, ...(await page.input(input, { carry: browser.here === false })) };
-      }
-      return { ok: true };
-    } catch {
-      return { ok: false, text: "The page did not take that." };
-    }
+  /** The captain's own input while holding the page (`captainInput.ts`). */
+  captainInput(taskId: string, input: TaskBrowserInput): Promise<TaskBrowserInputResult> {
+    return this.captain.input(taskId, input);
   }
 
   /**
@@ -835,7 +818,7 @@ export class TaskBrowsers {
       if (this.browsers.has(taskId)) {
         return { ok: false, text: "This task's browser opened meanwhile; press the button again." };
       }
-      if (this.browsers.size >= this.max) {
+      if (this.full()) {
         return {
           ok: false,
           text: `${NUMBER_WORDS[this.max] ?? this.max} task browsers are already open on ${HERE.this}. Stop one, then press the button again.`,
@@ -994,6 +977,16 @@ export class TaskBrowsers {
     this.options.starts?.turn(taskId, running, this.browsers.has(taskId));
   }
 
+  /** Whether the task's crewmate waits for room under the limit, so its close must forget it. */
+  waits(taskId: string): boolean {
+    return this.waiting.has(taskId);
+  }
+
+  /** The task left this computer: a refusal here belonged to that placement alone. */
+  forgetWait(taskId: string): void {
+    this.waiting.delete(taskId);
+  }
+
   /** The task closed: its browser goes, with nothing kept and nothing to tell. */
   closeTask(taskId: string, options: { gone?: boolean } = {}): void {
     // A closed task's build is never started again, and one the host started stops.
@@ -1016,6 +1009,7 @@ export class TaskBrowsers {
     this.allowed.delete(taskId);
     this.outages.forget(taskId);
     this.stopped.delete(taskId);
+    this.waiting.delete(taskId);
   }
 
   /**
@@ -1024,6 +1018,7 @@ export class TaskBrowsers {
    * again starts it there (docs/task-browser.md, "After a restart").
    */
   closeAll(): void {
+    this.quitting = true;
     for (const [taskId, browser] of [...this.browsers]) {
       const fact = this.fact(taskId);
       // A page the captain's own click opened holds none of the task's sign-ins; the task keeps them.
@@ -1061,6 +1056,35 @@ export class TaskBrowsers {
     url: string,
     opened: string,
     options: { captains?: boolean; kept?: boolean } = {},
+  ): Promise<Browser | undefined> {
+    // The check and the claim run with no await between them, so two opens
+    // racing for the last room under the limit never both take it.
+    if (this.full()) return undefined;
+    this.starting += 1;
+    const claim = { held: true };
+    try {
+      return await this.startClaimed(taskId, url, opened, options, claim);
+    } finally {
+      // A start that failed gives its room back, so a crewmate refused while
+      // it held the room is woken; it has no browser to name the wake by.
+      if (claim.held) {
+        this.starting -= 1;
+        this.wakeWaiting(`${this.session}:failed-start:${randomUUID()}`);
+      }
+    }
+  }
+
+  /** No room under the limit: browsers open and browsers still starting both take it. */
+  private full(): boolean {
+    return this.browsers.size + this.starting >= this.max;
+  }
+
+  private async startClaimed(
+    taskId: string,
+    url: string,
+    opened: string,
+    options: { captains?: boolean; kept?: boolean },
+    claim: { held: boolean },
   ): Promise<Browser | undefined> {
     const allowed = this.allowanceOf(taskId);
     // A page the captain's own click opens is his, signed in to nothing of the task's.
@@ -1112,6 +1136,10 @@ export class TaskBrowsers {
     if (options.captains) page.allowCopies();
     this.generations.set(taskId, browser.generation);
     this.browsers.set(taskId, browser);
+    // The claim becomes the open browser in the same step, so no check sees it counted twice.
+    this.starting -= 1;
+    claim.held = false;
+    this.waiting.delete(taskId);
     // A view maximized or restored while it opened: the page follows.
     if (!sameSize(browser.size, this.pageSize(taskId))) this.resizePages(taskId);
     this.ended.delete(taskId);
@@ -1536,6 +1564,22 @@ export class TaskBrowsers {
       }
       this.options.onChange?.(taskId);
     }
+    if (why) this.wakeWaiting(`${this.session}:${taskId}:${browser.generation}`);
+  }
+
+  /**
+   * A browser stopped for a reason, or a start failed, so there is room again: every crewmate
+   * the limit refused is woken once, and the first to open again takes the
+   * room; one refused again waits for the next stop. The app's quit wakes
+   * nobody, since no browser opens again in this run.
+   */
+  private wakeWaiting(stopped: string): void {
+    if (this.quitting || this.full()) return;
+    const woken = [...this.waiting];
+    this.waiting.clear();
+    for (const taskId of woken) {
+      this.options.onSlotFree?.(taskId, { once: `browser-slot-free:${stopped}` });
+    }
   }
 
   /** The project folder a browser's page serves, as Open again needs it. */
@@ -1624,7 +1668,7 @@ export class TaskBrowsers {
       server?.close();
       return { ok: false, text: check.reason };
     }
-    if (this.browsers.size >= this.max) {
+    if (this.full()) {
       server?.close();
       return {
         ok: false,

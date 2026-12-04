@@ -679,7 +679,7 @@ export class BesideWindow {
           // read before the ask: an Off that settled meanwhile must stay off.
           const standing = this.look.get().appearance.copyOnSelect === true;
           const merged = withOwnChoice(appearance, asked, keeps, standing);
-          return this.look.setAppearance(
+          return this.look.followAppearance(
             { ...merged, copyOnSelect: merged.copyOnSelect === true },
             typeof asked.copyOnSelect === "boolean" && asked.copyOnSelect !== current,
           ) as InvokeResponse<C>;
@@ -702,7 +702,7 @@ export class BesideWindow {
       }
       case "inf:settings:layout:set": {
         const layout = await this.ask("inf:settings:layout:set", rawArgs);
-        return this.look.setLayout(layout) as InvokeResponse<C>;
+        return this.look.followLayout(layout) as InvokeResponse<C>;
       }
       default:
     }
@@ -874,7 +874,7 @@ export class BesideWindow {
         }
         answer = { kind: "copy-on-select" };
       } else if (ask.kind === "update")
-        answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from) };
+        answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from, ask.now) };
       else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
     } catch (error) {
       answer = { kind: "failed", message: (error as Error).message };
@@ -895,9 +895,10 @@ export class BesideWindow {
   private async ownUpdate(
     step: "status" | "install" | "later",
     from: string | undefined,
+    now?: true,
   ): Promise<UpdateStatus> {
     if (step === "install") {
-      this.asked.start(from);
+      this.asked.start(from, now ? { now } : undefined);
       if (from) this.options.broadcast("inf:update:asked", { from });
     }
     if (step === "later") await this.asked.later();

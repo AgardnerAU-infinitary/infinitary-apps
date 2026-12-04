@@ -361,7 +361,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     // it (INF-3060), so the model reaches the first mate when it runs.
     const started = tasks.list().find((task) => task.title === "Teach working colors");
     expect(answer).toBe(
-      `Recorded task ${started?.id}; it is starting now, and its tile shows any wait, such as for room on its computer. You hear an [fm-op] if it cannot start or waits for something its tile does not name, and which model took it once it runs.`,
+      `Recorded task ${started?.id}, key ${started?.key}, titled "Teach working colors"; it is starting now, and its tile shows any wait, such as for room on its computer. You hear an [fm-op] if it cannot start or waits for something its tile does not name, and which model took it once it runs.`,
     );
     await startedBehind(tasks, started?.id ?? "");
     expect(tasks.get(started?.id ?? "")).toMatchObject({ status: "active", model: null });
@@ -399,7 +399,9 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       user_words: "start the color work",
     });
     const audit = tasks.list().find((task) => task.title === "Color audit");
-    expect(spawned).toContain(`Recorded task ${audit?.id}; it is starting now`);
+    expect(spawned).toContain(
+      `Recorded task ${audit?.id}, key ${audit?.key}, titled "Color audit"; it is starting now`,
+    );
     await vi.waitFor(() => expect(supervisor.starts.startTask).toHaveBeenCalled());
     // Its tile reads Starting for as long as the start runs.
     expect(tasks.starts.startAttemptOf(audit?.id ?? "")?.phase).toBe("preparing");
@@ -1009,7 +1011,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
   });
 
   // INF-7198 part 1, the captain's "Approve and build": the first mate sets a side-effect
-  // task's moment, release or merge, before it starts; the reader shows it, and a moment
+  // task's moment, tag or merge (INF-7716's plan, Part 3, retired release), before it starts; the reader shows it, and a moment
   // on other work is refused with nothing written.
   it("files, shows and changes a side-effect task's moment, refusing it on other work", async () => {
     const { agent, specs, tasks } = setup();
@@ -1029,15 +1031,15 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       user_words: "reply on the issue once the fix is in a release",
       blocked_by: [fix.key],
     };
-    expect(await text("create_task", { ...reply, moment: "release" })).toBe(
+    expect(await text("create_task", { ...reply, moment: "tag" })).toBe(
       "Nothing was filed. moment applies only to a side-effect task: set side_effect too, or leave moment out.",
     );
     expect(tasks.list().map((record) => record.title)).toEqual(["Fix"]);
 
-    await text("create_task", { ...reply, side_effect: true, moment: "release" });
+    await text("create_task", { ...reply, side_effect: true, moment: "tag" });
     const filed = tasks.byKey("SCR-2")!;
     const read = async () => readTaskQueryText(await text("tasks", { key: filed.key }))[0];
-    expect(await read()).toMatchObject({ side_effect: true, moment: "release" });
+    expect(await read()).toMatchObject({ side_effect: true, moment: "tag" });
     expect(await text("update_task", { task: filed.key, moment: "merge" })).toBe(
       `Updated ${filed.key}: starts at the merge.`,
     );
@@ -1046,7 +1048,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       `Updated ${filed.key}: side_effect cleared.`,
     );
     expect(tasks.get(filed.id)?.shape?.side_effect_moment).toBeUndefined();
-    expect(await text("update_task", { task: filed.key, moment: "release" })).toContain(
+    expect(await text("update_task", { task: filed.key, moment: "tag" })).toContain(
       "moment applies only to a side-effect task",
     );
     expect(tasks.get(filed.id)?.shape?.side_effect_moment).toBeUndefined();

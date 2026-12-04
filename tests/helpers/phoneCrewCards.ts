@@ -1,6 +1,8 @@
 import type { Core } from "@core/index";
+import { planCardBody } from "@core/orchestrator/planPartsStrip";
 import { seedTask } from "@core/tasks/seedTask";
 import { cardReaderUnsafeData } from "@shared/i18n/messages.generated";
+import type { RequiredAction } from "@shared/requiredActions";
 import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
 
 /** Puts every card away, so a part's own card is the only one the phone shows. */
@@ -116,3 +118,104 @@ export async function raiseDefaultCard(
   core.services.supervisor.cards.flushBroadcast();
   return { title, defaultLine: "Default: Friday" };
 }
+
+/**
+ * INF-7994, the captain: "careful review vs not is an orthogonal choice that
+ * should not affect the technical decisions". A plan card of three parts,
+ * two built only for one approach each, whose strip draws a careful review
+ * tick on each part's row; the second part's planner recommends one, with
+ * a reason. INF-7986's plan places the chart, then the one step only the
+ * captain can do, after the plan's words and question and before its folded
+ * section, as the host composes every plan card. Answers the card's title,
+ * its opening sentence, each approach's words, each part's tick words, the second's recommended,
+ * the step's line, the first part's title and the folded section's summary.
+ */
+export async function raisePlanCarefulCard(core: Core): Promise<{
+  title: string;
+  opening: string;
+  approaches: string[];
+  ticks: string[];
+  step: string;
+  part: string;
+  fold: string;
+}> {
+  await clearPhoneCards(core);
+  const title = "Plan: a floor for each task's disk use";
+  const approaches = [
+    "Pause that task's writer; a person resumes or ends it",
+    "Only tell; never pause a program",
+    "Cap each task's folders",
+  ];
+  const option = (value: string, words: string, extra = "") =>
+    `<label><input type="radio" name="floor" value="${value}"${extra}> ${words}</label>`;
+  const opening =
+    "A task that fills the disk stops every other task. I plan a disk watch and one action at the floor.";
+  const planner = `<p>${opening}</p>
+    <fieldset><legend>At the floor, what should the app do?</legend>
+    ${option("pause", approaches[0] ?? "", " data-inf-recommended")}
+    ${option("tell", approaches[1] ?? "")}
+    ${option("cap", approaches[2] ?? "")}
+    ${option("other", "Something else", " data-inf-write-in")}</fieldset>`;
+  const fold = "How the watch reads disk use";
+  const requiredActions: RequiredAction[] = [
+    {
+      id: "floor",
+      target: "this Mac",
+      title: "Choose the disk floor",
+      consequence: "The watch has no floor to act at until one is set.",
+      instructions: ["Open Settings.", "Set the disk floor."],
+      criterion: "Settings shows a disk floor.",
+      prerequisites: [],
+      completion: { kind: "manual", label: "I set it" },
+    },
+  ];
+  const body = planCardBody(
+    { tasks: core.services.tasks, repos: core.services.repos } as never,
+    "phone-plan-careful",
+    {
+      body: `${planner}<details><summary>${fold}</summary><p>Each task's folders are measured once a minute.</p></details>`,
+      requiredActions,
+      planParts: [
+        { id: "watch", title: "Watch each task's disk use", goal: "Watch.", needs: [] },
+        {
+          id: "pause",
+          title: "Pause a task's writer at the floor",
+          goal: "Pause.",
+          when: { question: "floor", values: ["pause"] },
+          review: "It stops a running program, which no test can undo for a person.",
+          needs: [{ on: "watch", moment: "approved" }],
+        },
+        {
+          id: "cap",
+          title: "Cap each task's folders",
+          goal: "Cap.",
+          when: { question: "floor", values: ["cap"] },
+          needs: [{ on: "watch", moment: "approved" }],
+        },
+      ],
+    },
+    false,
+  );
+  core.services.supervisor.addFirstmateCard({
+    id: "phone-plan-careful",
+    title,
+    body,
+    requiredActions,
+    actions: [
+      { id: "build", label: "Approve and build", default: true },
+      { id: "defer", label: "Save and defer" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  const ticks = [1, 2, 3].map((part) => `Build part ${part} with a careful review`);
+  const step = `${requiredActions[0]?.title} · ${requiredActions[0]?.target}`;
+  return { title, opening, approaches, ticks, step, part: "Watch each task's disk use", fold };
+}
+
+/** The crew-card fixtures the phone home raises by their command's name. */
+export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>> = {
+  "reader-card": raiseReaderCard,
+  "default-card": raiseDefaultCard,
+  "plan-careful-card": raisePlanCarefulCard,
+};

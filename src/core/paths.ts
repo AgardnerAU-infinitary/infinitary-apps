@@ -106,6 +106,14 @@ export type AppPaths = {
    */
   worktreeTrashDir: string;
   /**
+   * Kept working files: a closed task's evidence, temporary folder and other
+   * crewmate leftovers, moved here instead of deleted while the person keeps
+   * them longer than a week (docs/task-retention.md, "Keeping working files
+   * longer"). One folder per task key; never the task's record, and not the
+   * kept running jobs' `kept/`.
+   */
+  keptFilesDir: string;
+  /**
    * Warm working copies between tasks (the worktree pool): a closed task's
    * tree, saved and reset clean with its dependencies kept, parked here
    * until the next task on the same repository takes it. Same volume as
@@ -149,6 +157,12 @@ export type AppPaths = {
   firstmateSessionsDir: string;
   /** The Claude-served seat's own transcript copies and sidecars (W1 S6). */
   firstmateClaudeDir: string;
+  /**
+   * The Antigravity-served seat's own folder for the program (its
+   * `--gemini-dir`): its custom agent, its tool server's config with the
+   * key, and the program's own copy of the conversation.
+   */
+  firstmateAntigravityDir: string;
   /** The supervision session's neutral cwd (design B) - never a project. */
   supervisionHomeDir: string;
   supervisionSessionsDir: string;
@@ -188,6 +202,7 @@ export function appPathsFor(userData: string): AppPaths {
     crewmatesDir: join(userData, "crewmates"),
     worktreesDir: join(userData, "worktrees"),
     worktreeTrashDir: join(userData, "worktree-trash"),
+    keptFilesDir: join(userData, "kept-files"),
     worktreePoolDir: join(userData, "worktree-pool"),
     fleetDir: join(userData, "fleet"),
     personalWorkspaceDir: join(userData, "fleet", PERSONAL_WORKSPACE_NAME),
@@ -199,6 +214,7 @@ export function appPathsFor(userData: string): AppPaths {
     firstmateHomeDir: join(userData, "firstmate", "home"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),
     firstmateClaudeDir: join(userData, "firstmate", "claude"),
+    firstmateAntigravityDir: join(userData, "firstmate", "antigravity"),
     supervisionHomeDir: join(userData, "supervision", "home"),
     supervisionSessionsDir: join(userData, "supervision", "sessions"),
     overflowDir: join(userData, "overflow"),

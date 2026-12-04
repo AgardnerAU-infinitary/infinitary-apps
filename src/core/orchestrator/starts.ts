@@ -10,10 +10,10 @@ import { TASK_CARD_VIA } from "@shared/provenance";
 import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
 import {
+  assignedToFirstmate,
   isFolderRepair,
   isFolderWork,
   isPullRepair,
-  isReleaseCheck,
   levelDefaultReasoning,
   type WorkShape,
 } from "@shared/routingPolicy";
@@ -35,10 +35,12 @@ import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
 import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
+import { isBuildRowShape } from "./buildRows";
 import { briefCarriesPictures, type CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { CrewTurn } from "./crewTurn";
+import { handToFirstmate } from "./firstmateHandoff";
 import type { RunningJob } from "./idleLadder";
 import { levelGateEnd } from "./intake";
 import {
@@ -978,8 +980,6 @@ export class CrewStarts {
           ? renderIntentBrief(record.intent, undefined, undefined, where)
           : record.prompt;
       }
-      if (isReleaseCheck(shape.in_place))
-        return this.core.inPlaceWork.releaseChecks.brief(repo, shape.in_place);
       return isPullRepair(shape.in_place)
         ? renderPullRepairBrief({ ...shape.in_place, ...where })
         : this.core.inPlaceWork.folderRepairBrief(repo, shape.in_place);
@@ -1198,6 +1198,9 @@ export class CrewStarts {
       this.core.programs.run(taskId);
       return;
     }
+    // The ready sweep's start, or any other, on a task assigned to the first mate.
+    if (assignedToFirstmate(record))
+      return void handToFirstmate(this.core, record, options.requested ?? { by: "host" });
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
@@ -1603,6 +1606,14 @@ export class CrewStarts {
       );
     const refused = this.core.hostOps.startRefusal(record, audience, handle);
     if (refused) return refused;
+    // A task assigned to the first mate is handed to it at once: its Start
+    // asks the first mate to do the work itself, so no directions turn waits
+    // in between and no crewmate begins.
+    if (assignedToFirstmate(record)) {
+      this.core.hostOps.pendingStarts.delete(record.id);
+      const by = audience === "captain" ? "captain" : "firstmate";
+      return handToFirstmate(this.core, record, { by, from, panel }, handle);
+    }
     // The captain's Start goes to the Firstmate first, so his standing
     // directions apply before a crewmate begins. The Firstmate's own
     // start_now on that pending Start is the same press, finished.
@@ -1685,10 +1696,9 @@ export class CrewStarts {
         : {}),
     });
     if (old.shape?.policies) shape.policies = { ...old.shape.policies, revision: 0 };
-    // The outside issue is the work's, not the attempt's; a Build row's kind
-    // and typed result are the captain's pick on the row, which no ask restates.
-    if (old.shape?.issue) shape.issue = old.shape.issue;
-    if (old.shape?.kind_source === "firstmate:build-row") {
+    // A Build row's kind and typed result are the captain's pick on the row,
+    // which no ask restates.
+    if (isBuildRowShape(old.shape)) {
       shape.kind = old.shape.kind;
       shape.kind_source = old.shape.kind_source;
       if (old.shape.deliverable) shape.deliverable = old.shape.deliverable;
@@ -1714,16 +1724,20 @@ export class CrewStarts {
   /**
    * A queued task whose wait can never end (its blocker was dropped) is one
    * wake to the Firstmate, not a card and not a hold: its tools already
-   * express every way out. The wake is deduped by content on the task's
-   * ref while it stands, so the tick does not repeat it.
+   * express every way out. The ordinary wake dedupe expires after an ack;
+   * the edge's once-name lasts as long as this wait does.
    */
   wakeDeadGate(record: TaskRecord, dead: TaskRecord): void {
+    const generation = this.core.options.tasks.graph.deadWaitGeneration(record.id, dead.id);
+    if (!generation) return;
     this.core.hooks().notifyOp(
       {
+        once: `dead-gate:${dead.id}:${generation}`,
         facts: {
           kind: "dead-gate",
           task: { id: record.id, key: record.key || record.id, title: record.title },
           blocker: { id: dead.id, key: dead.key || dead.id, title: dead.title },
+          edgeGeneration: generation,
           closed: dead.closedReason ?? "dropped",
         },
       },

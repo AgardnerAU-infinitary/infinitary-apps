@@ -32,7 +32,6 @@ import {
   type RequiredActionText,
   requiredActionSchema,
 } from "@shared/requiredActions";
-import { type FirstReleaseReport, firstReleaseReportSchema } from "@shared/taskRelease";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import {
@@ -65,8 +64,9 @@ import type {
   TaskDelivery,
   TaskRecord,
 } from "../storage/taskRecords";
+import { fileFirstmateSteps } from "./firstmateSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
-import { TaskGraph, TaskGraphRefusal } from "./taskGraph";
+import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { type DeliveryObservation, keyOrId, type TaskWriter } from "./taskWriter";
 import { liveWaitCycle } from "./waitCycles";
@@ -104,7 +104,7 @@ export type ChangeEvidenceUpdate = Partial<
 
 /**
  * The delivery records of a task's change: its evidence and presentation,
- * live validation, write asks, a pending settle, releases, and the required
+ * live validation, write asks, a pending settle, and the required
  * actions the captain completes. Reached as `tasks.delivery`.
  */
 export class TaskDeliveries {
@@ -112,64 +112,6 @@ export class TaskDeliveries {
     private readonly writer: TaskWriter,
     private readonly tasks: TaskService,
   ) {}
-
-  /** A verified release report writes all its same-project attributions together, with provenance. */
-  recordFirstRelease(reporterId: string, input: FirstReleaseReport): number {
-    const report = firstReleaseReportSchema.parse(input);
-    const { tasks: refs, corrects, ...release } = report;
-    const at = this.writer.now();
-    let recorded = 0;
-    const run = this.writer.write(() => {
-      const reporter = this.writer.mustGet(reporterId);
-      if (!reporter.repoId) throw new TaskGraphRefusal("Release attribution needs a project.");
-      const targets = [
-        ...new Set(
-          refs.map((ref) => {
-            const target = this.tasks.resolve(ref);
-            if (!target) throw new TaskGraphRefusal(`Unknown release task "${ref}".`);
-            return target.id;
-          }),
-        ),
-      ].map((id) => this.writer.mustGet(id));
-      // Check the entire batch before writing any attribution.
-      for (const target of targets) {
-        if (target.repoId !== reporter.repoId || target.projectId !== reporter.projectId)
-          throw new TaskGraphRefusal("Release tasks must belong to your own project.");
-        // The same merge a release-moment task waits on (`TaskGraph.workMerged`),
-        // so every wait that holds one can be released.
-        if (!TaskGraph.workMerged(target))
-          throw new TaskGraphRefusal(`Release task ${keyOrId(target)} is not merged work.`);
-        if (corrects !== undefined && target.delivery?.firstRelease?.version !== corrects)
-          throw new TaskGraphRefusal(
-            `Release task ${keyOrId(target)} no longer records ${corrects}. Read it before correcting it.`,
-          );
-      }
-      for (const target of targets) {
-        const previous = target.delivery?.firstRelease;
-        if (previous && corrects === undefined) continue;
-        if (JSON.stringify(previous) === JSON.stringify(release)) continue;
-        this.writer.patch(target.id, {
-          delivery: this.writer.mergeDelivery(target, { firstRelease: release }),
-          updatedAt: at,
-        });
-        this.writer.addEvent({
-          taskId: target.id,
-          at,
-          actor: "crewmate",
-          kind: "note",
-          text: `First verified release: ${release.version}`,
-          data: {
-            firstRelease: release,
-            ...(previous ? { previousFirstRelease: previous } : {}),
-            reportedBy: reporter.id,
-          },
-        });
-        recorded += 1;
-      }
-    });
-    run();
-    return recorded;
-  }
 
   recordLiveValidation(
     id: string,
@@ -1225,7 +1167,7 @@ export class TaskDeliveries {
         ...(waitsFor.length ? { waitsFor } : {}),
         ...(step.uses?.trim() ? { uses: step.uses.trim() } : {}),
       };
-      // The first mate's change in the app files no task, so it has no Continue title.
+      // The first mate's change in the app is its own row, never a Continue task, so it has no Continue title.
       if (step.doer === "firstmate")
         return {
           title: (step.title ?? "").trim(),
@@ -1258,8 +1200,8 @@ export class TaskDeliveries {
    * into its task, so it starts only once those merge. A story that declared
    * none does nothing, the same as before. A new step's id is derived from
    * the story's change, revision and the step's place, so a restart or a
-   * second activation answers the task already filed. A first-mate step
-   * files nothing: the settled wake hands it over (`firstmateAfterMergeSteps`).
+   * second activation answers the task already filed. A first-mate step is
+   * a task assigned to the first mate instead (`activateFirstmateSteps`).
    * `closedBy` is who settled the merge, which says whether a merge with no
    * kept approval was the captain's own click (`captainMergeClick`).
    */
@@ -1449,21 +1391,31 @@ export class TaskDeliveries {
 
   /**
    * The merged story's steps that are the first mate's change in the app
-   * (finding 4 of INF-3060): no task is filed or started for them, and the
-   * merge's settled wake hands them to the first mate.
+   * (finding 4 of INF-3060), as the merge's settled wake hands them to the
+   * first mate: each by the key of the row the merge filed for it
+   * (`activateFirstmateSteps`).
    */
   firstmateAfterMergeSteps(sourceId: string): FirstmateAfterMergeStep[] {
-    return this.afterMergeSteps(sourceId).flatMap(({ step }) =>
-      step.doer === "firstmate"
-        ? [
-            {
-              title: (step.title ?? "").trim(),
-              goal: (step.goal ?? "").trim(),
-              ...(step.why?.trim() ? { why: step.why.trim() } : {}),
-            },
-          ]
-        : [],
-    );
+    return this.firstmateSteps(sourceId).map(({ id, step }) => {
+      const row = this.tasks.get(id);
+      return {
+        title: (step.title ?? "").trim(),
+        goal: (step.goal ?? "").trim(),
+        ...(step.why?.trim() ? { why: step.why.trim() } : {}),
+        ...(row?.delivery?.firstmateStep ? { key: keyOrId(row) } : {}),
+      };
+    });
+  }
+
+  /** Files the merged story's first-mate steps as tasks assigned to the first mate (`fileFirstmateSteps`). */
+  activateFirstmateSteps(sourceId: string): void {
+    fileFirstmateSteps(this.writer, this.tasks, sourceId, this.firstmateSteps(sourceId));
+  }
+
+  private firstmateSteps(
+    sourceId: string,
+  ): { id: string; index: number; revision: number; step: AfterMergeStep }[] {
+    return this.afterMergeSteps(sourceId).filter(({ step }) => step.doer === "firstmate");
   }
 
   private crewmateAfterMergeSteps(sourceId: string): { id: string; step: AfterMergeStep }[] {
@@ -1471,7 +1423,9 @@ export class TaskDeliveries {
   }
 
   /** The merged story's after-merge steps, each with the id its filing takes. */
-  private afterMergeSteps(sourceId: string): { id: string; step: AfterMergeStep }[] {
+  private afterMergeSteps(
+    sourceId: string,
+  ): { id: string; index: number; revision: number; step: AfterMergeStep }[] {
     const record = this.tasks.get(sourceId);
     const ledger = record?.delivery?.presentation;
     const shown = record && mergedStoryRevision(record);
@@ -1485,6 +1439,8 @@ export class TaskDeliveries {
         .update(`${sourceId}:${ledger.branch ?? ""}:${story.revision}:${index}`)
         .digest("hex")
         .slice(0, 8),
+      index,
+      revision: story.revision,
       step,
     }));
   }

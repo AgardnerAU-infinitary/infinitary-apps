@@ -11,6 +11,7 @@ import {
   type CreditPerson,
   FINISHED_BATCH_KEPT_MS,
   type FinishedBatch,
+  nextBatchAt,
   type OpenBatch,
 } from "@shared/batches";
 import { BATCH_WAITING_WORDS } from "../forge";
@@ -345,23 +346,28 @@ export function reworded(
 
 /**
  * The formation rule: at least one change in line, no open batch of this
- * home's, and the project's batch gap (`gap`, in minutes) passed since its
- * last batch formed (docs/forge.md, "The batch gap"). With no gap, or no
- * batch formed yet, a batch forms at once. `now` is the pass's own clock.
+ * home's, new batches not paused by the captain (`BatchRecord.paused`), and
+ * the project's batch gap (`gap`, in minutes) passed since its last batch
+ * formed (docs/forge.md, "The batch gap"). With no gap, or no batch formed
+ * yet, a batch forms at once. `now` is the pass's own clock.
  */
 export function forms(record: BatchRecord, gap?: number, now?: number): boolean {
-  if (record.open || record.line.length === 0) return false;
+  if (record.open || record.paused || record.line.length === 0) return false;
   const next = nextBatchAt(record, gap);
   return next === undefined || (now !== undefined && now >= next);
 }
 
-/**
- * When the project's next batch may form under its gap (epoch ms), or
- * undefined when one may form at once: no gap, or no batch formed yet.
- * A held batch's repair never reads it: it answers the open batch.
- */
-export function nextBatchAt(record: BatchRecord, gap?: number): number | undefined {
-  return gap && record.formed !== undefined ? record.formed + gap * 60_000 : undefined;
+export { nextBatchAt };
+
+/** The record with new batches paused since `at`; a pause already set keeps its time. */
+export function pausedAt(record: BatchRecord, at: number): BatchRecord {
+  return record.paused ? record : { ...record, paused: { at } };
+}
+
+/** The record with new batches forming again. */
+export function resumed(record: BatchRecord): BatchRecord {
+  const { paused: _paused, ...rest } = record;
+  return rest;
 }
 
 /**
@@ -841,16 +847,23 @@ export function merged(
 /**
  * The record after its open batch's pull request was closed without a
  * merge where the project lives: the members go back to the front of the
- * line, in their order, and the next batch forms from it.
+ * line, in their order, and the next batch forms from it. `stopped` marks
+ * the captain's Stop (docs/forge.md, "Batch controls"): the batch ends as
+ * stopped by them, and new batches pause until they start or resume them.
  */
-export function reopened(record: BatchRecord, at?: number): BatchRecord {
+export function reopened(record: BatchRecord, at?: number, stopped?: true): BatchRecord {
   const { open, finished, ...rest } = record;
   if (!open) return record;
-  return {
+  const back: BatchRecord = {
     ...rest,
-    ...(at !== undefined ? finishedWith(record, open, "closed", at) : finished ? { finished } : {}),
+    ...(at !== undefined
+      ? finishedWith(record, open, "closed", at, stopped)
+      : finished
+        ? { finished }
+        : {}),
     line: [...open.members.map(asChange), ...record.line],
   };
+  return stopped && at !== undefined ? pausedAt(back, at) : back;
 }
 
 /**
@@ -873,6 +886,7 @@ function finishedWith(
   open: OpenBatch,
   outcome: FinishedBatch["outcome"],
   at: number,
+  stopped?: true,
 ): Pick<BatchRecord, "finished"> {
   const kept = finishedWithin(record.finished ?? [], at);
   const ended: FinishedBatch[] =
@@ -885,6 +899,7 @@ function finishedWith(
             formed: open.since,
             ended: at,
             outcome,
+            ...(stopped ? { stopped } : {}),
             members: open.members.map(({ taskId, title }) => ({ taskId, title })),
             holds: open.holds ?? 0,
           },
@@ -1173,6 +1188,37 @@ export function standingRebuild(
     reason: LEFT_OUT_WORDS.batchMerged(told.on),
     rebuild: { head: told.on, branch: told.branch },
   };
+}
+
+/** The open or previously told versions an ordinary change may have rebuilt on. */
+export function rebuildVersions(record: BatchRecord, taskId: string): string[] {
+  const told = record.rebuilds?.find((entry) => entry.taskId === taskId);
+  const open = record.open?.members.length && !record.open.hold ? record.open.head : undefined;
+  return [
+    ...new Set(
+      [told?.on, ...(told?.earlier ?? []).map((entry) => entry.on), open].filter(
+        (version) => version !== undefined,
+      ),
+    ),
+  ];
+}
+
+/** The pending or already verified batch boundaries for the count at an offered version. */
+export function changeLineBatchBases(
+  record: BatchRecord,
+  taskId: string,
+  head: string | undefined,
+): string[] {
+  const kept = [...record.line, ...(record.open?.members ?? [])].find(
+    (change) => change.taskId === taskId && change.head === head,
+  );
+  const fix = declarationOf(record, { taskId, head: head ?? "" });
+  if (fix || kept?.fix || kept?.heldBase) {
+    const held = kept?.heldBase ?? (fix ? record.fixBases?.[fix] : undefined);
+    return held ? [held] : heldVersions(record);
+  }
+  if (kept?.onBatch) return [kept.onBatch.head];
+  return rebuildVersions(record, taskId);
 }
 
 /**

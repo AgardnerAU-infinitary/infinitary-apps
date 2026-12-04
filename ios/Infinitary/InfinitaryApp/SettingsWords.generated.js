@@ -965,7 +965,7 @@ var PhoneSettingsWords = (function(exports) {
   }
   const duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
   const guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
-  const uuid = (version2) => {
+  const uuid$1 = (version2) => {
     if (!version2)
       return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
     return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version2}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
@@ -996,7 +996,7 @@ var PhoneSettingsWords = (function(exports) {
   function time(args) {
     return new RegExp(`^${timeSource(args)}$`);
   }
-  function datetime(args) {
+  function datetime$1(args) {
     const opts = ["Z"];
     if (args.offset)
       opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
@@ -1578,9 +1578,9 @@ ${content.join("\n")}
       const v = versionMap[def.version];
       if (v === void 0)
         throw new Error(`Invalid UUID version: "${def.version}"`);
-      def.pattern ?? (def.pattern = uuid(v));
+      def.pattern ?? (def.pattern = uuid$1(v));
     } else
-      def.pattern ?? (def.pattern = uuid());
+      def.pattern ?? (def.pattern = uuid$1());
     $ZodStringFormat.init(inst, def);
   });
   const $ZodEmail = /* @__PURE__ */ $constructor("$ZodEmail", (inst, def) => {
@@ -1729,7 +1729,7 @@ ${content.join("\n")}
     $ZodStringFormat.init(inst, def);
   });
   const $ZodISODateTime = /* @__PURE__ */ $constructor("$ZodISODateTime", (inst, def) => {
-    def.pattern ?? (def.pattern = datetime(def));
+    def.pattern ?? (def.pattern = datetime$1(def));
     $ZodStringFormat.init(inst, def);
   });
   const $ZodISODate = /* @__PURE__ */ $constructor("$ZodISODate", (inst, def) => {
@@ -4231,8 +4231,8 @@ ${content.join("\n")}
     return segment.replace(/~/g, "~0").replace(/\//g, "~1");
   }
   function extractDefs(ctx, schema) {
-    const root = ctx.seen.get(schema);
-    if (!root)
+    const root2 = ctx.seen.get(schema);
+    if (!root2)
       throw new Error("Unprocessed schema. This is a bug in Zod.");
     if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
       return;
@@ -4261,7 +4261,7 @@ ${content.join("\n")}
       }
       const uriPrefix = `#`;
       const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
-      if (entry[1] === root && !entry[1].schema.id) {
+      if (entry[1] === root2 && !entry[1].schema.id) {
         return { ref: uriPrefix };
       }
       const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
@@ -4432,8 +4432,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     assignProps(json, folded);
   }
   function finalize(ctx, schema) {
-    const root = ctx.seen.get(schema);
-    if (!root)
+    const root2 = ctx.seen.get(schema);
+    if (!root2)
       throw new Error("Unprocessed schema. This is a bug in Zod.");
     const flattenRef = (zodSchema) => {
       const seen = ctx.seen.get(zodSchema);
@@ -4543,7 +4543,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         throw new Error("Schema is missing an `id` property");
       result.$id = ctx.external.uri(id);
     }
-    assignProps(result, root.defId ? root.schema : root.def ?? root.schema);
+    assignProps(result, root2.defId ? root2.schema : root2.def ?? root2.schema);
     const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
     if (rootMetaId !== void 0 && result.id === rootMetaId)
       delete result.id;
@@ -5660,6 +5660,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     $ZodUUID.init(inst, def);
     ZodStringFormat.init(inst, def);
   });
+  function uuid(params) {
+    return /* @__PURE__ */ _uuid(ZodUUID, params);
+  }
   const ZodURL = /* @__PURE__ */ $constructor("ZodURL", (inst, def) => {
     $ZodURL.init(inst, def);
     ZodStringFormat.init(inst, def);
@@ -6291,6 +6294,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     };
     return inst;
   }
+  function datetime(params) {
+    return /* @__PURE__ */ _isoDateTime(ZodISODateTime, params);
+  }
   function formatNumber(value, options) {
     return value.toLocaleString(languageLocale(), options);
   }
@@ -6324,224 +6330,276 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (items.length <= 1) return items.join("");
     return `${items.slice(0, -1).join(", ")} ${join} ${items.at(-1)}`;
   }
-  const hourSchema = number().int().min(0).max(23);
-  const minuteSchema = number().int().min(0).max(59);
-  const timeZoneSchema = string().min(1).max(64);
-  const alsoAtSchema = array(strictObject({ hour: hourSchema, minute: minuteSchema })).min(1).optional();
-  const automationEventFilterSchema = record(string(), string());
-  const automationSpecSchema = discriminatedUnion("kind", [
-    strictObject({ kind: literal("every"), minutes: number().int().min(1) }),
-    strictObject({
-      kind: literal("daily"),
-      hour: hourSchema,
-      minute: minuteSchema,
-      alsoAt: alsoAtSchema,
-      /** Absent on a rule made before time zones: it follows this computer's clock. */
-      timeZone: timeZoneSchema.optional()
-    }),
-    strictObject({
-      kind: literal("weekly"),
-      /** The weekdays it runs on, 0 for Sunday through 6 for Saturday. */
-      days: array(number().int().min(0).max(6)).min(1).max(7),
-      hour: hourSchema,
-      minute: minuteSchema,
-      alsoAt: alsoAtSchema,
-      timeZone: timeZoneSchema
-    }),
-    strictObject({ kind: literal("once"), at: number().int() }),
-    /**
-     * When something happens (docs/automation.md, "Events"): each time one of
-     * the events an integration declares arrives. The app looks at that
-     * integration's declared cadence on its one tick.
-     */
-    strictObject({
-      kind: literal("event"),
-      /** The integration's id (src/shared/integrations.ts). */
-      integration: string().min(1).max(48),
-      /** One of the events its kind declares, by name. */
-      event: string().min(1).max(48),
-      /** Only fields the integration event declares; omitted means its defaults. */
-      filter: automationEventFilterSchema.optional(),
-      /**
-       * What the rule waits for, in words (docs/automation.md, "The event
-       * screen"): with the event screen on, an event the decision model reads
-       * as plainly not this skips the first mate. Absent, nothing is screened.
-       */
-      waitsFor: string().min(1).optional()
-    })
-  ]);
-  function automationTimes(spec) {
-    return [{ hour: spec.hour, minute: spec.minute }, ...spec.alsoAt ?? []];
-  }
-  const automationStateSchema = _enum(["draft", "enabled", "paused", "completed"]);
-  strictObject({
-    version: number().int(),
-    text: string(),
-    at: number(),
-    revision: number().int(),
-    by: _enum(["crewmate", "captain"]),
-    task: strictObject({ id: string(), key: string(), title: string() }).optional()
-  });
-  const automationRuleSchema = strictObject({
-    id: string(),
-    /** Absent when nobody named it. */
-    name: string().optional(),
-    state: automationStateSchema,
-    spec: automationSpecSchema,
-    prompt: string(),
-    /** The project its prompt is about, when it has one. */
-    projectId: string().optional(),
-    revision: number().int(),
-    /** The next run; null unless the rule is enabled. */
-    nextFire: number().nullable(),
-    /** When it last ran, or null if it never has. */
-    lastFired: number().nullable(),
-    /** Whether a captain request or edit stands behind the rule (its saved authority). */
-    captainRequested: boolean(),
-    /**
-     * What an event rule listens for, in its integration's own words ("An
-     * item arrives in Stand-in"); absent on a schedule, or while its
-     * integration is not connected.
-     */
-    when: string().optional(),
-    /**
-     * Why an event rule waits though its integration's id is connected: that
-     * id stands for another connection now, or the rule was saved before the
-     * app could tell (docs/automation.md, "Events"). Saving it with
-     * `reconnect` picks what is connected now.
-     */
-    stopped: string().optional(),
-    /**
-     * A turned-on event rule whose every look failed for an hour
-     * (docs/automation.md, "When every look fails"): when the first failed look
-     * was, and what the newest answered, in the integration's own words. It
-     * keeps looking, and this goes once a look answers.
-     */
-    failing: strictObject({ since: number(), reason: string() }).optional(),
-    /**
-     * The runbook wake that brought the rule (docs/automation.md, "The
-     * heartbeat"): it comes and goes with that runbook's switch, and nobody
-     * edits or deletes it; Pause and Resume still work.
-     */
-    brought: literal("heartbeat").optional()
-  });
-  discriminatedUnion("state", [
-    strictObject({ state: literal("ready"), rules: array(automationRuleSchema) }),
-    strictObject({
-      state: literal("unavailable"),
-      reason: string(),
-      /** The rules as they were last read, since this app started; empty before any read. */
-      rules: array(automationRuleSchema)
-    })
-  ]);
-  const AUTOMATION_UNREADABLE = "Your automations cannot be read right now.";
-  const automationDeliverySchema = _enum([
-    "waiting",
-    "retrying",
-    "handled",
-    "cancelled",
-    "sent"
-  ]);
-  const automationCancelReasonSchema = _enum(["edited", "paused", "cleared"]);
-  strictObject({
-    id: number().int(),
-    revision: number().int(),
-    plannedAt: number(),
-    firedAt: number(),
-    catchUp: boolean(),
-    /** Further occurrences folded into this run, by downtime or while it waited. */
-    missed: number().int(),
-    /** How many events an event rule's run carries; absent on a scheduled run. */
-    events: number().int().optional(),
-    /**
-     * How many of those events the event screen kept from the first mate, as
-     * plainly not what the rule waits for; the run is then `cancelled` with
-     * no reason (docs/automation.md, "The event screen").
-     */
-    screened: number().int().optional(),
-    prompt: string(),
-    delivery: automationDeliverySchema,
-    /** When it was handled or cancelled; null while it waits, or for a run recorded before. */
-    settledAt: number().nullable(),
-    cancelReason: automationCancelReasonSchema.optional(),
-    /** The tasks the turn that handled it touched, as they are now. */
-    tasks: array(strictObject({ id: string(), key: string(), title: string() })),
-    /** The cards that turn showed; `open` while the card is still up. */
-    cards: array(strictObject({ id: string(), title: string(), open: boolean() })),
-    /**
-     * What the run found: the closing words of the first mate's turn that
-     * handled it. Absent while it waits, when it was cancelled, when that turn
-     * ended without words, and on a run handled before runs kept them.
-     */
-    found: string().optional()
-  });
-  strictObject({
-    id: string().min(1).optional(),
-    name: string().max(80),
-    spec: automationSpecSchema,
-    prompt: string().min(1),
-    /** The project its prompt is about; absent for none. */
-    projectId: string().min(1).optional(),
-    /**
-     * The review's Turn on: the rule runs once saved. Without it a new rule
-     * is saved as a draft, and an existing one keeps its state.
-     */
-    enable: boolean().optional(),
-    /**
-     * The person picked the event rule's integration again: it listens to
-     * what that id stands for now, even when the id stands for another
-     * connection than the one it was saved for.
-     */
-    reconnect: boolean().optional()
-  });
-  strictObject({ dates: array(number()) });
-  const SCHEDULE_DETAILS = [
-    { id: "time", label: "Scheduled time", token: "{{scheduled time}}" },
-    { id: "zone", label: "Time zone", token: "{{time zone}}" },
-    { id: "missed", label: "Missed runs", token: "{{missed runs}}" },
-    { id: "events", label: "Events", token: "{{events}}" }
-  ];
-  function scheduledTimeWords(at, timeZone) {
-    return new Date(at).toLocaleString(SERVED_LOCALE, {
-      timeZone,
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short"
-    });
-  }
-  function fillScheduleDetails(prompt, run) {
-    const values = {
-      time: scheduledTimeWords(run.plannedAt, run.timeZone),
-      zone: run.timeZone,
-      missed: String(run.missed),
-      events: run.events ?? "none"
-    };
-    const events = SCHEDULE_DETAILS.find((detail) => detail.id === "events")?.token ?? "";
-    const placed = run.events !== void 0 && !prompt.includes(events) ? `${prompt}
-
-${events}` : prompt;
-    return SCHEDULE_DETAILS.reduce(
-      (text, detail) => text.split(detail.token).join(values[detail.id]),
-      placed
-    );
-  }
-  function isHigh(code) {
-    return code >= 55296 && code <= 56319;
-  }
-  function isLow(code) {
-    return code >= 56320 && code <= 57343;
-  }
-  function cutText(text, max) {
-    if (text.length <= max) return text;
-    const end = Math.max(0, max);
-    if (end > 0 && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) {
-      return text.slice(0, end - 1);
+  function accountsAntigravityLinkFaq() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأسئلة الشائعة من Google`;
+      case "de":
+        return `Googles FAQ`;
+      case "es":
+        return `Preguntas frecuentes de Google`;
+      case "fr":
+        return `FAQ de Google`;
+      case "ja":
+        return `Google の FAQ`;
+      case "ko":
+        return `Google FAQ`;
+      case "pt-BR":
+        return `Perguntas frequentes do Google`;
+      case "zh-Hans":
+        return `Google 常见问题`;
+      case "zh-Hant":
+        return `Google 常見問題`;
+      case "en-XA":
+        return `[Ĝööĝļé'š ƑÅǪ ~~~~]`;
+      case "ar-XB":
+        return `‮Google's FAQ‬`;
     }
-    return text.slice(0, end);
+    return `Google's FAQ`;
+  }
+  function accountsAntigravityLinkTerms() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شروط Google`;
+      case "de":
+        return `Googles Bedingungen`;
+      case "es":
+        return `Condiciones de Google`;
+      case "fr":
+        return `Conditions de Google`;
+      case "ja":
+        return `Google の規約`;
+      case "ko":
+        return `Google 약관`;
+      case "pt-BR":
+        return `Termos do Google`;
+      case "zh-Hans":
+        return `Google 条款`;
+      case "zh-Hant":
+        return `Google 條款`;
+      case "en-XA":
+        return `[Ĝööĝļé'š ţéŕɱš ~~~~~]`;
+      case "ar-XB":
+        return `‮Google's terms‬`;
+    }
+    return `Google's terms`;
+  }
+  function accountsAntigravityNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Agora não`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫不`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function accountsAntigravitySignInGo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول باستخدام Google`;
+      case "de":
+        return `Mit Google anmelden`;
+      case "es":
+        return `Iniciar sesión con Google`;
+      case "fr":
+        return `Se connecter avec Google`;
+      case "ja":
+        return `Google でサインイン`;
+      case "ko":
+        return `Google로 로그인`;
+      case "pt-BR":
+        return `Fazer login com o Google`;
+      case "zh-Hans":
+        return `使用 Google 登录`;
+      case "zh-Hant":
+        return `使用 Google 登入`;
+      case "en-XA":
+        return `[Šîĝñ îñ ŵîţĥ Ĝööĝļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in with Google‬`;
+    }
+    return `Sign in with Google`;
+  }
+  function accountsAntigravityWarningAllowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسمح شروط Google للتطبيقات الأخرى بتشغيل Antigravity دون تعديل، مثلًا كوكيل فرعي، وهكذا يستخدمه Infinitary.`;
+      case "de":
+        return `Googles Bedingungen erlauben anderen Apps, Antigravity unverändert auszuführen, etwa als Subagent – so nutzt Infinitary es.`;
+      case "es":
+        return `Las condiciones de Google permiten que otras apps ejecuten Antigravity sin modificarlo, por ejemplo como subagente, que es como lo usa Infinitary.`;
+      case "fr":
+        return `Les conditions de Google autorisent d’autres apps à exécuter Antigravity sans le modifier, par exemple comme sous-agent, et c’est ainsi qu’Infinitary l’utilise.`;
+      case "ja":
+        return `Google の規約では、ほかのアプリが Antigravity を改変せずに動かすこと（たとえばサブエージェントとして）が認められています。Infinitary はその方法で使います。`;
+      case "ko":
+        return `Google 약관은 다른 앱이 Antigravity를 수정하지 않고 실행하는 것을 허용해요. 예를 들어 하위 에이전트로 쓰는 방식이고, Infinitary가 이렇게 사용해요.`;
+      case "pt-BR":
+        return `Os termos do Google permitem que outros apps executem o Antigravity sem modificações, por exemplo como subagente, que é como o Infinitary o usa.`;
+      case "zh-Hans":
+        return `Google 的条款允许其他应用原样运行 Antigravity，例如作为子代理，Infinitary 就是这样使用它的。`;
+      case "zh-Hant":
+        return `Google 的條款允許其他 App 原樣執行 Antigravity，例如作為子代理，Infinitary 就是這樣使用它。`;
+      case "en-XA":
+        return `[Ĝööĝļé'š ţéŕɱš áļļöŵ öţĥéŕ áþþš ţö ŕûñ Åñţîĝŕáṽîţý ûñçĥáñĝéð, ƒöŕ éẋáɱþļé áš á šûƀáĝéñţ, ŵĥîçĥ îš ĥöŵ Îñƒîñîţáŕý ûšéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.‬`;
+    }
+    return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
+  }
+  function accountsAntigravityWarningFaq() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تزال الأسئلة الشائعة من Google تقول إن التطبيقات الأخرى لا يجوز لها استخدام تسجيل الدخول إلى Antigravity، ولم تُحدَّث بعد وفق الشروط الجديدة.`;
+      case "de":
+        return `Googles FAQ sagt noch, dass andere Apps keine Antigravity-Anmeldung nutzen dürfen, und ist noch nicht an die neuen Bedingungen angepasst.`;
+      case "es":
+        return `Las preguntas frecuentes de Google aún dicen que otras apps no pueden usar un inicio de sesión de Antigravity, y todavía no reflejan las nuevas condiciones.`;
+      case "fr":
+        return `La FAQ de Google indique encore que d’autres apps ne peuvent pas utiliser une connexion Antigravity, et n’a pas encore suivi les nouvelles conditions.`;
+      case "ja":
+        return `Google の FAQ には、ほかのアプリが Antigravity のサインインを使ってはいけないとまだ書かれており、新しい規約にまだ追いついていません。`;
+      case "ko":
+        return `Google FAQ에는 아직 다른 앱이 Antigravity 로그인을 쓰면 안 된다고 적혀 있고, 새 약관이 반영되지 않았어요.`;
+      case "pt-BR":
+        return `As perguntas frequentes do Google ainda dizem que outros apps não podem usar um login do Antigravity, e ainda não acompanham os novos termos.`;
+      case "zh-Hans":
+        return `Google 的常见问题仍然说其他应用不能使用 Antigravity 登录，还没有跟上新条款。`;
+      case "zh-Hant":
+        return `Google 的常見問題仍說其他 App 不能使用 Antigravity 登入，還沒跟上新條款。`;
+      case "en-XA":
+        return `[Ĝööĝļé'š ƑÅǪ šţîļļ šáýš öţĥéŕ áþþš ɱáý ñöţ ûšé áñ Åñţîĝŕáṽîţý šîĝñ-îñ, áñð ĥáš ñöţ çáûĝĥţ ûþ ŵîţĥ ţĥé ñéŵ ţéŕɱš ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google's FAQ still says other apps may not use an Antigravity sign-in, and has not caught up with the new terms yet.‬`;
+    }
+    return `Google's FAQ still says other apps may not use an Antigravity sign-in, and has not caught up with the new terms yet.`;
+  }
+  function accountsAntigravityWarningRuns(input) {
+    const here = input.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل أفراد الطاقم على نماذج Gemini في خطتك، عبر Antigravity على ${here} وتسجيل دخولك إلى Google.`;
+      case "de":
+        return `Crewmitglieder arbeiten mit den Gemini-Modellen deines Tarifs, über Antigravity auf ${here} und deine eigene Google-Anmeldung.`;
+      case "es":
+        return `Los tripulantes usan los modelos Gemini de tu plan, a través de Antigravity en ${here} y tu propio inicio de sesión de Google.`;
+      case "fr":
+        return `Les équipiers utilisent les modèles Gemini de votre forfait, via Antigravity sur ${here} et votre propre connexion Google.`;
+      case "ja":
+        return `乗組員は、${here} の Antigravity とあなた自身の Google サインインを通じて、プランの Gemini モデルで動きます。`;
+      case "ko":
+        return `선원들은 ${here}의 Antigravity와 본인의 Google 로그인을 통해 요금제의 Gemini 모델로 일해요.`;
+      case "pt-BR":
+        return `Os tripulantes usam os modelos Gemini do seu plano, pelo Antigravity em ${here} e com o seu próprio login do Google.`;
+      case "zh-Hans":
+        return `船员通过 ${here} 上的 Antigravity 和你自己的 Google 登录，使用你套餐中的 Gemini 模型。`;
+      case "zh-Hant":
+        return `船員會透過 ${here} 上的 Antigravity 和你自己的 Google 登入，使用你方案中的 Gemini 模型。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš ŕûñ öñ ţĥé Ĝéɱîñî ɱöðéļš îñ ýöûŕ þļáñ, ţĥŕöûĝĥ Åñţîĝŕáṽîţý öñ ${here} áñð ýöûŕ öŵñ Ĝööĝļé šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates run on the Gemini models in your plan, through Antigravity on ‬${here}‮ and your own Google sign-in.‬`;
+    }
+    return `Crewmates run on the Gemini models in your plan, through Antigravity on ${here} and your own Google sign-in.`;
+  }
+  function accountsAntigravityWarningSignIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+      case "de":
+        return `Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+      case "es":
+        return `El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+      case "fr":
+        return `C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+      case "ja":
+        return `サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。`;
+      case "ko":
+        return `로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+      case "pt-BR":
+        return `O próprio programa do Google faz o seu login, e o Infinitary nunca vê sua senha nem seus tokens.`;
+      case "zh-Hans":
+        return `由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。`;
+      case "zh-Hant":
+        return `由 Google 自己的程式為你登入，Infinitary 永遠看不到你的密碼或權杖。`;
+      case "en-XA":
+        return `[Ĝööĝļé'š öŵñ þŕöĝŕáɱ šîĝñš ýöû îñ, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google's own program signs you in, and Infinitary never sees your password or tokens.‬`;
+    }
+    return `Google's own program signs you in, and Infinitary never sees your password or tokens.`;
+  }
+  function accountsAntigravityWarningSuspend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا رأت Google أن استخدامًا ما يخالف شروطها، فيمكنها تعليق وصولك إلى Antigravity، ويمكنك الاعتراض. لا يتأثر حسابك على Google.`;
+      case "de":
+        return `Wenn Google eine Nutzung als Verstoß gegen seine Bedingungen einstuft, kann es deinen Antigravity-Zugang sperren, und du kannst Einspruch erheben. Dein Google-Konto ist nicht betroffen.`;
+      case "es":
+        return `Si Google decide que un uso incumple sus condiciones, puede suspender tu acceso a Antigravity, y puedes apelar. Tu cuenta de Google no se ve afectada.`;
+      case "fr":
+        return `Si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, et vous pouvez faire appel. Votre compte Google n’est pas concerné.`;
+      case "ja":
+        return `Google が規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てられます。Google アカウントには影響しません。`;
+      case "ko":
+        return `Google이 약관 위반이라고 판단하면 Antigravity 접근을 정지할 수 있고, 이의를 제기할 수 있어요. Google 계정에는 영향이 없어요.`;
+      case "pt-BR":
+        return `Se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer. Sua conta do Google não é afetada.`;
+      case "zh-Hans":
+        return `如果 Google 认定某种使用违反其条款，可能会暂停你的 Antigravity 访问权限，你可以申诉。你的 Google 账号不受影响。`;
+      case "zh-Hant":
+        return `如果 Google 認定某種使用違反其條款，可能會暫停你的 Antigravity 存取權，你可以提出申訴。你的 Google 帳戶不受影響。`;
+      case "en-XA":
+        return `[Îƒ Ĝööĝļé ðéçîðéš á ûšé ƀŕéáķš îţš ţéŕɱš, îţ çáñ šûšþéñð ýöûŕ Åñţîĝŕáṽîţý áççéšš, áñð ýöû çáñ áþþéáļ. Ýöûŕ Ĝööĝļé áççöûñţ îš ñöţ áƒƒéçţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Google decides a use breaks its terms, it can suspend your Antigravity access, and you can appeal. Your Google account is not affected.‬`;
+    }
+    return `If Google decides a use breaks its terms, it can suspend your Antigravity access, and you can appeal. Your Google account is not affected.`;
+  }
+  function accountsAntigravityWarningTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم خطة Google AI الخاصة بك`;
+      case "de":
+        return `Deinen Google-AI-Tarif nutzen`;
+      case "es":
+        return `Usa tu plan de Google AI`;
+      case "fr":
+        return `Utiliser votre forfait Google AI`;
+      case "ja":
+        return `Google AI のプランを使う`;
+      case "ko":
+        return `Google AI 요금제 사용하기`;
+      case "pt-BR":
+        return `Use seu plano do Google AI`;
+      case "zh-Hans":
+        return `使用你的 Google AI 套餐`;
+      case "zh-Hant":
+        return `使用你的 Google AI 方案`;
+      case "en-XA":
+        return `[Ûšé ýöûŕ Ĝööĝļé ÅÎ þļáñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use your Google AI plan‬`;
+    }
+    return `Use your Google AI plan`;
   }
   function automationEventsSkipped() {
     switch (currentLanguage()) {
@@ -6938,6 +6996,87 @@ ${events}` : prompt;
     }
     return `updating`;
   }
+  function feedCareQuick() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سريع`;
+      case "de":
+        return `Schnell`;
+      case "es":
+        return `Rápido`;
+      case "fr":
+        return `Rapide`;
+      case "ja":
+        return `クイック`;
+      case "ko":
+        return `빠르게`;
+      case "pt-BR":
+        return `Rápido`;
+      case "zh-Hans":
+        return `快速`;
+      case "zh-Hant":
+        return `快速`;
+      case "en-XA":
+        return `[Ǫûîçķ ~~]`;
+      case "ar-XB":
+        return `‮Quick‬`;
+    }
+    return `Quick`;
+  }
+  function feedCareReviewed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متأنٍّ`;
+      case "de":
+        return `Sorgfältig`;
+      case "es":
+        return `Cuidadoso`;
+      case "fr":
+        return `Minutieux`;
+      case "ja":
+        return `慎重`;
+      case "ko":
+        return `신중하게`;
+      case "pt-BR":
+        return `Cuidadoso`;
+      case "zh-Hans":
+        return `谨慎`;
+      case "zh-Hant":
+        return `謹慎`;
+      case "en-XA":
+        return `[Çáŕéƒûļ ~~~]`;
+      case "ar-XB":
+        return `‮Careful‬`;
+    }
+    return `Careful`;
+  }
+  function feedCareStandard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتراضي`;
+      case "de":
+        return `Standard`;
+      case "es":
+        return `Predeterminado`;
+      case "fr":
+        return `Par défaut`;
+      case "ja":
+        return `標準`;
+      case "ko":
+        return `기본`;
+      case "pt-BR":
+        return `Padrão`;
+      case "zh-Hans":
+        return `默认`;
+      case "zh-Hant":
+        return `預設`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ~~~]`;
+      case "ar-XB":
+        return `‮Default‬`;
+    }
+    return `Default`;
+  }
   function placeAs(input) {
     const user = input.user;
     switch (currentLanguage()) {
@@ -7075,6 +7214,203 @@ ${events}` : prompt;
         return `‮Running as ‬${user}`;
     }
     return `Running as ${user}`;
+  }
+  function projectFilesAfter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد`;
+      case "de":
+        return `Nachher`;
+      case "es":
+        return `Después`;
+      case "fr":
+        return `Après`;
+      case "ja":
+        return `変更後`;
+      case "ko":
+        return `변경 후`;
+      case "pt-BR":
+        return `Depois`;
+      case "zh-Hans":
+        return `之后`;
+      case "zh-Hant":
+        return `之後`;
+      case "en-XA":
+        return `[Åƒţéŕ ~~]`;
+      case "ar-XB":
+        return `‮After‬`;
+    }
+    return `After`;
+  }
+  function projectFilesApply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطبيق`;
+      case "de":
+        return `Übernehmen`;
+      case "es":
+        return `Aplicar`;
+      case "fr":
+        return `Appliquer`;
+      case "ja":
+        return `適用`;
+      case "ko":
+        return `적용`;
+      case "pt-BR":
+        return `Aplicar`;
+      case "zh-Hans":
+        return `应用`;
+      case "zh-Hant":
+        return `套用`;
+      case "en-XA":
+        return `[Åþþļý ~~]`;
+      case "ar-XB":
+        return `‮Apply‬`;
+    }
+    return `Apply`;
+  }
+  function projectFilesPending(input) {
+    const commit = input.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر الملف عند الإيداع ${commit} في تغيير لم تدمجه أنت. تعمل الأتمتة بالنص الذي وافقت عليه حتى تطبّق هذا التغيير.`;
+      case "de":
+        return `Die Datei hat sich bei ${commit} durch eine Änderung geändert, die du nicht zusammengeführt hast. Die Automatisierung läuft mit dem Text, den du freigegeben hast, bis du diese Änderung übernimmst.`;
+      case "es":
+        return `El archivo cambió en ${commit} con un cambio que no fusionaste tú. La automatización usa el texto que aprobaste hasta que apliques este cambio.`;
+      case "fr":
+        return `Le fichier a changé au commit ${commit}, dans une modification que vous n'avez pas fusionnée. L'automatisation utilise le texte que vous avez approuvé jusqu'à ce que vous appliquiez cette modification.`;
+      case "ja":
+        return `あなたがマージしていない変更で、コミット ${commit} でファイルが変わりました。この変更を適用するまで、自動化はあなたが承認したテキストで実行されます。`;
+      case "ko":
+        return `직접 병합하지 않은 변경으로 커밋 ${commit}에서 파일이 바뀌었어요. 이 변경을 적용할 때까지 자동화는 승인한 텍스트로 실행돼요.`;
+      case "pt-BR":
+        return `O arquivo mudou no commit ${commit}, em uma alteração que você não mesclou. A automação usa o texto que você aprovou até você aplicar esta alteração.`;
+      case "zh-Hans":
+        return `文件在提交 ${commit} 中被更改，该更改不是你合并的。在你应用此更改之前，自动化会运行你批准过的文本。`;
+      case "zh-Hant":
+        return `檔案在提交 ${commit} 中被變更，這項變更不是你合併的。在你套用這項變更之前，自動化會執行你核准過的文字。`;
+      case "en-XA":
+        return `[Ţĥé ƒîļé çĥáñĝéð áţ ${commit} îñ á çĥáñĝé ýöû ðîð ñöţ ɱéŕĝé. Ţĥé áûţöɱáţîöñ ŕûñš ţĥé ţéẋţ ýöû áþþŕöṽéð ûñţîļ ýöû áþþļý ţĥîš çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The file changed at ‬${commit}‮ in a change you did not merge. The automation runs the text you approved until you apply this change.‬`;
+    }
+    return `The file changed at ${commit} in a change you did not merge. The automation runs the text you approved until you apply this change.`;
+  }
+  function projectFilesPendingRemoved(input) {
+    const commit = input.commit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيلت الملفات عند الإيداع ${commit} في تغيير لم تدمجه أنت. التطبيق يحذف الأتمتة.`;
+      case "de":
+        return `Die Dateien wurden bei ${commit} durch eine Änderung entfernt, die du nicht zusammengeführt hast. Übernehmen löscht die Automatisierung.`;
+      case "es":
+        return `Los archivos se quitaron en ${commit} con un cambio que no fusionaste tú. Aplicar elimina la automatización.`;
+      case "fr":
+        return `Les fichiers ont été retirés au commit ${commit}, dans une modification que vous n'avez pas fusionnée. Appliquer supprime l'automatisation.`;
+      case "ja":
+        return `あなたがマージしていない変更で、コミット ${commit} でファイルが削除されました。適用すると自動化が削除されます。`;
+      case "ko":
+        return `직접 병합하지 않은 변경으로 커밋 ${commit}에서 파일이 제거됐어요. 적용하면 자동화가 삭제돼요.`;
+      case "pt-BR":
+        return `Os arquivos foram removidos no commit ${commit}, em uma alteração que você não mesclou. Aplicar exclui a automação.`;
+      case "zh-Hans":
+        return `文件在提交 ${commit} 中被移除，该更改不是你合并的。应用会删除此自动化。`;
+      case "zh-Hant":
+        return `檔案在提交 ${commit} 中被移除，這項變更不是你合併的。套用會刪除此自動化。`;
+      case "en-XA":
+        return `[Ţĥé ƒîļéš ŵéŕé ŕéɱöṽéð áţ ${commit} îñ á çĥáñĝé ýöû ðîð ñöţ ɱéŕĝé. Åþþļý ðéļéţéš ţĥé áûţöɱáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The files were removed at ‬${commit}‮ in a change you did not merge. Apply deletes the automation.‬`;
+    }
+    return `The files were removed at ${commit} in a change you did not merge. Apply deletes the automation.`;
+  }
+  function projectFilesSettingFrom(input) {
+    const commit = input.commit;
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${path} عند ${commit}. لتغيير هذا، غيّر ذلك الملف على الفرع الافتراضي.`;
+      case "de":
+        return `Aus ${path} bei ${commit}. Ändere diese Datei im Standard-Branch, um das zu ändern.`;
+      case "es":
+        return `De ${path} en ${commit}. Para cambiarlo, cambia ese archivo en la rama predeterminada.`;
+      case "fr":
+        return `Depuis ${path} à ${commit}. Pour le modifier, modifie ce fichier sur la branche par défaut.`;
+      case "ja":
+        return `${commit} 時点の ${path} から。変更するには、デフォルトブランチのそのファイルを変更してください。`;
+      case "ko":
+        return `${commit} 시점의 ${path}에서 가져옴. 바꾸려면 기본 브랜치에서 그 파일을 바꾸세요.`;
+      case "pt-BR":
+        return `De ${path} em ${commit}. Para mudar isto, mude esse arquivo no branch padrão.`;
+      case "zh-Hans":
+        return `来自 ${commit} 处的 ${path}。要更改它，请在默认分支上更改该文件。`;
+      case "zh-Hant":
+        return `來自 ${commit} 處的 ${path}。要變更它，請在預設分支上變更該檔案。`;
+      case "en-XA":
+        return `[Ƒŕöɱ ${path} áţ ${commit}. Çĥáñĝé ţĥáţ ƒîļé öñ ţĥé ðéƒáûļţ ƀŕáñçĥ ţö çĥáñĝé ţĥîš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From ‬${path}‮ at ‬${commit}‮. Change that file on the default branch to change this.‬`;
+    }
+    return `From ${path} at ${commit}. Change that file on the default branch to change this.`;
+  }
+  function projectFilesSetup(input) {
+    const json = input.json;
+    const md = input.md;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تأتي هذه الأتمتة من ملفات المستودع. لتغيير اسمها أو أوقاتها أو موجّهها، غيّر ${json} و${md} في الفرع الافتراضي.`;
+      case "de":
+        return `Diese Automatisierung stammt aus den Dateien des Repositorys. Um Namen, Zeiten oder Prompt zu ändern, ändere ${json} und ${md} auf dem Standardbranch.`;
+      case "es":
+        return `Esta automatización viene de los archivos del repositorio. Para cambiar su nombre, horarios o instrucción, cambia ${json} y ${md} en la rama predeterminada.`;
+      case "fr":
+        return `Cette automatisation vient des fichiers du dépôt. Pour modifier son nom, ses horaires ou sa consigne, modifiez ${json} et ${md} sur la branche par défaut.`;
+      case "ja":
+        return `この自動化はリポジトリのファイルから来ています。名前、時刻、プロンプトを変更するには、デフォルトブランチの ${json} と ${md} を変更してください。`;
+      case "ko":
+        return `이 자동화는 저장소의 파일에서 와요. 이름, 시간, 프롬프트를 바꾸려면 기본 브랜치에서 ${json} 및 ${md}을(를) 바꾸세요.`;
+      case "pt-BR":
+        return `Esta automação vem dos arquivos do repositório. Para alterar o nome, os horários ou o prompt, altere ${json} e ${md} no branch padrão.`;
+      case "zh-Hans":
+        return `此自动化来自仓库的文件。要更改其名称、时间或提示词，请在默认分支上修改 ${json} 和 ${md}。`;
+      case "zh-Hant":
+        return `此自動化來自儲存庫的檔案。若要變更它的名稱、時間或提示詞，請在預設分支上修改 ${json} 和 ${md}。`;
+      case "en-XA":
+        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ţĥé ŕéþöšîţöŕý'š ƒîļéš. Ţö çĥáñĝé îţš ñáɱé, ţîɱéš öŕ þŕöɱþţ, çĥáñĝé ${json} áñð ${md} öñ ţĥé ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This automation comes from the repository's files. To change its name, times or prompt, change ‬${json}‮ and ‬${md}‮ on the default branch.‬`;
+    }
+    return `This automation comes from the repository's files. To change its name, times or prompt, change ${json} and ${md} on the default branch.`;
+  }
+  function projectFilesSource(input) {
+    const commit = input.commit;
+    const file = input.file;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${file} عند الإيداع ${commit}`;
+      case "de":
+        return `Aus ${file} bei ${commit}`;
+      case "es":
+        return `De ${file} en ${commit}`;
+      case "fr":
+        return `Depuis ${file} au commit ${commit}`;
+      case "ja":
+        return `${file}（コミット ${commit}）から`;
+      case "ko":
+        return `${file}, 커밋 ${commit}에서`;
+      case "pt-BR":
+        return `De ${file} no commit ${commit}`;
+      case "zh-Hans":
+        return `来自 ${file}，提交 ${commit}`;
+      case "zh-Hant":
+        return `來自 ${file}，提交 ${commit}`;
+      case "en-XA":
+        return `[Ƒŕöɱ ${file} áţ ${commit} ~~~]`;
+      case "ar-XB":
+        return `‮From ‬${file}‮ at ‬${commit}`;
+    }
+    return `From ${file} at ${commit}`;
   }
   function settingsAccountsCount(input) {
     const count = formatNumber(input.count);
@@ -8380,6 +8716,33 @@ ${events}` : prompt;
         return `‮Project‬`;
     }
     return `Project`;
+  }
+  function settingsAutomationPrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما تقوله لنائب القبطان`;
+      case "de":
+        return `Sag deinem ersten Offizier`;
+      case "es":
+        return `Dile a tu primer oficial`;
+      case "fr":
+        return `Dites à votre second`;
+      case "ja":
+        return `一等航海士に伝えること`;
+      case "ko":
+        return `일등항해사에게 전할 말`;
+      case "pt-BR":
+        return `Diga ao seu imediato`;
+      case "zh-Hans":
+        return `告诉你的大副`;
+      case "zh-Hant":
+        return `告訴你的大副`;
+      case "en-XA":
+        return `[Ţéļļ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tell your first mate‬`;
+    }
+    return `Tell your first mate`;
   }
   function settingsAutomationPromptAsSent() {
     switch (currentLanguage()) {
@@ -11302,6 +11665,60 @@ ${events}` : prompt;
     }
     return `Sign in with Claude on ${here}.`;
   }
+  function settingsSubscriptionsClaudeOwnLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول لـ Infinitary فقط`;
+      case "de":
+        return `nur für Infinitary angemeldet`;
+      case "es":
+        return `sesión iniciada solo para Infinitary`;
+      case "fr":
+        return `connecté pour Infinitary uniquement`;
+      case "ja":
+        return `Infinitary 専用にサインイン済み`;
+      case "ko":
+        return `Infinitary 전용으로 로그인됨`;
+      case "pt-BR":
+        return `conectado só para o Infinitary`;
+      case "zh-Hans":
+        return `仅为 Infinitary 登录`;
+      case "zh-Hant":
+        return `僅為 Infinitary 登入`;
+      case "en-XA":
+        return `[šîĝñéð îñ ƒöŕ Îñƒîñîţáŕý öñļý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮signed in for Infinitary only‬`;
+    }
+    return `signed in for Infinitary only`;
+  }
+  function settingsSubscriptionsClaudeTerminalLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول Claude في الطرفية لديك`;
+      case "de":
+        return `die Claude-Anmeldung deines Terminals`;
+      case "es":
+        return `el inicio de sesión de Claude de tu terminal`;
+      case "fr":
+        return `la connexion Claude de votre terminal`;
+      case "ja":
+        return `ターミナルの Claude サインイン`;
+      case "ko":
+        return `터미널의 Claude 로그인`;
+      case "pt-BR":
+        return `o login do Claude do seu terminal`;
+      case "zh-Hans":
+        return `你终端里的 Claude 登录`;
+      case "zh-Hant":
+        return `你終端機裡的 Claude 登入`;
+      case "en-XA":
+        return `[ţĥé Çļáûðé šîĝñ-îñ ýöûŕ ţéŕɱîñáļ ûšéš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the Claude sign-in your terminal uses‬`;
+    }
+    return `the Claude sign-in your terminal uses`;
+  }
   function settingsSubscriptionsCreditsClaudeAvailable() {
     switch (currentLanguage()) {
       case "ar":
@@ -11682,6 +12099,60 @@ ${events}` : prompt;
         return `‮keeps going on credits‬`;
     }
     return `keeps going on credits`;
+  }
+  function settingsSubscriptionsCreditsRefusedHoldLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج إلى اعتمادات`;
+      case "de":
+        return `braucht Guthaben`;
+      case "es":
+        return `necesita créditos`;
+      case "fr":
+        return `crédits requis`;
+      case "ja":
+        return `クレジットが必要`;
+      case "ko":
+        return `크레딧 필요`;
+      case "pt-BR":
+        return `precisa de créditos`;
+      case "zh-Hans":
+        return `需要点数`;
+      case "zh-Hant":
+        return `需要點數`;
+      case "en-XA":
+        return `[ñééðš çŕéðîţš ~~~~~]`;
+      case "ar-XB":
+        return `‮needs credits‬`;
+    }
+    return `needs credits`;
+  }
+  function settingsSubscriptionsCreditsRefusedHoldText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد الاعتمادات لتسجيل الدخول هذا غير كافٍ.`;
+      case "de":
+        return `Das Guthaben dieser Anmeldung reicht nicht aus.`;
+      case "es":
+        return `El saldo de créditos de este inicio de sesión es insuficiente.`;
+      case "fr":
+        return `Le solde de crédits de cette connexion est insuffisant.`;
+      case "ja":
+        return `このサインインのクレジット残高が足りません。`;
+      case "ko":
+        return `이 로그인의 크레딧 잔액이 부족해요.`;
+      case "pt-BR":
+        return `O saldo de créditos deste login está baixo demais.`;
+      case "zh-Hans":
+        return `这个登录的点数余额不足。`;
+      case "zh-Hant":
+        return `這個登入的點數餘額不足。`;
+      case "en-XA":
+        return `[Ţĥîš šîĝñ-îñ'š çŕéðîţ ƀáļáñçé îš ţöö ļöŵ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This sign-in's credit balance is too low.‬`;
+    }
+    return `This sign-in's credit balance is too low.`;
   }
   function settingsSubscriptionsCreditsWhere(input) {
     const site = input.site;
@@ -14066,6 +14537,397 @@ ${events}` : prompt;
     }
     return `Each subtotal includes the model calls made for its tasks.`;
   }
+  const saidTimeSchema = strictObject({ time: number() });
+  const leafFillSchema = union([string(), number(), saidTimeSchema]);
+  const saidPartSchema = strictObject({
+    m: string(),
+    a: record(string(), leafFillSchema).optional()
+  });
+  const saidSchema = strictObject({
+    m: string(),
+    a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
+  });
+  function saidPart(m, ...args) {
+    const [a] = args;
+    return a && Object.keys(a).length ? { m, a } : { m };
+  }
+  array(strictObject({ text: string(), said: saidSchema }));
+  const rigorSchema = _enum(["quick", "standard", "reviewed"]);
+  _enum(["pass", "findings", "blocked"]);
+  _enum(["low", "medium", "high"]);
+  const findingSeveritySchema = _enum(["error", "warning", "info"]);
+  const findingActionSchema = _enum(["auto-fix", "ask-user", "no-op"]);
+  object({
+    id: string().trim().min(1).max(64),
+    severity: findingSeveritySchema,
+    file: string().trim().min(1).optional(),
+    line: number().int().min(1).optional(),
+    text: string().trim().min(1).max(4e3),
+    action: findingActionSchema
+  });
+  const PROJECT_FOLDER = ".infinitary";
+  const PROJECT_SETTINGS_PATH = `${PROJECT_FOLDER}/settings.json`;
+  const clock = string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+  const WEEKDAYS = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday"
+  ];
+  const projectRuleWhenSchema = discriminatedUnion("kind", [
+    strictObject({ kind: literal("every"), minutes: number().int().min(1) }),
+    strictObject({
+      kind: literal("daily"),
+      times: array(clock).min(1),
+      timeZone: string().min(1).max(64).optional()
+    }),
+    strictObject({
+      kind: literal("weekly"),
+      days: array(_enum(WEEKDAYS)).min(1).max(7),
+      times: array(clock).min(1),
+      timeZone: string().min(1).max(64).optional()
+    }),
+    strictObject({
+      kind: literal("once"),
+      at: datetime({ offset: true })
+    })
+  ]);
+  strictObject({
+    $schema: string().optional(),
+    name: string().trim().min(1).max(80),
+    when: projectRuleWhenSchema
+  });
+  strictObject({
+    $schema: string().optional(),
+    scope: string().trim().min(1).max(4e3).optional(),
+    rigor: rigorSchema.optional(),
+    requireChecks: boolean().optional()
+  });
+  const PROJECT_FILE_SETTING_KEYS = ["scope", "rigor", "requireChecks"];
+  const projectFileSettingsSchema = strictObject({
+    scope: string().optional(),
+    rigor: rigorSchema.optional(),
+    requireChecks: boolean().optional()
+  });
+  strictObject({
+    commit: string().regex(/^[0-9a-f]{40}$/),
+    at: number(),
+    settings: projectFileSettingsSchema
+  });
+  discriminatedUnion("change", [
+    strictObject({
+      key: _enum(PROJECT_FILE_SETTING_KEYS),
+      change: literal("set"),
+      to: union([string(), boolean()])
+    }),
+    strictObject({ key: _enum(PROJECT_FILE_SETTING_KEYS), change: literal("remove") })
+  ]);
+  const repoFileSettingsSchema = object({
+    /** The commit the applied settings came from; absent while none applied yet. */
+    commit: string().optional(),
+    settings: projectFileSettingsSchema,
+    saved: object({
+      scope: string().nullable(),
+      rigor: rigorSchema.nullable(),
+      requireChecks: boolean()
+    }),
+    pending: object({ commit: string(), settings: projectFileSettingsSchema }).optional()
+  });
+  const projectFileFaultSchema = discriminatedUnion("kind", [
+    strictObject({ kind: literal("too-large"), path: string(), limit: number().int() }),
+    strictObject({ kind: literal("not-text"), path: string() }),
+    strictObject({ kind: literal("not-json"), path: string() }),
+    strictObject({ kind: literal("grant"), path: string(), key: string() }),
+    strictObject({ kind: literal("unknown-key"), path: string(), key: string() }),
+    strictObject({ kind: literal("invalid"), path: string(), field: string() }),
+    strictObject({ kind: literal("too-often"), path: string(), minutes: number().int() }),
+    strictObject({ kind: literal("times-apart"), path: string(), minutes: number().int() }),
+    strictObject({ kind: literal("time-zone"), path: string(), zone: string() }),
+    strictObject({ kind: literal("passed"), path: string() }),
+    strictObject({ kind: literal("empty-prompt"), path: string() }),
+    strictObject({ kind: literal("unpaired"), path: string(), missing: string() }),
+    strictObject({ kind: literal("bad-key"), path: string() }),
+    strictObject({ kind: literal("unknown-file"), path: string() })
+  ]);
+  strictObject({
+    path: string().min(1).max(512),
+    change: _enum(["add", "edit", "remove"])
+  });
+  const hourSchema = number().int().min(0).max(23);
+  const minuteSchema = number().int().min(0).max(59);
+  const timeZoneSchema = string().min(1).max(64);
+  const alsoAtSchema = array(strictObject({ hour: hourSchema, minute: minuteSchema })).min(1).optional();
+  const automationEventFilterSchema = record(string(), string());
+  const automationSpecSchema = discriminatedUnion("kind", [
+    strictObject({ kind: literal("every"), minutes: number().int().min(1) }),
+    strictObject({
+      kind: literal("daily"),
+      hour: hourSchema,
+      minute: minuteSchema,
+      alsoAt: alsoAtSchema,
+      /** Absent on a rule made before time zones: it follows this computer's clock. */
+      timeZone: timeZoneSchema.optional()
+    }),
+    strictObject({
+      kind: literal("weekly"),
+      /** The weekdays it runs on, 0 for Sunday through 6 for Saturday. */
+      days: array(number().int().min(0).max(6)).min(1).max(7),
+      hour: hourSchema,
+      minute: minuteSchema,
+      alsoAt: alsoAtSchema,
+      timeZone: timeZoneSchema
+    }),
+    strictObject({ kind: literal("once"), at: number().int() }),
+    /**
+     * When something happens (docs/automation.md, "Events"): each time one of
+     * the events an integration declares arrives. The app looks at that
+     * integration's declared cadence on its one tick.
+     */
+    strictObject({
+      kind: literal("event"),
+      /** The integration's id (src/shared/integrations.ts). */
+      integration: string().min(1).max(48),
+      /** One of the events its kind declares, by name. */
+      event: string().min(1).max(48),
+      /** Only fields the integration event declares; omitted means its defaults. */
+      filter: automationEventFilterSchema.optional(),
+      /**
+       * What the rule waits for, in words (docs/automation.md, "The event
+       * screen"): with the event screen on, an event the decision model reads
+       * as plainly not this skips the first mate. Absent, nothing is screened.
+       */
+      waitsFor: string().min(1).optional()
+    })
+  ]);
+  function automationTimes(spec) {
+    return [{ hour: spec.hour, minute: spec.minute }, ...spec.alsoAt ?? []];
+  }
+  const automationStateSchema = _enum(["draft", "enabled", "paused", "completed"]);
+  strictObject({
+    version: number().int(),
+    text: string(),
+    at: number(),
+    revision: number().int(),
+    by: _enum(["crewmate", "captain"]),
+    task: strictObject({ id: string(), key: string(), title: string() }).optional()
+  });
+  const STANDING_START_ANSWERS = ["start", "later"];
+  const automationStandingStartsSchema = strictObject({
+    reproduce: _enum(STANDING_START_ANSWERS).optional(),
+    plan: _enum(STANDING_START_ANSWERS).optional()
+  });
+  const automationRuleSchema = strictObject({
+    id: string(),
+    /** Absent when nobody named it. */
+    name: string().optional(),
+    state: automationStateSchema,
+    spec: automationSpecSchema,
+    prompt: string(),
+    /** The project its prompt is about, when it has one. */
+    projectId: string().optional(),
+    /** Its standing answers to offers to start work; absent when it has none. */
+    standingStarts: automationStandingStartsSchema.optional(),
+    revision: number().int(),
+    /** The next run; null unless the rule is enabled. */
+    nextFire: number().nullable(),
+    /** When it last ran, or null if it never has. */
+    lastFired: number().nullable(),
+    /** Whether a captain request or edit stands behind the rule (its saved authority). */
+    captainRequested: boolean(),
+    /**
+     * What an event rule listens for, in its integration's own words ("An
+     * item arrives in Stand-in"); absent on a schedule, or while its
+     * integration is not connected.
+     */
+    when: string().optional(),
+    /**
+     * Why an event rule waits though its integration's id is connected: that
+     * id stands for another connection now, or the rule was saved before the
+     * app could tell (docs/automation.md, "Events"). Saving it with
+     * `reconnect` picks what is connected now.
+     */
+    stopped: string().optional(),
+    /**
+     * A turned-on event rule whose every look failed for an hour
+     * (docs/automation.md, "When every look fails"): when the first failed look
+     * was, and what the newest answered, in the integration's own words. It
+     * keeps looking, and this goes once a look answers.
+     */
+    failing: strictObject({ since: number(), reason: string() }).optional(),
+    /**
+     * The runbook wake that brought the rule (docs/automation.md, "The
+     * heartbeat"): it comes and goes with that runbook's switch, and nobody
+     * edits or deletes it; Pause and Resume still work.
+     */
+    brought: literal("heartbeat").optional(),
+    /**
+     * The project file that declares the rule (docs/project-files.md): its
+     * repository by id and name, the rule's two files, and the default-branch
+     * commit whose text it runs. Its name, schedule, prompt and project change
+     * only in that file; absent on a rule saved in the app.
+     */
+    source: strictObject({
+      repoId: string(),
+      repository: string(),
+      json: string(),
+      md: string(),
+      commit: string()
+    }).optional(),
+    /**
+     * A change to that file the captain did not merge, which runs only after
+     * their Apply (`inf:automation:apply` with its commit): the file's new
+     * name, schedule and prompt, or `removed` when the change removed the files.
+     */
+    pending: union([
+      strictObject({
+        commit: string(),
+        name: string(),
+        spec: automationSpecSchema,
+        prompt: string()
+      }),
+      strictObject({ commit: string(), removed: literal(true) })
+    ]).optional()
+  });
+  const automationFileFaultsSchema = strictObject({
+    repoId: string(),
+    commit: string(),
+    faults: array(projectFileFaultSchema)
+  });
+  discriminatedUnion("state", [
+    strictObject({
+      state: literal("ready"),
+      rules: array(automationRuleSchema),
+      /** Faults in project files, by repository (`project-file-rules`); absent when none. */
+      files: array(automationFileFaultsSchema).optional()
+    }),
+    strictObject({
+      state: literal("unavailable"),
+      reason: string(),
+      /** The rules as they were last read, since this app started; empty before any read. */
+      rules: array(automationRuleSchema),
+      files: array(automationFileFaultsSchema).optional()
+    })
+  ]);
+  const AUTOMATION_UNREADABLE = "Your automations cannot be read right now.";
+  const automationDeliverySchema = _enum([
+    "waiting",
+    "retrying",
+    "handled",
+    "cancelled",
+    "sent"
+  ]);
+  const automationCancelReasonSchema = _enum(["edited", "paused", "cleared"]);
+  strictObject({
+    id: number().int(),
+    revision: number().int(),
+    plannedAt: number(),
+    firedAt: number(),
+    catchUp: boolean(),
+    /** Further occurrences folded into this run, by downtime or while it waited. */
+    missed: number().int(),
+    /** How many events an event rule's run carries; absent on a scheduled run. */
+    events: number().int().optional(),
+    /**
+     * How many of those events the event screen kept from the first mate, as
+     * plainly not what the rule waits for; the run is then `cancelled` with
+     * no reason (docs/automation.md, "The event screen").
+     */
+    screened: number().int().optional(),
+    prompt: string(),
+    delivery: automationDeliverySchema,
+    /** When it was handled or cancelled; null while it waits, or for a run recorded before. */
+    settledAt: number().nullable(),
+    cancelReason: automationCancelReasonSchema.optional(),
+    /** The tasks the turn that handled it touched, as they are now. */
+    tasks: array(strictObject({ id: string(), key: string(), title: string() })),
+    /** The cards that turn showed; `open` while the card is still up. */
+    cards: array(strictObject({ id: string(), title: string(), open: boolean() })),
+    /**
+     * What the run found: the closing words of the first mate's turn that
+     * handled it. Absent while it waits, when it was cancelled, when that turn
+     * ended without words, and on a run handled before runs kept them.
+     */
+    found: string().optional(),
+    /** The commit a project file rule's run took its text from; absent on an app rule's run. */
+    sourceCommit: string().optional()
+  });
+  strictObject({
+    id: string().min(1).optional(),
+    name: string().max(80),
+    spec: automationSpecSchema,
+    prompt: string().min(1),
+    /** The project its prompt is about; absent for none. */
+    projectId: string().min(1).optional(),
+    /**
+     * Its standing answers to offers to start work, replacing the ones it had;
+     * absent keeps them, so a view that never shows them never clears them.
+     */
+    standingStarts: automationStandingStartsSchema.optional(),
+    /**
+     * The review's Turn on: the rule runs once saved. Without it a new rule
+     * is saved as a draft, and an existing one keeps its state.
+     */
+    enable: boolean().optional(),
+    /**
+     * The person picked the event rule's integration again: it listens to
+     * what that id stands for now, even when the id stands for another
+     * connection than the one it was saved for.
+     */
+    reconnect: boolean().optional()
+  });
+  strictObject({ rule: string().min(1) });
+  strictObject({ dates: array(number()) });
+  const SCHEDULE_DETAILS = [
+    { id: "time", label: "Scheduled time", token: "{{scheduled time}}" },
+    { id: "zone", label: "Time zone", token: "{{time zone}}" },
+    { id: "missed", label: "Missed runs", token: "{{missed runs}}" },
+    { id: "events", label: "Events", token: "{{events}}" }
+  ];
+  function scheduledTimeWords(at, timeZone) {
+    return new Date(at).toLocaleString(SERVED_LOCALE, {
+      timeZone,
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short"
+    });
+  }
+  function fillScheduleDetails(prompt, run) {
+    const values = {
+      time: scheduledTimeWords(run.plannedAt, run.timeZone),
+      zone: run.timeZone,
+      missed: String(run.missed),
+      events: run.events ?? "none"
+    };
+    const events = SCHEDULE_DETAILS.find((detail) => detail.id === "events")?.token ?? "";
+    const placed = run.events !== void 0 && !prompt.includes(events) ? `${prompt}
+
+${events}` : prompt;
+    return SCHEDULE_DETAILS.reduce(
+      (text, detail) => text.split(detail.token).join(values[detail.id]),
+      placed
+    );
+  }
+  function isHigh(code) {
+    return code >= 55296 && code <= 56319;
+  }
+  function isLow(code) {
+    return code >= 56320 && code <= 57343;
+  }
+  function cutText(text, max) {
+    if (text.length <= max) return text;
+    const end = Math.max(0, max);
+    if (end > 0 && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) {
+      return text.slice(0, end - 1);
+    }
+    return text.slice(0, end);
+  }
   const AUTOMATION_STATE_WORDS = {
     draft: "Draft",
     enabled: "Running",
@@ -14203,21 +15065,6 @@ ${events}` : prompt;
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
-  const saidTimeSchema = strictObject({ time: number() });
-  const leafFillSchema = union([string(), number(), saidTimeSchema]);
-  const saidPartSchema = strictObject({
-    m: string(),
-    a: record(string(), leafFillSchema).optional()
-  });
-  const saidSchema = strictObject({
-    m: string(),
-    a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
-  });
-  function saidPart(m, ...args) {
-    const [a] = args;
-    return a && Object.keys(a).length ? { m, a } : { m };
-  }
-  array(strictObject({ text: string(), said: saidSchema }));
   const HERE = {
     this: "this computer",
     This: "This computer"
@@ -14294,7 +15141,16 @@ ${events}` : prompt;
     "xhigh",
     "max"
   ];
+  const customReasoningWaySchema = _enum([
+    "effort",
+    "chat-template",
+    "top-level",
+    "deepseek",
+    "responses",
+    "messages"
+  ]);
   const customStatedReasoningSchema = object({
+    discovered: customReasoningWaySchema.optional(),
     thinkingLevelMap: partialRecord(_enum(CUSTOM_THINKING_LEVELS), string().max(64).nullable()).optional(),
     compat: record(string().max(64), union([boolean(), string().max(64)])).optional()
   });
@@ -14304,6 +15160,7 @@ ${events}` : prompt;
     output: number().int().nonnegative(),
     /** Absent on older connections and for Model's own: no reasoning setting is sent. */
     reasoningProfile: string().max(512).optional(),
+    reasoningChoice: _enum(["find", "own"]).optional(),
     cacheRetention: customCacheRetentionSchema.optional(),
     /**
      * What the person calls the model and what it costs, both winning over the
@@ -14373,7 +15230,20 @@ ${events}` : prompt;
      */
     home: string().min(1).max(256).optional()
   });
-  const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true });
+  const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true }).extend({
+    /**
+     * On a computer that runs work, Use or Approve again from one of the first
+     * mate's computer's connections: each model line whose check counts there,
+     * as that computer holds it, with what its check found. Never a key, a
+     * secret or a fingerprint. Once the first of them passes its own check
+     * here, each other one that this computer's model list names and whose
+     * line here is the same counts as checked on the home (docs/custom-api.md,
+     * "On other computers"). An older computer drops it and checks each model.
+     */
+    homeChecks: array(
+      customModelInputSchema.extend({ readsPictures: boolean(), reasonsOnItsOwn: boolean() })
+    ).max(100).optional()
+  });
   const customListedModelSchema = object({
     id: string().min(1).max(256),
     context: number().int().positive().optional(),
@@ -14430,6 +15300,8 @@ ${events}` : prompt;
         readsPictures: boolean().optional(),
         /** Its check saw it reason with no reasoning level sent. */
         reasonsOnItsOwn: boolean().optional(),
+        /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
+        checkedOnHome: boolean().optional(),
         state: _enum([
           "untested",
           "checking",
@@ -14444,9 +15316,16 @@ ${events}` : prompt;
         /** The HTTP status the server answered the check with, when it answered with one. */
         status: number().int().optional(),
         /** A refusal's own reason: a short excerpt the transport cut and checked for echoed secrets. */
-        reason: string().max(CUSTOM_API_REASON_MAX + 1).optional()
+        reason: string().max(CUSTOM_API_REASON_MAX + 1).optional(),
+        /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
+        retryAfterMs: number().int().nonnegative().optional()
       })
     )
+  });
+  const customHomeCheckSchema = object({
+    counts: boolean(),
+    readsPictures: boolean(),
+    reasonsOnItsOwn: boolean()
   });
   const customApiFailureSchema = object({
     category: customApiFailureCategorySchema,
@@ -14473,6 +15352,55 @@ ${events}` : prompt;
   function isCustomApiProvider(provider) {
     return /^fm-custom-[a-f0-9]{16}$/.test(provider);
   }
+  const ANTIGRAVITY_PROVIDER_ID = "google-antigravity";
+  const ANTIGRAVITY_TERMS_URL = "https://antigravity.google/terms";
+  const ANTIGRAVITY_FAQ_URL = "https://antigravity.google/docs/faq";
+  const ANTIGRAVITY_SIGN_IN_WORDS = {
+    get title() {
+      return accountsAntigravityWarningTitle();
+    },
+    get sentences() {
+      return [
+        accountsAntigravityWarningRuns({ here: HERE.this }),
+        accountsAntigravityWarningSignIn(),
+        accountsAntigravityWarningAllowed(),
+        accountsAntigravityWarningSuspend(),
+        accountsAntigravityWarningFaq()
+      ];
+    },
+    get terms() {
+      return accountsAntigravityLinkTerms();
+    },
+    get faq() {
+      return accountsAntigravityLinkFaq();
+    },
+    get go() {
+      return accountsAntigravitySignInGo();
+    },
+    get notNow() {
+      return accountsAntigravityNotNow();
+    }
+  };
+  const ANTIGRAVITY_SIGN_IN_WARNING = {
+    get title() {
+      return ANTIGRAVITY_SIGN_IN_WORDS.title;
+    },
+    get sentences() {
+      return ANTIGRAVITY_SIGN_IN_WORDS.sentences;
+    },
+    get links() {
+      return [
+        { label: ANTIGRAVITY_SIGN_IN_WORDS.terms, url: ANTIGRAVITY_TERMS_URL },
+        { label: ANTIGRAVITY_SIGN_IN_WORDS.faq, url: ANTIGRAVITY_FAQ_URL }
+      ];
+    },
+    get go() {
+      return ANTIGRAVITY_SIGN_IN_WORDS.go;
+    },
+    get notNow() {
+      return ANTIGRAVITY_SIGN_IN_WORDS.notNow;
+    }
+  };
   const providerViewSchema = object({
     id: string(),
     name: string(),
@@ -14525,7 +15453,7 @@ ${events}` : prompt;
      */
     expiresAt: number().optional()
   });
-  _enum(["pi", "claude"]);
+  _enum(["pi", "claude", "antigravity"]);
   const CLAUDE_PROVIDER_ID = "anthropic-claude";
   const BEDROCK_PROVIDER_ID = "amazon-bedrock";
   const OPENCODE_GO_PROVIDER_ID = "opencode-go";
@@ -14586,6 +15514,19 @@ ${events}` : prompt;
       roles: ["firstmate", "crewmate"],
       keySignIn: { site: "OpenCode Console" }
       // i18n-exempt: a product's own page name
+    },
+    {
+      // Google's own installed Antigravity program, in its mode for other
+      // apps, on the person's own sign-in (INF-3776, INF-7957): crewmates and
+      // the first mate's seat, and the sign-in says what Google's terms and
+      // FAQ say before it starts.
+      id: ANTIGRAVITY_PROVIDER_ID,
+      name: "Antigravity",
+      // i18n-exempt: a product's own name
+      tier: "subscription",
+      backend: "antigravity",
+      roles: ["firstmate", "crewmate"],
+      signInWarning: ANTIGRAVITY_SIGN_IN_WARNING
     },
     {
       id: "openrouter",
@@ -14856,6 +15797,11 @@ ${events}` : prompt;
     formed: number(),
     ended: number(),
     outcome: _enum(["merged", "closed"]),
+    /**
+     * Closed by the captain's Stop (docs/forge.md, "Batch controls"). Optional, so an
+     * older app reads the batch as closed.
+     */
+    stopped: literal(true).optional(),
     members: array(object({ taskId: string(), title: string() })),
     /** How many times it was held while it was open. */
     holds: number().int().nonnegative()
@@ -14939,6 +15885,12 @@ ${events}` : prompt;
      * batch combined again by its repair forms no new batch, so it moves nothing.
      */
     formed: number().optional(),
+    /**
+     * New batches are paused by the captain since `at` (epoch ms; docs/forge.md, "Batch
+     * controls"): no batch forms from the line, whatever the gap, until Resume or Start now.
+     * A held batch's repair never reads it. An older app ignores it and forms as before.
+     */
+    paused: object({ at: number() }).optional(),
     /** The batches that ended within `FINISHED_BATCH_KEPT_MS`, oldest first. */
     finished: array(finishedBatchSchema).optional(),
     /**
@@ -14969,6 +15921,12 @@ ${events}` : prompt;
         })
       ).min(1)
     })
+  ]);
+  discriminatedUnion("control", [
+    object({ control: literal("start-now") }),
+    object({ control: literal("pause") }),
+    object({ control: literal("resume") }),
+    object({ control: literal("stop"), head: string().min(1) })
   ]);
   object({
     fix: boolean().optional(),
@@ -15011,6 +15969,11 @@ ${events}` : prompt;
         gap: number().nullable(),
         /** When the next batch may form under the gap (epoch ms), or null for at once. */
         nextBatchAt: number().nullable(),
+        /**
+         * When the captain paused new batches (epoch ms), or null while they form. Optional,
+         * as `head` and `stopped` below: a home from before batch controls sends none.
+         */
+        paused: number().nullable().optional(),
         line: array(
           batchTaskSchema.extend({
             at: number(),
@@ -15023,6 +15986,8 @@ ${events}` : prompt;
         open: object({
           number: number().int().positive().nullable(),
           url: string().nullable(),
+          /** Its version, which Stop names. */
+          head: string().optional(),
           since: number(),
           members: array(batchTaskSchema),
           hold: object({
@@ -15071,8 +16036,10 @@ ${events}` : prompt;
           })
         ),
         finished: array(
-          finishedBatchSchema.omit({ members: true, url: true }).extend({
+          finishedBatchSchema.omit({ members: true, url: true, stopped: true }).extend({
             url: string().nullable(),
+            /** Closed by the captain's Stop. */
+            stopped: boolean().optional(),
             members: array(batchTaskSchema)
           })
         )
@@ -15241,6 +16208,9 @@ ${events}` : prompt;
     /** True for a run from source: absent for an installed release. */
     source: literal(true).optional()
   });
+  function shortCommit(commit) {
+    return commit.slice(0, 7);
+  }
   const commandEndingSchema = _enum([
     "quit",
     "signal",
@@ -15289,8 +16259,16 @@ ${events}` : prompt;
      * Saving: each task whose running work the update waits for, by its
      * title. Resuming: each task whose work has not started again.
      */
-    tasks: array(string())
+    tasks: array(string()),
+    /**
+     * Saving: when the save's limit passes (`UPDATE_SAVE_LIMIT_MS`), in
+     * milliseconds since the epoch, after which the update is let go.
+     * Absent from an older core, and from a save with no limit.
+     */
+    until: number().optional()
   });
+  const updateLetGoSchema = object({ tasks: array(string()) });
+  strictObject({ now: literal(true).optional() });
   object({
     currentVersion: string(),
     /** The subscription the status was read for. */
@@ -15329,6 +16307,8 @@ ${events}` : prompt;
     checkedAt: number().optional(),
     /** The crew's work around this update, while there is any to save or resume. */
     work: updateWorkSchema.optional(),
+    /** The last update's save passed its limit and let it go, until the next install. */
+    letGo: updateLetGoSchema.optional(),
     /**
      * A copy run from source by `pnpm dev`'s starter (docs/alpha.md, "Updates
      * from source"): the branch it follows where the project lives, how many
@@ -15501,7 +16481,17 @@ ${events}` : prompt;
   const deviceViewSchema = strictObject({
     id: string().min(1).max(64),
     kind: deviceKindSchema,
+    /**
+     * The name every place shows: the one the person chose for it
+     * (docs/devices.md, "A name the person chooses"), or its own.
+     */
     name: deviceNameSchema,
+    /**
+     * The device's own name, only while the person chose another (`name`):
+     * either word still selects it (`deviceNamed`). A view that does not list
+     * `device-saved-names` is sent the list without it.
+     */
+    ownName: deviceNameSchema.optional(),
     /** When it joined, in milliseconds since the epoch. */
     pairedAt: number().int().nonnegative(),
     /**
@@ -15573,6 +16563,12 @@ ${events}` : prompt;
      */
     updateWork: updateWorkSchema.optional(),
     /**
+     * Its last update's save passed its limit and the update was let go
+     * (docs/devices.md, "Saving work before an update"), naming the tasks still
+     * running there then: its row offers Update now, until it is updated again.
+     */
+    updateLetGo: updateLetGoSchema.optional(),
+    /**
      * The home follows its update now (docs/devices.md, "Updating"): from its
      * crew's pause until the update ends, while it was heard from in the last
      * `UPDATE_RETURN_MS`. Every place that names it says updating rather than
@@ -15599,6 +16595,31 @@ ${events}` : prompt;
      * `system-package-hello` is sent the list without it.
      */
     systemPackage: union([literal(true), literal("maybe")]).optional(),
+    /** The joined Linux worker runs the AppImage kept for its home. */
+    keepsOwnCopy: literal(true).optional(),
+    /**
+     * Its system package takes the package install order over its connection
+     * (`package-install-order`; docs/devices.md, "Updating a package over the
+     * connection"): Update asks its account's password in its row and installs
+     * this Mac's version there, with no Remote Login. Said beside
+     * `systemPackage: true`. A view that does not list the change is sent the
+     * list without it.
+     */
+    packageOrder: literal(true).optional(),
+    /**
+     * The one line that updates its package by hand there, for this Mac's
+     * version and its package kind, beside `systemPackage` where it does not
+     * take the package install order and this Mac knows its published
+     * package. A view that does not list `package-install-order` is sent the
+     * list without it.
+     */
+    packageLine: string().min(1).max(2048).optional(),
+    /**
+     * `packageLine` is a guess: its hello is older than the package kind's
+     * and names none, so the line updates Infinitary's Ubuntu package, which
+     * it may not run. Sent beside `packageLine` alone.
+     */
+    packageLineUbuntu: literal(true).optional(),
     /**
      * Out of reach, and this Mac's address changed since it was last in
      * reach: it still looks for this Mac where it found it then, until it
@@ -15850,6 +16871,12 @@ ${events}` : prompt;
        * change), so Settings → General offers that row (docs/reset.md).
        */
       homeResets: literal(true).optional(),
+      /**
+       * The first mate takes a whole set of pictures in one message (the
+       * `message-picture-sets` contract change), so a message from this Mac may
+       * carry more than four (docs/composer.md, "Paste and limits").
+       */
+      pictureSets: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**
@@ -15896,6 +16923,12 @@ ${events}` : prompt;
        * waits for an update there (docs/view.md, "A first mate on an older version").
        */
       devicesNeedUpdateThere: literal(true).optional(),
+      /**
+       * The first mate there does not answer Settings -> Secrets from a view
+       * (the `secrets-from-a-view` contract change), so Secrets says to update
+       * Infinitary there (docs/view.md, "Settings on a view").
+       */
+      secretsNeedUpdateThere: literal(true).optional(),
       /**
        * This Mac keeps a copy of the first mate's record and the first mate
        * is out of reach: Take over, with what it is based on (docs/devices.md,
@@ -15951,8 +16984,78 @@ ${events}` : prompt;
     return `${user.charAt(0).toUpperCase()}${user.slice(1)}`;
   }
   function deviceLabel(device) {
+    if (device.ownName !== void 0) return device.name;
     return device.onThisMac && device.user ? `Running as ${userDisplayName(device.user)}` : device.name;
   }
+  strictObject({
+    name: string().min(1).max(256),
+    chosen: deviceNameSchema.optional()
+  });
+  const bytes$1 = number().int().nonnegative();
+  const growth = number().int().positive();
+  const taskId = string().min(1).max(128);
+  const program = string().min(1).max(256);
+  const root = _enum(["working-copy", "temp", "evidence", "task"]);
+  const diskGrowthSchema = discriminatedUnion("kind", [
+    object({
+      kind: literal("task-file"),
+      taskId,
+      root,
+      program,
+      sizeBytes: bytes$1,
+      path: string().min(1).max(4096).refine((path) => !/^[\\/]|^[A-Za-z]:|\0/.test(path) && !path.split(/[\\/]/).includes("..")),
+      growthBytesPerMinute: growth,
+      readsItToo: boolean()
+    }),
+    object({ kind: literal("other-program"), program, growthBytesPerMinute: growth }),
+    object({
+      kind: literal("task-folder"),
+      basis: _enum(["allocated", "logical"]),
+      taskId,
+      root,
+      sizeBytes: bytes$1,
+      growthBytesPerMinute: growth
+    })
+  ]);
+  const diskPauseSchema = object({
+    id: uuid(),
+    taskId,
+    program,
+    at: number().int().nonnegative(),
+    file: diskGrowthSchema.options[0].pick({ path: true, root: true }).optional()
+  });
+  const location = discriminatedUnion("kind", [
+    object({ kind: _enum(["app-data", "helper-data", "work-area", "task-area"]) }),
+    object({ kind: literal("task-root"), taskId, root })
+  ]);
+  const diskReceiptSchema = object({
+    epoch: uuid(),
+    through: number().int().positive(),
+    volumes: array(number().int().positive()),
+    pauses: array(uuid()).max(32).optional()
+  });
+  const volume = object({
+    id: number().int().positive(),
+    location: location.optional(),
+    volumeIdentity: string().regex(/^[a-f0-9]{64}$/).optional(),
+    freeBytes: bytes$1,
+    totalBytes: bytes$1.positive(),
+    state: _enum(["unknown", "normal", "low", "filling"]),
+    qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
+    diagnosing: boolean(),
+    growth: array(diskGrowthSchema).max(8)
+  }).refine((reading) => reading.freeBytes <= reading.totalBytes);
+  const diskResourcesSchema = object({
+    /** The platform could not read one or more of the known work locations. */
+    incomplete: boolean(),
+    volumes: array(volume),
+    paused: array(diskPauseSchema).max(32).optional()
+  });
+  const diskObservationSchema = object({
+    epoch: uuid(),
+    sequence: number().int().positive(),
+    disk: diskResourcesSchema
+  });
   const loadDemandSchema = object({
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -15968,7 +17071,14 @@ ${events}` : prompt;
     free: object({
       cpu: number().finite().nonnegative(),
       memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
-    }).optional()
+    }).optional(),
+    /**
+     * Milliseconds since the run joined the line, read on the computer that owns
+     * the line from its own saved join time, so no two computers' clocks are compared.
+     */
+    ageMs: number().int().nonnegative().optional(),
+    /** Time since admission, absent when a running hold has no recorded admission time. */
+    runningMs: number().int().nonnegative().optional()
   });
   const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
@@ -15977,7 +17087,12 @@ ${events}` : prompt;
   const LOAD_ORDER = "inf:computer:load";
   ({
     [LOAD_ORDER]: {
-      request: tuple([object({ overrides: array(string().min(1)) })])
+      request: tuple([
+        object({
+          overrides: array(string().min(1)),
+          moving: array(string().min(1)).optional()
+        })
+      ])
     }
   });
   const stopLabelSchema = string().trim().min(1).max(120);
@@ -16168,6 +17283,7 @@ ${events}` : prompt;
   const RESOURCE_SAMPLE_MS = 250;
   const RESOURCE_MAX_SAMPLE_MS = 5e3;
   const RESOURCE_MAX_AGE_MS = 1e4;
+  const DISK_ORDER = "inf:computer:disk";
   const RESOURCE_ORDER = "inf:computer:resources";
   const bytes = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const macMemoryPressureSchema = _enum(["normal", "warning", "critical"]);
@@ -16187,6 +17303,31 @@ ${events}` : prompt;
     /** Absent when macOS did not report a pressure level with this sample. */
     memoryPressure: macMemoryPressureSchema.optional()
   });
+  const pidSchema = number().int().min(2).max(2 ** 31 - 1);
+  const fseventsdAutomaticSchema = object({
+    on: boolean(),
+    last: object({
+      at: number().int().positive().max(864e13),
+      result: _enum(["restarted", "failed"]),
+      pid: pidSchema,
+      footprintBytes: bytes
+    }).optional()
+  });
+  const fseventsdReadingSchema = object({
+    pid: pidSchema,
+    started: number().int().positive().max(864e13),
+    footprintBytes: bytes,
+    compressedBytes: bytes,
+    cpuPercent: number().nonnegative(),
+    automatic: fseventsdAutomaticSchema.optional()
+  });
+  const FSEVENTSD_RESTART_ORDER = "inf:computer:fseventsd-restart";
+  union([
+    object({ status: literal("requested"), footprintBytes: bytes }),
+    _enum(["changed", "cancelled", "failed", "unknown"])
+  ]);
+  const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
+  _enum(["off", "cancelled", "failed"]);
   const processShareSchema = object({
     processCount: number().int().nonnegative(),
     residentBytes: bytes,
@@ -16217,8 +17358,11 @@ ${events}` : prompt;
       idleFraction: number().min(0).max(1)
     }),
     memory: resourceMemorySchema,
-    /** Absent on older computers. Process identifiers never cross the connection. */
-    processes: processResourcesSchema.optional()
+    /** Absent on older computers. Task process identifiers do not cross the connection. */
+    processes: processResourcesSchema.optional(),
+    disk: diskResourcesSchema.optional(),
+    /** macOS system daemon only; absent elsewhere or when its reading is unavailable. */
+    fseventsd: fseventsdReadingSchema.optional()
   });
   discriminatedUnion("status", [
     sampledResourceObservationSchema,
@@ -16264,8 +17408,30 @@ ${events}` : prompt;
     )
   });
   ({
-    [RESOURCE_ORDER]: {
+    [DISK_ORDER]: {
+      request: union([tuple([]), tuple([diskReceiptSchema])]),
+      response: diskObservationSchema.nullable()
+    },
+    [FSEVENTSD_RESTART_ORDER]: {
+      // The second item turns the automatic restart on in the same administrator prompt.
+      request: union([
+        tuple([fseventsdReadingSchema.pick({ pid: true, started: true })]),
+        tuple([
+          fseventsdReadingSchema.pick({ pid: true, started: true }),
+          object({ automatic: literal(true) })
+        ])
+      ])
+    },
+    [FSEVENTSD_AUTO_OFF_ORDER]: {
       request: tuple([])
+    },
+    [RESOURCE_ORDER]: {
+      // The second item skips the file change service reading (`resource-read-without-fseventsd.md`).
+      request: union([
+        tuple([]),
+        tuple([diskReceiptSchema]),
+        tuple([diskReceiptSchema.nullable(), object({ fseventsd: literal(false) })])
+      ])
     }
   });
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
@@ -16325,6 +17491,20 @@ ${events}` : prompt;
     /** The plan the provider reports ("Max", "Pro"), when it reports one. */
     plan: string().optional(),
     /**
+     * Which login a Claude subscription on this computer uses: its own Claude
+     * Code folder, signed in for Infinitary only, or the Terminal's login an
+     * account connected before each kept its own folder still uses
+     * (docs/claude-client.md). Absent for other accounts.
+     */
+    claudeLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
+     * Whether a Claude subscription's plan is a work seat (Team or Enterprise)
+     * or a personal plan, as the account's own client last said
+     * (docs/claude-client.md, "Work and personal plans"). Absent while it has
+     * not said, and for other accounts.
+     */
+    planSide: _enum(["work", "personal"]).optional(),
+    /**
      * Where a Claude account's access comes from when it is not a
      * subscription sign-in: a token command set up for Claude Code by an
      * organization, or in the person's own Claude Code settings
@@ -16354,11 +17534,13 @@ ${events}` : prompt;
      * (epoch ms). A computer that runs work tells its home this with its
      * sign-ins, so a task there waits as one on the home's own accounts does
      * (docs/helper.md, "Its own sign-ins"). Absent when none stands.
+     * `credits` marks a refusal for want of usage credits (`CutOff.credits`).
      */
     cutOff: object({
       class: _enum(CUT_OFF_CLASSES),
       since: number(),
-      resetsAt: number().optional()
+      resetsAt: number().optional(),
+      credits: literal(true).optional()
     }).optional()
   });
   function standingCutOff(account, now) {
@@ -16431,9 +17613,12 @@ ${events}` : prompt;
     failure: _enum(["missing", "unreadable", "invalid"]).optional(),
     connections: array(customFileConnectionSchema)
   });
+  const customHomeConnectionSchema = customFileDefinitionSchema.extend({
+    models: array(customModelInputSchema.extend({ homeCheck: customHomeCheckSchema.optional() }))
+  });
   const customHomeDefinitionSchema = object({
     name: string().min(1).max(256),
-    definition: customFileDefinitionSchema
+    definition: customHomeConnectionSchema
   });
   const forgeSignInStateSchema = _enum(["ok", "needs_reauth", "unavailable", "unknown"]);
   const forgeServerViewSchema = object({
@@ -16830,7 +18015,8 @@ ${events}` : prompt;
     kimi: "kimi-coding",
     copilot: "github-copilot",
     // Its own name in both worlds: "opencode" is Pi's id for OpenCode Zen.
-    "opencode-go": "opencode-go"
+    "opencode-go": "opencode-go",
+    antigravity: "google-antigravity"
   };
   function allowanceProviderOf(provider) {
     return Object.keys(QUOTA_TO_PI_PROVIDER).find((id) => QUOTA_TO_PI_PROVIDER[id] === provider);
@@ -17274,13 +18460,14 @@ ${events}` : prompt;
     step: signInStepSchema
   });
   function signInPlace(device) {
-    const user = device.onThisMac && device.user ? userDisplayName(device.user) : void 0;
+    const renamed = device.ownName !== void 0;
+    const user = device.onThisMac && device.user ? renamed ? device.name : userDisplayName(device.user) : void 0;
     return {
       label: deviceLabel(device),
       where: user ? `as ${user}` : `on ${device.name}`,
       who: user ?? device.name,
       said: {
-        label: user ? { m: "placeRunningAs", a: { user } } : device.name,
+        label: user && !renamed ? { m: "placeRunningAs", a: { user } } : device.name,
         where: user ? { m: "placeAs", a: { user } } : { m: "placeOn", a: { computer: device.name } },
         who: user ?? device.name
       }
@@ -17313,6 +18500,7 @@ ${events}` : prompt;
     if (device)
       return signInPlace({
         name: device.name,
+        ownName: device.ownName,
         user: device.user,
         onThisMac: device.onThisMac ?? false
       });
@@ -17473,7 +18661,14 @@ ${events}` : prompt;
     preparing: literal(true).optional(),
     keep: array(string().min(1).max(4096)).max(256).optional(),
     away: object({ head: string().min(1), at: number().optional() }).optional(),
-    problem: string().optional()
+    problem: string().optional(),
+    unconfirmed: literal(true).optional(),
+    listed: literal(true).optional()
+  });
+  object({
+    from: string().min(1),
+    to: string().min(1),
+    at: number()
   });
   object({ sha: string().min(1), at: number() });
   object({
@@ -17488,19 +18683,6 @@ ${events}` : prompt;
       removed: number().optional()
     }).optional(),
     told: literal(true).optional()
-  });
-  const rigorSchema = _enum(["quick", "standard", "reviewed"]);
-  _enum(["pass", "findings", "blocked"]);
-  _enum(["low", "medium", "high"]);
-  const findingSeveritySchema = _enum(["error", "warning", "info"]);
-  const findingActionSchema = _enum(["auto-fix", "ask-user", "no-op"]);
-  object({
-    id: string().trim().min(1).max(64),
-    severity: findingSeveritySchema,
-    file: string().trim().min(1).optional(),
-    line: number().int().min(1).optional(),
-    text: string().trim().min(1).max(4e3),
-    action: findingActionSchema
   });
   const repoSetupKindSchema = _enum(["clone", "init", "adopt"]);
   const projectKeyChoiceSchema = string().trim().min(1).max(16);
@@ -17662,7 +18844,14 @@ ${events}` : prompt;
      * so the project may newly choose them (`deliveryChoices`); absent from an
      * older home, which offers them by host alone.
      */
-    batchesOffered: boolean().optional()
+    batchesOffered: boolean().optional(),
+    /**
+     * The settings its own `.infinitary/settings.json` sets, which `scope`,
+     * `rigor` and `noChecks` above already read, and a change to it waiting
+     * for the captain's Apply (docs/project-files.md, "Settings"); absent
+     * while the file sets nothing and nothing waits.
+     */
+    fileSettings: repoFileSettingsSchema.optional()
   });
   object({
     repo: repoViewSchema,
@@ -17708,66 +18897,6 @@ ${events}` : prompt;
     const off = usable.length - on;
     return off > 0 ? `${on} on · ${off} off` : `${on} on`;
   }
-  const REPLY_EMOTES = ["nod", "salute", "tick", "tuck", "aww"];
-  const FIRSTMATE_EMOTES = [
-    "greet",
-    "celebrate",
-    "ponder",
-    "confused",
-    "fidget",
-    ...REPLY_EMOTES
-  ];
-  const EMOTE_WORDS_MAX = 40;
-  function emoteWords(raw) {
-    const text = (raw ?? "").replace(/\s+/gu, " ").replace(new RegExp("\\p{Cc}", "gu"), "").replace(/ {2,}/g, " ").trim();
-    if (!text) return { kind: "none" };
-    const length = [...text].length;
-    return length > EMOTE_WORDS_MAX ? { kind: "too-long", length } : { kind: "words", text };
-  }
-  const THROUGH_THE_COMMAND = "command";
-  const throughSchema = literal(THROUGH_THE_COMMAND);
-  const lastTurnEligibilitySchema = _enum(["completed", "queued"]);
-  const lastTurnReplySchema = object({
-    text: string(),
-    /** The turn failed or paused: the line says what went wrong, in plain words. */
-    problem: boolean().optional(),
-    /** Typed, never inferred from the words. Absent is unknown, and the line stays. */
-    eligibility: lastTurnEligibilitySchema.optional(),
-    /**
-     * The captain took the message back before any turn read it, so nothing
-     * answered it (docs/task-capture.md, "Taking back a message"). The window
-     * words the line from this in its own language when it shows it; `text`
-     * keeps the same catalog words in English for a reader that words nothing
-     * itself (docs/i18n.md, "Saved facts").
-     */
-    withdrawn: literal(true).optional(),
-    /**
-     * The Firstmate's closing words as it wrote them, line breaks kept, when
-     * they differ from the one-line `text`: the conversation shows them
-     * (docs/composer.md "The conversation"). Absent, it shows `text`.
-     */
-    words: string().optional()
-  });
-  const lastRoundSchema = object({
-    /** The captain's words; empty for a message that was only pictures. */
-    you: string(),
-    /** The Firstmate's reply line, or null while none has been given. */
-    reply: lastTurnReplySchema.nullable(),
-    /** The message came from the captain's own command, `infinitary-axi`, not the window. */
-    through: throughSchema.optional(),
-    /** The message's id, which a take back names; absent from an older core. */
-    askId: string().optional(),
-    /**
-     * When the core accepted the message, in ms since the epoch: the take-back
-     * window runs from it (`TAKE_BACK_WINDOW_MS`). Absent from an older core.
-     */
-    sentAt: number().optional(),
-    /** The captain took the message back (docs/task-capture.md, "Taking back a message"). */
-    takenBack: literal(true).optional()
-  });
-  lastRoundSchema.extend({
-    previous: lastRoundSchema.nullable().optional()
-  });
   const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
   strictObject({
     id: string().min(1).max(64),
@@ -17836,6 +18965,87 @@ ${events}` : prompt;
     object({ state: literal("gone") }),
     object({ state: literal("changed") })
   ]);
+  const sentFileSchema = object({
+    name: string().max(120),
+    bytes: number().int().nonnegative(),
+    /** Text pasted into the message box with no file name, which a view calls pasted text. */
+    pasted: literal(true).optional()
+  });
+  const sentFilesSchema = array(sentFileSchema).min(1);
+  const sentLineFields = {
+    files: sentFilesSchema.optional(),
+    words: string().optional()
+  };
+  const REPLY_EMOTES = ["nod", "salute", "tick", "tuck", "aww"];
+  const FIRSTMATE_EMOTES = [
+    "greet",
+    "celebrate",
+    "ponder",
+    "confused",
+    "fidget",
+    ...REPLY_EMOTES
+  ];
+  const EMOTE_WORDS_MAX = 40;
+  function emoteWords(raw) {
+    const text = (raw ?? "").replace(/\s+/gu, " ").replace(new RegExp("\\p{Cc}", "gu"), "").replace(/ {2,}/g, " ").trim();
+    if (!text) return { kind: "none" };
+    const length = [...text].length;
+    return length > EMOTE_WORDS_MAX ? { kind: "too-long", length } : { kind: "words", text };
+  }
+  const THROUGH_THE_COMMAND = "command";
+  const throughSchema = literal(THROUGH_THE_COMMAND);
+  const lastTurnEligibilitySchema = _enum(["completed", "queued"]);
+  const lastTurnReplySchema = object({
+    text: string(),
+    /** The turn failed or paused: the line says what went wrong, in plain words. */
+    problem: boolean().optional(),
+    /** Typed, never inferred from the words. Absent is unknown, and the line stays. */
+    eligibility: lastTurnEligibilitySchema.optional(),
+    /**
+     * The captain took the message back before any turn read it, so nothing
+     * answered it (docs/task-capture.md, "Taking back a message"). The window
+     * words the line from this in its own language when it shows it; `text`
+     * keeps the same catalog words in English for a reader that words nothing
+     * itself (docs/i18n.md, "Saved facts").
+     */
+    withdrawn: literal(true).optional(),
+    /**
+     * The Firstmate's closing words as it wrote them, line breaks kept, when
+     * they differ from the one-line `text`: the conversation shows them
+     * (docs/composer.md "The conversation"). Absent, it shows `text`.
+     */
+    words: string().optional()
+  });
+  const lastRoundSchema = object({
+    /** The captain's words; empty for a message that was only pictures. */
+    you: string(),
+    /**
+     * The text files the message sent, by name and size (docs/composer.md,
+     * "Files you sent"), with `words`. Absent from an older core.
+     */
+    files: sentFilesSchema.optional(),
+    /**
+     * With `files`: what the captain typed, without the previews `you` holds
+     * for the Firstmate's reading. A view shows these words and the files.
+     */
+    words: string().optional(),
+    /** The Firstmate's reply line, or null while none has been given. */
+    reply: lastTurnReplySchema.nullable(),
+    /** The message came from the captain's own command, `infinitary-axi`, not the window. */
+    through: throughSchema.optional(),
+    /** The message's id, which a take back names; absent from an older core. */
+    askId: string().optional(),
+    /**
+     * When the core accepted the message, in ms since the epoch: the take-back
+     * window runs from it (`TAKE_BACK_WINDOW_MS`). Absent from an older core.
+     */
+    sentAt: number().optional(),
+    /** The captain took the message back (docs/task-capture.md, "Taking back a message"). */
+    takenBack: literal(true).optional()
+  });
+  lastRoundSchema.extend({
+    previous: lastRoundSchema.nullable().optional()
+  });
   const remoteLoginAddressSchema = string().trim().min(1).max(255).regex(
     /^(?:(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?[A-Za-z0-9_[][A-Za-z0-9_.:%[\]-]{0,190}|ssh:\/\/(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,190}|\[[A-Za-z0-9:.%]{2,64}\]):[1-9][0-9]{0,4})$/
   );
@@ -17946,7 +19156,19 @@ ${events}` : prompt;
     user: string().min(1).max(64).optional(),
     wrong: literal(true).optional(),
     for: _enum(["install", "update"]).optional(),
-    deviceId: string().min(1).max(64).optional()
+    deviceId: string().min(1).max(64).optional(),
+    /**
+     * The update sends the password to that computer over its connection
+     * (`package-install-order`), not over Remote Login: `address` is then its
+     * name, which the question's words name.
+     */
+    connection: literal(true).optional(),
+    /**
+     * A password asked again past the update's save: its answer sends this
+     * back (`continues`), and cuts again with no wait only past a save Update
+     * now cut, never for an Update now the row offers since.
+     */
+    continues: string().min(1).max(64).optional()
   });
   strictObject({
     refused: remoteLoginRefusalSchema,
@@ -17973,13 +19195,40 @@ ${events}` : prompt;
     asks: literal("package-address"),
     address: remoteLoginAddressSchema.optional(),
     /** Why the address tried on its own was refused, said above it so it can be corrected. */
-    lines: array(string().max(1024)).max(4).optional()
+    lines: array(string().max(1024)).max(4).optional(),
+    /**
+     * The one line that updates the package there by hand, for this Mac's
+     * version and that computer's package kind (`package-install-order`):
+     * shown with Copy beside the address, for a computer Remote Login does
+     * not reach.
+     */
+    line: string().min(1).max(2048).optional(),
+    /**
+     * `line` is a guess at Infinitary's Ubuntu package, for a computer whose
+     * hello names no package kind (`DeviceView.packageLineUbuntu`). Sent
+     * beside `line` alone, so the two are always shown together.
+     */
+    lineUbuntu: literal(true).optional()
   });
   strictObject({
     password: string().min(1).max(1024).optional(),
     address: remoteLoginAddressSchema.optional(),
     confirm: string().min(1).max(160).optional(),
-    packageFallback: literal(true).optional()
+    packageFallback: literal(true).optional(),
+    /**
+     * The view can ask that computer's password for its package and send it
+     * over the connection (`package-install-order`); the home asks it only of
+     * a computer that takes the package install order.
+     */
+    connection: literal(true).optional(),
+    /**
+     * Update now (docs/devices.md, "Saving work before an update"): its crew's
+     * running turns are cut from here, as for a computer that does not save its
+     * own work, instead of waiting for them.
+     */
+    now: literal(true).optional(),
+    /** The answer to the password question asked again that named it (`continues` on that question). */
+    continues: string().min(1).max(64).optional()
   });
   const remoteLoginDoingSchema = _enum(["add", "update", "remove", "address"]);
   const accountHoldSchema = object({
@@ -18114,6 +19363,41 @@ ${events}` : prompt;
   });
   const taskStatusSchema = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
+  const turnFailedSchema = object({
+    type: literal("turn_failed"),
+    taskId: string(),
+    error: string(),
+    /**
+     * The typed cut-off behind the failure, when the backend reported one
+     * in its own fields (docs/quota.md "Typed cut-offs"). Absent on an
+     * ordinary failure, and on every failure from a backend that reports
+     * prose only.
+     */
+    cutOff: cutOffSchema.optional(),
+    /** The backend exhausted its own context-length recovery. */
+    contextOverflow: literal(true).optional(),
+    /**
+     * The model refused the conversation (the API's `stop_reason`
+     * `refusal`), with the provider's category when it named one. Absent
+     * from a backend that reports prose only, and on an older side.
+     */
+    refused: object({ category: string().optional() }).optional(),
+    /**
+     * A Claude Code policy turned the client's permission bypass off, so a
+     * crewmate's commands and edits would each wait for a yes nobody can
+     * give: the turn stopped before its work (docs/claude-client.md, "A
+     * policy that turns bypass off"). Absent on an older side.
+     */
+    bypassWithheld: literal(true).optional(),
+    /**
+     * The Firstmate's seat paused on this cut-off: its pause line and card
+     * speak for the failure. Absent when the cut-off paused nothing (a
+     * spent allowance with no known reset), which is an ordinary failure.
+     */
+    paused: boolean().optional(),
+    crewmate: string().optional(),
+    title: string().optional()
+  });
   discriminatedUnion("type", [
     object({
       type: literal("task_started"),
@@ -18151,34 +19435,7 @@ ${events}` : prompt;
      * throwing, so without this event the failure would be invisible). The
      * supervisor enriches crewmate ones with the crewmate name and task title.
      */
-    object({
-      type: literal("turn_failed"),
-      taskId: string(),
-      error: string(),
-      /**
-       * The typed cut-off behind the failure, when the backend reported one
-       * in its own fields (docs/quota.md "Typed cut-offs"). Absent on an
-       * ordinary failure, and on every failure from a backend that reports
-       * prose only.
-       */
-      cutOff: cutOffSchema.optional(),
-      /** The backend exhausted its own context-length recovery. */
-      contextOverflow: literal(true).optional(),
-      /**
-       * The model refused the conversation (the API's `stop_reason`
-       * `refusal`), with the provider's category when it named one. Absent
-       * from a backend that reports prose only, and on an older side.
-       */
-      refused: object({ category: string().optional() }).optional(),
-      /**
-       * The Firstmate's seat paused on this cut-off: its pause line and card
-       * speak for the failure. Absent when the cut-off paused nothing (a
-       * spent allowance with no known reset), which is an ordinary failure.
-       */
-      paused: boolean().optional(),
-      crewmate: string().optional(),
-      title: string().optional()
-    }),
+    turnFailedSchema,
     object({
       type: literal("task_finished"),
       taskId: string(),
@@ -18241,7 +19498,9 @@ ${events}` : prompt;
     }),
     /**
      * A project's batch changed (docs/forge.md, "Batches of your own"): the
-     * changes in line, the open batch or its hold. Settings reads the project
+     * changes in line, the open batch or its hold; or the default branch moved
+     * past a settings change waiting for Apply (docs/project-files.md,
+     * "Settings"), so the commit Apply takes moved. Settings reads the project
      * again; no feed line.
      */
     object({
@@ -18524,7 +19783,13 @@ ${events}` : prompt;
       /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
       askId: string().optional(),
       /** When the core accepted the message, in ms since the epoch. Absent from an older core. */
-      sentAt: number().optional()
+      sentAt: number().optional(),
+      /**
+       * The text files it sent and the captain's own words, as the last turn
+       * reads them back (`LastTurn`'s `files` and `words`); `text` names the
+       * files for a view that draws no row. Absent from an older core.
+       */
+      ...sentLineFields
     }),
     /**
      * The Firstmate's reply line to the captain's last message, sent as the
@@ -18833,6 +20098,17 @@ ${events}` : prompt;
     standard: "Default",
     reviewed: "Careful"
   };
+  const RIGOR_LABELS = {
+    get quick() {
+      return feedCareQuick();
+    },
+    get standard() {
+      return feedCareStandard();
+    },
+    get reviewed() {
+      return feedCareReviewed();
+    }
+  };
   const PACE_TONES = {
     ahead: "warn",
     on_pace: "accent",
@@ -19063,6 +20339,13 @@ ${events}` : prompt;
     get refusedHoldText() {
       return settingsSubscriptionsRefusedHoldText();
     },
+    /** The row while the provider refuses for want of usage credits. */
+    get creditsRefusedHoldLabel() {
+      return settingsSubscriptionsCreditsRefusedHoldLabel();
+    },
+    get creditsRefusedHoldText() {
+      return settingsSubscriptionsCreditsRefusedHoldText();
+    },
     /** The tag on the one row whose account Firstmate runs on, and its tooltip. */
     get firstmateAccountTag() {
       return settingsSubscriptionsFirstmateAccountTag();
@@ -19140,6 +20423,10 @@ ${events}` : prompt;
     const value = Number(balance);
     return balance.trim() !== "" && Number.isFinite(value) ? formatNumber(value, { maximumFractionDigits: 2 }) : balance;
   }
+  const CLAUDE_LOGIN_WORDS = {
+    "own-folder": settingsSubscriptionsClaudeOwnLogin,
+    terminal: settingsSubscriptionsClaudeTerminalLogin
+  };
   function kindCopy(kind) {
     return kind === "api_key" ? API_KEY_LABEL : settingsSubscriptionsKindSubscription();
   }
@@ -19219,6 +20506,8 @@ ${events}` : prompt;
     const sub = account.access ? CLAUDE_ACCESS_LABEL[account.access] : [
       plan ?? kindCopy(account.kind),
       identity,
+      // A row signed out names no login; its state says what to do instead.
+      account.claudeLogin && account.connected ? CLAUDE_LOGIN_WORDS[account.claudeLogin]() : void 0,
       account.gateway ? CLAUDE_GATEWAY_LABEL[account.gateway] : void 0,
       account.sentThrough ? settingsSubscriptionsSentThrough({ host: account.sentThrough }) : void 0
     ].filter(Boolean).join(" · ");
@@ -19301,8 +20590,8 @@ ${events}` : prompt;
     if (!account.enabled || !account.connected) return view;
     if (hold?.class !== "signed_out" && hold?.class !== "refused") return view;
     view.dot = "warn";
-    view.dotLabel = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
-    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : SUBSCRIPTIONS_WORDS.refusedHoldText;
+    view.dotLabel = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel : hold.credits ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldLabel : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
+    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : hold.credits ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText : SUBSCRIPTIONS_WORDS.refusedHoldText;
     view.stateTone = "danger";
     if (hold.class === "signed_out") {
       view.signIn = true;
@@ -19650,8 +20939,8 @@ ${events}` : prompt;
     }
   };
   function inProjectsFolder(path, folder) {
-    const root = folder.replace(/\/+$/, "");
-    return path === root || path.startsWith(`${root}/`);
+    const root2 = folder.replace(/\/+$/, "");
+    return path === root2 || path.startsWith(`${root2}/`);
   }
   function projectRowWords(repo, folder, runsWhere) {
     if (repo.kind === "personal") return [PROJECT_ROW_WORDS.personal];
@@ -19679,6 +20968,9 @@ ${events}` : prompt;
         repo.runsOn
       )
     ).where;
+  }
+  function fileSettingWords(commit) {
+    return projectFilesSettingFrom({ path: PROJECT_SETTINGS_PATH, commit: shortCommit(commit) });
   }
   const USAGE_WORDS = {
     get notAvailable() {
@@ -20016,6 +21308,8 @@ ${events}` : prompt;
     return rule.state === "enabled" && rule.nextFire !== null;
   }
   function ruleAction(rule) {
+    if (rule.pending)
+      return { id: "apply", label: projectFilesApply(), commit: rule.pending.commit };
     if (rule.state === "enabled") return { id: "pause", label: settingsAutomationPause() };
     if (rule.state === "paused") return { id: "resume", label: settingsAutomationResume() };
     if (rule.state === "draft" && !rule.stopped)
@@ -20065,6 +21359,32 @@ ${events}` : prompt;
       ...event.filters ? { filters: event.filters } : {}
     };
   }
+  function fileNotes(rule) {
+    const { source, pending } = rule;
+    if (!source) return [];
+    const commit = (sha) => sha.slice(0, 7);
+    return [
+      projectFilesSource({
+        file: `${source.repository}/${source.md}`,
+        commit: commit(source.commit)
+      }),
+      projectFilesSetup({ json: source.json, md: source.md }),
+      ...pending ? [
+        "removed" in pending ? projectFilesPendingRemoved({ commit: commit(pending.commit) }) : projectFilesPending({ commit: commit(pending.commit) })
+      ] : []
+    ];
+  }
+  function pendingFacts(rule) {
+    const pending = rule.pending;
+    if (!pending || "removed" in pending) return [];
+    return [
+      {
+        term: projectFilesAfter(),
+        value: `${pending.name || automationRuleTitle(pending)} · ${automationWhenWords(pending.spec)}`
+      },
+      { term: settingsAutomationPrompt(), value: pending.prompt, prompt: true }
+    ];
+  }
   function automationRulePage(input) {
     const { rule, home, now } = input;
     const dates = input.dates ?? [];
@@ -20088,7 +21408,9 @@ ${events}` : prompt;
         ...rule.failing ? automationLooksFailingWords(rule.failing) : [],
         ...rule.stopped ? [PHONE_SETTINGS_WORDS.stoppedThere(rule.stopped, home)] : [],
         ...rule.state === "draft" && !rule.stopped ? [AUTOMATION_SHEET_WORDS.draftNote] : [],
-        ...rule.captainRequested ? [] : [PHONE_SETTINGS_WORDS.byFirstMate]
+        // A rule from a repository's files names its file below instead.
+        ...rule.captainRequested || rule.source ? [] : [PHONE_SETTINGS_WORDS.byFirstMate],
+        ...fileNotes(rule)
       ],
       facts: [
         { term: settingsAutomationWhen(), value: ruleWhen(rule) },
@@ -20105,7 +21427,8 @@ ${events}` : prompt;
         ...runsNext(rule) ? [{ term: PHONE_SETTINGS_WORDS.nextRun, value: automationNextWords(rule) }] : [],
         ...rule.lastFired !== null ? [{ term: PHONE_SETTINGS_WORDS.lastRan, value: automationDateWords(rule.lastFired) }] : [],
         // The prompt names its scheduled time from the next dates, so it waits for them.
-        ...input.dates === null ? [] : [{ term: settingsAutomationFirstMateGets(), value: prompt, prompt: true }]
+        ...input.dates === null ? [] : [{ term: settingsAutomationFirstMateGets(), value: prompt, prompt: true }],
+        ...pendingFacts(rule)
       ],
       ...action ? { action } : {},
       ...action?.id === "review" ? {
@@ -20140,7 +21463,7 @@ ${events}` : prompt;
             id: run.id,
             tone: DELIVERY_TONES[run.delivery],
             state: runStateWords(run),
-            line: `${runWords(run)} · ${settingsAutomationVersion({ version: String(run.revision) })}`,
+            line: `${runWords(run)} · ${settingsAutomationVersion({ version: String(run.revision) })}${rule.source && run.sourceCommit ? ` · ${projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}` : ""}`,
             ...note ? { note } : {},
             led: [
               ...run.tasks.map((task) => `${task.key} ${task.title}`),
@@ -20282,6 +21605,7 @@ ${events}` : prompt;
       const computers = devices?.length || repo.kind === "project" && repo.origin ? devices ?? [] : null;
       const words = projectRowWords(repo, folder, computers ? runsOnWhere(repo, computers) : null);
       const cost = personal ? void 0 : costOf(repo.costLimit);
+      const rigorFromFile = repo.fileSettings?.settings.rigor !== void 0 ? repo.fileSettings.commit : void 0;
       return {
         id: repo.id,
         name: repo.name,
@@ -20310,10 +21634,10 @@ ${events}` : prompt;
         },
         rigor: {
           title: PROJECT_POLICY_WORDS.rigorTitle,
-          description: PROJECT_POLICY_WORDS.rigor(personal),
-          ...personal ? { fixed: PROJECT_POLICY_WORDS.rigorNone } : {},
+          description: rigorFromFile ? fileSettingWords(rigorFromFile) : PROJECT_POLICY_WORDS.rigor(personal),
+          ...personal ? { fixed: PROJECT_POLICY_WORDS.rigorNone } : rigorFromFile ? { fixed: RIGOR_LABELS[repo.rigor ?? "standard"] } : {},
           value: repo.rigor ?? "standard",
-          choices: personal ? [] : ["quick", "standard", "reviewed"].map((value) => ({
+          choices: personal || rigorFromFile ? [] : ["quick", "standard", "reviewed"].map((value) => ({
             value,
             label: RIGOR_WORDS[value]
           }))

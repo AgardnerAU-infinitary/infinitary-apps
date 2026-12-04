@@ -14,6 +14,8 @@ import {
   isProjectChange,
   OWN_WORDS_ACTIONS,
 } from "@shared/actions";
+import { deviceNamed } from "@shared/devices";
+import type { IntegrationsView } from "@shared/integrations";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { KnowledgeDirectionHeard } from "@shared/knowledge";
@@ -46,7 +48,7 @@ export type AppToolsDelegate = {
    * they were heard, nothing when it cites none, or the refusal.
    */
   heard?: (
-    change: DirectionCitation & { op: string; id?: string },
+    change: DirectionCitation & { op: string; id?: string; text?: string; scope?: string },
   ) => { ok: true; heard?: KnowledgeDirectionHeard } | { ok: false; text: string };
   /** The home's system, for an offer whose words name its settings; a Mac's unless named. */
   platform?: string;
@@ -61,7 +63,12 @@ function heardOf(
   delegate: AppToolsDelegate,
   value: unknown,
 ): { ok: true; heard?: KnowledgeDirectionHeard } | { ok: false; text: string } {
-  const change = (value ?? {}) as DirectionCitation & { op: string; id?: string };
+  const change = (value ?? {}) as DirectionCitation & {
+    op: string;
+    id?: string;
+    text?: string;
+    scope?: string;
+  };
   if (change.from === undefined && change.task === undefined) return { ok: true };
   return delegate.heard
     ? delegate.heard(change)
@@ -117,7 +124,7 @@ export async function windowOf(
     );
     const wanted = computer.trim().toLowerCase();
     const byId = macs.find((device) => device.id === computer);
-    const byName = macs.filter((device) => device.name.toLowerCase() === wanted);
+    const byName = macs.filter((device) => deviceNamed(device, wanted));
     if (!byId && byName.length > 1)
       throw new Error(`More than one Mac is named ${computer}; name it by its id.`);
     const found = byId ?? byName[0];
@@ -377,12 +384,17 @@ export function createAppTools(delegate: AppToolsDelegate) {
             : await asked(line.change as CoreInvokeChannel, args);
           // A window answers its whole value with the change, checked as it
           // arrives, so a change it made is never lost to a read after it.
-          const result = window ? answer : await asked(line.current as CoreInvokeChannel, []);
+          const result =
+            window || action === "integration-settings"
+              ? answer
+              : await asked(line.current as CoreInvokeChannel, []);
           return {
             text: JSON.stringify({
               action,
               ...(line.answers ? { answer: line.answers(answer) } : {}),
-              current: actionValue(action, result),
+              ...(action === "integration-settings" && (result as IntegrationsView).refreshPending
+                ? {}
+                : { current: actionValue(action, result) }),
             }),
           };
         } catch (error) {
