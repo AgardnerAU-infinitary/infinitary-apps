@@ -181,7 +181,7 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       // A put-off until the captain's own word stays in Working, under its sub-line at the end.
       expect(await nowRowGroup(page, await keyOf("Settle the invoice"))).toBe("working");
       await expect(list.locator('[data-now-subline="you"]')).toHaveCount(1);
-      // The sub-line sits inside Working, after the ordinary rows, directly above the put-off row.
+      // The sub-line sits inside Working, at the end, after the ordinary rows, directly above the put-off row.
       const order = await list
         .locator('[data-now-group="working"]')
         .evaluate((group) =>
@@ -191,9 +191,9 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
               : (one.getAttribute("data-now-key") ?? ""),
           ),
         );
-      const sub = order.indexOf("subline");
-      expect(sub).toBeGreaterThan(0);
-      expect(order[sub + 1]).toBe(await keyOf("Settle the invoice"));
+      // Put off by you is Working's last entry: no ordinary row follows its heading and row.
+      expect(order.slice(-2)).toEqual(["subline", await keyOf("Settle the invoice")]);
+      expect(order.length).toBeGreaterThan(2);
       await expect(list.locator('[data-now-subline="others"]')).toHaveCount(0);
       expect(await nowRowGroup(page, await keyOf("Print the menus"))).toBe("working");
       expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");
