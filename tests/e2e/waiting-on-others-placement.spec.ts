@@ -6,14 +6,15 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { expandDock, nowFrame, nowRowGroup } from "./rails";
+import { expandDock, nowFrame, nowRow, nowRowGroup } from "./rails";
 import { pressKey } from "./windowKeys";
 
 /**
  * Where Tasks lists trees that wait on someone outside (INA-101's accepted
  * plan, scope outside). Seeded rows: an unstarted parent whose two parts
  * both wait on outside owners, an unstarted parent whose parts are one
- * outside wait and one backlog part, a queued task held behind a backlog task.
+ * outside wait and one started part sent back to the backlog with its outside
+ * report, a queued task held behind a backlog task.
  * Completion: the group order reads Queued, Waiting on others, Backlog with a
  * chevron on the header; the all-outside tree lists in the group with its
  * parts one level in; the mixed tree stays in Working with no group row; a
@@ -51,12 +52,9 @@ function fixture(): string {
   waits("venue-b", "Confirm the caterer", "the caterer", "venue");
   seedTask(tasks, { id: "menus", title: "Print the menus", ...onRequest });
   waits("menus-a", "Approve the proof", "the printer", "menus");
-  seedTask(tasks, {
-    id: "menus-b",
-    title: "Choose the paper",
-    status: "queued",
-    parentId: "menus",
-  });
+  // Started work the captain sent back to the backlog keeps its outside report.
+  waits("menus-b", "Choose the paper", "the paper supplier", "menus");
+  tasks.starts.setQueued("menus-b", "unqueue-task", { actor: "captain" });
   seedTask(tasks, { id: "shelf", title: "Someday: repaint the sign", ...onRequest });
   // Held behind a task that never starts, so Queued stays populated.
   seedTask(tasks, { id: "band", title: "Book the band", status: "queued", blockedBy: ["shelf"] });
@@ -103,16 +101,23 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       expect(await nowRowGroup(page, await keyOf("Confirm the hall"))).toBe("others");
       expect(await depthOf("Confirm the hall")).toBe("1");
       expect(await nowRowGroup(page, await keyOf("Confirm the caterer"))).toBe("others");
+      await expect(nowRow(page, await keyOf("Confirm the hall"))).toContainText("the hall manager");
+      await expect(nowRow(page, await keyOf("Confirm the caterer"))).toContainText("the caterer");
       expect(await nowRowGroup(page, await keyOf("Print the menus"))).toBe("working");
       expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");
     });
-    await test.step("a search that hides one part leaves the tree in the group", async () => {
+    await test.step("a search hiding a sibling leaves an all-outside tree in the group, and one finding the backlogged part leaves the mixed tree in Working", async () => {
       await page
         .locator('[data-side-panel="now"] header')
         .getByRole("button", { name: "Search tasks" })
         .click();
-      await list.locator("[data-now-query]").fill("hall");
+      const query = list.locator("[data-now-query]");
+      await query.fill("hall");
+      await expect(nowRow(page, await keyOf("Confirm the caterer"))).toHaveCount(0);
       expect(await nowRowGroup(page, await keyOf("Confirm the hall"))).toBe("others");
+      await query.fill("paper");
+      await expect(nowRow(page, await keyOf("Approve the proof"))).toHaveCount(0);
+      expect(await nowRowGroup(page, await keyOf("Choose the paper"))).toBe("working");
     });
   } finally {
     await launched.close();
