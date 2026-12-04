@@ -15,8 +15,10 @@ import {
   type NowRow,
   newestListedWrite,
   newFilingCount,
+  OPEN_BY_DEFAULT,
   onRail,
   openTagGroupsOf,
+  PANEL_GROUPS,
   partsBarOf,
   partsCountOf,
   projectChipsOf,
@@ -1380,14 +1382,45 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
     resting("clock", "FI3-34", { state: "idle", reason: "timed-wait", putOff: "date" }),
     resting("moving", "FI3-35", { state: "active", reason: "checks", maintainers: true }),
   ];
-  it("lists moving work first, then waiting on others, then put off by you, each with who holds it", () => {
-    const rows = rowsOf(board({ tasks }), noFilter).get("working") ?? [];
-    expect(rows.map((row) => [row.task.key, row.rest ?? null, wordOf(row.task)])).toEqual([
+  // INA-101's accepted plan: waiting on others is its own group, folded below Queued.
+  it("lists moving work, then put off by you, in Working and the rest in Waiting on others, each with who holds it", () => {
+    const grouped = rowsOf(board({ tasks }), noFilter);
+    expect(
+      (grouped.get("working") ?? []).map((row) => [
+        row.task.key,
+        row.rest ?? null,
+        wordOf(row.task),
+      ]),
+    ).toEqual([
       ["FI3-34", null, ""],
       ["FI3-35", null, "checks"],
+      ["FI3-32", "you", "put off"],
+    ]);
+    expect(
+      (grouped.get("others") ?? []).map((row) => [row.task.key, row.group, wordOf(row.task)]),
+    ).toEqual([
       ["FI3-31", "others", "maintainers"],
       ["FI3-33", "others", "the caterer"],
-      ["FI3-32", "you", "put off"],
+    ]);
+  });
+  it("lists the group between Queued and Backlog and gathers its rows under a tag after Working", () => {
+    expect(PANEL_GROUPS.slice(PANEL_GROUPS.indexOf("queued"))).toEqual([
+      "queued",
+      "others",
+      "backlog",
+      "landed",
+      "earlier",
+    ]);
+    expect(OPEN_BY_DEFAULT.has("others")).toBe(false);
+    const grouped = rowsOf(board({ tasks }), noFilter);
+    const project = { tags: [] } as Parameters<typeof tagGroupsOf>[1];
+    const none = tagGroupsOf(grouped, project).find((one) => one.group === "tag:none");
+    expect(none?.rows.map((row) => row.task.key)).toEqual([
+      "FI3-34",
+      "FI3-35",
+      "FI3-32",
+      "FI3-31",
+      "FI3-33",
     ]);
   });
   it("keeps a tree with a moving part among moving work, and a resting tree's parts under its rest", () => {
@@ -1408,15 +1441,44 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
       { state: "idle", reason: "inactive", outside: "the printer" },
       { parentId: "parent" },
     );
-    const mixed = rowsOf(board({ tasks: [parent, moving] }), noFilter).get("working") ?? [];
-    expect(mixed.map((row) => [row.task.key, row.rest ?? null])).toEqual([
+    const mixed = rowsOf(board({ tasks: [parent, moving] }), noFilter);
+    expect((mixed.get("working") ?? []).map((row) => [row.task.key, row.rest ?? null])).toEqual([
       ["FI3-40", null],
       ["FI3-41", null],
     ]);
-    const whole = rowsOf(board({ tasks: [parent, still] }), noFilter).get("working") ?? [];
-    expect(whole.map((row) => [row.task.key, row.depth, row.rest ?? null])).toEqual([
-      ["FI3-40", 0, "others"],
-      ["FI3-42", 1, "others"],
+    expect(mixed.has("others")).toBe(false);
+    const whole = rowsOf(board({ tasks: [parent, still] }), noFilter);
+    expect(whole.has("working")).toBe(false);
+    expect((whole.get("others") ?? []).map((row) => [row.task.key, row.depth])).toEqual([
+      ["FI3-40", 0],
+      ["FI3-42", 1],
+    ]);
+  });
+  it("moves an unstarted parent with its parts when every live part waits on others", () => {
+    const parent = task({ id: "top", key: "FI3-50", status: "open", createdAt: 50 });
+    const part = (id: string, key: string, workPosture: Posture) =>
+      resting(id, key, workPosture, { parentId: "top" });
+    const outside = { state: "idle", reason: "inactive", outside: "the printer" } as const;
+    const held = rowsOf(
+      board({ tasks: [parent, part("a", "FI3-51", outside), part("b", "FI3-52", outside)] }),
+      noFilter,
+    );
+    expect(held.has("working")).toBe(false);
+    expect((held.get("others") ?? []).map((row) => [row.task.key, row.depth])).toEqual([
+      ["FI3-50", 0],
+      ["FI3-51", 1],
+      ["FI3-52", 1],
+    ]);
+    const active = { state: "active", reason: "turn" } as const;
+    const mixed = rowsOf(
+      board({ tasks: [parent, part("a", "FI3-51", outside), part("b", "FI3-52", active)] }),
+      noFilter,
+    );
+    expect(mixed.has("others")).toBe(false);
+    expect((mixed.get("working") ?? []).map((row) => row.task.key)).toEqual([
+      "FI3-50",
+      "FI3-51",
+      "FI3-52",
     ]);
   });
   // INF-9261 keeps the clock wait counted, as idle beside a running check (the captain's "cyan the rest").
