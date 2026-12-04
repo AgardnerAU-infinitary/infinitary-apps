@@ -1,12 +1,18 @@
 import { assert, describe, expect, it } from "vitest";
 import { CONTRIBUTION_DIFF } from "../../../tests/helpers/contributionDiff";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
+import {
+  PR as SETTLE_PR,
+  TASK as SETTLE_TASK,
+  settleWorld,
+} from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { inLanguage } from "../../shared/i18n/current";
 import { wordSaidMarks } from "../../shared/i18n/said";
 import { changeLinesShortWords } from "../../shared/vocabulary";
-import type { Forge, ForgePull } from "../forge";
+import { type Forge, ForgeError, type ForgePull } from "../forge";
 import { InboxStore } from "../storage/inboxStore";
+import { type ChangeDelivery, createChangeDelivery } from "./changeDelivery";
 import { CheckWatcher } from "./checkWatch";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { SettleFacts } from "./settleCardFacts";
@@ -322,6 +328,251 @@ describe("approved contribution totals through checks, storage and rendered fact
         await pending;
         expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
         expect(w.strip()).not.toContain('data-fact="lines"');
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  // The contribution contract retains the comparison from the watch's existing merge read (docs/forge.md).
+  it.each(["new head", "retarget", "missing totals"] as const)(
+    "retains the automatic watcher merge reading for %s without another request",
+    async (change) => {
+      let service: ChangeDelivery | undefined;
+      const w = settleWorld({
+        repoDir: null,
+        readPull: (id, number) => {
+          assert.isDefined(service);
+          return service.merges.pullState(id, number);
+        },
+      });
+      try {
+        const forge = new ContributionForge();
+        const url = `https://github.com/x/y/pull/${SETTLE_PR}`;
+        forge.reading = {
+          ...reading,
+          number: SETTLE_PR,
+          url,
+          merged: true,
+          base: change === "retarget" ? "release" : "main",
+          diff: change === "missing totals" ? undefined : reading.diff,
+        };
+        const contributionWakes: TypedWake[] = [];
+        service = createChangeDelivery({
+          tasks: w.tasks,
+          repos: w.repos,
+          forgeFor: () => forge,
+          now: () => 1000,
+          steer: (_id, wake) => {
+            contributionWakes.push(wake);
+          },
+        });
+        seedDelivery(w.tasks, SETTLE_TASK, {
+          mode: "direct-pr",
+          contribution: route,
+          publicationOrigin: route.upstream.origin,
+          prNumber: SETTLE_PR,
+          prUrl: url,
+          prBase: "main",
+          contributionState: { number: SETTLE_PR, state: "open" },
+          headSha: change === "new head" ? CONTRIBUTION_DIFF.target : HEAD,
+          ci: "pending",
+          ciWatch: {
+            head: change === "new head" ? CONTRIBUTION_DIFF.target : HEAD,
+            since: 1000,
+            nextAt: 1000,
+            tries: 0,
+          },
+          upstreamLines:
+            change === "new head"
+              ? undefined
+              : {
+                  ...CONTRIBUTION_DIFF,
+                  source: "github",
+                  number: SETTLE_PR,
+                  origin: route.upstream.origin,
+                  head: HEAD,
+                  baseBranch: "main",
+                  at: 900,
+                  target: "aa091719c3b5e9cd99652ef0bd8f3bd9b8391110",
+                  added: 1197,
+                  deleted: 750,
+                },
+        });
+        const facts = new SettleFacts({ tasks: w.tasks, repos: w.repos } as CrewSupervisorOptions, {
+          now: () => 1000,
+          taskDelivery: () => "direct-pr",
+          reviewOpen: () => false,
+        });
+        const read = service.checks.readWatched.bind(service.checks);
+        const watcher = new CheckWatcher({
+          tasks: w.tasks,
+          inbox: w.inbox,
+          read,
+          reconcileMerged: (id) => w.settle.reconcileExternalMerge(id),
+          steer: async () => {},
+        });
+        await watcher.poll(1000);
+        const delivery = w.tasks.get(SETTLE_TASK)?.delivery;
+        expect(delivery?.ci).toBe("merged");
+        expect(delivery?.headSha).toBe(HEAD);
+        expect(delivery?.ciWatch).toBeUndefined();
+        if (change === "missing totals") {
+          expect(delivery?.upstreamLines).toBeUndefined();
+          expect(facts.strip(SETTLE_TASK)).not.toContain('data-fact="lines"');
+        } else {
+          expect(delivery?.prBase).toBe(forge.reading.base);
+          expect(delivery?.upstreamLines).toMatchObject({
+            ...reading.diff,
+            head: HEAD,
+            baseBranch: forge.reading.base,
+          });
+          expect(facts.strip(SETTLE_TASK)).toContain(
+            changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
+          );
+        }
+        expect(forge.calls).toEqual([`pull ${SETTLE_PR}`]);
+        expect(contributionWakes).toEqual([]);
+        expect(w.inbox.allFor(SETTLE_TASK)).toHaveLength(1);
+        expect(w.inbox.allFor(SETTLE_TASK)[0]).toMatchObject({
+          facts: { kind: "external-merge", head: HEAD },
+        });
+        console.log(
+          "Automatic contribution merge",
+          JSON.stringify({ change, delivery, html: facts.strip(SETTLE_TASK), calls: forge.calls }),
+        );
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  // A numbered request retains its identity when its maintainers retarget it (docs/forge.md).
+  it.each(["run", "readWatched"] as const)(
+    "%s retains a confirmed retargeted merge",
+    async (method) => {
+      const w = await world();
+      try {
+        await w.service.checks.run("ab12cd34");
+        w.forge.change = null;
+        w.forge.reading = { ...reading, base: "release", merged: true };
+        await w.service.checks[method]("ab12cd34");
+        expect(w.tasks.get("ab12cd34")?.delivery).toMatchObject({
+          ci: "merged",
+          prBase: "release",
+          contributionState: { state: "merged" },
+          upstreamLines: { ...reading.diff, head: HEAD, baseBranch: "release" },
+        });
+        expect(w.strip()).toContain(
+          changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
+        );
+        expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual([
+          "pull 50",
+          "pull 50",
+        ]);
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  // The same freshness fence governs failed responses, not only successful ones (docs/forge.md).
+  it.each(["refused", "sign-in"] as const)(
+    "ignores a superseded %s error but reports a current error",
+    async (failure) => {
+      let now = 1000;
+      const w = await world("github", { now: () => now });
+      try {
+        w.forge.states = ["pending"];
+        await w.service.checks.run("ab12cd34");
+        const wakes: TypedWake[] = [];
+        const watcher = new CheckWatcher({
+          tasks: w.tasks,
+          inbox: new InboxStore(w.db),
+          read: (id) => w.service.checks.readWatched(id),
+          steer: async (_id, wake) => {
+            wakes.push(wake);
+          },
+        });
+        let reject!: (reason: Error) => void;
+        let started!: () => void;
+        const atPull = new Promise<void>((resolve) => {
+          started = resolve;
+        });
+        w.forge.answer = () =>
+          new Promise<ForgePull>((_resolve, fail) => {
+            reject = fail;
+            started();
+          });
+        now = 61_000;
+        const poll = watcher.poll(now);
+        await atPull;
+        w.forge.answer = undefined;
+        await w.service.checks.run("ab12cd34");
+        reject(new ForgeError(failure, "Obsolete read failed"));
+        await poll;
+        expect(wakes).toEqual([]);
+        expect(w.tasks.get("ab12cd34")?.delivery?.ciWatch).toMatchObject({
+          head: HEAD,
+          since: 1000,
+        });
+        w.forge.answer = async () => {
+          throw new ForgeError(failure, "Current read failed");
+        };
+        const current = await w.service.checks.readWatched("ab12cd34");
+        expect(current).toMatchObject({
+          kind: "failed",
+          transient: false,
+          ...(failure === "sign-in" ? { signIn: true } : {}),
+        });
+        w.forge.answer = undefined;
+        w.forge.states = ["success"];
+        now = w.tasks.get("ab12cd34")?.delivery?.ciWatch?.nextAt ?? 121_000;
+        await watcher.poll(now);
+        expect(wakes.map((wake) => wake.facts)).toMatchObject([
+          { kind: "checks-settled", outcome: "finished", head: HEAD },
+        ]);
+        console.log("Superseded request error", JSON.stringify({ failure, current, wakes }));
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  // The tool caller follows the same failed-response fence as the watch (docs/forge.md).
+  it.each(["refused", "sign-in"] as const)(
+    "discards a superseded manual %s error without hiding a current failure",
+    async (failure) => {
+      const w = await world();
+      try {
+        let reject!: (reason: Error) => void;
+        let started!: () => void;
+        const atPull = new Promise<void>((resolve) => {
+          started = resolve;
+        });
+        w.forge.answer = () =>
+          new Promise<ForgePull>((_resolve, fail) => {
+            reject = fail;
+            started();
+          });
+        const pending = w.service.checks.run("ab12cd34");
+        await atPull;
+        w.forge.answer = undefined;
+        await w.service.checks.run("ab12cd34");
+        const accepted = structuredClone(w.tasks.get("ab12cd34")?.delivery);
+        reject(new ForgeError(failure, "Obsolete read failed"));
+        const obsolete = await pending;
+        expect(obsolete.recorded).toBe(false);
+        expect(obsolete.signIn).toBeUndefined();
+        expect(obsolete.problem).toContain("superseded");
+        expect(w.tasks.get("ab12cd34")?.delivery).toEqual(accepted);
+        w.forge.answer = async () => {
+          throw new ForgeError(failure, "Current read failed");
+        };
+        const current = await w.service.checks.run("ab12cd34");
+        expect(current.recorded).toBe(false);
+        expect(current.problem).toBe("Current read failed");
+        if (failure === "sign-in") expect(current.signIn).toBeDefined();
       } finally {
         w.db.close();
       }
