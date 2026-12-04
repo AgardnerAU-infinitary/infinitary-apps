@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "9617a97520d119e8"
+    "b9bd50006f137239"
   "#the-mark-beside-each-task":
     "5aef6f4313035048"
   "#the-task-board":
@@ -44,7 +44,7 @@ Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
   Eine Aufgabe, die du bis zu deinem Wort verschoben hast, steht zuletzt unter **von dir verschoben** und zählt bei „Arbeitet“ nicht mit.
 - **Eingereiht**: Sie startet von selbst, sobald erledigt ist, worauf sie wartet, zum Beispiel eine andere Aufgabe.
 - **Wartet auf andere**: Eine gestartete Aufgabe, die nur jemand anderes weiterbringen kann, etwa die Maintainer eines anderen Projekts, steht hier, zugeklappt, bis du sie öffnest, mit ihrer Anzahl.
-  Sie zählt bei „Arbeitet“ nicht mit. Eine Aufgabe mit einem Teil, der sich noch bewegt, bleibt unter **Arbeitet**.
+  Sie zählt bei „Arbeitet“ nicht mit. Eine Aufgabe mit einem Teil, der sich noch bewegt, bleibt unter **Arbeitet**. Eine Aufgabe, die noch nicht gestartet ist, wandert mit ihren Teilen dorthin, wenn alle auf andere warten.
 - **Backlog**: Sie wartet darauf, dass du sie startest.
   Drück in ihrer Zeile auf **Starten**, wenn sie beginnen soll.
   Eine Aufgabe, die deinem ersten Offizier zugewiesen ist, etwa ein Schritt, den er nach dem Zusammenführen selbst erledigt, wartet ebenfalls hier: Ihr **Starten** übergibt sie deinem ersten Offizier statt einem Crewmitglied. Sobald er sie hat, wandert sie nach **Arbeitet**, zeigt *Bei deinem ersten Offizier* und hat kein **Starten** mehr, und sie bleibt, bis dein erster Offizier sie schließt.

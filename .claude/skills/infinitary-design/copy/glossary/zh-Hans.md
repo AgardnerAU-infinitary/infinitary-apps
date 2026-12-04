@@ -200,7 +200,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 用户 | "as {user}" is 以 {user} 身份, as in 以另一个用户身份运行. |
 | version | 版本 | Used instead of SHA, hash or head. |
-| waiting on others (sub-line under Working) | 等待他人 | |
+| waiting on others (Tasks group below Queued) | 等待他人 | |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |
 | working copy | 工作副本 | Used instead of worktree. |
 | workspace (the personal workspace) | 工作区 | |

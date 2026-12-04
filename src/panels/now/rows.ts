@@ -348,8 +348,36 @@ export function rowControlsOf(
  * pinned, newest last (INF-3127), and its parts move there with it, under
  * it (INF-3512, `pinnedRowsOf`); each task lists once.
  */
-export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup, NowRow[]> {
+export function rowsOf(
+  board: PanelTaskBoard,
+  filter: NowFilter,
+  { othersGroup = true }: { othersGroup?: boolean } = {},
+): Map<PanelGroup, NowRow[]> {
   const taskGroups = groupsOf(board);
+  // The desktop panel alone gives waiting on others its own group; the phone
+  // and the board read Working with its sub-lines, as before.
+  const parts = new Map<string, PanelTaskRow[]>();
+  const byId = new Map(board.tasks.map((task) => [task.id, task]));
+  const isLive = (task: PanelTaskRow | undefined): task is PanelTaskRow =>
+    task !== undefined && task.status !== "done" && task.status !== "dropped";
+  for (const task of board.tasks) {
+    if (task.parentId === null || !isLive(task)) continue;
+    parts.set(task.parentId, [...(parts.get(task.parentId) ?? []), task]);
+  }
+  const top = (task: PanelTaskRow) => {
+    const seen = new Set([task.id]);
+    let at = task;
+    for (
+      let up = byId.get(at.parentId ?? "");
+      isLive(up) && !seen.has(up.id);
+      up = byId.get(at.parentId ?? "")
+    ) {
+      seen.add(up.id);
+      at = up;
+    }
+    return at;
+  };
+  const live: LiveTrees = { parts, top };
   const pinned = pinnedRowsOf(board, taskGroups, filter);
   const byGroup = new Map<NowGroup, PanelTaskRow[]>();
   const groupById = new Map<string, NowGroup>();
@@ -388,9 +416,14 @@ export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup
       ordered.push({ task, group, depth: Math.min(depth, MAX_DEPTH), ...(rest ? { rest } : {}) });
       for (const child of childrenOf.get(task.id) ?? []) place(child, depth + 1, rest);
     };
-    for (const { root, rest } of restingLast(roots, childrenOf, group === "working"))
+    for (const { root, rest } of restingLast(
+      roots,
+      childrenOf,
+      group === "working",
+      othersGroup ? live : undefined,
+    ))
       place(root, 0, rest ?? undefined);
-    if (group !== "working") {
+    if (group !== "working" || !othersGroup) {
       rows.set(group, ordered);
       continue;
     }
@@ -413,25 +446,42 @@ export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup
  * order. A part stays under its parent, so a tree rests only when every live
  * row in it rests the same way (INF-7344).
  */
+/** The whole live tree of a board: each task's live parts, and a task's topmost live ancestor. */
+type LiveTrees = {
+  parts: ReadonlyMap<string, readonly PanelTaskRow[]>;
+  top: (task: PanelTaskRow) => PanelTaskRow;
+};
+
 export function restingLast(
   roots: readonly PanelTaskRow[],
   childrenOf: ReadonlyMap<string, readonly PanelTaskRow[]>,
   rests: boolean,
+  live?: LiveTrees,
 ): { root: PanelTaskRow; rest: WorkingRest | null }[] {
   if (!rests) return roots.map((root) => ({ root, rest: null }));
   const restOfTree = (task: PanelTaskRow): WorkingRest | null => {
-    const parts = childrenOf.get(task.id) ?? [];
+    // `live` is the whole live tree, for the Tasks panel's Waiting on others
+    // group: a part another group lists, or a search hides, still keeps a tree
+    // in Working. Without it, only the parts this group lists count.
+    const parts = (live?.parts ?? childrenOf).get(task.id) ?? [];
     const own = workingRestOf(task);
     // An unstarted parent has no wait of its own: it moves with its live
     // parts when every one of them waits on others.
-    if (own === null && task.status === "open" && parts.length > 0) {
+    if (
+      live &&
+      own === null &&
+      task.status === "open" &&
+      task.firstmate !== "handed" &&
+      parts.length > 0
+    ) {
       return parts.every((child) => restOfTree(child) === "others") ? "others" : null;
     }
     if (own === null) return null;
     for (const child of parts) if (restOfTree(child) !== own) return null;
     return own;
   };
-  const marked = roots.map((root) => ({ root, rest: restOfTree(root) }));
+  // A part listed on its own, its parent being hidden or in another group, rests with its whole tree.
+  const marked = roots.map((root) => ({ root, rest: restOfTree(live ? live.top(root) : root) }));
   return [
     ...marked.filter((one) => one.rest === null),
     ...WORKING_RESTS.flatMap((rest) => marked.filter((one) => one.rest === rest)),

@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "9617a97520d119e8"
+    "b9bd50006f137239"
   "#the-mark-beside-each-task":
     "5aef6f4313035048"
   "#the-task-board":
@@ -44,7 +44,7 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
   Uma tarefa que você adiou até dizer aparece por último em **adiado por você** e não conta como trabalhando.
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.
 - **Aguardando outras pessoas**: uma tarefa iniciada que só outra pessoa pode mover, como os mantenedores de outro projeto, aparece aqui, recolhida até você abrir, com a contagem.
-  Ela não conta como trabalhando. Uma tarefa com uma parte ainda em andamento fica em **Trabalhando**.
+  Ela não conta como trabalhando. Uma tarefa com uma parte ainda em andamento fica em **Trabalhando**. Uma tarefa-mãe que ainda não começou vai para lá com suas partes quando todas aguardam outras pessoas.
 - **Backlog**: ela espera você iniciá-la.
   Pressione **Iniciar** na linha dela quando quiser que ela comece.
   Uma tarefa atribuída ao seu imediato, como uma etapa que ele faz sozinho depois de uma mesclagem, também espera aqui: o **Iniciar** dela a entrega ao seu imediato em vez de a um tripulante. Quando seu imediato a recebe, ela passa para **Trabalhando**, mostra *Com seu imediato* e não tem mais **Iniciar**, e fica até seu imediato fechá-la.

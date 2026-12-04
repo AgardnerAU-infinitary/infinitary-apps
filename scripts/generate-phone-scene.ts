@@ -16,7 +16,7 @@ type NowFilter = { query: string; projectId: string | null; tag?: string | null 
 type NowRows = {
   NOW_GROUPS: readonly string[];
   OPEN_BY_DEFAULT: ReadonlySet<string>;
-  rowsOf(board: NowBoard, filter: NowFilter): Map<string, NowRow[]>;
+  rowsOf(board: NowBoard, filter: NowFilter, options?: { othersGroup?: boolean }): Map<string, NowRow[]>;
   earlierRowsOf(tasks: NowBoard["tasks"], groups: Map<string, NowRow[]>, filter: NowFilter): NowRow[];
   wordOf(task: PanelTaskRow): string;
   rowTrailing(task: PanelTaskRow): unknown;
@@ -682,14 +682,8 @@ try {
       const panel = board as unknown as Board;
       const chips = tagChipsOf(panel, { query, projectId });
       const filter = { query, projectId, tag: chips.some((chip) => chip.id === asked) ? asked : null };
-      const groups = rowsOf(panel, filter);
-      // The phone keeps its Working sub-lines: the panel's own Waiting on others rows list there again, in the order Working had.
-      const held = groups.get("others") ?? [];
-      if (held.length > 0) {
-        const inWorking = groups.get("working") ?? [];
-        groups.set("working", [...inWorking.filter((row) => !row.rest), ...held.map((row) => ({ ...row, group: "working" })),
-          ...inWorking.filter((row) => row.rest)]);
-      }
+      // The phone keeps Waiting on others in Working, under its sub-line.
+      const groups = rowsOf(panel, filter, { othersGroup: false });
       const older = earlierRowsOf(found as unknown as Board["tasks"], groups, filter);
       const sections = [["pinned" as const, groups.get("pinned") ?? []] as const,
         ...NOW_GROUPS.map((group) => [group, groups.get(group) ?? []] as const), ["earlier" as const, older] as const]

@@ -29,12 +29,14 @@ import {
   useRef,
   useState,
 } from "react";
+import { useHeaderFocus } from "./headerFocus";
 import * as m from "./messages.generated";
 import { groupNavKey, nowNavItems, nowNavMove, rovingKey, rowNavKey } from "./nav";
 import styles from "./panel.css";
 import { barSegments, barWords, PartsBar, useBarRest } from "./partsBar";
 import { reconcileBoard, reconcileRows } from "./reconcile";
 import { RestSubline, restStartsOf } from "./restSubline";
+import { boxKey, edgePath } from "./rowGeometry";
 import {
   byTagGroupsOf,
   COLLAPSED_KEY,
@@ -248,6 +250,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // The row focus rests on, and whether it shows the ring. A row React
   // removes while it has focus hears no blur, so this still names it once
   // its task's row is drawn again in another group.
+  const headerFocus = useHeaderFocus();
   const focused = useRef<{ row: HTMLElement; task: PanelTaskRow; ring: boolean } | null>(null);
   // Set while focus follows a row that left: its summary was closed, so the
   // row focus lands on keeps it closed.
@@ -758,6 +761,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   useLayoutEffect(() => {
     const was = focused.current;
     const active = document.activeElement;
+    if (headerFocus.gone(active) && document.hasFocus()) focusStop(stop);
     if (was && !was.row.isConnected && (!active || active === document.body)) {
       focused.current = null;
       if (document.hasFocus()) {
@@ -1061,6 +1065,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           data-now-edges={edges.length > 0 ? "" : undefined}
           ref={groupsRef}
           onKeyDown={onListKey}
+          onFocus={headerFocus.onFocus}
           style={edges.length > 0 ? { paddingInlineStart: DEPENDENCY_VISUAL.gutterPx } : undefined}
         >
           {edges.length > 0 && (
@@ -1149,11 +1154,6 @@ const NONE: ReadonlySet<string> = new Set();
 
 /** The last press on a row's Start: the row as it stood, and the app's refusal once it answered. */
 type StartPress = { taskId: string; updatedAt: number; refusal: string | null };
-
-function boxKey(row: HTMLElement): string {
-  const { top, left, width, height } = row.getBoundingClientRect();
-  return [top, left, width, height].map(Math.round).join(",");
-}
 
 /** One group: its header, and its rows while it is open. Painted by the panel, and by panel.test.tsx. */
 export function Group({
@@ -1779,22 +1779,4 @@ function RowStart({
       {label}
     </button>
   );
-}
-
-/** A quiet path in the reserved gutter, arrow at the blocker. */
-function edgePath(fromY: number, toY: number, lane: number): string {
-  const x = 8 + lane * 10;
-  const dir = toY >= fromY ? 1 : -1;
-  const turn = 5;
-  return [
-    `M ${DEPENDENCY_VISUAL.gutterPx} ${fromY}`,
-    `H ${x + turn}`,
-    `Q ${x} ${fromY} ${x} ${fromY + dir * turn}`,
-    `V ${toY - dir * turn}`,
-    `Q ${x} ${toY} ${x + turn} ${toY}`,
-    `H ${DEPENDENCY_VISUAL.gutterPx - 4}`,
-    `M ${DEPENDENCY_VISUAL.gutterPx - 8} ${toY - 3}`,
-    `L ${DEPENDENCY_VISUAL.gutterPx - 3} ${toY}`,
-    `L ${DEPENDENCY_VISUAL.gutterPx - 8} ${toY + 3}`,
-  ].join(" ");
 }

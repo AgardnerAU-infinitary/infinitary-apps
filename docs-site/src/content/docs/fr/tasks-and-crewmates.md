@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "9617a97520d119e8"
+    "b9bd50006f137239"
   "#the-mark-beside-each-task":
     "5aef6f4313035048"
   "#the-task-board":
@@ -44,7 +44,7 @@ Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
   Une tâche que vous avez reportée jusqu’à votre signal apparaît en dernier sous **reporté par vous** et ne compte pas comme en cours.
 - **En attente** : elle démarre d’elle-même une fois terminé ce qu’elle attend, comme une autre tâche.
 - **En attente d'autres personnes** : une tâche démarrée que seule une autre personne peut faire avancer, comme les mainteneurs d’un autre projet, apparaît ici, repliée jusqu’à ce que vous l’ouvriez, avec son nombre.
-  Elle ne compte pas comme en cours. Une tâche dont une partie avance encore reste dans **En cours**.
+  Elle ne compte pas comme en cours. Une tâche dont une partie avance encore reste dans **En cours**. Une tâche parente non démarrée s’y range avec ses parties quand toutes attendent d’autres personnes.
 - **Réserve** : elle attend que vous la démarriez.
   Appuyez sur **Démarrer** sur sa ligne quand vous voulez qu’elle commence.
   Une tâche confiée à votre second, comme une étape qu’il fait lui-même après une fusion, attend aussi ici : son bouton **Démarrer** la remet à votre second plutôt qu’à un membre d’équipage. Une fois que votre second l’a, elle passe dans **En cours**, affiche *Avec votre second* et n’a plus de bouton **Démarrer**, et elle reste jusqu’à ce que votre second la ferme.
