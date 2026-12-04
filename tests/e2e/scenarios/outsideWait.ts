@@ -14,6 +14,9 @@ export const OUTSIDE_WAIT_OWNER = "the caterer";
 /** A second crewmate waiting on a clock, which counts as working. */
 export const CLOCK_WAIT_MARKER = "clock wait fixture";
 export const CLOCK_WAIT_TITLE = "Renew the certificate";
+/** Steering words after which the caterer crewmate asks the captain to pick a quote. */
+export const OUTSIDE_WAIT_DECISION = "the caterer sent two quotes";
+export const OUTSIDE_WAIT_DECISION_TITLE = "Which quote should we take?";
 /** Steering words that end the caterer wait: the crewmate reports the answer and stops waiting. */
 export const OUTSIDE_WAIT_ANSWER = "the caterer confirmed the quote";
 
@@ -66,6 +69,26 @@ function outsideWaitMove(
                 check_back: { minutes: 60, waiting_for: "the hour to pass" },
               },
             },
+          ],
+        };
+  }
+  if (user.includes(OUTSIDE_WAIT_DECISION)) {
+    return results.length
+      ? { text: "Asked." }
+      : {
+          calls: [
+            {
+              name: "emit_card",
+              args: {
+                title: OUTSIDE_WAIT_DECISION_TITLE,
+                body: "<p>The caterer sent two quotes.</p>",
+                actions: [
+                  { id: "first", label: "First quote", default: true },
+                  { id: "second", label: "Second quote" },
+                ],
+              },
+            },
+            { name: "report", args: { text: "Two quotes came back; waiting for your pick." } },
           ],
         };
   }
