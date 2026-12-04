@@ -22,6 +22,9 @@ import { pressKey } from "./windowKeys";
  * Data: seeded through the task service. Platforms: any. Shared resources: the app.
  */
 
+const HALL_OWNER = "the hall manager";
+const CATERER_OWNER = "the caterer";
+
 function fixture(): string {
   const userDataDir = scratchDir("infinitary-outside-placement-");
   const db = openDatabase(userDataDir);
@@ -48,8 +51,8 @@ function fixture(): string {
   };
   const onRequest = { status: "queued", startPolicy: "on-request" } as const;
   seedTask(tasks, { id: "venue", title: "Plan the venue", ...onRequest });
-  waits("venue-a", "Confirm the hall", "the hall manager", "venue");
-  waits("venue-b", "Confirm the caterer", "the caterer", "venue");
+  waits("venue-a", "Confirm the hall", HALL_OWNER, "venue");
+  waits("venue-b", "Confirm the caterer", CATERER_OWNER, "venue");
   seedTask(tasks, { id: "menus", title: "Print the menus", ...onRequest });
   waits("menus-a", "Approve the proof", "the printer", "menus");
   // Started work the captain sent back to the backlog keeps its outside report.
@@ -101,8 +104,8 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       expect(await nowRowGroup(page, await keyOf("Confirm the hall"))).toBe("others");
       expect(await depthOf("Confirm the hall")).toBe("1");
       expect(await nowRowGroup(page, await keyOf("Confirm the caterer"))).toBe("others");
-      await expect(nowRow(page, await keyOf("Confirm the hall"))).toContainText("the hall manager");
-      await expect(nowRow(page, await keyOf("Confirm the caterer"))).toContainText("the caterer");
+      await expect(nowRow(page, await keyOf("Confirm the hall"))).toContainText(HALL_OWNER);
+      await expect(nowRow(page, await keyOf("Confirm the caterer"))).toContainText(CATERER_OWNER);
       expect(await nowRowGroup(page, await keyOf("Print the menus"))).toBe("working");
       expect(await nowRowGroup(page, await keyOf("Approve the proof"))).toBe("working");
     });
