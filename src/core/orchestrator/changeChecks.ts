@@ -302,14 +302,15 @@ export class ChangeChecks {
         : read;
       const main = await inTurn(this.mainEvidence(record, forge, change, checks));
       this.assertCheckTarget(record, change);
+      let contributionPull: ForgePull | undefined;
       if (
         contributesUpstream(record.delivery?.contribution) &&
         change.number !== undefined &&
         forge.pull
       ) {
-        const pull = await inTurn(forge.pull(change.number));
+        contributionPull = await inTurn(forge.pull(change.number));
         this.assertCheckTarget(record, change);
-        this.observeContribution(record, forge, pull, change);
+        this.observeContribution(record, forge, contributionPull, change);
       }
       const words = changeWords(forge, change);
       // Finished checks are when the merge card goes up: the review that may
@@ -348,7 +349,7 @@ export class ChangeChecks {
           (refresh && noneStarted(checks)) ||
           waitsOnlyForRuns(checks.items) ||
           !this.checksPending(record, { change, forge, ...project }, checks))
-          ? await inTurn(forge.pull(change.number).catch(() => undefined))
+          ? (contributionPull ?? (await inTurn(forge.pull(change.number).catch(() => undefined))))
           : undefined;
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
