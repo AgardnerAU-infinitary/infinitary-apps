@@ -7,6 +7,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { expandDock, nowFrame, nowRowGroup } from "./rails";
+import { pressKey } from "./windowKeys";
 
 /**
  * Where Tasks lists trees that wait on someone outside (INA-101's accepted
@@ -92,7 +93,7 @@ test("an all-outside tree lists in the folded group between Queued and Backlog, 
       expect(order.indexOf("others")).toBeLessThan(order.indexOf("backlog"));
     });
     await test.step("opened, the parent lists with its parts one level in; the mixed tree stays in Working", async () => {
-      await list.locator('[data-now-group-header="others"]').click();
+      await pressKey(list.locator('[data-now-group-header="others"]'), "ArrowRight");
       const depthOf = async (title: string) =>
         list
           .locator(`[data-now-row][data-now-key="${await keyOf(title)}"]`)
