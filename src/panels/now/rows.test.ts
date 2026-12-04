@@ -1483,39 +1483,81 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
   });
   describe("a tree's whole live membership decides (INA-101: a mixed tree stays in Working)", () => {
     const outside = { state: "idle", reason: "inactive", outside: "the printer" } as const;
+    const active = { state: "active", reason: "turn" } as const;
     const top = task({ id: "top", key: "FI3-60", status: "open", createdAt: 60 });
     const waiting = resting("a", "FI3-61", outside, { parentId: "top" });
+    const keys = (rows: ReturnType<typeof rowsOf>, group: "working" | "others" | "waiting") =>
+      (rows.get(group) ?? []).map((row) => row.task.key);
     it("keeps the tree in Working when a part is hidden by a search", () => {
-      const moving = resting(
-        "b",
-        "FI3-62",
-        { state: "active", reason: "turn" },
-        { parentId: "top" },
-      );
+      const moving = resting("b", "FI3-62", active, { parentId: "top" });
       const hidden = rowsOf(board({ tasks: [top, waiting, moving] }), {
         ...noFilter,
         query: "FI3-61",
       });
-      expect(hidden.has("others")).toBe(false);
+      expect(keys(hidden, "others")).toEqual([]);
+      expect(keys(hidden, "working")).toEqual(["FI3-61"]);
     });
     it("keeps the tree in Working when a part is waiting on you in its own group", () => {
-      const decision = resting(
-        "b",
-        "FI3-62",
-        { state: "active", reason: "turn" },
-        {
-          parentId: "top",
-          waitingCardId: "card-1",
-        },
-      );
+      const decision = resting("b", "FI3-62", active, { parentId: "top", waitingCardId: "card-1" });
       const rows = rowsOf(board({ tasks: [top, waiting, decision] }), noFilter);
-      expect(rows.has("others")).toBe(false);
-      expect((rows.get("waiting") ?? []).map((row) => row.task.key)).toEqual(["FI3-62"]);
+      expect(keys(rows, "others")).toEqual([]);
+      expect(keys(rows, "waiting")).toEqual(["FI3-62"]);
+      expect(keys(rows, "working")).toEqual(["FI3-60", "FI3-61"]);
     });
     it("does not move a parent already handed to the first mate", () => {
       const handed = task({ id: "top", key: "FI3-60", status: "open", firstmate: "handed" });
       const rows = rowsOf(board({ tasks: [handed, waiting] }), noFilter);
-      expect(rows.has("others")).toBe(false);
+      expect(keys(rows, "others")).toEqual([]);
+      expect(keys(rows, "working")).toEqual(["FI3-60", "FI3-61"]);
+    });
+    it("does not move a parent whose start is under way or whose own decision waits for you", () => {
+      const starting = task({
+        id: "top",
+        key: "FI3-60",
+        status: "open",
+        ...({ startAttempt: { phase: "preparing" } } as object),
+      });
+      const preparing = rowsOf(board({ tasks: [starting, waiting] }), noFilter);
+      expect(keys(preparing, "others")).toEqual([]);
+      expect(keys(preparing, "working")).toContain("FI3-61");
+      const deciding = task({
+        id: "top",
+        key: "FI3-60",
+        status: "open",
+        waitingCardId: "card-2",
+      });
+      const decided = rowsOf(board({ tasks: [deciding, waiting] }), noFilter);
+      expect(keys(decided, "others")).toEqual([]);
+      expect(keys(decided, "working")).toEqual(["FI3-61"]);
+      expect(keys(decided, "waiting")).toEqual(["FI3-60"]);
+    });
+    it("keeps a put-off row's sub-line when a search hides its moving part", () => {
+      const putOff = resting(
+        "off",
+        "FI3-63",
+        { state: "idle", reason: "captain", putOff: "word" },
+        { parentId: "top" },
+      );
+      const moving = resting("b", "FI3-62", active, { parentId: "off" });
+      const rows = rowsOf(board({ tasks: [top, putOff, moving] }), {
+        ...noFilter,
+        query: "FI3-63",
+      });
+      expect((rows.get("working") ?? []).map((row) => [row.task.key, row.rest ?? null])).toEqual([
+        ["FI3-63", "you"],
+      ]);
+    });
+    it("lists a put-off event's outside owner in Waiting on others with its word", () => {
+      const event = resting("ev", "FI3-64", {
+        state: "idle",
+        reason: "inactive",
+        putOff: "event",
+        outside: "gmail",
+      });
+      const rows = rowsOf(board({ tasks: [event] }), noFilter);
+      expect((rows.get("others") ?? []).map((row) => [row.task.key, wordOf(row.task)])).toEqual([
+        ["FI3-64", "gmail"],
+      ]);
     });
   });
   it("lists the board and the phone's way when the panel's own group is off: rests stay in Working, no inheritance", () => {
