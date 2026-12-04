@@ -1481,6 +1481,61 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
       "FI3-52",
     ]);
   });
+  describe("a tree's whole live membership decides (INA-101: a mixed tree stays in Working)", () => {
+    const outside = { state: "idle", reason: "inactive", outside: "the printer" } as const;
+    const top = task({ id: "top", key: "FI3-60", status: "open", createdAt: 60 });
+    const waiting = resting("a", "FI3-61", outside, { parentId: "top" });
+    it("keeps the tree in Working when a part is hidden by a search", () => {
+      const moving = resting(
+        "b",
+        "FI3-62",
+        { state: "active", reason: "turn" },
+        { parentId: "top" },
+      );
+      const hidden = rowsOf(board({ tasks: [top, waiting, moving] }), {
+        ...noFilter,
+        query: "FI3-61",
+      });
+      expect(hidden.has("others")).toBe(false);
+    });
+    it("keeps the tree in Working when a part is waiting on you in its own group", () => {
+      const decision = resting(
+        "b",
+        "FI3-62",
+        { state: "active", reason: "turn" },
+        {
+          parentId: "top",
+          waitingCardId: "card-1",
+        },
+      );
+      const rows = rowsOf(board({ tasks: [top, waiting, decision] }), noFilter);
+      expect(rows.has("others")).toBe(false);
+      expect((rows.get("waiting") ?? []).map((row) => row.task.key)).toEqual(["FI3-62"]);
+    });
+    it("does not move a parent already handed to the first mate", () => {
+      const handed = task({ id: "top", key: "FI3-60", status: "open", firstmate: "handed" });
+      const rows = rowsOf(board({ tasks: [handed, waiting] }), noFilter);
+      expect(rows.has("others")).toBe(false);
+    });
+  });
+  it("lists the board and the phone's way when the panel's own group is off: rests stay in Working, no inheritance", () => {
+    const outside = { state: "idle", reason: "inactive", outside: "the printer" } as const;
+    const top = task({ id: "top", key: "FI3-70", status: "open", createdAt: 70 });
+    const part = resting("a", "FI3-71", outside, { parentId: "top" });
+    const grouped = rowsOf(board({ tasks: [top, part, ...tasks] }), noFilter, {
+      othersGroup: false,
+    });
+    expect(grouped.has("others")).toBe(false);
+    expect((grouped.get("working") ?? []).map((row) => [row.task.key, row.rest ?? null])).toEqual([
+      ["FI3-34", null],
+      ["FI3-35", null],
+      ["FI3-70", null],
+      ["FI3-71", null],
+      ["FI3-31", "others"],
+      ["FI3-33", "others"],
+      ["FI3-32", "you"],
+    ]);
+  });
   // INF-9261 keeps the clock wait counted, as idle beside a running check (the captain's "cyan the rest").
   it("leaves resting tasks out of the collapsed list's counts, a clock wait counted as idle", () => {
     expect(summaryOf(board({ tasks }))).toEqual([

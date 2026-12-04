@@ -198,7 +198,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Use on (an account's setting) | Utiliser pour | Which projects an account may serve; « Tous les projets » or « Projets choisis ». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | « Use this client for an AI-powered agent » | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | utilisateur | "as {user}" is "sous l’utilisateur {user}", as in "Sous un autre utilisateur". |
-| waiting on others (sub-line under Working) | en attente d'autres personnes | |
+| waiting on others (Tasks group below Queued) | en attente d'autres personnes | |
 | where the project lives | là où le projet est hébergé | |
 | window wash | voile de la fenêtre | The theme color laid over the blurred background. |
 | working copy | copie de travail | |
