@@ -133,7 +133,7 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
  * not"; INA-101 moved `others` into the Tasks panel's own group, Working's
  * end on the phone and the board): `others` while only someone outside the captain and crew can move
  * it - another project's maintainers, an event something connected tells,
- * or a person its crewmate declared - and `you` while a card of it waits
+ * a reviewer a required approval waits on, or a person its crewmate declared - and `you` while a card of it waits
  * for the captain's own word. Null for every other task, a timed wait
  * included. The Tasks panel's own group leaves out a changes request, which
  * can need the crew or the captain. The host's posture already ranks a running turn, a job, queued
