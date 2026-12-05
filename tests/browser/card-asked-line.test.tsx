@@ -65,6 +65,26 @@ async function dragAcrossFirstLine(words: HTMLElement): Promise<void> {
   });
 }
 
+/** A person's drag across the letters `from` up to `to` of the bubble's words. */
+async function dragAcrossLetters(words: HTMLElement, from: number, to: number): Promise<void> {
+  const text = words.firstChild as Text;
+  const letter = (at: number) => {
+    const range = document.createRange();
+    range.setStart(text, at);
+    range.setEnd(text, at + 1);
+    return range.getBoundingClientRect();
+  };
+  const box = words.getBoundingClientRect();
+  const first = letter(from);
+  const last = letter(to - 1);
+  await userEvent.dragAndDrop(words, words, {
+    sourcePosition: { x: first.left + 1 - box.x, y: first.top + first.height / 2 - box.y },
+    targetPosition: { x: last.right - 1 - box.x, y: last.top + last.height / 2 - box.y },
+    steps: 8,
+    force: true,
+  });
+}
+
 async function shownCard(title: string): Promise<void> {
   await expect.element(page.getByRole("region", { name: title, exact: true })).toBeVisible();
   await stageAtRest();
@@ -106,6 +126,16 @@ test("a card shows the message it answers, folding a long one to two lines", asy
   await dragAcrossFirstLine(words);
   expect(LONG_ASK.startsWith(getSelection()?.toString() ?? "")).toBe(true);
   expect(getSelection()?.toString().length).toBeGreaterThan(20);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  const shownWords = words.textContent ?? "";
+  const once = shownWords.indexOf("the ");
+  const again = shownWords.indexOf("the ", once + 1);
+  getSelection()?.removeAllRanges();
+  await dragAcrossLetters(words, once, once + 3);
+  expect(getSelection()?.toString()).toBe("the");
+  await dragAcrossLetters(words, again, again + 3);
+  expect(getSelection()?.toString()).toBe("the");
+  expect(getSelection()?.anchorOffset).toBe(again);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
   await userEvent.click(toggle);
