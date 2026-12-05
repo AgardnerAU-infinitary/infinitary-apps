@@ -1368,6 +1368,7 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
     maintainers?: boolean;
     putOff?: "date" | "event" | "word";
     outside?: string;
+    review?: { state: "required" | "changes"; who?: string };
   };
   const resting = (
     id: string,
@@ -1402,6 +1403,26 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
       ["FI3-31", "others", "maintainers"],
       ["FI3-33", "others", "the caterer"],
     ]);
+  });
+  // INA-112's review: a changes request can need the crew or the captain, unlike a required approval.
+  it("keeps a requested-changes wait in Working and a required approval in Waiting on others", () => {
+    const reviews = [
+      resting("req", "FI3-50", {
+        state: "idle",
+        reason: "checks",
+        outside: "Dana",
+        review: { state: "required", who: "Dana" },
+      }),
+      resting("chg", "FI3-51", {
+        state: "idle",
+        reason: "checks",
+        outside: "Dana",
+        review: { state: "changes", who: "Dana" },
+      }),
+    ];
+    const grouped = rowsOf(board({ tasks: reviews }), noFilter);
+    expect((grouped.get("working") ?? []).map((row) => row.task.key)).toEqual(["FI3-51"]);
+    expect((grouped.get("others") ?? []).map((row) => row.task.key)).toEqual(["FI3-50"]);
   });
   it("lists the group between Queued and Backlog and gathers its rows under a tag after Working", () => {
     expect(PANEL_GROUPS.slice(PANEL_GROUPS.indexOf("queued"))).toEqual([

@@ -195,7 +195,9 @@ export function wordOf(task: PanelTaskRow): string {
 }
 
 /** What a resting row's posture says of who holds its next move. */
-type RestPosture = { workPosture?: { maintainers?: boolean; outside?: string } };
+type RestPosture = {
+  workPosture?: { maintainers?: boolean; outside?: string; review?: { state: string } };
+};
 
 /** A resting row's word: the maintainers, the outside owner's own words, or "put off". */
 function restWordOf(task: PanelTaskRow): string {
@@ -486,7 +488,14 @@ export function restingLast(
       // A decision for the captain outranks any posture, and a task the shared
       // rule lists outside Working (a backlogged part keeping its report) still
       // needs its start: only a task listed in Working rests outside.
-      return nowGroupOf(task) === "working" && own === "others" && parts.every(outsideOnly);
+      // A changes request can need the crew or the captain's word, so unlike a
+      // required approval it keeps its task in Working.
+      return (
+        nowGroupOf(task) === "working" &&
+        own === "others" &&
+        (task as PanelTaskRow & RestPosture).workPosture?.review?.state !== "changes" &&
+        parts.every(outsideOnly)
+      );
     }
     if (nowGroupOf(task) === "waiting") return false;
     const marks = task as PanelTaskRow & StartMarks;

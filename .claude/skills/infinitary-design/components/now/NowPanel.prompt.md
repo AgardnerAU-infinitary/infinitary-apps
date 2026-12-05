@@ -16,7 +16,7 @@ Count each task once.
 A waiting child separates into Waiting on you while its nonwaiting parent and siblings keep their existing working grouping; do not duplicate parent context or add row decoration.
 Working lists a working task's live tree beside it: its parent and the parent's other open parts.
 A finished part - a done review, plan or piece of work - stays under done · 7d, never in Working, and finished work does not hold a tree together.
-Started tasks only someone outside can move leave Working for the panel's own WAITING ON OTHERS group between Queued and Backlog: folded at each launch with its count and chevron like Backlog, a keyboard stop (→ opens, ← folds), opened by search words, and listing an unstarted parent with its held parts indented; a tree with any moving part stays in Working, and the group joins tag groups after Working.
+Started tasks only someone outside can move leave Working for the panel's own WAITING ON OTHERS group between Queued and Backlog: folded at each launch with its count and chevron like Backlog, a keyboard stop (→ opens, ← folds), opened by search words, and listing an unstarted parent with its held parts indented; a tree with any moving part, or a requested-changes wait, stays in Working, and the group joins tag groups after Working.
 Working lists last the captain's own put-offs under a "put off by you" sub-line, in `--text-xs`, `--tracking-label`, `--fg-3`, lowercase, unlike the uppercase group titles, above its first row.
 A resting row's one dim word names who holds it: "maintainers", the declared owner's own words, or "put off"; a tree rests only when every live row in it rests the same way, and resting rows leave the `N working` count; the board's Working column still counts every tile it shows.
 
