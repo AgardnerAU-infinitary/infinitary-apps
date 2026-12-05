@@ -22,6 +22,7 @@ export function QuestionBubble({
 }) {
   const [cut, setCut] = useState(false);
   const words = useRef<HTMLSpanElement>(null);
+  const selectedAtPress = useRef("");
   const shown = askedWords(text, open);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: new words in the same two lines resize nothing, so measure again
@@ -43,7 +44,16 @@ export function QuestionBubble({
       disabled={!interactive}
       aria-expanded={interactive ? open : undefined}
       aria-label={interactive ? (open ? m.cardAskedShowLess() : m.cardAskedShowAll()) : undefined}
-      onClick={() => onOpenChange(!open)}
+      onMouseDown={() => {
+        selectedAtPress.current = window.getSelection()?.toString() ?? "";
+      }}
+      onClick={(event) => {
+        // A press that selected words, by a drag or a double click, ends in a
+        // click on the bubble; it leaves them selected to copy and never folds.
+        const selected = window.getSelection()?.toString() ?? "";
+        if (event.detail > 0 && selected && selected !== selectedAtPress.current) return;
+        onOpenChange(!open);
+      }}
       style={{
         alignSelf: "flex-start",
         maxWidth: "100%",
@@ -54,6 +64,8 @@ export function QuestionBubble({
         background: "color-mix(in srgb, var(--fg-1) 8%, transparent)",
         textAlign: "start",
         cursor: interactive ? "pointer" : "default",
+        // Chromium starts no selection inside a button unless it says so (issue #593).
+        userSelect: "text",
       }}
     >
       <span
