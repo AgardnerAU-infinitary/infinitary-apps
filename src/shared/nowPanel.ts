@@ -135,7 +135,8 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
  * it - another project's maintainers, an event something connected tells,
  * or a person its crewmate declared - and `you` while a card of it waits
  * for the captain's own word. Null for every other task, a timed wait
- * included. The host's posture already ranks a running turn, a job, queued
+ * included. The Tasks panel's own group leaves out a changes request, which
+ * can need the crew or the captain. The host's posture already ranks a running turn, a job, queued
  * guidance and a check still running above these, so a rest is never
  * moving work; nowGroupOf does not change.
  */
