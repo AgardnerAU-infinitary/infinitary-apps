@@ -940,7 +940,7 @@ export async function startGitHubStub(
             ...pullJson(pull, owner, name),
             state: pull.merged || pull.closed ? "closed" : "open",
             merged: pull.merged === true,
-            merge_commit_sha: pull.merged ? `squash-${headOfPull(pull)}` : null,
+            merge_commit_sha: pull.merged ? headOfPull(pull) : null,
             draft: pull.draft === true,
             node_id: `PR_${number}`,
             user: { login: "octo-crew" },
@@ -1174,7 +1174,7 @@ export async function startGitHubStub(
           if (pull.merged || (ordinary && hostQueue.has(number))) {
             send(200, {
               status: pull.merged ? "merged" : "enqueued",
-              details: pull.merged ? { sha: `squash-${headOfPull(pull)}` } : {},
+              details: pull.merged ? { sha: headOfPull(pull) } : {},
             });
             return;
           }
@@ -1231,7 +1231,7 @@ export async function startGitHubStub(
               status: "merged",
               details: {
                 uuid,
-                sha: ordinary ? body.sha : `squash-${body.sha}`,
+                sha: body.sha,
                 message: "Pull request merged",
               },
             });

@@ -272,7 +272,15 @@ describe("the GitHub stand-in, through the app's forge", () => {
     const read = await forge.changeFor(branch);
     expect(read).toMatchObject({ headSha: sha("second"), title: TITLE, body: BODY });
 
-    await forge.putIn(read as NonNullable<typeof read>, sha("second"), "squash");
+    // Delivery verification requires the response and later read to name the same endpoint.
+    await expect(
+      forge.putIn(read as NonNullable<typeof read>, sha("second"), "squash"),
+    ).resolves.toEqual({ sha: sha("second") });
+    expect(await forge.pull(100)).toMatchObject({
+      merged: true,
+      headSha: sha("second"),
+      mergedSha: sha("second"),
+    });
     expect(github.merges()).toEqual([
       { number: 100, sha: sha("second"), method: "squash", title: TITLE, message: BODY },
     ]);

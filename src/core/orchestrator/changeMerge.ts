@@ -539,7 +539,9 @@ export class ChangeMerge {
       const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
       const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
       if (unbound) guard?.markUnbound?.();
-      const refusal = guard ? await this.refusalStop(forge, guard, caught, message, taskId) : undefined;
+      const refusal = guard
+        ? await this.refusalStop(forge, guard, caught, message, taskId)
+        : undefined;
       const stop = unbound ? "outcome" : refusal;
       // The main branch moved while the host merged: tried again unless the
       // pull request's own state already says why it cannot merge.
