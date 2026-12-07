@@ -6,7 +6,6 @@ import type {
   DecisionsView,
 } from "@shared/decisions";
 import {
-  DECISION_MODEL_CATALOG,
   decisionAnswererFor,
   decisionCheckLine,
   decisionConsent,
@@ -16,6 +15,7 @@ import {
   decisionProviderName,
   decisionProviderPick,
   decisionProvidersOf,
+  offeredDecisionModels,
   providerDecisionConsent,
   providerDecisionLine,
 } from "@shared/decisions";
@@ -123,9 +123,7 @@ export function DecisionsGroup({
     consentedVersion: decisions.settings.egress[family]?.consentedVersion ?? screen,
   });
 
-  // Only the models the home sends: an older home never sends a row this
-  // build's catalog added, and its key call would refuse the id.
-  const natives = DECISION_MODEL_CATALOG.flatMap((row) => {
+  const natives = offeredDecisionModels(decisions.natives).flatMap((row) => {
     const native = decisions.natives.find((entry) => entry.id === row.id);
     if (!native) return [];
     const chosen = answerer.kind === "native" && answerer.id === row.id;

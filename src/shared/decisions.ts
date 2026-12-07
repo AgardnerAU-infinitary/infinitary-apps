@@ -203,6 +203,17 @@ export const DECISION_MODEL_CATALOG = [
 
 export type DecisionModelCatalogRow = (typeof DECISION_MODEL_CATALOG)[number];
 
+/**
+ * The catalog rows a view may offer: only the models the home sends. An older
+ * home never sends a row this build's catalog added, and its key call would
+ * refuse the id.
+ */
+export function offeredDecisionModels(
+  natives: readonly { readonly id: string }[],
+): DecisionModelCatalogRow[] {
+  return DECISION_MODEL_CATALOG.filter((row) => natives.some((native) => native.id === row.id));
+}
+
 export function decisionModelRow(id: DecisionModelId): DecisionModelCatalogRow {
   const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
   if (!row) throw new Error(`unknown decision model ${id}`);

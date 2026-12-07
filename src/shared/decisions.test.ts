@@ -8,6 +8,7 @@ import {
   decisionProviderPick,
   decisionsSettingsSchema,
   decisionsViewBeforeProviders,
+  offeredDecisionModels,
   providerDecisionConsent,
 } from "./decisions";
 
@@ -155,5 +156,17 @@ describe("decision settings from before decision-providers", () => {
       view({ kind: "provider", provider: "opencode-go", model: "jev-1.14" }),
     );
     expect(older.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+  });
+});
+
+describe("the decision models a view offers", () => {
+  // Intent: INA-7's settled finding newer-view-older-home - a newer view on an
+  // older home must not offer a model the home does not send.
+  it("offers Jev alone on a home that never heard of Gemini, and both once the home sends both", () => {
+    expect(offeredDecisionModels([{ id: "jev" }]).map((row) => row.id)).toEqual(["jev"]);
+    expect(offeredDecisionModels([{ id: "jev" }, { id: "gemini" }]).map((row) => row.id)).toEqual([
+      "jev",
+      "gemini",
+    ]);
   });
 });
