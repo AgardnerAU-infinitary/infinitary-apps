@@ -368,6 +368,49 @@ test.describe("the surface", () => {
         .toBe(false);
     });
   });
+
+  test("Gemini Decision 1 turns on from the same menu, with Google's consent rows and a write-only key", async () => {
+    const { page, userDataDir } = launched;
+    const group = await openDecisions(page);
+    await group.getByRole("button", { name: "Decision model actions" }).click();
+    await page.getByRole("menuitem", { name: "Use Gemini Decision 1 (Google)" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Turn on Gemini Decision 1" });
+    const native = DECISION_MODEL_CATALOG.find((model) => model.id === "gemini");
+    if (!native) throw new Error("Gemini Decision 1 is missing from the decision catalog");
+    for (const paragraph of decisionConsent(native)) await expect(dialog).toContainText(paragraph);
+    await expect(dialog).toContainText("On a free-tier key, Google may use what is sent");
+    const field = dialog.getByLabel("Gemini Decision 1 key");
+    await expect(field).toHaveAttribute("type", "password");
+    await expect(field).toBeFocused();
+    await field.fill("AIza-e2e-stand-in-0000");
+    await dialog.getByRole("button", { name: "Turn on" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await expect
+      .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
+      .toMatchObject({ settings: { answerer: { kind: "native", id: "gemini" } } });
+    // Its own approval: turning Gemini on never approves Jev.
+    const row = readSavedData(
+      userDataDir,
+      (db) =>
+        db.prepare("SELECT value FROM settings WHERE key = 'decisions'").get() as
+          | { value: string }
+          | undefined,
+    );
+    const egress = JSON.parse(row?.value ?? "{}").egress;
+    expect(egress.gemini).toEqual({ enabled: true, consentedVersion: DECISION_APPROVAL_VERSION });
+    expect(egress.jev).toBeUndefined();
+    expect(row?.value ?? "").not.toContain("AIza-e2e-stand-in-0000");
+    expect(statSync(join(userDataDir, "decisions", "gemini", "key")).mode & 0o777).toBe(0o600);
+
+    await group.getByRole("button", { name: "Decision model actions" }).click();
+    await page.getByRole("menuitem", { name: "Remove Gemini Decision 1" }).click();
+    await expect
+      .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
+      .toBe(false);
+    await closeSettings(page);
+  });
 });
 
 test.describe("the calls", () => {
@@ -1127,4 +1170,187 @@ test("OpenCode Go's decision model is chosen from its own row, named with its co
     local.server.closeAllConnections();
     await new Promise<void>((resolve) => local.server.close(() => resolve()));
   }
+});
+
+/**
+ * Gemini Decision 1 (plan part gemini-decision-native): Google's Decisions API
+ * on the person's own AI Studio key, against a stand-in server. The reply is
+ * Google's documented shape: answers keyed by question id, and
+ * `usage.total_input_tokens` with no cost. No request reaches Google.
+ */
+const GEMINI_KEY = "AIza-e2e-stand-in-0000";
+
+type StubGemini = {
+  server: Server;
+  url: string;
+  seen: { key: string; path: string; body: unknown }[];
+  /** 200 answers with a choice; 401 plays Google rejecting the key, 403 a project that needs verifying. */
+  status: number;
+};
+
+async function startStubGemini(): Promise<StubGemini> {
+  const stub: StubGemini = { server: createServer(), url: "", seen: [], status: 200 };
+  stub.server.on("request", (request, response) => {
+    const chunks: Buffer[] = [];
+    request.on("data", (chunk: Buffer) => chunks.push(chunk));
+    request.on("end", () => {
+      let body: unknown;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      } catch {
+        body = undefined;
+      }
+      stub.seen.push({
+        key: String(request.headers["x-goog-api-key"] ?? ""),
+        path: request.url ?? "",
+        body,
+      });
+      response.writeHead(stub.status, { "content-type": "application/json" });
+      if (stub.status !== 200) {
+        response.end(JSON.stringify({ error: { code: stub.status, status: "ERROR" } }));
+        return;
+      }
+      response.end(
+        JSON.stringify({
+          answers: {
+            kind: {
+              type: "choice",
+              choice: "chore",
+              probabilities: { chore: 0.91, fix: 0.09 },
+              confidence: 0.91,
+            },
+          },
+          usage: { total_input_tokens: 412 },
+        }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => stub.server.listen(0, "127.0.0.1", resolve));
+  const { port } = stub.server.address() as AddressInfo;
+  stub.url = `http://127.0.0.1:${port}/v1beta/decisions`;
+  return stub;
+}
+
+test.describe("Gemini Decision 1", () => {
+  let launched: LaunchedApp;
+  let gemini: StubGemini;
+
+  async function spawn(title: string): Promise<TaskRow> {
+    const { page, userDataDir } = launched;
+    const before = readTasks(userDataDir).length;
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+    await input.press("Enter");
+    await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => readTasks(userDataDir).length, { timeout: 20_000 }).toBe(before + 1);
+    return readTasks(userDataDir).at(-1) as TaskRow;
+  }
+
+  async function turnOnGemini(): Promise<void> {
+    const { page } = launched;
+    const view = await page.evaluate(
+      (key) => window.infinitary.models.setDecisionKey("gemini", key),
+      GEMINI_KEY,
+    );
+    expect(view.natives.find((native) => native.id === "gemini")).toMatchObject({
+      keyStored: true,
+      consented: true,
+    });
+    await page.evaluate(() =>
+      window.infinitary.models.setDecisions({
+        version: 1,
+        answerer: { kind: "native", id: "gemini" },
+        egress: { gemini: { enabled: true, consentedVersion: 1 } },
+      }),
+    );
+  }
+
+  test.beforeAll(async () => {
+    gemini = await startStubGemini();
+    launched = await launchApp({
+      withMockProvider: true,
+      env: { INFINITARY_GEMINI_DECISIONS_URL: gemini.url },
+    });
+  });
+
+  test.afterAll(async () => {
+    await launched.close();
+    await new Promise<void>((resolve) => gemini.server.close(() => resolve()));
+  });
+
+  test("a fresh install makes zero requests to Google", async () => {
+    const task = await spawn("Meter fix");
+    expect(String(shapeOf(task).kind_source ?? "")).not.toContain("gemini");
+    expect(gemini.seen).toEqual([]);
+    expect(existsSync(join(launched.userDataDir, "decisions"))).toBe(false);
+  });
+
+  test("turned on, one request per spawn carries the key in x-goog-api-key and the answer is attributed to Gemini", async () => {
+    const { userDataDir } = launched;
+    gemini.status = 200;
+    await turnOnGemini();
+    const before = gemini.seen.length;
+    const task = await spawn("Wire the meter");
+
+    const calls = gemini.seen.slice(before);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.key).toBe(GEMINI_KEY);
+    const sent = calls[0]?.body as {
+      model: string;
+      input: string;
+      questions: Record<string, { type: string; criteria: Record<string, string> }>;
+    };
+    expect(sent.model).toBe("gemini-decision-1");
+    expect(typeof sent.input).toBe("string");
+    expect(sent.questions.kind?.type).toBe("choice");
+    expect(Object.keys(sent.questions.kind?.criteria ?? {})).not.toContain("unclear");
+
+    expect(shapeOf(task).kind).toBe("chore");
+    expect(shapeOf(task).kind_source).toBe("classifier:gemini/gemini-decision-1");
+    expect(shapeOf(task).kind_detail).toBe("p=0.91");
+    expect(readUsage(userDataDir)).toContainEqual({
+      provider: "google",
+      model: "gemini-decision-1",
+    });
+    const keyFile = join(userDataDir, "decisions", "gemini", "key");
+    expect(statSync(keyFile).mode & 0o777).toBe(0o600);
+  });
+
+  test("a 403 is a passing state: your own models answer and the row keeps saying ready", async () => {
+    const { page, userDataDir } = launched;
+    gemini.status = 403;
+    const before = gemini.seen.length;
+    const task = await spawn("Verify the project");
+    expect(gemini.seen.slice(before)).toHaveLength(1);
+    expect(String(shapeOf(task).kind_detail ?? "")).toContain(
+      "decision model gemini failed: http-403",
+    );
+    expect(readReasons(userDataDir, task.id).join("\n")).toContain("decision model gemini failed");
+    const view = await page.evaluate(() => window.infinitary.models.decisions());
+    expect(view.natives.find((native) => native.id === "gemini")?.state).toBe("ready");
+  });
+
+  test("Google's 401 is the one rejection: one feed line and a row that says so", async () => {
+    const { page } = launched;
+    gemini.status = 401;
+    await spawn("Read the trailer");
+    await expect(
+      feedLine(page, decisionKeyRejectedNote(decisionModelRow("gemini").name)),
+    ).toBeVisible({ timeout: 20_000 });
+    const view = await page.evaluate(() => window.infinitary.models.decisions());
+    expect(view.natives.find((native) => native.id === "gemini")?.state).toBe("key-rejected");
+  });
+
+  test("removing the key stops the requests", async () => {
+    const { page, userDataDir } = launched;
+    await page.evaluate(() => window.infinitary.models.removeDecisionKey("gemini"));
+    await expect
+      .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
+      .toBe(false);
+    gemini.status = 200;
+    const before = gemini.seen.length;
+    await spawn("Back to our own");
+    expect(gemini.seen.slice(before)).toEqual([]);
+  });
 });

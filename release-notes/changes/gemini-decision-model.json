@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "subscriptions",
       "title": "Answer decisions with Google's Gemini Decision 1 on your own key",
-      "body": "Decisions now offers Gemini Decision 1 from Google beside Jev. Paste a Gemini API key from Google AI Studio, accept the approval screen and it answers Infinitary's decision questions at about 10 cents per million input tokens. If it cannot answer, your own models answer instead. Use a key on a billed Google project, since Google may use what an unpaid key sends.",
+      "body": "Decisions now offers Gemini Decision 1 from Google beside Jev. Paste a key from Google AI Studio, free tier or billed, accept the approval screen and it answers Infinitary's decision questions. A free-tier key costs nothing and Google caps it; a billed key pays about 10 cents per million input tokens. On a free-tier key, Google may use what is sent to improve its products. If it cannot answer, your own models answer instead.",
       "noPicture": "The new row has the same key form and approval screen as Jev's, so no view looks different.",
       "noDocsSite": "No docs site page covers the Decisions settings.",
       "provenance": {

@@ -27,6 +27,7 @@ Implementations of the `DecisionModel` interface:
 
 - `AdaptedDecisionModel` (session-backed): renders the question as a byte-stable instruction plus one user message and parses one word back, over the one-question session `questionSessionSpec` ([`../src/core/session/questionSession.ts`](../src/core/session/questionSession.ts)), walking the routable pool low-first, never premium.
 - `JevDecisionModel` (native, [`../src/core/decisions/jev/jevClient.ts`](../src/core/decisions/jev/jevClient.ts)): TypeSafe's Jev, serving the typed question as its own API.
+- `GeminiDecisionModel` (native, [`../src/core/decisions/gemini/geminiClient.ts`](../src/core/decisions/gemini/geminiClient.ts)): Google's Gemini Decision 1 on the person's own AI Studio key, over the same key store as Jev's.
 - `ProviderDecisionModel` (native through Pi, [`../src/core/decisions/providerDecisionModel.ts`](../src/core/decisions/providerDecisionModel.ts)): a decision model a signed-in provider such as OpenRouter or OpenCode Go serves, with Pi's side in [`../src/core/pi/decisionModels.ts`](../src/core/pi/decisionModels.ts).
 
 ## Operations and lifecycle

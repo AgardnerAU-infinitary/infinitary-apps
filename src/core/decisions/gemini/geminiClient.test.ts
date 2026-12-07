@@ -156,7 +156,8 @@ describe("GeminiDecisionModel", () => {
 
   it.each([
     [401, "key-rejected"],
-    [403, "key-rejected"],
+    [402, "http-402"],
+    [403, "http-403"],
     [429, "rate-limited"],
     [400, "rejected"],
     [500, "http-500"],

@@ -40,6 +40,22 @@ describe("decision consent wording", () => {
     }
   });
 
+  it("warns that a free-tier Google key lets Google use what is sent, and prices a billed one", () => {
+    // Intent: plan part gemini-decision-native - the app cannot tell a free
+    // key from a billed one, so the Shared row carries the free-tier warning
+    // and the Cost row says what each tier pays.
+    const gemini = DECISION_MODEL_CATALOG.find((row) => row.id === "gemini");
+    if (!gemini) throw new Error("the catalog has no gemini row");
+    const [shared, choice, cost] = decisionConsent(gemini);
+    expect(shared).toBe(
+      "Gemini Decision 1 (Google) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.",
+    );
+    expect(choice).toBe("Turn off any use in the Decisions list, or remove Gemini Decision 1.");
+    expect(cost).toBe(
+      "A free-tier key costs nothing and Google caps it. A billed key pays $0.10 per million input tokens. If Gemini Decision 1 cannot answer, your own models answer instead.",
+    );
+  });
+
   it("names the provider, the maker and the cost of a provider's decision model", () => {
     // Intent: the approved plan for OpenCode Go's decision models - the
     // approval screen names the provider, the maker and the cost, and a

@@ -4288,6 +4288,9 @@
 "settingsDecisionsDisclosureChoice" = "Lựa chọn của bạn";
 "settingsDecisionsDisclosureCost" = "Chi phí";
 "settingsDecisionsDisclosureShared" = "Dữ liệu được chia sẻ";
+"settingsDecisionsGoogleChoice" = "Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ %1$@.";
+"settingsDecisionsGoogleCost" = "Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $%2$@ cho mỗi triệu token đầu vào. Nếu %1$@ không thể trả lời, các mô hình của bạn sẽ trả lời thay.";
+"settingsDecisionsGoogleShared" = "%1$@ (%2$@) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.";
 "settingsDecisionsHeading" = "Quyết định";
 "settingsDecisionsKeyLabel" = "Khóa %1$@";
 "settingsDecisionsKeyPlaceholder" = "Khóa %1$@ của bạn";

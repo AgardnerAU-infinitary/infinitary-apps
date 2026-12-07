@@ -1,9 +1,10 @@
-import type {
-  DecisionAnswer,
-  DecisionCaller,
-  DecisionModelCatalogRow,
-  DecisionQuestion,
-  DecisionState,
+import {
+  type DecisionAnswer,
+  type DecisionCaller,
+  type DecisionModelCatalogRow,
+  type DecisionQuestion,
+  type DecisionState,
+  decisionModelRow,
 } from "@shared/decisions";
 import type { FmUsage } from "@shared/events";
 import {
@@ -33,7 +34,7 @@ import {
  */
 
 /** Google's list price for the model, dollars per million input tokens; output is always zero. */
-export const GEMINI_INPUT_PRICE_PER_MTOK = 0.1;
+export const GEMINI_INPUT_PRICE_PER_MTOK = decisionModelRow("gemini").inputPrice;
 
 const MAX_OPTIONS = 255;
 const QUESTION_ID = /^[A-Za-z0-9_-]{1,64}$/u;
@@ -169,8 +170,9 @@ export class GeminiDecisionModel implements DecisionModel {
       return fail(signal.aborted && signal.reason?.name !== "TimeoutError" ? "aborted" : "timeout");
 
     const { status, json } = response;
-    if (status === 401 || status === 403 || reasonOf(json) === "API_KEY_INVALID")
-      return fail("key-rejected");
+    // Only an authentication failure condemns the key: a 403 (project not yet
+    // verified, billing needed) and a 402 are passing states of the account.
+    if (status === 401 || reasonOf(json) === "API_KEY_INVALID") return fail("key-rejected");
     if (isRateLimited(status)) return fail("rate-limited");
     if (status === 400) return fail("rejected");
     if (!isSuccess(status)) return fail(`http-${status}`);

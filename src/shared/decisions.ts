@@ -195,7 +195,9 @@ export const DECISION_MODEL_CATALOG = [
     endpoint: "https://generativelanguage.googleapis.com/v1beta/decisions",
     model: "gemini-decision-1",
     abstainBelow: 0.6,
-    keysUrl: "https://aistudio.google.com/apikey",
+    keysUrl: "https://aistudio.google.com/api-keys",
+    /** The billed rate in dollars per million input tokens; a free-tier key is not charged. */
+    inputPrice: 0.1,
   },
 ] as const;
 
@@ -327,6 +329,16 @@ export const DEFAULT_DECISIONS: DecisionsSettings = {
  * makes no claim on the vendor's behalf about what happens next.
  */
 export function decisionConsent(row: DecisionModelCatalogRow): DecisionConsentText {
+  // The app cannot tell a free-tier key from a billed one, so the Shared row
+  // warns that a free-tier key lets Google use what is sent.
+  if (row.id === "gemini") {
+    const words = { model: row.name, vendor: row.vendor, price: decisionPrice(row.inputPrice) };
+    return [
+      m.settingsDecisionsGoogleShared(words),
+      m.settingsDecisionsGoogleChoice(words),
+      m.settingsDecisionsGoogleCost(words),
+    ];
+  }
   return [
     `${row.name} (${row.vendor}) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.`,
     `Turn off any use in the Decisions list, or remove ${row.name}.`,
@@ -558,6 +570,24 @@ export function decisionsViewBeforeChecks(view: DecisionsView): DecisionsView {
       ...row,
       models: row.models.map(({ refused: _refused, ...model }) => model),
     })),
+  };
+}
+
+/**
+ * The view as a home before `gemini-decision-model` drew it, for a view that
+ * reads the decision model ids strictly: a Gemini pick reads as auto and
+ * Gemini's row is left out. The same view when it names no Gemini.
+ */
+export function decisionsViewBeforeGemini(view: DecisionsView): DecisionsView {
+  const { answerer } = view.settings;
+  const picked = answerer.kind === "native" && answerer.id === "gemini";
+  if (!picked && view.natives.every((native) => native.id !== "gemini")) return view;
+  return {
+    ...view,
+    settings: picked
+      ? { ...view.settings, answerer: { kind: "adapted", offering: "auto" } }
+      : view.settings,
+    natives: view.natives.filter((native) => native.id !== "gemini"),
   };
 }
 
