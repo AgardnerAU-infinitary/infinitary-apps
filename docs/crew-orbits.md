@@ -102,10 +102,10 @@ At 1280 by 800 with no panel expanded, two computers of eight shrink nothing; fi
 The room is the window less what each rail reserves (`--crew-stage-rail-left` and `--crew-stage-rail-right`).
 A rail with an expanded or held panel, or the create-your-own-panel slot, reserves its width; a held panel is one folded only to clear the input (`docs/renderer.md`, "The header-only fallback").
 A card can fold a rail out of sight to borrow its space without changing the crew room (INF-8767's approved plan, the captain's "Fit to the open panels" and "Slide the scene into the room").
-A rail of collapsed headers reserves nothing, and neither rail does while both fold to give the message box its width.
+A rail whose collapsed headers hold no held panel reserves nothing without that slot, and neither rail does while both fold to give the message box its width.
 The scene's reach is kept per side from the first mate's center, read from its orbits rather than its circling crew so it holds still while they circle, an idle crewmate's share further out, each fixed star where it stands, half the largest glyph and 24 px of clear air (`sceneReach` in `sceneFrame.ts`).
 The scale is the smaller of the height fit and the room's width over the scene's, never under the floor from the width; then the first mate moves from the window's center the least distance that keeps the whole scene inside the room, and the scene centers in the room when even the floor cannot fit it (`frameScene`).
-While neither rail reserves room, the rails add nothing to the fit: the untouched view keeps the first mate at the window's center.
+While neither rail reserves room, the rails inset nothing: the room is the whole window.
 At 960 by 640, 12 crew here and 8 on a second computer, both panels expanded, the scene fits at about 50 percent with the first mate about 60 px left of the window's center; with only Tasks expanded it keeps the height fit and the first mate moves about 175 px left.
 Panels, cards and the message box never move for it; only the scene does.
 The stylesheet holds the same rule (`frameSceneScaleCss`, `FRAME_SCENE_OFFSET_CSS`) over registered lengths for the room and the reach (`scene.css`), so opening or folding a panel, or a crewmate going out or coming home, glides the fit and the slide over the rails' motion token, reduced motion lands them at once, and a still frame keeps fitting; a warp draws the orbits in for a few seconds and the reach keeps its last value meanwhile, so the scene does not zoom with it.

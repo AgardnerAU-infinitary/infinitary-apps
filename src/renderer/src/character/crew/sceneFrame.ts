@@ -2,8 +2,8 @@ import { CLUSTER_LAYOUT } from "./computers";
 import { DEFAULT_ORBIT, type OrbitFrame } from "./orbit";
 
 /**
- * Framing the crew scene to the room the open side panels leave (INF-8767's
- * approved plan). docs/crew-orbits.md, "The room the panels leave", says
+ * Framing the crew scene to the room the rails' reservations leave
+ * (INF-8767's approved plan). docs/crew-orbits.md, "The room the panels leave", says
  * what each rail reserves. The caller gives the fit to the window's height;
  * the width comes from the room.
  */
