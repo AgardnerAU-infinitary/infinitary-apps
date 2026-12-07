@@ -34,7 +34,9 @@ import {
  */
 
 /** Google's list price for the model, dollars per million input tokens; output is always zero. */
-export const GEMINI_INPUT_PRICE_PER_MTOK = decisionModelRow("gemini").inputPrice;
+export const GEMINI_INPUT_PRICE_PER_MTOK = (
+  decisionModelRow("gemini") as Extract<DecisionModelCatalogRow, { id: "gemini" }>
+).inputPrice;
 
 const MAX_OPTIONS = 255;
 const QUESTION_ID = /^[A-Za-z0-9_-]{1,64}$/u;

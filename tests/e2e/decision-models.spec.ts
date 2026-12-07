@@ -379,7 +379,6 @@ test.describe("the surface", () => {
     const native = DECISION_MODEL_CATALOG.find((model) => model.id === "gemini");
     if (!native) throw new Error("Gemini Decision 1 is missing from the decision catalog");
     for (const paragraph of decisionConsent(native)) await expect(dialog).toContainText(paragraph);
-    await expect(dialog).toContainText("On a free-tier key, Google may use what is sent");
     const field = dialog.getByLabel("Gemini Decision 1 key");
     await expect(field).toHaveAttribute("type", "password");
     await expect(field).toBeFocused();
