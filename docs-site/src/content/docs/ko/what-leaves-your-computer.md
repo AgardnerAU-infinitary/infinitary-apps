@@ -12,6 +12,8 @@ source:
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "b0f9d9d135b27443"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -78,6 +80,18 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 설정 → **연동**에서 연결한 Google 같은 연동은 자체 로그인으로 닿고, 그 로그인은 로그인한 컴퓨터에 남아요.
 일등항해사와 선원들은 연결한 뒤에만 그것을 읽어요.
 [연동](/ko/integrations/)을 보세요.
+
+## 직접 켜는 결정 모델 {#decision-models-you-turn-on}
+
+설정 → **지능** → **모델** → **결정**에서, 직접 켠 모델이 Infinitary의 결정 질문에 답하게 할 수 있어요. TypeSafe의 Jev나 Google의 Gemini Decision 1 같은 모델이에요.
+어느 것이든 자신의 키를 붙여 넣고 승인 화면을 수락하기 전까지는 꺼져 있어요.
+질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요.
+질문은 선장님의 키와 함께 컴퓨터에서 만든 곳의 서비스로 가요. Jev는 TypeSafe로, Gemini Decision 1은 `generativelanguage.googleapis.com`의 Google Gemini API로 가요.
+키는 컴퓨터에 남고, 일등항해사도 선원들도 키를 받지 못해요.
+Google AI Studio 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.
+결제되는 키에 대한 Google의 약관은 달라요.
+모델이 답하지 못하면 대신 직접 쓰는 모델이 답해요.
+끄거나 삭제하는 것도 같은 곳에서 해요.
 
 ## 회사의 사용량 보고 {#your-companys-usage-reporting}
 

@@ -890,6 +890,7 @@ The models whose test question was refused are kept in a settings row of their o
 The `decisions` settings row names a native model by id, and its egress entry and key file use the same id: `jev` and `gemini` (`docs/decision-models.md`).
 An older build reads `{ kind: "native", id: "gemini" }` as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
 The key stays in `userData/decisions/gemini/key`, which an older build never reads.
+A newer view on an older home offers only the native models the home sends, so it never asks the older home to store a key for `gemini`; an older view on a newer home reads a Gemini pick as Auto and sees no Gemini row.
 
 ## A reword and a full approval card
 

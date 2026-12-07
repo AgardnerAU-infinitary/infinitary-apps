@@ -89,7 +89,8 @@ The native model is not a session and not a third backend: it sits beside the ad
 
 The wall clock (`DECIDE_TIMEOUT_MS`, 15 s) bounds the WHOLE call - creating the session as well as its turn - because a Claude session spawns the client and waits out a sign-in in progress first; a session that arrives after the bound is disposed unasked, and one whose abort never settles its turn is not waited for.
 
-**The native model** (`JevDecisionModel`) serves the typed question as its API.
+**The native model** (`JevDecisionModel`, and `GeminiDecisionModel` below) serves the typed question as its API.
+Both key-based clients share the serving of the question without its abstention, its version stamp, its failure builder, the reading of the bound and the confidence floor (`nativeServing`, `endedBy` and `nativeChoiceAnswer` in `src/core/decisions/decisionModel.ts`), so the rules below cannot drift apart.
 TypeSafe's Jev and Google's Gemini Decision 1 are the direct-key catalog rows.
 Both direct TypeSafe and provider choice models delegate serialization, reply parsing and cost multiplication to Pi through `src/core/pi/decisionModels.ts`.
 The direct path supplies its private key only to the existing bounded transport; Pi receives an availability marker and no ambient environment.
@@ -132,7 +133,7 @@ Six rules, from design section 6.
 3. **The user's own key, nowhere else.**
    Entered only in Settings, stored 0600 under `userData/decisions/<id>/` (`DecisionKeyStore`), never in the `settings` table, a log, argv, a feed line or a card; never read from `TYPESAFE_API_KEY` or any ambient config - the same rule that keeps the app out of `~/.pi`.
    Infinitary does read it to place it in a header, which is the quota sensor's existing posture for API keys, and this document says so rather than pretending otherwise.
-   The D-13 purge does not touch it; "Remove Jev" does.
+   The D-13 purge does not touch it; "Remove" on the model's row does.
 4. **Consent says what leaves.**
    `decisionConsent()` and `providerDecisionConsent()` in `src/shared/decisions.ts` write the three rows of the approval screen: Shared, Your choice and Cost.
    A decision model is treated like the person's other models: Shared says the listed uses send it what they need, which can include their words and code, and makes no promise to leave code, transcripts or files out.
@@ -142,10 +143,10 @@ Six rules, from design section 6.
    The view's `stateVersion` and the key call keep the first screen's meaning, so an older view's approval is recorded as 1; a newer home adds `approvalVersion`, and a view approves the lower of that and its own screen, never a newer number it merely read from another computer.
 5. **Bounded and fail-soft, never silent.**
    A native failure is one reason line on the routing decision (`decision model jev failed: 429; answered by adapted:openai-codex/gpt-5.6-luna`, carried as `WorkShape.kind_detail`) and the ADAPTED model answers in its place, so a vendor outage costs one call on the user's own subscription.
-   Only the vendor's own 401 flips the row to `key rejected`, with one feed line, once per key; a rate limit, an outage or an unreadable body are transient and the row keeps saying `ready`.
+   Only the vendor's own authentication failure (a 401, and for Google a 400 naming `API_KEY_INVALID`) flips the row to `key rejected`, with one feed line, once per key; a rate limit, an outage or an unreadable body are transient and the row keeps saying `ready`.
    No card: the agent-down cards are the host's only cards and this is not one.
 6. **Attributable and measured.**
-   Every native answer lands in `usage_events` (provider `typesafe`, the served model id, input tokens, cost from the published price pinned in the catalog row) under the caller's task, and its `kind_source` reads `classifier:jev/jev-1.13.0`.
+   Every native answer lands in `usage_events` (provider `typesafe` for Jev and `google` for Gemini, the served model id, input tokens, cost from the published price pinned in the catalog row) under the caller's task, and its `kind_source` reads `classifier:jev/jev-1.13.0`.
    S5's metrics count it as classified with no change, because `kindSourceClass` folds by prefix.
 
 What this does NOT do: no proxy, no Infinitary-held key, no decision catalog fetch from the vendor (the alias is pinned in code and the response's own `model` field is what gets recorded), and no telemetry about decisions.
@@ -158,11 +159,12 @@ Choosing a provider's model the person has not approved opens the dialog over th
 
 Settings → **Intelligence** (retitled from "Subscriptions" on the captain's Q1 note: the tab holds accounts, the model board and this group, and only some of that is a subscription) → Models → **Decisions**, hint "Efficient decision making" (the captain's words).
 
-One row, by state: `auto · your cheapest slotted model` by default; a named offering when the captain pinned one ("Use a specific model" - naming a model is its own placement, so a premium offering, or one that is not in use, is allowed here as it is everywhere a user names one); `Jev · TypeSafe · on` with `last answer fix · 412 tokens` when the native option is ready; `key rejected · using one of your own models` after a vendor 401.
+One row, by state: `auto · your cheapest slotted model` by default; a named offering when the captain pinned one ("Use a specific model" - naming a model is its own placement, so a premium offering, or one that is not in use, is allowed here as it is everywhere a user names one); `Jev · TypeSafe · on` or `Gemini Decision 1 · Google · on` with `last answer fix · 412 tokens` when the native option is ready; `key rejected · using one of your own models` after a vendor 401.
 The picker lists the listed models, and a pick binds from the whole signed-in pool, slot or no slot, so every model it offers can answer.
 The row names a pick only while it is the model answering: the view's `pinned` state comes from the same checks the call makes before it picks an account (`AdaptedDecisionModel.pinState`).
 A pick no signed-in account serves reads `chosen model unavailable · using your cheapest slotted model`, and the walk answers in its place; a named custom connection that cannot answer reads `chosen model unavailable · decisions go unanswered`, because it never moves to another account.
-"Use Jev (TypeSafe)" opens the consent dialog with the three rows, a write-only key field inside it, and one "Turn on"; "Replace key" opens the same dialog.
+"Use Jev (TypeSafe)" or "Use Gemini Decision 1 (Google)" opens the consent dialog with the three rows, a write-only key field inside it, and one "Turn on"; "Replace key" opens the same dialog.
+The menu offers only the native models the home sends in the view's `natives`, so a newer view on an older home never offers one the home would refuse (`src/shared/contract-changes/gemini-decision-model.md`).
 Its view records the current approval screen in the existing settings owner; the key call alone records the first.
 
 Below the row sits the **Uses** list: one row per entry of `DECISION_USES`, its name, one sentence of what it reads, and a switch.
@@ -170,7 +172,7 @@ Task classification shows on and locked, with the note "Always on: Infinitary ne
 A use the answering model's older approval predates shows off with the hint "Turning it on asks your OK for Jev once."; turning it on opens the consent dialog, and Allow approves the current screen and turns it on.
 An older home sends no `uses`, so the list is not drawn and only the row shows.
 
-The board's header line grows one token: `· decisions auto` or `· decisions Jev` (or the selected provider decision model, or the pinned model's name).
+The board's header line grows one token: `· decisions auto` or `· decisions Jev` or `· decisions Gemini Decision 1` (or the selected provider decision model, or the pinned model's name).
 A pick that cannot answer reads `· decisions auto` while the walk answers for it, and `· decisions unanswered` while nothing does.
 
 Five IPC channels, all `surface: "core"`, and the split between them is the point - the ROW travels on the first pair and carries no secret, the KEY has its own write-only call, and no call returns one:
@@ -340,7 +342,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `DecisionModels` (`src/core/decisions/decisionModel.ts`) is the CORE-WIDE seam any module may ask (the captain's annotation): it owns the `decisions` settings row, the native model's construction and that row's state, never a question.
   The interface carries NO `confidence` and no distribution - the adapter path cannot supply one honestly - so a question DECLARES its abstention and an answer carries `outcome` (answered/abstained/failed) plus a short `reason`; a native model's certainty stays inside its implementation, decides when it answers the abstention, and reaches the record only as prose (`WorkShape.kind_detail`, one reason line on `routing_decisions`).
   S7b removed the dead confidence fields with it - `KindVerdict.confidence`, `WorkShape.kind_confidence`, `RoutingPolicy.confidenceFloor` are gone and a pre-S7b row simply parses without them.
-  Two implementations: `AdaptedDecisionModel` is S3's walk and session generalised, and a consumer PINS its served bytes (`adapterInstruction`, `adapterText`) so its fingerprint cannot drift - which is what made S7a a no-op by construction; `JevDecisionModel` (`decisions/jev/`, Biome-fenced so only `src/core/decisions/` and the composition root reach it) is TypeSafe's Jev, OFF by default behind the user's own 0600 key (`userData/decisions/<id>/`, never the settings row, never an env var), listed as an egress in `docs/architecture.md` §1, `INFINITARY_JEV_URL` dev-only.
+  Two implementations: `AdaptedDecisionModel` is S3's walk and session generalised, and a consumer PINS its served bytes (`adapterInstruction`, `adapterText`) so its fingerprint cannot drift - which is what made S7a a no-op by construction; `JevDecisionModel` (`decisions/jev/`) and `GeminiDecisionModel` (`decisions/gemini/`), both Biome-fenced so only `src/core/decisions/` and the composition root reach them, are TypeSafe's Jev and Google's Gemini Decision 1, OFF by default behind the user's own 0600 key (`userData/decisions/<id>/`, never the settings row, never an env var), listed as an egress in `docs/architecture.md` §1, `INFINITARY_JEV_URL` and `INFINITARY_GEMINI_DECISIONS_URL` dev-only.
   A native failure is answered by the adapter with one reason line; only the vendor's own 401 flips the row to `key rejected`, once per key, one feed line, no card.
   The surface is Settings → **Intelligence** (the tab's new label; the id, the `open subscriptions` effect and the e2e ids are unchanged) → Models → Decisions, hint "Efficient decision making", four `surface: "core"` channels off the frozen `models` namespace.
   `tests/e2e/decision-models.spec.ts` is the binding test and `pnpm score:kinds --decision-model jev` scores it.

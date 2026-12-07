@@ -1,7 +1,7 @@
 import { DECISION_MODEL_CATALOG, type DecisionQuestion } from "@shared/decisions";
 import { describe, expect, it } from "vitest";
 import { type QuotaHttp, QuotaTransportError } from "../../quota/http";
-import { GEMINI_INPUT_PRICE_PER_MTOK, GeminiDecisionModel } from "./geminiClient";
+import { GeminiDecisionModel } from "./geminiClient";
 
 const ROW = DECISION_MODEL_CATALOG[1];
 
@@ -103,7 +103,8 @@ describe("GeminiDecisionModel", () => {
         model: { provider: "google", id: "gemini-decision-1" },
         usage: {
           input: 2_000_000,
-          cost: 2_000_000 * (GEMINI_INPUT_PRICE_PER_MTOK / 1_000_000),
+          // 2,000,000 tokens at $0.10 per million
+          cost: 0.2,
           costSource: "listed-prices",
         },
       },
@@ -125,7 +126,6 @@ describe("GeminiDecisionModel", () => {
   });
 
   it("makes no request for a question that is not a choice, has bad ids or too many options", async () => {
-    const calls: number[] = [];
     const { model, calls: seen } = modelWith(good("fix", 0.9));
     const score = { ...QUESTION, type: "score" } as unknown as DecisionQuestion;
     expect((await ask(model, { kind: score })).answers.kind).toMatchObject({
@@ -151,7 +151,6 @@ describe("GeminiDecisionModel", () => {
     });
     expect(await ask(model, {})).toMatchObject({ answers: {} });
     expect(seen).toHaveLength(0);
-    expect(calls).toHaveLength(0);
   });
 
   it.each([

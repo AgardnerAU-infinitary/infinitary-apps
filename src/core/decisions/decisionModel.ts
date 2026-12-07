@@ -146,6 +146,99 @@ export function failedAnswer(
   };
 }
 
+export type ServedChoice = {
+  type: "choice";
+  instructions: string;
+  criteria: Record<string, string>;
+};
+
+/**
+ * What a key-based native model serves for a question set, and the way each
+ * of its calls fails: every question as a choice with the abstention withheld
+ * (the model's own distribution is over the real options), each stamped with
+ * the version of the bytes served, and one failure builder for the whole set.
+ */
+export function nativeServing(
+  questions: Record<string, DecisionQuestion>,
+  source: string,
+): {
+  served: Record<string, ServedChoice>;
+  versions: Record<string, string>;
+  fail: (reason: string) => DecisionRun;
+} {
+  const served = Object.fromEntries(
+    Object.entries(questions).map(([id, question]) => [
+      id,
+      {
+        type: "choice" as const,
+        instructions: question.instructions,
+        criteria: Object.fromEntries(
+          Object.entries(question.criteria).filter(([option]) => option !== question.abstain),
+        ),
+      },
+    ]),
+  );
+  const versions = Object.fromEntries(
+    Object.entries(questions).map(([id, question]) => [
+      id,
+      questionVersion(question, JSON.stringify(served[id] ?? {})),
+    ]),
+  );
+  const fail = (reason: string): DecisionRun => ({
+    answers: Object.fromEntries(
+      Object.entries(questions).map(([id, question]) => [
+        id,
+        failedAnswer(question, reason, versions[id] ?? question.version, source),
+      ]),
+    ),
+    usage: [],
+  });
+  return { served, versions, fail };
+}
+
+/** Why a call ended on the bound: the caller's own cancel, else the transport's deadline. */
+export function endedBy(signal: AbortSignal): "aborted" | "timeout" {
+  return signal.aborted && signal.reason?.name !== "TimeoutError" ? "aborted" : "timeout";
+}
+
+/**
+ * One native choice answer, read against the options that were served. A
+ * choice that was not served or a confidence outside [0, 1] is `schema`, never
+ * an answer; a confidence under the floor is the question's abstention. The
+ * certainty is written to `detail` only and never crosses the interface.
+ */
+export function nativeChoiceAnswer(input: {
+  question: DecisionQuestion;
+  served: ServedChoice | undefined;
+  version: string;
+  source: string;
+  abstainBelow: number;
+  choice: unknown;
+  confidence: unknown;
+}): DecisionAnswer {
+  const { question, served, version, source, abstainBelow, choice, confidence } = input;
+  if (
+    typeof choice !== "string" ||
+    !Object.hasOwn(served?.criteria ?? {}, choice) ||
+    typeof confidence !== "number" ||
+    !Number.isFinite(confidence) ||
+    confidence < 0 ||
+    confidence > 1
+  )
+    return failedAnswer(question, "schema", version, source);
+  const detail = `p=${confidence.toFixed(2)}`;
+  if (confidence < abstainBelow)
+    return {
+      value: abstentionOf(question),
+      outcome: "abstained",
+      source,
+      version,
+      // i18n-exempt: ledger detail for investigators, never shown
+      detail: `${detail} below ${abstainBelow}`,
+    };
+  return { value: choice, outcome: "answered", source, version, detail };
+}
+
 /**
  * One word, parsed by code, against the question's own option set. A
  * one-word answer is read as it stands; a model that wrapped its answer in

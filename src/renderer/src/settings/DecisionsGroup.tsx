@@ -123,10 +123,13 @@ export function DecisionsGroup({
     consentedVersion: decisions.settings.egress[family]?.consentedVersion ?? screen,
   });
 
-  const natives = DECISION_MODEL_CATALOG.map((row) => {
+  // Only the models the home sends: an older home never sends a row this
+  // build's catalog added, and its key call would refuse the id.
+  const natives = DECISION_MODEL_CATALOG.flatMap((row) => {
     const native = decisions.natives.find((entry) => entry.id === row.id);
+    if (!native) return [];
     const chosen = answerer.kind === "native" && answerer.id === row.id;
-    return { row, native, chosen, state: native?.keyStored ? native.state : ("absent" as const) };
+    return [{ row, native, chosen, state: native.keyStored ? native.state : ("absent" as const) }];
   });
 
   // A pick is named only while it is the model answering.

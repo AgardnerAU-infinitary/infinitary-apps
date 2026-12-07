@@ -14,7 +14,7 @@ import {
 } from "./decisionModel";
 // This file is the ONE place a native decision model's client and key store
 // are constructed (Biome fences every other file in src/core/ outside
-// `decisions/` out of `decisions/jev/`), the way the composition root is the
+// `decisions/` out of `decisions/jev/` and `decisions/gemini/`), the way the composition root is the
 // one place the Pi and Claude seams are assembled.
 import { GeminiDecisionModel } from "./gemini/geminiClient";
 import { JevDecisionModel } from "./jev/jevClient";

@@ -15,11 +15,11 @@ import {
   QuotaTransportError,
 } from "../../quota/http";
 import {
-  abstentionOf,
   type DecisionModel,
   type DecisionRun,
-  failedAnswer,
-  questionVersion,
+  endedBy,
+  nativeChoiceAnswer,
+  nativeServing,
 } from "../decisionModel";
 
 /**
@@ -47,12 +47,6 @@ export type GeminiDecisionModelOptions = {
   /** Dev/e2e endpoint override; a packaged build never reaches this. */
   endpoint?: string;
   http?: QuotaHttp;
-};
-
-type ServedQuestion = {
-  type: "choice";
-  instructions: string;
-  criteria: Record<string, string>;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -98,33 +92,7 @@ export class GeminiDecisionModel implements DecisionModel {
   ): Promise<DecisionRun> {
     const { row } = this.options;
     const source = `${row.id}/${row.model}`;
-    const served: Record<string, ServedQuestion> = Object.fromEntries(
-      Object.entries(questions).map(([id, question]) => [
-        id,
-        {
-          type: "choice" as const,
-          instructions: question.instructions,
-          criteria: Object.fromEntries(
-            Object.entries(question.criteria).filter(([option]) => option !== question.abstain),
-          ),
-        },
-      ]),
-    );
-    const versions = Object.fromEntries(
-      Object.entries(questions).map(([id, question]) => [
-        id,
-        questionVersion(question, JSON.stringify(served[id] ?? {})),
-      ]),
-    );
-    const fail = (reason: string): DecisionRun => ({
-      answers: Object.fromEntries(
-        Object.entries(questions).map(([id, question]) => [
-          id,
-          failedAnswer(question, reason, versions[id] ?? question.version, source),
-        ]),
-      ),
-      usage: [],
-    });
+    const { served, versions, fail } = nativeServing(questions, source);
 
     const key = this.options.key();
     if (!key) return fail("no-key");
@@ -160,14 +128,10 @@ export class GeminiDecisionModel implements DecisionModel {
         signal: bound,
       });
     } catch (error) {
-      if (bound.aborted)
-        return fail(
-          signal.aborted && signal.reason?.name !== "TimeoutError" ? "aborted" : "timeout",
-        );
+      if (bound.aborted) return fail(endedBy(signal));
       return fail(error instanceof QuotaTransportError ? error.failure : "network");
     }
-    if (bound.aborted)
-      return fail(signal.aborted && signal.reason?.name !== "TimeoutError" ? "aborted" : "timeout");
+    if (bound.aborted) return fail(endedBy(signal));
 
     const { status, json } = response;
     // Only an authentication failure condemns the key: a 403 (project not yet
@@ -184,33 +148,16 @@ export class GeminiDecisionModel implements DecisionModel {
 
     const answers: Record<string, DecisionAnswer> = {};
     for (const [id, question] of Object.entries(questions)) {
-      const version = versions[id] ?? question.version;
       const answer = replied[id];
-      if (
-        !isRecord(answer) ||
-        answer.type !== "choice" ||
-        typeof answer.choice !== "string" ||
-        !Object.hasOwn(served[id]?.criteria ?? {}, answer.choice) ||
-        typeof answer.confidence !== "number" ||
-        !Number.isFinite(answer.confidence) ||
-        answer.confidence < 0 ||
-        answer.confidence > 1
-      ) {
-        answers[id] = failedAnswer(question, "schema", version, source);
-        continue;
-      }
-      const detail = `p=${answer.confidence.toFixed(2)}`;
-      answers[id] =
-        answer.confidence < row.abstainBelow
-          ? {
-              value: abstentionOf(question),
-              outcome: "abstained",
-              source,
-              version,
-              // i18n-exempt: ledger detail for investigators, never shown
-              detail: `${detail} below ${row.abstainBelow}`,
-            }
-          : { value: answer.choice, outcome: "answered", source, version, detail };
+      answers[id] = nativeChoiceAnswer({
+        question,
+        served: served[id],
+        version: versions[id] ?? question.version,
+        source,
+        abstainBelow: row.abstainBelow,
+        choice: isRecord(answer) && answer.type === "choice" ? answer.choice : undefined,
+        confidence: isRecord(answer) ? answer.confidence : undefined,
+      });
     }
     return { answers, usage: burned };
   }

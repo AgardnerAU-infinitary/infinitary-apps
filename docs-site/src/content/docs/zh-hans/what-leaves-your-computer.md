@@ -12,6 +12,8 @@ source:
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "b0f9d9d135b27443"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -78,6 +80,18 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 你在设置 → “**集成**”中连接的集成，例如 Google，会通过它自己的登录来访问，该登录会留在你登录时所用的电脑上。
 只有在你连接之后，你的大副和船员们才会读取它。
 请参阅[集成](/zh-hans/integrations/)。
+
+## 你自己开启的决定模型 {#decision-models-you-turn-on}
+
+在设置 → **智能** → **模型** → **决定**中，你可以让自己开启的模型来回答 Infinitary 的决定问题，例如 TypeSafe 的 Jev 或 Google 的 Gemini Decision 1。
+每一个在你粘贴自己的密钥并接受它的批准界面之前都是关闭的。
+问题可能包含任务详情、你的回复、附近的对话和代码。
+问题会带着你的密钥，从你的电脑发送到制造商的服务：Jev 发送到 TypeSafe，Gemini Decision 1 发送到 `generativelanguage.googleapis.com` 上的 Google Gemini API。
+密钥留在你的电脑上，你的大副和船员们都拿不到它。
+使用 Google AI Studio 免费层级的密钥时，Google 可能会用所发送的内容改进其产品，也可能有人阅读。
+付费密钥适用的 Google 条款则不同。
+如果该模型无法回答，就由你自己的模型代为回答。
+要关闭或移除它，也在同一个地方。
 
 ## 你公司的用量报告 {#your-companys-usage-reporting}
 

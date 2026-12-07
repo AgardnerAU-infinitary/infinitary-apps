@@ -50,6 +50,19 @@ An integration you connect in Settings → **Integrations**, such as Google, is 
 Your first mate and your crew read it only once you connect it.
 See [Integrations](/integrations/).
 
+## Decision models you turn on
+
+Settings → **Intelligence** → **Models** → **Decisions** can let a model you turn on yourself answer Infinitary's decision questions, such as Jev from TypeSafe or Gemini Decision 1 from Google.
+Each is off until you paste your own key and accept its approval screen.
+A question can include task details, your replies, nearby conversation and code.
+It goes from your computer to the maker's service with your key: Jev to TypeSafe, and Gemini Decision 1 to Google's Gemini API at `generativelanguage.googleapis.com`.
+The key stays on your computer, and neither your first mate nor your crew gets it.
+On a Google AI Studio free-tier key, Google may use what is sent to improve its products, and people may read it.
+Google's terms for a billed key differ.
+If the model cannot answer, your own models answer instead.
+Turn it off, or remove it, in the same place.
+
+
 ## Your company's usage reporting
 
 If your Claude Code settings file or your shell sets up usage reporting for your company, as Claude Code's guide describes, Infinitary sends the usage of all work done here to the same place.
