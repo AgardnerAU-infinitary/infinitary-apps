@@ -90,7 +90,7 @@ The native model is not a session and not a third backend: it sits beside the ad
 The wall clock (`DECIDE_TIMEOUT_MS`, 15 s) bounds the WHOLE call - creating the session as well as its turn - because a Claude session spawns the client and waits out a sign-in in progress first; a session that arrives after the bound is disposed unasked, and one whose abort never settles its turn is not waited for.
 
 **The native model** (`JevDecisionModel`) serves the typed question as its API.
-TypeSafe's Jev is the direct-key catalog row.
+TypeSafe's Jev and Google's Gemini Decision 1 are the direct-key catalog rows.
 Both direct TypeSafe and provider choice models delegate serialization, reply parsing and cost multiplication to Pi through `src/core/pi/decisionModels.ts`.
 The direct path supplies its private key only to the existing bounded transport; Pi receives an availability marker and no ambient environment.
 TypeSafe requires Pi's complete choice replies (type, choice, probabilities and confidence); one malformed answer rejects the whole batch and uses the existing fallback.
@@ -98,6 +98,16 @@ Unsupported categorical-score questions fail explicitly rather than translating 
 The approved TypeSafe input rate remains $0.042 per million as model configuration because Pi's bundled entry lists zero.
 A shared bounded metadata observer retains served-model attribution and reported cost/count presence without parsing answers itself.
 Missing usage remains missing, not measured zero.
+**The Gemini model** (`GeminiDecisionModel`, `src/core/decisions/gemini/geminiClient.ts`) is the second native row: Google's Gemini Decision 1 on the person's own Gemini API key.
+Pi has no adapter for Google's Decisions API, so this client builds the request and reads the reply itself, under the same four rules as Jev's.
+It posts `{ model, input, questions }` to `https://generativelanguage.googleapis.com/v1beta/decisions` with the key in `x-goog-api-key`; `input` is the question's non-empty facts serialized as one JSON string, because the API takes text rather than an object, and each question is a `choice` with the abstention withheld.
+Question ids must match `[A-Za-z0-9_-]{1,64}` and options are 1 to 128 characters, at most 255 a question; anything else fails the call as `invalid-question` or `too-many-options` before a request is made, and a question that is not a choice fails as `unsupported-question`.
+An answer is read only when it is a `choice` naming a served option with a `confidence` in [0, 1]; the abstention is returned below 0.6, and a reply that is anything else is `schema`.
+HTTP 401, 403 and a 400 whose error details give the reason `API_KEY_INVALID` are `key-rejected`; 429 is `rate-limited`; any other 400 is `rejected`; the rest are `http-<status>`.
+Output is always zero tokens and input is $0.10 per million, so usage is the reply's `total_input_tokens` priced at that rate (`cost_source = 'listed-prices'`); a reply that reports none records none.
+A key on a billed Google project is advised, since the unpaid tier's terms let Google use what is sent; the approval screen's Shared row already says that questions can include task details, replies, conversation and code.
+`INFINITARY_GEMINI_URL` redirects the endpoint in dev/e2e only, exactly like `INFINITARY_JEV_URL`; a packaged build ignores it.
+
 Choice models from a signed-in provider are offered separately through Pi ("Decision models from a provider").
 Four rules the client keeps:
 

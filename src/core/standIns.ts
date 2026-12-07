@@ -96,6 +96,8 @@ export type StandIns = {
   inboxLinkDir?: string;
   /** The native decision model's endpoint. */
   jevUrl?: string;
+  /** The Gemini decision model's endpoint. */
+  geminiUrl?: string;
   openRouterDecisionsBaseUrl?: string;
   /** OpenCode Go's decision address (docs/decision-models.md). */
   openCodeGoDecisionsBaseUrl?: string;
@@ -170,6 +172,7 @@ export function readStandIns(
     integrationDir: text(env, "STAND_IN_INTEGRATION"),
     inboxLinkDir: text(env, "INBOX_LINK_DIR"),
     jevUrl: text(env, "JEV_URL"),
+    geminiUrl: text(env, "GEMINI_URL"),
     openRouterDecisionsBaseUrl: text(env, "OPENROUTER_DECISIONS_BASE_URL"),
     openCodeGoDecisionsBaseUrl: text(env, "OPENCODE_GO_DECISIONS_BASE_URL"),
     releaseNotesDir: text(env, "RELEASE_NOTES_DIR"),

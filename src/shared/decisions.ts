@@ -30,7 +30,7 @@ import { catalogEntry } from "./providers";
  * record as free-text `detail` - never as a typed answer field.
  */
 
-export const decisionModelIdSchema = z.literal("jev");
+export const decisionModelIdSchema = z.enum(["jev", "gemini"]);
 export type DecisionModelId = z.infer<typeof decisionModelIdSchema>;
 
 /**
@@ -185,6 +185,17 @@ export const DECISION_MODEL_CATALOG = [
     abstainBelow: 0.6,
     /** Where the user's own key comes from, for the turn-on form. */
     keysUrl: "https://console.typesafe.ai/keys",
+  },
+  {
+    id: "gemini",
+    // i18n-exempt: a model's name
+    name: "Gemini Decision 1",
+    // i18n-exempt: a maker's name
+    vendor: "Google",
+    endpoint: "https://generativelanguage.googleapis.com/v1beta/decisions",
+    model: "gemini-decision-1",
+    abstainBelow: 0.6,
+    keysUrl: "https://aistudio.google.com/apikey",
   },
 ] as const;
 

@@ -113,7 +113,11 @@
                       "./decisions/jev/**",
                       "../decisions/jev/**",
                       "../../decisions/jev/**",
-                      "../../../decisions/jev/**"
+                      "../../../decisions/jev/**",
+                      "./decisions/gemini/**",
+                      "../decisions/gemini/**",
+                      "../../decisions/gemini/**",
+                      "../../../decisions/gemini/**"
                     ],
                     "message": "A native decision model's client and key store are reachable only through src/core/decisions/ (S7b): nothing else may build a request to that endpoint or read that key."
                   },
@@ -290,7 +294,11 @@
                       "./decisions/jev/**",
                       "../decisions/jev/**",
                       "../../decisions/jev/**",
-                      "../../../decisions/jev/**"
+                      "../../../decisions/jev/**",
+                      "./decisions/gemini/**",
+                      "../decisions/gemini/**",
+                      "../../decisions/gemini/**",
+                      "../../../decisions/gemini/**"
                     ],
                     "message": "A native decision model's client and key store are reachable only through src/core/decisions/ (S7b): nothing else may build a request to that endpoint or read that key."
                   }

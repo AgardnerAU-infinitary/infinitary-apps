@@ -885,6 +885,12 @@ An older build reads a provider pick as a row it cannot parse and answers with i
 A view from before the change reads a Go pick as Auto and an OpenRouter pick in its old shape; a newer view on an older home writes the old shape.
 The models whose test question was refused are kept in a settings row of their own, `decision-refusals`, never in the strict `decisions` row; an older build ignores that row, and removing it only clears the "can't answer" marks.
 
+## A native decision model of another maker
+
+The `decisions` settings row names a native model by id, and its egress entry and key file use the same id: `jev` and `gemini` (`docs/decision-models.md`).
+An older build reads `{ kind: "native", id: "gemini" }` as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
+The key stays in `userData/decisions/gemini/key`, which an older build never reads.
+
 ## A reword and a full approval card
 
 A reword keeps its ask's id and adds `revision` to the `ForgeWriteAsk` in a task's `writeAsks`, and an approval card's ninth ask waits there unpruned until its own card comes up (`docs/forge.md`, "A write that asks"); both ride the existing delivery JSON.

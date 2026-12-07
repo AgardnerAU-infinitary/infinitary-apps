@@ -338,6 +338,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the card excerpt says content was left out; the reply itself is always sent whole",
     },
   },
+  "src/core/decisions/gemini/geminiClient.ts": {
+    MAX_OPTIONS: outside(
+      "Google's Decisions API refuses more than 255 options; reason too-many-options recorded and the adapter answers",
+    ),
+    MAX_OPTION_CHARS: outside(
+      "Google's Decisions API refuses an option id past 128 characters; reason invalid-question recorded and the adapter answers",
+    ),
+  },
   "src/core/decisions/jev/jevClient.ts": {
     JEV_MAX_OPTIONS: outside("the question answers its abstention, reason too-many-options recorded"),
   },
