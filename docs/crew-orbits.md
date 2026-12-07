@@ -99,7 +99,7 @@ The whole scene, the first mate included, shrinks only when the window is shorte
 At 1280 by 800 with no panel expanded, two computers of eight shrink nothing; five computers of twenty-four each fit at about 60 percent.
 
 **The room the panels leave.**
-The room is the window less the width each rail takes (`--crew-stage-rail-left` and `--crew-stage-rail-right`), as a rail with an expanded panel does; a rail folded for the message box or a rail of collapsed headers gives 0 (one with a held panel still counts, `docs/renderer.md`, "The header-only fallback").
+The room is the window less the width each rail takes (`--crew-stage-rail-left` and `--crew-stage-rail-right`), as a rail with an expanded panel does; a rail of collapsed headers gives 0 (one with a held panel still counts, `docs/renderer.md`, "The header-only fallback"), as does a rail folded for the message box.
 A card can borrow rail space without changing the crew room (INF-8767's approved plan, the captain's "Fit to the open panels" and "Slide the scene into the room").
 The scene's reach is kept per side from the first mate's center, read from its orbits rather than its circling crew so it holds still while they circle, an idle crewmate's share further out, each fixed star where it stands, half the largest glyph and 24 px of clear air (`sceneReach` in `sceneFrame.ts`).
 The scale is the smaller of the height fit and the room's width over the scene's, never under the floor from the width; then the first mate moves from the window's center the least distance that keeps the whole scene inside the room, and the scene centers in the room when even the floor cannot fit it (`frameScene`).
