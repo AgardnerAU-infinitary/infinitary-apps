@@ -199325,6 +199325,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "width") {
       sized = true;
       document.documentElement.setAttribute("data-width", String(data.width));
+      if (data.maximized === "reading" || data.maximized === "preview") {
+        document.documentElement.setAttribute("data-inf-maximized", data.maximized);
+      } else {
+        document.documentElement.removeAttribute("data-inf-maximized");
+      }
       capFigures();
     } else if (data.type === "inset") {
       // The box the card's chrome holds over this document's top right: the
@@ -199680,7 +199685,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-fxPPQkb5J4bIArsTg6Xe4xRw8NOFVvtgstLJwQmLjcc=";
+  const FRAME_BRIDGE_SHA256 = "sha256-bviB9sM79MnxmLlje+LqTrIpcWkvxSVh9ToljH3SAuE=";
   const APP_FRAME_SCHEME = "app-frame";
   const FILE_VIEW_KEYS = [
     "Escape",
@@ -209977,6 +209982,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     clearInterval: (handle) => globalThis.clearInterval(handle)
   };
   const V = FRAME_BRIDGE_VERSION;
+  function widthMessage(width, maximized) {
+    return { fm: V, type: "width", width, ...maximized ? { maximized } : {} };
+  }
   const hostUpdates = /* @__PURE__ */ new Set();
   function byteLength(value) {
     const text = JSON.stringify(value) ?? "";
@@ -210106,9 +210114,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       for (const listener of hostUpdates) listener(this);
     }
     /** Pushes a card's shown size; a document not yet born gets it on its `ready`. */
-    setWidth(width) {
-      this.spec = { ...this.spec, ...width ? { width } : {} };
-      if (this.ready && width) this.port.post({ fm: V, type: "width", width });
+    setWidth(width, maximized) {
+      this.spec = { ...this.spec, ...width ? { width } : {}, maximized };
+      if (this.ready && width) this.port.post(widthMessage(width, maximized));
     }
     /** Pushes the chrome's box over the document; a document not yet born gets it on its `ready`. */
     setInset(inset) {
@@ -210202,7 +210210,7 @@ ${FRAME_KEYBOARD_SCRIPT}
               ...this.spec.form.readOnly ? { readOnly: true } : {}
             });
           }
-          if (this.spec.width) this.port.post({ fm: V, type: "width", width: this.spec.width });
+          if (this.spec.width) this.port.post(widthMessage(this.spec.width, this.spec.maximized));
           if (this.spec.inset) this.port.post({ fm: V, type: "inset", ...this.spec.inset });
           if (this.spec.markup !== void 0)
             this.port.post({ fm: V, type: "markup", html: this.spec.markup });

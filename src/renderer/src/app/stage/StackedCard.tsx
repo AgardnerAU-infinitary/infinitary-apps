@@ -122,6 +122,8 @@ export type StackedCardProps = {
   theme: Theme;
   /** The size the card is shown at, told to its body's document. */
   size: CardWidth;
+  /** The card is maximized, told to its body's document with its size. */
+  maximized?: boolean;
   /** Prepared before it is shown: only its body, drawn at its final width. */
   bare?: boolean;
   /**
@@ -180,6 +182,7 @@ export function StackedCard({
   chrome,
   theme,
   size,
+  maximized = false,
   bare = false,
   active = true,
   reply,
@@ -862,6 +865,7 @@ export function StackedCard({
             // drawn as it last was and stops updating.
             {...(card.ended ? {} : { reads: card.reads, sql: card.sql })}
             width={size}
+            maximized={maximized}
             marks={marks}
             revisionStart={(start) =>
               split && start > split.at ? start - split.facts.length : start

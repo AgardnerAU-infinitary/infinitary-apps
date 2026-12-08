@@ -197035,6 +197035,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "width") {
       sized = true;
       document.documentElement.setAttribute("data-width", String(data.width));
+      if (data.maximized === "reading" || data.maximized === "preview") {
+        document.documentElement.setAttribute("data-inf-maximized", data.maximized);
+      } else {
+        document.documentElement.removeAttribute("data-inf-maximized");
+      }
       capFigures();
     } else if (data.type === "inset") {
       // The box the card's chrome holds over this document's top right: the
@@ -197390,7 +197395,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-fxPPQkb5J4bIArsTg6Xe4xRw8NOFVvtgstLJwQmLjcc=";
+  const FRAME_BRIDGE_SHA256 = "sha256-bviB9sM79MnxmLlje+LqTrIpcWkvxSVh9ToljH3SAuE=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -203904,6 +203909,7 @@ a:hover {
     ].join("\n");
     return cached;
   }
+  const CARD_SIZES = { full: 1040 };
   const CHANGE_GUTTER_PX = 8;
   const CARD_MEASURE_STYLE = `
   /* HtmlCardBody owns the vertical inset outside this auto-sized viewport.
@@ -203914,6 +203920,48 @@ a:hover {
      narrower box would let it rise beside the thumbnails, so the line keeps
      the group's width and its text keeps the measure. */
   .inf-pictures > figcaption { max-width: none; padding-right: max(0px, calc(100% - 66ch)); }
+`;
+  const MAXIMIZED_WIDEST_PX = 2400;
+  const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
+  const READING = 'html[data-inf-maximized="reading"] body';
+  const FLOW = `html[data-inf-maximized="reading"] :is(body, body > :is(section, article):not([class], [style]))`;
+  const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
+  const CARD_MAXIMIZED_STYLE = `
+  html[data-inf-maximized] body {
+    position: relative; max-width: ${CARD_SIZES.full}px; margin-inline: auto;
+  }
+  ${READING} {
+    max-width: calc(66ch + 2 * var(--space-1));
+    --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
+  }
+  ${READING}:has([data-inf-bars]) {
+    max-width: calc(66ch + 2 * var(--space-1) + ${CHANGE_GUTTER_PX}px);
+    translate: -${CHANGE_GUTTER_PX / 2}px 0;
+  }
+  ${FLOW} > :is(table, pre) {
+    width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
+  }
+  ${FLOW} > table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
+  ${FLOW} > table:is([style*="table-layout:fixed"], [style*="table-layout: fixed"]) {
+    width: var(--inf-breakout);
+  }
+  ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
+  ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-right: 0; }
+  ${READING} :is(.inf-pictures > img:first-of-type, td img, th img) {
+    max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px;
+  }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > img {
+    max-width: var(--inf-breakout); max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; ${BREAKOUT}
+  }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > svg[width="100%"] {
+    width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT}
+  }
+  ${READING} [data-inf-bar] {
+    left: min(calc(var(--space-1) - 2px), calc(anchor(left) - ${CHANGE_GUTTER_PX + 2}px));
+  }
+  ${READING} [data-inf-inset] {
+    width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1) - (100vw - 100%) / 2));
+  }
 `;
   const CARD_CHANGES_STYLE = `
   body:has([data-inf-bars]) { padding-left: calc(var(--space-1) + ${CHANGE_GUTTER_PX}px); }
@@ -203953,7 +204001,8 @@ ${CARD_MEASURE_STYLE}
 ${CARD_CHANGES_STYLE}
 ${CARD_INSET_STYLE}
 ${AFTER_MERGE_STYLE}
-${REVISION_HIGHLIGHT_STYLE}`;
+${REVISION_HIGHLIGHT_STYLE}
+${CARD_MAXIMIZED_STYLE}`;
     return cardStyle;
   }
   const REVISION_HIGHLIGHT_STYLE = `
