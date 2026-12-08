@@ -1550,6 +1550,10 @@
 "displayXvfbSaid" = "Xvfb a dit : %1$@";
 "displayXvfbSilent" = "Xvfb s’est arrêté sans dire pourquoi.";
 "displayXvfbSlow" = "Xvfb démarrait encore quand Infinitary a cessé de l’attendre.";
+"feedAmbientMusicOff" = "%3$@musique d’ambiance désactivée, volume %2$@ %%, style %1$@";
+"feedAmbientMusicOffThere" = "%4$@musique d’ambiance désactivée, volume %3$@ %%, style %2$@ sur %1$@";
+"feedAmbientMusicOn" = "%3$@musique d’ambiance activée, volume %2$@ %%, style %1$@";
+"feedAmbientMusicOnThere" = "%4$@musique d’ambiance activée, volume %3$@ %%, style %2$@ sur %1$@";
 "feedAnswered" = "Réponse donnée";
 "feedAnsweredWith" = "Réponse : %1$@";
 "feedAsksFirst" = "demande d’abord";

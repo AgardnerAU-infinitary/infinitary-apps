@@ -1550,6 +1550,10 @@
 "displayXvfbSaid" = "Xvfb báo: %1$@";
 "displayXvfbSilent" = "Xvfb đã dừng mà không nêu lý do.";
 "displayXvfbSlow" = "Xvfb vẫn đang khởi chạy khi Infinitary ngừng chờ.";
+"feedAmbientMusicOff" = "%3$@nhạc nền tắt, âm lượng %2$@%%, phong cách %1$@";
+"feedAmbientMusicOffThere" = "%4$@nhạc nền tắt, âm lượng %3$@%%, phong cách %2$@ trên %1$@";
+"feedAmbientMusicOn" = "%3$@nhạc nền bật, âm lượng %2$@%%, phong cách %1$@";
+"feedAmbientMusicOnThere" = "%4$@nhạc nền bật, âm lượng %3$@%%, phong cách %2$@ trên %1$@";
 "feedAnswered" = "Đã trả lời";
 "feedAnsweredWith" = "Đã trả lời: %1$@";
 "feedAsksFirst" = "hỏi trước";

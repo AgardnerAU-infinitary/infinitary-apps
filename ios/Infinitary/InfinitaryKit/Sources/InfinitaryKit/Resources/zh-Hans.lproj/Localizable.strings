@@ -1550,6 +1550,10 @@
 "displayXvfbSaid" = "Xvfb 提示：%1$@";
 "displayXvfbSilent" = "Xvfb 停止了，没有说明原因。";
 "displayXvfbSlow" = "Infinitary 停止等待时，Xvfb 仍在启动。";
+"feedAmbientMusicOff" = "%3$@环境音乐已关闭，音量 %2$@%%，风格 %1$@";
+"feedAmbientMusicOffThere" = "%4$@%1$@ 上的环境音乐已关闭，音量 %3$@%%，风格 %2$@";
+"feedAmbientMusicOn" = "%3$@环境音乐已开启，音量 %2$@%%，风格 %1$@";
+"feedAmbientMusicOnThere" = "%4$@%1$@ 上的环境音乐已开启，音量 %3$@%%，风格 %2$@";
 "feedAnswered" = "已回答";
 "feedAnsweredWith" = "已回答：%1$@";
 "feedAsksFirst" = "先询问";

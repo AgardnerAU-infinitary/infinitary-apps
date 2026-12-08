@@ -161,6 +161,16 @@ export type ActionLine = {
   readValue: (current: unknown) => Record<string, unknown>;
   done: (value: Record<string, unknown>) => string;
   /**
+   * The whole Activity line as a fact, so it follows its reader's language
+   * (docs/i18n.md, "Saved facts"): `done` led by who changed it, and naming
+   * the computer whose window it changed. Absent or undefined, the line is
+   * `done` in English.
+   */
+  doneSaid?: (
+    value: Record<string, unknown>,
+    lead: { who: string | SaidPart; computer?: string },
+  ) => Said | undefined;
+  /**
    * A setting with a scale: the words of the captain's settled run
    * (docs/orchestrator-contract.md, "Settled runs"), from the value where
    * the run started to the value where it settled, each as `readValue`

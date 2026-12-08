@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}الموسيقى الهادئة متوقفة، مستوى الصوت {volume}%، النمط {style}",
+  "feedAmbientMusicOffThere": "{who}الموسيقى الهادئة متوقفة، مستوى الصوت {volume}%، النمط {style} على {computer}",
+  "feedAmbientMusicOn": "{who}الموسيقى الهادئة تعمل، مستوى الصوت {volume}%، النمط {style}",
+  "feedAmbientMusicOnThere": "{who}الموسيقى الهادئة تعمل، مستوى الصوت {volume}%، النمط {style} على {computer}",
   "feedAnswered": "تمت الإجابة",
   "feedAnsweredWith": "الإجابة: {answer}",
   "feedAsksFirst": "يسأل أولًا",

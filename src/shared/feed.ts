@@ -132,8 +132,8 @@ function inPanel(panel: string, text: string, fact?: Said): Omit<FeedLine, "at">
   );
 }
 
-/** Who set a project's fact, as a line's lead ("Captain · "); none when the app did. */
-function byWho(actor: string | undefined, panel?: string): string | SaidPart {
+/** Who set a fact, as a line's lead ("Captain · "); none when the app did. */
+export function byWho(actor: string | undefined, panel?: string): string | SaidPart {
   return actor === "captain"
     ? panel
       ? saidPart("feedByCaptainInPanel", { panel })
@@ -189,6 +189,7 @@ export function feedLineFrom(event: FmEvent): Omit<FeedLine, "at"> | null {
     case "personalized":
       // A settled run that came back where it started leaves no line.
       if (event.run?.withdrawn) return null;
+      if (event.said) return line("info", event.said);
       // Tier A of talk-to-personalize: the change is the line, no card.
       return line(
         "info",

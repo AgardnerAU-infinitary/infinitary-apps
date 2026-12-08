@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}앰비언트 음악 끔, 음량 {volume}%, 스타일 {style}",
+  "feedAmbientMusicOffThere": "{who}{computer}에서 앰비언트 음악 끔, 음량 {volume}%, 스타일 {style}",
+  "feedAmbientMusicOn": "{who}앰비언트 음악 켬, 음량 {volume}%, 스타일 {style}",
+  "feedAmbientMusicOnThere": "{who}{computer}에서 앰비언트 음악 켬, 음량 {volume}%, 스타일 {style}",
   "feedAnswered": "답변함",
   "feedAnsweredWith": "답변함: {answer}",
   "feedAsksFirst": "먼저 물어봄",

@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}环境音乐已关闭，音量 {volume}%，风格 {style}",
+  "feedAmbientMusicOffThere": "{who}{computer} 上的环境音乐已关闭，音量 {volume}%，风格 {style}",
+  "feedAmbientMusicOn": "{who}环境音乐已开启，音量 {volume}%，风格 {style}",
+  "feedAmbientMusicOnThere": "{who}{computer} 上的环境音乐已开启，音量 {volume}%，风格 {style}",
   "feedAnswered": "已回答",
   "feedAnsweredWith": "已回答：{answer}",
   "feedAsksFirst": "先询问",

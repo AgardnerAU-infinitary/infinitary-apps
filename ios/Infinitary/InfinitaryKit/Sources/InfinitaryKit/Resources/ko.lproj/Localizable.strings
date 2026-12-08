@@ -1550,6 +1550,10 @@
 "displayXvfbSaid" = "Xvfb 메시지: %1$@";
 "displayXvfbSilent" = "Xvfb가 이유를 알리지 않고 멈췄어요.";
 "displayXvfbSlow" = "Infinitary가 기다리기를 멈췄을 때 Xvfb는 아직 시작 중이었어요.";
+"feedAmbientMusicOff" = "%3$@앰비언트 음악 끔, 음량 %2$@%%, 스타일 %1$@";
+"feedAmbientMusicOffThere" = "%4$@%1$@에서 앰비언트 음악 끔, 음량 %3$@%%, 스타일 %2$@";
+"feedAmbientMusicOn" = "%3$@앰비언트 음악 켬, 음량 %2$@%%, 스타일 %1$@";
+"feedAmbientMusicOnThere" = "%4$@%1$@에서 앰비언트 음악 켬, 음량 %3$@%%, 스타일 %2$@";
 "feedAnswered" = "답변함";
 "feedAnsweredWith" = "답변함: %1$@";
 "feedAsksFirst" = "먼저 물어봄";

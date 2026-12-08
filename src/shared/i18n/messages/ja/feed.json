@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}アンビエント音楽オフ、音量 {volume}%、スタイル {style}",
+  "feedAmbientMusicOffThere": "{who}{computer} のアンビエント音楽オフ、音量 {volume}%、スタイル {style}",
+  "feedAmbientMusicOn": "{who}アンビエント音楽オン、音量 {volume}%、スタイル {style}",
+  "feedAmbientMusicOnThere": "{who}{computer} のアンビエント音楽オン、音量 {volume}%、スタイル {style}",
   "feedAnswered": "回答済み",
   "feedAnsweredWith": "回答：{answer}",
   "feedAsksFirst": "先に確認",

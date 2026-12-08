@@ -555,6 +555,12 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
     panel: z.string().optional(),
     /**
+     * The whole line as a fact, its lead included (`doneSaid` on the
+     * action), worded where it is shown (docs/i18n.md, "Saved facts");
+     * `text` stays the action's English words without the lead.
+     */
+    said: saidSchema.optional(),
+    /**
      * The captain's settled run this line belongs to (docs/orchestrator-contract.md,
      * "Settled runs"): a later step of the same run rewrites the run's line
      * in place while it is still Activity's newest, and `withdrawn` takes

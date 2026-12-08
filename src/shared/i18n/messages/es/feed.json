@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}música ambiental desactivada, volumen {volume} %, estilo {style}",
+  "feedAmbientMusicOffThere": "{who}música ambiental desactivada, volumen {volume} %, estilo {style} en {computer}",
+  "feedAmbientMusicOn": "{who}música ambiental activada, volumen {volume} %, estilo {style}",
+  "feedAmbientMusicOnThere": "{who}música ambiental activada, volumen {volume} %, estilo {style} en {computer}",
   "feedAnswered": "Respondida",
   "feedAnsweredWith": "Respuesta: {answer}",
   "feedAsksFirst": "pregunta antes",

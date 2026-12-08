@@ -57214,6 +57214,136 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Xvfb was still starting when Infinitary stopped waiting for it.`;
   }
+  function feedAmbientMusicOff(input2) {
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة متوقفة، مستوى الصوت ${volume2}%، النمط ${style}`;
+      case "de":
+        return `${who}Ambient-Musik aus, Lautstärke ${volume2} %, Stil ${style}`;
+      case "es":
+        return `${who}música ambiental desactivada, volumen ${volume2} %, estilo ${style}`;
+      case "fr":
+        return `${who}musique d’ambiance désactivée, volume ${volume2} %, style ${style}`;
+      case "ja":
+        return `${who}アンビエント音楽オフ、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}앰비언트 음악 끔, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente desligada, volume ${volume2}%, estilo ${style}`;
+      case "vi":
+        return `${who}nhạc nền tắt, âm lượng ${volume2}%, phong cách ${style}`;
+      case "zh-Hans":
+        return `${who}环境音乐已关闭，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}環境音樂已關閉，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öƒƒ, ṽöļûɱé ${volume2}%, šţýļé ${style} ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music off, volume ‬${volume2}‮%, style ‬${style}`;
+    }
+    return `${who}ambient music off, volume ${volume2}%, style ${style}`;
+  }
+  function feedAmbientMusicOffThere(input2) {
+    const computer = input2.computer;
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة متوقفة، مستوى الصوت ${volume2}%، النمط ${style} على ${computer}`;
+      case "de":
+        return `${who}Ambient-Musik aus, Lautstärke ${volume2} %, Stil ${style} auf ${computer}`;
+      case "es":
+        return `${who}música ambiental desactivada, volumen ${volume2} %, estilo ${style} en ${computer}`;
+      case "fr":
+        return `${who}musique d’ambiance désactivée, volume ${volume2} %, style ${style} sur ${computer}`;
+      case "ja":
+        return `${who}${computer} のアンビエント音楽オフ、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}${computer}에서 앰비언트 음악 끔, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente desligada, volume ${volume2}%, estilo ${style} em ${computer}`;
+      case "vi":
+        return `${who}nhạc nền tắt, âm lượng ${volume2}%, phong cách ${style} trên ${computer}`;
+      case "zh-Hans":
+        return `${who}${computer} 上的环境音乐已关闭，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}${computer} 上的環境音樂已關閉，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öƒƒ, ṽöļûɱé ${volume2}%, šţýļé ${style} öñ ${computer} ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music off, volume ‬${volume2}‮%, style ‬${style}‮ on ‬${computer}`;
+    }
+    return `${who}ambient music off, volume ${volume2}%, style ${style} on ${computer}`;
+  }
+  function feedAmbientMusicOn(input2) {
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة تعمل، مستوى الصوت ${volume2}%، النمط ${style}`;
+      case "de":
+        return `${who}Ambient-Musik an, Lautstärke ${volume2} %, Stil ${style}`;
+      case "es":
+        return `${who}música ambiental activada, volumen ${volume2} %, estilo ${style}`;
+      case "fr":
+        return `${who}musique d’ambiance activée, volume ${volume2} %, style ${style}`;
+      case "ja":
+        return `${who}アンビエント音楽オン、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}앰비언트 음악 켬, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente ligada, volume ${volume2}%, estilo ${style}`;
+      case "vi":
+        return `${who}nhạc nền bật, âm lượng ${volume2}%, phong cách ${style}`;
+      case "zh-Hans":
+        return `${who}环境音乐已开启，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}環境音樂已開啟，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öñ, ṽöļûɱé ${volume2}%, šţýļé ${style} ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music on, volume ‬${volume2}‮%, style ‬${style}`;
+    }
+    return `${who}ambient music on, volume ${volume2}%, style ${style}`;
+  }
+  function feedAmbientMusicOnThere(input2) {
+    const computer = input2.computer;
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة تعمل، مستوى الصوت ${volume2}%، النمط ${style} على ${computer}`;
+      case "de":
+        return `${who}Ambient-Musik an, Lautstärke ${volume2} %, Stil ${style} auf ${computer}`;
+      case "es":
+        return `${who}música ambiental activada, volumen ${volume2} %, estilo ${style} en ${computer}`;
+      case "fr":
+        return `${who}musique d’ambiance activée, volume ${volume2} %, style ${style} sur ${computer}`;
+      case "ja":
+        return `${who}${computer} のアンビエント音楽オン、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}${computer}에서 앰비언트 음악 켬, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente ligada, volume ${volume2}%, estilo ${style} em ${computer}`;
+      case "vi":
+        return `${who}nhạc nền bật, âm lượng ${volume2}%, phong cách ${style} trên ${computer}`;
+      case "zh-Hans":
+        return `${who}${computer} 上的环境音乐已开启，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}${computer} 上的環境音樂已開啟，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öñ, ṽöļûɱé ${volume2}%, šţýļé ${style} öñ ${computer} ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music on, volume ‬${volume2}‮%, style ‬${style}‮ on ‬${computer}`;
+    }
+    return `${who}ambient music on, volume ${volume2}%, style ${style} on ${computer}`;
+  }
   function feedAnswered() {
     switch (currentLanguage()) {
       case "ar":
@@ -182436,6 +182566,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     displayXvfbSaid,
     displayXvfbSilent,
     displayXvfbSlow,
+    feedAmbientMusicOff,
+    feedAmbientMusicOffThere,
+    feedAmbientMusicOn,
+    feedAmbientMusicOnThere,
     feedAnswered,
     feedAnsweredWith,
     feedAsksFirst,
@@ -187591,6 +187725,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "displayXvfbSaid": ["said"],
     "displayXvfbSilent": [],
     "displayXvfbSlow": [],
+    "feedAmbientMusicOff": ["style", "volume", "who"],
+    "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
+    "feedAmbientMusicOn": ["style", "volume", "who"],
+    "feedAmbientMusicOnThere": ["computer", "style", "volume", "who"],
     "feedAnswered": [],
     "feedAnsweredWith": ["answer"],
     "feedAsksFirst": [],
@@ -204982,6 +205120,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
       panel: string().optional(),
       /**
+       * The whole line as a fact, its lead included (`doneSaid` on the
+       * action), worded where it is shown (docs/i18n.md, "Saved facts");
+       * `text` stays the action's English words without the lead.
+       */
+      said: saidSchema.optional(),
+      /**
        * The captain's settled run this line belongs to (docs/orchestrator-contract.md,
        * "Settled runs"): a later step of the same run rewrites the run's line
        * in place while it is still Activity's newest, and `withdrawn` takes
@@ -208418,6 +208562,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         return line("info", said("feedRemembered", { text: event.text }));
       case "personalized":
         if (event.run?.withdrawn) return null;
+        if (event.said) return line("info", event.said);
         return line(
           "info",
           event.actor === "captain" ? event.panel ? said("feedCaptainSetInPanel", { text: event.text, panel: event.panel }) : said("feedCaptainSet", { text: event.text }) : event.actor ? said("feedFirstMateSet", { text: event.text }) : said("feedPersonalized", { text: event.text })

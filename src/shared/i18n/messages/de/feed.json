@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}Ambient-Musik aus, Lautstärke {volume} %, Stil {style}",
+  "feedAmbientMusicOffThere": "{who}Ambient-Musik aus, Lautstärke {volume} %, Stil {style} auf {computer}",
+  "feedAmbientMusicOn": "{who}Ambient-Musik an, Lautstärke {volume} %, Stil {style}",
+  "feedAmbientMusicOnThere": "{who}Ambient-Musik an, Lautstärke {volume} %, Stil {style} auf {computer}",
   "feedAnswered": "Beantwortet",
   "feedAnsweredWith": "Beantwortet: {answer}",
   "feedAsksFirst": "fragt vorher",

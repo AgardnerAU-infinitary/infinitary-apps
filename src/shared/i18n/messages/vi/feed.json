@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}nhạc nền tắt, âm lượng {volume}%, phong cách {style}",
+  "feedAmbientMusicOffThere": "{who}nhạc nền tắt, âm lượng {volume}%, phong cách {style} trên {computer}",
+  "feedAmbientMusicOn": "{who}nhạc nền bật, âm lượng {volume}%, phong cách {style}",
+  "feedAmbientMusicOnThere": "{who}nhạc nền bật, âm lượng {volume}%, phong cách {style} trên {computer}",
   "feedAnswered": "Đã trả lời",
   "feedAnsweredWith": "Đã trả lời: {answer}",
   "feedAsksFirst": "hỏi trước",

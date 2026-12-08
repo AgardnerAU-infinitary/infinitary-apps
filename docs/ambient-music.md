@@ -32,6 +32,7 @@ Reading rewrites nothing; the next save of the look writes it off and removes th
 `ambientPaused` stays in the look's shape so an older build's look still parses, and the panels' `ambient-music` value keeps its `paused` key, now always false.
 On a Mac or a Windows PC the group's last row is a Pause when you're away switch, on until turned off ("When nobody is at the computer" below).
 The first mate turns it on or off, sets its volume or picks its style when asked, through its `ambient-music` setting (`src/shared/ambientActions.ts`), and turns Pause when you're away on or off through `ambient-away` (`src/shared/appearanceActions.ts`), with no tool of its own.
+Each change to the music, the captain's own or the first mate's, leaves one Activity line naming the style as Settings names it, an own style by its saved name, in the reader's language (`docs/i18n.md`, "Saved facts").
 
 ## The styles
 
