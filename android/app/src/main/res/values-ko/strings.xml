@@ -2099,10 +2099,20 @@
     <string name="integrationsMcpGrantUpdateView">로컬 MCP 명령을 승인하기 전에 설정을 표시하는 앱을 업데이트하세요.</string>
     <string name="integrationsMcpNameTooLong">이름은 최대 %1$s자까지 입력할 수 있습니다.</string>
     <string name="integrationsMcpNeedsSignIn">다시 로그인해야 함</string>
+    <string name="integrationsMcpNoRegistration">%1$s은(는) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않아요. 거기서 내 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.</string>
     <string name="integrationsMcpOfferBody">%1$s은(는) 로그인을 요청해요. 로그인은 브라우저에서 해요. 그 뒤 도구는 “항상 허용”을 고를 때까지 카드로 물어봐요.</string>
     <string name="integrationsMcpOfferButton">연동 열기</string>
     <string name="integrationsMcpOfferNotNow">나중에</string>
     <string name="integrationsMcpOfferOpen">연동을 여세요. MCP 서버 양식이 채워져 있고, 연결하면 로그인 페이지가 열려요.</string>
+    <string name="integrationsMcpOwnApp">내 앱 사용</string>
+    <string name="integrationsMcpOwnAppCopied">복사됨</string>
+    <string name="integrationsMcpOwnAppCopy">복사</string>
+    <string name="integrationsMcpOwnAppHint">앱이 스스로 등록할 수 없는 서버용이에요. 거기서 이 돌아올 주소로 앱을 등록한 뒤, 앱 ID와 비밀 값이 있으면 그것도 입력하세요. Infinitary는 비밀 값을 비밀 정보에 보관해요.</string>
+    <string name="integrationsMcpOwnAppId">앱 ID</string>
+    <string name="integrationsMcpOwnAppOtherSite">%1$s의 로그인 페이지는 %2$s에 있지만, 문서에 따르면 내 앱의 코드와 시크릿이 다른 사이트인 %3$s(으)로 전송돼요. Infinitary는 여러 사이트에 걸친 로그인에는 내 앱을 사용하지 않아요.</string>
+    <string name="integrationsMcpOwnAppReturn">돌아올 주소</string>
+    <string name="integrationsMcpOwnAppSecret">앱 비밀 값(있는 경우)</string>
+    <string name="integrationsMcpRegistrationRejected">%1$s이(가) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않았어요(상태 %2$s). 내 앱이 필요할 수 있어요. 거기서 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.</string>
     <string name="integrationsMcpRenewOperation">도구가 계속 작동하도록 %1$s 로그인을 갱신</string>
     <string name="integrationsMcpRenewReason">도구가 계속 작동하도록 Infinitary가 %1$s 로그인을 갱신해요.</string>
     <string name="integrationsMcpRenewResult">새 %1$s 접근 키, 앱 메모리에만 보관</string>
@@ -2110,6 +2120,9 @@
     <string name="integrationsMcpRevokeReason">Infinitary가 삭제한 로그인을 잊도록 %1$s에 알려요.</string>
     <string name="integrationsMcpRevokeResult">아무것도 보관하지 않음: 로그인은 그곳에서 끝나요</string>
     <string name="integrationsMcpRunsTooLong">실행할 내용은 최대 %1$s자까지 입력할 수 있습니다.</string>
+    <string name="integrationsMcpSignInOperation">내 앱의 비밀 값으로 %1$s 로그인 완료</string>
+    <string name="integrationsMcpSignInReason">Infinitary가 내 앱의 비밀 값으로 %1$s 로그인을 완료해요.</string>
+    <string name="integrationsMcpSignInResult">%1$s 로그인, 오래 쓰는 키는 비밀 정보에 보관</string>
     <string name="integrationsPlaceChanges">%1$s의 모든 추가 또는 변경</string>
     <string name="integrationsPlaceRemovals">%1$s의 모든 삭제</string>
     <string name="integrationsSignInAgain">페이지 다시 열기</string>
@@ -3076,6 +3089,8 @@
     <string name="phonePairLinkSpent">이 링크는 더 이상 쓸 수 없어요. Mac의 기기에서 새 링크를 만드세요.</string>
     <string name="phonePairRefused">Mac에서 이 휴대폰을 추가할 수 없었어요. 기기에서 새 링크를 만들고 다시 시도하세요.</string>
     <string name="phonePairUpdateMac">이 휴대폰을 연결하기 전에 Mac의 Infinitary를 업데이트하세요.</string>
+    <string name="phonePanelFileMismatch">받은 파일이 이 패널이 보관한 것과 맞지 않아요. 다시 시도하세요.</string>
+    <string name="phonePanelFileWaiting">컴퓨터 기다리는 중</string>
     <string name="phonePanelIntegrity">파일 하나가 컴퓨터가 알려 준 내용과 맞지 않아 실행하지 않았어요.</string>
     <string name="phonePanelNotServed">일등항해사가 있는 컴퓨터가 파일을 보내지 않았어요.</string>
     <string name="phonePanelUnreadable">파일을 읽을 수 없어요.</string>
@@ -4680,7 +4695,9 @@
     <string name="settingsDevicesPanelCopyLink">링크 복사</string>
     <string name="settingsDevicesPanelLinkLabel">새 링크</string>
     <string name="settingsDevicesPanelPhoneAppScan">휴대폰 카메라로 이 코드를 스캔해 App Store에서 Infinitary를 받으세요.</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">휴대폰 카메라로 코드를 스캔해 Infinitary를 받으세요. iPhone이나 iPad는 App Store, Android 휴대폰은 Google Play예요.</string>
     <string name="settingsDevicesPanelPhoneAppStore">iPhone 및 iPad용 Infinitary는 App Store에서 받을 수 있어요.</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">Android 휴대폰용 Infinitary는 Google Play에서 받을 수 있어요.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">앱이 있어요</string>
     <string name="settingsDevicesPanelPhoneLabel">새 링크 · 휴대폰</string>
     <string name="settingsDevicesPanelPhoneStepApp">앱 받기</string>
@@ -4692,6 +4709,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">참여했다는 메시지가 나오면 다시 돌아오세요.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">휴대폰 카메라로 이 코드를 스캔해 App Store의 Infinitary를 여세요</string>
     <string name="settingsDevicesPhoneCodeLabel">휴대폰의 Infinitary에서 이 코드를 스캔하세요</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">휴대폰 카메라로 이 코드를 스캔해 Google Play의 Infinitary를 여세요</string>
     <string name="settingsDevicesPreferredAddress">선호 주소</string>
     <string name="settingsDevicesReachedTailscaleAs">Tailscale에서 %1$s(으)로 연결됨</string>
     <string name="settingsDevicesRemoveAway">%1$s을(를) 제거할까요? 지금 상태: %2$s.</string>

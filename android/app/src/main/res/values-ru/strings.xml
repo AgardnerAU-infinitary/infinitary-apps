@@ -2312,10 +2312,20 @@
     <string name="integrationsMcpGrantUpdateView">Обновите приложение, в котором открыты Настройки, прежде чем одобрять локальную команду MCP.</string>
     <string name="integrationsMcpNameTooLong">Название может содержать не более %1$s символов.</string>
     <string name="integrationsMcpNeedsSignIn">нужно войти снова</string>
+    <string name="integrationsMcpNoRegistration">Сервер %1$s не позволяет Infinitary самостоятельно зарегистрироваться для входа. Зарегистрируйте там своё приложение, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.</string>
     <string name="integrationsMcpOfferBody">%1$s просит войти — это делается в браузере. Затем его инструменты будут спрашивать вас на карточке, пока вы не выберете «Разрешать всегда».</string>
     <string name="integrationsMcpOfferButton">Открыть Интеграции</string>
     <string name="integrationsMcpOfferNotNow">Не сейчас</string>
     <string name="integrationsMcpOfferOpen">Откройте Интеграции: форма сервера MCP уже заполнена, а при подключении откроется страница входа.</string>
+    <string name="integrationsMcpOwnApp">Использовать своё приложение</string>
+    <string name="integrationsMcpOwnAppCopied">Скопировано</string>
+    <string name="integrationsMcpOwnAppCopy">Копировать</string>
+    <string name="integrationsMcpOwnAppHint">Для сервера, на котором приложения не могут зарегистрироваться сами. Зарегистрируйте там приложение с этим адресом возврата, затем введите его ID и секрет, если он есть. Infinitary хранит секрет в Секретах.</string>
+    <string name="integrationsMcpOwnAppId">ID приложения</string>
+    <string name="integrationsMcpOwnAppOtherSite">Страница входа сервера %1$s находится по адресу %2$s, но его документы отправляют код и секрет вашего приложения по адресу %3$s — на другой сайт. Infinitary не использует своё приложение, когда вход разделён между разными сайтами.</string>
+    <string name="integrationsMcpOwnAppReturn">Адрес возврата</string>
+    <string name="integrationsMcpOwnAppSecret">Секрет приложения, если он есть</string>
+    <string name="integrationsMcpRegistrationRejected">Сервер %1$s не позволил Infinitary самостоятельно зарегистрироваться для входа (статус %2$s). Возможно, нужно своё приложение: зарегистрируйте его там, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.</string>
     <string name="integrationsMcpRenewOperation">Обновить вход в %1$s, чтобы его инструменты продолжали работать</string>
     <string name="integrationsMcpRenewReason">Infinitary обновляет ваш вход в %1$s, чтобы его инструменты продолжали работать.</string>
     <string name="integrationsMcpRenewResult">Новый ключ доступа для %1$s, который хранится только в памяти приложения</string>
@@ -2323,6 +2333,9 @@
     <string name="integrationsMcpRevokeReason">Infinitary просит сервер %1$s забыть удалённый вами вход.</string>
     <string name="integrationsMcpRevokeResult">Ничего не сохраняется: вход там завершается</string>
     <string name="integrationsMcpRunsTooLong">Запускаемая команда может содержать не более %1$s символов.</string>
+    <string name="integrationsMcpSignInOperation">Завершить вход в %1$s с секретом вашего приложения</string>
+    <string name="integrationsMcpSignInReason">Infinitary завершает ваш вход в %1$s с секретом вашего приложения.</string>
+    <string name="integrationsMcpSignInResult">Вход в %1$s; его постоянный ключ хранится в Секретах</string>
     <string name="integrationsPlaceChanges">Любое добавление или изменение в проекте %1$s</string>
     <string name="integrationsPlaceRemovals">Любое удаление в проекте %1$s</string>
     <string name="integrationsSignInAgain">Открыть страницу снова</string>
@@ -3394,6 +3407,8 @@
     <string name="phonePairLinkSpent">Эта ссылка больше не работает. Создайте новую в разделе «Устройства» на вашем Mac.</string>
     <string name="phonePairRefused">Ваш Mac не смог добавить этот телефон. Создайте новую ссылку в разделе «Устройства» и повторите попытку.</string>
     <string name="phonePairUpdateMac">Обновите Infinitary на вашем Mac, прежде чем подключать этот телефон.</string>
+    <string name="phonePanelFileMismatch">Полученный файл не соответствует тому, что сохранила эта панель. Повторите попытку.</string>
+    <string name="phonePanelFileWaiting">Ожидание вашего компьютера</string>
     <string name="phonePanelIntegrity">Один из файлов панели не совпал с тем, что о нём сообщил компьютер, поэтому панель не запущена.</string>
     <string name="phonePanelNotServed">Компьютер, на котором живёт ваш старпом, не прислал файлы панели.</string>
     <string name="phonePanelUnreadable">Не удалось прочитать файлы панели.</string>
@@ -5184,7 +5199,9 @@
     <string name="settingsDevicesPanelCopyLink">Скопировать ссылку</string>
     <string name="settingsDevicesPanelLinkLabel">Новая ссылка</string>
     <string name="settingsDevicesPanelPhoneAppScan">Отсканируйте этот код камерой телефона, чтобы установить Infinitary из App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">Отсканируйте код камерой телефона, чтобы установить Infinitary: из App Store для iPhone или iPad, из Google Play для телефона Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Установите Infinitary для iPhone и iPad из App Store.</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">Установите Infinitary для телефонов Android из Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Приложение уже установлено</string>
     <string name="settingsDevicesPanelPhoneLabel">Новая ссылка · телефон</string>
     <string name="settingsDevicesPanelPhoneStepApp">Установить приложение</string>
@@ -5196,6 +5213,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">Когда появится сообщение о подключении, переключитесь обратно.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Отсканируйте этот код камерой телефона, чтобы открыть Infinitary в App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Отсканируйте этот код в Infinitary на телефоне</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">Отсканируйте этот код камерой телефона, чтобы открыть Infinitary в Google Play</string>
     <string name="settingsDevicesPreferredAddress">Предпочтительный адрес</string>
     <string name="settingsDevicesReachedTailscaleAs">доступен через Tailscale как %1$s</string>
     <string name="settingsDevicesRemoveAway">Удалить %1$s? Состояние: %2$s.</string>

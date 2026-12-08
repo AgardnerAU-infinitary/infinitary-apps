@@ -1954,10 +1954,20 @@ integrationsMcpGrantStale
 integrationsMcpGrantUpdateView		
 integrationsMcpNameTooLong	max	
 integrationsMcpNeedsSignIn		
+integrationsMcpNoRegistration	name	
 integrationsMcpOfferBody	name	
 integrationsMcpOfferButton		
 integrationsMcpOfferNotNow		
 integrationsMcpOfferOpen		
+integrationsMcpOwnApp		
+integrationsMcpOwnAppCopied		
+integrationsMcpOwnAppCopy		
+integrationsMcpOwnAppHint		
+integrationsMcpOwnAppId		
+integrationsMcpOwnAppOtherSite	name,page,token	
+integrationsMcpOwnAppReturn		
+integrationsMcpOwnAppSecret		
+integrationsMcpRegistrationRejected	name,status	
 integrationsMcpRenewOperation	name	
 integrationsMcpRenewReason	name	
 integrationsMcpRenewResult	name	
@@ -1965,6 +1975,9 @@ integrationsMcpRevokeOperation	name
 integrationsMcpRevokeReason	name	
 integrationsMcpRevokeResult		
 integrationsMcpRunsTooLong	max	
+integrationsMcpSignInOperation	name	
+integrationsMcpSignInReason	name	
+integrationsMcpSignInResult	name	
 integrationsPlaceChanges	project	
 integrationsPlaceRemovals	project	
 integrationsSignInAgain		
@@ -2861,6 +2874,8 @@ phoneNoticeReply
 phonePairLinkSpent		
 phonePairRefused		
 phonePairUpdateMac		
+phonePanelFileMismatch		
+phonePanelFileWaiting		
 phonePanelIntegrity		
 phonePanelNotServed		
 phonePanelUnreadable		
@@ -4341,7 +4356,9 @@ settingsDevicesPanelCopyCommand
 settingsDevicesPanelCopyLink		
 settingsDevicesPanelLinkLabel		
 settingsDevicesPanelPhoneAppScan		
+settingsDevicesPanelPhoneAppScanStores		
 settingsDevicesPanelPhoneAppStore		
+settingsDevicesPanelPhoneGooglePlay		
 settingsDevicesPanelPhoneHaveApp		
 settingsDevicesPanelPhoneLabel		
 settingsDevicesPanelPhoneStepApp		
@@ -4353,6 +4370,7 @@ settingsDevicesPanelUserCommandLogInWindows
 settingsDevicesPanelUserCommandSwitchBack		
 settingsDevicesPhoneAppCodeLabel		
 settingsDevicesPhoneCodeLabel		
+settingsDevicesPhonePlayCodeLabel		
 settingsDevicesPreferredAddress		
 settingsDevicesReachedTailscaleAs	name	
 settingsDevicesRemoveAway	device,state	

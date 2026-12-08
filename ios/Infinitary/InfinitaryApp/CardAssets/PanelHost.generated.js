@@ -68982,6 +68982,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}은(는) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않아요. 거기서 내 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.`;
       case "pt-BR":
         return `${name} não deixa o Infinitary se registrar sozinho para entrar. Registre um app seu lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.`;
+      case "ru":
+        return `Сервер ${name} не позволяет Infinitary самостоятельно зарегистрироваться для входа. Зарегистрируйте там своё приложение, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.`;
       case "vi":
         return `${name} không cho Infinitary tự đăng ký để đăng nhập. Hãy đăng ký một ứng dụng của riêng bạn ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.`;
       case "zh-Hans":
@@ -69136,6 +69138,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내 앱 사용`;
       case "pt-BR":
         return `Usar um app seu`;
+      case "ru":
+        return `Использовать своё приложение`;
       case "vi":
         return `Dùng ứng dụng của riêng bạn`;
       case "zh-Hans":
@@ -69165,6 +69169,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `복사됨`;
       case "pt-BR":
         return `Copiado`;
+      case "ru":
+        return `Скопировано`;
       case "vi":
         return `Đã sao chép`;
       case "zh-Hans":
@@ -69194,6 +69200,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `복사`;
       case "pt-BR":
         return `Copiar`;
+      case "ru":
+        return `Копировать`;
       case "vi":
         return `Sao chép`;
       case "zh-Hans":
@@ -69223,6 +69231,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `앱이 스스로 등록할 수 없는 서버용이에요. 거기서 이 돌아올 주소로 앱을 등록한 뒤, 앱 ID와 비밀 값이 있으면 그것도 입력하세요. Infinitary는 비밀 값을 비밀 정보에 보관해요.`;
       case "pt-BR":
         return `Para um servidor que não deixa nenhum app se registrar sozinho. Registre um app lá com este endereço de retorno e informe o ID dele, e o segredo, se tiver um. O Infinitary guarda o segredo em Segredos.`;
+      case "ru":
+        return `Для сервера, на котором приложения не могут зарегистрироваться сами. Зарегистрируйте там приложение с этим адресом возврата, затем введите его ID и секрет, если он есть. Infinitary хранит секрет в Секретах.`;
       case "vi":
         return `Dành cho máy chủ không cho ứng dụng nào tự đăng ký. Hãy đăng ký một ứng dụng ở đó với địa chỉ quay lại này, rồi nhập ID của nó, và mã bí mật nếu có. Infinitary giữ mã bí mật trong Bí mật.`;
       case "zh-Hans":
@@ -69252,6 +69262,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `앱 ID`;
       case "pt-BR":
         return `ID do app`;
+      case "ru":
+        return `ID приложения`;
       case "vi":
         return `ID ứng dụng`;
       case "zh-Hans":
@@ -69284,6 +69296,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}의 로그인 페이지는 ${page}에 있지만, 문서에 따르면 내 앱의 코드와 시크릿이 다른 사이트인 ${token}(으)로 전송돼요. Infinitary는 여러 사이트에 걸친 로그인에는 내 앱을 사용하지 않아요.`;
       case "pt-BR":
         return `A página de entrada de ${name} fica em ${page}, mas os documentos dele enviam o código e o segredo do seu app para ${token}, outro site. O Infinitary não usa um app seu com uma entrada dividida entre sites.`;
+      case "ru":
+        return `Страница входа сервера ${name} находится по адресу ${page}, но его документы отправляют код и секрет вашего приложения по адресу ${token} — на другой сайт. Infinitary не использует своё приложение, когда вход разделён между разными сайтами.`;
       case "vi":
         return `Trang đăng nhập của ${name} ở ${page}, nhưng tài liệu của nó gửi mã và bí mật của ứng dụng bạn tới ${token}, một trang khác. Infinitary không dùng ứng dụng của riêng bạn với một lần đăng nhập trải trên nhiều trang.`;
       case "zh-Hans":
@@ -69313,6 +69327,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `돌아올 주소`;
       case "pt-BR":
         return `Endereço de retorno`;
+      case "ru":
+        return `Адрес возврата`;
       case "vi":
         return `Địa chỉ quay lại`;
       case "zh-Hans":
@@ -69342,6 +69358,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `앱 비밀 값(있는 경우)`;
       case "pt-BR":
         return `Segredo do app, se tiver`;
+      case "ru":
+        return `Секрет приложения, если он есть`;
       case "vi":
         return `Mã bí mật của ứng dụng, nếu có`;
       case "zh-Hans":
@@ -69373,6 +69391,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}이(가) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않았어요(상태 ${status}). 내 앱이 필요할 수 있어요. 거기서 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.`;
       case "pt-BR":
         return `${name} não deixou o Infinitary se registrar sozinho para entrar (status ${status}). Talvez precise de um app seu: registre um lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.`;
+      case "ru":
+        return `Сервер ${name} не позволил Infinitary самостоятельно зарегистрироваться для входа (статус ${status}). Возможно, нужно своё приложение: зарегистрируйте его там, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.`;
       case "vi":
         return `${name} đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái ${status}). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.`;
       case "zh-Hans":
@@ -69626,6 +69646,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내 앱의 비밀 값으로 ${name} 로그인 완료`;
       case "pt-BR":
         return `Concluir o login no ${name} com o segredo do seu app`;
+      case "ru":
+        return `Завершить вход в ${name} с секретом вашего приложения`;
       case "vi":
         return `Hoàn tất đăng nhập ${name} bằng mã bí mật của ứng dụng bạn`;
       case "zh-Hans":
@@ -69656,6 +69678,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Infinitary가 내 앱의 비밀 값으로 ${name} 로그인을 완료해요.`;
       case "pt-BR":
         return `O Infinitary conclui seu login no ${name} com o segredo do seu app.`;
+      case "ru":
+        return `Infinitary завершает ваш вход в ${name} с секретом вашего приложения.`;
       case "vi":
         return `Infinitary hoàn tất đăng nhập ${name} của bạn bằng mã bí mật của ứng dụng bạn.`;
       case "zh-Hans":
@@ -69686,6 +69710,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name} 로그인, 오래 쓰는 키는 비밀 정보에 보관`;
       case "pt-BR":
         return `Um login no ${name}, com a chave duradoura guardada em Segredos`;
+      case "ru":
+        return `Вход в ${name}; его постоянный ключ хранится в Секретах`;
       case "vi":
         return `Một đăng nhập ${name}, khóa lâu dài giữ trong Bí mật`;
       case "zh-Hans":
@@ -112230,6 +112256,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `휴대폰 카메라로 코드를 스캔해 Infinitary를 받으세요. iPhone이나 iPad는 App Store, Android 휴대폰은 Google Play예요.`;
       case "pt-BR":
         return `Escaneie um código com a câmera do celular para baixar o Infinitary: na App Store para iPhone ou iPad, no Google Play para celular Android.`;
+      case "ru":
+        return `Отсканируйте код камерой телефона, чтобы установить Infinitary: из App Store для iPhone или iPad, из Google Play для телефона Android.`;
       case "vi":
         return `Quét một mã bằng camera điện thoại để tải Infinitary: App Store cho iPhone hoặc iPad, Google Play cho điện thoại Android.`;
       case "zh-Hans":
@@ -112290,6 +112318,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Android 휴대폰용 Infinitary는 Google Play에서 받을 수 있어요.`;
       case "pt-BR":
         return `Baixe o Infinitary para celulares Android no Google Play.`;
+      case "ru":
+        return `Установите Infinitary для телефонов Android из Google Play.`;
       case "vi":
         return `Tải Infinitary cho điện thoại Android trên Google Play.`;
       case "zh-Hans":
@@ -112660,6 +112690,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `휴대폰 카메라로 이 코드를 스캔해 Google Play의 Infinitary를 여세요`;
       case "pt-BR":
         return `Escaneie este código com a câmera do celular para abrir o Infinitary no Google Play`;
+      case "ru":
+        return `Отсканируйте этот код камерой телефона, чтобы открыть Infinitary в Google Play`;
       case "vi":
         return `Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play`;
       case "zh-Hans":

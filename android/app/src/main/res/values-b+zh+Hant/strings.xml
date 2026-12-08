@@ -2099,10 +2099,20 @@
     <string name="integrationsMcpGrantUpdateView">請先更新顯示「設定」的應用程式，再核准本機 MCP 指令。</string>
     <string name="integrationsMcpNameTooLong">名稱最多 %1$s 個字元。</string>
     <string name="integrationsMcpNeedsSignIn">需要重新登入</string>
+    <string name="integrationsMcpNoRegistration">%1$s 不允許 Infinitary 自行註冊來登入。請在那裡註冊你自己的 App，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。</string>
     <string name="integrationsMcpOfferBody">%1$s 需要登入，你在瀏覽器中完成。之後它的工具會在卡片上詢問你，直到你選擇「一律允許」。</string>
     <string name="integrationsMcpOfferButton">開啟整合</string>
     <string name="integrationsMcpOfferNotNow">暫時不要</string>
     <string name="integrationsMcpOfferOpen">開啟「整合」：MCP 伺服器表單已填好，連線後會開啟登入頁面。</string>
+    <string name="integrationsMcpOwnApp">使用你自己的 App</string>
+    <string name="integrationsMcpOwnAppCopied">已複製</string>
+    <string name="integrationsMcpOwnAppCopy">拷貝</string>
+    <string name="integrationsMcpOwnAppHint">適用於不允許 App 自行註冊的伺服器。在那裡用這個返回位址註冊一個 App，然後輸入它的 ID，有用戶端密碼的話也一併輸入。Infinitary 會把用戶端密碼保存在機密中。</string>
+    <string name="integrationsMcpOwnAppId">App ID</string>
+    <string name="integrationsMcpOwnAppOtherSite">%1$s 的登入頁面在 %2$s，但它的文件會把你 App 的代碼和用戶端密碼傳送到另一個網站 %3$s。對於跨網站的登入，Infinitary 不使用你自己的 App。</string>
+    <string name="integrationsMcpOwnAppReturn">返回位址</string>
+    <string name="integrationsMcpOwnAppSecret">App 的用戶端密碼（如有）</string>
+    <string name="integrationsMcpRegistrationRejected">%1$s 沒有允許 Infinitary 自行註冊來登入（狀態 %2$s）。它可能需要你自己的 App：請在那裡註冊一個，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。</string>
     <string name="integrationsMcpRenewOperation">續期 %1$s 的登入，讓它的工具繼續可用</string>
     <string name="integrationsMcpRenewReason">Infinitary 會續期你的 %1$s 登入，讓它的工具繼續可用。</string>
     <string name="integrationsMcpRenewResult">新的 %1$s 存取金鑰，只保存在 App 的記憶體中</string>
@@ -2110,6 +2120,9 @@
     <string name="integrationsMcpRevokeReason">Infinitary 會讓 %1$s 忘記你移除的登入。</string>
     <string name="integrationsMcpRevokeResult">不保存任何內容：登入在那裡結束</string>
     <string name="integrationsMcpRunsTooLong">執行內容最多 %1$s 個字元。</string>
+    <string name="integrationsMcpSignInOperation">用你 App 的用戶端密碼完成 %1$s 登入</string>
+    <string name="integrationsMcpSignInReason">Infinitary 用你 App 的用戶端密碼完成你的 %1$s 登入。</string>
+    <string name="integrationsMcpSignInResult">一個 %1$s 登入，其長期金鑰保存在機密中</string>
     <string name="integrationsPlaceChanges">%1$s 中的任何新增或變更</string>
     <string name="integrationsPlaceRemovals">%1$s 中的任何刪除</string>
     <string name="integrationsSignInAgain">重新開啟頁面</string>
@@ -3076,6 +3089,8 @@
     <string name="phonePairLinkSpent">這個連結已失效。請在你 Mac 的「裝置」中產生新連結。</string>
     <string name="phonePairRefused">你的 Mac 無法加入這支手機。請在「裝置」中產生新連結，然後再試一次。</string>
     <string name="phonePairUpdateMac">加入這支手機之前，請先更新你 Mac 上的 Infinitary。</string>
+    <string name="phonePanelFileMismatch">收到的檔案與此面板保存的不符。請重試。</string>
+    <string name="phonePanelFileWaiting">正在等待你的電腦</string>
     <string name="phonePanelIntegrity">它的一個檔案與電腦聲明的內容不符，所以沒有執行。</string>
     <string name="phonePanelNotServed">你的大副所在的電腦沒有傳送它的檔案。</string>
     <string name="phonePanelUnreadable">無法讀取它的檔案。</string>
@@ -4680,7 +4695,9 @@
     <string name="settingsDevicesPanelCopyLink">複製連結</string>
     <string name="settingsDevicesPanelLinkLabel">新連結</string>
     <string name="settingsDevicesPanelPhoneAppScan">用手機相機掃描這個條碼，從 App Store 取得 Infinitary。</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">用手機相機掃描條碼取得 Infinitary：iPhone 或 iPad 用 App Store，Android 手機用 Google Play。</string>
     <string name="settingsDevicesPanelPhoneAppStore">在 App Store 取得 iPhone 和 iPad 版 Infinitary。</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">在 Google Play 取得 Android 手機版 Infinitary。</string>
     <string name="settingsDevicesPanelPhoneHaveApp">我已有 App</string>
     <string name="settingsDevicesPanelPhoneLabel">新連結 · 手機</string>
     <string name="settingsDevicesPanelPhoneStepApp">取得 App</string>
@@ -4692,6 +4709,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">等它顯示已加入後再切換回來。</string>
     <string name="settingsDevicesPhoneAppCodeLabel">用手機相機掃描這個條碼，在 App Store 開啟 Infinitary</string>
     <string name="settingsDevicesPhoneCodeLabel">在手機上的 Infinitary 中掃描這個條碼</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">用手機相機掃描這個條碼，在 Google Play 開啟 Infinitary</string>
     <string name="settingsDevicesPreferredAddress">優先位址</string>
     <string name="settingsDevicesReachedTailscaleAs">透過 Tailscale 以 %1$s 連線</string>
     <string name="settingsDevicesRemoveAway">要移除 %1$s 嗎？它目前 %2$s。</string>

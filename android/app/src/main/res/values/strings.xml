@@ -2170,10 +2170,20 @@
     <string name="integrationsMcpGrantUpdateView">Update the app showing Settings before granting approval for a local MCP command.</string>
     <string name="integrationsMcpNameTooLong">A name can be at most %1$s characters long.</string>
     <string name="integrationsMcpNeedsSignIn">needs a sign-in again</string>
+    <string name="integrationsMcpNoRegistration">%1$s does not let Infinitary register itself to sign in. Register an app of your own there, then connect with its ID under “Use an app of your own” in the MCP server form.</string>
     <string name="integrationsMcpOfferBody">%1$s asks for a sign-in, which you make in your browser. Its tools then ask you on a card until you choose Always allow.</string>
     <string name="integrationsMcpOfferButton">Open Integrations</string>
     <string name="integrationsMcpOfferNotNow">Not now</string>
     <string name="integrationsMcpOfferOpen">Open Integrations: the MCP server form is filled in, and connecting opens the sign-in page.</string>
+    <string name="integrationsMcpOwnApp">Use an app of your own</string>
+    <string name="integrationsMcpOwnAppCopied">Copied</string>
+    <string name="integrationsMcpOwnAppCopy">Copy</string>
+    <string name="integrationsMcpOwnAppHint">For a server that lets no app register itself. Register an app there with this return address, then enter its ID, and its secret if it has one. Infinitary keeps the secret in Secrets.</string>
+    <string name="integrationsMcpOwnAppId">App ID</string>
+    <string name="integrationsMcpOwnAppOtherSite">%1$s\'s sign-in page is at %2$s, but its documents send your app\'s code and secret to %3$s, another site. Infinitary does not use an app of your own with a sign-in split across sites.</string>
+    <string name="integrationsMcpOwnAppReturn">Return address</string>
+    <string name="integrationsMcpOwnAppSecret">App secret, if it has one</string>
+    <string name="integrationsMcpRegistrationRejected">%1$s did not let Infinitary register itself to sign in (status %2$s). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.</string>
     <string name="integrationsMcpRenewOperation">Renew the %1$s sign-in so its tools keep working</string>
     <string name="integrationsMcpRenewReason">Infinitary renews your %1$s sign-in so its tools keep working.</string>
     <string name="integrationsMcpRenewResult">A new %1$s access key, kept only in the app\'s memory</string>
@@ -2181,6 +2191,9 @@
     <string name="integrationsMcpRevokeReason">Infinitary tells %1$s to forget the sign-in you removed.</string>
     <string name="integrationsMcpRevokeResult">Nothing kept: the sign-in ends there</string>
     <string name="integrationsMcpRunsTooLong">What it runs can be at most %1$s characters long.</string>
+    <string name="integrationsMcpSignInOperation">Finish the %1$s sign-in with your app\'s secret</string>
+    <string name="integrationsMcpSignInReason">Infinitary finishes your %1$s sign-in with your app\'s secret.</string>
+    <string name="integrationsMcpSignInResult">A %1$s sign-in, its lasting key kept in Secrets</string>
     <string name="integrationsPlaceChanges">Any add or change in %1$s</string>
     <string name="integrationsPlaceRemovals">Any removal in %1$s</string>
     <string name="integrationsSignInAgain">Open the page again</string>
@@ -3182,6 +3195,8 @@
     <string name="phonePairLinkSpent">This link no longer works. Make a new one in Devices on your Mac.</string>
     <string name="phonePairRefused">Your Mac could not add this phone. Make a new link in Devices and try again.</string>
     <string name="phonePairUpdateMac">Update Infinitary on your Mac before joining this phone.</string>
+    <string name="phonePanelFileMismatch">The file that arrived does not match what this panel kept. Try again.</string>
+    <string name="phonePanelFileWaiting">Waiting for your computer</string>
     <string name="phonePanelIntegrity">One of its files did not match what the computer said it holds, so it was not run.</string>
     <string name="phonePanelNotServed">The computer where your first mate lives did not send its files.</string>
     <string name="phonePanelUnreadable">Its files could not be read.</string>
@@ -4848,7 +4863,9 @@
     <string name="settingsDevicesPanelCopyLink">Copy link</string>
     <string name="settingsDevicesPanelLinkLabel">New link</string>
     <string name="settingsDevicesPanelPhoneAppScan">Scan this code with your phone’s camera to get Infinitary from the App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Get Infinitary for iPhone and iPad on the App Store.</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">Get Infinitary for Android phones on Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">I have the app</string>
     <string name="settingsDevicesPanelPhoneLabel">New link · a phone</string>
     <string name="settingsDevicesPanelPhoneStepApp">Get the app</string>
@@ -4860,6 +4877,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">Switch back when it says it joined.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Scan this code with your phone’s camera to open Infinitary on the App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Scan this code inside Infinitary on your phone</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">Scan this code with your phone’s camera to open Infinitary on Google Play</string>
     <string name="settingsDevicesPreferredAddress">Preferred address</string>
     <string name="settingsDevicesReachedTailscaleAs">reached over Tailscale as %1$s</string>
     <string name="settingsDevicesRemoveAway">Remove %1$s? It is %2$s.</string>

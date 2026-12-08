@@ -2099,10 +2099,20 @@
     <string name="integrationsMcpGrantUpdateView">ローカル MCP コマンドを承認する前に、設定を表示しているアプリを更新してください。</string>
     <string name="integrationsMcpNameTooLong">名前は %1$s 文字以内にしてください。</string>
     <string name="integrationsMcpNeedsSignIn">もう一度サインインが必要</string>
+    <string name="integrationsMcpNoRegistration">%1$s は Infinitary の自己登録によるサインインを受け付けません。そこで自分のアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。</string>
     <string name="integrationsMcpOfferBody">%1$s はサインインを求めます。サインインはブラウザで行います。その後、ツールは「常に許可」を選ぶまでカードで確認します。</string>
     <string name="integrationsMcpOfferButton">連携を開く</string>
     <string name="integrationsMcpOfferNotNow">今はしない</string>
     <string name="integrationsMcpOfferOpen">連携を開いてください。MCP サーバーのフォームは入力済みで、接続するとサインインページが開きます。</string>
+    <string name="integrationsMcpOwnApp">自分のアプリを使う</string>
+    <string name="integrationsMcpOwnAppCopied">コピーしました</string>
+    <string name="integrationsMcpOwnAppCopy">コピー</string>
+    <string name="integrationsMcpOwnAppHint">アプリの自己登録を受け付けないサーバー向けです。そこでこの戻り先アドレスを指定してアプリを登録し、その ID と、あればシークレットを入力します。Infinitary はシークレットをシークレットに保管します。</string>
+    <string name="integrationsMcpOwnAppId">アプリ ID</string>
+    <string name="integrationsMcpOwnAppOtherSite">%1$s のサインインページは %2$s にありますが、そのドキュメントはアプリのコードとシークレットを別のサイトの %3$s に送ります。Infinitary は、複数のサイトにまたがるサインインでは自分のアプリを使いません。</string>
+    <string name="integrationsMcpOwnAppReturn">戻り先アドレス</string>
+    <string name="integrationsMcpOwnAppSecret">アプリのシークレット（ある場合）</string>
+    <string name="integrationsMcpRegistrationRejected">%1$s は Infinitary の自己登録によるサインインを受け付けませんでした（ステータス %2$s）。自分のアプリが必要かもしれません。そこでアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。</string>
     <string name="integrationsMcpRenewOperation">ツールが動き続けるよう %1$s のサインインを更新する</string>
     <string name="integrationsMcpRenewReason">ツールが動き続けるよう、Infinitary が %1$s のサインインを更新します。</string>
     <string name="integrationsMcpRenewResult">%1$s の新しいアクセスキー。アプリのメモリにだけ保持します</string>
@@ -2110,6 +2120,9 @@
     <string name="integrationsMcpRevokeReason">削除したサインインを忘れるよう、Infinitary が %1$s に伝えます。</string>
     <string name="integrationsMcpRevokeResult">何も保持しません。サインインはそこで終わります</string>
     <string name="integrationsMcpRunsTooLong">実行する内容は %1$s 文字以内にしてください。</string>
+    <string name="integrationsMcpSignInOperation">アプリのシークレットで %1$s のサインインを完了する</string>
+    <string name="integrationsMcpSignInReason">Infinitary がアプリのシークレットで %1$s のサインインを完了します。</string>
+    <string name="integrationsMcpSignInResult">%1$s のサインイン。長期キーはシークレットに保管します</string>
     <string name="integrationsPlaceChanges">%1$s 内の追加や変更すべて</string>
     <string name="integrationsPlaceRemovals">%1$s 内の削除すべて</string>
     <string name="integrationsSignInAgain">ページをもう一度開く</string>
@@ -3076,6 +3089,8 @@
     <string name="phonePairLinkSpent">このリンクはもう使えません。Mac の「デバイス」で新しいリンクを作成してください。</string>
     <string name="phonePairRefused">Mac はこのスマートフォンを追加できませんでした。「デバイス」で新しいリンクを作成して、もう一度お試しください。</string>
     <string name="phonePairUpdateMac">このスマートフォンを接続する前に、Mac の Infinitary をアップデートしてください。</string>
+    <string name="phonePanelFileMismatch">届いたファイルがこのパネルの保存したものと一致しません。もう一度試してください。</string>
+    <string name="phonePanelFileWaiting">コンピューターを待っています</string>
     <string name="phonePanelIntegrity">ファイルの1つがコンピューターの示した内容と一致しなかったため、実行しませんでした。</string>
     <string name="phonePanelNotServed">一等航海士がいるコンピューターからファイルが届きませんでした。</string>
     <string name="phonePanelUnreadable">ファイルを読み込めませんでした。</string>
@@ -4680,7 +4695,9 @@
     <string name="settingsDevicesPanelCopyLink">リンクをコピー</string>
     <string name="settingsDevicesPanelLinkLabel">新しいリンク</string>
     <string name="settingsDevicesPanelPhoneAppScan">スマートフォンのカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">スマートフォンのカメラでコードを読み取ると Infinitary を入手できます。iPhone・iPad は App Store、Android スマートフォンは Google Play です。</string>
     <string name="settingsDevicesPanelPhoneAppStore">iPhone・iPad 版の Infinitary は App Store で入手できます。</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">Android スマートフォン版の Infinitary は Google Play で入手できます。</string>
     <string name="settingsDevicesPanelPhoneHaveApp">アプリを入手済み</string>
     <string name="settingsDevicesPanelPhoneLabel">新しいリンク · スマートフォン</string>
     <string name="settingsDevicesPanelPhoneStepApp">アプリを入手</string>
@@ -4692,6 +4709,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">参加したと表示されたら、元のユーザーに戻ってください。</string>
     <string name="settingsDevicesPhoneAppCodeLabel">スマートフォンのカメラでこのコードを読み取ると、App Store の Infinitary が開きます</string>
     <string name="settingsDevicesPhoneCodeLabel">スマートフォンの Infinitary でこのコードを読み取ってください</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">スマートフォンのカメラでこのコードを読み取ると、Google Play の Infinitary が開きます</string>
     <string name="settingsDevicesPreferredAddress">優先アドレス</string>
     <string name="settingsDevicesReachedTailscaleAs">Tailscale 経由で %1$s として接続</string>
     <string name="settingsDevicesRemoveAway">%1$s を削除しますか？現在 %2$s です。</string>

@@ -2241,10 +2241,20 @@
     <string name="integrationsMcpGrantUpdateView">Atualize o app que mostra os Ajustes antes de aprovar um comando MCP local.</string>
     <string name="integrationsMcpNameTooLong">O nome pode ter no máximo %1$s caracteres.</string>
     <string name="integrationsMcpNeedsSignIn">precisa fazer login de novo</string>
+    <string name="integrationsMcpNoRegistration">%1$s não deixa o Infinitary se registrar sozinho para entrar. Registre um app seu lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.</string>
     <string name="integrationsMcpOfferBody">%1$s pede um login, que você faz no seu navegador. Depois, as ferramentas dele perguntam a você em um cartão até você escolher “Sempre permitida”.</string>
     <string name="integrationsMcpOfferButton">Abrir Integrações</string>
     <string name="integrationsMcpOfferNotNow">Agora não</string>
     <string name="integrationsMcpOfferOpen">Abra Integrações: o formulário do servidor MCP já está preenchido, e conectar abre a página de login.</string>
+    <string name="integrationsMcpOwnApp">Usar um app seu</string>
+    <string name="integrationsMcpOwnAppCopied">Copiado</string>
+    <string name="integrationsMcpOwnAppCopy">Copiar</string>
+    <string name="integrationsMcpOwnAppHint">Para um servidor que não deixa nenhum app se registrar sozinho. Registre um app lá com este endereço de retorno e informe o ID dele, e o segredo, se tiver um. O Infinitary guarda o segredo em Segredos.</string>
+    <string name="integrationsMcpOwnAppId">ID do app</string>
+    <string name="integrationsMcpOwnAppOtherSite">A página de entrada de %1$s fica em %2$s, mas os documentos dele enviam o código e o segredo do seu app para %3$s, outro site. O Infinitary não usa um app seu com uma entrada dividida entre sites.</string>
+    <string name="integrationsMcpOwnAppReturn">Endereço de retorno</string>
+    <string name="integrationsMcpOwnAppSecret">Segredo do app, se tiver</string>
+    <string name="integrationsMcpRegistrationRejected">%1$s não deixou o Infinitary se registrar sozinho para entrar (status %2$s). Talvez precise de um app seu: registre um lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.</string>
     <string name="integrationsMcpRenewOperation">Renovar o login no %1$s para as ferramentas dele continuarem funcionando</string>
     <string name="integrationsMcpRenewReason">O Infinitary renova seu login no %1$s para as ferramentas dele continuarem funcionando.</string>
     <string name="integrationsMcpRenewResult">Uma nova chave de acesso do %1$s, guardada só na memória do app</string>
@@ -2252,6 +2262,9 @@
     <string name="integrationsMcpRevokeReason">O Infinitary pede ao %1$s que esqueça o login que você removeu.</string>
     <string name="integrationsMcpRevokeResult">Nada é guardado: o login termina lá</string>
     <string name="integrationsMcpRunsTooLong">O que ele executa pode ter no máximo %1$s caracteres.</string>
+    <string name="integrationsMcpSignInOperation">Concluir o login no %1$s com o segredo do seu app</string>
+    <string name="integrationsMcpSignInReason">O Infinitary conclui seu login no %1$s com o segredo do seu app.</string>
+    <string name="integrationsMcpSignInResult">Um login no %1$s, com a chave duradoura guardada em Segredos</string>
     <string name="integrationsPlaceChanges">Qualquer adição ou alteração em %1$s</string>
     <string name="integrationsPlaceRemovals">Qualquer remoção em %1$s</string>
     <string name="integrationsSignInAgain">Abrir a página de novo</string>
@@ -3288,6 +3301,8 @@
     <string name="phonePairLinkSpent">Este link não funciona mais. Crie um novo em Dispositivos no seu Mac.</string>
     <string name="phonePairRefused">Seu Mac não conseguiu adicionar este celular. Crie um novo link em Dispositivos e tente de novo.</string>
     <string name="phonePairUpdateMac">Atualize o Infinitary no seu Mac antes de conectar este celular.</string>
+    <string name="phonePanelFileMismatch">O arquivo que chegou não corresponde ao que este painel guardou. Tente de novo.</string>
+    <string name="phonePanelFileWaiting">Aguardando seu computador</string>
     <string name="phonePanelIntegrity">Um dos arquivos dele não correspondia ao que o computador disse que contém, então ele não foi executado.</string>
     <string name="phonePanelNotServed">O computador onde seu imediato mora não enviou os arquivos dele.</string>
     <string name="phonePanelUnreadable">Não foi possível ler os arquivos dele.</string>
@@ -5016,7 +5031,9 @@
     <string name="settingsDevicesPanelCopyLink">Copiar link</string>
     <string name="settingsDevicesPanelLinkLabel">Novo link</string>
     <string name="settingsDevicesPanelPhoneAppScan">Escaneie este código com a câmera do celular para baixar o Infinitary na App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScanStores">Escaneie um código com a câmera do celular para baixar o Infinitary: na App Store para iPhone ou iPad, no Google Play para celular Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Baixe o Infinitary para iPhone e iPad na App Store.</string>
+    <string name="settingsDevicesPanelPhoneGooglePlay">Baixe o Infinitary para celulares Android no Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Já tenho o app</string>
     <string name="settingsDevicesPanelPhoneLabel">Novo link · um celular</string>
     <string name="settingsDevicesPanelPhoneStepApp">Baixe o app</string>
@@ -5028,6 +5045,7 @@
     <string name="settingsDevicesPanelUserCommandSwitchBack">Volte para o seu usuário quando ele disser que entrou.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Escaneie este código com a câmera do celular para abrir o Infinitary na App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Escaneie este código dentro do Infinitary no seu celular</string>
+    <string name="settingsDevicesPhonePlayCodeLabel">Escaneie este código com a câmera do celular para abrir o Infinitary no Google Play</string>
     <string name="settingsDevicesPreferredAddress">Endereço preferencial</string>
     <string name="settingsDevicesReachedTailscaleAs">alcançado via Tailscale como %1$s</string>
     <string name="settingsDevicesRemoveAway">Remover %1$s? Ele está %2$s.</string>
