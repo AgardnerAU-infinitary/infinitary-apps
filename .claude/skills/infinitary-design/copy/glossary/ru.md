@@ -232,7 +232,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | пользователь | "как {user}"; "Работает как {user}" for running as that user. |
 | version (replaces SHA, hash) | версия | |
-| waiting on others (sub-line under Working) | ждёт других | |
+| waiting on others (Tasks group below Queued) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |
 | Website sign-ins | Входы на сайты | |
 | where the project lives | где размещён проект | "там, где размещён проект". |

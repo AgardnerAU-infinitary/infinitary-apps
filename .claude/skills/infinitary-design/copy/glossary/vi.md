@@ -225,7 +225,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Use on (an account's setting) | Dùng cho | Which projects an account may serve; “Tất cả dự án” or “Dự án đã chọn”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | người dùng | "as {user}" is "dưới tên người dùng {user}". |
-| waiting on others (sub-line under Working) | đang chờ người khác | |
+| waiting on others (Tasks group below Queued) | đang chờ người khác | |
 | where the project lives | nơi lưu trữ dự án | |
 | widget (Home Screen) | tiện ích | iOS's own word; Home Screen is "Màn hình chính". |
 | window wash | lớp phủ cửa sổ | The theme color laid over the blurred background. |
