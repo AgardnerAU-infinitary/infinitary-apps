@@ -440,6 +440,8 @@ export function setup(
     moreBranchNames?: readonly string[];
     /** The project lives on a host that runs no checks, as a plain Git host. */
     hostWithoutChecks?: boolean;
+    /** An interruption here tests delivery persistence after receipt lookup but before completion. */
+    beforeCreditRead?: () => void;
   } = {},
 ) {
   const db = openInMemoryDatabase();
@@ -741,6 +743,7 @@ export function setup(
         );
       },
       creditLost: async (input) => {
+        opts.beforeCreditRead?.();
         heard.creditMerged.push(input.merged);
         return new Map(
           input.members.flatMap((member) => {
