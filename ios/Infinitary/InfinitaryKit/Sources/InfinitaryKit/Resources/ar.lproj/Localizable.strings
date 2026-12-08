@@ -3643,6 +3643,7 @@
 "secretsAskLockedTitle" = "تخزين الأسرار مقفل";
 "secretsAskNoKeyringHow" = "يفتح «إعداد سلسلة المفاتيح» نافذة نظامك على حاسوب Linux نفسه. اختر هناك كلمة مرور تسجيل الدخول، لتُفتح سلسلة المفاتيح في كل مرة تسجّل فيها الدخول.";
 "secretsAskNoKeyringTitle" = "لا توجد سلسلة مفاتيح في مخزن الأسرار بعد";
+"secretsAskNoScreen" = "ليس لدى %1$@ شاشة لنافذة مخزن الأسرار، لذا لا تستطيع هذه البطاقة فتح قفله. توضّح الإعدادات ← الأسرار الطريقة.";
 "secretsAskNoStoreHow" = "تحفظ «الأسرار» مفتاحها في مخزن الأسرار في نظامك. ثبّت GNOME Keyring، أو شغّل مخزن الأسرار في KWallet أو KeePassXC، ثم اضغط «التحقق مرة أخرى».";
 "secretsAskNoStoreTitle" = "لا يعمل أي مخزن للأسرار";
 "secretsAskNotSaved" = "لم يُحفظ أي شيء.";
@@ -5041,6 +5042,14 @@
 "settingsSecretsKeptLeftOver" = "لم يعد أي اتصال تقارير يستخدم هذه الترويسة، فلن تفقد شيئًا إن نسيتها.";
 "settingsSecretsKeptSignIn" = "يحتفظ Infinitary بهذا لتسجيل دخول أجريته في التكاملات ويستخدمه دون أن يسألك: تسجيل الدخول كان موافقتك. سجّل الخروج هناك لإزالته.";
 "settingsSecretsKeptUsageReport" = "يحتفظ Infinitary بهذه الترويسة لاتصال التقارير لديك ويرسلها دون أن يسألك: حفظ الاتصال كان موافقتك. غيّرها أو أزلها في الإعدادات ← الذكاء.";
+"settingsSecretsKeyringChanged" = "تغيّرت سلسلة المفاتيح على %1$@. تحقّق مما تحتاج إليه الآن وحاول مرة أخرى.";
+"settingsSecretsKeyringDiffer" = "كلمتا المرور مختلفتان.";
+"settingsSecretsKeyringPassword" = "كلمة مرور سلسلة المفاتيح";
+"settingsSecretsKeyringPasswordAgain" = "كلمة مرور سلسلة المفاتيح مرة أخرى";
+"settingsSecretsKeyringSetUpHow" = "اختر كلمة مرور لسلسلة مفاتيح جديدة على %1$@ واكتبها مرتين. استخدم كلمة مرور تسجيل الدخول هناك، لتُفتح سلسلة المفاتيح في كل مرة تسجّل فيها الدخول. تُرسل إلى %1$@ مرة واحدة ولا تُحفظ في أي مكان.";
+"settingsSecretsKeyringUnanswered" = "لم تستجب سلسلة المفاتيح على %1$@. حاول مرة أخرى.";
+"settingsSecretsKeyringUnlockHow" = "اكتب كلمة مرور سلسلة المفاتيح على %1$@. تُرسل إلى %1$@ مرة واحدة لفتح قفل سلسلة المفاتيح، ولا تُحفظ في أي مكان.";
+"settingsSecretsKeyringWrong" = "لم تفتح كلمة المرور هذه قفل سلسلة المفاتيح على %1$@. تحقّق منها وحاول مرة أخرى.";
 "settingsSecretsManageInIntegrations" = "الإدارة في التكاملات";
 "settingsSecretsManageInIntelligence" = "الإدارة في الذكاء";
 "settingsSecretsManagement" = "الوصول والسجل والاسترداد";
@@ -5051,6 +5060,8 @@
 "settingsSecretsNoExport" = "لم يُحفظ أي تصدير.";
 "settingsSecretsNoHistory" = "لا يوجد سجل مدوَّن.";
 "settingsSecretsNoReveal" = "تبقى القيمة مخفية بعد الحفظ. لا يتلقاها إلا استخدام موافَق عليه، إلا إذا نسختها بنفسك.";
+"settingsSecretsNoScreen" = "ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار، ولا يفتح ذلك المخزن إلا شاشته هو.";
+"settingsSecretsNoScreenKeyring" = "ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار. افتح قفله من الإعدادات ← الأسرار في نافذة على حاسوب آخر، بكلمة مرور سلسلة المفاتيح.";
 "settingsSecretsNoneYet" = "لم تُضف أي أسرار بعد.";
 "settingsSecretsNotRequested" = "لم يُطلب بعد";
 "settingsSecretsOnlyThere" = "فقط في الإعدادات على %1$@.";
@@ -5083,6 +5094,7 @@
 "settingsSecretsTitle" = "الأسرار";
 "settingsSecretsUnlockAgain" = "فتح القفل أو التحقق مجددًا";
 "settingsSecretsUnlockBeforeRestore" = "افتح قفل التخزين المحمي قبل الاستعادة.";
+"settingsSecretsUnlockScreenThere" = "لا يفتح مخزن الأسرار على %1$@ إلا شاشته.";
 "settingsSecretsUnlockToUse" = "افتح قفل التخزين أو تحقّق منه لاستخدام أسرارك. تبقى طلبات الموافقة في الانتظار.";
 "settingsSecretsWaitForChange" = "انتظر حتى ينتهي التغيير الجاري.";
 "settingsSecretsWaitForSaving" = "انتظر حتى ينتهي الحفظ.";

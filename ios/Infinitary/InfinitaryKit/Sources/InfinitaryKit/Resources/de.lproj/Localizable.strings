@@ -3643,6 +3643,7 @@
 "secretsAskLockedTitle" = "Der Speicher für Geheimnisse ist gesperrt";
 "secretsAskNoKeyringHow" = "Schlüsselbund einrichten öffnet die Abfrage deines Systems direkt auf dem Linux-Computer. Wähle dort dein Anmeldepasswort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet.";
 "secretsAskNoKeyringTitle" = "Dein Geheimnisspeicher hat noch keinen Schlüsselbund";
+"secretsAskNoScreen" = "%1$@ hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, daher kann diese Karte ihn nicht entsperren. Einstellungen → Geheimnisse sagt, wie es geht.";
 "secretsAskNoStoreHow" = "Geheimnisse bewahrt seinen Schlüssel im Geheimnisspeicher deines Systems auf. Installiere GNOME Keyring oder schalte den Geheimnisspeicher in KWallet oder KeePassXC ein und drücke dann Erneut prüfen.";
 "secretsAskNoStoreTitle" = "Kein Geheimnisspeicher läuft";
 "secretsAskNotSaved" = "Es wurde nichts gespeichert.";
@@ -5041,6 +5042,14 @@
 "settingsSecretsKeptLeftOver" = "Keine Berichtsverbindung nutzt diesen Header mehr, also geht nichts verloren, wenn du ihn vergisst.";
 "settingsSecretsKeptSignIn" = "Infinitary bewahrt dies für eine Anmeldung auf, die du in Integrationen vorgenommen hast, und nutzt es ohne Rückfrage: Die Anmeldung war deine Zustimmung. Melde dich dort ab, um es zu entfernen.";
 "settingsSecretsKeptUsageReport" = "Infinitary bewahrt diesen Header für deine Berichtsverbindung auf und sendet ihn ohne Rückfrage: Das Speichern der Verbindung war deine Zustimmung. Ändere oder entferne ihn in Einstellungen → Intelligenz.";
+"settingsSecretsKeyringChanged" = "Der Schlüsselbund auf %1$@ hat sich geändert. Prüfe, was er jetzt braucht, und versuche es erneut.";
+"settingsSecretsKeyringDiffer" = "Die beiden Passwörter sind verschieden.";
+"settingsSecretsKeyringPassword" = "Schlüsselbund-Passwort";
+"settingsSecretsKeyringPasswordAgain" = "Schlüsselbund-Passwort wiederholen";
+"settingsSecretsKeyringSetUpHow" = "Wähle ein Passwort für einen neuen Schlüsselbund auf %1$@ und gib es zweimal ein. Nimm dein Anmeldepasswort dort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet. Es geht einmal an %1$@ und wird nirgends aufbewahrt.";
+"settingsSecretsKeyringUnanswered" = "Der Schlüsselbund auf %1$@ hat nicht geantwortet. Versuche es erneut.";
+"settingsSecretsKeyringUnlockHow" = "Gib das Schlüsselbund-Passwort für %1$@ ein. Es geht einmal an %1$@, um den Schlüsselbund zu entsperren, und wird nirgends aufbewahrt.";
+"settingsSecretsKeyringWrong" = "Dieses Passwort hat den Schlüsselbund auf %1$@ nicht entsperrt. Prüfe es und versuche es erneut.";
 "settingsSecretsManageInIntegrations" = "In Integrationen verwalten";
 "settingsSecretsManageInIntelligence" = "In Intelligenz verwalten";
 "settingsSecretsManagement" = "Zugriff, Verlauf und Wiederherstellung";
@@ -5051,6 +5060,8 @@
 "settingsSecretsNoExport" = "Kein Export gespeichert.";
 "settingsSecretsNoHistory" = "Kein Verlauf aufgezeichnet.";
 "settingsSecretsNoReveal" = "Der Wert bleibt nach dem Speichern verborgen. Nur eine freigegebene Nutzung erhält ihn, außer du kopierst ihn selbst.";
+"settingsSecretsNoScreen" = "Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, und nur sein eigener Bildschirm öffnet diesen Speicher.";
+"settingsSecretsNoScreenKeyring" = "Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers. Entsperre ihn in Einstellungen → Geheimnisse in einem Fenster auf einem anderen Computer, mit dem Schlüsselbund-Passwort.";
 "settingsSecretsNoneYet" = "Noch keine Geheimnisse hinzugefügt.";
 "settingsSecretsNotRequested" = "Noch nicht angefragt";
 "settingsSecretsOnlyThere" = "Nur in den Einstellungen auf %1$@.";
@@ -5083,6 +5094,7 @@
 "settingsSecretsTitle" = "Geheimnisse";
 "settingsSecretsUnlockAgain" = "Entsperren oder erneut prüfen";
 "settingsSecretsUnlockBeforeRestore" = "Entsperre den geschützten Speicher vor dem Wiederherstellen.";
+"settingsSecretsUnlockScreenThere" = "Nur der Bildschirm von %1$@ öffnet seinen Geheimnisspeicher.";
 "settingsSecretsUnlockToUse" = "Entsperre den Speicher oder prüfe ihn, um deine Geheimnisse zu nutzen. Freigabeanfragen warten weiter.";
 "settingsSecretsWaitForChange" = "Warte, bis die laufende Änderung fertig ist.";
 "settingsSecretsWaitForSaving" = "Warte, bis das Speichern fertig ist.";

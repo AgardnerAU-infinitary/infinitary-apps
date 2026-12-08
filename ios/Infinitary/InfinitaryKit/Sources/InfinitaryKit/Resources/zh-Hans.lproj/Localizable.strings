@@ -3643,6 +3643,7 @@
 "secretsAskLockedTitle" = "机密存储已锁定";
 "secretsAskNoKeyringHow" = "“设置密钥环”会在这台 Linux 电脑上打开系统自己的提示。请在那里使用你的登录密码，这样每次登录时密钥环都会打开。";
 "secretsAskNoKeyringTitle" = "你的机密存储还没有密钥环";
+"secretsAskNoScreen" = "%1$@没有屏幕来显示机密存储的提示，所以这张卡片无法解锁它。设置 → 机密中有解锁方法。";
 "secretsAskNoStoreHow" = "机密把它的密钥存放在系统的机密存储中。请安装 GNOME Keyring，或在 KWallet 或 KeePassXC 中打开机密存储，然后按“再次检查”。";
 "secretsAskNoStoreTitle" = "没有正在运行的机密存储";
 "secretsAskNotSaved" = "未保存任何内容。";
@@ -5041,6 +5042,14 @@
 "settingsSecretsKeptLeftOver" = "已没有报告连接使用此请求头，忘记它不会丢失任何东西。";
 "settingsSecretsKeptSignIn" = "Infinitary 为你在集成中完成的登录保存此项，并在使用时不再询问：登录即表示你已同意。在那里退出登录即可移除。";
 "settingsSecretsKeptUsageReport" = "Infinitary 为你的报告连接保存此请求头，并在发送时不再询问：保存连接即表示你已同意。在设置 → “智能”中修改或移除。";
+"settingsSecretsKeyringChanged" = "%1$@ 上的密钥环有了变化。请查看它现在需要什么，然后重试。";
+"settingsSecretsKeyringDiffer" = "两次输入的密码不一致。";
+"settingsSecretsKeyringPassword" = "密钥环密码";
+"settingsSecretsKeyringPasswordAgain" = "再次输入密钥环密码";
+"settingsSecretsKeyringSetUpHow" = "为 %1$@ 上的新密钥环选一个密码，并输入两次。使用那台电脑的登录密码，这样每次登录时密钥环都会打开。它只发送到 %1$@ 一次，不会保存在任何地方。";
+"settingsSecretsKeyringUnanswered" = "%1$@ 上的密钥环没有响应。请重试。";
+"settingsSecretsKeyringUnlockHow" = "输入 %1$@ 的密钥环密码。它只发送到 %1$@ 一次，用来解锁密钥环，不会保存在任何地方。";
+"settingsSecretsKeyringWrong" = "这个密码没有解锁 %1$@ 上的密钥环。请检查后重试。";
 "settingsSecretsManageInIntegrations" = "在集成中管理";
 "settingsSecretsManageInIntelligence" = "在智能中管理";
 "settingsSecretsManagement" = "访问、记录和恢复";
@@ -5051,6 +5060,8 @@
 "settingsSecretsNoExport" = "未保存导出文件。";
 "settingsSecretsNoHistory" = "没有历史记录。";
 "settingsSecretsNoReveal" = "保存后值会保持隐藏。只有获批的使用才会收到它，除非你自己复制。";
+"settingsSecretsNoScreen" = "这台电脑没有屏幕来显示机密存储的提示，而只有它自己的屏幕能打开这个存储。";
+"settingsSecretsNoScreenKeyring" = "这台电脑没有屏幕来显示机密存储的提示。请在另一台电脑的窗口中打开设置 → 机密，用密钥环密码解锁。";
 "settingsSecretsNoneYet" = "还没有添加机密。";
 "settingsSecretsNotRequested" = "尚未请求";
 "settingsSecretsOnlyThere" = "只能在 %1$@ 上的设置中进行。";
@@ -5083,6 +5094,7 @@
 "settingsSecretsTitle" = "机密";
 "settingsSecretsUnlockAgain" = "解锁或重新检查";
 "settingsSecretsUnlockBeforeRestore" = "恢复前请先解锁受保护的存储。";
+"settingsSecretsUnlockScreenThere" = "只有 %1$@ 自己的屏幕能打开它的机密存储。";
 "settingsSecretsUnlockToUse" = "请解锁或检查存储后再使用你的机密。批准请求会继续等待。";
 "settingsSecretsWaitForChange" = "请等待当前更改完成。";
 "settingsSecretsWaitForSaving" = "请等待保存完成。";

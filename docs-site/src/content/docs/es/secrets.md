@@ -3,7 +3,7 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "a552c09e0a418aab"
+    "056a5b542021cbb4"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
@@ -25,7 +25,7 @@ source:
   "#when-your-computer-cannot-confirm-you":
     "d8ffc0c641e77bfd"
   "#when-secrets-cannot-open":
-    "bcca90b0ddfadcd4"
+    "8afb7d7f8c1f1271"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
@@ -55,6 +55,7 @@ Los secretos se quedan en la computadora donde vive tu primer oficial.
 En una computadora que controla a tu primer oficial desde otro lugar, **Configuración** y luego **Secretos** muestra los mismos secretos.
 Ahí puedes agregar, reemplazar y olvidar un secreto, terminar un acceso, revisar o cancelar una petición en espera, y exportar o eliminar el **Historial de uso**.
 **Desbloquear o volver a revisar**, **Copia de seguridad y restauración**, **Empezar de nuevo** y configurar dispositivos que aprueban se quedan en la computadora donde vive tu primer oficial.
+Si el almacén de secretos de tu primer oficial es GNOME Keyring en Linux, también puedes desbloquearlo o configurarlo desde allí ([Cuando Secretos no se abre](#when-secrets-cannot-open)).
 **Copiar valor** también funciona en una ventana vinculada de Mac configurada para aprobar, tras confirmar con Touch ID en ese Mac.
 Una ventana enlazada de una Mac ya configurada para aprobar te permite quitar una decisión guardada o detener las aprobaciones de un dispositivo con Touch ID o la contraseña de esa Mac.
 Los cambios en secretos, accesos e historial de uso aparecen en **Actividad** con el nombre de la computadora.
@@ -222,6 +223,11 @@ Las peticiones siguen esperando hasta que se abra.
 En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en el propio ordenador Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
 Si no hay ningún almacén de secretos en marcha, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa **Comprobar de nuevo**.
 Una tarjeta que te pide añadir un secreto muestra el mismo paso en lugar de **Guardar secreto**.
+
+Si tu primer oficial vive en una computadora Linux sin pantalla, el aviso del propio almacén de secretos no tiene dónde mostrarse.
+Si ese almacén es GNOME Keyring, abre **Configuración** y luego **Secretos** en la computadora desde la que controlas a tu primer oficial: **Configurar llavero** pide dos veces una contraseña de llavero nueva, y **Desbloquear** pide la contraseña del llavero.
+La contraseña va una sola vez a la computadora sin pantalla y no se guarda en ningún sitio.
+Con otro almacén de secretos, Secretos dice que solo la propia pantalla de esa computadora lo abre.
 
 Si Infinitary ya no puede leer lo que guardó, Secretos muestra **Se necesita recuperación** y no permite ningún uso.
 **Opciones de recuperación** abre **Copia de seguridad y restauración**, para restaurar desde una copia de seguridad.

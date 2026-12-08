@@ -3,7 +3,7 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "a552c09e0a418aab"
+    "056a5b542021cbb4"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
@@ -25,7 +25,7 @@ source:
   "#when-your-computer-cannot-confirm-you":
     "d8ffc0c641e77bfd"
   "#when-secrets-cannot-open":
-    "bcca90b0ddfadcd4"
+    "8afb7d7f8c1f1271"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
@@ -55,6 +55,7 @@ Les secrets restent sur l’ordinateur où vit votre second.
 Sur un ordinateur qui contrôle votre second depuis ailleurs, **Réglages**, puis **Secrets** affiche les mêmes secrets.
 Vous pouvez y ajouter, remplacer et oublier un secret, mettre fin à un accès, examiner ou annuler une demande en attente, et exporter ou supprimer l’**Historique d’utilisation**.
 **Déverrouiller ou revérifier**, **Sauvegarde et restauration**, **Tout recommencer** et configurer les appareils qui approuvent restent sur l’ordinateur où vit votre second.
+Si le stockage des secrets de votre second est GNOME Keyring sous Linux, vous pouvez aussi le déverrouiller ou le configurer depuis là ([Quand Secrets ne s'ouvre pas](#when-secrets-cannot-open)).
 **Copier la valeur** fonctionne aussi dans une fenêtre Mac liée et configurée pour approuver, après confirmation avec Touch ID sur ce Mac.
 Dans une fenêtre liée d’un Mac déjà configuré pour approuver, vous pouvez retirer une décision enregistrée ou arrêter les approbations d’un appareil avec Touch ID ou le mot de passe de ce Mac.
 Les changements de secrets, d’accès ou d’historique apparaissent dans **Activité**, avec le nom de l’ordinateur.
@@ -222,6 +223,11 @@ Les demandes attendent jusqu’à son ouverture.
 Sous Linux, si le stockage des secrets n'a pas encore de trousseau, Secrets affiche **Aucun trousseau**, avec **Configurer le trousseau** : votre système demande, sur l'ordinateur Linux lui-même, le mot de passe du nouveau trousseau ; choisissez votre mot de passe de session pour que le trousseau s'ouvre à chaque connexion.
 Si aucun stockage des secrets n'est lancé, Secrets affiche **Aucun stockage des secrets** : installez GNOME Keyring, ou activez le stockage des secrets dans KWallet ou KeePassXC, puis appuyez sur **Vérifier à nouveau**.
 Une carte qui vous demande d'ajouter un secret affiche la même étape à la place de **Enregistrer le secret**.
+
+Si votre second vit sur un ordinateur Linux sans écran, l'invite du stockage des secrets n'a nulle part où s'afficher.
+Si ce stockage est GNOME Keyring, ouvrez **Réglages**, puis **Secrets** sur l'ordinateur depuis lequel vous contrôlez votre second : **Configurer le trousseau** demande deux fois un nouveau mot de passe de trousseau, et **Déverrouiller** demande le mot de passe du trousseau.
+Le mot de passe va une seule fois à l'ordinateur sans écran et n'est conservé nulle part.
+Avec un autre stockage des secrets, Secrets indique que seul l'écran de cet ordinateur l'ouvre.
 
 Si Infinitary ne peut plus lire ce qu’il a gardé, Secrets affiche **Récupération nécessaire** et n’autorise aucune utilisation.
 **Options de récupération** ouvre **Sauvegarde et restauration**, pour restaurer depuis une sauvegarde.

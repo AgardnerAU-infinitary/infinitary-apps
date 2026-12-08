@@ -105274,6 +105274,9 @@
               "no-store"
             ]
           },
+          "keyringPassword": {
+            "type": "boolean"
+          },
           "copied": {
             "type": "object",
             "properties": {
@@ -106071,6 +106074,9 @@
               "no-store"
             ]
           },
+          "keyringPassword": {
+            "type": "boolean"
+          },
           "copied": {
             "type": "object",
             "properties": {
@@ -106299,6 +106305,24 @@
                   "kind": {
                     "type": "string",
                     "const": "unlock"
+                  },
+                  "password": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "create": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "create"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -107331,6 +107355,9 @@
               "no-keyring",
               "no-store"
             ]
+          },
+          "keyringPassword": {
+            "type": "boolean"
           },
           "copied": {
             "type": "object",

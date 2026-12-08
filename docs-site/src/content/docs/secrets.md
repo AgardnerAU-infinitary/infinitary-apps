@@ -24,6 +24,7 @@ Secrets stay on the computer where your first mate lives.
 On a computer that controls your first mate from elsewhere, **Settings**, then **Secrets** shows the same secrets.
 There you can add, replace and forget a secret, end access, review or cancel a waiting request, and export or delete **Use history**.
 **Unlock or check again**, **Backup and restore**, **Start over** and setting up approving devices stay on the computer where your first mate lives.
+Where your first mate's secret store is GNOME Keyring on Linux, you can also unlock it or set it up from there ([When Secrets cannot open](#when-secrets-cannot-open)).
 **Copy value** also works in a linked Mac window set up to approve, after that Mac’s Touch ID.
 A linked Mac window already set up to approve can remove a saved decision or stop a device’s approvals with that Mac’s Touch ID or password.
 Changes to secrets, access and use history from another computer show in **Activity**, naming that computer.
@@ -191,6 +192,11 @@ Requests keep waiting until it opens.
 On Linux, a secret store with no keyring yet shows **No keyring**, with **Set up keyring**: your system asks, on the Linux computer itself, for the new keyring's password; choose your login password so the keyring opens each time you log in.
 With no secret store running, Secrets shows **No secret store**: install GNOME Keyring, or turn on the secret store in KWallet or KeePassXC, then press **Check again**.
 A card asking you to add a secret shows the same step in place of **Save secret**.
+
+If your first mate lives on a Linux computer with no screen, the secret store's own prompt has nowhere to show.
+Where that store is GNOME Keyring, open **Settings**, then **Secrets** on the computer you control your first mate from: **Set up keyring** asks for a new keyring password twice, and **Unlock** asks for the keyring password.
+The password goes to the computer with no screen once and is kept nowhere.
+With another secret store, Secrets says that only that computer's own screen opens it.
 
 If Infinitary can no longer read what it kept, Secrets shows **Recovery needed** and allows no use.
 **Recovery options** opens **Backup and restore**, to restore from a backup.

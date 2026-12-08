@@ -669,6 +669,18 @@ export type HostCapabilities = {
     authentication?: FreshAuthentication;
     /** The person's explicit Unlock gesture; ordinary reads must never prompt. */
     unlock?: () => Promise<boolean>;
+    /**
+     * GNOME Keyring's own password methods (docs/secrets.md, "From a window
+     * on another computer"), which Unlock and Set up keyring use with a
+     * password typed in a window on another computer; only Linux composes it.
+     */
+    keyringPassword?: import("./secrets/custody").KeyringPassword;
+    /**
+     * Whether the store's prompt has a screen to show on now, asked at each
+     * Unlock and ask card: on Linux, whether this user's desktop session has
+     * a display. Absent where there always is one.
+     */
+    screen?: () => Promise<boolean>;
     recovery?: HostSecretsRecovery;
     /**
      * The private clipboard writer Copy value uses (docs/secrets.md, "Copying

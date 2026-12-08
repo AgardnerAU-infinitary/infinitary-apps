@@ -3,7 +3,7 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "a552c09e0a418aab"
+    "056a5b542021cbb4"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
@@ -25,7 +25,7 @@ source:
   "#when-your-computer-cannot-confirm-you":
     "d8ffc0c641e77bfd"
   "#when-secrets-cannot-open":
-    "bcca90b0ddfadcd4"
+    "8afb7d7f8c1f1271"
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
@@ -55,6 +55,7 @@ Các bí mật ở lại trên máy tính nơi thuyền phó của bạn đang �
 Trên một máy tính điều khiển thuyền phó của bạn từ nơi khác, **Cài đặt**, rồi **Bí mật** hiển thị cùng các bí mật đó.
 Tại đó, bạn có thể thêm, thay thế và quên một bí mật, kết thúc quyền truy cập, xem hoặc hủy một yêu cầu đang chờ, và xuất hoặc xóa **Lịch sử dùng**.
 **Mở khóa hoặc kiểm tra lại**, **Sao lưu và khôi phục**, **Bắt đầu lại** và việc thiết lập các thiết bị duyệt chỉ có trên máy tính nơi thuyền phó của bạn đang ở.
+Nếu kho bí mật của thuyền phó là GNOME Keyring trên Linux, bạn cũng có thể mở khóa hoặc thiết lập nó từ đó ([Khi Bí mật không mở được](#when-secrets-cannot-open)).
 **Sao chép giá trị** cũng dùng được trong một cửa sổ Mac đã liên kết và đã thiết lập để duyệt, sau khi xác nhận bằng Touch ID của chính máy Mac đó.
 Một cửa sổ Mac đã liên kết và đã được thiết lập để duyệt có thể gỡ bỏ một quyết định đã lưu hoặc dừng việc duyệt của một thiết bị bằng Touch ID hoặc mật khẩu của máy Mac đó.
 Những thay đổi về bí mật, quyền truy cập và lịch sử dùng từ một máy tính khác hiển thị trong **Hoạt động**, kèm tên máy tính đó.
@@ -222,6 +223,11 @@ Các yêu cầu tiếp tục chờ cho đến khi kho mở.
 Trên Linux, một kho bí mật chưa có chuỗi khóa sẽ hiển thị **Không có chuỗi khóa**, với **Thiết lập chuỗi khóa**: hệ thống của bạn hỏi mật khẩu cho chuỗi khóa mới, ngay trên máy tính Linux đó; hãy chọn mật khẩu đăng nhập của bạn để chuỗi khóa tự mở mỗi khi bạn đăng nhập.
 Khi không có kho bí mật nào đang chạy, Bí mật hiển thị **Không có kho bí mật**: hãy cài đặt GNOME Keyring, hoặc bật kho bí mật trong KWallet hoặc KeePassXC, rồi nhấn **Kiểm tra lại**.
 Một thẻ yêu cầu bạn thêm bí mật sẽ hiển thị cùng bước này thay cho **Lưu bí mật**.
+
+Nếu thuyền phó của bạn ở trên một máy tính Linux không có màn hình, lời nhắc của chính kho bí mật không có chỗ nào để hiện.
+Nếu kho đó là GNOME Keyring, hãy mở **Cài đặt**, rồi **Bí mật** trên máy tính bạn dùng để điều khiển thuyền phó: **Thiết lập chuỗi khóa** hỏi mật khẩu chuỗi khóa mới hai lần, và **Mở khóa** hỏi mật khẩu chuỗi khóa.
+Mật khẩu được gửi đến máy tính không có màn hình một lần và không được lưu ở đâu cả.
+Với một kho bí mật khác, Bí mật cho biết chỉ màn hình của chính máy tính đó mới mở được nó.
 
 Nếu Infinitary không còn đọc được những gì nó đã giữ, Bí mật hiển thị **Cần khôi phục** và không cho phép lần dùng nào.
 **Tùy chọn khôi phục** mở **Sao lưu và khôi phục**, để khôi phục từ một bản sao lưu.

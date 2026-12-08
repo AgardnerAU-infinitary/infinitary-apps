@@ -578,6 +578,7 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     device: ["destructive", "The computer a forget ends"],
     paired: ["credential", "The phone the captain approves on"],
     pass: ["credential", "The pass code the captain types"],
+    password: ["credential", "The keyring password the captain types for a screenless home"],
     proof: [
       "consent",
       "The approving Mac’s signature binds the captain’s confirmation to one removal",

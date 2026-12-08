@@ -148,6 +148,11 @@ export type DarwinSecretsHost = {
   keychainPath?: string;
 };
 
+export type LinuxSecretsHost = {
+  /** Whether this user's desktop session can show the store's prompt now (./sessionScreen.ts). */
+  screen: () => Promise<boolean>;
+};
+
 export type WindowsSecretsHost = {
   /** The window Windows Hello's or the password's dialog belongs to; absent in a run with no window. */
   window?: () => WindowHandle | undefined;
@@ -156,7 +161,7 @@ export type WindowsSecretsHost = {
 /** What each platform composes for one custody name; undefined where its native store cannot load. */
 export type NativeSecretsPlatforms = {
   darwin: (name: string, host: DarwinSecretsHost) => HostSecrets | undefined;
-  linux: (name: string) => HostSecrets | undefined;
+  linux: (name: string, host: LinuxSecretsHost) => HostSecrets | undefined;
   win32: (name: string, host: WindowsSecretsHost) => HostSecrets | undefined;
 };
 
@@ -166,6 +171,8 @@ export function nativeSecrets(
     choice: UserDataChoice;
     keychainFile: KeychainFile;
     window?: () => WindowHandle | undefined;
+    /** Linux only: whether the desktop session can show the store's prompt (`LinuxSecretsHost`). */
+    screen?: () => Promise<boolean>;
   },
   platforms: NativeSecretsPlatforms = NATIVE_SECRETS,
 ): HostSecrets | undefined {
@@ -173,7 +180,8 @@ export function nativeSecrets(
   const name = SECRETS_CUSTODY_NAMES[input.choice.flavor];
   if (input.platform === "darwin")
     return platforms.darwin(name, { keychainFile: input.keychainFile });
-  if (input.platform === "linux") return platforms.linux(name);
+  if (input.platform === "linux")
+    return platforms.linux(name, { screen: input.screen ?? (async () => true) });
   if (input.platform === "win32") return platforms.win32(name, { window: input.window });
   return undefined;
 }
@@ -250,7 +258,7 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
       ),
     };
   },
-  linux: (name) => {
+  linux: (name, host) => {
     const api = loadLibsecretApi();
     if (!api) return undefined;
     const custody = createLinuxSecretCustody(api, { store: name });
@@ -259,6 +267,8 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
       custody,
       ...(authentication ? { authentication } : {}),
       unlock: () => custody.unlock(),
+      keyringPassword: custody.keyringPassword,
+      screen: host.screen,
     };
   },
   // Credential Manager opens with the person's Windows session and has no

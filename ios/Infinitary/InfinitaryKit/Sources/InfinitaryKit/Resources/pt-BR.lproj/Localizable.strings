@@ -3643,6 +3643,7 @@
 "secretsAskLockedTitle" = "O armazenamento de Segredos está bloqueado";
 "secretsAskNoKeyringHow" = "Configurar chaveiro abre o aviso do próprio sistema no computador Linux. Escolha ali sua senha de login, para que o chaveiro abra sempre que você entrar.";
 "secretsAskNoKeyringTitle" = "Seu armazenamento de segredos ainda não tem chaveiro";
+"secretsAskNoScreen" = "%1$@ não tem tela para o aviso do armazenamento de segredos, então este cartão não consegue desbloqueá-lo. Ajustes → Segredos explica como.";
 "secretsAskNoStoreHow" = "Segredos guarda a chave no armazenamento de segredos do sistema. Instale o GNOME Keyring, ou ative o armazenamento de segredos no KWallet ou no KeePassXC, e pressione Verificar de novo.";
 "secretsAskNoStoreTitle" = "Nenhum armazenamento de segredos está em execução";
 "secretsAskNotSaved" = "Nada foi salvo.";
@@ -5041,6 +5042,14 @@
 "settingsSecretsKeptLeftOver" = "Nenhuma conexão de relatórios usa mais este cabeçalho, então nada se perde se você esquecê-lo.";
 "settingsSecretsKeptSignIn" = "O Infinitary guarda isto para um login que você fez em Integrações e o usa sem perguntar: fazer login foi o seu consentimento. Saia da conta por lá para removê-lo.";
 "settingsSecretsKeptUsageReport" = "O Infinitary guarda este cabeçalho para sua conexão de relatórios e o envia sem perguntar: salvar a conexão foi o seu consentimento. Altere ou remova em Ajustes → Inteligência.";
+"settingsSecretsKeyringChanged" = "O chaveiro de %1$@ mudou. Veja do que ele precisa agora e tente de novo.";
+"settingsSecretsKeyringDiffer" = "As duas senhas são diferentes.";
+"settingsSecretsKeyringPassword" = "Senha do chaveiro";
+"settingsSecretsKeyringPasswordAgain" = "Repita a senha do chaveiro";
+"settingsSecretsKeyringSetUpHow" = "Escolha uma senha para um chaveiro novo em %1$@ e digite-a duas vezes. Use ali sua senha de login, para que o chaveiro abra sempre que você entrar. Ela vai para %1$@ uma única vez e não fica guardada em lugar nenhum.";
+"settingsSecretsKeyringUnanswered" = "O chaveiro de %1$@ não respondeu. Tente de novo.";
+"settingsSecretsKeyringUnlockHow" = "Digite a senha do chaveiro de %1$@. Ela vai para %1$@ uma única vez para desbloquear o chaveiro e não fica guardada em lugar nenhum.";
+"settingsSecretsKeyringWrong" = "Essa senha não desbloqueou o chaveiro de %1$@. Confira e tente de novo.";
 "settingsSecretsManageInIntegrations" = "Gerenciar em Integrações";
 "settingsSecretsManageInIntelligence" = "Gerenciar em Inteligência";
 "settingsSecretsManagement" = "Acesso, histórico e recuperação";
@@ -5051,6 +5060,8 @@
 "settingsSecretsNoExport" = "Nenhuma exportação salva.";
 "settingsSecretsNoHistory" = "Nenhum histórico registrado.";
 "settingsSecretsNoReveal" = "O valor fica oculto depois de salvo. Só um uso aprovado o recebe, a menos que você mesmo o copie.";
+"settingsSecretsNoScreen" = "Este computador não tem tela para o aviso do armazenamento de segredos, e só a própria tela dele abre esse armazenamento.";
+"settingsSecretsNoScreenKeyring" = "Este computador não tem tela para o aviso do armazenamento de segredos. Desbloqueie-o em Ajustes → Segredos numa janela em outro computador, com a senha do chaveiro.";
 "settingsSecretsNoneYet" = "Nenhum segredo adicionado ainda.";
 "settingsSecretsNotRequested" = "Ainda não solicitado";
 "settingsSecretsOnlyThere" = "Somente nos Ajustes em %1$@.";
@@ -5083,6 +5094,7 @@
 "settingsSecretsTitle" = "Segredos";
 "settingsSecretsUnlockAgain" = "Desbloquear ou verificar de novo";
 "settingsSecretsUnlockBeforeRestore" = "Desbloqueie o armazenamento protegido antes de restaurar.";
+"settingsSecretsUnlockScreenThere" = "Só a tela de %1$@ abre o armazenamento de segredos dele.";
 "settingsSecretsUnlockToUse" = "Desbloqueie ou verifique o armazenamento para usar seus segredos. Os pedidos de aprovação continuam aguardando.";
 "settingsSecretsWaitForChange" = "Espere a alteração atual terminar.";
 "settingsSecretsWaitForSaving" = "Espere terminar de salvar.";

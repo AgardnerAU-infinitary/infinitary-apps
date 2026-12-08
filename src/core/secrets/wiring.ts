@@ -121,6 +121,8 @@ export function startSecrets(options: {
               initialize,
             }),
           ...(host.unlock ? { unlock: host.unlock } : {}),
+          ...(host.keyringPassword ? { keyringPassword: host.keyringPassword } : {}),
+          ...(host.screen ? { screen: host.screen } : {}),
           ...(host.recovery ? { recovery: host.recovery } : {}),
           ...(host.clipboard ? { clipboard: host.clipboard } : {}),
         }

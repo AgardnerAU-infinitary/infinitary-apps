@@ -3643,6 +3643,7 @@
 "secretsAskLockedTitle" = "Le stockage de Secrets est verrouillé";
 "secretsAskNoKeyringHow" = "Configurer le trousseau ouvre l'invite de votre système sur l'ordinateur Linux lui-même. Choisissez-y votre mot de passe de session, pour que le trousseau s'ouvre à chaque connexion.";
 "secretsAskNoKeyringTitle" = "Votre stockage des secrets n'a pas encore de trousseau";
+"secretsAskNoScreen" = "%1$@ n'a pas d'écran pour l'invite du stockage des secrets, donc cette carte ne peut pas le déverrouiller. Réglages → Secrets explique comment faire.";
 "secretsAskNoStoreHow" = "Secrets garde sa clé dans le stockage des secrets de votre système. Installez GNOME Keyring, ou activez le stockage des secrets dans KWallet ou KeePassXC, puis appuyez sur Vérifier à nouveau.";
 "secretsAskNoStoreTitle" = "Aucun stockage des secrets n'est lancé";
 "secretsAskNotSaved" = "Rien n'a été enregistré.";
@@ -5041,6 +5042,14 @@
 "settingsSecretsKeptLeftOver" = "Aucune connexion de rapports n’utilise plus cet en-tête : l’oublier ne fait rien perdre.";
 "settingsSecretsKeptSignIn" = "Infinitary conserve ceci pour une connexion que vous avez faite dans Intégrations et l’utilise sans demander : vous connecter valait accord. Déconnectez-vous là-bas pour le retirer.";
 "settingsSecretsKeptUsageReport" = "Infinitary conserve cet en-tête pour votre connexion de rapports et l’envoie sans demander : enregistrer la connexion valait accord. Modifiez-le ou retirez-le dans Réglages → Intelligence.";
+"settingsSecretsKeyringChanged" = "Le trousseau de %1$@ a changé. Vérifiez ce qu'il demande maintenant et réessayez.";
+"settingsSecretsKeyringDiffer" = "Les deux mots de passe diffèrent.";
+"settingsSecretsKeyringPassword" = "Mot de passe du trousseau";
+"settingsSecretsKeyringPasswordAgain" = "Mot de passe du trousseau à nouveau";
+"settingsSecretsKeyringSetUpHow" = "Choisissez un mot de passe pour un nouveau trousseau sur %1$@ et saisissez-le deux fois. Utilisez votre mot de passe de session là-bas, pour que le trousseau s'ouvre à chaque connexion. Il part une seule fois vers %1$@ et n'est conservé nulle part.";
+"settingsSecretsKeyringUnanswered" = "Le trousseau de %1$@ n'a pas répondu. Réessayez.";
+"settingsSecretsKeyringUnlockHow" = "Saisissez le mot de passe du trousseau de %1$@. Il part une seule fois vers %1$@ pour déverrouiller le trousseau et n'est conservé nulle part.";
+"settingsSecretsKeyringWrong" = "Ce mot de passe n'a pas déverrouillé le trousseau de %1$@. Vérifiez-le et réessayez.";
 "settingsSecretsManageInIntegrations" = "Gérer dans Intégrations";
 "settingsSecretsManageInIntelligence" = "Gérer dans Intelligence";
 "settingsSecretsManagement" = "Accès, historique et récupération";
@@ -5051,6 +5060,8 @@
 "settingsSecretsNoExport" = "Aucune exportation enregistrée.";
 "settingsSecretsNoHistory" = "Aucun historique enregistré.";
 "settingsSecretsNoReveal" = "La valeur reste masquée après l’enregistrement. Seule une utilisation approuvée la reçoit, sauf si vous la copiez vous-même.";
+"settingsSecretsNoScreen" = "Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets, et seul son propre écran ouvre ce stockage.";
+"settingsSecretsNoScreenKeyring" = "Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets. Déverrouillez-le dans Réglages → Secrets dans une fenêtre sur un autre ordinateur, avec le mot de passe du trousseau.";
 "settingsSecretsNoneYet" = "Aucun secret ajouté pour l’instant.";
 "settingsSecretsNotRequested" = "Pas encore demandé";
 "settingsSecretsOnlyThere" = "Seulement dans les Réglages sur %1$@.";
@@ -5083,6 +5094,7 @@
 "settingsSecretsTitle" = "Secrets";
 "settingsSecretsUnlockAgain" = "Déverrouiller ou revérifier";
 "settingsSecretsUnlockBeforeRestore" = "Déverrouillez le stockage protégé avant de restaurer.";
+"settingsSecretsUnlockScreenThere" = "Seul l'écran de %1$@ ouvre son stockage des secrets.";
 "settingsSecretsUnlockToUse" = "Déverrouillez ou vérifiez le stockage pour utiliser vos secrets. Les demandes d’approbation restent en attente.";
 "settingsSecretsWaitForChange" = "Attendez la fin de la modification en cours.";
 "settingsSecretsWaitForSaving" = "Attendez la fin de l’enregistrement.";

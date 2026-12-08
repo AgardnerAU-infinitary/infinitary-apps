@@ -93930,6 +93930,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your secret store has no keyring yet`;
   }
+  function secretsAskNoScreen(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لدى ${computer} شاشة لنافذة مخزن الأسرار، لذا لا تستطيع هذه البطاقة فتح قفله. توضّح الإعدادات ← الأسرار الطريقة.`;
+      case "de":
+        return `${computer} hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, daher kann diese Karte ihn nicht entsperren. Einstellungen → Geheimnisse sagt, wie es geht.`;
+      case "es":
+        return `${computer} no tiene pantalla para el aviso del almacén de secretos, así que esta tarjeta no puede desbloquearlo. Ajustes → Secretos explica cómo.`;
+      case "fr":
+        return `${computer} n'a pas d'écran pour l'invite du stockage des secrets, donc cette carte ne peut pas le déverrouiller. Réglages → Secrets explique comment faire.`;
+      case "ja":
+        return `${computer} には、シークレット保管場所の確認画面を出す画面がないため、このカードではロックを解除できません。方法は 設定 → シークレット にあります。`;
+      case "ko":
+        return `${computer}에는 비밀 저장소의 안내 창을 띄울 화면이 없어서 이 카드로는 잠금을 해제할 수 없어요. 방법은 설정 → 비밀 정보에 있어요.`;
+      case "pt-BR":
+        return `${computer} não tem tela para o aviso do armazenamento de segredos, então este cartão não consegue desbloqueá-lo. Ajustes → Segredos explica como.`;
+      case "vi":
+        return `${computer} không có màn hình để hiện hộp thoại của kho bí mật, nên thẻ này không mở khóa được. Cài đặt → Bí mật cho biết cách làm.`;
+      case "zh-Hans":
+        return `${computer}没有屏幕来显示机密存储的提示，所以这张卡片无法解锁它。设置 → 机密中有解锁方法。`;
+      case "zh-Hant":
+        return `${computer}沒有螢幕來顯示機密儲存區的提示，所以這張卡片無法解鎖它。設定 → 機密中有解鎖方法。`;
+      case "en-XA":
+        return `[${computer} ĥáš ñö šçŕééñ ƒöŕ ţĥé šéçŕéţ šţöŕé'š þŕöɱþţ, šö ţĥîš çáŕð çáññöţ ûñļöçķ îţ. Šéţţîñĝš → Šéçŕéţš šáýš ĥöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ has no screen for the secret store's prompt, so this card cannot unlock it. Settings → Secrets says how.‬`;
+    }
+    return `${computer} has no screen for the secret store's prompt, so this card cannot unlock it. Settings → Secrets says how.`;
+  }
   function secretsAskNoStoreHow() {
     switch (currentLanguage()) {
       case "ar":
@@ -141741,6 +141771,243 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary keeps this header for your reporting connection and sends it without asking: saving the connection was your consent. Change or remove it in Settings → Intelligence.`;
   }
+  function settingsSecretsKeyringChanged(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّرت سلسلة المفاتيح على ${mac}. تحقّق مما تحتاج إليه الآن وحاول مرة أخرى.`;
+      case "de":
+        return `Der Schlüsselbund auf ${mac} hat sich geändert. Prüfe, was er jetzt braucht, und versuche es erneut.`;
+      case "es":
+        return `El llavero de ${mac} cambió. Revisa lo que necesita ahora y vuelve a intentarlo.`;
+      case "fr":
+        return `Le trousseau de ${mac} a changé. Vérifiez ce qu'il demande maintenant et réessayez.`;
+      case "ja":
+        return `${mac} のキーリングが変わりました。いま必要なことを確認して、もう一度お試しください。`;
+      case "ko":
+        return `${mac}의 키링이 바뀌었어요. 지금 필요한 것을 확인하고 다시 시도하세요.`;
+      case "pt-BR":
+        return `O chaveiro de ${mac} mudou. Veja do que ele precisa agora e tente de novo.`;
+      case "vi":
+        return `Chuỗi khóa trên ${mac} đã thay đổi. Hãy xem nó cần gì bây giờ và thử lại.`;
+      case "zh-Hans":
+        return `${mac} 上的密钥环有了变化。请查看它现在需要什么，然后重试。`;
+      case "zh-Hant":
+        return `${mac} 上的金鑰圈有了變化。請查看它現在需要什麼，然後再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ķéýŕîñĝ öñ ${mac} çĥáñĝéð. Çĥéçķ ŵĥáţ îţ ñééðš ñöŵ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The keyring on ‬${mac}‮ changed. Check what it needs now and try again.‬`;
+    }
+    return `The keyring on ${mac} changed. Check what it needs now and try again.`;
+  }
+  function settingsSecretsKeyringDiffer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمتا المرور مختلفتان.`;
+      case "de":
+        return `Die beiden Passwörter sind verschieden.`;
+      case "es":
+        return `Las dos contraseñas no coinciden.`;
+      case "fr":
+        return `Les deux mots de passe diffèrent.`;
+      case "ja":
+        return `2 つのパスワードが一致しません。`;
+      case "ko":
+        return `두 비밀번호가 달라요.`;
+      case "pt-BR":
+        return `As duas senhas são diferentes.`;
+      case "vi":
+        return `Hai mật khẩu không khớp.`;
+      case "zh-Hans":
+        return `两次输入的密码不一致。`;
+      case "zh-Hant":
+        return `兩次輸入的密碼不一致。`;
+      case "en-XA":
+        return `[Ţĥé ţŵö þáššŵöŕðš ðîƒƒéŕ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The two passwords differ.‬`;
+    }
+    return `The two passwords differ.`;
+  }
+  function settingsSecretsKeyringPassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة مرور سلسلة المفاتيح`;
+      case "de":
+        return `Schlüsselbund-Passwort`;
+      case "es":
+        return `Contraseña del llavero`;
+      case "fr":
+        return `Mot de passe du trousseau`;
+      case "ja":
+        return `キーリングのパスワード`;
+      case "ko":
+        return `키링 비밀번호`;
+      case "pt-BR":
+        return `Senha do chaveiro`;
+      case "vi":
+        return `Mật khẩu chuỗi khóa`;
+      case "zh-Hans":
+        return `密钥环密码`;
+      case "zh-Hant":
+        return `金鑰圈密碼`;
+      case "en-XA":
+        return `[Ķéýŕîñĝ þáššŵöŕð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Keyring password‬`;
+    }
+    return `Keyring password`;
+  }
+  function settingsSecretsKeyringPasswordAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة مرور سلسلة المفاتيح مرة أخرى`;
+      case "de":
+        return `Schlüsselbund-Passwort wiederholen`;
+      case "es":
+        return `Repite la contraseña del llavero`;
+      case "fr":
+        return `Mot de passe du trousseau à nouveau`;
+      case "ja":
+        return `キーリングのパスワード（確認）`;
+      case "ko":
+        return `키링 비밀번호 다시 입력`;
+      case "pt-BR":
+        return `Repita a senha do chaveiro`;
+      case "vi":
+        return `Nhập lại mật khẩu chuỗi khóa`;
+      case "zh-Hans":
+        return `再次输入密钥环密码`;
+      case "zh-Hant":
+        return `再次輸入金鑰圈密碼`;
+      case "en-XA":
+        return `[Ķéýŕîñĝ þáššŵöŕð áĝáîñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keyring password again‬`;
+    }
+    return `Keyring password again`;
+  }
+  function settingsSecretsKeyringSetUpHow(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر كلمة مرور لسلسلة مفاتيح جديدة على ${mac} واكتبها مرتين. استخدم كلمة مرور تسجيل الدخول هناك، لتُفتح سلسلة المفاتيح في كل مرة تسجّل فيها الدخول. تُرسل إلى ${mac} مرة واحدة ولا تُحفظ في أي مكان.`;
+      case "de":
+        return `Wähle ein Passwort für einen neuen Schlüsselbund auf ${mac} und gib es zweimal ein. Nimm dein Anmeldepasswort dort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet. Es geht einmal an ${mac} und wird nirgends aufbewahrt.`;
+      case "es":
+        return `Elige una contraseña para un llavero nuevo en ${mac} y escríbela dos veces. Usa allí tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión. Va a ${mac} una sola vez y no se guarda en ningún sitio.`;
+      case "fr":
+        return `Choisissez un mot de passe pour un nouveau trousseau sur ${mac} et saisissez-le deux fois. Utilisez votre mot de passe de session là-bas, pour que le trousseau s'ouvre à chaque connexion. Il part une seule fois vers ${mac} et n'est conservé nulle part.`;
+      case "ja":
+        return `${mac} の新しいキーリングのパスワードを決めて、2 回入力してください。そこでのログインパスワードにすると、ログインのたびにキーリングが開きます。${mac} へ一度だけ送られ、どこにも保存されません。`;
+      case "ko":
+        return `${mac}에 만들 새 키링의 비밀번호를 정해 두 번 입력하세요. 그곳의 로그인 비밀번호를 쓰면 로그인할 때마다 키링이 열려요. ${mac}에 한 번만 보내며, 어디에도 보관하지 않아요.`;
+      case "pt-BR":
+        return `Escolha uma senha para um chaveiro novo em ${mac} e digite-a duas vezes. Use ali sua senha de login, para que o chaveiro abra sempre que você entrar. Ela vai para ${mac} uma única vez e não fica guardada em lugar nenhum.`;
+      case "vi":
+        return `Chọn mật khẩu cho một chuỗi khóa mới trên ${mac} và nhập hai lần. Hãy dùng mật khẩu đăng nhập ở đó để chuỗi khóa tự mở mỗi khi bạn đăng nhập. Mật khẩu được gửi đến ${mac} một lần và không được lưu ở đâu cả.`;
+      case "zh-Hans":
+        return `为 ${mac} 上的新密钥环选一个密码，并输入两次。使用那台电脑的登录密码，这样每次登录时密钥环都会打开。它只发送到 ${mac} 一次，不会保存在任何地方。`;
+      case "zh-Hant":
+        return `為 ${mac} 上的新金鑰圈選一個密碼，並輸入兩次。使用那台電腦的登入密碼，這樣每次登入時金鑰圈都會開啟。它只會傳送到 ${mac} 一次，不會保存在任何地方。`;
+      case "en-XA":
+        return `[Çĥööšé á þáššŵöŕð ƒöŕ á ñéŵ ķéýŕîñĝ öñ ${mac} áñð ţýþé îţ ţŵîçé. Ûšé ýöûŕ ļöĝîñ þáššŵöŕð ţĥéŕé šö ţĥé ķéýŕîñĝ öþéñš éáçĥ ţîɱé ýöû ļöĝ îñ. Îţ ĝöéš ţö ${mac} öñçé áñð îš ķéþţ ñöŵĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a password for a new keyring on ‬${mac}‮ and type it twice. Use your login password there so the keyring opens each time you log in. It goes to ‬${mac}‮ once and is kept nowhere.‬`;
+    }
+    return `Choose a password for a new keyring on ${mac} and type it twice. Use your login password there so the keyring opens each time you log in. It goes to ${mac} once and is kept nowhere.`;
+  }
+  function settingsSecretsKeyringUnanswered(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تستجب سلسلة المفاتيح على ${mac}. حاول مرة أخرى.`;
+      case "de":
+        return `Der Schlüsselbund auf ${mac} hat nicht geantwortet. Versuche es erneut.`;
+      case "es":
+        return `El llavero de ${mac} no respondió. Vuelve a intentarlo.`;
+      case "fr":
+        return `Le trousseau de ${mac} n'a pas répondu. Réessayez.`;
+      case "ja":
+        return `${mac} のキーリングが応答しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `${mac}의 키링이 응답하지 않았어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O chaveiro de ${mac} não respondeu. Tente de novo.`;
+      case "vi":
+        return `Chuỗi khóa trên ${mac} không phản hồi. Hãy thử lại.`;
+      case "zh-Hans":
+        return `${mac} 上的密钥环没有响应。请重试。`;
+      case "zh-Hant":
+        return `${mac} 上的金鑰圈沒有回應。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ķéýŕîñĝ öñ ${mac} ðîð ñöţ áñšŵéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The keyring on ‬${mac}‮ did not answer. Try again.‬`;
+    }
+    return `The keyring on ${mac} did not answer. Try again.`;
+  }
+  function settingsSecretsKeyringUnlockHow(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب كلمة مرور سلسلة المفاتيح على ${mac}. تُرسل إلى ${mac} مرة واحدة لفتح قفل سلسلة المفاتيح، ولا تُحفظ في أي مكان.`;
+      case "de":
+        return `Gib das Schlüsselbund-Passwort für ${mac} ein. Es geht einmal an ${mac}, um den Schlüsselbund zu entsperren, und wird nirgends aufbewahrt.`;
+      case "es":
+        return `Escribe la contraseña del llavero de ${mac}. Va a ${mac} una sola vez para desbloquear el llavero y no se guarda en ningún sitio.`;
+      case "fr":
+        return `Saisissez le mot de passe du trousseau de ${mac}. Il part une seule fois vers ${mac} pour déverrouiller le trousseau et n'est conservé nulle part.`;
+      case "ja":
+        return `${mac} のキーリングのパスワードを入力してください。キーリングのロックを解除するために ${mac} へ一度だけ送られ、どこにも保存されません。`;
+      case "ko":
+        return `${mac}의 키링 비밀번호를 입력하세요. 키링 잠금을 해제하려고 ${mac}에 한 번만 보내며, 어디에도 보관하지 않아요.`;
+      case "pt-BR":
+        return `Digite a senha do chaveiro de ${mac}. Ela vai para ${mac} uma única vez para desbloquear o chaveiro e não fica guardada em lugar nenhum.`;
+      case "vi":
+        return `Nhập mật khẩu chuỗi khóa của ${mac}. Mật khẩu được gửi đến ${mac} một lần để mở khóa chuỗi khóa và không được lưu ở đâu cả.`;
+      case "zh-Hans":
+        return `输入 ${mac} 的密钥环密码。它只发送到 ${mac} 一次，用来解锁密钥环，不会保存在任何地方。`;
+      case "zh-Hant":
+        return `輸入 ${mac} 的金鑰圈密碼。它只會傳送到 ${mac} 一次，用來解鎖金鑰圈，不會保存在任何地方。`;
+      case "en-XA":
+        return `[Ţýþé ţĥé ķéýŕîñĝ þáššŵöŕð ƒöŕ ${mac}. Îţ ĝöéš ţö ${mac} öñçé ţö ûñļöçķ ţĥé ķéýŕîñĝ áñð îš ķéþţ ñöŵĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type the keyring password for ‬${mac}‮. It goes to ‬${mac}‮ once to unlock the keyring and is kept nowhere.‬`;
+    }
+    return `Type the keyring password for ${mac}. It goes to ${mac} once to unlock the keyring and is kept nowhere.`;
+  }
+  function settingsSecretsKeyringWrong(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تفتح كلمة المرور هذه قفل سلسلة المفاتيح على ${mac}. تحقّق منها وحاول مرة أخرى.`;
+      case "de":
+        return `Dieses Passwort hat den Schlüsselbund auf ${mac} nicht entsperrt. Prüfe es und versuche es erneut.`;
+      case "es":
+        return `Esa contraseña no desbloqueó el llavero de ${mac}. Revísala y vuelve a intentarlo.`;
+      case "fr":
+        return `Ce mot de passe n'a pas déverrouillé le trousseau de ${mac}. Vérifiez-le et réessayez.`;
+      case "ja":
+        return `このパスワードでは ${mac} のキーリングのロックを解除できませんでした。確認してもう一度お試しください。`;
+      case "ko":
+        return `이 비밀번호로는 ${mac}의 키링 잠금이 해제되지 않았어요. 확인하고 다시 시도하세요.`;
+      case "pt-BR":
+        return `Essa senha não desbloqueou o chaveiro de ${mac}. Confira e tente de novo.`;
+      case "vi":
+        return `Mật khẩu đó không mở khóa được chuỗi khóa trên ${mac}. Hãy kiểm tra và thử lại.`;
+      case "zh-Hans":
+        return `这个密码没有解锁 ${mac} 上的密钥环。请检查后重试。`;
+      case "zh-Hant":
+        return `這個密碼沒有解鎖 ${mac} 上的金鑰圈。請檢查後再試一次。`;
+      case "en-XA":
+        return `[Ţĥáţ þáššŵöŕð ðîð ñöţ ûñļöçķ ţĥé ķéýŕîñĝ öñ ${mac}. Çĥéçķ îţ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That password did not unlock the keyring on ‬${mac}‮. Check it and try again.‬`;
+    }
+    return `That password did not unlock the keyring on ${mac}. Check it and try again.`;
+  }
   function settingsSecretsManageInIntegrations() {
     switch (currentLanguage()) {
       case "ar":
@@ -142050,6 +142317,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The value stays hidden after saving. Only an approved use receives it, unless you copy it yourself.‬`;
     }
     return `The value stays hidden after saving. Only an approved use receives it, unless you copy it yourself.`;
+  }
+  function settingsSecretsNoScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار، ولا يفتح ذلك المخزن إلا شاشته هو.`;
+      case "de":
+        return `Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, und nur sein eigener Bildschirm öffnet diesen Speicher.`;
+      case "es":
+        return `Este ordenador no tiene pantalla para el aviso del almacén de secretos, y solo su propia pantalla abre ese almacén.`;
+      case "fr":
+        return `Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets, et seul son propre écran ouvre ce stockage.`;
+      case "ja":
+        return `このコンピュータには、シークレット保管場所の確認画面を出す画面がありません。その保管場所を開けるのは、このコンピュータ自身の画面だけです。`;
+      case "ko":
+        return `이 컴퓨터에는 비밀 저장소의 안내 창을 띄울 화면이 없고, 그 저장소는 이 컴퓨터 자체의 화면에서만 열 수 있어요.`;
+      case "pt-BR":
+        return `Este computador não tem tela para o aviso do armazenamento de segredos, e só a própria tela dele abre esse armazenamento.`;
+      case "vi":
+        return `Máy tính này không có màn hình để hiện hộp thoại của kho bí mật, và chỉ màn hình của chính nó mới mở được kho đó.`;
+      case "zh-Hans":
+        return `这台电脑没有屏幕来显示机密存储的提示，而只有它自己的屏幕能打开这个存储。`;
+      case "zh-Hant":
+        return `這台電腦沒有螢幕來顯示機密儲存區的提示，而只有它自己的螢幕能開啟這個儲存區。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šçŕééñ ƒöŕ ţĥé šéçŕéţ šţöŕé'š þŕöɱþţ, áñð öñļý îţš öŵñ šçŕééñ öþéñš ţĥáţ šţöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no screen for the secret store's prompt, and only its own screen opens that store.‬`;
+    }
+    return `This computer has no screen for the secret store's prompt, and only its own screen opens that store.`;
+  }
+  function settingsSecretsNoScreenKeyring() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار. افتح قفله من الإعدادات ← الأسرار في نافذة على حاسوب آخر، بكلمة مرور سلسلة المفاتيح.`;
+      case "de":
+        return `Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers. Entsperre ihn in Einstellungen → Geheimnisse in einem Fenster auf einem anderen Computer, mit dem Schlüsselbund-Passwort.`;
+      case "es":
+        return `Este ordenador no tiene pantalla para el aviso del almacén de secretos. Desbloquéalo en Ajustes → Secretos en una ventana de otro ordenador, con la contraseña del llavero.`;
+      case "fr":
+        return `Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets. Déverrouillez-le dans Réglages → Secrets dans une fenêtre sur un autre ordinateur, avec le mot de passe du trousseau.`;
+      case "ja":
+        return `このコンピュータには、シークレット保管場所の確認画面を出す画面がありません。別のコンピュータのウインドウで 設定 → シークレット を開き、キーリングのパスワードでロックを解除してください。`;
+      case "ko":
+        return `이 컴퓨터에는 비밀 저장소의 안내 창을 띄울 화면이 없어요. 다른 컴퓨터의 창에서 설정 → 비밀 정보를 열고 키링 비밀번호로 잠금을 해제하세요.`;
+      case "pt-BR":
+        return `Este computador não tem tela para o aviso do armazenamento de segredos. Desbloqueie-o em Ajustes → Segredos numa janela em outro computador, com a senha do chaveiro.`;
+      case "vi":
+        return `Máy tính này không có màn hình để hiện hộp thoại của kho bí mật. Hãy mở khóa trong Cài đặt → Bí mật ở một cửa sổ trên máy tính khác, bằng mật khẩu chuỗi khóa.`;
+      case "zh-Hans":
+        return `这台电脑没有屏幕来显示机密存储的提示。请在另一台电脑的窗口中打开设置 → 机密，用密钥环密码解锁。`;
+      case "zh-Hant":
+        return `這台電腦沒有螢幕來顯示機密儲存區的提示。請在另一台電腦的視窗中開啟設定 → 機密，用金鑰圈密碼解鎖。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šçŕééñ ƒöŕ ţĥé šéçŕéţ šţöŕé'š þŕöɱþţ. Ûñļöçķ îţ îñ Šéţţîñĝš → Šéçŕéţš îñ á ŵîñðöŵ öñ áñöţĥéŕ çöɱþûţéŕ, ŵîţĥ ţĥé ķéýŕîñĝ þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no screen for the secret store's prompt. Unlock it in Settings → Secrets in a window on another computer, with the keyring password.‬`;
+    }
+    return `This computer has no screen for the secret store's prompt. Unlock it in Settings → Secrets in a window on another computer, with the keyring password.`;
   }
   function settingsSecretsNoneYet() {
     switch (currentLanguage()) {
@@ -143054,6 +143379,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Unlock protected storage before restoring.‬`;
     }
     return `Unlock protected storage before restoring.`;
+  }
+  function settingsSecretsUnlockScreenThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يفتح مخزن الأسرار على ${mac} إلا شاشته.`;
+      case "de":
+        return `Nur der Bildschirm von ${mac} öffnet seinen Geheimnisspeicher.`;
+      case "es":
+        return `Solo la pantalla de ${mac} abre su almacén de secretos.`;
+      case "fr":
+        return `Seul l'écran de ${mac} ouvre son stockage des secrets.`;
+      case "ja":
+        return `${mac} のシークレット保管場所を開けるのは、その画面だけです。`;
+      case "ko":
+        return `${mac}의 비밀 저장소는 그 컴퓨터의 화면에서만 열 수 있어요.`;
+      case "pt-BR":
+        return `Só a tela de ${mac} abre o armazenamento de segredos dele.`;
+      case "vi":
+        return `Chỉ màn hình của ${mac} mới mở được kho bí mật của nó.`;
+      case "zh-Hans":
+        return `只有 ${mac} 自己的屏幕能打开它的机密存储。`;
+      case "zh-Hant":
+        return `只有 ${mac} 自己的螢幕能開啟它的機密儲存區。`;
+      case "en-XA":
+        return `[Öñļý ţĥé šçŕééñ öƒ ${mac} öþéñš îţš šéçŕéţ šţöŕé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only the screen of ‬${mac}‮ opens its secret store.‬`;
+    }
+    return `Only the screen of ${mac} opens its secret store.`;
   }
   function settingsSecretsUnlockToUse() {
     switch (currentLanguage()) {
@@ -182912,6 +183267,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskLockedTitle,
     secretsAskNoKeyringHow,
     secretsAskNoKeyringTitle,
+    secretsAskNoScreen,
     secretsAskNoStoreHow,
     secretsAskNoStoreTitle,
     secretsAskNotSaved,
@@ -184346,6 +184702,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
+    settingsSecretsKeyringChanged,
+    settingsSecretsKeyringDiffer,
+    settingsSecretsKeyringPassword,
+    settingsSecretsKeyringPasswordAgain,
+    settingsSecretsKeyringSetUpHow,
+    settingsSecretsKeyringUnanswered,
+    settingsSecretsKeyringUnlockHow,
+    settingsSecretsKeyringWrong,
     settingsSecretsManageInIntegrations,
     settingsSecretsManageInIntelligence,
     settingsSecretsManagement,
@@ -184356,6 +184720,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsNoExport,
     settingsSecretsNoHistory,
     settingsSecretsNoReveal,
+    settingsSecretsNoScreen,
+    settingsSecretsNoScreenKeyring,
     settingsSecretsNoneYet,
     settingsSecretsNotRequested,
     settingsSecretsOnlyThere,
@@ -184388,6 +184754,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsTitle,
     settingsSecretsUnlockAgain,
     settingsSecretsUnlockBeforeRestore,
+    settingsSecretsUnlockScreenThere,
     settingsSecretsUnlockToUse,
     settingsSecretsWaitForChange,
     settingsSecretsWaitForSaving,
@@ -188055,6 +188422,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskLockedTitle": [],
     "secretsAskNoKeyringHow": [],
     "secretsAskNoKeyringTitle": [],
+    "secretsAskNoScreen": ["computer"],
     "secretsAskNoStoreHow": [],
     "secretsAskNoStoreTitle": [],
     "secretsAskNotSaved": [],
@@ -189489,6 +189857,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
+    "settingsSecretsKeyringChanged": ["mac"],
+    "settingsSecretsKeyringDiffer": [],
+    "settingsSecretsKeyringPassword": [],
+    "settingsSecretsKeyringPasswordAgain": [],
+    "settingsSecretsKeyringSetUpHow": ["mac"],
+    "settingsSecretsKeyringUnanswered": ["mac"],
+    "settingsSecretsKeyringUnlockHow": ["mac"],
+    "settingsSecretsKeyringWrong": ["mac"],
     "settingsSecretsManageInIntegrations": [],
     "settingsSecretsManageInIntelligence": [],
     "settingsSecretsManagement": [],
@@ -189499,6 +189875,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsNoExport": [],
     "settingsSecretsNoHistory": [],
     "settingsSecretsNoReveal": [],
+    "settingsSecretsNoScreen": [],
+    "settingsSecretsNoScreenKeyring": [],
     "settingsSecretsNoneYet": [],
     "settingsSecretsNotRequested": [],
     "settingsSecretsOnlyThere": ["mac"],
@@ -189531,6 +189909,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsTitle": [],
     "settingsSecretsUnlockAgain": [],
     "settingsSecretsUnlockBeforeRestore": [],
+    "settingsSecretsUnlockScreenThere": ["mac"],
     "settingsSecretsUnlockToUse": [],
     "settingsSecretsWaitForChange": [],
     "settingsSecretsWaitForSaving": [],

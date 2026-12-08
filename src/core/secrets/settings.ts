@@ -60,6 +60,7 @@ import { SecretAsks } from "./askToKeep";
 import type { ApprovalDevice, Authority, Rule } from "./authority";
 import type { BrokeredUse, SecretBroker } from "./brokers";
 import { copyView, type SecretClipboard } from "./clipboard";
+import type { KeyringPassword } from "./custody";
 import { SecretUsesElsewhere } from "./elsewhere";
 import {
   askingWindow,
@@ -70,6 +71,11 @@ import {
   SIGNED_SECRET_REMOVALS,
 } from "./fromAWindow";
 import type { HistoryItem } from "./journal";
+import {
+  keyringPasswordHere,
+  openWithKeyringPassword,
+  unlockWithoutPrompt,
+} from "./keyringFromAWindow";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
 import type { RecoveryFiles } from "./recoveryArchive";
@@ -97,6 +103,10 @@ export type SecretsSettingsOptions = {
   beforeUse?: () => Promise<void>;
   open?: (initialize: boolean) => Promise<ProtectedSecrets>;
   unlock?: () => Promise<boolean>;
+  /** GNOME Keyring's password methods, for a password typed in another window (./keyringFromAWindow.ts). */
+  keyringPassword?: KeyringPassword;
+  /** Whether the store's prompt has a screen to show on now (`HostCapabilities["secrets"].screen`). */
+  screen?: () => Promise<boolean>;
   recovery?: HostSecretsRecovery;
   /** The host's private clipboard writer; absent, no row offers Copy value. */
   clipboard?: SecretClipboard;
@@ -469,6 +479,9 @@ export class SecretsSettings {
       ...(removalMac ? { removalMac } : {}),
       ...(this.options.install ? { install: this.options.install } : {}),
       ...(setup ? { setup } : {}),
+      ...((await keyringPasswordHere(this.options.keyringPassword, availability, setup))
+        ? { keyringPassword: true }
+        : {}),
     };
     // Recovery can replace the owner; other changes can invalidate its snapshot
     // while native status or metadata is being read.
@@ -709,9 +722,27 @@ export class SecretsSettings {
         await this.startOver(owner);
         break;
       case "unlock": {
+        const there = this.options.homeName?.() ?? HOME.the;
+        if (action.password) {
+          this.message = await openWithKeyringPassword(
+            this.options.keyringPassword,
+            action.password,
+            there,
+          );
+          // The next read opens the owner again on what the store holds now, as Unlock does.
+          if (owner.protected.availability !== "available") this.owner = undefined;
+          break;
+        }
         // Unlock also makes a missing keyring, through the store's own prompt;
         // with no store at all, Check again only reads it again.
         const lacking = await owner.protected.setup();
+        const refused = await unlockWithoutPrompt(this.options, { remote, lacking, there }, () =>
+          this.onlyThere(),
+        );
+        if (refused !== undefined) {
+          this.message = refused;
+          break;
+        }
         const unlocked =
           lacking === "no-store" ? false : this.options.unlock ? await this.options.unlock() : true;
         if (owner.protected.availability !== "available") this.owner = undefined;

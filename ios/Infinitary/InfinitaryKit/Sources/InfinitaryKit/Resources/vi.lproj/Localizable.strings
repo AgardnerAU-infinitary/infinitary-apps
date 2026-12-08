@@ -3643,6 +3643,7 @@
 "secretsAskLockedTitle" = "Kho lưu trữ Bí mật đang bị khóa";
 "secretsAskNoKeyringHow" = "Thiết lập chuỗi khóa sẽ mở hộp thoại của hệ thống ngay trên máy tính Linux. Hãy chọn mật khẩu đăng nhập của bạn ở đó để chuỗi khóa tự mở mỗi khi bạn đăng nhập.";
 "secretsAskNoKeyringTitle" = "Kho bí mật của bạn chưa có chuỗi khóa";
+"secretsAskNoScreen" = "%1$@ không có màn hình để hiện hộp thoại của kho bí mật, nên thẻ này không mở khóa được. Cài đặt → Bí mật cho biết cách làm.";
 "secretsAskNoStoreHow" = "Bí mật giữ khóa của nó trong kho bí mật của hệ thống. Hãy cài đặt GNOME Keyring, hoặc bật kho bí mật trong KWallet hoặc KeePassXC, rồi nhấn Kiểm tra lại.";
 "secretsAskNoStoreTitle" = "Chưa có kho bí mật nào đang chạy";
 "secretsAskNotSaved" = "Không có gì được lưu.";
@@ -5041,6 +5042,14 @@
 "settingsSecretsKeptLeftOver" = "Không còn kết nối báo cáo nào dùng tiêu đề (header) này nữa, nên bạn sẽ không mất gì nếu quên nó.";
 "settingsSecretsKeptSignIn" = "Infinitary giữ mục này cho một tài khoản đăng nhập bạn đã thực hiện trong Tích hợp và dùng mà không hỏi lại: việc đăng nhập là sự đồng ý của bạn. Đăng xuất ở đó để gỡ bỏ.";
 "settingsSecretsKeptUsageReport" = "Infinitary giữ tiêu đề (header) này cho kết nối báo cáo của bạn và gửi đi mà không hỏi lại: việc lưu kết nối là sự đồng ý của bạn. Thay đổi hoặc gỡ bỏ trong Cài đặt → Trí tuệ.";
+"settingsSecretsKeyringChanged" = "Chuỗi khóa trên %1$@ đã thay đổi. Hãy xem nó cần gì bây giờ và thử lại.";
+"settingsSecretsKeyringDiffer" = "Hai mật khẩu không khớp.";
+"settingsSecretsKeyringPassword" = "Mật khẩu chuỗi khóa";
+"settingsSecretsKeyringPasswordAgain" = "Nhập lại mật khẩu chuỗi khóa";
+"settingsSecretsKeyringSetUpHow" = "Chọn mật khẩu cho một chuỗi khóa mới trên %1$@ và nhập hai lần. Hãy dùng mật khẩu đăng nhập ở đó để chuỗi khóa tự mở mỗi khi bạn đăng nhập. Mật khẩu được gửi đến %1$@ một lần và không được lưu ở đâu cả.";
+"settingsSecretsKeyringUnanswered" = "Chuỗi khóa trên %1$@ không phản hồi. Hãy thử lại.";
+"settingsSecretsKeyringUnlockHow" = "Nhập mật khẩu chuỗi khóa của %1$@. Mật khẩu được gửi đến %1$@ một lần để mở khóa chuỗi khóa và không được lưu ở đâu cả.";
+"settingsSecretsKeyringWrong" = "Mật khẩu đó không mở khóa được chuỗi khóa trên %1$@. Hãy kiểm tra và thử lại.";
 "settingsSecretsManageInIntegrations" = "Quản lý trong Tích hợp";
 "settingsSecretsManageInIntelligence" = "Quản lý trong Trí tuệ";
 "settingsSecretsManagement" = "Quyền truy cập, lịch sử & khôi phục";
@@ -5051,6 +5060,8 @@
 "settingsSecretsNoExport" = "Chưa có bản xuất nào được lưu.";
 "settingsSecretsNoHistory" = "Chưa có lịch sử nào được ghi nhận.";
 "settingsSecretsNoReveal" = "Giá trị sẽ luôn ẩn sau khi lưu. Chỉ lần dùng được duyệt mới nhận được, trừ khi bạn tự sao chép.";
+"settingsSecretsNoScreen" = "Máy tính này không có màn hình để hiện hộp thoại của kho bí mật, và chỉ màn hình của chính nó mới mở được kho đó.";
+"settingsSecretsNoScreenKeyring" = "Máy tính này không có màn hình để hiện hộp thoại của kho bí mật. Hãy mở khóa trong Cài đặt → Bí mật ở một cửa sổ trên máy tính khác, bằng mật khẩu chuỗi khóa.";
 "settingsSecretsNoneYet" = "Chưa có bí mật nào được thêm.";
 "settingsSecretsNotRequested" = "Chưa được yêu cầu";
 "settingsSecretsOnlyThere" = "Chỉ có trong Cài đặt trên %1$@.";
@@ -5083,6 +5094,7 @@
 "settingsSecretsTitle" = "Bí mật";
 "settingsSecretsUnlockAgain" = "Mở khóa hoặc kiểm tra lại";
 "settingsSecretsUnlockBeforeRestore" = "Mở khóa kho lưu trữ được bảo vệ trước khi khôi phục.";
+"settingsSecretsUnlockScreenThere" = "Chỉ màn hình của %1$@ mới mở được kho bí mật của nó.";
 "settingsSecretsUnlockToUse" = "Mở khóa hoặc kiểm tra kho lưu trữ để dùng các bí mật của bạn. Các yêu cầu duyệt vẫn tiếp tục chờ.";
 "settingsSecretsWaitForChange" = "Chờ thay đổi hiện tại hoàn tất.";
 "settingsSecretsWaitForSaving" = "Chờ quá trình lưu hoàn tất.";

@@ -282,6 +282,13 @@ export const secretsViewSchema = z.strictObject({
    */
   setup: z.enum(["no-keyring", "no-store"]).optional(),
   /**
+   * Whether Unlock and Set up keyring here take the keyring password typed
+   * in a window on another computer (docs/secrets.md, "From a window on
+   * another computer"): a Linux store that is GNOME Keyring, while storage
+   * is locked or has no keyring. Absent elsewhere, or from an older home.
+   */
+  keyringPassword: z.boolean().optional(),
+  /**
    * The value Copy value last put on the clipboard, while Infinitary still
    * means to clear it: its secret and when it clears. `concealed` is false
    * where the platform's one write could not tell clipboard history tools to
@@ -360,7 +367,18 @@ export type PairedCopyInput = z.infer<typeof pairedCopyInputSchema>;
 export type PairedCopyAnswer = z.infer<typeof pairedCopyAnswerSchema>;
 
 export const secretActionSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("unlock") }),
+  z.strictObject({
+    kind: z.literal("unlock"),
+    /**
+     * The keyring password typed in a window on another computer, for a home
+     * whose store is GNOME Keyring (`keyringPassword` on the view); `create`
+     * makes the login keyring where the store has none. It crosses only
+     * inside this request, as a typed value does, and is never kept.
+     */
+    password: z
+      .strictObject({ value: z.string().min(1).max(1024), create: z.boolean() })
+      .optional(),
+  }),
   z.strictObject({ kind: z.literal("review-use"), request: z.string() }),
   z.strictObject({ kind: z.literal("cancel-use"), request: z.string() }),
   z.strictObject({ kind: z.literal("end-read"), id: z.string() }),
@@ -656,6 +674,43 @@ export const SECRETS_CREW_OFF_WORDS = {
   get refused() {
     return m.settingsSecretsNewRefused();
   },
+};
+
+/**
+ * Unlock and Set up keyring in a window on another computer (docs/secrets.md,
+ * "From a window on another computer"), and Unlock on a computer with no
+ * screen. `there` names the first mate's computer.
+ */
+export const SECRETS_KEYRING_WORDS = {
+  get password() {
+    return m.settingsSecretsKeyringPassword();
+  },
+  get passwordAgain() {
+    return m.settingsSecretsKeyringPasswordAgain();
+  },
+  /** Above the field: what the password does there; `create` asks it twice for a new keyring. */
+  how: (there: string, create: boolean) =>
+    create
+      ? m.settingsSecretsKeyringSetUpHow({ mac: there })
+      : m.settingsSecretsKeyringUnlockHow({ mac: there }),
+  get differ() {
+    return m.settingsSecretsKeyringDiffer();
+  },
+  /** The home's answer to a password that left the keyring locked. */
+  wrong: (there: string) => m.settingsSecretsKeyringWrong({ mac: there }),
+  /** The home's answer when the keyring no longer needs what the window asked. */
+  changed: (there: string) => m.settingsSecretsKeyringChanged({ mac: there }),
+  /** The home's answer when the store did not answer. */
+  unanswered: (there: string) => m.settingsSecretsKeyringUnanswered({ mac: there }),
+  /** Beside Unlock in a window, where only that computer's own screen opens its store. */
+  screenThere: (there: string) => m.settingsSecretsUnlockScreenThere({ mac: there }),
+  /**
+   * Unlock on the first mate's computer itself when it has no screen for the
+   * store's prompt: `keyring` where a window elsewhere can open it with the
+   * keyring password.
+   */
+  noScreen: (keyring: boolean) =>
+    keyring ? m.settingsSecretsNoScreenKeyring() : m.settingsSecretsNoScreen(),
 };
 
 export const SECRETS_WORDS = {
@@ -1313,6 +1368,11 @@ export const SECRET_ASK_CARD_WORDS = {
           how: m.secretsAskNoStoreHow(),
           button: m.secretsAskCheckAgain(),
         },
+  /**
+   * The card's notice in place of Unlock or Set up keyring where the first
+   * mate's computer has no screen for the store's prompt.
+   */
+  noScreen: (computer: string) => m.secretsAskNoScreen({ computer }),
   /** What to do after an Unlock that left storage locked, on the card and in Settings. */
   stillLocked: (mac: boolean) => (mac ? m.secretsAskStillLockedMac() : m.secretsAskStillLocked()),
   get recovery() {

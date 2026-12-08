@@ -93,6 +93,7 @@ import {
   nativeStandbyLock,
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
+import { sessionScreen } from "./host/sessionScreen";
 import { broadcast, registerIpc } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import { KeyReminderStore } from "./keyReminders";
@@ -495,6 +496,7 @@ export async function startApp(
   const hideWindow =
     Boolean(isolatedUserDataDir) || (isDev && settingFrom(process.env, "HIDE_WINDOW") === "1");
 
+  const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.
   let ownDisplay = false;
   if (windowless) {
     // On Linux a run draws its hidden pages - a task's browser, a card's
@@ -1098,6 +1100,7 @@ export async function startApp(
         // macOS's unlock dialog (./host/nativeSecrets.ts).
         keychainFile: createElectronKeychainFile(join(mainDir, "keychainProcessMain.js")),
         window: confirmationWindow,
+        screen: desktopScreen,
       });
       // This computer's own lock, should the first mate start here from a
       // copy it kept (docs/devices.md, "Secrets on a computer that keeps a copy").
