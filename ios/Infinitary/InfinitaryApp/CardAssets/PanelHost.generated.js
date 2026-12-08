@@ -203021,8 +203021,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     custom: array(customApiViewSchema).max(32).optional(),
     /**
      * The models each account there can serve, as that computer read them.
-     * A provider this Mac's catalog does not list (OpenRouter, a custom
-     * connection) is routed from this list. Absent from a computer older
+     * A model this Mac's catalog does not list (OpenRouter's, a custom
+     * connection's, one a paused account here no longer adds) is routed
+     * from this list. Absent from a computer older
      * than `CUSTOM_API_SIGN_INS_SINCE`.
      */
     served: array(computerServedAccountSchema).max(64).optional()

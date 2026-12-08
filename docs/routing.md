@@ -45,7 +45,8 @@ Making pictures is not a routing need.
 
 ## Models no allowance is read for
 
-A model whose allowance nobody reads has no quota-catalog row: a checked custom connection's with no allowance reader, OpenRouter's (billed by the token), and a computer's own model this Mac's catalog lacks.
+A model whose allowance nobody reads has no quota-catalog row: a checked custom connection's with no allowance reader, OpenRouter's (billed by the token), on the home or on a computer that runs work.
+A computer's own model this Mac's catalog lacks, such as Gemini 4 Neon once the home's own Gemini account is paused, joins that computer's pool with a catalog row ranked by that computer's reading for its provider (`computerPool`).
 A custom connection whose allowance reader has read joins the catalog and is ranked as measured, on the home from its own reading and on a computer that runs work from the row that computer sends (`computerPool`); a reader that read nothing leaves its models unknown, never 0% (`docs/custom-api.md`, "An allowance reader").
 Routing admits such a model by its slot alone (`allowanceless` and `unowned` in `src/core/routing/routingEngine.ts`), in the unknown band, so a measured subscription in the same slot comes first; the account selector then picks the account that serves it, as for any model.
 An install signed in only to OpenRouter has nothing placed, so the slot record's fallback places OpenRouter's listed aliases at medium and a crewmate starts on one under that key (INF-2523).
