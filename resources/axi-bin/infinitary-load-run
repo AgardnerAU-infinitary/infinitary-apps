@@ -99,7 +99,7 @@ done
 # identity and refuses a demand larger than the outer declaration.
 if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
   set -m
-  /bin/bash "$0" _group run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
+  "$BASH" "$0" _group run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
   child=$!
   set +m
   trap 'kill -INT -- -"$child" 2>/dev/null' INT
