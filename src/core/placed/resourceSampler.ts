@@ -11,6 +11,7 @@ import {
   validResourceMemory,
 } from "@shared/resources";
 import { hostPlatform } from "../platform";
+import type { Repeat } from "../restClock";
 import { DiskBrake } from "./diskBrake";
 import type { DiskTaskFolders } from "./diskFolders";
 import type { VolumeRead } from "./diskVolumes";
@@ -36,6 +37,8 @@ export type ResourceSamplerOptions = {
   wallNow?: () => number;
   wait?: (ms: number) => Promise<unknown>;
   disk?: DiskWatchOptions;
+  /** The clock the disk pause scan repeats on: the rest clock in the app, deadlines of its own unless told. */
+  repeat?: Repeat;
   /** Local owners reuse this completed window; process metadata never crosses the connection. */
   observed?: (
     observation: ResourceObservation,
@@ -92,6 +95,7 @@ export class ResourceSampler {
             ),
           };
         },
+        options.repeat,
       );
     }
   }

@@ -22,6 +22,7 @@ import { type Core, startCore } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
 import { ownWindowsBirth } from "@core/placed/windowsProcesses";
+import { restClock } from "@core/restClock";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import {
@@ -914,6 +915,7 @@ export async function startApp(
           undefined,
           { pid: process.pid, startedAt: runStartedAt.toISOString() },
           hostPlatform() === "win32",
+          restClock.every,
         ),
       );
       // Restart it and Start it here end a run that does not answer by asking it to end itself, by
@@ -928,6 +930,8 @@ export async function startApp(
             runStartedAt.toISOString(),
             undefined,
             (can, pipes) => noteRecovers(can, pipes),
+            undefined,
+            restClock.every,
           );
         });
       // The last line once the core stopped, then the process ends with its code.

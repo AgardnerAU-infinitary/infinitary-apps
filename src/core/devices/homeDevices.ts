@@ -61,6 +61,7 @@ import {
   systemProcessReader,
   taskOfProcess,
 } from "../privacy/appDataWatch";
+import { restClock } from "../restClock";
 import type { StandIns } from "../standIns";
 import type { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
@@ -258,6 +259,7 @@ export async function startHomeDevices(options: {
               };
             }),
       },
+      repeat: restClock.every,
       observed: (observation, processes, started, window, cpuWindow) =>
         loadLine.observe(observation, processes, started, window, cpuWindow),
     }),
@@ -306,6 +308,7 @@ export async function startHomeDevices(options: {
     dir: paths.devicesDir,
     computer,
     ownSid: () => ownSid,
+    repeat: restClock.every,
     // Dev/e2e may keep the connection to loopback at a port of its own
     // (tests/e2e/launch.ts): with no private address in view, a link names
     // 127.0.0.1 at that port, so a test never listens on this Mac's network,
@@ -358,6 +361,7 @@ export async function startHomeDevices(options: {
     idleDisk: {
       poll: (id, accept) => computerResources.pollDisk(id, accept),
       observe: (sample) => observeDisk(sample),
+      repeat: restClock.every,
     },
     computers: () => [
       { computerId: null, label: HERE.This },

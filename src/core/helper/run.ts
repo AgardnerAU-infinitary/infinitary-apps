@@ -93,6 +93,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
 import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
@@ -542,6 +543,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           ...placedTaskFolders(placedTasks.tasksDir, task),
         })),
     },
+    repeat: restClock.every,
     observed: (observation, processes, started, window, cpuWindow) =>
       loadLine.observe(observation, processes, started, window, cpuWindow),
   });

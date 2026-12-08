@@ -1718,7 +1718,7 @@ Nothing offers a chosen address.
 A choice saved in `devices/address.json` is read no more.
 
 Pairing follows this Mac's network while the connection runs (`PairingAddresses.followNetwork`, `src/core/devices/pairingAddresses.ts`), which the shell starts beside the connection.
-Nothing tells the app when an address comes or goes, so pairing looks at this Mac's own private addresses every five seconds and tells its listeners once a change has held for two looks in a row.
+Nothing tells the app when an address comes or goes, so pairing looks at this Mac's own private addresses every five seconds, on the background's rest clock (`docs/architecture.md`, "The rest clock"), and tells its listeners once a change has held for two looks in a row.
 A moment off the network while this Mac changes Wi-Fi is no change.
 The connection then listens on the addresses this Mac has now, in a new listening run (`docs/connection.md`).
 Settings -> Devices is sent where devices find this Mac, whole, each time it reads differently (`inf:devices:addresses`), so its rows follow with the tab open.

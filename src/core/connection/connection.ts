@@ -123,6 +123,7 @@ import {
 import { type OpenLocalDoor, openLocalDoor } from "./localDoor";
 import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { reposFor } from "./projectFileCompatibility";
+import { checkWhileWaiting, REQUEST_CHECKS_IDLE_MS } from "./requestChecks";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
 const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
@@ -1365,8 +1366,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       handshakeTimeout: 10_000,
       headersTimeout: 10_000,
       requestTimeout: 10_000,
-      // Node looks for connections past those limits this often: 30 s unless told.
-      connectionsCheckingInterval: 1_000,
+      // Checked once a second only while a connection waits on its request (`checkWhileWaiting`).
+      connectionsCheckingInterval: REQUEST_CHECKS_IDLE_MS,
     });
     const bind = async (
       host: string,
@@ -1395,6 +1396,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             response.writeHead(path === CONNECTION_PATH ? 426 : 404, { Connection: "close" }).end();
         });
         made.on("upgrade", (request, socket, head) => void upgrade(request, socket, head, door));
+        checkWhileWaiting(made, 1_000);
         if (!door && (devices.noticed || devices.abandoned))
           made.on("secureConnection", (socket) => {
             handshaking.delete(`${socketPeerAddress(socket)}|${socket.remotePort}`);

@@ -22,6 +22,7 @@ import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
 import { resumeWindowsRun } from "../placed/windowsProcesses";
 import { hostPlatformProfile } from "../platform";
+import { ownInterval, type Repeat } from "../restClock";
 import { processAlive, STOPPED_RUN_WAIT_MS } from "./lock";
 import { RUN_STOP_BACKUP_READ_MS, RUN_STOP_READ_MS, type RunInstance } from "./windowsTask";
 
@@ -255,7 +256,9 @@ export function runForceLifeFile(pid: number, startedAt: string): string {
  * its wait is over. Both read at each change the system tells of in the
  * folder and every ten seconds besides (`RUN_STOP_BACKUP_READ_MS`), and
  * once each `every` only where it cannot tell; with `follow`
- * false they read on that clock alone, as where no system can tell.
+ * false they read on that clock alone, as where no system can tell. The run's
+ * own ten-second look repeats on `backup`, the app's rest clock in a run; the
+ * reading's thread keeps its own clock, which a stuck first mate never holds up.
  */
 export function watchRunForce(
   dataDir: string,
@@ -263,6 +266,7 @@ export function watchRunForce(
   every: number = RUN_STOP_READ_MS,
   ready: (can: boolean, pipes?: RunPipes) => void = () => {},
   follow = true,
+  backup: Repeat = ownInterval,
 ): () => void {
   const dir = join(dataDir, RUN_FORCE_DIR);
   let worker: Worker | null = null;
@@ -309,19 +313,18 @@ export function watchRunForce(
     ready(false);
   };
   let looking: FSWatcher | null = null;
-  let lookClock: ReturnType<typeof setInterval> | null = null;
+  let stopLooks = () => {};
   let lookPolling = false;
-  const lookEvery = (ms: number) => {
-    if (lookClock) clearInterval(lookClock);
-    lookClock = setInterval(look, ms);
-    lookClock.unref();
+  const lookEvery = (repeat: Repeat, ms: number) => {
+    stopLooks();
+    stopLooks = repeat(ms, look);
   };
   const lookOnClock = () => {
     looking?.close();
     looking = null;
     if (ended || lookPolling) return;
     lookPolling = true;
-    lookEvery(every);
+    lookEvery(ownInterval, every);
   };
   try {
     // The folder is there before the reading starts, on every platform, so a first reading finds it.
@@ -335,7 +338,7 @@ export function watchRunForce(
     try {
       looking = watch(dir, { persistent: false }, look);
       looking.on("error", lookOnClock);
-      if (!lookPolling) lookEvery(RUN_STOP_BACKUP_READ_MS);
+      if (!lookPolling) lookEvery(backup, RUN_STOP_BACKUP_READ_MS);
     } catch {
       lookOnClock();
     }
@@ -432,7 +435,7 @@ export function watchRunForce(
   return () => {
     ended = true;
     looking?.close();
-    if (lookClock) clearInterval(lookClock);
+    stopLooks();
     void worker?.terminate();
     helper?.kill();
     if (held !== null) {

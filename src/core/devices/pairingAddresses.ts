@@ -28,7 +28,8 @@ export interface PairingAddressesHost {
   readonly lookAtFirewall: (() => Promise<HomeFirewall | null>) | null;
   interfaces(): NodeJS.Dict<NetworkInterfaceInfo[]>;
   now(): number;
-  schedule(ms: number, run: () => void): () => void;
+  /** Runs `run` every `ms` until the answer stops it. */
+  repeat(ms: number, run: () => void): () => void;
   /** Tells pairing's listeners. */
   changed(): void;
 }
@@ -243,18 +244,14 @@ export class PairingAddresses {
     let told = read();
     let last = told;
     let stopped = false;
-    let cancel = () => {};
-    const look = () => {
-      cancel = () => {};
+    const cancel = this.host.repeat(NETWORK_LOOK_MS, () => {
       const now = read();
       if (now === last && now !== told) {
         told = now;
         this.host.changed();
       }
       last = now;
-      if (!stopped) cancel = this.host.schedule(NETWORK_LOOK_MS, look);
-    };
-    cancel = this.host.schedule(NETWORK_LOOK_MS, look);
+    });
     const stop = () => {
       if (stopped) return;
       stopped = true;

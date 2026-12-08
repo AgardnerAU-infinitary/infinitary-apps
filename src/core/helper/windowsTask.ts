@@ -12,6 +12,7 @@ import {
 import { dirname, join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
+import { ownInterval, type Repeat } from "../restClock";
 import { encodedCommand, windowsPowerShell } from "../storage/ownerOnly";
 import type { Launchctl, Launcher } from "./serviceLifecycle";
 
@@ -516,7 +517,9 @@ export const RUN_STOP_BACKUP_READ_MS = 10_000;
  * asks a stop of whichever runs, so the file for any run is never read
  * there. A request left from before it started, one
  * naming another run, one naming a run when this one knows no identity, and
- * a file that holds no request are taken away. Answers what ends the reading.
+ * a file that holds no request are taken away. The ten-second read repeats
+ * on `backup`: the app's rest clock in a run, its own interval unless told.
+ * Answers what ends the reading.
  */
 export function watchRunStop(
   dataDir: string,
@@ -525,6 +528,7 @@ export function watchRunStop(
   every: number = RUN_STOP_READ_MS,
   run?: RunInstance,
   anyRun = true,
+  backup: Repeat = ownInterval,
 ): () => void {
   /** The request in `name`, taken away once read; null where there is none. */
   const take = (name: string): Record<string, unknown> | null => {
@@ -564,17 +568,16 @@ export function watchRunStop(
   }
   let ended = false;
   let watcher: FSWatcher | null = null;
-  let timer: ReturnType<typeof setInterval> | undefined;
+  let stopReads = () => {};
   let polling = false;
-  const clock = (ms: number) => {
-    clearInterval(timer);
-    timer = setInterval(read, ms);
-    timer.unref?.();
+  const clock = (repeat: Repeat, ms: number) => {
+    stopReads();
+    stopReads = repeat(ms, read);
   };
   const end = () => {
     ended = true;
     watcher?.close();
-    clearInterval(timer);
+    stopReads();
   };
   const read = () => {
     if (ended || !asked()) return;
@@ -589,7 +592,7 @@ export function watchRunStop(
     watcher = null;
     if (ended || polling) return;
     polling = true;
-    clock(every);
+    clock(ownInterval, every);
   };
   const names = anyRun ? [RUN_STOP_FILE, RUN_STOP_FOR_FILE] : [RUN_STOP_FOR_FILE];
   try {
@@ -600,7 +603,7 @@ export function watchRunStop(
       if (name === null || names.some((stopName) => String(name).startsWith(stopName))) read();
     });
     watcher.on("error", poll);
-    if (!polling) clock(RUN_STOP_BACKUP_READ_MS);
+    if (!polling) clock(backup, RUN_STOP_BACKUP_READ_MS);
   } catch {
     poll();
   }

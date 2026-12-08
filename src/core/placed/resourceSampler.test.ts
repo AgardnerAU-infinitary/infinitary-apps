@@ -239,8 +239,20 @@ describe("which computers check writers at the disk floor", () => {
     dataDir = undefined;
   });
 
+  const task = {
+    taskId: "task",
+    root: "/tasks/task",
+    temp: "/tasks/task/temp",
+    evidence: "/tasks/task/evidence",
+  };
+  const taskFolders = [task.root, task.temp, task.evidence];
+
   /** The volume reads the brake makes by its own clock, with no reading asked of the sampler. */
-  async function readsAfterOneScan(on: NodeJS.Platform, watchFirst = false): Promise<string[]> {
+  async function readsAfterOneScan(
+    on: NodeJS.Platform,
+    watchFirst = false,
+    active: (typeof task)[] = [task],
+  ): Promise<string[]> {
     vi.spyOn(platform, "hostPlatform").mockReturnValue(on);
     vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
     dataDir = mkdtempSync(join(tmpdir(), "inf-sampler-brake-"));
@@ -248,7 +260,7 @@ describe("which computers check writers at the disk floor", () => {
     sampler = new ResourceSampler({
       disk: {
         roots: [root],
-        tasks: () => [],
+        tasks: () => active,
         pauses: new DiskPauses(dataDir),
         discovery: async (paths) => {
           read.push(...paths);
@@ -262,12 +274,16 @@ describe("which computers check writers at the disk floor", () => {
   }
 
   it("a Mac reads its volumes once a scan is due", async () => {
-    expect(await readsAfterOneScan("darwin")).toEqual(["/work"]);
+    expect(await readsAfterOneScan("darwin")).toEqual(["/work", ...taskFolders]);
   });
 
   // INF-9323's approved plan, part disk-once-per-volume: the watch and the floor pause share one reader.
   it("a Mac's scan reuses what the disk watch's reading already found", async () => {
-    expect(await readsAfterOneScan("darwin", true)).toEqual(["/work"]);
+    expect(await readsAfterOneScan("darwin", true)).toEqual(["/work", ...taskFolders]);
+  });
+
+  it("a Mac with no task active here and no paused writer reads nothing for a scan", async () => {
+    expect(await readsAfterOneScan("darwin", false, [])).toEqual([]);
   });
 
   it("a Linux computer never starts a scan", async () => {

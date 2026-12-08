@@ -182,6 +182,7 @@ The warning itself neither stops a program nor deletes a file.
 Starting and placing work and the heavy-run line do not depend on disk readings.
 
 On a Mac, the computer checks open writers every 15 seconds while free space falls below the 10 GiB floor, even when a helper loses its link to the home.
+It checks only while a task is active on it or a pause it made waits to be reconciled with the process table, since only an active task's writer is ever paused; with neither, it reads nothing for the check, and a task that starts gets a fresh two-minute window.
 A Linux computer pauses nothing: a program there can refuse to list its open files, which leaves the scan for other writers of the file incomplete.
 It follows each open file, by device and inode, and pauses its writers with `SIGSTOP` only when the file grows in length at every reading over at least two minutes.
 The file’s allocated growth over that window must also be fast enough to use the space left within 30 minutes.

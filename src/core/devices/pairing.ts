@@ -45,6 +45,7 @@ import {
 } from "../connection/addresses";
 import type { PairedDevice, PairedDevices, PairOutcome } from "../connection/connection";
 import type { ResetRemoval } from "../reset/removals";
+import type { Repeat } from "../restClock";
 import { isTailscaleSocket, socketPeerAddress, tailscaleCallerOf } from "../tailscale/callerTag";
 import { readHomeNumber, writeHomeNumber } from "./homeNumber";
 import type { HostKey } from "./hostTrust";
@@ -125,10 +126,32 @@ function defaultSchedule(ms: number, run: () => void): () => void {
   return () => clearTimeout(timer);
 }
 
+/** Repeats on a one-shot `schedule`, each run scheduling the next once it ran. */
+function repeatOn(
+  schedule: (ms: number, run: () => void) => () => void,
+  ms: number,
+  run: () => void,
+): () => void {
+  let stopped = false;
+  let cancel = () => {};
+  const next = () => {
+    cancel = schedule(ms, () => {
+      run();
+      if (!stopped) next();
+    });
+  };
+  next();
+  return () => {
+    stopped = true;
+    cancel();
+  };
+}
+
 export class DevicePairing implements PairedDevices {
   private readonly dir: string;
   private readonly now: () => number;
   private readonly schedule: (ms: number, run: () => void) => () => void;
+  private readonly repeat: Repeat;
   private readonly onProblem: (text: string) => void;
   private readonly onJoined: (
     device: DeviceView,
@@ -202,6 +225,7 @@ export class DevicePairing implements PairedDevices {
     this.dir = options.dir;
     this.now = options.now ?? Date.now;
     this.schedule = options.schedule ?? defaultSchedule;
+    this.repeat = options.repeat ?? ((ms, run) => repeatOn(this.schedule, ms, run));
     this.onProblem = options.onProblem ?? ((text) => console.warn(`[devices] ${text}`));
     this.onJoined = options.onJoined ?? (() => {});
     this.onLeft = options.onLeft ?? (() => {});
@@ -228,7 +252,7 @@ export class DevicePairing implements PairedDevices {
       lookAtFirewall: options.firewall ?? null,
       interfaces: () => this.interfaces(),
       now: () => this.now(),
-      schedule: (ms, run) => this.schedule(ms, run),
+      repeat: (ms, run) => this.repeat(ms, run),
       changed: () => this.changed(),
     });
     this.load();

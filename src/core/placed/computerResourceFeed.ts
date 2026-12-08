@@ -5,6 +5,7 @@ import {
   RESOURCE_REFRESH_MS,
 } from "@shared/resources";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
+import { ownInterval, type Repeat } from "../restClock";
 import type { ComputerResources } from "./computerResources";
 import type { DiskComputerSample } from "./diskWarning";
 
@@ -18,7 +19,7 @@ const IDLE_DISK_INTERVAL_MS = 5_000;
  */
 export class ComputerResourceFeed {
   private demandedUntil = 0;
-  private idleTimer?: ReturnType<typeof setInterval>;
+  private stopIdle?: () => void;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private readonly refreshing = new Map<string | null, Promise<void>>();
   private readonly started = new Map<string | null, number>();
@@ -36,6 +37,8 @@ export class ComputerResourceFeed {
       idleDisk?: {
         poll: ComputerResources["pollDisk"];
         observe: (reading: DiskComputerSample) => void;
+        /** The clock the idle reading repeats on: the rest clock in the app, its own interval unless told. */
+        repeat?: Repeat;
       };
       /** Home first, then paired work computers; never control-only devices. */
       computers: () => { computerId: string | null; label: string }[];
@@ -81,16 +84,15 @@ export class ComputerResourceFeed {
     ];
     if (options.working?.()) this.tick();
     if (options.idleDisk) {
-      const { poll, observe } = options.idleDisk;
-      this.idleTimer = setInterval(() => {
+      const { poll, observe, repeat = ownInterval } = options.idleDisk;
+      this.stopIdle = repeat(IDLE_DISK_INTERVAL_MS, () => {
         if (this.demanded()) return;
         for (const computer of options.computers()) {
           poll(computer.computerId, (sample) => {
             if (!this.stopped && !this.demanded()) observe({ ...computer, sample });
           });
         }
-      }, IDLE_DISK_INTERVAL_MS);
-      this.idleTimer.unref();
+      });
     }
   }
 
@@ -158,7 +160,7 @@ export class ComputerResourceFeed {
   dispose(): void {
     this.stopped = true;
     if (this.timer) clearTimeout(this.timer);
-    if (this.idleTimer) clearInterval(this.idleTimer);
+    this.stopIdle?.();
     this.timer = undefined;
     this.started.clear();
     this.sampling.clear();

@@ -24,6 +24,8 @@ How a device pairs, and the keys both sides prove themselves with, is `docs/devi
   A seam with `identityFor(address)` picks the key per connection instead, before the handshake, by the address it comes from, since a device that dials an address names no key: the app's does so to show a reset's old key to a computer that reset could not reach (`docs/reset.md`, "Computers out of reach").
   It hears each handshake that finished (`noticed`) and each that ended before it did (`abandoned`), as a device's does when it was shown a key it does not expect, and listens anew when `identityTag()` names another key.
   A handshake, the request headers and a whole request each have 10 seconds, behind that per-address choice too.
+  Node holds a connection to those limits by checking the server's connections on an interval, which wakes the process whether or not one is open; only a connection still waiting on its request can pass them, so the server checks once a second only while one is open and at Node's longest interval otherwise (`checkWhileWaiting`, `src/core/connection/requestChecks.ts`).
+  A connection is done waiting once it is upgraded or closed, so devices connected and at rest wake nothing.
 - **Loopback plus every address a link may carry.**
   It always listens on `127.0.0.1`.
   `listenOn` (`src/core/connection/addresses.ts`) adds each offered address, and `listenAddresses` admits one only when it is an address (never a name to resolve), private (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, the shared `100.64.0.0/10` a private network service such as Tailscale hands out, IPv6 `fc00::/7`), and on one of this Mac's own interfaces right now.
