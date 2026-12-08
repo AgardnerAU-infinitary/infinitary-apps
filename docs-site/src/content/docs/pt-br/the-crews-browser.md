@@ -4,6 +4,8 @@ source:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
+  "#how-it-finds-pages":
+    "0cad863af20aca44"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -55,6 +57,15 @@ Quando uma página precisa de um login, um código ou um pagamento, o tripulante
 
 O navegador para quando o tripulante o fecha, quando você aperta **Parar o navegador**, quando a tarefa dele é encerrada, depois de 30 minutos sem uso enquanto ninguém acompanha, ou quando o Infinitary é fechado.
 Um computador roda no máximo quatro navegadores de tarefa ao mesmo tempo.
+
+## Como ele encontra páginas {#how-it-finds-pages}
+
+Um tripulante com ferramenta de busca encontra páginas na web com ela, não com o navegador dele, então as buscas dele nunca abrem uma janela do navegador e nenhuma verificação de um buscador que pergunta se ele é uma pessoa o trava.
+Tripulantes no Claude e no Antigravity buscam com a própria ferramenta de busca, e abrem o navegador só para usar uma página, como para fazer login, clicar ou preencher um formulário.
+Os outros tripulantes ainda não têm ferramenta de busca: eles continuam buscando no navegador, e tentam outro buscador quando um pergunta se eles são uma pessoa.
+Quando nenhum buscador responde, eles abrem endereços que já conhecem e dizem no relatório o que não conseguiram encontrar.
+Um tripulante lê uma página que encontrou sem o navegador sempre que pode.
+Quando uma página de que a tarefa precisa pergunta se ele é uma pessoa, o tripulante pede a você ([veja abaixo](#when-a-page-needs-you)).
 
 ## Acompanhar o trabalho {#watch-it-work}
 

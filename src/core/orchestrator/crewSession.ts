@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
 import { HERE } from "@shared/deviceNames";
+import { crewSearchFor } from "@shared/providers";
 import { appCommandsNote, appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { appTool, withAppToolWords } from "../axi/appToolWords";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
@@ -361,6 +362,7 @@ function servedCrewmateSpec(
       // The captain's language as this Mac's app speaks it when the session opens.
       crewmateLanguage(),
       spec.workBranch,
+      spec.fenced ? undefined : crewSearchFor(spec.model?.provider, binding.backend),
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
