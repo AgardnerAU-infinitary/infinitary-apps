@@ -4,6 +4,7 @@ import {
   RESOURCE_DEMAND_LEASE_MS,
   RESOURCE_REFRESH_MS,
 } from "@shared/resources";
+import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { ComputerResources } from "./computerResources";
 import type { DiskComputerSample } from "./diskWarning";
 
@@ -53,6 +54,8 @@ export class ComputerResourceFeed {
       load?: (computerId: string | null) => ComputerLoadReading | undefined;
       refreshLoad?: (computerId: string | null) => Promise<unknown>;
       now?: () => number;
+      /** Times its rounds and their pushes for the freeze recorder (`PassSteps.run`), tallied. */
+      step?: StepRunner;
     },
   ) {
     const changed = () => {
@@ -169,8 +172,15 @@ export class ComputerResourceFeed {
     // Re-publish ages even when a silent peer's request is still held single-flight.
     this.publish();
     this.refresh();
-    this.timer = setTimeout(() => this.tick(), RESOURCE_REFRESH_MS);
+    this.timer = setTimeout(
+      () => this.step("resource-feed", () => this.tick(), { tally: true }),
+      RESOURCE_REFRESH_MS,
+    );
     this.timer.unref();
+  }
+
+  private step(name: string, run: () => void, options: { tally: true }): void {
+    (this.options.step ?? unstepped)(name, run, options);
   }
 
   private refresh(): void {
@@ -199,9 +209,15 @@ export class ComputerResourceFeed {
         this.options.resources.refresh(computerId),
         this.options.refreshLoad?.(computerId),
       ])
-        .then(() => {
-          if (this.demanded()) this.publish();
-        })
+        .then(() =>
+          this.step(
+            "resource-feed",
+            () => {
+              if (this.demanded()) this.publish();
+            },
+            { tally: true },
+          ),
+        )
         .finally(() => {
           this.refreshing.delete(computerId);
           for (const answer of waiting) answer();

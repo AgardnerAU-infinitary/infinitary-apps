@@ -480,13 +480,15 @@ export async function createServices(
     db,
     own,
     auth,
-    broadcast: (snapshot) => {
-      placedWork.observe("home", snapshot);
-      onQuotaRefreshed();
-      reconcileFirstRun();
-      emit("inf:quota", snapshot);
-    },
+    broadcast: (snapshot) =>
+      step("quota-snapshot", () => {
+        placedWork.observe("home", snapshot);
+        onQuotaRefreshed();
+        reconcileFirstRun();
+        emit("inf:quota", snapshot);
+      }),
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
+    step,
   });
   const quota = homeQuota.quota;
   antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, {
@@ -565,6 +567,7 @@ export async function createServices(
     protectedIds: (providerId) => slots.protectedIds(providerId),
     // Late-bound: the board's presentation refresh is set up with the crew below.
     scheduleWorkPresentation: () => scheduleWorkPresentation("devices"),
+    step,
     // The build this Mac runs, which each computer is matched to (docs/devices.md, "Matching the home's build").
     ...(starter ? { homeBuild: starterBuild(starter) } : {}),
   });
@@ -1502,18 +1505,23 @@ export async function createServices(
   firstLaunch.begin();
   const livenessInterval = setInterval(
     () => {
-      void sweepAccountLiveness().then(() => {
-        reconcileFirstRun();
-        return served.refreshAll();
-      });
+      void step("account-liveness", () =>
+        sweepAccountLiveness().then(() => {
+          reconcileFirstRun();
+          return served.refreshAll();
+        }),
+      );
     },
     24 * 60 * 60 * 1000,
   );
   // A model a connected account's provider publishes reaches its lists while
   // the app stays open (docs/model-lists.md, "Where "served" comes from").
   const catalogInterval = setInterval(() => {
-    void refreshCatalogs({ clientLists: true });
-    void antigravity.checkOffers();
+    void step("catalog-refresh", () => {
+      const refreshed = refreshCatalogs({ clientLists: true });
+      void antigravity.checkOffers();
+      return refreshed;
+    });
   }, CATALOG_REFRESH_EVERY_MS);
   const observe = new ObserveService({
     enabled: isObserveEnabled({

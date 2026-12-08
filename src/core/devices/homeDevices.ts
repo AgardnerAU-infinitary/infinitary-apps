@@ -28,6 +28,7 @@ import type { ComputerResourcesView } from "@shared/resources";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { interfacesFromAddresses } from "../connection/addresses";
 import type { CoreEventSink } from "../events";
+import type { StepRunner } from "../freeze/passSteps";
 import { appLauncher } from "../helper/launcher";
 import { bootedAt } from "../helper/lock";
 import type { HostCapabilities } from "../host";
@@ -199,6 +200,8 @@ export async function startHomeDevices(options: {
   protectedIds: DeviceSignInsOptions["protectedIds"];
   /** The board's presentation refresh, set up with the crew. */
   scheduleWorkPresentation: () => void;
+  /** Times the heavy-run line's and resource feed's timers for the freeze recorder (`PassSteps.run`). */
+  step?: StepRunner;
   /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
   homeBuild?: BuildIdentity;
 }): Promise<HomeDevices> {
@@ -215,7 +218,8 @@ export async function startHomeDevices(options: {
     stateFile: join(paths.userData, "load", "holds.json"),
     overridden: loadOverridden,
     moving: (taskId) => tasks.movingOffComputer(RUNS_ON_THIS_MAC).includes(taskId),
-    changed: () => tasks.invalidatePresentation(),
+    changed: () => tasks.invalidatePresentation("load-line"),
+    ...(options.step ? { step: options.step } : {}),
   });
   const computerResources = new ComputerResources({
     work: workDevices,
@@ -262,7 +266,8 @@ export async function startHomeDevices(options: {
   const computerLoads = new ComputerLoads({
     local: loadLine,
     work: workDevices,
-    changed: () => tasks.invalidatePresentation(),
+    changed: () => tasks.invalidatePresentation("computer-loads"),
+    ...(options.step ? { step: options.step } : {}),
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
     moving: (computerId) => tasks.movingOffComputer(computerId),
   });
@@ -376,6 +381,7 @@ export async function startHomeDevices(options: {
       emit("inf:computers:resources", view);
       observePressure(view);
     },
+    ...(options.step ? { step: options.step } : {}),
   });
   if (standIns.networkName) {
     devices.noteNetworkName(standIns.networkName);

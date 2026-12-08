@@ -441,7 +441,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
             });
           });
         }
-        if (result.created && spec.project) services.tasks.invalidatePresentation(); // the board's project names its repositories
+        if (result.created && spec.project) services.tasks.invalidatePresentation("projects"); // the board's project names its repositories
         const projectId =
           result.created && !spec.project
             ? services.repos.projectOf(result.repo.id)?.id
@@ -495,7 +495,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       if (tasks.length > 0) throw new Error(repoRemovalRefusal(repo.name, tasks));
       await services.projectContributions.clearPushAddress(repo.id);
       services.repos.unregister(repo.id);
-      services.tasks.invalidatePresentation(); // its project may hold one fewer, or take its last one's name
+      services.tasks.invalidatePresentation("projects"); // its project may hold one fewer, or take its last one's name
       return { id: repo.id, name: repo.name };
     },
     "inf:repos:move": (repoIds, target, expected) =>
