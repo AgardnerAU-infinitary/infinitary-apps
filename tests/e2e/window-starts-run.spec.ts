@@ -289,6 +289,56 @@ test("the window starts the command in the background, quits alone, and stops it
 });
 
 /**
+ * The captain's answer on the review of the window-first launch ("Check the service manager
+ * first, then open once there"): where this user's systemd cannot be asked, as in a container
+ * with no user manager, a window launch asks no start and runs its own first mate in that one
+ * launch, never opening beside a start that fails and starting the app again (docs/run.md, "The
+ * window starts it"). Completion: the stand-in's asks, its runs, the relaunch note and the card
+ * the window's own first mate shows.
+ */
+test("a window whose user systemd cannot be asked runs its own first mate in one launch", async () => {
+  test.skip(process.platform !== "linux", "only Linux asks systemd whether it can take the start");
+  test.setTimeout(120_000);
+  const provider = await startMockProvider();
+  try {
+    const userDataDir = seededDataDir(provider.port);
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    standIn = serviceManagerStandIn(homeDir);
+    standIn.noUserManager();
+    const relaunchNote = join(
+      scratchDir("infinitary-window-starts-run-relaunch-"),
+      "relaunch.json",
+    );
+    const opened = await launchApp({
+      userDataDir,
+      homeDir,
+      env: {
+        ...standIn.env,
+        INFINITARY_WINDOW_STARTS_RUN: "1",
+        INFINITARY_RELAUNCH_NOTE: relaunchNote,
+      },
+    });
+    try {
+      const { page } = opened;
+      await showCard(page, CARD_TITLE);
+      await expect(shownCard(page, CARD_TITLE)).toBeVisible();
+      const thisMac = await page.evaluate(() => window.infinitary.devices.thisMac());
+      expect(thisMac).not.toMatchObject({ byCommand: true });
+    } finally {
+      await opened.close();
+    }
+    expect(existsSync(relaunchNote)).toBe(false);
+    expect(existsSync(join(userDataDir, RUN_MARKER))).toBe(false);
+    expect(standIn.runs(LABEL)).toEqual([]);
+    // The window read whether systemd can be asked, and asked it to start nothing.
+    expect(standIn.asks()).toContain("--user show-environment");
+    expect(standIn.asks().filter((ask) => /\b(start|restart)\b/.test(ask))).toEqual([]);
+  } finally {
+    await provider.close();
+  }
+});
+
+/**
  * The captain, on INF-4622's fix: "can we not give an option that's force
  * restart the background process?" Promised result: a window opened beside
  * the command it started, which runs and does not answer, offers Restart it

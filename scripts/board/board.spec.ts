@@ -308,16 +308,25 @@ for (let s = 0; s < ${COVER_LIMIT_S}; s++) $.NSRunLoop.currentRunLoop.runUntilDa
  * would read as shown and keep drawing. This entry takes those switches out
  * again before the app starts, as a person's launch has none of them, then
  * starts the built app (`tests/e2e/launch.ts`, `shippedChromiumEntry`, is
- * the same kind of entry).
+ * the same kind of entry). It gives the app its own version too, as
+ * Electron does for an app it starts from the app's folder: started from this
+ * entry, the window would read Electron's version instead, keep its compiled
+ * code apart from the background run's, which reads the app's, and each would
+ * remove the other's (src/main/compileCache.ts), so every launch after a run
+ * started would compile all its code again.
  */
 function boardEntry(): string {
   const appDir = process.cwd();
+  const { version } = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8")) as {
+    version: string;
+  };
   const entry = join(scratchDir("infinitary-board-entry-"), "entry.mjs");
   writeFileSync(
     entry,
     `import { app } from "electron";
 for (const name of ${JSON.stringify(PLAYWRIGHT_BACKGROUND_SWITCHES)}) app.commandLine.removeSwitch(name);
 app.setAppPath(${JSON.stringify(appDir)});
+app.setVersion(${JSON.stringify(version)});
 await import(${JSON.stringify(pathToFileURL(join(appDir, "out/main/index.js")).href)});
 `,
   );

@@ -39,6 +39,7 @@ import {
   startsOverOnStop,
 } from "./besideRun";
 import type { CommandStarter } from "./commandStarter";
+import { launchMarks } from "./launchMarks";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
@@ -129,6 +130,13 @@ export type BesideOptions = {
   starter?: CommandStarter;
   /** When this window started the command it opened beside, while that one has not welcomed it yet. */
   startedAt?: number;
+  /**
+   * The start the window asked of the service manager as it opened, which it
+   * did not wait for (docs/run.md, "The window starts it"): true once the
+   * service manager took the command. On false the window lets the agent go
+   * and starts again as Start it here does, running its first mate itself.
+   */
+  starting?: Promise<boolean>;
   /**
    * Stops the command's first mate and its crew cleanly, as a signal does;
    * with `only`, just that run. False when none runs, or another one does.
@@ -361,6 +369,20 @@ export class BesideWindow {
       this.release = resolve;
     });
     void this.firstWelcome();
+    void this.followStart();
+  }
+
+  /**
+   * Follows the start the window did not wait for: one the service manager
+   * could not take lets the agent go, so a start it gives later never runs
+   * beside this window's own first mate, and the app starts again with its
+   * own first mate.
+   */
+  private async followStart(): Promise<void> {
+    const { starting, starter } = this.options.beside;
+    if (!starting || (await starting) || this.closed) return;
+    await starter?.stop({ forget: false }).catch(() => {});
+    if (!this.closed) this.options.relaunch({ startHere: true });
   }
 
   /**
@@ -1080,6 +1102,7 @@ export class BesideWindow {
   /** The first mate welcomes the window: the notice goes, and the window takes what is the first mate's. */
   private back(): void {
     if (this.closed) return;
+    launchMarks.mark("firstMateConnected");
     this.stopReading();
     // A run that welcomed the window: its next end gets a direct start of its own.
     this.kick = null;

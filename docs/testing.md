@@ -2112,6 +2112,7 @@ It reads three things:
   Each launch's time to the window's first frame (the page's first paint) and to the first typed letter shown in the message box, both from the window's process start.
   The letter goes to the window every 50 ms as a key from the keyboard does, from the moment the launch returns; a box that is enabled but does not hold the keys is clicked once first, and `letterNeededClick` says so.
   The printed number is the median of the five.
+  The window's own process writes where its launch got to in its output, one `[launch]` line each for the app ready, the window made, its first frame and its first mate connected, in milliseconds from the process's start (`LaunchMarks`, `src/core/startTimings.ts`), as the core writes a `[start]` line per start step; a launch that moves the first frame can be read there step by step.
 - **At rest.**
   Each process of the window and its run, by its part (the program, or Chromium's process type), over 60 seconds after 15 seconds left alone: its memory footprint at the end (the number Activity Monitor shows as Memory), its processor use and its interrupt wakeups a second, read from the kernel's own record of each process (`proc_pid_rusage`); `top`'s idle wakeups read 0 for every Electron process.
   Once with the window shown and in front, once in front with a card up over the first mate and the crew (`behindCard`), and once with another program's window covering it, or minimized when the cover leaves the page visible (`how` says which); `pageHidden` says whether the page read itself as hidden then.

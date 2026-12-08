@@ -71,7 +71,7 @@ import {
 import { followWindowMenu } from "./browserMenu";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
-import { commandStarter } from "./commandStarter";
+import { commandStarter, moveLoginToCommand } from "./commandStarter";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -97,6 +97,7 @@ import { sessionScreen } from "./host/sessionScreen";
 import { broadcast, registerIpc } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import { KeyReminderStore } from "./keyReminders";
+import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
@@ -297,6 +298,7 @@ function createMainWindow(
     },
   });
 
+  launchMarks.mark("windowCreated");
   followRendererRecovery(win.webContents);
   followWindowSize(win, shell.preferences);
   if (desktop.windowControls === "app") followWindowState(win);
@@ -316,6 +318,8 @@ function createMainWindow(
     () => keyReminders?.letterCommandRan(),
   );
   win.once("ready-to-show", () => {
+    // Its first frame: Electron says a hidden window is ready to show once its page first painted.
+    launchMarks.mark("firstFrame");
     // E2E runs (isolated userData) stay hidden: the tests only need the
     // page, DOM, and IPC, and a flashing window disrupts the desktop.
     if (!hideWindow) {
@@ -635,14 +639,17 @@ export async function startApp(
     !starter ||
     besideRun ||
     Boolean(await findWindowsGit(process.env));
+  // The start asked of the service manager: the window opens beside the command without waiting for
+  // its answer, and follows it (`BesideOptions.starting`).
+  let commandStart: Promise<boolean> | undefined;
   // Start it here never starts the command: its starter only keeps the run it opens beside.
   if (!besideRun && starter && !startsHere && !heldByWindow && gitForRun) {
-    startedAt = Date.now();
-    besideRun = await starter.start();
-    if (!besideRun) {
-      // It runs its first mate itself: the agent never starts a run beside it.
-      startedAt = undefined;
-      await starter.stop({ forget: false }).catch(() => {});
+    // Where the service manager cannot be asked at all, as a Linux computer with no user systemd,
+    // this window runs its own first mate rather than open beside a start that fails every launch.
+    if ((await starter.startable?.()) ?? true) {
+      startedAt = Date.now();
+      besideRun = true;
+      commandStart = starter.start();
     }
   } else if (!besideRun && !windowless && !startsHere)
     besideRun = betweenStops(readRunStatus(dataDir), ownStartEntry(dataDir), {
@@ -970,6 +977,7 @@ export async function startApp(
     });
 
     const starting = app.whenReady().then(async () => {
+      if (!windowless) launchMarks.mark("appReady");
       // The language this process speaks, from the computer's own languages,
       // before anything is worded or any window opens (docs/i18n.md).
       const preferred = app.getPreferredSystemLanguages();
@@ -1302,6 +1310,7 @@ export async function startApp(
                 programReplaced,
                 ...(starter ? { starter } : {}),
                 ...(startedAt === undefined ? {} : { startedAt }),
+                ...(commandStart ? { starting: commandStart } : {}),
                 ownedRun: ownedRunOf,
                 stopCommand: (only) => stopRunningCommand(dataDir, undefined, undefined, only),
               },
@@ -1391,6 +1400,8 @@ export async function startApp(
           // accepted (tests/e2e/run-command.spec.ts), marked reached as the start's hold is.
           await devHold("RUN_STARTED_HOLD");
           capabilities.started?.(core);
+          // A window that runs its own first mate is connected to it once its core started.
+          if (!windowless) launchMarks.mark("firstMateConnected");
           return core;
         },
         // The same core for paired devices (docs/connection.md). It listens
@@ -1495,16 +1506,8 @@ export async function startApp(
             : {}),
         }),
       });
-      // Start at login starts the command where the window starts it, never
-      // the window: a login item the window had moves to the command.
-      if (besideRun && starter && host.presence.getStartAtLogin()) {
-        try {
-          starter.atLogin.set(true);
-          host.presence.setStartAtLogin(false);
-        } catch (error) {
-          console.warn(`[run] Start at login stays the window's: ${(error as Error).message}`);
-        }
-      }
+      if (besideRun && starter)
+        void moveLoginToCommand(starter, host.presence, commandStart ?? Promise.resolve(true));
       configurePermissions(session.defaultSession, rendererSource, () => shell.dictationEnabled());
       // A folder that moved to Infinitary, or one a move holds, is never opened
       // here: nothing is started on it (./savedDataRefusal.ts).
