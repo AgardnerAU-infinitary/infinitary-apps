@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "đang kết hợp";
 "batchesPanelEmpty" = "Chưa có lô nào trong dự án này";
 "batchesPanelEndedTook" = "%1$@ · mất %2$@";
-"batchesPanelFailed" = "Thất bại: %1$@";
 "batchesPanelFailedNames" = "Các kiểm tra thất bại: %1$@";
 "batchesPanelFix" = "bản sửa %1$@";
 "batchesPanelHeld" = "đang tạm giữ %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "Các lô mới đang tạm dừng";
 "batchesPanelPausedLine" = "Bạn đã tạm dừng các lô mới lúc %1$@.";
 "batchesPanelPracticeHeldNote" = "Đã kiểm tra trên ảnh chụp của lô đang tạm giữ #%1$@. Các thay đổi đang chờ vẫn nằm ngoài bản sửa của lô đó.";
-"batchesPanelPracticeOnHeld" = "trên ảnh chụp lô đang tạm giữ";
 "batchesPanelRepairing" = "đang sửa %1$@";
 "batchesPanelRerunPassed" = "chạy lại đã đạt";
 "batchesPanelResume" = "Tiếp tục";

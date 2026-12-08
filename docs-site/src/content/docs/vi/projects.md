@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "0d10fcfd6eaceb04"
+    "a2bd90b80cf750dc"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -215,7 +215,8 @@ Các kiểm tra của lô còn đang chạy tại nơi lưu trữ dự án sẽ 
 **Thử lại** xuất hiện đầu tiên trên một lô đang tạm giữ khi một cài đặt chặn việc gộp, không có tác vụ sửa chữa nào đang xử lý lô, hoặc không có gì đang đẩy lô tiến lên (tác vụ sửa chữa đã dừng, không có kiểm tra nào đang chạy và không có bản sửa nào đang đến); nút này kết hợp lại lô và chạy lại mọi kiểm tra từ đầu.
 Khi không có gì đang đẩy một lô đang tạm giữ tiến lên, thuyền phó của bạn được báo một lần và làm cho lô chạy lại: nhắc tác vụ sửa chữa, thử lại lô, hoặc cho bạn biết điều gì đang chặn nó.
 Trong khi một tác vụ sửa chữa đang xử lý hoặc một bản sửa đang chờ bạn phê duyệt, bảng **Lô** chỉ hiển thị trạng thái (với **Xem bản sửa** hoặc **Mở thẻ** khi có một thẻ đang chờ bạn), và các thao tác can thiệp bằng tay vẫn nằm trong **Cài đặt → Dự án** dưới **Tự can thiệp**.
-Trong khi các thay đổi chờ lô tiếp theo, bảng **Lô** cũng cho biết có bao nhiêu thay đổi vừa lô và những thay đổi nào đang được dựng lại vì không khớp với công việc mới hơn, kể cả khi được kiểm tra với ảnh chụp của một lô đang tạm giữ mà không trộn công việc đang chờ vào phần sửa chữa của lô đó.
+Bảng cho biết điều đang diễn ra, như **đang sửa 14 phút** hoặc **đang chờ bạn 14 phút**, ai giữ bước tiếp theo và dòng báo cáo mới nhất của tác vụ sửa chữa, và chỉ hiện thanh kiểm tra trong khi các bước kiểm tra đang chạy.
+Thẻ chi tiết của bảng, mở từ nút trên đầu bảng, liệt kê từng bước kiểm tra thất bại, bản sửa và các thay đổi trong lô, cùng cách từng thay đổi đang chờ vừa với lô tiếp theo, kể cả khi được kiểm tra với ảnh chụp của một lô đang tạm giữ mà không trộn công việc đang chờ vào phần sửa chữa của lô đó.
 
 **Hỏi trước khi gộp** quyết định ai gộp.
 Tùy chọn này bật với một dự án mới, nên công việc đã hoàn thành sẽ chờ lời của bạn.

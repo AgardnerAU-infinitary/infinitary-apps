@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "قيد الجمع";
 "batchesPanelEmpty" = "لا توجد دفعات في هذا المشروع";
 "batchesPanelEndedTook" = "%1$@ · استغرقت %2$@";
-"batchesPanelFailed" = "فشل: %1$@";
 "batchesPanelFailedNames" = "الفحوصات التي فشلت: %1$@";
 "batchesPanelFix" = "الإصلاح %1$@";
 "batchesPanelHeld" = "معلّقة منذ %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "الدفعات الجديدة متوقفة مؤقتًا";
 "batchesPanelPausedLine" = "أوقفت الدفعات الجديدة مؤقتًا عند %1$@.";
 "batchesPanelPracticeHeldNote" = "تم التحقق على لقطة من الدفعة المعلّقة #%1$@. التغييرات المنتظرة تبقى خارج إصلاحها.";
-"batchesPanelPracticeOnHeld" = "على لقطة معلّقة";
 "batchesPanelRepairing" = "قيد الإصلاح منذ %1$@";
 "batchesPanelRerunPassed" = "نجحت إعادة التشغيل";
 "batchesPanelResume" = "استئناف";

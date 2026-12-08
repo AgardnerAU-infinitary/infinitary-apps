@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "combinando";
 "batchesPanelEmpty" = "Nenhum lote neste projeto";
 "batchesPanelEndedTook" = "%1$@ · levou %2$@";
-"batchesPanelFailed" = "Falhou: %1$@";
 "batchesPanelFailedNames" = "Verificações que falharam: %1$@";
 "batchesPanelFix" = "correção %1$@";
 "batchesPanelHeld" = "retido há %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "Novos lotes pausados";
 "batchesPanelPausedLine" = "Você pausou novos lotes às %1$@.";
 "batchesPanelPracticeHeldNote" = "Verificado em um retrato do lote retido #%1$@. As mudanças em espera ficam fora do reparo.";
-"batchesPanelPracticeOnHeld" = "em retrato retido";
 "batchesPanelRepairing" = "em reparo há %1$@";
 "batchesPanelRerunPassed" = "passou ao rodar de novo";
 "batchesPanelResume" = "Retomar";

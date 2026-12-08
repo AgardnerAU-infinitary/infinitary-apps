@@ -273,24 +273,6 @@
       <string>%1$ld min</string>
     </dict>
   </dict>
-  <key>batchesPanelMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>+%1$ld más</string>
-      <key>many</key>
-      <string>+%1$ld más</string>
-      <key>other</key>
-      <string>+%1$ld más</string>
-    </dict>
-  </dict>
   <key>batchesPanelNewBatchTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -307,60 +289,6 @@
       <string>Lote nuevo · %1$ld cambios</string>
       <key>other</key>
       <string>Lote nuevo · %1$ld cambios</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeFits</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld encaja</string>
-      <key>many</key>
-      <string>%1$ld encajan</string>
-      <key>other</key>
-      <string>%1$ld encajan</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeRebuilding</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld reconstruyendo</string>
-      <key>many</key>
-      <string>%1$ld reconstruyendo</string>
-      <key>other</key>
-      <string>%1$ld reconstruyendo</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeWaitingRepair</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld esperando reparación</string>
-      <key>many</key>
-      <string>%1$ld esperando reparación</string>
-      <key>other</key>
-      <string>%1$ld esperando reparación</string>
     </dict>
   </dict>
   <key>batchesPanelStopSays</key>

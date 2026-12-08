@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "combining";
 "batchesPanelEmpty" = "No batches in this project";
 "batchesPanelEndedTook" = "%1$@ · took %2$@";
-"batchesPanelFailed" = "Failed: %1$@";
 "batchesPanelFailedNames" = "Failed checks: %1$@";
 "batchesPanelFix" = "fix %1$@";
 "batchesPanelHeld" = "held %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "New batches paused";
 "batchesPanelPausedLine" = "You paused new batches at %1$@.";
 "batchesPanelPracticeHeldNote" = "Checked on a snapshot of held #%1$@. Waiting changes stay out of its repair.";
-"batchesPanelPracticeOnHeld" = "on held snapshot";
 "batchesPanelRepairing" = "repairing %1$@";
 "batchesPanelRerunPassed" = "rerun passed";
 "batchesPanelResume" = "Resume";

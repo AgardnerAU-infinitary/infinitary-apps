@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "regroupement";
 "batchesPanelEmpty" = "Aucun lot dans ce projet";
 "batchesPanelEndedTook" = "%1$@ · a duré %2$@";
-"batchesPanelFailed" = "Échec : %1$@";
 "batchesPanelFailedNames" = "Vérifications échouées : %1$@";
 "batchesPanelFix" = "correctif %1$@";
 "batchesPanelHeld" = "retenu depuis %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "Nouveaux lots en pause";
 "batchesPanelPausedLine" = "Vous avez mis les nouveaux lots en pause à %1$@.";
 "batchesPanelPracticeHeldNote" = "Vérifié sur un instantané du lot bloqué #%1$@. Les changements en attente restent hors de sa réparation.";
-"batchesPanelPracticeOnHeld" = "sur instantané bloqué";
 "batchesPanelRepairing" = "en réparation depuis %1$@";
 "batchesPanelRerunPassed" = "relance réussie";
 "batchesPanelResume" = "Reprendre";

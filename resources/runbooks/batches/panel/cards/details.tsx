@@ -21,9 +21,10 @@ import {
 
 /**
  * The Batches panel's details card (docs/forge.md, "The Batches panel"): the
- * panel's groups in full words - the open batch with its state, checks and
- * every member, each change waiting and why, each change left out with its
- * next step and why -
+ * panel's groups in full words - the open batch with its state, checks, every
+ * failed check by its whole name, its fix and the fix its checks run with
+ * before approval, and every member, each change waiting and why, each change
+ * left out with its next step and why -
  * and a table of the batches that ended in the last day. Like the panel it
  * only points: a task opens its task, Open in Settings opens the held
  * batch in Settings → Projects, which it offers for every hold, even while a
@@ -143,6 +144,11 @@ export default function BatchesDetails({ reads, point, view }: PanelProps) {
               )}
               {open.fixKeys.length > 0 && (
                 <p>{m.batchesPanelFix({ keys: open.fixKeys.join(", ") })}</p>
+              )}
+              {open.checkingFix && (
+                <p data-batches-details-trial="">
+                  {m.batchesPanelCheckingFix({ key: taskName(open.checkingFix) })}
+                </p>
               )}
               {(repairCardId || open.hold) && (
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
