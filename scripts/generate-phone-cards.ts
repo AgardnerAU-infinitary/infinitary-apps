@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import { build } from "vite";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
+import { inlineCatalogPlugin } from "./generate-messages.ts";
 
 /**
  * INF-64 piece 4: bundle the actual desktop bridge/styles, not a second form implementation.
@@ -21,6 +22,8 @@ function keep(name: string, contents: string | Buffer) {
 async function bundle(entry: string, name: string, file: string) {
   const result = await build({
     configFile: false, root: REPO_ROOT, logLevel: "error",
+    // A host words every language at once from one script, so it bundles the catalog whole (docs/i18n.md, "The catalog").
+    plugins: [inlineCatalogPlugin(REPO_ROOT)],
     resolve: { alias: { "@shared": join(REPO_ROOT, "src/shared") } },
     build: { write: false, minify: false, target: "safari18", lib: {
       entry: join(REPO_ROOT, "ios/Infinitary/CardRuntime", entry), name, formats: ["iife"],

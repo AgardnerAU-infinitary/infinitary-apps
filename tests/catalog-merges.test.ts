@@ -20,6 +20,7 @@ import {
   PHONE_INFO_PLIST,
   PHONE_SHORTCUTS_SWIFT,
   readCatalogs,
+  TRANSLATIONS_DIR,
 } from "../scripts/generate-messages";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -162,7 +163,7 @@ function project({ phoneCards = false } = {}): string {
   write(
     root,
     ".gitignore",
-    `node_modules\n/${COMPILED_PATH}\n/src/panels/*/messages.generated.ts\n`,
+    `node_modules\n/${COMPILED_PATH}\n/${TRANSLATIONS_DIR}/\n/src/panels/*/messages.generated.ts\n`,
   );
   git(root, "init", "--quiet", "--initial-branch=main");
   return root;
@@ -369,7 +370,7 @@ function mainMoves(root: string, alsoEdits: () => void = () => {}): void {
   write(
     root,
     ".gitignore",
-    `node_modules\n/${COMPILED_PATH}\n/src/panels/*/messages.generated.ts\n`,
+    `node_modules\n/${COMPILED_PATH}\n/${TRANSLATIONS_DIR}/\n/src/panels/*/messages.generated.ts\n`,
   );
   git(root, "rm", "--quiet", "--cached", COMPILED_PATH);
   git(root, "add", "-A");

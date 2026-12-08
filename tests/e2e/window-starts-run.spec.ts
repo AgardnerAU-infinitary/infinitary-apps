@@ -19,6 +19,7 @@ import { setCurrentLanguage } from "../../src/shared/i18n/current";
 import { SOURCE_LANGUAGE } from "../../src/shared/i18n/languages";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { defaultLanguage } from "../../src/shared/i18n/start";
+import "../helpers/everyLanguage";
 import { claimedPort } from "../helpers/claimedPort";
 import { recordNewerMigration } from "../helpers/database";
 import { scratchDir } from "../helpers/scratchDirs";

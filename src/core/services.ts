@@ -349,7 +349,7 @@ export async function createServices(
   const cardStore = new CardStore(db);
   const preferences = new ShellPreferencesService(settings, emit);
   // Boot recovery and the inbox below word their turns in the captain's choice.
-  speakChoice(settings.getAppearance().language, options.computerLanguage);
+  await speakChoice(settings.getAppearance().language, options.computerLanguage);
   // The two switches (roadmap 1.4, docs/sharing.md): the wire is built here
   // from the build-time ids and handed to the sharing service, the one
   // caller of it. Diagnostics - the allowlisted events of

@@ -56,14 +56,16 @@ function startWindow(): void {
 // frame later. A failed read has already fallen back to the defaults.
 // The window's language is the one the captain chose, or the computer's own
 // its preload marked on the document, read before anything is worded and
-// followed after (docs/i18n.md, "The language choice").
-void Promise.all([hydratePreferences(), documentLanguage()]).then(([, computer]) => {
-  followLanguage(
+// followed after (docs/i18n.md, "The language choice"); only that language's
+// words load (docs/i18n.md, "The catalog").
+void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, computer]) => {
+  // A language other than English loads its words before the first render.
+  await followLanguage(
     computer,
     () => useShellStore.getState().language,
     (listener) =>
       useShellStore.subscribe((state, previous) => {
-        if (state.language !== previous.language) listener();
+        if (state.language !== previous.language) void listener();
       }),
   );
   // The chosen fonts, set on the document before the first paint and
