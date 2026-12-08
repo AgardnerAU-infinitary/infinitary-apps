@@ -153,23 +153,35 @@ A long list prints its count, its first names and the read that lists the rest.
 A limit a model must plan its words around is also in the tool's description; every other limit lives in its refusal alone.
 No validator's raw output reaches an agent: one translator words every schema refusal.
 
-## The iOS app adds no feature the desktop app lacks (captain, 2026-10-25)
+## The phone apps add no feature the desktop app lacks (captain, 2026-10-25; Android, 2026-12-07)
 
-The iOS app may adapt how things work and where they appear, but anything new needs a deliberate design decision the captain approves first (`docs/ios.md`).
-An approved exception is recorded here with its decision.
+The iOS app and the Android app may adapt how things work and where they appear, but anything new needs a deliberate design decision the captain approves first (`docs/ios.md`, `docs/android.md`).
+The captain's approval of INF-10335's Android plan extended the rule from the iOS app to both phone apps.
+An approved exception is recorded here with its decision, and each holds on both phone apps.
 
 - **Home Screen widget (INF-7404's approved plan, piece 1).**
   The widget shows what is waiting on the captain and what is working ([Home Screen widget](ios.md#the-home-screen-widget)).
+  On Android it is a Jetpack Glance home screen widget ([Approved exceptions](android.md#approved-exceptions)).
 - **Shortcuts (INF-7404's approved plan, piece 2).**
   Three actions let a person message the first mate, check what is waiting, or open a waiting card from Shortcuts, Siri or Spotlight ([Shortcuts](ios.md#shortcuts)).
+  On Android the same three actions are app shortcuts ([Approved exceptions](android.md#approved-exceptions)).
 - **Look around a sample (INF-7401's approved plan, piece 2).**
   The first screen lets a person explore sample cards and tasks without joining a computer ([The sample](ios.md#the-sample)).
+  The Android app shows the same sample ([Approved exceptions](android.md#approved-exceptions)).
 
-## VoiceOver and accessibility on the iOS app wait for the captain (captain)
+## Accessibility on the phone apps waits for the captain (captain)
 
-VoiceOver and accessibility work on the Infinitary iOS app is out of scope for now.
+VoiceOver and accessibility work on the Infinitary iOS app is out of scope for now, and so is TalkBack and accessibility work on the Android app (INF-10335's approved plan).
 Agents do not file, start or reopen this work until the captain asks for accessibility improvement.
 
 ## The center crew animation stays the same across platforms (captain)
 
-Any change to the center crew animation updates the desktop app and the iOS app the same way, in the same change.
+Any change to the center crew animation updates the desktop app, the iOS app and the Android app the same way, in the same change.
+The Android app joins the rule once its crew scene exists ([The crew scene](android.md#the-crew-scene)); until then a change to the animation adds a line to the parity ledger ([The parity ledger](android.md#the-parity-ledger)).
+
+## The two phone apps stay equal (captain, 2026-12-07)
+
+The captain's answer on INF-10335's Android plan: "Every phone change edits both phone apps in one change".
+It takes effect at the Phase 3 gate, when every part of the iPhone's check has an Android journey and the parity ledger is empty ([Phases](android.md#phases)).
+From then on, a change to what either phone app does edits the iOS app and the Android app in the same change, with each app's own checks.
+Until then, a phone change that the Android app does not yet carry adds or keeps its line in the parity ledger, and the phase that owns it builds it.
