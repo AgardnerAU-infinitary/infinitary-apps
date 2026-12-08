@@ -458,6 +458,56 @@ describe("local direct unit reach", () => {
     ).toEqual(["tests/reader-offer-eval.test.ts"]);
   });
 
+  // INF-10224's audit, the captain's pick "1. Six reach rows for tests that read files at run
+  // time" (repo rule): each case is one late fault's changed files, as its change had them, and
+  // the test the merge batch or the alpha failed on.
+  it.each([
+    // INF-9347 changed when an appearance save settles; merge batch #626 failed the save test.
+    [["src/renderer/src/app/appearance.ts"], "src/renderer/src/app/appearance.test.ts"],
+    // INF-9098 edited only the native modules test; batch #626 failed the statement census.
+    [["tests/linux-native-modules.test.ts"], "tests/statement-check.test.ts"],
+    // The batch repair's fix: vitest.config.ts runs the native modules test on its own.
+    [["vitest.config.ts"], "tests/statement-check.test.ts"],
+    // INF-9109 reworded the refusals; batch #626 failed the first mate capture test.
+    [
+      ["src/core/orchestrator/askAttribution.ts", "src/shared/refusalList.ts"],
+      "src/core/orchestrator/firstmateAgent.capture.test.ts",
+    ],
+    [["src/core/pi/cardTool.ts"], "src/core/orchestrator/firstmateAgent.capture.test.ts"],
+    // INF-9681 uploaded every download file at once; batch #658 failed the release handoff test.
+    [
+      ["scripts/publish-downloads.ts", "scripts/release-storage.mjs"],
+      "tests/release-workflows-handoff.test.ts",
+    ],
+    // INF-8265 drew Live validation from section files the command process bundles; batch #338
+    // failed the secret task folder test, which forks that bundle.
+    [
+      [
+        "src/core/forge/recordSections.ts",
+        "src/core/runbooks/cardSections.ts",
+        "src/shared/cardSections.ts",
+      ],
+      "src/core/axi/secretTaskFolder.test.ts",
+    ],
+    // INF-9638's Tailscale helper failed alphas 136 and 137; the contract test that now holds
+    // every Mac packaging job to build the helper reads these by folder listing and built path.
+    [
+      [
+        ".github/workflows/release.yml",
+        "electron-builder.yml",
+        "scripts/build-tailscale.ts",
+        "scripts/verify-app.sh",
+      ],
+      "tests/release-tailscale-contract.test.ts",
+    ],
+  ])("routes %j to the test it failed late on", (changed, broke) => {
+    for (const file of changed) expect(directUnitReach([file], [broke], root)).toEqual([broke]);
+    expect(selectLinuxReach(changed, root).run).toContain(broke);
+    expect(directUnitReach(["src/renderer/src/design/index.ts"], [broke], root)).toEqual([]);
+    // An edited reader keeps its own three rounds.
+    expect(directUnitReach([...changed, broke], [broke], root)).toEqual([]);
+  });
+
   it("leaves edited tests to their three rounds rather than adding a fourth", () => {
     const reader = "tests/phone-order.test.ts";
     expect(directUnitReach(["src/shared/ipc.ts", reader], [reader], root)).toEqual([]);

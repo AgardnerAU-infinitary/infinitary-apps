@@ -49,7 +49,7 @@ export function unitFiles(root: string): string[] {
  * three or more hops, and non-import readers such as globs or literal paths.
  */
 const CONTRACT_DEPENDENCIES: ReadonlyArray<{
-  owns: (path: string) => boolean;
+  owns: (path: string, root: string) => boolean;
   readers: readonly string[];
   includeTests?: true;
 }> = [
@@ -251,7 +251,108 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path.startsWith("src/core/"),
     readers: ["src/core/core.capture.test.ts"],
   },
+  // INF-10224's audit, the captain's pick "1. Six reach rows for tests that read
+  // files at run time" (repo rule). Each row names the late fault it answers.
+  //
+  // The appearance save test reaches the look's slice only through the shell
+  // store, a hub over TWO_HOP_IMPORTER_CAP: a change to when a save settles
+  // passed its branch check and failed merge batch #626 (INF-9347).
+  {
+    owns: (path) => path === "src/renderer/src/app/appearance.ts",
+    readers: ["src/renderer/src/app/appearance.test.ts"],
+  },
+  // The Linux native modules test loads electron-builder, whose builder-util
+  // installs source-map-support for its whole worker, after which the statement
+  // census names compiled lines: merge batch #626 failed on statement-check.test.ts
+  // after a change edited only the first (INF-9098). vitest.config.ts now runs the
+  // first in a process of its own, so a change to that config reaches the census too.
+  {
+    owns: (path) => path === "tests/linux-native-modules.test.ts" || path === "vitest.config.ts",
+    includeTests: true,
+    readers: ["tests/statement-check.test.ts"],
+  },
+  // The first mate capture test pins refusal words its tools build through
+  // askAttribution.ts and refusalList.ts, three hops or more away: a reworded
+  // origin refusal failed merge batch #626 (INF-9109).
+  {
+    owns: (path) =>
+      path === "src/shared/refusalList.ts" ||
+      path === "src/core/orchestrator/askAttribution.ts" ||
+      /^src\/core\/pi\/[a-zA-Z]+Tools?\.ts$/.test(path),
+    readers: ["src/core/orchestrator/firstmateAgent.capture.test.ts"],
+  },
+  // The release handoff test runs the publication scripts as child processes
+  // with a storage stand-in preloaded: uploading every download file at once
+  // failed merge batch #658 (INF-9681).
+  {
+    owns: (path) => path === "scripts/publish-downloads.ts" || path === "scripts/release-storage.mjs",
+    readers: ["tests/release-workflows-handoff.test.ts"],
+  },
+  // The secret task folder test builds the command process into one bundle and
+  // forks it, so every file the bundle inlines is read at run time: a change that
+  // pulled SQLite into the bundle failed merge batch #338 (INF-8265, repaired by INF-8390).
+  {
+    owns: (path, root) => axiProcessBundle(root).has(path),
+    readers: ["src/core/axi/secretTaskFolder.test.ts"],
+  },
 ];
+
+const AXI_PROCESS_ENTRY = "src/core/axi/axiProcess.ts";
+const bundleCache = new Map<string, ReadonlySet<string>>();
+
+/**
+ * The project files tests/helpers/axiProcessBundle.ts inlines into the command
+ * process: the value imports of its entry, followed to the end, with the data
+ * they import. This one bundle is the only closure the reader builds, because a
+ * test forks it and so reads all of it; built once per root, only when a change
+ * could reach its reader.
+ */
+function axiProcessBundle(root: string): ReadonlySet<string> {
+  const known = bundleCache.get(root);
+  if (known) return known;
+  const config = ts.readConfigFile(join(root, "tsconfig.node.json"), ts.sys.readFile);
+  const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, root).options;
+  const cache = ts.createModuleResolutionCache(root, (file) => file, options);
+  const files = new Set<string>();
+  const pending = [AXI_PROCESS_ENTRY];
+  while (pending.length > 0) {
+    const file = pending.pop()!;
+    if (files.has(file)) continue;
+    files.add(file);
+    const absolute = join(root, file);
+    if (!CODE_FILE.test(file) || !existsSync(absolute)) continue;
+    const visit = (node: ts.Node): void => {
+      let specifier: string | undefined;
+      if (
+        (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) ||
+        (ts.isExportDeclaration(node) && !node.isTypeOnly)
+      ) {
+        if (node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier))
+          specifier = node.moduleSpecifier.text;
+      } else if (
+        ts.isCallExpression(node) &&
+        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        node.arguments[0] &&
+        ts.isStringLiteral(node.arguments[0])
+      ) {
+        specifier = node.arguments[0].text;
+      }
+      if (specifier !== undefined) {
+        const bare = specifier.replace(/\?.*$/, "");
+        const resolved =
+          ts.resolveModuleName(bare, absolute, options, ts.sys, cache).resolvedModule
+            ?.resolvedFileName ?? (bare.startsWith(".") ? resolve(dirname(absolute), bare) : undefined);
+        const imported = resolved === undefined ? undefined : relative(root, resolved);
+        if (imported && !imported.startsWith("..") && !imported.includes("node_modules/"))
+          pending.push(imported);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(ts.createSourceFile(file, readFileSync(absolute, "utf8"), ts.ScriptTarget.Latest, true));
+  }
+  bundleCache.set(root, files);
+  return files;
+}
 
 /**
  * Read the compiler aliases, including renderer UI imports; never build a closure.
@@ -273,7 +374,8 @@ export function directUnitReach(
   const matchesContract = (file: string) =>
     CONTRACT_DEPENDENCIES.some(
       ({ owns, readers, includeTests }) =>
-        readers.includes(file) && (includeTests ? changed : [...subjects]).some(owns),
+        readers.includes(file) &&
+        (includeTests ? changed : [...subjects]).some((path) => owns(path, root)),
     );
   if (subjects.size === 0) {
     return files.filter((file) => !changedSet.has(file) && matchesContract(file)).sort();
