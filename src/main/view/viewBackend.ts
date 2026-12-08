@@ -61,7 +61,7 @@ import {
   isLocalTailscaleWindowChannel,
   type WindowKeyReminders,
 } from "@shared/windowAnswer";
-import { WINDOW_ASK_LIVE, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
+import { WINDOW_ASK_LIVE, WINDOW_ONLY_CHANNELS, windowAskSchema } from "@shared/windowAsks";
 import {
   type DeviceWorkSetup,
   deviceWorkSetupSchema,
@@ -353,6 +353,16 @@ export type ViewBackendOptions = {
   wordsLeft?: () => boolean;
   /** The first mate there said the captain acted on a phone (`inf:window:captain-on-phone`). */
   phoneActed?: () => void;
+  /**
+   * A link kept to a first mate the window does not show (docs/view.md,
+   * "Several first mates"): until `showing(true)` it opens no page, catches
+   * no sign-in's return, follows no version of its own accord, writes no
+   * look and answers no ask about the window but a switch, sign-out or
+   * status read of this computer's own built-in Tailscale, since the window
+   * is another first mate's. Its cards still notify, and Update app pressed on
+   * this computer's row there still catches up to that computer's version.
+   */
+  background?: boolean;
 };
 
 /** What this Mac's window found of its work half, told to its home (`work-setup.md`). */
@@ -434,10 +444,13 @@ export class ViewBackend {
   private workThere: { inReach: boolean; workSetup?: DeviceWorkSetup } | null = null;
   /** This app catching up with the other Mac's version (docs/view.md, "Following the home's version"). */
   private readonly follows: AppFollowsHome;
+  /** The window shows another first mate (`ViewBackendOptions.background`). */
+  private background: boolean;
 
   constructor(private readonly options: ViewBackendOptions) {
     this.joined = options.joined;
     this.record = options.record;
+    this.background = options.background ?? false;
     this.look = new ViewLook(
       options.lookStore ?? options.joined,
       (value) => options.broadcast("inf:shell:preferences", value),
@@ -581,8 +594,10 @@ export class ViewBackend {
           if (ask.success && ask.data.deviceId === options.record.grant.deviceId)
             options.onSetUpWork?.();
         }
-        // A Settings change the first mate there asked of this Mac's own window.
-        if (channel === WINDOW_ASK_LIVE)
+        // A Settings change the first mate there asked of this Mac's own window. Kept in the
+        // background, it answers only asks of this Mac's own built-in Tailscale, which its row
+        // there offers live from the status this link pushes; every other ask stays unanswered.
+        if (channel === WINDOW_ASK_LIVE && (!this.background || asksLocalTailscale(payload)))
           void answerWindowAsk(
             payload,
             options.record.grant.deviceId,
@@ -623,15 +638,14 @@ export class ViewBackend {
         // The first mate there forgot it with the last connection.
         if (this.inFront) this.sayFront(true);
         if (this.someoneHere !== null) this.sayHere(this.someoneHere);
-        if (!this.look.seeded()) void this.seedLook();
-        void this.followOwnList();
+        this.followLook();
         void this.readPanels();
         void this.approver.refresh();
         // A new connection: the other Mac forgot every watch with the last one.
         this.browsers.again();
         options.onConnected?.();
-        // A home on a newer version has this app follow it.
-        this.follows.connected();
+        // A home on a newer version has this app follow it, while the window shows it.
+        if (!this.background) this.follows.connected();
         if (options.localTailscale) {
           void this.link
             .invoke("inf:view:tailscale", [options.localTailscale.status()])
@@ -1021,7 +1035,8 @@ export class ViewBackend {
     this.disposed = true;
     this.unsubLocalTailscale?.();
     this.taking?.dispose();
-    this.follows.dispose();
+    // Only the shown link's follow is the updater's; one in the background stepped aside already.
+    this.follows.dispose(!this.background);
     this.notices.stop();
     this.browsers.clear();
     this.signInReturn?.server?.close();
@@ -1049,6 +1064,41 @@ export class ViewBackend {
     this.inFront = inFront;
     this.sayFront(inFront);
     if (!inFront) this.follows.noticed();
+  }
+
+  /**
+   * The window shows this first mate now, or another (docs/view.md, "Several
+   * first mates"): only the shown one's link follows its version unasked, so
+   * a first mate kept in the background starts this app over only when
+   * Update app is pressed on this computer's row there.
+   */
+  showing(shown: boolean): void {
+    if (this.background !== shown || this.disposed) return;
+    this.background = !shown;
+    if (!shown) {
+      this.follows.stepAside();
+      // Only the shown first mate's pictures are drawn; the next showing asks again.
+      this.pictures.clear();
+      this.pictureBytes = 0;
+      return;
+    }
+    // Every first mate shares this computer's one look, which another may have changed meanwhile.
+    this.look.reread();
+    if (this.link.state().contact !== "in-reach") return;
+    this.follows.connected();
+    this.followLook();
+  }
+
+  /**
+   * The look's two reads after a welcome, or on being shown while in reach:
+   * the other Mac's look once, when this Mac has none, and the list there.
+   * A link in the background writes no look, since the look it would write
+   * is the one the shown first mate draws with.
+   */
+  private followLook(): void {
+    if (this.background) return;
+    if (!this.look.seeded()) void this.seedLook();
+    void this.followOwnList();
   }
 
   /**
@@ -1177,7 +1227,7 @@ export class ViewBackend {
    * a welcome sent again after a drop is old news and is not opened.
    */
   private openPage(payload: unknown, replayed: boolean): void {
-    if (replayed || !this.options.openPage) return;
+    if (replayed || !this.options.openPage || this.background) return;
     const page = openPageSchema.safeParse(payload);
     if (!page.success) return;
     void this.options.openPage(page.data.url).catch(() => {
@@ -1194,7 +1244,7 @@ export class ViewBackend {
    * here, Settings asks for the address the browser ended on instead.
    */
   private async openSignInPage(payload: unknown, replayed: boolean): Promise<void> {
-    if (replayed || !this.options.openPage || this.disposed) return;
+    if (replayed || !this.options.openPage || this.disposed || this.background) return;
     const page = signInPageSchema.safeParse(payload);
     if (!page.success) return;
     this.endSignInReturn();
@@ -1310,7 +1360,8 @@ export class ViewBackend {
     const heard = shellPreferencesSchema.safeParse(payload);
     if (!heard.success) return;
     const { panels } = heard.data;
-    if (this.look.seeded()) this.look.heardPanels(panels);
+    // In the background it seeds no look: being shown seeds it first.
+    if (this.look.seeded() || this.background) this.look.heardPanels(panels);
     else
       void this.seedLook().then(() => {
         if (!this.disposed) this.look.heardPanels(panels);
@@ -1333,7 +1384,7 @@ export class ViewBackend {
    * this Mac's copy follows it, once its own has joined.
    */
   private heardOwnList(payload: unknown): void {
-    if (!this.listShared()) return;
+    if (this.background || !this.listShared()) return;
     const heard = shellPreferencesSchema.safeParse(payload);
     if (!heard.success) return;
     const { ambientOwnStyles, ownColorThemes } = heard.data.appearance;
@@ -1347,7 +1398,12 @@ export class ViewBackend {
    * welcome asks again.
    */
   private followOwnList(): Promise<void> {
-    if (this.disposed || this.homeLacksList() || this.link.state().homeChanges === null)
+    if (
+      this.disposed ||
+      this.background ||
+      this.homeLacksList() ||
+      this.link.state().homeChanges === null
+    )
       return Promise.resolve();
     this.following ??= (async () => {
       if (!this.look.seeded()) await this.seedLook();
@@ -1522,4 +1578,9 @@ function readOnly(state: HomeLinkState): "newer-there" | "older-there" | null {
   if (!state.access || !state.homeVersion) return null;
   const side = sideToUpdate(state.access, PROTOCOL_VERSION, state.homeVersion);
   return side === "home" ? "older-there" : side === "this" ? "newer-there" : null;
+}
+
+function asksLocalTailscale(payload: unknown): boolean {
+  const asked = windowAskSchema.safeParse(payload);
+  return asked.success && isLocalTailscaleWindowChannel(asked.data.channel);
 }
