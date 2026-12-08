@@ -401,7 +401,8 @@ Two bounded facts reach it on whatever turn comes next:
 - **"thread activity since your last turn"** - a context-block section beside `renderCaptainResolutions`, one line per card: who wrote last, the first ~120 characters, how many messages, and who owes an answer now.
   That last fact is `CardService`'s typed `ThreadOwed`, read from the same current `answer` hold as the whose-turn rule (`CardStore.awaitingAuthor`), never from who wrote last.
   The line ends `awaiting the author` while an open card holds for its author, `awaiting your answer` when the first mate is the one that answers (its own card, or a note a done task kept), `no answer owed` on an open card without the hold, and `card closed, no answer owed` once the card is resolved.
-  So a captain message a withdrawn or reopened card kept reads as owing nothing.
+  An ended card still on the captain's screen keeps no hold, since its row is resolved; it owes its answerer's answer while the captain's newest line under it came after it ended and no line answers it (`CardThreads.endedQuestion`; `docs/card-authoring.md`, "A card its author ended while the captain had seen it").
+  So a captain message a withdrawn or reopened card kept from before it ended reads as owing nothing.
   Bounded exactly like the resolutions (8 lines, 6 h), with the same watermark, so a busy conversation cannot swell the block.
 - **`thread:` on the task's crew line** - `2 messages, last from captain`, from `CardService.threadFacts`; `crew_status` carries the same field.
   The roster visits the open card stack once and reads counts, last authors and their timestamps in one batch scoped to its tasks, without hydrating message bodies.
@@ -617,6 +618,7 @@ A response a crewmate's `reply` correlates with the line is saved once with it (
 
 A closed card takes a dated clarification alone: a reply that is marked as written after the card closed, reopens nothing and changes no choice.
 A revision or an `answers_message` on a closed card is refused.
+An ended card still on the captain's screen is the exception for lines: it takes a line and an `answers_message` as an open card does, so its author answers what the captain wrote from its field, and the card stays ended.
 
 A write the stage holds from someone else, a revision of a card the stage shows or an answer that names the captain's question, reaches the captain with its writer's own turn.
 The host keeps that writer (`StageHold.writer`) and releases the card when it closes out, as an author's own revision waits for its close-out, never with an unrelated turn of the card's author.

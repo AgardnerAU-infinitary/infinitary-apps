@@ -138,6 +138,33 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
     ).toThrow();
   });
 
+  // Outside issue #364: a reply under an ended card goes to its author as
+  // under an open card (docs/card-authoring.md), so the author's answer
+  // naming the captain's message lands as that answer, not as a refusal.
+  it("takes its crewmate's answer naming the captain's reply sent from its field", async () => {
+    const h = await planUp();
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
+    h.supervisor.cardActions.replyToCard(h.card.id, "who starts it, then?");
+    const asked = h.supervisor.cards.thread(h.card.id).messages.at(-1)?.id;
+    expect(h.supervisor.cards.owed(h.card.id)).toBe("author");
+
+    const receipt = await h.spec.onReply?.({
+      cardId: h.card.id,
+      text: "Your first mate starts it.",
+      answersMessage: asked,
+    });
+
+    expect(receipt).toContain(`It answers the captain's message ${asked}.`);
+    expect(h.supervisor.cards.thread(h.card.id).messages.at(-1)).toMatchObject({
+      who: "crewmate",
+      text: "Your first mate starts it.",
+      answersMessage: asked,
+    });
+    expect(h.supervisor.cards.owed(h.card.id)).toBe("closed");
+    expect(pushed(h).find((entry) => entry.id === h.card.id)?.ended).toBeDefined();
+  });
+
   it("leaves at once when the captain never saw it", async () => {
     const h = await planUp();
     const answer = await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
