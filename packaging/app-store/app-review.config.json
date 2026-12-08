@@ -138,6 +138,15 @@
           "listing",
           "vi.md"
         ]
+      },
+      {
+        "locale": "ru",
+        "sourcePath": [
+          "packaging",
+          "app-store",
+          "listing",
+          "ru.md"
+        ]
       }
     ],
     "screenshotSpecs": [
