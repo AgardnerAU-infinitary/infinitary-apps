@@ -453,6 +453,7 @@ export function catalogLessRouter(
         note: "no slotted or starter-map model is available; using every listed model",
       }),
       slotsOf: (model: { provider: string; id: string }) => slotsFor(model),
+      listedAmong: (served: { provider: string; id: string }[]) => new Set(served.map(offeringKey)),
       // As `ModelSlots.namedOfferings` resolves a name: the whole key, else every own id.
       namedOfferings: (named: string) => namedAmong(models, named).map(offeringKey),
       namedSlots: (named: string) => namedAmong(models, named).flatMap((model) => slotsFor(model)),

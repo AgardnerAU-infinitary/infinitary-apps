@@ -249,6 +249,15 @@ function effectiveAcrossAccounts(
   return rows.length > 0 ? effectiveFromProvider(rows[0], nowMs, modelId) : {};
 }
 
+/**
+ * The catalog's spend order without its last tiebreak, the id's A to Z
+ * order: 0 for models that read the same allowance alike, such as one
+ * provider's models on one shared reading.
+ */
+export function compareSpendOrder(a: CatalogModelView, b: CatalogModelView): number {
+  return compareSpendRank(a, b) || runwayRank(b) - runwayRank(a);
+}
+
 function runwayRank(model: CatalogModelView): number {
   if (typeof model.effectivePercentRemaining === "number") return model.effectivePercentRemaining;
   return -1;
@@ -328,12 +337,9 @@ export function buildModelsCatalog(
   // out (INF-898). Models without a measurable signal keep runway order
   // among themselves - unknown is not zero, and headroom is still real
   // evidence.
-  catalog.sort((a, b) => {
-    const order = compareSpendRank(a, b);
-    if (order !== 0) return order;
-    const rank = runwayRank(b) - runwayRank(a);
-    if (rank !== 0) return rank;
-    return `${a.provider}/${a.id}`.localeCompare(`${b.provider}/${b.id}`);
-  });
+  catalog.sort(
+    (a, b) =>
+      compareSpendOrder(a, b) || `${a.provider}/${a.id}`.localeCompare(`${b.provider}/${b.id}`),
+  );
   return { generatedAt, models: catalog };
 }
