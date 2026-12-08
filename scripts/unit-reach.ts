@@ -242,6 +242,9 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   {
     owns: (path) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path),
     readers: [
+      "tests/batch-pull.alpha.test.ts",
+      "tests/batch-pull.confirm.test.ts",
+      "tests/batch-pull.main.test.ts",
       "tests/batch-pull.test.ts",
       "tests/ci-job-names.test.ts",
       "tests/cut-stop.test.ts",

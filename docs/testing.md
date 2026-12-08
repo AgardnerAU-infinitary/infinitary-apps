@@ -918,7 +918,7 @@ The alpha's proof follows a partly covered run to the batch pull request's run t
 The alpha's proof follows a covered run to the batch pull request's run: it requires a completed run of `batch-pull-request.yml`, started by a pull request from a batch branch of this repository, whose last job names the source's tree, and after passed confirms it counts each failed job of the checks as passed, since the confirms ran its failed files again (`scripts/main-alpha-proof.mjs`, `docs/alpha.md` "Cutting an alpha").
 It still reads a run of the team queue this project merged through before, for an alpha whose source that queue merged.
 The fleet never cancels a running batch or a running main check unless the captain asks; a batch's own stop at failed code checks or at a confirm that failed again is the batch's, not the fleet's.
-`tests/batch.test.ts` holds the batch's checks and which pushes main's sort leaves to a batch; `tests/batch-pull.test.ts` holds how a batch pull request starts them, the confirm's plan, main's reading of the merged pull request and the alpha's proof.
+`tests/batch.test.ts` holds the batch's checks and which pushes main's sort leaves to a batch; `tests/batch-pull.test.ts` holds how a batch pull request starts them, `tests/batch-pull.confirm.test.ts` holds the confirm's plan, `tests/batch-pull.main.test.ts` holds main's reading of the merged pull request, and `tests/batch-pull.alpha.test.ts` holds the alpha's proof of the batch's result.
 
 ## A held batch's repair
 

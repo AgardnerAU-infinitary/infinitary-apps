@@ -344,6 +344,9 @@ describe("local direct unit reach", () => {
   // is one late failure's changed file and the tests the merge batch failed
   // on, with the readers that hold the same assertion.
   const workflowReaders = [
+    "tests/batch-pull.alpha.test.ts",
+    "tests/batch-pull.confirm.test.ts",
+    "tests/batch-pull.main.test.ts",
     "tests/batch-pull.test.ts",
     "tests/ci-job-names.test.ts",
     "tests/cut-stop.test.ts",

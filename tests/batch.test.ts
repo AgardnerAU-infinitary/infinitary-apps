@@ -12,10 +12,10 @@ import {
 // INF-2430 piece 3, the captain's approved plan for the swept batch, which
 // since INF-3759's piece 3 runs on a batch pull request's own version
 // (docs/testing.md, "The swept batch"). What the batch's checks run is held
-// here, with main's sort of a push; how a batch pull request starts them,
-// and how main's sort and the alpha's proof read its run, is held in
-// tests/batch-pull.test.ts. The version is the rehearsal batch pull
-// request's own.
+// here, with main's sort of a push; how a batch pull request starts them
+// is held in tests/batch-pull.test.ts. Main's sort and the alpha's proof of
+// its result are in tests/batch-pull.main.test.ts and tests/batch-pull.alpha.test.ts.
+// The version is the rehearsal batch pull request's own.
 const head = "12838aded2b76867210c8e5b58cbdc45c69794c8";
 const inputs = { trigger: "Merge batch", head };
 
