@@ -490,6 +490,7 @@
   "cardSpentStartAgain": "Manche angehaltene Arbeit ist hier nicht aufgeführt: Starte sie nach deiner Wahl erneut, dann läuft sie mit diesem Modell.",
   "cardSpentStartBody": "{provider} hat sein Kontingent für Aufgaben der Stufe {level} auf {where} aufgebraucht, daher konnten diese Aufgaben nicht starten:",
   "cardSpentStartBodyNone": "{provider} hat sein Kontingent für Aufgaben der Stufe {level} auf {where} aufgebraucht, daher konnte dort keine Arbeit starten.",
+  "cardSpentStartBudget": "Das Ausgabenbudget bei {provider} ist aufgebraucht: {spent}.",
   "cardSpentStartHere": "diesem Computer",
   "cardSpentStartLeave": "So lassen",
   "cardSpentStartMeta": "Crew-Arbeit",

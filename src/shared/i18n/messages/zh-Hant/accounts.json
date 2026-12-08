@@ -99,6 +99,8 @@
   "accountsCustomApiApproveCertificates": "我核准這些憑證只用於這個私人連線",
   "accountsCustomApiApproveTitle": "核准 {name}",
   "accountsCustomApiAuthKey": "API 金鑰（或不用金鑰）",
+  "accountsCustomApiBudget": "預算",
+  "accountsCustomApiBudgetHint": "選填。依每台電腦上各模型的價格計算，把船員在這個連線上的工作節奏控制在你選擇的金額內。設定了額度讀取器時，以額度讀取器為準。",
   "accountsCustomApiCache": "快取保留",
   "accountsCustomApiCacheFor": "{name} 的快取保留",
   "accountsCustomApiCacheLong": "長",

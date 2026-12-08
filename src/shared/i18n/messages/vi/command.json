@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Đặt ngân sách chi tiêu",
+  "commandAllowanceBudgetWords": "ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock",
   "commandAllowanceReader": "Đặt trình đọc hạn mức",
   "commandAllowanceReaderWords": "hạn mức, hub, cổng kết nối, sử dụng, giới hạn, lệnh, đo",
   "commandAllowanceRecheck": "Kiểm tra lại hạn mức",

@@ -460,6 +460,7 @@
   "cardSpentStartAgain": "有些停下的工作沒有列在這裡：選擇之後請重新開始，它會在那個模型上執行。",
   "cardSpentStartBody": "{where} 上的 {provider} 已用完 {level} 任務的額度，所以這些任務沒能開始：",
   "cardSpentStartBodyNone": "{where} 上的 {provider} 已用完 {level} 任務的額度，所以那裡的工作沒能開始。",
+  "cardSpentStartBudget": "{provider} 的支出預算已用完：{spent}。",
   "cardSpentStartHere": "這台電腦",
   "cardSpentStartLeave": "保持原樣",
   "cardSpentStartMeta": "船員的工作",

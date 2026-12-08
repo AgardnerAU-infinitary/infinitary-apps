@@ -460,6 +460,7 @@
   "cardSpentStartAgain": "止まった作業の一部はここに挙がっていません。選んだあとでもう一度始めると、そのモデルで実行されます。",
   "cardSpentStartBody": "{where} の {provider} が {level} のタスク向けの利用枠を使い切ったため、これらのタスクは始められませんでした：",
   "cardSpentStartBodyNone": "{where} の {provider} が {level} のタスク向けの利用枠を使い切ったため、そこで作業を始められませんでした。",
+  "cardSpentStartBudget": "{provider} の支出予算を使い切りました：{spent}。",
   "cardSpentStartHere": "このコンピュータ",
   "cardSpentStartLeave": "そのままにする",
   "cardSpentStartMeta": "乗組員の作業",

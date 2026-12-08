@@ -101,6 +101,8 @@
   "accountsCustomApiApproveCertificates": "Apruebo estos certificados solo para esta conexión privada",
   "accountsCustomApiApproveTitle": "Aprobar {name}",
   "accountsCustomApiAuthKey": "Clave de API (o sin clave)",
+  "accountsCustomApiBudget": "Presupuesto",
+  "accountsCustomApiBudgetHint": "Opcional. Reparte el trabajo de la tripulación en esta conexión según una cantidad que tú eliges, contada a partir del precio de cada modelo en todas las computadoras. Si hay un lector de asignación configurado, tiene prioridad.",
   "accountsCustomApiCache": "Retención de caché",
   "accountsCustomApiCacheFor": "Retención de caché de {name}",
   "accountsCustomApiCacheLong": "Larga",

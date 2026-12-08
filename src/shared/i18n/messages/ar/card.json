@@ -610,6 +610,7 @@
   "cardSpentStartAgain": "بعض العمل المتوقف غير مدرج هنا: ابدأه من جديد بعد أن تختار، وسيعمل على ذلك النموذج.",
   "cardSpentStartBody": "نفدت حصة {provider} لمهام المستوى {level} على {where}، لذا لم تتمكن هذه المهام من البدء:",
   "cardSpentStartBodyNone": "نفدت حصة {provider} لمهام المستوى {level} على {where}، لذا لم يتمكن العمل من البدء هناك.",
+  "cardSpentStartBudget": "نفدت ميزانية الإنفاق على {provider}: {spent}.",
   "cardSpentStartHere": "هذا الكمبيوتر",
   "cardSpentStartLeave": "تركها كما هي",
   "cardSpentStartMeta": "عمل الطاقم",

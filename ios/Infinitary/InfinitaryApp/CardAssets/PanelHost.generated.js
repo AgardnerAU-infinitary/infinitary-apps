@@ -6497,6 +6497,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "account-prefer": true,
     "account-use-on": true,
     "account-keep-going": ["consent", "Keep going on credits spends money past the plan"],
+    "account-budget": ["consent", "Sets how much routed work may spend on a pay-per-use account"],
     "account-use-reset": ["consent", "Spends one of an account's saved resets"],
     "account-use-saved-resets": [
       "consent",
@@ -9859,6 +9860,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮API key (or no key)‬`;
     }
     return `API key (or no key)`;
+  }
+  function accountsCustomApiBudget() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزانية`;
+      case "de":
+        return `Budget`;
+      case "es":
+        return `Presupuesto`;
+      case "fr":
+        return `Budget`;
+      case "ja":
+        return `予算`;
+      case "ko":
+        return `예산`;
+      case "pt-BR":
+        return `Orçamento`;
+      case "ru":
+        return `Бюджет`;
+      case "vi":
+        return `Ngân sách`;
+      case "zh-Hans":
+        return `预算`;
+      case "zh-Hant":
+        return `預算`;
+      case "en-XA":
+        return `[Ɓûðĝéţ ~~]`;
+      case "ar-XB":
+        return `‮Budget‬`;
+    }
+    return `Budget`;
+  }
+  function accountsCustomApiBudgetHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختياري. يوزّع عمل الطاقم على هذا الاتصال على مبلغ تختاره، محسوبًا من سعر كل نموذج على كل حاسوب. وإذا عُيّن قارئ الرصيد فهو المعتمد.`;
+      case "de":
+        return `Optional. Teilt die Arbeit der Crew auf dieser Verbindung auf einen Betrag deiner Wahl ein, gezählt nach dem Preis jedes Modells auf jedem Computer. Ein Kontingent-Leser, falls festgelegt, hat Vorrang.`;
+      case "es":
+        return `Opcional. Reparte el trabajo de la tripulación en esta conexión según una cantidad que tú eliges, contada a partir del precio de cada modelo en todas las computadoras. Si hay un lector de asignación configurado, tiene prioridad.`;
+      case "fr":
+        return `Facultatif. Répartit le travail de l’équipage sur cette connexion selon un montant que vous choisissez, compté à partir du prix de chaque modèle sur chaque ordinateur. Un lecteur d’allocation, s’il est défini, l’emporte.`;
+      case "ja":
+        return `任意。この接続での乗組員の作業を、選んだ金額に合わせて配分します。すべてのコンピューターで各モデルの価格から数えます。利用枠リーダーを設定している場合はそちらが優先されます。`;
+      case "ko":
+        return `선택 사항이에요. 모든 컴퓨터에서 각 모델의 가격으로 세어, 정한 금액에 맞춰 이 연결에서 선원들의 작업 속도를 조절해요. 한도 리더를 설정하면 한도 리더가 우선해요.`;
+      case "pt-BR":
+        return `Opcional. Ajusta o ritmo da tripulação nesta conexão a um valor que você escolhe, contado pelo preço de cada modelo em todos os computadores. Um leitor de franquia, quando definido, prevalece.`;
+      case "ru":
+        return `Необязательно. Распределяет работу экипажа на этом подключении в пределах выбранной вами суммы, считая по цене каждой модели на всех компьютерах. Если задано чтение лимита, действует оно.`;
+      case "vi":
+        return `Không bắt buộc. Điều chỉnh nhịp làm việc của thủy thủ đoàn trên kết nối này theo số tiền bạn chọn, tính từ giá của từng mô hình trên mọi máy tính. Nếu có trình đọc hạn mức, trình đọc hạn mức được ưu tiên.`;
+      case "zh-Hans":
+        return `可选。按每台电脑上各模型的价格计算，把船员们在此连接上的工作节奏控制在你选择的金额内。设置了额度读取器时，以额度读取器为准。`;
+      case "zh-Hant":
+        return `選填。依每台電腦上各模型的價格計算，把船員在這個連線上的工作節奏控制在你選擇的金額內。設定了額度讀取器時，以額度讀取器為準。`;
+      case "en-XA":
+        return `[Öþţîöñáļ. Þáçéš ţĥé çŕéŵ'š ŵöŕķ öñ ţĥîš çöññéçţîöñ ţö áñ áɱöûñţ ýöû çĥööšé, çöûñţéð ƒŕöɱ éáçĥ ɱöðéļ'š þŕîçé öñ éṽéŕý çöɱþûţéŕ. Åñ áļļöŵáñçé ŕéáðéŕ, ŵĥéñ šéţ, ŵîñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Optional. Paces the crew's work on this connection to an amount you choose, counted from each model's price on every computer. An allowance reader, when set, wins.‬`;
+    }
+    return `Optional. Paces the crew's work on this connection to an amount you choose, counted from each model's price on every computer. An allowance reader, when set, wins.`;
   }
   function accountsCustomApiCache() {
     switch (currentLanguage()) {
@@ -35146,6 +35209,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${provider} has used up its allowance for ${level} tasks on ${where}, so work could not start there.`;
   }
+  function cardSpentStartBudget(input2) {
+    const provider = input2.provider;
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت ميزانية الإنفاق على ${provider}: ${spent}.`;
+      case "de":
+        return `Das Ausgabenbudget bei ${provider} ist aufgebraucht: ${spent}.`;
+      case "es":
+        return `El presupuesto de gasto en ${provider} se agotó: ${spent}.`;
+      case "fr":
+        return `Le budget de dépenses sur ${provider} est épuisé : ${spent}.`;
+      case "ja":
+        return `${provider} の支出予算を使い切りました：${spent}。`;
+      case "ko":
+        return `${provider}의 지출 예산을 다 썼어요: ${spent}.`;
+      case "pt-BR":
+        return `O orçamento de gastos em ${provider} acabou: ${spent}.`;
+      case "ru":
+        return `У провайдера ${provider} исчерпан бюджет расходов: ${spent}.`;
+      case "vi":
+        return `Ngân sách chi tiêu cho ${provider} đã dùng hết: ${spent}.`;
+      case "zh-Hans":
+        return `${provider} 的支出预算已用完：${spent}。`;
+      case "zh-Hant":
+        return `${provider} 的支出預算已用完：${spent}。`;
+      case "en-XA":
+        return `[Ţĥé šþéñðîñĝ ƀûðĝéţ öñ ${provider} îš ûšéð ûþ: ${spent}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The spending budget on ‬${provider}‮ is used up: ‬${spent}‮.‬`;
+    }
+    return `The spending budget on ${provider} is used up: ${spent}.`;
+  }
   function cardSpentStartHere() {
     switch (currentLanguage()) {
       case "ar":
@@ -37490,6 +37586,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}‮ released‬`;
     }
     return `${key} released`;
+  }
+  function commandAllowanceBudget() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين ميزانية إنفاق`;
+      case "de":
+        return `Ausgabenbudget festlegen`;
+      case "es":
+        return `Configurar un presupuesto de gasto`;
+      case "fr":
+        return `Définir un budget de dépenses`;
+      case "ja":
+        return `支出予算を設定`;
+      case "ko":
+        return `지출 예산 설정`;
+      case "pt-BR":
+        return `Definir um orçamento de gastos`;
+      case "ru":
+        return `Задать бюджет расходов`;
+      case "vi":
+        return `Đặt ngân sách chi tiêu`;
+      case "zh-Hans":
+        return `设置支出预算`;
+      case "zh-Hant":
+        return `設定支出預算`;
+      case "en-XA":
+        return `[Šéţ á šþéñðîñĝ ƀûðĝéţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a spending budget‬`;
+    }
+    return `Set a spending budget`;
+  }
+  function commandAllowanceBudgetWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock`;
+      case "de":
+        return `Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock`;
+      case "es":
+        return `presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock`;
+      case "fr":
+        return `budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock`;
+      case "ja":
+        return `予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock`;
+      case "ko":
+        return `예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock`;
+      case "pt-BR":
+        return `orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock`;
+      case "ru":
+        return `бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock`;
+      case "vi":
+        return `ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock`;
+      case "zh-Hans":
+        return `预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock`;
+      case "zh-Hant":
+        return `預算, 支出, 費用, 美元, 錢, 上限, 付費, OpenRouter, Bedrock`;
+      case "en-XA":
+        return `[ƀûðĝéţ, šþéñð, çöšţ, ðöļļáŕš, ɱöñéý, ļîɱîţ, þáý, ÖþéñŔöûţéŕ, Ɓéðŕöçķ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock‬`;
+    }
+    return `budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock`;
   }
   function commandAllowanceReader() {
     switch (currentLanguage()) {
@@ -105902,6 +106060,857 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${zone}‮ · this computer‬`;
     }
     return `${zone} · this computer`;
+  }
+  function settingsBudgetAllFree() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل نماذج هذا الاتصال «مجاني»، فلا شيء تحسبه الميزانية.`;
+      case "de":
+        return `Jedes Modell dieser Verbindung ist „Kostenlos“, ein Budget hätte also nichts zu zählen.`;
+      case "es":
+        return `Todos los modelos de esta conexión son «Gratis», así que un presupuesto no tiene nada que contar.`;
+      case "fr":
+        return `Tous les modèles de cette connexion sont « Gratuit », un budget n’a donc rien à compter.`;
+      case "ja":
+        return `この接続のモデルはすべて「無料」なので、予算で数えるものがありません。`;
+      case "ko":
+        return `이 연결의 모델이 모두 무료라서 예산으로 셀 것이 없어요.`;
+      case "pt-BR":
+        return `Todos os modelos desta conexão são Grátis, então um orçamento não tem o que contar.`;
+      case "ru":
+        return `У всех моделей этого подключения указано «Бесплатно», поэтому бюджету нечего считать.`;
+      case "vi":
+        return `Mọi mô hình trên kết nối này đều Miễn phí, nên ngân sách không có gì để tính.`;
+      case "zh-Hans":
+        return `此连接上的模型都是免费的，所以预算没有可计算的内容。`;
+      case "zh-Hant":
+        return `這個連線上的模型都是免費的，所以預算沒有可計算的內容。`;
+      case "en-XA":
+        return `[Éṽéŕý ɱöðéļ öñ ţĥîš çöññéçţîöñ îš Ƒŕéé, šö á ƀûðĝéţ ĥáš ñöţĥîñĝ ţö çöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every model on this connection is Free, so a budget has nothing to count.‬`;
+    }
+    return `Every model on this connection is Free, so a budget has nothing to count.`;
+  }
+  function settingsBudgetAmount() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بالدولار الأمريكي`;
+      case "de":
+        return `US-Dollar`;
+      case "es":
+        return `Dólares estadounidenses`;
+      case "fr":
+        return `Dollars américains`;
+      case "ja":
+        return `米ドル`;
+      case "ko":
+        return `미국 달러`;
+      case "pt-BR":
+        return `Dólares americanos`;
+      case "ru":
+        return `Доллары США`;
+      case "vi":
+        return `Đô la Mỹ`;
+      case "zh-Hans":
+        return `美元`;
+      case "zh-Hant":
+        return `美元`;
+      case "en-XA":
+        return `[ÛŠ ðöļļáŕš ~~~~]`;
+      case "ar-XB":
+        return `‮US dollars‬`;
+    }
+    return `US dollars`;
+  }
+  function settingsBudgetAmountWrong() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب مبلغًا بالدولار الأمريكي، مثل 25 أو 12.50.`;
+      case "de":
+        return `Gib einen Betrag in US-Dollar ein, etwa 25 oder 12.50.`;
+      case "es":
+        return `Escribe una cantidad en dólares estadounidenses, como 25 o 12.50.`;
+      case "fr":
+        return `Saisissez un montant en dollars américains, par exemple 25 ou 12.50.`;
+      case "ja":
+        return `25 や 12.50 のように米ドルで金額を入力してください。`;
+      case "ko":
+        return `25나 12.50처럼 미국 달러로 금액을 입력하세요.`;
+      case "pt-BR":
+        return `Digite um valor em dólares americanos, como 25 ou 12.50.`;
+      case "ru":
+        return `Введите сумму в долларах США, например 25 или 12.50.`;
+      case "vi":
+        return `Nhập một số tiền bằng đô la Mỹ, chẳng hạn 25 hoặc 12.50.`;
+      case "zh-Hans":
+        return `请输入以美元计的金额，例如 25 或 12.50。`;
+      case "zh-Hant":
+        return `請輸入以美元計的金額，例如 25 或 12.50。`;
+      case "en-XA":
+        return `[Ţýþé áñ áɱöûñţ îñ ÛŠ ðöļļáŕš, šûçĥ áš 25 öŕ 12.50. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type an amount in US dollars, such as 25 or 12.50.‬`;
+    }
+    return `Type an amount in US dollars, such as 25 or 12.50.`;
+  }
+  function settingsBudgetAtLeast(input2) {
+    const amount = input2.amount;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${amount} على الأقل`;
+      case "de":
+        return `mindestens ${amount}`;
+      case "es":
+        return `al menos ${amount}`;
+      case "fr":
+        return `au moins ${amount}`;
+      case "ja":
+        return `${amount} 以上`;
+      case "ko":
+        return `최소 ${amount}`;
+      case "pt-BR":
+        return `pelo menos ${amount}`;
+      case "ru":
+        return `не менее ${amount}`;
+      case "vi":
+        return `ít nhất ${amount}`;
+      case "zh-Hans":
+        return `至少 ${amount}`;
+      case "zh-Hant":
+        return `至少 ${amount}`;
+      case "en-XA":
+        return `[áţ ļéášţ ${amount} ~~~]`;
+      case "ar-XB":
+        return `‮at least ‬${amount}`;
+    }
+    return `at least ${amount}`;
+  }
+  function settingsBudgetCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отмена`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsBudgetDay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوم`;
+      case "de":
+        return `Tag`;
+      case "es":
+        return `Día`;
+      case "fr":
+        return `Jour`;
+      case "ja":
+        return `日`;
+      case "ko":
+        return `매일`;
+      case "pt-BR":
+        return `Dia`;
+      case "ru":
+        return `День`;
+      case "vi":
+        return `Ngày`;
+      case "zh-Hans":
+        return `每天`;
+      case "zh-Hant":
+        return `每天`;
+      case "en-XA":
+        return `[Ðáý ~]`;
+      case "ar-XB":
+        return `‮Day‬`;
+    }
+    return `Day`;
+  }
+  function settingsBudgetHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُحسب من التكلفة التقديرية لكل رد على كل حاسوب، بدءًا من منتصف الليل أو يوم الاثنين أو اليوم الأول من الشهر، بتوقيت هذا الحاسوب.`;
+      case "de":
+        return `Gezählt nach den geschätzten Kosten jeder Antwort auf jedem Computer, ab Mitternacht, Montag oder dem 1. in der Zeit dieses Computers.`;
+      case "es":
+        return `Se cuenta a partir del costo estimado de cada respuesta en todas las computadoras, desde la medianoche, el lunes o el día 1, en la hora de esta computadora.`;
+      case "fr":
+        return `Compté à partir du coût estimé de chaque réponse sur chaque ordinateur, depuis minuit, le lundi ou le 1er, à l’heure de cet ordinateur.`;
+      case "ja":
+        return `すべてのコンピューターでの各返答の推定コストから、このコンピューターの時刻で午前0時、月曜日、または1日から数えます。`;
+      case "ko":
+        return `모든 컴퓨터에서 받은 답장마다 추정 비용을 더해 세요. 이 컴퓨터 시간으로 자정, 월요일 또는 1일부터 세요.`;
+      case "pt-BR":
+        return `Contado pelo custo estimado de cada resposta em todos os computadores, a partir da meia-noite, da segunda-feira ou do dia 1º no horário deste computador.`;
+      case "ru":
+        return `Считается по оценочной стоимости каждого ответа на всех компьютерах — с полуночи, с понедельника или с 1-го числа по времени этого компьютера.`;
+      case "vi":
+        return `Tính từ chi phí ước tính của từng câu trả lời trên mọi máy tính, bắt đầu từ nửa đêm, thứ Hai hoặc ngày 1 theo giờ của máy tính này.`;
+      case "zh-Hans":
+        return `按每台电脑上每条回复的估算费用计算，按这台电脑的时间从午夜、周一或每月 1 日起算。`;
+      case "zh-Hant":
+        return `依每台電腦上每則回覆的估計費用計算，以這台電腦的時間從午夜、週一或每月 1 日起算。`;
+      case "en-XA":
+        return `[Çöûñţéð ƒŕöɱ ţĥé éšţîɱáţéð çöšţ öƒ éáçĥ ŕéþļý öñ éṽéŕý çöɱþûţéŕ, ƒŕöɱ ɱîðñîĝĥţ, Ṁöñðáý öŕ ţĥé 1šţ îñ ţĥîš çöɱþûţéŕ'š ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Counted from the estimated cost of each reply on every computer, from midnight, Monday or the 1st in this computer's time.‬`;
+    }
+    return `Counted from the estimated cost of each reply on every computer, from midnight, Monday or the 1st in this computer's time.`;
+  }
+  function settingsBudgetIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقرأ Infinitary أي رصيد لهذا الحساب. تتيح الميزانية للطاقم أن يوزّع عمله على مبلغ تختاره، كما يفعل مع الاشتراك، وتوقف الحساب مؤقتًا حين تنفد الميزانية.`;
+      case "de":
+        return `Infinitary liest für dieses Konto kein Kontingent. Mit einem Budget teilt die Crew ihre Arbeit auf einen Betrag deiner Wahl ein, wie bei einem Abo, und pausiert das Konto, sobald das Budget aufgebraucht ist.`;
+      case "es":
+        return `Infinitary no lee ninguna asignación de esta cuenta. Un presupuesto permite a la tripulación repartir su trabajo según una cantidad que tú eliges, como hace con una suscripción, y pausa la cuenta cuando el presupuesto se agota.`;
+      case "fr":
+        return `Infinitary ne lit aucune allocation pour ce compte. Un budget permet à l’équipage de répartir son travail selon un montant que vous choisissez, comme pour un abonnement, et met le compte en pause une fois le budget dépensé.`;
+      case "ja":
+        return `Infinitary はこのアカウントの利用枠を読み取りません。予算を設定すると、乗組員はサブスクリプションと同じように、選んだ金額に合わせて作業ペースを配分し、予算を使い切るとアカウントを一時停止します。`;
+      case "ko":
+        return `Infinitary는 이 계정의 한도를 읽지 않아요. 예산을 정하면 선원들이 구독처럼 정한 금액에 맞춰 작업 속도를 조절하고, 예산을 다 쓰면 계정을 일시 중지해요.`;
+      case "pt-BR":
+        return `O Infinitary não lê nenhuma franquia desta conta. Um orçamento deixa a tripulação ajustar o ritmo do trabalho a um valor que você escolhe, como faz com uma assinatura, e pausa a conta quando o orçamento acaba.`;
+      case "ru":
+        return `Infinitary не читает лимит этого аккаунта. Бюджет позволяет экипажу распределять работу в пределах выбранной вами суммы, как с подпиской, и приостанавливает аккаунт, когда бюджет исчерпан.`;
+      case "vi":
+        return `Infinitary không đọc được hạn mức nào cho tài khoản này. Ngân sách giúp thủy thủ đoàn điều chỉnh nhịp làm việc theo số tiền bạn chọn, giống như với một gói đăng ký, và tạm dừng tài khoản khi đã tiêu hết ngân sách.`;
+      case "zh-Hans":
+        return `Infinitary 读不到这个账户的额度。设置预算后，船员们会像对待订阅一样，按你选择的金额控制工作节奏，并在预算用完时暂停这个账户。`;
+      case "zh-Hant":
+        return `Infinitary 讀不到這個帳號的額度。設定預算後，船員會像對待訂閱方案一樣，依你選擇的金額控制工作節奏，並在預算用完時暫停這個帳號。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕéáðš ñö áļļöŵáñçé ƒöŕ ţĥîš áççöûñţ. Å ƀûðĝéţ ļéţš ţĥé çŕéŵ þáçé îţš ŵöŕķ ţö áñ áɱöûñţ ýöû çĥööšé, áš îţ þáçéš á šûƀšçŕîþţîöñ, áñð þáûšéš ţĥé áççöûñţ öñçé ţĥé ƀûðĝéţ îš šþéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary reads no allowance for this account. A budget lets the crew pace its work to an amount you choose, as it paces a subscription, and pauses the account once the budget is spent.‬`;
+    }
+    return `Infinitary reads no allowance for this account. A budget lets the crew pace its work to an amount you choose, as it paces a subscription, and pauses the account once the budget is spent.`;
+  }
+  function settingsBudgetLine(input2) {
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزانية: ${spent}`;
+      case "de":
+        return `Budget: ${spent}`;
+      case "es":
+        return `Presupuesto: ${spent}`;
+      case "fr":
+        return `Budget : ${spent}`;
+      case "ja":
+        return `予算：${spent}`;
+      case "ko":
+        return `예산: ${spent}`;
+      case "pt-BR":
+        return `Orçamento: ${spent}`;
+      case "ru":
+        return `Бюджет: ${spent}`;
+      case "vi":
+        return `Ngân sách: ${spent}`;
+      case "zh-Hans":
+        return `预算：${spent}`;
+      case "zh-Hant":
+        return `預算：${spent}`;
+      case "en-XA":
+        return `[Ɓûðĝéţ: ${spent} ~~~]`;
+      case "ar-XB":
+        return `‮Budget: ‬${spent}`;
+    }
+    return `Budget: ${spent}`;
+  }
+  function settingsBudgetMenu() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ميزانية الإنفاق`;
+      case "de":
+        return `Ausgabenbudget`;
+      case "es":
+        return `Presupuesto de gasto`;
+      case "fr":
+        return `Budget de dépenses`;
+      case "ja":
+        return `支出予算`;
+      case "ko":
+        return `지출 예산`;
+      case "pt-BR":
+        return `Orçamento de gastos`;
+      case "ru":
+        return `Бюджет расходов`;
+      case "vi":
+        return `Ngân sách chi tiêu`;
+      case "zh-Hans":
+        return `支出预算`;
+      case "zh-Hant":
+        return `支出預算`;
+      case "en-XA":
+        return `[Šþéñðîñĝ ƀûðĝéţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Spending budget‬`;
+    }
+    return `Spending budget`;
+  }
+  function settingsBudgetMenuDetail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توزيع عمل الطاقم على مبلغ تحدده`;
+      case "de":
+        return `Die Arbeit der Crew auf einen Betrag deiner Wahl einteilen`;
+      case "es":
+        return `Reparte el trabajo de la tripulación según una cantidad que tú fijas`;
+      case "fr":
+        return `Répartir le travail de l’équipage selon un montant que vous fixez`;
+      case "ja":
+        return `設定した金額に合わせて乗組員の作業ペースを配分する`;
+      case "ko":
+        return `정한 금액에 맞춰 선원들의 작업 속도 조절`;
+      case "pt-BR":
+        return `Ajuste o ritmo da tripulação a um valor que você define`;
+      case "ru":
+        return `Работа экипажа в пределах заданной вами суммы`;
+      case "vi":
+        return `Điều chỉnh nhịp làm việc của thủy thủ đoàn theo số tiền bạn đặt`;
+      case "zh-Hans":
+        return `按你设定的金额控制船员们的工作节奏`;
+      case "zh-Hant":
+        return `依你設定的金額控制船員的工作節奏`;
+      case "en-XA":
+        return `[Þáçé ţĥé çŕéŵ'š ŵöŕķ ţö áñ áɱöûñţ ýöû šéţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pace the crew's work to an amount you set‬`;
+    }
+    return `Pace the crew's work to an amount you set`;
+  }
+  function settingsBudgetMonth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شهر`;
+      case "de":
+        return `Monat`;
+      case "es":
+        return `Mes`;
+      case "fr":
+        return `Mois`;
+      case "ja":
+        return `月`;
+      case "ko":
+        return `매월`;
+      case "pt-BR":
+        return `Mês`;
+      case "ru":
+        return `Месяц`;
+      case "vi":
+        return `Tháng`;
+      case "zh-Hans":
+        return `每月`;
+      case "zh-Hant":
+        return `每月`;
+      case "en-XA":
+        return `[Ṁöñţĥ ~~]`;
+      case "ar-XB":
+        return `‮Month‬`;
+    }
+    return `Month`;
+  }
+  function settingsBudgetNeedsPrices(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضف أولًا سعرًا أو «مجاني» لكل نموذج: ${models}`;
+      case "de":
+        return `Gib zuerst jedem Modell einen Preis oder „Kostenlos“: ${models}`;
+      case "es":
+        return `Primero pon un precio o «Gratis» a cada modelo: ${models}`;
+      case "fr":
+        return `Ajoutez d’abord un prix ou « Gratuit » à chaque modèle : ${models}`;
+      case "ja":
+        return `先にすべてのモデルに価格か「無料」を設定してください：${models}`;
+      case "ko":
+        return `먼저 모든 모델에 가격을 넣거나 무료로 표시하세요: ${models}`;
+      case "pt-BR":
+        return `Primeiro, dê um preço ou Grátis a cada modelo: ${models}`;
+      case "ru":
+        return `Сначала укажите цену или «Бесплатно» для каждой модели: ${models}`;
+      case "vi":
+        return `Trước hết, hãy đặt giá hoặc Miễn phí cho mọi mô hình: ${models}`;
+      case "zh-Hans":
+        return `请先为每个模型填写价格或设为免费：${models}`;
+      case "zh-Hant":
+        return `請先為每個模型填寫價格或設為免費：${models}`;
+      case "en-XA":
+        return `[Åðð á þŕîçé öŕ Ƒŕéé ţö éṽéŕý ɱöðéļ ƒîŕšţ: ${models} ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a price or Free to every model first: ‬${models}`;
+    }
+    return `Add a price or Free to every model first: ${models}`;
+  }
+  function settingsBudgetNoReading(input2) {
+    const budget = input2.budget;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزانية ${budget}: لا يوجد رد مسعّر بعد، لذا لا تُحتسب عند اختيار النموذج`;
+      case "de":
+        return `Budget ${budget}: noch keine Antwort mit Preis, daher zählt es bei der Modellwahl nicht`;
+      case "es":
+        return `Presupuesto ${budget}: aún no hay ninguna respuesta con precio, así que no cuenta al elegir modelo`;
+      case "fr":
+        return `Budget ${budget} : aucune réponse avec un prix pour l’instant, il ne compte donc pas dans le choix du modèle`;
+      case "ja":
+        return `予算 ${budget}：価格のある返答がまだないため、モデル選びでは数えません`;
+      case "ko":
+        return `예산 ${budget}: 아직 가격이 매겨진 답장이 없어서 배분에 반영하지 않아요`;
+      case "pt-BR":
+        return `Orçamento ${budget}: ainda sem resposta com preço, então a distribuição não o conta`;
+      case "ru":
+        return `Бюджет ${budget}: ответов с ценой пока нет, поэтому при выборе модели он не учитывается`;
+      case "vi":
+        return `Ngân sách ${budget}: chưa có câu trả lời nào có giá, nên việc phân bổ chưa tính đến nó`;
+      case "zh-Hans":
+        return `预算 ${budget}：还没有带价格的回复，所以分配时不计入`;
+      case "zh-Hant":
+        return `預算 ${budget}：還沒有附價格的回覆，所以分配時不計入`;
+      case "en-XA":
+        return `[Ɓûðĝéţ ${budget}: ñö þŕîçéð ŕéþļý ýéţ, šö çĥööšîñĝ á ɱöðéļ ðöéš ñöţ çöûñţ îţ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Budget ‬${budget}‮: no priced reply yet, so choosing a model does not count it‬`;
+    }
+    return `Budget ${budget}: no priced reply yet, so choosing a model does not count it`;
+  }
+  function settingsBudgetPartial() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعض الردود بلا سعر أو بلا عدد رموز`;
+      case "de":
+        return `einige Antworten hatten keinen Preis oder keine Token-Zahlen`;
+      case "es":
+        return `algunas respuestas no tenían precio ni recuento de tokens`;
+      case "fr":
+        return `certaines réponses n’avaient pas de prix ou de nombre de jetons`;
+      case "ja":
+        return `価格またはトークン数のない返答がありました`;
+      case "ko":
+        return `일부 답장에 가격이나 토큰 수가 없었어요`;
+      case "pt-BR":
+        return `algumas respostas não tinham preço nem contagem de tokens`;
+      case "ru":
+        return `у некоторых ответов не было цены или числа токенов`;
+      case "vi":
+        return `một số câu trả lời không có giá hoặc số token`;
+      case "zh-Hans":
+        return `有些回复没有价格或 token 数`;
+      case "zh-Hant":
+        return `有些回覆沒有價格或 token 數`;
+      case "en-XA":
+        return `[šöɱé ŕéþļîéš ĥáð ñö þŕîçé öŕ ţöķéñ çöûñţš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮some replies had no price or token counts‬`;
+    }
+    return `some replies had no price or token counts`;
+  }
+  function settingsBudgetPerDay(input2) {
+    const amount = input2.amount;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${amount} في اليوم`;
+      case "de":
+        return `${amount} pro Tag`;
+      case "es":
+        return `${amount} al día`;
+      case "fr":
+        return `${amount} par jour`;
+      case "ja":
+        return `1日あたり ${amount}`;
+      case "ko":
+        return `하루 ${amount}`;
+      case "pt-BR":
+        return `${amount} por dia`;
+      case "ru":
+        return `${amount} в день`;
+      case "vi":
+        return `${amount} mỗi ngày`;
+      case "zh-Hans":
+        return `每天 ${amount}`;
+      case "zh-Hant":
+        return `每天 ${amount}`;
+      case "en-XA":
+        return `[${amount} á ðáý ~~]`;
+      case "ar-XB":
+        return `${amount}‮ a day‬`;
+    }
+    return `${amount} a day`;
+  }
+  function settingsBudgetPerMonth(input2) {
+    const amount = input2.amount;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${amount} في الشهر`;
+      case "de":
+        return `${amount} pro Monat`;
+      case "es":
+        return `${amount} al mes`;
+      case "fr":
+        return `${amount} par mois`;
+      case "ja":
+        return `1か月あたり ${amount}`;
+      case "ko":
+        return `월 ${amount}`;
+      case "pt-BR":
+        return `${amount} por mês`;
+      case "ru":
+        return `${amount} в месяц`;
+      case "vi":
+        return `${amount} mỗi tháng`;
+      case "zh-Hans":
+        return `每月 ${amount}`;
+      case "zh-Hant":
+        return `每月 ${amount}`;
+      case "en-XA":
+        return `[${amount} á ɱöñţĥ ~~~]`;
+      case "ar-XB":
+        return `${amount}‮ a month‬`;
+    }
+    return `${amount} a month`;
+  }
+  function settingsBudgetPerWeek(input2) {
+    const amount = input2.amount;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${amount} في الأسبوع`;
+      case "de":
+        return `${amount} pro Woche`;
+      case "es":
+        return `${amount} a la semana`;
+      case "fr":
+        return `${amount} par semaine`;
+      case "ja":
+        return `1週間あたり ${amount}`;
+      case "ko":
+        return `주 ${amount}`;
+      case "pt-BR":
+        return `${amount} por semana`;
+      case "ru":
+        return `${amount} в неделю`;
+      case "vi":
+        return `${amount} mỗi tuần`;
+      case "zh-Hans":
+        return `每周 ${amount}`;
+      case "zh-Hant":
+        return `每週 ${amount}`;
+      case "en-XA":
+        return `[${amount} á ŵééķ ~~~]`;
+      case "ar-XB":
+        return `${amount}‮ a week‬`;
+    }
+    return `${amount} a week`;
+  }
+  function settingsBudgetPeriod() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل`;
+      case "de":
+        return `Pro`;
+      case "es":
+        return `Cada`;
+      case "fr":
+        return `Par`;
+      case "ja":
+        return `期間`;
+      case "ko":
+        return `주기`;
+      case "pt-BR":
+        return `A cada`;
+      case "ru":
+        return `Период`;
+      case "vi":
+        return `Mỗi`;
+      case "zh-Hans":
+        return `周期`;
+      case "zh-Hant":
+        return `週期`;
+      case "en-XA":
+        return `[Éṽéŕý ~~]`;
+      case "ar-XB":
+        return `‮Every‬`;
+    }
+    return `Every`;
+  }
+  function settingsBudgetRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة الميزانية`;
+      case "de":
+        return `Budget entfernen`;
+      case "es":
+        return `Quitar presupuesto`;
+      case "fr":
+        return `Supprimer le budget`;
+      case "ja":
+        return `予算を削除`;
+      case "ko":
+        return `예산 삭제`;
+      case "pt-BR":
+        return `Remover orçamento`;
+      case "ru":
+        return `Удалить бюджет`;
+      case "vi":
+        return `Gỡ ngân sách`;
+      case "zh-Hans":
+        return `移除预算`;
+      case "zh-Hant":
+        return `移除預算`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ƀûðĝéţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Remove budget‬`;
+    }
+    return `Remove budget`;
+  }
+  function settingsBudgetSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الميزانية`;
+      case "de":
+        return `Budget sichern`;
+      case "es":
+        return `Guardar presupuesto`;
+      case "fr":
+        return `Enregistrer le budget`;
+      case "ja":
+        return `予算を保存`;
+      case "ko":
+        return `예산 저장`;
+      case "pt-BR":
+        return `Salvar orçamento`;
+      case "ru":
+        return `Сохранить бюджет`;
+      case "vi":
+        return `Lưu ngân sách`;
+      case "zh-Hans":
+        return `保存预算`;
+      case "zh-Hant":
+        return `儲存預算`;
+      case "en-XA":
+        return `[Šáṽé ƀûðĝéţ ~~~~]`;
+      case "ar-XB":
+        return `‮Save budget‬`;
+    }
+    return `Save budget`;
+  }
+  function settingsBudgetSpentDay(input2) {
+    const amount = input2.amount;
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${spent} من ${amount} اليوم`;
+      case "de":
+        return `${spent} von ${amount} heute`;
+      case "es":
+        return `${spent} de ${amount} hoy`;
+      case "fr":
+        return `${spent} sur ${amount} aujourd’hui`;
+      case "ja":
+        return `今日 ${spent} / ${amount}`;
+      case "ko":
+        return `오늘 ${amount} 중 ${spent}`;
+      case "pt-BR":
+        return `${spent} de ${amount} hoje`;
+      case "ru":
+        return `${spent} из ${amount} сегодня`;
+      case "vi":
+        return `${spent} trên ${amount} hôm nay`;
+      case "zh-Hans":
+        return `今天 ${spent} / ${amount}`;
+      case "zh-Hant":
+        return `今天 ${spent} / ${amount}`;
+      case "en-XA":
+        return `[${spent} öƒ ${amount} ţöðáý ~~~~]`;
+      case "ar-XB":
+        return `${spent}‮ of ‬${amount}‮ today‬`;
+    }
+    return `${spent} of ${amount} today`;
+  }
+  function settingsBudgetSpentMonth(input2) {
+    const amount = input2.amount;
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${spent} من ${amount} هذا الشهر`;
+      case "de":
+        return `${spent} von ${amount} diesen Monat`;
+      case "es":
+        return `${spent} de ${amount} este mes`;
+      case "fr":
+        return `${spent} sur ${amount} ce mois-ci`;
+      case "ja":
+        return `今月 ${spent} / ${amount}`;
+      case "ko":
+        return `이번 달 ${amount} 중 ${spent}`;
+      case "pt-BR":
+        return `${spent} de ${amount} neste mês`;
+      case "ru":
+        return `${spent} из ${amount} в этом месяце`;
+      case "vi":
+        return `${spent} trên ${amount} tháng này`;
+      case "zh-Hans":
+        return `本月 ${spent} / ${amount}`;
+      case "zh-Hant":
+        return `本月 ${spent} / ${amount}`;
+      case "en-XA":
+        return `[${spent} öƒ ${amount} ţĥîš ɱöñţĥ ~~~~~]`;
+      case "ar-XB":
+        return `${spent}‮ of ‬${amount}‮ this month‬`;
+    }
+    return `${spent} of ${amount} this month`;
+  }
+  function settingsBudgetSpentWeek(input2) {
+    const amount = input2.amount;
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${spent} من ${amount} هذا الأسبوع`;
+      case "de":
+        return `${spent} von ${amount} diese Woche`;
+      case "es":
+        return `${spent} de ${amount} esta semana`;
+      case "fr":
+        return `${spent} sur ${amount} cette semaine`;
+      case "ja":
+        return `今週 ${spent} / ${amount}`;
+      case "ko":
+        return `이번 주 ${amount} 중 ${spent}`;
+      case "pt-BR":
+        return `${spent} de ${amount} nesta semana`;
+      case "ru":
+        return `${spent} из ${amount} на этой неделе`;
+      case "vi":
+        return `${spent} trên ${amount} tuần này`;
+      case "zh-Hans":
+        return `本周 ${spent} / ${amount}`;
+      case "zh-Hant":
+        return `本週 ${spent} / ${amount}`;
+      case "en-XA":
+        return `[${spent} öƒ ${amount} ţĥîš ŵééķ ~~~~~]`;
+      case "ar-XB":
+        return `${spent}‮ of ‬${amount}‮ this week‬`;
+    }
+    return `${spent} of ${amount} this week`;
+  }
+  function settingsBudgetTitle(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ميزانية الإنفاق لحساب ${account}`;
+      case "de":
+        return `Ausgabenbudget für ${account}`;
+      case "es":
+        return `Presupuesto de gasto de ${account}`;
+      case "fr":
+        return `Budget de dépenses pour ${account}`;
+      case "ja":
+        return `${account} の支出予算`;
+      case "ko":
+        return `${account}의 지출 예산`;
+      case "pt-BR":
+        return `Orçamento de gastos de ${account}`;
+      case "ru":
+        return `Бюджет расходов для аккаунта ${account}`;
+      case "vi":
+        return `Ngân sách chi tiêu cho ${account}`;
+      case "zh-Hans":
+        return `${account} 的支出预算`;
+      case "zh-Hant":
+        return `${account} 的支出預算`;
+      case "en-XA":
+        return `[Šþéñðîñĝ ƀûðĝéţ ƒöŕ ${account} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Spending budget for ‬${account}`;
+    }
+    return `Spending budget for ${account}`;
+  }
+  function settingsBudgetWeek() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أسبوع`;
+      case "de":
+        return `Woche`;
+      case "es":
+        return `Semana`;
+      case "fr":
+        return `Semaine`;
+      case "ja":
+        return `週`;
+      case "ko":
+        return `매주`;
+      case "pt-BR":
+        return `Semana`;
+      case "ru":
+        return `Неделя`;
+      case "vi":
+        return `Tuần`;
+      case "zh-Hans":
+        return `每周`;
+      case "zh-Hant":
+        return `每週`;
+      case "en-XA":
+        return `[Ŵééķ ~~]`;
+      case "ar-XB":
+        return `‮Week‬`;
+    }
+    return `Week`;
+  }
+  function settingsBudgetWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزانية`;
+      case "de":
+        return `Budget`;
+      case "es":
+        return `Presupuesto`;
+      case "fr":
+        return `Budget`;
+      case "ja":
+        return `予算`;
+      case "ko":
+        return `예산`;
+      case "pt-BR":
+        return `Orçamento`;
+      case "ru":
+        return `Бюджет`;
+      case "vi":
+        return `Ngân sách`;
+      case "zh-Hans":
+        return `预算`;
+      case "zh-Hant":
+        return `預算`;
+      case "en-XA":
+        return `[Ɓûðĝéţ ~~]`;
+      case "ar-XB":
+        return `‮Budget‬`;
+    }
+    return `Budget`;
   }
   function settingsCommandStartAtLogin() {
     switch (currentLanguage()) {
@@ -177312,6 +178321,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Browser`;
   }
+  function uiTaskFactsBudget(input2) {
+    const spent = input2.spent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميزانية: ${spent}`;
+      case "de":
+        return `Budget: ${spent}`;
+      case "es":
+        return `Presupuesto: ${spent}`;
+      case "fr":
+        return `Budget : ${spent}`;
+      case "ja":
+        return `予算：${spent}`;
+      case "ko":
+        return `예산: ${spent}`;
+      case "pt-BR":
+        return `Orçamento: ${spent}`;
+      case "ru":
+        return `Бюджет: ${spent}`;
+      case "vi":
+        return `Ngân sách: ${spent}`;
+      case "zh-Hans":
+        return `预算：${spent}`;
+      case "zh-Hant":
+        return `預算：${spent}`;
+      case "en-XA":
+        return `[Ɓûðĝéţ: ${spent} ~~~]`;
+      case "ar-XB":
+        return `‮Budget: ‬${spent}`;
+    }
+    return `Budget: ${spent}`;
+  }
   function uiTaskFactsChecks() {
     switch (currentLanguage()) {
       case "ar":
@@ -184313,6 +185354,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiApproveCertificates,
     accountsCustomApiApproveTitle,
     accountsCustomApiAuthKey,
+    accountsCustomApiBudget,
+    accountsCustomApiBudgetHint,
     accountsCustomApiCache,
     accountsCustomApiCacheFor,
     accountsCustomApiCacheLong,
@@ -185022,6 +186065,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSpentStartAgain,
     cardSpentStartBody,
     cardSpentStartBodyNone,
+    cardSpentStartBudget,
     cardSpentStartHere,
     cardSpentStartLeave,
     cardSpentStartMeta,
@@ -185089,6 +186133,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     closedFinished,
     closedMerged,
     closedReleased,
+    commandAllowanceBudget,
+    commandAllowanceBudgetWords,
     commandAllowanceReader,
     commandAllowanceReaderWords,
     commandAllowanceRecheck,
@@ -187117,6 +188163,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationZoneNote,
     settingsAutomationZoneNoteThere,
     settingsAutomationZoneThisComputer,
+    settingsBudgetAllFree,
+    settingsBudgetAmount,
+    settingsBudgetAmountWrong,
+    settingsBudgetAtLeast,
+    settingsBudgetCancel,
+    settingsBudgetDay,
+    settingsBudgetHint,
+    settingsBudgetIntro,
+    settingsBudgetLine,
+    settingsBudgetMenu,
+    settingsBudgetMenuDetail,
+    settingsBudgetMonth,
+    settingsBudgetNeedsPrices,
+    settingsBudgetNoReading,
+    settingsBudgetPartial,
+    settingsBudgetPerDay,
+    settingsBudgetPerMonth,
+    settingsBudgetPerWeek,
+    settingsBudgetPeriod,
+    settingsBudgetRemove,
+    settingsBudgetSave,
+    settingsBudgetSpentDay,
+    settingsBudgetSpentMonth,
+    settingsBudgetSpentWeek,
+    settingsBudgetTitle,
+    settingsBudgetWeek,
+    settingsBudgetWindow,
     settingsCommandStartAtLogin,
     settingsCommandStop,
     settingsCommandStopConfirm,
@@ -189272,6 +190345,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsAllDone,
     uiTaskFactsBetweenItems,
     uiTaskFactsBrowser,
+    uiTaskFactsBudget,
     uiTaskFactsChecks,
     uiTaskFactsDifficulty,
     uiTaskFactsFoldedDone,
@@ -189570,6 +190644,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiApproveCertificates": [],
     "accountsCustomApiApproveTitle": ["name"],
     "accountsCustomApiAuthKey": [],
+    "accountsCustomApiBudget": [],
+    "accountsCustomApiBudgetHint": [],
     "accountsCustomApiCache": [],
     "accountsCustomApiCacheFor": ["name"],
     "accountsCustomApiCacheLong": [],
@@ -190279,6 +191355,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSpentStartAgain": [],
     "cardSpentStartBody": ["level", "provider", "where"],
     "cardSpentStartBodyNone": ["level", "provider", "where"],
+    "cardSpentStartBudget": ["provider", "spent"],
     "cardSpentStartHere": [],
     "cardSpentStartLeave": [],
     "cardSpentStartMeta": [],
@@ -190346,6 +191423,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "closedFinished": ["key"],
     "closedMerged": ["key"],
     "closedReleased": ["key"],
+    "commandAllowanceBudget": [],
+    "commandAllowanceBudgetWords": [],
     "commandAllowanceReader": [],
     "commandAllowanceReaderWords": [],
     "commandAllowanceRecheck": [],
@@ -192374,6 +193453,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationZoneNote": [],
     "settingsAutomationZoneNoteThere": ["where"],
     "settingsAutomationZoneThisComputer": ["zone"],
+    "settingsBudgetAllFree": [],
+    "settingsBudgetAmount": [],
+    "settingsBudgetAmountWrong": [],
+    "settingsBudgetAtLeast": ["amount"],
+    "settingsBudgetCancel": [],
+    "settingsBudgetDay": [],
+    "settingsBudgetHint": [],
+    "settingsBudgetIntro": [],
+    "settingsBudgetLine": ["spent"],
+    "settingsBudgetMenu": [],
+    "settingsBudgetMenuDetail": [],
+    "settingsBudgetMonth": [],
+    "settingsBudgetNeedsPrices": ["models"],
+    "settingsBudgetNoReading": ["budget"],
+    "settingsBudgetPartial": [],
+    "settingsBudgetPerDay": ["amount"],
+    "settingsBudgetPerMonth": ["amount"],
+    "settingsBudgetPerWeek": ["amount"],
+    "settingsBudgetPeriod": [],
+    "settingsBudgetRemove": [],
+    "settingsBudgetSave": [],
+    "settingsBudgetSpentDay": ["amount", "spent"],
+    "settingsBudgetSpentMonth": ["amount", "spent"],
+    "settingsBudgetSpentWeek": ["amount", "spent"],
+    "settingsBudgetTitle": ["account"],
+    "settingsBudgetWeek": [],
+    "settingsBudgetWindow": [],
     "settingsCommandStartAtLogin": [],
     "settingsCommandStop": [],
     "settingsCommandStopConfirm": [],
@@ -194529,6 +195635,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsAllDone": [],
     "uiTaskFactsBetweenItems": [],
     "uiTaskFactsBrowser": [],
+    "uiTaskFactsBudget": ["spent"],
     "uiTaskFactsChecks": [],
     "uiTaskFactsDifficulty": [],
     "uiTaskFactsFoldedDone": ["count"],
@@ -196087,6 +197194,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandAllowanceReaderWords());
+      }
+    },
+    // The spending budget sheet on the first pay-per-use account of the first
+    // mate's computer that takes one, with focus on its amount
+    // (docs/quota.md, "A spending budget"). No default key.
+    "allowance.budget": {
+      get label() {
+        return commandAllowanceBudget();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandAllowanceBudgetWords());
       }
     },
     // Check for new models on every account of this Mac's that has a free read,
@@ -203723,6 +204846,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     return STATUS_PATTERNS.some((pattern) => pattern.test(message)) || REASON_PHRASE_PATTERN.test(message) || AUTH_CODE_PATTERN.test(message) || PI_PREFLIGHT_PATTERNS.some((pattern) => pattern.test(message));
   }
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
+  const SPEND_PERIODS = ["day", "week", "month"];
+  const accountBudgetSchema = object({
+    usd: number().finite().positive(),
+    period: _enum(SPEND_PERIODS)
+  });
+  const quotaBudgetSchema = accountBudgetSchema.extend({
+    spent: number().nonnegative(),
+    partial: boolean()
+  });
   const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
   const ACCOUNT_LABEL_MAX = 64;
   const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
@@ -203754,6 +204886,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * none, and on an older side.
      */
     allowanceReader: string().optional(),
+    /**
+     * The spending budget the person set for an account billed by use
+     * (docs/quota.md, "A spending budget"). Absent is none, and on an older side.
+     */
+    budget: accountBudgetSchema.optional(),
     /**
      * Use saved resets on their own (docs/quota.md "Saved resets on their
      * own"): with work waiting on its spent Codex allowance, Infinitary may
@@ -206329,7 +207466,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * never that a credential is incapable of exposing usage, which no test
      * here has established.
      */
-    detail: string().optional()
+    detail: string().optional(),
+    /**
+     * The row is a spending budget's reading, not a reader's or a vendor's
+     * (docs/quota.md, "A spending budget"): the budget and what was counted
+     * against it this period. Absent on every other row and from an older home.
+     */
+    budget: quotaBudgetSchema.optional()
   });
   const accountSpendSchema = object({
     accountId: string(),
@@ -209573,6 +210716,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     placedWorkPoints: number().optional(),
     measuredAt: number().optional(),
     resetsAtMs: number().optional(),
+    /**
+     * Its reading was its account's spending budget then (docs/quota.md, "A
+     * spending budget"): the amount, period and what it had spent.
+     */
+    budget: quotaBudgetSchema.optional(),
     /** The model the reviewer placement passed over (`ModelChoice.reviewer`). */
     passedOver: literal(true).optional()
   });

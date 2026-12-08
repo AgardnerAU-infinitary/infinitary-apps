@@ -100,6 +100,8 @@
   "accountsCustomApiApproveCertificates": "Ich gebe diese Zertifikate nur für diese private Verbindung frei",
   "accountsCustomApiApproveTitle": "{name} freigeben",
   "accountsCustomApiAuthKey": "API-Schlüssel (oder kein Schlüssel)",
+  "accountsCustomApiBudget": "Budget",
+  "accountsCustomApiBudgetHint": "Optional. Teilt die Arbeit der Crew auf dieser Verbindung auf einen Betrag deiner Wahl ein, gezählt nach dem Preis jedes Modells auf jedem Computer. Ein Kontingent-Leser, falls festgelegt, hat Vorrang.",
   "accountsCustomApiCache": "Cache-Aufbewahrung",
   "accountsCustomApiCacheFor": "Cache-Aufbewahrung für {name}",
   "accountsCustomApiCacheLong": "Lang",

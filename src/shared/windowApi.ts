@@ -10,6 +10,7 @@ import type {
   AutomationSpec,
 } from "./automation";
 import type { BatchAnswer } from "./batches";
+import type { AccountBudget } from "./budget";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
 import type {
   CardFileSaved,
@@ -1245,6 +1246,12 @@ export type FirstmateApi = {
       command: string | null,
       deviceId?: string,
     ) => Promise<{ ok: true }>;
+    /**
+     * Saves (a budget) or removes (null) a spending budget on one of the
+     * first mate's computer's own pay-per-use accounts (docs/quota.md, "A
+     * spending budget").
+     */
+    setBudget: (accountId: string, budget: AccountBudget | null) => Promise<{ ok: true }>;
     /** Check now: runs a reader once on the computer the account is on, saving nothing. */
     checkAllowanceReader: (command: string, deviceId?: string) => Promise<AllowanceReaderCheck>;
     /**

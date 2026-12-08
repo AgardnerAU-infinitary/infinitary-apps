@@ -1,3 +1,4 @@
+import type { AccountBudget } from "@shared/budget";
 import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -397,6 +398,12 @@ export type CoreServices = {
    * that computer that runs work's own, and its switch is saved there.
    */
   setKeepGoingOnCredits: (accountId: string, on: boolean, deviceId?: string) => Promise<void>;
+  /**
+   * A spending budget on one of this Mac's own pay-per-use accounts, or
+   * null to remove it (docs/quota.md, "A spending budget"): saved on its
+   * registry row and read at once.
+   */
+  setBudget: (accountId: string, budget: AccountBudget | null) => Promise<void>;
   /**
    * A row's sign-in ended, done or not: a Claude account it left on the
    * Terminal's login is asked for its one sign-in again (`ClaudeAccountCards.signInEnded`).

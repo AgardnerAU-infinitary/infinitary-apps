@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "支出予算を設定",
+  "commandAllowanceBudgetWords": "予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock",
   "commandAllowanceReader": "利用枠リーダーを設定",
   "commandAllowanceReaderWords": "利用枠, ハブ, ゲートウェイ, 使用量, 上限, コマンド, 測定",
   "commandAllowanceRecheck": "利用枠を再確認",

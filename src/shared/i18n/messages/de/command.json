@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Ausgabenbudget festlegen",
+  "commandAllowanceBudgetWords": "Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock",
   "commandAllowanceReader": "Kontingent-Leser festlegen",
   "commandAllowanceReaderWords": "Kontingent, Hub, Gateway, Nutzung, Limit, Befehl, messen",
   "commandAllowanceRecheck": "Kontingent erneut prüfen",

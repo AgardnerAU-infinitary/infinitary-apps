@@ -460,6 +460,7 @@
   "cardSpentStartAgain": "Một số công việc đã dừng không được liệt kê ở đây: hãy khởi chạy lại sau khi bạn chọn, và công việc sẽ chạy trên mô hình đó.",
   "cardSpentStartBody": "{provider} đã dùng hết hạn mức cho các tác vụ ở mức {level} trên {where}, nên những tác vụ này không khởi chạy được:",
   "cardSpentStartBodyNone": "{provider} đã dùng hết hạn mức cho các tác vụ ở mức {level} trên {where}, nên công việc không khởi chạy được ở đó.",
+  "cardSpentStartBudget": "Ngân sách chi tiêu cho {provider} đã dùng hết: {spent}.",
   "cardSpentStartHere": "máy tính này",
   "cardSpentStartLeave": "Để nguyên",
   "cardSpentStartMeta": "Công việc của thủy thủ đoàn",

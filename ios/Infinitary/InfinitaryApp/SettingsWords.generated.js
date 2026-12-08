@@ -17745,6 +17745,15 @@ ${events}` : prompt;
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
+  const SPEND_PERIODS = ["day", "week", "month"];
+  const accountBudgetSchema = object({
+    usd: number().finite().positive(),
+    period: _enum(SPEND_PERIODS)
+  });
+  const quotaBudgetSchema = accountBudgetSchema.extend({
+    spent: number().nonnegative(),
+    partial: boolean()
+  });
   const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
   object({
     requested: crewSpeedSchema,
@@ -18205,7 +18214,13 @@ ${events}` : prompt;
      * never that a credential is incapable of exposing usage, which no test
      * here has established.
      */
-    detail: string().optional()
+    detail: string().optional(),
+    /**
+     * The row is a spending budget's reading, not a reader's or a vendor's
+     * (docs/quota.md, "A spending budget"): the budget and what was counted
+     * against it this period. Absent on every other row and from an older home.
+     */
+    budget: quotaBudgetSchema.optional()
   });
   const KEYCHAIN_VALUE_FAILURES = [
     "keychain_locked",
@@ -20837,6 +20852,11 @@ ${events}` : prompt;
      * none, and on an older side.
      */
     allowanceReader: string().optional(),
+    /**
+     * The spending budget the person set for an account billed by use
+     * (docs/quota.md, "A spending budget"). Absent is none, and on an older side.
+     */
+    budget: accountBudgetSchema.optional(),
     /**
      * Use saved resets on their own (docs/quota.md "Saved resets on their
      * own"): with work waiting on its spent Codex allowance, Infinitary may

@@ -99,6 +99,8 @@
   "accountsCustomApiApproveCertificates": "我批准这些证书只用于此私有连接",
   "accountsCustomApiApproveTitle": "批准 {name}",
   "accountsCustomApiAuthKey": "API 密钥（或不用密钥）",
+  "accountsCustomApiBudget": "预算",
+  "accountsCustomApiBudgetHint": "可选。按每台电脑上各模型的价格计算，把船员们在此连接上的工作节奏控制在你选择的金额内。设置了额度读取器时，以额度读取器为准。",
   "accountsCustomApiCache": "缓存保留",
   "accountsCustomApiCacheFor": "{name} 的缓存保留",
   "accountsCustomApiCacheLong": "长",

@@ -34,6 +34,8 @@ source:
     "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "36b179f2be217c30"
   "#connections-from-a-file":
     "db93c0184ee2b71b"
   "#on-your-other-computers":
@@ -303,6 +305,20 @@ Sau đó Infinitary chạy trình đọc mỗi năm phút, và kết nối hiể
 Khi đó thủy thủ đoàn cân nhắc các mô hình của kết nối đó theo hạn mức còn lại, giống như với một gói đăng ký.
 Khi máy chủ từ chối công việc vì quá nhiều yêu cầu, Infinitary chạy trình đọc ngay lập tức, và một hạn mức đọc được ở mức 0% sẽ tạm dừng kết nối cho đến khi hạn mức đó được đặt lại.
 Không có trình đọc, hạn mức của kết nối vẫn chưa biết.
+
+### Ngân sách chi tiêu {#a-spending-budget}
+
+OpenRouter, Amazon Bedrock và một API tùy chỉnh không có trình đọc hạn mức có thể dùng ngân sách chi tiêu thay thế: một số tiền bằng đô la Mỹ mỗi ngày, mỗi tuần hoặc mỗi tháng.
+Đặt ngân sách từ menu của tài khoản bằng **Ngân sách chi tiêu**, từ nút **Ngân sách** hoặc **Sửa** của một API tùy chỉnh, hoặc bằng **Đặt ngân sách chi tiêu** trong tìm kiếm lệnh.
+Một ngày bắt đầu lúc nửa đêm, một tuần vào thứ Hai và một tháng vào ngày 1, theo giờ của máy tính này.
+Infinitary tính số tiền tài khoản đã tiêu trong khoảng thời gian đó từ giá của từng mô hình, trên bất kỳ máy tính nào của bạn, và thủy thủ đoàn cân nhắc tài khoản đó giống như cân nhắc hạn mức của một gói đăng ký.
+Khi mức chi tiêu còn chậm hơn nhịp đều đến cuối kỳ, thủy thủ đoàn dùng tài khoản đó nhiều hơn; khi đã vượt nhịp, thủy thủ đoàn dùng các tài khoản khác trước.
+Khi ngân sách đã tiêu hết, tài khoản tạm dừng cho đến khi ngày, tuần hoặc tháng tiếp theo bắt đầu.
+Nếu có từ hai tài khoản OpenRouter hoặc Amazon Bedrock trở lên, hãy đặt ngân sách cho từng tài khoản: cho đến khi tài khoản nào cũng có ngân sách, tất cả đều được cân nhắc như khi không có ngân sách.
+Một API tùy chỉnh trước hết cần có giá hoặc **Miễn phí** trên mọi mô hình, và một API tùy chỉnh có toàn bộ mô hình **Miễn phí** thì không có gì để tính.
+Khi có câu trả lời không có giá hoặc không có số token, hàng sẽ ghi rằng số tiền ít nhất là con số đang hiển thị; khi chưa có câu trả lời nào có giá, tài khoản được cân nhắc như khi không có ngân sách.
+Nếu có trình đọc hạn mức, trình đọc hạn mức được ưu tiên hơn ngân sách.
+Mục **Vì sao chọn mô hình này** và thẻ báo hết hạn mức đều nêu tên ngân sách.
 
 ### Kết nối từ một tệp {#connections-from-a-file}
 

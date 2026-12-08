@@ -23408,6 +23408,27 @@
                           "allowanceReader": {
                             "type": "string"
                           },
+                          "budget": {
+                            "type": "object",
+                            "properties": {
+                              "usd": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "period": {
+                                "type": "string",
+                                "enum": [
+                                  "day",
+                                  "week",
+                                  "month"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "usd",
+                              "period"
+                            ]
+                          },
                           "useSavedResets": {
                             "type": "boolean"
                           },
@@ -23691,6 +23712,36 @@
                                   },
                                   "detail": {
                                     "type": "string"
+                                  },
+                                  "budget": {
+                                    "type": "object",
+                                    "properties": {
+                                      "usd": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      "period": {
+                                        "type": "string",
+                                        "enum": [
+                                          "day",
+                                          "week",
+                                          "month"
+                                        ]
+                                      },
+                                      "spent": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "partial": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "usd",
+                                      "period",
+                                      "spent",
+                                      "partial"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -44812,6 +44863,27 @@
             "allowanceReader": {
               "type": "string"
             },
+            "budget": {
+              "type": "object",
+              "properties": {
+                "usd": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "day",
+                    "week",
+                    "month"
+                  ]
+                }
+              },
+              "required": [
+                "usd",
+                "period"
+              ]
+            },
             "useSavedResets": {
               "type": "boolean"
             },
@@ -45019,6 +45091,27 @@
               },
               "allowanceReader": {
                 "type": "string"
+              },
+              "budget": {
+                "type": "object",
+                "properties": {
+                  "usd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "period": {
+                    "type": "string",
+                    "enum": [
+                      "day",
+                      "week",
+                      "month"
+                    ]
+                  }
+                },
+                "required": [
+                  "usd",
+                  "period"
+                ]
               },
               "useSavedResets": {
                 "type": "boolean"
@@ -45232,6 +45325,27 @@
               },
               "allowanceReader": {
                 "type": "string"
+              },
+              "budget": {
+                "type": "object",
+                "properties": {
+                  "usd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "period": {
+                    "type": "string",
+                    "enum": [
+                      "day",
+                      "week",
+                      "month"
+                    ]
+                  }
+                },
+                "required": [
+                  "usd",
+                  "period"
+                ]
               },
               "useSavedResets": {
                 "type": "boolean"
@@ -45547,6 +45661,63 @@
         "items": false,
         "minItems": 2,
         "maxItems": 3
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
+    "inf:accounts:budget": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "usd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "period": {
+                    "type": "string",
+                    "enum": [
+                      "day",
+                      "week",
+                      "month"
+                    ]
+                  }
+                },
+                "required": [
+                  "usd",
+                  "period"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
       },
       "response": {
         "type": "object",
@@ -56765,6 +56936,36 @@
                     },
                     "detail": {
                       "type": "string"
+                    },
+                    "budget": {
+                      "type": "object",
+                      "properties": {
+                        "usd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "period": {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month"
+                          ]
+                        },
+                        "spent": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "partial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "usd",
+                        "period",
+                        "spent",
+                        "partial"
+                      ]
                     }
                   },
                   "required": [
@@ -56992,6 +57193,36 @@
                     },
                     "detail": {
                       "type": "string"
+                    },
+                    "budget": {
+                      "type": "object",
+                      "properties": {
+                        "usd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "period": {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month"
+                          ]
+                        },
+                        "spent": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "partial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "usd",
+                        "period",
+                        "spent",
+                        "partial"
+                      ]
                     }
                   },
                   "required": [
@@ -57219,6 +57450,36 @@
                     },
                     "detail": {
                       "type": "string"
+                    },
+                    "budget": {
+                      "type": "object",
+                      "properties": {
+                        "usd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "period": {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month"
+                          ]
+                        },
+                        "spent": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "partial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "usd",
+                        "period",
+                        "spent",
+                        "partial"
+                      ]
                     }
                   },
                   "required": [
@@ -74593,6 +74854,36 @@
                     },
                     "resetsAtMs": {
                       "type": "number"
+                    },
+                    "budget": {
+                      "type": "object",
+                      "properties": {
+                        "usd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "period": {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month"
+                          ]
+                        },
+                        "spent": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "partial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "usd",
+                        "period",
+                        "spent",
+                        "partial"
+                      ]
                     },
                     "passedOver": {
                       "type": "boolean",
@@ -137583,6 +137874,27 @@
                     "allowanceReader": {
                       "type": "string"
                     },
+                    "budget": {
+                      "type": "object",
+                      "properties": {
+                        "usd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "period": {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "usd",
+                        "period"
+                      ]
+                    },
                     "useSavedResets": {
                       "type": "boolean"
                     },
@@ -137866,6 +138178,36 @@
                             },
                             "detail": {
                               "type": "string"
+                            },
+                            "budget": {
+                              "type": "object",
+                              "properties": {
+                                "usd": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0
+                                },
+                                "period": {
+                                  "type": "string",
+                                  "enum": [
+                                    "day",
+                                    "week",
+                                    "month"
+                                  ]
+                                },
+                                "spent": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "partial": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "usd",
+                                "period",
+                                "spent",
+                                "partial"
+                              ]
                             }
                           },
                           "required": [
@@ -144395,6 +144737,36 @@
                 },
                 "detail": {
                   "type": "string"
+                },
+                "budget": {
+                  "type": "object",
+                  "properties": {
+                    "usd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "period": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "week",
+                        "month"
+                      ]
+                    },
+                    "spent": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "partial": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "usd",
+                    "period",
+                    "spent",
+                    "partial"
+                  ]
                 }
               },
               "required": [
@@ -155867,6 +156239,27 @@
                           "allowanceReader": {
                             "type": "string"
                           },
+                          "budget": {
+                            "type": "object",
+                            "properties": {
+                              "usd": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "period": {
+                                "type": "string",
+                                "enum": [
+                                  "day",
+                                  "week",
+                                  "month"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "usd",
+                              "period"
+                            ]
+                          },
                           "useSavedResets": {
                             "type": "boolean"
                           },
@@ -156150,6 +156543,36 @@
                                   },
                                   "detail": {
                                     "type": "string"
+                                  },
+                                  "budget": {
+                                    "type": "object",
+                                    "properties": {
+                                      "usd": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      "period": {
+                                        "type": "string",
+                                        "enum": [
+                                          "day",
+                                          "week",
+                                          "month"
+                                        ]
+                                      },
+                                      "spent": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "partial": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "usd",
+                                      "period",
+                                      "spent",
+                                      "partial"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -158002,6 +158425,27 @@
                           "allowanceReader": {
                             "type": "string"
                           },
+                          "budget": {
+                            "type": "object",
+                            "properties": {
+                              "usd": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "period": {
+                                "type": "string",
+                                "enum": [
+                                  "day",
+                                  "week",
+                                  "month"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "usd",
+                              "period"
+                            ]
+                          },
                           "useSavedResets": {
                             "type": "boolean"
                           },
@@ -158285,6 +158729,36 @@
                                   },
                                   "detail": {
                                     "type": "string"
+                                  },
+                                  "budget": {
+                                    "type": "object",
+                                    "properties": {
+                                      "usd": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      "period": {
+                                        "type": "string",
+                                        "enum": [
+                                          "day",
+                                          "week",
+                                          "month"
+                                        ]
+                                      },
+                                      "spent": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "partial": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "usd",
+                                      "period",
+                                      "spent",
+                                      "partial"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -162870,6 +163344,27 @@
                   "allowanceReader": {
                     "type": "string"
                   },
+                  "budget": {
+                    "type": "object",
+                    "properties": {
+                      "usd": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "period": {
+                        "type": "string",
+                        "enum": [
+                          "day",
+                          "week",
+                          "month"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "usd",
+                      "period"
+                    ]
+                  },
                   "useSavedResets": {
                     "type": "boolean"
                   },
@@ -163153,6 +163648,36 @@
                           },
                           "detail": {
                             "type": "string"
+                          },
+                          "budget": {
+                            "type": "object",
+                            "properties": {
+                              "usd": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              "period": {
+                                "type": "string",
+                                "enum": [
+                                  "day",
+                                  "week",
+                                  "month"
+                                ]
+                              },
+                              "spent": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "partial": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "usd",
+                              "period",
+                              "spent",
+                              "partial"
+                            ]
                           }
                         },
                         "required": [

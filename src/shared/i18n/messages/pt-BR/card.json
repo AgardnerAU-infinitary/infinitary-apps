@@ -520,6 +520,7 @@
   "cardSpentStartAgain": "Parte do trabalho parado não está listada aqui: inicie-a de novo depois de escolher, e ela roda nesse modelo.",
   "cardSpentStartBody": "{provider} esgotou a franquia para tarefas de nível {level} em {where}, então estas tarefas não puderam começar:",
   "cardSpentStartBodyNone": "{provider} esgotou a franquia para tarefas de nível {level} em {where}, então o trabalho não pôde começar lá.",
+  "cardSpentStartBudget": "O orçamento de gastos em {provider} acabou: {spent}.",
   "cardSpentStartHere": "este computador",
   "cardSpentStartLeave": "Deixar assim",
   "cardSpentStartMeta": "Trabalho da tripulação",

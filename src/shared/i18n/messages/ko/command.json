@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "지출 예산 설정",
+  "commandAllowanceBudgetWords": "예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock",
   "commandAllowanceReader": "한도 리더 설정",
   "commandAllowanceReaderWords": "한도, 허브, 게이트웨이, 사용량, 제한, 명령, 측정",
   "commandAllowanceRecheck": "사용 한도 다시 확인",

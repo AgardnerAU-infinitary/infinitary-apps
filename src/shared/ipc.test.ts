@@ -493,6 +493,7 @@ describe("ipc contract", () => {
       "inf:accounts:add",
       "inf:accounts:allowance-reader",
       "inf:accounts:allowance-reader-check",
+      "inf:accounts:budget",
       "inf:accounts:custom:address",
       "inf:accounts:custom:cancel",
       "inf:accounts:custom:check",

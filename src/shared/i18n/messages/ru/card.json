@@ -550,6 +550,7 @@
   "cardSpentStartAgain": "Часть остановленной работы здесь не указана: запустите её снова после выбора, и она пойдёт на этой модели.",
   "cardSpentStartBody": "У провайдера {provider} исчерпан лимит для задач уровня {level} на {where}, поэтому эти задачи не удалось запустить:",
   "cardSpentStartBodyNone": "У провайдера {provider} исчерпан лимит для задач уровня {level} на {where}, поэтому работу там не удалось запустить.",
+  "cardSpentStartBudget": "У провайдера {provider} исчерпан бюджет расходов: {spent}.",
   "cardSpentStartHere": "этом компьютере",
   "cardSpentStartLeave": "Оставить их",
   "cardSpentStartMeta": "Работа экипажа",

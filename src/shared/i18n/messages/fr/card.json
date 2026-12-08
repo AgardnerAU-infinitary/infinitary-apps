@@ -520,6 +520,7 @@
   "cardSpentStartAgain": "Une partie du travail arrêté n’est pas listée ici : relancez-la après avoir choisi, et elle s’exécutera avec ce modèle.",
   "cardSpentStartBody": "{provider} a épuisé son allocation pour les tâches de niveau {level} sur {where}, ces tâches n’ont donc pas pu démarrer :",
   "cardSpentStartBodyNone": "{provider} a épuisé son allocation pour les tâches de niveau {level} sur {where}, le travail n’a donc pas pu démarrer là-bas.",
+  "cardSpentStartBudget": "Le budget de dépenses sur {provider} est épuisé : {spent}.",
   "cardSpentStartHere": "cet ordinateur",
   "cardSpentStartLeave": "Les laisser",
   "cardSpentStartMeta": "Travail de l’équipage",

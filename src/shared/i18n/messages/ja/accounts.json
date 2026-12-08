@@ -99,6 +99,8 @@
   "accountsCustomApiApproveCertificates": "これらの証明書をこの非公開の接続でのみ使うことを承認します",
   "accountsCustomApiApproveTitle": "{name} を承認",
   "accountsCustomApiAuthKey": "API キー（またはキーなし）",
+  "accountsCustomApiBudget": "予算",
+  "accountsCustomApiBudgetHint": "任意。この接続での乗組員の作業を、選んだ金額に合わせて配分します。すべてのコンピューターで各モデルの価格から数えます。利用枠リーダーを設定している場合はそちらが優先されます。",
   "accountsCustomApiCache": "キャッシュの保持",
   "accountsCustomApiCacheFor": "{name} のキャッシュの保持",
   "accountsCustomApiCacheLong": "長",

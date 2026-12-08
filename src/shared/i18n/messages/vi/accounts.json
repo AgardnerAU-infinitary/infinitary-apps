@@ -99,6 +99,8 @@
   "accountsCustomApiApproveCertificates": "Tôi chỉ chấp thuận các chứng chỉ này cho kết nối riêng tư này",
   "accountsCustomApiApproveTitle": "Chấp thuận {name}",
   "accountsCustomApiAuthKey": "Khóa API (hoặc không dùng khóa)",
+  "accountsCustomApiBudget": "Ngân sách",
+  "accountsCustomApiBudgetHint": "Không bắt buộc. Điều chỉnh nhịp làm việc của thủy thủ đoàn trên kết nối này theo số tiền bạn chọn, tính từ giá của từng mô hình trên mọi máy tính. Nếu có trình đọc hạn mức, trình đọc hạn mức được ưu tiên.",
   "accountsCustomApiCache": "Lưu giữ bộ nhớ đệm",
   "accountsCustomApiCacheFor": "Lưu giữ bộ nhớ đệm cho {name}",
   "accountsCustomApiCacheLong": "Dài",

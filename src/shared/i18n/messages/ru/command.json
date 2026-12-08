@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Задать бюджет расходов",
+  "commandAllowanceBudgetWords": "бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock",
   "commandAllowanceReader": "Настроить чтение лимита",
   "commandAllowanceReaderWords": "квота, хаб, шлюз, использование, лимит, команда, измерить",
   "commandAllowanceRecheck": "Перепроверить лимит",

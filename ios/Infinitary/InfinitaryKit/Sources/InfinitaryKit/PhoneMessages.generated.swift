@@ -101,6 +101,8 @@ public enum PhoneMessages {
     public static func `accountsCustomApiApproveCertificates`() -> String { PhoneWords.format("accountsCustomApiApproveCertificates", []) }
     public static func `accountsCustomApiApproveTitle`(`name`: String) -> String { PhoneWords.format("accountsCustomApiApproveTitle", [`name`]) }
     public static func `accountsCustomApiAuthKey`() -> String { PhoneWords.format("accountsCustomApiAuthKey", []) }
+    public static func `accountsCustomApiBudget`() -> String { PhoneWords.format("accountsCustomApiBudget", []) }
+    public static func `accountsCustomApiBudgetHint`() -> String { PhoneWords.format("accountsCustomApiBudgetHint", []) }
     public static func `accountsCustomApiCache`() -> String { PhoneWords.format("accountsCustomApiCache", []) }
     public static func `accountsCustomApiCacheFor`(`name`: String) -> String { PhoneWords.format("accountsCustomApiCacheFor", [`name`]) }
     public static func `accountsCustomApiCacheLong`() -> String { PhoneWords.format("accountsCustomApiCacheLong", []) }
@@ -939,6 +941,7 @@ public enum PhoneMessages {
     public static func `cardSpentStartAgain`() -> String { PhoneWords.format("cardSpentStartAgain", []) }
     public static func `cardSpentStartBody`(`level`: String, `provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartBody", [`level`, `provider`, `where`]) }
     public static func `cardSpentStartBodyNone`(`level`: String, `provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartBodyNone", [`level`, `provider`, `where`]) }
+    public static func `cardSpentStartBudget`(`provider`: String, `spent`: String) -> String { PhoneWords.format("cardSpentStartBudget", [`provider`, `spent`]) }
     public static func `cardSpentStartHere`() -> String { PhoneWords.format("cardSpentStartHere", []) }
     public static func `cardSpentStartLeave`() -> String { PhoneWords.format("cardSpentStartLeave", []) }
     public static func `cardSpentStartMeta`() -> String { PhoneWords.format("cardSpentStartMeta", []) }
@@ -1006,6 +1009,8 @@ public enum PhoneMessages {
     public static func `closedFinished`(`key`: String) -> String { PhoneWords.format("closedFinished", [`key`]) }
     public static func `closedMerged`(`key`: String) -> String { PhoneWords.format("closedMerged", [`key`]) }
     public static func `closedReleased`(`key`: String) -> String { PhoneWords.format("closedReleased", [`key`]) }
+    public static func `commandAllowanceBudget`() -> String { PhoneWords.format("commandAllowanceBudget", []) }
+    public static func `commandAllowanceBudgetWords`() -> String { PhoneWords.format("commandAllowanceBudgetWords", []) }
     public static func `commandAllowanceReader`() -> String { PhoneWords.format("commandAllowanceReader", []) }
     public static func `commandAllowanceReaderWords`() -> String { PhoneWords.format("commandAllowanceReaderWords", []) }
     public static func `commandAllowanceRecheck`() -> String { PhoneWords.format("commandAllowanceRecheck", []) }
@@ -4164,6 +4169,33 @@ public enum PhoneMessages {
     public static func `settingsAutomationZoneNote`() -> String { PhoneWords.format("settingsAutomationZoneNote", []) }
     public static func `settingsAutomationZoneNoteThere`(`where`: String) -> String { PhoneWords.format("settingsAutomationZoneNoteThere", [`where`]) }
     public static func `settingsAutomationZoneThisComputer`(`zone`: String) -> String { PhoneWords.format("settingsAutomationZoneThisComputer", [`zone`]) }
+    public static func `settingsBudgetAllFree`() -> String { PhoneWords.format("settingsBudgetAllFree", []) }
+    public static func `settingsBudgetAmount`() -> String { PhoneWords.format("settingsBudgetAmount", []) }
+    public static func `settingsBudgetAmountWrong`() -> String { PhoneWords.format("settingsBudgetAmountWrong", []) }
+    public static func `settingsBudgetAtLeast`(`amount`: String) -> String { PhoneWords.format("settingsBudgetAtLeast", [`amount`]) }
+    public static func `settingsBudgetCancel`() -> String { PhoneWords.format("settingsBudgetCancel", []) }
+    public static func `settingsBudgetDay`() -> String { PhoneWords.format("settingsBudgetDay", []) }
+    public static func `settingsBudgetHint`() -> String { PhoneWords.format("settingsBudgetHint", []) }
+    public static func `settingsBudgetIntro`() -> String { PhoneWords.format("settingsBudgetIntro", []) }
+    public static func `settingsBudgetLine`(`spent`: String) -> String { PhoneWords.format("settingsBudgetLine", [`spent`]) }
+    public static func `settingsBudgetMenu`() -> String { PhoneWords.format("settingsBudgetMenu", []) }
+    public static func `settingsBudgetMenuDetail`() -> String { PhoneWords.format("settingsBudgetMenuDetail", []) }
+    public static func `settingsBudgetMonth`() -> String { PhoneWords.format("settingsBudgetMonth", []) }
+    public static func `settingsBudgetNeedsPrices`(`models`: String) -> String { PhoneWords.format("settingsBudgetNeedsPrices", [`models`]) }
+    public static func `settingsBudgetNoReading`(`budget`: String) -> String { PhoneWords.format("settingsBudgetNoReading", [`budget`]) }
+    public static func `settingsBudgetPartial`() -> String { PhoneWords.format("settingsBudgetPartial", []) }
+    public static func `settingsBudgetPerDay`(`amount`: String) -> String { PhoneWords.format("settingsBudgetPerDay", [`amount`]) }
+    public static func `settingsBudgetPerMonth`(`amount`: String) -> String { PhoneWords.format("settingsBudgetPerMonth", [`amount`]) }
+    public static func `settingsBudgetPerWeek`(`amount`: String) -> String { PhoneWords.format("settingsBudgetPerWeek", [`amount`]) }
+    public static func `settingsBudgetPeriod`() -> String { PhoneWords.format("settingsBudgetPeriod", []) }
+    public static func `settingsBudgetRemove`() -> String { PhoneWords.format("settingsBudgetRemove", []) }
+    public static func `settingsBudgetSave`() -> String { PhoneWords.format("settingsBudgetSave", []) }
+    public static func `settingsBudgetSpentDay`(`amount`: String, `spent`: String) -> String { PhoneWords.format("settingsBudgetSpentDay", [`amount`, `spent`]) }
+    public static func `settingsBudgetSpentMonth`(`amount`: String, `spent`: String) -> String { PhoneWords.format("settingsBudgetSpentMonth", [`amount`, `spent`]) }
+    public static func `settingsBudgetSpentWeek`(`amount`: String, `spent`: String) -> String { PhoneWords.format("settingsBudgetSpentWeek", [`amount`, `spent`]) }
+    public static func `settingsBudgetTitle`(`account`: String) -> String { PhoneWords.format("settingsBudgetTitle", [`account`]) }
+    public static func `settingsBudgetWeek`() -> String { PhoneWords.format("settingsBudgetWeek", []) }
+    public static func `settingsBudgetWindow`() -> String { PhoneWords.format("settingsBudgetWindow", []) }
     public static func `settingsCommandStartAtLogin`() -> String { PhoneWords.format("settingsCommandStartAtLogin", []) }
     public static func `settingsCommandStop`() -> String { PhoneWords.format("settingsCommandStop", []) }
     public static func `settingsCommandStopConfirm`() -> String { PhoneWords.format("settingsCommandStopConfirm", []) }
@@ -6319,6 +6351,7 @@ public enum PhoneMessages {
     public static func `uiTaskFactsAllDone`() -> String { PhoneWords.format("uiTaskFactsAllDone", []) }
     public static func `uiTaskFactsBetweenItems`() -> String { PhoneWords.format("uiTaskFactsBetweenItems", []) }
     public static func `uiTaskFactsBrowser`() -> String { PhoneWords.format("uiTaskFactsBrowser", []) }
+    public static func `uiTaskFactsBudget`(`spent`: String) -> String { PhoneWords.format("uiTaskFactsBudget", [`spent`]) }
     public static func `uiTaskFactsChecks`() -> String { PhoneWords.format("uiTaskFactsChecks", []) }
     public static func `uiTaskFactsDifficulty`() -> String { PhoneWords.format("uiTaskFactsDifficulty", []) }
     public static func `uiTaskFactsFoldedDone`(`count`: Int) -> String { PhoneWords.format("uiTaskFactsFoldedDone", [`count`]) }
@@ -6620,6 +6653,8 @@ extension PhoneWords {
         "accountsCustomApiApproveCertificates": [],
         "accountsCustomApiApproveTitle": ["name"],
         "accountsCustomApiAuthKey": [],
+        "accountsCustomApiBudget": [],
+        "accountsCustomApiBudgetHint": [],
         "accountsCustomApiCache": [],
         "accountsCustomApiCacheFor": ["name"],
         "accountsCustomApiCacheLong": [],
@@ -7458,6 +7493,7 @@ extension PhoneWords {
         "cardSpentStartAgain": [],
         "cardSpentStartBody": ["level", "provider", "where"],
         "cardSpentStartBodyNone": ["level", "provider", "where"],
+        "cardSpentStartBudget": ["provider", "spent"],
         "cardSpentStartHere": [],
         "cardSpentStartLeave": [],
         "cardSpentStartMeta": [],
@@ -7525,6 +7561,8 @@ extension PhoneWords {
         "closedFinished": ["key"],
         "closedMerged": ["key"],
         "closedReleased": ["key"],
+        "commandAllowanceBudget": [],
+        "commandAllowanceBudgetWords": [],
         "commandAllowanceReader": [],
         "commandAllowanceReaderWords": [],
         "commandAllowanceRecheck": [],
@@ -10683,6 +10721,33 @@ extension PhoneWords {
         "settingsAutomationZoneNote": [],
         "settingsAutomationZoneNoteThere": ["where"],
         "settingsAutomationZoneThisComputer": ["zone"],
+        "settingsBudgetAllFree": [],
+        "settingsBudgetAmount": [],
+        "settingsBudgetAmountWrong": [],
+        "settingsBudgetAtLeast": ["amount"],
+        "settingsBudgetCancel": [],
+        "settingsBudgetDay": [],
+        "settingsBudgetHint": [],
+        "settingsBudgetIntro": [],
+        "settingsBudgetLine": ["spent"],
+        "settingsBudgetMenu": [],
+        "settingsBudgetMenuDetail": [],
+        "settingsBudgetMonth": [],
+        "settingsBudgetNeedsPrices": ["models"],
+        "settingsBudgetNoReading": ["budget"],
+        "settingsBudgetPartial": [],
+        "settingsBudgetPerDay": ["amount"],
+        "settingsBudgetPerMonth": ["amount"],
+        "settingsBudgetPerWeek": ["amount"],
+        "settingsBudgetPeriod": [],
+        "settingsBudgetRemove": [],
+        "settingsBudgetSave": [],
+        "settingsBudgetSpentDay": ["amount", "spent"],
+        "settingsBudgetSpentMonth": ["amount", "spent"],
+        "settingsBudgetSpentWeek": ["amount", "spent"],
+        "settingsBudgetTitle": ["account"],
+        "settingsBudgetWeek": [],
+        "settingsBudgetWindow": [],
         "settingsCommandStartAtLogin": [],
         "settingsCommandStop": [],
         "settingsCommandStopConfirm": [],
@@ -12838,6 +12903,7 @@ extension PhoneWords {
         "uiTaskFactsAllDone": [],
         "uiTaskFactsBetweenItems": [],
         "uiTaskFactsBrowser": [],
+        "uiTaskFactsBudget": ["spent"],
         "uiTaskFactsChecks": [],
         "uiTaskFactsDifficulty": [],
         "uiTaskFactsFoldedDone": ["count"],

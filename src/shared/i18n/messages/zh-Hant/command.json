@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "設定支出預算",
+  "commandAllowanceBudgetWords": "預算, 支出, 費用, 美元, 錢, 上限, 付費, OpenRouter, Bedrock",
   "commandAllowanceReader": "設定額度讀取器",
   "commandAllowanceReaderWords": "額度, 中心, 閘道, 用量, 限制, 指令, 測量",
   "commandAllowanceRecheck": "重新檢查額度",

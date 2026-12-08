@@ -1,6 +1,8 @@
 import type { AccountView } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { AccountBudget } from "@shared/budget";
+import { takesBudget } from "@shared/budgetProviders";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, isOneActiveProvider, type ProviderView } from "@shared/providers";
@@ -70,6 +72,12 @@ export type AccountActions = {
   checkReader: (command: string) => Promise<AllowanceReaderCheck>;
   /** Saves or, with null, removes the account's allowance reader on its computer. */
   saveReader: (account: AccountView, command: string | null) => Promise<unknown>;
+  /**
+   * Saves or, with null, removes a pay-per-use account's spending budget
+   * (docs/quota.md, "A spending budget"): the first mate's computer's own
+   * accounts only, so absent on a computer that runs work.
+   */
+  saveBudget?: (account: AccountView, budget: AccountBudget | null) => Promise<unknown>;
   /** The Use GitHub Enterprise row of a new Copilot account's code step, where it offers one. */
   enterprise?: (flow: SignInView) => EnterpriseChoice | undefined;
 };
@@ -365,6 +373,15 @@ export function AccountGroup({
                       check: actions.checkReader,
                       save: (command: string | null) => actions.saveReader(account, command),
                     },
+                  }
+                : {})}
+              {...(actions.saveBudget &&
+              !place &&
+              takesBudget(account.providerId) &&
+              !isCustomApiProvider(account.providerId)
+                ? {
+                    budget: (budget: AccountBudget | null) =>
+                      actions.saveBudget?.(account, budget) ?? Promise.resolve(),
                   }
                 : {})}
               off={off}

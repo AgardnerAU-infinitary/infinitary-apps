@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "تعيين ميزانية إنفاق",
+  "commandAllowanceBudgetWords": "ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock",
   "commandAllowanceReader": "تعيين قارئ الرصيد",
   "commandAllowanceReaderWords": "حصة, مركز, بوابة, استخدام, حد, أمر, قياس",
   "commandAllowanceRecheck": "إعادة التحقق من الرصيد",

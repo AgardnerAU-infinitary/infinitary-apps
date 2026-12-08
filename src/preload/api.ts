@@ -863,6 +863,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             ? invoke("inf:accounts:allowance-reader", accountId, command, deviceId)
             : invoke("inf:accounts:allowance-reader", accountId, command),
         ),
+      setBudget: (accountId, budget) =>
+        readableRequest("inf:accounts:budget", () =>
+          invoke("inf:accounts:budget", accountId, budget),
+        ),
       checkAllowanceReader: (command, deviceId) =>
         readableRequest("inf:accounts:allowance-reader-check", () =>
           deviceId

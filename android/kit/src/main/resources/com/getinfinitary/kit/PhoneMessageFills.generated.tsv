@@ -95,6 +95,8 @@ accountsCustomApiAnswerReserved	address
 accountsCustomApiApproveCertificates		
 accountsCustomApiApproveTitle	name	
 accountsCustomApiAuthKey		
+accountsCustomApiBudget		
+accountsCustomApiBudgetHint		
 accountsCustomApiCache		
 accountsCustomApiCacheFor	name	
 accountsCustomApiCacheLong		
@@ -933,6 +935,7 @@ cardSoundWord
 cardSpentStartAgain		
 cardSpentStartBody	level,provider,where	
 cardSpentStartBodyNone	level,provider,where	
+cardSpentStartBudget	provider,spent	
 cardSpentStartHere		
 cardSpentStartLeave		
 cardSpentStartMeta		
@@ -1000,6 +1003,8 @@ closedDropped	key
 closedFinished	key	
 closedMerged	key	
 closedReleased	key	
+commandAllowanceBudget		
+commandAllowanceBudgetWords		
 commandAllowanceReader		
 commandAllowanceReaderWords		
 commandAllowanceRecheck		
@@ -4158,6 +4163,33 @@ settingsAutomationWritePrompt
 settingsAutomationZoneNote		
 settingsAutomationZoneNoteThere	where	
 settingsAutomationZoneThisComputer	zone	
+settingsBudgetAllFree		
+settingsBudgetAmount		
+settingsBudgetAmountWrong		
+settingsBudgetAtLeast	amount	
+settingsBudgetCancel		
+settingsBudgetDay		
+settingsBudgetHint		
+settingsBudgetIntro		
+settingsBudgetLine	spent	
+settingsBudgetMenu		
+settingsBudgetMenuDetail		
+settingsBudgetMonth		
+settingsBudgetNeedsPrices	models	
+settingsBudgetNoReading	budget	
+settingsBudgetPartial		
+settingsBudgetPerDay	amount	
+settingsBudgetPerMonth	amount	
+settingsBudgetPerWeek	amount	
+settingsBudgetPeriod		
+settingsBudgetRemove		
+settingsBudgetSave		
+settingsBudgetSpentDay	amount,spent	
+settingsBudgetSpentMonth	amount,spent	
+settingsBudgetSpentWeek	amount,spent	
+settingsBudgetTitle	account	
+settingsBudgetWeek		
+settingsBudgetWindow		
 settingsCommandStartAtLogin		
 settingsCommandStop		
 settingsCommandStopConfirm		
@@ -6313,6 +6345,7 @@ uiSubscriptionUnpinModel
 uiTaskFactsAllDone		
 uiTaskFactsBetweenItems		
 uiTaskFactsBrowser		
+uiTaskFactsBudget	spent	
 uiTaskFactsChecks		
 uiTaskFactsDifficulty		
 uiTaskFactsFoldedDone	count	count

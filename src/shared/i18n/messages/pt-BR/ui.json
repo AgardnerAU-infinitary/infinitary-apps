@@ -106,6 +106,7 @@
   "uiTaskFactsAllDone": "Tudo concluído",
   "uiTaskFactsBetweenItems": "Entre itens",
   "uiTaskFactsBrowser": "Navegador",
+  "uiTaskFactsBudget": "Orçamento: {spent}",
   "uiTaskFactsChecks": "Verificações",
   "uiTaskFactsDifficulty": "Dificuldade",
   "uiTaskFactsFoldedDone": {

@@ -1,3 +1,4 @@
+import type { QuotaBudget } from "@shared/budget";
 import { compareVersions, modelLine } from "@shared/modelListing";
 import { SLOTS, type Slot } from "@shared/modelSlots";
 import { type QuotaProviderView, servedModelKey, servedProviderOf } from "@shared/quota";
@@ -42,6 +43,11 @@ export type SpentAllowance = {
    * carries the label the person gave the connection.
    */
   names?: Record<string, string>;
+  /**
+   * A spent provider's spending budget, by Pi provider id, when a budget is
+   * what its reading is (docs/quota.md, "A spending budget").
+   */
+  budgets?: Record<string, QuotaBudget>;
   /** When the first of those allowances resets, epoch ms, when a reading says. */
   resetsAt?: number;
   /** Models served where the task runs whose allowance is not spent, by their Pi key and label. */
@@ -86,13 +92,19 @@ export function spentAllowanceOf(
     room.set(key, row);
   }
   const names: Record<string, string> = {};
+  const budgets: Record<string, QuotaBudget> = {};
   for (const reading of readings) {
     const provider = servedProviderOf(reading.provider);
-    if (spent.has(provider) && !names[provider]) names[provider] = reading.label;
+    if (!spent.has(provider)) continue;
+    if (!names[provider]) names[provider] = reading.label;
+    // The budget that is spent, when one of the provider's accounts has one.
+    if (reading.budget && reading.budget.spent >= reading.budget.usd && !budgets[provider])
+      budgets[provider] = reading.budget;
   }
   return {
     providers: [...spent],
     ...(Object.keys(names).length > 0 ? { names } : {}),
+    ...(Object.keys(budgets).length > 0 ? { budgets } : {}),
     ...(resetsAt !== undefined ? { resetsAt } : {}),
     room: named(room, offer)
       .slice(0, ROOM_NAMED)

@@ -115,6 +115,7 @@
   "uiTaskFactsAllDone": "اكتمل كل شيء",
   "uiTaskFactsBetweenItems": "بين البنود",
   "uiTaskFactsBrowser": "المتصفح",
+  "uiTaskFactsBudget": "الميزانية: {spent}",
   "uiTaskFactsChecks": "الفحوصات",
   "uiTaskFactsDifficulty": "الصعوبة",
   "uiTaskFactsFoldedDone": {

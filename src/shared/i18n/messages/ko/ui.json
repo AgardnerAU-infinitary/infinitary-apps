@@ -100,6 +100,7 @@
   "uiTaskFactsAllDone": "모두 완료",
   "uiTaskFactsBetweenItems": "항목 사이",
   "uiTaskFactsBrowser": "브라우저",
+  "uiTaskFactsBudget": "예산: {spent}",
   "uiTaskFactsChecks": "검사",
   "uiTaskFactsDifficulty": "난이도",
   "uiTaskFactsFoldedDone": {

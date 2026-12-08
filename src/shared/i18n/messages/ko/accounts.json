@@ -99,6 +99,8 @@
   "accountsCustomApiApproveCertificates": "이 인증서를 이 비공개 연결에서만 쓰도록 승인해요",
   "accountsCustomApiApproveTitle": "{name} 승인",
   "accountsCustomApiAuthKey": "API 키(또는 키 없음)",
+  "accountsCustomApiBudget": "예산",
+  "accountsCustomApiBudgetHint": "선택 사항이에요. 모든 컴퓨터에서 각 모델의 가격으로 세어, 정한 금액에 맞춰 이 연결에서 선원들의 작업 속도를 조절해요. 한도 리더를 설정하면 한도 리더가 우선해요.",
   "accountsCustomApiCache": "캐시 보존",
   "accountsCustomApiCacheFor": "{name}의 캐시 보존",
   "accountsCustomApiCacheLong": "길게",

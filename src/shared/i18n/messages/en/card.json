@@ -490,6 +490,7 @@
   "cardSpentStartAgain": "Some stopped work is not listed here: start it again after you choose, and it runs on that model.",
   "cardSpentStartBody": "{provider} has used up its allowance for {level} tasks on {where}, so these tasks could not start:",
   "cardSpentStartBodyNone": "{provider} has used up its allowance for {level} tasks on {where}, so work could not start there.",
+  "cardSpentStartBudget": "The spending budget on {provider} is used up: {spent}.",
   "cardSpentStartHere": "this computer",
   "cardSpentStartLeave": "Leave them",
   "cardSpentStartMeta": "Crew work",

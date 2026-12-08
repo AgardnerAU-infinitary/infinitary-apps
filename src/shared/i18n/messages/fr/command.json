@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Définir un budget de dépenses",
+  "commandAllowanceBudgetWords": "budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock",
   "commandAllowanceReader": "Définir un lecteur d’allocation",
   "commandAllowanceReaderWords": "quota, hub, passerelle, utilisation, limite, commande, mesurer",
   "commandAllowanceRecheck": "Revérifier l’allocation",

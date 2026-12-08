@@ -623,6 +623,7 @@ export class Router {
           ...(ranked?.measuredAt !== undefined ? { measuredAt: ranked.measuredAt } : {}),
           ...(ranked?.resetsAtMs !== undefined ? { resetsAtMs: ranked.resetsAtMs } : {}),
           ...(ranked?.heldReadingAt !== undefined ? { heldReadingAt: ranked.heldReadingAt } : {}),
+          ...(ranked?.budget ? { budget: ranked.budget } : {}),
           ...(ranked?.charge ? { charge: ranked.charge } : {}),
         };
       }),
