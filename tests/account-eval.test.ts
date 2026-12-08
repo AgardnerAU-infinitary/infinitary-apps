@@ -594,7 +594,8 @@ describe("account evaluation stop reasons", () => {
     expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: 2 }]);
   });
   // The intake replay run whose cases stopped at their request allowance, which the runner named
-  // provider failures; a provider that fails that last request is still the provider's.
+  // provider failures; a provider that fails that last request is still the provider's. A case at
+  // its allowance ends only itself (INF-9707 lost later cases to one); a provider failure stops all.
   it.each([
     { last: "asks for a tool again", reason: "case call limit" },
     { last: "fails mid-answer", reason: "provider failure" },
@@ -623,8 +624,9 @@ describe("account evaluation stop reasons", () => {
     });
     const opts = options(root, "claude");
     const test = { ...plannerCase, maxCalls: allowance };
+    const next = { ...plannerCase, id: `${plannerCase.id}-next`, maxCalls: allowance };
     const deps = {
-      module: { ...plannerEvaluation, cases: [test] },
+      module: { ...plannerEvaluation, cases: [test, next] },
       registryHash: () => "unchanged-disposable-registry",
       scratch: () => scratchDir("eval-case-"),
       crewClient: () => true,
@@ -638,7 +640,10 @@ describe("account evaluation stop reasons", () => {
     );
     const record = JSON.parse(readFileSync(join(opts.out, `${test.id}.json`), "utf8"));
     expect(record).toMatchObject({ ending: "bounded", reason, requests: allowance });
-    expect(JSON.parse(readFileSync(join(opts.out, "usage.json"), "utf8")).stop).toBe(reason);
+    const capped = reason === "case call limit";
+    const read = (file: string) => JSON.parse(readFileSync(join(opts.out, file), "utf8"));
+    expect(read("usage.json").stop).toBe(capped ? undefined : reason);
+    expect(read(`${next.id}.json`)).toMatchObject({ requests: capped ? allowance : 0 });
   });
 });
 

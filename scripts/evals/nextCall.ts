@@ -10,10 +10,11 @@ import {
 } from "../../src/core/axi/appToolCommands.ts";
 import { appCommandForTool, isBridgedAppTool } from "../../src/core/axi/appToolRegistry.ts";
 import { appCommandsNote } from "../../src/core/axi/appToolSwitch.ts";
+import { appTool, BRIDGED_APP_TOOL_NAMES, type BridgedAppToolName } from "../../src/core/axi/appToolWords.ts";
 import { parseAxiArguments } from "../../src/core/axi/cli.ts";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools.ts";
 import { validateToolArgs } from "../../src/core/session/toolArgs.ts";
-import { bridgedCommandOf, commandLine, NotPlainCommand, shellWords } from "./commandCalls.ts";
+import { bridgedCommandOf, commandLine, commandSegments, NotPlainCommand, shellWords } from "./commandCalls.ts";
 import type { Block, Entry } from "./refusalReplay.ts";
 import { inCommandWords, type ToolArm } from "./toolArm.ts";
 
@@ -193,7 +194,12 @@ export function forkBefore(
   const kept = entries
     .slice(0, at)
     .filter((entry) => CONVERSATION.has(entry.type ?? ""))
-    .map((entry) => ({ ...entry, sessionId, ...rewriteEntry(entry, rewritten) }));
+    .map((entry) => ({
+      ...entry,
+      sessionId,
+      ...rewriteEntry(entry, arm, rewritten),
+      ...(arm === "commands" ? commandsSnapshot(entry, held) : {}),
+    }));
   const owner = appCommandForTool(target.tool)!;
   const firstUse = !earlier.some((call) => appCommandForTool(call.tool)?.command === owner.command);
   const system = shape.system
@@ -280,11 +286,18 @@ export function commandAnswer(
 
 function rewriteEntry(
   entry: Entry,
+  arm: ToolArm,
   rewritten: ReadonlyMap<string, { command: string; output: string; failed: boolean }>,
 ): Pick<Entry, "message"> | Record<string, never> {
-  if (rewritten.size === 0 || !Array.isArray(entry.message?.content)) return {};
+  if (arm === "tools" || !entry.message) return {};
+  const content = entry.message.content;
+  if (typeof content === "string") {
+    const text = inForkCommandWords(content);
+    return text === content ? {} : { message: { ...entry.message, content: text } };
+  }
+  if (!Array.isArray(content)) return {};
   let changed = false;
-  const content = contentOf(entry).map((block) => {
+  const blocks = contentOf(entry).map((block) => {
     const call = block.type === "tool_use" ? rewritten.get(block.id!) : undefined;
     if (call) {
       changed = true;
@@ -295,19 +308,77 @@ function rewriteEntry(
       changed = true;
       return { ...block, content: answer.output, ...(answer.failed ? { is_error: true } : {}) };
     }
+    // What the app said and the crewmate wrote names tools as the switch serves them; a shell
+    // call's printed output is left as the command printed it.
+    if (block.type === "text" && typeof block.text === "string") {
+      const text = inForkCommandWords(block.text);
+      if (text !== block.text) {
+        changed = true;
+        return { ...block, text };
+      }
+    }
     return block;
   });
-  return changed ? { message: { ...entry.message, content } } : {};
+  return changed ? { message: { ...entry.message, content: blocks } } : {};
+}
+
+const PREFIXED_BRIDGED = new RegExp(
+  `${APP_PREFIX}(${BRIDGED_APP_TOOL_NAMES.join("|")})(?![A-Za-z0-9_])`,
+  "g",
+);
+
+/**
+ * Text in commands words: every bridged tool's full `mcp__infinitary__` name, which names only
+ * that tool, and each distinctive short name (`note_progress`, never `report`, which prose uses
+ * too) as its command.
+ */
+export function inForkCommandWords(text: string): string {
+  return inCommandWords(
+    text.replace(PREFIXED_BRIDGED, (_whole, name: string) => appTool(name as BridgedAppToolName, "commands")),
+  );
+}
+
+/** The two sentences the Claude crewmate note serves only with tools (`crewmateBackendNote`). */
+const TOOLS_OUTPUTS = "Your outputs are the app's tools - ";
+const COMMANDS_OUTPUTS = "Your outputs are the app's commands, run in your bash - ";
+const TOOL_NAMES_RULE = new RegExp(
+  `\\s?Wherever these instructions name an app tool by a short name, call it as ${APP_PREFIX}<name>\\.`,
+  "g",
+);
+
+/**
+ * The recorded prompt as the switch serves it: the Claude note's outputs named as commands and its
+ * rule for full tool names gone, the tools named in {@link inForkCommandWords}, and the command
+ * lines the switch serves.
+ */
+export function commandsSystem(system: string, held: readonly string[]): string {
+  const text = inForkCommandWords(
+    system.replaceAll(TOOLS_OUTPUTS, COMMANDS_OUTPUTS).replace(TOOL_NAMES_RULE, ""),
+  );
+  const note = appCommandsNote(held.map((name) => ({ name })));
+  return note ? `${text}\n\n${note}` : text;
 }
 
 /**
- * The recorded prompt in commands words: each distinctive tool name (`note_progress`, never
- * `report`, which prose uses too) named as its command, and the command lines the switch serves.
+ * A `prompt_snapshot` row as the switch would have recorded it. The client resumes a session on
+ * the system prompt and tool list its snapshot recorded, not on the ones it is handed
+ * (docs/claude-client.md), so a commands fork that kept the recorded snapshot would still serve
+ * the tools prompt and offer every bridged tool. Each prompt part takes {@link commandsSystem}'s
+ * words, the last one, the app's, gains the command lines, and the bridged tools leave the list.
  */
-export function commandsSystem(system: string, held: readonly string[]): string {
-  const text = inCommandWords(system);
+export function commandsSnapshot(entry: Entry, held: readonly string[]): Pick<Entry, "attachment"> | Record<string, never> {
+  const snapshot = entry.attachment;
+  if (entry.type !== "attachment" || snapshot?.type !== "prompt_snapshot") return {};
+  const parts = snapshot.systemPrompt ?? [];
   const note = appCommandsNote(held.map((name) => ({ name })));
-  return note ? `${text}\n\n${note}` : text;
+  const systemPrompt = parts.map((part, index) => {
+    const text = inForkCommandWords(part.replaceAll(TOOLS_OUTPUTS, COMMANDS_OUTPUTS).replace(TOOL_NAMES_RULE, ""));
+    return index === parts.length - 1 && note ? `${text}\n\n${note}` : text;
+  });
+  const tools = snapshot.tools?.filter(
+    (tool) => !(tool.name.startsWith(APP_PREFIX) && isBridgedAppTool(tool.name.slice(APP_PREFIX.length))),
+  );
+  return { attachment: { ...snapshot, systemPrompt, ...(tools ? { tools } : {}) } };
 }
 
 /** A recorded result's text, as the client gave it to the model. */
@@ -324,12 +395,13 @@ export type ObservedCall = { request: number; name: string; input: unknown };
 /** What one observed call was, in its arm. */
 export type CallReading =
   | { kind: "app"; tool: string; params: Record<string, unknown>; accepted: true }
-  | { kind: "malformed"; tool?: string; command?: string; detail: string }
-  | { kind: "help"; command: string }
-  | { kind: "home"; command: string }
+  /** `line` is the plain command a shell call was read from, which the bridge answers. */
+  | { kind: "malformed"; tool?: string; command?: string; line?: string; detail: string }
+  | { kind: "help"; command: string; line: string }
+  | { kind: "home"; command: string; line: string }
   /** A tool the arm does not serve, such as an app tool the commands arm holds as a command. */
   | { kind: "absent"; name: string }
-  /** A line that starts with a task command but uses the shell beyond one plain command. */
+  /** A task command that uses the shell beyond plain words, such as a variable or a subshell. */
   | { kind: "unread"; detail: string }
   | { kind: "other" };
 
@@ -347,28 +419,54 @@ export function readCall(arm: ToolArm, call: { name: string; input: unknown }): 
   }
   if (call.name !== CLAUDE_SHELL) return { kind: "other" };
   const line = String((call.input as { command?: unknown } | undefined)?.command ?? "");
-  let words: string[];
-  try {
-    words = shellWords(line);
-  } catch (error) {
-    if (!(error instanceof NotPlainCommand)) throw error;
-    return bridgedCommandOf(line.trim().split(/\s+/))
+  const unread = (error: NotPlainCommand, text: string): CallReading =>
+    bridgedCommandOf(text.trim().split(/\s+/))
       ? { kind: "unread", detail: `${error.message}: ${line.slice(0, 300)}` }
       : { kind: "other" };
+  let segments: string[];
+  try {
+    segments = commandSegments(line);
+  } catch (error) {
+    if (!(error instanceof NotPlainCommand)) throw error;
+    return unread(error, line);
   }
-  const named = bridgedCommandOf(words);
-  if (!named) return { kind: "other" };
+  // A compound line's call is its first task command: `cmd 2>&1 | head` runs `cmd` as written.
+  for (const segment of segments) {
+    let words: string[];
+    try {
+      words = shellWords(segment);
+    } catch (error) {
+      if (!(error instanceof NotPlainCommand)) throw error;
+      const reading = unread(error, segment);
+      if (reading.kind === "unread") return reading;
+      continue;
+    }
+    const named = bridgedCommandOf(words);
+    if (named) return readCommand(arm, named, words, segment);
+  }
+  return { kind: "other" };
+}
+
+/** One plain task command line, `segment`, as `arm` reads it. */
+function readCommand(
+  arm: ToolArm,
+  named: { command: string; verb?: string },
+  words: string[],
+  segment: string,
+): CallReading {
   if (arm === "tools") return { kind: "absent", name: named.command };
   const argv = words.slice(1);
-  if (argv.length === 0) return { kind: "home", command: named.command };
-  if (argv.includes("--help") || argv.includes("-h")) return { kind: "help", command: named.command };
+  if (argv.length === 0) return { kind: "home", command: named.command, line: segment };
+  if (argv.includes("--help") || argv.includes("-h"))
+    return { kind: "help", command: named.command, line: segment };
   const tool = named.verb
     ? CREWMATE_TOOLS.find((spec) => {
         const owner = appCommandForTool(spec.name);
         return owner?.command === named.command && owner.verb === named.verb;
       })
     : undefined;
-  if (!tool) return { kind: "malformed", command: named.command, detail: `no verb ${argv[0] ?? ""}` };
+  if (!tool)
+    return { kind: "malformed", command: named.command, line: segment, detail: `no verb ${argv[0] ?? ""}` };
   const spec = specOf(tool.name)!;
   try {
     const cli = appToolAxi(named.command, [spec], "evaluation", async () => {
@@ -385,10 +483,10 @@ export function readCall(arm: ToolArm, call: { name: string; input: unknown }): 
     const checked = validateToolArgs(tool, params);
     return checked.ok
       ? { kind: "app", tool: tool.name, params: checked.data, accepted: true }
-      : { kind: "malformed", tool: tool.name, command: named.command, detail: checked.message };
+      : { kind: "malformed", tool: tool.name, command: named.command, line: segment, detail: checked.message };
   } catch (error) {
     if (!(error instanceof AxiError)) throw error;
-    return { kind: "malformed", tool: tool.name, command: named.command, detail: error.message };
+    return { kind: "malformed", tool: tool.name, command: named.command, line: segment, detail: error.message };
   }
 }
 

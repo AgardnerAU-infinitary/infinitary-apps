@@ -39,7 +39,7 @@ import {
 } from "./approvalHandoff.ts";
 import { reachedToolOf, shellCallOf } from "./commandShell.ts";
 import { approvalHost, refuseOverlap } from "./host.ts";
-import { armMismatch, inToolArm, servedInArm, type ToolArm } from "./toolArm.ts";
+import { armMismatch, firstUseReads, inToolArm, servedInArm, type ToolArm } from "./toolArm.ts";
 import { sumUsage, type TokenUsage, tokenUsage, turnUsage } from "./usage.ts";
 
 export const hash = (value: unknown): string =>
@@ -111,8 +111,10 @@ export type Sheet = {
     turnSha: string;
     /** What the case sends before its first reply; `inputTokens` is reserved from it. */
     promptBytes: number;
-    /** The case's own call allowance, fixed before approval. */
+    /** The case's own call allowance, fixed before approval, its first-use help reads included. */
     calls: number;
+    /** The help reads at its commands' first use its allowance carries (`firstUseReads`), when any. */
+    firstUseReads?: number;
     inputTokens: number;
   }[];
   maximumCalls: number;
@@ -520,7 +522,7 @@ export async function prepareHost(
   dir: string,
   options: Options,
   protectedDirs: readonly string[],
-): Promise<EvalHost> {
+): Promise<EvalHost & { firstUseReads: number }> {
   const arm = options.arm ?? "tools";
   const host = await inToolArm(arm, () =>
     evaluation.host(
@@ -536,7 +538,7 @@ export async function prepareHost(
     await host.close();
     throw new Error(mismatch);
   }
-  return served;
+  return Object.assign(served, { firstUseReads: firstUseReads(arm, test.role, host) });
 }
 
 export async function runEvaluation(
@@ -544,7 +546,7 @@ export async function runEvaluation(
   deps: Deps = {},
 ): Promise<{ sheet: Sheet; sheetHash: string; responses?: Record<string, EvalRun> }> {
   const evaluation = deps.module ?? approvalEvaluation;
-  const limits = evaluationLimits(evaluation);
+  let limits = evaluationLimits(evaluation);
   if (
     !Number.isSafeInteger(limits.toolResultBytes) ||
     limits.toolResultBytes < 1 ||
@@ -616,7 +618,7 @@ export async function runEvaluation(
   const measured: Omit<Sheet["cases"][number], "calls" | "inputTokens">[] = [];
   for (const test of evaluation.cases) {
     const dir = scratch();
-    let host: EvalHost | undefined;
+    let host: Awaited<ReturnType<typeof prepareHost>> | undefined;
     try {
       host = await prepareHost(evaluation, test, dir, options, protectedDirs);
       measured.push({
@@ -627,6 +629,7 @@ export async function runEvaluation(
         toolsSha: fingerprint(host.spec.tools),
         turnSha: hash(normalizedTurn(host)),
         promptBytes: promptBytes(host),
+        ...(host.firstUseReads ? { firstUseReads: host.firstUseReads } : {}),
       });
     } finally {
       await host?.close();
@@ -643,7 +646,22 @@ export async function runEvaluation(
         })),
         limits,
       );
-  const prepared: Sheet["cases"] = measured.map((row, i) => ({ ...row, ...plan[i]! }));
+  // First-use help reads are added after the plan, and the run's ceilings grow by them, so the
+  // ceilings' reduction never takes them back from a commands case.
+  const prepared: Sheet["cases"] = measured.map((row, i) => {
+    const reads = row.firstUseReads ?? 0;
+    if (!reads || limits.workspace) return { ...row, ...plan[i]! };
+    const calls = plan[i]!.calls + reads;
+    return { ...row, calls, inputTokens: reservation(row.promptBytes, calls, limits) };
+  });
+  const added = prepared.reduce((sum, row, i) => sum + row.calls - plan[i]!.calls, 0);
+  if (added > 0)
+    limits = {
+      ...limits,
+      calls: limits.calls + added,
+      inputTokens:
+        limits.inputTokens + prepared.reduce((sum, row, i) => sum + row.inputTokens - plan[i]!.inputTokens, 0),
+    };
   const sheet: Sheet = {
     runId: saved?.runId ?? randomUUID(),
     outputDirectory: out,
@@ -730,9 +748,12 @@ export async function runEvaluation(
       const workspace = limits.workspace;
       let endedAtStory = false;
       let spentInput: number | undefined;
+      // A case that used its whole allowance is that case's miss, never a reason to leave the
+      // sheet's later cases unrun: each holds its own reservation, so they can still be read.
       const cut = (reason: string) => {
         bounded = reason;
-        if (!workspace || !CASE_CUTS.has(reason)) stop = reason;
+        if (reason === "case call limit" || (workspace && CASE_CUTS.has(reason))) return;
+        stop = reason;
       };
       /**
        * Stop a whole-task case before a request would take it past its input cap: what its client
@@ -931,8 +952,12 @@ export async function runEvaluation(
             if (event.type === "request_started") {
               requestsBegun++;
               if (callsUsed >= limits.calls || requestCount >= maxTurns) {
-                if (callsUsed >= limits.calls) stop = "model call limit";
-                cut("model call limit");
+                // Pi's own cap aborts after its last allowed turn ends, so its next request can
+                // still begin: past the case's allowance, that is the case's call limit.
+                if (callsUsed >= limits.calls) {
+                  stop = "model call limit";
+                  cut("model call limit");
+                } else cut(workspace ? "model call limit" : "case call limit");
                 void session?.abort("Evaluation model call limit reached").catch(() => {});
                 return;
               }

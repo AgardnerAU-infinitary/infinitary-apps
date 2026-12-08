@@ -19,6 +19,8 @@ import {
 } from "../scripts/evals/nextCall.ts";
 import { decide } from "../scripts/evals/nextCallLive.ts";
 import type { Entry } from "../scripts/evals/refusalReplay.ts";
+import { withAppToolWords } from "../src/core/axi/appToolWords.ts";
+import { crewmateBackendNote } from "../src/core/pi/piResources.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
 // Intent: INF-9584's approved plan (part eval-arms) measures the command form by forking real
@@ -183,6 +185,63 @@ describe("the next-call fork", () => {
     expect(block?.content).toContain("Progress refused: the line is empty.");
   });
 
+  it("serves the commands fork the words the switch serves, in its prompt and the app's history", () => {
+    const note = withAppToolWords("tools", () => crewmateBackendNote("claude"));
+    const served = {
+      ...shape,
+      system: [shape.system[0]!, { type: "text", text: `${shape.system[1]!.text}\n\n${note}` }],
+    };
+    const brief = user([
+      { type: "text", text: "Read runs with mcp__infinitary__github_read, then report." },
+    ]);
+    const recorded = transcript.map((entry) =>
+      entry.type === "api-request-shape"
+        ? { ...entry, shape: served }
+        : entry === transcript[0]
+          ? brief
+          : entry,
+    );
+    const fork = forkBefore(recorded, "call-read", "commands", FORK);
+    expect(fork.system).toContain(
+      withAppToolWords("commands", () => crewmateBackendNote("claude")),
+    );
+    expect(fork.system).not.toContain("mcp__infinitary__");
+    expect(fork.entries[0]!.message?.content).toEqual([
+      { type: "text", text: "Read runs with infinitary-forge-axi read, then report." },
+    ]);
+    expect(forkBefore(recorded, "call-read", "tools", FORK).system).toContain(note);
+  });
+
+  it("rewrites the client's recorded prompt snapshot in the commands fork and keeps it in the tools fork", () => {
+    const note = withAppToolWords("tools", () => crewmateBackendNote("claude"));
+    const snapshot: Entry = {
+      type: "attachment",
+      sessionId: SESSION,
+      attachment: {
+        type: "prompt_snapshot",
+        systemPrompt: [shape.system[0]!.text, `${shape.system[1]!.text}\n\n${note}`],
+        tools: shape.tools.map((tool) => ({ name: tool.name })),
+      },
+    };
+    const recorded = [transcript[0]!, snapshot, ...transcript.slice(1)];
+    const served = (arm: "commands" | "tools") =>
+      forkBefore(recorded, "call-read", arm, FORK).entries.find(
+        (entry) => entry.attachment?.type === "prompt_snapshot",
+      )?.attachment;
+    const asCommands = served("commands");
+    expect(asCommands?.systemPrompt?.join("\n")).not.toContain("mcp__infinitary__");
+    expect(asCommands?.systemPrompt?.at(-1)).toContain(
+      withAppToolWords("commands", () => crewmateBackendNote("claude")),
+    );
+    expect(asCommands?.systemPrompt?.at(-1)).toContain("infinitary-forge-axi");
+    // web_read is not bridged, so it stays a typed tool in both arms.
+    expect(asCommands?.tools?.map((tool) => tool.name)).toEqual([
+      "Bash",
+      "mcp__infinitary__web_read",
+    ]);
+    expect(served("tools")).toEqual(snapshot.attachment);
+  });
+
   it("forks a case the same way every time, so its run sheet hashes the same", () => {
     const once = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
     const again = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
@@ -298,17 +357,22 @@ describe("the next-call scorer", () => {
     });
   });
 
-  it("leaves a piped command line to a reader and a fork that never answered unread", () => {
+  it("reads a compound line's first task command as its call, and leaves an expansion to a reader", () => {
+    // INF-9707's live run left ten such lines unread, each one plain call with a pipe or a `cd`.
+    for (const line of [
+      `infinitary-forge-axi read --path ${RUN} 2>&1 | head -30`,
+      `cd /work && infinitary-forge-axi read --path ${RUN} --fields conclusion >/dev/null; echo done`,
+    ])
+      expect(scoreNextCall(commands(), [bash(1, line)], "answered")).toMatchObject({
+        outcome: "match",
+      });
     expect(
       scoreNextCall(
         commands(),
-        [bash(1, `infinitary-forge-axi read --path ${RUN} | head`)],
+        [bash(1, 'infinitary-forge-axi read --path "$RUN" | head')],
         "answered",
       ),
-    ).toMatchObject({
-      outcome: "miss",
-      miss: "unread",
-    });
+    ).toMatchObject({ outcome: "miss", miss: "unread" });
     expect(scoreNextCall(commands(), [], "failed").outcome).toBe("failed");
   });
 
@@ -342,13 +406,19 @@ describe("the next-call scorer", () => {
       allow: false,
       stop: true,
     });
+    const asked: string[] = [];
     const help = await decide(
       fork,
-      { name: "Bash", input: { command: "infinitary-forge-axi read --help" } },
+      { name: "Bash", input: { command: "infinitary-forge-axi read --help 2>&1 | head -40" } },
       scratch,
       1,
-      async () => "usage: read --path",
+      async (line) => {
+        asked.push(line);
+        return "usage: read --path";
+      },
     );
+    // The bridge runs one plain command, so it answers the help read the line made.
+    expect(asked).toEqual(["infinitary-forge-axi read --help"]);
     expect(help).toMatchObject({
       allow: true,
       updatedInput: { command: expect.stringMatching(/^cat '.*answer-1\.txt'$/) },

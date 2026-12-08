@@ -176,6 +176,16 @@ describe("what each arm serves", () => {
     expect(tools.sheet.arm).toBe("tools");
     expect(commands.sheet.arm).toBe("commands");
     expect(commands.sheetHash).not.toBe(tools.sheetHash);
+    // The plan counts one extra request at a command's first use as the command form's own cost
+    // (INF-9584, part eval-gate): the builder case's tools belong to two task commands, so its
+    // allowance carries two more requests than its tools twin, one help read each.
+    const builder = (sheet: typeof tools.sheet) =>
+      sheet.cases.find((row) => row.role === "builder")!;
+    expect(builder(commands.sheet).firstUseReads).toBe(2);
+    expect(builder(commands.sheet).calls).toBe(builder(tools.sheet).calls + 2);
+    expect(builder(tools.sheet).firstUseReads).toBeUndefined();
+    const firstmate = commands.sheet.cases.find((row) => row.role === "firstmate")!;
+    expect(firstmate.firstUseReads).toBeUndefined();
   });
 
   it("puts the attempt driver's arm on the environment the switch reads", () => {

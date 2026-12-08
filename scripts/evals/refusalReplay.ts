@@ -63,6 +63,13 @@ export type Entry = {
     content?: string | Block[];
     usage?: Record<string, number>;
   };
+  /** A client attachment row, such as its `prompt_snapshot`. */
+  attachment?: {
+    type?: string;
+    systemPrompt?: string[];
+    tools?: { name: string }[];
+    [field: string]: unknown;
+  };
 };
 
 /** The conversation entries a resume reads; the client's request records stay behind. */

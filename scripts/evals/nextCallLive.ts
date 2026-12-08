@@ -63,7 +63,7 @@ export function decide(
     return { allow: true as const, updatedInput: { command: `cat '${file}'${exit ? `; exit ${exit}` : ""}` } };
   };
   if (reading.kind === "help" || reading.kind === "home" || reading.kind === "malformed") {
-    const line = String((call.input as { command?: unknown }).command ?? "");
+    const line = reading.line ?? String((call.input as { command?: unknown }).command ?? "");
     return bridge(line).then((text) => {
       const exit = /Command exited with code (\d+)\s*$/.exec(text);
       return printed(text.replace(/\nCommand exited with code \d+\s*$/, ""), exit ? Number(exit[1]) : 0);
@@ -125,7 +125,13 @@ function carriesFork(fork: NextCallFork, folder: string, sessionId: string): boo
  */
 export async function nextCallOnce(
   fork: NextCallFork,
-  input: { configDir: string; model: string; scratch: string },
+  input: {
+    configDir: string;
+    model: string;
+    scratch: string;
+    /** The client and its environment, where a test boxes one; else the installed client on the host's. */
+    client?: { executable: string; env: NodeJS.ProcessEnv };
+  },
 ): Promise<NextCallAnswer> {
   mkdirSync(input.scratch, { recursive: true });
   const cwd = realpathSync(input.scratch);
@@ -165,7 +171,11 @@ export async function nextCallOnce(
       cwd,
       resume: sessionId,
       forkSession: true,
-      env: { ...claudeEnvFor(hostEnv(), input.configDir), ...CLAUDE_SESSION_ENV, CLAUDE_CODE_MAX_RETRIES: "0" },
+      env: {
+        ...claudeEnvFor(input.client?.env ?? hostEnv(), input.configDir),
+        ...CLAUDE_SESSION_ENV,
+        CLAUDE_CODE_MAX_RETRIES: "0",
+      },
       settingSources: [],
       strictMcpConfig: true,
       systemPrompt: fork.system,
@@ -202,7 +212,11 @@ export async function nextCallOnce(
           },
         ],
       },
-      ...(resolveClaudeExecutable() ? { pathToClaudeCodeExecutable: resolveClaudeExecutable()! } : {}),
+      ...(input.client
+        ? { pathToClaudeCodeExecutable: input.client.executable }
+        : resolveClaudeExecutable()
+          ? { pathToClaudeCodeExecutable: resolveClaudeExecutable()! }
+          : {}),
     },
   });
   try {

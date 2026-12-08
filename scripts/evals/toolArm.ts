@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { AppToolGrant } from "../../src/core/axi/appToolCalls.ts";
-import { isBridgedAppTool } from "../../src/core/axi/appToolRegistry.ts";
+import { appCommandForTool, isBridgedAppTool } from "../../src/core/axi/appToolRegistry.ts";
 import {
   APP_TOOL_COMMANDS_SETTING,
   appCommandsNote,
@@ -107,6 +107,21 @@ type ArmSeat = {
   fenced?: boolean;
   commands?: { home?: AppToolGrant["appHome"] | undefined; note?: string | undefined } | undefined;
 };
+
+/**
+ * The help reads a seat's first use of its task commands may take: one per command its bridged
+ * tools belong to, in the commands arm only. INF-9584's approved plan counts one extra request at a
+ * command's first use as the form's own cost, so a case's request allowance carries them rather than
+ * cutting a commands case short of what its tools twin could finish.
+ */
+export function firstUseReads(arm: ToolArm, role: "firstmate" | "builder", host: ArmSeat): number {
+  if (arm === "tools" || role === "firstmate" || host.fenced) return 0;
+  const commands = host.spec.tools.flatMap((tool) => {
+    const owner = isBridgedAppTool(tool.name) ? appCommandForTool(tool.name) : undefined;
+    return owner ? [owner.command] : [];
+  });
+  return new Set(commands).size;
+}
 
 /**
  * A builder seat as `arm` serves it, after its module added and wrapped its own tools: in the

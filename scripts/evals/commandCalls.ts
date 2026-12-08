@@ -95,6 +95,88 @@ export function shellWords(line: string): string[] {
   return words;
 }
 
+/**
+ * The simple commands of a compound line, in order, each as its own text with its redirections
+ * (`2>&1`, `>/dev/null`, `< file`) and comments left out: split at `|`, `||`, `&&`, `;`, `&` and
+ * line breaks outside quotes and `"$(cat <<'EOF' ... EOF)"` bodies. Whatever else a segment holds
+ * is left for {@link shellWords} to read or refuse.
+ */
+export function commandSegments(line: string): string[] {
+  const segments: string[] = [];
+  let current = "";
+  let i = 0;
+  const atWordStart = () => current === "" || /\s$/.test(current);
+  const close = () => {
+    if (current.trim()) segments.push(current.trim());
+    current = "";
+  };
+  while (i < line.length) {
+    const ch = line[i]!;
+    if (ch === "'") {
+      const end = line.indexOf("'", i + 1);
+      if (end < 0) throw new NotPlainCommand("an unterminated quote");
+      current += line.slice(i, end + 1);
+      i = end + 1;
+      continue;
+    }
+    if (ch === '"') {
+      let j = i + 1;
+      for (;;) {
+        if (j >= line.length) throw new NotPlainCommand("an unterminated quote");
+        const c = line[j]!;
+        if (c === '"') break;
+        if (c === "\\") j += 2;
+        else if (c === "$" && line.startsWith("$(cat <<", j)) j = readHeredoc(line, j).end;
+        else j++;
+      }
+      current += line.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (ch === "\\") {
+      if (line[i + 1] !== "\n") current += line.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (ch === "#" && atWordStart()) {
+      while (i < line.length && line[i] !== "\n") i++;
+      continue;
+    }
+    if (ch === "|" || ch === ";" || ch === "\n" || (ch === "&" && line[i + 1] !== ">")) {
+      close();
+      i += line[i + 1] === ch || (ch === "|" && line[i + 1] === "&") ? 2 : 1;
+      continue;
+    }
+    if (ch === ">" || ch === "<" || (ch === "&" && line[i + 1] === ">")) {
+      // A redirection's file descriptor is the digits just before it, when they stand alone.
+      const fd = /(^|\s)\d+$/.exec(current);
+      if (fd) current = current.slice(0, current.length - fd[0].length + fd[1]!.length);
+      i++;
+      while (line[i] === ">" || line[i] === "&" || line[i] === "<") i++;
+      while (line[i] === " " || line[i] === "\t") i++;
+      i = wordEnd(line, i);
+      continue;
+    }
+    current += ch;
+    i++;
+  }
+  close();
+  return segments;
+}
+
+/** Where the shell word from `at` ends: its quoted parts kept whole. */
+function wordEnd(line: string, at: number): number {
+  let i = at;
+  while (i < line.length && !/[\s|&;<>()]/.test(line[i]!)) {
+    if (line[i] === "'" || line[i] === '"') {
+      const end = line.indexOf(line[i]!, i + 1);
+      if (end < 0) throw new NotPlainCommand("an unterminated quote");
+      i = end + 1;
+    } else i += line[i] === "\\" ? 2 : 1;
+  }
+  return i;
+}
+
 /** `$(cat <<'TAG'\n...\nTAG\n)` from `at`, the tag quoted so the body is literal. */
 function readHeredoc(line: string, at: number): { body: string; end: number } {
   const head = /^\$\(cat <<-?\s*(['"])([A-Za-z_][A-Za-z0-9_]*)\1\n/.exec(line.slice(at));
