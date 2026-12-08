@@ -257,6 +257,19 @@ jobs:
         if: ${{ steps.base.outputs.batch == '' }}
       - run: pnpm check
         if: ${{ steps.base.outputs.batch == '' }}
+      # The catalog, Keyboard page and docs site languages checks again, on
+      # the branch merged onto main's current version, as the batch will
+      # read them, so a language main gained after the branch left it fails
+      # here rather than holding the batch (INF-10199's velocity review, the
+      # captain's pick "check language words and pages against main's
+      # current version"). After the install, which the Keyboard page check
+      # imports through; about ten seconds, and none when the version
+      # already holds main.
+      - name: Languages on main
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
+        env:
+          MAIN: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
+        run: bash scripts/languages-on-main.sh "$MAIN"
       - name: Set up Go for Tailscale helper tests
         if: ${{ steps.base.outputs.batch == '' }}
         uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b

@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { describe, expect, it, vi } from "vitest";
@@ -110,6 +110,17 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     );
     expect(notes?.run).toBe('bash scripts/release-notes-change.sh "$MAIN"');
     expect(ci.jobs["code-checks"]?.steps).toContain(notes);
+    // INF-10199's velocity review, the captain's pick "check language words
+    // and pages against main's current version": the language checks read
+    // the branch merged onto main too, after the install their Keyboard page
+    // check imports through ("the languages step (ci.yml)" below).
+    const languages = gate.find((step) =>
+      step.run?.startsWith("bash scripts/languages-on-main.sh "),
+    );
+    expect(languages?.run).toBe('bash scripts/languages-on-main.sh "$MAIN"');
+    expect(languages?.env?.MAIN).toBe(notes?.env?.MAIN);
+    expect(languages?.if).toBe(notes?.if);
+    expect(ci.jobs["code-checks"]?.steps).toContain(languages);
     // INF-4500's weekly audit, addition 4 (the captain's choice: "Flag a
     // contract change that breaks phone views"): the flag reads the change
     // from its base and never fails the check.
@@ -258,6 +269,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       branchCheckout,
       ...bases,
       notes,
+      languages,
       phoneFlag,
       ...headroom,
       ...pathSteps,
@@ -404,6 +416,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         ...(change
           ? [
               count?.run,
+              `bash scripts/languages-on-main.sh ${from}`,
               // Each part that starts at once counts the parts, and a change
               // of one part runs nothing more there.
               ...AT_ONCE.map((part) => partCount?.run?.replace('"$PART"', String(part))),
@@ -1221,6 +1234,148 @@ if (refused.length > 0) {
     });
     expect(run.stdout).toContain(
       "::notice title=Release notes::This branch does not merge onto origin/main",
+    );
+  });
+});
+
+/**
+ * INF-10199's velocity review, the captain's pick "check language words and
+ * pages against main's current version": Vietnamese reached main while
+ * changes that left main before it were in flight; each passed its own check
+ * and held the batch three times on its missing words and pages. The real
+ * step script runs in a scratch clone whose three language checks are
+ * stand-ins: the catalog check refuses a word some language in
+ * `languages.txt` lacks, and every check prints what it read.
+ */
+describe("the languages step (ci.yml)", () => {
+  const CATALOG_CHECK = `
+import { existsSync, readFileSync } from "node:fs";
+const languages = readFileSync("languages.txt", "utf8").trim().split("\\n");
+const words = readFileSync("words/en.txt", "utf8").trim().split("\\n");
+if (process.argv[2] === "--compiled") {
+  console.log("compiled " + languages.join(","));
+  process.exit(0);
+}
+const missing = languages.flatMap((tag) => {
+  const have = existsSync("words/" + tag + ".txt") ? readFileSync("words/" + tag + ".txt", "utf8") : "";
+  return words.filter((word) => !have.includes(word)).map((word) => tag + " lacks " + word);
+});
+console.log("catalog read " + languages.join(","));
+if (missing.length > 0) {
+  console.error(missing.join("\\n"));
+  process.exit(1);
+}
+`;
+  const KEYBOARD_CHECK = `
+import { existsSync } from "node:fs";
+console.log("keyboard read " + (existsSync("node_modules/borrowed") ? "the working copy's packages" : "no packages"));
+`;
+  const PAGES_CHECK = `console.log("pages read " + process.argv.slice(2).join(" "));\n`;
+
+  function scratch() {
+    const dir = scratchDir("infinitary-languages-step-");
+    const env = {
+      PATH: process.env.PATH,
+      HOME: dir,
+      TMPDIR: dir,
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_AUTHOR_NAME: "t",
+      GIT_AUTHOR_EMAIL: "t@localhost",
+      GIT_COMMITTER_NAME: "t",
+      GIT_COMMITTER_EMAIL: "t@localhost",
+    };
+    const work = join(dir, "work");
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: work, env, encoding: "utf8" }).trim();
+    const commit = (files: Record<string, string>) => {
+      for (const [file, text] of Object.entries(files)) {
+        mkdirSync(join(work, file, ".."), { recursive: true });
+        writeFileSync(join(work, file), text);
+      }
+      git("add", "-A");
+      git("commit", "-q", "-m", `change ${Object.keys(files).join(" ")}`);
+    };
+    execFileSync("git", ["init", "-q", "--bare", "-b", "main", join(dir, "origin.git")], { env });
+    execFileSync("git", ["clone", "-q", join(dir, "origin.git"), work], { env });
+    git("checkout", "-q", "-b", "main");
+    commit({
+      ".gitignore": "node_modules\n",
+      "package.json": '{ "type": "module" }\n',
+      "scripts/generate-messages.ts": CATALOG_CHECK,
+      "scripts/docs-site-keyboard.ts": KEYBOARD_CHECK,
+      "scripts/docs-site-languages.ts": PAGES_CHECK,
+      "languages.txt": "es\n",
+      "words/en.txt": "Accounts\n",
+      "words/es.txt": "Accounts (es)\n",
+      "shared.txt": "first\n",
+    });
+    // The install the step runs after, which the merged checkout borrows.
+    mkdirSync(join(work, "node_modules"));
+    writeFileSync(join(work, "node_modules", "borrowed"), "");
+    /** Pushes and fetches as the full checkout does, then runs the step at HEAD. */
+    const step = () => {
+      git("push", "-q", "--force", "--all", "origin");
+      git("fetch", "-q", "--prune", "origin");
+      const run = spawnSync("bash", [join(root, "scripts/languages-on-main.sh"), "origin/main"], {
+        cwd: work,
+        env,
+        encoding: "utf8",
+      });
+      return { status: run.status, stdout: run.stdout.trim(), stderr: run.stderr.trim() };
+    };
+    return { git, commit, step };
+  }
+
+  it("refuses a branch's word that a language main gained after the branch left it lacks", () => {
+    const { git, commit, step } = scratch();
+    git("checkout", "-q", "-b", "inf/left-early");
+    commit({
+      "words/en.txt": "Accounts\nProjects\n",
+      "words/es.txt": "Accounts (es)\nProjects (es)\n",
+    });
+    git("checkout", "-q", "main");
+    commit({ "languages.txt": "es\nvi\n", "words/vi.txt": "Accounts (vi)\n" });
+    git("checkout", "-q", "inf/left-early");
+    const failed = step();
+    expect(failed).toMatchObject({ status: 1, stderr: "vi lacks Projects" });
+    expect(failed.stdout.split("\n")).toEqual([
+      "Reading the branch merged onto origin/main: a failure below is a word or page main's languages need.",
+      "compiled es,vi",
+      "catalog read es,vi",
+      // Every check runs past a failed one, so one run names everything to add.
+      "keyboard read the working copy's packages",
+      "pages read --check",
+    ]);
+    // The merge was checked out beside the working copy and removed after.
+    expect(git("status", "--porcelain")).toBe("");
+    expect(git("worktree", "list", "--porcelain").match(/^worktree /gm)).toHaveLength(1);
+    commit({ "words/vi.txt": "Projects (vi)\n" });
+    expect(step()).toMatchObject({ status: 0, stderr: "" });
+  });
+
+  it("runs nothing more on a version that already holds main", () => {
+    const { git, commit, step } = scratch();
+    git("checkout", "-q", "-b", "inf/up-to-date");
+    commit({ "words/en.txt": "Accounts\nProjects\n" });
+    expect(step()).toEqual({
+      status: 0,
+      stdout: "This version holds origin/main, so pnpm check read its languages.",
+      stderr: "",
+    });
+  });
+
+  it("leaves a branch that does not merge onto main to its own check, and says why", () => {
+    const { git, commit, step } = scratch();
+    git("checkout", "-q", "-b", "inf/conflicting");
+    commit({ "shared.txt": "branch\n", "words/en.txt": "Accounts\nProjects\n" });
+    git("checkout", "-q", "main");
+    commit({ "shared.txt": "main\n", "languages.txt": "es\nvi\n" });
+    git("checkout", "-q", "inf/conflicting");
+    const run = step();
+    expect(run).toMatchObject({ status: 0, stderr: "" });
+    expect(run.stdout).toBe(
+      "::notice title=Languages on main::This branch does not merge onto origin/main without conflicts, so it is read as it stands; bring it up to date to read it with main's.",
     );
   });
 });
