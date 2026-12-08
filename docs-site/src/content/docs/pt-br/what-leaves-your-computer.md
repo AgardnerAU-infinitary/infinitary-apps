@@ -19,7 +19,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "dc4c93e934515f49"
+    "c520daaae0b35be9"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -116,7 +116,7 @@ O Diagnóstico envia eventos de uso anônimos:
 - o app sendo aberto,
 - seu imediato terminando ou falhando uma rodada, com apenas o tipo de falha,
 - até onde chegou a configuração da primeira vez,
-- e, de um iPhone ou iPad que você adicionou, o app sendo aberto, sendo configurado, uma mensagem enviada e um cartão respondido.
+- e, de um iPhone, iPad ou celular Android que você adicionou, o app sendo aberto, sendo configurado, uma mensagem enviada e um cartão respondido.
 
 Cada evento leva a versão do app e um ID de instalação aleatório.
 O ID não está ligado a nada sobre você nem sobre seu computador, e é trocado sempre que o Diagnóstico é desligado e ligado de novo.

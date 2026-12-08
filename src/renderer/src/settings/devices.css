@@ -521,6 +521,27 @@ select.fm-runs-on {
   margin-block: var(--space-3);
 }
 
+/* Get the app with two stores (components/devices/PhoneView): each code over its store's name, side by side. */
+.fm-devices-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.fm-devices-store {
+  margin: 0;
+}
+
+.fm-devices-store figcaption {
+  font-size: var(--text-xs);
+  color: var(--fg-2);
+  margin-block-end: var(--space-3);
+}
+
+.fm-devices-store .inf-phone-code {
+  margin-block-end: var(--space-2);
+}
+
 /* The Ready list for moving your first mate (components/devices/DevicesTab,
    "Moving your first mate"): one line per gap, a gap that blocks in warn. */
 .fm-devices-move-gaps {

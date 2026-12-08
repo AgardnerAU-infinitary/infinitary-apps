@@ -19,7 +19,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "dc4c93e934515f49"
+    "c520daaae0b35be9"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -116,7 +116,7 @@ Diagnósticos envía eventos de uso anónimos:
 - que se abrió la app,
 - que tu primer oficial terminó o falló un turno, solo con el tipo de fallo,
 - hasta dónde ha avanzado la configuración inicial,
-- y, desde un iPhone o iPad que agregaste, que se abrió la app, que se configuró, que se envió un mensaje y que se respondió una tarjeta.
+- y, desde un iPhone, iPad o teléfono Android que agregaste, que se abrió la app, que se configuró, que se envió un mensaje y que se respondió una tarjeta.
 
 Cada evento lleva la versión de la app y un identificador de instalación aleatorio.
 El identificador no está ligado a nada sobre ti ni sobre tu computadora, y se reemplaza cada vez que Diagnósticos se desactiva y se vuelve a activar.

@@ -1366,7 +1366,7 @@ describe("the alpha (roadmap 1.2)", () => {
     // A paired phone's events go through its computer (INF-2631, the captain:
     // "update the notice, Settings summary, alpha notice and draft terms").
     expect(notice).toContain(
-      "from an iPhone or iPad paired to it, the phone app opening, being set up, sending a message and answering a card",
+      "from an iPhone, iPad or Android phone paired to it, the phone app opening, being set up, sending a message and answering a card",
     );
     expect(notice).toContain(
       "a random install ID that is tied to nothing about you and resets whenever Diagnostics is turned off and back on",

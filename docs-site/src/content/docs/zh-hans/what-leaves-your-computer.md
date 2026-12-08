@@ -19,7 +19,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "dc4c93e934515f49"
+    "c520daaae0b35be9"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -116,7 +116,7 @@ Infinitary 每隔几个小时会从发布版本的地方检查是否有新版本
 - 应用打开，
 - 你的大副完成或未能完成一轮工作，只带有失败的类型，
 - 首次设置进行到了哪一步，
-- 以及，来自你添加的 iPhone 或 iPad：应用打开、完成设置、发送了一条消息，以及回答了一张卡片。
+- 以及，来自你添加的 iPhone、iPad 或 Android 手机：应用打开、完成设置、发送了一条消息，以及回答了一张卡片。
 
 每个事件都带有应用版本和一个随机的安装 ID。
 这个 ID 与你或你的电脑的任何信息都无关，并且每次关闭再重新打开“诊断”时都会换成新的。

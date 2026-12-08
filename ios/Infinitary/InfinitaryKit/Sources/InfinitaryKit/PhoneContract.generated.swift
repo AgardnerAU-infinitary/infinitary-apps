@@ -446,6 +446,8 @@ public enum PhoneDiagnosticEvent: String, Sendable, CaseIterable {
 public enum PhoneDiagnosticDevice: String, Sendable {
     case `iphone` = "iphone"
     case `ipad` = "ipad"
+    case `android_phone` = "android_phone"
+    case `android_tablet` = "android_tablet"
 }
 
 public enum PhoneDecision {

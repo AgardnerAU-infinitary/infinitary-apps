@@ -4349,7 +4349,9 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelCopyLink`() -> String { PhoneWords.format("settingsDevicesPanelCopyLink", []) }
     public static func `settingsDevicesPanelLinkLabel`() -> String { PhoneWords.format("settingsDevicesPanelLinkLabel", []) }
     public static func `settingsDevicesPanelPhoneAppScan`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppScan", []) }
+    public static func `settingsDevicesPanelPhoneAppScanStores`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppScanStores", []) }
     public static func `settingsDevicesPanelPhoneAppStore`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppStore", []) }
+    public static func `settingsDevicesPanelPhoneGooglePlay`() -> String { PhoneWords.format("settingsDevicesPanelPhoneGooglePlay", []) }
     public static func `settingsDevicesPanelPhoneHaveApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneHaveApp", []) }
     public static func `settingsDevicesPanelPhoneLabel`() -> String { PhoneWords.format("settingsDevicesPanelPhoneLabel", []) }
     public static func `settingsDevicesPanelPhoneStepApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepApp", []) }
@@ -4361,6 +4363,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelUserCommandSwitchBack`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandSwitchBack", []) }
     public static func `settingsDevicesPhoneAppCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhoneAppCodeLabel", []) }
     public static func `settingsDevicesPhoneCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhoneCodeLabel", []) }
+    public static func `settingsDevicesPhonePlayCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhonePlayCodeLabel", []) }
     public static func `settingsDevicesPreferredAddress`() -> String { PhoneWords.format("settingsDevicesPreferredAddress", []) }
     public static func `settingsDevicesReachedTailscaleAs`(`name`: String) -> String { PhoneWords.format("settingsDevicesReachedTailscaleAs", [`name`]) }
     public static func `settingsDevicesRemoveAway`(`device`: String, `state`: String) -> String { PhoneWords.format("settingsDevicesRemoveAway", [`device`, `state`]) }
@@ -10771,7 +10774,9 @@ extension PhoneWords {
         "settingsDevicesPanelCopyLink": [],
         "settingsDevicesPanelLinkLabel": [],
         "settingsDevicesPanelPhoneAppScan": [],
+        "settingsDevicesPanelPhoneAppScanStores": [],
         "settingsDevicesPanelPhoneAppStore": [],
+        "settingsDevicesPanelPhoneGooglePlay": [],
         "settingsDevicesPanelPhoneHaveApp": [],
         "settingsDevicesPanelPhoneLabel": [],
         "settingsDevicesPanelPhoneStepApp": [],
@@ -10783,6 +10788,7 @@ extension PhoneWords {
         "settingsDevicesPanelUserCommandSwitchBack": [],
         "settingsDevicesPhoneAppCodeLabel": [],
         "settingsDevicesPhoneCodeLabel": [],
+        "settingsDevicesPhonePlayCodeLabel": [],
         "settingsDevicesPreferredAddress": [],
         "settingsDevicesReachedTailscaleAs": ["name"],
         "settingsDevicesRemoveAway": ["device", "state"],

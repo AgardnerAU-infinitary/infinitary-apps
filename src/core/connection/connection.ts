@@ -45,7 +45,13 @@ import {
   takesWork,
 } from "@shared/contractFeatures";
 import { COMPUTER, HOME } from "@shared/deviceNames";
-import { type DeviceRole, deviceMayBe, deviceNameSchema, isPhone } from "@shared/devices";
+import {
+  type DeviceRole,
+  deviceMayBe,
+  deviceNameSchema,
+  isPhone,
+  isPhoneSystem,
+} from "@shared/devices";
 import { type FmEvent, isStreamedEvent } from "@shared/events";
 import { HOME_MOVE_START_HERE, HOME_MOVED_LIVE } from "@shared/homeMove";
 import {
@@ -704,16 +710,17 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.changes = hello.changes;
       client.unreadLook = unreadLook(hello);
       client.cardReads = {
-        updates: hello.system === "ios" || readsSeenUpdate(hello.protocolVersion, hello.changes),
-        ended: hello.system === "ios" || readsEndedCards(hello.protocolVersion, hello.changes),
+        updates:
+          isPhoneSystem(hello.system) || readsSeenUpdate(hello.protocolVersion, hello.changes),
+        ended: isPhoneSystem(hello.system) || readsEndedCards(hello.protocolVersion, hello.changes),
         // A view that has typed notes draws them, a phone that lists them included; one without reads plain lines.
         annotations: viewHas(hello, "card-annotations"),
         // An older desktop reads a card strictly; a phone ignores the field and draws no Save.
-        files: hello.system === "ios" || viewHas(hello, "card-files"),
+        files: isPhoneSystem(hello.system) || viewHas(hello, "card-files"),
         // An older desktop reads a card's file strictly; a phone ignores the origin.
-        fileOrigins: hello.system === "ios" || listsChange(hello.changes, MERGE_CARD_FILES),
+        fileOrigins: isPhoneSystem(hello.system) || listsChange(hello.changes, MERGE_CARD_FILES),
         // An older desktop reads a card's file strictly; a phone ignores the kind.
-        fileKinds: hello.system === "ios" || listsChange(hello.changes, CARD_FILE_KIND),
+        fileKinds: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_FILE_KIND),
         // A view without the command's mark, the phone included, gets the line without it.
         through: viewHas(hello, "from-the-command"),
         // An older desktop or phone reads answers strictly: a view gets the mark once its hello lists it.
@@ -721,7 +728,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // A view that draws no place, the phone included, reads each such note as a line of words.
         places: listsChange(hello.changes, CARD_NOTE_PLACES),
         // An older desktop reads a card strictly; a phone ignores the lists until it answers them.
-        liveReads: hello.system === "ios" || listsChange(hello.changes, CARD_LIVE_READS),
+        liveReads: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_LIVE_READS),
         // An older view reads who answers as a closed set, or draws a plain field beside a masked one.
         answeredByCrewmate: listsChange(hello.changes, CARD_ANSWERED_BY_CREWMATE),
         // An older desktop reads a thread line strictly; a phone gets the pictures once it lists them.
@@ -730,10 +737,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
         fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
-        askedReplied: hello.system === "ios" || listsChange(hello.changes, CARD_ASKED_REPLIED),
+        askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
       };
       client.sharedCards =
-        hello.system === "ios" || readsSharedCards(hello.protocolVersion, hello.changes);
+        isPhoneSystem(hello.system) || readsSharedCards(hello.protocolVersion, hello.changes);
       client.actionReads = actionReadsFor(hello);
       client.streamed = unnumberedFor(hello, STREAMED_EVENTS_LIVE);
       client.readings = unnumberedFor(hello, COMPUTER_READINGS_LIVE);
@@ -744,7 +751,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       // A computer viewing from before the floor (its hello says none) reads closed lists
       // strictly, so like work it changes things only on this home's major (INF-1649 review
       // R4, the captain's "Keep version-11 views read-only"); a phone reads them as text.
-      const floored = role === "view" && (hello.viewFloor !== undefined || hello.system === "ios");
+      const floored =
+        role === "view" && (hello.viewFloor !== undefined || isPhoneSystem(hello.system));
       // A local client is this computer's own build at this computer's own
       // home (docs/connection.md, "The local door"): it changes things,
       // whatever version either says.

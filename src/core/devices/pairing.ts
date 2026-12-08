@@ -64,6 +64,8 @@ import { PairingNames } from "./pairingNames";
 import type { DevicePairingOptions, Link } from "./pairingOptions";
 import { type LetterTaken, PairingPushRecords, type PhoneLetterBox } from "./pairingPushRecords";
 import {
+  ANDROID_FILE,
+  androidFileSchema,
   type Entry,
   FAILED_UPDATES_FILE,
   FAREWELL_FILE,
@@ -182,6 +184,8 @@ export class DevicePairing implements PairedDevices {
   private systems = new Map<string, SystemRecord>();
   /** That could not be read this run: it is never written over, so nothing in it is lost. */
   private systemsUnreadable = false;
+  /** `android.json` could not be read: it is never written over, and its phones read as iPhones meanwhile. */
+  private androidUnreadable = false;
   private readonly phonePushRecords: PairingPushRecords;
   /** The names a person chose (docs/devices.md, "A name the person chooses"). */
   readonly names: PairingNames;
@@ -1473,6 +1477,18 @@ export class DevicePairing implements PairedDevices {
       this.systemsUnreadable = true;
       this.onProblem("What each device is cannot be read; Devices names each one a computer.");
     }
+    try {
+      const path = join(this.dir, ANDROID_FILE);
+      if (!this.systemsUnreadable && existsSync(path))
+        for (const id of androidFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).devices) {
+          const kept = this.systems.get(id);
+          if (kept?.system === "ios") this.systems.set(id, { ...kept, system: "android" });
+        }
+    } catch {
+      this.androidUnreadable = true;
+      // i18n-exempt: a log line, never shown
+      this.onProblem("Which phones are Android phones cannot be read; each reads as an iPhone.");
+    }
     this.phonePushRecords.load();
   }
 
@@ -1606,8 +1622,26 @@ export class DevicePairing implements PairedDevices {
     });
   }
 
+  /**
+   * An Android phone is saved as `ios` in `systems.json`, which an older build reads strictly, and named in
+   * `android.json` beside it (`ANDROID_FILE`). Only an id `systems.json` keeps as `ios` is read as `android`, so a
+   * stop between the two writes leaves every phone a phone and never makes a computer or an iPhone one.
+   */
   private saveSystems(): void {
-    this.writeFile(SYSTEMS_FILE, { version: 1, devices: Object.fromEntries(this.systems) });
+    const android = [...this.systems]
+      .filter(([, record]) => record.system === "android")
+      .map(([id]) => id);
+    if (!this.androidUnreadable && (android.length || existsSync(join(this.dir, ANDROID_FILE))))
+      this.writeFile(ANDROID_FILE, { version: 1, devices: android });
+    this.writeFile(SYSTEMS_FILE, {
+      version: 1,
+      devices: Object.fromEntries(
+        [...this.systems].map(([id, record]) => [
+          id,
+          record.system === "android" ? { ...record, system: "ios" } : record,
+        ]),
+      ),
+    });
   }
 
   private saveReached(): void {

@@ -19,7 +19,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "dc4c93e934515f49"
+    "c520daaae0b35be9"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -116,7 +116,7 @@ Chẩn đoán gửi các sự kiện sử dụng ẩn danh:
 - việc mở ứng dụng,
 - thuyền phó của bạn hoàn tất hoặc thất bại một lượt, chỉ kèm loại thất bại,
 - tiến độ của lần thiết lập đầu tiên,
-- và, từ iPhone hoặc iPad bạn đã thêm, việc mở ứng dụng, việc thiết lập, một tin nhắn được gửi và một thẻ được trả lời.
+- và, từ iPhone, iPad hoặc điện thoại Android bạn đã thêm, việc mở ứng dụng, việc thiết lập, một tin nhắn được gửi và một thẻ được trả lời.
 
 Mỗi sự kiện mang phiên bản ứng dụng và một ID cài đặt ngẫu nhiên.
 ID này không gắn với bất cứ điều gì về bạn hay máy tính của bạn, và được thay mới mỗi khi Chẩn đoán được tắt rồi bật lại.

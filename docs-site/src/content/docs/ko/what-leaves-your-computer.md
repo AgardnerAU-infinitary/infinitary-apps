@@ -19,7 +19,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "dc4c93e934515f49"
+    "c520daaae0b35be9"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -118,7 +118,7 @@ Infinitary는 몇 시간마다 릴리스가 게시되는 곳에서 새 버전이
 - 앱이 열림,
 - 일등항해사가 차례를 마치거나 실패함, 실패의 종류만 포함,
 - 처음 설정이 어디까지 진행됐는지,
-- 그리고 추가한 iPhone이나 iPad에서는 앱이 열림, 설정됨, 메시지를 보냄, 카드에 답함.
+- 그리고 추가한 iPhone, iPad 또는 Android 휴대폰에서는 앱이 열림, 설정됨, 메시지를 보냄, 카드에 답함.
 
 각 이벤트에는 앱 버전과 무작위 설치 ID가 붙어요.
 이 ID는 선장님이나 컴퓨터에 대한 어떤 것과도 연결되지 않고, 진단을 껐다가 다시 켤 때마다 바뀌어요.

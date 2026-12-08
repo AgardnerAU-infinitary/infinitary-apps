@@ -2,7 +2,7 @@ import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
 import { shortCommit } from "./buildIdentity";
 import { commandNoticeSchema } from "./commandNotice";
-import { COMPUTER, HERE } from "./deviceNames";
+import { COMPUTER, HERE, isPhoneSystem } from "./deviceNames";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -64,16 +64,18 @@ export function deviceMayBe(kind: DeviceKind, role: DeviceRole): boolean {
 /**
  * What system a device runs (docs/devices.md, "What a device is"): the
  * device's own word, said in each hello and kept beside its kind, never a
- * kind of its own. A phone is a view whose system is `ios`. The words a
+ * kind of its own. A phone is a view whose system is `ios` or `android`. The words a
  * person reads name the device by it (`src/shared/deviceNames.ts`); a
  * device that never said one is a computer.
  */
-export const deviceSystemSchema = z.enum(["macos", "linux", "windows", "ios"]);
+export const deviceSystemSchema = z.enum(["macos", "linux", "windows", "ios", "android"]);
 export type DeviceSystem = z.infer<typeof deviceSystemSchema>;
 
-/** Whether a device is a phone: its system is `ios` (docs/devices.md, "What a device is"). */
+export { isPhoneSystem };
+
+/** Whether a device is a phone: its system is a phone's (docs/devices.md, "What a device is"). */
 export function isPhone(device: { system?: DeviceSystem | undefined }): boolean {
-  return device.system === "ios";
+  return isPhoneSystem(device.system);
 }
 
 /**
@@ -83,7 +85,7 @@ export function isPhone(device: { system?: DeviceSystem | undefined }): boolean 
  * PC may, and so may a device that never said its system.
  */
 export function systemRunsWork(system: DeviceSystem | undefined): boolean {
-  return system !== "ios";
+  return !isPhoneSystem(system);
 }
 
 /**

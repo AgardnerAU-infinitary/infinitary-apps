@@ -59,6 +59,7 @@ export const RECORD_ROOTS = [
   "devices/removing.json",
   "devices/removed.json",
   "devices/systems.json",
+  "devices/android.json",
   "devices/names.json",
   "devices/pushes.json",
   "devices/push-withdrawals.json",

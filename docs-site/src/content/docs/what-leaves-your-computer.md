@@ -91,7 +91,7 @@ Diagnostics sends anonymous usage events:
 - the app opening,
 - your first mate finishing or failing a turn, with only the kind of failure,
 - how far first-time setup has come,
-- and, from an iPhone or iPad you added, the app opening, being set up, a message sent and a card answered.
+- and, from an iPhone, iPad or Android phone you added, the app opening, being set up, a message sent and a card answered.
 
 Each event carries the app version and a random install ID.
 The ID is tied to nothing about you or your computer, and is replaced whenever Diagnostics is turned off and back on.

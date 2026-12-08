@@ -83,6 +83,14 @@ export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
 export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
 
+/**
+ * An Android phone is a device whose system is `android` (`android-system.md`).
+ * An older view's strict device list cannot read that word, so `unreadLook`
+ * names it and `lookFor` says `ios` for such a phone instead.
+ */
+export const ANDROID_SYSTEM = contractChange("android-system");
+const ANDROID_UNREAD = "androidSystem";
+
 const DEVICE_FIELDS = [
   "keepsOwnCopy",
   "updateWork",
@@ -322,7 +330,10 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
             ...(unread.includes("updateLetGo") ? ["continues"] : []),
           ]
         : [];
-    const drop = (device: unknown) => without(device, [...fields, ...asked]);
+    const drop = (device: unknown) => {
+      const kept = without(device, [...fields, ...asked]);
+      return unread.includes(ANDROID_UNREAD) ? androidAsIos(kept) : kept;
+    };
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
@@ -363,9 +374,19 @@ function panelsWithoutSettingsRead(value: object): unknown {
   };
 }
 
-/** A device list's answer or push, or a device's, holding a field the view cannot read. */
+function androidAsIos(device: unknown): unknown {
+  if (!device || typeof device !== "object") return device;
+  return (device as { system?: unknown }).system === "android"
+    ? { ...device, system: "ios" }
+    : device;
+}
+
+/** A device list's answer or push, or a device's, holding a field or a system word the view cannot read. */
 function devicesRead(channel: string, unread: readonly string[]): boolean {
-  return channel.startsWith("inf:devices") && DEVICE_FIELDS.some((field) => unread.includes(field));
+  return (
+    channel.startsWith("inf:devices") &&
+    (unread.includes(ANDROID_UNREAD) || DEVICE_FIELDS.some((field) => unread.includes(field)))
+  );
 }
 
 function integrationRowsRead(channel: string, unread: readonly string[]): boolean {

@@ -19,7 +19,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "dc4c93e934515f49"
+    "c520daaae0b35be9"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -116,7 +116,7 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 - 程式開啟，
 - 大副完成或未能完成一輪對話，只附上失敗的種類，
 - 第一次設定進行到哪裡，
-- 以及從你加入的 iPhone 或 iPad：程式開啟、完成設定、傳送訊息和回答卡片。
+- 以及從你加入的 iPhone、iPad 或 Android 手機：程式開啟、完成設定、傳送訊息和回答卡片。
 
 每個事件都會附上程式版本和一個隨機的安裝識別碼。
 這個識別碼和你或你的電腦沒有任何關聯，而且每次關閉再重新開啟診斷時都會換新。

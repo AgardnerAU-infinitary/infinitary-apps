@@ -267,7 +267,8 @@ The hello and the welcome carry the optional `spellings`, the channel-name spell
 A side that lists none reads only `fm` and is written Firstmate 3000's names, and the update, download and progress orders keep one name in every spelling (`FROZEN_CHANNELS`).
 The published file names channels in `inf:`, except those frozen orders, and a client written against it says it reads `inf`, as `scripts/contract-client.ts` does.
 
-The pair request (`POST /pair`, `docs/devices.md`, "Joining") takes an optional `system`, and a phone that says `ios` joins as a view whichever link it used.
+The pair request (`POST /pair`, `docs/devices.md`, "Joining") takes an optional `system`, and a phone that says `ios` or `android` joins as a view whichever link it used.
+A home refuses `android` as malformed unless its welcome lists `android-system` (`src/shared/contract-changes/android-system.md`).
 A phone always sends it, since a first join can read no version: the welcome comes after pairing and `/pair` exposes none.
 A phone reads a `malformed` answer to its pair request as a Mac that needs updating, and says so.
 

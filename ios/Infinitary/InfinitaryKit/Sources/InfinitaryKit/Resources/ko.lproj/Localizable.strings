@@ -4176,7 +4176,9 @@
 "settingsDevicesPanelCopyLink" = "링크 복사";
 "settingsDevicesPanelLinkLabel" = "새 링크";
 "settingsDevicesPanelPhoneAppScan" = "휴대폰 카메라로 이 코드를 스캔해 App Store에서 Infinitary를 받으세요.";
+"settingsDevicesPanelPhoneAppScanStores" = "휴대폰 카메라로 코드를 스캔해 Infinitary를 받으세요. iPhone이나 iPad는 App Store, Android 휴대폰은 Google Play예요.";
 "settingsDevicesPanelPhoneAppStore" = "iPhone 및 iPad용 Infinitary는 App Store에서 받을 수 있어요.";
+"settingsDevicesPanelPhoneGooglePlay" = "Android 휴대폰용 Infinitary는 Google Play에서 받을 수 있어요.";
 "settingsDevicesPanelPhoneHaveApp" = "앱이 있어요";
 "settingsDevicesPanelPhoneLabel" = "새 링크 · 휴대폰";
 "settingsDevicesPanelPhoneStepApp" = "앱 받기";
@@ -4188,6 +4190,7 @@
 "settingsDevicesPanelUserCommandSwitchBack" = "참여했다는 메시지가 나오면 다시 돌아오세요.";
 "settingsDevicesPhoneAppCodeLabel" = "휴대폰 카메라로 이 코드를 스캔해 App Store의 Infinitary를 여세요";
 "settingsDevicesPhoneCodeLabel" = "휴대폰의 Infinitary에서 이 코드를 스캔하세요";
+"settingsDevicesPhonePlayCodeLabel" = "휴대폰 카메라로 이 코드를 스캔해 Google Play의 Infinitary를 여세요";
 "settingsDevicesPreferredAddress" = "선호 주소";
 "settingsDevicesReachedTailscaleAs" = "Tailscale에서 %1$@(으)로 연결됨";
 "settingsDevicesRemoveAway" = "%1$@을(를) 제거할까요? 지금 상태: %2$@.";

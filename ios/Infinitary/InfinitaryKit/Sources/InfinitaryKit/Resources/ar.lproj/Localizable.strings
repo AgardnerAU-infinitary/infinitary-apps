@@ -4176,7 +4176,9 @@
 "settingsDevicesPanelCopyLink" = "نسخ الرابط";
 "settingsDevicesPanelLinkLabel" = "رابط جديد";
 "settingsDevicesPanelPhoneAppScan" = "امسح هذا الرمز بكاميرا هاتفك للحصول على Infinitary من App Store.";
+"settingsDevicesPanelPhoneAppScanStores" = "امسح رمزًا بكاميرا هاتفك للحصول على Infinitary: من App Store لـ iPhone أو iPad، ومن Google Play لهاتف Android.";
 "settingsDevicesPanelPhoneAppStore" = "احصل على Infinitary لـ iPhone وiPad من App Store.";
+"settingsDevicesPanelPhoneGooglePlay" = "احصل على Infinitary لهواتف Android من Google Play.";
 "settingsDevicesPanelPhoneHaveApp" = "لدي التطبيق";
 "settingsDevicesPanelPhoneLabel" = "رابط جديد · هاتف";
 "settingsDevicesPanelPhoneStepApp" = "احصل على التطبيق";
@@ -4188,6 +4190,7 @@
 "settingsDevicesPanelUserCommandSwitchBack" = "عُد عندما يظهر أنه انضم.";
 "settingsDevicesPhoneAppCodeLabel" = "امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على App Store";
 "settingsDevicesPhoneCodeLabel" = "امسح هذا الرمز داخل Infinitary على هاتفك";
+"settingsDevicesPhonePlayCodeLabel" = "امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على Google Play";
 "settingsDevicesPreferredAddress" = "العنوان المفضل";
 "settingsDevicesReachedTailscaleAs" = "متصل عبر Tailscale باسم %1$@";
 "settingsDevicesRemoveAway" = "إزالة %1$@؟ حالته: %2$@.";

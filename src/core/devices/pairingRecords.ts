@@ -152,6 +152,17 @@ export const systemsFileSchema = z.strictObject({
 });
 
 /**
+ * Which phones said `android` (docs/devices.md, "The saved list"): `systems.json` keeps such a phone as `ios`, a
+ * word an older build reads as a phone, and this file of its own says which of those are Android phones, so an older
+ * build never reads the strict systems file as unreadable (docs/saved-data-compatibility.md).
+ */
+export const ANDROID_FILE = "android.json";
+export const androidFileSchema = z.strictObject({
+  version: z.literal(1),
+  devices: z.array(z.string()),
+});
+
+/**
  * The names the person chose (docs/devices.md, "A name the person chooses"):
  * one per device id, and `own` for the first mate's own computer, which has
  * no entry on its own list. A file of its own beside the list, so a list an

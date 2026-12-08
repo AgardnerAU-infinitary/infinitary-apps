@@ -208,6 +208,30 @@ test("a device says what it is when it connects, and Devices names a phone a pho
   }
 });
 
+/** An Android phone joins by a link for a Mac and Devices names it a phone, as it does an iPhone (`android-system`). */
+test("an Android phone that joins is listed as a phone that does not run work", async () => {
+  const app = await launchApp({});
+  try {
+    const { page } = app;
+    const { link } = await page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+    const phone = await claimLink(link, { kind: "mac", name: "Test Pixel", system: "android" });
+    expect(phone.kind).toBe("view");
+    await expect
+      .poll(async () =>
+        (await page.evaluate(() => window.infinitary.devices.list())).find(
+          (device) => device.id === phone.deviceId,
+        ),
+      )
+      .toMatchObject({ kind: "view", system: "android" });
+    await openDevices(page);
+    await expect(await selectDevice(page, phone.deviceId)).toContainText(
+      aDevice({ system: "android" }),
+    );
+  } finally {
+    await app.close();
+  }
+});
+
 /**
  * INF-64 piece 1 (docs/devices.md, "Joining" and "Announcing to devices"):
  * a stand-in phone joins with a link for a Mac and is a view, not a

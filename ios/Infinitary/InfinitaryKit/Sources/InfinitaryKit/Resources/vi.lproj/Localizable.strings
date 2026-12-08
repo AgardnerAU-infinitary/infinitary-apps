@@ -4176,7 +4176,9 @@
 "settingsDevicesPanelCopyLink" = "Sao chép liên kết";
 "settingsDevicesPanelLinkLabel" = "Liên kết mới";
 "settingsDevicesPanelPhoneAppScan" = "Quét mã này bằng camera điện thoại để tải Infinitary từ App Store.";
+"settingsDevicesPanelPhoneAppScanStores" = "Quét một mã bằng camera điện thoại để tải Infinitary: App Store cho iPhone hoặc iPad, Google Play cho điện thoại Android.";
 "settingsDevicesPanelPhoneAppStore" = "Tải Infinitary cho iPhone và iPad trên App Store.";
+"settingsDevicesPanelPhoneGooglePlay" = "Tải Infinitary cho điện thoại Android trên Google Play.";
 "settingsDevicesPanelPhoneHaveApp" = "Tôi đã có ứng dụng";
 "settingsDevicesPanelPhoneLabel" = "Liên kết mới · một điện thoại";
 "settingsDevicesPanelPhoneStepApp" = "Tải ứng dụng";
@@ -4188,6 +4190,7 @@
 "settingsDevicesPanelUserCommandSwitchBack" = "Chuyển lại khi màn hình báo đã tham gia.";
 "settingsDevicesPhoneAppCodeLabel" = "Quét mã này bằng camera điện thoại để mở Infinitary trên App Store";
 "settingsDevicesPhoneCodeLabel" = "Quét mã này bên trong Infinitary trên điện thoại của bạn";
+"settingsDevicesPhonePlayCodeLabel" = "Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play";
 "settingsDevicesPreferredAddress" = "Địa chỉ ưu tiên";
 "settingsDevicesReachedTailscaleAs" = "đã kết nối qua Tailscale với tên %1$@";
 "settingsDevicesRemoveAway" = "Gỡ bỏ %1$@? Máy hiện %2$@.";

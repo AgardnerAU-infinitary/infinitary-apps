@@ -111828,6 +111828,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Scan this code with your phone’s camera to get Infinitary from the App Store.`;
   }
+  function settingsDevicesPanelPhoneAppScanStores() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `امسح رمزًا بكاميرا هاتفك للحصول على Infinitary: من App Store لـ iPhone أو iPad، ومن Google Play لهاتف Android.`;
+      case "de":
+        return `Scanne einen Code mit der Kamera deines Telefons, um Infinitary zu holen: aus dem App Store für ein iPhone oder iPad, von Google Play für ein Android-Telefon.`;
+      case "es":
+        return `Escanea un código con la cámara de tu teléfono para conseguir Infinitary: en el App Store para un iPhone o iPad, en Google Play para un teléfono Android.`;
+      case "fr":
+        return `Scannez un code avec l’appareil photo de votre téléphone pour obtenir Infinitary : dans l’App Store pour un iPhone ou un iPad, sur Google Play pour un téléphone Android.`;
+      case "ja":
+        return `スマートフォンのカメラでコードを読み取ると Infinitary を入手できます。iPhone・iPad は App Store、Android スマートフォンは Google Play です。`;
+      case "ko":
+        return `휴대폰 카메라로 코드를 스캔해 Infinitary를 받으세요. iPhone이나 iPad는 App Store, Android 휴대폰은 Google Play예요.`;
+      case "pt-BR":
+        return `Escaneie um código com a câmera do celular para baixar o Infinitary: na App Store para iPhone ou iPad, no Google Play para celular Android.`;
+      case "vi":
+        return `Quét một mã bằng camera điện thoại để tải Infinitary: App Store cho iPhone hoặc iPad, Google Play cho điện thoại Android.`;
+      case "zh-Hans":
+        return `用手机相机扫描二维码获取 Infinitary：iPhone 或 iPad 用 App Store，Android 手机用 Google Play。`;
+      case "zh-Hant":
+        return `用手機相機掃描條碼取得 Infinitary：iPhone 或 iPad 用 App Store，Android 手機用 Google Play。`;
+      case "en-XA":
+        return `[Šçáñ á çöðé ŵîţĥ ýöûŕ þĥöñé’š çáɱéŕá ţö ĝéţ Îñƒîñîţáŕý: ţĥé Åþþ Šţöŕé ƒöŕ áñ îÞĥöñé öŕ îÞáð, Ĝööĝļé Þļáý ƒöŕ áñ Åñðŕöîð þĥöñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.‬`;
+    }
+    return `Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.`;
+  }
   function settingsDevicesPanelPhoneAppStore() {
     switch (currentLanguage()) {
       case "ar":
@@ -111858,6 +111887,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Get Infinitary for iPhone and iPad on the App Store.‬`;
     }
     return `Get Infinitary for iPhone and iPad on the App Store.`;
+  }
+  function settingsDevicesPanelPhoneGooglePlay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احصل على Infinitary لهواتف Android من Google Play.`;
+      case "de":
+        return `Hol dir Infinitary für Android-Telefone bei Google Play.`;
+      case "es":
+        return `Consigue Infinitary para teléfonos Android en Google Play.`;
+      case "fr":
+        return `Téléchargez Infinitary pour téléphones Android sur Google Play.`;
+      case "ja":
+        return `Android スマートフォン版の Infinitary は Google Play で入手できます。`;
+      case "ko":
+        return `Android 휴대폰용 Infinitary는 Google Play에서 받을 수 있어요.`;
+      case "pt-BR":
+        return `Baixe o Infinitary para celulares Android no Google Play.`;
+      case "vi":
+        return `Tải Infinitary cho điện thoại Android trên Google Play.`;
+      case "zh-Hans":
+        return `在 Google Play 获取 Android 手机版 Infinitary。`;
+      case "zh-Hant":
+        return `在 Google Play 取得 Android 手機版 Infinitary。`;
+      case "en-XA":
+        return `[Ĝéţ Îñƒîñîţáŕý ƒöŕ Åñðŕöîð þĥöñéš öñ Ĝööĝļé Þļáý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Get Infinitary for Android phones on Google Play.‬`;
+    }
+    return `Get Infinitary for Android phones on Google Play.`;
   }
   function settingsDevicesPanelPhoneHaveApp() {
     switch (currentLanguage()) {
@@ -112199,6 +112257,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Scan this code inside Infinitary on your phone‬`;
     }
     return `Scan this code inside Infinitary on your phone`;
+  }
+  function settingsDevicesPhonePlayCodeLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على Google Play`;
+      case "de":
+        return `Scanne diesen Code mit der Kamera deines Telefons, um Infinitary bei Google Play zu öffnen`;
+      case "es":
+        return `Escanea este código con la cámara de tu teléfono para abrir Infinitary en Google Play`;
+      case "fr":
+        return `Scannez ce code avec l’appareil photo de votre téléphone pour ouvrir Infinitary sur Google Play`;
+      case "ja":
+        return `スマートフォンのカメラでこのコードを読み取ると、Google Play の Infinitary が開きます`;
+      case "ko":
+        return `휴대폰 카메라로 이 코드를 스캔해 Google Play의 Infinitary를 여세요`;
+      case "pt-BR":
+        return `Escaneie este código com a câmera do celular para abrir o Infinitary no Google Play`;
+      case "vi":
+        return `Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play`;
+      case "zh-Hans":
+        return `用手机相机扫描此二维码，在 Google Play 打开 Infinitary`;
+      case "zh-Hant":
+        return `用手機相機掃描這個條碼，在 Google Play 開啟 Infinitary`;
+      case "en-XA":
+        return `[Šçáñ ţĥîš çöðé ŵîţĥ ýöûŕ þĥöñé’š çáɱéŕá ţö öþéñ Îñƒîñîţáŕý öñ Ĝööĝļé Þļáý ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scan this code with your phone’s camera to open Infinitary on Google Play‬`;
+    }
+    return `Scan this code with your phone’s camera to open Infinitary on Google Play`;
   }
   function settingsDevicesPreferredAddress() {
     switch (currentLanguage()) {
@@ -184200,7 +184287,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelCopyLink,
     settingsDevicesPanelLinkLabel,
     settingsDevicesPanelPhoneAppScan,
+    settingsDevicesPanelPhoneAppScanStores,
     settingsDevicesPanelPhoneAppStore,
+    settingsDevicesPanelPhoneGooglePlay,
     settingsDevicesPanelPhoneHaveApp,
     settingsDevicesPanelPhoneLabel,
     settingsDevicesPanelPhoneStepApp,
@@ -184212,6 +184301,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelUserCommandSwitchBack,
     settingsDevicesPhoneAppCodeLabel,
     settingsDevicesPhoneCodeLabel,
+    settingsDevicesPhonePlayCodeLabel,
     settingsDevicesPreferredAddress,
     settingsDevicesReachedTailscaleAs,
     settingsDevicesRemoveAway,
@@ -189359,7 +189449,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelCopyLink": [],
     "settingsDevicesPanelLinkLabel": [],
     "settingsDevicesPanelPhoneAppScan": [],
+    "settingsDevicesPanelPhoneAppScanStores": [],
     "settingsDevicesPanelPhoneAppStore": [],
+    "settingsDevicesPanelPhoneGooglePlay": [],
     "settingsDevicesPanelPhoneHaveApp": [],
     "settingsDevicesPanelPhoneLabel": [],
     "settingsDevicesPanelPhoneStepApp": [],
@@ -189371,6 +189463,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelUserCommandSwitchBack": [],
     "settingsDevicesPhoneAppCodeLabel": [],
     "settingsDevicesPhoneCodeLabel": [],
+    "settingsDevicesPhonePlayCodeLabel": [],
     "settingsDevicesPreferredAddress": [],
     "settingsDevicesReachedTailscaleAs": ["name"],
     "settingsDevicesRemoveAway": ["device", "state"],
@@ -200657,7 +200750,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   strictObject({ deviceId: string().min(1).max(64) });
   const deviceKindSchema = _enum(["mac", "work", "view"]);
   const deviceRoleSchema = _enum(["view", "work"]);
-  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios"]);
+  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
   const deviceChipSchema = _enum(["arm64", "x64"]);
   const PAIRING_LINK_PREFIX = "infinitary://join?";
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -206856,7 +206949,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     window: literal(true).optional(),
     /**
      * The system the device runs (docs/devices.md, "What a device is").
-     * A phone (`ios`) joins as a `view` whichever link it used, so it is never
+     * A phone (`ios` or `android`) joins as a `view` whichever link it used, so it is never
      * a computer that runs work (docs/devices.md, "Joining").
      */
     system: deviceSystemSchema.optional(),
