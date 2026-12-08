@@ -980,6 +980,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { purgedTasks };
     },
 
+    // Settings' rows Set by your organization (docs/managed-policy.md).
+    "inf:policy:get": () => services.policy.current(),
+
     "inf:retention:scope": () => ({
       knowledge: services.knowledge !== undefined,
       kept: services.integrations.kept(),
@@ -1576,6 +1579,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         actor.deviceId,
         request as InvokeRequest<"inf:work:sign-ins">[0],
       ) as InvokeResponse<C>;
+    if (channel === "inf:work:policy") {
+      services.saidPolicies.heard(actor.deviceId, request as InvokeRequest<"inf:work:policy">[0]);
+      return { ok: true } as InvokeResponse<C>;
+    }
     if (channel === "inf:work:tailscale") {
       const [status, network] = parseInvokeRequest("inf:work:tailscale", rawArgs);
       deviceTailscale.reportedFromWork(actor.deviceId, status, network);

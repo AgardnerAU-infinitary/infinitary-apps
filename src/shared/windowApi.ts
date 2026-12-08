@@ -107,6 +107,7 @@ import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
+import type { ManagedPolicy } from "./managedPolicy";
 import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { NearbyMacsView } from "./nearbyMacs";
@@ -1119,6 +1120,11 @@ export type FirstmateApi = {
     /** Brings a shown note forward: the one for `version`, or else the newest that listed changes. */
     show: (version: string | null) => Promise<ShownReleaseNote & { open: boolean }>;
     onChange: (listener: (view: ReleaseNotesView) => void) => () => void;
+  };
+  /** The first mate's computer's administrator policy (docs/managed-policy.md). */
+  policy: {
+    get: () => Promise<ManagedPolicy>;
+    onChange: (listener: (policy: ManagedPolicy) => void) => () => void;
   };
   presence: {
     get: () => Promise<PresenceSettings>;

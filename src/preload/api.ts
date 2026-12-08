@@ -700,6 +700,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       show: (version) => invoke("inf:release-notes:show", version),
       onChange: (listener) => subscribe("inf:release-notes", listener),
     },
+    policy: {
+      get: () => invoke("inf:policy:get"),
+      onChange: (listener) => subscribe("inf:policy", listener),
+    },
     presence: {
       get: () => invoke("inf:presence:get"),
       set: (settings) =>

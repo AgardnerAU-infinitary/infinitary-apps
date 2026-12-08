@@ -133786,6 +133786,566 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
   }
+  function settingsPolicyAllowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسمح بها مؤسستك.`;
+      case "de":
+        return `Von deiner Organisation erlaubt.`;
+      case "es":
+        return `Permitido por tu organización.`;
+      case "fr":
+        return `Autorisé par votre organisation.`;
+      case "ja":
+        return `組織が許可しています。`;
+      case "ko":
+        return `조직에서 허용했어요.`;
+      case "pt-BR":
+        return `Permitido pela sua organização.`;
+      case "ru":
+        return `Разрешено вашей организацией.`;
+      case "vi":
+        return `Được tổ chức của bạn cho phép.`;
+      case "zh-Hans":
+        return `你的组织允许。`;
+      case "zh-Hant":
+        return `你的組織允許。`;
+      case "en-XA":
+        return `[Åļļöŵéð ƀý ýöûŕ öŕĝáñîžáţîöñ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed by your organization.‬`;
+    }
+    return `Allowed by your organization.`;
+  }
+  function settingsPolicyBrowser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متصفحات المهام`;
+      case "de":
+        return `Aufgabenbrowser`;
+      case "es":
+        return `Navegadores de tareas`;
+      case "fr":
+        return `Navigateurs des tâches`;
+      case "ja":
+        return `タスクのブラウザー`;
+      case "ko":
+        return `작업 브라우저`;
+      case "pt-BR":
+        return `Navegadores das tarefas`;
+      case "ru":
+        return `Браузеры задач`;
+      case "vi":
+        return `Trình duyệt tác vụ`;
+      case "zh-Hans":
+        return `任务浏览器`;
+      case "zh-Hant":
+        return `任務瀏覽器`;
+      case "en-XA":
+        return `[Ţášķ ƀŕöŵšéŕš ~~~~~]`;
+      case "ar-XB":
+        return `‮Task browsers‬`;
+    }
+    return `Task browsers`;
+  }
+  function settingsPolicyBrowserOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة. لا يفتح الطاقم أي صفحة ويب في متصفح خاص به.`;
+      case "de":
+        return `Aus. Die Crew öffnet keine Webseite in einem eigenen Browser.`;
+      case "es":
+        return `Desactivado. La tripulación no abre ninguna página web en un navegador propio.`;
+      case "fr":
+        return `Désactivés. L’équipage n’ouvre aucune page web dans un navigateur à lui.`;
+      case "ja":
+        return `オフ。クルーは自分のブラウザーで Web ページを開きません。`;
+      case "ko":
+        return `꺼짐. 크루는 자체 브라우저로 웹 페이지를 열지 않아요.`;
+      case "pt-BR":
+        return `Desativados. A tripulação não abre nenhuma página da web em um navegador próprio.`;
+      case "ru":
+        return `Отключены. Экипаж не открывает веб-страницы в собственном браузере.`;
+      case "vi":
+        return `Tắt. Thủy thủ đoàn không mở trang web nào trong trình duyệt riêng.`;
+      case "zh-Hans":
+        return `已关闭。船员不会在自己的浏览器中打开任何网页。`;
+      case "zh-Hant":
+        return `已關閉。船員不會在自己的瀏覽器中開啟任何網頁。`;
+      case "en-XA":
+        return `[Öƒƒ. Ţĥé çŕéŵ öþéñš ñö ŵéƀ þáĝé îñ á ƀŕöŵšéŕ öƒ îţš öŵñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. The crew opens no web page in a browser of its own.‬`;
+    }
+    return `Off. The crew opens no web page in a browser of its own.`;
+  }
+  function settingsPolicyFrom(input2) {
+    const sources = input2.sources;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${sources}`;
+      case "de":
+        return `Aus ${sources}`;
+      case "es":
+        return `Desde ${sources}`;
+      case "fr":
+        return `Depuis ${sources}`;
+      case "ja":
+        return `${sources} から`;
+      case "ko":
+        return `${sources}에서`;
+      case "pt-BR":
+        return `De ${sources}`;
+      case "ru":
+        return `Источник: ${sources}`;
+      case "vi":
+        return `Từ ${sources}`;
+      case "zh-Hans":
+        return `来自${sources}`;
+      case "zh-Hant":
+        return `來自${sources}`;
+      case "en-XA":
+        return `[Ƒŕöɱ ${sources} ~~]`;
+      case "ar-XB":
+        return `‮From ‬${sources}`;
+    }
+    return `From ${sources}`;
+  }
+  function settingsPolicyHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مضبوط من مؤسستك`;
+      case "de":
+        return `Von deiner Organisation festgelegt`;
+      case "es":
+        return `Establecido por tu organización`;
+      case "fr":
+        return `Défini par votre organisation`;
+      case "ja":
+        return `組織による設定`;
+      case "ko":
+        return `조직에서 설정함`;
+      case "pt-BR":
+        return `Definido pela sua organização`;
+      case "ru":
+        return `Задано вашей организацией`;
+      case "vi":
+        return `Do tổ chức của bạn đặt`;
+      case "zh-Hans":
+        return `由你的组织设置`;
+      case "zh-Hant":
+        return `由你的組織設定`;
+      case "en-XA":
+        return `[Šéţ ƀý ýöûŕ öŕĝáñîžáţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set by your organization‬`;
+    }
+    return `Set by your organization`;
+  }
+  function settingsPolicyIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تدير مؤسستك هذه الإعدادات على هذا الحاسوب، ولا يمكن تغييرها هنا.`;
+      case "de":
+        return `Deine Organisation verwaltet diese Einstellungen auf diesem Computer. Sie lassen sich hier nicht ändern.`;
+      case "es":
+        return `Tu organización administra estos ajustes en esta computadora. No se pueden cambiar aquí.`;
+      case "fr":
+        return `Votre organisation gère ces réglages sur cet ordinateur. Ils ne peuvent pas être modifiés ici.`;
+      case "ja":
+        return `このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。`;
+      case "ko":
+        return `이 컴퓨터에서는 조직이 이 설정을 관리해요. 여기서는 바꿀 수 없어요.`;
+      case "pt-BR":
+        return `Sua organização gerencia estes ajustes neste computador. Eles não podem ser alterados aqui.`;
+      case "ru":
+        return `Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.`;
+      case "vi":
+        return `Tổ chức của bạn quản lý các cài đặt này trên máy tính này. Không thể thay đổi chúng ở đây.`;
+      case "zh-Hans":
+        return `你的组织在这台电脑上管理这些设置，无法在这里更改。`;
+      case "zh-Hant":
+        return `你的組織在這台電腦上管理這些設定，無法在這裡更改。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ɱáñáĝéš ţĥéšé šéţţîñĝš öñ ţĥîš çöɱþûţéŕ. Ţĥéý çáññöţ ƀé çĥáñĝéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization manages these settings on this computer. They cannot be changed here.‬`;
+    }
+    return `Your organization manages these settings on this computer. They cannot be changed here.`;
+  }
+  function settingsPolicyOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivé`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Отключено`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsPolicyOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسموح`;
+      case "de":
+        return `Erlaubt`;
+      case "es":
+        return `Permitido`;
+      case "fr":
+        return `Autorisé`;
+      case "ja":
+        return `許可`;
+      case "ko":
+        return `허용됨`;
+      case "pt-BR":
+        return `Permitido`;
+      case "ru":
+        return `Разрешено`;
+      case "vi":
+        return `Được phép`;
+      case "zh-Hans":
+        return `允许`;
+      case "zh-Hant":
+        return `允許`;
+      case "en-XA":
+        return `[Åļļöŵéð ~~~]`;
+      case "ar-XB":
+        return `‮Allowed‬`;
+    }
+    return `Allowed`;
+  }
+  function settingsPolicyRemote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاتصالات من الأجهزة الأخرى`;
+      case "de":
+        return `Verbindungen von anderen Geräten`;
+      case "es":
+        return `Conexiones desde otros dispositivos`;
+      case "fr":
+        return `Connexions depuis d’autres appareils`;
+      case "ja":
+        return `ほかのデバイスからの接続`;
+      case "ko":
+        return `다른 기기에서의 연결`;
+      case "pt-BR":
+        return `Conexões de outros dispositivos`;
+      case "ru":
+        return `Подключения с других устройств`;
+      case "vi":
+        return `Kết nối từ thiết bị khác`;
+      case "zh-Hans":
+        return `来自其他设备的连接`;
+      case "zh-Hant":
+        return `來自其他裝置的連線`;
+      case "en-XA":
+        return `[Çöññéçţîöñš ƒŕöɱ öţĥéŕ ðéṽîçéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connections from other devices‬`;
+    }
+    return `Connections from other devices`;
+  }
+  function settingsPolicyRemoteOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.`;
+      case "de":
+        return `Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.`;
+      case "es":
+        return `Desactivado. Solo la ventana y la línea de comandos de esta computadora llegan a tu primer oficial.`;
+      case "fr":
+        return `Désactivées. Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.`;
+      case "ja":
+        return `オフ。一等航海士に届くのは、このコンピューターのウインドウとコマンドラインだけです。`;
+      case "ko":
+        return `꺼짐. 이 컴퓨터의 창과 명령줄만 일등항해사에게 닿아요.`;
+      case "pt-BR":
+        return `Desativadas. Só a janela e a linha de comando deste computador chegam ao seu imediato.`;
+      case "ru":
+        return `Отключены. Связаться со старпомом можно только через окно приложения или командную строку на этом компьютере.`;
+      case "vi":
+        return `Tắt. Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `已关闭。只有这台电脑的窗口和命令行能连到你的大副。`;
+      case "zh-Hant":
+        return `已關閉。只有這台電腦的視窗和命令列能連到你的大副。`;
+      case "en-XA":
+        return `[Öƒƒ. Öñļý ţĥîš çöɱþûţéŕ'š ŵîñðöŵ áñð çöɱɱáñð ļîñé ŕéáçĥ ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Only this computer's window and command line reach your first mate.‬`;
+    }
+    return `Off. Only this computer's window and command line reach your first mate.`;
+  }
+  function settingsPolicySourceProfile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملف تعريف التهيئة`;
+      case "de":
+        return `dem Konfigurationsprofil`;
+      case "es":
+        return `el perfil de configuración`;
+      case "fr":
+        return `le profil de configuration`;
+      case "ja":
+        return `構成プロファイル`;
+      case "ko":
+        return `구성 프로파일`;
+      case "pt-BR":
+        return `o perfil de configuração`;
+      case "ru":
+        return `профиль конфигурации`;
+      case "vi":
+        return `hồ sơ cấu hình`;
+      case "zh-Hans":
+        return `配置描述文件`;
+      case "zh-Hant":
+        return `設定描述檔`;
+      case "en-XA":
+        return `[ţĥé çöñƒîĝûŕáţîöñ þŕöƒîļé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the configuration profile‬`;
+    }
+    return `the configuration profile`;
+  }
+  function settingsPolicySourceProfileUser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملف تعريف التهيئة لحسابك`;
+      case "de":
+        return `dem Konfigurationsprofil deines Benutzerkontos`;
+      case "es":
+        return `el perfil de configuración de tu cuenta`;
+      case "fr":
+        return `le profil de configuration de votre compte`;
+      case "ja":
+        return `あなたのアカウントの構成プロファイル`;
+      case "ko":
+        return `내 계정의 구성 프로파일`;
+      case "pt-BR":
+        return `o perfil de configuração da sua conta`;
+      case "ru":
+        return `профиль конфигурации вашей учётной записи`;
+      case "vi":
+        return `hồ sơ cấu hình của tài khoản bạn`;
+      case "zh-Hans":
+        return `你账户的配置描述文件`;
+      case "zh-Hant":
+        return `你帳號的設定描述檔`;
+      case "en-XA":
+        return `[ýöûŕ áççöûñţ'š çöñƒîĝûŕáţîöñ þŕöƒîļé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your account's configuration profile‬`;
+    }
+    return `your account's configuration profile`;
+  }
+  function settingsPolicySourceWindowsMachine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياسة Windows لهذا الحاسوب`;
+      case "de":
+        return `der Windows-Richtlinie dieses Computers`;
+      case "es":
+        return `la directiva de Windows de esta computadora`;
+      case "fr":
+        return `la stratégie Windows de cet ordinateur`;
+      case "ja":
+        return `このコンピューターの Windows ポリシー`;
+      case "ko":
+        return `이 컴퓨터의 Windows 정책`;
+      case "pt-BR":
+        return `a política do Windows deste computador`;
+      case "ru":
+        return `политика Windows для этого компьютера`;
+      case "vi":
+        return `chính sách Windows của máy tính này`;
+      case "zh-Hans":
+        return `这台电脑的 Windows 策略`;
+      case "zh-Hant":
+        return `這台電腦的 Windows 原則`;
+      case "en-XA":
+        return `[ţĥîš çöɱþûţéŕ'š Ŵîñðöŵš þöļîçý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮this computer's Windows policy‬`;
+    }
+    return `this computer's Windows policy`;
+  }
+  function settingsPolicySourceWindowsUser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياسة Windows لحسابك`;
+      case "de":
+        return `der Windows-Richtlinie deines Benutzerkontos`;
+      case "es":
+        return `la directiva de Windows de tu cuenta`;
+      case "fr":
+        return `la stratégie Windows de votre compte`;
+      case "ja":
+        return `あなたのアカウントの Windows ポリシー`;
+      case "ko":
+        return `내 계정의 Windows 정책`;
+      case "pt-BR":
+        return `a política do Windows da sua conta`;
+      case "ru":
+        return `политика Windows для вашей учётной записи`;
+      case "vi":
+        return `chính sách Windows của tài khoản bạn`;
+      case "zh-Hans":
+        return `你账户的 Windows 策略`;
+      case "zh-Hant":
+        return `你帳號的 Windows 原則`;
+      case "en-XA":
+        return `[ýöûŕ áççöûñţ'š Ŵîñðöŵš þöļîçý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your account's Windows policy‬`;
+    }
+    return `your account's Windows policy`;
+  }
+  function settingsPolicyUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعدادات لا يطبّقها هذا الإصدار`;
+      case "de":
+        return `Einstellungen, die diese Version nicht anwendet`;
+      case "es":
+        return `Ajustes que esta versión no aplica`;
+      case "fr":
+        return `Réglages que cette version n’applique pas`;
+      case "ja":
+        return `このバージョンが適用しない設定`;
+      case "ko":
+        return `이 버전이 적용하지 않는 설정`;
+      case "pt-BR":
+        return `Ajustes que esta versão não aplica`;
+      case "ru":
+        return `Настройки, которые эта версия не применяет`;
+      case "vi":
+        return `Cài đặt mà phiên bản này không áp dụng`;
+      case "zh-Hans":
+        return `此版本不应用的设置`;
+      case "zh-Hant":
+        return `此版本不套用的設定`;
+      case "en-XA":
+        return `[Šéţţîñĝš ţĥîš ṽéŕšîöñ ðöéš ñöţ áþþļý ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings this version does not apply‬`;
+    }
+    return `Settings this version does not apply`;
+  }
+  function settingsPolicyUnknownDescription(input2) {
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${keys}. لا يغيّر هذا الإصدار من Infinitary شيئًا بسببها.`;
+      case "de":
+        return `${keys}. Diese Version von Infinitary ändert dafür nichts.`;
+      case "es":
+        return `${keys}. Esta versión de Infinitary no cambia nada por ellos.`;
+      case "fr":
+        return `${keys}. Cette version d’Infinitary ne change rien pour eux.`;
+      case "ja":
+        return `${keys}。このバージョンの Infinitary はこれらについて何も変えません。`;
+      case "ko":
+        return `${keys}. 이 버전의 Infinitary는 이것들에 대해 아무것도 바꾸지 않아요.`;
+      case "pt-BR":
+        return `${keys}. Esta versão do Infinitary não muda nada por eles.`;
+      case "ru":
+        return `${keys}. Эта версия Infinitary не применяет эти настройки.`;
+      case "vi":
+        return `${keys}. Phiên bản Infinitary này không thay đổi gì vì chúng.`;
+      case "zh-Hans":
+        return `${keys}。此版本的 Infinitary 不会因它们改变任何东西。`;
+      case "zh-Hant":
+        return `${keys}。此版本的 Infinitary 不會因它們改變任何東西。`;
+      case "en-XA":
+        return `[${keys}. Ţĥîš ṽéŕšîöñ öƒ Îñƒîñîţáŕý çĥáñĝéš ñöţĥîñĝ ƒöŕ ţĥéɱ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${keys}‮. This version of Infinitary changes nothing for them.‬`;
+    }
+    return `${keys}. This version of Infinitary changes nothing for them.`;
+  }
+  function settingsPolicyUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياسة تعذّرت قراءتها`;
+      case "de":
+        return `Richtlinie, die nicht gelesen werden konnte`;
+      case "es":
+        return `Directiva que no se pudo leer`;
+      case "fr":
+        return `Stratégie illisible`;
+      case "ja":
+        return `読み取れなかったポリシー`;
+      case "ko":
+        return `읽지 못한 정책`;
+      case "pt-BR":
+        return `Política que não pôde ser lida`;
+      case "ru":
+        return `Не удалось прочитать политику`;
+      case "vi":
+        return `Chính sách không đọc được`;
+      case "zh-Hans":
+        return `无法读取的策略`;
+      case "zh-Hant":
+        return `無法讀取的原則`;
+      case "en-XA":
+        return `[Þöļîçý ţĥáţ çöûļð ñöţ ƀé ŕéáð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Policy that could not be read‬`;
+    }
+    return `Policy that could not be read`;
+  }
+  function settingsPolicyUnreadableDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة حتى يتمكن من قراءتها.`;
+      case "de":
+        return `Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus, bis es sie lesen kann.`;
+      case "es":
+        return `Infinitary no pudo leerla, así que los navegadores de tareas y las conexiones desde otros dispositivos siguen desactivados hasta que pueda.`;
+      case "fr":
+        return `Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés jusqu’à ce qu’il y parvienne.`;
+      case "ja":
+        return `Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのままです。`;
+      case "ko":
+        return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로 있어요.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados até que consiga.`;
+      case "ru":
+        return `Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены.`;
+      case "vi":
+        return `Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt cho đến khi đọc được.`;
+      case "zh-Hans":
+        return `Infinitary 无法读取它，所以在能读取之前，任务浏览器和来自其他设备的连接都保持关闭。`;
+      case "zh-Hant":
+        return `Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð îţ, šö ţášķ ƀŕöŵšéŕš áñð çöññéçţîöñš ƒŕöɱ öţĥéŕ ðéṽîçéš šţáý öƒƒ ûñţîļ îţ çáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not read it, so task browsers and connections from other devices stay off until it can.‬`;
+    }
+    return `Infinitary could not read it, so task browsers and connections from other devices stay off until it can.`;
+  }
   function settingsPrivateSitesEmpty() {
     switch (currentLanguage()) {
       case "ar":
@@ -189005,6 +189565,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhoneStoppedThere,
     settingsPhoneTodayPartial,
     settingsPhoneUsageThere,
+    settingsPolicyAllowed,
+    settingsPolicyBrowser,
+    settingsPolicyBrowserOff,
+    settingsPolicyFrom,
+    settingsPolicyHeading,
+    settingsPolicyIntro,
+    settingsPolicyOff,
+    settingsPolicyOn,
+    settingsPolicyRemote,
+    settingsPolicyRemoteOff,
+    settingsPolicySourceProfile,
+    settingsPolicySourceProfileUser,
+    settingsPolicySourceWindowsMachine,
+    settingsPolicySourceWindowsUser,
+    settingsPolicyUnknown,
+    settingsPolicyUnknownDescription,
+    settingsPolicyUnreadable,
+    settingsPolicyUnreadableDescription,
     settingsPrivateSitesEmpty,
     settingsPrivateSitesLead,
     settingsPrivateSitesOpen,
@@ -194295,6 +194873,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhoneStoppedThere": ["home", "reason"],
     "settingsPhoneTodayPartial": [],
     "settingsPhoneUsageThere": ["home"],
+    "settingsPolicyAllowed": [],
+    "settingsPolicyBrowser": [],
+    "settingsPolicyBrowserOff": [],
+    "settingsPolicyFrom": ["sources"],
+    "settingsPolicyHeading": [],
+    "settingsPolicyIntro": [],
+    "settingsPolicyOff": [],
+    "settingsPolicyOn": [],
+    "settingsPolicyRemote": [],
+    "settingsPolicyRemoteOff": [],
+    "settingsPolicySourceProfile": [],
+    "settingsPolicySourceProfileUser": [],
+    "settingsPolicySourceWindowsMachine": [],
+    "settingsPolicySourceWindowsUser": [],
+    "settingsPolicyUnknown": [],
+    "settingsPolicyUnknownDescription": ["keys"],
+    "settingsPolicyUnreadable": [],
+    "settingsPolicyUnreadableDescription": [],
     "settingsPrivateSitesEmpty": [],
     "settingsPrivateSitesLead": [],
     "settingsPrivateSitesOpen": [],

@@ -77,6 +77,8 @@ import type { PlacedWork } from "./placed/placedWork";
 import type { ShellGroups } from "./placed/shellGroups";
 import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
+import type { SaidPolicies } from "./policy/computerPolicies";
+import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
@@ -373,6 +375,10 @@ export type CoreServices = {
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
    */
   deviceSignIns: DeviceSignIns;
+  /** This computer's administrator policy (docs/managed-policy.md). */
+  policy: ManagedPolicyOwner;
+  /** What each computer that runs work last said of its own. */
+  saidPolicies: SaidPolicies;
   /**
    * The computer port (src/core/computers/): the home at null and each
    * computer that runs work by its id, read and changed the same way.

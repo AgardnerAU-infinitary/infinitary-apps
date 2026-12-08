@@ -104,6 +104,7 @@ const isolatedUnit = [
   "src/core/helper/stoppingLink.test.ts",
   "src/core/helper/signIns.forges.test.ts",
   "src/core/helper/signIns.test.ts",
+  "src/core/helper/policyReport.test.ts",
   // Importing the Claude SDK through signIns.ts writes a process environment variable.
   "src/core/helper/signIns.rows.test.ts",
   // Importing the Claude SDK through conversations.ts writes a process environment variable.

@@ -518,6 +518,10 @@ export function hermeticEnv(input: {
     // file, so no test reads this computer's own (docs/run.md, "When the
     // command stops").
     INFINITARY_RUN_START_ENTRY: join(userDataDir, "no-start-entry"),
+    // An administrator's policy is read from a folder no source is in unless
+    // the spec names its own, so no test reads this computer's own profiles,
+    // policy folder or registry (docs/managed-policy.md, "In a journey").
+    INFINITARY_MANAGED_POLICY_DIR: join(userDataDir, "no-managed-policy"),
     // The app speaks English unless the spec names another language, so a
     // runner whose own computer asks for another one still reads the words
     // the journeys expect (docs/i18n.md, "The language choice").

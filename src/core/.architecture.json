@@ -319,6 +319,12 @@
       "group": "The app's upkeep"
     },
     {
+      "name": "policy",
+      "path": "src/core/policy",
+      "about": "Reads the administrator's policy on each computer, keeps it current and says it to the home",
+      "group": "The app's upkeep"
+    },
+    {
       "name": "selfSource",
       "path": "src/core/selfSource",
       "about": "The app's own source, for the crew to read",
@@ -2197,6 +2203,31 @@
       "from": "routing",
       "to": "antigravity",
       "why": "reads the thinking levels the program offers"
+    },
+    {
+      "from": "policy",
+      "to": "the system",
+      "why": "reads configuration profiles, the Windows policy keys and the policy files"
+    },
+    {
+      "from": "policy",
+      "to": "shared",
+      "why": "reads the policy shape and its strictest-wins merge"
+    },
+    {
+      "from": "computers",
+      "to": "policy",
+      "why": "answers each computer's administrator policy"
+    },
+    {
+      "from": "helper",
+      "to": "policy",
+      "why": "reads its own policy and says it to its home"
+    },
+    {
+      "from": "dispatcher",
+      "to": "policy",
+      "why": "answers the policy read and hears a computer's policy"
     }
   ],
   "machines": [

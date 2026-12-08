@@ -475,6 +475,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "other-computer",
     "A computer's own sign-ins, told to its home; not an app setting",
   ],
+  "inf:work:policy": [
+    "other-computer",
+    "A computer's administrator policy, told to its home; no one changes it in the app",
+  ],
 };
 
 /** Field exceptions name state inside a claimed request that no action changes, with their ground. */

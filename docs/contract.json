@@ -17999,6 +17999,112 @@
         ]
       }
     },
+    "inf:work:policy": {
+      "effect": "change",
+      "reach": "work",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "sources": {
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "mac-profile",
+                        "mac-profile-user",
+                        "windows-machine",
+                        "windows-user",
+                        "file",
+                        "drop-in"
+                      ]
+                    },
+                    "location": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "read",
+                        "unreadable"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "disableBrowser": {
+                          "type": "boolean"
+                        },
+                        "disableRemoteAccess": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "unknownKeys": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "location",
+                    "state",
+                    "values",
+                    "unknownKeys"
+                  ]
+                }
+              },
+              "effective": {
+                "type": "object",
+                "properties": {
+                  "disableBrowser": {
+                    "type": "boolean"
+                  },
+                  "disableRemoteAccess": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "disableBrowser",
+                  "disableRemoteAccess"
+                ]
+              }
+            },
+            "required": [
+              "sources",
+              "effective"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:view:tailscale": {
       "effect": "read",
       "reach": "views",
@@ -83202,6 +83308,97 @@
               "text"
             ]
           }
+        ]
+      }
+    },
+    "inf:policy:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "mac-profile",
+                    "mac-profile-user",
+                    "windows-machine",
+                    "windows-user",
+                    "file",
+                    "drop-in"
+                  ]
+                },
+                "location": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "unreadable"
+                  ]
+                },
+                "values": {
+                  "type": "object",
+                  "properties": {
+                    "disableBrowser": {
+                      "type": "boolean"
+                    },
+                    "disableRemoteAccess": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "unknownKeys": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "location",
+                "state",
+                "values",
+                "unknownKeys"
+              ]
+            }
+          },
+          "effective": {
+            "type": "object",
+            "properties": {
+              "disableBrowser": {
+                "type": "boolean"
+              },
+              "disableRemoteAccess": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "disableBrowser",
+              "disableRemoteAccess"
+            ]
+          }
+        },
+        "required": [
+          "sources",
+          "effective"
         ]
       }
     },
@@ -155730,6 +155927,90 @@
           "state",
           "available",
           "ips"
+        ]
+      }
+    },
+    "inf:policy": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "mac-profile",
+                    "mac-profile-user",
+                    "windows-machine",
+                    "windows-user",
+                    "file",
+                    "drop-in"
+                  ]
+                },
+                "location": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "unreadable"
+                  ]
+                },
+                "values": {
+                  "type": "object",
+                  "properties": {
+                    "disableBrowser": {
+                      "type": "boolean"
+                    },
+                    "disableRemoteAccess": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "unknownKeys": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "location",
+                "state",
+                "values",
+                "unknownKeys"
+              ]
+            }
+          },
+          "effective": {
+            "type": "object",
+            "properties": {
+              "disableBrowser": {
+                "type": "boolean"
+              },
+              "disableRemoteAccess": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "disableBrowser",
+              "disableRemoteAccess"
+            ]
+          }
+        },
+        "required": [
+          "sources",
+          "effective"
         ]
       }
     },

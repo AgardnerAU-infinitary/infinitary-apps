@@ -3,6 +3,7 @@ import type { CustomApiView } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
 import type { ForgesView } from "@shared/forges";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { UNMANAGED } from "@shared/managedPolicy";
 import type { ComputerSignIns, DeviceSignInEvent } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import { computerPortOf } from "../computers/computers";
@@ -246,9 +247,11 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
         firstRun: () => ({ reconcile: () => {} }),
         now: () => 1,
         copies: {} as never,
+        policy: { current: () => UNMANAGED },
       },
       {
         signIns: deviceSignIns,
+        policies: { of: () => null },
         reachOf: () => "in-reach",
         versions: { version: () => undefined },
         copies: { copiesOn: () => ({}) as never },

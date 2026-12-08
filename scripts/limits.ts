@@ -60,6 +60,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",
     ),
   },
+  // One computer's policy report crosses the connection and the window whole
+  // (docs/managed-policy.md, "The strictest value wins"); the effective policy
+  // is worked out before any cut, so no cut loosens it.
+  "src/shared/managedPolicy.ts": {
+    POLICY_SOURCES_MAX: physical(
+      "the effective policy still counts every source; Settings lists the first 128, and an administrator who keeps more drop-in files merges them",
+    ),
+    POLICY_UNKNOWN_KEYS_MAX: physical(
+      "Settings lists a source's first 64 unknown keys; they do nothing either way, and the administrator reads the rest in the file",
+    ),
+    POLICY_KEY_LENGTH_MAX: physical(
+      "an unknown key is listed cut at 256 characters; it does nothing either way",
+    ),
+  },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(
       "lists above 12 enum values print the total count and the first 8 values so a tool refusal stays readable",

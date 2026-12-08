@@ -69,6 +69,7 @@ import {
 import type { WebSocket } from "ws";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import { computerName } from "../devices/computerName";
 import { dialHome } from "../devices/dial";
 import { ownFirewallLook } from "../devices/firewall";
@@ -95,6 +96,8 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { createManagedPolicy } from "../policy/managedPolicy";
+import { reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
 import { CopyAccess } from "../standby/copyAccess";
@@ -151,6 +154,8 @@ import {
 } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 
+/** A home that reads a computer's administrator policy (`managed-policy.md`). */
+const MANAGED_POLICY = contractChange("managed-policy");
 /**
  * What runs work for a home on another Mac, or as another user on the home's
  * own Mac, entire (docs/helper.md): the composition the app's work mode
@@ -510,6 +515,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const packaged = options.packaged ?? false;
   const {
     placedClaudePolicy,
+    policyDir,
     isolatedResources,
     fseventsdFixture: fileEventsFixture,
     fseventsdFixturePrompt: fileEventsFixturePrompt,
@@ -519,6 +525,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     fixture: fileEventsFixture,
     fixturePrompt: fileEventsFixturePrompt,
   };
+  // This computer's administrator policy, read whole before the link to the
+  // home starts (below), and said to the home as it reaches it and on each
+  // change (docs/managed-policy.md, "On every computer").
+  const policyOwner = createManagedPolicy({ standIns: { policyDir } });
+  let policyReport: ReturnType<typeof reportPolicy> | undefined;
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
   });
@@ -807,6 +818,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // first, so they read those refusals as the stop's, not the home's.
     conversationsHeld?.host.stopping();
     link.close();
+    policyReport?.stop();
+    void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
     clearInterval(alive);
     resources.dispose();
     takeOver?.dispose();
@@ -1199,6 +1212,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onCaughtUp: () => {
       void conversations?.then((held) => held.host.reached());
       void signIns?.then((held) => held.host.reached());
+      policyReport?.reached();
       if (options.tailscale) sayTailscale(options.tailscale.status());
     },
     onInvoke: async (channel, args) => {
@@ -1398,11 +1412,25 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(options.now ? { now: options.now } : {}),
   });
   takeOver.start();
-  if (checkingRollback)
-    void checkingRollback.then(() => {
-      if (!stopped) link.start();
-    });
-  else link.start();
+  void Promise.all([checkingRollback, policyOwner]).then(
+    ([, owner]) => {
+      if (stopped) return;
+      policyReport = reportPolicy(owner, {
+        say: (policy) => link.invoke("inf:work:policy", [policy]),
+        heard: () =>
+          !stopped &&
+          link.state().contact === "in-reach" &&
+          listsChange(link.state().homeChanges, MANAGED_POLICY),
+      });
+      link.start();
+    },
+    (error: unknown) => {
+      // Without its policy this computer cannot tell what its administrator
+      // turned off, so it does not reach its home; the log says why.
+      // i18n-exempt: a line in that computer's own log, never shown
+      log(`could not read this computer's administrator policy: ${String(error)}`);
+    },
+  );
   const unsubTailscale = options.tailscale?.subscribe((status) => {
     if (!stopped && link.state().contact === "in-reach") sayTailscale(status);
   });

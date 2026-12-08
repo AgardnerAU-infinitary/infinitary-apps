@@ -178,6 +178,8 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:devices",
   "inf:devices:addresses",
   "inf:devices:tailscale",
+  // The first mate's computer's administrator policy, for Settings' rows Set by your organization.
+  "inf:policy",
   "inf:devices:tailscale:devices",
   "inf:devices:nearby",
   "inf:devices:sign-ins",

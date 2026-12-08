@@ -20,6 +20,7 @@ import type {
   ForgeKeySignInResult,
   ForgeSignInFlow,
 } from "@shared/forges";
+import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { NamingRule } from "@shared/runbooks";
 import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
@@ -206,6 +207,12 @@ export type Computer = {
   /** Whether its contract lists a change; the home's own always does. */
   supports: (change: ContractChangeName) => boolean;
   readonly signIns: ComputerSignInsSide;
+  /**
+   * Its administrator's policy (docs/managed-policy.md): the home's own as it
+   * reads it now, another computer's as it last said it, or null while that
+   * computer has said nothing since the home started.
+   */
+  policy: () => ManagedPolicy | null;
   /** Its working copies, retired by one rule on every computer (`./copies.ts`). */
   readonly copies: ComputerCopiesSide;
 };

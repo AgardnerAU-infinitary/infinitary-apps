@@ -83,6 +83,8 @@ import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
+import { SaidPolicies } from "./policy/computerPolicies";
+import { createManagedPolicy } from "./policy/managedPolicy";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
@@ -170,6 +172,11 @@ export async function createServices(
   // Every development and end-to-end stand-in this run names, read once; a
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
+  // The administrator's policy, read whole before any browser or listener
+  // below starts, and followed from here on (docs/managed-policy.md).
+  const policy = await createManagedPolicy({ standIns });
+  policy.subscribe((current) => emit("inf:policy", current));
+  const saidPolicies = new SaidPolicies();
   // Before the first Pi runtime below, so none of them asks the real pi.dev.
   if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
   // The person's shell's search path, asked once (a run asked as its code
@@ -1361,8 +1368,15 @@ export async function createServices(
       firstRun: () => firstLaunch.firstRun,
       now: ticker.now,
       copies: homeCopiesOf(tasks, workspace),
+      policy,
     },
-    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
+    {
+      signIns: deviceSignIns,
+      reachOf,
+      versions: workDevices,
+      copies: placed.copies,
+      policies: saidPolicies,
+    },
   );
   if (!options.paused) ticker.start();
   // R2 wakes: the agent through its inbox (origin the `agent` stamp), a crewmate's next turn.
@@ -1624,6 +1638,8 @@ export async function createServices(
     shellGroups,
     providerViews,
     computerPort,
+    policy,
+    saidPolicies,
     availableModels,
     slots,
     servedModels: served,
@@ -1632,6 +1648,7 @@ export async function createServices(
     corrections,
     tagging,
     stopLivenessSweep: () => {
+      policy.stop();
       clearInterval(livenessInterval);
       clearInterval(catalogInterval);
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").

@@ -42,6 +42,11 @@ export type StandIns = {
   bedrockUrl?: string;
   /** Absolute path of the disposable AWS CLI used by recovery journeys. */
   awsCli?: string;
+  /**
+   * A folder that stands in for every place an administrator's policy is read
+   * from (docs/managed-policy.md, "In a journey").
+   */
+  policyDir?: string;
   /** Disposable server-managed settings used to exercise placed Claude admission. */
   placedClaudePolicy?: string;
   /** The served starter list's address (docs/model-lists.md). */
@@ -124,6 +129,7 @@ export function readStandIns(
     bedrockUrl: text(env, "BEDROCK_TEST_URL"),
     awsCli: text(env, "AWS_CLI"),
     placedClaudePolicy: text(env, "PLACED_CLAUDE_POLICY_FIXTURE"),
+    policyDir: text(env, "MANAGED_POLICY_DIR"),
     ...(isolatedResources ? { isolatedResources } : {}),
     ...(fseventsdFixture ? { fseventsdFixture } : {}),
     ...(settingFrom(env, "FSEVENTSD_FIXTURE_PROMPT") === "1"

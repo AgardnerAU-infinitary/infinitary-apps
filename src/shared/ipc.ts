@@ -45,6 +45,7 @@ import {
 } from "./keyboard";
 import { keymapSnapshotSchema, nextKeysSchema } from "./keymap";
 import { keyRemindersSchema } from "./keyReminders";
+import { managedPolicySchema } from "./managedPolicy";
 import { nearbyMacsViewSchema } from "./nearbyMacs";
 import { lendAskSchema, lentDraftSchema } from "./overlayDraft";
 import { appPanelsSchema } from "./personal/appPanels";
@@ -404,6 +405,8 @@ export const pushContract = {
   "inf:devices:addresses": { payload: deviceAddressesSchema, surface: "core" },
   // Built-in Tailscale device status, whole, after every state change.
   "inf:devices:tailscale": { payload: tailscaleStatusSchema, surface: "core" },
+  // The first mate's computer's administrator policy changed (docs/managed-policy.md).
+  "inf:policy": { payload: managedPolicySchema, surface: "core" },
   "inf:devices:tailscale:devices": { payload: z.array(deviceTailscaleSchema), surface: "core" },
   // Where moving the first mate to another computer stands, whole, at each
   // change (docs/devices.md, "Moving the first mate").

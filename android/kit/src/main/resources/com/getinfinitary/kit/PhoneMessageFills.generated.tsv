@@ -5005,6 +5005,24 @@ settingsPhoneSignInAction
 settingsPhoneStoppedThere	home,reason	
 settingsPhoneTodayPartial		
 settingsPhoneUsageThere	home	
+settingsPolicyAllowed		
+settingsPolicyBrowser		
+settingsPolicyBrowserOff		
+settingsPolicyFrom	sources	
+settingsPolicyHeading		
+settingsPolicyIntro		
+settingsPolicyOff		
+settingsPolicyOn		
+settingsPolicyRemote		
+settingsPolicyRemoteOff		
+settingsPolicySourceProfile		
+settingsPolicySourceProfileUser		
+settingsPolicySourceWindowsMachine		
+settingsPolicySourceWindowsUser		
+settingsPolicyUnknown		
+settingsPolicyUnknownDescription	keys	
+settingsPolicyUnreadable		
+settingsPolicyUnreadableDescription		
 settingsPrivateSitesEmpty		
 settingsPrivateSitesLead		
 settingsPrivateSitesOpen		

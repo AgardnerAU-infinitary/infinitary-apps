@@ -49,6 +49,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // Settings -> Devices subscribes directly to where each copy stands.
   "inf:standby:views": (_channel, listener) => window.infinitary.devices.standby.onViews(listener),
   "inf:quota": (_channel, listener) => window.infinitary.quota.onSnapshot(listener),
+  // Settings -> General subscribes directly to the administrator policy.
+  "inf:policy": (_channel, listener) => window.infinitary.policy.onChange(listener),
   "inf:models:changed": (_channel, listener) =>
     window.infinitary.models.onChanged(() => listener({ ok: true })),
   "inf:cards": (_channel, listener) => window.infinitary.cards.onCards(listener),

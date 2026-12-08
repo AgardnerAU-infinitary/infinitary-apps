@@ -42,6 +42,7 @@ import {
   setUpHereSchema,
   setUpReadsSchema,
 } from "../joinByAddress";
+import { managedPolicySchema } from "../managedPolicy";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
 import {
@@ -359,6 +360,15 @@ export const deviceChannels = {
     surface: "core",
     reach: "work",
     request: z.tuple([tailscaleStatusSchema, computerNetworkSchema.optional()]),
+    response: z.strictObject({ ok: z.literal(true) }),
+  },
+  // A computer that runs work says its administrator's policy whole as it
+  // reaches the home and on each change (docs/managed-policy.md, "On every computer").
+  "inf:work:policy": {
+    effect: "change",
+    surface: "core",
+    reach: "work",
+    request: z.tuple([managedPolicySchema]),
     response: z.strictObject({ ok: z.literal(true) }),
   },
   "inf:view:tailscale": {
