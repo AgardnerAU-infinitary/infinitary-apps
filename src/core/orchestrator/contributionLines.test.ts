@@ -86,10 +86,128 @@ async function world(
     { tasks: harness.tasks, repos: harness.repos } as CrewSupervisorOptions,
     { now: () => 1000, taskDelivery: () => "direct-pr", reviewOpen: () => false },
   );
-  return { ...harness, forge, strip: () => facts.strip("ab12cd34") };
+  return {
+    ...harness,
+    forge,
+    strip: (target?: Parameters<SettleFacts["strip"]>[2]) =>
+      facts.strip("ab12cd34", "whole", target),
+  };
 }
 
 describe("approved contribution totals through checks, storage and rendered facts", () => {
+  it.each([true, false])(
+    "uses each request's own saved totals when returning to a non-current contribution (reading present: %s)",
+    async (present) => {
+      // The authorized per-request refit must retain issue #619's separation, even at the same head.
+      const w = await world();
+      try {
+        const repoId = w.tasks.get("ab12cd34")?.repoId;
+        if (!repoId) throw new Error("The contribution fixture has no project.");
+        w.repos.configure(repoId, { origin: route.fork.origin });
+        assert.isDefined(reading.diff);
+        seedDelivery(w.tasks, "ab12cd34", {
+          checks: {
+            headSha: HEAD,
+            prNumber: 50,
+            items: [],
+            complete: true,
+            absenceDeclared: false,
+          },
+          upstreamLines: present
+            ? {
+                ...reading.diff,
+                source: "github",
+                origin: route.upstream.origin,
+                number: 50,
+                head: HEAD,
+                baseBranch: "main",
+                at: 1000,
+              }
+            : undefined,
+        });
+        const original = w.tasks.get("ab12cd34");
+        assert.isDefined(original);
+        seedDelivery(w.tasks, "ab12cd34", {
+          prNumber: 51,
+          prUrl: "https://github.com/x/y/pull/51",
+          checks: {
+            headSha: HEAD,
+            prNumber: 51,
+            items: [],
+            complete: true,
+            absenceDeclared: false,
+          },
+          checkTarget: {
+            id: "second-request",
+            kind: "github",
+            host: "github.com",
+            owner: "x",
+            name: "y",
+            number: 51,
+            headSha: HEAD,
+            base: "main",
+            branch: "fm/second-request",
+            method: "squash",
+            title: "A second change",
+            at: 1001,
+          },
+          upstreamLines: {
+            source: "github",
+            origin: route.upstream.origin,
+            number: 51,
+            head: HEAD,
+            baseBranch: "main",
+            target: "aa091719c3b5e9cd99652ef0bd8f3bd9b8391110",
+            added: 1197,
+            deleted: 750,
+            files: 21,
+            at: 1001,
+          },
+        });
+        const calls = [...w.forge.calls];
+        expect(w.tasks.changesFor("ab12cd34").map((change) => change.handle?.number)).toEqual([
+          50, 51,
+        ]);
+        expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
+        const earlier = w.strip({
+          prNumber: 50,
+          branch: original.branch ?? undefined,
+          headSha: HEAD,
+        });
+        expect(earlier).toContain(`href="${URL}"`);
+        expect(earlier).not.toContain(changeLinesShortWords(1197, 750));
+        if (present) {
+          expect(earlier).toContain(
+            changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
+          );
+          expect(earlier).toContain(`${CONTRIBUTION_DIFF.files} files`);
+        } else {
+          expect(earlier).not.toContain('data-fact="lines"');
+        }
+        expect(w.strip({ prNumber: 49, headSha: HEAD })).not.toContain('data-fact="lines"');
+        expect(w.strip({ prNumber: 50, headSha: CONTRIBUTION_DIFF.target })).not.toContain(
+          'data-fact="lines"',
+        );
+        const second = w.tasks.get("ab12cd34")?.delivery?.checkTarget;
+        assert.isDefined(second);
+        seedDelivery(w.tasks, "ab12cd34", {
+          ...original.delivery,
+          checkTarget: undefined,
+          mergeReviews: [second],
+        });
+        const later = w.strip({ prNumber: 51, branch: second.branch, headSha: HEAD });
+        expect(later).toContain(changeLinesShortWords(1197, 750));
+        expect(later).toContain("21 files");
+        expect(later).not.toContain(
+          changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted),
+        );
+        expect(w.forge.calls).toEqual(calls);
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
   it("reuses initial and watched pull readings, not the divergent local comparison or another request", async () => {
     const w = await world();
     try {

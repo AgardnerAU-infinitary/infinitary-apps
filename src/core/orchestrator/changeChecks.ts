@@ -26,12 +26,12 @@ import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
 import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
-import { branchWorkGoesInto } from "@shared/workingBranch";
-import { appTool } from "../axi/appToolWords";
 import {
   contributionRequestMatches,
   displaysPinnedContribution,
 } from "@shared/upstreamChangeLines";
+import { branchWorkGoesInto } from "@shared/workingBranch";
+import { appTool } from "../axi/appToolWords";
 import {
   allowanceResetOf,
   BATCH_CHECK,

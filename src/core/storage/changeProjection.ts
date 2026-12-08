@@ -798,6 +798,8 @@ function factsFor(
     ...(named && delivery.prUrl ? { prUrl: delivery.prUrl } : {}),
     ...(named && delivery.changeLabel ? { changeLabel: delivery.changeLabel } : {}),
     ...(named && delivery.prBase ? { prBase: delivery.prBase } : {}),
+    ...(named && delivery.contribution ? { contribution: delivery.contribution } : {}),
+    ...(named && delivery.upstreamLines ? { upstreamLines: delivery.upstreamLines } : {}),
     mergeReviews: reviews,
     ...(approval?.target.prNumber === number ? { mergeAuthorization: approval } : {}),
     completionOffers: (delivery.completionOffers ?? []).filter(

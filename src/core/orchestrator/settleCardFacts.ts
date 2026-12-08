@@ -939,7 +939,10 @@ export class SettleFacts {
     // GitHub contributions never substitute a local comparison for the numbered request's totals.
     // Generated local files stay separate so regeneration cannot swell the written-line count.
     const localLines = factsDelivery?.changeLines;
-    const lines = usesGitHubContributionLines(factsDelivery, scoped?.branch ?? record.branch ?? undefined)
+    const lines = usesGitHubContributionLines(
+      factsDelivery,
+      scoped?.branch ?? record.branch ?? undefined,
+    )
       ? contributionLinesAt(factsDelivery, offered)
       : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
@@ -1068,7 +1071,7 @@ export class SettleFacts {
   /**
    * When a card targets a change other than the task's current one (issue #619),
    * build a scoped delivery view from that change's own `ChangeRecord`, omitting
-   * current-only facts such as line counts. Returns undefined when `target` is
+   * current-only facts such as local line counts. Returns undefined when `target` is
    * already the task's current change.
    */
   private resolveNonCurrentTarget(
@@ -1440,6 +1443,9 @@ function nonCurrentDelivery(
       ...(prUrl ? { prUrl } : {}),
       ...(changeLabel ? { changeLabel } : {}),
       ...(headSha ? { headSha } : {}),
+      ...(change?.base ? { prBase: change.base } : {}),
+      ...(record.delivery?.contribution ? { contribution: record.delivery.contribution } : {}),
+      ...(checks?.upstreamLines ? { upstreamLines: checks.upstreamLines } : {}),
       ...(checks?.state ? { ci: checks.state } : {}),
       ...(checks?.snapshot ? { checks: checks.snapshot } : {}),
       ...(checks?.at !== undefined
