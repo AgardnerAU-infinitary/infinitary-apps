@@ -6797,33 +6797,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityInstallFirst() {
     switch (currentLanguage()) {
       case "ar":
-        return `ثبّت Antigravity أولًا`;
+        return `ثبّت Antigravity CLI أولًا`;
       case "de":
-        return `zuerst Antigravity installieren`;
+        return `zuerst Antigravity CLI installieren`;
       case "es":
-        return `primero instala Antigravity`;
+        return `primero instala Antigravity CLI`;
       case "fr":
-        return `installez d’abord Antigravity`;
+        return `installez d’abord Antigravity CLI`;
       case "ja":
-        return `先に Antigravity をインストールしてください`;
+        return `先に Antigravity CLI をインストールしてください`;
       case "ko":
-        return `먼저 Antigravity 설치 필요`;
+        return `먼저 Antigravity CLI 설치 필요`;
       case "pt-BR":
-        return `instale o Antigravity primeiro`;
+        return `instale o Antigravity CLI primeiro`;
       case "ru":
-        return `сначала установите Antigravity`;
+        return `сначала установите Antigravity CLI`;
       case "vi":
-        return `hãy cài đặt Antigravity trước`;
+        return `hãy cài đặt Antigravity CLI trước`;
       case "zh-Hans":
-        return `请先安装 Antigravity`;
+        return `请先安装 Antigravity CLI`;
       case "zh-Hant":
-        return `請先安裝 Antigravity`;
+        return `請先安裝 Antigravity CLI`;
       case "en-XA":
-        return `[îñšţáļļ Åñţîĝŕáṽîţý ƒîŕšţ ~~~~~~~~~]`;
+        return `[îñšţáļļ Åñţîĝŕáṽîţý ÇĻÎ ƒîŕšţ ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮install Antigravity first‬`;
+        return `‮install Antigravity CLI first‬`;
     }
-    return `install Antigravity first`;
+    return `install Antigravity CLI first`;
+  }
+  function accountsAntigravityInstallLink() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبّت Antigravity CLI`;
+      case "de":
+        return `Antigravity CLI installieren`;
+      case "es":
+        return `Instalar Antigravity CLI`;
+      case "fr":
+        return `Installer Antigravity CLI`;
+      case "ja":
+        return `Antigravity CLI をインストール`;
+      case "ko":
+        return `Antigravity CLI 설치`;
+      case "pt-BR":
+        return `Instalar o Antigravity CLI`;
+      case "ru":
+        return `Установить Antigravity CLI`;
+      case "vi":
+        return `Cài đặt Antigravity CLI`;
+      case "zh-Hans":
+        return `安装 Antigravity CLI`;
+      case "zh-Hant":
+        return `安裝 Antigravity CLI`;
+      case "en-XA":
+        return `[Îñšţáļļ Åñţîĝŕáṽîţý ÇĻÎ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install Antigravity CLI‬`;
+    }
+    return `Install Antigravity CLI`;
   }
   function accountsAntigravityLinkFaq() {
     switch (currentLanguage()) {
@@ -7170,33 +7201,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const here = input2.here;
     switch (currentLanguage()) {
       case "ar":
-        return `Antigravity غير مثبّت على ${here}. ثبّته لاستخدام خطة Google AI هنا.`;
+        return `Antigravity CLI ‏(agy) غير مثبّت على ${here}. ثبّته لاستخدام خطة Google AI هنا. تطبيق Antigravity وبيئة التطوير IDE من Google لا يتضمّنانه.`;
       case "de":
-        return `Antigravity ist auf ${here} nicht installiert. Installiere es, um deinen Google-AI-Tarif hier zu nutzen.`;
+        return `Antigravity CLI (agy) ist auf ${here} nicht installiert. Installiere es, um deinen Google-AI-Tarif hier zu nutzen. Googles Antigravity-App und -IDE enthalten es nicht.`;
       case "es":
-        return `Antigravity no está instalado en ${here}. Instálalo para usar tu plan de Google AI aquí.`;
+        return `Antigravity CLI (agy) no está instalado en ${here}. Instálalo para usar tu plan de Google AI aquí. La app y el IDE de Antigravity de Google no lo incluyen.`;
       case "fr":
-        return `Antigravity n’est pas installé sur ${here}. Installez-le pour utiliser votre forfait Google AI ici.`;
+        return `Antigravity CLI (agy) n’est pas installé sur ${here}. Installez-le pour utiliser votre forfait Google AI ici. L’app et l’IDE Antigravity de Google ne l’incluent pas.`;
       case "ja":
-        return `${here} に Antigravity がインストールされていません。ここで Google AI のプランを使うにはインストールしてください。`;
+        return `${here} に Antigravity CLI（agy）がインストールされていません。ここで Google AI のプランを使うにはインストールしてください。Google の Antigravity アプリや IDE には含まれていません。`;
       case "ko":
-        return `${here}에 Antigravity가 설치되어 있지 않아요. 여기서 Google AI 요금제를 쓰려면 설치하세요.`;
+        return `${here}에 Antigravity CLI(agy)가 설치되어 있지 않아요. 여기서 Google AI 요금제를 쓰려면 설치하세요. Google의 Antigravity 앱과 IDE에는 포함되어 있지 않아요.`;
       case "pt-BR":
-        return `O Antigravity não está instalado em ${here}. Instale-o para usar seu plano do Google AI aqui.`;
+        return `O Antigravity CLI (agy) não está instalado em ${here}. Instale-o para usar seu plano do Google AI aqui. O app e o IDE Antigravity do Google não o incluem.`;
       case "ru":
-        return `Antigravity не установлен на ${here}. Установите его, чтобы использовать здесь ваш тариф Google AI.`;
+        return `Antigravity CLI (agy) не установлен на ${here}. Установите его, чтобы пользоваться здесь тарифом Google AI. Приложение и IDE Antigravity от Google его не включают.`;
       case "vi":
-        return `Antigravity chưa được cài đặt trên ${here}. Hãy cài đặt để dùng gói Google AI của bạn tại đây.`;
+        return `Antigravity CLI (agy) chưa được cài đặt trên ${here}. Hãy cài đặt để dùng gói Google AI của bạn tại đây. Ứng dụng và IDE Antigravity của Google không kèm theo nó.`;
       case "zh-Hans":
-        return `${here} 上未安装 Antigravity。安装后即可在这里使用你的 Google AI 套餐。`;
+        return `${here} 上未安装 Antigravity CLI（agy）。安装后即可在这里使用你的 Google AI 套餐。Google 的 Antigravity 应用和 IDE 不包含它。`;
       case "zh-Hant":
-        return `${here} 上尚未安裝 Antigravity。安裝後即可在這裡使用你的 Google AI 方案。`;
+        return `${here} 上尚未安裝 Antigravity CLI（agy）。安裝後即可在這裡使用你的 Google AI 方案。Google 的 Antigravity 應用程式和 IDE 不包含它。`;
       case "en-XA":
-        return `[Åñţîĝŕáṽîţý îšñ'ţ îñšţáļļéð öñ ${here}. Îñšţáļļ îţ ţö ûšé ýöûŕ Ĝööĝļé ÅÎ þļáñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åñţîĝŕáṽîţý ÇĻÎ (áĝý) îšñ'ţ îñšţáļļéð öñ ${here}. Îñšţáļļ îţ ţö ûšé ýöûŕ Ĝööĝļé ÅÎ þļáñ ĥéŕé. Ĝööĝļé'š Åñţîĝŕáṽîţý áþþ áñð ÎÐÉ ðöñ'ţ îñçļûðé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Antigravity isn't installed on ‬${here}‮. Install it to use your Google AI plan here.‬`;
+        return `‮Antigravity CLI (agy) isn't installed on ‬${here}‮. Install it to use your Google AI plan here. Google's Antigravity app and IDE don't include it.‬`;
     }
-    return `Antigravity isn't installed on ${here}. Install it to use your Google AI plan here.`;
+    return `Antigravity CLI (agy) isn't installed on ${here}. Install it to use your Google AI plan here. Google's Antigravity app and IDE don't include it.`;
+  }
+  function accountsAntigravityMissingApp(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطبيق Antigravity أو بيئة التطوير IDE من Google موجود على ${here}، لكن Antigravity CLI ‏(agy) الذي يشغّله Infinitary غير مثبّت. ثبّته لاستخدام خطة Google AI هنا.`;
+      case "de":
+        return `Googles Antigravity-App oder -IDE ist auf ${here}, aber nicht Antigravity CLI (agy), das Infinitary ausführt. Installiere es, um deinen Google-AI-Tarif hier zu nutzen.`;
+      case "es":
+        return `La app o el IDE de Antigravity de Google está en ${here}, pero no Antigravity CLI (agy), que es lo que ejecuta Infinitary. Instálalo para usar tu plan de Google AI aquí.`;
+      case "fr":
+        return `L’app ou l’IDE Antigravity de Google est sur ${here}, mais pas Antigravity CLI (agy), que lance Infinitary. Installez-le pour utiliser votre forfait Google AI ici.`;
+      case "ja":
+        return `${here} には Google の Antigravity アプリまたは IDE がありますが、Infinitary が実行する Antigravity CLI（agy）がありません。ここで Google AI のプランを使うにはインストールしてください。`;
+      case "ko":
+        return `${here}에 Google의 Antigravity 앱이나 IDE는 있지만 Infinitary가 실행하는 Antigravity CLI(agy)는 없어요. 여기서 Google AI 요금제를 쓰려면 설치하세요.`;
+      case "pt-BR":
+        return `O app ou o IDE Antigravity do Google está em ${here}, mas o Antigravity CLI (agy), que o Infinitary executa, não está. Instale-o para usar seu plano do Google AI aqui.`;
+      case "ru":
+        return `На ${here} есть приложение или IDE Antigravity от Google, но нет Antigravity CLI (agy), который запускает Infinitary. Установите его, чтобы пользоваться здесь тарифом Google AI.`;
+      case "vi":
+        return `Ứng dụng hoặc IDE Antigravity của Google có trên ${here}, nhưng Antigravity CLI (agy), chương trình Infinitary chạy, thì chưa có. Hãy cài đặt để dùng gói Google AI của bạn tại đây.`;
+      case "zh-Hans":
+        return `${here} 上有 Google 的 Antigravity 应用或 IDE，但没有 Infinitary 运行的 Antigravity CLI（agy）。安装后即可在这里使用你的 Google AI 套餐。`;
+      case "zh-Hant":
+        return `${here} 上有 Google 的 Antigravity 應用程式或 IDE，但沒有 Infinitary 執行的 Antigravity CLI（agy）。安裝後即可在這裡使用你的 Google AI 方案。`;
+      case "en-XA":
+        return `[Ĝööĝļé'š Åñţîĝŕáṽîţý áþþ öŕ ÎÐÉ îš öñ ${here}, ƀûţ Åñţîĝŕáṽîţý ÇĻÎ (áĝý), ŵĥîçĥ Îñƒîñîţáŕý ŕûñš, îšñ'ţ. Îñšţáļļ îţ ţö ûšé ýöûŕ Ĝööĝļé ÅÎ þļáñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google's Antigravity app or IDE is on ‬${here}‮, but Antigravity CLI (agy), which Infinitary runs, isn't. Install it to use your Google AI plan here.‬`;
+    }
+    return `Google's Antigravity app or IDE is on ${here}, but Antigravity CLI (agy), which Infinitary runs, isn't. Install it to use your Google AI plan here.`;
   }
   function accountsAntigravityModelNotOffered(input2) {
     const model = input2.model;
@@ -182449,6 +182512,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityBusy,
     accountsAntigravityEnded,
     accountsAntigravityInstallFirst,
+    accountsAntigravityInstallLink,
     accountsAntigravityLinkFaq,
     accountsAntigravityLinkTerms,
     accountsAntigravityLoginChecking,
@@ -182461,6 +182525,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityLoginTimedOut,
     accountsAntigravityLoginUnfinished,
     accountsAntigravityMissing,
+    accountsAntigravityMissingApp,
     accountsAntigravityModelNotOffered,
     accountsAntigravityModelUnconfirmed,
     accountsAntigravityNoGemini,
@@ -187650,6 +187715,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityBusy": [],
     "accountsAntigravityEnded": [],
     "accountsAntigravityInstallFirst": [],
+    "accountsAntigravityInstallLink": [],
     "accountsAntigravityLinkFaq": [],
     "accountsAntigravityLinkTerms": [],
     "accountsAntigravityLoginChecking": [],
@@ -187662,6 +187728,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityLoginTimedOut": [],
     "accountsAntigravityLoginUnfinished": [],
     "accountsAntigravityMissing": ["here"],
+    "accountsAntigravityMissingApp": ["here"],
     "accountsAntigravityModelNotOffered": ["model"],
     "accountsAntigravityModelUnconfirmed": [],
     "accountsAntigravityNoGemini": [],
@@ -196499,7 +196566,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const QUERY_MAX = 200;
   const scopeSchema = string().min(1).max(64);
   const entryIdSchema = string().regex(/^[cf]-[a-z0-9]{6}$/);
-  const unavailableSchema = object({ state: literal("unavailable"), reason: string() });
+  const unavailableSchema$1 = object({ state: literal("unavailable"), reason: string() });
   const knowledgeNamedSchema = object({
     id: string(),
     kind: _enum(["concept", "finding"]),
@@ -196531,7 +196598,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   discriminatedUnion("state", [
     object({ state: literal("ready"), collections: array(knowledgeCollectionSchema) }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const knowledgeGraphArgsSchema = strictObject({
     scope: scopeSchema,
@@ -196585,7 +196652,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       shown: graphCountsSchema,
       total: graphCountsSchema
     }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const knowledgeConceptsArgsSchema = strictObject({
     scope: scopeSchema,
@@ -196607,7 +196674,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       total: number().int().nonnegative(),
       page: number().int().nonnegative()
     }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const knowledgeFindingFilterSchema = _enum(["all", "recheck", "differing"]);
   const knowledgeFindingsArgsSchema = strictObject({
@@ -196643,7 +196710,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       total: number().int().nonnegative(),
       page: number().int().nonnegative()
     }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const knowledgeDirectionHeardSchema = strictObject({
     from: _enum(["turn", "card", "crewmate-tab", "standing", "window"]),
@@ -196675,7 +196742,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       total: number().int().nonnegative(),
       page: number().int().nonnegative()
     }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const knowledgeDirectionArgsSchema = strictObject({
     id: string().min(1).max(64),
@@ -196702,7 +196769,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   discriminatedUnion("state", [
     object({ state: literal("ready"), direction: knowledgeDirectionSchema }),
     object({ state: literal("missing") }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const directionChangeIdSchema = string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
   const directionChangeTextSchema = string().min(1).max(4e3);
@@ -196880,7 +196947,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   discriminatedUnion("state", [
     object({ state: literal("ready"), entry: knowledgeEntrySchema }),
     object({ state: literal("missing") }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const KNOWLEDGE_ID_IN_TEXT = "(?<![A-Za-z0-9_-])[cf]-[a-z0-9]{6}(?![A-Za-z0-9_-])";
   const KNOWLEDGE_ID_EXACT = /^[cf]-[a-z0-9]{6}$/;
@@ -196901,7 +196968,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   discriminatedUnion("state", [
     object({ state: literal("ready"), refs: array(knowledgeRefSchema) }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const knowledgeUsesArgsSchema = strictObject({ task: string().min(1).max(64) });
   const knowledgeTaskUseSchema = object({
@@ -196926,7 +196993,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       uses: array(knowledgeTaskUseSchema),
       total: number().int().nonnegative()
     }),
-    unavailableSchema
+    unavailableSchema$1
   ]);
   const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
   const URL_TRAILING_PUNCTUATION = ".,;:!?'";
@@ -201691,6 +201758,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     this: saidPart("placeThisComputer"),
     here: saidPart("placeHere")
   });
+  const unavailableSchema = object({
+    note: string(),
+    detail: string(),
+    link: object({ label: string(), url: string() }).optional(),
+    appFound: boolean().optional()
+  });
   const providerViewSchema = object({
     id: string(),
     name: string(),
@@ -201707,8 +201780,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * sentence for it and `authTypes` is empty: `note` is the short line on the
      * chip, `detail` the sentence behind it. A Claude account runs the Claude
      * Code the person installed (F14), so a Mac without it says so here.
+     * `link` is where the person installs what is missing, drawn beside the
+     * chip; `appFound` says the provider's own desktop app is there without
+     * the program Infinitary runs (Antigravity's app or IDE without `agy`), so
+     * the home can say so in its own words for another computer. A computer
+     * built before either (`unavailable-install-link.md`) sends neither.
      */
-    unavailable: object({ note: string(), detail: string() }).optional(),
+    unavailable: unavailableSchema.optional(),
     connected: boolean(),
     activeAuthType: _enum(["oauth", "api_key"]).optional(),
     billedPerToken: boolean()

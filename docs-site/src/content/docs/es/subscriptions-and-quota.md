@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "67366a7a4a346aa1"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -107,7 +107,10 @@ Los términos de Anthropic no permiten compartir un inicio de sesión, y los lí
 
 ## Tu plan de Google AI con Antigravity {#your-google-ai-plan-through-antigravity}
 
-Si Antigravity de Google está instalado en tu computadora, **Agregar cuenta** también ofrece **Antigravity**, para que tus tripulantes trabajen con los modelos Gemini de tu plan de Google AI.
+Si Antigravity CLI (`agy`) de Google está instalado en tu computadora, **Agregar cuenta** también ofrece **Antigravity**, para que tus tripulantes trabajen con los modelos Gemini de tu plan de Google AI.
+Infinitary ejecuta Antigravity CLI, que Google instala aparte de su app y su IDE de Antigravity.
+Sin él, el chip **Antigravity** aparece atenuado con **primero instala Antigravity CLI**, y el enlace **Instalar Antigravity CLI** a su lado abre [la página de instalación de Google](https://antigravity.google/docs/getting-started/?tab=cli).
+En una Mac con la app o el IDE de Antigravity pero sin Antigravity CLI, el chip lo indica al posarte sobre él.
 
 Un ordenador de trabajo emparejado también puede usar su propia instalación de Antigravity y su propio inicio de sesión de Google.
 Actualiza ambos ordenadores y elige **Antigravity** en las opciones para añadir una cuenta de ese ordenador.

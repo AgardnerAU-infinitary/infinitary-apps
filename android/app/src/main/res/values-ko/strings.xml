@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">이 대화는 아직 지금 차례를 처리하고 있어요.</string>
     <string name="accountsAntigravityEnded">이 Antigravity 대화는 끝났어요.</string>
-    <string name="accountsAntigravityInstallFirst">먼저 Antigravity 설치 필요</string>
+    <string name="accountsAntigravityInstallFirst">먼저 Antigravity CLI 설치 필요</string>
+    <string name="accountsAntigravityInstallLink">Antigravity CLI 설치</string>
     <string name="accountsAntigravityLinkFaq">Google FAQ</string>
     <string name="accountsAntigravityLinkTerms">Google 약관</string>
     <string name="accountsAntigravityLoginChecking">이 컴퓨터의 Antigravity가 이미 로그인되어 있는지 확인하는 중...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">Antigravity에 로그인하려고 브라우저에서 Google을 여는 중...</string>
     <string name="accountsAntigravityLoginTimedOut">Antigravity 로그인이 너무 오래 걸렸어요. 다시 시도하세요.</string>
     <string name="accountsAntigravityLoginUnfinished">Antigravity 로그인이 끝나지 않았어요. 다시 시도하세요.</string>
-    <string name="accountsAntigravityMissing">%1$s에 Antigravity가 설치되어 있지 않아요. 여기서 Google AI 요금제를 쓰려면 설치하세요.</string>
+    <string name="accountsAntigravityMissing">%1$s에 Antigravity CLI(agy)가 설치되어 있지 않아요. 여기서 Google AI 요금제를 쓰려면 설치하세요. Google의 Antigravity 앱과 IDE에는 포함되어 있지 않아요.</string>
+    <string name="accountsAntigravityMissingApp">%1$s에 Google의 Antigravity 앱이나 IDE는 있지만 Infinitary가 실행하는 Antigravity CLI(agy)는 없어요. 여기서 Google AI 요금제를 쓰려면 설치하세요.</string>
     <string name="accountsAntigravityModelNotOffered">이 로그인에서는 Antigravity가 %1$s 모델을 제공하지 않아요.</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity가 Gemini 모델을 확인하지 않아서 Infinitary는 작업을 보내지 않았어요.</string>
     <string name="accountsAntigravityNoGemini">이 로그인에서는 Antigravity가 Gemini 모델을 제공하지 않아요.</string>

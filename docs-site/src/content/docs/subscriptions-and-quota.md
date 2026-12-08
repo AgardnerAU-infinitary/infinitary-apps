@@ -64,7 +64,10 @@ Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordi
 
 ## Your Google AI plan through Antigravity
 
-If Google's Antigravity is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
+If Google's Antigravity CLI (`agy`) is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
+Infinitary runs Antigravity CLI, which Google installs separately from its Antigravity app and IDE.
+Without it, the **Antigravity** chip is greyed out with **install Antigravity CLI first**, and the **Install Antigravity CLI** link beside it opens [Google's install page](https://antigravity.google/docs/getting-started/?tab=cli).
+On a Mac with the Antigravity app or IDE but no Antigravity CLI, resting on the chip says so.
 
 A paired computer that runs work can also use its own Antigravity installation and Google sign-in.
 Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.

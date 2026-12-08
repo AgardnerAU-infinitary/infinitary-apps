@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "67366a7a4a346aa1"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -107,7 +107,10 @@ Anthropic 약관은 로그인 공유를 허용하지 않고, 요금제 한도는
 
 ## Antigravity를 통한 Google AI 요금제 {#your-google-ai-plan-through-antigravity}
 
-컴퓨터에 Google의 Antigravity가 설치되어 있으면 **계정 추가**에 **Antigravity**도 나타나서, 선원이 Google AI 요금제의 Gemini 모델로 일할 수 있어요.
+컴퓨터에 Google의 Antigravity CLI(`agy`)가 설치되어 있으면 **계정 추가**에 **Antigravity**도 나타나서, 선원이 Google AI 요금제의 Gemini 모델로 일할 수 있어요.
+Infinitary는 Antigravity CLI를 실행하고, Google은 이를 Antigravity 앱이나 IDE와 따로 설치해요.
+없으면 **Antigravity** 칩이 **먼저 Antigravity CLI 설치 필요**와 함께 흐리게 표시되고, 옆의 **Antigravity CLI 설치** 링크가 [Google 설치 페이지](https://antigravity.google/docs/getting-started/?tab=cli)를 열어요.
+Antigravity 앱이나 IDE는 있지만 Antigravity CLI가 없는 Mac에서는 칩에 포인터를 올리면 그렇게 알려 줘요.
 
 페어링한 작업 컴퓨터도 자체 Antigravity 설치와 Google 로그인을 사용할 수 있습니다.
 두 컴퓨터를 업데이트한 뒤 해당 컴퓨터의 계정 추가 항목에서 **Antigravity**를 선택하세요.

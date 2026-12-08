@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">这个对话仍在处理当前这一轮。</string>
     <string name="accountsAntigravityEnded">这个 Antigravity 对话已结束。</string>
-    <string name="accountsAntigravityInstallFirst">请先安装 Antigravity</string>
+    <string name="accountsAntigravityInstallFirst">请先安装 Antigravity CLI</string>
+    <string name="accountsAntigravityInstallLink">安装 Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Google 常见问题</string>
     <string name="accountsAntigravityLinkTerms">Google 条款</string>
     <string name="accountsAntigravityLoginChecking">正在检查此电脑上的 Antigravity 是否已登录...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">正在浏览器中打开 Google 以登录 Antigravity...</string>
     <string name="accountsAntigravityLoginTimedOut">Antigravity 登录用时过长。请重试。</string>
     <string name="accountsAntigravityLoginUnfinished">Antigravity 登录未完成。请重试。</string>
-    <string name="accountsAntigravityMissing">%1$s 上未安装 Antigravity。安装后即可在这里使用你的 Google AI 套餐。</string>
+    <string name="accountsAntigravityMissing">%1$s 上未安装 Antigravity CLI（agy）。安装后即可在这里使用你的 Google AI 套餐。Google 的 Antigravity 应用和 IDE 不包含它。</string>
+    <string name="accountsAntigravityMissingApp">%1$s 上有 Google 的 Antigravity 应用或 IDE，但没有 Infinitary 运行的 Antigravity CLI（agy）。安装后即可在这里使用你的 Google AI 套餐。</string>
     <string name="accountsAntigravityModelNotOffered">此登录下 Antigravity 不提供模型 %1$s。</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity 没有确认 Gemini 模型，所以 Infinitary 没有给它发送任何工作。</string>
     <string name="accountsAntigravityNoGemini">此登录下 Antigravity 不提供任何 Gemini 模型。</string>

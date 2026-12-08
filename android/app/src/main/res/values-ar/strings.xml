@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">لا تزال هذه المحادثة تعمل على دورها الحالي.</string>
     <string name="accountsAntigravityEnded">انتهت محادثة Antigravity هذه.</string>
-    <string name="accountsAntigravityInstallFirst">ثبّت Antigravity أولًا</string>
+    <string name="accountsAntigravityInstallFirst">ثبّت Antigravity CLI أولًا</string>
+    <string name="accountsAntigravityInstallLink">ثبّت Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">الأسئلة الشائعة من Google</string>
     <string name="accountsAntigravityLinkTerms">شروط Google</string>
     <string name="accountsAntigravityLoginChecking">جارٍ التحقق مما إذا كان Antigravity على هذا الحاسوب قد سجّل الدخول بالفعل...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">جارٍ فتح Google في متصفحك لتسجيل الدخول إلى Antigravity...</string>
     <string name="accountsAntigravityLoginTimedOut">استغرق تسجيل الدخول إلى Antigravity وقتًا طويلًا. حاول مرة أخرى.</string>
     <string name="accountsAntigravityLoginUnfinished">لم يكتمل تسجيل الدخول إلى Antigravity. حاول مرة أخرى.</string>
-    <string name="accountsAntigravityMissing">Antigravity غير مثبّت على %1$s. ثبّته لاستخدام خطة Google AI هنا.</string>
+    <string name="accountsAntigravityMissing">Antigravity CLI ‏(agy) غير مثبّت على %1$s. ثبّته لاستخدام خطة Google AI هنا. تطبيق Antigravity وبيئة التطوير IDE من Google لا يتضمّنانه.</string>
+    <string name="accountsAntigravityMissingApp">تطبيق Antigravity أو بيئة التطوير IDE من Google موجود على %1$s، لكن Antigravity CLI ‏(agy) الذي يشغّله Infinitary غير مثبّت. ثبّته لاستخدام خطة Google AI هنا.</string>
     <string name="accountsAntigravityModelNotOffered">لا يقدّم Antigravity النموذج %1$s مع تسجيل الدخول هذا.</string>
     <string name="accountsAntigravityModelUnconfirmed">لم يؤكد Antigravity نموذج Gemini، لذلك لم يرسل إليه Infinitary أي عمل.</string>
     <string name="accountsAntigravityNoGemini">لا يقدّم Antigravity أي نموذج Gemini مع تسجيل الدخول هذا.</string>

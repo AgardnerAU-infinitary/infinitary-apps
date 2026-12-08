@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">Этот разговор ещё не закончил текущий ход.</string>
     <string name="accountsAntigravityEnded">Этот разговор в Antigravity завершён.</string>
-    <string name="accountsAntigravityInstallFirst">сначала установите Antigravity</string>
+    <string name="accountsAntigravityInstallFirst">сначала установите Antigravity CLI</string>
+    <string name="accountsAntigravityInstallLink">Установить Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">FAQ Google</string>
     <string name="accountsAntigravityLinkTerms">Условия Google</string>
     <string name="accountsAntigravityLoginChecking">Проверяем, выполнен ли уже вход в Antigravity на этом компьютере…</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">Открываем Google в браузере для входа в Antigravity…</string>
     <string name="accountsAntigravityLoginTimedOut">Вход в Antigravity занял слишком много времени. Попробуйте снова.</string>
     <string name="accountsAntigravityLoginUnfinished">Вход в Antigravity не завершился. Попробуйте снова.</string>
-    <string name="accountsAntigravityMissing">Antigravity не установлен на %1$s. Установите его, чтобы использовать здесь ваш тариф Google AI.</string>
+    <string name="accountsAntigravityMissing">Antigravity CLI (agy) не установлен на %1$s. Установите его, чтобы пользоваться здесь тарифом Google AI. Приложение и IDE Antigravity от Google его не включают.</string>
+    <string name="accountsAntigravityMissingApp">На %1$s есть приложение или IDE Antigravity от Google, но нет Antigravity CLI (agy), который запускает Infinitary. Установите его, чтобы пользоваться здесь тарифом Google AI.</string>
     <string name="accountsAntigravityModelNotOffered">Antigravity не предлагает модель %1$s с этим входом.</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity не подтвердил модель Gemini, поэтому Infinitary не отправил ему работу.</string>
     <string name="accountsAntigravityNoGemini">Antigravity не предлагает ни одной модели Gemini с этим входом.</string>

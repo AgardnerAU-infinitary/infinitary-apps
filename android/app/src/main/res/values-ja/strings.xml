@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">この会話はまだ現在のターンを処理中です。</string>
     <string name="accountsAntigravityEnded">この Antigravity の会話は終了しました。</string>
-    <string name="accountsAntigravityInstallFirst">先に Antigravity をインストールしてください</string>
+    <string name="accountsAntigravityInstallFirst">先に Antigravity CLI をインストールしてください</string>
+    <string name="accountsAntigravityInstallLink">Antigravity CLI をインストール</string>
     <string name="accountsAntigravityLinkFaq">Google の FAQ</string>
     <string name="accountsAntigravityLinkTerms">Google の規約</string>
     <string name="accountsAntigravityLoginChecking">このコンピューターの Antigravity がすでにサインインしているか確認しています...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">Antigravity にサインインするため、ブラウザで Google を開いています...</string>
     <string name="accountsAntigravityLoginTimedOut">Antigravity のサインインに時間がかかりすぎました。もう一度お試しください。</string>
     <string name="accountsAntigravityLoginUnfinished">Antigravity のサインインが完了しませんでした。もう一度お試しください。</string>
-    <string name="accountsAntigravityMissing">%1$s に Antigravity がインストールされていません。ここで Google AI のプランを使うにはインストールしてください。</string>
+    <string name="accountsAntigravityMissing">%1$s に Antigravity CLI（agy）がインストールされていません。ここで Google AI のプランを使うにはインストールしてください。Google の Antigravity アプリや IDE には含まれていません。</string>
+    <string name="accountsAntigravityMissingApp">%1$s には Google の Antigravity アプリまたは IDE がありますが、Infinitary が実行する Antigravity CLI（agy）がありません。ここで Google AI のプランを使うにはインストールしてください。</string>
     <string name="accountsAntigravityModelNotOffered">このサインインでは、Antigravity はモデル %1$s を提供していません。</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity が Gemini モデルを確認しなかったため、Infinitary は作業を送りませんでした。</string>
     <string name="accountsAntigravityNoGemini">このサインインでは、Antigravity は Gemini モデルを提供していません。</string>

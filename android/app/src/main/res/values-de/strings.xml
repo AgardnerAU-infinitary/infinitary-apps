@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">Diese Unterhaltung arbeitet noch an ihrem aktuellen Durchgang.</string>
     <string name="accountsAntigravityEnded">Diese Antigravity-Unterhaltung ist beendet.</string>
-    <string name="accountsAntigravityInstallFirst">zuerst Antigravity installieren</string>
+    <string name="accountsAntigravityInstallFirst">zuerst Antigravity CLI installieren</string>
+    <string name="accountsAntigravityInstallLink">Antigravity CLI installieren</string>
     <string name="accountsAntigravityLinkFaq">Googles FAQ</string>
     <string name="accountsAntigravityLinkTerms">Googles Bedingungen</string>
     <string name="accountsAntigravityLoginChecking">Es wird geprüft, ob Antigravity auf diesem Computer bereits angemeldet ist...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">Google wird im Browser geöffnet, um dich bei Antigravity anzumelden...</string>
     <string name="accountsAntigravityLoginTimedOut">Die Antigravity-Anmeldung hat zu lange gedauert. Versuch es noch einmal.</string>
     <string name="accountsAntigravityLoginUnfinished">Die Antigravity-Anmeldung wurde nicht abgeschlossen. Versuch es noch einmal.</string>
-    <string name="accountsAntigravityMissing">Antigravity ist auf %1$s nicht installiert. Installiere es, um deinen Google-AI-Tarif hier zu nutzen.</string>
+    <string name="accountsAntigravityMissing">Antigravity CLI (agy) ist auf %1$s nicht installiert. Installiere es, um deinen Google-AI-Tarif hier zu nutzen. Googles Antigravity-App und -IDE enthalten es nicht.</string>
+    <string name="accountsAntigravityMissingApp">Googles Antigravity-App oder -IDE ist auf %1$s, aber nicht Antigravity CLI (agy), das Infinitary ausführt. Installiere es, um deinen Google-AI-Tarif hier zu nutzen.</string>
     <string name="accountsAntigravityModelNotOffered">Antigravity bietet das Modell %1$s mit dieser Anmeldung nicht an.</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity hat das Gemini-Modell nicht bestätigt, deshalb hat Infinitary ihm keine Arbeit geschickt.</string>
     <string name="accountsAntigravityNoGemini">Antigravity bietet mit dieser Anmeldung kein Gemini-Modell an.</string>

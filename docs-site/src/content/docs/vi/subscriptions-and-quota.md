@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "67366a7a4a346aa1"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -107,7 +107,10 @@ Mỗi tài khoản Claude phải là gói đăng ký của chính bạn.
 
 ## Gói Google AI của bạn qua Antigravity {#your-google-ai-plan-through-antigravity}
 
-Nếu Antigravity của Google đã được cài trên máy tính của bạn, **Thêm tài khoản** cũng có **Antigravity**, để các thủy thủ có thể làm việc trên các mô hình Gemini trong gói Google AI của bạn.
+Nếu Antigravity CLI (`agy`) của Google đã được cài trên máy tính của bạn, **Thêm tài khoản** cũng có **Antigravity**, để các thủy thủ có thể làm việc trên các mô hình Gemini trong gói Google AI của bạn.
+Infinitary chạy Antigravity CLI, thứ Google cài riêng với ứng dụng và IDE Antigravity.
+Nếu chưa có, nút **Antigravity** sẽ mờ đi với **hãy cài đặt Antigravity CLI trước**, và liên kết **Cài đặt Antigravity CLI** bên cạnh mở [trang cài đặt của Google](https://antigravity.google/docs/getting-started/?tab=cli).
+Trên máy Mac có ứng dụng hoặc IDE Antigravity nhưng chưa có Antigravity CLI, nút sẽ nói rõ điều đó khi bạn dừng con trỏ trên nó.
 
 Một máy tính đã ghép nối chạy công việc cũng có thể dùng bản cài Antigravity và đăng nhập Google của chính nó.
 Chọn **Antigravity** dưới các nút **Thêm tài khoản** của máy tính đó sau khi cập nhật cả hai máy tính.

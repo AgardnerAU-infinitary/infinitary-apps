@@ -5,10 +5,12 @@ import { join } from "node:path";
 import {
   ANTIGRAVITY_PROVIDER_ID,
   antigravityChipInstallNote,
+  antigravityInstallLink,
   antigravityMissingText,
 } from "@shared/antigravity";
 import { CLIENT_MISSING } from "@shared/claudeClient";
 import * as m from "@shared/i18n/messages.generated";
+import type { ProviderUnavailable } from "@shared/providers";
 import {
   type AccountBackend,
   type AccountBinding,
@@ -27,7 +29,7 @@ import {
   versionAtLeast,
   versionOf,
 } from "./acpReading";
-import { resolveAgyExecutable } from "./agyExecutable";
+import { antigravityAppFound, resolveAgyExecutable } from "./agyExecutable";
 import {
   ANTIGRAVITY_FOLDER_FILE,
   antigravityAccountHome,
@@ -137,6 +139,8 @@ export type AntigravityAuthBackendOptions = {
   checkTimeoutMs?: number;
   /** This app's version, which the check names itself with. */
   clientVersion?: string;
+  /** Whether Google's Antigravity app or IDE is here; `antigravityAppFound` by default. */
+  appFound?: (env: NodeJS.ProcessEnv) => boolean;
   /** Hears the models a check's opened session offered, as each session's are heard. */
   onOffered?: (accountId: string, models: readonly OfferedModel[]) => void;
 };
@@ -146,6 +150,7 @@ export class AntigravityAuthBackend implements AccountBackend {
   private readonly program: AgyProgram;
   private readonly env: () => NodeJS.ProcessEnv;
   private readonly loginTimeoutMs: number;
+  private readonly appFound: (env: NodeJS.ProcessEnv) => boolean;
   /** Sign-ins running now: a background check waits for none and starts during none. */
   private signingIn = 0;
 
@@ -153,6 +158,7 @@ export class AntigravityAuthBackend implements AccountBackend {
     this.program = options.program ?? defaultAgyProgram;
     this.env = options.env ?? (() => hostEnv());
     this.loginTimeoutMs = options.loginTimeoutMs ?? LOGIN_TIMEOUT_MS;
+    this.appFound = options.appFound ?? ((env) => antigravityAppFound(env));
   }
 
   private installed(): boolean {
@@ -164,11 +170,20 @@ export class AntigravityAuthBackend implements AccountBackend {
     return providerId === ANTIGRAVITY_PROVIDER_ID && this.installed() ? ["oauth"] : [];
   }
 
-  /** No program on this computer: the chip stays, disabled, and says so. */
-  unavailable(): { note: string; detail: string } | undefined {
-    return this.installed()
-      ? undefined
-      : { note: antigravityChipInstallNote(), detail: antigravityMissingText() };
+  /**
+   * No program on this computer: the chip stays, disabled, says so, and links
+   * Google's install page; when Google's Antigravity app or IDE is here
+   * without the program, it says that instead.
+   */
+  unavailable(): ProviderUnavailable | undefined {
+    if (this.installed()) return undefined;
+    const appFound = this.appFound(this.env());
+    return {
+      note: antigravityChipInstallNote(),
+      detail: antigravityMissingText(undefined, appFound),
+      link: antigravityInstallLink(),
+      ...(appFound ? { appFound } : {}),
+    };
   }
 
   /**
@@ -444,7 +459,7 @@ export class AntigravityAuthBackend implements AccountBackend {
       return {
         state: "degraded",
         reason: CLIENT_MISSING,
-        detail: antigravityMissingText(),
+        detail: antigravityMissingText(undefined, this.appFound(this.env())),
         antigravityLogin,
       };
     }

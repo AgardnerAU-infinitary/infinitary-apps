@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">Cuộc trò chuyện này vẫn đang xử lý lượt hiện tại.</string>
     <string name="accountsAntigravityEnded">Cuộc trò chuyện Antigravity này đã kết thúc.</string>
-    <string name="accountsAntigravityInstallFirst">hãy cài đặt Antigravity trước</string>
+    <string name="accountsAntigravityInstallFirst">hãy cài đặt Antigravity CLI trước</string>
+    <string name="accountsAntigravityInstallLink">Cài đặt Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Câu hỏi thường gặp của Google</string>
     <string name="accountsAntigravityLinkTerms">Điều khoản của Google</string>
     <string name="accountsAntigravityLoginChecking">Đang kiểm tra xem Antigravity trên máy tính này đã đăng nhập chưa...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">Đang mở Google trên trình duyệt của bạn để đăng nhập vào Antigravity...</string>
     <string name="accountsAntigravityLoginTimedOut">Quá trình đăng nhập Antigravity mất quá nhiều thời gian. Hãy thử lại.</string>
     <string name="accountsAntigravityLoginUnfinished">Quá trình đăng nhập Antigravity chưa hoàn tất. Hãy thử lại.</string>
-    <string name="accountsAntigravityMissing">Antigravity chưa được cài đặt trên %1$s. Hãy cài đặt để dùng gói Google AI của bạn tại đây.</string>
+    <string name="accountsAntigravityMissing">Antigravity CLI (agy) chưa được cài đặt trên %1$s. Hãy cài đặt để dùng gói Google AI của bạn tại đây. Ứng dụng và IDE Antigravity của Google không kèm theo nó.</string>
+    <string name="accountsAntigravityMissingApp">Ứng dụng hoặc IDE Antigravity của Google có trên %1$s, nhưng Antigravity CLI (agy), chương trình Infinitary chạy, thì chưa có. Hãy cài đặt để dùng gói Google AI của bạn tại đây.</string>
     <string name="accountsAntigravityModelNotOffered">Antigravity không cung cấp mô hình %1$s trên tài khoản đăng nhập này.</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity không xác nhận mô hình Gemini, nên Infinitary đã không gửi công việc.</string>
     <string name="accountsAntigravityNoGemini">Antigravity không cung cấp mô hình Gemini nào trên tài khoản đăng nhập này.</string>

@@ -1,6 +1,7 @@
 accountsAntigravityBusy		
 accountsAntigravityEnded		
 accountsAntigravityInstallFirst		
+accountsAntigravityInstallLink		
 accountsAntigravityLinkFaq		
 accountsAntigravityLinkTerms		
 accountsAntigravityLoginChecking		
@@ -13,6 +14,7 @@ accountsAntigravityLoginOpening
 accountsAntigravityLoginTimedOut		
 accountsAntigravityLoginUnfinished		
 accountsAntigravityMissing	here	
+accountsAntigravityMissingApp	here	
 accountsAntigravityModelNotOffered	model	
 accountsAntigravityModelUnconfirmed		
 accountsAntigravityNoGemini		

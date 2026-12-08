@@ -22842,6 +22842,24 @@
                               },
                               "detail": {
                                 "type": "string"
+                              },
+                              "link": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "url"
+                                ]
+                              },
+                              "appFound": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -39020,6 +39038,24 @@
                 },
                 "detail": {
                   "type": "string"
+                },
+                "link": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "url"
+                  ]
+                },
+                "appFound": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -136196,6 +136232,24 @@
                         },
                         "detail": {
                           "type": "string"
+                        },
+                        "link": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "url"
+                          ]
+                        },
+                        "appFound": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -154347,6 +154401,24 @@
                               },
                               "detail": {
                                 "type": "string"
+                              },
+                              "link": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "url"
+                                ]
+                              },
+                              "appFound": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -156464,6 +156536,24 @@
                               },
                               "detail": {
                                 "type": "string"
+                              },
+                              "link": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "url"
+                                ]
+                              },
+                              "appFound": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -161314,6 +161404,24 @@
                       },
                       "detail": {
                         "type": "string"
+                      },
+                      "link": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ]
+                      },
+                      "appFound": {
+                        "type": "boolean"
                       }
                     },
                     "required": [

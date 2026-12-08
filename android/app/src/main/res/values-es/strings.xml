@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">Esta conversación todavía está trabajando en su turno actual.</string>
     <string name="accountsAntigravityEnded">Esta conversación de Antigravity terminó.</string>
-    <string name="accountsAntigravityInstallFirst">primero instala Antigravity</string>
+    <string name="accountsAntigravityInstallFirst">primero instala Antigravity CLI</string>
+    <string name="accountsAntigravityInstallLink">Instalar Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Preguntas frecuentes de Google</string>
     <string name="accountsAntigravityLinkTerms">Condiciones de Google</string>
     <string name="accountsAntigravityLoginChecking">Comprobando si Antigravity ya tiene la sesión iniciada en esta computadora...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">Abriendo Google en tu navegador para iniciar sesión en Antigravity...</string>
     <string name="accountsAntigravityLoginTimedOut">El inicio de sesión en Antigravity tardó demasiado. Vuelve a intentarlo.</string>
     <string name="accountsAntigravityLoginUnfinished">El inicio de sesión en Antigravity no terminó. Vuelve a intentarlo.</string>
-    <string name="accountsAntigravityMissing">Antigravity no está instalado en %1$s. Instálalo para usar tu plan de Google AI aquí.</string>
+    <string name="accountsAntigravityMissing">Antigravity CLI (agy) no está instalado en %1$s. Instálalo para usar tu plan de Google AI aquí. La app y el IDE de Antigravity de Google no lo incluyen.</string>
+    <string name="accountsAntigravityMissingApp">La app o el IDE de Antigravity de Google está en %1$s, pero no Antigravity CLI (agy), que es lo que ejecuta Infinitary. Instálalo para usar tu plan de Google AI aquí.</string>
     <string name="accountsAntigravityModelNotOffered">Antigravity no ofrece el modelo %1$s con este inicio de sesión.</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity no confirmó el modelo Gemini, así que Infinitary no le envió trabajo.</string>
     <string name="accountsAntigravityNoGemini">Antigravity no ofrece ningún modelo Gemini con este inicio de sesión.</string>

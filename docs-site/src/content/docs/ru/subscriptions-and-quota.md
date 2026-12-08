@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "67366a7a4a346aa1"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -107,7 +107,10 @@ description: Как добавить подписки на ИИ, узнать, �
 
 ## Тариф Google AI через Antigravity {#your-google-ai-plan-through-antigravity}
 
-Если на вашем компьютере установлен Antigravity от Google, под **Добавить аккаунт** появляется и кнопка **Antigravity**, чтобы члены экипажа могли работать на моделях Gemini из вашего тарифа Google AI.
+Если на вашем компьютере установлен Antigravity CLI (`agy`) от Google, под **Добавить аккаунт** появляется и кнопка **Antigravity**, чтобы члены экипажа могли работать на моделях Gemini из вашего тарифа Google AI.
+Infinitary запускает Antigravity CLI, который Google устанавливает отдельно от приложения и IDE Antigravity.
+Без него кнопка **Antigravity** неактивна и подписана **сначала установите Antigravity CLI**, а ссылка **Установить Antigravity CLI** рядом открывает [страницу установки Google](https://antigravity.google/docs/getting-started/?tab=cli).
+На Mac с приложением или IDE Antigravity, но без Antigravity CLI, об этом говорит подсказка при наведении на кнопку.
 
 Подключённый компьютер, который выполняет работу, тоже может использовать собственную установку Antigravity и собственный вход в Google.
 Обновите оба компьютера и выберите **Antigravity** среди кнопок **Добавить аккаунт** того компьютера.

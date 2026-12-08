@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "67366a7a4a346aa1"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -107,7 +107,10 @@ Anthropic の規約はサインインの共有を認めておらず、プラン�
 
 ## Antigravity を通じた Google AI プラン {#your-google-ai-plan-through-antigravity}
 
-コンピューターに Google の Antigravity がインストールされていると、**アカウントを追加** に **Antigravity** も表示され、乗組員が Google AI プランの Gemini モデルで作業できます。
+コンピューターに Google の Antigravity CLI（`agy`）がインストールされていると、**アカウントを追加** に **Antigravity** も表示され、乗組員が Google AI プランの Gemini モデルで作業できます。
+Infinitary が実行するのは Antigravity CLI で、Google は Antigravity アプリや IDE とは別にインストールします。
+これがないと **Antigravity** のチップは **先に Antigravity CLI をインストールしてください** と表示されて灰色になり、横のリンク **Antigravity CLI をインストール** で [Google のインストールページ](https://antigravity.google/docs/getting-started/?tab=cli) が開きます。
+Antigravity アプリや IDE はあるのに Antigravity CLI がない Mac では、チップにポインターを置くとそのことが表示されます。
 
 ペアリングした作業用コンピュータも、自分の Antigravity と Google ログインを使用できます。
 両方のコンピュータを更新し、そのコンピュータのアカウント追加欄で **Antigravity** を選びます。

@@ -226,16 +226,36 @@ describe("signing in to Antigravity", () => {
   });
 
   it("offers no sign-in, and says why, on a computer without the program", async () => {
-    const backend = new AntigravityAuthBackend({ program: () => undefined });
+    const backend = new AntigravityAuthBackend({ program: () => undefined, appFound: () => false });
 
     expect(backend.authTypes(ANTIGRAVITY_PROVIDER_ID)).toEqual([]);
     expect(backend.unavailable()?.detail).toBe(antigravityMissingText());
+    // Intent: the captain's ask - the greyed-out chip links Google's install page for agy.
+    expect(backend.unavailable()?.link?.url).toBe(
+      "https://antigravity.google/docs/getting-started/?tab=cli",
+    );
+    expect(backend.unavailable()?.appFound).toBeUndefined();
     await expect(
       backend.login({ ...ACCOUNT, type: "oauth", bridge: bridge().value }),
     ).rejects.toThrow(antigravityMissingText());
     expect(await backend.health({ ...ACCOUNT })).toMatchObject({
       state: "degraded",
       detail: antigravityMissingText(),
+    });
+  });
+
+  it("says Google's Antigravity app is there without the program", async () => {
+    // Intent: the captain's ask - the app or IDE present without agy is named.
+    const backend = new AntigravityAuthBackend({ program: () => undefined, appFound: () => true });
+
+    expect(backend.unavailable()).toMatchObject({
+      appFound: true,
+      detail:
+        "Google's Antigravity app or IDE is on this computer, but Antigravity CLI (agy), which Infinitary runs, isn't. Install it to use your Google AI plan here.",
+    });
+    expect(await backend.health({ ...ACCOUNT })).toMatchObject({
+      state: "degraded",
+      detail: backend.unavailable()?.detail,
     });
   });
 });
