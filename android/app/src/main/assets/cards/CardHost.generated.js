@@ -28222,6 +28222,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `+${count}`;
       case "pt-BR":
         return `+${count}`;
+      case "ru":
+        return `+${count}`;
       case "vi":
         return `+${count}`;
       case "zh-Hans":
@@ -28297,6 +28299,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `Mais ${count} projetos`;
         }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `ещё ${count} проект`;
+          case "few":
+            return `ещё ${count} проекта`;
+          case "many":
+            return `ещё ${count} проектов`;
+          default:
+            return `ещё ${count} проекта`;
+        }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
@@ -28351,6 +28364,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `프로젝트 ${key}`;
       case "pt-BR":
         return `Projeto ${key}`;
+      case "ru":
+        return `Проект ${key}`;
       case "vi":
         return `Dự án ${key}`;
       case "zh-Hans":
@@ -35387,6 +35402,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서 재촉하기가 없어요. 방향을 잡을지, 다시 시작할지, 옮길지는 일등항해사가 정해요.`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода, поэтому кнопки «Nudge» нет: ваш старпом решает, направить её, перезапустить или перенести.`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.`;
       case "zh-Hans":
@@ -56965,6 +56982,144 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Xvfb was still starting when Infinitary stopped waiting for it.‬`;
     }
     return `Xvfb was still starting when Infinitary stopped waiting for it.`;
+  }
+  function feedAmbientMusicOff(input2) {
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة متوقفة، مستوى الصوت ${volume2}%، النمط ${style}`;
+      case "de":
+        return `${who}Ambient-Musik aus, Lautstärke ${volume2} %, Stil ${style}`;
+      case "es":
+        return `${who}música ambiental desactivada, volumen ${volume2} %, estilo ${style}`;
+      case "fr":
+        return `${who}musique d’ambiance désactivée, volume ${volume2} %, style ${style}`;
+      case "ja":
+        return `${who}アンビエント音楽オフ、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}앰비언트 음악 끔, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente desligada, volume ${volume2}%, estilo ${style}`;
+      case "ru":
+        return `${who}фоновая музыка выключена, громкость ${volume2} %, стиль ${style}`;
+      case "vi":
+        return `${who}nhạc nền tắt, âm lượng ${volume2}%, phong cách ${style}`;
+      case "zh-Hans":
+        return `${who}环境音乐已关闭，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}環境音樂已關閉，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öƒƒ, ṽöļûɱé ${volume2}%, šţýļé ${style} ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music off, volume ‬${volume2}‮%, style ‬${style}`;
+    }
+    return `${who}ambient music off, volume ${volume2}%, style ${style}`;
+  }
+  function feedAmbientMusicOffThere(input2) {
+    const computer = input2.computer;
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة متوقفة، مستوى الصوت ${volume2}%، النمط ${style} على ${computer}`;
+      case "de":
+        return `${who}Ambient-Musik aus, Lautstärke ${volume2} %, Stil ${style} auf ${computer}`;
+      case "es":
+        return `${who}música ambiental desactivada, volumen ${volume2} %, estilo ${style} en ${computer}`;
+      case "fr":
+        return `${who}musique d’ambiance désactivée, volume ${volume2} %, style ${style} sur ${computer}`;
+      case "ja":
+        return `${who}${computer} のアンビエント音楽オフ、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}${computer}에서 앰비언트 음악 끔, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente desligada, volume ${volume2}%, estilo ${style} em ${computer}`;
+      case "ru":
+        return `${who}фоновая музыка выключена, громкость ${volume2} %, стиль ${style} на компьютере ${computer}`;
+      case "vi":
+        return `${who}nhạc nền tắt, âm lượng ${volume2}%, phong cách ${style} trên ${computer}`;
+      case "zh-Hans":
+        return `${who}${computer} 上的环境音乐已关闭，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}${computer} 上的環境音樂已關閉，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öƒƒ, ṽöļûɱé ${volume2}%, šţýļé ${style} öñ ${computer} ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music off, volume ‬${volume2}‮%, style ‬${style}‮ on ‬${computer}`;
+    }
+    return `${who}ambient music off, volume ${volume2}%, style ${style} on ${computer}`;
+  }
+  function feedAmbientMusicOn(input2) {
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة تعمل، مستوى الصوت ${volume2}%، النمط ${style}`;
+      case "de":
+        return `${who}Ambient-Musik an, Lautstärke ${volume2} %, Stil ${style}`;
+      case "es":
+        return `${who}música ambiental activada, volumen ${volume2} %, estilo ${style}`;
+      case "fr":
+        return `${who}musique d’ambiance activée, volume ${volume2} %, style ${style}`;
+      case "ja":
+        return `${who}アンビエント音楽オン、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}앰비언트 음악 켬, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente ligada, volume ${volume2}%, estilo ${style}`;
+      case "ru":
+        return `${who}фоновая музыка включена, громкость ${volume2} %, стиль ${style}`;
+      case "vi":
+        return `${who}nhạc nền bật, âm lượng ${volume2}%, phong cách ${style}`;
+      case "zh-Hans":
+        return `${who}环境音乐已开启，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}環境音樂已開啟，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öñ, ṽöļûɱé ${volume2}%, šţýļé ${style} ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music on, volume ‬${volume2}‮%, style ‬${style}`;
+    }
+    return `${who}ambient music on, volume ${volume2}%, style ${style}`;
+  }
+  function feedAmbientMusicOnThere(input2) {
+    const computer = input2.computer;
+    const style = input2.style;
+    const volume2 = input2.volume;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}الموسيقى الهادئة تعمل، مستوى الصوت ${volume2}%، النمط ${style} على ${computer}`;
+      case "de":
+        return `${who}Ambient-Musik an, Lautstärke ${volume2} %, Stil ${style} auf ${computer}`;
+      case "es":
+        return `${who}música ambiental activada, volumen ${volume2} %, estilo ${style} en ${computer}`;
+      case "fr":
+        return `${who}musique d’ambiance activée, volume ${volume2} %, style ${style} sur ${computer}`;
+      case "ja":
+        return `${who}${computer} のアンビエント音楽オン、音量 ${volume2}%、スタイル ${style}`;
+      case "ko":
+        return `${who}${computer}에서 앰비언트 음악 켬, 음량 ${volume2}%, 스타일 ${style}`;
+      case "pt-BR":
+        return `${who}música ambiente ligada, volume ${volume2}%, estilo ${style} em ${computer}`;
+      case "ru":
+        return `${who}фоновая музыка включена, громкость ${volume2} %, стиль ${style} на компьютере ${computer}`;
+      case "vi":
+        return `${who}nhạc nền bật, âm lượng ${volume2}%, phong cách ${style} trên ${computer}`;
+      case "zh-Hans":
+        return `${who}${computer} 上的环境音乐已开启，音量 ${volume2}%，风格 ${style}`;
+      case "zh-Hant":
+        return `${who}${computer} 上的環境音樂已開啟，音量 ${volume2}%，風格 ${style}`;
+      case "en-XA":
+        return `[${who}áɱƀîéñţ ɱûšîç öñ, ṽöļûɱé ${volume2}%, šţýļé ${style} öñ ${computer} ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ambient music on, volume ‬${volume2}‮%, style ‬${style}‮ on ‬${computer}`;
+    }
+    return `${who}ambient music on, volume ${volume2}%, style ${style} on ${computer}`;
   }
   function feedAnswered() {
     switch (currentLanguage()) {
@@ -79796,6 +79951,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `병합하면 이 저장소의 작업 브랜치가 ${branch}(으)로 설정됩니다.`;
       case "pt-BR":
         return `A mesclagem define o branch de trabalho deste repositório como ${branch}.`;
+      case "ru":
+        return `Слияние установит для этого репозитория рабочую ветку ${branch}.`;
       case "vi":
         return `Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành ${branch}.`;
       case "zh-Hans":
@@ -79825,6 +79982,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `병합하면 이 저장소의 작업 브랜치가 앱에 저장된 브랜치로 돌아갑니다.`;
       case "pt-BR":
         return `A mesclagem devolve o branch de trabalho deste repositório ao salvo no app.`;
+      case "ru":
+        return `Слияние вернёт рабочей ветке этого репозитория значение, сохранённое в приложении.`;
       case "vi":
         return `Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.`;
       case "zh-Hans":
@@ -91921,36 +92080,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Allow the exact Secrets use shown in Infinitary now and every time it is asked again.`;
   }
-  function secretsApprovalConfirmElsewhere() {
+  function secretsApprovalConfirmElsewhere(input2) {
+    const devices = input2.devices;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة من هاتف أو Mac يوافق على استخدام الأسرار.`;
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة من ${devices}.`;
       case "de":
-        return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf einem Telefon oder Mac, das Geheimnisse freigibt.`;
+        return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf ${devices}.`;
       case "es":
-        return `Este ordenador no puede confirmar que eres tú, así que permítelo esta vez desde un teléfono o Mac que apruebe usos de secretos.`;
+        return `Este ordenador no puede confirmar que eres tú, así que permítelo esta vez desde ${devices}.`;
       case "fr":
-        return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis un téléphone ou un Mac qui approuve l’utilisation des secrets.`;
+        return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis ${devices}.`;
       case "ja":
-        return `このコンピュータではご本人の確認ができません。シークレットの使用を承認する電話かMacで、今回だけ許可してください。`;
+        return `このコンピュータではご本人の確認ができません。${devices} で、今回だけ許可してください。`;
       case "ko":
-        return `이 컴퓨터는 본인인지 확인할 수 없어요. 비밀 정보 사용을 승인하는 휴대폰이나 Mac에서 이번 한 번만 허용하세요.`;
+        return `이 컴퓨터는 본인인지 확인할 수 없어요. ${devices}에서 이번 한 번만 허용하세요.`;
       case "pt-BR":
-        return `Este computador não consegue confirmar que é você, então permita esta vez em um telefone ou Mac que aprova usos de segredos.`;
+        return `Este computador não consegue confirmar que é você, então permita esta vez em ${devices}.`;
       case "ru":
-        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с телефона или Mac, который одобряет использование секретов.`;
+        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с ${devices}.`;
       case "vi":
-        return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ một điện thoại hoặc máy Mac có bật duyệt việc dùng bí mật.`;
+        return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ ${devices}.`;
       case "zh-Hans":
-        return `这台电脑无法确认是你本人，请在批准机密使用的手机或 Mac 上允许这一次。`;
+        return `这台电脑无法确认是你本人，请在 ${devices} 上允许这一次。`;
       case "zh-Hant":
-        return `這台電腦無法確認是你本人，請在核准使用機密的手機或 Mac 上允許這一次。`;
+        return `這台電腦無法確認是你本人，請在 ${devices} 上允許這一次。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ţĥîš öñçé ƒŕöɱ á þĥöñé öŕ Ṁáç ţĥáţ áþþŕöṽéš šéçŕéţ ûšéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ţĥîš öñçé ƒŕöɱ ${devices}. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer cannot confirm it is you, so allow this once from a phone or Mac that approves secret uses.‬`;
+        return `‮This computer cannot confirm it is you, so allow this once from ‬${devices}‮.‬`;
     }
-    return `This computer cannot confirm it is you, so allow this once from a phone or Mac that approves secret uses.`;
+    return `This computer cannot confirm it is you, so allow this once from ${devices}.`;
   }
   function secretsApprovalConfirmOnce() {
     switch (currentLanguage()) {
@@ -93908,6 +94068,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your secret store has no keyring yet`;
   }
+  function secretsAskNoScreen(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لدى ${computer} شاشة لنافذة مخزن الأسرار، لذا لا تستطيع هذه البطاقة فتح قفله. توضّح الإعدادات ← الأسرار الطريقة.`;
+      case "de":
+        return `${computer} hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, daher kann diese Karte ihn nicht entsperren. Einstellungen → Geheimnisse sagt, wie es geht.`;
+      case "es":
+        return `${computer} no tiene pantalla para el aviso del almacén de secretos, así que esta tarjeta no puede desbloquearlo. Ajustes → Secretos explica cómo.`;
+      case "fr":
+        return `${computer} n'a pas d'écran pour l'invite du stockage des secrets, donc cette carte ne peut pas le déverrouiller. Réglages → Secrets explique comment faire.`;
+      case "ja":
+        return `${computer} には、シークレット保管場所の確認画面を出す画面がないため、このカードではロックを解除できません。方法は 設定 → シークレット にあります。`;
+      case "ko":
+        return `${computer}에는 비밀 저장소의 안내 창을 띄울 화면이 없어서 이 카드로는 잠금을 해제할 수 없어요. 방법은 설정 → 비밀 정보에 있어요.`;
+      case "pt-BR":
+        return `${computer} não tem tela para o aviso do armazenamento de segredos, então este cartão não consegue desbloqueá-lo. Ajustes → Segredos explica como.`;
+      case "ru":
+        return `У компьютера ${computer} нет экрана для запроса хранилища секретов, поэтому эта карточка не может его разблокировать. Как это сделать, сказано в разделе Настройки → Секреты.`;
+      case "vi":
+        return `${computer} không có màn hình để hiện hộp thoại của kho bí mật, nên thẻ này không mở khóa được. Cài đặt → Bí mật cho biết cách làm.`;
+      case "zh-Hans":
+        return `${computer}没有屏幕来显示机密存储的提示，所以这张卡片无法解锁它。设置 → 机密中有解锁方法。`;
+      case "zh-Hant":
+        return `${computer}沒有螢幕來顯示機密儲存區的提示，所以這張卡片無法解鎖它。設定 → 機密中有解鎖方法。`;
+      case "en-XA":
+        return `[${computer} ĥáš ñö šçŕééñ ƒöŕ ţĥé šéçŕéţ šţöŕé'š þŕöɱþţ, šö ţĥîš çáŕð çáññöţ ûñļöçķ îţ. Šéţţîñĝš → Šéçŕéţš šáýš ĥöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ has no screen for the secret store's prompt, so this card cannot unlock it. Settings → Secrets says how.‬`;
+    }
+    return `${computer} has no screen for the secret store's prompt, so this card cannot unlock it. Settings → Secrets says how.`;
+  }
   function secretsAskNoStoreHow() {
     switch (currentLanguage()) {
       case "ar":
@@ -95315,6 +95507,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮give kept keys to a program once to bring secrets on ‬${home}`;
     }
     return `give kept keys to a program once to bring secrets on ${home}`;
+  }
+  function secretsMacHomeCannotConfirm(input2) {
+    const devices = input2.devices;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع ${home} التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على ${devices}.`;
+      case "de":
+        return `${home} kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf ${devices}.`;
+      case "es":
+        return `${home} no puede confirmar que eres tú, así que permite este uso en ${devices}.`;
+      case "fr":
+        return `${home} ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur ${devices}.`;
+      case "ja":
+        return `${home} ではご本人の確認ができません。${devices} でこの使用を許可してください。`;
+      case "ko":
+        return `${home}은(는) 본인인지 확인할 수 없어요. ${devices}에서 이 사용을 허용하세요.`;
+      case "pt-BR":
+        return `${home} não consegue confirmar que é você, então permita este uso em ${devices}.`;
+      case "ru":
+        return `${home} не может подтвердить, что это вы, поэтому разрешите это использование на ${devices}.`;
+      case "vi":
+        return `${home} không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên ${devices}.`;
+      case "zh-Hans":
+        return `${home} 无法确认是你本人，请在 ${devices} 上允许这次使用。`;
+      case "zh-Hant":
+        return `${home} 無法確認是你本人，請在 ${devices} 上允許這次使用。`;
+      case "en-XA":
+        return `[${home} çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ţĥîš ûšé öñ ${devices}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${home}‮ cannot confirm it is you, so allow this use on ‬${devices}‮.‬`;
+    }
+    return `${home} cannot confirm it is you, so allow this use on ${devices}.`;
   }
   function secretsMoveReasonApprovers(input2) {
     const device = input2.device;
@@ -113451,6 +113676,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그곳에서 다른 Google 계정으로 로그인하려면 ${here}의 Infinitary를 업데이트하세요.`;
       case "pt-BR":
         return `Atualize o Infinitary em ${here} para fazer login lá com outra conta do Google.`;
+      case "ru":
+        return `Обновите Infinitary на ${here}, чтобы войти там с другим аккаунтом Google.`;
       case "vi":
         return `Cập nhật Infinitary trên ${here} để đăng nhập bằng tài khoản Google khác ở đó.`;
       case "zh-Hans":
@@ -115877,6 +116104,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `Its ${count} tasks wait until it is back.`;
     }
+  }
+  function settingsDevicesThisComputerAlone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الحاسوب`;
+      case "de":
+        return `Dieser Computer`;
+      case "es":
+        return `Esta computadora`;
+      case "fr":
+        return `Cet ordinateur`;
+      case "ja":
+        return `このコンピューター`;
+      case "ko":
+        return `이 컴퓨터`;
+      case "pt-BR":
+        return `Este computador`;
+      case "ru":
+        return `Этот компьютер`;
+      case "vi":
+        return `Máy tính này`;
+      case "zh-Hans":
+        return `这台电脑`;
+      case "zh-Hant":
+        return `這台電腦`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮This computer‬`;
+    }
+    return `This computer`;
+  }
+  function settingsDevicesThisComputerAloneDetail(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر أجهزتك الأخرى عندما يستجيب ${name}.`;
+      case "de":
+        return `Deine anderen Geräte erscheinen, sobald ${name} antwortet.`;
+      case "es":
+        return `Tus otros dispositivos aparecen cuando ${name} responda.`;
+      case "fr":
+        return `Vos autres appareils s’affichent dès que ${name} répond.`;
+      case "ja":
+        return `${name}が応答すると、ほかのデバイスが表示されます。`;
+      case "ko":
+        return `${name}이(가) 응답하면 다른 기기가 표시돼요.`;
+      case "pt-BR":
+        return `Seus outros dispositivos aparecem quando ${name} responder.`;
+      case "ru":
+        return `Другие ваши устройства появятся, когда компьютер ${name} ответит.`;
+      case "vi":
+        return `Các thiết bị khác của bạn sẽ hiện khi ${name} phản hồi.`;
+      case "zh-Hans":
+        return `${name} 响应后，你的其他设备就会显示。`;
+      case "zh-Hant":
+        return `${name} 回應後，你的其他裝置就會顯示。`;
+      case "en-XA":
+        return `[Ýöûŕ öţĥéŕ ðéṽîçéš šĥöŵ öñçé ${name} áñšŵéŕš. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your other devices show once ‬${name}‮ answers.‬`;
+    }
+    return `Your other devices show once ${name} answers.`;
   }
   function settingsDevicesTryAgain() {
     switch (currentLanguage()) {
@@ -141621,6 +141911,259 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary keeps this header for your reporting connection and sends it without asking: saving the connection was your consent. Change or remove it in Settings → Intelligence.`;
   }
+  function settingsSecretsKeyringChanged(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّرت سلسلة المفاتيح على ${mac}. تحقّق مما تحتاج إليه الآن وحاول مرة أخرى.`;
+      case "de":
+        return `Der Schlüsselbund auf ${mac} hat sich geändert. Prüfe, was er jetzt braucht, und versuche es erneut.`;
+      case "es":
+        return `El llavero de ${mac} cambió. Revisa lo que necesita ahora y vuelve a intentarlo.`;
+      case "fr":
+        return `Le trousseau de ${mac} a changé. Vérifiez ce qu'il demande maintenant et réessayez.`;
+      case "ja":
+        return `${mac} のキーリングが変わりました。いま必要なことを確認して、もう一度お試しください。`;
+      case "ko":
+        return `${mac}의 키링이 바뀌었어요. 지금 필요한 것을 확인하고 다시 시도하세요.`;
+      case "pt-BR":
+        return `O chaveiro de ${mac} mudou. Veja do que ele precisa agora e tente de novo.`;
+      case "ru":
+        return `Связка ключей на компьютере ${mac} изменилась. Проверьте, что ей теперь нужно, и попробуйте снова.`;
+      case "vi":
+        return `Chuỗi khóa trên ${mac} đã thay đổi. Hãy xem nó cần gì bây giờ và thử lại.`;
+      case "zh-Hans":
+        return `${mac} 上的密钥环有了变化。请查看它现在需要什么，然后重试。`;
+      case "zh-Hant":
+        return `${mac} 上的金鑰圈有了變化。請查看它現在需要什麼，然後再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ķéýŕîñĝ öñ ${mac} çĥáñĝéð. Çĥéçķ ŵĥáţ îţ ñééðš ñöŵ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The keyring on ‬${mac}‮ changed. Check what it needs now and try again.‬`;
+    }
+    return `The keyring on ${mac} changed. Check what it needs now and try again.`;
+  }
+  function settingsSecretsKeyringDiffer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمتا المرور مختلفتان.`;
+      case "de":
+        return `Die beiden Passwörter sind verschieden.`;
+      case "es":
+        return `Las dos contraseñas no coinciden.`;
+      case "fr":
+        return `Les deux mots de passe diffèrent.`;
+      case "ja":
+        return `2 つのパスワードが一致しません。`;
+      case "ko":
+        return `두 비밀번호가 달라요.`;
+      case "pt-BR":
+        return `As duas senhas são diferentes.`;
+      case "ru":
+        return `Пароли не совпадают.`;
+      case "vi":
+        return `Hai mật khẩu không khớp.`;
+      case "zh-Hans":
+        return `两次输入的密码不一致。`;
+      case "zh-Hant":
+        return `兩次輸入的密碼不一致。`;
+      case "en-XA":
+        return `[Ţĥé ţŵö þáššŵöŕðš ðîƒƒéŕ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The two passwords differ.‬`;
+    }
+    return `The two passwords differ.`;
+  }
+  function settingsSecretsKeyringPassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة مرور سلسلة المفاتيح`;
+      case "de":
+        return `Schlüsselbund-Passwort`;
+      case "es":
+        return `Contraseña del llavero`;
+      case "fr":
+        return `Mot de passe du trousseau`;
+      case "ja":
+        return `キーリングのパスワード`;
+      case "ko":
+        return `키링 비밀번호`;
+      case "pt-BR":
+        return `Senha do chaveiro`;
+      case "ru":
+        return `Пароль связки ключей`;
+      case "vi":
+        return `Mật khẩu chuỗi khóa`;
+      case "zh-Hans":
+        return `密钥环密码`;
+      case "zh-Hant":
+        return `金鑰圈密碼`;
+      case "en-XA":
+        return `[Ķéýŕîñĝ þáššŵöŕð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Keyring password‬`;
+    }
+    return `Keyring password`;
+  }
+  function settingsSecretsKeyringPasswordAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة مرور سلسلة المفاتيح مرة أخرى`;
+      case "de":
+        return `Schlüsselbund-Passwort wiederholen`;
+      case "es":
+        return `Repite la contraseña del llavero`;
+      case "fr":
+        return `Mot de passe du trousseau à nouveau`;
+      case "ja":
+        return `キーリングのパスワード（確認）`;
+      case "ko":
+        return `키링 비밀번호 다시 입력`;
+      case "pt-BR":
+        return `Repita a senha do chaveiro`;
+      case "ru":
+        return `Пароль связки ключей ещё раз`;
+      case "vi":
+        return `Nhập lại mật khẩu chuỗi khóa`;
+      case "zh-Hans":
+        return `再次输入密钥环密码`;
+      case "zh-Hant":
+        return `再次輸入金鑰圈密碼`;
+      case "en-XA":
+        return `[Ķéýŕîñĝ þáššŵöŕð áĝáîñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keyring password again‬`;
+    }
+    return `Keyring password again`;
+  }
+  function settingsSecretsKeyringSetUpHow(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر كلمة مرور لسلسلة مفاتيح جديدة على ${mac} واكتبها مرتين. استخدم كلمة مرور تسجيل الدخول هناك، لتُفتح سلسلة المفاتيح في كل مرة تسجّل فيها الدخول. تُرسل إلى ${mac} مرة واحدة ولا تُحفظ في أي مكان.`;
+      case "de":
+        return `Wähle ein Passwort für einen neuen Schlüsselbund auf ${mac} und gib es zweimal ein. Nimm dein Anmeldepasswort dort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet. Es geht einmal an ${mac} und wird nirgends aufbewahrt.`;
+      case "es":
+        return `Elige una contraseña para un llavero nuevo en ${mac} y escríbela dos veces. Usa allí tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión. Va a ${mac} una sola vez y no se guarda en ningún sitio.`;
+      case "fr":
+        return `Choisissez un mot de passe pour un nouveau trousseau sur ${mac} et saisissez-le deux fois. Utilisez votre mot de passe de session là-bas, pour que le trousseau s'ouvre à chaque connexion. Il part une seule fois vers ${mac} et n'est conservé nulle part.`;
+      case "ja":
+        return `${mac} の新しいキーリングのパスワードを決めて、2 回入力してください。そこでのログインパスワードにすると、ログインのたびにキーリングが開きます。${mac} へ一度だけ送られ、どこにも保存されません。`;
+      case "ko":
+        return `${mac}에 만들 새 키링의 비밀번호를 정해 두 번 입력하세요. 그곳의 로그인 비밀번호를 쓰면 로그인할 때마다 키링이 열려요. ${mac}에 한 번만 보내며, 어디에도 보관하지 않아요.`;
+      case "pt-BR":
+        return `Escolha uma senha para um chaveiro novo em ${mac} e digite-a duas vezes. Use ali sua senha de login, para que o chaveiro abra sempre que você entrar. Ela vai para ${mac} uma única vez e não fica guardada em lugar nenhum.`;
+      case "ru":
+        return `Придумайте пароль для новой связки ключей на компьютере ${mac} и введите его дважды. Укажите пароль для входа в систему на том компьютере, чтобы связка ключей открывалась при каждом входе. Пароль один раз отправляется на компьютер ${mac} и нигде не хранится.`;
+      case "vi":
+        return `Chọn mật khẩu cho một chuỗi khóa mới trên ${mac} và nhập hai lần. Hãy dùng mật khẩu đăng nhập ở đó để chuỗi khóa tự mở mỗi khi bạn đăng nhập. Mật khẩu được gửi đến ${mac} một lần và không được lưu ở đâu cả.`;
+      case "zh-Hans":
+        return `为 ${mac} 上的新密钥环选一个密码，并输入两次。使用那台电脑的登录密码，这样每次登录时密钥环都会打开。它只发送到 ${mac} 一次，不会保存在任何地方。`;
+      case "zh-Hant":
+        return `為 ${mac} 上的新金鑰圈選一個密碼，並輸入兩次。使用那台電腦的登入密碼，這樣每次登入時金鑰圈都會開啟。它只會傳送到 ${mac} 一次，不會保存在任何地方。`;
+      case "en-XA":
+        return `[Çĥööšé á þáššŵöŕð ƒöŕ á ñéŵ ķéýŕîñĝ öñ ${mac} áñð ţýþé îţ ţŵîçé. Ûšé ýöûŕ ļöĝîñ þáššŵöŕð ţĥéŕé šö ţĥé ķéýŕîñĝ öþéñš éáçĥ ţîɱé ýöû ļöĝ îñ. Îţ ĝöéš ţö ${mac} öñçé áñð îš ķéþţ ñöŵĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a password for a new keyring on ‬${mac}‮ and type it twice. Use your login password there so the keyring opens each time you log in. It goes to ‬${mac}‮ once and is kept nowhere.‬`;
+    }
+    return `Choose a password for a new keyring on ${mac} and type it twice. Use your login password there so the keyring opens each time you log in. It goes to ${mac} once and is kept nowhere.`;
+  }
+  function settingsSecretsKeyringUnanswered(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تستجب سلسلة المفاتيح على ${mac}. حاول مرة أخرى.`;
+      case "de":
+        return `Der Schlüsselbund auf ${mac} hat nicht geantwortet. Versuche es erneut.`;
+      case "es":
+        return `El llavero de ${mac} no respondió. Vuelve a intentarlo.`;
+      case "fr":
+        return `Le trousseau de ${mac} n'a pas répondu. Réessayez.`;
+      case "ja":
+        return `${mac} のキーリングが応答しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `${mac}의 키링이 응답하지 않았어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O chaveiro de ${mac} não respondeu. Tente de novo.`;
+      case "ru":
+        return `Связка ключей на компьютере ${mac} не ответила. Попробуйте снова.`;
+      case "vi":
+        return `Chuỗi khóa trên ${mac} không phản hồi. Hãy thử lại.`;
+      case "zh-Hans":
+        return `${mac} 上的密钥环没有响应。请重试。`;
+      case "zh-Hant":
+        return `${mac} 上的金鑰圈沒有回應。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ķéýŕîñĝ öñ ${mac} ðîð ñöţ áñšŵéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The keyring on ‬${mac}‮ did not answer. Try again.‬`;
+    }
+    return `The keyring on ${mac} did not answer. Try again.`;
+  }
+  function settingsSecretsKeyringUnlockHow(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب كلمة مرور سلسلة المفاتيح على ${mac}. تُرسل إلى ${mac} مرة واحدة لفتح قفل سلسلة المفاتيح، ولا تُحفظ في أي مكان.`;
+      case "de":
+        return `Gib das Schlüsselbund-Passwort für ${mac} ein. Es geht einmal an ${mac}, um den Schlüsselbund zu entsperren, und wird nirgends aufbewahrt.`;
+      case "es":
+        return `Escribe la contraseña del llavero de ${mac}. Va a ${mac} una sola vez para desbloquear el llavero y no se guarda en ningún sitio.`;
+      case "fr":
+        return `Saisissez le mot de passe du trousseau de ${mac}. Il part une seule fois vers ${mac} pour déverrouiller le trousseau et n'est conservé nulle part.`;
+      case "ja":
+        return `${mac} のキーリングのパスワードを入力してください。キーリングのロックを解除するために ${mac} へ一度だけ送られ、どこにも保存されません。`;
+      case "ko":
+        return `${mac}의 키링 비밀번호를 입력하세요. 키링 잠금을 해제하려고 ${mac}에 한 번만 보내며, 어디에도 보관하지 않아요.`;
+      case "pt-BR":
+        return `Digite a senha do chaveiro de ${mac}. Ela vai para ${mac} uma única vez para desbloquear o chaveiro e não fica guardada em lugar nenhum.`;
+      case "ru":
+        return `Введите пароль связки ключей для компьютера ${mac}. Он один раз отправляется на компьютер ${mac}, чтобы разблокировать связку ключей, и нигде не хранится.`;
+      case "vi":
+        return `Nhập mật khẩu chuỗi khóa của ${mac}. Mật khẩu được gửi đến ${mac} một lần để mở khóa chuỗi khóa và không được lưu ở đâu cả.`;
+      case "zh-Hans":
+        return `输入 ${mac} 的密钥环密码。它只发送到 ${mac} 一次，用来解锁密钥环，不会保存在任何地方。`;
+      case "zh-Hant":
+        return `輸入 ${mac} 的金鑰圈密碼。它只會傳送到 ${mac} 一次，用來解鎖金鑰圈，不會保存在任何地方。`;
+      case "en-XA":
+        return `[Ţýþé ţĥé ķéýŕîñĝ þáššŵöŕð ƒöŕ ${mac}. Îţ ĝöéš ţö ${mac} öñçé ţö ûñļöçķ ţĥé ķéýŕîñĝ áñð îš ķéþţ ñöŵĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type the keyring password for ‬${mac}‮. It goes to ‬${mac}‮ once to unlock the keyring and is kept nowhere.‬`;
+    }
+    return `Type the keyring password for ${mac}. It goes to ${mac} once to unlock the keyring and is kept nowhere.`;
+  }
+  function settingsSecretsKeyringWrong(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تفتح كلمة المرور هذه قفل سلسلة المفاتيح على ${mac}. تحقّق منها وحاول مرة أخرى.`;
+      case "de":
+        return `Dieses Passwort hat den Schlüsselbund auf ${mac} nicht entsperrt. Prüfe es und versuche es erneut.`;
+      case "es":
+        return `Esa contraseña no desbloqueó el llavero de ${mac}. Revísala y vuelve a intentarlo.`;
+      case "fr":
+        return `Ce mot de passe n'a pas déverrouillé le trousseau de ${mac}. Vérifiez-le et réessayez.`;
+      case "ja":
+        return `このパスワードでは ${mac} のキーリングのロックを解除できませんでした。確認してもう一度お試しください。`;
+      case "ko":
+        return `이 비밀번호로는 ${mac}의 키링 잠금이 해제되지 않았어요. 확인하고 다시 시도하세요.`;
+      case "pt-BR":
+        return `Essa senha não desbloqueou o chaveiro de ${mac}. Confira e tente de novo.`;
+      case "ru":
+        return `Этот пароль не разблокировал связку ключей на компьютере ${mac}. Проверьте его и попробуйте снова.`;
+      case "vi":
+        return `Mật khẩu đó không mở khóa được chuỗi khóa trên ${mac}. Hãy kiểm tra và thử lại.`;
+      case "zh-Hans":
+        return `这个密码没有解锁 ${mac} 上的密钥环。请检查后重试。`;
+      case "zh-Hant":
+        return `這個密碼沒有解鎖 ${mac} 上的金鑰圈。請檢查後再試一次。`;
+      case "en-XA":
+        return `[Ţĥáţ þáššŵöŕð ðîð ñöţ ûñļöçķ ţĥé ķéýŕîñĝ öñ ${mac}. Çĥéçķ îţ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That password did not unlock the keyring on ‬${mac}‮. Check it and try again.‬`;
+    }
+    return `That password did not unlock the keyring on ${mac}. Check it and try again.`;
+  }
   function settingsSecretsManageInIntegrations() {
     switch (currentLanguage()) {
       case "ar":
@@ -141930,6 +142473,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The value stays hidden after saving. Only an approved use receives it, unless you copy it yourself.‬`;
     }
     return `The value stays hidden after saving. Only an approved use receives it, unless you copy it yourself.`;
+  }
+  function settingsSecretsNoScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار، ولا يفتح ذلك المخزن إلا شاشته هو.`;
+      case "de":
+        return `Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, und nur sein eigener Bildschirm öffnet diesen Speicher.`;
+      case "es":
+        return `Este ordenador no tiene pantalla para el aviso del almacén de secretos, y solo su propia pantalla abre ese almacén.`;
+      case "fr":
+        return `Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets, et seul son propre écran ouvre ce stockage.`;
+      case "ja":
+        return `このコンピュータには、シークレット保管場所の確認画面を出す画面がありません。その保管場所を開けるのは、このコンピュータ自身の画面だけです。`;
+      case "ko":
+        return `이 컴퓨터에는 비밀 저장소의 안내 창을 띄울 화면이 없고, 그 저장소는 이 컴퓨터 자체의 화면에서만 열 수 있어요.`;
+      case "pt-BR":
+        return `Este computador não tem tela para o aviso do armazenamento de segredos, e só a própria tela dele abre esse armazenamento.`;
+      case "ru":
+        return `У этого компьютера нет экрана для запроса хранилища секретов, а открыть это хранилище можно только с его собственного экрана.`;
+      case "vi":
+        return `Máy tính này không có màn hình để hiện hộp thoại của kho bí mật, và chỉ màn hình của chính nó mới mở được kho đó.`;
+      case "zh-Hans":
+        return `这台电脑没有屏幕来显示机密存储的提示，而只有它自己的屏幕能打开这个存储。`;
+      case "zh-Hant":
+        return `這台電腦沒有螢幕來顯示機密儲存區的提示，而只有它自己的螢幕能開啟這個儲存區。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šçŕééñ ƒöŕ ţĥé šéçŕéţ šţöŕé'š þŕöɱþţ, áñð öñļý îţš öŵñ šçŕééñ öþéñš ţĥáţ šţöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no screen for the secret store's prompt, and only its own screen opens that store.‬`;
+    }
+    return `This computer has no screen for the secret store's prompt, and only its own screen opens that store.`;
+  }
+  function settingsSecretsNoScreenKeyring() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار. افتح قفله من الإعدادات ← الأسرار في نافذة على حاسوب آخر، بكلمة مرور سلسلة المفاتيح.`;
+      case "de":
+        return `Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers. Entsperre ihn in Einstellungen → Geheimnisse in einem Fenster auf einem anderen Computer, mit dem Schlüsselbund-Passwort.`;
+      case "es":
+        return `Este ordenador no tiene pantalla para el aviso del almacén de secretos. Desbloquéalo en Ajustes → Secretos en una ventana de otro ordenador, con la contraseña del llavero.`;
+      case "fr":
+        return `Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets. Déverrouillez-le dans Réglages → Secrets dans une fenêtre sur un autre ordinateur, avec le mot de passe du trousseau.`;
+      case "ja":
+        return `このコンピュータには、シークレット保管場所の確認画面を出す画面がありません。別のコンピュータのウインドウで 設定 → シークレット を開き、キーリングのパスワードでロックを解除してください。`;
+      case "ko":
+        return `이 컴퓨터에는 비밀 저장소의 안내 창을 띄울 화면이 없어요. 다른 컴퓨터의 창에서 설정 → 비밀 정보를 열고 키링 비밀번호로 잠금을 해제하세요.`;
+      case "pt-BR":
+        return `Este computador não tem tela para o aviso do armazenamento de segredos. Desbloqueie-o em Ajustes → Segredos numa janela em outro computador, com a senha do chaveiro.`;
+      case "ru":
+        return `У этого компьютера нет экрана для запроса хранилища секретов. Разблокируйте его в разделе Настройки → Секреты в окне на другом компьютере, указав пароль связки ключей.`;
+      case "vi":
+        return `Máy tính này không có màn hình để hiện hộp thoại của kho bí mật. Hãy mở khóa trong Cài đặt → Bí mật ở một cửa sổ trên máy tính khác, bằng mật khẩu chuỗi khóa.`;
+      case "zh-Hans":
+        return `这台电脑没有屏幕来显示机密存储的提示。请在另一台电脑的窗口中打开设置 → 机密，用密钥环密码解锁。`;
+      case "zh-Hant":
+        return `這台電腦沒有螢幕來顯示機密儲存區的提示。請在另一台電腦的視窗中開啟設定 → 機密，用金鑰圈密碼解鎖。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šçŕééñ ƒöŕ ţĥé šéçŕéţ šţöŕé'š þŕöɱþţ. Ûñļöçķ îţ îñ Šéţţîñĝš → Šéçŕéţš îñ á ŵîñðöŵ öñ áñöţĥéŕ çöɱþûţéŕ, ŵîţĥ ţĥé ķéýŕîñĝ þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no screen for the secret store's prompt. Unlock it in Settings → Secrets in a window on another computer, with the keyring password.‬`;
+    }
+    return `This computer has no screen for the secret store's prompt. Unlock it in Settings → Secrets in a window on another computer, with the keyring password.`;
   }
   function settingsSecretsNoneYet() {
     switch (currentLanguage()) {
@@ -142934,6 +143539,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Unlock protected storage before restoring.‬`;
     }
     return `Unlock protected storage before restoring.`;
+  }
+  function settingsSecretsUnlockScreenThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يفتح مخزن الأسرار على ${mac} إلا شاشته.`;
+      case "de":
+        return `Nur der Bildschirm von ${mac} öffnet seinen Geheimnisspeicher.`;
+      case "es":
+        return `Solo la pantalla de ${mac} abre su almacén de secretos.`;
+      case "fr":
+        return `Seul l'écran de ${mac} ouvre son stockage des secrets.`;
+      case "ja":
+        return `${mac} のシークレット保管場所を開けるのは、その画面だけです。`;
+      case "ko":
+        return `${mac}의 비밀 저장소는 그 컴퓨터의 화면에서만 열 수 있어요.`;
+      case "pt-BR":
+        return `Só a tela de ${mac} abre o armazenamento de segredos dele.`;
+      case "ru":
+        return `Открыть хранилище секретов компьютера ${mac} можно только с его собственного экрана.`;
+      case "vi":
+        return `Chỉ màn hình của ${mac} mới mở được kho bí mật của nó.`;
+      case "zh-Hans":
+        return `只有 ${mac} 自己的屏幕能打开它的机密存储。`;
+      case "zh-Hant":
+        return `只有 ${mac} 自己的螢幕能開啟它的機密儲存區。`;
+      case "en-XA":
+        return `[Öñļý ţĥé šçŕééñ öƒ ${mac} öþéñš îţš šéçŕéţ šţöŕé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only the screen of ‬${mac}‮ opens its secret store.‬`;
+    }
+    return `Only the screen of ${mac} opens its secret store.`;
   }
   function settingsSecretsUnlockToUse() {
     switch (currentLanguage()) {
@@ -148033,6 +148670,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${here}에 있는 이 행의 자체 폴더로 로그인합니다. 그곳 터미널의 Antigravity는 그대로 유지됩니다`;
       case "pt-BR":
         return `Entra na pasta própria desta linha em ${here}; o Antigravity do terminal de lá continua como está`;
+      case "ru":
+        return `Вход сохраняется в собственной папке этой строки на ${here}; Antigravity в терминале там остаётся как есть`;
       case "vi":
         return `Đăng nhập vào thư mục riêng của hàng này trên ${here}; Antigravity trong terminal ở đó vẫn giữ nguyên`;
       case "zh-Hans":
@@ -150389,37 +151028,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Used only on ‬${projects}`;
     }
     return `Used only on ${projects}`;
-  }
-  function settingsSubscriptionsUseThisAccountOn() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `استخدام هذا الحساب في`;
-      case "de":
-        return `Dieses Konto verwenden für`;
-      case "es":
-        return `Usar esta cuenta en`;
-      case "fr":
-        return `Utiliser ce compte pour`;
-      case "ja":
-        return `このアカウントの使用先`;
-      case "ko":
-        return `이 계정을 사용할 프로젝트`;
-      case "pt-BR":
-        return `Usar esta conta em`;
-      case "ru":
-        return `Где использовать этот аккаунт`;
-      case "vi":
-        return `Dùng tài khoản này cho`;
-      case "zh-Hans":
-        return `此账户用于`;
-      case "zh-Hant":
-        return `此帳號用於`;
-      case "en-XA":
-        return `[Ûšé ţĥîš áççöûñţ öñ ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Use this account on‬`;
-    }
-    return `Use this account on`;
   }
   function settingsSummaryPointAutomatic() {
     switch (currentLanguage()) {
@@ -161382,6 +161990,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 병합 후 시작을 누르기를 기다려요`;
       case "pt-BR":
         return `depois desta mesclagem, aguarda você pressionar Iniciar`;
+      case "ru":
+        return `после слияния ждёт, пока вы нажмёте «Запустить»`;
       case "vi":
         return `sau khi gộp, chờ bạn nhấn Bắt đầu`;
       case "zh-Hans":
@@ -161411,6 +162021,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.`;
       case "pt-BR":
         return `Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.`;
+      case "ru":
+        return `Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.`;
       case "vi":
         return `Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.`;
       case "zh-Hans":
@@ -161441,6 +162053,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사의 판단: ${verdict}`;
       case "pt-BR":
         return `Parecer do seu imediato: ${verdict}`;
+      case "ru":
+        return `Вердикт вашего старпома: ${verdict}`;
       case "vi":
         return `Nhận định của thuyền phó: ${verdict}`;
       case "zh-Hans":
@@ -164553,37 +165167,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A recording is running‬`;
     }
     return `A recording is running`;
-  }
-  function shellMainMessageStarting() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يزال Infinitary قيد البدء`;
-      case "de":
-        return `Infinitary startet noch`;
-      case "es":
-        return `Infinitary todavía se está iniciando`;
-      case "fr":
-        return `Infinitary démarre encore`;
-      case "ja":
-        return `Infinitary はまだ起動中です`;
-      case "ko":
-        return `Infinitary가 아직 시작하는 중이에요`;
-      case "pt-BR":
-        return `O Infinitary ainda está iniciando`;
-      case "ru":
-        return `Infinitary ещё запускается`;
-      case "vi":
-        return `Infinitary vẫn đang khởi động`;
-      case "zh-Hans":
-        return `Infinitary 仍在启动`;
-      case "zh-Hant":
-        return `Infinitary 仍在啟動中`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý îš šţîļļ šţáŕţîñĝ ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary is still starting‬`;
-    }
-    return `Infinitary is still starting`;
   }
   function shellNextKeysHint() {
     switch (currentLanguage()) {
@@ -168522,6 +169105,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.`;
       case "zh-Hans":
@@ -168906,6 +169491,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈췄어요`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ`;
       case "zh-Hans":
@@ -169377,6 +169964,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 턴 때문에 앱이 멈췄을 수 있어서, 앱이 턴 실행을 멈추고 메시지를 보관하고 있어요. 일등항해사가 방향을 알려 줄지, 새 대화에서 다시 시작할지, 다른 모델로 옮길지 고르고 있어요.`;
       case "pt-BR":
         return `Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.`;
+      case "ru":
+        return `Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.`;
       case "vi":
         return `Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.`;
       case "zh-Hans":
@@ -169406,6 +169995,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 이어서 하지 않고 멈춰 두었어요.`;
       case "pt-BR":
         return `Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.`;
+      case "ru":
+        return `Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.`;
       case "vi":
         return `Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.`;
       case "zh-Hans":
@@ -169435,6 +170026,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
       case "pt-BR":
         return `Seu imediato iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
       case "vi":
         return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
       case "zh-Hans":
@@ -169464,6 +170057,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
       case "pt-BR":
         return `Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
       case "vi":
         return `Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
       case "zh-Hans":
@@ -177501,6 +178096,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `여기서 다른 컴퓨터의 Google 계정을 바꾸려면 ${mac}의 Infinitary를 업데이트하세요.`;
       case "pt-BR":
         return `Atualize o Infinitary em ${mac} para trocar daqui a conta do Google de outro computador.`;
+      case "ru":
+        return `Обновите Infinitary на компьютере ${mac}, чтобы отсюда менять аккаунт Google другого компьютера.`;
       case "vi":
         return `Cập nhật Infinitary trên ${mac} để đổi tài khoản Google của máy tính khác từ đây.`;
       case "zh-Hans":
@@ -181770,6 +182367,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     displayXvfbSaid,
     displayXvfbSilent,
     displayXvfbSlow,
+    feedAmbientMusicOff,
+    feedAmbientMusicOffThere,
+    feedAmbientMusicOn,
+    feedAmbientMusicOnThere,
     feedAnswered,
     feedAnsweredWith,
     feedAsksFirst,
@@ -182832,6 +183433,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskLockedTitle,
     secretsAskNoKeyringHow,
     secretsAskNoKeyringTitle,
+    secretsAskNoScreen,
     secretsAskNoStoreHow,
     secretsAskNoStoreTitle,
     secretsAskNotSaved,
@@ -182872,6 +183474,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsKeySaveMessage,
     secretsKeySaveTitle,
     secretsMacConfirmBring,
+    secretsMacHomeCannotConfirm,
     secretsMoveReasonApprovers,
     secretsMoveReplaceReason,
     secretsMoveWaitingBody,
@@ -183494,6 +184097,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTakeoverAddress,
     settingsDevicesTasks,
     settingsDevicesTasksWait,
+    settingsDevicesThisComputerAlone,
+    settingsDevicesThisComputerAloneDetail,
     settingsDevicesTryAgain,
     settingsDevicesTryAgainFailed,
     settingsDevicesTryAgainNamed,
@@ -184263,6 +184868,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
+    settingsSecretsKeyringChanged,
+    settingsSecretsKeyringDiffer,
+    settingsSecretsKeyringPassword,
+    settingsSecretsKeyringPasswordAgain,
+    settingsSecretsKeyringSetUpHow,
+    settingsSecretsKeyringUnanswered,
+    settingsSecretsKeyringUnlockHow,
+    settingsSecretsKeyringWrong,
     settingsSecretsManageInIntegrations,
     settingsSecretsManageInIntelligence,
     settingsSecretsManagement,
@@ -184273,6 +184886,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsNoExport,
     settingsSecretsNoHistory,
     settingsSecretsNoReveal,
+    settingsSecretsNoScreen,
+    settingsSecretsNoScreenKeyring,
     settingsSecretsNoneYet,
     settingsSecretsNotRequested,
     settingsSecretsOnlyThere,
@@ -184305,6 +184920,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsTitle,
     settingsSecretsUnlockAgain,
     settingsSecretsUnlockBeforeRestore,
+    settingsSecretsUnlockScreenThere,
     settingsSecretsUnlockToUse,
     settingsSecretsWaitForChange,
     settingsSecretsWaitForSaving,
@@ -184531,7 +185147,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsUseOnSave,
     settingsSubscriptionsUseOnSelected,
     settingsSubscriptionsUseOnTagTitle,
-    settingsSubscriptionsUseThisAccountOn,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
     settingsSummaryPointDescriptionModelLimit,
@@ -184961,7 +185576,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellMainMessageConnectFirst,
     shellMainMessagePickingKey,
     shellMainMessageRecording,
-    shellMainMessageStarting,
     shellNextKeysHint,
     shellNextKeysLabel,
     shellNextKeysThen,
@@ -186912,6 +187526,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "displayXvfbSaid": ["said"],
     "displayXvfbSilent": [],
     "displayXvfbSlow": [],
+    "feedAmbientMusicOff": ["style", "volume", "who"],
+    "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
+    "feedAmbientMusicOn": ["style", "volume", "who"],
+    "feedAmbientMusicOnThere": ["computer", "style", "volume", "who"],
     "feedAnswered": [],
     "feedAnsweredWith": ["answer"],
     "feedAsksFirst": [],
@@ -187918,7 +188536,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalComputer": [],
     "secretsApprovalConfirm": [],
     "secretsApprovalConfirmAlways": [],
-    "secretsApprovalConfirmElsewhere": [],
+    "secretsApprovalConfirmElsewhere": ["devices"],
     "secretsApprovalConfirmOnce": [],
     "secretsApprovalConfirmRead": ["minutes", "uses"],
     "secretsApprovalConfirmTask": [],
@@ -187974,6 +188592,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskLockedTitle": [],
     "secretsAskNoKeyringHow": [],
     "secretsAskNoKeyringTitle": [],
+    "secretsAskNoScreen": ["computer"],
     "secretsAskNoStoreHow": [],
     "secretsAskNoStoreTitle": [],
     "secretsAskNotSaved": [],
@@ -188014,6 +188633,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsKeySaveMessage": [],
     "secretsKeySaveTitle": [],
     "secretsMacConfirmBring": ["home"],
+    "secretsMacHomeCannotConfirm": ["devices", "home"],
     "secretsMoveReasonApprovers": ["device"],
     "secretsMoveReplaceReason": [],
     "secretsMoveWaitingBody": [],
@@ -188636,6 +189256,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTakeoverAddress": [],
     "settingsDevicesTasks": ["count"],
     "settingsDevicesTasksWait": ["count"],
+    "settingsDevicesThisComputerAlone": [],
+    "settingsDevicesThisComputerAloneDetail": ["name"],
     "settingsDevicesTryAgain": [],
     "settingsDevicesTryAgainFailed": [],
     "settingsDevicesTryAgainNamed": ["device"],
@@ -189405,6 +190027,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
+    "settingsSecretsKeyringChanged": ["mac"],
+    "settingsSecretsKeyringDiffer": [],
+    "settingsSecretsKeyringPassword": [],
+    "settingsSecretsKeyringPasswordAgain": [],
+    "settingsSecretsKeyringSetUpHow": ["mac"],
+    "settingsSecretsKeyringUnanswered": ["mac"],
+    "settingsSecretsKeyringUnlockHow": ["mac"],
+    "settingsSecretsKeyringWrong": ["mac"],
     "settingsSecretsManageInIntegrations": [],
     "settingsSecretsManageInIntelligence": [],
     "settingsSecretsManagement": [],
@@ -189415,6 +190045,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsNoExport": [],
     "settingsSecretsNoHistory": [],
     "settingsSecretsNoReveal": [],
+    "settingsSecretsNoScreen": [],
+    "settingsSecretsNoScreenKeyring": [],
     "settingsSecretsNoneYet": [],
     "settingsSecretsNotRequested": [],
     "settingsSecretsOnlyThere": ["mac"],
@@ -189447,6 +190079,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsTitle": [],
     "settingsSecretsUnlockAgain": [],
     "settingsSecretsUnlockBeforeRestore": [],
+    "settingsSecretsUnlockScreenThere": ["mac"],
     "settingsSecretsUnlockToUse": [],
     "settingsSecretsWaitForChange": [],
     "settingsSecretsWaitForSaving": [],
@@ -189673,7 +190306,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnSave": [],
     "settingsSubscriptionsUseOnSelected": [],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
-    "settingsSubscriptionsUseThisAccountOn": [],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],
@@ -190103,7 +190735,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellMainMessageConnectFirst": [],
     "shellMainMessagePickingKey": [],
     "shellMainMessageRecording": [],
-    "shellMainMessageStarting": [],
     "shellNextKeysHint": [],
     "shellNextKeysLabel": [],
     "shellNextKeysThen": [],
@@ -196436,6 +197067,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "width") {
       sized = true;
       document.documentElement.setAttribute("data-width", String(data.width));
+      if (data.maximized === "reading" || data.maximized === "preview") {
+        document.documentElement.setAttribute("data-inf-maximized", data.maximized);
+      } else {
+        document.documentElement.removeAttribute("data-inf-maximized");
+      }
       capFigures();
     } else if (data.type === "inset") {
       // The box the card's chrome holds over this document's top right: the
@@ -196791,7 +197427,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-fxPPQkb5J4bIArsTg6Xe4xRw8NOFVvtgstLJwQmLjcc=";
+  const FRAME_BRIDGE_SHA256 = "sha256-bviB9sM79MnxmLlje+LqTrIpcWkvxSVh9ToljH3SAuE=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -203305,6 +203941,7 @@ a:hover {
     ].join("\n");
     return cached;
   }
+  const CARD_SIZES = { full: 1040 };
   const CHANGE_GUTTER_PX = 8;
   const CARD_MEASURE_STYLE = `
   /* HtmlCardBody owns the vertical inset outside this auto-sized viewport.
@@ -203315,6 +203952,48 @@ a:hover {
      narrower box would let it rise beside the thumbnails, so the line keeps
      the group's width and its text keeps the measure. */
   .inf-pictures > figcaption { max-width: none; padding-right: max(0px, calc(100% - 66ch)); }
+`;
+  const MAXIMIZED_WIDEST_PX = 2400;
+  const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
+  const READING = 'html[data-inf-maximized="reading"] body';
+  const FLOW = `html[data-inf-maximized="reading"] :is(body, body > :is(section, article):not([class], [style]))`;
+  const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
+  const CARD_MAXIMIZED_STYLE = `
+  html[data-inf-maximized] body {
+    position: relative; max-width: ${CARD_SIZES.full}px; margin-inline: auto;
+  }
+  ${READING} {
+    max-width: calc(66ch + 2 * var(--space-1));
+    --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
+  }
+  ${READING}:has([data-inf-bars]) {
+    max-width: calc(66ch + 2 * var(--space-1) + ${CHANGE_GUTTER_PX}px);
+    translate: -${CHANGE_GUTTER_PX / 2}px 0;
+  }
+  ${FLOW} > :is(table, pre) {
+    width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
+  }
+  ${FLOW} > table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
+  ${FLOW} > table:is([style*="table-layout:fixed"], [style*="table-layout: fixed"]) {
+    width: var(--inf-breakout);
+  }
+  ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
+  ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-right: 0; }
+  ${READING} :is(.inf-pictures > img:first-of-type, td img, th img) {
+    max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px;
+  }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > img {
+    max-width: var(--inf-breakout); max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; ${BREAKOUT}
+  }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > svg[width="100%"] {
+    width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT}
+  }
+  ${READING} [data-inf-bar] {
+    left: min(calc(var(--space-1) - 2px), calc(anchor(left) - ${CHANGE_GUTTER_PX + 2}px));
+  }
+  ${READING} [data-inf-inset] {
+    width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1) - (100vw - 100%) / 2));
+  }
 `;
   const CARD_CHANGES_STYLE = `
   body:has([data-inf-bars]) { padding-left: calc(var(--space-1) + ${CHANGE_GUTTER_PX}px); }
@@ -203354,7 +204033,8 @@ ${CARD_MEASURE_STYLE}
 ${CARD_CHANGES_STYLE}
 ${CARD_INSET_STYLE}
 ${AFTER_MERGE_STYLE}
-${REVISION_HIGHLIGHT_STYLE}`;
+${REVISION_HIGHLIGHT_STYLE}
+${CARD_MAXIMIZED_STYLE}`;
     return cardStyle;
   }
   const REVISION_HIGHLIGHT_STYLE = `
@@ -204834,6 +205514,21 @@ ${startersHtml()}`;
        */
       signInAttempts: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
+      /**
+       * What this Mac's cards ask of the first mate there, read from its latest
+       * welcome so showing, seeing or answering a card asks nothing more
+       * (docs/view.md, "What the cards there read"): notes on a card
+       * (`card-annotations`), a note's place (`card-note-places`), a button
+       * that carries the field (`choice-attachments`), the Crewmate tab's
+       * files (`crewmate-tab-files`), the exact update seen
+       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
+       */
+      cardAnnotations: literal(true).optional(),
+      notePlaces: literal(true).optional(),
+      choiceAttachments: literal(true).optional(),
+      crewmateFiles: literal(true).optional(),
+      seenUpdates: literal(true).optional(),
+      cardDrafts: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**
@@ -205376,8 +206071,9 @@ ${startersHtml()}`;
      * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
      * changes, by task and approved version, that version carries. It goes
      * right behind those changes, carried as its own difference from `head`,
-     * and is left out, never carried whole, once any of them is neither ahead
-     * of it at that version nor merged at it.
+     * never whole; once any of them is neither ahead of it at that version nor
+     * merged at it, that difference still goes while it combines, and the
+     * change is left out for its crewmate to rebuild only when it clashes.
      */
     onBatch: object({
       head: string(),
@@ -207292,8 +207988,9 @@ ${startersHtml()}`;
     custom: array(customApiViewSchema).max(32).optional(),
     /**
      * The models each account there can serve, as that computer read them.
-     * A provider this Mac's catalog does not list (OpenRouter, a custom
-     * connection) is routed from this list. Absent from a computer older
+     * A model this Mac's catalog does not list (OpenRouter's, a custom
+     * connection's, one a paused account here no longer adds) is routed
+     * from this list. Absent from a computer older
      * than `CUSTOM_API_SIGN_INS_SINCE`.
      */
     served: array(computerServedAccountSchema).max(64).optional()
@@ -208802,6 +209499,12 @@ ${startersHtml()}`;
       actor: _enum(["captain", "firstmate"]).optional(),
       /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
       panel: string().optional(),
+      /**
+       * The whole line as a fact, its lead included (`doneSaid` on the
+       * action), worded where it is shown (docs/i18n.md, "Saved facts");
+       * `text` stays the action's English words without the lead.
+       */
+      said: saidSchema.optional(),
       /**
        * The captain's settled run this line belongs to (docs/orchestrator-contract.md,
        * "Settled runs"): a later step of the same run rewrites the run's line
@@ -210520,14 +211223,21 @@ ${startersHtml()}`;
      * A view's request sent in parts (docs/connection.md, "A request longer than a frame"): its
      * long strings came first in `stage` frames naming its id. Absent, the request is read as it came.
      */
-    staged: literal(true).optional()
+    staged: literal(true).optional(),
+    /**
+     * A view's read names the digest of the answer it holds to the same read (`held-answers`;
+     * docs/connection.md, "A read the view already holds"). Absent, the home answers whole.
+     */
+    held: string().min(1).max(64).optional()
   });
   const resultFrameSchemas = [
     object({
       t: literal("result"),
       id: requestIdSchema,
       ok: literal(true),
-      value: unknown().optional()
+      value: unknown().optional(),
+      /** The answer the read named by its digest stands, and no value crosses (`held-answers`). */
+      held: literal(true).optional()
     }),
     object({
       t: literal("result"),
@@ -212232,6 +212942,7 @@ ${startersHtml()}`;
         return line("info", said("feedRemembered", { text: event.text }));
       case "personalized":
         if (event.run?.withdrawn) return null;
+        if (event.said) return line("info", event.said);
         return line(
           "info",
           event.actor === "captain" ? event.panel ? said("feedCaptainSetInPanel", { text: event.text, panel: event.panel }) : said("feedCaptainSet", { text: event.text }) : event.actor ? said("feedFirstMateSet", { text: event.text }) : said("feedPersonalized", { text: event.text })
