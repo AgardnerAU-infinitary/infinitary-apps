@@ -287,6 +287,9 @@ import Observation
     /// held, after which every panel read runs again.
     @ObservationIgnored public var onPanelPush: (([PhonePanelPush]) -> Void)?
     @ObservationIgnored public var onPanelResync: (() -> Void)?
+    /// A welcome reloaded what the phone held, and the pages hear it once the phone is back in reach: a page's store
+    /// catch-up lists its slice over `inf:plugins:db`, which is sent once and refused until then (INF-10410).
+    @ObservationIgnored private var resyncOnReach = false
     /// INF-5531 piece 2: each crewmate card's page that reads live (`hearReads`) hears the same pushes and reloads.
     @ObservationIgnored private var readPages: [UUID: (push: (String, PhoneJSON) -> Void, resync: () -> Void)] = [:]
     /// The computer's panels, or a page reading as one, hear its pushes now (`PhoneFrame.decode`'s `panels`).
@@ -1405,7 +1408,7 @@ import Observation
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
             servesPanels = folded || homeChanges.contains(PhonePanelRequest.change)
             servesAppPanels = servesPanels && homeChanges.contains(PhonePanelRequest.appPanelsChange)
-            if catchUp == "reload" { onPanelResync?(); for page in readPages.values { page.resync() } }
+            if catchUp == "reload" { resyncOnReach = true }
             homeUpdates = PhoneHomeUpdate.supported(homeVersion: frame["protocolVersion"] as? String,
                                                     changes: homeChanges)
             if !homeUpdates { homeUpdate = nil }
@@ -1638,6 +1641,7 @@ import Observation
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
         if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping()
+            if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }
         }

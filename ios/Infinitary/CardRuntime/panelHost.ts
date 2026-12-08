@@ -2,9 +2,6 @@ import {
   INSTALLED_PLUGIN_PREFIX,
   PERSONAL_PLUGIN_PREFIX,
   type PanelIntegrationsRequest,
-  type PersonalStoreChange,
-  type PersonalStoreRequest,
-  type PersonalStoreResponse,
 } from "../../../src/shared/personal/manifest";
 import type { MediatedFetchCall, MediatedFetchResult } from "../../../src/shared/plugins/fetch";
 import { FRAME_SANDBOX, panelFrameCsp } from "../../../src/shared/plugins/containment";
@@ -36,7 +33,7 @@ import { panelCardEmitSchema, panelCardIdSchema, panelCardKeptSchema } from "../
 import { FrameController } from "../../../src/renderer/src/plugins/frames/frameController";
 import { panelStylesheet } from "../../../src/renderer/src/plugins/frames/frameStylesheet";
 import { FRAME_BRIDGE_VERSION } from "../../../src/shared/plugins/bridge";
-import { phoneReads } from "./phoneReads";
+import { phonePanelStore, phoneReads } from "./phoneReads";
 import { phonePressRule } from "./pressRule";
 import { phoneTextRule, textScale } from "./textSize";
 import { type PhoneColorTheme, phoneThemeRule } from "./themeRule";
@@ -119,7 +116,6 @@ const ask = (channel: string, args: unknown[]) => native({ type: "ask", channel,
 
 /** The panel's reads, under the desktop's executor and catalog (phoneReads.ts). */
 const reads = phoneReads(ask);
-const listen = reads.listen;
 
 let frame: HTMLIFrameElement | undefined;
 let controller: FrameController | undefined;
@@ -328,10 +324,7 @@ window.phonePanel = {
     state = { collapsed: value.collapsed, shown: true, asks: {} };
     // INF-3830: WebKit gives a frame whose color-scheme differs from its page a black backing.
     document.documentElement.style.colorScheme = value.theme;
-    const store = {
-      request: (request: PersonalStoreRequest) => ask("inf:plugins:db", [request]) as Promise<PersonalStoreResponse>,
-      onChange: (listener: (change: PersonalStoreChange) => void) => listen("inf:plugins:db", (payload) => listener(payload as PersonalStoreChange)),
-    };
+    const store = phonePanelStore(ask, reads);
     frame = document.createElement("iframe");
     frame.title = card ? card.title : panel.title;
     frame.setAttribute("sandbox", FRAME_SANDBOX);

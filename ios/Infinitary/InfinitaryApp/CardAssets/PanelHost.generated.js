@@ -210022,6 +210022,77 @@ ${FRAME_KEYBOARD_SCRIPT}
   function viewsOf(grant) {
     return (grant?.sql ?? []).join(",");
   }
+  const ABSENT = "absent";
+  function fingerprint(value) {
+    const text = JSON.stringify(value) ?? "";
+    let h1 = 3735928559;
+    let h2 = 1103547991;
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ code, 2654435761);
+      h2 = Math.imul(h2 ^ code, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507) ^ Math.imul(h2 ^ h2 >>> 13, 3266489909);
+    h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507) ^ Math.imul(h1 ^ h1 >>> 13, 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  class StoreSeen {
+    /** Key to the fingerprint the frame last had; undefined while unknown. */
+    seen = /* @__PURE__ */ new Map();
+    /** A request of the frame's own was answered: what it now has. */
+    answered(request, response) {
+      switch (request.op) {
+        case "get":
+          this.seen.set(
+            request.key,
+            response.value === void 0 ? ABSENT : fingerprint(response.value)
+          );
+          return;
+        case "set":
+          this.seen.set(request.key, fingerprint(request.value));
+          return;
+        case "delete":
+          this.seen.set(request.key, ABSENT);
+          return;
+        case "list":
+          for (const entry2 of response.entries ?? []) {
+            this.seen.set(entry2.key, fingerprint(entry2.value));
+          }
+          return;
+      }
+    }
+    /** The frame was told the key changed; what it has of it is unknown until it reads. */
+    told(key) {
+      this.seen.set(key, void 0);
+    }
+    /** A new document has read nothing yet. */
+    forget() {
+      this.seen.clear();
+    }
+    /**
+     * The keys to tell the frame of, given the whole slice as it is now: each
+     * listed key whose value the frame does not have, and each key it knew of
+     * that is gone, each once. Each is then counted as told at that value, so
+     * a later listing tells it again only when its value moved once more.
+     */
+    toTell(entries) {
+      const keys = [];
+      const listed = /* @__PURE__ */ new Set();
+      for (const entry2 of entries) {
+        listed.add(entry2.key);
+        const now = fingerprint(entry2.value);
+        if (this.seen.get(entry2.key) === now) continue;
+        this.seen.set(entry2.key, now);
+        keys.push(entry2.key);
+      }
+      for (const [key, seen] of this.seen) {
+        if (listed.has(key) || seen === ABSENT) continue;
+        this.seen.set(key, ABSENT);
+        keys.push(key);
+      }
+      return keys;
+    }
+  }
   const FRAME_COLLECT_TIMEOUT_MS = 1e3;
   const FRAME_WATCHDOG_INTERVAL_MS = 1e3;
   const FRAME_WATCHDOG_MISSES = 4;
@@ -210101,6 +210172,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     mainAsked = 0;
     mainAnswered = 0;
     stopStoreNotices = null;
+    storeSeen = new StoreSeen();
+    /** Store resyncs asked since the listing in flight began; 0 while none lists. */
+    storeResyncAsks = 0;
     activated = false;
     revealSeq = 0;
     revealing;
@@ -210242,6 +210316,7 @@ ${FRAME_KEYBOARD_SCRIPT}
             this.spec.form?.onDocumentChange?.();
           }
           this.dropSubscriptions();
+          this.storeSeen.forget();
           this.births += 1;
           this.ready = true;
           this.reuseReads = message.reuseReads === true;
@@ -210726,12 +210801,52 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     listenToStore() {
       if (this.stopStoreNotices || !this.spec.store || !this.deps.store) return;
-      this.stopStoreNotices = this.deps.store.onChange((change) => {
+      const stopChanges = this.deps.store.onChange((change) => {
         if (this.disposed || !this.ready) return;
         if (change.extensionId !== this.spec.store?.extensionId) return;
         if (change.draft === true !== (this.spec.store.draft === true)) return;
+        this.storeSeen.told(change.key);
         this.port.post({ fm: V, type: "store", key: change.key });
       });
+      const stopResyncs = this.deps.store.onResync?.(() => void this.resyncStore());
+      this.stopStoreNotices = () => {
+        stopChanges();
+        stopResyncs?.();
+      };
+    }
+    /**
+     * The view read everything again, so the store changes it missed are
+     * gone: the frame hears each key of its slice whose value differs from
+     * what it last read, and each key it knew of that is gone, so a panel
+     * drawing old data re-reads it while one already current reads nothing.
+     * Each key is told once a resync; one asked while the slice is listed
+     * waits and lists once more after it, so a burst of resyncs costs at most
+     * two listings and tells no key twice for the same value.
+     */
+    async resyncStore() {
+      this.storeResyncAsks += 1;
+      if (this.storeResyncAsks > 1) return;
+      try {
+        let asked;
+        do {
+          asked = this.storeResyncAsks;
+          const slice = this.spec.store;
+          const store = this.deps.store;
+          if (this.disposed || !this.ready || !slice || !store) return;
+          const birth = this.births;
+          const answer = await store.request({
+            op: "list",
+            extensionId: slice.extensionId,
+            ...slice.draft ? { draft: true } : {}
+          }).catch(() => void 0);
+          if (!answer || this.disposed || !this.ready || birth !== this.births) return;
+          for (const key of this.storeSeen.toTell(answer.entries ?? [])) {
+            this.port.post({ fm: V, type: "store", key });
+          }
+        } while (this.storeResyncAsks !== asked);
+      } finally {
+        this.storeResyncAsks = 0;
+      }
     }
     /**
      * The host just pointed the frame at a new document. An armed watchdog
@@ -210743,6 +210858,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     expectDocument() {
       if (this.disposed) return;
       this.retireDocument();
+      this.storeSeen.forget();
       this.documentId = void 0;
       this.spec.form?.onDocumentChange?.();
       this.births += 1;
@@ -210969,7 +211085,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       }
       if (!this.admit(asker)) return;
       try {
-        this.respond(asker, await this.deps.store.request(parsed.data));
+        const answer = await this.deps.store.request(parsed.data);
+        if (asker.birth === this.births) this.storeSeen.answered(parsed.data, answer);
+        this.respond(asker, answer);
       } catch (caught) {
         this.refuse(asker, "store_failed", caught instanceof Error ? caught.message : String(caught));
       } finally {
@@ -211506,7 +211624,13 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   function phoneReads(ask2) {
     const listeners = /* @__PURE__ */ new Map();
     const resyncs = /* @__PURE__ */ new Set();
-    function listen2(channel, listener) {
+    function onResync(listener) {
+      resyncs.add(listener);
+      return () => {
+        resyncs.delete(listener);
+      };
+    }
+    function listen(channel, listener) {
       let set = listeners.get(channel);
       if (!set) {
         set = /* @__PURE__ */ new Set();
@@ -211523,7 +211647,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     function needCards() {
       if (cardsAsked) return;
       cardsAsked = true;
-      listen2("inf:cards", (payload) => {
+      listen("inf:cards", (payload) => {
         cards = Array.isArray(payload) ? payload : cards;
         for (const tell of presentations) tell();
       });
@@ -211575,24 +211699,27 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
           presentations.delete(listener);
         };
       },
-      onEvent: (listener) => listen2("inf:event", (payload) => listener(payload)),
-      onPush: (channel, listener) => listen2(channel, listener),
-      onResync: (listener) => {
-        resyncs.add(listener);
-        return () => {
-          resyncs.delete(listener);
-        };
-      }
+      onEvent: (listener) => listen("inf:event", (payload) => listener(payload)),
+      onPush: (channel, listener) => listen(channel, listener),
+      onResync
     };
     return {
       executor: new ReadExecutor(readApi),
-      listen: listen2,
+      listen,
       push(channel, payload) {
         for (const listener of [...listeners.get(channel) ?? []]) listener(payload);
       },
       resync() {
         for (const listener of [...resyncs]) listener();
-      }
+      },
+      onResync
+    };
+  }
+  function phonePanelStore(ask2, reads2) {
+    return {
+      request: (request) => ask2("inf:plugins:db", [request]),
+      onChange: (listener) => reads2.listen("inf:plugins:db", (payload) => listener(payload)),
+      onResync: reads2.onResync
     };
   }
   function phonePressRule() {
@@ -212066,7 +212193,6 @@ svg { ${pinned} }
   const native = (message) => window.webkit.messageHandlers.panelHost.postMessage(message);
   const ask = (channel, args) => native({ type: "ask", channel, args });
   const reads = phoneReads(ask);
-  const listen = reads.listen;
   let frame;
   let controller;
   let input;
@@ -212245,10 +212371,7 @@ svg { ${pinned} }
       await native({ type: "document", body, csp });
       state = { collapsed: value.collapsed, shown: true, asks: {} };
       document.documentElement.style.colorScheme = value.theme;
-      const store = {
-        request: (request) => ask("inf:plugins:db", [request]),
-        onChange: (listener) => listen("inf:plugins:db", (payload) => listener(payload))
-      };
+      const store = phonePanelStore(ask, reads);
       frame = document.createElement("iframe");
       frame.title = card ? card.title : panel.title;
       frame.setAttribute("sandbox", FRAME_SANDBOX);

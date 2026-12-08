@@ -18,6 +18,7 @@ import { reportFrameTyping } from "../../app/typingMarkState";
 import { Button } from "../../design";
 import { hasShellPainted } from "../../design/reveals";
 import { appReadExecutor } from "../reads/appExecutor";
+import { onResync } from "../reads/resync";
 import { FrameController, type FrameMountSpec } from "./frameController";
 import { trackFrame } from "./frameFocus";
 import { frameStylesheet, panelStylesheet } from "./frameStylesheet";
@@ -242,7 +243,9 @@ export function useFrameController(
       {
         executor: appReadExecutor(),
         fetch: (call) => window.infinitary.plugins.fetch(call),
-        store: window.infinitary.plugins.db,
+        // A window viewing another computer that reads everything again
+        // missed the store's changes meanwhile (docs/view.md, "A gap").
+        store: { ...window.infinitary.plugins.db, onResync },
         data: async (name) => (await window.infinitary.cards.data(name)).data,
         paused: () => frameWatchPaused(frameRef.current),
         page: windowPage,
