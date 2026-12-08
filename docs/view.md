@@ -457,6 +457,13 @@ Once a window knows that version, nothing asks it the wider set on its own eithe
 A read a window makes as it first opens, before it knows that version, can still reach it, such as the home screen's sharing read, or Automation's list when Settings is opened that early.
 A first mate with its own window refuses that read quietly; one started by a command answers it under its old rule, so the diagnostics notice can appear there.
 
+### What the cards there read
+
+A card shown, seen or answered on a view asks the first mate there nothing to learn what it takes.
+This app reads it from each welcome into `ThisMac` (`homeCardReads`, `src/main/view/homeCardReads.ts`), since a first mate that comes back may be another version: notes on a card (`cardAnnotations`), a note's place (`notePlaces`), a button that carries the field (`choiceAttachments`), the Crewmate tab's files (`crewmateFiles`), the exact update seen (`seenUpdates`) and shared card drafts (`cardDrafts`).
+Each is absent before the first welcome and whenever the latest welcome does not list its change, except that notes on a card hold for a first mate on major 16 or later and the exact update seen on major 13 or later, which no longer list those names; so the window acts as against an older first mate until it hears otherwise.
+The window on the first mate's own computer still asks its own first mate's healthcheck for the update seen and card drafts, since a command an earlier version started may run it.
+
 ## Updating the first mate's computer
 
 A view can see and start the first mate's computer's own update, so a computer left on an older version is brought up to date without anyone at it (`src/shared/homeUpdate.ts`, the `home-update` contract change).
