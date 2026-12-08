@@ -96,7 +96,7 @@ describe.each<Backend>(["pi", "claude", "antigravity"])("a %s crewmate", (backen
     ))
       expect(spec.instructions.base).toContain(`\`${def.command}\`: ${def.description} Verbs: `);
     expect(spec.instructions.base).toContain(
-      "Read `infinitary-task-axi <verb> --help` before first use.",
+      "Read `infinitary-task-axi --help` once before first use: it lists every verb's flags and fields.",
     );
     expect(mentions(spec.instructions.base)).toEqual([]);
     expect(mentions(brief)).toEqual([]);
