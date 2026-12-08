@@ -87,6 +87,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/idleAccountHolds.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/orchestrator/keptApproval.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/lostStarts.ts": [stands("link", OUT_OF_REACH, 1)],
+    "src/core/orchestrator/modelReroutes.ts": [stands("link", MOVES, 4)],
     "src/core/orchestrator/pictureHandover.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/orchestrator/reportIntake.ts": [stands("one record", BRANCH_HOME, 2)],
     "src/core/orchestrator/reportSort.ts": [stands("link", OUT_OF_REACH, 3)],
@@ -105,7 +106,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/taskClose.ts": [
       stands("link", "a closed task's copy on another computer is retired by the same rule once that computer is in reach, so the home never reads a path there", 1),
     ],
-    "src/core/orchestrator/taskMoves.ts": [merges("computer-port", 1), stands("link", MOVES, 21)],
+    "src/core/orchestrator/taskMoves.ts": [merges("computer-port", 1), stands("link", MOVES, 17)],
     "src/core/orchestrator/taskPlacement.ts": [
       stands("owns", "a task routes among the sign-ins of the computer it runs on, which live there; this Mac's own need no pool", 1),
       stands("link", "a computer that has said nothing of its sign-ins cannot be routed for, so the start or review waits", 2),

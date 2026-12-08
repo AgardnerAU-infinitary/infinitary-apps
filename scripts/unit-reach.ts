@@ -62,6 +62,17 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/taskMoves.computer.test.ts",
     ],
   },
+  // The tests that route a task again off a model that left every level reach
+  // its owner three hops away, through crewHarness or placedHome and CrewSupervisor.
+  {
+    owns: (path) => path === "src/core/orchestrator/modelReroutes.ts",
+    readers: [
+      "src/core/orchestrator/crewSessions.leftModel.test.ts",
+      "src/core/orchestrator/crewSessions.leftModelThere.test.ts",
+      "src/core/orchestrator/crewSessions.useOnWait.test.ts",
+      "src/core/placed/placedRestartRecovery.test.ts",
+    ],
+  },
   {
     owns: (path) => path.startsWith("src/shared/channels/"),
     readers: ["src/shared/actions.test.ts", "src/shared/ipc.test.ts"],

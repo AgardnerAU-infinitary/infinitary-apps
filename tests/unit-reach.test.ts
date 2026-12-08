@@ -428,6 +428,21 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": the routing-again owner selects the tests that
+  // route a task again off a model that left every level, which reach it only past the two-hop cap.
+  it("selects the tests that route a task again when the routing-again owner changes", () => {
+    const readers = [
+      "src/core/orchestrator/crewSessions.leftModel.test.ts",
+      "src/core/orchestrator/crewSessions.leftModelThere.test.ts",
+      "src/core/orchestrator/crewSessions.useOnWait.test.ts",
+      "src/core/placed/placedRestartRecovery.test.ts",
+    ];
+    const owner = "src/core/orchestrator/modelReroutes.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   it("does not broaden inventory coverage to unrelated files or the whole shared folder", () => {
     const inventory = "src/shared/actions.test.ts";
     expect(directUnitReach(["src/shared/voice.ts"], [inventory], root)).toEqual([]);
