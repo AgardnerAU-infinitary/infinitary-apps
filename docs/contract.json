@@ -161854,6 +161854,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 253
+                },
+                "another": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
