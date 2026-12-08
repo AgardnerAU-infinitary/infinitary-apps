@@ -20,6 +20,7 @@ import {
   protocolCommands,
   protocolMessage,
   protocolState,
+  restream,
   screencast,
   streamCapture,
 } from "../pageProtocol";
@@ -568,7 +569,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       // Chrome's own bars take part of its window, so the page is sized, never the window.
       state.size = { width: next.width, height: next.height };
       await layOut(send, state);
-      watchAgain();
+      if (!closed) await restream(send, state);
     },
     revokeAsks: () => input.grants.revoke(),
     allowCopies: () => input.grants.holdWrites(),

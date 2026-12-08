@@ -731,6 +731,22 @@ export function screencast(send: ProtocolSend, state: ProtocolState): void {
   }).catch(() => undefined);
 }
 
+/**
+ * Ask a watched page's picture stream again at the page's size now, as a
+ * resize needs. Chrome refuses a second stream while one runs and goes on
+ * drawing at the old size, so the running one stops first. A picture being
+ * taken holds the stream until it is taken, then starts the watcher's again
+ * at the size of that moment.
+ */
+export async function restream(send: ProtocolSend, state: ProtocolState): Promise<void> {
+  const watcher = state.watcher;
+  if (!watcher || state.picture) return;
+  await send("Page.stopScreencast").catch(() => undefined);
+  // A watcher that left or came anew during the stop, or a picture begun in
+  // it, already has the stream it needs.
+  if (state.watcher === watcher && !state.picture) screencast(send, state);
+}
+
 /** How long a wait for the page to draw lasts before it goes on anyway, since a page Chrome stopped drawing never answers. */
 const FRAME_WAIT_MS = 1_000;
 

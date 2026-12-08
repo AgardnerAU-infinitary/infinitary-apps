@@ -89,6 +89,7 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/cookie": `<!doctype html><title>Cookie</title><script>document.cookie = "club=member; path=/"</script>`,
   "/stored": `<!doctype html><title>Stored</title><script>localStorage.setItem("session", "sam")</script>`,
   "/long": `<!doctype html><title>Long</title><style>body{margin:0} .band{height:1000px;border-bottom:4px solid #000}</style><div class="band" style="background:#e5484d">top</div>${Array.from({ length: 11 }, (_, at) => `<div class="band">band ${at}</div>`).join("")}<div role="button" aria-label="Green" style="width:300px;height:120px;background:#30a46c"></div>`,
+  "/ticking": `<!doctype html><title>Ticking</title><p id="tick"></p><script>let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();</script>`,
   "/show": `<!doctype html><title>Show</title><p id="v"></p><script>document.getElementById("v").textContent = "stored " + localStorage.getItem("session")</script>`,
 };
 
@@ -317,6 +318,21 @@ async function textOf(page: HostBrowserPage, words: string): Promise<string | un
   return nodes.find((node) => node.name.includes(words))?.name;
 }
 
+/** A JPEG's own width and height, from its start-of-frame segment. */
+function jpegSize(data: Buffer): { width: number; height: number } | undefined {
+  for (let at = 2; at + 9 < data.length; ) {
+    if (data[at] !== 0xff) return undefined;
+    const marker = data[at + 1] ?? 0;
+    const length = data.readUInt16BE(at + 2);
+    // SOF0 to SOF15, less DHT (C4), JPG (C8) and DAC (CC), which share the range.
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: data.readUInt16BE(at + 5), width: data.readUInt16BE(at + 7) };
+    }
+    at += 2 + length;
+  }
+  return undefined;
+}
+
 async function targetNamed(page: HostBrowserPage, name: string, role?: string): Promise<number> {
   const nodes = await page.nodes();
   const node = nodes.find((n) => n.name === name && (!role || n.role === role) && n.target);
@@ -393,6 +409,31 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     );
     expect(top).toBe("229,72,77,255");
     expect(green).toMatchObject({ width: 300, height: 120 });
+    page.close();
+  });
+
+  // #390: a watched page made larger, as a maximized view makes it, kept
+  // its pictures at the size the stream was first asked at, because Chrome
+  // refuses a second stream while one runs; the view drew it small and a
+  // press on it landed short of its place.
+  it("streams a watched page's pictures at its new size once it is made larger", async () => {
+    const { open } = await opening();
+    const page = await engine().open(open);
+    await page.load(local("/ticking"));
+    const frames: { label: string; drawn: string }[] = [];
+    const stop = page.watch((frame) => {
+      const drawn = jpegSize(Buffer.from(frame.data, "base64"));
+      frames.push({
+        label: `${frame.width}x${frame.height}`,
+        drawn: drawn ? `${drawn.width}x${drawn.height}` : "",
+      });
+    });
+    await until(() => frames.some((frame) => frame.drawn === "1280x800") || undefined);
+    await page.resize({ width: 1866, height: 681 });
+    await until(() => frames.some((frame) => frame.drawn === "1866x681") || undefined);
+    const last = frames.at(-1);
+    stop();
+    expect(last).toEqual({ label: "1866x681", drawn: "1866x681" });
     page.close();
   });
 

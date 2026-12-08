@@ -47,6 +47,7 @@ import {
   protocolCommands,
   protocolMessage,
   protocolState,
+  restream,
   screencast,
 } from "./pageProtocol";
 
@@ -753,7 +754,7 @@ async function drivePage(
       // and a watched page streams its pictures at it.
       if (!win.isDestroyed()) win.setContentSize(state.size.width, state.size.height);
       await layOut(send, state);
-      watchAgain();
+      if (!closed) await restream(send, state);
     },
     revokeAsks: () => grants.revoke(),
     allowCopies: () => grants.holdWrites(),
