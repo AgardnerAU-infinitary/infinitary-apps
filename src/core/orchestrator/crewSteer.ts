@@ -1190,6 +1190,8 @@ export class CrewSteer {
     const input = candidates.length === 1 ? candidates[0] : undefined;
     if (!input) return;
     task.turn.noteHeard(input);
+    task.heardRows ??= new Set();
+    for (const row of input.rows) task.heardRows.add(row);
     input.taken?.();
     // A prompt an earlier run handed has no words here: its read places it by its entry alone, and
     // one that names none is left unplaced.

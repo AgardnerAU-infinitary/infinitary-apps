@@ -162,8 +162,9 @@ export class ReviewReads {
       this.host.taskDelivery(builder.id) ?? "local-only",
       passedHead ? { ...facts, passedHead } : facts,
     );
-    // Re-send the assignment even when the head stayed put: a previous
-    // prompt may have failed after preparation but before the model read it.
+    // The current assignment on every turn: the turn leaves it out only when its conversation
+    // already read this very one (`CrewTurns.runTurn`, `heldAssignment`), so a prompt that
+    // failed before the model read it sends it again.
     return brief;
   }
 }
