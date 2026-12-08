@@ -44,6 +44,7 @@
   "recordFactComputerChoice": "Elección de computadora",
   "recordFactCrewmate": "Tripulante",
   "recordFactDelivery": "Entrega",
+  "recordFactGoesInto": "Rama de destino",
   "recordFactMerging": "Fusión",
   "recordFactOperation": "Operación",
   "recordFactPersonal": "Instrucciones y habilidades globales",
@@ -78,6 +79,7 @@
   "recordMoreBranch": "rama",
   "recordMoreComputerChoice": "la elección de computadora",
   "recordMoreDelivery": "entrega",
+  "recordMoreGoesInto": "rama de destino",
   "recordMoreKnowledge": {
     "plural": "count",
     "one": "conocimiento: {count}",

@@ -38,6 +38,7 @@
   "recordFactComputerChoice": "컴퓨터 선택",
   "recordFactCrewmate": "선원",
   "recordFactDelivery": "전달 방식",
+  "recordFactGoesInto": "대상 분기",
   "recordFactMerging": "병합",
   "recordFactOperation": "실행",
   "recordFactPersonal": "전역 지침과 스킬",
@@ -70,6 +71,7 @@
   "recordMoreBranch": "분기",
   "recordMoreComputerChoice": "컴퓨터 선택",
   "recordMoreDelivery": "전달 방식",
+  "recordMoreGoesInto": "대상 분기",
   "recordMoreKnowledge": {
     "plural": "count",
     "other": "지식 {count}"

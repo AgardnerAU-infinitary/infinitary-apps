@@ -38,6 +38,7 @@
   "recordFactComputerChoice": "電腦的選擇",
   "recordFactCrewmate": "船員",
   "recordFactDelivery": "交付方式",
+  "recordFactGoesInto": "目標分支",
   "recordFactMerging": "合併",
   "recordFactOperation": "操作",
   "recordFactPersonal": "全域指示和技能",
@@ -70,6 +71,7 @@
   "recordMoreBranch": "分支",
   "recordMoreComputerChoice": "電腦的選擇",
   "recordMoreDelivery": "交付方式",
+  "recordMoreGoesInto": "目標分支",
   "recordMoreKnowledge": {
     "plural": "count",
     "other": "知識 {count}"

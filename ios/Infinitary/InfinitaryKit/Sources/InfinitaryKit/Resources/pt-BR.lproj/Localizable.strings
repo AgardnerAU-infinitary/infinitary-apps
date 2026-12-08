@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "Escolha do computador";
 "recordFactCrewmate" = "Tripulante";
 "recordFactDelivery" = "Entrega";
+"recordFactGoesInto" = "Branch de destino";
 "recordFactMerging" = "Mesclagem";
 "recordFactOperation" = "Operação";
 "recordFactPersonal" = "Instruções e habilidades globais";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "branch";
 "recordMoreComputerChoice" = "a escolha do computador";
 "recordMoreDelivery" = "entrega";
+"recordMoreGoesInto" = "branch de destino";
 "recordMoreValidation" = "validação ao vivo";
 "recordMoveCancelling" = "Cancelando a mudança: ela fica em %1$@ quando %1$@ confirmar. As mensagens para ela esperam até lá.";
 "recordMoveKeepsWorking" = "Até lá, ela continua trabalhando.";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "depois desta mesclagem, aguarda você pressionar Iniciar";
 "settleFollowupDeferredSentence" = "Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.";
 "settleFollowupFilingVerdict" = "Parecer do seu imediato: %1$@";
+"settleIntoBranch" = "para %1$@";
 "settleMerging" = "Mesclando";
 "settleMergingAfterTurn" = "Mesclando assim que o tripulante terminar o que está fazendo";
 "settleMergingChange" = "Mesclando %1$@";

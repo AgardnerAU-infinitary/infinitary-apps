@@ -192,7 +192,12 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let next: Next?
         public struct Next: Decodable, Sendable { public let kind: String; public let at: Double }
     }
-    public struct Repo: Decodable, Sendable { public let name: String; public let branch: String? }
+    public struct Repo: Decodable, Sendable {
+        public let name: String
+        public let branch: String?
+        /// The branch the task's work goes into when it is not the project's own; absent from an older Mac.
+        public let into: String?
+    }
     /// One card the task showed, newest first: open on the stage or put aside, or closed with how it ended.
     public struct CardRow: Decodable, Identifiable, Sendable {
         public let id: String

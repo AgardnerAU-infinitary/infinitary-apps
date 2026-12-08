@@ -53,6 +53,7 @@
   "recordFactComputerChoice": "اختيار الحاسوب",
   "recordFactCrewmate": "فرد الطاقم",
   "recordFactDelivery": "التسليم",
+  "recordFactGoesInto": "الفرع الهدف",
   "recordFactMerging": "الدمج",
   "recordFactOperation": "عملية",
   "recordFactPersonal": "التعليمات والمهارات العامة",
@@ -90,6 +91,7 @@
   "recordMoreBranch": "الفرع",
   "recordMoreComputerChoice": "اختيار الحاسوب",
   "recordMoreDelivery": "التسليم",
+  "recordMoreGoesInto": "الفرع الهدف",
   "recordMoreKnowledge": {
     "plural": "count",
     "zero": "المعرفة: {count}",

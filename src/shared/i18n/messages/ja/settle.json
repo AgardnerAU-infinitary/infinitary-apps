@@ -27,6 +27,7 @@
   "settleFollowupDeferred": "このマージ後、あなたが開始を押すのを待ちます",
   "settleFollowupDeferredSentence": "このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。",
   "settleFollowupFilingVerdict": "一等航海士の判断: {verdict}",
+  "settleIntoBranch": "{branch} へ",
   "settleMerging": "マージ中",
   "settleMergingAfterTurn": "担当の乗組員が今の作業を終えたらマージします",
   "settleMergingChange": "{change} をマージ中",

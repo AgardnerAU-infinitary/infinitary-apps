@@ -181,7 +181,8 @@ export class MergeCardSteps {
     } else {
       const own = this.context.locate(taskId, "open", "own");
       if ("said" in own) return stop("pull", own.said, "app");
-      const direct = selected && deliveryForRecord(own.record, own.repo?.delivery) === "direct-pr";
+      const direct =
+        selected && deliveryForRecord(own.record, own.repo?.delivery, own.repo) === "direct-pr";
       const located = direct ? this.context.locate(taskId, "open", "current") : own;
       if ("said" in located) return stop("pull", located.said, "crewmate");
       forge = located.forge;

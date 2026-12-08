@@ -31,3 +31,43 @@ export async function resolvedWorkBranch(
   if (name) return name;
   return hostDefault();
 }
+
+/** A task as the resolver reads it: only the branch the first mate wrote for it. */
+export type IntoTask = { shape?: { into?: string } | null } | null | undefined;
+/** A project as the resolver reads it: its working branch, the team's file already over the person's setting. */
+export type WorkingBranchProject = { workingBranch?: string | null } | null | undefined;
+
+/**
+ * The branch a task's work goes into, by name, before the host's default:
+ * the task's own `into`, else its project's working branch. Undefined
+ * leaves the host's default branch. Every reader that means "the branch
+ * work goes into" for a task asks this one rule (docs/forge.md, "A task's
+ * own branch").
+ */
+export function branchWorkGoesInto(
+  task: IntoTask,
+  project: WorkingBranchProject,
+): string | undefined {
+  return task?.shape?.into?.trim() || project?.workingBranch?.trim() || undefined;
+}
+
+/** `branchWorkGoesInto`, reading the host's default only when neither names a branch. */
+export function taskWorkBranch(
+  task: IntoTask,
+  project: WorkingBranchProject,
+  hostDefault: () => Promise<string>,
+): Promise<string> {
+  return resolvedWorkBranch(branchWorkGoesInto(task, project), hostDefault);
+}
+
+/**
+ * Whether a task's change goes into a branch other than its project's
+ * working branch: it then opens its own pull request and merges alone at
+ * the captain's click, on a batched project too. The tool call keeps no
+ * `into` equal to the project's branch, so a set `into` differs from the
+ * host's default branch when the project names none.
+ */
+export function goesIntoOwnBranch(task: IntoTask, project: WorkingBranchProject): boolean {
+  const into = task?.shape?.into?.trim();
+  return !!into && into !== project?.workingBranch?.trim();
+}

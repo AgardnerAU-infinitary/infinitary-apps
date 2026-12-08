@@ -243,7 +243,7 @@ export function homeCopyKeeper(
   paths: WorkspacePaths,
   namingRule: () => NamingRule | null,
   knownHosts: () => readonly KnownForgeHost[],
-  workingBranch?: (repoDir: string) => string | null | undefined,
+  workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
 ): WorkspaceService {
   return copyKeeper(paths, {
     namingRule,

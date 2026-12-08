@@ -41,6 +41,7 @@
   "recordFactComputerChoice": "Computer choice",
   "recordFactCrewmate": "Crewmate",
   "recordFactDelivery": "Delivery",
+  "recordFactGoesInto": "Goes into",
   "recordFactMerging": "Merging",
   "recordFactOperation": "Operation",
   "recordFactPersonal": "Global instructions and skills",
@@ -74,6 +75,7 @@
   "recordMoreBranch": "branch",
   "recordMoreComputerChoice": "the computer's choice",
   "recordMoreDelivery": "delivery",
+  "recordMoreGoesInto": "goes into",
   "recordMoreKnowledge": {
     "plural": "count",
     "one": "knowledge {count}",

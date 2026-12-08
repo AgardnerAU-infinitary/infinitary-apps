@@ -45,7 +45,8 @@ export function contributionForTask(
   record: TaskRecord | undefined,
   repo: RepoView | undefined,
 ): ContributionRoute | undefined {
-  if (!record || !opensPullRequest(deliveryForRecord(record, repo?.delivery))) return undefined;
+  if (!record || !opensPullRequest(deliveryForRecord(record, repo?.delivery, repo)))
+    return undefined;
   if (record.delivery?.publicationOrigin !== undefined) return record.delivery.contribution;
   return record.delivery?.contribution ?? repo?.contribution;
 }
@@ -74,7 +75,7 @@ export function mergesInOwnBatch(
   if (!record?.repoId || !repo) return false;
   if (change === "current" && record.delivery?.checkTarget) return false;
   if (taskContributesUpstream(record, repo)) return false;
-  return ownsBatches(deliveryForRecord(record, repo.delivery), repo);
+  return ownsBatches(deliveryForRecord(record, repo.delivery, repo), repo);
 }
 
 /**
@@ -369,7 +370,7 @@ function classifierInput(
           ...(repo.kind === "personal"
             ? {}
             : {
-                delivery: deliveryForRecord({ shape }, repo.delivery),
+                delivery: deliveryForRecord({ shape }, repo.delivery, repo),
               }),
         }
       : {}),
@@ -618,10 +619,10 @@ export function branchFromSource(
  */
 export function handOffShape(
   tasks: TaskService,
-  ask: Pick<WorkShapeAsk, "result_schema" | "branch_from" | "branch"> | undefined,
+  ask: Pick<WorkShapeAsk, "result_schema" | "branch_from" | "branch" | "into"> | undefined,
   repoId: string | null,
   selfId?: string,
-): Pick<WorkShape, "result_schema" | "branch_from" | "branch"> | { refused: string } {
+): Pick<WorkShape, "result_schema" | "branch_from" | "branch" | "into"> | { refused: string } {
   const refused = ask?.result_schema ? resultSchemaRefusal(ask.result_schema) : undefined;
   if (refused) return { refused };
   // The first mate's branch name is taken as written or refused in words,
@@ -645,6 +646,8 @@ export function handOffShape(
     ...(ask?.result_schema ? { result_schema: ask.result_schema } : {}),
     ...(named ? { branch_from: named.key || named.id } : {}),
     ...(branch ? { branch } : {}),
+    // Checked where the project lives by the tool call (`checkTaskInto`).
+    ...(ask?.into?.trim() ? { into: ask.into.trim() } : {}),
   };
 }
 

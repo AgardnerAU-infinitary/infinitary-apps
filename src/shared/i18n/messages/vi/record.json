@@ -38,6 +38,7 @@
   "recordFactComputerChoice": "Lựa chọn máy tính",
   "recordFactCrewmate": "Thủy thủ",
   "recordFactDelivery": "Bàn giao",
+  "recordFactGoesInto": "Nhánh đích",
   "recordFactMerging": "Gộp",
   "recordFactOperation": "Thao tác",
   "recordFactPersonal": "Chỉ dẫn và kỹ năng toàn cục",
@@ -70,6 +71,7 @@
   "recordMoreBranch": "nhánh",
   "recordMoreComputerChoice": "lựa chọn máy tính",
   "recordMoreDelivery": "bàn giao",
+  "recordMoreGoesInto": "nhánh đích",
   "recordMoreKnowledge": {
     "plural": "count",
     "other": "kiến thức {count}"

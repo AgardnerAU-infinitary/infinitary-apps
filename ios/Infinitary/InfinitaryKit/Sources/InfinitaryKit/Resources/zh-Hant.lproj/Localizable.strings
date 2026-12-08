@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "電腦的選擇";
 "recordFactCrewmate" = "船員";
 "recordFactDelivery" = "交付方式";
+"recordFactGoesInto" = "目標分支";
 "recordFactMerging" = "合併";
 "recordFactOperation" = "操作";
 "recordFactPersonal" = "全域指示和技能";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "分支";
 "recordMoreComputerChoice" = "電腦的選擇";
 "recordMoreDelivery" = "交付方式";
+"recordMoreGoesInto" = "目標分支";
 "recordMoreValidation" = "實際驗證";
 "recordMoveCancelling" = "正在取消移動：%1$@ 確認後，它留在 %1$@。在此之前，傳給它的訊息會等待。";
 "recordMoveKeepsWorking" = "在此之前，它會繼續工作。";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "合併後，等待你按下開始";
 "settleFollowupDeferredSentence" = "等待這次合併，然後等待你按下開始。它不會拖住這次合併。";
 "settleFollowupFilingVerdict" = "大副的判斷：%1$@";
+"settleIntoBranch" = "合入 %1$@";
 "settleMerging" = "正在合併";
 "settleMergingAfterTurn" = "等負責的船員做完手邊的事，就會合併";
 "settleMergingChange" = "正在合併 %1$@";

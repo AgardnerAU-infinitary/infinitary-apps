@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "اختيار الحاسوب";
 "recordFactCrewmate" = "فرد الطاقم";
 "recordFactDelivery" = "التسليم";
+"recordFactGoesInto" = "الفرع الهدف";
 "recordFactMerging" = "الدمج";
 "recordFactOperation" = "عملية";
 "recordFactPersonal" = "التعليمات والمهارات العامة";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "الفرع";
 "recordMoreComputerChoice" = "اختيار الحاسوب";
 "recordMoreDelivery" = "التسليم";
+"recordMoreGoesInto" = "الفرع الهدف";
 "recordMoreValidation" = "التحقق المباشر";
 "recordMoveCancelling" = "جارٍ إلغاء النقل: تبقى على %1$@ حالما يؤكد %1$@ ذلك. تنتظر الرسائل الموجهة إليها حتى ذلك الحين.";
 "recordMoveKeepsWorking" = "وتواصل العمل حتى ذلك الحين.";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "بعد دمج هذا، تنتظر أن تضغط على بدء";
 "settleFollowupDeferredSentence" = "تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.";
 "settleFollowupFilingVerdict" = "حكم نائب القبطان: %1$@";
+"settleIntoBranch" = "إلى الفرع %1$@";
 "settleMerging" = "جارٍ الدمج";
 "settleMergingAfterTurn" = "سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله";
 "settleMergingChange" = "جارٍ دمج %1$@";

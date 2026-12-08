@@ -168,6 +168,9 @@ A paired computer is asked to update before new work in that project starts ther
 Leave it empty to use the project's default branch.
 A name that is not a branch where the project lives is refused, and work does not start from another branch instead.
 A pull request you aim at a different branch stays aimed there.
+When you name a branch for one piece of work, that task starts from it and its change goes into it.
+That change opens its own pull request and merges alone when you approve it, even when the project merges in batches.
+The task's details and its merge card name that branch.
 **Where changes go** offers:
 
 - **pull requests**: each change is offered as a pull request on GitHub, GitLab or Bitbucket.

@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "Lựa chọn máy tính";
 "recordFactCrewmate" = "Thủy thủ";
 "recordFactDelivery" = "Bàn giao";
+"recordFactGoesInto" = "Nhánh đích";
 "recordFactMerging" = "Gộp";
 "recordFactOperation" = "Thao tác";
 "recordFactPersonal" = "Chỉ dẫn và kỹ năng toàn cục";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "nhánh";
 "recordMoreComputerChoice" = "lựa chọn máy tính";
 "recordMoreDelivery" = "bàn giao";
+"recordMoreGoesInto" = "nhánh đích";
 "recordMoreValidation" = "kiểm chứng trực tiếp";
 "recordMoveCancelling" = "Đang hủy việc di chuyển: tác vụ sẽ ở lại trên %1$@ sau khi %1$@ xác nhận. Tin nhắn gửi cho nó sẽ chờ đến lúc đó.";
 "recordMoveKeepsWorking" = "Tác vụ vẫn tiếp tục làm việc cho đến lúc đó.";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "sau khi gộp, chờ bạn nhấn Bắt đầu";
 "settleFollowupDeferredSentence" = "Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.";
 "settleFollowupFilingVerdict" = "Nhận định của thuyền phó: %1$@";
+"settleIntoBranch" = "vào %1$@";
 "settleMerging" = "Đang gộp";
 "settleMergingAfterTurn" = "Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm";
 "settleMergingChange" = "Đang gộp %1$@";

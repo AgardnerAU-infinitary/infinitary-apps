@@ -173,6 +173,7 @@ export type UpdateTaskPatch = {
   branchFrom?: string;
   /** The branch name unstarted work's branch starts with, already checked; empty clears it. */
   branch?: string;
+  into?: string; // The branch its work goes into, already checked; empty clears it.
   /**
    * The blocked_by task whose approved merge starts unstarted work
    * (docs/task-graph.md, "A part that starts at approval"), by id or key;

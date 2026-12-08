@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "Wahl des Computers";
 "recordFactCrewmate" = "Crewmitglied";
 "recordFactDelivery" = "Lieferung";
+"recordFactGoesInto" = "Ziel-Branch";
 "recordFactMerging" = "Zusammenführen";
 "recordFactOperation" = "Vorgang";
 "recordFactPersonal" = "Globale Anweisungen und Skills";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "Branch";
 "recordMoreComputerChoice" = "Wahl des Computers";
 "recordMoreDelivery" = "Lieferung";
+"recordMoreGoesInto" = "Ziel-Branch";
 "recordMoreValidation" = "Live-Prüfung";
 "recordMoveCancelling" = "Umzug wird abgebrochen: Sie bleibt auf %1$@, sobald %1$@ es bestätigt. Nachrichten an sie warten bis dahin.";
 "recordMoveKeepsWorking" = "Bis dahin arbeitet sie weiter.";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "nach dem Zusammenführen wartet sie auf dein Starten";
 "settleFollowupDeferredSentence" = "Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.";
 "settleFollowupFilingVerdict" = "Urteil deines ersten Offiziers: %1$@";
+"settleIntoBranch" = "in %1$@";
 "settleMerging" = "Wird zusammengeführt";
 "settleMergingAfterTurn" = "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
 "settleMergingChange" = "%1$@ wird zusammengeführt";

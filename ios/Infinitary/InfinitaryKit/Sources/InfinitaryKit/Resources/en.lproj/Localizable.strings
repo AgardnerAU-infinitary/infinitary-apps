@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "Computer choice";
 "recordFactCrewmate" = "Crewmate";
 "recordFactDelivery" = "Delivery";
+"recordFactGoesInto" = "Goes into";
 "recordFactMerging" = "Merging";
 "recordFactOperation" = "Operation";
 "recordFactPersonal" = "Global instructions and skills";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "branch";
 "recordMoreComputerChoice" = "the computer's choice";
 "recordMoreDelivery" = "delivery";
+"recordMoreGoesInto" = "goes into";
 "recordMoreValidation" = "live validation";
 "recordMoveCancelling" = "Cancelling the move: it stays on %1$@ once %1$@ confirms. Messages to it wait until then.";
 "recordMoveKeepsWorking" = "It keeps working until then.";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "after this merges, waits for your Start";
 "settleFollowupDeferredSentence" = "It waits for this to merge, then for your Start. It does not hold this merge up.";
 "settleFollowupFilingVerdict" = "Your first mate’s verdict: %1$@";
+"settleIntoBranch" = "into %1$@";
 "settleMerging" = "Merging";
 "settleMergingAfterTurn" = "Merging once its crewmate finishes what it is doing";
 "settleMergingChange" = "Merging %1$@";

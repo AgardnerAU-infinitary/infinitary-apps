@@ -18,6 +18,7 @@ import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
 import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
+import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   allowanceResetOf,
@@ -320,7 +321,8 @@ export class ChangeChecks {
       return kept;
     try {
       const repo = record.repoId ? this.context.options.repos.get(record.repoId) : undefined;
-      const main = await forge.branchChecks(repo?.workingBranch);
+      // The branch this change goes into: a task's own branch is read for its own checks.
+      const main = await forge.branchChecks(branchWorkGoesInto(record, repo));
       return {
         head: change.headSha,
         sha: main.sha,

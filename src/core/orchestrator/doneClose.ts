@@ -419,7 +419,7 @@ export class DoneClose {
       const repoDir =
         record.repoDir || (record.repoId ? this.host.repos.get(record.repoId)?.path : "");
       const on = await this.host.workspace
-        .commitOnMain(repoDir ?? "", named.commit)
+        .commitOnMain(repoDir ?? "", named.commit, record.id)
         .catch(() => null);
       const short = named.commit.slice(0, 12);
       if (on === null)

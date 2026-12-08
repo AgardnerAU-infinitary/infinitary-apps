@@ -38,6 +38,7 @@
   "recordFactComputerChoice": "コンピューターの選択",
   "recordFactCrewmate": "乗組員",
   "recordFactDelivery": "届け方",
+  "recordFactGoesInto": "取り込み先ブランチ",
   "recordFactMerging": "マージ",
   "recordFactOperation": "操作",
   "recordFactPersonal": "全体の指示とスキル",
@@ -70,6 +71,7 @@
   "recordMoreBranch": "ブランチ",
   "recordMoreComputerChoice": "コンピューターの選択",
   "recordMoreDelivery": "届け方",
+  "recordMoreGoesInto": "取り込み先",
   "recordMoreKnowledge": {
     "plural": "count",
     "other": "ナレッジ{count}件"

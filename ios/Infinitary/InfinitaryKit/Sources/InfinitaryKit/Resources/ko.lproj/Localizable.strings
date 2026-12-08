@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "컴퓨터 선택";
 "recordFactCrewmate" = "선원";
 "recordFactDelivery" = "전달 방식";
+"recordFactGoesInto" = "대상 분기";
 "recordFactMerging" = "병합";
 "recordFactOperation" = "실행";
 "recordFactPersonal" = "전역 지침과 스킬";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "분기";
 "recordMoreComputerChoice" = "컴퓨터 선택";
 "recordMoreDelivery" = "전달 방식";
+"recordMoreGoesInto" = "대상 분기";
 "recordMoreValidation" = "실제 검증";
 "recordMoveCancelling" = "이동을 취소하는 중입니다. %1$@이(가) 확인하면 %1$@에 남습니다. 그때까지 메시지는 대기합니다.";
 "recordMoveKeepsWorking" = "그때까지 계속 작업합니다.";
@@ -5664,6 +5666,7 @@
 "settleFollowupDeferred" = "이 병합 후 시작을 누르기를 기다려요";
 "settleFollowupDeferredSentence" = "이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.";
 "settleFollowupFilingVerdict" = "일등항해사의 판단: %1$@";
+"settleIntoBranch" = "%1$@(으)로";
 "settleMerging" = "병합 중";
 "settleMergingAfterTurn" = "선원이 하던 일을 마치면 병합해요";
 "settleMergingChange" = "%1$@ 병합 중";

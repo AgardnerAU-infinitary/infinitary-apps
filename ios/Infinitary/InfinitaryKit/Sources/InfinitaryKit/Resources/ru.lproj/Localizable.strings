@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "Выбор компьютера";
 "recordFactCrewmate" = "Член экипажа";
 "recordFactDelivery" = "Доставка";
+"recordFactGoesInto" = "Идёт в";
 "recordFactMerging" = "Слияние";
 "recordFactOperation" = "Операция";
 "recordFactPersonal" = "Глобальные инструкции и навыки";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "ветка";
 "recordMoreComputerChoice" = "выбор компьютера";
 "recordMoreDelivery" = "доставка";
+"recordMoreGoesInto" = "идёт в";
 "recordMoreValidation" = "проверка вживую";
 "recordMoveCancelling" = "Перенос отменяется: задача останется на компьютере %1$@, как только компьютер %1$@ это подтвердит. Сообщения для неё подождут до тех пор.";
 "recordMoveKeepsWorking" = "До тех пор она продолжает работу.";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "после слияния ждёт, пока вы нажмёте «Запустить»";
 "settleFollowupDeferredSentence" = "Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.";
 "settleFollowupFilingVerdict" = "Вердикт вашего старпома: %1$@";
+"settleIntoBranch" = "в %1$@";
 "settleMerging" = "Идёт слияние";
 "settleMergingAfterTurn" = "Слияние выполнится, когда член экипажа закончит текущую работу";
 "settleMergingChange" = "Идёт слияние %1$@";

@@ -494,7 +494,18 @@ export const taskViewSchema = z.object({
    * as the crewmate's solid.
    */
   tier: slotSchema.nullable(),
-  repo: z.object({ name: z.string(), branch: z.string() }).nullable(),
+  repo: z
+    .object({
+      name: z.string(),
+      branch: z.string(),
+      /**
+       * The branch this task's work goes into when it is not the project's
+       * own (docs/forge.md, "A task's own branch"); absent while the task
+       * follows its project.
+       */
+      into: z.string().optional(),
+    })
+    .nullable(),
   delivery: taskDeliveryViewSchema.nullable(),
   /**
    * The latest report's one-line headline: the summary its crewmate gave,

@@ -47,6 +47,7 @@
   "recordFactComputerChoice": "Выбор компьютера",
   "recordFactCrewmate": "Член экипажа",
   "recordFactDelivery": "Доставка",
+  "recordFactGoesInto": "Идёт в",
   "recordFactMerging": "Слияние",
   "recordFactOperation": "Операция",
   "recordFactPersonal": "Глобальные инструкции и навыки",
@@ -82,6 +83,7 @@
   "recordMoreBranch": "ветка",
   "recordMoreComputerChoice": "выбор компьютера",
   "recordMoreDelivery": "доставка",
+  "recordMoreGoesInto": "идёт в",
   "recordMoreKnowledge": {
     "plural": "count",
     "one": "знания: {count}",

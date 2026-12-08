@@ -356,21 +356,25 @@ export function buildCrewmateSystemPrompt(
   stops?: boolean,
   /** The captain's language, which `CARD_AUTHORING`'s language rule reads. */
   language?: CrewmateLanguage,
-  /** The project's working branch, when set; absent, the sentences name the default branch. */
+  /** The branch work goes into, when named; absent, the sentences name the default branch. */
   workBranch?: string,
   /**
    * Its provider's web search, null for none (`ProviderCatalogEntry.crewSearch`);
    * undefined serves no search words, as for an unsafe data reader, which has no web.
    */
   search?: CrewSearch | null,
+  /** The branch is the task's own, set for this one piece of work, not the project's working branch. */
+  ownBranch?: boolean,
 ): string {
   // i18n-exempt: served to a model
+  const whose = ownBranch ? "the branch this task goes into" : "this project's working branch";
+  // i18n-exempt: served to a model
   const rebaseOnto = workBranch
-    ? `git rebase onto \`${workBranch}\`, this project's working branch`
+    ? `git rebase onto \`${workBranch}\`, ${whose}`
     : "git rebase onto the default branch";
   // i18n-exempt: served to a model
   const noPushTo = workBranch
-    ? `Never merge a pull request or push to \`${workBranch}\`, this project's working branch, or to a default branch from your shell`
+    ? `Never merge a pull request or push to \`${workBranch}\`, ${whose}, or to a default branch from your shell`
     : "Never merge a pull request or push to a default branch from your shell";
   const full = `You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.
 Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.

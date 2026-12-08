@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "コンピューターの選択";
 "recordFactCrewmate" = "乗組員";
 "recordFactDelivery" = "届け方";
+"recordFactGoesInto" = "取り込み先ブランチ";
 "recordFactMerging" = "マージ";
 "recordFactOperation" = "操作";
 "recordFactPersonal" = "全体の指示とスキル";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "ブランチ";
 "recordMoreComputerChoice" = "コンピューターの選択";
 "recordMoreDelivery" = "届け方";
+"recordMoreGoesInto" = "取り込み先";
 "recordMoreValidation" = "実地検証";
 "recordMoveCancelling" = "移動を取り消しています。%1$@ が確認すると %1$@ に残ります。それまでメッセージは待機します。";
 "recordMoveKeepsWorking" = "それまでは作業を続けます。";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "このマージ後、あなたが開始を押すのを待ちます";
 "settleFollowupDeferredSentence" = "このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。";
 "settleFollowupFilingVerdict" = "一等航海士の判断: %1$@";
+"settleIntoBranch" = "%1$@ へ";
 "settleMerging" = "マージ中";
 "settleMergingAfterTurn" = "担当の乗組員が今の作業を終えたらマージします";
 "settleMergingChange" = "%1$@ をマージ中";

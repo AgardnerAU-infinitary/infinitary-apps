@@ -3402,6 +3402,7 @@
 "recordFactComputerChoice" = "Choix de l’ordinateur";
 "recordFactCrewmate" = "Équipier";
 "recordFactDelivery" = "Livraison";
+"recordFactGoesInto" = "Branche cible";
 "recordFactMerging" = "Fusion";
 "recordFactOperation" = "Opération";
 "recordFactPersonal" = "Instructions et compétences globales";
@@ -3430,6 +3431,7 @@
 "recordMoreBranch" = "branche";
 "recordMoreComputerChoice" = "le choix de l’ordinateur";
 "recordMoreDelivery" = "livraison";
+"recordMoreGoesInto" = "branche cible";
 "recordMoreValidation" = "validation en direct";
 "recordMoveCancelling" = "Annulation du déplacement : elle reste sur %1$@ dès que %1$@ le confirme. Les messages qui lui sont adressés attendent jusque-là.";
 "recordMoveKeepsWorking" = "D'ici là, elle continue de travailler.";
@@ -5662,6 +5664,7 @@
 "settleFollowupDeferred" = "après cette fusion, attend que vous appuyiez sur Démarrer";
 "settleFollowupDeferredSentence" = "Elle attend cette fusion, puis que vous appuyiez sur Démarrer. Elle ne retarde pas cette fusion.";
 "settleFollowupFilingVerdict" = "Avis de votre second : %1$@";
+"settleIntoBranch" = "vers %1$@";
 "settleMerging" = "Fusion en cours";
 "settleMergingAfterTurn" = "Fusion dès que son équipier aura fini ce qu’il fait";
 "settleMergingChange" = "Fusion de %1$@";

@@ -59,6 +59,23 @@ An independent review measures the change from where it meets the working branch
 A repository's own `.infinitary/settings.json` can set the working branch instead, and then wins over the project's own setting (`docs/project-files.md`, "Settings").
 Rules and settings from a repository's own `.infinitary` files are still read from the default branch (`docs/project-files.md`).
 
+## A task's own branch
+
+The first mate's `create_task`, `spawn_crewmate` and `update_task`, before the start, take `into`: the branch one task starts from and its change goes into, kept with the task's other asks.
+The call refuses, in words naming why, a branch that is not where the project lives (on origin, or in the folder of a project kept on this computer), one under `infinitary-batch/`, the task's own branch, a task with no project, and any task on the personal workspace; a refused call files and changes nothing.
+A branch that is already the project's own keeps nothing, so the task follows its project.
+Without a checker wired to the tool, `into` is refused rather than kept unchecked, and an unstarted task naming one cannot move to another repository or project until `into` is cleared, nor set `into` in the same update as such a move, since `into` is checked only in the repository the task is in; started work that names one keeps its repository.
+`branch_from` still sets only where the work starts.
+
+One resolver answers every reader (`branchWorkGoesInto` and `taskWorkBranch` in `src/shared/workingBranch.ts`): the task's `into`, else the project's working branch, else the host's default branch.
+The start, the brief and the crew prompt's rebase and no-push sentences, the pull request's target, the commit range, the red-check evidence and the write guard all read it.
+The review's changed files, counted lines and change reading, the pre-change effect check and whether a named commit is on the main line measure from it through `WorkspaceService.taskReviewBase` and the task's id.
+The brief names the task's own pull request only where its delivery opens one where the project lives.
+Every change's commit range runs from its merge base with the branch it goes onto, an explicit or stacked `open_change` base included.
+A change going into a branch other than the project's working branch opens its own pull request onto it and merges alone at the captain's click, on a batched project too; a batch never carries it.
+`github_write` refuses moving or deleting the branch an open task of that project goes into, as it refuses the working branch.
+The task's details, the merge card's fact strip and the phone's task page name the branch while it is not the project's own.
+
 ## Contributing through an owned fork
 
 On GitHub, GitLab, Bitbucket Cloud and Bitbucket Data Center, `ProjectContributions` reads the sign-in's project access and the host's fork relationship through `Forge.contributions` for pull-request delivery, never to prepare a local-only change.

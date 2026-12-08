@@ -44,6 +44,7 @@
   "recordFactComputerChoice": "Choix de l’ordinateur",
   "recordFactCrewmate": "Équipier",
   "recordFactDelivery": "Livraison",
+  "recordFactGoesInto": "Branche cible",
   "recordFactMerging": "Fusion",
   "recordFactOperation": "Opération",
   "recordFactPersonal": "Instructions et compétences globales",
@@ -78,6 +79,7 @@
   "recordMoreBranch": "branche",
   "recordMoreComputerChoice": "le choix de l’ordinateur",
   "recordMoreDelivery": "livraison",
+  "recordMoreGoesInto": "branche cible",
   "recordMoreKnowledge": {
     "plural": "count",
     "one": "connaissances : {count}",

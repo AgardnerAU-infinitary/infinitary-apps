@@ -58,6 +58,7 @@ import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
 import { describeStatus } from "./settleService";
 import { workspaceOf } from "./taskClose";
+import { INTO_PERSONAL_REFUSAL } from "./taskInto";
 import type { TaskPlacement } from "./taskPlacement";
 import { unknownRepoRefusal } from "./unknownRepoRefusal";
 import { limitWaitFor } from "./useOnHold";
@@ -311,6 +312,8 @@ export class TaskIntake {
         : input.intent;
     const inheritedDeliveryAsk =
       input.shape?.delivery_ask ?? escalation?.previous.shape?.delivery_ask;
+    // A fresh attempt goes into the branch the one it replaces went into.
+    const inheritedInto = input.shape?.into ?? escalation?.previous.shape?.into;
     const placement = this.resolveGraphPlacement(
       personalRepo
         ? { ...input, repoId: personalRepo.id }
@@ -327,8 +330,14 @@ export class TaskIntake {
               ...((input.parent ?? escalation.previous.parentId)
                 ? { parent: input.parent ?? escalation.previous.parentId ?? undefined }
                 : {}),
-              ...(inheritedDeliveryAsk
-                ? { shape: { ...input.shape, delivery_ask: inheritedDeliveryAsk } }
+              ...(inheritedDeliveryAsk || inheritedInto
+                ? {
+                    shape: {
+                      ...input.shape,
+                      ...(inheritedDeliveryAsk ? { delivery_ask: inheritedDeliveryAsk } : {}),
+                      ...(inheritedInto ? { into: inheritedInto } : {}),
+                    },
+                  }
                 : {}),
             }
           : input,
@@ -394,8 +403,14 @@ export class TaskIntake {
       runsOnAsk &&
       this.host.placement.placeRefusal(`"${title}"`, { repoId: boundRepoId }, runsOnAsk);
     if (runsOnRefused) throw new Error(`${NOTHING_SPAWNED} ${runsOnRefused}`);
-    const handOff = handOffShape(this.options.tasks, input.shape, boundRepoId);
+    const handOff = handOffShape(
+      this.options.tasks,
+      inheritedInto ? { ...input.shape, into: inheritedInto } : input.shape,
+      boundRepoId,
+    );
     if ("refused" in handOff) throw new Error(`${NOTHING_SPAWNED} ${handOff.refused}`);
+    if (handOff.into && placement.personal)
+      throw new Error(`${NOTHING_SPAWNED} ${INTO_PERSONAL_REFUSAL}`);
     // The personal workspace's files are the captain's own: a reader runs in
     // another project, or with none in an empty folder of its own.
     if (input.shape?.unsafe_data_reader && placement.personal)
@@ -820,6 +835,9 @@ export class TaskIntake {
     const title = input.title.trim() || shortTaskTitle(input.intent.goal || "Task");
     const handOff = handOffShape(this.options.tasks, input.shape, placement.repoId);
     if ("refused" in handOff) throw new TaskGraphRefusal(`Nothing was filed. ${handOff.refused}`);
+    if (handOff.into && placement.personal)
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      throw new TaskGraphRefusal(`Nothing was filed. ${INTO_PERSONAL_REFUSAL}`);
     const program = input.shape?.program
       ? programShape(input.shape, placement.personal, this.options.programProcess)
       : undefined;

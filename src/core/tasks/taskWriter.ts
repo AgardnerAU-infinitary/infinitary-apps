@@ -480,6 +480,7 @@ export class TaskWriter {
       deliveryForRecord(
         record,
         record.repoId ? this.options.repos?.get(record.repoId)?.delivery : undefined,
+        record.repoId ? this.options.repos?.get(record.repoId) : undefined,
       );
     const delivery = { ...(record.delivery ?? {}), ...patch, mode };
     // The current change's story ledger is the one in `presentation`, so a

@@ -6,6 +6,7 @@ import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
 import { BOARD_RECENT_MS, type ProjectView, type TaskPlace, type TaskView } from "@shared/tasks";
+import { goesIntoOwnBranch } from "@shared/workingBranch";
 import type { WorkPosture } from "@shared/workPosture";
 import { reviewCoversHead, reviewSameFilesAt } from "../orchestrator/reviewCarry";
 import type { ProjectRecord } from "../storage/projectStore";
@@ -371,7 +372,13 @@ export function viewOf(
     assignee: record.assignee,
     model: record.model,
     tier: tiers.get(record.id) ?? null,
-    repo: repo ? { name: repo.name, branch: record.branch } : null,
+    repo: repo
+      ? {
+          name: repo.name,
+          branch: record.branch,
+          ...(goesIntoOwnBranch(record, repo) ? { into: record.shape?.into?.trim() } : {}),
+        }
+      : null,
     delivery,
     // A summary stored before reports skipped their Intent section reads
     // again from the report (the popup audit, A2).
