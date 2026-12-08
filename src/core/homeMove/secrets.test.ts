@@ -12,6 +12,7 @@ import {
   destination,
   filesUnder,
   finished,
+  listensEverywhere,
   move,
   oldHome,
   ROOMY,
@@ -169,6 +170,7 @@ async function secretsMove(
     claudeDir: null,
     appVersion: VERSION,
     addresses: () => ["192.168.1.30:47213"],
+    reach: listensEverywhere(() => ["192.168.1.30:47213"]),
     background: true,
     free: () => ROOMY,
     startHome: startHome ?? (async () => true),
@@ -315,7 +317,12 @@ describe("Secrets crossing in a move", () => {
       text: HOME_MOVE_WORDS.secretsRefused,
     });
     expect(progress).toEqual([]);
-    expect(orders).toEqual(["inf:home:ready", "inf:home:lock", "inf:home:abandon"]);
+    expect(orders).toEqual([
+      "inf:home:ready",
+      "inf:home:reach",
+      "inf:home:lock",
+      "inf:home:abandon",
+    ]);
     expect(await readStandbyLock(lock)).toBeUndefined();
     expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR))).toEqual([]);
     expect(readSealedSecrets(old.userData)).toBeUndefined();

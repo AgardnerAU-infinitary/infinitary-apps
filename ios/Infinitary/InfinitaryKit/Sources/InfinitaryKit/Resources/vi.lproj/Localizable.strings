@@ -1419,6 +1419,15 @@
 "devicesMoveLookOff" = "Thuyền phó của bạn không thể tìm dung lượng trống khi quy trình Dọn dẹp máy tính đang tắt. Hãy bật nó trong Cài đặt, Quy trình trước.";
 "devicesMoveLookRoom" = "%1$@ hiện đã đủ chỗ cho việc chuyển sang.";
 "devicesMoveLookStarted" = "Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$@. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.";
+"devicesMoveReachAt" = "Tại %1$@: %2$@.";
+"devicesMoveReachFailed" = "%1$@ không thể lắng nghe ở đó";
+"devicesMoveReachInUse" = "%1$@ không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó";
+"devicesMoveReachLocalNetwork" = "macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với %1$@ ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ, rồi thử lại.";
+"devicesMoveReachNoAnswer" = "không có phản hồi kịp lúc";
+"devicesMoveReachNone" = "%1$@ không phản hồi ở địa chỉ nào trong số các địa chỉ nó sẽ đưa cho thiết bị của bạn, nên các thiết bị không thể kết nối tới thuyền phó ở đó. Thuyền phó của bạn ở lại đây cho đến khi có một địa chỉ phản hồi.";
+"devicesMoveReachNotHere" = "%1$@ không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó";
+"devicesMoveReachOtherKey" = "một máy tính khác đã phản hồi";
+"devicesMoveReachRefused" = "kết nối bị từ chối hoặc bị ngắt";
 "devicesMoveSpace" = "%1$@ còn trống %2$@ trong khi việc chuyển cần khoảng %3$@. Hãy giải phóng thêm khoảng %4$@ ở đó trước.";
 "devicesMoveSpaceHere" = "%1$@ còn trống %2$@ và cần khoảng %3$@ để chuẩn bị chuyển. Hãy giải phóng thêm khoảng %4$@ trên %1$@ trước.";
 "devicesMoveStoppedAnswering" = "%1$@ đã ngừng phản hồi khi Infinitary kiểm tra. Hãy thử lại sau giây lát.";

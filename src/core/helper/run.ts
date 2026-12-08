@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { CONNECTION_PORT } from "@shared/connection";
-import type { DeviceGrant } from "@shared/devices";
+import type { DeviceGrant, HomeFirewall } from "@shared/devices";
 import { isFileOrderChannel } from "@shared/files";
 import { isHomeMoveOrderChannel } from "@shared/homeMove";
 import { formatDateTime } from "@shared/i18n/format";
@@ -71,11 +71,13 @@ import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
 import { computerName } from "../devices/computerName";
 import { dialHome } from "../devices/dial";
+import { ownFirewallLook } from "../devices/firewall";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "../devices/homeLink";
 import { JoinedHome } from "../devices/joinedHome";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import type { MoveDeps } from "../folderMove/move";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
+import { ReachListener } from "../homeMove/reach";
 import type { FreeBytes } from "../homeMove/space";
 import type { HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
@@ -410,6 +412,8 @@ export type StartHelperOptions = {
   homeFolder?: string;
   /** Reads a disk's free space for a move here; the disk's own reading unless a test stands in one with known room. */
   homeMoveFree?: FreeBytes;
+  /** Reads this computer's own firewall for a move's reach check; the platform's own reading unless a test stands in one. */
+  homeFirewall?: () => Promise<HomeFirewall | null>;
 };
 
 export type StartHelperOutcome =
@@ -710,6 +714,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   peers.start();
   const standbyLock = new StandbyLockKeeper(options.standbyLock, log);
   let takeOver: TakeOverHere | undefined;
+  // A move's reach check listens with the key this computer joined with, whose pin the home keeps.
+  const moveFirewall = options.homeFirewall ?? ownFirewallLook();
+  const moveReach = new ReachListener({
+    own: () => ({ key: joined.grant.key, cert: joined.grant.cert }),
+    addresses: ownAddresses,
+    ...(moveFirewall ? { firewall: moveFirewall } : {}),
+    log,
+  });
   // The first mate itself, when its home moves here (docs/devices.md,
   // "Moving the first mate"): its record lands in the app's own data folder,
   // beside this work folder.
@@ -722,6 +734,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       : defaultClaudeConfigDir(hostEnv()),
     appVersion: options.appVersion ?? null,
     addresses: ownAddresses,
+    reach: moveReach,
     background: Boolean(options.startHome),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),
     ...(options.standbyLock ? { lock: options.standbyLock.custody } : {}),
@@ -797,6 +810,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     clearInterval(alive);
     resources.dispose();
     takeOver?.dispose();
+    moveReach.close();
     loadLine.dispose();
     peers.stop();
     downloading?.abort();

@@ -57,6 +57,11 @@ export class HomeKeyMismatchError extends Error {
   }
 }
 
+/** Nothing finished a pinned dial's handshake within its time limit. */
+export class HomeDialTimeoutError extends Error {
+  override name = "HomeDialTimeoutError";
+}
+
 /** The home refused a link (docs/devices.md, "Joining"). */
 export class PairRefusedError extends Error {
   constructor(
@@ -195,7 +200,7 @@ export function pinnedSocket(
     });
     const timer = setTimeout(() => {
       socket.destroy();
-      reject(new Error(`${HOME.The} did not answer.`));
+      reject(new HomeDialTimeoutError(`${HOME.The} did not answer.`));
     }, options.timeoutMs ?? HOME_DIAL_TIMEOUT_MS);
     const failed = (error: Error) => {
       clearTimeout(timer);

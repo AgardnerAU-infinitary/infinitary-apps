@@ -1224,6 +1224,12 @@ export class DevicePairing implements PairedDevices {
     return !this.unreadable;
   }
 
+  /** The pin of the key a device on the list joined with, which every pinned dial to it checks; undefined when not listed. */
+  keyPinOf(deviceId: string): string | undefined {
+    if (this.unreadable) return undefined;
+    return this.entries.find((entry) => entry.id === deviceId)?.keyPin;
+  }
+
   holds(deviceId: string): boolean {
     return !this.unreadable && this.entries.some((entry) => entry.id === deviceId);
   }

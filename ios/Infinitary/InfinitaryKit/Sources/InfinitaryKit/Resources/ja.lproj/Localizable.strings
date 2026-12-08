@@ -1419,6 +1419,15 @@
 "devicesMoveLookOff" = "Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。";
 "devicesMoveLookRoom" = "%1$@ に移動するための空きができました。";
 "devicesMoveLookStarted" = "一等航海士が %1$@ で調査を始めています。そのカードに削除できるものが並びます。";
+"devicesMoveReachAt" = "%1$@：%2$@。";
+"devicesMoveReachFailed" = "%1$@ はそこで待ち受けできませんでした";
+"devicesMoveReachInUse" = "別のプログラムがそのポートを使っているため、%1$@ はそこで待ち受けできませんでした";
+"devicesMoveReachLocalNetwork" = "macOS が、この Mac で Infinitary にローカルネットワークの使用を許可していないため、そこで %1$@ に接続できませんでした。システム設定 › プライバシーとセキュリティ › ローカルネットワーク で許可してから再試行してください。";
+"devicesMoveReachNoAnswer" = "時間内に応答がありません";
+"devicesMoveReachNone" = "%1$@ は、デバイスに渡すどのアドレスでも応答しませんでした。そのため、デバイスはそこで一等航海士に接続できません。どれかが応答するまで、一等航海士はここに残ります。";
+"devicesMoveReachNotHere" = "このアドレスは今 %1$@ のものではないため、そこで待ち受けできませんでした";
+"devicesMoveReachOtherKey" = "別のコンピューターが応答しました";
+"devicesMoveReachRefused" = "接続が拒否されたか、切れました";
 "devicesMoveSpace" = "%1$@ の空きは %2$@ で、移動には約 %3$@ が必要です。先にそちらで約 %4$@ を空けてください。";
 "devicesMoveSpaceHere" = "%1$@ の空きは %2$@ で、移動の準備に約 %3$@ が必要です。先に %1$@ で約 %4$@ を空けてください。";
 "devicesMoveStoppedAnswering" = "Infinitary が確認している間に %1$@ が応答しなくなりました。少ししてからもう一度試してください。";

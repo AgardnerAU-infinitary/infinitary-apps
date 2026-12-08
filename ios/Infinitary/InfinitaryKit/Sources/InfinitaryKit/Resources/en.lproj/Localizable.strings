@@ -1419,6 +1419,15 @@
 "devicesMoveLookOff" = "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.";
 "devicesMoveLookRoom" = "%1$@ has room for the move now.";
 "devicesMoveLookStarted" = "Your first mate is starting a look on %1$@. Its card will list what can go.";
+"devicesMoveReachAt" = "At %1$@: %2$@.";
+"devicesMoveReachFailed" = "%1$@ could not listen there";
+"devicesMoveReachInUse" = "%1$@ could not listen there, since another program uses that port";
+"devicesMoveReachLocalNetwork" = "macOS has not let Infinitary use your local network on this Mac, so it could not reach %1$@ there. Allow it in System Settings › Privacy & Security › Local Network, then try again.";
+"devicesMoveReachNoAnswer" = "no answer in time";
+"devicesMoveReachNone" = "%1$@ answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers.";
+"devicesMoveReachNotHere" = "%1$@ could not listen there, since the address is not its own now";
+"devicesMoveReachOtherKey" = "another computer answered there";
+"devicesMoveReachRefused" = "the connection was refused or dropped";
 "devicesMoveSpace" = "%1$@ has %2$@ free and the move needs about %3$@. Free about %4$@ there first.";
 "devicesMoveSpaceHere" = "%1$@ has %2$@ free and needs about %3$@ to prepare the move. Free about %4$@ on %1$@ first.";
 "devicesMoveStoppedAnswering" = "%1$@ stopped answering while Infinitary checked it. Try again in a moment.";

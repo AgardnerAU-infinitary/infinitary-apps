@@ -865,6 +865,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
   },
+  // A window older or newer than its home checks each Ready list line and move step against this schema.
+  "src/shared/homeMove.ts": {
+    HOME_MOVE_TEXT_MAX: record(
+      "the home cuts a longer line to it with an ellipsis (`homeMoveText`), the firewall's command before the addresses so a cut loses addresses",
+    ),
+  },
   "src/shared/emotes.ts": {
     EMOTE_WORDS_MAX: record("refused in words naming 40; nothing shows; resend fewer words"),
   },

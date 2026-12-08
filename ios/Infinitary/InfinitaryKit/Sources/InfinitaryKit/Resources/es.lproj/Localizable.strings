@@ -1419,6 +1419,15 @@
 "devicesMoveLookOff" = "Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.";
 "devicesMoveLookRoom" = "%1$@ ya tiene espacio para la mudanza.";
 "devicesMoveLookStarted" = "Tu primer oficial está empezando una revisión en %1$@. Su tarjeta listará lo que se puede quitar.";
+"devicesMoveReachAt" = "En %1$@: %2$@.";
+"devicesMoveReachFailed" = "%1$@ no pudo escuchar allí";
+"devicesMoveReachInUse" = "%1$@ no pudo escuchar allí, porque otro programa usa ese puerto";
+"devicesMoveReachLocalNetwork" = "macOS no ha dejado que Infinitary use tu red local en este Mac, así que no pudo llegar a %1$@ allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.";
+"devicesMoveReachNoAnswer" = "sin respuesta a tiempo";
+"devicesMoveReachNone" = "%1$@ no respondió en ninguna de las direcciones que daría a tus dispositivos, así que no podrían llegar a tu primer oficial allí. Tu primer oficial se queda aquí hasta que una responda.";
+"devicesMoveReachNotHere" = "%1$@ no pudo escuchar allí, porque la dirección ya no es suya";
+"devicesMoveReachOtherKey" = "respondió otra computadora";
+"devicesMoveReachRefused" = "la conexión se rechazó o se cortó";
 "devicesMoveSpace" = "%1$@ tiene %2$@ libres y la mudanza necesita unos %3$@. Libera primero unos %4$@ allí.";
 "devicesMoveSpaceHere" = "%1$@ tiene %2$@ libres y necesita unos %3$@ para preparar la mudanza. Libera primero unos %4$@ en %1$@.";
 "devicesMoveStoppedAnswering" = "%1$@ dejó de responder mientras Infinitary lo comprobaba. Vuelve a intentarlo en un momento.";

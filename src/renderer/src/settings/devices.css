@@ -562,6 +562,33 @@ select.fm-runs-on {
   color: var(--warn);
 }
 
+/* Under the line saying the computer answered at none of its addresses: each
+   address dialed in mono with why in --fg-2, and the firewall's command in its
+   own box, as Devices shows a home's firewall. */
+.fm-devices-move-tried {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-2);
+}
+
+.fm-devices-move-tried-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.fm-devices-move-address {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+}
+
+.fm-devices-move-gaps .fm-devices-firewall-way {
+  margin-top: 6px;
+}
+
 .fm-devices-move-count {
   margin-inline-start: 8px;
   font-family: var(--font-mono);

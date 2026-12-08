@@ -229,6 +229,133 @@ test("the captain moves the live first mate to a computer that runs work: the ol
 });
 
 /**
+ * A computer the old home cannot reach at the address it would give your
+ * devices (outside request #386: after moving the first mate from a Mac to a
+ * Linux guest that offered only its private address, the Mac's window had
+ * nothing to show; docs/devices.md, "The Ready list"). The home is the built
+ * app; Mac mini is the work mode in this process, offering first only
+ * 172.31.254.77, an address no computer here holds, then that address and
+ * its own loopback one.
+ *
+ * Promised result: while Mac mini answers at none of its addresses, the
+ * Ready list blocks with each address tried and why, and Move now stays off;
+ * once it answers at one, the move goes ahead, the old home's window keeps
+ * the address that answered first and reaches the new home there.
+ * Data: a scratch home with no project.
+ * Completion signal: the old home, opened again, reads the new home in reach
+ * through a grant at Mac mini's loopback address.
+ * Platform prerequisites: none; it runs on Linux and the Mac.
+ * Shared resources: one loopback port this journey claims.
+ */
+test("a computer that answers at none of the addresses it would give your devices: the Ready list says so and Move now stays off, and a move goes to the address that answered", async () => {
+  test.setTimeout(300_000);
+  const proDir = scratchDir("infinitary-home-move-reach-pro-");
+  const pro = await launchApp({ userDataDir: proDir, env: MACBOOK });
+  apps.push(pro);
+
+  const miniRoot = scratchDir("infinitary-home-move-reach-mini-");
+  const dataDir = join(miniRoot, "work");
+  const miniPort = await claimedPort();
+  const unreachable = `172.31.254.77:${miniPort}`;
+  const loopback = `127.0.0.1:${miniPort}`;
+  let offered = [unreachable];
+  const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
+  const joined = await joinHome({
+    text: invite.link,
+    dataDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: "Mac mini", user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  const started = startHelper({
+    dataDir,
+    say: () => {},
+    retryMs: [50],
+    log: () => {},
+    appVersion: appVersion(),
+    homeAddresses: () => offered,
+    homeFolder: join(miniRoot, "home"),
+    homeMoveFree: () => 1024 ** 4,
+    // No firewall to report, whatever the runner's own reads.
+    homeFirewall: async () => null,
+    startHome: async () => {
+      void launchApp({
+        userDataDir: dirname(dataDir),
+        env: {
+          INFINITARY_DEVICE_NAME: "Mac mini",
+          INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
+        },
+      }).then((app) => apps.push(app));
+      return true;
+    },
+  });
+  if (!started.ok) throw new Error(started.reason);
+  runs.push(started.run);
+  await expect
+    .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+    .toBe("in-reach");
+
+  const ready = pro.page.locator(`[data-home-move="${joined.grant.deviceId}"]`);
+  const moveNow = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
+  const openReady = async () => {
+    const ask = await rowAction(pro.page, joined.grant.deviceId, "home-move");
+    await pressKey(ask, "Enter");
+    await expect(ready).toBeVisible();
+  };
+
+  await test.step("Mac mini answers at none of its addresses: the Ready list blocks, naming each", async () => {
+    await openDevices(pro.page);
+    await selectDevice(pro.page, joined.grant.deviceId);
+    await openReady();
+    const reach = ready.locator('[data-gap="reach"]');
+    await expect(reach).toHaveAttribute("data-level", "blocks", { timeout: 30_000 });
+    await expect(reach).toContainText(m.devicesMoveReachNone({ computer: "Mac mini" }));
+    await expect(reach.locator("[data-home-move-tried] li")).toHaveText([
+      `${unreachable}${m.devicesMoveReachNotHere({ computer: "Mac mini" })}`,
+    ]);
+    await expect(moveNow).toBeDisabled();
+    await pro.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await regionShot(ready, test.info().outputPath("home-move-reach-blocks.png"));
+    if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR)
+      await heroShot(pro.app, pro.page, {
+        region: ready,
+        name: "move-checks-new-computer-answers",
+      });
+    await pressKey(ready.getByRole("button", { name: m.settingsDevicesMoveNotNow() }), "Enter");
+    await expect(ready).toHaveCount(0);
+  });
+
+  const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
+  await test.step("once Mac mini answers at one, the move goes ahead, and the window keeps that address first", async () => {
+    offered = [unreachable, loopback];
+    await openReady();
+    await expect(moveNow).toBeEnabled({ timeout: 30_000 });
+    await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
+    await regionShot(ready, test.info().outputPath("home-move-reach-ready.png"));
+    await pressKey(moveNow, "Enter");
+    await exited;
+    expect(readHomeNumber(join(miniRoot, "devices"))).toBe(2);
+    const kept = new JoinedHome(join(proDir, "joined"), () => {});
+    expect(kept.read()?.grant).toMatchObject({ at: loopback, also: [unreachable] });
+  });
+
+  await test.step("the old home opens as a window that reaches the new home", async () => {
+    const window = await launchApp({ userDataDir: proDir, env: MACBOOK });
+    apps.push(window);
+    await expect(window.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+      { timeout: 90_000 },
+    );
+    await openDevices(window.page);
+    await expect(window.page.locator('[data-device-row="this-mac"]')).toContainText(
+      m.settingsDevicesLivesThere(),
+    );
+  });
+});
+
+/**
  * A destination that drops out part way through the copy and comes back
  * (INF-9988's approved plan, part resume-move: a user's 12-hour move failed
  * at 88% when the destination went out of reach; docs/devices.md, "Out of

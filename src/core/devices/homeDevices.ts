@@ -2,7 +2,6 @@ import { stat } from "node:fs/promises";
 import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import type { BuildIdentity } from "@shared/buildIdentity";
-import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   type ComputerReach,
@@ -80,7 +79,7 @@ import { thisDeviceUser } from "./deviceUser";
 import { runDnsSd, runDnsSdHeld, SYSTEM_DNS_SD } from "./dnsSd";
 import { type FarBuild, FarBuilds } from "./farBuilds";
 import { farSystemNamed } from "./farSystems";
-import { firewallKeepsOut, windowsFirewallKeepsOut } from "./firewall";
+import { ownFirewallLook } from "./firewall";
 import { appBundleOf, joinCommand } from "./joinCommand";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
@@ -304,6 +303,7 @@ export async function startHomeDevices(options: {
       },
     );
   const computer = (await physicalComputerId()) ?? (hostname() || null);
+  const firewall = ownFirewallLook();
   const devices = new DevicePairing({
     dir: paths.devicesDir,
     computer,
@@ -324,11 +324,7 @@ export async function startHomeDevices(options: {
     leaveWithWork: (device) => leaveWithWork(device),
     // A Linux or Windows home says when its own firewall may keep devices
     // out (docs/devices.md, "A home's firewall"); a Mac's asks its person.
-    ...(hostPlatform() === "linux"
-      ? { firewall: () => firewallKeepsOut({ port: CONNECTION_PORT }) }
-      : hostPlatform() === "win32"
-        ? { firewall: () => windowsFirewallKeepsOut(CONNECTION_PORT, process.execPath) }
-        : {}),
+    ...(firewall ? { firewall } : {}),
     // A Windows PC's own ssh keeps no control connection, which adding by an address needs.
     ...(hostPlatform() === "win32" ? { addsByAddress: false as const } : {}),
     // One feed line when a device joins, or finds this Mac again; it names

@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { deviceNameSchema, dialAddressSchema, PAIRING_LINK_ALSO_MAX } from "./devices";
+import {
+  deviceFirewallSchema,
+  deviceNameSchema,
+  dialAddressSchema,
+  PAIRING_LINK_ALSO_MAX,
+  windowsFirewallSchema,
+} from "./devices";
 import { PLACED_COPY_CHUNK_BYTES } from "./work";
 
 /**
@@ -169,6 +175,7 @@ export const HOME_ABANDON_ORDER = "inf:home:abandon";
 export const HOME_LOCK_ORDER = "inf:home:lock";
 export const HOME_PACK_ORDER = "inf:home:pack";
 export const HOME_HOLDS_ORDER = "inf:home:holds";
+export const HOME_REACH_ORDER = "inf:home:reach";
 
 /**
  * Small files crossing many to an order, and a large file's pieces with
@@ -186,6 +193,38 @@ export const HOME_MOVE_PACKS_CHANGE = "home-move-packs";
  * computer whose hello lists it.
  */
 export const HOME_MOVE_RESUME_CHANGE = "home-move-resume";
+
+/**
+ * A move checking it can reach the destination before Move now and before
+ * the stop (docs/devices.md, "The Ready list"): the contract change's name
+ * (`src/shared/contract-changes/home-move-reach.md`). A home moves only to a
+ * computer whose hello lists it.
+ */
+export const HOME_MOVE_REACH_CHANGE = "home-move-reach";
+
+/** How long the destination listens after `inf:home:reach`, in milliseconds. */
+export const HOME_REACH_LISTEN_MS = 60_000;
+
+/**
+ * Why the destination could not listen at an address it would offer:
+ * `not-here`, the address is not one of its own now; `in-use`, another
+ * program holds that port there; `failed`, any other refusal.
+ */
+export const homeReachListenFailureSchema = z.enum(["not-here", "in-use", "failed"]);
+export type HomeReachListenFailure = z.infer<typeof homeReachListenFailureSchema>;
+
+/** What the destination answers to `inf:home:reach`. */
+export const homeReachAnswerSchema = z.object({
+  /** Each address it would offer, and why it could not listen there, absent where it listens. */
+  addresses: z
+    .array(
+      z.object({ address: dialAddressSchema, failure: homeReachListenFailureSchema.optional() }),
+    )
+    .max(PAIRING_LINK_ALSO_MAX + 1),
+  /** Its own firewall that may keep devices out, as Devices reads a home's; absent when none is known to. */
+  firewall: z.union([deviceFirewallSchema, windowsFirewallSchema]).optional(),
+});
+export type HomeReachAnswer = z.infer<typeof homeReachAnswerSchema>;
 
 /** How many orders of a move's copy are on their way at once, unanswered. */
 export const HOME_MOVE_ORDERS_IN_FLIGHT = 8;
@@ -311,6 +350,18 @@ export const homeMoveOrders = {
     }),
   },
   /**
+   * Listens up to `HOME_REACH_LISTEN_MS` at each address the destination
+   * would offer, with TLS 1.3 and the key it joined with, closing each
+   * connection after its handshake, so the old home can dial there pinned
+   * to that key before Move now and before the stop (`home-move-reach`).
+   * Asked again, it listens on from then.
+   */
+  [HOME_REACH_ORDER]: {
+    effect: "read",
+    request: z.tuple([]),
+    response: homeReachAnswerSchema,
+  },
+  /**
    * The lock the Secrets cross sealed to, for this move: the destination
    * reads its own lock, or makes one when it keeps none, and answers its
    * public half (X25519, SPKI DER as base64); null when it cannot keep one
@@ -351,6 +402,17 @@ export function isHomeMoveOrderChannel(channel: string): channel is HomeMoveOrde
   return Object.hasOwn(homeMoveOrders, channel);
 }
 
+/** The longest line of the Ready list or step of a move, in characters. */
+export const HOME_MOVE_TEXT_MAX = 600;
+
+/** `text` cut to `HOME_MOVE_TEXT_MAX`, ending in an ellipsis where it was cut, so it passes the schemas below. */
+export function homeMoveText(text: string): string {
+  const chars = Array.from(text);
+  return chars.length <= HOME_MOVE_TEXT_MAX
+    ? text
+    : `${chars.slice(0, HOME_MOVE_TEXT_MAX - 1).join("")}…`;
+}
+
 /**
  * One line of the Ready list (docs/devices.md, "The Ready list"): a gap on
  * the destination the captain should know before the click. `blocks` keeps
@@ -359,12 +421,23 @@ export function isHomeMoveOrderChannel(channel: string): channel is HomeMoveOrde
 export const homeMoveGapSchema = z.object({
   id: z.string().min(1).max(64),
   level: z.enum(["blocks", "notes"]),
-  text: z.string().min(1).max(600),
+  text: z.string().min(1).max(HOME_MOVE_TEXT_MAX),
   /**
    * A line short of disk space offers Look for space to free while a runbook
    * offers the look (`home-move-look-for-space.md`); an older home sends neither field.
    */
   offer: z.literal("cleanup-look").optional(),
+  /**
+   * A line saying the destination answered at none of its addresses
+   * (`home-move-reach`): each address dialed with why it did not answer, in
+   * mono, and the command that lets devices in through its firewall, when
+   * it reported one.
+   */
+  tried: z
+    .array(z.object({ address: z.string().min(1).max(300), why: z.string().min(1).max(300) }))
+    .max(PAIRING_LINK_ALSO_MAX + 1)
+    .optional(),
+  way: z.string().min(1).max(2000).optional(),
   /** The disk's free space and what the move needs there, in bytes, beside `offer`. */
   space: z
     .object({
@@ -390,7 +463,7 @@ export const homeMoveProgressSchema = z.object({
   /** Bytes or tasks done of the stage's total, when it counts any. */
   done: z.number().int().nonnegative().optional(),
   total: z.number().int().nonnegative().optional(),
-  text: z.string().min(1).max(600),
+  text: z.string().min(1).max(HOME_MOVE_TEXT_MAX),
   /**
    * The destination stayed out of reach so long that the captain may start
    * the first mate here again (docs/devices.md, "A destination that never answers").

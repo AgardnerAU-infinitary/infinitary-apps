@@ -1419,6 +1419,15 @@
 "devicesMoveLookOff" = "Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.";
 "devicesMoveLookRoom" = "%1$@ a maintenant la place pour le déplacement.";
 "devicesMoveLookStarted" = "Votre second commence un examen sur %1$@. Sa carte listera ce qui peut partir.";
+"devicesMoveReachAt" = "À %1$@ : %2$@.";
+"devicesMoveReachFailed" = "%1$@ n’a pas pu y écouter";
+"devicesMoveReachInUse" = "%1$@ n’a pas pu y écouter, car un autre programme utilise ce port";
+"devicesMoveReachLocalNetwork" = "macOS n’a pas laissé Infinitary utiliser votre réseau local sur ce Mac, qui n’a donc pas pu joindre %1$@ là-bas. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Réseau local, puis réessayez.";
+"devicesMoveReachNoAnswer" = "aucune réponse à temps";
+"devicesMoveReachNone" = "%1$@ n’a répondu à aucune des adresses qu’il donnerait à vos appareils, qui ne pourraient donc pas joindre votre second là-bas. Votre second reste ici tant qu’aucune ne répond.";
+"devicesMoveReachNotHere" = "%1$@ n’a pas pu y écouter, car cette adresse n’est plus la sienne";
+"devicesMoveReachOtherKey" = "un autre ordinateur a répondu";
+"devicesMoveReachRefused" = "la connexion a été refusée ou coupée";
 "devicesMoveSpace" = "%1$@ a %2$@ d’espace libre et le déplacement demande environ %3$@. Libérez d’abord environ %4$@ sur cet ordinateur.";
 "devicesMoveSpaceHere" = "%1$@ a %2$@ d’espace libre et a besoin d’environ %3$@ pour préparer le déplacement. Libérez d’abord environ %4$@ sur %1$@.";
 "devicesMoveStoppedAnswering" = "%1$@ a cessé de répondre pendant qu’Infinitary le vérifiait. Réessayez dans un instant.";

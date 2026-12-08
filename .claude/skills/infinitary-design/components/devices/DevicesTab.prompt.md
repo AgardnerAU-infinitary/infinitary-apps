@@ -303,6 +303,11 @@ A line saying a computer lacks the disk space the move needs carries, while the 
 Its press asks the first mate for a read-only look on that computer; a `role="status"` line under it then reads "Your first mate is starting a look on Mac mini.
 Its card will list what can go.", and the button stays a Tab stop but off (`aria-disabled`) for the rest of that list.
 When space was freed meanwhile the line reads "Mac mini has room for the move now." instead; a press that could not be told says why in `--warn`, and the button stays on.
+While that computer is checked it also listens a moment at each address it would give your devices, and this computer dials there; when none answers with its key, the line that blocks reads "Mac mini answered at none of the addresses it would give your devices, so they could not reach your first mate there.
+Your first mate stays here until one answers.", then, under it, one row per address: the address in mono `--text-xs --fg-1` beside why in `--fg-2` ("no answer in time", "another computer answered there", "Mac mini could not listen there, since the address is not its own now").
+On a Mac where macOS keeps Infinitary off the local network and an address there went unanswered, the line adds, before the firewall's sentences, "macOS has not let Infinitary use your local network on this Mac, so it could not reach Mac mini there.
+Allow it in System Settings › Privacy & Security › Local Network, then try again."
+Where that computer reported a firewall that may keep devices out, the line adds the firewall's two sentences, as "A home's firewall" says them, and its command in the same mono box below the rows.
 The actions are a primary "Move now", disabled while any gap blocks, and a ghost "Not now", focused so Enter never moves.
 Where the Secrets go along, their note says so before the click ("Your Secrets go along, sealed with Mac mini's own lock, once you confirm on this computer at Move now."), adding where Mac mini takes the approving devices too "Your approving devices go along, and this computer becomes one.
 Saved choices start empty there.", and Move now asks this computer's own Touch ID, password or polkit prompt once, naming Mac mini, before anything crosses; nothing is asked on Mac mini.
