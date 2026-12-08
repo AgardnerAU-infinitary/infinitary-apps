@@ -4034,6 +4034,13 @@
           "label": "Crewmate"
         }
       ],
+      "files": {
+        "files": [],
+        "pictures": [],
+        "recordings": [],
+        "sounds": [],
+        "count": 0
+      },
       "crew": "idle",
       "attention": {
         "title": "The app stopped unexpectedly twice during its turn",
