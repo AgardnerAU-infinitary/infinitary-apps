@@ -664,6 +664,13 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The batch's reading of its Windows-relevant files (INF-4243's pick:
     // "On each combined batch that touches Windows-relevant files").
     "batch-checks.yml:windows-paths",
+    // The Android check, on GitHub's free hosted Ubuntu by the approved Android
+    // plan (INF-10335): its emulator needs the hosted image's KVM, and the
+    // batch's reading of its Android files is plain Node, as the Windows one is.
+    "android.yml:checks",
+    "android.yml:request",
+    "android.yml:journeys",
+    "batch-checks.yml:android-paths",
     // The batch's release notes check and phone contract flag: plain Node
     // reading the batch's commits, as release.yml's notes job does.
     "batch-checks.yml:notes",

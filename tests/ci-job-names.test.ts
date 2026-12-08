@@ -230,6 +230,35 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       needs: { build: { result: "success", outputs: { rounds } } },
     },
   })),
+  // The Android check on request: its build job, its chooser and two dealt emulator jobs.
+  {
+    file: "android.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { journeys: true },
+      needs: {
+        request: {
+          result: "success",
+          outputs: {
+            count: "2",
+            jobs: JSON.stringify([
+              {
+                number: 1,
+                parts: "words",
+                classes: "com.getinfinitary.app.journeys.WordsOnDeviceJourney",
+              },
+              {
+                number: 2,
+                parts: "join-read",
+                classes: "com.getinfinitary.app.journeys.JoinAndReadJourney",
+              },
+            ]),
+          },
+        },
+      },
+    },
+  },
   {
     file: "replay.yml",
     trigger: "Manual request",

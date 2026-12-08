@@ -82,7 +82,7 @@ Full local journey suites remain prohibited.
 
 ## Actions artifact retention
 
-Large, short-lived uploads use explicit three-day retention: `phone-results`, `phone-pictures`, `phone-logs`, `phone-simulator-logs`, `linux-packages` and the `source-desktop-*` family, including overflow-parallel journeys.
+Large, short-lived uploads use explicit three-day retention: `phone-results`, `phone-pictures`, `phone-logs`, `phone-simulator-logs`, `linux-packages`, the Android check's `android-pictures`, `android-test-reports` and `android-journeys-job-<n>`, and the `source-desktop-*` family, including overflow-parallel journeys.
 Two of them are shorter.
 A requested run's `linux-packages` are kept 1 day, while a release's stay 3 days for a release that resumes.
 `phone-results` from a failed phone check are kept 1 day, while a recording run's stay 3 days for its export.
@@ -774,7 +774,7 @@ Its passing run is what the desktop app's alpha is cut from; the phone app relea
 A push to `main` starts `main.yml` (INF-2146, the captain's approved plan, direction B), which calls the full check for files no merge batch built ("The swept batch").
 A batch merges with the person's own sign-in, so its merge is a push like any other and starts the run itself.
 Beside the full check it calls `linux-startup.yml`, the Linux automatic startup fixtures (INF-2441); a push the swept batch covered runs neither, since the batch ran both.
-A push whose every changed file is in the phone app or the docs starts no run (INF-2492, the captain's decision "Skip pushes that change only the phone app or the docs"): its `paths` filter excludes `ios/`, `docs/`, `primitives/`, `release-notes/changes/` and `docs-site/`.
+A push whose every changed file is in the phone app or the docs starts no run (INF-2492, the captain's decision "Skip pushes that change only the phone app or the docs"): its `paths` filter excludes `ios/`, `android/`, `docs/`, `primitives/`, `release-notes/changes/` and `docs-site/`.
 It includes the shared font notice under `ios/` and the generated `docs/contract.json`, which are desktop build inputs.
 Phone check helpers in `scripts/` and `tests/helpers/` are not the phone app, so a push that touches them runs.
 The sentence-per-line check runs in `pnpm check` on every pull request.
@@ -854,7 +854,8 @@ Beside it, the `critical-path` job runs the critical path on the same version on
 The `startup` job runs the Linux automatic startup fixtures, `linux-startup.yml`, on the same version on GitHub's hosted Ubuntu, so they run before a merge (the captain's pick on INF-3052, "In the batch check, beside the critical-path journey").
 The `notes` job runs the release notes check, `node scripts/release-notes.ts batch`, and the phone contract flag on the same version on GitHub's hosted Ubuntu, measured from the main version the batch left: each change's commit must add its note or exclusion as the alpha counts it (`docs/release-notes.md`, "The release check"), so a held batch's fix, whose own check skipped both ("A pushed branch"), has its note read before it merges.
 The `windows` job builds the Windows installer and checks it on a fresh Windows 11 virtual machine, `windows.yml`, when `scripts/windows-paths.ts` finds the batch touches Windows-relevant files (the captain's pick on the Windows plan; `docs/windows.md`, "The checks").
-The last job, `Merge batch · Batch passed (tree T; base B)`, passes once the sweep, the critical path and the startup fixtures passed, or once every failed job's test files passed their confirm, and in either case the release notes check passed and the Windows check passed or skipped; it names the tree T of the batch's version and the main version B its branch left `main` at.
+The `android-paths` job reads whether the batch changes `android/`, a phone generator or the Android check's own files (`node scripts/affected-android.ts --batch`), and when it does the `android` job runs `android.yml`'s build, JVM tests and pictures on the batch's version on hosted Ubuntu, with no emulator journey ("The Android check on request").
+The last job, `Merge batch · Batch passed (tree T; base B)`, passes once the sweep, the critical path and the startup fixtures passed, or once every failed job's test files passed their confirm, and in either case the release notes check passed, the Windows check passed or skipped, and the Android check passed or skipped; it names the tree T of the batch's version and the main version B its branch left `main` at.
 Its `Read the batch` job reads T and B with git from the commits alone, fetched without their trees or files, and never asks GitHub's compare answer, which builds the batch's whole diff first and can refuse it under heavy load, holding the batch on one reading (INF-4683).
 The batch stops at its first code-check failure (the captain's pick on INF-3925), and stops its Mac and Windows jobs once a confirm fails again on the test files it named, letting the Linux lanes finish (the captain's pick on INF-5113, revised on INF-9435, "Let the Linux lanes finish").
 Its `watch` job, `Merge batch · Watch for a stop`, reads the run every half minute while a failure can still cancel work (`scripts/batch-stop.mjs`), on the `watch` Linux kind, which the project's home sends to the PC's Linux places (the captain's pick in the daily velocity review: "Move the batch's watch off GitHub's Linux machines, onto one of your PC's Linux places").
@@ -1189,6 +1190,22 @@ Only a request's first job runs the phone's Swift package tests, once for the re
 Two phone guests on the one rented computer reported memory pressure warnings in 5 of 29 readings while both ran (INF-2409).
 Status-only TestFlight requests start no phone or signing job.
 
+## The Android check on request
+
+`android.yml` checks the Android app (`docs/android.md`, "CI and releases"; `docs/android-build.md`) on GitHub's hosted `ubuntu-24.04`, which costs this public project nothing a minute, and never on a phone Mac's queue (`tests/phone-pool-isolation.test.ts`).
+Like `phone.yml`, no pull request starts it (INF-2139): a task whose change touches `android/`, a phone generator or the check itself requests it once at its final version with `POST /repos/{owner}/{repo}/actions/workflows/android.yml/dispatches` and `{"ref":"<branch>","inputs":{"affected":"true"},"return_run_details":true}` ("What a task branch requests").
+Its `checks` job runs `./gradlew :kit:build :app:assembleDebug :app:testDebugUnitTest` in `android/`: the build, the JVM tests of both modules in Robolectric, and the screen pictures.
+The pictures are Roborazzi's, each screen in `PICTURED_SCREENS` drawn in light, dark, Arabic, 200% font, a compact phone, a wide tablet and a book-style foldable's inner screen (`android/app/src/test/kotlin/com/getinfinitary/app/pictures/`), and the job keeps them as `android-pictures`, the before and after pictures an Android change's story takes ("Capturing pictures of a change").
+Its `journeys` jobs run the emulator journeys, instrumented test classes under `android/app/src/androidTest/`, each one a part in `ANDROID_PARTS` (`scripts/android-test-plan.ts`), on an API 36 x86_64 emulator that runs at full speed through the hosted image's KVM.
+The `request` job chooses the parts with `scripts/affected-android.ts`: every part by default, the named `parts`, or with `affected` the parts the change reaches since it left `base`.
+A part's own test file reaches that part, a path in a part's `owns` reaches its owners, a JVM test reaches none, and any other change the check reads, an unreadable one included, reaches every part.
+It deals the parts longest first into jobs of about 20 recorded minutes from `scripts/android-part-times.json`, counting a part with no recorded time as five.
+A call from another workflow names its version and whether journeys run: the swept batch's runs none ("The swept batch"), and an outside contributor's runs every part ("An outside contributor's pull request").
+Gradle's cache, kept by `gradle/actions/setup-gradle`, is saved only by a run on `main`, a request there or a release's call, so a branch or batch reads main's cache and never fills it.
+With no cache, each job downloads its libraries from Maven Central, which can answer a burst of downloads with 429 Too Many Requests and fail the job; a request on `main` fills the cache again.
+A failed run keeps the JVM test reports as `android-test-reports` and each failed journey job's reports as `android-journeys-job-<n>`.
+`tests/affected-android.test.ts` holds the chooser's reach, its dealing and the batch's reading, and `tests/android-parity.test.ts` holds that every part of the iPhone's check has an Android journey or a row in the parity ledger (`docs/android.md`, "The parity ledger").
+
 ## What a pull request runs
 
 A change's version runs one check, `ci.yml`'s branch check (INF-2915's plan, the captain's direction B with the light profile): each push of a task's branch starts it, and so does a pull request ("A pushed branch").
@@ -1201,7 +1218,7 @@ Its steps keep what caught problems on pull requests and leave the rest to the s
 Every version runs the release notes check, the size headroom, the phone contract flag, the typecheck, `pnpm check`, the Go Tailscale helper tests and license check, each edited unit or integration test file and the unedited ones that read a changed file, once ("Notes"), except a pushed branch built on a batch's or a practice version, which leaves all of it to the batch's own run ("A pushed branch").
 The phone contract flag, `scripts/phone-contract-flag.ts`, compares the contract's major and view floor in `src/shared/ipc.ts` with the change's base, and when either moved it names, as a warning that never fails the check, the phone build the next alpha waits for (`docs/alpha.md`, "The phone goes first"); `pnpm check:changed` prints the same before each push, and the change's story carries that build as an after-merge step (INF-4500).
 Its paths step, `scripts/pr-paths.ts`, reads the change against the merge commit's base parent and decides two things.
-The build and the critical path run unless every changed path is a test (under `tests/`, or a `.test` or `.spec` file), docs (`docs/`, `primitives/` or any Markdown file), a release note, the phone app (`ios/`, except the shared font notice) or the docs site (`docs-site/`, which `docs-site.yml` builds and checks instead; `docs/docs-site.md`).
+The build and the critical path run unless every changed path is a test (under `tests/`, or a `.test` or `.spec` file), docs (`docs/`, `primitives/` or any Markdown file), a release note, a phone app (`ios/`, except the shared font notice, or `android/`, which `android.yml` builds and checks instead) or the docs site (`docs-site/`, which `docs-site.yml` builds and checks instead; `docs/docs-site.md`).
 Every browser test runs only when a path is under `src/renderer/` or `tests/browser/`, or is a browser test helper (`tests/helpers/browser*`); otherwise `browser-tests` stops after its paths step, and the reader step runs the browser tests that import or read a changed file, such as those reading `src/shared/cards.ts` ("Notes").
 An empty change or an unreadable diff runs everything.
 No pull request runs the Linux startup fixtures, the node-headers proof or the adherence lint: none caught a problem on a pull request, the swept batch or main's full check runs all three, and `pnpm check:changed` runs the adherence lint before each push.
@@ -1254,9 +1271,10 @@ It runs the same branch check on hosted `ubuntu-24.04`, and the docs site's chec
 Before the captain's click nothing runs it on the project's own machines, so `contributors.yml` runs on it the tests the swept batch runs ("The swept batch"), on GitHub's machines (the captain's route on INF-3559); once approved it joins the swept batch (`docs/forge.md`, "An outside pull request in a batch").
 Its `sweep` job calls `verify.yml` with the batch's selection and `hosted: true`: the code checks, every Linux test group and every Linux journey on hosted Ubuntu, and the three Mac lanes with every journey on hosted `macos-15`, which `mac_runner` and `native_runner` name ahead of `MAC_QUEUES` and `MAC_RUNNER`.
 Its `startup` job runs the Linux startup fixtures, and the branch check runs the critical path and the release notes check.
-Its `paths` job reads the merge commit against its base parent: the journey files it edits, and `scripts/windows-paths.ts`.
+Its `paths` job reads the merge commit against its base parent: the journey files it edits, `scripts/windows-paths.ts` and the Android reading.
 A contributor cannot request a run, so its `journeys` job requests for them what a task branch requests for its own edited journeys ("What a task branch requests"): `journeys.yml` with `hosted: true`, the edited files and the base parent, which runs each three rounds and then by itself on hosted Ubuntu, and once on hosted `macos-15` (`mac_once`).
 When the change reaches the Windows installer, `windows.yml` with `hosted: true` builds it on hosted `windows-2025` and skips the fresh Windows 11 check.
+When it changes what the Android check reads, as the swept batch's `android-paths` job reads it, its `android` job runs `android.yml` with every emulator journey, since a contributor cannot request one.
 Unlike the batch, it confirms no failed test files again.
 On a failed or timed-out job, the contributor stop ends the remaining calls in that attempt (`docs/public-ci.md`, "Outside contributors").
 GitHub's Macs are smaller than the project's, so the Mac lanes run slower there.
@@ -1326,6 +1344,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The batch's Linux checks | the swept batch sent the change back ("A change sent back from its batch", below) | `verify.yml` with `linux_only`, task and reason |
 | The Linux sweep | never, outside a named exception ("When to request full verification") | `source-journeys.yml` with `suite: full`, task and reason |
 | The phone check | its change selects the phone gate ("Native phone checks") | `phone.yml` with `affected: "true"`, or named `parts`; every part only with `task` and `reason` |
+| The Android check | its change touches `android/`, a phone generator or the Android check ("The Android check on request") | `android.yml` with `affected: "true"` |
 | The replay gate | its change touches a replay trigger (`docs/replay-harness.md`, "The gate") | `replay.yml` |
 | The Linux package check | its change edits how the Linux packages are made (`docs/linux-packages.md`, "The checks", lists the files) | `linux-packages.yml`, which no pull request starts (INF-2834) |
 | Full verification | never, outside a named exception ("When to request full verification") | `verify.yml` with `full_system`, or `mac_only` for its Mac jobs alone, task and reason |

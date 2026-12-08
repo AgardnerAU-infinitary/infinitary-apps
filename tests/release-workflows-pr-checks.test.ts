@@ -1054,6 +1054,7 @@ describe("public CI admission", () => {
       "journeys ./.github/workflows/journeys.yml",
       "startup ./.github/workflows/linux-startup.yml",
       "windows ./.github/workflows/windows.yml",
+      "android ./.github/workflows/android.yml",
     ]);
     for (const [, call] of calls) follow(String(call.uses).replace("./", ""), { ...call.with });
     // The batch's Mac lanes reached GitHub's Mac, its Linux test groups and
@@ -1087,6 +1088,14 @@ describe("public CI admission", () => {
     expect(reached.some((line) => line.startsWith(".github/workflows/windows.yml:check"))).toBe(
       false,
     );
+    // The Android build, its chooser and its emulator journeys reached hosted Ubuntu.
+    expect(reached).toContain(".github/workflows/android.yml:checks ubuntu-24.04");
+    expect(reached).toContain(".github/workflows/android.yml:request ubuntu-24.04");
+    expect(
+      reached.some((line) =>
+        /^\.github\/workflows\/android\.yml:journeys .*ubuntu-24\.04$/.test(line),
+      ),
+    ).toBe(true);
     expect(reached.some((line) => line.includes("mac-installer.yml"))).toBe(false);
   });
 

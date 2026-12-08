@@ -104,6 +104,7 @@ The Android lane is `android.yml` on GitHub's free `ubuntu-24.04` runners: it ru
 It takes no time from the phone Macs, and Android jobs never go to their queues.
 `android/**` stays out of the desktop's branch check and `main`'s full check, as `ios/**` does.
 The swept batch runs the logic tests and pictures when a batch member changes `android/` or a phone generator; journeys stay on request.
+How a task requests it and how its journeys are chosen is `docs/testing.md`'s, "The Android check on request".
 
 `android-release.yml` builds a signed app bundle on Linux, signs it with an upload key kept in Infinitary's Secrets, and uploads it to Play's internal track; Play App Signing holds the app key.
 A move to the closed test or production asks the captain, as TestFlight's external groups and the App Store do.
@@ -132,6 +133,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `talk-drafts` | `testDraftsAcrossHomes` | Phase 1 |
 | `cards-merge` | `testMergeCard` | Phase 1 |
 | `cards-files` | `testCardFiles` | Phase 2 |
+| `task-files` | `testTaskFiles` | Phase 2 |
 | `cards-form` | `testCardForm` | Phase 1 |
 | `cards-media` | `testCardMediaAndBody` | Phase 1 |
 | `address` | `testJoinByAddress` | Phase 2 |

@@ -101,6 +101,8 @@ const passedRun: Scenario = {
     "confirm-later": { result: "skipped" },
     "windows-paths": { result: "success", outputs: { windows: "false" } },
     windows: { result: "skipped" },
+    "android-paths": { result: "success", outputs: { android: "false" } },
+    android: { result: "skipped" },
     "mac-retry": { result: "skipped" },
   },
 };
@@ -128,6 +130,8 @@ const confirmedRun: Scenario = {
     "confirm-later": { result: "skipped" },
     "windows-paths": { result: "success", outputs: { windows: "false" } },
     windows: { result: "skipped" },
+    "android-paths": { result: "success", outputs: { android: "false" } },
+    android: { result: "skipped" },
     "mac-retry": { result: "skipped" },
   },
 };
@@ -350,6 +354,14 @@ describe("batch-checks.yml", () => {
     expect(
       ends({ ...confirmedRun.needs, "windows-paths": windows, windows: { result: "failure" } }),
     ).toBe(false);
+    // The approved Android plan (INF-10335): a batch that changes the Android app passes only with its Android checks.
+    const seen = (android: string, result = "success") => ({ result, outputs: { android } });
+    const withAndroid = (result: string, needs = passedRun.needs) =>
+      ends({ ...needs, "android-paths": seen("true"), android: { result } });
+    expect(withAndroid("success")).toBe(true);
+    expect(withAndroid("failure")).toBe(false);
+    expect(withAndroid("failure", confirmedRun.needs)).toBe(false);
+    expect(ends({ ...passedRun.needs, "android-paths": seen("", "failure") })).toBe(false);
     // A held batch's repair skips the release notes check on its own branch
     // (ci.yml), so the batch passes only with its own notes job, which no
     // confirm of test files stands in for.
@@ -1692,6 +1704,8 @@ describe("the batch's verdict and the alpha's proof, as they stood with the firs
       // A batch that touches no Windows-relevant file, so its Windows check skips.
       "windows-paths": { result: "success", outputs: { windows: "false" } },
       windows: { result: "skipped" },
+      "android-paths": { result: "success", outputs: { android: "false" } },
+      android: { result: "skipped" },
       "mac-retry": { result: "skipped" },
     };
     const scenario = (): Scenario => ({

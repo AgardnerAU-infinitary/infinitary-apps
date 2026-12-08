@@ -45,6 +45,8 @@ New unit files default to guarded sharing; add state-mutating files to the isola
 
 `pnpm exec vitest run --project <name> <files>` runs one project's files; use `--project unit --project unit-isolated` for the complete unit cohort; a bare file path finds its project on its own.
 
+The Android app's Gradle tests are no vitest project: `android.yml` runs them on hosted Ubuntu, and the swept batch runs them when it changes the Android app (`docs/testing.md`, "The Android check on request").
+
 ## Probes
 
 A probe is an integration file that can fail with no code change, because it leans on what the runner has: SSH and Remote Login stand-ins, dns-sd, release rehearsals, the connection listener, real Playwright runs, the Claude client against a stand-in API, whole-core command-line runs and a Linux Secret Service.
