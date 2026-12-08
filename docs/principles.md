@@ -138,6 +138,30 @@ A difference between the home and another computer stands only for one of seven 
 7. **Captain**: the captain recorded a choice that keeps them apart.
 
 How a feature does this is `docs/helper.md`, "A new feature"; `node scripts/second-copies.ts`, run by `pnpm check`, keeps today's second copies from growing.
+"A new feature works in every setup" (2026-12-07) widens these seven reasons from the home and a computer that runs work to every setup.
+
+## A new feature works in every setup (captain, 2026-12-07)
+
+The captain's words: "we should avoid building features that only work in a particular configuration. infinitary can be set up in many ways in terms of machine configuration, and new features need to support ALL permutations unless there's a clear reason why it can't."
+The captain added this rule to INF-10598's approved plan, which grew from an outside request where a secret's lasting yes worked only on the first mate's computer.
+A new feature works in every setup below, and every combination of them:
+
+- **Where the first mate lives**: a Mac, a Linux computer with or without a screen, or a Windows PC.
+- **Where work runs**: on no other computer, as another user on the first mate's computer, on another Mac, a Linux computer or a Windows PC, on several of them at once, or on one that runs an older app.
+- **Where the person answers**: in the window on the first mate's computer, in a window on another computer, on an iPhone or iPad, on an Android phone, or with nothing at hand.
+- **What each computer has**: a way to confirm the person or none, a screen or none, its own sign-ins or none, and the kind of install it runs.
+
+A setup may stay out of a feature only for one of the seven reasons of "A rule about what every computer keeps is written once, for every computer", read for every setup:
+
+1. **Owns**: what lives on one computer, such as its sign-ins, secrets and clones, never leaves it.
+2. **One record**: only the first mate's computer holds the task record, the cards, the first mate and merges.
+3. **Link**: an order can be lost, late or repeated, a report has an age, and a computer or a phone can be out of reach.
+4. **Older**: a computer or a phone may lack a contract change.
+5. **Nobody there**: no person sits at that computer or holds that phone to answer a prompt, a browser or a confirmation.
+6. **Platform**: an operating system lacks what the feature needs, such as a service manager, an installer, a lock or a way to confirm the person.
+7. **Captain**: the captain recorded a choice that keeps the setup out.
+
+A plan or a change that leaves a setup out names the setup and its reason, and the change's report lists both under Not done (`docs/delivery-rigor.md`).
 
 ## A refusal carries what passes (captain, 2026-12-04)
 

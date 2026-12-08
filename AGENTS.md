@@ -21,7 +21,7 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 - **Build the agent's reach, never its verdicts.** The host hard-codes only a typed fact it holds, consent for an effect, or a physical limit, and its refusal carries what passes (`docs/delivery-rigor.md`, `docs/agents-reach.md`).
 - **A test runs on the Mac only when it needs a Mac.**
 - **Integrations reach every surface the same way** (`docs/integrations.md`).
-- **A rule about what every computer keeps is written once, for every computer** (`docs/helper.md`, "A new feature").
+- **A new feature works in every setup, and what every computer keeps is written once**; a setup stays out only for a named reason (`docs/principles.md`, `docs/helper.md`, "A new feature").
 - **The captain decides and the fleet does the work** (`docs/required-actions.md`).
 
 ## Rules no check will stop you from breaking
