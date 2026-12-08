@@ -1821,12 +1821,16 @@
 "integrationsClientFileNotTaken" = "%1$@ não aceita arquivo de cliente nesta versão do Infinitary.";
 "integrationsConfirmKeeps" = "Uma escolha “sempre” é guardada pelo %1$@, não pelo Infinitary.";
 "integrationsConfirmNotNow" = "Agora não";
-"integrationsConfirmSendAllowed" = "“%1$@” está como “Sempre permitida” nas suas configurações, então uma escolha “sempre” aqui deixa cada um seguir sem nenhuma pergunta. Quem a guarda é o %2$@, não o Infinitary.";
+"integrationsConfirmNothingAsks" = "“%1$@” está configurada para seguir sem nenhuma pergunta do Infinitary. Depois de uma escolha “sempre” aqui, o %2$@ para de perguntar até onde essa escolha alcança, então ali nada pergunta antes. Quem a guarda é o %2$@, não o Infinitary.";
 "integrationsConfirmSendAsks" = "Enquanto sua configuração para “%1$@” for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você não permitiu de outra forma. Uma escolha “sempre” aqui encerra a pergunta do %2$@ em todos, então os já permitidos passam sem pergunta. Quem a guarda é o %2$@, não o Infinitary.";
 "integrationsConfirmStepLine" = "Esta pergunta é sobre %3$@, uma leitura de que “%1$@” precisa. Seu clique responde a ela, depois “%1$@” continua, e o %2$@ pode perguntar de novo antes da próxima etapa.";
 "integrationsConfirmStepTitle" = "%2$@ pergunta antes de %3$@, uma etapa de “%1$@”";
 "integrationsConfirmTitle" = "%2$@ pergunta antes de “%1$@”";
+"integrationsConfirmWhyCrewmate" = "Por quê, nas palavras do tripulante";
+"integrationsConfirmWhyFirstmate" = "Por quê, nas palavras do seu imediato";
+"integrationsConfirmWhyPanel" = "Por quê, nas palavras do painel";
 "integrationsConnectOfferBody" = "Depois, seu imediato e sua tripulação podem acessar %1$@ com o seu login. Cada ação, inclusive as leituras, pergunta a você em um cartão até você escolher “Sempre permitida”.";
+"integrationsConnectOfferBodyGoogle" = "Depois, seu imediato e sua tripulação podem acessar o Google com o seu login. O próprio Google pergunta a você antes que leiam ou alterem o que outras pessoas possuem ou veem, e o Infinitary pergunta em um cartão antes de cada mensagem que enviarem.";
 "integrationsConnectOfferButton" = "Abrir Integrações";
 "integrationsConnectOfferNotNow" = "Agora não";
 "integrationsConnectOfferOpen" = "Abra Integrações para fazer login em %1$@.";
@@ -4489,6 +4493,7 @@
 "settingsGeneralYourPanelsSafeMode" = "Desligados porque o app fechou duas vezes logo depois de abrir. Ligue-os de novo quando quiser.";
 "settingsIntegrationsActionsLabel" = "Ações de %1$@";
 "settingsIntegrationsAs" = "como %1$@";
+"settingsIntegrationsAskerLine" = "%1$@ pergunta: o Infinitary não pergunta; o %1$@ pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.";
 "settingsIntegrationsCheckNow" = "Verificar agora";
 "settingsIntegrationsCommandIntro" = "Programas em %1$@, e seus próprios agentes de IA, podem ler e agir sobre seus cartões e tarefas e falar com seu imediato como você, com um só comando. Um tripulante nunca o recebe, e uma nota é informação, nunca uma instrução.";
 "settingsIntegrationsCommandOff" = "Ative para ver a linha a executar.";
@@ -4502,7 +4507,7 @@
 "settingsIntegrationsPaused" = "pausada";
 "settingsIntegrationsPlace" = "Sempre permitida aqui";
 "settingsIntegrationsPlaceKept" = "Guardado pelo %1$@";
-"settingsIntegrationsPlaceKeptAllowed" = "O %1$@ parou de perguntar: você escolheu “%2$@” em %3$@. Enquanto isto for “Sempre permitida”, cada um segue sem nenhuma pergunta.";
+"settingsIntegrationsPlaceKeptAllowed" = "O %1$@ parou de perguntar: você escolheu “%2$@” em %3$@. Enquanto isto for “%4$@”, cada um segue sem nenhuma pergunta.";
 "settingsIntegrationsPlaceKeptAsks" = "O %1$@ parou de perguntar: você escolheu “%2$@” em %3$@. Enquanto isto for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você ainda não permitiu de outra forma.";
 "settingsIntegrationsPlaceKeptOff" = "O %1$@ parou de perguntar: você escolheu “%2$@” em %3$@.";
 "settingsIntegrationsPlaceRemove" = "Remover";
@@ -4510,7 +4515,9 @@
 "settingsIntegrationsQuiet" = "Nada conectado ainda.";
 "settingsIntegrationsRowCollapsed" = "%1$@, recolhido";
 "settingsIntegrationsRowExpanded" = "%1$@, expandido";
+"settingsIntegrationsRuleAsker" = "%1$@ pergunta";
 "settingsIntegrationsRuleNote" = "Escolha “Pergunta a você” ou “Sempre permitida”";
+"settingsIntegrationsRuleNoteAsker" = "Escolha “Pergunta a você” ou “%1$@ pergunta”";
 "settingsIntegrationsRuleOff" = "Ative a ação para mudar a aprovação dela";
 "settingsIntegrationsSignInAgain" = "Fazer login de novo";
 "settingsIntegrationsSignOutRemove" = "Sair e remover";

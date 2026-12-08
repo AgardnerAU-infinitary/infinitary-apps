@@ -66323,38 +66323,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not now`;
   }
-  function integrationsConfirmSendAllowed(input2) {
+  function integrationsConfirmNothingAsks(input2) {
     const action = input2.action;
     const asker = input2.asker;
     switch (currentLanguage()) {
       case "ar":
-        return `«${action}» مسموح دائمًا في إعداداتك، لذا فإن خيار «دائمًا» هنا يترك كل واحدة تمضي دون أي سؤال. يحتفظ ${asker} بهذا الخيار، لا Infinitary.`;
+        return `«${action}» مضبوط ليعمل دون أي سؤال من Infinitary. بعد خيار «دائمًا» هنا، يتوقف ${asker} عن السؤال حيث يصل هذا الخيار، فلا يسأل شيء قبله هناك. يحتفظ ${asker} بهذا الخيار، لا Infinitary.`;
       case "de":
-        return `„${action}“ ist in deinen Einstellungen „Immer erlaubt“. Eine Immer-Auswahl hier lässt also jedes ohne Frage los. ${asker} speichert sie, nicht Infinitary.`;
+        return `„${action}“ ist so eingestellt, dass es ohne Frage von Infinitary läuft. Nach einer Immer-Auswahl hier fragt ${asker} nicht mehr, soweit diese Auswahl reicht, also fragt dort nichts mehr vorher. ${asker} speichert sie, nicht Infinitary.`;
       case "es":
-        return `«${action}» está en «Siempre permitida» en tus ajustes, así que una opción de «siempre» aquí deja salir cada uno sin ninguna pregunta. La guarda ${asker}, no Infinitary.`;
+        return `«${action}» está configurada para ejecutarse sin ninguna pregunta de Infinitary. Tras una opción de «siempre» aquí, ${asker} deja de preguntar hasta donde llegue esa opción, así que ahí nada pregunta antes. La guarda ${asker}, no Infinitary.`;
       case "fr":
-        return `« ${action} » est « Toujours autorisée » dans vos réglages : un choix « toujours » ici laisse partir chacun sans aucune question. ${asker} le garde, pas Infinitary.`;
+        return `« ${action} » est réglée pour s’exécuter sans question d’Infinitary. Après un choix « toujours » ici, ${asker} ne demande plus là où ce choix s’applique : rien ne demande alors avant. ${asker} le garde, pas Infinitary.`;
       case "ja":
-        return `設定で「${action}」は「常に許可」です。ここで「常に」を選ぶと、以後は確認なしで実行されます。その選択は Infinitary ではなく ${asker} が保持します。`;
+        return `「${action}」は Infinitary が確認せずに実行する設定です。ここで「常に」を選ぶと、その選択が及ぶ範囲で ${asker} も確認しなくなり、そこでは何も確認されません。その選択は Infinitary ではなく ${asker} が保持します。`;
       case "ko":
-        return `설정에서 “${action}”은 “항상 허용”이에요. 그래서 여기서 ‘항상’을 고르면 이후에는 아무 질문 없이 진행돼요. 그 선택은 Infinitary가 아니라 ${asker}에서 보관해요.`;
+        return `“${action}”은 Infinitary가 묻지 않고 진행하도록 설정되어 있어요. 여기서 ‘항상’을 고르면 그 선택이 닿는 곳에서는 ${asker}도 더 이상 묻지 않아서, 그곳에서는 아무것도 묻지 않아요. 그 선택은 Infinitary가 아니라 ${asker}에서 보관해요.`;
       case "pt-BR":
-        return `“${action}” está como “Sempre permitida” nas suas configurações, então uma escolha “sempre” aqui deixa cada um seguir sem nenhuma pergunta. Quem a guarda é o ${asker}, não o Infinitary.`;
+        return `“${action}” está configurada para seguir sem nenhuma pergunta do Infinitary. Depois de uma escolha “sempre” aqui, o ${asker} para de perguntar até onde essa escolha alcança, então ali nada pergunta antes. Quem a guarda é o ${asker}, não o Infinitary.`;
       case "ru":
-        return `Для действия «${action}» в ваших настройках выбрано «Всегда разрешено», поэтому выбор «Всегда» здесь пропускает каждый такой вызов без вопроса. Этот выбор хранит ${asker}, а не Infinitary.`;
+        return `Для действия «${action}» выбрано выполнение без вопроса от Infinitary. После выбора «Всегда» здесь ${asker} перестаёт спрашивать там, куда распространяется этот выбор, поэтому перед этим действием там никто не спрашивает. Этот выбор хранит ${asker}, а не Infinitary.`;
       case "vi":
-        return `“${action}” đang đặt là Luôn cho phép trong cài đặt của bạn, nên chọn Luôn cho phép tại đây sẽ cho mọi lần chạy đi qua không cần hỏi. ${asker} lưu giữ lựa chọn này, không phải Infinitary.`;
+        return `“${action}” được đặt để chạy mà Infinitary không hỏi. Sau khi chọn Luôn cho phép tại đây, ${asker} ngừng hỏi trong phạm vi lựa chọn đó, nên ở đó không còn gì hỏi trước nữa. ${asker} lưu giữ lựa chọn này, không phải Infinitary.`;
       case "zh-Hans":
-        return `在你的设置中，“${action}”是“始终允许”，所以在这里选择“始终”后，每次都会不经询问直接进行。这个选择由 ${asker} 保存，而不是 Infinitary。`;
+        return `“${action}”已设置为不经 Infinitary 询问直接进行。在这里选择“始终”后，${asker} 在该选择适用的范围内不再询问，因此那里不会再有任何询问。这个选择由 ${asker} 保存，而不是 Infinitary。`;
       case "zh-Hant":
-        return `在你的設定中，「${action}」是「一律允許」，所以在這裡選擇「一律」後，每次都會不經詢問直接進行。這個選擇由 ${asker} 保存，而不是 Infinitary。`;
+        return `「${action}」已設定為不經 Infinitary 詢問直接進行。在這裡選擇「一律」後，${asker} 在該選擇適用的範圍內不再詢問，因此那裡不會再有任何詢問。這個選擇由 ${asker} 保存，而不是 Infinitary。`;
       case "en-XA":
-        return `[“${action}” îš Åļŵáýš áļļöŵéð îñ ýöûŕ šéţţîñĝš, šö áñ Åļŵáýš çĥöîçé ĥéŕé ļéţš éáçĥ öñé ĝö ŵîţĥ ñö ǫûéšţîöñ. ${asker} ķééþš îţ, ñöţ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[“${action}” îš šéţ ţö ŕûñ ŵîţĥ ñö ǫûéšţîöñ ƒŕöɱ Îñƒîñîţáŕý. Åƒţéŕ áñ Åļŵáýš çĥöîçé ĥéŕé, ${asker} šţöþš ášķîñĝ ŵĥéŕé ţĥáţ çĥöîçé ŕéáçĥéš, šö ñöţĥîñĝ ášķš ƀéƒöŕé îţ ţĥéŕé. ${asker} ķééþš îţ, ñöţ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮“‬${action}‮” is Always allowed in your settings, so an Always choice here lets each one go with no question. ‬${asker}‮ keeps it, not Infinitary.‬`;
+        return `‮“‬${action}‮” is set to run with no question from Infinitary. After an Always choice here, ‬${asker}‮ stops asking where that choice reaches, so nothing asks before it there. ‬${asker}‮ keeps it, not Infinitary.‬`;
     }
-    return `“${action}” is Always allowed in your settings, so an Always choice here lets each one go with no question. ${asker} keeps it, not Infinitary.`;
+    return `“${action}” is set to run with no question from Infinitary. After an Always choice here, ${asker} stops asking where that choice reaches, so nothing asks before it there. ${asker} keeps it, not Infinitary.`;
   }
   function integrationsConfirmSendAsks(input2) {
     const action = input2.action;
@@ -66490,6 +66490,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${asker} asks before “${action}”`;
   }
+  function integrationsConfirmWhyCrewmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السبب، بكلمات فرد الطاقم`;
+      case "de":
+        return `Warum, in den Worten des Crewmitglieds`;
+      case "es":
+        return `Por qué, en palabras del tripulante`;
+      case "fr":
+        return `Pourquoi, selon les mots de l’équipier`;
+      case "ja":
+        return `理由（乗組員の言葉）`;
+      case "ko":
+        return `이유(선원의 말)`;
+      case "pt-BR":
+        return `Por quê, nas palavras do tripulante`;
+      case "ru":
+        return `Зачем, словами члена экипажа`;
+      case "vi":
+        return `Lý do, theo lời thủy thủ`;
+      case "zh-Hans":
+        return `原因（船员的原话）`;
+      case "zh-Hant":
+        return `原因（船員的原話）`;
+      case "en-XA":
+        return `[Ŵĥý, îñ ţĥé çŕéŵɱáţé’š ŵöŕðš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Why, in the crewmate’s words‬`;
+    }
+    return `Why, in the crewmate’s words`;
+  }
+  function integrationsConfirmWhyFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السبب، بكلمات نائب القبطان`;
+      case "de":
+        return `Warum, in den Worten deines ersten Offiziers`;
+      case "es":
+        return `Por qué, en palabras de tu primer oficial`;
+      case "fr":
+        return `Pourquoi, selon les mots de votre second`;
+      case "ja":
+        return `理由（一等航海士の言葉）`;
+      case "ko":
+        return `이유(일등항해사의 말)`;
+      case "pt-BR":
+        return `Por quê, nas palavras do seu imediato`;
+      case "ru":
+        return `Зачем, словами вашего старпома`;
+      case "vi":
+        return `Lý do, theo lời thuyền phó của bạn`;
+      case "zh-Hans":
+        return `原因（大副的原话）`;
+      case "zh-Hant":
+        return `原因（大副的原話）`;
+      case "en-XA":
+        return `[Ŵĥý, îñ ýöûŕ ƒîŕšţ ɱáţé’š ŵöŕðš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Why, in your first mate’s words‬`;
+    }
+    return `Why, in your first mate’s words`;
+  }
+  function integrationsConfirmWhyPanel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السبب، بكلمات اللوحة`;
+      case "de":
+        return `Warum, in den Worten des Panels`;
+      case "es":
+        return `Por qué, en palabras del panel`;
+      case "fr":
+        return `Pourquoi, selon les mots du panneau`;
+      case "ja":
+        return `理由（パネル自身の説明）`;
+      case "ko":
+        return `이유(패널의 설명)`;
+      case "pt-BR":
+        return `Por quê, nas palavras do painel`;
+      case "ru":
+        return `Зачем, словами самой панели`;
+      case "vi":
+        return `Lý do, theo lời của bảng`;
+      case "zh-Hans":
+        return `原因（面板自己的说明）`;
+      case "zh-Hant":
+        return `原因（面板自己的說明）`;
+      case "en-XA":
+        return `[Ŵĥý, îñ ţĥé þáñéļ’š öŵñ ŵöŕðš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Why, in the panel’s own words‬`;
+    }
+    return `Why, in the panel’s own words`;
+  }
   function integrationsConnectOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -66521,6 +66614,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your first mate and your crew can then reach ‬${name}‮ with your sign-in. Each of its actions, reads included, asks you on a card until you choose Always allow.‬`;
     }
     return `Your first mate and your crew can then reach ${name} with your sign-in. Each of its actions, reads included, asks you on a card until you choose Always allow.`;
+  }
+  function integrationsConnectOfferBodyGoogle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعدها يستطيع نائب القبطان والطاقم الوصول إلى Google بتسجيل دخولك. تسألك Google بنفسها قبل أن يقرؤوا أو يغيّروا ما يملكه الآخرون أو يرونه، ويسألك Infinitary في بطاقة قبل كل رسالة يرسلونها.`;
+      case "de":
+        return `Dein erster Offizier und deine Crew erreichen Google dann mit deiner Anmeldung. Google fragt dich selbst, bevor sie lesen oder ändern, was anderen gehört oder was andere sehen, und Infinitary fragt dich auf einer Karte vor jeder Nachricht, die sie senden.`;
+      case "es":
+        return `Después, tu primer oficial y tu tripulación pueden acceder a Google con tu sesión. Google te pregunta antes de que lean o cambien lo que otros poseen o ven, e Infinitary te pregunta en una tarjeta antes de cada mensaje que envíen.`;
+      case "fr":
+        return `Votre second et votre équipage pourront alors accéder à Google avec votre connexion. Google vous demande lui-même avant qu’ils lisent ou modifient ce que d’autres possèdent ou voient, et Infinitary vous demande sur une carte avant chaque message qu’ils envoient.`;
+      case "ja":
+        return `その後、一等航海士と乗組員はあなたのサインインで Google を利用できます。ほかの人が所有するものや見るものを読み取ったり変更したりする前には Google 自身が確認し、メッセージを送る前には毎回 Infinitary がカードで確認します。`;
+      case "ko":
+        return `그 뒤 일등항해사와 선원들이 내 로그인으로 Google에 접근할 수 있어요. 다른 사람이 소유하거나 보는 것을 읽거나 바꾸기 전에는 Google이 직접 물어보고, 메시지를 보낼 때마다 그 전에 Infinitary가 카드로 물어봐요.`;
+      case "pt-BR":
+        return `Depois, seu imediato e sua tripulação podem acessar o Google com o seu login. O próprio Google pergunta a você antes que leiam ou alterem o que outras pessoas possuem ou veem, e o Infinitary pergunta em um cartão antes de cada mensagem que enviarem.`;
+      case "ru":
+        return `Тогда ваш старпом и экипаж смогут обращаться к Google через ваш вход. Google сам спрашивает вас, прежде чем они прочитают или изменят то, чем владеют или что видят другие, а Infinitary спрашивает вас на карточке перед каждым отправляемым ими сообщением.`;
+      case "vi":
+        return `Thuyền phó và thủy thủ đoàn của bạn sau đó có thể liên lạc với Google bằng tài khoản đăng nhập của bạn. Google tự hỏi bạn trước khi họ đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy, và Infinitary hỏi bạn trên thẻ trước mỗi tin nhắn họ gửi.`;
+      case "zh-Hans":
+        return `之后，你的大副和船员可以用你的登录访问 Google。在他们读取或更改他人拥有或可见的内容之前，Google 会亲自询问你；他们每次发送消息之前，Infinitary 都会在卡片上询问你。`;
+      case "zh-Hant":
+        return `之後，你的大副和船員可以用你的登入存取 Google。在他們讀取或更改他人擁有或可見的內容之前，Google 會親自詢問你；他們每次傳送訊息之前，Infinitary 都會在卡片上詢問你。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ çáñ ţĥéñ ŕéáçĥ Ĝööĝļé ŵîţĥ ýöûŕ šîĝñ-îñ. Ĝööĝļé ášķš ýöû îţšéļƒ ƀéƒöŕé ţĥéý ŕéáð öŕ çĥáñĝé ŵĥáţ öţĥéŕš öŵñ öŕ šéé, áñð Îñƒîñîţáŕý ášķš ýöû öñ á çáŕð ƀéƒöŕé éáçĥ ɱéššáĝé ţĥéý šéñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate and your crew can then reach Google with your sign-in. Google asks you itself before they read or change what others own or see, and Infinitary asks you on a card before each message they send.‬`;
+    }
+    return `Your first mate and your crew can then reach Google with your sign-in. Google asks you itself before they read or change what others own or see, and Infinitary asks you on a card before each message they send.`;
   }
   function integrationsConnectOfferButton() {
     switch (currentLanguage()) {
@@ -122908,6 +123032,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `as ${account}`;
   }
+  function settingsIntegrationsAskerLine(input2) {
+    const asker = input2.asker;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسأل ${asker}: لا يسأل Infinitary؛ يسأل ${asker} قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.`;
+      case "de":
+        return `${asker} fragt: Infinitary fragt nicht; ${asker} fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.`;
+      case "es":
+        return `Pregunta ${asker}: Infinitary no pregunta; ${asker} pregunta antes de leer o cambiar lo que otros poseen o ven.`;
+      case "fr":
+        return `${asker} demande : Infinitary ne demande pas ; ${asker} demande avant de lire ou de modifier ce que d’autres possèdent ou voient.`;
+      case "ja":
+        return `${asker} が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に ${asker} が確認します。`;
+      case "ko":
+        return `${asker}에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 ${asker}에서 물어봐요.`;
+      case "pt-BR":
+        return `${asker} pergunta: o Infinitary não pergunta; o ${asker} pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.`;
+      case "ru":
+        return `${asker} спрашивает: Infinitary не спрашивает; ${asker} спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.`;
+      case "vi":
+        return `${asker} hỏi: Infinitary không hỏi; ${asker} hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.`;
+      case "zh-Hans":
+        return `${asker} 询问：Infinitary 不再询问；在读取或更改他人拥有或可见的内容之前，${asker} 会询问你。`;
+      case "zh-Hant":
+        return `${asker} 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，${asker} 會詢問你。`;
+      case "en-XA":
+        return `[${asker} ášķš: Îñƒîñîţáŕý ðöéš ñöţ ášķ; ${asker} ášķš ƀéƒöŕé ŕéáðîñĝ öŕ çĥáñĝîñĝ ŵĥáţ öţĥéŕš öŵñ öŕ šéé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${asker}‮ asks: Infinitary does not ask; ‬${asker}‮ asks before reading or changing what others own or see.‬`;
+    }
+    return `${asker} asks: Infinitary does not ask; ${asker} asks before reading or changing what others own or see.`;
+  }
   function settingsIntegrationsCheckNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -123317,35 +123473,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const asker = input2.asker;
     const choice = input2.choice;
     const date2 = input2.date;
+    const rule = input2.rule;
     switch (currentLanguage()) {
       case "ar":
-        return `توقف ${asker} عن السؤال: اخترت «${choice}» في ${date2}. ما دام هذا «مسموح دائمًا»، تمضي كل واحدة دون أي سؤال.`;
+        return `توقف ${asker} عن السؤال: اخترت «${choice}» في ${date2}. ما دام هذا «${rule}»، تمضي كل واحدة دون أي سؤال.`;
       case "de":
-        return `${asker} fragt nicht mehr nach: Du hast am ${date2} „${choice}“ gewählt. Solange dies „Immer erlaubt“ ist, geht jedes ohne Frage los.`;
+        return `${asker} fragt nicht mehr nach: Du hast am ${date2} „${choice}“ gewählt. Solange dies „${rule}“ ist, geht jedes ohne Frage los.`;
       case "es":
-        return `${asker} dejó de preguntar: elegiste «${choice}» el ${date2}. Mientras esto sea «Siempre permitida», cada uno sale sin ninguna pregunta.`;
+        return `${asker} dejó de preguntar: elegiste «${choice}» el ${date2}. Mientras esto sea «${rule}», cada uno sale sin ninguna pregunta.`;
       case "fr":
-        return `${asker} ne demande plus : vous avez choisi « ${choice} » le ${date2}. Tant que ce réglage est « Toujours autorisée », chacun part sans aucune question.`;
+        return `${asker} ne demande plus : vous avez choisi « ${choice} » le ${date2}. Tant que ce réglage est « ${rule} », chacun part sans aucune question.`;
       case "ja":
-        return `${asker} は確認しなくなりました（${date2} に「${choice}」を選択）。これが「常に許可」のあいだは、確認なしで実行されます。`;
+        return `${asker} は確認しなくなりました（${date2} に「${choice}」を選択）。これが「${rule}」のあいだは、確認なしで実行されます。`;
       case "ko":
-        return `${asker}에서 더 이상 묻지 않아요. ${date2}에 “${choice}”을 골랐어요. 이 설정이 “항상 허용”인 동안에는 아무 질문 없이 진행돼요.`;
+        return `${asker}에서 더 이상 묻지 않아요. ${date2}에 “${choice}”을 골랐어요. 이 설정이 “${rule}”인 동안에는 아무 질문 없이 진행돼요.`;
       case "pt-BR":
-        return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}. Enquanto isto for “Sempre permitida”, cada um segue sem nenhuma pergunta.`;
+        return `O ${asker} parou de perguntar: você escolheu “${choice}” em ${date2}. Enquanto isto for “${rule}”, cada um segue sem nenhuma pergunta.`;
       case "ru":
-        return `${asker} больше не спрашивает: вы выбрали «${choice}» ${date2}. Пока здесь стоит «Всегда разрешено», каждое такое действие выполняется без вопроса.`;
+        return `${asker} больше не спрашивает: вы выбрали «${choice}» ${date2}. Пока здесь стоит «${rule}», каждое такое действие выполняется без вопроса.`;
       case "vi":
-        return `${asker} đã ngừng hỏi: bạn đã chọn “${choice}” vào ${date2}. Khi ở mức Luôn cho phép, mỗi lần gọi sẽ chạy mà không hỏi lại.`;
+        return `${asker} đã ngừng hỏi: bạn đã chọn “${choice}” vào ${date2}. Khi ở mức ${rule}, mỗi lần gọi sẽ chạy mà không hỏi lại.`;
       case "zh-Hans":
-        return `${asker} 已不再询问：你在 ${date2} 选择了“${choice}”。只要这里是“始终允许”，每次都会不经询问直接进行。`;
+        return `${asker} 已不再询问：你在 ${date2} 选择了“${choice}”。只要这里是“${rule}”，每次都会不经询问直接进行。`;
       case "zh-Hant":
-        return `${asker} 已不再詢問：你在 ${date2} 選擇了「${choice}」。只要這裡是「一律允許」，每次都會不經詢問直接進行。`;
+        return `${asker} 已不再詢問：你在 ${date2} 選擇了「${choice}」。只要這裡是「${rule}」，每次都會不經詢問直接進行。`;
       case "en-XA":
-        return `[${asker} šţöþþéð ášķîñĝ: ýöû çĥöšé “${choice}” öñ ${date2}. Ŵĥîļé ţĥîš îš Åļŵáýš áļļöŵéð, éáçĥ öñé ĝöéš ŵîţĥ ñö ǫûéšţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${asker} šţöþþéð ášķîñĝ: ýöû çĥöšé “${choice}” öñ ${date2}. Ŵĥîļé ţĥîš îš ${rule}, éáçĥ öñé ĝöéš ŵîţĥ ñö ǫûéšţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${asker}‮ stopped asking: you chose “‬${choice}‮” on ‬${date2}‮. While this is Always allowed, each one goes with no question.‬`;
+        return `${asker}‮ stopped asking: you chose “‬${choice}‮” on ‬${date2}‮. While this is ‬${rule}‮, each one goes with no question.‬`;
     }
-    return `${asker} stopped asking: you chose “${choice}” on ${date2}. While this is Always allowed, each one goes with no question.`;
+    return `${asker} stopped asking: you chose “${choice}” on ${date2}. While this is ${rule}, each one goes with no question.`;
   }
   function settingsIntegrationsPlaceKeptAsks(input2) {
     const asker = input2.asker;
@@ -123573,6 +123730,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name}, expanded`;
   }
+  function settingsIntegrationsRuleAsker(input2) {
+    const asker = input2.asker;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسأل ${asker}`;
+      case "de":
+        return `${asker} fragt`;
+      case "es":
+        return `Pregunta ${asker}`;
+      case "fr":
+        return `${asker} demande`;
+      case "ja":
+        return `${asker} が確認`;
+      case "ko":
+        return `${asker}에서 물어봄`;
+      case "pt-BR":
+        return `${asker} pergunta`;
+      case "ru":
+        return `Спрашивает ${asker}`;
+      case "vi":
+        return `${asker} hỏi`;
+      case "zh-Hans":
+        return `${asker} 询问`;
+      case "zh-Hant":
+        return `${asker} 詢問`;
+      case "en-XA":
+        return `[${asker} ášķš ~~]`;
+      case "ar-XB":
+        return `${asker}‮ asks‬`;
+    }
+    return `${asker} asks`;
+  }
   function settingsIntegrationsRuleNote() {
     switch (currentLanguage()) {
       case "ar":
@@ -123603,6 +123792,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Choose Asks you or Always allowed‬`;
     }
     return `Choose Asks you or Always allowed`;
+  }
+  function settingsIntegrationsRuleNoteAsker(input2) {
+    const asker = input2.asker;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر «يسألك» أو «يسأل ${asker}»`;
+      case "de":
+        return `Wähle „Fragt dich“ oder „${asker} fragt“`;
+      case "es":
+        return `Elige «Te pregunta» o «Pregunta ${asker}»`;
+      case "fr":
+        return `Choisissez « Vous demande » ou « ${asker} demande »`;
+      case "ja":
+        return `「確認する」か「${asker} が確認」を選択`;
+      case "ko":
+        return `“매번 물어봄” 또는 “${asker}에서 물어봄” 중에서 고르세요`;
+      case "pt-BR":
+        return `Escolha “Pergunta a você” ou “${asker} pergunta”`;
+      case "ru":
+        return `Выберите «Спрашивает вас» или «Спрашивает ${asker}»`;
+      case "vi":
+        return `Chọn Hỏi bạn hoặc ${asker} hỏi`;
+      case "zh-Hans":
+        return `选择“询问你”或“${asker} 询问”`;
+      case "zh-Hant":
+        return `選擇「詢問你」或「${asker} 詢問」`;
+      case "en-XA":
+        return `[Çĥööšé Åšķš ýöû öŕ ${asker} ášķš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose Asks you or ‬${asker}‮ asks‬`;
+    }
+    return `Choose Asks you or ${asker} asks`;
   }
   function settingsIntegrationsRuleOff() {
     switch (currentLanguage()) {
@@ -183754,12 +183975,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsClientFileNotTaken,
     integrationsConfirmKeeps,
     integrationsConfirmNotNow,
-    integrationsConfirmSendAllowed,
+    integrationsConfirmNothingAsks,
     integrationsConfirmSendAsks,
     integrationsConfirmStepLine,
     integrationsConfirmStepTitle,
     integrationsConfirmTitle,
+    integrationsConfirmWhyCrewmate,
+    integrationsConfirmWhyFirstmate,
+    integrationsConfirmWhyPanel,
     integrationsConnectOfferBody,
+    integrationsConnectOfferBodyGoogle,
     integrationsConnectOfferButton,
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
@@ -185406,6 +185631,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsActionCount,
     settingsIntegrationsActionsLabel,
     settingsIntegrationsAs,
+    settingsIntegrationsAskerLine,
     settingsIntegrationsCheckNow,
     settingsIntegrationsCommandIntro,
     settingsIntegrationsCommandOff,
@@ -185427,7 +185653,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsQuiet,
     settingsIntegrationsRowCollapsed,
     settingsIntegrationsRowExpanded,
+    settingsIntegrationsRuleAsker,
     settingsIntegrationsRuleNote,
+    settingsIntegrationsRuleNoteAsker,
     settingsIntegrationsRuleOff,
     settingsIntegrationsSignInAgain,
     settingsIntegrationsSignOutRemove,
@@ -188948,12 +189176,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsClientFileNotTaken": ["name"],
     "integrationsConfirmKeeps": ["asker"],
     "integrationsConfirmNotNow": [],
-    "integrationsConfirmSendAllowed": ["action", "asker"],
+    "integrationsConfirmNothingAsks": ["action", "asker"],
     "integrationsConfirmSendAsks": ["action", "asker"],
     "integrationsConfirmStepLine": ["action", "asker", "step"],
     "integrationsConfirmStepTitle": ["action", "asker", "step"],
     "integrationsConfirmTitle": ["action", "asker"],
+    "integrationsConfirmWhyCrewmate": [],
+    "integrationsConfirmWhyFirstmate": [],
+    "integrationsConfirmWhyPanel": [],
     "integrationsConnectOfferBody": ["name"],
+    "integrationsConnectOfferBodyGoogle": [],
     "integrationsConnectOfferButton": [],
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
@@ -190600,6 +190832,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsActionCount": ["count"],
     "settingsIntegrationsActionsLabel": ["name"],
     "settingsIntegrationsAs": ["account"],
+    "settingsIntegrationsAskerLine": ["asker"],
     "settingsIntegrationsCheckNow": [],
     "settingsIntegrationsCommandIntro": ["computer"],
     "settingsIntegrationsCommandOff": [],
@@ -190613,7 +190846,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsPaused": [],
     "settingsIntegrationsPlace": [],
     "settingsIntegrationsPlaceKept": ["asker"],
-    "settingsIntegrationsPlaceKeptAllowed": ["asker", "choice", "date"],
+    "settingsIntegrationsPlaceKeptAllowed": ["asker", "choice", "date", "rule"],
     "settingsIntegrationsPlaceKeptAsks": ["asker", "choice", "date"],
     "settingsIntegrationsPlaceKeptOff": ["asker", "choice", "date"],
     "settingsIntegrationsPlaceRemove": [],
@@ -190621,7 +190854,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsQuiet": [],
     "settingsIntegrationsRowCollapsed": ["name"],
     "settingsIntegrationsRowExpanded": ["name"],
+    "settingsIntegrationsRuleAsker": ["asker"],
     "settingsIntegrationsRuleNote": [],
+    "settingsIntegrationsRuleNoteAsker": ["asker"],
     "settingsIntegrationsRuleOff": [],
     "settingsIntegrationsSignInAgain": [],
     "settingsIntegrationsSignOutRemove": [],

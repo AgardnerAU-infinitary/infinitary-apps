@@ -9,7 +9,6 @@ import {
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NAME_MAX,
   INTEGRATION_NOTICES,
-  INTEGRATION_RULE_WORDS,
   INTEGRATION_SECRET_WORDS,
   INTEGRATIONS_BROWSER_SIGN_IN_WORDS,
   INTEGRATIONS_MCP_WORDS,
@@ -61,6 +60,7 @@ import {
   useGoogleReturnCheck,
 } from "./GoogleClientSetup";
 import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
+import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
@@ -1261,8 +1261,10 @@ function IntegrationActions({
   onAction: (name: string, enabled: boolean) => void;
   onRule: (name: string, allowed: boolean) => void;
 }) {
+  const asker = integration.asker;
   return (
     <>
+      <AskerLine integration={integration} />
       <ul
         className="fm-integrations-actions"
         aria-label={m.settingsIntegrationsActionsLabel({ name: integration.name })}
@@ -1273,29 +1275,14 @@ function IntegrationActions({
             <li data-integration-action={action.name}>
               <span className="fm-integrations-action-label">{action.label}</span>
               <Badge tone="outline">{INTEGRATION_EFFECT_WORDS[action.effect]}</Badge>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="fm-forges-state fm-integration-rule"
-                data-integration-rule={action.rule}
-                aria-label={`${action.label}: ${INTEGRATION_RULE_WORDS[action.rule]}`}
-                off={!action.enabled}
-                note={
-                  action.enabled
-                    ? m.settingsIntegrationsRuleNote()
-                    : m.settingsIntegrationsRuleOff()
-                }
-                onClick={() => action.enabled && onRule(action.name, action.rule !== "allow")}
-              >
-                {INTEGRATION_RULE_WORDS[action.rule]}
-              </Button>
+              <ActionRule action={action} asker={asker} onRule={onRule} />
               <Switch
                 checked={action.enabled}
                 aria-label={`${action.label} on`}
                 onChange={(enabled) => onAction(action.name, enabled)}
               />
             </li>
-            <ActionPlaceKept action={action} />
+            <ActionPlaceKept action={action} asker={asker} />
             <ActionPlaces
               integration={integration}
               action={action.name}

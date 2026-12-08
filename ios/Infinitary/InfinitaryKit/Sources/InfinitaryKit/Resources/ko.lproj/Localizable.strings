@@ -1821,12 +1821,16 @@
 "integrationsClientFileNotTaken" = "이 버전의 Infinitary에서는 %1$@이(가) 클라이언트 파일을 받지 않습니다.";
 "integrationsConfirmKeeps" = "‘항상’ 선택은 Infinitary가 아니라 %1$@에서 보관해요.";
 "integrationsConfirmNotNow" = "나중에";
-"integrationsConfirmSendAllowed" = "설정에서 “%1$@”은 “항상 허용”이에요. 그래서 여기서 ‘항상’을 고르면 이후에는 아무 질문 없이 진행돼요. 그 선택은 Infinitary가 아니라 %2$@에서 보관해요.";
+"integrationsConfirmNothingAsks" = "“%1$@”은 Infinitary가 묻지 않고 진행하도록 설정되어 있어요. 여기서 ‘항상’을 고르면 그 선택이 닿는 곳에서는 %2$@도 더 이상 묻지 않아서, 그곳에서는 아무것도 묻지 않아요. 그 선택은 Infinitary가 아니라 %2$@에서 보관해요.";
 "integrationsConfirmSendAsks" = "“%1$@” 설정이 “매번 물어봄”인 동안, 다른 방법으로 이미 허용하지 않은 것은 Infinitary가 매번 물어봐요. 여기서 ‘항상’을 고르면 %2$@의 질문이 모두 멈춰서, 이미 허용한 것은 질문 없이 진행돼요. 그 선택은 Infinitary가 아니라 %2$@에서 보관해요.";
 "integrationsConfirmStepLine" = "이 질문은 “%1$@”에 필요한 읽기인 %3$@에 관한 거예요. 클릭하면 답이 전달되고 “%1$@”이 이어지며, 다음 단계 전에 %2$@에서 다시 물어볼 수 있어요.";
 "integrationsConfirmStepTitle" = "%2$@에서 %3$@ 전에 확인을 요청해요(“%1$@”의 한 단계)";
 "integrationsConfirmTitle" = "%2$@에서 “%1$@” 전에 확인을 요청해요";
+"integrationsConfirmWhyCrewmate" = "이유(선원의 말)";
+"integrationsConfirmWhyFirstmate" = "이유(일등항해사의 말)";
+"integrationsConfirmWhyPanel" = "이유(패널의 설명)";
 "integrationsConnectOfferBody" = "그 뒤 일등항해사와 선원들이 내 로그인으로 %1$@에 접근할 수 있어요. 읽기를 포함해 모든 동작은 “항상 허용”을 고를 때까지 카드로 물어봐요.";
+"integrationsConnectOfferBodyGoogle" = "그 뒤 일등항해사와 선원들이 내 로그인으로 Google에 접근할 수 있어요. 다른 사람이 소유하거나 보는 것을 읽거나 바꾸기 전에는 Google이 직접 물어보고, 메시지를 보낼 때마다 그 전에 Infinitary가 카드로 물어봐요.";
 "integrationsConnectOfferButton" = "연동 열기";
 "integrationsConnectOfferNotNow" = "나중에";
 "integrationsConnectOfferOpen" = "연동을 열어 %1$@에 로그인하세요.";
@@ -4489,6 +4493,7 @@
 "settingsGeneralYourPanelsSafeMode" = "앱이 시작 직후 두 번 닫혀서 꺼졌어요. 준비되면 다시 켜세요.";
 "settingsIntegrationsActionsLabel" = "%1$@ 동작";
 "settingsIntegrationsAs" = "%1$@ 계정으로";
+"settingsIntegrationsAskerLine" = "%1$@에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 %1$@에서 물어봐요.";
 "settingsIntegrationsCheckNow" = "지금 확인";
 "settingsIntegrationsCommandIntro" = "%1$@의 프로그램과 내 AI 에이전트는 명령 하나로 내 이름으로 카드와 작업을 읽고 처리하며 일등항해사와 대화할 수 있어요. 선원은 절대 이걸 받지 않고, 메모는 정보일 뿐 지시가 아니에요.";
 "settingsIntegrationsCommandOff" = "켜면 실행할 줄이 보여요.";
@@ -4502,7 +4507,7 @@
 "settingsIntegrationsPaused" = "일시 정지됨";
 "settingsIntegrationsPlace" = "여기서 항상 허용";
 "settingsIntegrationsPlaceKept" = "%1$@에서 보관";
-"settingsIntegrationsPlaceKeptAllowed" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요. 이 설정이 “항상 허용”인 동안에는 아무 질문 없이 진행돼요.";
+"settingsIntegrationsPlaceKeptAllowed" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요. 이 설정이 “%4$@”인 동안에는 아무 질문 없이 진행돼요.";
 "settingsIntegrationsPlaceKeptAsks" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요. 이 설정이 “매번 물어봄”인 동안, 다른 방법으로 이미 허용하지 않은 것은 Infinitary가 매번 물어봐요.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@에서 더 이상 묻지 않아요. %3$@에 “%2$@”을 골랐어요.";
 "settingsIntegrationsPlaceRemove" = "제거";
@@ -4510,7 +4515,9 @@
 "settingsIntegrationsQuiet" = "아직 연결된 것이 없어요.";
 "settingsIntegrationsRowCollapsed" = "%1$@, 접힘";
 "settingsIntegrationsRowExpanded" = "%1$@, 펼쳐짐";
+"settingsIntegrationsRuleAsker" = "%1$@에서 물어봄";
 "settingsIntegrationsRuleNote" = "“매번 물어봄” 또는 “항상 허용” 중에서 고르세요";
+"settingsIntegrationsRuleNoteAsker" = "“매번 물어봄” 또는 “%1$@에서 물어봄” 중에서 고르세요";
 "settingsIntegrationsRuleOff" = "승인 방식을 바꾸려면 동작을 켜세요";
 "settingsIntegrationsSignInAgain" = "다시 로그인";
 "settingsIntegrationsSignOutRemove" = "로그아웃하고 제거";

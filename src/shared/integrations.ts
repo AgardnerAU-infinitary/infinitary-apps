@@ -386,6 +386,12 @@ export const integrationViewSchema = z
     signIn: z.literal(true).optional(),
     /** The client it signs in as, for a kind that signs in as the person's own (Google). */
     client: integrationClientViewSchema.optional(),
+    /**
+     * The place that asks the person itself before what it judges needs a
+     * question (Google): Settings draws Always allowed as that place asking.
+     * Absent where nobody but Infinitary asks.
+     */
+    asker: z.string().min(1).max(64).optional(),
   })
   .strict();
 export type IntegrationView = z.infer<typeof integrationViewSchema>;
@@ -899,7 +905,7 @@ const GOOGLE_NOTICE: IntegrationNotice = {
         {
           // i18n-exempt: a product name
           name: "Gmail",
-          text: "The senders, recipients, subjects, dates, labels and text of your messages, and the names, types and sizes of attachments. A crewmate can save an attachment you approve into its task's folder.",
+          text: "The senders, recipients, subjects, dates, labels and text of your messages, and the names, types and sizes of attachments. A crewmate can save an attachment into its task's folder.",
         },
         {
           // i18n-exempt: a product name
@@ -909,10 +915,10 @@ const GOOGLE_NOTICE: IntegrationNotice = {
         {
           // i18n-exempt: a product name
           name: "Drive",
-          text: "The names, types, owners, sizes and links of your files, and the content of each file the crew reads. A crewmate can save a file you approve into its task's folder, and make Google Docs and Sheets and change their text and cells after you approve each change. Infinitary asks for all of Drive, which could also move, share or delete files; no action of Infinitary's does any of that.",
+          text: "The names, types, owners, sizes and links of your files, and the content of each file the crew reads. A crewmate can save a file into its task's folder, and make Google Docs and Sheets and change their text and cells. Infinitary asks for all of Drive, which could also move, share or delete files; no action of Infinitary's does any of that.",
         },
         {
-          text: "Infinitary uses them only to do what you ask and to run the rules you turn on. Each label, draft, sent message and change to an event, doc or sheet waits for your approval.",
+          text: "Infinitary uses them only to do what you ask and to run the rules you turn on. Each message it sends waits for your approval. Google asks you itself before Infinitary reads or changes what others own or see; labels, drafts and changes to your own events, docs and sheets go with no question, unless you set that action to Asks you in Settings → Integrations.",
         },
       ],
     },

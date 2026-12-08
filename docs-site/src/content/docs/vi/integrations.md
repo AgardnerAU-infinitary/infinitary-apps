@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "fc0d3e6655c274bc"
+    "c18e5e1e9d926033"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#a-server-that-asks-you-to-sign-in":
@@ -15,7 +15,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "158db82d08ae59c4"
+    "505f8c1832278ac2"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -136,13 +136,17 @@ Không thao tác nào xóa sự kiện lịch.
 Trong Drive, họ có thể tìm kiếm tệp của bạn, đọc một tệp dưới dạng văn bản, và lưu một tệp vào thư mục của một tác vụ, kể cả một tài liệu, trang tính hoặc bản trình bày Google được xuất thành PDF hoặc tệp Office.
 Trong Tài liệu, họ có thể tạo một tài liệu từ văn bản có tiêu đề, danh sách, chữ đậm và liên kết, thêm văn bản vào cuối tài liệu, và thay thế từ ngữ trong đó.
 Trong Trang tính, họ có thể đọc các thẻ mục hoặc ô của một trang tính, tạo một trang tính với các thẻ mục và các hàng đầu tiên, đặt giá trị ô, và thêm hàng sau hàng cuối cùng đã có dữ liệu.
-Mỗi thay đổi đó đều chờ bạn phê duyệt, và **Cho phép trong tác vụ này** áp dụng cho một tài liệu hoặc một trang tính.
 Không thao tác nào xóa, di chuyển hoặc chia sẻ tệp.
 
-Google có thể dừng một lệnh gọi để hỏi bạn trước, kể cả lệnh gọi bạn đã cho phép.
-Khi đó Infinitary hiển thị câu hỏi trên một thẻ ghi Gmail, Lịch, Drive, Tài liệu hoặc Trang tính là bên đang hỏi, mỗi lựa chọn của Google là một nút riêng, bằng lời của Google.
+Google tự hỏi bạn trước khi thuyền phó hoặc thủy thủ đoàn của bạn đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy, chẳng hạn thư từ người gửi bên ngoài, một tài liệu được chia sẻ, hoặc một sự kiện có khách mời.
+Vì vậy các thao tác đọc và thay đổi của Google bắt đầu ở **Google hỏi**: Infinitary không hỏi, và câu hỏi của Google là câu hỏi duy nhất.
+Khi đó, nhãn, thư nháp và thay đổi trên sự kiện, tài liệu và trang tính của riêng bạn được thực hiện mà không hỏi.
+Gửi thư vẫn bắt đầu ở **Hỏi bạn**, nên Infinitary hỏi trước mỗi lần gửi.
+Đặt bất kỳ thao tác nào về **Hỏi bạn** để Infinitary cũng hỏi trước; khi đó **Cho phép trong tác vụ này** áp dụng cho một tài liệu hoặc một trang tính.
+
+Khi Google hỏi, Infinitary hiển thị câu hỏi trên một thẻ ghi Gmail, Lịch, Drive, Tài liệu hoặc Trang tính là bên đang hỏi, kèm lý do thuyền phó hoặc thủy thủ của bạn đưa ra, mỗi lựa chọn của Google là một nút riêng, bằng lời của Google.
 Không gì chạy cho đến khi bạn nhấn một nút, và lựa chọn của bạn chỉ trả lời cho lệnh gọi đó.
-Google, chứ không phải Infinitary, giữ lựa chọn luôn cho phép.
+Google, chứ không phải Infinitary, giữ lựa chọn luôn cho phép: sau đó, không gì hỏi trước một thao tác ở **Google hỏi** nữa.
 
 Những gì thuyền phó và thủy thủ đoàn đọc được giữ trong các cuộc trò chuyện đã lưu của họ trong 30 ngày.
 Sau đó một ghi chú sẽ thay vào chỗ đó.
@@ -225,8 +229,8 @@ Những gì một máy chủ tại một địa chỉ trả lời sẽ đến th
 ## Mỗi thao tác được làm gì mà không cần hỏi bạn {#what-each-action-may-do-without-asking-you}
 
 Một hàng đang mở liệt kê từng thao tác cùng việc nó làm: **đọc**, **thay đổi** hoặc **gửi**.
-Mọi thao tác đều bắt đầu ở **Hỏi bạn**, kể cả thao tác đọc.
-Nhấn vào quy tắc của nó để chuyển giữa **Hỏi bạn** và **Luôn cho phép**.
+Mọi thao tác đều bắt đầu ở **Hỏi bạn**, kể cả thao tác đọc, trừ các thao tác đọc và thay đổi của Google, vốn bắt đầu ở **Google hỏi**.
+Nhấn vào quy tắc của nó để chuyển giữa **Hỏi bạn** và **Luôn cho phép**, mà trên hàng Google hiển thị là **Google hỏi**.
 Chỉ bạn mới có thể thay đổi một quy tắc.
 Dưới một thao tác, mỗi nơi bạn đã chọn **Luôn cho phép tại đây** có một nút **Gỡ bỏ**, và các tác vụ đang mở mà bạn đã chọn **Cho phép trong tác vụ này** được liệt kê theo tác vụ.
 Công tắc bên cạnh một thao tác sẽ tắt thao tác đó, và khi đó không ai chạy được nó.

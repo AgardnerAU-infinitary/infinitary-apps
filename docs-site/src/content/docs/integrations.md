@@ -109,13 +109,17 @@ No action deletes a calendar event.
 In Drive they can search your files, read a file as text, and save a file into a task's folder, a Google Doc, Sheet or Slides deck exported as PDF or as an Office file.
 In Docs they can create a doc from text with headings, lists, bold and links, add text at a doc's end, and replace words in it.
 In Sheets they can read a sheet's tabs or cells, create a sheet with its tabs and first rows, set cells, and add rows after the last filled one.
-Each of those changes waits for your approval, and **Allow for this task** covers one doc or one sheet.
 No action deletes, moves or shares a file.
 
-Google can stop a call to ask you first, even one you allowed.
-Infinitary then shows the question on a card that names Gmail, Calendar, Drive, Docs or Sheets as asking, with each of Google's choices as its own button, in Google's words.
+Google asks you itself before your first mate or crew reads or changes what others own or see, such as mail from an outside sender, a shared doc, or an event with guests.
+So Google's reads and changes start at **Google asks**: Infinitary does not ask, and Google's question is the only one.
+Labels, drafts and changes to your own events, docs and sheets then go with no question.
+Sending a message still starts at **Asks you**, so Infinitary asks before each send.
+Set any action to **Asks you** to have Infinitary ask before it too; **Allow for this task** then covers one doc or one sheet.
+
+When Google asks, Infinitary shows the question on a card that names Gmail, Calendar, Drive, Docs or Sheets as asking, with the reason your first mate or crewmate gave, and each of Google's choices as its own button, in Google's words.
 Nothing runs until you press one, and your choice answers that one call.
-Google, not Infinitary, keeps a choice to always allow.
+Google, not Infinitary, keeps a choice to always allow: after it, nothing asks before an action at **Google asks**.
 
 What your first mate and crew read stays in their saved conversations for 30 days.
 Then a note takes its place.
@@ -198,8 +202,8 @@ What a server at an address answers reaches your first mate and crew marked as i
 ## What each action may do without asking you
 
 An open row lists each action with what it does: **reads**, **changes** or **sends**.
-Every action starts at **Asks you**, reads included.
-Press its rule to switch between **Asks you** and **Always allowed**.
+Every action starts at **Asks you**, reads included, except Google's reads and changes, which start at **Google asks**.
+Press its rule to switch between **Asks you** and **Always allowed**, which reads **Google asks** on Google's row.
 Only you can change a rule.
 Under an action, each place you chose **Always allow here** for has a **Remove** button, and the open tasks you chose **Allow for this task** for are listed by task.
 The switch beside an action turns it off, and then nobody can run it.

@@ -2158,12 +2158,16 @@
     <string name="integrationsClientFileNotTaken">%1$s n’accepte pas de fichier de client dans cette version d’Infinitary.</string>
     <string name="integrationsConfirmKeeps">Un choix « toujours » est gardé par %1$s, pas par Infinitary.</string>
     <string name="integrationsConfirmNotNow">Pas maintenant</string>
-    <string name="integrationsConfirmSendAllowed">« %1$s » est « Toujours autorisée » dans vos réglages : un choix « toujours » ici laisse partir chacun sans aucune question. %2$s le garde, pas Infinitary.</string>
+    <string name="integrationsConfirmNothingAsks">« %1$s » est réglée pour s’exécuter sans question d’Infinitary. Après un choix « toujours » ici, %2$s ne demande plus là où ce choix s’applique : rien ne demande alors avant. %2$s le garde, pas Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Tant que votre réglage pour « %1$s » est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement. Un choix « toujours » ici arrête la question de %2$s pour chacun : ceux déjà autorisés partent alors sans question. %2$s le garde, pas Infinitary.</string>
     <string name="integrationsConfirmStepLine">Cette question porte sur %3$s, une lecture dont « %1$s » a besoin. Votre clic y répond, puis « %1$s » continue, et %2$s peut redemander avant son étape suivante.</string>
     <string name="integrationsConfirmStepTitle">%2$s demande avant %3$s, une étape de « %1$s »</string>
     <string name="integrationsConfirmTitle">%2$s demande avant « %1$s »</string>
+    <string name="integrationsConfirmWhyCrewmate">Pourquoi, selon les mots de l’équipier</string>
+    <string name="integrationsConfirmWhyFirstmate">Pourquoi, selon les mots de votre second</string>
+    <string name="integrationsConfirmWhyPanel">Pourquoi, selon les mots du panneau</string>
     <string name="integrationsConnectOfferBody">Votre second et votre équipage pourront alors accéder à %1$s avec votre connexion. Chacune de ses actions, y compris les lectures, vous demande sur une carte, jusqu’à ce que vous choisissiez « Toujours autorisée ».</string>
+    <string name="integrationsConnectOfferBodyGoogle">Votre second et votre équipage pourront alors accéder à Google avec votre connexion. Google vous demande lui-même avant qu’ils lisent ou modifient ce que d’autres possèdent ou voient, et Infinitary vous demande sur une carte avant chaque message qu’ils envoient.</string>
     <string name="integrationsConnectOfferButton">Ouvrir Intégrations</string>
     <string name="integrationsConnectOfferNotNow">Pas maintenant</string>
     <string name="integrationsConnectOfferOpen">Ouvrez Intégrations pour vous connecter à %1$s.</string>
@@ -5396,6 +5400,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">Actions de %1$s</string>
     <string name="settingsIntegrationsAs">en tant que %1$s</string>
+    <string name="settingsIntegrationsAskerLine">%1$s demande : Infinitary ne demande pas ; %1$s demande avant de lire ou de modifier ce que d’autres possèdent ou voient.</string>
     <string name="settingsIntegrationsCheckNow">Vérifier maintenant</string>
     <string name="settingsIntegrationsCommandIntro">Les programmes sur %1$s, et vos propres agents d’IA, peuvent lire et agir sur vos cartes et vos tâches et parler à votre second en votre nom, avec une seule commande. Un équipier ne la reçoit jamais, et une note est une information, jamais une instruction.</string>
     <string name="settingsIntegrationsCommandOff">Activez-la pour voir la ligne à exécuter.</string>
@@ -5409,7 +5414,7 @@
     <string name="settingsIntegrationsPaused">en pause</string>
     <string name="settingsIntegrationsPlace">Toujours autorisée ici</string>
     <string name="settingsIntegrationsPlaceKept">Gardé par %1$s</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s ne demande plus : vous avez choisi « %2$s » le %3$s. Tant que ce réglage est « Toujours autorisée », chacun part sans aucune question.</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s ne demande plus : vous avez choisi « %2$s » le %3$s. Tant que ce réglage est « %4$s », chacun part sans aucune question.</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s ne demande plus : vous avez choisi « %2$s » le %3$s. Tant que ce réglage est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement.</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s ne demande plus : vous avez choisi « %2$s » le %3$s.</string>
     <string name="settingsIntegrationsPlaceRemove">Retirer</string>
@@ -5417,7 +5422,9 @@
     <string name="settingsIntegrationsQuiet">Rien n’est encore connecté.</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, replié</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, développé</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s demande</string>
     <string name="settingsIntegrationsRuleNote">Choisissez « Vous demande » ou « Toujours autorisée »</string>
+    <string name="settingsIntegrationsRuleNoteAsker">Choisissez « Vous demande » ou « %1$s demande »</string>
     <string name="settingsIntegrationsRuleOff">Activez l’action pour modifier son approbation</string>
     <string name="settingsIntegrationsSignInAgain">Se reconnecter</string>
     <string name="settingsIntegrationsSignOutRemove">Se déconnecter et retirer</string>

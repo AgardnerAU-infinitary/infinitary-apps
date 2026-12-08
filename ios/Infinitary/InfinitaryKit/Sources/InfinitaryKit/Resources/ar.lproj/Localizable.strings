@@ -1821,12 +1821,16 @@
 "integrationsClientFileNotTaken" = "لا يقبل %1$@ ملف عميل في هذا الإصدار من Infinitary.";
 "integrationsConfirmKeeps" = "يحتفظ %1$@ بأي خيار «دائمًا»، لا Infinitary.";
 "integrationsConfirmNotNow" = "ليس الآن";
-"integrationsConfirmSendAllowed" = "«%1$@» مسموح دائمًا في إعداداتك، لذا فإن خيار «دائمًا» هنا يترك كل واحدة تمضي دون أي سؤال. يحتفظ %2$@ بهذا الخيار، لا Infinitary.";
+"integrationsConfirmNothingAsks" = "«%1$@» مضبوط ليعمل دون أي سؤال من Infinitary. بعد خيار «دائمًا» هنا، يتوقف %2$@ عن السؤال حيث يصل هذا الخيار، فلا يسأل شيء قبله هناك. يحتفظ %2$@ بهذا الخيار، لا Infinitary.";
 "integrationsConfirmSendAsks" = "ما دام إعدادك لـ«%1$@» هو «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها بطريقة أخرى. خيار «دائمًا» هنا يوقف سؤال %2$@ عن كل واحدة، فتمضي التي سمحت بها من قبل بلا أي سؤال. يحتفظ %2$@ بهذا الخيار، لا Infinitary.";
 "integrationsConfirmStepLine" = "هذا السؤال عن %3$@، وهي قراءة يحتاجها «%1$@». نقرتك تجيب عنه، ثم يكمل «%1$@»، وقد يسأل %2$@ مرة أخرى قبل خطوته التالية.";
 "integrationsConfirmStepTitle" = "يسأل %2$@ قبل %3$@، وهي خطوة من «%1$@»";
 "integrationsConfirmTitle" = "يسأل %2$@ قبل «%1$@»";
+"integrationsConfirmWhyCrewmate" = "السبب، بكلمات فرد الطاقم";
+"integrationsConfirmWhyFirstmate" = "السبب، بكلمات نائب القبطان";
+"integrationsConfirmWhyPanel" = "السبب، بكلمات اللوحة";
 "integrationsConnectOfferBody" = "بعدها يستطيع نائب القبطان والطاقم الوصول إلى %1$@ بتسجيل دخولك. كل إجراء من إجراءاته، بما في ذلك إجراءات القراءة، يسألك في بطاقة حتى تختار «مسموح دائمًا».";
+"integrationsConnectOfferBodyGoogle" = "بعدها يستطيع نائب القبطان والطاقم الوصول إلى Google بتسجيل دخولك. تسألك Google بنفسها قبل أن يقرؤوا أو يغيّروا ما يملكه الآخرون أو يرونه، ويسألك Infinitary في بطاقة قبل كل رسالة يرسلونها.";
 "integrationsConnectOfferButton" = "فتح التكاملات";
 "integrationsConnectOfferNotNow" = "ليس الآن";
 "integrationsConnectOfferOpen" = "افتح التكاملات لتسجيل الدخول إلى %1$@.";
@@ -4489,6 +4493,7 @@
 "settingsGeneralYourPanelsSafeMode" = "أُوقفت بعد أن أُغلق التطبيق مرتين بُعيد بدئه. أعد تشغيلها عندما تكون مستعدًا.";
 "settingsIntegrationsActionsLabel" = "إجراءات %1$@";
 "settingsIntegrationsAs" = "باسم %1$@";
+"settingsIntegrationsAskerLine" = "يسأل %1$@: لا يسأل Infinitary؛ يسأل %1$@ قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.";
 "settingsIntegrationsCheckNow" = "التحقق الآن";
 "settingsIntegrationsCommandIntro" = "تستطيع البرامج على %1$@ ووكلاء الذكاء الاصطناعي الخاصون بك قراءة بطاقاتك ومهامك والتصرف فيها والتحدث إلى نائب القبطان باسمك، بأمر واحد. لا يحصل عليه فرد الطاقم أبدًا، والملاحظة معلومة وليست تعليمات أبدًا.";
 "settingsIntegrationsCommandOff" = "فعّله لترى السطر الذي تشغّله.";
@@ -4502,7 +4507,7 @@
 "settingsIntegrationsPaused" = "متوقف مؤقتًا";
 "settingsIntegrationsPlace" = "مسموح دائمًا هنا";
 "settingsIntegrationsPlaceKept" = "يحتفظ به %1$@";
-"settingsIntegrationsPlaceKeptAllowed" = "توقف %1$@ عن السؤال: اخترت «%2$@» في %3$@. ما دام هذا «مسموح دائمًا»، تمضي كل واحدة دون أي سؤال.";
+"settingsIntegrationsPlaceKeptAllowed" = "توقف %1$@ عن السؤال: اخترت «%2$@» في %3$@. ما دام هذا «%4$@»، تمضي كل واحدة دون أي سؤال.";
 "settingsIntegrationsPlaceKeptAsks" = "توقف %1$@ عن السؤال: اخترت «%2$@» في %3$@. ما دام هذا «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها من قبل بطريقة أخرى.";
 "settingsIntegrationsPlaceKeptOff" = "توقف %1$@ عن السؤال: اخترت «%2$@» في %3$@.";
 "settingsIntegrationsPlaceRemove" = "إزالة";
@@ -4510,7 +4515,9 @@
 "settingsIntegrationsQuiet" = "لا شيء متصل بعد.";
 "settingsIntegrationsRowCollapsed" = "%1$@، مطوي";
 "settingsIntegrationsRowExpanded" = "%1$@، موسَّع";
+"settingsIntegrationsRuleAsker" = "يسأل %1$@";
 "settingsIntegrationsRuleNote" = "اختر «يسألك» أو «مسموح دائمًا»";
+"settingsIntegrationsRuleNoteAsker" = "اختر «يسألك» أو «يسأل %1$@»";
 "settingsIntegrationsRuleOff" = "شغّل الإجراء لتغيير موافقته";
 "settingsIntegrationsSignInAgain" = "تسجيل الدخول مجددًا";
 "settingsIntegrationsSignOutRemove" = "تسجيل الخروج والإزالة";

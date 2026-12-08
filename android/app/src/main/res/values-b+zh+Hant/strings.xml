@@ -2024,12 +2024,16 @@
     <string name="integrationsClientFileNotTaken">此版本的 Infinitary 中，%1$s 不接受用戶端檔案。</string>
     <string name="integrationsConfirmKeeps">「一律」類選擇由 %1$s 保存，而不是 Infinitary。</string>
     <string name="integrationsConfirmNotNow">暫時不要</string>
-    <string name="integrationsConfirmSendAllowed">在你的設定中，「%1$s」是「一律允許」，所以在這裡選擇「一律」後，每次都會不經詢問直接進行。這個選擇由 %2$s 保存，而不是 Infinitary。</string>
+    <string name="integrationsConfirmNothingAsks">「%1$s」已設定為不經 Infinitary 詢問直接進行。在這裡選擇「一律」後，%2$s 在該選擇適用的範圍內不再詢問，因此那裡不會再有任何詢問。這個選擇由 %2$s 保存，而不是 Infinitary。</string>
     <string name="integrationsConfirmSendAsks">只要你對「%1$s」的設定是「詢問你」，凡是你尚未以其他方式允許的，Infinitary 仍會每次詢問你。在這裡選擇「一律」會停止 %2$s 對每一次的詢問，因此你已允許的那些將不再有任何詢問。這個選擇由 %2$s 保存，而不是 Infinitary。</string>
     <string name="integrationsConfirmStepLine">這個問題是關於 %3$s 的，這是「%1$s」需要的一次讀取。你的點擊會回答它，然後「%1$s」繼續進行，%2$s 可能會在下一步前再次詢問。</string>
     <string name="integrationsConfirmStepTitle">%2$s 在 %3$s（「%1$s」的一個步驟）前詢問你</string>
     <string name="integrationsConfirmTitle">%2$s 在「%1$s」前詢問你</string>
+    <string name="integrationsConfirmWhyCrewmate">原因（船員的原話）</string>
+    <string name="integrationsConfirmWhyFirstmate">原因（大副的原話）</string>
+    <string name="integrationsConfirmWhyPanel">原因（面板自己的說明）</string>
     <string name="integrationsConnectOfferBody">之後，你的大副和船員可以用你的登入存取 %1$s。它的每個動作，包括讀取，都會在卡片上詢問你，直到你選擇「一律允許」。</string>
+    <string name="integrationsConnectOfferBodyGoogle">之後，你的大副和船員可以用你的登入存取 Google。在他們讀取或更改他人擁有或可見的內容之前，Google 會親自詢問你；他們每次傳送訊息之前，Infinitary 都會在卡片上詢問你。</string>
     <string name="integrationsConnectOfferButton">開啟整合</string>
     <string name="integrationsConnectOfferNotNow">暫時不要</string>
     <string name="integrationsConnectOfferOpen">開啟「整合」登入 %1$s。</string>
@@ -5034,6 +5038,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">%1$s 的動作</string>
     <string name="settingsIntegrationsAs">以 %1$s 身分</string>
+    <string name="settingsIntegrationsAskerLine">%1$s 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$s 會詢問你。</string>
     <string name="settingsIntegrationsCheckNow">立即檢查</string>
     <string name="settingsIntegrationsCommandIntro">%1$s 上的程式和你自己的 AI 代理程式，可以用一條指令以你的身分讀取和處理你的卡片與任務，並和你的大副對話。船員永遠拿不到它，而且便條只是資訊，從來不是指令。</string>
     <string name="settingsIntegrationsCommandOff">開啟後即可看到要執行的指令列。</string>
@@ -5047,7 +5052,7 @@
     <string name="settingsIntegrationsPaused">已暫停</string>
     <string name="settingsIntegrationsPlace">在這裡一律允許</string>
     <string name="settingsIntegrationsPlaceKept">由 %1$s 保存</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。只要這裡是「一律允許」，每次都會不經詢問直接進行。</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。只要這裡是「%4$s」，每次都會不經詢問直接進行。</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。只要這裡是「詢問你」，凡是你尚未以其他方式允許的，Infinitary 仍會每次詢問你。</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。</string>
     <string name="settingsIntegrationsPlaceRemove">移除</string>
@@ -5055,7 +5060,9 @@
     <string name="settingsIntegrationsQuiet">還沒有連線任何內容。</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s，已收合</string>
     <string name="settingsIntegrationsRowExpanded">%1$s，已展開</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s 詢問</string>
     <string name="settingsIntegrationsRuleNote">選擇「詢問你」或「一律允許」</string>
+    <string name="settingsIntegrationsRuleNoteAsker">選擇「詢問你」或「%1$s 詢問」</string>
     <string name="settingsIntegrationsRuleOff">開啟這個動作後才能變更它的核准方式</string>
     <string name="settingsIntegrationsSignInAgain">重新登入</string>
     <string name="settingsIntegrationsSignOutRemove">登出並移除</string>

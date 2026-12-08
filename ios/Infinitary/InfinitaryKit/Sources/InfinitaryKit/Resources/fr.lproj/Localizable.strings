@@ -1821,12 +1821,16 @@
 "integrationsClientFileNotTaken" = "%1$@ n’accepte pas de fichier de client dans cette version d’Infinitary.";
 "integrationsConfirmKeeps" = "Un choix « toujours » est gardé par %1$@, pas par Infinitary.";
 "integrationsConfirmNotNow" = "Pas maintenant";
-"integrationsConfirmSendAllowed" = "« %1$@ » est « Toujours autorisée » dans vos réglages : un choix « toujours » ici laisse partir chacun sans aucune question. %2$@ le garde, pas Infinitary.";
+"integrationsConfirmNothingAsks" = "« %1$@ » est réglée pour s’exécuter sans question d’Infinitary. Après un choix « toujours » ici, %2$@ ne demande plus là où ce choix s’applique : rien ne demande alors avant. %2$@ le garde, pas Infinitary.";
 "integrationsConfirmSendAsks" = "Tant que votre réglage pour « %1$@ » est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement. Un choix « toujours » ici arrête la question de %2$@ pour chacun : ceux déjà autorisés partent alors sans question. %2$@ le garde, pas Infinitary.";
 "integrationsConfirmStepLine" = "Cette question porte sur %3$@, une lecture dont « %1$@ » a besoin. Votre clic y répond, puis « %1$@ » continue, et %2$@ peut redemander avant son étape suivante.";
 "integrationsConfirmStepTitle" = "%2$@ demande avant %3$@, une étape de « %1$@ »";
 "integrationsConfirmTitle" = "%2$@ demande avant « %1$@ »";
+"integrationsConfirmWhyCrewmate" = "Pourquoi, selon les mots de l’équipier";
+"integrationsConfirmWhyFirstmate" = "Pourquoi, selon les mots de votre second";
+"integrationsConfirmWhyPanel" = "Pourquoi, selon les mots du panneau";
 "integrationsConnectOfferBody" = "Votre second et votre équipage pourront alors accéder à %1$@ avec votre connexion. Chacune de ses actions, y compris les lectures, vous demande sur une carte, jusqu’à ce que vous choisissiez « Toujours autorisée ».";
+"integrationsConnectOfferBodyGoogle" = "Votre second et votre équipage pourront alors accéder à Google avec votre connexion. Google vous demande lui-même avant qu’ils lisent ou modifient ce que d’autres possèdent ou voient, et Infinitary vous demande sur une carte avant chaque message qu’ils envoient.";
 "integrationsConnectOfferButton" = "Ouvrir Intégrations";
 "integrationsConnectOfferNotNow" = "Pas maintenant";
 "integrationsConnectOfferOpen" = "Ouvrez Intégrations pour vous connecter à %1$@.";
@@ -4489,6 +4493,7 @@
 "settingsGeneralYourPanelsSafeMode" = "Désactivés car l’app s’est fermée deux fois juste après son démarrage. Réactivez-les quand vous le souhaitez.";
 "settingsIntegrationsActionsLabel" = "Actions de %1$@";
 "settingsIntegrationsAs" = "en tant que %1$@";
+"settingsIntegrationsAskerLine" = "%1$@ demande : Infinitary ne demande pas ; %1$@ demande avant de lire ou de modifier ce que d’autres possèdent ou voient.";
 "settingsIntegrationsCheckNow" = "Vérifier maintenant";
 "settingsIntegrationsCommandIntro" = "Les programmes sur %1$@, et vos propres agents d’IA, peuvent lire et agir sur vos cartes et vos tâches et parler à votre second en votre nom, avec une seule commande. Un équipier ne la reçoit jamais, et une note est une information, jamais une instruction.";
 "settingsIntegrationsCommandOff" = "Activez-la pour voir la ligne à exécuter.";
@@ -4502,7 +4507,7 @@
 "settingsIntegrationsPaused" = "en pause";
 "settingsIntegrationsPlace" = "Toujours autorisée ici";
 "settingsIntegrationsPlaceKept" = "Gardé par %1$@";
-"settingsIntegrationsPlaceKeptAllowed" = "%1$@ ne demande plus : vous avez choisi « %2$@ » le %3$@. Tant que ce réglage est « Toujours autorisée », chacun part sans aucune question.";
+"settingsIntegrationsPlaceKeptAllowed" = "%1$@ ne demande plus : vous avez choisi « %2$@ » le %3$@. Tant que ce réglage est « %4$@ », chacun part sans aucune question.";
 "settingsIntegrationsPlaceKeptAsks" = "%1$@ ne demande plus : vous avez choisi « %2$@ » le %3$@. Tant que ce réglage est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ ne demande plus : vous avez choisi « %2$@ » le %3$@.";
 "settingsIntegrationsPlaceRemove" = "Retirer";
@@ -4510,7 +4515,9 @@
 "settingsIntegrationsQuiet" = "Rien n’est encore connecté.";
 "settingsIntegrationsRowCollapsed" = "%1$@, replié";
 "settingsIntegrationsRowExpanded" = "%1$@, développé";
+"settingsIntegrationsRuleAsker" = "%1$@ demande";
 "settingsIntegrationsRuleNote" = "Choisissez « Vous demande » ou « Toujours autorisée »";
+"settingsIntegrationsRuleNoteAsker" = "Choisissez « Vous demande » ou « %1$@ demande »";
 "settingsIntegrationsRuleOff" = "Activez l’action pour modifier son approbation";
 "settingsIntegrationsSignInAgain" = "Se reconnecter";
 "settingsIntegrationsSignOutRemove" = "Se déconnecter et retirer";

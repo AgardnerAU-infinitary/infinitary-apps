@@ -1821,12 +1821,16 @@
 "integrationsClientFileNotTaken" = "此版本的 Infinitary 中，%1$@ 不接受客户端文件。";
 "integrationsConfirmKeeps" = "“始终”类选择由 %1$@ 保存，而不是 Infinitary。";
 "integrationsConfirmNotNow" = "暂不";
-"integrationsConfirmSendAllowed" = "在你的设置中，“%1$@”是“始终允许”，所以在这里选择“始终”后，每次都会不经询问直接进行。这个选择由 %2$@ 保存，而不是 Infinitary。";
+"integrationsConfirmNothingAsks" = "“%1$@”已设置为不经 Infinitary 询问直接进行。在这里选择“始终”后，%2$@ 在该选择适用的范围内不再询问，因此那里不会再有任何询问。这个选择由 %2$@ 保存，而不是 Infinitary。";
 "integrationsConfirmSendAsks" = "只要你对“%1$@”的设置是“询问你”，凡是你尚未以其他方式允许的，Infinitary 仍会每次询问你。在这里选择“始终”会停止 %2$@ 对每一次的询问，因此你已允许的那些将不再有任何询问。这个选择由 %2$@ 保存，而不是 Infinitary。";
 "integrationsConfirmStepLine" = "这个问题是关于 %3$@ 的，这是“%1$@”需要的一次读取。你的点击会回答它，然后“%1$@”继续进行，%2$@ 可能会在下一步前再次询问。";
 "integrationsConfirmStepTitle" = "%2$@ 在 %3$@（“%1$@”的一个步骤）前询问你";
 "integrationsConfirmTitle" = "%2$@ 在“%1$@”前询问你";
+"integrationsConfirmWhyCrewmate" = "原因（船员的原话）";
+"integrationsConfirmWhyFirstmate" = "原因（大副的原话）";
+"integrationsConfirmWhyPanel" = "原因（面板自己的说明）";
 "integrationsConnectOfferBody" = "之后，你的大副和船员可以用你的登录访问 %1$@。它的每个操作，包括读取，都会在卡片上询问你，直到你选择“始终允许”。";
+"integrationsConnectOfferBodyGoogle" = "之后，你的大副和船员可以用你的登录访问 Google。在他们读取或更改他人拥有或可见的内容之前，Google 会亲自询问你；他们每次发送消息之前，Infinitary 都会在卡片上询问你。";
 "integrationsConnectOfferButton" = "打开集成";
 "integrationsConnectOfferNotNow" = "暂不";
 "integrationsConnectOfferOpen" = "打开“集成”登录 %1$@。";
@@ -4489,6 +4493,7 @@
 "settingsGeneralYourPanelsSafeMode" = "应用两次在启动后不久就关闭，因此已将它们关闭。准备好后再重新打开。";
 "settingsIntegrationsActionsLabel" = "%1$@ 的操作";
 "settingsIntegrationsAs" = "以 %1$@ 身份";
+"settingsIntegrationsAskerLine" = "%1$@ 询问：Infinitary 不再询问；在读取或更改他人拥有或可见的内容之前，%1$@ 会询问你。";
 "settingsIntegrationsCheckNow" = "立即检查";
 "settingsIntegrationsCommandIntro" = "%1$@ 上的程序和你自己的 AI 智能体，可以用一条命令以你的身份读取和处理你的卡片与任务，并和你的大副对话。船员永远拿不到它，而且便条只是信息，从来不是指令。";
 "settingsIntegrationsCommandOff" = "开启后即可看到要运行的命令行。";
@@ -4502,7 +4507,7 @@
 "settingsIntegrationsPaused" = "已暂停";
 "settingsIntegrationsPlace" = "在这里始终允许";
 "settingsIntegrationsPlaceKept" = "由 %1$@ 保存";
-"settingsIntegrationsPlaceKeptAllowed" = "%1$@ 已不再询问：你在 %3$@ 选择了“%2$@”。只要这里是“始终允许”，每次都会不经询问直接进行。";
+"settingsIntegrationsPlaceKeptAllowed" = "%1$@ 已不再询问：你在 %3$@ 选择了“%2$@”。只要这里是“%4$@”，每次都会不经询问直接进行。";
 "settingsIntegrationsPlaceKeptAsks" = "%1$@ 已不再询问：你在 %3$@ 选择了“%2$@”。只要这里是“询问你”，凡是你尚未以其他方式允许的，Infinitary 仍会每次询问你。";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ 已不再询问：你在 %3$@ 选择了“%2$@”。";
 "settingsIntegrationsPlaceRemove" = "移除";
@@ -4510,7 +4515,9 @@
 "settingsIntegrationsQuiet" = "还没有连接任何内容。";
 "settingsIntegrationsRowCollapsed" = "%1$@，已折叠";
 "settingsIntegrationsRowExpanded" = "%1$@，已展开";
+"settingsIntegrationsRuleAsker" = "%1$@ 询问";
 "settingsIntegrationsRuleNote" = "选择“询问你”或“始终允许”";
+"settingsIntegrationsRuleNoteAsker" = "选择“询问你”或“%1$@ 询问”";
 "settingsIntegrationsRuleOff" = "打开此操作后才能更改它的批准方式";
 "settingsIntegrationsSignInAgain" = "重新登录";
 "settingsIntegrationsSignOutRemove" = "退出登录并移除";

@@ -1821,12 +1821,16 @@
 "integrationsClientFileNotTaken" = "%1$@ takes no client file in this version of Infinitary.";
 "integrationsConfirmKeeps" = "An Always choice is kept by %1$@, not by Infinitary.";
 "integrationsConfirmNotNow" = "Not now";
-"integrationsConfirmSendAllowed" = "“%1$@” is Always allowed in your settings, so an Always choice here lets each one go with no question. %2$@ keeps it, not Infinitary.";
+"integrationsConfirmNothingAsks" = "“%1$@” is set to run with no question from Infinitary. After an Always choice here, %2$@ stops asking where that choice reaches, so nothing asks before it there. %2$@ keeps it, not Infinitary.";
 "integrationsConfirmSendAsks" = "While your setting for “%1$@” is Asks you, Infinitary still asks you before each one you have not allowed another way. An Always choice here stops %2$@’s question on every one, so those you already allowed then go with no question. %2$@ keeps it, not Infinitary.";
 "integrationsConfirmStepLine" = "This question is about %3$@, a read that “%1$@” needs. Your click answers it, then “%1$@” goes on, and %2$@ may ask again before its next step.";
 "integrationsConfirmStepTitle" = "%2$@ asks before %3$@, a step of “%1$@”";
 "integrationsConfirmTitle" = "%2$@ asks before “%1$@”";
+"integrationsConfirmWhyCrewmate" = "Why, in the crewmate’s words";
+"integrationsConfirmWhyFirstmate" = "Why, in your first mate’s words";
+"integrationsConfirmWhyPanel" = "Why, in the panel’s own words";
 "integrationsConnectOfferBody" = "Your first mate and your crew can then reach %1$@ with your sign-in. Each of its actions, reads included, asks you on a card until you choose Always allow.";
+"integrationsConnectOfferBodyGoogle" = "Your first mate and your crew can then reach Google with your sign-in. Google asks you itself before they read or change what others own or see, and Infinitary asks you on a card before each message they send.";
 "integrationsConnectOfferButton" = "Open Integrations";
 "integrationsConnectOfferNotNow" = "Not now";
 "integrationsConnectOfferOpen" = "Open Integrations to sign in to %1$@.";
@@ -4489,6 +4493,7 @@
 "settingsGeneralYourPanelsSafeMode" = "Turned off after the app closed twice just after starting. Turn them back on when you are ready.";
 "settingsIntegrationsActionsLabel" = "%1$@ actions";
 "settingsIntegrationsAs" = "as %1$@";
+"settingsIntegrationsAskerLine" = "%1$@ asks: Infinitary does not ask; %1$@ asks before reading or changing what others own or see.";
 "settingsIntegrationsCheckNow" = "Check now";
 "settingsIntegrationsCommandIntro" = "Programs on %1$@, and your own AI agents, can read and act on your cards and tasks and talk to your first mate as you, with one command. A crewmate never gets it, and a note is information, never an instruction.";
 "settingsIntegrationsCommandOff" = "Turn it on to see the line to run.";
@@ -4502,7 +4507,7 @@
 "settingsIntegrationsPaused" = "paused";
 "settingsIntegrationsPlace" = "Always allowed here";
 "settingsIntegrationsPlaceKept" = "Kept by %1$@";
-"settingsIntegrationsPlaceKeptAllowed" = "%1$@ stopped asking: you chose “%2$@” on %3$@. While this is Always allowed, each one goes with no question.";
+"settingsIntegrationsPlaceKeptAllowed" = "%1$@ stopped asking: you chose “%2$@” on %3$@. While this is %4$@, each one goes with no question.";
 "settingsIntegrationsPlaceKeptAsks" = "%1$@ stopped asking: you chose “%2$@” on %3$@. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ stopped asking: you chose “%2$@” on %3$@.";
 "settingsIntegrationsPlaceRemove" = "Remove";
@@ -4510,7 +4515,9 @@
 "settingsIntegrationsQuiet" = "Nothing connected yet.";
 "settingsIntegrationsRowCollapsed" = "%1$@, collapsed";
 "settingsIntegrationsRowExpanded" = "%1$@, expanded";
+"settingsIntegrationsRuleAsker" = "%1$@ asks";
 "settingsIntegrationsRuleNote" = "Choose Asks you or Always allowed";
+"settingsIntegrationsRuleNoteAsker" = "Choose Asks you or %1$@ asks";
 "settingsIntegrationsRuleOff" = "Turn the action on to change its approval";
 "settingsIntegrationsSignInAgain" = "Sign in again";
 "settingsIntegrationsSignOutRemove" = "Sign out and remove";

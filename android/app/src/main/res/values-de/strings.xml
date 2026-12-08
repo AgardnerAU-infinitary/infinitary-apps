@@ -2091,12 +2091,16 @@
     <string name="integrationsClientFileNotTaken">%1$s nimmt in dieser Version von Infinitary keine Client-Datei an.</string>
     <string name="integrationsConfirmKeeps">Eine Immer-Auswahl speichert %1$s, nicht Infinitary.</string>
     <string name="integrationsConfirmNotNow">Nicht jetzt</string>
-    <string name="integrationsConfirmSendAllowed">„%1$s“ ist in deinen Einstellungen „Immer erlaubt“. Eine Immer-Auswahl hier lässt also jedes ohne Frage los. %2$s speichert sie, nicht Infinitary.</string>
+    <string name="integrationsConfirmNothingAsks">„%1$s“ ist so eingestellt, dass es ohne Frage von Infinitary läuft. Nach einer Immer-Auswahl hier fragt %2$s nicht mehr, soweit diese Auswahl reicht, also fragt dort nichts mehr vorher. %2$s speichert sie, nicht Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Solange deine Einstellung für „%1$s“ „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast. Eine Immer-Auswahl hier beendet die Frage von %2$s bei jedem, sodass die schon erlaubten dann ohne Frage gehen. %2$s speichert sie, nicht Infinitary.</string>
     <string name="integrationsConfirmStepLine">Diese Frage betrifft %3$s, einen Lesezugriff, den „%1$s“ braucht. Dein Klick beantwortet sie, dann geht „%1$s“ weiter, und %2$s fragt vor dem nächsten Schritt vielleicht noch einmal.</string>
     <string name="integrationsConfirmStepTitle">%2$s fragt vor %3$s nach, einem Schritt von „%1$s“</string>
     <string name="integrationsConfirmTitle">%2$s fragt vor „%1$s“ nach</string>
+    <string name="integrationsConfirmWhyCrewmate">Warum, in den Worten des Crewmitglieds</string>
+    <string name="integrationsConfirmWhyFirstmate">Warum, in den Worten deines ersten Offiziers</string>
+    <string name="integrationsConfirmWhyPanel">Warum, in den Worten des Panels</string>
     <string name="integrationsConnectOfferBody">Dein erster Offizier und deine Crew erreichen %1$s dann mit deiner Anmeldung. Jede seiner Aktionen, auch Leseaktionen, fragt dich auf einer Karte, bis du „Immer erlaubt“ wählst.</string>
+    <string name="integrationsConnectOfferBodyGoogle">Dein erster Offizier und deine Crew erreichen Google dann mit deiner Anmeldung. Google fragt dich selbst, bevor sie lesen oder ändern, was anderen gehört oder was andere sehen, und Infinitary fragt dich auf einer Karte vor jeder Nachricht, die sie senden.</string>
     <string name="integrationsConnectOfferButton">Integrationen öffnen</string>
     <string name="integrationsConnectOfferNotNow">Nicht jetzt</string>
     <string name="integrationsConnectOfferOpen">Öffne Integrationen, um dich bei %1$s anzumelden.</string>
@@ -5215,6 +5219,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">Aktionen von %1$s</string>
     <string name="settingsIntegrationsAs">als %1$s</string>
+    <string name="settingsIntegrationsAskerLine">%1$s fragt: Infinitary fragt nicht; %1$s fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.</string>
     <string name="settingsIntegrationsCheckNow">Jetzt prüfen</string>
     <string name="settingsIntegrationsCommandIntro">Programme auf %1$s und deine eigenen KI-Agenten können mit einem Befehl in deinem Namen deine Karten und Aufgaben lesen und bearbeiten und mit deinem ersten Offizier sprechen. Ein Crewmitglied bekommt ihn nie, und eine Notiz ist eine Information, nie eine Anweisung.</string>
     <string name="settingsIntegrationsCommandOff">Schalte ihn ein, um die Zeile zu sehen, die du ausführst.</string>
@@ -5228,7 +5233,7 @@
     <string name="settingsIntegrationsPaused">pausiert</string>
     <string name="settingsIntegrationsPlace">Hier immer erlaubt</string>
     <string name="settingsIntegrationsPlaceKept">Gespeichert von %1$s</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s fragt nicht mehr nach: Du hast am %3$s „%2$s“ gewählt. Solange dies „Immer erlaubt“ ist, geht jedes ohne Frage los.</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s fragt nicht mehr nach: Du hast am %3$s „%2$s“ gewählt. Solange dies „%4$s“ ist, geht jedes ohne Frage los.</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s fragt nicht mehr nach: Du hast am %3$s „%2$s“ gewählt. Solange dies „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast.</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s fragt nicht mehr nach: Du hast am %3$s „%2$s“ gewählt.</string>
     <string name="settingsIntegrationsPlaceRemove">Entfernen</string>
@@ -5236,7 +5241,9 @@
     <string name="settingsIntegrationsQuiet">Noch nichts verbunden.</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, eingeklappt</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, ausgeklappt</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s fragt</string>
     <string name="settingsIntegrationsRuleNote">Wähle „Fragt dich“ oder „Immer erlaubt“</string>
+    <string name="settingsIntegrationsRuleNoteAsker">Wähle „Fragt dich“ oder „%1$s fragt“</string>
     <string name="settingsIntegrationsRuleOff">Schalte die Aktion ein, um ihre Freigabe zu ändern</string>
     <string name="settingsIntegrationsSignInAgain">Erneut anmelden</string>
     <string name="settingsIntegrationsSignOutRemove">Abmelden und entfernen</string>

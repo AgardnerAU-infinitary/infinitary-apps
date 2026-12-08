@@ -2024,12 +2024,16 @@
     <string name="integrationsClientFileNotTaken">このバージョンの Infinitary では、%1$s はクライアント ファイルを受け付けません。</string>
     <string name="integrationsConfirmKeeps">「常に」の選択は Infinitary ではなく %1$s が保持します。</string>
     <string name="integrationsConfirmNotNow">今はしない</string>
-    <string name="integrationsConfirmSendAllowed">設定で「%1$s」は「常に許可」です。ここで「常に」を選ぶと、以後は確認なしで実行されます。その選択は Infinitary ではなく %2$s が保持します。</string>
+    <string name="integrationsConfirmNothingAsks">「%1$s」は Infinitary が確認せずに実行する設定です。ここで「常に」を選ぶと、その選択が及ぶ範囲で %2$s も確認しなくなり、そこでは何も確認されません。その選択は Infinitary ではなく %2$s が保持します。</string>
     <string name="integrationsConfirmSendAsks">「%1$s」の設定が「確認する」のあいだ、ほかの方法でまだ許可していないものは Infinitary が毎回確認します。ここで「常に」を選ぶと %2$s の確認はすべて止まるため、すでに許可したものは確認なしで実行されます。その選択は Infinitary ではなく %2$s が保持します。</string>
     <string name="integrationsConfirmStepLine">この確認は「%1$s」に必要な読み取り %3$s についてです。クリックで回答すると「%1$s」が続行し、次の手順の前に %2$s がもう一度確認することがあります。</string>
     <string name="integrationsConfirmStepTitle">%2$s が %3$s（「%1$s」の一手順）の前に確認しています</string>
     <string name="integrationsConfirmTitle">%2$s が「%1$s」の前に確認しています</string>
+    <string name="integrationsConfirmWhyCrewmate">理由（乗組員の言葉）</string>
+    <string name="integrationsConfirmWhyFirstmate">理由（一等航海士の言葉）</string>
+    <string name="integrationsConfirmWhyPanel">理由（パネル自身の説明）</string>
     <string name="integrationsConnectOfferBody">その後、一等航海士と乗組員はあなたのサインインで %1$s を利用できます。読み取りも含め、どの操作も「常に許可」を選ぶまでカードで確認します。</string>
+    <string name="integrationsConnectOfferBodyGoogle">その後、一等航海士と乗組員はあなたのサインインで Google を利用できます。ほかの人が所有するものや見るものを読み取ったり変更したりする前には Google 自身が確認し、メッセージを送る前には毎回 Infinitary がカードで確認します。</string>
     <string name="integrationsConnectOfferButton">連携を開く</string>
     <string name="integrationsConnectOfferNotNow">今はしない</string>
     <string name="integrationsConnectOfferOpen">連携を開いて %1$s にサインインしてください。</string>
@@ -5034,6 +5038,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">%1$s の操作</string>
     <string name="settingsIntegrationsAs">%1$s として</string>
+    <string name="settingsIntegrationsAskerLine">%1$s が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に %1$s が確認します。</string>
     <string name="settingsIntegrationsCheckNow">今すぐ確認</string>
     <string name="settingsIntegrationsCommandIntro">%1$s上のプログラムやあなた自身の AI エージェントは、1つのコマンドで、あなたとしてカードやタスクを読んで操作し、一等航海士と話せます。乗組員がこれを受け取ることはなく、メモは情報であって指示にはなりません。</string>
     <string name="settingsIntegrationsCommandOff">オンにすると、実行する行が表示されます。</string>
@@ -5047,7 +5052,7 @@
     <string name="settingsIntegrationsPaused">一時停止中</string>
     <string name="settingsIntegrationsPlace">ここでは常に許可</string>
     <string name="settingsIntegrationsPlaceKept">%1$s が保持</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s は確認しなくなりました（%3$s に「%2$s」を選択）。これが「常に許可」のあいだは、確認なしで実行されます。</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s は確認しなくなりました（%3$s に「%2$s」を選択）。これが「%4$s」のあいだは、確認なしで実行されます。</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s は確認しなくなりました（%3$s に「%2$s」を選択）。これが「確認する」のあいだ、ほかの方法でまだ許可していないものは、Infinitary が毎回確認します。</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s は確認しなくなりました（%3$s に「%2$s」を選択）。</string>
     <string name="settingsIntegrationsPlaceRemove">削除</string>
@@ -5055,7 +5060,9 @@
     <string name="settingsIntegrationsQuiet">まだ何も接続されていません。</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s、折りたたみ</string>
     <string name="settingsIntegrationsRowExpanded">%1$s、展開</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s が確認</string>
     <string name="settingsIntegrationsRuleNote">「確認する」か「常に許可」を選択</string>
+    <string name="settingsIntegrationsRuleNoteAsker">「確認する」か「%1$s が確認」を選択</string>
     <string name="settingsIntegrationsRuleOff">承認方法を変更するには、操作をオンにしてください</string>
     <string name="settingsIntegrationsSignInAgain">もう一度サインイン</string>
     <string name="settingsIntegrationsSignOutRemove">サインアウトして削除</string>

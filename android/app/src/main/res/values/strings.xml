@@ -2091,12 +2091,16 @@
     <string name="integrationsClientFileNotTaken">%1$s takes no client file in this version of Infinitary.</string>
     <string name="integrationsConfirmKeeps">An Always choice is kept by %1$s, not by Infinitary.</string>
     <string name="integrationsConfirmNotNow">Not now</string>
-    <string name="integrationsConfirmSendAllowed">“%1$s” is Always allowed in your settings, so an Always choice here lets each one go with no question. %2$s keeps it, not Infinitary.</string>
+    <string name="integrationsConfirmNothingAsks">“%1$s” is set to run with no question from Infinitary. After an Always choice here, %2$s stops asking where that choice reaches, so nothing asks before it there. %2$s keeps it, not Infinitary.</string>
     <string name="integrationsConfirmSendAsks">While your setting for “%1$s” is Asks you, Infinitary still asks you before each one you have not allowed another way. An Always choice here stops %2$s’s question on every one, so those you already allowed then go with no question. %2$s keeps it, not Infinitary.</string>
     <string name="integrationsConfirmStepLine">This question is about %3$s, a read that “%1$s” needs. Your click answers it, then “%1$s” goes on, and %2$s may ask again before its next step.</string>
     <string name="integrationsConfirmStepTitle">%2$s asks before %3$s, a step of “%1$s”</string>
     <string name="integrationsConfirmTitle">%2$s asks before “%1$s”</string>
+    <string name="integrationsConfirmWhyCrewmate">Why, in the crewmate’s words</string>
+    <string name="integrationsConfirmWhyFirstmate">Why, in your first mate’s words</string>
+    <string name="integrationsConfirmWhyPanel">Why, in the panel’s own words</string>
     <string name="integrationsConnectOfferBody">Your first mate and your crew can then reach %1$s with your sign-in. Each of its actions, reads included, asks you on a card until you choose Always allow.</string>
+    <string name="integrationsConnectOfferBodyGoogle">Your first mate and your crew can then reach Google with your sign-in. Google asks you itself before they read or change what others own or see, and Infinitary asks you on a card before each message they send.</string>
     <string name="integrationsConnectOfferButton">Open Integrations</string>
     <string name="integrationsConnectOfferNotNow">Not now</string>
     <string name="integrationsConnectOfferOpen">Open Integrations to sign in to %1$s.</string>
@@ -5215,6 +5219,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">%1$s actions</string>
     <string name="settingsIntegrationsAs">as %1$s</string>
+    <string name="settingsIntegrationsAskerLine">%1$s asks: Infinitary does not ask; %1$s asks before reading or changing what others own or see.</string>
     <string name="settingsIntegrationsCheckNow">Check now</string>
     <string name="settingsIntegrationsCommandIntro">Programs on %1$s, and your own AI agents, can read and act on your cards and tasks and talk to your first mate as you, with one command. A crewmate never gets it, and a note is information, never an instruction.</string>
     <string name="settingsIntegrationsCommandOff">Turn it on to see the line to run.</string>
@@ -5228,7 +5233,7 @@
     <string name="settingsIntegrationsPaused">paused</string>
     <string name="settingsIntegrationsPlace">Always allowed here</string>
     <string name="settingsIntegrationsPlaceKept">Kept by %1$s</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s stopped asking: you chose “%2$s” on %3$s. While this is Always allowed, each one goes with no question.</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s stopped asking: you chose “%2$s” on %3$s. While this is %4$s, each one goes with no question.</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s stopped asking: you chose “%2$s” on %3$s. While this is Asks you, Infinitary still asks you before each one you have not already allowed another way.</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s stopped asking: you chose “%2$s” on %3$s.</string>
     <string name="settingsIntegrationsPlaceRemove">Remove</string>
@@ -5236,7 +5241,9 @@
     <string name="settingsIntegrationsQuiet">Nothing connected yet.</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, collapsed</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, expanded</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s asks</string>
     <string name="settingsIntegrationsRuleNote">Choose Asks you or Always allowed</string>
+    <string name="settingsIntegrationsRuleNoteAsker">Choose Asks you or %1$s asks</string>
     <string name="settingsIntegrationsRuleOff">Turn the action on to change its approval</string>
     <string name="settingsIntegrationsSignInAgain">Sign in again</string>
     <string name="settingsIntegrationsSignOutRemove">Sign out and remove</string>

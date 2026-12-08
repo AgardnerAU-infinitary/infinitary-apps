@@ -2225,12 +2225,16 @@
     <string name="integrationsClientFileNotTaken">%1$s не принимает файл клиента в этой версии Infinitary.</string>
     <string name="integrationsConfirmKeeps">Выбор «Всегда» хранит %1$s, а не Infinitary.</string>
     <string name="integrationsConfirmNotNow">Не сейчас</string>
-    <string name="integrationsConfirmSendAllowed">Для действия «%1$s» в ваших настройках выбрано «Всегда разрешено», поэтому выбор «Всегда» здесь пропускает каждый такой вызов без вопроса. Этот выбор хранит %2$s, а не Infinitary.</string>
+    <string name="integrationsConfirmNothingAsks">Для действия «%1$s» выбрано выполнение без вопроса от Infinitary. После выбора «Всегда» здесь %2$s перестаёт спрашивать там, куда распространяется этот выбор, поэтому перед этим действием там никто не спрашивает. Этот выбор хранит %2$s, а не Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Пока для действия «%1$s» в ваших настройках выбрано «Спрашивает вас», Infinitary всё равно спрашивает вас перед каждым вызовом, который вы не разрешили иначе. Выбор «Всегда» здесь отключает вопрос %2$s для всех вызовов, поэтому уже разрешённые вами вызовы пройдут без вопроса. Этот выбор хранит %2$s, а не Infinitary.</string>
     <string name="integrationsConfirmStepLine">Этот вопрос касается шага %3$s — чтения, которое нужно действию «%1$s». Ваше нажатие ответит на него, затем действие «%1$s» продолжится, и %2$s может спросить снова перед следующим шагом.</string>
     <string name="integrationsConfirmStepTitle">%2$s спрашивает перед шагом %3$s действия «%1$s»</string>
     <string name="integrationsConfirmTitle">%2$s спрашивает перед действием «%1$s»</string>
+    <string name="integrationsConfirmWhyCrewmate">Зачем, словами члена экипажа</string>
+    <string name="integrationsConfirmWhyFirstmate">Зачем, словами вашего старпома</string>
+    <string name="integrationsConfirmWhyPanel">Зачем, словами самой панели</string>
     <string name="integrationsConnectOfferBody">Тогда ваш старпом и экипаж смогут обращаться к %1$s через ваш вход. Каждое его действие, включая чтение, будет спрашивать вас на карточке, пока вы не выберете «Разрешать всегда».</string>
+    <string name="integrationsConnectOfferBodyGoogle">Тогда ваш старпом и экипаж смогут обращаться к Google через ваш вход. Google сам спрашивает вас, прежде чем они прочитают или изменят то, чем владеют или что видят другие, а Infinitary спрашивает вас на карточке перед каждым отправляемым ими сообщением.</string>
     <string name="integrationsConnectOfferButton">Открыть Интеграции</string>
     <string name="integrationsConnectOfferNotNow">Не сейчас</string>
     <string name="integrationsConnectOfferOpen">Откройте Интеграции, чтобы войти в %1$s.</string>
@@ -5577,6 +5581,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">Действия %1$s</string>
     <string name="settingsIntegrationsAs">как %1$s</string>
+    <string name="settingsIntegrationsAskerLine">%1$s спрашивает: Infinitary не спрашивает; %1$s спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.</string>
     <string name="settingsIntegrationsCheckNow">Проверить сейчас</string>
     <string name="settingsIntegrationsCommandIntro">Программы, которые запускает %1$s, и ваши собственные ИИ-агенты могут с помощью одной команды читать ваши карточки и задачи, работать с ними и говорить со старпомом от вашего имени. Член экипажа никогда её не получает, а заметка — это информация, но никогда не инструкция.</string>
     <string name="settingsIntegrationsCommandOff">Включите её, чтобы увидеть строку для запуска.</string>
@@ -5590,7 +5595,7 @@
     <string name="settingsIntegrationsPaused">на паузе</string>
     <string name="settingsIntegrationsPlace">Всегда разрешено здесь</string>
     <string name="settingsIntegrationsPlaceKept">Хранит %1$s</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s больше не спрашивает: вы выбрали «%2$s» %3$s. Пока здесь стоит «Всегда разрешено», каждое такое действие выполняется без вопроса.</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s больше не спрашивает: вы выбрали «%2$s» %3$s. Пока здесь стоит «%4$s», каждое такое действие выполняется без вопроса.</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s больше не спрашивает: вы выбрали «%2$s» %3$s. Пока здесь стоит «Спрашивает вас», Infinitary всё равно спрашивает вас перед каждым действием, которое вы ещё не разрешили другим способом.</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s больше не спрашивает: вы выбрали «%2$s» %3$s.</string>
     <string name="settingsIntegrationsPlaceRemove">Убрать</string>
@@ -5598,7 +5603,9 @@
     <string name="settingsIntegrationsQuiet">Пока ничего не подключено.</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, свёрнуто</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, развёрнуто</string>
+    <string name="settingsIntegrationsRuleAsker">Спрашивает %1$s</string>
     <string name="settingsIntegrationsRuleNote">Выберите «Спрашивает вас» или «Всегда разрешено»</string>
+    <string name="settingsIntegrationsRuleNoteAsker">Выберите «Спрашивает вас» или «Спрашивает %1$s»</string>
     <string name="settingsIntegrationsRuleOff">Включите действие, чтобы изменить его одобрение</string>
     <string name="settingsIntegrationsSignInAgain">Войти снова</string>
     <string name="settingsIntegrationsSignOutRemove">Выйти и удалить</string>

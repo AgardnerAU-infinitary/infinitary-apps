@@ -1044,6 +1044,9 @@ describe("Google content on a computer that runs work", () => {
     return answers[0]?.output ?? "";
   }
 
+  // INF-10361: every Google call carries the agent's reason, which Google's own question shows.
+  const REASON = "Lena asked for an answer about her invoice.";
+
   /**
    * A crewmate on the computer reads Lena's message through this Mac's
    * Google sign-in, from its shell there, and its turn ends.
@@ -1054,7 +1057,7 @@ describe("Google content on a computer that runs work", () => {
     const read = await runThere(
       at,
       "t-lena",
-      `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}'`,
+      `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}'`,
     );
     expect(read).toContain(LENA.subject);
     const there = at.folders("t-lena").sessions;
@@ -1084,7 +1087,7 @@ describe("Google content on a computer that runs work", () => {
     const heard = await runThere(
       at,
       "t-lena",
-      `${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}'`,
+      `${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
     );
     const handover = join(at.folders("t-lena").temp, "handover");
     const [saved] = readdirSync(handover).filter((name) => name.endsWith("invoice-2214.pdf"));

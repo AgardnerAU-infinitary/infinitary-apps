@@ -2024,12 +2024,16 @@
     <string name="integrationsClientFileNotTaken">%1$s không nhận tệp ứng dụng khách trong phiên bản Infinitary này.</string>
     <string name="integrationsConfirmKeeps">Lựa chọn Luôn cho phép do %1$s lưu giữ, không phải Infinitary.</string>
     <string name="integrationsConfirmNotNow">Để sau</string>
-    <string name="integrationsConfirmSendAllowed">“%1$s” đang đặt là Luôn cho phép trong cài đặt của bạn, nên chọn Luôn cho phép tại đây sẽ cho mọi lần chạy đi qua không cần hỏi. %2$s lưu giữ lựa chọn này, không phải Infinitary.</string>
+    <string name="integrationsConfirmNothingAsks">“%1$s” được đặt để chạy mà Infinitary không hỏi. Sau khi chọn Luôn cho phép tại đây, %2$s ngừng hỏi trong phạm vi lựa chọn đó, nên ở đó không còn gì hỏi trước nữa. %2$s lưu giữ lựa chọn này, không phải Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Khi cài đặt cho “%1$s” là Hỏi bạn, Infinitary vẫn hỏi bạn trước mỗi lần chưa được cho phép theo cách khác. Chọn Luôn cho phép tại đây sẽ tắt câu hỏi của %2$s cho mọi lần, nên những lần bạn đã cho phép sẽ đi qua không cần hỏi. %2$s lưu giữ lựa chọn này, không phải Infinitary.</string>
     <string name="integrationsConfirmStepLine">Câu hỏi này dành cho %3$s, một thao tác đọc mà “%1$s” cần. Nhấp của bạn sẽ trả lời câu hỏi này, rồi “%1$s” tiếp tục, và %2$s có thể hỏi lại trước bước tiếp theo.</string>
     <string name="integrationsConfirmStepTitle">%2$s hỏi trước bước %3$s của “%1$s”</string>
     <string name="integrationsConfirmTitle">%2$s hỏi trước “%1$s”</string>
+    <string name="integrationsConfirmWhyCrewmate">Lý do, theo lời thủy thủ</string>
+    <string name="integrationsConfirmWhyFirstmate">Lý do, theo lời thuyền phó của bạn</string>
+    <string name="integrationsConfirmWhyPanel">Lý do, theo lời của bảng</string>
     <string name="integrationsConnectOfferBody">Thuyền phó và thủy thủ đoàn của bạn sau đó có thể liên lạc với %1$s bằng tài khoản đăng nhập của bạn. Mỗi hành động, kể cả thao tác đọc, sẽ hỏi bạn trên thẻ cho đến khi bạn chọn Luôn cho phép.</string>
+    <string name="integrationsConnectOfferBodyGoogle">Thuyền phó và thủy thủ đoàn của bạn sau đó có thể liên lạc với Google bằng tài khoản đăng nhập của bạn. Google tự hỏi bạn trước khi họ đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy, và Infinitary hỏi bạn trên thẻ trước mỗi tin nhắn họ gửi.</string>
     <string name="integrationsConnectOfferButton">Mở Tích hợp</string>
     <string name="integrationsConnectOfferNotNow">Để sau</string>
     <string name="integrationsConnectOfferOpen">Mở Tích hợp để đăng nhập vào %1$s.</string>
@@ -5034,6 +5038,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">Các thao tác của %1$s</string>
     <string name="settingsIntegrationsAs">dưới tên %1$s</string>
+    <string name="settingsIntegrationsAskerLine">%1$s hỏi: Infinitary không hỏi; %1$s hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.</string>
     <string name="settingsIntegrationsCheckNow">Kiểm tra ngay</string>
     <string name="settingsIntegrationsCommandIntro">Các chương trình trên %1$s và các tác nhân AI của riêng bạn có thể đọc, xử lý thẻ và tác vụ, cũng như trò chuyện với thuyền phó thay mặt bạn bằng một lệnh duy nhất. Thủy thủ không bao giờ được cấp lệnh này, và ghi chú chỉ là thông tin chứ không phải chỉ dẫn.</string>
     <string name="settingsIntegrationsCommandOff">Bật lên để xem dòng lệnh cần chạy.</string>
@@ -5047,7 +5052,7 @@
     <string name="settingsIntegrationsPaused">đang tạm dừng</string>
     <string name="settingsIntegrationsPlace">Luôn cho phép tại đây</string>
     <string name="settingsIntegrationsPlaceKept">Do %1$s lưu</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s đã ngừng hỏi: bạn đã chọn “%2$s” vào %3$s. Khi ở mức Luôn cho phép, mỗi lần gọi sẽ chạy mà không hỏi lại.</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s đã ngừng hỏi: bạn đã chọn “%2$s” vào %3$s. Khi ở mức %4$s, mỗi lần gọi sẽ chạy mà không hỏi lại.</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s đã ngừng hỏi: bạn đã chọn “%2$s” vào %3$s. Khi ở mức Hỏi bạn, Infinitary vẫn hỏi trước mỗi lần gọi chưa được cho phép theo cách khác.</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s đã ngừng hỏi: bạn đã chọn “%2$s” vào %3$s.</string>
     <string name="settingsIntegrationsPlaceRemove">Gỡ bỏ</string>
@@ -5055,7 +5060,9 @@
     <string name="settingsIntegrationsQuiet">Chưa có kết nối nào.</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, đang thu gọn</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, đang mở rộng</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s hỏi</string>
     <string name="settingsIntegrationsRuleNote">Chọn Hỏi bạn hoặc Luôn cho phép</string>
+    <string name="settingsIntegrationsRuleNoteAsker">Chọn Hỏi bạn hoặc %1$s hỏi</string>
     <string name="settingsIntegrationsRuleOff">Bật thao tác này để thay đổi chế độ duyệt</string>
     <string name="settingsIntegrationsSignInAgain">Đăng nhập lại</string>
     <string name="settingsIntegrationsSignOutRemove">Đăng xuất và gỡ bỏ</string>

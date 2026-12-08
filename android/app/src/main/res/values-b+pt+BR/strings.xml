@@ -2158,12 +2158,16 @@
     <string name="integrationsClientFileNotTaken">%1$s não aceita arquivo de cliente nesta versão do Infinitary.</string>
     <string name="integrationsConfirmKeeps">Uma escolha “sempre” é guardada pelo %1$s, não pelo Infinitary.</string>
     <string name="integrationsConfirmNotNow">Agora não</string>
-    <string name="integrationsConfirmSendAllowed">“%1$s” está como “Sempre permitida” nas suas configurações, então uma escolha “sempre” aqui deixa cada um seguir sem nenhuma pergunta. Quem a guarda é o %2$s, não o Infinitary.</string>
+    <string name="integrationsConfirmNothingAsks">“%1$s” está configurada para seguir sem nenhuma pergunta do Infinitary. Depois de uma escolha “sempre” aqui, o %2$s para de perguntar até onde essa escolha alcança, então ali nada pergunta antes. Quem a guarda é o %2$s, não o Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Enquanto sua configuração para “%1$s” for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você não permitiu de outra forma. Uma escolha “sempre” aqui encerra a pergunta do %2$s em todos, então os já permitidos passam sem pergunta. Quem a guarda é o %2$s, não o Infinitary.</string>
     <string name="integrationsConfirmStepLine">Esta pergunta é sobre %3$s, uma leitura de que “%1$s” precisa. Seu clique responde a ela, depois “%1$s” continua, e o %2$s pode perguntar de novo antes da próxima etapa.</string>
     <string name="integrationsConfirmStepTitle">%2$s pergunta antes de %3$s, uma etapa de “%1$s”</string>
     <string name="integrationsConfirmTitle">%2$s pergunta antes de “%1$s”</string>
+    <string name="integrationsConfirmWhyCrewmate">Por quê, nas palavras do tripulante</string>
+    <string name="integrationsConfirmWhyFirstmate">Por quê, nas palavras do seu imediato</string>
+    <string name="integrationsConfirmWhyPanel">Por quê, nas palavras do painel</string>
     <string name="integrationsConnectOfferBody">Depois, seu imediato e sua tripulação podem acessar %1$s com o seu login. Cada ação, inclusive as leituras, pergunta a você em um cartão até você escolher “Sempre permitida”.</string>
+    <string name="integrationsConnectOfferBodyGoogle">Depois, seu imediato e sua tripulação podem acessar o Google com o seu login. O próprio Google pergunta a você antes que leiam ou alterem o que outras pessoas possuem ou veem, e o Infinitary pergunta em um cartão antes de cada mensagem que enviarem.</string>
     <string name="integrationsConnectOfferButton">Abrir Integrações</string>
     <string name="integrationsConnectOfferNotNow">Agora não</string>
     <string name="integrationsConnectOfferOpen">Abra Integrações para fazer login em %1$s.</string>
@@ -5396,6 +5400,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">Ações de %1$s</string>
     <string name="settingsIntegrationsAs">como %1$s</string>
+    <string name="settingsIntegrationsAskerLine">%1$s pergunta: o Infinitary não pergunta; o %1$s pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.</string>
     <string name="settingsIntegrationsCheckNow">Verificar agora</string>
     <string name="settingsIntegrationsCommandIntro">Programas em %1$s, e seus próprios agentes de IA, podem ler e agir sobre seus cartões e tarefas e falar com seu imediato como você, com um só comando. Um tripulante nunca o recebe, e uma nota é informação, nunca uma instrução.</string>
     <string name="settingsIntegrationsCommandOff">Ative para ver a linha a executar.</string>
@@ -5409,7 +5414,7 @@
     <string name="settingsIntegrationsPaused">pausada</string>
     <string name="settingsIntegrationsPlace">Sempre permitida aqui</string>
     <string name="settingsIntegrationsPlaceKept">Guardado pelo %1$s</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">O %1$s parou de perguntar: você escolheu “%2$s” em %3$s. Enquanto isto for “Sempre permitida”, cada um segue sem nenhuma pergunta.</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">O %1$s parou de perguntar: você escolheu “%2$s” em %3$s. Enquanto isto for “%4$s”, cada um segue sem nenhuma pergunta.</string>
     <string name="settingsIntegrationsPlaceKeptAsks">O %1$s parou de perguntar: você escolheu “%2$s” em %3$s. Enquanto isto for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você ainda não permitiu de outra forma.</string>
     <string name="settingsIntegrationsPlaceKeptOff">O %1$s parou de perguntar: você escolheu “%2$s” em %3$s.</string>
     <string name="settingsIntegrationsPlaceRemove">Remover</string>
@@ -5417,7 +5422,9 @@
     <string name="settingsIntegrationsQuiet">Nada conectado ainda.</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, recolhido</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, expandido</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s pergunta</string>
     <string name="settingsIntegrationsRuleNote">Escolha “Pergunta a você” ou “Sempre permitida”</string>
+    <string name="settingsIntegrationsRuleNoteAsker">Escolha “Pergunta a você” ou “%1$s pergunta”</string>
     <string name="settingsIntegrationsRuleOff">Ative a ação para mudar a aprovação dela</string>
     <string name="settingsIntegrationsSignInAgain">Fazer login de novo</string>
     <string name="settingsIntegrationsSignOutRemove">Sair e remover</string>

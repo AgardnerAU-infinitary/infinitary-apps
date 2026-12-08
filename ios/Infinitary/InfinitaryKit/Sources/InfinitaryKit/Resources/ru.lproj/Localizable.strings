@@ -1821,12 +1821,16 @@
 "integrationsClientFileNotTaken" = "%1$@ не принимает файл клиента в этой версии Infinitary.";
 "integrationsConfirmKeeps" = "Выбор «Всегда» хранит %1$@, а не Infinitary.";
 "integrationsConfirmNotNow" = "Не сейчас";
-"integrationsConfirmSendAllowed" = "Для действия «%1$@» в ваших настройках выбрано «Всегда разрешено», поэтому выбор «Всегда» здесь пропускает каждый такой вызов без вопроса. Этот выбор хранит %2$@, а не Infinitary.";
+"integrationsConfirmNothingAsks" = "Для действия «%1$@» выбрано выполнение без вопроса от Infinitary. После выбора «Всегда» здесь %2$@ перестаёт спрашивать там, куда распространяется этот выбор, поэтому перед этим действием там никто не спрашивает. Этот выбор хранит %2$@, а не Infinitary.";
 "integrationsConfirmSendAsks" = "Пока для действия «%1$@» в ваших настройках выбрано «Спрашивает вас», Infinitary всё равно спрашивает вас перед каждым вызовом, который вы не разрешили иначе. Выбор «Всегда» здесь отключает вопрос %2$@ для всех вызовов, поэтому уже разрешённые вами вызовы пройдут без вопроса. Этот выбор хранит %2$@, а не Infinitary.";
 "integrationsConfirmStepLine" = "Этот вопрос касается шага %3$@ — чтения, которое нужно действию «%1$@». Ваше нажатие ответит на него, затем действие «%1$@» продолжится, и %2$@ может спросить снова перед следующим шагом.";
 "integrationsConfirmStepTitle" = "%2$@ спрашивает перед шагом %3$@ действия «%1$@»";
 "integrationsConfirmTitle" = "%2$@ спрашивает перед действием «%1$@»";
+"integrationsConfirmWhyCrewmate" = "Зачем, словами члена экипажа";
+"integrationsConfirmWhyFirstmate" = "Зачем, словами вашего старпома";
+"integrationsConfirmWhyPanel" = "Зачем, словами самой панели";
 "integrationsConnectOfferBody" = "Тогда ваш старпом и экипаж смогут обращаться к %1$@ через ваш вход. Каждое его действие, включая чтение, будет спрашивать вас на карточке, пока вы не выберете «Разрешать всегда».";
+"integrationsConnectOfferBodyGoogle" = "Тогда ваш старпом и экипаж смогут обращаться к Google через ваш вход. Google сам спрашивает вас, прежде чем они прочитают или изменят то, чем владеют или что видят другие, а Infinitary спрашивает вас на карточке перед каждым отправляемым ими сообщением.";
 "integrationsConnectOfferButton" = "Открыть Интеграции";
 "integrationsConnectOfferNotNow" = "Не сейчас";
 "integrationsConnectOfferOpen" = "Откройте Интеграции, чтобы войти в %1$@.";
@@ -4489,6 +4493,7 @@
 "settingsGeneralYourPanelsSafeMode" = "Выключены, потому что приложение дважды закрылось сразу после запуска. Включите их снова, когда будете готовы.";
 "settingsIntegrationsActionsLabel" = "Действия %1$@";
 "settingsIntegrationsAs" = "как %1$@";
+"settingsIntegrationsAskerLine" = "%1$@ спрашивает: Infinitary не спрашивает; %1$@ спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.";
 "settingsIntegrationsCheckNow" = "Проверить сейчас";
 "settingsIntegrationsCommandIntro" = "Программы, которые запускает %1$@, и ваши собственные ИИ-агенты могут с помощью одной команды читать ваши карточки и задачи, работать с ними и говорить со старпомом от вашего имени. Член экипажа никогда её не получает, а заметка — это информация, но никогда не инструкция.";
 "settingsIntegrationsCommandOff" = "Включите её, чтобы увидеть строку для запуска.";
@@ -4502,7 +4507,7 @@
 "settingsIntegrationsPaused" = "на паузе";
 "settingsIntegrationsPlace" = "Всегда разрешено здесь";
 "settingsIntegrationsPlaceKept" = "Хранит %1$@";
-"settingsIntegrationsPlaceKeptAllowed" = "%1$@ больше не спрашивает: вы выбрали «%2$@» %3$@. Пока здесь стоит «Всегда разрешено», каждое такое действие выполняется без вопроса.";
+"settingsIntegrationsPlaceKeptAllowed" = "%1$@ больше не спрашивает: вы выбрали «%2$@» %3$@. Пока здесь стоит «%4$@», каждое такое действие выполняется без вопроса.";
 "settingsIntegrationsPlaceKeptAsks" = "%1$@ больше не спрашивает: вы выбрали «%2$@» %3$@. Пока здесь стоит «Спрашивает вас», Infinitary всё равно спрашивает вас перед каждым действием, которое вы ещё не разрешили другим способом.";
 "settingsIntegrationsPlaceKeptOff" = "%1$@ больше не спрашивает: вы выбрали «%2$@» %3$@.";
 "settingsIntegrationsPlaceRemove" = "Убрать";
@@ -4510,7 +4515,9 @@
 "settingsIntegrationsQuiet" = "Пока ничего не подключено.";
 "settingsIntegrationsRowCollapsed" = "%1$@, свёрнуто";
 "settingsIntegrationsRowExpanded" = "%1$@, развёрнуто";
+"settingsIntegrationsRuleAsker" = "Спрашивает %1$@";
 "settingsIntegrationsRuleNote" = "Выберите «Спрашивает вас» или «Всегда разрешено»";
+"settingsIntegrationsRuleNoteAsker" = "Выберите «Спрашивает вас» или «Спрашивает %1$@»";
 "settingsIntegrationsRuleOff" = "Включите действие, чтобы изменить его одобрение";
 "settingsIntegrationsSignInAgain" = "Войти снова";
 "settingsIntegrationsSignOutRemove" = "Выйти и удалить";

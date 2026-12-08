@@ -2359,12 +2359,16 @@
     <string name="integrationsClientFileNotTaken">لا يقبل %1$s ملف عميل في هذا الإصدار من Infinitary.</string>
     <string name="integrationsConfirmKeeps">يحتفظ %1$s بأي خيار «دائمًا»، لا Infinitary.</string>
     <string name="integrationsConfirmNotNow">ليس الآن</string>
-    <string name="integrationsConfirmSendAllowed">«%1$s» مسموح دائمًا في إعداداتك، لذا فإن خيار «دائمًا» هنا يترك كل واحدة تمضي دون أي سؤال. يحتفظ %2$s بهذا الخيار، لا Infinitary.</string>
+    <string name="integrationsConfirmNothingAsks">«%1$s» مضبوط ليعمل دون أي سؤال من Infinitary. بعد خيار «دائمًا» هنا، يتوقف %2$s عن السؤال حيث يصل هذا الخيار، فلا يسأل شيء قبله هناك. يحتفظ %2$s بهذا الخيار، لا Infinitary.</string>
     <string name="integrationsConfirmSendAsks">ما دام إعدادك لـ«%1$s» هو «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها بطريقة أخرى. خيار «دائمًا» هنا يوقف سؤال %2$s عن كل واحدة، فتمضي التي سمحت بها من قبل بلا أي سؤال. يحتفظ %2$s بهذا الخيار، لا Infinitary.</string>
     <string name="integrationsConfirmStepLine">هذا السؤال عن %3$s، وهي قراءة يحتاجها «%1$s». نقرتك تجيب عنه، ثم يكمل «%1$s»، وقد يسأل %2$s مرة أخرى قبل خطوته التالية.</string>
     <string name="integrationsConfirmStepTitle">يسأل %2$s قبل %3$s، وهي خطوة من «%1$s»</string>
     <string name="integrationsConfirmTitle">يسأل %2$s قبل «%1$s»</string>
+    <string name="integrationsConfirmWhyCrewmate">السبب، بكلمات فرد الطاقم</string>
+    <string name="integrationsConfirmWhyFirstmate">السبب، بكلمات نائب القبطان</string>
+    <string name="integrationsConfirmWhyPanel">السبب، بكلمات اللوحة</string>
     <string name="integrationsConnectOfferBody">بعدها يستطيع نائب القبطان والطاقم الوصول إلى %1$s بتسجيل دخولك. كل إجراء من إجراءاته، بما في ذلك إجراءات القراءة، يسألك في بطاقة حتى تختار «مسموح دائمًا».</string>
+    <string name="integrationsConnectOfferBodyGoogle">بعدها يستطيع نائب القبطان والطاقم الوصول إلى Google بتسجيل دخولك. تسألك Google بنفسها قبل أن يقرؤوا أو يغيّروا ما يملكه الآخرون أو يرونه، ويسألك Infinitary في بطاقة قبل كل رسالة يرسلونها.</string>
     <string name="integrationsConnectOfferButton">فتح التكاملات</string>
     <string name="integrationsConnectOfferNotNow">ليس الآن</string>
     <string name="integrationsConnectOfferOpen">افتح التكاملات لتسجيل الدخول إلى %1$s.</string>
@@ -5939,6 +5943,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">إجراءات %1$s</string>
     <string name="settingsIntegrationsAs">باسم %1$s</string>
+    <string name="settingsIntegrationsAskerLine">يسأل %1$s: لا يسأل Infinitary؛ يسأل %1$s قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.</string>
     <string name="settingsIntegrationsCheckNow">التحقق الآن</string>
     <string name="settingsIntegrationsCommandIntro">تستطيع البرامج على %1$s ووكلاء الذكاء الاصطناعي الخاصون بك قراءة بطاقاتك ومهامك والتصرف فيها والتحدث إلى نائب القبطان باسمك، بأمر واحد. لا يحصل عليه فرد الطاقم أبدًا، والملاحظة معلومة وليست تعليمات أبدًا.</string>
     <string name="settingsIntegrationsCommandOff">فعّله لترى السطر الذي تشغّله.</string>
@@ -5952,7 +5957,7 @@
     <string name="settingsIntegrationsPaused">متوقف مؤقتًا</string>
     <string name="settingsIntegrationsPlace">مسموح دائمًا هنا</string>
     <string name="settingsIntegrationsPlaceKept">يحتفظ به %1$s</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">توقف %1$s عن السؤال: اخترت «%2$s» في %3$s. ما دام هذا «مسموح دائمًا»، تمضي كل واحدة دون أي سؤال.</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">توقف %1$s عن السؤال: اخترت «%2$s» في %3$s. ما دام هذا «%4$s»، تمضي كل واحدة دون أي سؤال.</string>
     <string name="settingsIntegrationsPlaceKeptAsks">توقف %1$s عن السؤال: اخترت «%2$s» في %3$s. ما دام هذا «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها من قبل بطريقة أخرى.</string>
     <string name="settingsIntegrationsPlaceKeptOff">توقف %1$s عن السؤال: اخترت «%2$s» في %3$s.</string>
     <string name="settingsIntegrationsPlaceRemove">إزالة</string>
@@ -5960,7 +5965,9 @@
     <string name="settingsIntegrationsQuiet">لا شيء متصل بعد.</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s، مطوي</string>
     <string name="settingsIntegrationsRowExpanded">%1$s، موسَّع</string>
+    <string name="settingsIntegrationsRuleAsker">يسأل %1$s</string>
     <string name="settingsIntegrationsRuleNote">اختر «يسألك» أو «مسموح دائمًا»</string>
+    <string name="settingsIntegrationsRuleNoteAsker">اختر «يسألك» أو «يسأل %1$s»</string>
     <string name="settingsIntegrationsRuleOff">شغّل الإجراء لتغيير موافقته</string>
     <string name="settingsIntegrationsSignInAgain">تسجيل الدخول مجددًا</string>
     <string name="settingsIntegrationsSignOutRemove">تسجيل الخروج والإزالة</string>
