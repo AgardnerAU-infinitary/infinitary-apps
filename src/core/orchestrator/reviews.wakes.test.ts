@@ -24,7 +24,7 @@ import type { CrewMachines } from "../placed/crewMachines";
 import { bindTool } from "../session/tools";
 import type { CrewmateSpec } from "./crewSession";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
-import { REVIEWER_IDLE_NEXT, reviewFindingsNext } from "./reportWakes";
+import { REVIEW_NEW_HEAD_NEXT, REVIEWER_IDLE_NEXT, reviewFindingsNext } from "./reportWakes";
 import { renderReviewHistory } from "./reviewHistory";
 import { renderWake } from "./wakes";
 
@@ -276,7 +276,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
   // Session audit finding E: exercise both directions through the real
   // supervisor and durable inbox, with committed files as the head readings.
   it.each([false, true])(
-    "returns a repair once and sorts unchanged disputes (declared result: %s, F2/F4)",
+    "returns a repair and an unchanged dispute once each (declared result: %s, F2/F4)",
     async (withResult) => {
       const repo = gitRepo();
       try {
@@ -365,7 +365,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         if (withResult) {
           expect(sorts.at(-1)?.rule).not.toBe("review-reread");
           expect(ops.slice(before)).toHaveLength(1);
-          expect(ops.at(-1)).toContain("not to repeat a handoff");
+          expect(ops.at(-1)).toContain(REVIEW_NEW_HEAD_NEXT.returned);
         } else expect(ops.slice(before)).toEqual([]);
         await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F1 still needs a repair.", {
           code: "findings",
@@ -375,9 +375,12 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         const dispute = "I dispute F1: the committed repair is unchanged and needs a decision.";
         await reportTurn(builder, taskId, dispute);
         await tick();
-        expect(returns()).toHaveLength(1);
-        expect(ops.slice(beforeDispute)).toEqual([expect.stringContaining(dispute)]);
-        expect(sorts.at(-1)?.rule).toBe("review-reread");
+        // INF-9867: an unchanged dispute after findings is the builder's answer,
+        // returned to the reviewer once per verdict at the same version, and
+        // with nothing else declared it wakes no first mate.
+        expect(returns()).toHaveLength(2);
+        expect(received(reviewer)).toContain(dispute);
+        expect(ops.slice(beforeDispute)).toEqual([]);
         // INF-8303 finding 1: a progress report naming a check-back while the
         // findings stand is the builder's own next look, so it wakes no one;
         // the same report through needs_firstmate still reaches the first mate.
@@ -414,15 +417,9 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
             disputedReportWakes: ops.length - beforeDispute,
           }),
         );
-        // A typed request for a decision is not swallowed by routine routing.
-        // The reader already stopped after its findings: start a real turn
-        // to answer the dispute, rather than report from an idle session.
-        const previousTurns = reviewer.promptCalls.length;
-        await supervisor.steer.steerCrewmate(
-          reviewId,
-          "Read the builder's dispute and report the decision needed.",
-        );
-        await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(previousTurns + 1));
+        // A typed request for a decision is not swallowed by routine routing:
+        // the reviewer answers the returned dispute in the turn it started.
+        expect(returns()).toHaveLength(2);
         const beforeDecision = ops.length;
         await specs[1]?.onReport?.("The review needs a decision before publishing.", undefined, {
           validation: typedReview(tasks, reviewId, { code: "clear" }),

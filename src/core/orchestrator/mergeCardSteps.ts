@@ -62,7 +62,7 @@ function supplierWords(supplier: MergeCardSupplier): string {
     case "crewmate":
       return "you";
     case "reviewer":
-      return `the independent reviewer, through the first mate: report the gap, then call ${appTool("show_merge_card")} again once it is recorded`;
+      return `the independent reviewer: report the gap; the host returns your report to your open review, and the first mate starts a review when none is open; call ${appTool("show_merge_card")} again once its read is recorded`;
     case "first-mate":
       return `the first mate: report under the five headings; it clears the wait and tells you when to call ${appTool("show_merge_card")} again`;
     case "captain":

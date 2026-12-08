@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REVIEW_NEW_HEAD_NEXT } from "../src/core/orchestrator/reportWakes";
+import { DECLINED_FINDINGS, REVIEW_NEW_HEAD_NEXT } from "../src/core/orchestrator/reportWakes";
 import { renderWake, type WakeFacts } from "../src/core/orchestrator/wakes";
 import { SEQUENCES_SEED } from "../src/core/personal/sequencesSkill";
 import {
@@ -168,7 +168,7 @@ const WAKES = {
     excerpt: "Fixed F1.",
     filed: [],
     cards: [],
-    review: { key: "FI3-9", verdict: "findings", head: "0123456789ab" },
+    review: { key: "FI3-9", verdict: "findings", head: "0123456789ab", returned: "returned" },
   },
   "reviewer acknowledgment": {
     kind: "review-unstated",
@@ -257,7 +257,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     // INF-125 also binds a pending review to current proof/state, not just code.
     rule: "new code or proof facts are re-reviewed with the declined findings ignored",
     home: { wake: "builder report" },
-    says: REVIEW_NEW_HEAD_NEXT,
+    says: `${REVIEW_NEW_HEAD_NEXT.returned} ${DECLINED_FINDINGS}`,
   },
   {
     rule: "an idle reviewer is never steered for a stand-by or a status",
@@ -267,7 +267,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "the host owns routine re-review handoffs",
     home: { wake: "builder report" },
-    says: "The host owns routine re-review handoffs.",
+    says: "The host returned this report to that reviewer, which reads it next and records a verdict.",
   },
   {
     rule: "after a pass the builder follows its brief's delivery",
