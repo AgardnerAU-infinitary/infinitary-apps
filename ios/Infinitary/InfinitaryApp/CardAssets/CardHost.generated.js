@@ -161366,6 +161366,94 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Discarding once its crewmate finishes what it is doing`;
   }
+  function settleFollowupDeferred() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد دمج هذا، تنتظر أن تضغط على بدء`;
+      case "de":
+        return `nach dem Zusammenführen wartet sie auf dein Starten`;
+      case "es":
+        return `tras esta fusión, espera a que pulses Iniciar`;
+      case "fr":
+        return `après cette fusion, attend que vous appuyiez sur Démarrer`;
+      case "ja":
+        return `このマージ後、あなたが開始を押すのを待ちます`;
+      case "ko":
+        return `이 병합 후 시작을 누르기를 기다려요`;
+      case "pt-BR":
+        return `depois desta mesclagem, aguarda você pressionar Iniciar`;
+      case "vi":
+        return `sau khi gộp, chờ bạn nhấn Bắt đầu`;
+      case "zh-Hans":
+        return `合并后，等待你按下开始`;
+      case "zh-Hant":
+        return `合併後，等待你按下開始`;
+      case "en-XA":
+        return `[áƒţéŕ ţĥîš ɱéŕĝéš, ŵáîţš ƒöŕ ýöûŕ Šţáŕţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮after this merges, waits for your Start‬`;
+    }
+    return `after this merges, waits for your Start`;
+  }
+  function settleFollowupDeferredSentence() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.`;
+      case "de":
+        return `Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.`;
+      case "es":
+        return `Espera a que esto se fusione y luego a que pulses Iniciar. No retrasa esta fusión.`;
+      case "fr":
+        return `Elle attend cette fusion, puis que vous appuyiez sur Démarrer. Elle ne retarde pas cette fusion.`;
+      case "ja":
+        return `このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。`;
+      case "ko":
+        return `이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.`;
+      case "pt-BR":
+        return `Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.`;
+      case "vi":
+        return `Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.`;
+      case "zh-Hans":
+        return `等待这次合并，然后等待你按下开始。它不会拖住这次合并。`;
+      case "zh-Hant":
+        return `等待這次合併，然後等待你按下開始。它不會拖住這次合併。`;
+      case "en-XA":
+        return `[Îţ ŵáîţš ƒöŕ ţĥîš ţö ɱéŕĝé, ţĥéñ ƒöŕ ýöûŕ Šţáŕţ. Îţ ðöéš ñöţ ĥöļð ţĥîš ɱéŕĝé ûþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It waits for this to merge, then for your Start. It does not hold this merge up.‬`;
+    }
+    return `It waits for this to merge, then for your Start. It does not hold this merge up.`;
+  }
+  function settleFollowupFilingVerdict(input2) {
+    const verdict = input2.verdict;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حكم نائب القبطان: ${verdict}`;
+      case "de":
+        return `Urteil deines ersten Offiziers: ${verdict}`;
+      case "es":
+        return `Veredicto de tu primer oficial: ${verdict}`;
+      case "fr":
+        return `Avis de votre second : ${verdict}`;
+      case "ja":
+        return `一等航海士の判断: ${verdict}`;
+      case "ko":
+        return `일등항해사의 판단: ${verdict}`;
+      case "pt-BR":
+        return `Parecer do seu imediato: ${verdict}`;
+      case "vi":
+        return `Nhận định của thuyền phó: ${verdict}`;
+      case "zh-Hans":
+        return `大副的判断：${verdict}`;
+      case "zh-Hant":
+        return `大副的判斷：${verdict}`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé’š ṽéŕðîçţ: ${verdict} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate’s verdict: ‬${verdict}`;
+    }
+    return `Your first mate’s verdict: ${verdict}`;
+  }
   function settleMerging() {
     switch (currentLanguage()) {
       case "ar":
@@ -184773,6 +184861,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleDiscardedPullOpenThen,
     settleDiscarding,
     settleDiscardingAfterTurn,
+    settleFollowupDeferred,
+    settleFollowupDeferredSentence,
+    settleFollowupFilingVerdict,
     settleMerging,
     settleMergingAfterTurn,
     settleMergingChange,
@@ -189912,6 +190003,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleDiscardedPullOpenThen": ["followup", "problem"],
     "settleDiscarding": [],
     "settleDiscardingAfterTurn": [],
+    "settleFollowupDeferred": [],
+    "settleFollowupDeferredSentence": [],
+    "settleFollowupFilingVerdict": ["verdict"],
     "settleMerging": [],
     "settleMergingAfterTurn": [],
     "settleMergingChange": ["change"],
@@ -202868,10 +202962,14 @@ a:hover {
   .inf-foot-needs > .inf-check-outside { min-width: 0; margin: -2px 0 0 13px; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-followups { margin: var(--space-3) 0 0; }
   .inf-followups-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
-  .inf-followup { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-2); font-size: var(--text-sm); line-height: 1.8; }
-  .inf-followup-key { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); }
-  .inf-followup-title { color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .inf-followup-word { color: var(--fg-3); white-space: nowrap; }
+  /* A row stays one line while the title keeps at least 8em beside the word;
+     on a narrower card, such as a phone's, only the word moves to a line of
+     its own under the title, at the row's end, since the longest words run
+     past 300 px in some languages. */
+  .inf-followup { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); font-size: var(--text-sm); line-height: 1.8; }
+  .inf-followup-key { flex: none; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); }
+  .inf-followup-title { flex: 1 1 0; min-width: 8em; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inf-followup-word { margin-inline-start: auto; text-align: end; color: var(--fg-3); }
   .inf-followup[data-followup="hold"] .inf-followup-word { color: var(--warn); }
   /* When each part and step of a plan starts, drawn by the host as a chart after the plan's own words (planPartsStrip):
      each row's words beside a track, a bar where it starts, and each wait a dashed line drawn row by row, so the rows

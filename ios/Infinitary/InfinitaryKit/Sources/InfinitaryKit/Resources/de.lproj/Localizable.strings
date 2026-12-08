@@ -5613,6 +5613,9 @@
 "settleDiscardedPullOpenThen" = "Verworfen. Sein Pull Request ist dort, wo das Projekt liegt, noch offen: %2$@. %1$@";
 "settleDiscarding" = "Wird verworfen";
 "settleDiscardingAfterTurn" = "Wird verworfen, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
+"settleFollowupDeferred" = "nach dem Zusammenführen wartet sie auf dein Starten";
+"settleFollowupDeferredSentence" = "Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.";
+"settleFollowupFilingVerdict" = "Urteil deines ersten Offiziers: %1$@";
 "settleMerging" = "Wird zusammengeführt";
 "settleMergingAfterTurn" = "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
 "settleMergingChange" = "%1$@ wird zusammengeführt";

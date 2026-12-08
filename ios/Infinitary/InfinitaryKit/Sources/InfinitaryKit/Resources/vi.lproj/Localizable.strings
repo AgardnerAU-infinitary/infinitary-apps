@@ -5613,6 +5613,9 @@
 "settleDiscardedPullOpenThen" = "Đã hủy bỏ. Pull request vẫn đang mở tại nơi lưu trữ dự án: %2$@. %1$@";
 "settleDiscarding" = "Đang hủy bỏ";
 "settleDiscardingAfterTurn" = "Sẽ hủy bỏ ngay khi thủy thủ hoàn tất việc đang làm";
+"settleFollowupDeferred" = "sau khi gộp, chờ bạn nhấn Bắt đầu";
+"settleFollowupDeferredSentence" = "Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.";
+"settleFollowupFilingVerdict" = "Nhận định của thuyền phó: %1$@";
 "settleMerging" = "Đang gộp";
 "settleMergingAfterTurn" = "Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm";
 "settleMergingChange" = "Đang gộp %1$@";
