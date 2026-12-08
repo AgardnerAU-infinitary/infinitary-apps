@@ -193,7 +193,9 @@ jobs:
           echo "base=$base" >> "$GITHUB_OUTPUT"
 
   # The alpha's full check on the batch's version, without the phone check:
-  # hosted Linux, and the Mac lanes on the release split line.
+  # hosted Linux, and the Mac lanes on GitHub's Macs, split into enough
+  # groups to end near the Linux lanes, but for the sixth desktop group, the
+  # journeys GitHub's Mac runs too close to a fixed line, on the project's Mac (docs/testing.md, "The swept batch").
   sweep:
     needs: batch
     name: ${{ format('{0} · Desktop checks', inputs.trigger) }}
@@ -205,8 +207,9 @@ jobs:
       all_journeys: true
       hosted: true
       fleet_tests: true
-      mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
-      native_runner: &batch-native ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split || '' }}
+      mac_runner: &batch-mac macos-15
+      native_runner: *batch-mac
+      project_mac_runner: &batch-project-mac ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split || '' }}
       confirm: true
 
   read-mac-retry:
@@ -254,8 +257,9 @@ jobs:
       profile: stable
       all_journeys: true
       hosted: true
-      mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
-      native_runner: *batch-native
+      mac_runner: *batch-mac
+      native_runner: *batch-mac
+      project_mac_runner: *batch-project-mac
       lanes: ${{ needs.read-mac-retry.outputs.lanes }}
 
   # The critical path (INF-2507; docs/testing.md, "The critical path") on the
@@ -404,7 +408,7 @@ jobs:
       matrix:
         job: >-
           ${{ fromJSON(format('[{0}{1}]',
-            '"verify-lane-mac","verify-lane-parallel","verify-lane-parallel-1","verify-lane-parallel-2","verify-lane-parallel-3","verify-lane-parallel-4","verify-lane-desktop-1","verify-lane-desktop-2","windows-build","windows-check"',
+            '"verify-lane-mac","verify-lane-parallel-1","verify-lane-parallel-2","verify-lane-parallel-3","verify-lane-parallel-4","verify-lane-parallel-5","verify-lane-parallel-6","verify-lane-desktop-1","verify-lane-desktop-2","verify-lane-desktop-3","verify-lane-desktop-4","verify-lane-desktop-5","verify-lane-desktop-6","windows-build","windows-check"',
             needs.watch.outputs.stop != 'confirm' && ',"verify-tests-Unit tests-1","verify-tests-Unit tests-2","verify-tests-Unit tests-3","verify-tests-Integration tests-1","verify-tests-Integration tests-2","verify-tests-Environment checks-1","verify-tests-Environment checks-2","verify-tests-Browser tests-1","verify-confirm-0","verify-confirm-1","verify-confirm-2","verify-confirm-3","verify-confirm-4","verify-confirm-5","verify-confirm-6","verify-confirm-7","journeys-full-source-parallel-1","journeys-full-source-parallel-2","journeys-full-source-parallel-3","journeys-full-source-parallel-4","journeys-full-source-parallel-5","journeys-full-source-parallel-6","journeys-full-source-desktop-1","journeys-full-source-desktop-2","journeys-full-source-desktop-3","journeys-full-source-desktop-4","journeys-full-source-desktop-5","journeys-full-source-desktop-6"' || ''
           )) }}
     concurrency:
@@ -494,7 +498,9 @@ jobs:
   # The later confirm: each failed test file three rounds on the batch's
   # version, for the failed jobs no test group's confirm took, on Linux when
   # a Linux job failed and on the Mac when a Mac job did, the same machines
-  # the sweep took (.github/actions/batch-confirm, scripts/batch-confirm.ts).
+  # the sweep took: the project's Mac when the desktop journeys' sixth group,
+  # which runs there, failed, and GitHub's otherwise
+  # (.github/actions/batch-confirm, scripts/batch-confirm.ts).
   confirm-later:
     needs: failures
     if: ${{ !cancelled() && needs.failures.outputs.left == 'confirm' }}
@@ -503,7 +509,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: ${{ fromJSON((contains(needs.failures.outputs.jobs, '(Mac)') || contains(needs.failures.outputs.jobs, '(Mac; group ')) && (contains(needs.failures.outputs.jobs, '(Linux') && '["linux","mac"]' || '["mac"]') || '["linux"]') }}
-    runs-on: ${{ matrix.platform == 'mac' && (fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split || vars.MAC_RUNNER || 'macos-15') || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.platform == 'mac' && (contains(needs.failures.outputs.jobs, 'Desktop journeys (Mac; group 6/6)') && (fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split || vars.MAC_RUNNER || 'macos-15') || 'macos-15') || 'ubuntu-24.04' }}
     timeout-minutes: 60
     steps:
       - name: Checkout the keep-awake action

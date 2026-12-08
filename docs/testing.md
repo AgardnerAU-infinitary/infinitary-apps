@@ -305,9 +305,14 @@ The full Mac check (`verify.yml`) runs its journeys in four jobs (INF-2779, INF-
 The split is by measured time ("Journey groups by measured time", below): the native job takes fewer journeys for the work it does besides, so those three jobs end together.
 The desktop lane's two groups (`desktop-1` and `desktop-2`, the jobs named `Desktop journeys (Mac; group N/2)`) are split the same way by the Mac times, with no job of their own work to count, and each runs `scripts/journey-groups.ts --lane desktop`; the lane's files still run one at a time inside each, since they need a quiet machine.
 A round therefore needs four Macs at once, and the desktop lane's time is half what one job took.
-On GitHub's own Macs (`macos-15`, three processors and 7 GB), which run the same journeys about three times slower, the parallel journeys job is four, `parallel-1` to `parallel-4`, the jobs named `Parallel journeys (Mac; group N/4)`: with the native job they are five groups of about equal time, balanced by GitHub's Mac's own measured times (`macHosted` and `macHostedJobs` in the record), and each takes every processor but one, since such a Mac runs its job alone (INF-6330's plan, option D).
-The `native` kind sends the parallel journeys there ("Each Mac job's kind and size"), except in the swept batch, which passes `release_split` (falling back to `split`) as `native_runner` so all four batch Mac lanes run on the project's compute Macs.
-An outside contributor runs every group on GitHub's Macs.
+On GitHub's own Macs (`macos-15`, three processors and 7 GB), which run the same lanes about 1.7 to 2.4 times slower, the parallel journeys job is six, `parallel-1` to `parallel-6`, the jobs named `Parallel journeys (Mac; group N/6)`, and the desktop lane six groups, `desktop-1` to `desktop-6`, the jobs named `Desktop journeys (Mac; group N/6)` (`PARALLEL_GROUPS` and `DESKTOP_GROUPS` in `scripts/check-lanes.mjs`).
+The sixth desktop group holds the journeys GitHub's Mac runs too close to a fixed line (`PROJECT_MAC_JOURNEYS` in `tests/e2e/lanes.ts`) and runs on the project's Mac.
+GitHub's three-processor Mac spends about twice the processor time on the same work, so the freeze journey reached its 250 ms line there on about one batch run in three with no app change.
+The others there took at least nine tenths of their 60-second test limit in a trial or a batch, against about half of it on the project's Mac, and a serial desktop journey on a guest that is not overloaded gets no load-clock allowance (`docs/e2e-contracts.md`, "Waits run on the load clock").
+The native job spends about 30 minutes outside the journeys there, so the six parallel groups take the parallel lanes' 122 recorded minutes between them, about 23 minutes each, and the native job takes none; the first five desktop groups split the rest of the desktop lane to about the same length, so each of the thirteen Mac jobs ends near the Linux lanes, about 32 minutes into a batch.
+The groups balance by GitHub's Mac's own measured times (`macHosted` and `macHostedJobs` in the record), and each job takes every processor but one, since such a Mac runs its job alone (INF-6330's plan, option D).
+The `native` kind sends the native job and the parallel journeys there ("Each Mac job's kind and size"); the swept batch and the alpha pass `macos-15` as both `mac_runner` and `native_runner`, so every one of their Mac lanes runs there but the sixth desktop group.
+An outside contributor runs every group on GitHub's Macs, the sixth desktop group too (`contributors.yml` passes `macos-15` as `project_mac_runner`).
 The journeys part of an alpha, with no native job, runs the whole parallel lanes in the parallel journeys job.
 Each passes `--no-deps`, so neither parallel group pulls in desktop, its lanes' teardown.
 Each gives Playwright half the job's cores, because a job on the real Mac shares one processor with the jobs beside it: with all of it, app launches starved past `firstWindow`'s 30 s while the other slot ran journeys too.
@@ -843,7 +848,7 @@ The release notes check counts that commit as no change of its own (`docs/releas
 The sweep is `verify.yml` with every journey and without the phone check, the whole check an alpha reuses: an alpha from a merge it checked runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them").
 A sweep without every journey's complete set still lends its Linux checks and Mac lanes, and the alpha then runs every journey itself (INF-2480; `scripts/main-alpha-proof.mjs`).
 Its eight Linux test groups use `LINUX_RUNNER`, the PC-only queue, then hosted Ubuntu when unset; they do not use `LINUX_QUEUES.checks`, whose mixed fleet includes guests without Chromium dependencies; its other Linux jobs stay hosted.
-All four Mac lanes (the native job, the parallel journeys job and both desktop groups) use the `release_split` queue, falling back to `split`, so batches do not queue behind contributor runs on GitHub's Macs ("Each Mac job's kind and size").
+The Mac lanes (the native job, six parallel journeys groups and the first five desktop groups) run on GitHub's `macos-15`, which runs up to 50 of the organization's Mac jobs at once, so the project's compute Macs are left to phone checks and the sixth desktop group ("E2E scheduling and launch diagnostics").
 Beside it, the `critical-path` job runs the critical path on the same version on GitHub's hosted Linux ("The critical path"), so the batch's check runs it whatever part of the full check the sweep runs (the captain, on INF-2508: "the e2e journey + browser tests should all run during the sweep batch").
 The `startup` job runs the Linux automatic startup fixtures, `linux-startup.yml`, on the same version on GitHub's hosted Ubuntu, so they run before a merge (the captain's pick on INF-3052, "In the batch check, beside the critical-path journey").
 The `notes` job runs the release notes check, `node scripts/release-notes.ts batch`, and the phone contract flag on the same version on GitHub's hosted Ubuntu, measured from the main version the batch left: each change's commit must add its note or exclusion as the alpha counts it (`docs/release-notes.md`, "The release check"), so a held batch's fix, whose own check skipped both ("A pushed branch"), has its note read before it merges.
@@ -876,7 +881,7 @@ Each one reads its own group's failed job's log for the test files it names as f
 Each one's reads of GitHub, the run's jobs and the failed job's log, wait out a server error or a lost connection, 30 seconds apart for up to 30 minutes, naming each wait in the job's log, and so do the `failures` job's reads below (`scripts/github-patience.mjs`): GitHub sometimes answers the run's jobs with a 502 after ten seconds, and a read sent once would then fail the confirm, and hold the batch, for something no test did.
 When a failed file is a browser test file, under `tests/browser/`, the confirm first installs the headless Chromium the Browser tests job installs (`.github/actions/browser-chromium`; "The browser layer"), so the file's rounds run its tests; a confirm with no browser test file installs none (`tests/batch-confirm-action.test.ts`).
 It cancels nothing itself, and the watch stops the batch when it fails again (above); a Mac confirm waits in the Mac line behind the sweep's Mac lanes queued before it.
-Once every check ended, the `failures` job reads every other failed job - the code checks, the journeys, the Mac lanes, the critical path and the startup fixtures, and a test group whose own confirm did not run - and the `confirm-later` job, `Confirm failed tests (Linux, later failures)` or `(Mac, later failures)`, runs their files the same way, on hosted Linux when a Linux job failed and on the `release_split` Mac when a Mac job did.
+Once every check ended, the `failures` job reads every other failed job - the code checks, the journeys, the Mac lanes, the critical path and the startup fixtures, and a test group whose own confirm did not run - and the `confirm-later` job, `Confirm failed tests (Linux, later failures)` or `(Mac, later failures)`, runs their files the same way, on hosted Linux when a Linux job failed and on GitHub's `macos-15` when a Mac job did, the machines the sweep took, or on the project's Mac when the sixth desktop group, which runs there, failed.
 It reads no job of the Windows installer check or the release notes check, which pass on their own: a failed one holds the batch whatever a confirm says, and the other failures' files are still confirmed for the repair.
 Grouped Mac desktop and parallel journey failures also select the Mac confirm.
 The last job passes only when every test group's confirm that ran passed and the later confirm passed on every selected platform or had nothing left to run.
@@ -928,7 +933,7 @@ The post-run fallback for allocation-only failures still applies to runs that di
 
 ## A job GitHub never placed
 
-GitHub's own Macs run an alpha cut's and a crew request's native tests and parallel journeys (the `native` kind, "Each Mac job's kind and size"), and a batch's when neither `release_split` nor `split` is configured; when GitHub finds no Mac for one of them it cancels the job itself after a wait of up to about forty minutes.
+GitHub's own Macs run every Mac lane of a merge batch and an alpha cut but the sixth desktop group, and a crew request's native tests and parallel journeys (the `native` kind, "Each Mac job's kind and size"); when GitHub finds no Mac for one of them it cancels the job itself after a wait of up to about forty minutes.
 Such a job ends with no runner and no step, and its check carries GitHub's own annotation, `The job was not acquired by Runner of type hosted even after multiple attempts`.
 The jobs API says `cancelled`, but the workflow's dependency result can be `abandoned`.
 The batch reads that dependency under `!cancelled()` and verifies the original job's runner, steps, hosted Mac label and annotation in the current attempt.
@@ -1975,7 +1980,7 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | Kind | Jobs | Its queue places it |
 | --- | --- | --- |
 | `split` | `verify.yml`'s Mac lanes, the full Mac check: native tests, replay and package; parallel journeys; two desktop journeys groups | in a virtual Mac only |
-| `native` | `verify.yml`'s native tests, replay and package and its parallel journeys, ahead of `split` and of `release_split`, except in the swept batch, which passes `release_split` as `native_runner` | GitHub's own `macos-15`, not the placement service |
+| `native` | `verify.yml`'s native tests, replay and package and its parallel journeys, ahead of `split`; the swept batch and the alpha pass `macos-15` for every Mac lane instead | GitHub's own `macos-15`, not the placement service |
 | `check` | none of its own: the full Mac check's lanes fall back to it after `split` and `journeys` | anywhere |
 | `journeys` | `journeys.yml`'s `affected-journeys` | anywhere |
 | `phone` | `phone.yml`'s `native-phone` | on any compute Mac's phone place |
@@ -1984,20 +1989,20 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `build` | `mac-installer.yml`'s `build`, which also checks the copies it signed | in a virtual Mac only |
 | `sign` | `release.yml`'s signing job | on the real Mac |
 | `light` | `mac-installer.yml`'s check of reused copies, `mac-update.yml`'s update checks, `release.yml`'s `publish`, `republish-casks.yml` and `phone.yml`'s `scene-evidence` | in a virtual Mac only |
-| `release_split`, `release_build`, `release_sign`, `release_light` | the same jobs as `split`, `build`, `sign` and `light`, in a publishing release | as their ordinary kind |
+| `release_build`, `release_sign`, `release_light` | the same jobs as `build`, `sign` and `light`, in a publishing release | as their ordinary kind |
 | `release_phone` | `phone.yml`'s `native-phone` in the phone release's call, which `ios-release.yml` makes with `release: true` | as `phone`, ahead of every other phone job |
 
 A publishing release asks first for its own kinds, whose queues the placement service starts before every other waiting Mac job (DOP-178); each falls back to its ordinary kind and then to the old label.
 Those queues share the same places and add no capacity; they keep a release from waiting behind phone checks, main repairs and borrowed virtual Macs.
 The TestFlight job runs only for a release, so its `testflight` kind has no release twin, and the placement service ranks its queue the same way.
 A dry run asks for the ordinary kinds, so a rehearsal never takes a release's place in line.
-`release.yml` hands `release_split` to `verify.yml` as its `mac_runner` input, `release_build` to `mac-installer.yml` and `release_light` to `mac-update.yml` as their `runner` input, and `verify.yml`'s Mac lanes read their kind only when that input is empty.
-The batch checks' sweep, the alpha's full check, hands `release_split` the same way.
-The `native` kind is the one kind whose queue is GitHub's, `macos-15`, free in a public project: a release's five jobs can take GitHub's five Macs and leave the project's Macs to the desktop journeys (INF-6330's plan, option D).
-Those lanes read it before `verify.yml`'s `mac_runner` input, while the desktop lanes keep the input's queue; a request's own `native_runner` input comes first, to measure another runner, such as `macos-15-intel`, before a switch.
-The batch passes `release_split` (falling back to `split`) as `native_runner` so all four batch Mac lanes run on the project's compute Macs without changing `MAC_QUEUES.native`, which crew requests and releases still read.
-Without either split queue, the batch falls back to `native`, and an allocation retry keeps the same routing.
-A batch and an alpha cut each retry an eligible hosted Mac allocation cancellation on the same queue, once in the same attempt ("A job GitHub never placed").
+`release.yml` hands `release_build` to `mac-installer.yml` and `release_light` to `mac-update.yml` as their `runner` input.
+It hands `verify.yml` GitHub's `macos-15` as both its `mac_runner` and `native_runner` inputs, a dry run's too, and so does the batch checks' sweep, the alpha's full check: every one of their Mac lanes but the sixth desktop group runs on GitHub's Macs, in the groups "E2E scheduling and launch diagnostics" names, and leaves the project's compute Macs to that group and phone checks, which fail on GitHub's Mac (its simulator prewarm and short UI parts took several times their recorded time there).
+That sixth group runs where their `project_mac_runner` input names: the batch's `release_split` kind, then `split`, and a publishing alpha's `release_split` queue; a dry run, or a run with neither named, keeps the `split` kind.
+`verify.yml`'s Mac lanes read their kind only when those inputs are empty.
+The `native` kind is the one kind whose queue is GitHub's, `macos-15`, free in a public project (INF-6330's plan, option D).
+Its lanes read it before `verify.yml`'s `mac_runner` input, while the desktop lanes keep the input's queue; a request's own `native_runner` input comes first, to measure another runner, such as `macos-15-intel`, before a switch.
+A batch and an alpha cut each retry an eligible hosted Mac allocation cancellation, the one group GitHub never placed, on the same queue, once in the same attempt ("A job GitHub never placed").
 Removing `native` from `MAC_QUEUES` sends them back to `split` in one parallel journeys job.
 The full Mac check's lanes ask for `split`, then the `journeys` kind, whose queue already takes journeys-sized jobs, then `check`, then the old label, so until `MAC_QUEUES` names `split` they run where journeys run.
 The placement service starts `release_build` before `release_sign`, so a publishing release's signed installer build starts first; on the Mac mini the build's place and the signing job's cores do not fit together, so signing waits until the build job, with its installed check, ends; until `MAC_QUEUES` names it, the build asks for its `build` kind, as in a dry run.
@@ -2005,9 +2010,9 @@ The placement service starts `release_build` before `release_sign`, so a publish
 The `phone` mapping remains `mini-mac-phone`, `phone_small` maps to `mini-mac-phone-small` and `release_phone` to `mini-mac-release-phone`; all three are served from every phone place the placement service runs, one on each compute Mac.
 The request job prints `small` when it dealt a check into at most `SMALL_PHONE_CHECK_JOBS` jobs, two (`scripts/affected-phone.ts`), and those jobs ask for `phone_small`, then `phone` until `MAC_QUEUES` names it.
 The placement service starts a waiting `phone_small` job before a bigger check's `phone` jobs, after a release's, the merge batch's, a branch's and `main`'s other Mac jobs, so a quick check does not wait behind every job of a bigger one (INF-7079's fix 1, after the captain's "When the phone places are full, start phone checks of one or two jobs before bigger ones").
-The phone release's call passes `release: true`, so each of its jobs asks for `release_phone` before `phone_small`, however many jobs it was dealt; the placement service starts a waiting `release_phone` job right after `release_split`, ahead of the merge batch's, `main`'s and every branch's phone jobs, so a TestFlight upload does not wait behind branch phone checks (INF-7079's fix 4, after the captain's "Give TestFlight's phone check a release queue that your machines start before branch phone checks"); until `MAC_QUEUES` names it, the call asks for `phone`.
+The phone release's call passes `release: true`, so each of its jobs asks for `release_phone` before `phone_small`, however many jobs it was dealt; the placement service starts a waiting `release_phone` job ahead of the merge batch's, `main`'s and every branch's phone jobs, so a TestFlight upload does not wait behind branch phone checks (INF-7079's fix 4, after the captain's "Give TestFlight's phone check a release queue that your machines start before branch phone checks"); until `MAC_QUEUES` names it, the call asks for `phone`.
 A wait-clock or tool request asks for `phone`.
-Those places also take other queues, such as the merge batch's Mac lanes (`release_split`), so phone checks and batch lanes wait for the same places (INF-3726).
+Those places also take other queues, such as `main`'s and crew requests' desktop journeys (`split`), so phone checks and those lanes wait for the same places (INF-3726).
 `tests/phone-pool-isolation.test.ts` evaluates workflow runner expressions, including matrix entries and both release modes, against the configured queues.
 It requires exactly the native phone-check job on the three phone queues, each reached, and rejects secret reads in any job resolving there, including inherited workflow environments.
 The ordinary GitHub job token used for checkout and results is not a repository signing or publishing secret.
@@ -2184,6 +2189,7 @@ Playwright's own `--shard` cuts a lane into equal counts of files in listing ord
 A group with no file runs nothing, since Playwright given no file runs every one.
 The times are `tests/helpers/journeyTimings.json`: each file's job seconds on Linux, on the project's Macs and on GitHub's Mac (its work over the workers that ran it), and each Mac job's seconds outside its journeys on each kind of Mac, the head start its group begins with.
 A file with no measured time, a new journey, weighs the median of the measured ones.
+A lane none of whose files has a time on GitHub's Mac, as the desktop lane had before batches ran it there, balances its GitHub groups by the project Mac's times, the same files' relative weights (`journeyGroup`).
 On Linux the journeys whose far computer is this one go to the first group of their lane before the rest are split, their seconds its head start, so that group's job can keep an x64 place with an SSH server ("Each Linux job's kind").
 GitHub's Macs run the same file at different speeds from round to round: in three batch rounds a group's journeys took 1.3 to 2.6 times the record, and the two longest files, `forge-signin.spec.ts` and `gitlab-delivery.spec.ts`, swung 2.4 and 3.7 times while the rest of their group swung about 1.5, so one group ran 40 minutes in one round and 24 in another while the others stayed near 26.
 The record's longest-of-several rule gives such a file its worst round's weight, which keeps two of them out of one group; write `--hosted` times from several rounds, never one.

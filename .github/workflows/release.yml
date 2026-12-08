@@ -765,10 +765,13 @@ jobs:
       # (docs/testing.md, "A release's hosted machines").
       hosted: true
       profile: ${{ needs.resolve.outputs.channel }}
-      # A publishing run's Mac lanes take the release_split queue once
-      # MAC_QUEUES names it (docs/testing.md, "Each Mac job's kind and size");
-      # a dry run takes the split kind's, as any other full Mac check.
-      mac_runner: ${{ needs.resolve.outputs.dry_run == 'false' && fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
+      # The Mac lanes, a dry run's too, run in the groups a merge batch's do:
+      # on GitHub's Macs, and the sixth desktop group on the project's, in the
+      # release_split queue for a publishing run (docs/testing.md, "Each Mac
+      # job's kind and size").
+      mac_runner: &cut-mac macos-15
+      native_runner: *cut-mac
+      project_mac_runner: &cut-project-mac ${{ needs.resolve.outputs.dry_run == 'false' && fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
 
   # GitHub's own Macs run the desktop checks' native lanes, and GitHub cancels
   # one it finds no Mac for without running it (docs/testing.md, "A job GitHub
@@ -838,7 +841,9 @@ jobs:
       part: ${{ needs.resolve.outputs.main_run != '' && 'journeys' || 'all' }}
       hosted: true
       profile: ${{ needs.resolve.outputs.channel }}
-      mac_runner: ${{ needs.resolve.outputs.dry_run == 'false' && fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
+      mac_runner: *cut-mac
+      native_runner: *cut-mac
+      project_mac_runner: *cut-project-mac
       lanes: ${{ needs.read-mac-retry.outputs.lanes }}
 
   # The Linux packages of this release (docs/linux-packages.md), for both
@@ -1768,13 +1773,18 @@ jobs:
         job:
           - verify-lane-linux-checks
           - verify-lane-mac
-          - verify-lane-parallel
           - verify-lane-parallel-1
           - verify-lane-parallel-2
           - verify-lane-parallel-3
           - verify-lane-parallel-4
+          - verify-lane-parallel-5
+          - verify-lane-parallel-6
           - verify-lane-desktop-1
           - verify-lane-desktop-2
+          - verify-lane-desktop-3
+          - verify-lane-desktop-4
+          - verify-lane-desktop-5
+          - verify-lane-desktop-6
           - verify-tests-Unit tests-1
           - verify-tests-Unit tests-2
           - verify-tests-Unit tests-3

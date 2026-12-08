@@ -1090,13 +1090,15 @@ describe("public CI admission", () => {
     for (const uses of called(batch))
       if (uses !== "./.github/workflows/source-journeys.yml")
         expect(called(contributors).has(uses), uses).toBe(true);
-    const routing = "trigger ref mac_runner native_runner fleet_tests confirm".split(" ");
+    const routing =
+      "trigger ref mac_runner native_runner project_mac_runner fleet_tests confirm".split(" ");
     const selection = (job: Job | undefined) =>
       Object.entries(job?.with ?? {})
         .filter(([name]) => !routing.includes(name))
         .sort();
     expect(selection(contributors.sweep)).toEqual(selection(batch.sweep));
     expect(contributors.sweep?.with?.mac_runner).toBe("macos-15");
+    expect(contributors.sweep?.with?.project_mac_runner).toBe("macos-15");
   });
 
   it("keeps the ordinary and swept internal PR routes, and starts no contributor job", () => {

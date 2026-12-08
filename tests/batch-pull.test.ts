@@ -290,8 +290,8 @@ describe("batch-checks.yml", () => {
     expect(platforms(FAILED_JOB)).toEqual(["linux"]);
     for (const lane of [
       "Native tests, replay and package (Mac)",
-      "Desktop journeys (Mac; group 2/2)",
-      "Parallel journeys (Mac; group 3/4)",
+      "Desktop journeys (Mac; group 2/6)",
+      "Parallel journeys (Mac; group 3/6)",
     ]) {
       const mac = `Merge batch · Desktop checks / Merge batch · ${lane}`;
       expect(platforms(mac), lane).toEqual(["mac"]);
@@ -936,7 +936,7 @@ describe("the failure reader's steps when GitHub does not answer", () => {
 // release notes check pass on their own, which no confirm of test files
 // stands in for (INF-4243's pick).
 describe("the failures job beside the Windows installer check", () => {
-  const mac = `${BATCH_PULL_CHECKS}Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 1/2)`;
+  const mac = `${BATCH_PULL_CHECKS}Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 1/6)`;
   const installed = `${BATCH_PULL_CHECKS}Merge batch · Windows installer / Merge batch · Install and run the Windows app (fresh Windows 11)`;
   const notes = `${BATCH_PULL_CHECKS}Merge batch · Release notes and phone contract flag`;
   // Each failed job's closing lines in batch #135's run.
@@ -979,7 +979,7 @@ describe("the failures job beside the Windows installer check", () => {
       ),
     ).toEqual({
       left: "confirm",
-      jobs: "Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 1/2)",
+      jobs: "Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 1/6)",
       files: "tests/e2e/one-computer-one-row.spec.ts",
       grouped: "passed",
     });
@@ -1097,12 +1097,18 @@ describe("main's check sorting a push that merged a batch pull request", () => {
       "Check verification request": {},
       "Code checks and build (Linux)": { lanes: ["linux-checks"] },
       "Native tests, replay and package (Mac)": { lanes: ["mac"] },
-      "Parallel journeys (Mac; group 1/4)": { journeys: ["parallel"] },
-      "Parallel journeys (Mac; group 2/4)": { journeys: ["parallel"] },
-      "Parallel journeys (Mac; group 3/4)": { journeys: ["parallel"] },
-      "Parallel journeys (Mac; group 4/4)": { journeys: ["parallel"] },
-      "Desktop journeys (Mac; group 1/2)": { journeys: ["desktop-1"] },
-      "Desktop journeys (Mac; group 2/2)": { journeys: ["desktop-2"] },
+      ...Object.fromEntries(
+        [1, 2, 3, 4, 5, 6].map((group) => [
+          `Parallel journeys (Mac; group ${group}/6)`,
+          { journeys: ["parallel"] },
+        ]),
+      ),
+      ...Object.fromEntries(
+        [1, 2, 3, 4, 5, 6].map((group) => [
+          `Desktop journeys (Mac; group ${group}/6)`,
+          { journeys: ["desktop"] },
+        ]),
+      ),
       "Unit tests (Linux; group 1/3)": { lanes: ["unit-1"] },
       "Unit tests (Linux; group 2/3)": { lanes: ["unit-2"] },
       "Unit tests (Linux; group 3/3)": { lanes: ["unit-3"] },
@@ -1552,7 +1558,7 @@ describe("the alpha's proof following a covered push to a batch pull request's r
 describe("the batch's verdict and the alpha's proof, as they stood with the first-failure job", () => {
   const SWEEP = "Merge batch · Desktop checks / Merge batch · ";
   const unit = `${SWEEP}${FAILED_JOB.slice(FAILED_JOB.lastIndexOf(" · ") + " · ".length)}`;
-  const macJourneys = `${SWEEP}Desktop journeys (Mac; group 2/2)`;
+  const macJourneys = `${SWEEP}Desktop journeys (Mac; group 2/6)`;
   const macNative = `${SWEEP}Native tests, replay and package (Mac)`;
   const linuxJourney = runJobNames("batch-pull-request.yml", passedRun)
     .findLast((name) => name.includes("App journeys (Linux; serial group "))
