@@ -730,7 +730,11 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       // The measured test times' daily refresh rebuilds two JSON records with plain Node.
       "test-times.yml:refresh",
     ],
-    light_gate: ["journeys.yml:replace-older-request"],
+    light_gate: [
+      "journeys.yml:replace-older-request",
+      "journeys.yml:mark-the-change-proved",
+      "ci.yml:hold-for-journeys",
+    ],
     // The batch's watch polls its run for about 40 minutes, so the project's
     // home sends it off GitHub's Linux machines (the captain's pick in the
     // velocity review of 2026-11-30); only this project's own batch reaches it.

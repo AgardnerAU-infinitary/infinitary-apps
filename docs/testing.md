@@ -1330,7 +1330,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The Linux package check | its change edits how the Linux packages are made (`docs/linux-packages.md`, "The checks", lists the files) | `linux-packages.yml`, which no pull request starts (INF-2834) |
 | Full verification | never, outside a named exception ("When to request full verification") | `verify.yml` with `full_system`, or `mac_only` for its Mac jobs alone, task and reason |
 
-Each request goes once per task, at the final version, after the branch's own check passed.
+Each request goes once per task, at the final version, after the branch check's own jobs passed; the journey request's status stays failed until that request passes (below).
 A request that names its version (`ref`) names one a branch of the project holds, the task's pushed branch normally; the workflow refuses any other before anything checks it out (`docs/public-ci.md`, "A check requested by hand").
 A request made while the change is still being written is a diagnostic, never its proof.
 A Windows check request made while diagnosing one Windows journey names it in `journeys`, which runs only that journey on an installer an earlier request kept from the same build files (`docs/windows.md`, "Named journeys").
@@ -1338,6 +1338,19 @@ A phone request that failed with nothing to repair is retried by rerunning its f
 Before a request, read the runs already on that version, running ones included, and reuse one that passed or is still running.
 A later version keeps a run's proof when the files that differ from the proved version reach none of that run's selection: the journey chooser selects none of the proved journeys, the phone chooser keeps no part, or none of those files makes the Linux packages.
 That holds across a repair and across bringing the branch up to date; otherwise request the check again, once, at the new final version.
+
+The journey request holds the change until it passes (INF-10224's weekly audit, the captain's pick "Hold a change until the journeys its chooser names pass": in one week ten faults reached the batch through journeys the chooser listed that never ran at the version that joined it).
+The branch check's code checks run `scripts/journey-status.ts`, which reads the list `node scripts/affected-journeys.ts --request` gives from the change's base; an empty list posts nothing.
+When the list is not empty and no earlier proof holds, the branch check's last job, `hold-for-journeys`, posts the commit status "Journeys the change requests" failed on the pushed commit, naming how many journeys it lists, once every other branch check job passed; a branch check with a failed job posts none, since that job already holds the change.
+It is failed rather than pending, since a pending check holds a waiting crewmate's wake until the check watch's two-hour bound, and it comes last so the check watch wakes the crewmate once, with the branch check's end, when the request is due (INF-10364's review, the captain's picks "Show the status red until the journeys pass" and "Turn it red from a last job once checks pass"): that status is the request still to make, never a code fault.
+The app reads commit statuses on a pushed branch's head as its checks, so the failed status keeps the change from green and its merge card down (`docs/forge.md`, "Batches of your own").
+`journeys.yml`'s chooser reads the same list at the request's version, and once every journey job of a request whose Linux files hold the whole list passed, its last job posts the status success, naming the run; a failed, cancelled or narrower request, or one naming only the Mac, posts nothing, and a chooser that cannot read the list marks nothing while the journeys still run.
+At a later version the step keeps the newest proof under the rule above: when the proved version's list holds every journey listed now and the chooser, run on the files that differ from the proved version tree to tree, selects none of the proved journeys, it posts success naming the proving run.
+The proved list is the proved version's own chooser's, read in a worktree of that version; after a rebase the files that differ are main's newer ones, so the proof holds unless one of them reaches a proved journey, and a proved version GitHub no longer serves, or a proof that cannot be read, keeps nothing.
+A success a covering request posts before the last job stays: the step and the last job each read the status again before holding the change.
+A branch built on a batch's or a practice version skips the step and posts nothing, as a held batch's fix requests none.
+Only the three jobs that post it may write statuses (`statuses: write`), and `tests/release-workflows-pr-checks.test.ts` holds the step, the last job, their conditions and those permissions.
+
 A phone request after a pass checks against the passed version, which it finds itself or a request names as `last_pass` ("The phone check on request"), so it checks only the parts the change's own edits since that version reach, and one after only bringing the branch up to date checks none, and takes no phone Mac, unless a file the change regenerates came out different (INF-4071, the captain's "Only the change's own edits").
 The change's phone proof is then the earlier pass and the narrower run together, and a Careful change's validation record cites both runs.
 A clash between the change and main's newer phone edits shows at the next phone release, which checks every part on every device its row names.

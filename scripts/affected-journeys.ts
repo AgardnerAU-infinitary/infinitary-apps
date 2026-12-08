@@ -1035,12 +1035,19 @@ export function requested(reasons: Reasons): Reasons {
   );
 }
 
-export function affected(base: string, head: string): Reasons {
-  const changed = git(["diff", "--name-only", `${base}...${head}`])
+/**
+ * `tree` compares the two versions' files directly instead of from where
+ * `head` left `base`: after a rebase that range holds the change's own edits
+ * again, so the journey status (./journey-status.ts) asks what the files that
+ * differ from a proved version reach this way.
+ */
+export function affected(base: string, head: string, { tree = false } = {}): Reasons {
+  const range = tree ? [base, head] : [`${base}...${head}`];
+  const changed = git(["diff", "--name-only", ...range])
     .split("\n")
     .filter(Boolean);
   const sourceDiff = changed.some((file) => file.startsWith("src/"))
-    ? git(["diff", "-U0", `${base}...${head}`, "--", "src"])
+    ? git(["diff", "-U0", ...range, "--", "src"])
     : "";
   const specs = readdirSync(join(ROOT, E2E))
     .filter((file) => file.endsWith(".spec.ts"))
@@ -1053,7 +1060,7 @@ export function affected(base: string, head: string): Reasons {
     }
     return files.get(file);
   };
-  const before = git(["merge-base", base, head]).trim();
+  const before = git(tree ? ["rev-parse", base] : ["merge-base", base, head]).trim();
   const beforeFiles = new Map<string, string | undefined>();
   const readBefore = (file: string) => {
     if (!beforeFiles.has(file)) {
