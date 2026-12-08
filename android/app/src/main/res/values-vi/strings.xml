@@ -1604,6 +1604,15 @@
     <string name="devicesMoveLookOff">Thuyền phó của bạn không thể tìm dung lượng trống khi quy trình Dọn dẹp máy tính đang tắt. Hãy bật nó trong Cài đặt, Quy trình trước.</string>
     <string name="devicesMoveLookRoom">%1$s hiện đã đủ chỗ cho việc chuyển sang.</string>
     <string name="devicesMoveLookStarted">Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$s. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.</string>
+    <string name="devicesMoveReachAt">Tại %1$s: %2$s.</string>
+    <string name="devicesMoveReachFailed">%1$s không thể lắng nghe ở đó</string>
+    <string name="devicesMoveReachInUse">%1$s không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó</string>
+    <string name="devicesMoveReachLocalNetwork">macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với %1$s ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư &amp; Bảo mật › Mạng cục bộ, rồi thử lại.</string>
+    <string name="devicesMoveReachNoAnswer">không có phản hồi kịp lúc</string>
+    <string name="devicesMoveReachNone">%1$s không phản hồi ở địa chỉ nào trong số các địa chỉ nó sẽ đưa cho thiết bị của bạn, nên các thiết bị không thể kết nối tới thuyền phó ở đó. Thuyền phó của bạn ở lại đây cho đến khi có một địa chỉ phản hồi.</string>
+    <string name="devicesMoveReachNotHere">%1$s không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó</string>
+    <string name="devicesMoveReachOtherKey">một máy tính khác đã phản hồi</string>
+    <string name="devicesMoveReachRefused">kết nối bị từ chối hoặc bị ngắt</string>
     <string name="devicesMoveSpace">%1$s còn trống %2$s trong khi việc chuyển cần khoảng %3$s. Hãy giải phóng thêm khoảng %4$s ở đó trước.</string>
     <string name="devicesMoveSpaceHere">%1$s còn trống %2$s và cần khoảng %3$s để chuẩn bị chuyển. Hãy giải phóng thêm khoảng %4$s trên %1$s trước.</string>
     <string name="devicesMoveStoppedAnswering">%1$s đã ngừng phản hồi khi Infinitary kiểm tra. Hãy thử lại sau giây lát.</string>
@@ -2243,12 +2252,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · cập nhật %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Chỉ dẫn · phiên bản %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Các chỉnh sửa trong Kiến thức lưu lại câu chữ, nguồn gốc và dự án cho từng phiên bản.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · Mở Kiến thức</string>
     <string name="knowledgePanelDirectionNote">Kiến thức cung cấp chỉ dẫn này. Chỉ lời của bạn mới là mệnh lệnh; không có bản ghi nào tự cấp quyền.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Phiên bản này đã ngừng dùng bản ghi mà không có nội dung mới.</string>
     <string name="knowledgePanelDirectionRevisionHead">Phiên bản %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · Mở Kiến thức</string>
-    <string name="knowledgePanelDirectionsEverywhere">Mọi nơi, chỉ thuyền phó</string>
+    <string name="knowledgePanelDirectionsEverywhere">Chỉ thuyền phó</string>
     <string name="knowledgePanelDirectionsLabel">Chỉ dẫn</string>
     <string name="knowledgePanelDirectionsNote">Kiến thức cung cấp các chỉ dẫn này ở mọi lượt. Việc đọc chúng không thay đổi gì và không cấp quyền nào.</string>
     <string name="knowledgePanelDisagreements">Điểm bất đồng</string>
@@ -3830,6 +3838,7 @@
     <string name="recordFactComputerChoice">Lựa chọn máy tính</string>
     <string name="recordFactCrewmate">Thủy thủ</string>
     <string name="recordFactDelivery">Bàn giao</string>
+    <string name="recordFactGoesInto">Nhánh đích</string>
     <string name="recordFactMerging">Gộp</string>
     <string name="recordFactOperation">Thao tác</string>
     <string name="recordFactPersonal">Chỉ dẫn và kỹ năng toàn cục</string>
@@ -3861,6 +3870,7 @@
     <string name="recordMoreBranch">nhánh</string>
     <string name="recordMoreComputerChoice">lựa chọn máy tính</string>
     <string name="recordMoreDelivery">bàn giao</string>
+    <string name="recordMoreGoesInto">nhánh đích</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="other">kiến thức %1$s</item>
     </plurals>
@@ -4648,10 +4658,13 @@
     <string name="settingsDevicesMapMode">Sơ đồ</string>
     <string name="settingsDevicesMapNext">Tiếp</string>
     <string name="settingsDevicesMapNoNewWork">Đã kết nối · không nhận việc mới</string>
+    <string name="settingsDevicesMapNoTailscale">Không có Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s trên %2$s</string>
     <string name="settingsDevicesMapPrevious">Trước</string>
     <string name="settingsDevicesMapReconnectingSsh">Đang kết nối lại qua SSH</string>
     <string name="settingsDevicesMapRestarting">Đang khởi động lại</string>
+    <string name="settingsDevicesMapSigningIn">Đang đăng nhập</string>
+    <string name="settingsDevicesMapTailscaleCount">%1$s trên %2$s dùng Tailscale</string>
     <string name="settingsDevicesMapTrying">Đang kết nối</string>
     <string name="settingsDevicesMapUpdating">Đang cập nhật</string>
     <string name="settingsDevicesMapWaitingForWork">Đang chờ phần chạy việc phản hồi</string>
@@ -4810,8 +4823,11 @@
     <string name="settingsDevicesStrandedAsUser">Máy vẫn đang tìm máy tính này ở địa chỉ cũ. Chạy một lệnh mới dưới tên người dùng %1$s sẽ đưa nó trở lại.</string>
     <string name="settingsDevicesStrandedThere">Máy vẫn đang tìm máy tính này ở địa chỉ cũ. Chạy một lệnh mới ở đó sẽ đưa nó trở lại.</string>
     <string name="settingsDevicesTailscaleAccount">Tài khoản: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">Đang dùng Tailscale qua ứng dụng Tailscale. Không cần Tailscale tích hợp ở đó.</string>
     <string name="settingsDevicesTailscaleConsoleLink">Mở cài đặt DNS của Tailscale</string>
     <string name="settingsDevicesTailscaleError">Tailscale không thể kết nối. Hãy thử tắt rồi bật lại.</string>
+    <string name="settingsDevicesTailscaleGap">Chưa dùng Tailscale. Ở mạng khác, %1$s không thể kết nối tới %2$s.</string>
+    <string name="settingsDevicesTailscaleGapHome">Chưa dùng Tailscale. Ở mạng khác, các thiết bị khác của bạn không thể kết nối tới %1$s.</string>
     <string name="settingsDevicesTailscaleHttpsOff">Chứng chỉ HTTPS đang tắt trong mạng Tailscale của bạn.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">Khóa hết hạn vào %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">MagicDNS và chứng chỉ HTTPS đang tắt trong mạng Tailscale của bạn.</string>
@@ -4822,6 +4838,7 @@
     <string name="settingsDevicesTailscaleOff">Đang tắt. Tham gia máy tính này trực tiếp vào mạng Tailscale của bạn từ Infinitary.</string>
     <string name="settingsDevicesTailscaleOffPlace">Đang tắt. Tham gia %1$s trực tiếp vào mạng Tailscale của bạn từ Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale trên %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">Đang ở mạng Tailscale khác, %3$s. Ở mạng khác, %1$s không thể kết nối tới %2$s.</string>
     <string name="settingsDevicesTailscaleSignIn">Đăng nhập Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">Đăng xuất</string>
     <string name="settingsDevicesTailscaleStarting">Đang khởi động Tailscale…</string>
@@ -6288,6 +6305,7 @@
     <string name="settleFollowupDeferred">sau khi gộp, chờ bạn nhấn Bắt đầu</string>
     <string name="settleFollowupDeferredSentence">Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.</string>
     <string name="settleFollowupFilingVerdict">Nhận định của thuyền phó: %1$s</string>
+    <string name="settleIntoBranch">vào %1$s</string>
     <string name="settleMerging">Đang gộp</string>
     <string name="settleMergingAfterTurn">Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm</string>
     <string name="settleMergingChange">Đang gộp %1$s</string>

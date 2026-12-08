@@ -1909,6 +1909,15 @@
     <string name="devicesMoveLookOff">لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.</string>
     <string name="devicesMoveLookRoom">في %1$s الآن مساحة تكفي للنقل.</string>
     <string name="devicesMoveLookStarted">يبدأ نائب القبطان فحصًا على %1$s. ستعرض بطاقته ما يمكن حذفه.</string>
+    <string name="devicesMoveReachAt">على %1$s: %2$s.</string>
+    <string name="devicesMoveReachFailed">تعذّر على %1$s الاستماع هناك</string>
+    <string name="devicesMoveReachInUse">تعذّر على %1$s الاستماع هناك، لأن برنامجًا آخر يستخدم ذلك المنفذ</string>
+    <string name="devicesMoveReachLocalNetwork">لم يسمح macOS لـInfinitary باستخدام شبكتك المحلية على هذا الـMac، لذا تعذّر عليه الوصول إلى %1$s هناك. اسمح بذلك من إعدادات النظام › الخصوصية والأمن › الشبكة المحلية، ثم حاول مجددًا.</string>
+    <string name="devicesMoveReachNoAnswer">لا استجابة في الوقت المحدد</string>
+    <string name="devicesMoveReachNone">لم يستجب %1$s على أي من العناوين التي سيعطيها لأجهزتك، لذا لن تتمكن من الوصول إلى نائب القبطان هناك. يبقى نائب القبطان هنا حتى يستجيب أحدها.</string>
+    <string name="devicesMoveReachNotHere">تعذّر على %1$s الاستماع هناك، لأن العنوان لم يعد عنوانه الآن</string>
+    <string name="devicesMoveReachOtherKey">استجاب حاسوب آخر هناك</string>
+    <string name="devicesMoveReachRefused">رُفض الاتصال أو انقطع</string>
     <string name="devicesMoveSpace">في %1$s مساحة حرة قدرها %2$s، ويحتاج النقل إلى نحو %3$s. وفّر نحو %4$s هناك أولًا.</string>
     <string name="devicesMoveSpaceHere">في %1$s مساحة حرة قدرها %2$s، ويحتاج إلى نحو %3$s لتجهيز النقل. وفّر نحو %4$s على %1$s أولًا.</string>
     <string name="devicesMoveStoppedAnswering">توقّف %1$s عن الاستجابة بينما كان Infinitary يفحصه. حاول مرة أخرى بعد قليل.</string>
@@ -2633,12 +2642,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · حُدّث %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">توجيه · التعديل %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">تحتفظ التعديلات التي تُجرى في المعرفة بالصياغة والمصدر والمشروع لكل تعديل.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · فتح المعرفة</string>
     <string name="knowledgePanelDirectionNote">تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.</string>
     <string name="knowledgePanelDirectionRetiredRevision">استبعد هذا التعديل السجل دون كلمات جديدة.</string>
     <string name="knowledgePanelDirectionRevisionHead">التعديل %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · فتح المعرفة</string>
-    <string name="knowledgePanelDirectionsEverywhere">في كل مكان، لنائب القبطان فقط</string>
+    <string name="knowledgePanelDirectionsEverywhere">نائب القبطان فقط</string>
     <string name="knowledgePanelDirectionsLabel">التوجيهات</string>
     <string name="knowledgePanelDirectionsNote">تقدّم المعرفة هذه التوجيهات في كل دور. قراءتها لا تغيّر شيئًا ولا تمنح أي إذن.</string>
     <string name="knowledgePanelDisagreements">الخلافات</string>
@@ -4540,6 +4548,7 @@
     <string name="recordFactComputerChoice">اختيار الحاسوب</string>
     <string name="recordFactCrewmate">فرد الطاقم</string>
     <string name="recordFactDelivery">التسليم</string>
+    <string name="recordFactGoesInto">الفرع الهدف</string>
     <string name="recordFactMerging">الدمج</string>
     <string name="recordFactOperation">عملية</string>
     <string name="recordFactPersonal">التعليمات والمهارات العامة</string>
@@ -4576,6 +4585,7 @@
     <string name="recordMoreBranch">الفرع</string>
     <string name="recordMoreComputerChoice">اختيار الحاسوب</string>
     <string name="recordMoreDelivery">التسليم</string>
+    <string name="recordMoreGoesInto">الفرع الهدف</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="zero">المعرفة: %1$s</item>
         <item quantity="one">المعرفة: %1$s</item>
@@ -5488,10 +5498,13 @@
     <string name="settingsDevicesMapMode">الخريطة</string>
     <string name="settingsDevicesMapNext">التالي</string>
     <string name="settingsDevicesMapNoNewWork">متصل · لا يقبل عملاً جديدًا</string>
+    <string name="settingsDevicesMapNoTailscale">بلا Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s من %2$s</string>
     <string name="settingsDevicesMapPrevious">السابق</string>
     <string name="settingsDevicesMapReconnectingSsh">جارٍ إعادة الاتصال عبر SSH</string>
     <string name="settingsDevicesMapRestarting">جارٍ إعادة التشغيل</string>
+    <string name="settingsDevicesMapSigningIn">جارٍ تسجيل الدخول</string>
+    <string name="settingsDevicesMapTailscaleCount">%1$s من أصل %2$s على Tailscale</string>
     <string name="settingsDevicesMapTrying">جارٍ الاتصال</string>
     <string name="settingsDevicesMapUpdating">جارٍ التحديث</string>
     <string name="settingsDevicesMapWaitingForWork">بانتظار رد العمل</string>
@@ -5670,8 +5683,11 @@
     <string name="settingsDevicesStrandedAsUser">لا يزال يبحث عن هذا الحاسوب في عنوانه القديم. أمر جديد يُشغَّل باسم %1$s يعيده.</string>
     <string name="settingsDevicesStrandedThere">لا يزال يبحث عن هذا الحاسوب في عنوانه القديم. أمر جديد يُشغَّل هناك يعيده.</string>
     <string name="settingsDevicesTailscaleAccount">الحساب: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">على Tailscale عبر تطبيق Tailscale. لا حاجة إلى Tailscale المدمج هناك.</string>
     <string name="settingsDevicesTailscaleConsoleLink">فتح إعدادات DNS في Tailscale</string>
     <string name="settingsDevicesTailscaleError">تعذّر اتصال Tailscale. جرّب إيقافه وتشغيله مجدداً.</string>
+    <string name="settingsDevicesTailscaleGap">ليس على Tailscale. من شبكة أخرى، لا يصل %1$s إلى %2$s.</string>
+    <string name="settingsDevicesTailscaleGapHome">ليس على Tailscale. من شبكة أخرى، لا تصل أجهزتك الأخرى إلى %1$s.</string>
     <string name="settingsDevicesTailscaleHttpsOff">شهادات HTTPS متوقفة في شبكة Tailscale الخاصة بك.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">تنتهي صلاحية المفتاح في %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">MagicDNS وشهادات HTTPS متوقفة في شبكة Tailscale الخاصة بك.</string>
@@ -5682,6 +5698,7 @@
     <string name="settingsDevicesTailscaleOff">متوقف. اربط هذا الحاسوب مباشرةً بشبكة Tailscale من داخل Infinitary.</string>
     <string name="settingsDevicesTailscaleOffPlace">متوقف. اربط %1$s مباشرةً بشبكة Tailscale من داخل Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale على %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">على شبكة Tailscale أخرى، %3$s. من شبكة أخرى، لا يصل %1$s إلى %2$s.</string>
     <string name="settingsDevicesTailscaleSignIn">تسجيل الدخول إلى Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">تسجيل الخروج</string>
     <string name="settingsDevicesTailscaleStarting">جارٍ تشغيل Tailscale…</string>
@@ -7328,6 +7345,7 @@
     <string name="settleFollowupDeferred">بعد دمج هذا، تنتظر أن تضغط على بدء</string>
     <string name="settleFollowupDeferredSentence">تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.</string>
     <string name="settleFollowupFilingVerdict">حكم نائب القبطان: %1$s</string>
+    <string name="settleIntoBranch">إلى الفرع %1$s</string>
     <string name="settleMerging">جارٍ الدمج</string>
     <string name="settleMergingAfterTurn">سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله</string>
     <string name="settleMergingChange">جارٍ دمج %1$s</string>

@@ -197,6 +197,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `cards-new` | `testNewCardsWalk` | Phase 1 |
 | `cards-reader` | `testReaderCardUnsafeLine` | Phase 1 |
 | `cards-edges` | `testCardRowEdges` | Phase 1 |
+| `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
 | `cards-place` | `testThreadKeepsItsPlace` | Phase 1 |
 | `cards-notes` | `testCardNotes` | Phase 1 |
 | `cards-diagram` | `testCardDiagramCover` | Phase 1 |
@@ -214,6 +215,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `settings-pages` | `testSettingsPages` | Phase 3 |
 | `languages` | `testLanguages` | Phase 1 |
 | `sample` | `testSample` | Phase 3 |
+| `panels-files` | `testPanelFiles` | Phase 2 |
 | `panels` | `testPanelsTab` | Phase 2 |
 | `fold` | `testLayoutFollowsTheFold` | Phase 3 |
 | `take-over` | `testTakeOverFromThePhone` | Phase 2 |
@@ -227,4 +229,4 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `talk-compose` | `testComposeAndSend` | Phase 1 |
 | `rest` | `testCharacterAndPastChoices` | Phase 1 |
 
-The approved exceptions have no part in `PHONE_PARTS` beyond `sample`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.
+The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

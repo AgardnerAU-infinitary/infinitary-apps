@@ -1726,6 +1726,15 @@
     <string name="devicesMoveLookOff">Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.</string>
     <string name="devicesMoveLookRoom">%1$s agora tem espaço para a mudança.</string>
     <string name="devicesMoveLookStarted">Seu imediato está começando uma verificação em %1$s. O cartão dele vai listar o que pode sair.</string>
+    <string name="devicesMoveReachAt">Em %1$s: %2$s.</string>
+    <string name="devicesMoveReachFailed">%1$s não conseguiu escutar lá</string>
+    <string name="devicesMoveReachInUse">%1$s não conseguiu escutar lá, porque outro programa usa essa porta</string>
+    <string name="devicesMoveReachLocalNetwork">O macOS não deixou o Infinitary usar sua rede local neste Mac, então ele não conseguiu alcançar %1$s por ela. Permita em Ajustes do Sistema › Privacidade e Segurança › Rede Local e tente de novo.</string>
+    <string name="devicesMoveReachNoAnswer">sem resposta a tempo</string>
+    <string name="devicesMoveReachNone">%1$s não respondeu em nenhum dos endereços que daria aos seus dispositivos, então eles não alcançariam seu imediato lá. Seu imediato fica aqui até que um responda.</string>
+    <string name="devicesMoveReachNotHere">%1$s não conseguiu escutar lá, porque o endereço não é mais dele</string>
+    <string name="devicesMoveReachOtherKey">outro computador respondeu</string>
+    <string name="devicesMoveReachRefused">a conexão foi recusada ou caiu</string>
     <string name="devicesMoveSpace">%1$s tem %2$s livres e a mudança precisa de cerca de %3$s. Libere primeiro cerca de %4$s lá.</string>
     <string name="devicesMoveSpaceHere">%1$s tem %2$s livres e precisa de cerca de %3$s para preparar a mudança. Libere primeiro cerca de %4$s em %1$s.</string>
     <string name="devicesMoveStoppedAnswering">%1$s parou de responder enquanto o Infinitary o verificava. Tente de novo daqui a pouco.</string>
@@ -2399,12 +2408,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · atualizada %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Diretriz · versão %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Edições feitas no Conhecimento guardam o texto, a origem e o projeto de cada versão.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · Abrir Conhecimento</string>
     <string name="knowledgePanelDirectionNote">O Conhecimento fornece esta diretriz. Só as suas palavras são instruções; nenhum registro concede permissão.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Esta versão desativou o registro sem palavras novas.</string>
     <string name="knowledgePanelDirectionRevisionHead">Versão %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · Abrir Conhecimento</string>
-    <string name="knowledgePanelDirectionsEverywhere">Em todo lugar, só o imediato</string>
+    <string name="knowledgePanelDirectionsEverywhere">Só o imediato</string>
     <string name="knowledgePanelDirectionsLabel">Diretrizes</string>
     <string name="knowledgePanelDirectionsNote">O Conhecimento fornece estas diretrizes a cada turno. Lê-las não muda nada nem concede permissão.</string>
     <string name="knowledgePanelDisagreements">Divergências</string>
@@ -4114,6 +4122,7 @@
     <string name="recordFactComputerChoice">Escolha do computador</string>
     <string name="recordFactCrewmate">Tripulante</string>
     <string name="recordFactDelivery">Entrega</string>
+    <string name="recordFactGoesInto">Branch de destino</string>
     <string name="recordFactMerging">Mesclagem</string>
     <string name="recordFactOperation">Operação</string>
     <string name="recordFactPersonal">Instruções e habilidades globais</string>
@@ -4147,6 +4156,7 @@
     <string name="recordMoreBranch">branch</string>
     <string name="recordMoreComputerChoice">a escolha do computador</string>
     <string name="recordMoreDelivery">entrega</string>
+    <string name="recordMoreGoesInto">branch de destino</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="one">conhecimento %1$s</item>
         <item quantity="many">conhecimento %1$s</item>
@@ -4984,10 +4994,13 @@
     <string name="settingsDevicesMapMode">Mapa</string>
     <string name="settingsDevicesMapNext">Próximo</string>
     <string name="settingsDevicesMapNoNewWork">Conectado · sem novo trabalho</string>
+    <string name="settingsDevicesMapNoTailscale">Sem Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s de %2$s</string>
     <string name="settingsDevicesMapPrevious">Anterior</string>
     <string name="settingsDevicesMapReconnectingSsh">Reconectando por SSH</string>
     <string name="settingsDevicesMapRestarting">Reiniciando</string>
+    <string name="settingsDevicesMapSigningIn">Entrando</string>
+    <string name="settingsDevicesMapTailscaleCount">%1$s de %2$s no Tailscale</string>
     <string name="settingsDevicesMapTrying">Conectando</string>
     <string name="settingsDevicesMapUpdating">Atualizando</string>
     <string name="settingsDevicesMapWaitingForWork">Aguardando resposta do trabalho</string>
@@ -5154,8 +5167,11 @@
     <string name="settingsDevicesStrandedAsUser">Ele ainda procura este computador no endereço antigo. Um novo comando executado como %1$s o traz de volta.</string>
     <string name="settingsDevicesStrandedThere">Ele ainda procura este computador no endereço antigo. Um novo comando executado lá o traz de volta.</string>
     <string name="settingsDevicesTailscaleAccount">Conta: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">No Tailscale pelo app do Tailscale. O Tailscale integrado não é necessário lá.</string>
     <string name="settingsDevicesTailscaleConsoleLink">Abrir configurações de DNS do Tailscale</string>
     <string name="settingsDevicesTailscaleError">O Tailscale não conseguiu se conectar. Tente desativar e ativar novamente.</string>
+    <string name="settingsDevicesTailscaleGap">Fora do Tailscale. Em outra rede, %1$s não consegue alcançar %2$s.</string>
+    <string name="settingsDevicesTailscaleGapHome">Fora do Tailscale. Em outra rede, seus outros dispositivos não conseguem alcançar %1$s.</string>
     <string name="settingsDevicesTailscaleHttpsOff">Os certificados HTTPS estão desativados na sua rede Tailscale.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">A chave expira em %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">MagicDNS e certificados HTTPS estão desativados na sua rede Tailscale.</string>
@@ -5166,6 +5182,7 @@
     <string name="settingsDevicesTailscaleOff">Desativado. Conecte este computador diretamente à sua rede Tailscale pelo Infinitary.</string>
     <string name="settingsDevicesTailscaleOffPlace">Desativado. Conecte %1$s diretamente à sua rede Tailscale pelo Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale em %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">Em outra rede Tailscale, %3$s. Em outra rede, %1$s não consegue alcançar %2$s.</string>
     <string name="settingsDevicesTailscaleSignIn">Entrar no Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">Sair</string>
     <string name="settingsDevicesTailscaleStarting">Iniciando Tailscale…</string>
@@ -6704,6 +6721,7 @@
     <string name="settleFollowupDeferred">depois desta mesclagem, aguarda você pressionar Iniciar</string>
     <string name="settleFollowupDeferredSentence">Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.</string>
     <string name="settleFollowupFilingVerdict">Parecer do seu imediato: %1$s</string>
+    <string name="settleIntoBranch">para %1$s</string>
     <string name="settleMerging">Mesclando</string>
     <string name="settleMergingAfterTurn">Mesclando assim que o tripulante terminar o que está fazendo</string>
     <string name="settleMergingChange">Mesclando %1$s</string>

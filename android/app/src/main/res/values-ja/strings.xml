@@ -1604,6 +1604,15 @@
     <string name="devicesMoveLookOff">Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。</string>
     <string name="devicesMoveLookRoom">%1$s に移動するための空きができました。</string>
     <string name="devicesMoveLookStarted">一等航海士が %1$s で調査を始めています。そのカードに削除できるものが並びます。</string>
+    <string name="devicesMoveReachAt">%1$s：%2$s。</string>
+    <string name="devicesMoveReachFailed">%1$s はそこで待ち受けできませんでした</string>
+    <string name="devicesMoveReachInUse">別のプログラムがそのポートを使っているため、%1$s はそこで待ち受けできませんでした</string>
+    <string name="devicesMoveReachLocalNetwork">macOS が、この Mac で Infinitary にローカルネットワークの使用を許可していないため、そこで %1$s に接続できませんでした。システム設定 › プライバシーとセキュリティ › ローカルネットワーク で許可してから再試行してください。</string>
+    <string name="devicesMoveReachNoAnswer">時間内に応答がありません</string>
+    <string name="devicesMoveReachNone">%1$s は、デバイスに渡すどのアドレスでも応答しませんでした。そのため、デバイスはそこで一等航海士に接続できません。どれかが応答するまで、一等航海士はここに残ります。</string>
+    <string name="devicesMoveReachNotHere">このアドレスは今 %1$s のものではないため、そこで待ち受けできませんでした</string>
+    <string name="devicesMoveReachOtherKey">別のコンピューターが応答しました</string>
+    <string name="devicesMoveReachRefused">接続が拒否されたか、切れました</string>
     <string name="devicesMoveSpace">%1$s の空きは %2$s で、移動には約 %3$s が必要です。先にそちらで約 %4$s を空けてください。</string>
     <string name="devicesMoveSpaceHere">%1$s の空きは %2$s で、移動の準備に約 %3$s が必要です。先に %1$s で約 %4$s を空けてください。</string>
     <string name="devicesMoveStoppedAnswering">Infinitary が確認している間に %1$s が応答しなくなりました。少ししてからもう一度試してください。</string>
@@ -2243,12 +2252,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · %2$s に更新</string>
     <string name="knowledgePanelDirectionEyebrow">方針 · 改訂 %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">ナレッジで行った編集は、改訂ごとに文言、出どころ、プロジェクトを保持します。</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · ナレッジを開く</string>
     <string name="knowledgePanelDirectionNote">この方針はナレッジから提供されます。指示となるのはあなたの言葉だけで、記録が許可を与えることはありません。</string>
     <string name="knowledgePanelDirectionRetiredRevision">この改訂は、新しい文言なしで記録を廃止しました。</string>
     <string name="knowledgePanelDirectionRevisionHead">改訂 %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · ナレッジを開く</string>
-    <string name="knowledgePanelDirectionsEverywhere">すべての場所、一等航海士のみ</string>
+    <string name="knowledgePanelDirectionsEverywhere">一等航海士のみ</string>
     <string name="knowledgePanelDirectionsLabel">方針</string>
     <string name="knowledgePanelDirectionsNote">ナレッジは毎回の応答でこれらの方針を提供します。読んでも何も変わらず、許可も与えません。</string>
     <string name="knowledgePanelDisagreements">食い違い</string>
@@ -3830,6 +3838,7 @@
     <string name="recordFactComputerChoice">コンピューターの選択</string>
     <string name="recordFactCrewmate">乗組員</string>
     <string name="recordFactDelivery">届け方</string>
+    <string name="recordFactGoesInto">取り込み先ブランチ</string>
     <string name="recordFactMerging">マージ</string>
     <string name="recordFactOperation">操作</string>
     <string name="recordFactPersonal">全体の指示とスキル</string>
@@ -3861,6 +3870,7 @@
     <string name="recordMoreBranch">ブランチ</string>
     <string name="recordMoreComputerChoice">コンピューターの選択</string>
     <string name="recordMoreDelivery">届け方</string>
+    <string name="recordMoreGoesInto">取り込み先</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="other">ナレッジ%1$s件</item>
     </plurals>
@@ -4648,10 +4658,13 @@
     <string name="settingsDevicesMapMode">マップ</string>
     <string name="settingsDevicesMapNext">次へ</string>
     <string name="settingsDevicesMapNoNewWork">接続済み・新規作業は不可</string>
+    <string name="settingsDevicesMapNoTailscale">Tailscaleなし</string>
     <string name="settingsDevicesMapPage">%2$s ページ中 %1$s ページ目</string>
     <string name="settingsDevicesMapPrevious">前へ</string>
     <string name="settingsDevicesMapReconnectingSsh">SSHで再接続中</string>
     <string name="settingsDevicesMapRestarting">再起動中</string>
+    <string name="settingsDevicesMapSigningIn">サインイン中</string>
+    <string name="settingsDevicesMapTailscaleCount">%2$s 台中 %1$s 台がTailscale上</string>
     <string name="settingsDevicesMapTrying">接続を試行中</string>
     <string name="settingsDevicesMapUpdating">更新中</string>
     <string name="settingsDevicesMapWaitingForWork">作業からの応答待ち</string>
@@ -4810,8 +4823,11 @@
     <string name="settingsDevicesStrandedAsUser">このコンピューターを古いアドレスで探し続けています。%1$s として新しいコマンドを実行すると、再び接続されます。</string>
     <string name="settingsDevicesStrandedThere">このコンピューターを古いアドレスで探し続けています。そちらで新しいコマンドを実行すると、再び接続されます。</string>
     <string name="settingsDevicesTailscaleAccount">アカウント: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">TailscaleアプリでTailscaleに参加しています。そこでは内蔵Tailscaleは不要です。</string>
     <string name="settingsDevicesTailscaleConsoleLink">Tailscale DNS 設定を開く</string>
     <string name="settingsDevicesTailscaleError">Tailscaleに接続できませんでした。オフにしてから再度オンにしてみてください。</string>
+    <string name="settingsDevicesTailscaleGap">Tailscaleに参加していません。別のネットワークからは、%1$sは%2$sに接続できません。</string>
+    <string name="settingsDevicesTailscaleGapHome">Tailscaleに参加していません。別のネットワークからは、ほかのデバイスは%1$sに接続できません。</string>
     <string name="settingsDevicesTailscaleHttpsOff">Tailscale ネットワークで HTTPS 証明書がオフです。</string>
     <string name="settingsDevicesTailscaleKeyExpiry">キーの有効期限: %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">Tailscale ネットワークで MagicDNS と HTTPS 証明書がオフです。</string>
@@ -4822,6 +4838,7 @@
     <string name="settingsDevicesTailscaleOff">オフ。InfinitaryからこのコンピューターをTailscaleネットワークへ直接参加させます。</string>
     <string name="settingsDevicesTailscaleOffPlace">オフ。Infinitaryから%1$sをTailscaleネットワークへ直接参加させます。</string>
     <string name="settingsDevicesTailscaleOnPlace">%1$sのTailscale</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">別のTailscaleネットワーク（%3$s）に参加しています。別のネットワークからは、%1$sは%2$sに接続できません。</string>
     <string name="settingsDevicesTailscaleSignIn">Tailscale にサインイン</string>
     <string name="settingsDevicesTailscaleSignOut">サインアウト</string>
     <string name="settingsDevicesTailscaleStarting">Tailscale を起動中…</string>
@@ -6288,6 +6305,7 @@
     <string name="settleFollowupDeferred">このマージ後、あなたが開始を押すのを待ちます</string>
     <string name="settleFollowupDeferredSentence">このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。</string>
     <string name="settleFollowupFilingVerdict">一等航海士の判断: %1$s</string>
+    <string name="settleIntoBranch">%1$s へ</string>
     <string name="settleMerging">マージ中</string>
     <string name="settleMergingAfterTurn">担当の乗組員が今の作業を終えたらマージします</string>
     <string name="settleMergingChange">%1$s をマージ中</string>

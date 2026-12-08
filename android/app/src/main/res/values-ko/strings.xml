@@ -1604,6 +1604,15 @@
     <string name="devicesMoveLookOff">Computer cleanup 런북이 꺼져 있는 동안에는 일등항해사가 공간을 찾을 수 없어요. 먼저 설정, 런북에서 켜세요.</string>
     <string name="devicesMoveLookRoom">이제 %1$s에 이동할 공간이 있어요.</string>
     <string name="devicesMoveLookStarted">일등항해사가 %1$s에서 살펴보기를 시작하고 있어요. 그 카드에 지울 수 있는 항목이 나와요.</string>
+    <string name="devicesMoveReachAt">%1$s: %2$s.</string>
+    <string name="devicesMoveReachFailed">%1$s이(가) 그곳에서 연결을 기다릴 수 없음</string>
+    <string name="devicesMoveReachInUse">다른 프로그램이 그 포트를 쓰고 있어 %1$s이(가) 그곳에서 연결을 기다릴 수 없음</string>
+    <string name="devicesMoveReachLocalNetwork">macOS가 이 Mac에서 Infinitary의 로컬 네트워크 사용을 허용하지 않아서 그곳의 %1$s에 연결하지 못했어요. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 허용한 다음 다시 시도하세요.</string>
+    <string name="devicesMoveReachNoAnswer">시간 안에 응답이 없음</string>
+    <string name="devicesMoveReachNone">%1$s이(가) 기기에 알려 줄 주소 중 어디에서도 응답하지 않아, 기기가 그곳의 일등항해사에 연결할 수 없어요. 응답하는 주소가 생길 때까지 일등항해사는 여기에 남아요.</string>
+    <string name="devicesMoveReachNotHere">이 주소가 지금 %1$s의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음</string>
+    <string name="devicesMoveReachOtherKey">다른 컴퓨터가 응답함</string>
+    <string name="devicesMoveReachRefused">연결이 거부되었거나 끊김</string>
     <string name="devicesMoveSpace">%1$s의 여유 공간은 %2$s이고 이동에는 약 %3$s이(가) 필요해요. 먼저 그곳에서 약 %4$s을(를) 확보하세요.</string>
     <string name="devicesMoveSpaceHere">%1$s의 여유 공간은 %2$s이고 이동을 준비하려면 약 %3$s이(가) 필요해요. 먼저 %1$s에서 약 %4$s을(를) 확보하세요.</string>
     <string name="devicesMoveStoppedAnswering">Infinitary가 확인하는 동안 %1$s이(가) 응답을 멈췄어요. 잠시 후 다시 시도하세요.</string>
@@ -2243,12 +2252,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · %2$s 업데이트</string>
     <string name="knowledgePanelDirectionEyebrow">지침 · 수정본 %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">지식에서 수정하면 수정본마다 문구, 출처, 프로젝트가 남아요.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · 지식 열기</string>
     <string name="knowledgePanelDirectionNote">이 지침은 지식에서 제공해요. 지시가 되는 것은 선장님의 말뿐이고, 어떤 기록도 권한을 주지 않아요.</string>
     <string name="knowledgePanelDirectionRetiredRevision">이 수정본은 새 문구 없이 기록을 폐기했어요.</string>
     <string name="knowledgePanelDirectionRevisionHead">수정본 %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · 지식 열기</string>
-    <string name="knowledgePanelDirectionsEverywhere">모든 곳, 일등항해사만</string>
+    <string name="knowledgePanelDirectionsEverywhere">일등항해사만</string>
     <string name="knowledgePanelDirectionsLabel">지침</string>
     <string name="knowledgePanelDirectionsNote">이 지침은 지식에서 매 차례 제공해요. 읽어도 바뀌는 것은 없고 권한도 주지 않아요.</string>
     <string name="knowledgePanelDisagreements">엇갈리는 발견</string>
@@ -3830,6 +3838,7 @@
     <string name="recordFactComputerChoice">컴퓨터 선택</string>
     <string name="recordFactCrewmate">선원</string>
     <string name="recordFactDelivery">전달 방식</string>
+    <string name="recordFactGoesInto">대상 분기</string>
     <string name="recordFactMerging">병합</string>
     <string name="recordFactOperation">실행</string>
     <string name="recordFactPersonal">전역 지침과 스킬</string>
@@ -3861,6 +3870,7 @@
     <string name="recordMoreBranch">분기</string>
     <string name="recordMoreComputerChoice">컴퓨터 선택</string>
     <string name="recordMoreDelivery">전달 방식</string>
+    <string name="recordMoreGoesInto">대상 분기</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="other">지식 %1$s</item>
     </plurals>
@@ -4648,10 +4658,13 @@
     <string name="settingsDevicesMapMode">지도</string>
     <string name="settingsDevicesMapNext">다음</string>
     <string name="settingsDevicesMapNoNewWork">연결됨 · 새 작업 받지 않음</string>
+    <string name="settingsDevicesMapNoTailscale">Tailscale 없음</string>
     <string name="settingsDevicesMapPage">%1$s/%2$s</string>
     <string name="settingsDevicesMapPrevious">이전</string>
     <string name="settingsDevicesMapReconnectingSsh">SSH로 다시 연결 중</string>
     <string name="settingsDevicesMapRestarting">다시 시작 중</string>
+    <string name="settingsDevicesMapSigningIn">로그인 중</string>
+    <string name="settingsDevicesMapTailscaleCount">%2$s대 중 %1$s대 Tailscale 사용</string>
     <string name="settingsDevicesMapTrying">연결 중</string>
     <string name="settingsDevicesMapUpdating">업데이트 중</string>
     <string name="settingsDevicesMapWaitingForWork">작업 응답 대기 중</string>
@@ -4810,8 +4823,11 @@
     <string name="settingsDevicesStrandedAsUser">아직 예전 주소로 이 컴퓨터를 찾고 있어요. %1$s(으)로 새 명령을 실행하면 다시 연결돼요.</string>
     <string name="settingsDevicesStrandedThere">아직 예전 주소로 이 컴퓨터를 찾고 있어요. 그곳에서 새 명령을 실행하면 다시 연결돼요.</string>
     <string name="settingsDevicesTailscaleAccount">계정: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">Tailscale 앱으로 Tailscale에 있습니다. 그곳에는 내장 Tailscale이 필요하지 않습니다.</string>
     <string name="settingsDevicesTailscaleConsoleLink">Tailscale DNS 설정 열기</string>
     <string name="settingsDevicesTailscaleError">Tailscale에 연결할 수 없습니다. 껐다가 다시 켜 보세요.</string>
+    <string name="settingsDevicesTailscaleGap">Tailscale에 없습니다. 다른 네트워크에서는 %1$s이(가) %2$s에 연결할 수 없습니다.</string>
+    <string name="settingsDevicesTailscaleGapHome">Tailscale에 없습니다. 다른 네트워크에서는 다른 기기가 %1$s에 연결할 수 없습니다.</string>
     <string name="settingsDevicesTailscaleHttpsOff">Tailscale 네트워크에서 HTTPS 인증서가 꺼져 있습니다.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">키 만료일: %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">Tailscale 네트워크에서 MagicDNS와 HTTPS 인증서가 꺼져 있습니다.</string>
@@ -4822,6 +4838,7 @@
     <string name="settingsDevicesTailscaleOff">꺼짐. Infinitary에서 이 컴퓨터를 Tailscale 네트워크에 직접 연결합니다.</string>
     <string name="settingsDevicesTailscaleOffPlace">꺼짐. Infinitary에서 %1$s을(를) Tailscale 네트워크에 직접 연결합니다.</string>
     <string name="settingsDevicesTailscaleOnPlace">%1$s의 Tailscale</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">다른 Tailscale 네트워크(%3$s)에 있습니다. 다른 네트워크에서는 %1$s이(가) %2$s에 연결할 수 없습니다.</string>
     <string name="settingsDevicesTailscaleSignIn">Tailscale에 로그인</string>
     <string name="settingsDevicesTailscaleSignOut">로그아웃</string>
     <string name="settingsDevicesTailscaleStarting">Tailscale 시작 중…</string>
@@ -6288,6 +6305,7 @@
     <string name="settleFollowupDeferred">이 병합 후 시작을 누르기를 기다려요</string>
     <string name="settleFollowupDeferredSentence">이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.</string>
     <string name="settleFollowupFilingVerdict">일등항해사의 판단: %1$s</string>
+    <string name="settleIntoBranch">%1$s(으)로</string>
     <string name="settleMerging">병합 중</string>
     <string name="settleMergingAfterTurn">선원이 하던 일을 마치면 병합해요</string>
     <string name="settleMergingChange">%1$s 병합 중</string>

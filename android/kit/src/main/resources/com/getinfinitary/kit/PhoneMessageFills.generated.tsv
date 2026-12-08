@@ -1479,6 +1479,15 @@ devicesKeepsOwnCopy
 devicesMoveLookOff		
 devicesMoveLookRoom	computer	
 devicesMoveLookStarted	computer	
+devicesMoveReachAt	address,why	
+devicesMoveReachFailed	computer	
+devicesMoveReachInUse	computer	
+devicesMoveReachLocalNetwork	computer	
+devicesMoveReachNoAnswer		
+devicesMoveReachNone	computer	
+devicesMoveReachNotHere	computer	
+devicesMoveReachOtherKey		
+devicesMoveReachRefused		
 devicesMoveSpace	computer,free,needs,short	
 devicesMoveSpaceHere	computer,free,needs,short	
 devicesMoveStoppedAnswering	computer	
@@ -2084,7 +2093,6 @@ knowledgePanelDirectionCount	count	count
 knowledgePanelDirectionDates	created,updated	
 knowledgePanelDirectionEyebrow	revision	
 knowledgePanelDirectionHistoryNote		
-knowledgePanelDirectionLabel	text	
 knowledgePanelDirectionNote		
 knowledgePanelDirectionRetiredRevision		
 knowledgePanelDirectionRevisionHead	op,revision,when	
@@ -3543,6 +3551,7 @@ recordFactCare
 recordFactComputerChoice		
 recordFactCrewmate		
 recordFactDelivery		
+recordFactGoesInto		
 recordFactMerging		
 recordFactOperation		
 recordFactPersonal		
@@ -3572,6 +3581,7 @@ recordModeQueuePr
 recordMoreBranch		
 recordMoreComputerChoice		
 recordMoreDelivery		
+recordMoreGoesInto		
 recordMoreKnowledge	count	count
 recordMoreValidation		
 recordMoveCancelling	computer	
@@ -4309,10 +4319,13 @@ settingsDevicesMapLive
 settingsDevicesMapMode		
 settingsDevicesMapNext		
 settingsDevicesMapNoNewWork		
+settingsDevicesMapNoTailscale		
 settingsDevicesMapPage	page,total	
 settingsDevicesMapPrevious		
 settingsDevicesMapReconnectingSsh		
 settingsDevicesMapRestarting		
+settingsDevicesMapSigningIn		
+settingsDevicesMapTailscaleCount	count,total	
 settingsDevicesMapTrying		
 settingsDevicesMapUpdating		
 settingsDevicesMapWaitingForWork		
@@ -4463,8 +4476,11 @@ settingsDevicesStopIt
 settingsDevicesStrandedAsUser	user	
 settingsDevicesStrandedThere		
 settingsDevicesTailscaleAccount	account	
+settingsDevicesTailscaleApp		
 settingsDevicesTailscaleConsoleLink		
 settingsDevicesTailscaleError		
+settingsDevicesTailscaleGap	device,home	
+settingsDevicesTailscaleGapHome	home	
 settingsDevicesTailscaleHttpsOff		
 settingsDevicesTailscaleKeyExpiry	when	
 settingsDevicesTailscaleMagicDnsAndHttpsOff		
@@ -4475,6 +4491,7 @@ settingsDevicesTailscaleNeedsUpdatePlace	place
 settingsDevicesTailscaleOff		
 settingsDevicesTailscaleOffPlace	place	
 settingsDevicesTailscaleOnPlace	place	
+settingsDevicesTailscaleOtherTailnet	device,home,tailnet	
 settingsDevicesTailscaleSignIn		
 settingsDevicesTailscaleSignOut		
 settingsDevicesTailscaleStarting		
@@ -5869,6 +5886,7 @@ settleDiscardingAfterTurn
 settleFollowupDeferred		
 settleFollowupDeferredSentence		
 settleFollowupFilingVerdict	verdict	
+settleIntoBranch	branch	
 settleMerging		
 settleMergingAfterTurn		
 settleMergingChange	change	

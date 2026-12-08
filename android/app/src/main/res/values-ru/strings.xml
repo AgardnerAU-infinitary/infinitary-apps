@@ -1787,6 +1787,15 @@
     <string name="devicesMoveLookOff">Старпом не может искать место, пока руководство «Очистка компьютера» выключено. Сначала включите его в разделе Настройки → Руководства.</string>
     <string name="devicesMoveLookRoom">На компьютере %1$s теперь хватает места для переноса.</string>
     <string name="devicesMoveLookStarted">Старпом начинает проверку на компьютере %1$s. В его карточке будет список того, что можно удалить.</string>
+    <string name="devicesMoveReachAt">По адресу %1$s: %2$s.</string>
+    <string name="devicesMoveReachFailed">компьютер %1$s не смог принимать подключения по этому адресу</string>
+    <string name="devicesMoveReachInUse">компьютер %1$s не смог принимать подключения по этому адресу: этот порт занят другой программой</string>
+    <string name="devicesMoveReachLocalNetwork">macOS не разрешила Infinitary использовать вашу локальную сеть на этом Mac, поэтому он не смог связаться там с компьютером %1$s. Разрешите это в Системных настройках › Конфиденциальность и безопасность › Локальная сеть, затем попробуйте снова.</string>
+    <string name="devicesMoveReachNoAnswer">нет ответа вовремя</string>
+    <string name="devicesMoveReachNone">Компьютер %1$s не ответил ни по одному из адресов, которые он дал бы вашим устройствам, поэтому они не смогли бы связаться там со старпомом. Старпом остаётся здесь, пока не ответит хотя бы один адрес.</string>
+    <string name="devicesMoveReachNotHere">компьютер %1$s не смог принимать подключения по этому адресу: этот адрес ему больше не принадлежит</string>
+    <string name="devicesMoveReachOtherKey">по этому адресу ответил другой компьютер</string>
+    <string name="devicesMoveReachRefused">подключение было отклонено или прервано</string>
     <string name="devicesMoveSpace">На компьютере %1$s свободно %2$s, а для переноса нужно около %3$s. Сначала освободите там около %4$s.</string>
     <string name="devicesMoveSpaceHere">На компьютере %1$s свободно %2$s, а для подготовки переноса нужно около %3$s. Сначала освободите около %4$s на компьютере %1$s.</string>
     <string name="devicesMoveStoppedAnswering">Компьютер %1$s перестал отвечать, пока Infinitary его проверял. Попробуйте ещё раз чуть позже.</string>
@@ -2477,12 +2486,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · обновлено %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Указание · редакция %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · Открыть Знания</string>
     <string name="knowledgePanelDirectionNote">Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Эта редакция отозвала запись без новых слов.</string>
     <string name="knowledgePanelDirectionRevisionHead">Редакция %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · Открыть Знания</string>
-    <string name="knowledgePanelDirectionsEverywhere">Везде, только старпом</string>
+    <string name="knowledgePanelDirectionsEverywhere">Только старпом</string>
     <string name="knowledgePanelDirectionsLabel">Указания</string>
     <string name="knowledgePanelDirectionsNote">Знания передают эти указания при каждом ходе. Их чтение ничего не меняет и не даёт разрешений.</string>
     <string name="knowledgePanelDisagreements">Разногласия</string>
@@ -4256,6 +4264,7 @@
     <string name="recordFactComputerChoice">Выбор компьютера</string>
     <string name="recordFactCrewmate">Член экипажа</string>
     <string name="recordFactDelivery">Доставка</string>
+    <string name="recordFactGoesInto">Идёт в</string>
     <string name="recordFactMerging">Слияние</string>
     <string name="recordFactOperation">Операция</string>
     <string name="recordFactPersonal">Глобальные инструкции и навыки</string>
@@ -4290,6 +4299,7 @@
     <string name="recordMoreBranch">ветка</string>
     <string name="recordMoreComputerChoice">выбор компьютера</string>
     <string name="recordMoreDelivery">доставка</string>
+    <string name="recordMoreGoesInto">идёт в</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="one">знания: %1$s</item>
         <item quantity="few">знания: %1$s</item>
@@ -5152,10 +5162,13 @@
     <string name="settingsDevicesMapMode">Карта</string>
     <string name="settingsDevicesMapNext">Далее</string>
     <string name="settingsDevicesMapNoNewWork">Подключён · новую работу не берёт</string>
+    <string name="settingsDevicesMapNoTailscale">Без Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s из %2$s</string>
     <string name="settingsDevicesMapPrevious">Назад</string>
     <string name="settingsDevicesMapReconnectingSsh">Переподключение через SSH</string>
     <string name="settingsDevicesMapRestarting">Перезапуск</string>
+    <string name="settingsDevicesMapSigningIn">Вход</string>
+    <string name="settingsDevicesMapTailscaleCount">В Tailscale: %1$s из %2$s</string>
     <string name="settingsDevicesMapTrying">Подключение</string>
     <string name="settingsDevicesMapUpdating">Обновление</string>
     <string name="settingsDevicesMapWaitingForWork">Ожидание ответа от работы</string>
@@ -5326,8 +5339,11 @@
     <string name="settingsDevicesStrandedAsUser">Он всё ещё ищет этот компьютер по старому адресу. Новая команда, выполненная как %1$s, вернёт его.</string>
     <string name="settingsDevicesStrandedThere">Он всё ещё ищет этот компьютер по старому адресу. Новая команда, выполненная там, вернёт его.</string>
     <string name="settingsDevicesTailscaleAccount">Аккаунт: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">В Tailscale через приложение Tailscale. Встроенный Tailscale там не нужен.</string>
     <string name="settingsDevicesTailscaleConsoleLink">Открыть настройки DNS в Tailscale</string>
     <string name="settingsDevicesTailscaleError">Tailscale не удалось подключиться. Попробуйте выключить и снова включить его.</string>
+    <string name="settingsDevicesTailscaleGap">Не в Tailscale. Из другой сети %1$s не сможет подключиться: %2$s будет недоступен.</string>
+    <string name="settingsDevicesTailscaleGapHome">Не в Tailscale. Из другой сети %1$s будет недоступен для других ваших устройств.</string>
     <string name="settingsDevicesTailscaleHttpsOff">В вашей сети Tailscale выключены сертификаты HTTPS.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">Срок ключа истекает %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">В вашей сети Tailscale выключены MagicDNS и сертификаты HTTPS.</string>
@@ -5338,6 +5354,7 @@
     <string name="settingsDevicesTailscaleOff">Выключено. Подключите этот компьютер к вашей сети Tailscale прямо из Infinitary.</string>
     <string name="settingsDevicesTailscaleOffPlace">Выключено. Подключите компьютер %1$s к вашей сети Tailscale прямо из Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale на компьютере %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">В другой сети Tailscale: %3$s. Из другой сети %1$s не сможет подключиться: %2$s будет недоступен.</string>
     <string name="settingsDevicesTailscaleSignIn">Войти в Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">Выйти</string>
     <string name="settingsDevicesTailscaleStarting">Запуск Tailscale…</string>
@@ -6912,6 +6929,7 @@
     <string name="settleFollowupDeferred">после слияния ждёт, пока вы нажмёте «Запустить»</string>
     <string name="settleFollowupDeferredSentence">Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.</string>
     <string name="settleFollowupFilingVerdict">Вердикт вашего старпома: %1$s</string>
+    <string name="settleIntoBranch">в %1$s</string>
     <string name="settleMerging">Идёт слияние</string>
     <string name="settleMergingAfterTurn">Слияние выполнится, когда член экипажа закончит текущую работу</string>
     <string name="settleMergingChange">Идёт слияние %1$s</string>

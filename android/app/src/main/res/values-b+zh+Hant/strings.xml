@@ -1604,6 +1604,15 @@
     <string name="devicesMoveLookOff">Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。</string>
     <string name="devicesMoveLookRoom">%1$s 現在有足夠空間進行移動。</string>
     <string name="devicesMoveLookStarted">你的大副正在 %1$s 上開始查看。它的卡片會列出可以刪除的內容。</string>
+    <string name="devicesMoveReachAt">%1$s：%2$s。</string>
+    <string name="devicesMoveReachFailed">%1$s 無法在那裡監聽</string>
+    <string name="devicesMoveReachInUse">%1$s 無法在那裡監聽，因為另一個程式正在使用該連接埠</string>
+    <string name="devicesMoveReachLocalNetwork">macOS 沒有允許這台 Mac 上的 Infinitary 使用你的區域網路，所以它無法在那裡連上 %1$s。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許，然後再試一次。</string>
+    <string name="devicesMoveReachNoAnswer">沒有及時回應</string>
+    <string name="devicesMoveReachNone">%1$s 在它會提供給你裝置的所有位址上都沒有回應，所以你的裝置無法在那裡連線到你的大副。在有位址回應之前，你的大副會留在這裡。</string>
+    <string name="devicesMoveReachNotHere">%1$s 無法在那裡監聽，因為這個位址現在不是它的</string>
+    <string name="devicesMoveReachOtherKey">另一台電腦作了回應</string>
+    <string name="devicesMoveReachRefused">連線被拒絕或中斷</string>
     <string name="devicesMoveSpace">%1$s 有 %2$s 可用空間，而這次移動大約需要 %3$s。請先在那裡騰出約 %4$s。</string>
     <string name="devicesMoveSpaceHere">%1$s 有 %2$s 可用空間，準備這次移動大約需要 %3$s。請先在 %1$s 上騰出約 %4$s。</string>
     <string name="devicesMoveStoppedAnswering">Infinitary 檢查 %1$s 時，它停止了回應。請稍後再試一次。</string>
@@ -2243,12 +2252,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · 更新於 %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">指引 · 修訂 %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">在知識中所做的編輯，會為每個修訂保留措辭、出處和專案。</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · 開啟知識</string>
     <string name="knowledgePanelDirectionNote">這項指引由知識提供。只有你的話才是指示；任何紀錄都不會授予許可。</string>
     <string name="knowledgePanelDirectionRetiredRevision">此修訂停用了這筆紀錄，沒有新的措辭。</string>
     <string name="knowledgePanelDirectionRevisionHead">修訂 %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · 開啟知識</string>
-    <string name="knowledgePanelDirectionsEverywhere">所有地方，僅限大副</string>
+    <string name="knowledgePanelDirectionsEverywhere">僅限大副</string>
     <string name="knowledgePanelDirectionsLabel">指引</string>
     <string name="knowledgePanelDirectionsNote">知識在每一輪都會提供這些指引。閱讀它們不會改變任何東西，也不會授予許可。</string>
     <string name="knowledgePanelDisagreements">分歧</string>
@@ -3830,6 +3838,7 @@
     <string name="recordFactComputerChoice">電腦的選擇</string>
     <string name="recordFactCrewmate">船員</string>
     <string name="recordFactDelivery">交付方式</string>
+    <string name="recordFactGoesInto">目標分支</string>
     <string name="recordFactMerging">合併</string>
     <string name="recordFactOperation">操作</string>
     <string name="recordFactPersonal">全域指示和技能</string>
@@ -3861,6 +3870,7 @@
     <string name="recordMoreBranch">分支</string>
     <string name="recordMoreComputerChoice">電腦的選擇</string>
     <string name="recordMoreDelivery">交付方式</string>
+    <string name="recordMoreGoesInto">目標分支</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="other">知識 %1$s</item>
     </plurals>
@@ -4648,10 +4658,13 @@
     <string name="settingsDevicesMapMode">拓撲圖</string>
     <string name="settingsDevicesMapNext">下一頁</string>
     <string name="settingsDevicesMapNoNewWork">已連線 · 不接收新工作</string>
+    <string name="settingsDevicesMapNoTailscale">無 Tailscale</string>
     <string name="settingsDevicesMapPage">第 %1$s 頁，共 %2$s 頁</string>
     <string name="settingsDevicesMapPrevious">上一頁</string>
     <string name="settingsDevicesMapReconnectingSsh">正在透過 SSH 重新連線</string>
     <string name="settingsDevicesMapRestarting">正在重新啟動</string>
+    <string name="settingsDevicesMapSigningIn">正在登入</string>
+    <string name="settingsDevicesMapTailscaleCount">%2$s 台中有 %1$s 台在 Tailscale 上</string>
     <string name="settingsDevicesMapTrying">正在連線</string>
     <string name="settingsDevicesMapUpdating">正在更新</string>
     <string name="settingsDevicesMapWaitingForWork">正在等待工作端回應</string>
@@ -4810,8 +4823,11 @@
     <string name="settingsDevicesStrandedAsUser">它還在用舊的位址找這台電腦。以 %1$s 身分執行一個新指令，就能讓它重新連上。</string>
     <string name="settingsDevicesStrandedThere">它還在用舊的位址找這台電腦。在那裡執行一個新指令，就能讓它重新連上。</string>
     <string name="settingsDevicesTailscaleAccount">帳號：%1$s</string>
+    <string name="settingsDevicesTailscaleApp">透過 Tailscale App 在 Tailscale 上。那裡不需要內建 Tailscale。</string>
     <string name="settingsDevicesTailscaleConsoleLink">開啟 Tailscale DNS 設定</string>
     <string name="settingsDevicesTailscaleError">Tailscale 無法連線。請嘗試關閉後再重新開啟。</string>
+    <string name="settingsDevicesTailscaleGap">不在 Tailscale 上。在其他網路中，%1$s 無法連線到 %2$s。</string>
+    <string name="settingsDevicesTailscaleGapHome">不在 Tailscale 上。在其他網路中，你的其他裝置無法連線到 %1$s。</string>
     <string name="settingsDevicesTailscaleHttpsOff">你的 Tailscale 網路中未開啟 HTTPS 憑證。</string>
     <string name="settingsDevicesTailscaleKeyExpiry">金鑰到期日：%1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">你的 Tailscale 網路中未開啟 MagicDNS 與 HTTPS 憑證。</string>
@@ -4822,6 +4838,7 @@
     <string name="settingsDevicesTailscaleOff">已關閉。直接透過 Infinitary 將這台電腦加入你的 Tailscale 網路。</string>
     <string name="settingsDevicesTailscaleOffPlace">已關閉。直接透過 Infinitary 將 %1$s 加入你的 Tailscale 網路。</string>
     <string name="settingsDevicesTailscaleOnPlace">%1$s 上的 Tailscale</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">在另一個 Tailscale 網路 %3$s 上。在其他網路中，%1$s 無法連線到 %2$s。</string>
     <string name="settingsDevicesTailscaleSignIn">登入 Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">登出</string>
     <string name="settingsDevicesTailscaleStarting">正在啟動 Tailscale…</string>
@@ -6288,6 +6305,7 @@
     <string name="settleFollowupDeferred">合併後，等待你按下開始</string>
     <string name="settleFollowupDeferredSentence">等待這次合併，然後等待你按下開始。它不會拖住這次合併。</string>
     <string name="settleFollowupFilingVerdict">大副的判斷：%1$s</string>
+    <string name="settleIntoBranch">合入 %1$s</string>
     <string name="settleMerging">正在合併</string>
     <string name="settleMergingAfterTurn">等負責的船員做完手邊的事，就會合併</string>
     <string name="settleMergingChange">正在合併 %1$s</string>

@@ -1665,6 +1665,15 @@
     <string name="devicesMoveLookOff">Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.</string>
     <string name="devicesMoveLookRoom">%1$s hat jetzt Platz für den Umzug.</string>
     <string name="devicesMoveLookStarted">Dein erster Offizier beginnt eine Durchsicht auf %1$s. Seine Karte listet, was weg kann.</string>
+    <string name="devicesMoveReachAt">Unter %1$s: %2$s.</string>
+    <string name="devicesMoveReachFailed">%1$s konnte dort nicht lauschen</string>
+    <string name="devicesMoveReachInUse">%1$s konnte dort nicht lauschen, weil ein anderes Programm diesen Port nutzt</string>
+    <string name="devicesMoveReachLocalNetwork">macOS lässt Infinitary dein lokales Netzwerk auf diesem Mac nicht nutzen, also konnte es %1$s dort nicht erreichen. Erlaube es in Systemeinstellungen › Datenschutz &amp; Sicherheit › Lokales Netzwerk und versuche es dann erneut.</string>
+    <string name="devicesMoveReachNoAnswer">keine Antwort in der Zeit</string>
+    <string name="devicesMoveReachNone">%1$s hat unter keiner der Adressen geantwortet, die er deinen Geräten geben würde, also könnten sie deinen ersten Offizier dort nicht erreichen. Dein erster Offizier bleibt hier, bis eine antwortet.</string>
+    <string name="devicesMoveReachNotHere">%1$s konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist</string>
+    <string name="devicesMoveReachOtherKey">dort hat ein anderer Computer geantwortet</string>
+    <string name="devicesMoveReachRefused">die Verbindung wurde abgelehnt oder abgebrochen</string>
     <string name="devicesMoveSpace">%1$s hat %2$s frei, und der Umzug braucht etwa %3$s. Gib dort zuerst etwa %4$s frei.</string>
     <string name="devicesMoveSpaceHere">%1$s hat %2$s frei und braucht etwa %3$s, um den Umzug vorzubereiten. Gib auf %1$s zuerst etwa %4$s frei.</string>
     <string name="devicesMoveStoppedAnswering">%1$s hat nicht mehr geantwortet, während Infinitary ihn geprüft hat. Versuch es gleich noch einmal.</string>
@@ -2321,12 +2330,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · aktualisiert %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Vorgabe · Revision %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Änderungen im Wissen bewahren Wortlaut, Herkunft und Projekt jeder Revision.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · Wissen öffnen</string>
     <string name="knowledgePanelDirectionNote">Das Wissen liefert diese Vorgabe. Nur deine Worte sind Anweisungen; kein Eintrag erteilt eine Erlaubnis.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Diese Revision hat den Eintrag ohne neue Worte zurückgezogen.</string>
     <string name="knowledgePanelDirectionRevisionHead">Revision %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · Wissen öffnen</string>
-    <string name="knowledgePanelDirectionsEverywhere">Überall, nur erster Offizier</string>
+    <string name="knowledgePanelDirectionsEverywhere">Nur erster Offizier</string>
     <string name="knowledgePanelDirectionsLabel">Vorgaben</string>
     <string name="knowledgePanelDirectionsNote">Das Wissen liefert diese Vorgaben in jedem Durchgang. Das Lesen ändert nichts und erteilt keine Erlaubnis.</string>
     <string name="knowledgePanelDisagreements">Widersprüche</string>
@@ -3972,6 +3980,7 @@
     <string name="recordFactComputerChoice">Wahl des Computers</string>
     <string name="recordFactCrewmate">Crewmitglied</string>
     <string name="recordFactDelivery">Lieferung</string>
+    <string name="recordFactGoesInto">Ziel-Branch</string>
     <string name="recordFactMerging">Zusammenführen</string>
     <string name="recordFactOperation">Vorgang</string>
     <string name="recordFactPersonal">Globale Anweisungen und Skills</string>
@@ -4004,6 +4013,7 @@
     <string name="recordMoreBranch">Branch</string>
     <string name="recordMoreComputerChoice">Wahl des Computers</string>
     <string name="recordMoreDelivery">Lieferung</string>
+    <string name="recordMoreGoesInto">Ziel-Branch</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="one">Wissen %1$s</item>
         <item quantity="other">Wissen %1$s</item>
@@ -4816,10 +4826,13 @@
     <string name="settingsDevicesMapMode">Karte</string>
     <string name="settingsDevicesMapNext">Weiter</string>
     <string name="settingsDevicesMapNoNewWork">Verbunden · keine neue Arbeit</string>
+    <string name="settingsDevicesMapNoTailscale">Kein Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s von %2$s</string>
     <string name="settingsDevicesMapPrevious">Zurück</string>
     <string name="settingsDevicesMapReconnectingSsh">Erneute Verbindung per SSH</string>
     <string name="settingsDevicesMapRestarting">Neustart</string>
+    <string name="settingsDevicesMapSigningIn">Anmeldung läuft</string>
+    <string name="settingsDevicesMapTailscaleCount">%1$s von %2$s mit Tailscale</string>
     <string name="settingsDevicesMapTrying">Verbindet</string>
     <string name="settingsDevicesMapUpdating">Aktualisierung</string>
     <string name="settingsDevicesMapWaitingForWork">Wartet auf Antwort der Arbeit</string>
@@ -4982,8 +4995,11 @@
     <string name="settingsDevicesStrandedAsUser">Er sucht diesen Computer noch unter seiner alten Adresse. Ein neuer Befehl, als %1$s ausgeführt, holt ihn zurück.</string>
     <string name="settingsDevicesStrandedThere">Er sucht diesen Computer noch unter seiner alten Adresse. Ein neuer Befehl, dort ausgeführt, holt ihn zurück.</string>
     <string name="settingsDevicesTailscaleAccount">Konto: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">Mit Tailscale verbunden über die Tailscale-App. Integriertes Tailscale ist dort nicht nötig.</string>
     <string name="settingsDevicesTailscaleConsoleLink">Tailscale-DNS-Einstellungen öffnen</string>
     <string name="settingsDevicesTailscaleError">Tailscale konnte keine Verbindung herstellen. Schalte es aus und wieder ein.</string>
+    <string name="settingsDevicesTailscaleGap">Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreicht %1$s %2$s nicht.</string>
+    <string name="settingsDevicesTailscaleGapHome">Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreichen deine anderen Geräte %1$s nicht.</string>
     <string name="settingsDevicesTailscaleHttpsOff">HTTPS-Zertifikate sind in deinem Tailscale-Netzwerk deaktiviert.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">Schlüssel läuft ab am %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">MagicDNS und HTTPS-Zertifikate sind in deinem Tailscale-Netzwerk deaktiviert.</string>
@@ -4994,6 +5010,7 @@
     <string name="settingsDevicesTailscaleOff">Aus. Verbinde diesen Computer direkt aus Infinitary mit deinem Tailscale-Netzwerk.</string>
     <string name="settingsDevicesTailscaleOffPlace">Aus. Verbinde %1$s direkt aus Infinitary mit deinem Tailscale-Netzwerk.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale auf %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">In einem anderen Tailscale-Netzwerk, %3$s. In einem anderen Netzwerk erreicht %1$s %2$s nicht.</string>
     <string name="settingsDevicesTailscaleSignIn">Bei Tailscale anmelden</string>
     <string name="settingsDevicesTailscaleSignOut">Abmelden</string>
     <string name="settingsDevicesTailscaleStarting">Tailscale wird gestartet…</string>
@@ -6496,6 +6513,7 @@
     <string name="settleFollowupDeferred">nach dem Zusammenführen wartet sie auf dein Starten</string>
     <string name="settleFollowupDeferredSentence">Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.</string>
     <string name="settleFollowupFilingVerdict">Urteil deines ersten Offiziers: %1$s</string>
+    <string name="settleIntoBranch">in %1$s</string>
     <string name="settleMerging">Wird zusammengeführt</string>
     <string name="settleMergingAfterTurn">Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist</string>
     <string name="settleMergingChange">%1$s wird zusammengeführt</string>

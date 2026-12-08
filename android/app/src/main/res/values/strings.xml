@@ -1665,6 +1665,15 @@
     <string name="devicesMoveLookOff">Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.</string>
     <string name="devicesMoveLookRoom">%1$s has room for the move now.</string>
     <string name="devicesMoveLookStarted">Your first mate is starting a look on %1$s. Its card will list what can go.</string>
+    <string name="devicesMoveReachAt">At %1$s: %2$s.</string>
+    <string name="devicesMoveReachFailed">%1$s could not listen there</string>
+    <string name="devicesMoveReachInUse">%1$s could not listen there, since another program uses that port</string>
+    <string name="devicesMoveReachLocalNetwork">macOS has not let Infinitary use your local network on this Mac, so it could not reach %1$s there. Allow it in System Settings › Privacy &amp; Security › Local Network, then try again.</string>
+    <string name="devicesMoveReachNoAnswer">no answer in time</string>
+    <string name="devicesMoveReachNone">%1$s answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers.</string>
+    <string name="devicesMoveReachNotHere">%1$s could not listen there, since the address is not its own now</string>
+    <string name="devicesMoveReachOtherKey">another computer answered there</string>
+    <string name="devicesMoveReachRefused">the connection was refused or dropped</string>
     <string name="devicesMoveSpace">%1$s has %2$s free and the move needs about %3$s. Free about %4$s there first.</string>
     <string name="devicesMoveSpaceHere">%1$s has %2$s free and needs about %3$s to prepare the move. Free about %4$s on %1$s first.</string>
     <string name="devicesMoveStoppedAnswering">%1$s stopped answering while Infinitary checked it. Try again in a moment.</string>
@@ -2321,12 +2330,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · updated %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Direction · revision %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Edits made in Knowledge keep the wording, origin and project for each revision.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · Open Knowledge</string>
     <string name="knowledgePanelDirectionNote">Knowledge supplies this direction. Only your words are instructions; no record grants permission.</string>
     <string name="knowledgePanelDirectionRetiredRevision">This revision retired the record without new words.</string>
     <string name="knowledgePanelDirectionRevisionHead">Revision %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · Open Knowledge</string>
-    <string name="knowledgePanelDirectionsEverywhere">Everywhere, first mate only</string>
+    <string name="knowledgePanelDirectionsEverywhere">First mate only</string>
     <string name="knowledgePanelDirectionsLabel">Directions</string>
     <string name="knowledgePanelDirectionsNote">Knowledge supplies these directions on every turn. Reading them changes nothing and grants no permission.</string>
     <string name="knowledgePanelDisagreements">Disagreements</string>
@@ -3972,6 +3980,7 @@
     <string name="recordFactComputerChoice">Computer choice</string>
     <string name="recordFactCrewmate">Crewmate</string>
     <string name="recordFactDelivery">Delivery</string>
+    <string name="recordFactGoesInto">Goes into</string>
     <string name="recordFactMerging">Merging</string>
     <string name="recordFactOperation">Operation</string>
     <string name="recordFactPersonal">Global instructions and skills</string>
@@ -4004,6 +4013,7 @@
     <string name="recordMoreBranch">branch</string>
     <string name="recordMoreComputerChoice">the computer\'s choice</string>
     <string name="recordMoreDelivery">delivery</string>
+    <string name="recordMoreGoesInto">goes into</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="one">knowledge %1$s</item>
         <item quantity="other">knowledge %1$s</item>
@@ -4816,10 +4826,13 @@
     <string name="settingsDevicesMapMode">Map</string>
     <string name="settingsDevicesMapNext">Next</string>
     <string name="settingsDevicesMapNoNewWork">Connected · no new work</string>
+    <string name="settingsDevicesMapNoTailscale">No Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s of %2$s</string>
     <string name="settingsDevicesMapPrevious">Previous</string>
     <string name="settingsDevicesMapReconnectingSsh">Reconnecting via SSH</string>
     <string name="settingsDevicesMapRestarting">Restarting</string>
+    <string name="settingsDevicesMapSigningIn">Signing in</string>
+    <string name="settingsDevicesMapTailscaleCount">%1$s of %2$s on Tailscale</string>
     <string name="settingsDevicesMapTrying">Connecting</string>
     <string name="settingsDevicesMapUpdating">Updating</string>
     <string name="settingsDevicesMapWaitingForWork">Waiting for work to answer</string>
@@ -4982,8 +4995,11 @@
     <string name="settingsDevicesStrandedAsUser">It still looks for this computer at its old address. A new command run as %1$s brings it back.</string>
     <string name="settingsDevicesStrandedThere">It still looks for this computer at its old address. A new command run there brings it back.</string>
     <string name="settingsDevicesTailscaleAccount">Account: %1$s</string>
+    <string name="settingsDevicesTailscaleApp">On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.</string>
     <string name="settingsDevicesTailscaleConsoleLink">Open Tailscale DNS settings</string>
     <string name="settingsDevicesTailscaleError">Tailscale could not connect. Try turning it off and on again.</string>
+    <string name="settingsDevicesTailscaleGap">Not on Tailscale. On another network, %1$s cannot reach %2$s.</string>
+    <string name="settingsDevicesTailscaleGapHome">Not on Tailscale. On another network, your other devices cannot reach %1$s.</string>
     <string name="settingsDevicesTailscaleHttpsOff">HTTPS certificates are off in your Tailscale network.</string>
     <string name="settingsDevicesTailscaleKeyExpiry">Key expires %1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">MagicDNS and HTTPS certificates are off in your Tailscale network.</string>
@@ -4994,6 +5010,7 @@
     <string name="settingsDevicesTailscaleOff">Off. Join this computer directly to your Tailscale network from Infinitary.</string>
     <string name="settingsDevicesTailscaleOffPlace">Off. Join %1$s directly to your Tailscale network from Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale on %1$s</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">On another Tailscale network, %3$s. On another network, %1$s cannot reach %2$s.</string>
     <string name="settingsDevicesTailscaleSignIn">Sign in to Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">Sign out</string>
     <string name="settingsDevicesTailscaleStarting">Starting Tailscale…</string>
@@ -6496,6 +6513,7 @@
     <string name="settleFollowupDeferred">after this merges, waits for your Start</string>
     <string name="settleFollowupDeferredSentence">It waits for this to merge, then for your Start. It does not hold this merge up.</string>
     <string name="settleFollowupFilingVerdict">Your first mate’s verdict: %1$s</string>
+    <string name="settleIntoBranch">into %1$s</string>
     <string name="settleMerging">Merging</string>
     <string name="settleMergingAfterTurn">Merging once its crewmate finishes what it is doing</string>
     <string name="settleMergingChange">Merging %1$s</string>

@@ -4152,10 +4152,13 @@
 "settingsDevicesMapMode" = "Карта";
 "settingsDevicesMapNext" = "Далее";
 "settingsDevicesMapNoNewWork" = "Подключён · новую работу не берёт";
+"settingsDevicesMapNoTailscale" = "Без Tailscale";
 "settingsDevicesMapPage" = "%1$@ из %2$@";
 "settingsDevicesMapPrevious" = "Назад";
 "settingsDevicesMapReconnectingSsh" = "Переподключение через SSH";
 "settingsDevicesMapRestarting" = "Перезапуск";
+"settingsDevicesMapSigningIn" = "Вход";
+"settingsDevicesMapTailscaleCount" = "В Tailscale: %1$@ из %2$@";
 "settingsDevicesMapTrying" = "Подключение";
 "settingsDevicesMapUpdating" = "Обновление";
 "settingsDevicesMapWaitingForWork" = "Ожидание ответа от работы";
@@ -4302,8 +4305,11 @@
 "settingsDevicesStrandedAsUser" = "Он всё ещё ищет этот компьютер по старому адресу. Новая команда, выполненная как %1$@, вернёт его.";
 "settingsDevicesStrandedThere" = "Он всё ещё ищет этот компьютер по старому адресу. Новая команда, выполненная там, вернёт его.";
 "settingsDevicesTailscaleAccount" = "Аккаунт: %1$@";
+"settingsDevicesTailscaleApp" = "В Tailscale через приложение Tailscale. Встроенный Tailscale там не нужен.";
 "settingsDevicesTailscaleConsoleLink" = "Открыть настройки DNS в Tailscale";
 "settingsDevicesTailscaleError" = "Tailscale не удалось подключиться. Попробуйте выключить и снова включить его.";
+"settingsDevicesTailscaleGap" = "Не в Tailscale. Из другой сети %1$@ не сможет подключиться: %2$@ будет недоступен.";
+"settingsDevicesTailscaleGapHome" = "Не в Tailscale. Из другой сети %1$@ будет недоступен для других ваших устройств.";
 "settingsDevicesTailscaleHttpsOff" = "В вашей сети Tailscale выключены сертификаты HTTPS.";
 "settingsDevicesTailscaleKeyExpiry" = "Срок ключа истекает %1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "В вашей сети Tailscale выключены MagicDNS и сертификаты HTTPS.";
@@ -4314,6 +4320,7 @@
 "settingsDevicesTailscaleOff" = "Выключено. Подключите этот компьютер к вашей сети Tailscale прямо из Infinitary.";
 "settingsDevicesTailscaleOffPlace" = "Выключено. Подключите компьютер %1$@ к вашей сети Tailscale прямо из Infinitary.";
 "settingsDevicesTailscaleOnPlace" = "Tailscale на компьютере %1$@";
+"settingsDevicesTailscaleOtherTailnet" = "В другой сети Tailscale: %3$@. Из другой сети %1$@ не сможет подключиться: %2$@ будет недоступен.";
 "settingsDevicesTailscaleSignIn" = "Войти в Tailscale";
 "settingsDevicesTailscaleSignOut" = "Выйти";
 "settingsDevicesTailscaleStarting" = "Запуск Tailscale…";
