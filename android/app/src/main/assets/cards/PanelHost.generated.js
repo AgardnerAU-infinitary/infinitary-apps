@@ -53071,6 +53071,292 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate is starting a look on ${computer}. Its card will list what can go.`;
   }
+  function devicesMoveReachAt(input2) {
+    const address = input2.address;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على ${address}: ${why}.`;
+      case "de":
+        return `Unter ${address}: ${why}.`;
+      case "es":
+        return `En ${address}: ${why}.`;
+      case "fr":
+        return `À ${address} : ${why}.`;
+      case "ja":
+        return `${address}：${why}。`;
+      case "ko":
+        return `${address}: ${why}.`;
+      case "pt-BR":
+        return `Em ${address}: ${why}.`;
+      case "ru":
+        return `По адресу ${address}: ${why}.`;
+      case "vi":
+        return `Tại ${address}: ${why}.`;
+      case "zh-Hans":
+        return `${address}：${why}。`;
+      case "zh-Hant":
+        return `${address}：${why}。`;
+      case "en-XA":
+        return `[Åţ ${address}: ${why}. ~~]`;
+      case "ar-XB":
+        return `‮At ‬${address}‮: ‬${why}‮.‬`;
+    }
+    return `At ${address}: ${why}.`;
+  }
+  function devicesMoveReachFailed(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${computer} الاستماع هناك`;
+      case "de":
+        return `${computer} konnte dort nicht lauschen`;
+      case "es":
+        return `${computer} no pudo escuchar allí`;
+      case "fr":
+        return `${computer} n’a pas pu y écouter`;
+      case "ja":
+        return `${computer} はそこで待ち受けできませんでした`;
+      case "ko":
+        return `${computer}이(가) 그곳에서 연결을 기다릴 수 없음`;
+      case "pt-BR":
+        return `${computer} não conseguiu escutar lá`;
+      case "ru":
+        return `компьютер ${computer} не смог принимать подключения по этому адресу`;
+      case "vi":
+        return `${computer} không thể lắng nghe ở đó`;
+      case "zh-Hans":
+        return `${computer} 无法在那里监听`;
+      case "zh-Hant":
+        return `${computer} 無法在那裡監聽`;
+      case "en-XA":
+        return `[${computer} çöûļð ñöţ ļîšţéñ ţĥéŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ could not listen there‬`;
+    }
+    return `${computer} could not listen there`;
+  }
+  function devicesMoveReachInUse(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${computer} الاستماع هناك، لأن برنامجًا آخر يستخدم ذلك المنفذ`;
+      case "de":
+        return `${computer} konnte dort nicht lauschen, weil ein anderes Programm diesen Port nutzt`;
+      case "es":
+        return `${computer} no pudo escuchar allí, porque otro programa usa ese puerto`;
+      case "fr":
+        return `${computer} n’a pas pu y écouter, car un autre programme utilise ce port`;
+      case "ja":
+        return `別のプログラムがそのポートを使っているため、${computer} はそこで待ち受けできませんでした`;
+      case "ko":
+        return `다른 프로그램이 그 포트를 쓰고 있어 ${computer}이(가) 그곳에서 연결을 기다릴 수 없음`;
+      case "pt-BR":
+        return `${computer} não conseguiu escutar lá, porque outro programa usa essa porta`;
+      case "ru":
+        return `компьютер ${computer} не смог принимать подключения по этому адресу: этот порт занят другой программой`;
+      case "vi":
+        return `${computer} không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó`;
+      case "zh-Hans":
+        return `${computer} 无法在那里监听，因为另一个程序正在使用该端口`;
+      case "zh-Hant":
+        return `${computer} 無法在那裡監聽，因為另一個程式正在使用該連接埠`;
+      case "en-XA":
+        return `[${computer} çöûļð ñöţ ļîšţéñ ţĥéŕé, šîñçé áñöţĥéŕ þŕöĝŕáɱ ûšéš ţĥáţ þöŕţ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ could not listen there, since another program uses that port‬`;
+    }
+    return `${computer} could not listen there, since another program uses that port`;
+  }
+  function devicesMoveReachLocalNetwork(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسمح macOS لـInfinitary باستخدام شبكتك المحلية على هذا الـMac، لذا تعذّر عليه الوصول إلى ${computer} هناك. اسمح بذلك من إعدادات النظام › الخصوصية والأمن › الشبكة المحلية، ثم حاول مجددًا.`;
+      case "de":
+        return `macOS lässt Infinitary dein lokales Netzwerk auf diesem Mac nicht nutzen, also konnte es ${computer} dort nicht erreichen. Erlaube es in Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk und versuche es dann erneut.`;
+      case "es":
+        return `macOS no ha dejado que Infinitary use tu red local en este Mac, así que no pudo llegar a ${computer} allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.`;
+      case "fr":
+        return `macOS n’a pas laissé Infinitary utiliser votre réseau local sur ce Mac, qui n’a donc pas pu joindre ${computer} là-bas. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Réseau local, puis réessayez.`;
+      case "ja":
+        return `macOS が、この Mac で Infinitary にローカルネットワークの使用を許可していないため、そこで ${computer} に接続できませんでした。システム設定 › プライバシーとセキュリティ › ローカルネットワーク で許可してから再試行してください。`;
+      case "ko":
+        return `macOS가 이 Mac에서 Infinitary의 로컬 네트워크 사용을 허용하지 않아서 그곳의 ${computer}에 연결하지 못했어요. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 허용한 다음 다시 시도하세요.`;
+      case "pt-BR":
+        return `O macOS não deixou o Infinitary usar sua rede local neste Mac, então ele não conseguiu alcançar ${computer} por ela. Permita em Ajustes do Sistema › Privacidade e Segurança › Rede Local e tente de novo.`;
+      case "ru":
+        return `macOS не разрешила Infinitary использовать вашу локальную сеть на этом Mac, поэтому он не смог связаться там с компьютером ${computer}. Разрешите это в Системных настройках › Конфиденциальность и безопасность › Локальная сеть, затем попробуйте снова.`;
+      case "vi":
+        return `macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với ${computer} ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ, rồi thử lại.`;
+      case "zh-Hans":
+        return `macOS 没有允许这台 Mac 上的 Infinitary 使用你的本地网络，所以它无法在那里连上 ${computer}。请在“系统设置” › “隐私与安全性” › “本地网络”中允许，然后重试。`;
+      case "zh-Hant":
+        return `macOS 沒有允許這台 Mac 上的 Infinitary 使用你的區域網路，所以它無法在那裡連上 ${computer}。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許，然後再試一次。`;
+      case "en-XA":
+        return `[ɱáçÖŠ ĥáš ñöţ ļéţ Îñƒîñîţáŕý ûšé ýöûŕ ļöçáļ ñéţŵöŕķ öñ ţĥîš Ṁáç, šö îţ çöûļð ñöţ ŕéáçĥ ${computer} ţĥéŕé. Åļļöŵ îţ îñ Šýšţéɱ Šéţţîñĝš › Þŕîṽáçý & Šéçûŕîţý › Ļöçáļ Ñéţŵöŕķ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS has not let Infinitary use your local network on this Mac, so it could not reach ‬${computer}‮ there. Allow it in System Settings › Privacy & Security › Local Network, then try again.‬`;
+    }
+    return `macOS has not let Infinitary use your local network on this Mac, so it could not reach ${computer} there. Allow it in System Settings › Privacy & Security › Local Network, then try again.`;
+  }
+  function devicesMoveReachNoAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا استجابة في الوقت المحدد`;
+      case "de":
+        return `keine Antwort in der Zeit`;
+      case "es":
+        return `sin respuesta a tiempo`;
+      case "fr":
+        return `aucune réponse à temps`;
+      case "ja":
+        return `時間内に応答がありません`;
+      case "ko":
+        return `시간 안에 응답이 없음`;
+      case "pt-BR":
+        return `sem resposta a tempo`;
+      case "ru":
+        return `нет ответа вовремя`;
+      case "vi":
+        return `không có phản hồi kịp lúc`;
+      case "zh-Hans":
+        return `没有及时响应`;
+      case "zh-Hant":
+        return `沒有及時回應`;
+      case "en-XA":
+        return `[ñö áñšŵéŕ îñ ţîɱé ~~~~~~]`;
+      case "ar-XB":
+        return `‮no answer in time‬`;
+    }
+    return `no answer in time`;
+  }
+  function devicesMoveReachNone(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستجب ${computer} على أي من العناوين التي سيعطيها لأجهزتك، لذا لن تتمكن من الوصول إلى نائب القبطان هناك. يبقى نائب القبطان هنا حتى يستجيب أحدها.`;
+      case "de":
+        return `${computer} hat unter keiner der Adressen geantwortet, die er deinen Geräten geben würde, also könnten sie deinen ersten Offizier dort nicht erreichen. Dein erster Offizier bleibt hier, bis eine antwortet.`;
+      case "es":
+        return `${computer} no respondió en ninguna de las direcciones que daría a tus dispositivos, así que no podrían llegar a tu primer oficial allí. Tu primer oficial se queda aquí hasta que una responda.`;
+      case "fr":
+        return `${computer} n’a répondu à aucune des adresses qu’il donnerait à vos appareils, qui ne pourraient donc pas joindre votre second là-bas. Votre second reste ici tant qu’aucune ne répond.`;
+      case "ja":
+        return `${computer} は、デバイスに渡すどのアドレスでも応答しませんでした。そのため、デバイスはそこで一等航海士に接続できません。どれかが応答するまで、一等航海士はここに残ります。`;
+      case "ko":
+        return `${computer}이(가) 기기에 알려 줄 주소 중 어디에서도 응답하지 않아, 기기가 그곳의 일등항해사에 연결할 수 없어요. 응답하는 주소가 생길 때까지 일등항해사는 여기에 남아요.`;
+      case "pt-BR":
+        return `${computer} não respondeu em nenhum dos endereços que daria aos seus dispositivos, então eles não alcançariam seu imediato lá. Seu imediato fica aqui até que um responda.`;
+      case "ru":
+        return `Компьютер ${computer} не ответил ни по одному из адресов, которые он дал бы вашим устройствам, поэтому они не смогли бы связаться там со старпомом. Старпом остаётся здесь, пока не ответит хотя бы один адрес.`;
+      case "vi":
+        return `${computer} không phản hồi ở địa chỉ nào trong số các địa chỉ nó sẽ đưa cho thiết bị của bạn, nên các thiết bị không thể kết nối tới thuyền phó ở đó. Thuyền phó của bạn ở lại đây cho đến khi có một địa chỉ phản hồi.`;
+      case "zh-Hans":
+        return `${computer} 在它会提供给你设备的所有地址上都没有响应，所以你的设备无法在那里连接到你的大副。在有地址响应之前，你的大副会留在这里。`;
+      case "zh-Hant":
+        return `${computer} 在它會提供給你裝置的所有位址上都沒有回應，所以你的裝置無法在那裡連線到你的大副。在有位址回應之前，你的大副會留在這裡。`;
+      case "en-XA":
+        return `[${computer} áñšŵéŕéð áţ ñöñé öƒ ţĥé áððŕéššéš îţ ŵöûļð ĝîṽé ýöûŕ ðéṽîçéš, šö ţĥéý çöûļð ñöţ ŕéáçĥ ýöûŕ ƒîŕšţ ɱáţé ţĥéŕé. Ýöûŕ ƒîŕšţ ɱáţé šţáýš ĥéŕé ûñţîļ öñé áñšŵéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers.‬`;
+    }
+    return `${computer} answered at none of the addresses it would give your devices, so they could not reach your first mate there. Your first mate stays here until one answers.`;
+  }
+  function devicesMoveReachNotHere(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${computer} الاستماع هناك، لأن العنوان لم يعد عنوانه الآن`;
+      case "de":
+        return `${computer} konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist`;
+      case "es":
+        return `${computer} no pudo escuchar allí, porque la dirección ya no es suya`;
+      case "fr":
+        return `${computer} n’a pas pu y écouter, car cette adresse n’est plus la sienne`;
+      case "ja":
+        return `このアドレスは今 ${computer} のものではないため、そこで待ち受けできませんでした`;
+      case "ko":
+        return `이 주소가 지금 ${computer}의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음`;
+      case "pt-BR":
+        return `${computer} não conseguiu escutar lá, porque o endereço não é mais dele`;
+      case "ru":
+        return `компьютер ${computer} не смог принимать подключения по этому адресу: этот адрес ему больше не принадлежит`;
+      case "vi":
+        return `${computer} không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó`;
+      case "zh-Hans":
+        return `${computer} 无法在那里监听，因为这个地址现在不是它的`;
+      case "zh-Hant":
+        return `${computer} 無法在那裡監聽，因為這個位址現在不是它的`;
+      case "en-XA":
+        return `[${computer} çöûļð ñöţ ļîšţéñ ţĥéŕé, šîñçé ţĥé áððŕéšš îš ñöţ îţš öŵñ ñöŵ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ could not listen there, since the address is not its own now‬`;
+    }
+    return `${computer} could not listen there, since the address is not its own now`;
+  }
+  function devicesMoveReachOtherKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استجاب حاسوب آخر هناك`;
+      case "de":
+        return `dort hat ein anderer Computer geantwortet`;
+      case "es":
+        return `respondió otra computadora`;
+      case "fr":
+        return `un autre ordinateur a répondu`;
+      case "ja":
+        return `別のコンピューターが応答しました`;
+      case "ko":
+        return `다른 컴퓨터가 응답함`;
+      case "pt-BR":
+        return `outro computador respondeu`;
+      case "ru":
+        return `по этому адресу ответил другой компьютер`;
+      case "vi":
+        return `một máy tính khác đã phản hồi`;
+      case "zh-Hans":
+        return `另一台电脑作了响应`;
+      case "zh-Hant":
+        return `另一台電腦作了回應`;
+      case "en-XA":
+        return `[áñöţĥéŕ çöɱþûţéŕ áñšŵéŕéð ţĥéŕé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮another computer answered there‬`;
+    }
+    return `another computer answered there`;
+  }
+  function devicesMoveReachRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رُفض الاتصال أو انقطع`;
+      case "de":
+        return `die Verbindung wurde abgelehnt oder abgebrochen`;
+      case "es":
+        return `la conexión se rechazó o se cortó`;
+      case "fr":
+        return `la connexion a été refusée ou coupée`;
+      case "ja":
+        return `接続が拒否されたか、切れました`;
+      case "ko":
+        return `연결이 거부되었거나 끊김`;
+      case "pt-BR":
+        return `a conexão foi recusada ou caiu`;
+      case "ru":
+        return `подключение было отклонено или прервано`;
+      case "vi":
+        return `kết nối bị từ chối hoặc bị ngắt`;
+      case "zh-Hans":
+        return `连接被拒绝或中断`;
+      case "zh-Hant":
+        return `連線被拒絕或中斷`;
+      case "en-XA":
+        return `[ţĥé çöññéçţîöñ ŵáš ŕéƒûšéð öŕ ðŕöþþéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the connection was refused or dropped‬`;
+    }
+    return `the connection was refused or dropped`;
+  }
   function devicesMoveSpace(input2) {
     const computer = input2.computer;
     const free = input2.free;
@@ -110826,6 +111112,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connected · no new work`;
   }
+  function settingsDevicesMapNoTailscale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا Tailscale`;
+      case "de":
+        return `Kein Tailscale`;
+      case "es":
+        return `Sin Tailscale`;
+      case "fr":
+        return `Sans Tailscale`;
+      case "ja":
+        return `Tailscaleなし`;
+      case "ko":
+        return `Tailscale 없음`;
+      case "pt-BR":
+        return `Sem Tailscale`;
+      case "ru":
+        return `Без Tailscale`;
+      case "vi":
+        return `Không có Tailscale`;
+      case "zh-Hans":
+        return `无 Tailscale`;
+      case "zh-Hant":
+        return `無 Tailscale`;
+      case "en-XA":
+        return `[Ñö Ţáîļšçáļé ~~~~]`;
+      case "ar-XB":
+        return `‮No Tailscale‬`;
+    }
+    return `No Tailscale`;
+  }
   function settingsDevicesMapPage(input2) {
     const page = input2.page;
     const total = input2.total;
@@ -110951,6 +111268,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Restarting‬`;
     }
     return `Restarting`;
+  }
+  function settingsDevicesMapSigningIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تسجيل الدخول`;
+      case "de":
+        return `Anmeldung läuft`;
+      case "es":
+        return `Iniciando sesión`;
+      case "fr":
+        return `Connexion en cours`;
+      case "ja":
+        return `サインイン中`;
+      case "ko":
+        return `로그인 중`;
+      case "pt-BR":
+        return `Entrando`;
+      case "ru":
+        return `Вход`;
+      case "vi":
+        return `Đang đăng nhập`;
+      case "zh-Hans":
+        return `正在登录`;
+      case "zh-Hant":
+        return `正在登入`;
+      case "en-XA":
+        return `[Šîĝñîñĝ îñ ~~~~]`;
+      case "ar-XB":
+        return `‮Signing in‬`;
+    }
+    return `Signing in`;
+  }
+  function settingsDevicesMapTailscaleCount(input2) {
+    const count = input2.count;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} من أصل ${total} على Tailscale`;
+      case "de":
+        return `${count} von ${total} mit Tailscale`;
+      case "es":
+        return `${count} de ${total} en Tailscale`;
+      case "fr":
+        return `${count} sur ${total} sur Tailscale`;
+      case "ja":
+        return `${total} 台中 ${count} 台がTailscale上`;
+      case "ko":
+        return `${total}대 중 ${count}대 Tailscale 사용`;
+      case "pt-BR":
+        return `${count} de ${total} no Tailscale`;
+      case "ru":
+        return `В Tailscale: ${count} из ${total}`;
+      case "vi":
+        return `${count} trên ${total} dùng Tailscale`;
+      case "zh-Hans":
+        return `${total} 台中有 ${count} 台在 Tailscale 上`;
+      case "zh-Hant":
+        return `${total} 台中有 ${count} 台在 Tailscale 上`;
+      case "en-XA":
+        return `[${count} öƒ ${total} öñ Ţáîļšçáļé ~~~~~~]`;
+      case "ar-XB":
+        return `${count}‮ of ‬${total}‮ on Tailscale‬`;
+    }
+    return `${count} of ${total} on Tailscale`;
   }
   function settingsDevicesMapTrying() {
     switch (currentLanguage()) {
@@ -115995,6 +116376,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Account: ${account}`;
   }
+  function settingsDevicesTailscaleApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على Tailscale عبر تطبيق Tailscale. لا حاجة إلى Tailscale المدمج هناك.`;
+      case "de":
+        return `Mit Tailscale verbunden über die Tailscale-App. Integriertes Tailscale ist dort nicht nötig.`;
+      case "es":
+        return `En Tailscale a través de la app de Tailscale. Allí no hace falta Tailscale integrado.`;
+      case "fr":
+        return `Sur Tailscale via l’app Tailscale. Tailscale intégré n’y est pas nécessaire.`;
+      case "ja":
+        return `TailscaleアプリでTailscaleに参加しています。そこでは内蔵Tailscaleは不要です。`;
+      case "ko":
+        return `Tailscale 앱으로 Tailscale에 있습니다. 그곳에는 내장 Tailscale이 필요하지 않습니다.`;
+      case "pt-BR":
+        return `No Tailscale pelo app do Tailscale. O Tailscale integrado não é necessário lá.`;
+      case "ru":
+        return `В Tailscale через приложение Tailscale. Встроенный Tailscale там не нужен.`;
+      case "vi":
+        return `Đang dùng Tailscale qua ứng dụng Tailscale. Không cần Tailscale tích hợp ở đó.`;
+      case "zh-Hans":
+        return `通过 Tailscale 应用在 Tailscale 上。那里不需要内置 Tailscale。`;
+      case "zh-Hant":
+        return `透過 Tailscale App 在 Tailscale 上。那裡不需要內建 Tailscale。`;
+      case "en-XA":
+        return `[Öñ Ţáîļšçáļé ţĥŕöûĝĥ ţĥé Ţáîļšçáļé áþþ. Ɓûîļţ-îñ Ţáîļšçáļé îš ñöţ ñééðéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.‬`;
+    }
+    return `On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.`;
+  }
   function settingsDevicesTailscaleConsoleLink() {
     switch (currentLanguage()) {
       case "ar":
@@ -116056,6 +116468,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tailscale could not connect. Try turning it off and on again.‬`;
     }
     return `Tailscale could not connect. Try turning it off and on again.`;
+  }
+  function settingsDevicesTailscaleGap(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على Tailscale. من شبكة أخرى، لا يصل ${device} إلى ${home}.`;
+      case "de":
+        return `Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreicht ${device} ${home} nicht.`;
+      case "es":
+        return `No está en Tailscale. Desde otra red, ${device} no puede llegar a ${home}.`;
+      case "fr":
+        return `Pas sur Tailscale. Depuis un autre réseau, ${device} ne peut pas joindre ${home}.`;
+      case "ja":
+        return `Tailscaleに参加していません。別のネットワークからは、${device}は${home}に接続できません。`;
+      case "ko":
+        return `Tailscale에 없습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Fora do Tailscale. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
+      case "vi":
+        return `Chưa dùng Tailscale. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `不在 Tailscale 上。在其他网络中，${device} 无法连接 ${home}。`;
+      case "zh-Hant":
+        return `不在 Tailscale 上。在其他網路中，${device} 無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Ñöţ öñ Ţáîļšçáļé. Öñ áñöţĥéŕ ñéţŵöŕķ, ${device} çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not on Tailscale. On another network, ‬${device}‮ cannot reach ‬${home}‮.‬`;
+    }
+    return `Not on Tailscale. On another network, ${device} cannot reach ${home}.`;
+  }
+  function settingsDevicesTailscaleGapHome(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على Tailscale. من شبكة أخرى، لا تصل أجهزتك الأخرى إلى ${home}.`;
+      case "de":
+        return `Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreichen deine anderen Geräte ${home} nicht.`;
+      case "es":
+        return `No está en Tailscale. Desde otra red, tus otros dispositivos no pueden llegar a ${home}.`;
+      case "fr":
+        return `Pas sur Tailscale. Depuis un autre réseau, vos autres appareils ne peuvent pas joindre ${home}.`;
+      case "ja":
+        return `Tailscaleに参加していません。別のネットワークからは、ほかのデバイスは${home}に接続できません。`;
+      case "ko":
+        return `Tailscale에 없습니다. 다른 네트워크에서는 다른 기기가 ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Fora do Tailscale. Em outra rede, seus outros dispositivos não conseguem alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${home} будет недоступен для других ваших устройств.`;
+      case "vi":
+        return `Chưa dùng Tailscale. Ở mạng khác, các thiết bị khác của bạn không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `不在 Tailscale 上。在其他网络中，你的其他设备无法连接 ${home}。`;
+      case "zh-Hant":
+        return `不在 Tailscale 上。在其他網路中，你的其他裝置無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Ñöţ öñ Ţáîļšçáļé. Öñ áñöţĥéŕ ñéţŵöŕķ, ýöûŕ öţĥéŕ ðéṽîçéš çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not on Tailscale. On another network, your other devices cannot reach ‬${home}‮.‬`;
+    }
+    return `Not on Tailscale. On another network, your other devices cannot reach ${home}.`;
   }
   function settingsDevicesTailscaleHttpsOff() {
     switch (currentLanguage()) {
@@ -116371,6 +116848,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tailscale on ‬${place}`;
     }
     return `Tailscale on ${place}`;
+  }
+  function settingsDevicesTailscaleOtherTailnet(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    const tailnet = input2.tailnet;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على شبكة Tailscale أخرى، ${tailnet}. من شبكة أخرى، لا يصل ${device} إلى ${home}.`;
+      case "de":
+        return `In einem anderen Tailscale-Netzwerk, ${tailnet}. In einem anderen Netzwerk erreicht ${device} ${home} nicht.`;
+      case "es":
+        return `En otra red de Tailscale, ${tailnet}. Desde otra red, ${device} no puede llegar a ${home}.`;
+      case "fr":
+        return `Sur un autre réseau Tailscale, ${tailnet}. Depuis un autre réseau, ${device} ne peut pas joindre ${home}.`;
+      case "ja":
+        return `別のTailscaleネットワーク（${tailnet}）に参加しています。別のネットワークからは、${device}は${home}に接続できません。`;
+      case "ko":
+        return `다른 Tailscale 네트워크(${tailnet})에 있습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Em outra rede Tailscale, ${tailnet}. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `В другой сети Tailscale: ${tailnet}. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
+      case "vi":
+        return `Đang ở mạng Tailscale khác, ${tailnet}. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `在另一个 Tailscale 网络 ${tailnet} 上。在其他网络中，${device} 无法连接 ${home}。`;
+      case "zh-Hant":
+        return `在另一個 Tailscale 網路 ${tailnet} 上。在其他網路中，${device} 無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Öñ áñöţĥéŕ Ţáîļšçáļé ñéţŵöŕķ, ${tailnet}. Öñ áñöţĥéŕ ñéţŵöŕķ, ${device} çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On another Tailscale network, ‬${tailnet}‮. On another network, ‬${device}‮ cannot reach ‬${home}‮.‬`;
+    }
+    return `On another Tailscale network, ${tailnet}. On another network, ${device} cannot reach ${home}.`;
   }
   function settingsDevicesTailscaleSignIn() {
     switch (currentLanguage()) {
@@ -183066,6 +183577,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveLookOff,
     devicesMoveLookRoom,
     devicesMoveLookStarted,
+    devicesMoveReachAt,
+    devicesMoveReachFailed,
+    devicesMoveReachInUse,
+    devicesMoveReachLocalNetwork,
+    devicesMoveReachNoAnswer,
+    devicesMoveReachNone,
+    devicesMoveReachNotHere,
+    devicesMoveReachOtherKey,
+    devicesMoveReachRefused,
     devicesMoveSpace,
     devicesMoveSpaceHere,
     devicesMoveStoppedAnswering,
@@ -184767,10 +185287,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMapMode,
     settingsDevicesMapNext,
     settingsDevicesMapNoNewWork,
+    settingsDevicesMapNoTailscale,
     settingsDevicesMapPage,
     settingsDevicesMapPrevious,
     settingsDevicesMapReconnectingSsh,
     settingsDevicesMapRestarting,
+    settingsDevicesMapSigningIn,
+    settingsDevicesMapTailscaleCount,
     settingsDevicesMapTrying,
     settingsDevicesMapUpdating,
     settingsDevicesMapWaitingForWork,
@@ -184921,8 +185444,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesStrandedAsUser,
     settingsDevicesStrandedThere,
     settingsDevicesTailscaleAccount,
+    settingsDevicesTailscaleApp,
     settingsDevicesTailscaleConsoleLink,
     settingsDevicesTailscaleError,
+    settingsDevicesTailscaleGap,
+    settingsDevicesTailscaleGapHome,
     settingsDevicesTailscaleHttpsOff,
     settingsDevicesTailscaleKeyExpiry,
     settingsDevicesTailscaleMagicDnsAndHttpsOff,
@@ -184933,6 +185459,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleOff,
     settingsDevicesTailscaleOffPlace,
     settingsDevicesTailscaleOnPlace,
+    settingsDevicesTailscaleOtherTailnet,
     settingsDevicesTailscaleSignIn,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
@@ -188244,6 +188771,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveLookOff": [],
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],
+    "devicesMoveReachAt": ["address", "why"],
+    "devicesMoveReachFailed": ["computer"],
+    "devicesMoveReachInUse": ["computer"],
+    "devicesMoveReachLocalNetwork": ["computer"],
+    "devicesMoveReachNoAnswer": [],
+    "devicesMoveReachNone": ["computer"],
+    "devicesMoveReachNotHere": ["computer"],
+    "devicesMoveReachOtherKey": [],
+    "devicesMoveReachRefused": [],
     "devicesMoveSpace": ["computer", "free", "needs", "short"],
     "devicesMoveSpaceHere": ["computer", "free", "needs", "short"],
     "devicesMoveStoppedAnswering": ["computer"],
@@ -189945,10 +190481,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMapMode": [],
     "settingsDevicesMapNext": [],
     "settingsDevicesMapNoNewWork": [],
+    "settingsDevicesMapNoTailscale": [],
     "settingsDevicesMapPage": ["page", "total"],
     "settingsDevicesMapPrevious": [],
     "settingsDevicesMapReconnectingSsh": [],
     "settingsDevicesMapRestarting": [],
+    "settingsDevicesMapSigningIn": [],
+    "settingsDevicesMapTailscaleCount": ["count", "total"],
     "settingsDevicesMapTrying": [],
     "settingsDevicesMapUpdating": [],
     "settingsDevicesMapWaitingForWork": [],
@@ -190099,8 +190638,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesStrandedAsUser": ["user"],
     "settingsDevicesStrandedThere": [],
     "settingsDevicesTailscaleAccount": ["account"],
+    "settingsDevicesTailscaleApp": [],
     "settingsDevicesTailscaleConsoleLink": [],
     "settingsDevicesTailscaleError": [],
+    "settingsDevicesTailscaleGap": ["device", "home"],
+    "settingsDevicesTailscaleGapHome": ["home"],
     "settingsDevicesTailscaleHttpsOff": [],
     "settingsDevicesTailscaleKeyExpiry": ["when"],
     "settingsDevicesTailscaleMagicDnsAndHttpsOff": [],
@@ -190111,6 +190653,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleOff": [],
     "settingsDevicesTailscaleOffPlace": ["place"],
     "settingsDevicesTailscaleOnPlace": ["place"],
+    "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
     "settingsDevicesTailscaleSignIn": [],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],
@@ -200812,7 +201355,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** A turn the model could not finish, in its error's words. */
     object({ kind: literal("failed"), ...line$1, text: string() })
   ]);
-  object({
+  const crewTranscriptSchema = object({
     taskId: string(),
     /** Lines before the first one carried, left out past `CREW_TRANSCRIPT_LINES_MAX`. */
     earlier: number().int().nonnegative(),
@@ -200820,6 +201363,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Moves whenever the lines do, so a re-read that says the same thing is not delivered again. */
     revision: string()
   });
+  const crewTranscriptHeldSchema = object({
+    taskId: string(),
+    revision: string(),
+    unchanged: literal(true)
+  });
+  union([crewTranscriptSchema, crewTranscriptHeldSchema]);
+  const transcriptHeld = (read) => typeof read === "object" && read !== null && read.unchanged === true;
   object({
     taskId: string(),
     /** What it is writing now. */
@@ -205926,7 +206476,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     /**
      * A task record changed (task-system P3): per-task invalidation for
      * `tasks.detail`. `seq` is the board sequence the change committed
-     * under, the same one the next `inf:tasks` push carries. Emitted after
+     * under, the same one the next board push carries (`inf:tasks` first and
+     * after rows vanish, `inf:tasks:delta` otherwise). Emitted after
      * the commit, never from memory.
      */
     object({
@@ -209469,8 +210020,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     // tab"): the crewmate's sessions read as a transcript, its running turn's
     // words that its session does not hold yet, and one call's whole result
     // or one picture it holds, read when the tab opens or shows it.
+    // The second argument is the revision the reader holds, as long as its
+    // sessions make it; when the transcript has not moved since, the answer
+    // carries no lines (`crewmate-transcript-held.md`).
     "inf:tasks:crewmate": {
-      request: tuple([string().min(1).max(64)])
+      request: tuple([string().min(1).max(64), string().optional()])
     },
     "inf:tasks:crewmate:live": {
       request: tuple([string().min(1).max(64)])
@@ -210137,8 +210691,8 @@ ${FRAME_KEYBOARD_SCRIPT}
           if (held.seq !== read.seq) return held.seq > read.seq;
           return held.closedLeftOut === void 0 || read.closedLeftOut !== void 0;
         },
-        // Above the measured trigger the core pushes what changed (P5); the
-        // executor folds it onto the board it holds, and a gap re-reads.
+        // After the first push the core pushes what changed; the executor
+        // folds it onto the board it holds, and a gap re-reads.
         deltaFromPush: {
           channel: "inf:tasks:delta",
           apply: (current, delta) => applyTaskBoardDelta(current, delta)
@@ -210164,12 +210718,19 @@ ${FRAME_KEYBOARD_SCRIPT}
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate
     // tab"): the crewmate's sessions as a transcript, re-read when the task
     // or its crewmate's calls move, and each second while it shows, since a
-    // call's result lands in the session after the call's own event. An
-    // answer whose sessions and record did not move is not delivered again.
+    // call's result lands in the session after the call's own event. A
+    // re-read names the revision it holds, so an answer whose sessions and
+    // record did not move carries no lines and is not delivered again; a
+    // home without that answer sends the whole transcript, which `sameValue`
+    // drops.
     "tasks.crewmate": entry({
       channel: "inf:tasks:crewmate",
       args: taskArgs,
-      toRequest: (args) => [args.id],
+      toRequest: (args, _grant, held) => held === void 0 ? [args.id] : [args.id, held],
+      held: {
+        of: (current) => current.revision,
+        unchanged: transcriptHeld
+      },
       invalidate: {
         events: (event, args) => CREWMATE_EVENTS.has(event.type) && taskIdOf(event) === args.id,
         pollMs: 1e3,
@@ -210446,12 +211007,14 @@ ${FRAME_KEYBOARD_SCRIPT}
         inFlight = true;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
-        this.api.read(readName, readArgs(), grant).then((value) => {
+        const held = entry2.held && hasValue ? entry2.held.of(current) : void 0;
+        this.api.read(readName, readArgs(), grant, ...held === void 0 ? [] : [held]).then((value) => {
           if (disposed) return;
           if (started !== epoch) {
             if (wantsWhole()) dirty = true;
             return;
           }
+          if (held !== void 0 && entry2.held?.unchanged(value)) return;
           if (hasValue && sameValue?.(current, value)) return;
           deliver(value);
         }).catch((caught) => {
