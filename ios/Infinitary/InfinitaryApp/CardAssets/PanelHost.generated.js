@@ -209393,6 +209393,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     inFlight = 0;
     subscriptions;
     watchdog = null;
+    /** Ends the wait for the page to show while the watchdog's clock is stopped; null while it runs. */
+    stopAwaitingShown = null;
     pingSeq = 0;
     /**
      * The watchdog's own pings not yet judged, each with the question to the
@@ -210098,6 +210100,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * A tick while the page is hidden counts nothing and sends nothing: a
      * collapsed panel, or the window while the screen is off, may not run,
      * and that is not a wedge. The streak starts again when the page shows.
+     * While the window's own page is hidden the clock stops too, until it
+     * shows (`page`).
      */
     armWatchdog() {
       this.disarmWatchdog();
@@ -210118,6 +210122,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     tick() {
       if (this.deps.paused?.()) {
         this.restartStreak();
+        this.sleepWhileHidden();
         return;
       }
       if (!this.mainAnsweredLast()) {
@@ -210190,9 +210195,29 @@ ${FRAME_KEYBOARD_SCRIPT}
       this.spec.onUnresponsive?.();
     }
     disarmWatchdog() {
+      this.stopAwaitingShown?.();
+      this.stopAwaitingShown = null;
       if (this.watchdog === null) return;
       (this.deps.timers ?? browserTimers).clearInterval(this.watchdog);
       this.watchdog = null;
+    }
+    /**
+     * Stops the clock while the window's page is hidden, and starts it again
+     * once the page shows, the streak counted from then. What the document has
+     * already shown of itself (`kept`, `steady`) stays, as it is the same
+     * document.
+     */
+    sleepWhileHidden() {
+      const page = this.deps.page;
+      if (!page?.hidden()) return;
+      this.disarmWatchdog();
+      this.stopAwaitingShown = page.onShown(() => {
+        this.stopAwaitingShown?.();
+        this.stopAwaitingShown = null;
+        this.restartStreak();
+        const timers = this.deps.timers ?? browserTimers;
+        this.watchdog = timers.setInterval(() => this.tick(), FRAME_WATCHDOG_INTERVAL_MS);
+      });
     }
     handle(asker, request) {
       switch (request.verb) {

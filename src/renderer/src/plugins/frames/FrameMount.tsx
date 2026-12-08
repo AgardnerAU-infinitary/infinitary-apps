@@ -74,6 +74,18 @@ export function frameWatchPaused(frame: HTMLIFrameElement | null): boolean {
   return panel.hasAttribute("hidden") || panel.hasAttribute("data-side-panel-collapsed");
 }
 
+/** The window's page as the frame watchdog follows it: hidden, and its word once it shows. */
+const windowPage = {
+  hidden: () => document.hidden,
+  onShown: (listener: () => void) => {
+    const changed = () => {
+      if (!document.hidden) listener();
+    };
+    document.addEventListener("visibilitychange", changed);
+    return () => document.removeEventListener("visibilitychange", changed);
+  },
+};
+
 /** Why a mount drew nothing: a reason the host typed, or a rejection it did not. */
 type MountFailure = PanelMountRefusal | "unexpected";
 
@@ -233,6 +245,7 @@ export function useFrameController(
         store: window.infinitary.plugins.db,
         data: async (name) => (await window.infinitary.cards.data(name)).data,
         paused: () => frameWatchPaused(frameRef.current),
+        page: windowPage,
         askMain: () => window.infinitary.plugins.mainAlive(),
       },
       port,

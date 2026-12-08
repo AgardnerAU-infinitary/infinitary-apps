@@ -111,7 +111,8 @@ describe("reading free space once per volume", () => {
     throw new Error("The reader never completed a round");
   }
 
-  it("40 open tasks on one volume start no discovery after the first round and one thread a round", async () => {
+  // INF-10094: a known volume is read again on one kept thread, so a round at rest starts none.
+  it("40 open tasks on one volume start no discovery after the first round and one read a round", async () => {
     const home = scratchDir("infinitary-disk-once-");
     const roots: DiskPath[] = [{ path: home, location: { kind: "app-data" } }];
     const paths = diskPaths(roots, taskTree(home, 40, ["root", "temp", "evidence", "work"]));
@@ -122,6 +123,7 @@ describe("reading free space once per volume", () => {
     await discovery.settled();
     expect(discovery.batches).toEqual([paths.map(({ path }) => path)]);
     const threads = threadCounter();
+    const sent = vi.spyOn(Worker.prototype, "postMessage");
     try {
       for (let round = 0; round < 5; round++) {
         const reading = await settledRound(reader, paths);
@@ -130,11 +132,14 @@ describe("reading free space once per volume", () => {
         ]);
         vi.advanceTimersByTime(2_000);
       }
-      const started = threads.take();
-      expect(started).toBeGreaterThanOrEqual(5);
-      // One thread per round for the one volume; a late answer can take one more round.
-      expect(started).toBeLessThanOrEqual(10);
+      const reads = sent.mock.calls.length;
+      expect(reads).toBeGreaterThanOrEqual(5);
+      // One read per round for the one volume; a late answer can take one more round.
+      expect(reads).toBeLessThanOrEqual(10);
+      // The kept thread starts once in the process; an earlier case may have started it.
+      expect(threads.take()).toBeLessThanOrEqual(1);
     } finally {
+      sent.mockRestore();
       threads.stop();
     }
     expect(discovery.batches).toHaveLength(1);

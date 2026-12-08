@@ -1,5 +1,8 @@
-export const READ_VOLUME = `
-  const { parentPort, workerData } = require("node:worker_threads");
+/**
+ * A thread's function that reads the volume holding one path: its reading,
+ * null for a path that is not there, or undefined where it cannot tell.
+ */
+const READ_ONE = `
   const { realpathSync, statSync, statfsSync } = require("node:fs");
   const { dirname } = require("node:path");
   const { createHash } = require("node:crypto");
@@ -29,7 +32,18 @@ export const READ_VOLUME = `
   } catch (error) {
     return error.code === "ENOENT" ? null : undefined;
   } };
+`;
+
+/** A thread that reads the path or list of paths it is started with, then ends. */
+export const READ_VOLUME = `${READ_ONE}
+  const { parentPort, workerData } = require("node:worker_threads");
   // A list answers path by path, so a path that blocks leaves the answers before it delivered.
   if (Array.isArray(workerData)) for (const path of workerData) parentPort.postMessage([path, read(path)]);
   else parentPort.postMessage(read(workerData));
+`;
+
+/** A thread kept between readings: each path sent to it is answered with its volume's reading, in order. */
+export const READ_VOLUMES = `${READ_ONE}
+  const { parentPort } = require("node:worker_threads");
+  parentPort.on("message", (path) => parentPort.postMessage(read(path)));
 `;

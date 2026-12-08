@@ -153,7 +153,7 @@ The registered soft hold `load-line` passes only through the existing recorded c
 
 When a disk reading is ready, the resource sampler adds free and total space on the distinct volumes that hold the app's data, work and task folders.
 While the crew and resource views are idle, the home asks for disk facts alone every five seconds, including on paired computers that support the disk-only order.
-The disk watch reads each volume once per reading: the first listed folder on a volume is read on a thread of its own, and every other folder its last reading placed on that volume reuses that reading with no process or thread.
+The disk watch reads each volume once per reading: the first listed folder on a volume is read on one thread the process keeps between readings, and every other folder its last reading placed on that volume reuses that reading with no process or thread.
 A folder not yet placed on a volume goes to one discovery process per reading, a separate process the watch terminates after two seconds when a folder blocks it.
 The folder that blocked waits for the 30-second recheck and goes last in it, and the folders listed after it go to discovery again at the next reading.
 A folder a discovery process is stuck on goes to no other process until that process exits, and at most four processes stuck past their termination are kept before discovery waits for one to exit; a discovery that could not start leaves its folders to the next reading.

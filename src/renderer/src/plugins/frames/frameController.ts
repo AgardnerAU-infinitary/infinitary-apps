@@ -356,6 +356,14 @@ export type FrameControllerDeps = {
    */
   paused?: () => boolean;
   /**
+   * Whether the window's page is hidden, as a covered or minimized window's
+   * is, and its word once the page shows again. A frame of a hidden page is
+   * hidden too, so a paused tick there stops the watchdog's clock until the
+   * page shows, and a window at rest out of sight wakes for no tick. Absent,
+   * the clock runs while the document is watched.
+   */
+  page?: { hidden: () => boolean; onShown: (listener: () => void) => () => void };
+  /**
    * Asks the main process for an answer that changes nothing. Every message
    * between the window and a frame passes through the main process, so a
    * second in which it has not answered says nothing about the frame: that
@@ -432,6 +440,8 @@ export class FrameController {
   private inFlight = 0;
   private readonly subscriptions: FrameSubscriptions;
   private watchdog: unknown = null;
+  /** Ends the wait for the page to show while the watchdog's clock is stopped; null while it runs. */
+  private stopAwaitingShown: (() => void) | null = null;
   private pingSeq = 0;
   /**
    * The watchdog's own pings not yet judged, each with the question to the
@@ -1305,6 +1315,8 @@ export class FrameController {
    * A tick while the page is hidden counts nothing and sends nothing: a
    * collapsed panel, or the window while the screen is off, may not run,
    * and that is not a wedge. The streak starts again when the page shows.
+   * While the window's own page is hidden the clock stops too, until it
+   * shows (`page`).
    */
   private armWatchdog(): void {
     this.disarmWatchdog();
@@ -1327,6 +1339,7 @@ export class FrameController {
   private tick(): void {
     if (this.deps.paused?.()) {
       this.restartStreak();
+      this.sleepWhileHidden();
       return;
     }
     if (!this.mainAnsweredLast()) {
@@ -1407,9 +1420,30 @@ export class FrameController {
   }
 
   private disarmWatchdog(): void {
+    this.stopAwaitingShown?.();
+    this.stopAwaitingShown = null;
     if (this.watchdog === null) return;
     (this.deps.timers ?? browserTimers).clearInterval(this.watchdog);
     this.watchdog = null;
+  }
+
+  /**
+   * Stops the clock while the window's page is hidden, and starts it again
+   * once the page shows, the streak counted from then. What the document has
+   * already shown of itself (`kept`, `steady`) stays, as it is the same
+   * document.
+   */
+  private sleepWhileHidden(): void {
+    const page = this.deps.page;
+    if (!page?.hidden()) return;
+    this.disarmWatchdog();
+    this.stopAwaitingShown = page.onShown(() => {
+      this.stopAwaitingShown?.();
+      this.stopAwaitingShown = null;
+      this.restartStreak();
+      const timers = this.deps.timers ?? browserTimers;
+      this.watchdog = timers.setInterval(() => this.tick(), FRAME_WATCHDOG_INTERVAL_MS);
+    });
   }
 
   private handle(asker: Asker, request: FrameRequest): void {
