@@ -26,6 +26,7 @@ Each session's `turn_end` carries reported usage (`FmUsage`, `src/shared/events.
 A rolling Claude session can report each completed call before its enclosing turn ends; its final result carries only the unrecorded remainder.
 A completed Pi context-shortening call carries its reported usage on the progress tool's `tool_end`, not a conversational turn end.
 The session delivers one completion per call, including manual, threshold and overflow recovery; failed, aborted and unreported calls supply no usage.
+A Codex crewmate's `web_search` call carries its search session's summed usage on its `tool_end` (`src/core/pi/codexSearch.ts`), with no request kind and no measured counts; a failed search that reported nothing supplies none.
 The first mate and crewmate owners record it under the serving task, account and requested model, including calls settling while a task closes.
 Usage subscribers refresh on these completions as well as ordinary replies.
 
@@ -78,7 +79,7 @@ A custom connection's own usage, price and context size come from its earlier pr
   The first listener to read Pi's summary completion ends that summary for all of them, so a later completion with no start of its own, such as an overflow recovery's failure, never takes its calls again.
   A summary Pi makes in several calls (a split turn's history and turn prefix, or a retried call) stays one record of Pi's combined result, the unit Settings counts, and keeps each call's own counts and measured list in `request_calls` (`FmUsage.requests`), which Observe counts as one request each; when a later call fails, Pi leaves no combined result and Settings no record, so the calls that went through are Observe's alone, in `usage_requests`; a failed call counts there only when its provider measured something, a reported zero included.
   `warm` names a request that only keeps the provider's prompt cache alive; Pi's warm requests reach the ledger only once they are recorded at all.
-  A record with no request kind (Claude's, a native decision call's, or Pi's from before the columns) keeps a null kind, which Observe shows as not recorded.
+  A record with no request kind (Claude's, a native decision call's, a Codex crewmate's web search, or Pi's from before the columns) keeps a null kind, which Observe shows as not recorded.
 - **Pause.**
   A turn's `pause_ms` runs from the end of the conversation's previous request that went through to this request's start.
   A reopened conversation's first turn measures from its newest saved request; a failed or cut attempt is never the previous request.

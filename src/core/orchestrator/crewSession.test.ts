@@ -567,16 +567,40 @@ it.each([
       "To find pages on the web, search with your `search_web` tool, and read the pages it finds from your shell. " +
       BROWSE_ONLY_TO_USE,
   },
+  // Part 2: Codex's own web search, as the app's `web_search` tool.
   {
     who: "a Codex crewmate",
     binding: fakeBinding("test-account"),
     model: { provider: "openai-codex", id: "gpt-5.5" },
     words:
+      "To find pages on the web, search with your `web_search` tool, and read the pages it finds from your shell.",
+    browserWords:
+      "To find pages on the web, search with your `web_search` tool, and read the pages it finds from your shell. " +
+      BROWSE_ONLY_TO_USE,
+  },
+  // A computer built before part 2 has no `web_search` (`codex-web-search.md`).
+  {
+    who: "a Codex crewmate on a computer without the app's search",
+    binding: fakeBinding("test-account"),
+    model: { provider: "openai-codex", id: "gpt-5.5" },
+    noAppSearch: true as const,
+    words:
       "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.",
     browserWords:
       "You have no web search tool: to find pages on the web, search with a search engine in this task's browser, and read the pages you find from your shell. When a search engine asks whether you are a person, try another search engine; when none answers, use addresses you know and say in your report what you could not find.",
   },
-])("$who is told how it finds pages on the web", ({ binding, model, words, browserWords }) => {
+  {
+    who: "a Grok crewmate",
+    binding: fakeBinding("test-account"),
+    model: { provider: "xai", id: "grok-4" },
+    words:
+      "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.",
+    browserWords:
+      "You have no web search tool: to find pages on the web, search with a search engine in this task's browser, and read the pages you find from your shell. When a search engine asks whether you are a person, try another search engine; when none answers, use addresses you know and say in your report what you could not find.",
+  },
+])("$who is told how it finds pages on the web", (row) => {
+  const { binding, model, words, browserWords } = row;
+  const noAppSearch = "noAppSearch" in row ? row.noAppSearch : undefined;
   const root = scratchDir("crew-search-");
   const paths = appPathsFor(root);
   const spec = (browser: boolean, fenced: boolean) =>
@@ -589,6 +613,7 @@ it.each([
         ...(model ? { model } : {}),
         ...(browser ? { browser: {} as never, shell: { env: {}, path: [] } } : {}),
         ...(fenced ? { fenced: true as const } : {}),
+        ...(noAppSearch ? { noAppSearch } : {}),
       },
       binding,
     ).instructions.base;

@@ -808,6 +808,7 @@ function targetOf(name: string, args: JsonRecord, worktree: string): string {
     case "browser_navigate":
       return firstLine(args.url);
     case "websearch":
+    case "web_search":
       return firstLine(args.query);
     case "browser_act":
       return [firstLine(args.action), firstLine(args.ref)].filter(Boolean).join(" ");

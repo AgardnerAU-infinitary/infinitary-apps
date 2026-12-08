@@ -58,7 +58,10 @@ export const LEDGER: Ledger = {
       stands("older", "a computer serves app tools as task commands only when its contract lists app-tool-commands; the home's own task channel always can", 1),
     ],
     "src/core/orchestrator/crewSession.ts": [merges("tool-table", 10)],
-    "src/core/orchestrator/crewSessions.ts": [merges("restart-rules", 22)],
+    "src/core/orchestrator/crewSessions.ts": [
+      merges("restart-rules", 22),
+      stands("older", "a crewmate is told of the app's own search tool only where its computer's contract has the change that adds it", 1),
+    ],
     "src/core/orchestrator/crewSteer.ts": [merges("restart-rules", 2), stands("owns", "a file kept for a message is copied to the computer that runs the task", 2)],
     "src/core/orchestrator/crewSupervisor.ts": [merges("restart-rules", 2)],
     "src/core/orchestrator/crewToolHooks.ts": [

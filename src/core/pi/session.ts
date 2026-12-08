@@ -59,6 +59,7 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
+import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
 import { customCacheRetention, customCompaction } from "./customCompaction";
@@ -1464,6 +1465,7 @@ async function openCoding(
   record: Extract<SessionSpec["shape"], { turns: "rolling" }>["record"],
   binding: Extract<SessionSpec["binding"], { backend: "pi" }>,
   staged: string | undefined,
+  ownTools: readonly ToolDefinition[] = [],
 ): Promise<ModelSession> {
   const request = spec.bounds?.request;
   const sessionFile = record.resume?.backend === "pi" ? record.resume.sessionFile : undefined;
@@ -1522,6 +1524,7 @@ async function openCoding(
   // Pi's own set, and no shell.
   const customTools: ToolDefinition[] = [
     ...piToolsOf(spec.tools),
+    ...ownTools,
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
       ? [
@@ -1595,7 +1598,7 @@ async function openCoding(
  * change them together.
  */
 export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
-  return {
+  const factory: SessionFactory = {
     backend: "pi",
     controlProfile: PI_CONTROL_PROFILE,
     open: async (spec) => {
@@ -1603,6 +1606,29 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
         throw new Error(`A Pi session cannot run on machine ${spec.machine}.`);
       }
       const originalBinding = spec.binding;
+      // A Codex crewmate's web search runs on its own account's runtime as
+      // it came, so the crewmate's speed choice never rides the search.
+      const searchModel = servesCodexSearch(spec) ? spec.model : undefined;
+      const searchTools =
+        searchModel && originalBinding.backend === "pi"
+          ? [
+              createWebSearchTool((query, signal) =>
+                runCodexSearch(
+                  {
+                    open: factory.open,
+                    runtime: originalBinding.runtime,
+                    ...(originalBinding.accountId ? { accountId: originalBinding.accountId } : {}),
+                    machine: spec.machine,
+                    owner: spec.owner,
+                    model: searchModel,
+                    cwd: spec.cwd,
+                  },
+                  query,
+                  signal,
+                ),
+              ),
+            ]
+          : [];
       if (originalBinding.backend === "pi") {
         spec = {
           ...spec,
@@ -1636,7 +1662,14 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
             ? await claimStagingFolder(spec.shape.record.dir)
             : undefined;
         try {
-          const session = await openCoding(deps, spec, spec.shape.record, binding, staging?.dir);
+          const session = await openCoding(
+            deps,
+            spec,
+            spec.shape.record,
+            binding,
+            staging?.dir,
+            searchTools,
+          );
           if (staging) void session.closed().then(staging.release, staging.release);
           return session;
         } catch (caught) {
@@ -1649,4 +1682,5 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
         : openOneShot(deps, spec, binding.runtime);
     },
   };
+  return factory;
 }

@@ -5,7 +5,7 @@ source:
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
   "#how-it-finds-pages":
-    "0cad863af20aca44"
+    "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -61,7 +61,8 @@ Một máy tính chạy tối đa bốn trình duyệt tác vụ cùng lúc.
 ## Cách thủy thủ tìm trang {#how-it-finds-pages}
 
 Thủy thủ có công cụ tìm kiếm sẽ tìm trang trên web bằng công cụ đó, không bằng trình duyệt của mình, nên việc tìm kiếm của họ không bao giờ mở cửa sổ trình duyệt và không bị chặn lại bởi bước kiểm tra người thật của công cụ tìm kiếm.
-Thủy thủ trên Claude và Antigravity tìm kiếm bằng công cụ tìm kiếm của riêng mình, và chỉ mở trình duyệt để dùng một trang, chẳng hạn để đăng nhập, nhấp hoặc điền biểu mẫu.
+Thủy thủ trên Claude và Antigravity tìm kiếm bằng công cụ tìm kiếm của riêng mình, còn thủy thủ trên Codex tìm bằng tính năng tìm kiếm web của chính Codex, được tính vào cùng gói Codex với công việc của họ.
+Họ chỉ mở trình duyệt để dùng một trang, chẳng hạn để đăng nhập, nhấp hoặc điền biểu mẫu.
 Các thủy thủ khác chưa có công cụ tìm kiếm: họ vẫn tìm kiếm trong trình duyệt, và thử một công cụ tìm kiếm khác khi một công cụ hỏi họ có phải người thật không.
 Khi không công cụ tìm kiếm nào trả lời, họ mở những địa chỉ đã biết, và ghi trong báo cáo những gì họ không tìm được.
 Thủy thủ đọc trang đã tìm thấy mà không dùng trình duyệt khi có thể.

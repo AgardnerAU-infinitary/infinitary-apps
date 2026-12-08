@@ -36,7 +36,8 @@ A computer runs at most four task browsers at once.
 ## How it finds pages
 
 A crewmate with a search tool finds pages on the web with it, not with its browser, so its searches never open a browser window and no search engine's check for people holds it up.
-Claude and Antigravity crewmates search with their own search tool, and open the browser only to use a page, such as to sign in, click or fill in a form.
+Claude and Antigravity crewmates search with their own search tool, and Codex crewmates with Codex's own web search, which counts on the same Codex plan as the crewmate's work.
+They open the browser only to use a page, such as to sign in, click or fill in a form.
 Other crewmates have no search tool yet: they still search in the browser, and try another search engine when one asks whether they are a person.
 When no search engine answers, they open addresses they already know, and say in their report what they could not find.
 A crewmate reads a page it found without its browser where it can.

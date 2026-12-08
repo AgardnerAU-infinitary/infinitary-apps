@@ -102,6 +102,12 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * shell, web, browser or subagent.
    */
   fenced?: true;
+  /**
+   * The computer it runs on was built before the app's own crewmate search
+   * (`codex-web-search.md`), so a Pi session there has no such tool and is
+   * told it has none.
+   */
+  noAppSearch?: true;
   /** What its shell carries: its task's commands (docs/axi-commands.md). */
   shell?: TaskShell;
   /**
@@ -362,7 +368,11 @@ function servedCrewmateSpec(
       // The captain's language as this Mac's app speaks it when the session opens.
       crewmateLanguage(),
       spec.workBranch,
-      spec.fenced ? undefined : crewSearchFor(spec.model?.provider, binding.backend),
+      spec.fenced
+        ? undefined
+        : spec.noAppSearch && binding.backend === "pi"
+          ? null
+          : crewSearchFor(spec.model?.provider, binding.backend),
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID

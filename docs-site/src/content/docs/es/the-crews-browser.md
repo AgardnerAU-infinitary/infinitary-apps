@@ -5,7 +5,7 @@ source:
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
   "#how-it-finds-pages":
-    "0cad863af20aca44"
+    "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -61,7 +61,8 @@ Una computadora ejecuta como máximo cuatro navegadores de tareas a la vez.
 ## Cómo encuentra páginas {#how-it-finds-pages}
 
 Un tripulante con herramienta de búsqueda encuentra páginas en la web con ella, no con su navegador, así que sus búsquedas nunca abren una ventana del navegador y ninguna comprobación de un buscador para saber si es una persona lo detiene.
-Los tripulantes de Claude y Antigravity buscan con su propia herramienta de búsqueda, y abren el navegador solo para usar una página, por ejemplo para iniciar sesión, hacer clic o rellenar un formulario.
+Los tripulantes de Claude y Antigravity buscan con su propia herramienta de búsqueda, y los de Codex con la búsqueda web propia de Codex, que cuenta en el mismo plan de Codex que su trabajo.
+Abren el navegador solo para usar una página, por ejemplo para iniciar sesión, hacer clic o rellenar un formulario.
 Los demás tripulantes todavía no tienen herramienta de búsqueda: siguen buscando en el navegador, y prueban otro buscador cuando uno les pregunta si son una persona.
 Cuando ningún buscador responde, abren direcciones que ya conocen y dicen en su informe lo que no pudieron encontrar.
 Un tripulante lee una página que encontró sin su navegador cuando puede.

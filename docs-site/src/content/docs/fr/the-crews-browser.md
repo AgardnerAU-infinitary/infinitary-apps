@@ -5,7 +5,7 @@ source:
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
   "#how-it-finds-pages":
-    "0cad863af20aca44"
+    "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -61,7 +61,8 @@ Un ordinateur fait tourner au plus quatre navigateurs de tâche à la fois.
 ## Comment il trouve des pages {#how-it-finds-pages}
 
 Un équipier qui a un outil de recherche trouve des pages sur le web avec lui, pas avec son navigateur : ses recherches n’ouvrent donc jamais de fenêtre de navigateur, et aucune vérification d’un moteur de recherche demandant s’il est une personne ne le bloque.
-Les équipiers sur Claude et Antigravity cherchent avec leur propre outil de recherche, et n’ouvrent le navigateur que pour utiliser une page, par exemple pour se connecter, cliquer ou remplir un formulaire.
+Les équipiers sur Claude et Antigravity cherchent avec leur propre outil de recherche, et ceux sur Codex avec la recherche web propre à Codex, qui compte sur le même forfait Codex que leur travail.
+Ils n’ouvrent le navigateur que pour utiliser une page, par exemple pour se connecter, cliquer ou remplir un formulaire.
 Les autres équipiers n’ont pas encore d’outil de recherche : ils cherchent toujours dans le navigateur, et essaient un autre moteur de recherche quand l’un d’eux demande s’ils sont une personne.
 Quand aucun moteur de recherche ne répond, ils ouvrent des adresses qu’ils connaissent déjà, et disent dans leur compte rendu ce qu’ils n’ont pas pu trouver.
 Un équipier lit une page qu’il a trouvée sans son navigateur quand il le peut.

@@ -5,7 +5,7 @@ source:
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
   "#how-it-finds-pages":
-    "0cad863af20aca44"
+    "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -61,7 +61,8 @@ Ein Computer führt höchstens vier Aufgabenbrowser gleichzeitig aus.
 ## Wie es Seiten findet {#how-it-finds-pages}
 
 Ein Crewmitglied mit Suchwerkzeug findet Seiten im Web damit, nicht mit seinem Browser, sodass seine Suchen nie ein Browserfenster öffnen und keine Prüfung einer Suchmaschine, ob ein Mensch da ist, es aufhält.
-Crewmitglieder auf Claude und Antigravity suchen mit ihrem eigenen Suchwerkzeug und öffnen den Browser nur, um eine Seite zu benutzen, etwa um sich anzumelden, zu klicken oder ein Formular auszufüllen.
+Crewmitglieder auf Claude und Antigravity suchen mit ihrem eigenen Suchwerkzeug, Crewmitglieder auf Codex mit der eigenen Websuche von Codex, die auf denselben Codex-Plan zählt wie ihre Arbeit.
+Sie öffnen den Browser nur, um eine Seite zu benutzen, etwa um sich anzumelden, zu klicken oder ein Formular auszufüllen.
 Andere Crewmitglieder haben noch kein Suchwerkzeug: Sie suchen weiter im Browser und versuchen eine andere Suchmaschine, wenn eine fragt, ob sie ein Mensch sind.
 Antwortet keine Suchmaschine, öffnen sie Adressen, die sie schon kennen, und sagen in ihrem Bericht, was sie nicht finden konnten.
 Ein Crewmitglied liest eine gefundene Seite, wo es geht, ohne seinen Browser.

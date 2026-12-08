@@ -181,7 +181,9 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     backend: "pi",
     roles: ["firstmate", "crewmate"],
     accountMode: "spread",
-    crewSearch: null,
+    // The app's own tool on the Codex backend's search (`createWebSearchTool`,
+    // src/core/pi/codexSearch.ts; INF-10079's plan, part 2).
+    crewSearch: { tool: "web_search" }, // i18n-exempt: a tool's own name
   },
   {
     id: "xai",

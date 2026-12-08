@@ -85,6 +85,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "a shorter start is answered as no direction, with words to read the directions for the whole d: id; the whole id always names it",
     },
   },
+  // INF-10079's approved plan, part 2: a Codex crewmate's web search answers "up to ten sources".
+  "src/core/pi/codexSearch.ts": {
+    WEB_SEARCH_MAX_SOURCES: {
+      rests: "consent",
+      way: "the pages the answer cited come first; the crewmate searches again with other words for more",
+    },
+  },
   // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
   "src/core/tasks/reportEntry.ts": {
     DELIVERED_ASK_LIMIT: {
