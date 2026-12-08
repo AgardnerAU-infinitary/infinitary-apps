@@ -965,6 +965,7 @@ describe("approved once-per-project contribution consent", () => {
     };
     let pull: ForgePull = {
       number: change.number,
+      url: change.url,
       state: "open",
       merged: false,
       headSha: change.headSha,
