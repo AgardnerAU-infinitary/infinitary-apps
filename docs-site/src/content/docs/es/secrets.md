@@ -23,7 +23,7 @@ source:
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "ee654e7301e13374"
+    "d8ffc0c641e77bfd"
   "#when-secrets-cannot-open":
     "bcca90b0ddfadcd4"
   "#signed-in-sites":
@@ -210,7 +210,7 @@ Allí, Secretos sigue guardando los inicios de sesión de **Integraciones**, per
 Un aviso arriba de la sección Secretos lo dice, y cómo cambiarlo, por ejemplo instalando el paquete .deb, .rpm o Arch.
 **Agregar secreto** y **Traer de otra herramienta** quedan desactivados, y también **Aprueba usos de secretos** en Configuración → **Dispositivos**, **Quitar** en **Decisiones guardadas** y **Dejar de aprobar**.
 Un uso que guardaste con **Permitir siempre** sigue ejecutándose.
-Si un teléfono o Mac ya aprueba usos de secretos, la sección lo nombra: permite cada uso una vez desde allí, y **Agregar secreto** y **Traer de otra herramienta** siguen activados.
+Si un teléfono o Mac ya aprueba usos de secretos, la sección lo nombra, y también cada uso en espera: permite cada uso una vez desde allí, y **Agregar secreto** y **Traer de otra herramienta** siguen activados.
 Si una ventana enlazada de Mac ya puede aprobar, Quitar y Dejar de aprobar vuelven a estar disponibles en Secretos del primer oficial.
 Responde la pregunta allí y abre Secretos en la Mac indicada para confirmar con su Touch ID o contraseña.
 

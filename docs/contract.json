@@ -103984,6 +103984,12 @@
               ]
             }
           },
+          "approvers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "brings": {
             "type": "array",
             "items": {
@@ -104251,6 +104257,12 @@
                 "secrets",
                 "facts"
               ]
+            }
+          },
+          "approvers": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "brings": {

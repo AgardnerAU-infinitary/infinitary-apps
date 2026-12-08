@@ -2580,6 +2580,7 @@
 "phoneCardsAddPhotos" = "Agregar fotos";
 "phoneCardsAnswerRequiredFirst" = "Primero responde cada pregunta obligatoria.";
 "phoneCardsApprovalAsks" = "Cada Permitir aquí pide %1$@.";
+"phoneCardsApprovalOnDevices" = "%1$@ no puede confirmar que eres tú, así que permítelo esta vez en %2$@.";
 "phoneCardsApprovalStillWaiting" = "Tu computadora no aceptó esta decisión. El uso sigue esperando.";
 "phoneCardsApprovalTurnOn" = "Para permitir aquí, activa Aprueba usos de secretos en Configuración. También puedes permitir en %1$@.";
 "phoneCardsChooseFallback" = "Elegir";
@@ -3589,7 +3590,7 @@
 "secretsApprovalComputer" = "En la computadora";
 "secretsApprovalConfirm" = "Cada sí pide tu huella digital o tu contraseña.";
 "secretsApprovalConfirmAlways" = "Permitir el uso exacto de Secretos que muestra Infinitary ahora y cada vez que se vuelva a pedir.";
-"secretsApprovalConfirmElsewhere" = "Este ordenador no puede confirmar que eres tú, así que permítelo esta vez desde un teléfono o Mac que apruebe usos de secretos.";
+"secretsApprovalConfirmElsewhere" = "Este ordenador no puede confirmar que eres tú, así que permítelo esta vez desde %1$@.";
 "secretsApprovalConfirmOnce" = "Permitir una vez el uso exacto de Secretos que muestra Infinitary.";
 "secretsApprovalConfirmTask" = "Permite que el programa que muestra Infinitary use estos secretos durante el resto de su tarea.";
 "secretsApprovalGoesIn" = "entra como";
@@ -3680,6 +3681,7 @@
 "secretsKeySaveMessage" = "Guarda esta clave separada del archivo. Quien tenga ambos puede leer los secretos guardados. La clave no se puede restablecer.";
 "secretsKeySaveTitle" = "Guardar la clave de recuperación aparte";
 "secretsMacConfirmBring" = "dar claves guardadas a un programa una vez para traer secretos en %1$@";
+"secretsMacHomeCannotConfirm" = "%2$@ no puede confirmar que eres tú, así que permite este uso en %1$@.";
 "secretsMoveReasonApprovers" = "Mudar los Secretos y los dispositivos que aprueban de tu primer oficial a %1$@, sellados para que solo %1$@ pueda abrirlos.";
 "secretsMoveReplaceReason" = "Usar los Secretos que tu primer oficial trajo de su computadora anterior, reemplazar los valores guardados en esta computadora, restablecer todos los permisos guardados y conservar los dispositivos que aprueban que trajo.";
 "secretsMoveWaitingBody" = "Tus Secretos llegaron con tu primer oficial, sellados para que solo esta computadora pueda abrirlos. Su llavero estaba bloqueado u ocupado, así que aún no están abiertos. Desbloquéalo en esta computadora y luego pulsa Volver a intentar.";

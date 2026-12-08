@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatNumber } from "./i18n/format.ts";
+import { formatList, formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 
 export const secretRefSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
@@ -456,6 +456,13 @@ export const secretApprovalsSchema = z.strictObject({
     }),
   ),
   /**
+   * While the home cannot confirm the person, the label of each enrolled phone
+   * or Mac that can allow a use there, so a view names them rather than the
+   * home (`secret-approvers.md`); absent while the home can confirm, and from
+   * an older home.
+   */
+  approvers: z.array(z.string()).optional(),
+  /**
    * Each waiting bring that hands kept keys to its program (`uses`), whose
    * Bring into Secrets an enrolled device signs as it signs an Only this time
    * (`secrets-bring-signed.md`); absent from an older home.
@@ -868,6 +875,12 @@ export const SECRET_MAC_WORDS = {
   cannotApprove: (home: string) =>
     `This computer cannot approve Secrets uses. Allow this use on ${home}, or on a phone or Mac set up to approve them.`,
   saveOnHome: (home: string) => `Save a decision on ${home}. This Mac can allow one use at a time.`,
+  /**
+   * Where the home cannot confirm the person, so neither it nor a new setup
+   * can allow: the enrolled phones and Macs that can, by label.
+   */
+  homeCannotConfirm: (home: string, devices: readonly string[]) =>
+    m.secretsMacHomeCannotConfirm({ home, devices: formatList(devices, "or") }),
   gone: "This use no longer waits for an answer.",
   notConfirmed: "Nothing was allowed. This Mac did not confirm you.",
   refused: (home: string) => `${home} did not take this approval.`,
@@ -966,10 +979,13 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get cannotConfirm() {
     return m.secretsApprovalCannotConfirm();
   },
-  /** When this computer cannot confirm the person but an enrolled phone or Mac can allow once. */
-  get confirmElsewhere() {
-    return m.secretsApprovalConfirmElsewhere();
-  },
+  /**
+   * When this computer cannot confirm the person but an enrolled phone or Mac
+   * can allow once: names each enrolled device by its label, so the person
+   * knows which one the use waits on.
+   */
+  confirmElsewhere: (devices: readonly string[]) =>
+    m.secretsApprovalConfirmElsewhere({ devices: formatList(devices, "or") }),
   /** The system's own confirmation, which names what one Allow covers. */
   get confirmOnce() {
     return m.secretsApprovalConfirmOnce();

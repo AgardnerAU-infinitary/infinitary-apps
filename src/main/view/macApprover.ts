@@ -66,6 +66,11 @@ export class MacApprover {
   private approves = false;
   /** The cards of the home's waiting brings that hand kept keys to their program, as its last read answered. */
   private keyCards = new Set<string>();
+  /**
+   * While the home cannot confirm the person, the phones and Macs enrolled to
+   * allow there, as its last read answered; undefined while it can.
+   */
+  private approvers: readonly string[] | undefined;
 
   constructor(private readonly options: MacApproverOptions) {}
 
@@ -119,9 +124,15 @@ export class MacApprover {
 
   private bringing(approvals: SecretApprovals): void {
     const cards = new Set((approvals.brings ?? []).map((bring) => bring.card));
-    if (cards.size === this.keyCards.size && [...cards].every((card) => this.keyCards.has(card)))
+    const approvers = approvals.approvers;
+    if (
+      cards.size === this.keyCards.size &&
+      [...cards].every((card) => this.keyCards.has(card)) &&
+      approvers?.join("\n") === this.approvers?.join("\n")
+    )
       return;
     this.keyCards = cards;
+    this.approvers = approvers;
     this.options.changed?.();
   }
 
@@ -159,7 +170,9 @@ export class MacApprover {
           ? card
           : {
               ...shown,
-              body: `${shown.body}<p>${escapeCardText(this.notApproving(this.options.home()))}</p>`,
+              body: this.noApprover()
+                ? shown.body
+                : `${shown.body}<p>${escapeCardText(this.notApproving(this.options.home()))}</p>`,
             };
       if (!shown.id.startsWith(USE_CARD) || !Array.isArray(shown.actions)) return card;
       const offered = (shown.actions as ShownAction[]).filter((action) => {
@@ -187,13 +200,39 @@ export class MacApprover {
   private noteUnderUse(): string {
     const home = this.options.home();
     const hidden = secretAllowLinesHidden(this.approves ? "once" : "none");
-    const words = this.approves ? SECRET_MAC_WORDS.saveOnHome(home) : this.notApproving(home);
-    return `<style>${hidden} .secret-request-window { max-width:44rem; }</style><p class="inf-muted secret-request-window">${escapeCardText(words)}</p>`;
+    // A home that cannot confirm saves no decision, so an approving Mac has nothing to add.
+    const words = this.approves
+      ? this.approvers
+        ? ""
+        : SECRET_MAC_WORDS.saveOnHome(home)
+      : this.noApprover()
+        ? ""
+        : this.notApproving(home);
+    const note = words
+      ? `<p class="inf-muted secret-request-window">${escapeCardText(words)}</p>`
+      : "";
+    return `<style>${hidden} .secret-request-window { max-width:44rem; }</style>${note}`;
   }
 
-  /** Why this window offers no Allow: where to set it up, or, with no approver here at all, where to answer. */
+  /**
+   * Why this window offers no Allow: where to set it up, or, with no approver
+   * here at all, where to answer. A home that cannot confirm the person can
+   * neither allow nor set up an approver, so only its enrolled devices are
+   * named.
+   */
   private notApproving(home: string): string {
+    if (this.approvers?.length) return SECRET_MAC_WORDS.homeCannotConfirm(home, this.approvers);
     return this.approver() ? SECRET_MAC_WORDS.notSetUp(home) : SECRET_MAC_WORDS.cannotApprove(home);
+  }
+
+  /**
+   * The home cannot confirm the person and no device can allow there. A use
+   * card says so itself and this window adds nothing; a key bring card does
+   * not say so, and this window still adds nothing, while a Bring press is
+   * refused with `notApproving`'s words.
+   */
+  private noApprover(): boolean {
+    return this.approvers?.length === 0;
   }
 
   /**
@@ -206,14 +245,14 @@ export class MacApprover {
     if (!answer || answer === "deny") return undefined;
     const home = this.options.home();
     if (answer !== "allow-once") return { refusal: SECRET_MAC_WORDS.saveOnHome(home) };
-    if (!this.approver()) return { refusal: SECRET_MAC_WORDS.cannotApprove(home) };
+    if (!this.approver()) return { refusal: this.notApproving(home) };
     const held = await this.key(false).catch(() => undefined);
-    if (!held) return { refusal: SECRET_MAC_WORDS.notSetUp(home) };
+    if (!held) return { refusal: this.notApproving(home) };
     const approvals = (await this.options.invoke("inf:secrets:approvals", [
       { device: held.device },
     ])) as SecretApprovals;
     if (!approvals.device || approvals.device.key !== held.publicKey || !approvals.home)
-      return { refusal: SECRET_MAC_WORDS.notSetUp(home) };
+      return { refusal: this.notApproving(home) };
     // A card a later ask revised in place names that ask's use, never the card's first.
     const waiting =
       approvals.waiting.find((use) => use.card === card) ??
@@ -269,7 +308,7 @@ export class MacApprover {
     ])) as SecretApprovals;
     const waiting = approvals.brings?.find((bring) => bring.pass === input.pass);
     if (!waiting) return { input };
-    if (!this.approver()) return refused(SECRET_MAC_WORDS.cannotApprove(home));
+    if (!this.approver()) return refused(this.notApproving(home));
     if (
       !held ||
       !approvals.device ||
@@ -277,7 +316,7 @@ export class MacApprover {
       !approvals.home ||
       !waiting.nonce
     )
-      return refused(SECRET_MAC_WORDS.notSetUp(home));
+      return refused(this.notApproving(home));
     let confirmed = false;
     try {
       confirmed =

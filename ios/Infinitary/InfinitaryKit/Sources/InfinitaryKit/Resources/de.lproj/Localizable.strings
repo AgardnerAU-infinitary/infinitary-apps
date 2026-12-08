@@ -2580,6 +2580,7 @@
 "phoneCardsAddPhotos" = "Fotos hinzufügen";
 "phoneCardsAnswerRequiredFirst" = "Beantworte zuerst jede Pflichtfrage.";
 "phoneCardsApprovalAsks" = "Jedes „Erlauben“ hier fragt nach %1$@.";
+"phoneCardsApprovalOnDevices" = "%1$@ kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf %2$@.";
 "phoneCardsApprovalStillWaiting" = "Dein Computer hat diese Entscheidung nicht angenommen. Die Nutzung wartet weiter.";
 "phoneCardsApprovalTurnOn" = "Um hier zu erlauben, schalte in den Einstellungen „Gibt Geheimnisse frei“ ein. Du kannst auch auf %1$@ erlauben.";
 "phoneCardsChooseFallback" = "Wählen";
@@ -3589,7 +3590,7 @@
 "secretsApprovalComputer" = "Auf Computer";
 "secretsApprovalConfirm" = "Jedes Ja fragt nach deinem Fingerabdruck oder Passwort.";
 "secretsApprovalConfirmAlways" = "Die in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.";
-"secretsApprovalConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf einem Telefon oder Mac, das Geheimnisse freigibt.";
+"secretsApprovalConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf %1$@.";
 "secretsApprovalConfirmOnce" = "Die in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.";
 "secretsApprovalConfirmTask" = "Erlaube dem in Infinitary gezeigten Programm, diese Geheimnisse für den Rest seiner Aufgabe zu nutzen.";
 "secretsApprovalGoesIn" = "geht hinein als";
@@ -3680,6 +3681,7 @@
 "secretsKeySaveMessage" = "Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.";
 "secretsKeySaveTitle" = "Separaten Wiederherstellungsschlüssel sichern";
 "secretsMacConfirmBring" = "einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$@ zu übernehmen";
+"secretsMacHomeCannotConfirm" = "%2$@ kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$@.";
 "secretsMoveReasonApprovers" = "Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$@ übertragen, so versiegelt, dass nur %1$@ sie öffnen kann.";
 "secretsMoveReplaceReason" = "Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.";
 "secretsMoveWaitingBody" = "Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.";

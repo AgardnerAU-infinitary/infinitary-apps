@@ -23,7 +23,7 @@ source:
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "ee654e7301e13374"
+    "d8ffc0c641e77bfd"
   "#when-secrets-cannot-open":
     "bcca90b0ddfadcd4"
   "#signed-in-sites":
@@ -210,7 +210,7 @@ Dort bewahrt Geheimnisse weiter die Anmeldungen in **Integrationen** auf, aber k
 Ein Hinweis oben im Bereich Geheimnisse sagt das und wie du es änderst, etwa indem du das .deb-, .rpm- oder Arch-Paket installierst.
 **Geheimnis hinzufügen** und **Aus einem anderen Werkzeug übernehmen** sind aus, ebenso **Gibt Geheimnisse frei** in Einstellungen → **Geräte**, **entfernen** in **Gespeicherte Entscheidungen** und **Freigaben beenden**.
 Eine Nutzung, die du mit **Immer erlauben** gespeichert hast, läuft weiter.
-Wenn ein Telefon oder Mac schon Geheimnisse freigibt, nennt der Bereich es: Erlaube jede Nutzung einmal von dort, und **Geheimnis hinzufügen** und **Aus einem anderen Werkzeug übernehmen** bleiben an.
+Wenn ein Telefon oder Mac schon Geheimnisse freigibt, nennen der Bereich und jede wartende Nutzung es: Erlaube jede Nutzung einmal von dort, und **Geheimnis hinzufügen** und **Aus einem anderen Werkzeug übernehmen** bleiben an.
 Wenn ein verknüpftes Mac-Fenster Freigaben erteilen kann, sind Entfernen und Freigaben beenden in den Geheimniseinstellungen des ersten Offiziers wieder verfügbar.
 Beantworte dort die Frage und öffne dann Geheimnisse auf dem genannten Mac, um mit dessen Touch ID oder Passwort zu bestätigen.
 

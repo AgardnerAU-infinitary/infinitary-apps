@@ -179,7 +179,7 @@ There, Secrets still keeps the sign-ins in **Integrations**, but no new use by y
 A notice at the top of the Secrets section says so, and how to change it, such as installing the .deb, .rpm or Arch package.
 **Add secret** and **Move from another tool** are off, and so are **Approves secret uses** in Settings → **Devices**, **Remove** in **Saved decisions** and **Stop approvals**.
 A use you saved with **Always allow** still runs.
-If a phone or Mac already approves secret uses, the section names it: allow each use once from there, and **Add secret** and **Move from another tool** stay on.
+If a phone or Mac already approves secret uses, the section names it, and so does each waiting use: allow each use once from there, and **Add secret** and **Move from another tool** stay on.
 If a linked Mac window is already set up to approve, **Remove** and **Stop approvals** are available again in the first mate’s **Secrets** settings.
 After answering the question there, open **Secrets** on the named Mac and confirm with its own Touch ID or password.
 

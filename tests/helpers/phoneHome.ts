@@ -95,6 +95,7 @@ import { phoneSceneDrift } from "./phoneSceneDrift";
 import { phoneSecondHome } from "./phoneSecondHome";
 import { secretAskShown } from "./phoneSecretAsk";
 import { phoneSecretBringCommand } from "./phoneSecretBrings";
+import { phoneSecretsElsewhere } from "./phoneSecretsElsewhere";
 import { phoneSentRowControls } from "./phoneSentRows";
 import {
   PHONE_SETTINGS_SESSION_LATER,
@@ -245,12 +246,11 @@ export async function startPhoneHome(
     keychain: absentKeychain,
     // INF-9469: keep the phone test home off the host disk so a filling CI disk never raises a warning.
     diskDiscovery: async (paths) => new Map(paths.map((path) => [path, null])),
-    // INF-1109's phone approvals: the real Secrets controller over disposable custody. This computer's own
-    // confirmation is a stand-in that counts each ask; the phone's Face ID is the simulator's own.
+    // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
     secrets: {
       custody: disposableCustody(),
       authentication: {
-        available: async () => true,
+        available: async () => phoneSecretsElsewhere.confirms,
         confirm: async () => {
           secretConfirms += 1;
           return true;
@@ -995,8 +995,7 @@ export async function startPhoneHome(
         case "GET routing-state":
           result = { pairCalls, devices: core.services.devices.list(), readings: { ...readings } };
           break;
-        // INF-1109's phone approvals (docs/secrets.md, "Remote decisions"): Secrets set up here with one entry,
-        // and a stand-in calendar that records the header it receives instead of reaching Google.
+        // INF-1109's phone approvals (docs/secrets.md, "Remote decisions"): Secrets set up here with one entry, and a stand-in calendar that records the header it receives instead of reaching Google.
         case "POST secrets-ready": {
           if (!secretsReady) {
             core.services.secrets.registerBroker(
@@ -3358,13 +3357,14 @@ export async function startPhoneHome(
           result = { ok: true, before: { ...readings } };
           await removeEveryDevice(core, await controlBody(request));
           break;
-        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, the project filter, the tasks-rest part, the run card, the launch pictures and the new cards answer every other request.
+        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, a computer that cannot confirm, the project filter, the tasks-rest part, the run card, the launch pictures and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??=
             (await google.answer(`${request.method} ${command}`)) ??
             (await phoneAppearanceCommand(core, `${request.method} ${command}`, takeOver)) ??
-            (await phoneSecretBringCommand(core, task.id, root, `${request.method} ${command}`));
+            (await phoneSecretBringCommand(core, task.id, root, `${request.method} ${command}`)) ??
+            (await phoneSecretsElsewhere.command(core, `${request.method} ${command}`));
           result ??= await projectFilterCommand(core, writes, until, command ?? "");
           result ??= await tasksRestCommand(core, command ?? "");
           result ??= await runCard.command(`${request.method} ${command}`);

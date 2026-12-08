@@ -23,7 +23,7 @@ source:
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "ee654e7301e13374"
+    "d8ffc0c641e77bfd"
   "#when-secrets-cannot-open":
     "bcca90b0ddfadcd4"
   "#signed-in-sites":
@@ -210,7 +210,7 @@ Nele, Segredos continua guardando os logins de **Integrações**, mas nenhum nov
 Um aviso no topo da seção Segredos diz isso e como mudar, por exemplo instalando o pacote .deb, .rpm ou Arch.
 **Adicionar segredo** e **Trazer de outra ferramenta** ficam desativados, assim como **Aprova usos de segredos** em Ajustes → **Dispositivos**, **Remover** em **Decisões salvas** e **Parar aprovações**.
 Um uso que você salvou com **Sempre permitir** continua rodando.
-Se um celular ou Mac já aprova usos de segredos, a seção diz o nome dele: permita cada uso uma vez a partir dele, e **Adicionar segredo** e **Trazer de outra ferramenta** continuam ativados.
+Se um celular ou Mac já aprova usos de segredos, a seção diz o nome dele, assim como cada uso em espera: permita cada uso uma vez a partir dele, e **Adicionar segredo** e **Trazer de outra ferramenta** continuam ativados.
 Se uma janela vinculada de Mac já pode aprovar, Remover e Parar aprovações voltam a ficar disponíveis nos Ajustes de Segredos do imediato.
 Responda à pergunta ali e abra Segredos no Mac indicado para confirmar com o Touch ID ou a senha dele.
 

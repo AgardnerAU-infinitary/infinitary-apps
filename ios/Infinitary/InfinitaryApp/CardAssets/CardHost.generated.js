@@ -91942,36 +91942,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Allow the exact Secrets use shown in Infinitary now and every time it is asked again.`;
   }
-  function secretsApprovalConfirmElsewhere() {
+  function secretsApprovalConfirmElsewhere(input2) {
+    const devices = input2.devices;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة من هاتف أو Mac يوافق على استخدام الأسرار.`;
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة من ${devices}.`;
       case "de":
-        return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf einem Telefon oder Mac, das Geheimnisse freigibt.`;
+        return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf ${devices}.`;
       case "es":
-        return `Este ordenador no puede confirmar que eres tú, así que permítelo esta vez desde un teléfono o Mac que apruebe usos de secretos.`;
+        return `Este ordenador no puede confirmar que eres tú, así que permítelo esta vez desde ${devices}.`;
       case "fr":
-        return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis un téléphone ou un Mac qui approuve l’utilisation des secrets.`;
+        return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis ${devices}.`;
       case "ja":
-        return `このコンピュータではご本人の確認ができません。シークレットの使用を承認する電話かMacで、今回だけ許可してください。`;
+        return `このコンピュータではご本人の確認ができません。${devices} で、今回だけ許可してください。`;
       case "ko":
-        return `이 컴퓨터는 본인인지 확인할 수 없어요. 비밀 정보 사용을 승인하는 휴대폰이나 Mac에서 이번 한 번만 허용하세요.`;
+        return `이 컴퓨터는 본인인지 확인할 수 없어요. ${devices}에서 이번 한 번만 허용하세요.`;
       case "pt-BR":
-        return `Este computador não consegue confirmar que é você, então permita esta vez em um telefone ou Mac que aprova usos de segredos.`;
+        return `Este computador não consegue confirmar que é você, então permita esta vez em ${devices}.`;
       case "ru":
-        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с телефона или Mac, который одобряет использование секретов.`;
+        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с ${devices}.`;
       case "vi":
-        return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ một điện thoại hoặc máy Mac có bật duyệt việc dùng bí mật.`;
+        return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ ${devices}.`;
       case "zh-Hans":
-        return `这台电脑无法确认是你本人，请在批准机密使用的手机或 Mac 上允许这一次。`;
+        return `这台电脑无法确认是你本人，请在 ${devices} 上允许这一次。`;
       case "zh-Hant":
-        return `這台電腦無法確認是你本人，請在核准使用機密的手機或 Mac 上允許這一次。`;
+        return `這台電腦無法確認是你本人，請在 ${devices} 上允許這一次。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ţĥîš öñçé ƒŕöɱ á þĥöñé öŕ Ṁáç ţĥáţ áþþŕöṽéš šéçŕéţ ûšéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ţĥîš öñçé ƒŕöɱ ${devices}. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer cannot confirm it is you, so allow this once from a phone or Mac that approves secret uses.‬`;
+        return `‮This computer cannot confirm it is you, so allow this once from ‬${devices}‮.‬`;
     }
-    return `This computer cannot confirm it is you, so allow this once from a phone or Mac that approves secret uses.`;
+    return `This computer cannot confirm it is you, so allow this once from ${devices}.`;
   }
   function secretsApprovalConfirmOnce() {
     switch (currentLanguage()) {
@@ -95336,6 +95337,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮give kept keys to a program once to bring secrets on ‬${home}`;
     }
     return `give kept keys to a program once to bring secrets on ${home}`;
+  }
+  function secretsMacHomeCannotConfirm(input2) {
+    const devices = input2.devices;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع ${home} التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على ${devices}.`;
+      case "de":
+        return `${home} kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf ${devices}.`;
+      case "es":
+        return `${home} no puede confirmar que eres tú, así que permite este uso en ${devices}.`;
+      case "fr":
+        return `${home} ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur ${devices}.`;
+      case "ja":
+        return `${home} ではご本人の確認ができません。${devices} でこの使用を許可してください。`;
+      case "ko":
+        return `${home}은(는) 본인인지 확인할 수 없어요. ${devices}에서 이 사용을 허용하세요.`;
+      case "pt-BR":
+        return `${home} não consegue confirmar que é você, então permita este uso em ${devices}.`;
+      case "ru":
+        return `${home} не может подтвердить, что это вы, поэтому разрешите это использование на ${devices}.`;
+      case "vi":
+        return `${home} không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên ${devices}.`;
+      case "zh-Hans":
+        return `${home} 无法确认是你本人，请在 ${devices} 上允许这次使用。`;
+      case "zh-Hant":
+        return `${home} 無法確認是你本人，請在 ${devices} 上允許這次使用。`;
+      case "en-XA":
+        return `[${home} çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ţĥîš ûšé öñ ${devices}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${home}‮ cannot confirm it is you, so allow this use on ‬${devices}‮.‬`;
+    }
+    return `${home} cannot confirm it is you, so allow this use on ${devices}.`;
   }
   function secretsMoveReasonApprovers(input2) {
     const device = input2.device;
@@ -182886,6 +182920,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsKeySaveMessage,
     secretsKeySaveTitle,
     secretsMacConfirmBring,
+    secretsMacHomeCannotConfirm,
     secretsMoveReasonApprovers,
     secretsMoveReplaceReason,
     secretsMoveWaitingBody,
@@ -187931,7 +187966,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalComputer": [],
     "secretsApprovalConfirm": [],
     "secretsApprovalConfirmAlways": [],
-    "secretsApprovalConfirmElsewhere": [],
+    "secretsApprovalConfirmElsewhere": ["devices"],
     "secretsApprovalConfirmOnce": [],
     "secretsApprovalConfirmRead": ["minutes", "uses"],
     "secretsApprovalConfirmTask": [],
@@ -188027,6 +188062,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsKeySaveMessage": [],
     "secretsKeySaveTitle": [],
     "secretsMacConfirmBring": ["home"],
+    "secretsMacHomeCannotConfirm": ["devices", "home"],
     "secretsMoveReasonApprovers": ["device"],
     "secretsMoveReplaceReason": [],
     "secretsMoveWaitingBody": [],

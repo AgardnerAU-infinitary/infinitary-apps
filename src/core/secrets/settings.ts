@@ -50,6 +50,7 @@ import {
   type SecretAsk,
   secretAllowsWhere,
   secretApprovalBody,
+  secretApprovers,
   secretAskOf,
 } from "./approvalCard";
 import { approvalCode, approvalKey, type ChallengeNonce, type RemoteDecision } from "./approvals";
@@ -1058,7 +1059,8 @@ export class SecretsSettings {
   /**
    * What a phone reads (docs/secrets.md, "Remote decisions"): its enrollment, and the uses
    * and kept-key brings (`SecretBrings.keyBrings`) waiting now as their cards describe them.
-   * Only an enrolled device gets the challenge it signs; no value, rule or other device crosses.
+   * Only an enrolled device gets the challenge it signs; no value or rule crosses, and of
+   * the other devices only their labels, while this computer cannot confirm the person.
    */
   async approvals(device: string): Promise<SecretApprovals> {
     const view = askingView();
@@ -1113,6 +1115,9 @@ export class SecretsSettings {
       offered: this.offering(`enroll-${device}`),
       asked: !!view && this.askedPhones.has(view),
       waiting,
+      ...(owner && !(await owner.protected.canConfirm())
+        ? { approvers: secretApprovers(owner.protected) }
+        : {}),
       brings: owner ? (this.options.keyBrings?.(nonceFor) ?? []) : [],
     };
   }
@@ -1325,7 +1330,15 @@ export class SecretsSettings {
       ask.run.kind === "program"
         ? words.titleProgram(names, secretProgramName(ask.run.program))
         : words.title(named, ask.task),
-      secretApprovalBody(use, ask, identities, notice, forTask, where),
+      secretApprovalBody(
+        use,
+        ask,
+        identities,
+        notice,
+        forTask,
+        where,
+        secretApprovers(owner.protected),
+      ),
       actions,
       this.requesters.first(request),
       card,

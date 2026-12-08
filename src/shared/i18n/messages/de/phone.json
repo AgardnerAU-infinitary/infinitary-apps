@@ -84,6 +84,7 @@
   "phoneCardsAddPhotos": "Fotos hinzufügen",
   "phoneCardsAnswerRequiredFirst": "Beantworte zuerst jede Pflichtfrage.",
   "phoneCardsApprovalAsks": "Jedes „Erlauben“ hier fragt nach {confirmation}.",
+  "phoneCardsApprovalOnDevices": "{computer} kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf {devices}.",
   "phoneCardsApprovalStillWaiting": "Dein Computer hat diese Entscheidung nicht angenommen. Die Nutzung wartet weiter.",
   "phoneCardsApprovalTurnOn": "Um hier zu erlauben, schalte in den Einstellungen „Gibt Geheimnisse frei“ ein. Du kannst auch auf {computer} erlauben.",
   "phoneCardsChooseFallback": "Wählen",

@@ -23,7 +23,7 @@ source:
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "ee654e7301e13374"
+    "d8ffc0c641e77bfd"
   "#when-secrets-cannot-open":
     "bcca90b0ddfadcd4"
   "#signed-in-sites":
@@ -210,7 +210,7 @@ Trên máy đó, Bí mật vẫn giữ các lần đăng nhập trong **Tích h�
 Một thông báo ở đầu mục Bí mật cho biết điều này, và cách thay đổi, chẳng hạn cài gói .deb, .rpm hoặc gói Arch.
 **Thêm bí mật** và **Chuyển từ công cụ khác** bị tắt, cũng như **Duyệt việc dùng bí mật** trong Cài đặt → **Thiết bị**, **Gỡ bỏ** trong **Quyết định đã lưu** và **Dừng duyệt**.
 Một lần dùng bạn đã lưu bằng **Luôn cho phép** vẫn chạy.
-Nếu một điện thoại hoặc máy Mac đã duyệt việc dùng bí mật, mục này nêu tên thiết bị đó: hãy cho phép từng lần dùng một lần từ đó, và **Thêm bí mật** cùng **Chuyển từ công cụ khác** vẫn bật.
+Nếu một điện thoại hoặc máy Mac đã duyệt việc dùng bí mật, mục này và từng lần dùng đang chờ đều nêu tên thiết bị đó: hãy cho phép từng lần dùng một lần từ đó, và **Thêm bí mật** cùng **Chuyển từ công cụ khác** vẫn bật.
 Nếu một cửa sổ Mac đã liên kết đã được thiết lập để duyệt, **Gỡ bỏ** và **Dừng duyệt** lại dùng được trong phần cài đặt **Bí mật** của thuyền phó.
 Sau khi trả lời câu hỏi ở đó, hãy mở **Bí mật** trên máy Mac được nêu tên và xác nhận bằng Touch ID hoặc mật khẩu của chính máy đó.
 

@@ -2580,6 +2580,7 @@
 "phoneCardsAddPhotos" = "写真を追加";
 "phoneCardsAnswerRequiredFirst" = "先に必須の質問すべてに答えてください。";
 "phoneCardsApprovalAsks" = "ここでの「許可」のたびに %1$@ が求められます。";
+"phoneCardsApprovalOnDevices" = "%1$@ ではご本人の確認ができません。%2$@ で、今回だけ許可してください。";
 "phoneCardsApprovalStillWaiting" = "コンピューターはこの判断を受け付けませんでした。使用はまだ待機しています。";
 "phoneCardsApprovalTurnOn" = "ここで許可するには、「設定」で「シークレットの使用を承認」をオンにしてください。%1$@ で許可することもできます。";
 "phoneCardsChooseFallback" = "選択";
@@ -3589,7 +3590,7 @@
 "secretsApprovalComputer" = "コンピューター";
 "secretsApprovalConfirm" = "どの許可も、指紋かパスワードを求めます。";
 "secretsApprovalConfirmAlways" = "Infinitary に表示されたシークレットの使い方を、今回と、今後同じ依頼が来るたびに許可します。";
-"secretsApprovalConfirmElsewhere" = "このコンピュータではご本人の確認ができません。シークレットの使用を承認する電話かMacで、今回だけ許可してください。";
+"secretsApprovalConfirmElsewhere" = "このコンピュータではご本人の確認ができません。%1$@ で、今回だけ許可してください。";
 "secretsApprovalConfirmOnce" = "Infinitary に表示されたシークレットの使い方を、そのまま1回だけ許可します。";
 "secretsApprovalConfirmTask" = "Infinitary に表示されたプログラムに、このタスクが終わるまでこれらのシークレットの使用を許可します。";
 "secretsApprovalGoesIn" = "渡し先";
@@ -3680,6 +3681,7 @@
 "secretsKeySaveMessage" = "このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。";
 "secretsKeySaveTitle" = "アーカイブとは別の復元キーを保存";
 "secretsMacConfirmBring" = "%1$@ でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す";
+"secretsMacHomeCannotConfirm" = "%2$@ ではご本人の確認ができません。%1$@ でこの使用を許可してください。";
 "secretsMoveReasonApprovers" = "一等航海士のシークレットと承認するデバイスを %1$@ へ移し、%1$@ だけが開けるように封をします。";
 "secretsMoveReplaceReason" = "一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。";
 "secretsMoveWaitingBody" = "シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。";

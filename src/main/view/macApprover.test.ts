@@ -32,7 +32,10 @@ import { MacApprover } from "./macApprover";
 // view); both custodies and both confirmations are stand-ins, so no Keychain
 // or Touch ID is reached. INF-7282's approved plan, part 2: "MacApprover does
 // the same for another Mac's window" for a bring that hands a kept key to its
-// program, which runs here as a real /bin/sh program.
+// program, which runs here as a real /bin/sh program. INF-9917, grown from
+// outside report #347 ("on the phone without naming which device"): where the
+// home cannot confirm the person, a window names the devices that can allow
+// and never sends the person to the home or to a setup the home refuses.
 const TOKEN = "ya29.invented-mac-approver-token";
 const INPUT = {
   ref: "calendar",
@@ -50,6 +53,7 @@ function world() {
   const cards: Raised[] = [];
   const sent: string[] = [];
   let homeConfirms = 0;
+  let homeCanConfirm = true;
   const settings = new SecretsSettings({
     open: (initialize) =>
       ProtectedSecrets.open({
@@ -58,10 +62,10 @@ function world() {
         initialize,
         environment: () => ({}),
         authentication: {
-          available: async () => true,
+          available: async () => homeCanConfirm,
           confirm: async () => {
             homeConfirms += 1;
-            return true;
+            return homeCanConfirm;
           },
         },
       }),
@@ -123,12 +127,12 @@ function world() {
   const macCustody = disposableCustody();
   let touchId = true;
   let macConfirms = 0;
-  const approver = (able = true) =>
+  const approver = (able = true, custody = macCustody) =>
     new MacApprover({
       host: () =>
         able
           ? {
-              custody: macCustody,
+              custody,
               authentication: {
                 available: async () => true,
                 confirm: async () => {
@@ -209,6 +213,9 @@ function world() {
     macConfirms: () => macConfirms,
     touchId: (value: boolean) => {
       touchId = value;
+    },
+    homeCanConfirm: (value: boolean) => {
+      homeCanConfirm = value;
     },
   };
 }
@@ -314,6 +321,57 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     await w.settings.decide(w.pass(SECRETS_WORDS.once, use).action);
     await vi.waitFor(async () => expect(await w.state(receipt.request)).toBe("completed"));
     expect(w.sent).toEqual([`Bearer ${TOKEN}`]);
+  });
+
+  it("names the devices that can allow where the home cannot confirm, and never the home", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    const linux = w.approver(false);
+    const otherMac = w.approver(true, disposableCustody());
+    const notes = [
+      SECRET_MAC_WORDS.notSetUp("MacBook Pro"),
+      SECRET_MAC_WORDS.cannotApprove("MacBook Pro"),
+      SECRET_MAC_WORDS.saveOnHome("MacBook Pro"),
+    ];
+    // No device can allow: the home's card already says so, and no window adds a line.
+    await w.ask();
+    const early = w.cards.at(-1);
+    w.homeCanConfirm(false);
+    for (const window of [linux, otherMac]) {
+      await window.refresh();
+      const [shown] = window.shown([early]) as [Raised];
+      for (const note of notes) expect(shown.body).not.toContain(note);
+    }
+
+    w.homeCanConfirm(true);
+    const studio = w.approver();
+    await (await setUp(w, studio)).confirm();
+    w.homeCanConfirm(false);
+    const receipt = await w.ask();
+    const use = w.cards.at(-1);
+    expect(use?.body).toContain("allow this once from Studio Mac.");
+    const named = "MacBook Pro cannot confirm it is you, so allow this use on Studio Mac.";
+    for (const window of [linux, otherMac]) {
+      await window.refresh();
+      const [shown] = window.shown([use]) as [Raised];
+      expect(shown.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+      expect(shown.body).toContain(named);
+      for (const note of notes) expect(shown.body).not.toContain(note);
+    }
+    const allow = w.pass(SECRETS_WORDS.once);
+    expect(await linux.act(allow.card, allow.action)).toEqual({ refusal: named });
+    expect(await otherMac.act(allow.card, allow.action)).toEqual({ refusal: named });
+
+    // The approving Mac allows once; the home saves no decision, so its window adds no line.
+    await studio.refresh();
+    const [studioShown] = studio.shown([use]) as [Raised];
+    expect(studioShown.actions.map((action) => action.label)).toEqual([
+      SECRETS_WORDS.once,
+      SECRETS_WORDS.deny,
+    ]);
+    for (const note of notes) expect(studioShown.body).not.toContain(note);
+    expect(await studio.act(allow.card, allow.action)).toEqual({});
+    await vi.waitFor(async () => expect(await w.state(receipt.request)).toBe("completed"));
   });
 
   it("brings with a kept key on its own confirmation, and a Mac not set up sends nothing", async () => {

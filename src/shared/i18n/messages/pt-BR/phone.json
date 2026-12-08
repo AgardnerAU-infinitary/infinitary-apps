@@ -86,6 +86,7 @@
   "phoneCardsAddPhotos": "Adicionar fotos",
   "phoneCardsAnswerRequiredFirst": "Responda primeiro a cada pergunta obrigatória.",
   "phoneCardsApprovalAsks": "Cada Permitir aqui pede {confirmation}.",
+  "phoneCardsApprovalOnDevices": "{computer} não consegue confirmar que é você, então permita esta vez em {devices}.",
   "phoneCardsApprovalStillWaiting": "Seu computador não aceitou esta decisão. O uso continua aguardando.",
   "phoneCardsApprovalTurnOn": "Para permitir aqui, ative Aprova usos de segredos em Ajustes. Você também pode permitir em {computer}.",
   "phoneCardsChooseFallback": "Escolher",

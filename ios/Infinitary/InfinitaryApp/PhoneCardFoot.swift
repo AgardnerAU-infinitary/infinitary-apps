@@ -273,10 +273,13 @@ extension PhoneCardPane {
                     .accessibilityLabel(use.named(secret)).accessibilityIdentifier("approval-secret-\(secret.ref)")
             }
             let choices = footerOrder.map { ($0, secrets.choice($0["id"].text, for: use)) }, computer = session.mac.name, choose = { (choice: PhoneSecrets.Choice) in
-                if let words = choice.notice(computer: computer) { host.notice = words } else { decide { try await secrets.decide(choice, use) } } }
+                if choice == .setUpFirst || choice == .onComputer {
+                    if let words = choice.notice(computer: computer, approvers: secrets.approvals?.approvers) { host.notice = words }
+                } else { decide { try await secrets.decide(choice, use) } } }
             PhoneCaptionLinks {
-                Text(secrets.allows(use) ? PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation) : PhoneMessages.phoneCardsApprovalTurnOn(computer: computer))
-                    .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-note")
+                if let note = secrets.note(use, computer: computer) {
+                    Text(note).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-note")
+                }
             } links: {
                 ForEach(Array(choices.enumerated()).filter { $0.element.1 == .onComputer }, id: \.offset) { _, pair in
                     Button(card.label(of: pair.0) ?? PhoneMessages.phoneCardsChooseFallback()) { choose(pair.1) }.font(PhoneFont.caption)
