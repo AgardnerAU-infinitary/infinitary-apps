@@ -383,6 +383,36 @@ describe("local direct unit reach", () => {
     expect(directUnitReach([owner, ...broke], broke, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": the owners the task service keeps behind its
+  // own methods select the tests that drive them, which reach them only through that hub.
+  it("keeps the task service's readers selected for the owners behind its methods", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/tasks/recordCloses.ts": [
+        "src/core/orchestrator/doneClose.test.ts",
+        "src/core/orchestrator/taskDrop.test.ts",
+        "src/core/tasks/recordConcerns.test.ts",
+        "src/core/tasks/taskService.graph.test.ts",
+        "src/core/tasks/taskService.stepDrop.test.ts",
+        "src/core/tasks/taskService.test.ts",
+      ],
+      "src/core/tasks/crewFilings.ts": [
+        "src/core/orchestrator/crewStarted.automation.test.ts",
+        "src/core/tasks/taskProtocol.view.test.ts",
+        "src/core/tasks/taskService.graph.test.ts",
+        "src/core/tasks/taskService.test.ts",
+      ],
+      "src/core/tasks/taskCardClicks.ts": [
+        "src/core/orchestrator/idleLadder.test.ts",
+        "src/core/tasks/taskService.graph.test.ts",
+      ],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(read));
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",

@@ -141,6 +141,37 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => /^src\/core\/pi\/[a-zA-Z]+Tools?\.ts$/.test(path),
     readers: ["tests/crewmate-fixed-context.test.ts", "tests/firstmate-fixed-context.test.ts"],
   },
+  // The task service's close and drop, a crewmate's own filings and the read of
+  // the captain's task card clicks sit behind TaskService's own methods, a hub
+  // over TWO_HOP_IMPORTER_CAP, so the tests that drive them reach them only
+  // through it.
+  {
+    owns: (path) => path === "src/core/tasks/recordCloses.ts",
+    readers: [
+      "src/core/orchestrator/doneClose.test.ts",
+      "src/core/orchestrator/taskDrop.test.ts",
+      "src/core/tasks/recordConcerns.test.ts",
+      "src/core/tasks/taskService.graph.test.ts",
+      "src/core/tasks/taskService.stepDrop.test.ts",
+      "src/core/tasks/taskService.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/tasks/crewFilings.ts",
+    readers: [
+      "src/core/orchestrator/crewStarted.automation.test.ts",
+      "src/core/tasks/taskProtocol.view.test.ts",
+      "src/core/tasks/taskService.graph.test.ts",
+      "src/core/tasks/taskService.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/tasks/taskCardClicks.ts",
+    readers: [
+      "src/core/orchestrator/idleLadder.test.ts",
+      "src/core/tasks/taskService.graph.test.ts",
+    ],
+  },
   // The started core broadcasts through the services' presentation and
   // notifications, three or more hops from core.projects.test.ts and the
   // beside window's test.
