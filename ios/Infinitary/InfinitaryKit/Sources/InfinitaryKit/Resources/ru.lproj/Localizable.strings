@@ -2007,12 +2007,11 @@
 "knowledgePanelDirectionDates" = "%1$@ · обновлено %2$@";
 "knowledgePanelDirectionEyebrow" = "Указание · редакция %1$@";
 "knowledgePanelDirectionHistoryNote" = "Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.";
-"knowledgePanelDirectionLabel" = "%1$@ · Открыть Знания";
 "knowledgePanelDirectionNote" = "Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.";
 "knowledgePanelDirectionRetiredRevision" = "Эта редакция отозвала запись без новых слов.";
 "knowledgePanelDirectionRevisionHead" = "Редакция %2$@ · %1$@ · %3$@";
 "knowledgePanelDirectionScopedLabel" = "%2$@ · %1$@ · Открыть Знания";
-"knowledgePanelDirectionsEverywhere" = "Везде, только старпом";
+"knowledgePanelDirectionsEverywhere" = "Только старпом";
 "knowledgePanelDirectionsLabel" = "Указания";
 "knowledgePanelDirectionsNote" = "Знания передают эти указания при каждом ходе. Их чтение ничего не меняет и не даёт разрешений.";
 "knowledgePanelDisagreements" = "Разногласия";

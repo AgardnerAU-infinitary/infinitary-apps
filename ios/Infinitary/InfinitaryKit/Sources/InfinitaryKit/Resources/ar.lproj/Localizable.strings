@@ -2007,12 +2007,11 @@
 "knowledgePanelDirectionDates" = "%1$@ · حُدّث %2$@";
 "knowledgePanelDirectionEyebrow" = "توجيه · التعديل %1$@";
 "knowledgePanelDirectionHistoryNote" = "تحتفظ التعديلات التي تُجرى في المعرفة بالصياغة والمصدر والمشروع لكل تعديل.";
-"knowledgePanelDirectionLabel" = "%1$@ · فتح المعرفة";
 "knowledgePanelDirectionNote" = "تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.";
 "knowledgePanelDirectionRetiredRevision" = "استبعد هذا التعديل السجل دون كلمات جديدة.";
 "knowledgePanelDirectionRevisionHead" = "التعديل %2$@ · %1$@ · %3$@";
 "knowledgePanelDirectionScopedLabel" = "%2$@ · %1$@ · فتح المعرفة";
-"knowledgePanelDirectionsEverywhere" = "في كل مكان، لنائب القبطان فقط";
+"knowledgePanelDirectionsEverywhere" = "نائب القبطان فقط";
 "knowledgePanelDirectionsLabel" = "التوجيهات";
 "knowledgePanelDirectionsNote" = "تقدّم المعرفة هذه التوجيهات في كل دور. قراءتها لا تغيّر شيئًا ولا تمنح أي إذن.";
 "knowledgePanelDisagreements" = "الخلافات";

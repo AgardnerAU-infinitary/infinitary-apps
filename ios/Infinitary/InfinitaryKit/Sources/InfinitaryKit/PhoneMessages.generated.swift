@@ -2090,7 +2090,6 @@ public enum PhoneMessages {
     public static func `knowledgePanelDirectionDates`(`created`: String, `updated`: String) -> String { PhoneWords.format("knowledgePanelDirectionDates", [`created`, `updated`]) }
     public static func `knowledgePanelDirectionEyebrow`(`revision`: String) -> String { PhoneWords.format("knowledgePanelDirectionEyebrow", [`revision`]) }
     public static func `knowledgePanelDirectionHistoryNote`() -> String { PhoneWords.format("knowledgePanelDirectionHistoryNote", []) }
-    public static func `knowledgePanelDirectionLabel`(`text`: String) -> String { PhoneWords.format("knowledgePanelDirectionLabel", [`text`]) }
     public static func `knowledgePanelDirectionNote`() -> String { PhoneWords.format("knowledgePanelDirectionNote", []) }
     public static func `knowledgePanelDirectionRetiredRevision`() -> String { PhoneWords.format("knowledgePanelDirectionRetiredRevision", []) }
     public static func `knowledgePanelDirectionRevisionHead`(`op`: String, `revision`: String, `when`: String) -> String { PhoneWords.format("knowledgePanelDirectionRevisionHead", [`op`, `revision`, `when`]) }
@@ -8538,7 +8537,6 @@ extension PhoneWords {
         "knowledgePanelDirectionDates": ["created", "updated"],
         "knowledgePanelDirectionEyebrow": ["revision"],
         "knowledgePanelDirectionHistoryNote": [],
-        "knowledgePanelDirectionLabel": ["text"],
         "knowledgePanelDirectionNote": [],
         "knowledgePanelDirectionRetiredRevision": [],
         "knowledgePanelDirectionRevisionHead": ["op", "revision", "when"],

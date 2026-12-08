@@ -2007,12 +2007,11 @@
 "knowledgePanelDirectionDates" = "%1$@ · mise à jour %2$@";
 "knowledgePanelDirectionEyebrow" = "Consigne · révision %1$@";
 "knowledgePanelDirectionHistoryNote" = "Les modifications faites dans Connaissances conservent la formulation, l’origine et le projet de chaque révision.";
-"knowledgePanelDirectionLabel" = "%1$@ · Ouvrir Connaissances";
 "knowledgePanelDirectionNote" = "Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.";
 "knowledgePanelDirectionRetiredRevision" = "Cette révision a retiré l’élément sans nouveaux mots.";
 "knowledgePanelDirectionRevisionHead" = "Révision %2$@ · %1$@ · %3$@";
 "knowledgePanelDirectionScopedLabel" = "%2$@ · %1$@ · Ouvrir Connaissances";
-"knowledgePanelDirectionsEverywhere" = "Partout, second uniquement";
+"knowledgePanelDirectionsEverywhere" = "Second uniquement";
 "knowledgePanelDirectionsLabel" = "Consignes";
 "knowledgePanelDirectionsNote" = "Connaissances fournit ces consignes à chaque tour. Les lire ne change rien et n’accorde aucune autorisation.";
 "knowledgePanelDisagreements" = "Désaccords";

@@ -2007,12 +2007,11 @@
 "knowledgePanelDirectionDates" = "%1$@ · updated %2$@";
 "knowledgePanelDirectionEyebrow" = "Direction · revision %1$@";
 "knowledgePanelDirectionHistoryNote" = "Edits made in Knowledge keep the wording, origin and project for each revision.";
-"knowledgePanelDirectionLabel" = "%1$@ · Open Knowledge";
 "knowledgePanelDirectionNote" = "Knowledge supplies this direction. Only your words are instructions; no record grants permission.";
 "knowledgePanelDirectionRetiredRevision" = "This revision retired the record without new words.";
 "knowledgePanelDirectionRevisionHead" = "Revision %2$@ · %1$@ · %3$@";
 "knowledgePanelDirectionScopedLabel" = "%2$@ · %1$@ · Open Knowledge";
-"knowledgePanelDirectionsEverywhere" = "Everywhere, first mate only";
+"knowledgePanelDirectionsEverywhere" = "First mate only";
 "knowledgePanelDirectionsLabel" = "Directions";
 "knowledgePanelDirectionsNote" = "Knowledge supplies these directions on every turn. Reading them changes nothing and grants no permission.";
 "knowledgePanelDisagreements" = "Disagreements";
