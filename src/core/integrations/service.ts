@@ -35,6 +35,7 @@ import {
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   type PanelCaller,
+  requiredInputs,
 } from "./binding";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
@@ -113,6 +114,12 @@ const FENCE_VALUE_BYTES = 8;
 /** What a crewmate hears of an integration ask the captain answered Not now. */
 // i18n-exempt: words served to the crew, which stay English
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
+
+/** One action as a list names it: its rule, and the inputs it requires when it has any. */
+function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
+  const required = requiredInputs(spec);
+  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
+}
 
 export class IntegrationsService {
   /** The sign-in waiting for the person's browser, at most one at a time. */
@@ -203,7 +210,10 @@ export class IntegrationsService {
       .join("; ");
   }
 
-  /** Every integration a caller may reach, without their actions' shapes. */
+  /**
+   * Every integration a caller may reach, each action with its rule and the
+   * input names it requires; the whole input shape is `show`'s.
+   */
   roster(): Record<string, unknown>[] {
     return [
       ...this.rows().map((row) => this.rosterEntry(row)),
@@ -227,7 +237,12 @@ export class IntegrationsService {
       ...(view.account ? { account: view.account } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
-      actions: view.actions.map(({ name, rule }) => ({ name, rule })),
+      actions: row.connection.actions.map((spec) =>
+        listedAction(
+          spec,
+          integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name)),
+        ),
+      ),
       ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
     };
   }
@@ -1105,10 +1120,9 @@ Do not repeat this call; read ${name} to check what happened first.`
             const { account: _account, ...entry } = this.rosterEntry(row);
             return {
               ...entry,
-              actions: row.connection.actions.map((spec) => ({
-                name: spec.name,
-                rule: this.readerRule(row, spec),
-              })),
+              actions: row.connection.actions.map((spec) =>
+                listedAction(spec, this.readerRule(row, spec)),
+              ),
             };
           }),
       show: async (name) => {

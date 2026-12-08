@@ -542,7 +542,7 @@ Like Projects, the tab shows on a paired view too, read and changed on the first
 ## How the first mate reaches them
 
 The first mate's context block carries one `integrations` line naming each connected integration and who it is signed in as, so an integration nobody uses costs one name.
-`integrations` lists them, or one's actions with their effect, rule and input schema; `use_integration` runs one action (`src/core/pi/integrationTools.ts`).
+`integrations` lists them with each action's rule and the input names its schema requires at the top level, or one's actions with their effect, rule and whole input schema; `use_integration` runs one action (`src/core/pi/integrationTools.ts`).
 An action at Asks you needs its `reason`; the app keeps the call and raises its own card, and the first mate emits no card of its own and hears the outcome once as `write-answered` ("The rules").
 That card, or a change or send that ran, counts as what its turn did for answer delivery (`docs/task-capture.md`, "Answer delivery").
 Their words never change with what is connected, so a seat never starts over when an integration comes or goes.

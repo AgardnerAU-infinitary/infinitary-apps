@@ -104,6 +104,21 @@ export type IntegrationActionSpec = {
 };
 
 /**
+ * The input names an action's schema requires at its top level, for the
+ * integrations list beside each action's rule: a caller that never opened
+ * the integration still learns them before its first call (INF-10198,
+ * finding 5). The full shape stays `show`'s. Read on the input side, so a
+ * field with a default is not one a caller must give.
+ */
+export function requiredInputs(spec: IntegrationActionSpec): string[] {
+  const schema = spec.schema ?? spec.input.toJSONSchema({ io: "input" });
+  const required = (schema as { required?: unknown }).required;
+  return Array.isArray(required)
+    ? required.filter((name): name is string => typeof name === "string")
+    : [];
+}
+
+/**
  * Something a connection can tell (docs/integrations.md, "What an integration can tell"): a rule
  * listening to it looks every `every` minutes through the binding's `look`.
  */
