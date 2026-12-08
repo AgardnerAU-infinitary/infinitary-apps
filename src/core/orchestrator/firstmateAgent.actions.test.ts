@@ -610,6 +610,26 @@ describe("FirstmateAgent", () => {
     expect(session.thinkingLevels).toEqual(["medium", "low"]);
   });
 
+  // The approved plan's harness-fit part: a home whose settings file names an
+  // effort runs the captain's turns there; operational drains stay low.
+  it("thinks at the home's own level for a captain turn, and still low for an operational drain", async () => {
+    const { agent, db, session } = setup({ captainThinking: "high" });
+    await agent.converse("should we ship?");
+    expect(session.thinkingLevels).toEqual(["high"]);
+    session.emitTurnEnd("Asked.");
+    session.resolveNextPrompt();
+    await tick();
+    notifyProse(
+      db,
+      agent,
+      "[fm-op] crewmate 1 reported on task t1: done.",
+      "crewmate-report",
+      "t1",
+    );
+    await tick();
+    expect(session.thinkingLevels).toEqual(["high", "low"]);
+  });
+
   it("tells the next turn what the captain resolved, once, and a dismissal alone wakes nobody (Q4a)", async () => {
     const { agent, session, supervisor } = setup({
       seedTasks: [{ id: "t1", title: "Explain delivered", status: "idle" }],

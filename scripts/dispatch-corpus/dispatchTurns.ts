@@ -7,7 +7,7 @@
 
 import { decode } from "@toon-format/toon";
 import { basename } from "node:path";
-import { parseServedInput } from "../../src/shared/servedFrame.ts";
+import { parseServedInput, userTextOf, withoutWordsMarks } from "../../src/shared/servedFrame.ts";
 import { cardWordOf } from "./cards.ts";
 
 // --------------------------------------------------------------------------
@@ -294,7 +294,8 @@ export function extractTurnsFromJsonl(
         at,
         model,
         contract,
-        text: textFromContent(msg.content),
+        // A user message's text blocks are one served text cut at the words marks.
+        text: userTextOf(msg.content),
       });
       turns.push(current);
       pendingCalls.clear();
@@ -383,7 +384,8 @@ export function parseTurnText(raw: string): {
   ops: string[];
   user: string | null;
 } {
-  const framed = parseServedInput(raw);
+  // The words marks only cut the model's text blocks (`servedTextBlocks`).
+  const framed = parseServedInput(withoutWordsMarks(raw));
   if (framed) {
     const bodies = (kind: string) =>
       framed.filter((segment) => segment.kind === kind).map((segment) => segment.body);

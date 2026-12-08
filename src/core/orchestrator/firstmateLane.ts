@@ -238,7 +238,7 @@ export class FirstmateLane {
     // wakes run at the low default.
     const thinkingLevel =
       classified.origin === "captain-turn" || retry
-        ? FIRSTMATE_CAPTAIN_THINKING_LEVEL
+        ? (this.host.options.captainThinking ?? FIRSTMATE_CAPTAIN_THINKING_LEVEL)
         : FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
     admitted.setThinkingLevel(thinkingLevel);
     const aboutCardId = batch

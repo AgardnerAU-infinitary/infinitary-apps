@@ -1,4 +1,5 @@
 import { type CardNote, pointedAtLines } from "@shared/cardNotes";
+import { typedWords } from "@shared/servedFrame";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 
 /**
@@ -900,13 +901,15 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     `[fm-op] the captain finished signing in to ${facts.name} (${facts.host}) after choosing ${facts.actionLabel} on card "${facts.card.title}" (${facts.card.id}). Continue from where that card left off.`,
   "device-add": (facts) => renderDeviceAdd(facts),
   "crewmate-tab-line": (facts) =>
-    [CREWMATE_TAB_STEER_LEAD, crewmateTabLine(facts), ...(facts.files ? [facts.files] : [])].join(
-      "\n",
-    ),
+    [
+      CREWMATE_TAB_STEER_LEAD,
+      typedWords(crewmateTabLine(facts)),
+      ...(facts.files ? [facts.files] : []),
+    ].join("\n"),
   "thread-reply": (facts) =>
     [
       threadReplyLead(facts),
-      facts.words,
+      typedWords(facts.words),
       ...pointedAtLines(facts.notes ?? []),
       ...(facts.files ? [facts.files] : []),
       ...(facts.answers?.length ? [REPLY_SETTINGS_HEAD, ...cardAnswerLines(facts.answers)] : []),

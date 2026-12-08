@@ -63,6 +63,7 @@ import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
 import { customCacheRetention, customCompaction } from "./customCompaction";
 import { customPictureContext } from "./customPictureContext";
+import { typedWordsBlocks } from "./typedWordsBlocks";
 
 export { PI_CONTROL_PROFILE } from "./controlProfile";
 
@@ -505,10 +506,12 @@ class PiRollingSession implements ModelSession {
     if (agent?.convertToLlm) {
       const convert = agent.convertToLlm;
       const pictures = customPictureContext(session.sessionManager);
-      agent.convertToLlm = (messages) =>
-        convert.call(
-          agent,
-          isCustomApiProvider(session.model?.provider ?? "") ? pictures(messages) : messages,
+      agent.convertToLlm = async (messages) =>
+        typedWordsBlocks(
+          await convert.call(
+            agent,
+            isCustomApiProvider(session.model?.provider ?? "") ? pictures(messages) : messages,
+          ),
         );
     }
     // The safe stop's gate (`stopSafely`), after Pi's own check: a call
