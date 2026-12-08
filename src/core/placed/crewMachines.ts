@@ -100,6 +100,13 @@ export type PlacedHost = {
   adopt(taskId: string): Promise<void>;
   /** These tasks' computer is in reach and caught up: their lanes go on, and a waiting start may start. */
   caughtUp(taskIds: readonly string[]): void;
+  /**
+   * The task's conversation opened here, or its reopen there at a turn's
+   * end settled: what waited on its lane for that open goes now, once its
+   * computer is caught up. It puts back no row in flight, which the sweep
+   * that asked for the open may still be delivering.
+   */
+  settled(taskId: string): void;
   /** A background job the crewmate's shell started there ended. */
   jobExit(taskId: string, exit: JobExit): void;
   /**

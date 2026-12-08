@@ -297,7 +297,7 @@ export class PlacedOpens {
         placed.adoptingSince = undefined;
       });
     placed.reopening = settled;
-    placed.adopting = settled.then(() => undefined);
+    placed.adopting = settled.then(() => void (owed && this.reach.host()?.settled(placed.task)));
     return placed.adopting;
   }
 
