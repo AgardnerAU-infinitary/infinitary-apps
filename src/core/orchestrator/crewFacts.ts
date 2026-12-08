@@ -356,7 +356,9 @@ export class CrewFacts {
     const sessionFile = task ? undefined : this.core.options.tasks.get(taskId)?.sessionFile;
     const waited = (row: InboxRow) =>
       row.facts?.kind === "conversation-restart" &&
-      (row.facts.restart.changed === "context" || row.facts.restart.changed === "refused") &&
+      (row.facts.restart.changed === "context" ||
+        row.facts.restart.changed === "refused" ||
+        row.facts.restart.changed === "crashed") &&
       sessionFile !== undefined &&
       row.facts.restart.from === sessionFile;
     const rest = rows.filter(

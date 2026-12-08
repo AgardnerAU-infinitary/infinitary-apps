@@ -434,6 +434,8 @@ export class CrewWatch {
       if (!record || TaskService.isClosed(record)) continue;
       // A started task in the backlog does not carry on (INF-2062).
       if (record.backlogSince != null) continue;
+      // Nor does one held after the app stopped under its turn twice.
+      if (this.core.options.inbox.stuck(recipient)?.crashes !== undefined) continue;
       const cut = this.core.options.inbox
         .allFor(recipient)
         .some((row) => row.cuts > 0 || row.facts?.kind === "turn-resumed");

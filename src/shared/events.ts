@@ -205,6 +205,13 @@ export const turnFailedSchema = z.object({
    */
   cut: z.literal(true).optional(),
   /**
+   * Beside `cut`: the computer stopped without its stop, a crash, a kill or
+   * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
+   * Two in a row while one lane's turn runs hold that lane
+   * (`InboxStore.releaseCut`).
+   */
+  unexpected: z.literal(true).optional(),
+  /**
    * The Firstmate's seat paused on this cut-off: its pause line and card
    * speak for the failure. Absent when the cut-off paused nothing (a
    * spent allowance with no known reset), which is an ordinary failure.

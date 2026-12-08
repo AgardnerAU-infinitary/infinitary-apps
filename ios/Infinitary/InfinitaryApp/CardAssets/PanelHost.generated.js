@@ -35443,6 +35443,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `If your first mate reaches ${provider} on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again.`;
   }
+  function cardStallCrashHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التطبيق فجأة مرتين أثناء دورها، لذا لا يوجد زر التنبيه: يختار نائب القبطان هل يوجّهها أو يعيد تشغيلها أو ينقلها.`;
+      case "de":
+        return `Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb gibt es kein Anstoßen: Dein erster Offizier entscheidet, ob er sie lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `La app se cerró de forma inesperada dos veces durante su turno, así que no hay Empujar: tu primer oficial decide si la guía, la reinicia o la mueve.`;
+      case "fr":
+        return `L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc il n'y a pas de Relancer : votre second choisit de la guider, de la redémarrer ou de la déplacer.`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止したため、促す操作はありません。指示する、再開する、移すのどれにするかは一等航海士が選びます。`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서 재촉하기가 없어요. 방향을 잡을지, 다시 시작할지, 옮길지는 일등항해사가 정해요.`;
+      case "pt-BR":
+        return `O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.`;
+      case "vi":
+        return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.`;
+      case "zh-Hans":
+        return `应用在它的回合中意外停止了两次，所以没有“催促”：由你的大副决定是引导它、重新开始还是移走它。`;
+      case "zh-Hant":
+        return `應用程式在它的回合中意外停止了兩次，所以沒有「催促」：由你的大副決定是引導它、重新開始還是移走它。`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥéŕé îš ñö Ñûðĝé: ýöûŕ ƒîŕšţ ɱáţé çĥööšéš ŵĥéţĥéŕ ţö šţééŕ îţ, ŕéšţáŕţ îţ öŕ ɱöṽé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.‬`;
+    }
+    return `The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.`;
+  }
   function cardStandingStripLead(input2) {
     const button = input2.button;
     switch (currentLanguage()) {
@@ -168461,6 +168490,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} things its crewmate left, ${size}`;
     }
   }
+  function taskMoveCrashHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.`;
+      case "de":
+        return `Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.`;
+      case "es":
+        return `La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.`;
+      case "fr":
+        return `L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.`;
+      case "pt-BR":
+        return `O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.`;
+      case "vi":
+        return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.`;
+      case "zh-Hans":
+        return `应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。`;
+      case "zh-Hant":
+        return `應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ýöûŕ ƒîŕšţ ɱáţé çĥööšéš ĥöŵ îţ ĝöéš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.‬`;
+    }
+    return `The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.`;
+  }
   function taskMoveWithFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -168815,6 +168873,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Changes requested‬`;
     }
     return `Changes requested`;
+  }
+  function taskPostureCrashHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التطبيق فجأة مرتين أثناء دورها`;
+      case "de":
+        return `Die App wurde während ihres Zugs zweimal unerwartet beendet`;
+      case "es":
+        return `La app se cerró de forma inesperada dos veces durante su turno`;
+      case "fr":
+        return `L'app s'est arrêtée de façon inattendue deux fois pendant son tour`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止しました`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈췄어요`;
+      case "pt-BR":
+        return `O app parou de forma inesperada duas vezes durante a vez dela`;
+      case "vi":
+        return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ`;
+      case "zh-Hans":
+        return `应用在它的回合中意外停止了两次`;
+      case "zh-Hant":
+        return `應用程式在它的回合中意外停止了兩次`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app stopped unexpectedly twice during its turn‬`;
+    }
+    return `The app stopped unexpectedly twice during its turn`;
   }
   function taskPostureMaintainers() {
     switch (currentLanguage()) {
@@ -169257,6 +169344,122 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting for a tag holding ‬${tasks}`;
     }
     return `Waiting for a tag holding ${tasks}`;
+  }
+  function taskRecordCrashHeldGuidance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.`;
+      case "de":
+        return `Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.`;
+      case "es":
+        return `Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.`;
+      case "fr":
+        return `Son tour est peut-être ce qui a fait tomber l'app : l'app a donc cessé de l'exécuter et garde son message. Votre second choisit s'il faut l'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.`;
+      case "ja":
+        return `このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。`;
+      case "ko":
+        return `이 턴 때문에 앱이 멈췄을 수 있어서, 앱이 턴 실행을 멈추고 메시지를 보관하고 있어요. 일등항해사가 방향을 알려 줄지, 새 대화에서 다시 시작할지, 다른 모델로 옮길지 고르고 있어요.`;
+      case "pt-BR":
+        return `Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.`;
+      case "vi":
+        return `Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.`;
+      case "zh-Hans":
+        return `可能正是这个回合让应用停止了，所以应用不再运行它，并保留它的消息。你的大副正在选择是给它指引、在新对话中重新开始，还是换到另一个模型。`;
+      case "zh-Hant":
+        return `可能正是這個回合讓應用程式停止了，所以應用程式不再執行它，並保留它的訊息。你的大副正在選擇是給它指引、在新對話中重新開始，還是換到另一個模型。`;
+      case "en-XA":
+        return `[Îţš ţûŕñ ɱáý ƀé ŵĥáţ ƀŕöûĝĥţ ţĥé áþþ ðöŵñ, šö ţĥé áþþ šţöþþéð ŕûññîñĝ îţ áñð ķééþš îţš ɱéššáĝé. Ýöûŕ ƒîŕšţ ɱáţé îš çĥööšîñĝ ŵĥéţĥéŕ ţö šţééŕ îţ, ŕéšţáŕţ îţ îñ á ñéŵ çöñṽéŕšáţîöñ öŕ ɱöṽé îţ ţö áñöţĥéŕ ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.‬`;
+    }
+    return `Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.`;
+  }
+  function taskRecordCrashHeldNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.`;
+      case "de":
+        return `Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.`;
+      case "es":
+        return `Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.`;
+      case "fr":
+        return `Retenue au lieu de reprendre, car l'app s'est arrêtée de façon inattendue deux fois pendant son tour.`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 이어서 하지 않고 멈춰 두었어요.`;
+      case "pt-BR":
+        return `Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.`;
+      case "vi":
+        return `Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.`;
+      case "zh-Hans":
+        return `已暂停而未继续，因为应用在它的回合中意外停止了两次。`;
+      case "zh-Hant":
+        return `已暫停而未繼續，因為應用程式在它的回合中意外停止了兩次。`;
+      case "en-XA":
+        return `[Ĥéļð, ñöţ çáŕŕîéð öñ, ƀéçáûšé ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Held, not carried on, because the app stopped unexpectedly twice during its turn.‬`;
+    }
+    return `Held, not carried on, because the app stopped unexpectedly twice during its turn.`;
+  }
+  function taskRecordLeftBacklogHeldFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `Tu primer oficial inició esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.`;
+      case "fr":
+        return `Votre second a relancé cette tâche depuis la réserve. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.`;
+      case "ja":
+        return `一等航海士がこのタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。`;
+      case "ko":
+        return `일등항해사가 이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
+      case "zh-Hans":
+        return `你的大副从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。`;
+      case "zh-Hant":
+        return `你的大副從待辦清單中重新開始了這個任務。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ. Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥé ţûŕñ šţáýš ĥéļð ûñţîļ ýöûŕ ƒîŕšţ ɱáţé šţééŕš îţ, ŕéšţáŕţš îţ öŕ ɱöṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.‬`;
+    }
+    return `Your first mate started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
+  }
+  function taskRecordLeftBacklogHeldYou() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأتَ هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.`;
+      case "de":
+        return `Du hast diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `Iniciaste esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.`;
+      case "fr":
+        return `Vous avez relancé cette tâche depuis la réserve. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.`;
+      case "ja":
+        return `このタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。`;
+      case "ko":
+        return `이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
+      case "pt-BR":
+        return `Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "vi":
+        return `Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
+      case "zh-Hans":
+        return `你从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。`;
+      case "zh-Hant":
+        return `你從待辦清單中重新開始了這個任務。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。`;
+      case "en-XA":
+        return `[Ýöû šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ. Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥé ţûŕñ šţáýš ĥéļð ûñţîļ ýöûŕ ƒîŕšţ ɱáţé šţééŕš îţ, ŕéšţáŕţš îţ öŕ ɱöṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.‬`;
+    }
+    return `You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
   }
   function taskStartWaitsTag(input2) {
     const task = input2.task;
@@ -180886,6 +181089,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSpentStartTitleNext,
     cardSpentStartTitleNoRoom,
     cardSpentTryOnce,
+    cardStallCrashHeld,
     cardStandingStripLead,
     cardStandingStripNote,
     cardStandingYes,
@@ -184854,6 +185058,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskLeftoversEvidence,
     taskLeftoversEvidenceAnd,
     taskLeftoversOthers,
+    taskMoveCrashHeld,
     taskMoveWithFirstmate,
     taskNoteReworkHeld,
     taskNoteSameFiles,
@@ -184865,6 +185070,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPinUnpin,
     taskPostureChangesRequested,
     taskPostureChangesRequestedUnnamed,
+    taskPostureCrashHeld,
     taskPostureMaintainers,
     taskPosturePutOffDate,
     taskPosturePutOffEvent,
@@ -184879,6 +185085,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
+    taskRecordCrashHeldGuidance,
+    taskRecordCrashHeldNote,
+    taskRecordLeftBacklogHeldFirstmate,
+    taskRecordLeftBacklogHeldYou,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerRestarting,
@@ -186015,6 +186225,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSpentStartTitleNext": ["where"],
     "cardSpentStartTitleNoRoom": ["provider", "where"],
     "cardSpentTryOnce": ["provider"],
+    "cardStallCrashHeld": [],
     "cardStandingStripLead": ["button"],
     "cardStandingStripNote": [],
     "cardStandingYes": [],
@@ -189983,6 +190194,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskLeftoversEvidence": ["size"],
     "taskLeftoversEvidenceAnd": ["count", "size"],
     "taskLeftoversOthers": ["count", "size"],
+    "taskMoveCrashHeld": [],
     "taskMoveWithFirstmate": [],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],
@@ -189994,6 +190206,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPinUnpin": [],
     "taskPostureChangesRequested": ["who"],
     "taskPostureChangesRequestedUnnamed": [],
+    "taskPostureCrashHeld": [],
     "taskPostureMaintainers": [],
     "taskPosturePutOffDate": [],
     "taskPosturePutOffEvent": ["source"],
@@ -190008,6 +190221,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
+    "taskRecordCrashHeldGuidance": [],
+    "taskRecordCrashHeldNote": [],
+    "taskRecordLeftBacklogHeldFirstmate": [],
+    "taskRecordLeftBacklogHeldYou": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerRestarting": ["computer"],
@@ -203507,6 +203724,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * refusal stopped the retry. Older views ignore it and keep the reason's words.
      */
     atProvider: _enum(["retrying", "stuck"]).optional(),
+    /**
+     * Beside the inactive posture: its lane is held because the app, or the
+     * computer that runs work it ran on, stopped unexpectedly twice in a row
+     * during its turn (docs/inbox.md, "A turn the app stops under twice").
+     * Older views ignore it and read no continuing work.
+     */
+    crashHeld: literal(true).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
@@ -203552,6 +203776,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (posture.outside) return taskPostureWaitingFor({ who: posture.outside });
     if (posture.reason === "checks" && posture.batch) return "Waiting for the batch check";
     if (posture.atProvider) return AT_PROVIDER_WORDS[posture.atProvider];
+    if (posture.crashHeld) return taskPostureCrashHeld();
     const reasons = {
       turn: "Working",
       job: "Background work continues",
@@ -203679,6 +203904,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * the home on a conversation held on another computer (`cut-turn.md`).
      */
     cut: literal(true).optional(),
+    /**
+     * Beside `cut`: the computer stopped without its stop, a crash, a kill or
+     * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
+     * Two in a row while one lane's turn runs hold that lane
+     * (`InboxStore.releaseCut`).
+     */
+    unexpected: literal(true).optional(),
     /**
      * The Firstmate's seat paused on this cut-off: its pause line and card
      * speak for the failure. Absent when the cut-off paused nothing (a
@@ -206381,7 +206613,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     const waits = task.blockedBy ?? [];
     const dependency = task.workPosture?.reason === "dependency" && waits.length > 0;
-    const chain = task.status === "active" && task.waitChain && (dependency ? waits.length === 1 && waits[0] === task.waitChain.on : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider) ? task.waitChain : void 0;
+    const chain = task.status === "active" && task.waitChain && (dependency ? waits.length === 1 && waits[0] === task.waitChain.on : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider && !task.workPosture.crashHeld) ? task.waitChain : void 0;
     const reason = chain ? waitChainWords(chain, now) : dependency ? dependencyWaitWords(waits) : task.workPosture ? workPostureLabel(task.workPosture) : task.activity === "running" || task.activity === "starting" ? "Working" : task.activity === "interrupted" ? "Work was interrupted" : "No continuing work";
     if (task.workPosture?.state === "active" || !task.workPosture && (task.activity === "running" || task.activity === "starting")) {
       if (away) return awayReading("working", null);
@@ -210139,7 +210371,11 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     const backlog = task.status === "active" && task.backlogSince !== void 0;
     const blocked = !backlog && (task.blockedBy.length > 0 || task.flags.blocked);
     const startable = backlog || task.status === "open" && !parent && task.firstmate !== "handed" && (task.startPolicy === "on-request" || blocked);
-    const next = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : mark === "interrupted" ? "continue" : null;
+    const next = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : (
+      // A held turn crashed the app twice: Continue would replay it, and the
+      // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
+      mark === "interrupted" && !task.workPosture?.crashHeld ? "continue" : null
+    );
     return {
       end: mark === "starting" ? null : end,
       next,

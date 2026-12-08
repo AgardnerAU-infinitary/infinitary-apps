@@ -897,6 +897,7 @@
 "cardSpentStartTitleNext" = "Chạy công việc tiếp theo trên %1$@ bằng mô hình khác?";
 "cardSpentStartTitleNoRoom" = "%1$@ trên %2$@ không còn hạn mức cho công việc này";
 "cardSpentTryOnce" = "Nếu thuyền phó của bạn truy cập %1$@ bằng một tài khoản đăng nhập khác, chẳng hạn một mã thông báo do thiết lập riêng của bạn truyền vào, việc thử lại sẽ gửi tin nhắn của bạn một lần; nếu hạn mức vẫn đã hết, quá trình sẽ tạm dừng lại.";
+"cardStallCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.";
 "cardStandingStripLead" = "%1$@ cũng yêu cầu thuyền phó của bạn giữ điều này làm chỉ dẫn cố định cho dự án này";
 "cardStandingStripNote" = "Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.";
 "cardStandingYes" = "Có, và đặt làm chỉ dẫn cố định";
@@ -5822,6 +5823,7 @@
 "taskKeptTemp" = "tệp tạm được giữ riêng đến %2$@, %1$@";
 "taskKeptTempForever" = "tệp tạm được giữ riêng cho đến khi bạn xóa, %1$@";
 "taskLeftoversEvidence" = "thư mục bằng chứng, %1$@";
+"taskMoveCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.";
 "taskMoveWithFirstmate" = "Tác vụ đang ở chỗ thuyền phó của bạn.";
 "taskNoteReworkHeld" = "Đã giữ thẻ gộp “%1$@” chưa gửi cho bạn cho đến khi các kiểm tra của phiên bản mới kết thúc.";
 "taskNoteSameFiles" = "%1$@ có cùng các tệp với %2$@, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.";
@@ -5833,6 +5835,7 @@
 "taskPinUnpin" = "Bỏ ghim";
 "taskPostureChangesRequested" = "%1$@ đã yêu cầu chỉnh sửa";
 "taskPostureChangesRequestedUnnamed" = "Đã có yêu cầu chỉnh sửa";
+"taskPostureCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ";
 "taskPostureMaintainers" = "Đang chờ người bảo trì";
 "taskPosturePutOffDate" = "Đã hoãn đến thời điểm định sẵn";
 "taskPosturePutOffEvent" = "Đã hoãn cho đến khi có sự kiện từ %1$@";
@@ -5847,6 +5850,10 @@
 "taskQueueWaitSince" = "%2$@ · từ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · chưa ghi nhận thời điểm bắt đầu chờ";
 "taskQueueWaitTag" = "Đang chờ một tag chứa %1$@";
+"taskRecordCrashHeldGuidance" = "Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.";
+"taskRecordCrashHeldNote" = "Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.";
+"taskRecordLeftBacklogHeldFirstmate" = "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
+"taskRecordLeftBacklogHeldYou" = "Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
 "taskStartWaitsTag" = "Chưa thể khởi chạy %1$@: tác vụ sẽ khởi chạy khi một tag của dự án chứa tất cả công việc đã gộp mà nó đang chờ.";
 "taskStartWithFirstmate" = "%1$@ đã ở chỗ thuyền phó của bạn: thuyền phó tự thực hiện bằng các công cụ của mình, nên không có thủy thủ nào khởi chạy nó.";
 "taskStatusComputerRestarting" = "%1$@ đang khởi động lại";

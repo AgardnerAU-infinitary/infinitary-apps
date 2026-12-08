@@ -282,6 +282,8 @@ export async function startConversations(options: {
   homeVersion?: () => string | null;
   /** The contract changes its home listed, while known (`handover-files.md`). */
   homeChanges?: () => readonly string[] | null;
+  /** The last run of the work here ended without its stop (src/core/runNote.ts). */
+  lastRunEndedUnexpectedly?: true;
   /**
    * Whether a crewmate's builds and tests here stay below the UI: on the
    * home's own Mac, whose window draws the character (`separateMac`).
@@ -457,6 +459,7 @@ export async function startConversations(options: {
     ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
     ...(options.homeVersion ? { homeVersion: options.homeVersion } : {}),
     ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
+    ...(options.lastRunEndedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
     ...(browsers
       ? {
           commands: {

@@ -426,6 +426,8 @@ function row(id: number, body: Pick<WakeEnvelope, "facts" | "text">, cuts = 0): 
     cuts,
     refusals: 0,
     stuckAt: null,
+    crashes: 0,
+    stuckCrashes: null,
   };
 }
 

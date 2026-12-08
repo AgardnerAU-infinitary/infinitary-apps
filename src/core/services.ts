@@ -91,6 +91,7 @@ import { startHomeRouting } from "./routing/homeRouting";
 import { reconcileModelNews } from "./routing/modelNews";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { Runbooks } from "./runbooks/runbooks";
+import { beginRunNote } from "./runNote";
 import type { SecretBroker } from "./secrets/brokers";
 import { SIGNED_SECRET_REMOVALS } from "./secrets/fromAWindow";
 import type { SecretsSettings } from "./secrets/settings";
@@ -410,6 +411,12 @@ export async function createServices(
   // Declare non-task owners before any boot sweep can interpret their rows as orphan task guidance.
   inbox.reserveServiceRecipient(CORRECTION_QUESTIONS);
   inbox.reserveServiceRecipient(CORRECTION_CASES);
+  // A lane whose turn was running when this app last stopped without its
+  // quit counts that end, and two in a row hold it (docs/inbox.md, "A turn
+  // the app stops under twice").
+  const runNote = beginRunNote(paths.userData, {
+    log: (line) => console.warn(`[inbox] ${line}`),
+  });
   // A lane whose turn runs on a computer that runs work stays in flight:
   // that turn went on without this process (docs/helper.md).
   inbox.resetInFlight(
@@ -417,6 +424,7 @@ export async function createServices(
       .listActive()
       .filter((record) => record.deviceId)
       .map((record) => record.id),
+    { unexpected: runNote.endedUnexpectedly },
   );
   // Retire only the obsolete typed composition request, not prose or other work.
   inbox.retireTypedWakes(FIRSTMATE_RECIPIENT, ["welcome"]);
@@ -1631,6 +1639,7 @@ export async function createServices(
     ...(browsers ? { browsers } : {}),
     ...(taskCommands ? { taskCommands } : {}),
     launchWatch,
+    runNote,
     repos,
     projectSetups,
     projectContributions,

@@ -82,6 +82,7 @@ import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
+import type { RunNote } from "./runNote";
 import type { SecretBrings } from "./secrets/bring";
 import type { SecretsSettings } from "./secrets/settings";
 import type { SharingService } from "./sharing/sharingService";
@@ -231,6 +232,8 @@ export type CoreServices = {
   taskCommands?: AxiChannel;
   /** The launch marker safe mode reads (Step 5); a clean quit settles it. */
   launchWatch: LaunchWatch;
+  /** This run's note in the data folder (src/core/runNote.ts); a quit ends it. */
+  runNote: RunNote;
   repos: RepoRegistry;
   /** The setup card: the Firstmate's proposal and the captain's click on it (docs/fleet.md). */
   projectSetups: ProjectSetups;

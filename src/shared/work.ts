@@ -384,6 +384,12 @@ export const placedEventSchema = z.union([
       type: z.literal("turn_ended"),
       turn: z.number().int().positive(),
       outcome: z.enum(["done", "failed", "interrupted"]),
+      /**
+       * Beside `interrupted`: the computer's last run ended without its stop,
+       * a crash, a kill or a power loss, while this turn ran
+       * (`unexpected-end.md`). Absent from an older computer, which reads as a stop.
+       */
+      unexpected: z.literal(true).optional(),
       error: z.string().optional(),
       /** A failed turn its model never took, stopped by an update's save: its words go again. */
       unstarted: z.literal(true).optional(),

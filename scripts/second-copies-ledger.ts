@@ -48,6 +48,9 @@ export const LEDGER: Ledger = {
       stands("link", OUT_OF_REACH, 1),
     ],
     "src/core/orchestrator/crewmateCards.ts": [stands("owns", FILES_THERE, 3)],
+    "src/core/orchestrator/crewRenewals.ts": [
+      stands("owns", "a lane held after a run ended unexpectedly names the computer whose run it was", 1),
+    ],
     "src/core/orchestrator/crewServing.ts": [
       stands("owns", "a turn's usage is booked on the account id the computer that served it named", 1),
     ],

@@ -897,6 +897,7 @@
 "cardSpentStartTitleNext" = "Run the next work on %1$@ on another model?";
 "cardSpentStartTitleNoRoom" = "%1$@ on %2$@ has no allowance left for this work";
 "cardSpentTryOnce" = "If your first mate reaches %1$@ on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again.";
+"cardStallCrashHeld" = "The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.";
 "cardStandingStripLead" = "%1$@ also asks your first mate to keep this as a standing direction for this project";
 "cardStandingStripNote" = "Later writes it covers go without asking you. Ask your first mate to take it back.";
 "cardStandingYes" = "Yes, and make it standing";
@@ -5822,6 +5823,7 @@
 "taskKeptTemp" = "temporary files kept apart until %2$@, %1$@";
 "taskKeptTempForever" = "temporary files kept apart until you remove them, %1$@";
 "taskLeftoversEvidence" = "the evidence folder, %1$@";
+"taskMoveCrashHeld" = "The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.";
 "taskMoveWithFirstmate" = "It is with your first mate.";
 "taskNoteReworkHeld" = "Kept the merge card “%1$@” from you until its new version's checks end.";
 "taskNoteSameFiles" = "%1$@ has the same files as %2$@, so the review and proof there cover it.";
@@ -5833,6 +5835,7 @@
 "taskPinUnpin" = "Unpin";
 "taskPostureChangesRequested" = "Changes requested by %1$@";
 "taskPostureChangesRequestedUnnamed" = "Changes requested";
+"taskPostureCrashHeld" = "The app stopped unexpectedly twice during its turn";
 "taskPostureMaintainers" = "Waiting for the maintainers";
 "taskPosturePutOffDate" = "Put off until a set time";
 "taskPosturePutOffEvent" = "Put off until an event from %1$@";
@@ -5847,6 +5850,10 @@
 "taskQueueWaitSince" = "%2$@ · since %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · start of wait not recorded";
 "taskQueueWaitTag" = "Waiting for a tag holding %1$@";
+"taskRecordCrashHeldGuidance" = "Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.";
+"taskRecordCrashHeldNote" = "Held, not carried on, because the app stopped unexpectedly twice during its turn.";
+"taskRecordLeftBacklogHeldFirstmate" = "Your first mate started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.";
+"taskRecordLeftBacklogHeldYou" = "You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.";
 "taskStartWaitsTag" = "Cannot start %1$@ yet: it starts once one of its project's tags holds all the merged work it waits on.";
 "taskStartWithFirstmate" = "%1$@ is with your first mate already: it does the work with its own tools, so no crewmate starts it.";
 "taskStatusComputerRestarting" = "%1$@ is restarting";

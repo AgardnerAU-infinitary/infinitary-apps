@@ -897,6 +897,7 @@
 "cardSpentStartTitleNext" = "¿Ejecutar el siguiente trabajo en %1$@ con otro modelo?";
 "cardSpentStartTitleNoRoom" = "%1$@ en %2$@ ya no tiene asignación para este trabajo";
 "cardSpentTryOnce" = "Si tu primer oficial llega a %1$@ con otro inicio de sesión, como un token que pasa tu propia configuración, volver a intentarlo envía tus mensajes una vez; si la asignación sigue agotada, vuelve a pausarse.";
+"cardStallCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que no hay Empujar: tu primer oficial decide si la guía, la reinicia o la mueve.";
 "cardStandingStripLead" = "%1$@ también pide a tu primer oficial que guarde esto como una directriz permanente para este proyecto";
 "cardStandingStripNote" = "Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.";
 "cardStandingYes" = "Sí, y que sea permanente";
@@ -5822,6 +5823,7 @@
 "taskKeptTemp" = "archivos temporales conservados aparte hasta el %2$@, %1$@";
 "taskKeptTempForever" = "archivos temporales conservados aparte hasta que los elimines, %1$@";
 "taskLeftoversEvidence" = "la carpeta de pruebas, %1$@";
+"taskMoveCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.";
 "taskMoveWithFirstmate" = "Está con tu primer oficial.";
 "taskNoteReworkHeld" = "Retuve la tarjeta de fusión «%1$@» hasta que terminen las comprobaciones de su nueva versión.";
 "taskNoteSameFiles" = "%1$@ tiene los mismos archivos que %2$@, así que la revisión y la prueba de esa versión lo cubren.";
@@ -5833,6 +5835,7 @@
 "taskPinUnpin" = "Desfijar";
 "taskPostureChangesRequested" = "%1$@ pidió cambios";
 "taskPostureChangesRequestedUnnamed" = "Cambios solicitados";
+"taskPostureCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno";
 "taskPostureMaintainers" = "Esperando a los mantenedores";
 "taskPosturePutOffDate" = "Pospuesto hasta una hora fijada";
 "taskPosturePutOffEvent" = "Pospuesto hasta un evento de %1$@";
@@ -5847,6 +5850,10 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · inicio de la espera no registrado";
 "taskQueueWaitTag" = "Esperando un tag que contenga %1$@";
+"taskRecordCrashHeldGuidance" = "Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.";
+"taskRecordCrashHeldNote" = "Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.";
+"taskRecordLeftBacklogHeldFirstmate" = "Tu primer oficial inició esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
+"taskRecordLeftBacklogHeldYou" = "Iniciaste esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskStartWaitsTag" = "Todavía no se puede iniciar %1$@: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.";
 "taskStartWithFirstmate" = "%1$@ ya está con tu primer oficial: hace el trabajo con sus propias herramientas, así que ningún tripulante la inicia.";
 "taskStatusComputerRestarting" = "%1$@ se está reiniciando";

@@ -897,6 +897,7 @@
 "cardSpentStartTitleNext" = "Executar o próximo trabalho em %1$@ com outro modelo?";
 "cardSpentStartTitleNoRoom" = "%1$@ em %2$@ não tem mais franquia para este trabalho";
 "cardSpentTryOnce" = "Se o seu imediato chega ao %1$@ por outro login, como um token que a sua própria configuração passa, tentar de novo envia suas mensagens uma vez; se a franquia continuar esgotada, ele pausa de novo.";
+"cardStallCrashHeld" = "O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.";
 "cardStandingStripLead" = "%1$@ também pede ao seu imediato que guarde isto como uma diretriz permanente para este projeto";
 "cardStandingStripNote" = "Escritas futuras que ela cobre seguem sem perguntar a você. Peça ao seu imediato para desfazer.";
 "cardStandingYes" = "Sim, e tornar permanente";
@@ -5822,6 +5823,7 @@
 "taskKeptTemp" = "arquivos temporários mantidos à parte até %2$@, %1$@";
 "taskKeptTempForever" = "arquivos temporários mantidos à parte até você removê-los, %1$@";
 "taskLeftoversEvidence" = "a pasta de evidências, %1$@";
+"taskMoveCrashHeld" = "O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.";
 "taskMoveWithFirstmate" = "Está com seu imediato.";
 "taskNoteReworkHeld" = "Segurei o cartão de mesclagem “%1$@” até as verificações da nova versão terminarem.";
 "taskNoteSameFiles" = "%1$@ tem os mesmos arquivos que %2$@, então a revisão e a prova daquela versão o cobrem.";
@@ -5833,6 +5835,7 @@
 "taskPinUnpin" = "Desafixar";
 "taskPostureChangesRequested" = "Mudanças pedidas por %1$@";
 "taskPostureChangesRequestedUnnamed" = "Mudanças solicitadas";
+"taskPostureCrashHeld" = "O app parou de forma inesperada duas vezes durante a vez dela";
 "taskPostureMaintainers" = "Aguardando os mantenedores";
 "taskPosturePutOffDate" = "Adiado até um horário definido";
 "taskPosturePutOffEvent" = "Adiado até um evento de %1$@";
@@ -5847,6 +5850,10 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · início da espera não registrado";
 "taskQueueWaitTag" = "Aguardando uma tag que contenha %1$@";
+"taskRecordCrashHeldGuidance" = "Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.";
+"taskRecordCrashHeldNote" = "Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.";
+"taskRecordLeftBacklogHeldFirstmate" = "Seu imediato iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
+"taskRecordLeftBacklogHeldYou" = "Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
 "taskStartWaitsTag" = "Ainda não é possível iniciar %1$@: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.";
 "taskStartWithFirstmate" = "%1$@ já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.";
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";

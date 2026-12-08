@@ -733,7 +733,13 @@ export class CrewTurns {
     // A stop or crash of the computer that ran the turn cut it, as the
     // home's own quit does: no provider failed it, and it reported nothing.
     const cut = !paused && task.lastTurnCut === true;
+    const unexpected = cut && task.lastTurnUnexpected === true;
     task.lastTurnCut = undefined;
+    task.lastTurnUnexpected = undefined;
+    // A turn that ended with the app still up breaks a run of unexpected
+    // ends under the lane's turns (docs/inbox.md, "A turn the app stops under twice").
+    if (!cut && !cutByUpdate) this.core.options.inbox.answered(task.id);
+    let crashHeld = false;
     const providerError = paused || cut ? undefined : task.lastTurnError;
     let cutOff = paused ? undefined : task.lastTurnCutOff;
     // A turn the model's context limit failed is no outage: the same
@@ -883,7 +889,8 @@ export class CrewTurns {
       } else if (cut) {
         // As the home's own quit: each goes again, its attempt given back
         // and the cut said (`resetInFlight`).
-        this.core.options.inbox.releaseCut(inFlight);
+        // The second unexpected end in a row there holds the lane instead.
+        crashHeld = this.core.options.inbox.releaseCut(inFlight, { unexpected }).held;
       } else if (cutByUpdate) {
         // Cut before it ended there: its words go again, due once its
         // computer is back, with no attempt spent.
@@ -898,6 +905,7 @@ export class CrewTurns {
         this.core.options.inbox.reparkUndelivered(inFlight.filter((id) => unread.has(id)));
       }
     }
+    if (crashHeld) void this.renewals.tellCrashHeld(task.id);
     // The first provider failure of an outage wakes the Firstmate; the rest
     // are the retry's, and each is still its own line on the task's
     // timeline. A failed turn that carried no guidance has no retry, so it
@@ -1221,6 +1229,11 @@ export class CrewTurns {
     void this.core.settling.kept.runMergeAuthorization(task.id).catch((caught: unknown) => {
       console.warn("[crew] kept merge could not run:", caught);
     });
+  }
+
+  /** The crash holds the boot found, each told to the first mate once (`CrewRenewals.tellCrashHolds`). */
+  tellCrashHolds(): void {
+    this.renewals.tellCrashHolds();
   }
 
   unstick(taskId: string, how: "restart" | "move"): Promise<{ ok: boolean; text: string }> {

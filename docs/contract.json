@@ -66481,6 +66481,10 @@
                         "stuck"
                       ]
                     },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "batch": {
                       "type": "string",
                       "enum": [
@@ -68468,6 +68472,10 @@
                   "stuck"
                 ]
               },
+              "crashHeld": {
+                "type": "boolean",
+                "const": true
+              },
               "batch": {
                 "type": "string",
                 "enum": [
@@ -70370,6 +70378,10 @@
                         "retrying",
                         "stuck"
                       ]
+                    },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "batch": {
                       "type": "string",
@@ -76468,6 +76480,10 @@
                     "stuck"
                   ]
                 },
+                "crashHeld": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "batch": {
                   "type": "string",
                   "enum": [
@@ -78368,6 +78384,10 @@
                     "retrying",
                     "stuck"
                   ]
+                },
+                "crashHeld": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "batch": {
                   "type": "string",
@@ -132133,6 +132153,10 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "unexpected": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "paused": {
                                   "type": "boolean"
                                 },
@@ -133659,6 +133683,10 @@
                                         "stuck"
                                       ]
                                     },
+                                    "crashHeld": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
                                     "batch": {
                                       "type": "string",
                                       "enum": [
@@ -134207,6 +134235,10 @@
                                     "interrupted"
                                   ]
                                 },
+                                "unexpected": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "error": {
                                   "type": "string"
                                 },
@@ -134286,6 +134318,10 @@
                                       "const": true
                                     },
                                     "cut": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "unexpected": {
                                       "type": "boolean",
                                       "const": true
                                     },
@@ -138139,6 +138175,10 @@
                 "type": "boolean",
                 "const": true
               },
+              "unexpected": {
+                "type": "boolean",
+                "const": true
+              },
               "paused": {
                 "type": "boolean"
               },
@@ -139647,6 +139687,10 @@
                       "retrying",
                       "stuck"
                     ]
+                  },
+                  "crashHeld": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "batch": {
                     "type": "string",
@@ -142932,6 +142976,10 @@
                         "stuck"
                       ]
                     },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "batch": {
                       "type": "string",
                       "enum": [
@@ -144881,6 +144929,10 @@
                         "retrying",
                         "stuck"
                       ]
+                    },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "batch": {
                       "type": "string",

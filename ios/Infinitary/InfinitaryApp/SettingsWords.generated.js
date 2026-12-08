@@ -22467,6 +22467,13 @@ ${events}` : prompt;
      * refusal stopped the retry. Older views ignore it and keep the reason's words.
      */
     atProvider: _enum(["retrying", "stuck"]).optional(),
+    /**
+     * Beside the inactive posture: its lane is held because the app, or the
+     * computer that runs work it ran on, stopped unexpectedly twice in a row
+     * during its turn (docs/inbox.md, "A turn the app stops under twice").
+     * Older views ignore it and read no continuing work.
+     */
+    crashHeld: literal(true).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
@@ -22603,6 +22610,13 @@ ${events}` : prompt;
      * the home on a conversation held on another computer (`cut-turn.md`).
      */
     cut: literal(true).optional(),
+    /**
+     * Beside `cut`: the computer stopped without its stop, a crash, a kill or
+     * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
+     * Two in a row while one lane's turn runs hold that lane
+     * (`InboxStore.releaseCut`).
+     */
+    unexpected: literal(true).optional(),
     /**
      * The Firstmate's seat paused on this cut-off: its pause line and card
      * speak for the failure. Absent when the cut-off paused nothing (a

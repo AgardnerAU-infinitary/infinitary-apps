@@ -554,7 +554,9 @@ export class CrewSessions {
       if (facts?.kind !== "conversation-restart") continue;
       const restart = facts.restart;
       if (
-        (restart.changed === "context" || restart.changed === "refused") &&
+        (restart.changed === "context" ||
+          restart.changed === "refused" ||
+          restart.changed === "crashed") &&
         restart.from === record.sessionFile
       )
         return restart;
