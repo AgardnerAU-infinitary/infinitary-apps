@@ -47,7 +47,7 @@ Tác vụ, ở bên phải cửa sổ, liệt kê các tác vụ của bạn the
   Một tác vụ bạn đã hoãn sẽ rời khỏi **bạn đã hoãn** ngay khi nó tự quay lại làm việc.
 - **Đang xếp hàng**: nó tự bắt đầu khi thứ nó chờ đã xong, chẳng hạn một tác vụ khác.
 - **Đang chờ người khác**: một tác vụ đã bắt đầu mà chỉ người khác mới đẩy tiếp được, chẳng hạn những người bảo trì của một dự án khác, được liệt kê ở đây, gấp lại cho đến khi bạn mở ra, kèm số lượng.
-  Nó không được tính là đang làm. Một tác vụ có một phần vẫn đang chuyển động ở lại trong **Đang làm**.
+  Nó không được tính là đang làm. Một tác vụ có một phần vẫn đang chuyển động ở lại trong **Đang làm**. Một tác vụ cha chưa bắt đầu sẽ chuyển sang đây cùng các phần của nó khi tất cả đều chờ người khác.
 - **Kho chờ**: nó chờ bạn bắt đầu.
   Nhấn **Bắt đầu** trên hàng của nó khi bạn muốn nó bắt đầu.
   Một tác vụ được giao cho thuyền phó của bạn, chẳng hạn một bước thuyền phó tự làm sau khi gộp, cũng chờ ở đây: nút **Bắt đầu** của nó giao nó cho thuyền phó thay vì cho một thủy thủ. Khi thuyền phó đã nhận, nó chuyển sang **Đang làm**, ghi *Đang ở chỗ thuyền phó của bạn* và không có **Bắt đầu**, và nó ở đó cho đến khi thuyền phó đóng nó.

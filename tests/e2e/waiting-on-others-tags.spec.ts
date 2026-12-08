@@ -75,15 +75,20 @@ function seeded(): string {
     status: "queued",
   });
   tasks.replaceTags("tg-later", { names: ["bug"] }, "captain");
-  // Moving work beside the outside wait, so the pill's one working count is the moving task.
+  // Moving work beside the outside wait: a check-back is a live witness the pill counts as
+  // working (a saved running flag alone would read idle), so its one working count is this task.
   const movingDir = join(userDataDir, "worktrees", "tg-moving");
   mkdirSync(movingDir, { recursive: true });
   seedTask(tasks, {
     id: "tg-moving",
     repoId: "repo-harbour",
     title: "Caulk the hull",
-    status: "running",
+    status: "idle",
     worktreeDir: movingDir,
+  });
+  tasks.turns.recordReport("tg-moving", {
+    text: "Checking back in an hour.",
+    declared: { checkBack: { minutes: 60, waitingFor: "the paint to dry" } },
   });
   db.close();
   return userDataDir;
@@ -119,6 +124,8 @@ test("an outside wait lists in its tag's group before the backlog row, and the p
     await expect(page.locator('[data-project-focus-pill] [data-pf-count="working"]')).toHaveText(
       "1",
     );
+    // The outside wait rests in neither bucket: it adds no idle count either.
+    await expect(page.locator('[data-project-focus-pill] [data-pf-count="idle"]')).toHaveCount(0);
   } finally {
     await launched.close();
   }
