@@ -98,7 +98,7 @@ describe("approved contribution totals through checks, storage and rendered fact
   it.each([true, false])(
     "uses each request's own saved totals when returning to a non-current contribution (reading present: %s)",
     async (present) => {
-      // The authorized per-request refit must retain issue #619's separation, even at the same head.
+      // Issue #619's per-request separation must hold even when both requests share one head.
       const w = await world();
       try {
         const repoId = w.tasks.get("ab12cd34")?.repoId;
