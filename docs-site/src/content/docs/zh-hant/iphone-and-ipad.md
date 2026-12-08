@@ -15,7 +15,7 @@ source:
   "#swipe-to-decide":
     "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
   "#your-phones-own-theme":
@@ -123,6 +123,7 @@ iPhone 和 iPad 上的 Infinitary 會顯示你電腦上的大副。
 接著檔案會在手機的檢視器中開啟，用 **分享** 可傳到其他 App、「檔案」，圖片或影片還可存到「照片」。
 手機只在檢視器顯示檔案時保留它。
 你已經回答過的過去的卡片也會保留最新版本中相同的列，方便之後再次開啟其中的檔案。
+顯示檔案的面板（例如它取回的一份報告）也一樣：按下它的按鈕，例如 **Show**，檔案會從電腦傳來，面板下方有 **取消**，然後在手機的檢視器中開啟，可用 **分享**。
 
 ## 在同一處查看任務的檔案 {#a-tasks-files-in-one-place}
 

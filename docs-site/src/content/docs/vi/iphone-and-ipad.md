@@ -15,7 +15,7 @@ source:
   "#swipe-to-decide":
     "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
   "#your-phones-own-theme":
@@ -123,6 +123,7 @@ Khi có từ năm tệp trở lên, thẻ hiển thị ba tệp đầu; **Hiện
 Sau đó tệp mở trong trình xem của điện thoại, nơi **Chia sẻ** gửi tệp sang ứng dụng khác, sang Tệp hoặc, với ảnh hay video, sang Ảnh.
 Điện thoại chỉ giữ tệp trong khi trình xem đang hiển thị nó.
 Một thẻ cũ bạn đã trả lời vẫn giữ các hàng tệp như phiên bản mới nhất của nó, để bạn có thể mở lại tệp sau này.
+Bảng hiển thị cho bạn một tệp, chẳng hạn một báo cáo nó đã lấy về, cũng làm như vậy: nhấn nút của nó, chẳng hạn **Show**, tệp sẽ được lấy từ máy tính với **Hủy** bên dưới bảng, rồi mở trong trình xem của điện thoại với **Chia sẻ**.
 
 ## Tệp của một tác vụ ở một nơi {#a-tasks-files-in-one-place}
 

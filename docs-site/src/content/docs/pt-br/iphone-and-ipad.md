@@ -15,7 +15,7 @@ source:
   "#swipe-to-decide":
     "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
   "#your-phones-own-theme":
@@ -123,6 +123,7 @@ Com cinco arquivos ou mais, o cartão mostra os três primeiros; **Mostrar tudo*
 Depois o arquivo abre no visualizador do celular, onde **Compartilhar** o envia para outro app, para Arquivos ou, se for uma imagem ou um vídeo, para Fotos.
 Seu celular guarda o arquivo só enquanto o visualizador o mostra.
 Um cartão anterior que você já respondeu mantém as mesmas linhas da versão mais recente, para você poder abrir os arquivos dele de novo depois.
+Um painel que mostra um arquivo, como um relatório que ele buscou, faz o mesmo: toque no botão dele, como **Show**, e o arquivo vem do seu computador com **Cancelar** sob o painel, e depois abre no visualizador do seu celular com **Compartilhar**.
 
 ## Os arquivos de uma tarefa em um só lugar {#a-tasks-files-in-one-place}
 

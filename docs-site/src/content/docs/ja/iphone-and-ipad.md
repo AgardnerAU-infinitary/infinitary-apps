@@ -15,7 +15,7 @@ source:
   "#swipe-to-decide":
     "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
   "#your-phones-own-theme":
@@ -123,6 +123,7 @@ iPhone と iPad 版の Infinitary は [App Store](https://apps.apple.com/app/inf
 届いたファイルはスマートフォンのビューアで開き、**共有** から別のアプリやファイル、画像や動画なら写真に送れます。
 スマートフォンがファイルを保持するのは、ビューアに表示している間だけです。
 すでに答えた過去のカードにも最新版と同じ行が残るため、あとからファイルをもう一度開けます。
+取得したレポートなどのファイルを見せるパネルも同じです。**Show** などのボタンを押すと、パネルの下に **キャンセル** が出てコンピューターからファイルが届き、スマートフォンのビューアで **共有** とともに開きます。
 
 ## タスクのファイルを 1 か所で見る {#a-tasks-files-in-one-place}
 

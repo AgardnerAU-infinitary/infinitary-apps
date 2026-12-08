@@ -15,7 +15,7 @@ source:
   "#swipe-to-decide":
     "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
   "#your-phones-own-theme":
@@ -123,6 +123,7 @@ Bei fünf Dateien oder mehr zeigt die Karte die ersten drei; **Alle anzeigen** l
 Dann öffnet sich die Datei in der Vorschau deines Telefons, wo **Teilen** sie an eine andere App, an Dateien oder, bei einem Bild oder Video, an Fotos gibt.
 Dein Telefon behält die Datei nur, solange die Vorschau sie zeigt.
 Eine frühere Karte, die du schon beantwortet hast, behält dieselben Zeilen aus ihrer neuesten Version, damit du ihre Dateien später wieder öffnen kannst.
+Ein Panel, das dir eine Datei zeigt, etwa einen Bericht, den es geholt hat, macht es genauso: Drück seine Taste, etwa **Show**, und die Datei kommt von deinem Computer, mit **Abbrechen** unter dem Panel, und öffnet sich dann in der Vorschau deines Telefons mit **Teilen**.
 
 ## Die Dateien einer Aufgabe an einem Ort {#a-tasks-files-in-one-place}
 

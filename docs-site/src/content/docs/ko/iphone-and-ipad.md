@@ -15,7 +15,7 @@ source:
   "#swipe-to-decide":
     "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
   "#your-phones-own-theme":
@@ -123,6 +123,7 @@ iPhone과 iPad용 Infinitary는 [App Store](https://apps.apple.com/app/infinitar
 그다음 파일이 휴대폰의 뷰어에서 열리고, **공유**로 다른 앱이나 파일, 사진이나 동영상이면 사진 앱으로 보낼 수 있어요.
 휴대폰은 뷰어가 파일을 보여 주는 동안에만 파일을 보관해요.
 이미 답한 지난 카드에도 최신 버전과 같은 줄이 남아서 나중에 파일을 다시 열 수 있어요.
+가져온 보고서처럼 파일을 보여 주는 패널도 똑같아요. **Show** 같은 버튼을 누르면 패널 아래에 **취소**와 함께 컴퓨터에서 파일이 오고, 휴대폰의 뷰어에서 **공유**와 함께 열려요.
 
 ## 작업의 파일을 한곳에서 보기 {#a-tasks-files-in-one-place}
 

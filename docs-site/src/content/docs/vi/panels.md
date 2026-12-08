@@ -13,7 +13,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "9364095e5ee5a5d7"
   "#files-a-panel-shows":
-    "d5695322794d9c28"
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Bảng
@@ -115,6 +115,7 @@ Lật trang và phóng to một tệp PDF bằng các phím mũi tên và + ho�
 **Lưu** sao chép tệp vào thư mục Tải về của bạn.
 Bảng giữ bản sao riêng của từng tệp, tối đa 2 GB, và bỏ những bản cũ nhất trước.
 Các bản sao của nó biến mất khi bạn gỡ bỏ bảng.
+Trên iPhone hoặc iPad, tệp mở trong trình xem của điện thoại, giống như [tệp của thẻ](/vi/iphone-and-ipad/#open-a-cards-files).
 
 ## Tắt các bảng của bạn {#turn-your-panels-off}
 

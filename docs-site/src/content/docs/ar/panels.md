@@ -13,7 +13,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "9364095e5ee5a5d7"
   "#files-a-panel-shows":
-    "d5695322794d9c28"
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: اللوحات
@@ -115,6 +115,7 @@ description: تقع اللوحات على الجانبين الأيسر والأ
 **حفظ** ينسخ الملف إلى مجلد التنزيلات.
 تحتفظ اللوحة بنسختها الخاصة من كل ملف، حتى 2 GB، وتتخلى عن الأقدم أولًا.
 تُحذف نسخها عندما تزيل اللوحة.
+على iPhone أو iPad، يُفتح الملف بدلًا من ذلك في عارض هاتفك، كما تُفتح [ملفات البطاقة](/ar/iphone-and-ipad/#open-a-cards-files).
 
 ## إيقاف لوحاتك {#turn-your-panels-off}
 

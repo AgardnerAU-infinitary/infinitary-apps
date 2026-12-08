@@ -125,6 +125,7 @@
   "InfinitaryUITests/PhoneJourney/testMenuPickSurvivesAWorkspaceRedraw",
   "InfinitaryUITests/PhoneJourney/testMergeCard",
   "InfinitaryUITests/PhoneJourney/testNewCardsWalk",
+  "InfinitaryUITests/PhoneJourney/testPanelFiles",
   "InfinitaryUITests/PhoneJourney/testPanelsTab",
   "InfinitaryUITests/PhoneJourney/testProjectFilter",
   "InfinitaryUITests/PhoneJourney/testProjectFilterCards",

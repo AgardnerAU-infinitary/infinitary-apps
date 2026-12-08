@@ -13,7 +13,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "9364095e5ee5a5d7"
   "#files-a-panel-shows":
-    "d5695322794d9c28"
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Painéis
@@ -115,6 +115,7 @@ Passe as páginas e dê zoom em um PDF com as setas e + ou -, reproduza um víde
 **Salvar** copia o arquivo para a sua pasta Downloads.
 O painel guarda sua própria cópia de cada arquivo, até 2 GB, e descarta as mais antigas primeiro.
 As cópias vão embora quando você remove o painel.
+No seu iPhone ou iPad, o arquivo abre no visualizador do seu celular, como [os arquivos de um cartão](/pt-br/iphone-and-ipad/#open-a-cards-files).
 
 ## Desativar seus painéis {#turn-your-panels-off}
 

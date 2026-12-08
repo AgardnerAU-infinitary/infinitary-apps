@@ -215,6 +215,16 @@
       "launches": 3
     }
   },
+  "panels-files": {
+    "iphone": {
+      "reads": 716,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 273,
+      "launches": 1
+    }
+  },
   "pick": {
     "iphone": {
       "reads": 94,
