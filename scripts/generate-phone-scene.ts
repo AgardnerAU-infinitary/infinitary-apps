@@ -8,6 +8,19 @@ import { BATCH_GATE } from "../src/shared/batchGate.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import type { PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
+import { ANDROID_APP_FIXTURES, ANDROID_ASSETS, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
+
+/**
+ * Where the Android app keeps each file (docs/android-build.md, "Generated files"): the scene's data the app draws
+ * from, and the same readings for the Android tests, the app's beside the app and the kit's beside the kit.
+ */
+function androidCopy(file: string): string {
+  const name = file.slice(file.lastIndexOf("/") + 1);
+  if (file.startsWith("ios/Infinitary/InfinitaryApp/")) return `${ANDROID_ASSETS}/${name}`;
+  if (file.startsWith("ios/Infinitary/InfinitaryTests/")) return `${ANDROID_APP_FIXTURES}/${name}`;
+  if (file.startsWith("ios/Infinitary/InfinitaryKit/Tests/")) return `${ANDROID_KIT_FIXTURES}/${name}`;
+  throw new Error(`No Android place for ${file}`);
+}
 
 /** The parts of the Mac's Tasks panel (src/panels/now/rows.ts) this reads; that module builds with the renderer, not here. */
 type NowBoard = PanelTaskBoard;
@@ -1145,5 +1158,6 @@ try {
     if (process.argv.includes("--check")) {
       if (readFileSync(path, "utf8") !== text) throw staleGeneratedFile(file, "node scripts/generate-phone-scene.ts");
     } else writeFileSync(path, text);
+    keepGenerated(androidCopy(file), text, "node scripts/generate-phone-scene.ts");
   }
 } finally { await runner.close(); }

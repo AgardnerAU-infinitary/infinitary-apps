@@ -107,6 +107,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `phone-push.md`: card pushes to a phone, and what Infinitary's relay receives.
 - `ios.md`: the native iPhone and iPad reader, its checks and TestFlight.
 - `android.md`: the Android app's phases from MVP to iPhone parity, its architecture, and the parity ledger.
+- `android-build.md`: the Android app's Gradle project, its versions, and the files the phone generators write for it.
 
 ## Projects, where they live and delivery
 

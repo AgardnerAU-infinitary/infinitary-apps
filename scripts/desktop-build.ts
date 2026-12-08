@@ -63,6 +63,8 @@ export const BUILD_SCRIPTS_THAT_SHIP_NOTHING: Readonly<Record<string, string>> =
   "scripts/check-installed-packages.ts": "it only refuses an install that left out a package",
   "scripts/refuse-build-during-e2e.ts": "it only refuses a build while journeys run",
   "scripts/prepare-local-codesign.mjs": "it prepares this computer's local signing, never the release's",
+  "scripts/phone-android.ts":
+    "the message compiler imports it only to write the Android app's files, which the desktop build never packages",
   "scripts/release-notes.ts":
     "the build's catalog is a development one; a release packages the notes job's catalog",
 };
