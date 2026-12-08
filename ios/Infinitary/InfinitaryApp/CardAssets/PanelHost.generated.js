@@ -164819,37 +164819,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A recording is running`;
   }
-  function shellMainMessageStarting() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يزال Infinitary قيد البدء`;
-      case "de":
-        return `Infinitary startet noch`;
-      case "es":
-        return `Infinitary todavía se está iniciando`;
-      case "fr":
-        return `Infinitary démarre encore`;
-      case "ja":
-        return `Infinitary はまだ起動中です`;
-      case "ko":
-        return `Infinitary가 아직 시작하는 중이에요`;
-      case "pt-BR":
-        return `O Infinitary ainda está iniciando`;
-      case "ru":
-        return `Infinitary ещё запускается`;
-      case "vi":
-        return `Infinitary vẫn đang khởi động`;
-      case "zh-Hans":
-        return `Infinitary 仍在启动`;
-      case "zh-Hant":
-        return `Infinitary 仍在啟動中`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý îš šţîļļ šţáŕţîñĝ ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary is still starting‬`;
-    }
-    return `Infinitary is still starting`;
-  }
   function shellNextKeysHint() {
     switch (currentLanguage()) {
       case "ar":
@@ -185240,7 +185209,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellMainMessageConnectFirst,
     shellMainMessagePickingKey,
     shellMainMessageRecording,
-    shellMainMessageStarting,
     shellNextKeysHint,
     shellNextKeysLabel,
     shellNextKeysThen,
@@ -190382,7 +190350,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellMainMessageConnectFirst": [],
     "shellMainMessagePickingKey": [],
     "shellMainMessageRecording": [],
-    "shellMainMessageStarting": [],
     "shellNextKeysHint": [],
     "shellNextKeysLabel": [],
     "shellNextKeysThen": [],

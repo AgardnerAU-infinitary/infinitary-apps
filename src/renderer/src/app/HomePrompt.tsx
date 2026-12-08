@@ -31,6 +31,7 @@ import { LastTurn, useCardUp } from "./LastTurn";
 import { usePromptFoot } from "./promptFoot";
 import { lastTurnLane, lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
 import { foldRails, useShellLayout } from "./shellLayout";
+import { shownEntry } from "./stack";
 import { useShellStore } from "./store";
 import { shownStrip, stripRoundHeight } from "./strip";
 import { useTypingMark } from "./typingMarkState";
@@ -191,6 +192,17 @@ export const HomePrompt = memo(function HomePrompt() {
     [],
   );
   const fileIntake = useFileIntake(fileDestination);
+  // The window opens with the caret in the main message, in its first drawn
+  // frame and in every preset, so the first letters typed at launch are
+  // words, never a command (docs/keyboard.md, "Where focus lands"). A card in
+  // front, a recording, or a press that already put focus somewhere keeps it.
+  useLayoutEffect(() => {
+    const s = useShellStore.getState();
+    if (s.view !== "home" || s.recording || mainInputHeld(s) || shownEntry(s)) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
   const focusHandled = useRef(0);
   useEffect(() => {
     // Each request is consumed exactly once, at the moment it fires: a

@@ -97,7 +97,6 @@
   "shellMainMessageConnectFirst": "Сначала подключите подписку",
   "shellMainMessagePickingKey": "Настройки ждут выбора клавиши диктовки",
   "shellMainMessageRecording": "Идёт запись",
-  "shellMainMessageStarting": "Infinitary ещё запускается",
   "shellNextKeysHint": "Esc — отмена · другие клавиши работают как обычно",
   "shellNextKeysLabel": "Следующие клавиши",
   "shellNextKeysThen": "затем",

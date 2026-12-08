@@ -57,7 +57,6 @@ export type RefusalState = Pick<
   | "pickingDictationKey"
   | "recordingKeys"
   | "firstRun"
-  | "firstRunSettled"
   | "commandSearchOpen"
   | "cards"
   | "cardIndex"

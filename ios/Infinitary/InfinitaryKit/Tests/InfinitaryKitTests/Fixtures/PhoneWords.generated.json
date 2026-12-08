@@ -5105,7 +5105,6 @@
   {"said":{"m":"shellMainMessageConnectFirst"},"words":"Connect a subscription first"},
   {"said":{"m":"shellMainMessagePickingKey"},"words":"Settings is waiting for a dictation key"},
   {"said":{"m":"shellMainMessageRecording"},"words":"A recording is running"},
-  {"said":{"m":"shellMainMessageStarting"},"words":"Infinitary is still starting"},
   {"said":{"m":"shellNextKeysHint"},"words":"Esc cancels · another key acts as usual"},
   {"said":{"m":"shellNextKeysLabel"},"words":"Next keys"},
   {"said":{"m":"shellNextKeysThen"},"words":"then"},
