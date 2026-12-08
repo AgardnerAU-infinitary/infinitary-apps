@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { TASK_KEYS_PER_READ } from "./channels/tasks";
-import { type CrewLive, type CrewTranscript, transcriptHeld } from "./crewTranscript";
+import {
+  type CrewLive,
+  type CrewTranscript,
+  type CrewTranscriptRead,
+  transcriptAfter,
+} from "./crewTranscript";
 import type { FmEvent } from "./events";
 import { changesFeed } from "./feed";
 import type { CoreInvokeChannel, CorePushChannel, InvokeRequest, InvokeResponse } from "./ipc";
@@ -108,14 +113,16 @@ export type ReadEntry<C extends CoreInvokeChannel, A extends z.ZodType> = {
   toRequest: (args: z.infer<A>, grant: ReadGrant, held?: string) => InvokeRequest<C>;
   invalidate: ReadInvalidation<z.infer<A>>;
   /**
-   * A read whose channel can answer that the value its reader holds still
-   * stands: each re-read names that value's revision (`of`), and an answer
-   * `unchanged` recognizes is not delivered, so a value that did not move
-   * never crosses whole.
+   * A read whose channel can answer in terms of the value its reader holds:
+   * each re-read names that value's revision (`of`), and `after` reads the
+   * answer against it - the held value itself when it still stands, which
+   * is not delivered again, the new value, or null when the answer does not
+   * fit it, so the next read goes without a revision. A value that did not
+   * move never crosses whole, and one that moved crosses only what moved.
    */
   held?: {
     of: (current: unknown) => string;
-    unchanged: (answer: unknown) => boolean;
+    after: (current: unknown, answer: unknown) => unknown;
   };
   /**
    * Readers that ask for less of a pushed value share one value with the
@@ -524,16 +531,18 @@ export const readCatalog = {
   // or its crewmate's calls move, and each second while it shows, since a
   // call's result lands in the session after the call's own event. A
   // re-read names the revision it holds, so an answer whose sessions and
-  // record did not move carries no lines and is not delivered again; a
-  // home without that answer sends the whole transcript, which `sameValue`
-  // drops.
+  // record did not move carries no lines and is not delivered again, and
+  // one that moved carries only the lines from the first that differs; a
+  // home without those answers sends the whole transcript, which
+  // `sameValue` drops when it did not move.
   "tasks.crewmate": entry({
     channel: "inf:tasks:crewmate",
     args: taskArgs,
     toRequest: (args, _grant, held) => (held === undefined ? [args.id] : [args.id, held]),
     held: {
       of: (current) => (current as CrewTranscript).revision,
-      unchanged: transcriptHeld,
+      after: (current, answer) =>
+        transcriptAfter(current as CrewTranscript, answer as CrewTranscriptRead),
     },
     invalidate: {
       events: (event, args) => CREWMATE_EVENTS.has(event.type) && taskIdOf(event) === args.id,

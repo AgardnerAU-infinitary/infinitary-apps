@@ -756,14 +756,18 @@ import Observation
     }
 
     /// The Crewmate tab's transcript; nil when `holding`, the transcript the record already draws, still stands. Only a
-    /// home that lists `crewmate-transcript-held` is told its revision, since an older one refuses a second argument.
+    /// home that lists `crewmate-transcript-held` is told its revision, since an older one refuses a second argument; a
+    /// home that lists `crewmate-transcript-tails` answers a moved one with the lines from the first that moved, applied
+    /// here to `holding`, and one that does not fit it is read again whole.
     public func readCrew(_ id: String, holding: PhoneCrew? = nil) async throws -> PhoneCrew? {
         let held = holding?.taskId == id ? holding : nil
         let args: [Any] = if let revision = held?.revision, homeHoldsTranscripts { [id, revision] } else { [id] }
         let read: PhoneCrewRead = try await request(.crew, args: args)
-        if let standing = read.standing(holding: held) { saw(.crew(standing)) }
-        guard case .crew(let crew) = read else { return nil }
-        return crew
+        let standing = read.standing(holding: held)
+        if case .tail = read, standing == nil { return try await readCrew(id) }
+        if let standing { saw(.crew(standing)) }
+        if case .unchanged = read { return nil }
+        return standing
     }
 
     /// Takes back the newest message (INF-6763's plan, part 3): the strip reads it Reverted at the tap, and settles on
@@ -1251,7 +1255,7 @@ import Observation
                         PhoneContract.removalNotice,
                         PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
-                        PhoneContract.pastCardFiles]]
+                        PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }

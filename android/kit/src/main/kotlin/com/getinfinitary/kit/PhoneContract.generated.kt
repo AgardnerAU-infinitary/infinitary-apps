@@ -46,6 +46,8 @@ object PhoneContract {
     const val sentFiles = "sent-files"
     const val pictureSets = "message-picture-sets"
     const val crewmateTabFiles = "crewmate-tab-files"
+    const val crewmateTranscriptHeld = "crewmate-transcript-held"
+    const val crewmateTranscriptTails = "crewmate-transcript-tails"
     const val pastCardFiles = "past-card-files"
     const val planStepsInBody = "plan-steps-in-body"
     const val takeBackWindowMs: Double = 60000.0

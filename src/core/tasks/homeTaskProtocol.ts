@@ -94,6 +94,7 @@ export function startHomeTaskProtocol({
       of: (record, events, closed, served) => crewTranscripts.of(record, events, closed, served),
       result: (record, ref) => crewTranscripts.result(record, ref),
       picture: (record, ref) => crewTranscripts.picture(record, ref),
+      tail: (transcript, base) => crewTranscripts.tail(transcript, base),
     },
     // And where a task runs, which the crew supervisor decides.
     cost: (record) => late.cost?.(record),

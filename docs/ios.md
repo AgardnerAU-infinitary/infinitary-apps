@@ -867,6 +867,7 @@ As on the Mac, the tab opens at its end and follows it while the captain reads t
 `PhoneRecord` in the shared package ports the record's rules, its words come from their Mac owners through the generated `PhoneRecordWords`, and `PhoneRecordRulesTests` replays the Mac record's own readings, recorded by `scripts/generate-phone-scene.ts`.
 The open record refreshes once a second, as the desktop transcript does, and no hidden record polls.
 With a computer whose welcome lists `crewmate-transcript-held`, the Crewmate tab's read names the revision the record draws, and a transcript that did not move comes back with no lines (`PhoneCrewRead`); that answer still settles what waits on the transcript, such as a steer lost to a dropped connection, against the transcript the record holds.
+The phone lists `crewmate-transcript-tails` in its hello, so a home answers a moved transcript with the lines from the first one that moved, which `PhoneCrewRead` applies to the transcript the record holds; a tail that does not fit it is read again whole.
 Start, Try again, Continue and Start again use the Mac's own moves; Stop and Steer use the existing captain-owned task channels, never a phone worker.
 Stop ends a running turn and keeps its task steerable; Continue is offered only when the Mac marks a task Interrupted, such as after recovery.
 Unlike the Mac's, the record stays open after Start, Start again, Drop task and Stop, since it already shows their result.

@@ -17,6 +17,7 @@ import {
   type CrewResultText,
   type CrewSender,
   type CrewTranscript,
+  type CrewTranscriptTail,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
 import { userTextOf, withoutWordsMarks } from "@shared/servedFrame";
@@ -38,6 +39,7 @@ import {
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { actionText } from "./crewActions";
+import { TranscriptTails } from "./crewTranscriptTails";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -81,6 +83,7 @@ const FOLLOWED_MAX = 16;
 export class CrewTranscripts {
   private readonly followed = new Map<string, SessionFollower>();
   private readonly built = new Map<string, CrewTranscript>();
+  private readonly tails = new TranscriptTails();
 
   constructor(private readonly options: CrewTranscriptsOptions) {}
 
@@ -137,11 +140,24 @@ export class CrewTranscripts {
     };
     this.built.delete(task.id);
     this.built.set(task.id, transcript);
+    this.tails.note(transcript);
     if (this.built.size > FOLLOWED_MAX) {
       const oldest = this.built.keys().next().value;
-      if (oldest !== undefined) this.built.delete(oldest);
+      if (oldest !== undefined) {
+        this.built.delete(oldest);
+        this.tails.forget(oldest);
+      }
     }
     return transcript;
+  }
+
+  /**
+   * The transcript `of` just answered, as the lines from the first one that
+   * moved since `base`, one of its task's latest few; null when `base` is
+   * not among them (`TranscriptTails`).
+   */
+  tail(transcript: CrewTranscript, base: string): CrewTranscriptTail | null {
+    return this.tails.tail(transcript, base);
   }
 
   /** A call's whole result, by the ref its line carries, cut at its bound; null when it is gone. */

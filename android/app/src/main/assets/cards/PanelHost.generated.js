@@ -203518,8 +203518,37 @@ ${FRAME_KEYBOARD_SCRIPT}
     revision: string(),
     unchanged: literal(true)
   });
-  union([crewTranscriptSchema, crewTranscriptHeldSchema]);
+  const crewTranscriptTailSchema = object({
+    taskId: string(),
+    base: string(),
+    earlier: number().int().nonnegative(),
+    from: number().int().nonnegative(),
+    lines: array(crewLineSchema),
+    revision: string()
+  });
+  union([
+    crewTranscriptTailSchema,
+    crewTranscriptSchema,
+    crewTranscriptHeldSchema
+  ]);
   const transcriptHeld = (read) => typeof read === "object" && read !== null && read.unchanged === true;
+  const transcriptTail = (read) => typeof read === "object" && read !== null && typeof read.from === "number";
+  function withTail(held, tail) {
+    const shift = tail.earlier - held.earlier;
+    if (tail.taskId !== held.taskId || tail.base !== held.revision || shift < 0 || shift + tail.from > held.lines.length)
+      return null;
+    return {
+      taskId: tail.taskId,
+      earlier: tail.earlier,
+      lines: [...held.lines.slice(shift, shift + tail.from), ...tail.lines],
+      revision: tail.revision
+    };
+  }
+  function transcriptAfter(held, read) {
+    if (transcriptHeld(read)) return read.revision === held.revision ? held : null;
+    if (transcriptTail(read)) return withTail(held, read);
+    return read;
+  }
   object({
     taskId: string(),
     /** What it is writing now. */
@@ -212944,16 +212973,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     // or its crewmate's calls move, and each second while it shows, since a
     // call's result lands in the session after the call's own event. A
     // re-read names the revision it holds, so an answer whose sessions and
-    // record did not move carries no lines and is not delivered again; a
-    // home without that answer sends the whole transcript, which `sameValue`
-    // drops.
+    // record did not move carries no lines and is not delivered again, and
+    // one that moved carries only the lines from the first that differs; a
+    // home without those answers sends the whole transcript, which
+    // `sameValue` drops when it did not move.
     "tasks.crewmate": entry({
       channel: "inf:tasks:crewmate",
       args: taskArgs,
       toRequest: (args, _grant, held) => held === void 0 ? [args.id] : [args.id, held],
       held: {
         of: (current) => current.revision,
-        unchanged: transcriptHeld
+        after: (current, answer) => transcriptAfter(current, answer)
       },
       invalidate: {
         events: (event, args) => CREWMATE_EVENTS.has(event.type) && taskIdOf(event) === args.id,
@@ -213213,6 +213243,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       let epoch = 0;
       let current;
       let hasValue = false;
+      let heldUnfit = false;
       const deliver = (value) => {
         epoch += 1;
         current = value;
@@ -213231,16 +213262,26 @@ ${FRAME_KEYBOARD_SCRIPT}
         inFlight = true;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
-        const held = entry2.held && hasValue ? entry2.held.of(current) : void 0;
+        const held = entry2.held && hasValue && !heldUnfit ? entry2.held.of(current) : void 0;
+        heldUnfit = false;
         this.api.read(readName, readArgs(), grant, ...held === void 0 ? [] : [held]).then((value) => {
           if (disposed) return;
           if (started !== epoch) {
             if (wantsWhole()) dirty = true;
             return;
           }
-          if (held !== void 0 && entry2.held?.unchanged(value)) return;
-          if (hasValue && sameValue?.(current, value)) return;
-          deliver(value);
+          let next = value;
+          if (held !== void 0 && entry2.held) {
+            next = entry2.held.after(current, value);
+            if (next === current) return;
+            if (next === null) {
+              heldUnfit = true;
+              dirty = true;
+              return;
+            }
+          }
+          if (hasValue && sameValue?.(current, next)) return;
+          deliver(next);
         }).catch((caught) => {
           if (!disposed) {
             const error2 = {

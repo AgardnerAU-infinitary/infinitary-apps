@@ -410,13 +410,17 @@ export class TaskProtocol {
 
   /**
    * The Crewmate tab's read: the transcript, or, when the reader names the
-   * revision it holds and nothing moved since, that it still stands.
+   * revision it holds and nothing moved since, that it still stands. A
+   * reader that `takesTails` and names one of the task's latest few
+   * revisions gets only the lines from the first one that moved
+   * (`crewmate-transcript-tails.md`).
    */
-  crewmateRead(id: string, held?: string): CrewTranscriptRead {
+  crewmateRead(id: string, held?: string, takesTails = false): CrewTranscriptRead {
     const transcript = this.crewmate(id);
-    return held !== undefined && held === transcript.revision
-      ? { taskId: transcript.taskId, revision: transcript.revision, unchanged: true }
-      : transcript;
+    if (held === undefined) return transcript;
+    if (held === transcript.revision)
+      return { taskId: transcript.taskId, revision: transcript.revision, unchanged: true };
+    return (takesTails && this.options.transcript?.tail(transcript, held)) || transcript;
   }
 
   /** One call's whole result in the task's crewmate's session; null when it is gone. */

@@ -28,12 +28,12 @@ import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import { asAView, askedFromAView, askingView } from "./askedFromAView";
+import { asAView, askedFromAView, askingView, askingViewLists } from "./askedFromAView";
 import { batchesViewOf } from "./batches/viewSources";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
-import { CONTRACT_CHANGES } from "./connection/contractChanges";
+import { CONTRACT_CHANGES, contractChange } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
 import { setDeviceAbility } from "./devices/abilityChanges";
 import { isCaptainInput } from "./devices/captainPlaces";
@@ -97,6 +97,9 @@ import { projectPageFile } from "./workspace/projectPage";
  * pairing its socket proved.
  */
 export type CoreActor = ActionActor | { kind: "device"; deviceId: string };
+
+/** A Crewmate tab read answered with the lines from the first one that moved (`crewmate-transcript-tails.md`). */
+const CREWMATE_TRANSCRIPT_TAILS = contractChange("crewmate-transcript-tails");
 
 /** What a task browser command answers on a core that keeps none (an installed build). */
 const NO_TASK_BROWSERS = `${HERE.This} keeps no task browsers.`;
@@ -1024,7 +1027,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:tasks:detail": (taskId) => services.taskProtocol.detail(taskId),
 
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate tab").
-    "inf:tasks:crewmate": (taskId, held) => services.taskProtocol.crewmateRead(taskId, held),
+    // The window on this computer applies a tail itself; a paired view or phone only once its hello lists it.
+    "inf:tasks:crewmate": (taskId, held) =>
+      services.taskProtocol.crewmateRead(
+        taskId,
+        held,
+        !askedFromAView() || askingViewLists(CREWMATE_TRANSCRIPT_TAILS),
+      ),
 
     "inf:tasks:crewmate:live": (taskId) =>
       services.crewLive.read(taskId, services.supervisor.facts.turnStartedAt(taskId)),

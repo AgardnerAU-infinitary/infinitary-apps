@@ -187,13 +187,83 @@ export const crewTranscriptHeldSchema = z.object({
 });
 export type CrewTranscriptHeld = z.infer<typeof crewTranscriptHeldSchema>;
 
-/** What the Crewmate tab's read answers: the whole transcript, or that the held one still stands. */
-export const crewTranscriptReadSchema = z.union([crewTranscriptSchema, crewTranscriptHeldSchema]);
-export type CrewTranscriptRead = z.infer<typeof crewTranscriptReadSchema>;
+/**
+ * The answer to a read that named a revision its reader holds, when the
+ * transcript moved since: the transcript at `revision` is the held one's
+ * lines that stay, then `lines`. `earlier` and `revision` are the new
+ * transcript's own; `from` is the index in its lines of the first one
+ * carried, so the lines before it are the held lines from `earlier` on,
+ * counted from the held transcript's own `earlier` (`withTail`). `base` is
+ * the revision it applies to (`crewmate-transcript-tails.md`).
+ */
+export const crewTranscriptTailSchema = z.object({
+  taskId: z.string(),
+  base: z.string(),
+  earlier: z.number().int().nonnegative(),
+  from: z.number().int().nonnegative(),
+  lines: z.array(crewLineSchema),
+  revision: z.string(),
+});
+export type CrewTranscriptTail = z.infer<typeof crewTranscriptTailSchema>;
+
+export type CrewTranscriptRead = CrewTranscriptTail | CrewTranscript | CrewTranscriptHeld;
+
+/**
+ * The tail comes first: an object schema that strips unknown keys would
+ * otherwise read it as a whole transcript. Naming the output keeps the
+ * IPC declaration from inlining the full line schema for both alternatives.
+ */
+export const crewTranscriptReadSchema: z.ZodType<CrewTranscriptRead> = z.union([
+  crewTranscriptTailSchema,
+  crewTranscriptSchema,
+  crewTranscriptHeldSchema,
+]);
 
 /** Whether a read answered that the transcript its reader holds still stands. */
 export const transcriptHeld = (read: unknown): read is CrewTranscriptHeld =>
   typeof read === "object" && read !== null && (read as { unchanged?: unknown }).unchanged === true;
+
+/** Whether a read answered with the lines from the first one that moved. */
+export const transcriptTail = (read: unknown): read is CrewTranscriptTail =>
+  typeof read === "object" &&
+  read !== null &&
+  typeof (read as { from?: unknown }).from === "number";
+
+/**
+ * The transcript a tail stands for, applied to the one its reader holds;
+ * null when it does not fit that one, such as a tail of another base, so
+ * the reader reads the whole transcript again.
+ */
+export function withTail(held: CrewTranscript, tail: CrewTranscriptTail): CrewTranscript | null {
+  const shift = tail.earlier - held.earlier;
+  if (
+    tail.taskId !== held.taskId ||
+    tail.base !== held.revision ||
+    shift < 0 ||
+    shift + tail.from > held.lines.length
+  )
+    return null;
+  return {
+    taskId: tail.taskId,
+    earlier: tail.earlier,
+    lines: [...held.lines.slice(shift, shift + tail.from), ...tail.lines],
+    revision: tail.revision,
+  };
+}
+
+/**
+ * What a reader holds after a read that named `held`'s revision: `held`
+ * itself when the answer says it still stands, the new transcript, or null
+ * when a tail does not fit it.
+ */
+export function transcriptAfter(
+  held: CrewTranscript,
+  read: CrewTranscriptRead,
+): CrewTranscript | null {
+  if (transcriptHeld(read)) return read.revision === held.revision ? held : null;
+  if (transcriptTail(read)) return withTail(held, read);
+  return read;
+}
 
 /** The transcript of a task no crewmate has a session for yet. */
 export const emptyTranscript = (taskId: string): CrewTranscript => ({

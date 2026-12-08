@@ -1,6 +1,11 @@
 import type { Card } from "@shared/cards";
 import type { TaskCostView } from "@shared/costLimit";
-import type { CrewPicture, CrewResultText, CrewTranscript } from "@shared/crewTranscript";
+import type {
+  CrewPicture,
+  CrewResultText,
+  CrewTranscript,
+  CrewTranscriptTail,
+} from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
 import type { ValidationEvidence } from "@shared/liveValidation";
 import type { ModelChoice } from "@shared/modelChoice";
@@ -68,6 +73,8 @@ export type TaskProtocolOptions = {
       closed: boolean,
       servedBrief: (receipt: TaskEvent) => string,
     ): CrewTranscript;
+    /** `transcript`, which `of` just answered, as a tail to a reader holding `base`; null when it cannot be. */
+    tail(transcript: CrewTranscript, base: string): CrewTranscriptTail | null;
     result(record: TaskRecord, ref: string): CrewResultText | null;
     picture(record: TaskRecord, ref: string): CrewPicture | null;
   };

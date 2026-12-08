@@ -165,6 +165,8 @@ export class ReadExecutor {
     // The value the subscriber holds, for a delta push to fold onto.
     let current: unknown;
     let hasValue = false;
+    // The last answer did not fit the value held, so the next read names none.
+    let heldUnfit = false;
     const deliver = (value: unknown) => {
       epoch += 1;
       current = value;
@@ -184,7 +186,8 @@ export class ReadExecutor {
       inFlight = true;
       inFlightLesser = narrows !== undefined && wholeReaders.size === 0;
       const started = epoch;
-      const held = entry.held && hasValue ? entry.held.of(current) : undefined;
+      const held = entry.held && hasValue && !heldUnfit ? entry.held.of(current) : undefined;
+      heldUnfit = false;
       this.api
         .read(readName, readArgs(), grant, ...(held === undefined ? [] : [held]))
         .then((value) => {
@@ -194,9 +197,19 @@ export class ReadExecutor {
             if (wantsWhole()) dirty = true;
             return;
           }
-          if (held !== undefined && entry.held?.unchanged(value)) return;
-          if (hasValue && sameValue?.(current, value)) return;
-          deliver(value);
+          let next = value;
+          if (held !== undefined && entry.held) {
+            next = entry.held.after(current, value);
+            if (next === current) return;
+            if (next === null) {
+              // The answer does not fit what is held: read it whole.
+              heldUnfit = true;
+              dirty = true;
+              return;
+            }
+          }
+          if (hasValue && sameValue?.(current, next)) return;
+          deliver(next);
         })
         .catch((caught: unknown) => {
           if (!disposed) {
