@@ -28,7 +28,7 @@
   list-style: none;
 }
 
-/* Under the open batch's row: its checks bar, a failed count and a fix. */
+/* Under the open batch's row while a check runs: its checks bar and count. */
 .fm-batches-panel-detail {
   display: flex;
   flex-wrap: wrap;
@@ -60,29 +60,6 @@
 
 .fm-batches-panel-bar > .fm-batches-panel-bar-failed-quiet {
   background: var(--idle);
-}
-
-.fm-batches-panel-failed {
-  display: inline-flex;
-  flex: 1 1 100%;
-  min-inline-size: 0;
-  align-items: center;
-  gap: 6px;
-  color: var(--fg-2);
-}
-
-.fm-batches-panel-failed-quiet {
-  color: var(--fg-3);
-}
-
-.fm-batches-panel-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
-  padding-block: 2px 6px;
-  padding-inline: 20px 6px;
-  list-style: none;
 }
 
 .fm-batches-panel-chip,

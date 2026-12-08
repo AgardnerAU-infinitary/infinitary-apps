@@ -116,6 +116,7 @@ import {
 } from "./journal";
 import { type OpenLocalDoor, openLocalDoor } from "./localDoor";
 import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
+import { reposFor } from "./projectFileCompatibility";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
 const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
@@ -937,7 +938,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           channel,
           channel.startsWith("inf:cards")
             ? withoutUnreadActions(answered, client.actionReads)
-            : automationFor(channel, answered, client.changes),
+            : automationFor(channel, reposFor(channel, answered, client.changes), client.changes),
           client.unreadLook,
         );
         const value = decisionsFor(

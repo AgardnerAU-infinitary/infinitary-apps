@@ -2,7 +2,7 @@ import { clearTimeout, setTimeout } from "node:timers";
 import { Worker } from "node:worker_threads";
 import type { DiskLocation } from "@shared/diskResources";
 import { hostEnv } from "../hostEnv";
-import { READ_VOLUME } from "./diskVolumeProbe";
+import { READ_VOLUME, READ_VOLUMES } from "./diskVolumeProbe";
 
 export type VolumeSpace = {
   device: bigint;
@@ -125,6 +125,79 @@ function workerProbes(): DiskDiscovery {
   }).discover;
 }
 
+type VolumeRequest = { path: string; resolve: (reading: PathReading) => void };
+type VolumeSlot = {
+  thread: Worker;
+  held: (VolumeRequest & { at: number; budget: ReturnType<typeof setTimeout> }) | null;
+};
+
+/**
+ * One thread kept between rounds, reading known paths one at a time, so a
+ * round at rest starts no thread: starting one costs tens of milliseconds of
+ * processor time, and the disk is read every five seconds while the app
+ * rests. A read that has not answered within a round's budget, as on a
+ * mount that stopped answering, keeps its thread, and the reads after it go
+ * to a fresh thread; a kept thread that answers late hands that answer on and
+ * ends.
+ */
+class VolumeThread {
+  private slot: VolumeSlot | null = null;
+  private readonly queue: VolumeRequest[] = [];
+
+  read(path: string): Promise<PathReading> {
+    return new Promise((resolve) => {
+      this.queue.push({ path, resolve });
+      this.next();
+    });
+  }
+
+  private next(): void {
+    const held = this.slot?.held;
+    if (held) {
+      if (performance.now() - held.at <= DISK_READ_BUDGET_MS) return;
+      this.slot = null;
+    }
+    const request = this.queue.shift();
+    if (!request) return;
+    const slot = this.slot ?? this.start();
+    const budget = setTimeout(() => this.next(), DISK_READ_BUDGET_MS + 1);
+    budget.unref();
+    slot.held = { ...request, at: performance.now(), budget };
+    slot.thread.postMessage(request.path);
+  }
+
+  private start(): VolumeSlot {
+    const slot: VolumeSlot = {
+      thread: new Worker(READ_VOLUMES, { eval: true, env: hostEnv() }),
+      held: null,
+    };
+    slot.thread.unref();
+    const answer = (reading: PathReading) => {
+      const held = slot.held;
+      slot.held = null;
+      if (held) {
+        clearTimeout(held.budget);
+        held.resolve(reading);
+      }
+      if (this.slot !== slot) void slot.thread.terminate();
+      this.next();
+    };
+    slot.thread.on("message", answer);
+    const gone = () => {
+      if (this.slot === slot) this.slot = null;
+      answer(undefined);
+    };
+    slot.thread.once("error", gone);
+    slot.thread.once("exit", gone);
+    this.slot = slot;
+    return slot;
+  }
+}
+
+// Every reader in the process shares one kept thread, so a second reader adds
+// no second idle thread of about ten megabytes.
+const volumeThread = new VolumeThread();
+
 type Placed = { device: bigint; mountIdentity: string };
 
 /**
@@ -209,7 +282,8 @@ export class DiskVolumeReader {
 
   private readOwn(path: string, expected: Placed): Promise<void> {
     this.reading.add(path);
-    return readPath(path)
+    return volumeThread
+      .read(path)
       .catch(() => undefined)
       .then((result) => {
         this.reading.delete(path);

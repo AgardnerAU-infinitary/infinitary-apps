@@ -205,6 +205,13 @@ export const turnFailedSchema = z.object({
    */
   cut: z.literal(true).optional(),
   /**
+   * Beside `cut`: the computer stopped without its stop, a crash, a kill or
+   * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
+   * Two in a row while one lane's turn runs hold that lane
+   * (`InboxStore.releaseCut`).
+   */
+  unexpected: z.literal(true).optional(),
+  /**
    * The Firstmate's seat paused on this cut-off: its pause line and card
    * speak for the failure. Absent when the cut-off paused nothing (a
    * spent allowance with no known reset), which is an ordinary failure.
@@ -509,11 +516,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
   }),
   /**
    * A character reaction, drained by the character renderer: one the
-   * Firstmate asked for with its emote tool, or a reply emote the host fired
-   * for a captain turn's steer (nod), note (tuck) or personalize (tick).
-   * `text` is the emote's few words, already clean by the shared rule
-   * (`emoteWords`): the Firstmate's own, or on a reply the host fired the
-   * app's own words (`AUTOMATIC_EMOTE_WORDS`), marked `automatic`. The
+   * Firstmate wrote as an emote mark in its words, or a reply emote the host
+   * fired for a captain turn's steer (nod), note (tuck) or personalize
+   * (tick). A mark carries no words; `text` is only on a reply the host
+   * fired, the app's own words (`AUTOMATIC_EMOTE_WORDS`) already clean by
+   * the shared rule (`emoteWords`), marked `automatic`. The
    * window shows them only as the turn's reply line, which the core chooses
    * and sends as `firstmate_reply`.
    */

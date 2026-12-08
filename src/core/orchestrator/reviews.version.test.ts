@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SETTLE_FACT_VALUE_CLASS } from "@shared/cards";
@@ -449,6 +450,62 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(prompt.includes("infinitary-task-axi report")).toBe(commands);
     } finally {
       repo.dispose();
+    }
+  });
+
+  // Issue #703: every retry of a provider-failed review turn re-added the whole assignment to a
+  // conversation that already held it (docs/inbox.md, "The honest retry").
+  it("sends a review assignment its conversation already read only once through a provider's failures", async () => {
+    const h = await commissioned();
+    try {
+      const assignment = "Current review assignment";
+      const fail = async () => {
+        h.reviewer.emit({
+          type: "turn_failed",
+          taskId: h.reviewId,
+          error: "Codex error: An error occurred while processing your request. Please try again.",
+        });
+        h.reviewer.emit({ type: "turn_end", taskId: h.reviewId });
+        h.reviewer.finishPrompt();
+        await tick();
+      };
+      const read = () => {
+        const text = h.reviewer.promptCalls.at(-1) ?? "";
+        const order = h.reviewer.promptOrders.at(-1);
+        h.reviewer.emit({
+          type: "input_read",
+          textSha256: createHash("sha256").update(text).digest("hex"),
+          ...(order ? { order } : {}),
+        });
+      };
+      const retry = async (calls: number) => {
+        await vi.advanceTimersByTimeAsync(16 * 60_000);
+        await h.supervisor.watch.sweepInbox(Date.now());
+        await tick();
+        await vi.waitFor(() => expect(h.reviewer.promptCalls).toHaveLength(calls));
+      };
+      // After a first report, each later turn is served the current assignment.
+      await reportTurn(h.reviewer, h.reviewId, "Still reading the meter test.");
+      await h.supervisor.steer.steerCrewmate(h.reviewId, "Look at the meter test again.");
+      await tick();
+      const moved = h.reviewer.promptCalls.length;
+      expect(h.reviewer.promptCalls.at(-1)).toContain(assignment);
+      // Never read: the retry carries it again.
+      await fail();
+      await retry(moved + 1);
+      expect(h.reviewer.promptCalls.at(-1)).toContain(assignment);
+      // Read, then failed: the conversation holds it, so the retries leave it out.
+      read();
+      await fail();
+      await retry(moved + 2);
+      read();
+      await fail();
+      await retry(moved + 3);
+      expect(h.reviewer.promptCalls.slice(moved + 1).filter((p) => p.includes(assignment))).toEqual(
+        [],
+      );
+    } finally {
+      h.repo.dispose();
     }
   });
 

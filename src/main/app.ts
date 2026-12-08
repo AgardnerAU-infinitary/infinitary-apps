@@ -37,7 +37,7 @@ import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings, runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
-import { setComputerLocale, setCurrentLanguage } from "@shared/i18n/current";
+import { setComputerLocale } from "@shared/i18n/current";
 import {
   languageArgument,
   localeArgument,
@@ -45,6 +45,7 @@ import {
   SOURCE_LANGUAGE,
   textDirection,
 } from "@shared/i18n/languages";
+import { speakLanguage } from "@shared/i18n/load";
 import {
   chosenLanguage,
   defaultLanguage,
@@ -970,7 +971,8 @@ export async function startApp(
       // The language this process speaks, from the computer's own languages,
       // before anything is worded or any window opens (docs/i18n.md).
       const preferred = app.getPreferredSystemLanguages();
-      systemLanguage = startLanguage(preferred, languageOverride(process.env, app.isPackaged));
+      const override = languageOverride(process.env, app.isPackaged);
+      systemLanguage = await startLanguage(preferred, override);
       computerLocale = readableLocale(preferred[0]);
       computerLanguages = preferred;
       setComputerLocale(computerLocale);
@@ -1565,11 +1567,11 @@ export async function startApp(
       // computer's own: the menus, the tray, the dialogs and the crew follow
       // each change (docs/i18n.md, "The language choice"), and a window
       // follows it from the same saved look.
-      setCurrentLanguage(
+      await speakLanguage(
         chosenLanguage(shell.preferences.get().appearance.language, systemLanguage),
       );
       shell.preferences.subscribe((value) => {
-        setCurrentLanguage(chosenLanguage(value.appearance.language, systemLanguage));
+        void speakLanguage(chosenLanguage(value.appearance.language, systemLanguage));
       });
       // The host serves model files; download policy and the trail run through core dispatch.
       // A panel drawn in the frame realm reads the lib this build made

@@ -434,6 +434,8 @@ export class CrewWatch {
       if (!record || TaskService.isClosed(record)) continue;
       // A started task in the backlog does not carry on (INF-2062).
       if (record.backlogSince != null) continue;
+      // Nor does one held after the app stopped under its turn twice.
+      if (this.core.options.inbox.stuck(recipient)?.crashes !== undefined) continue;
       const cut = this.core.options.inbox
         .allFor(recipient)
         .some((row) => row.cuts > 0 || row.facts?.kind === "turn-resumed");
@@ -522,14 +524,19 @@ export class CrewWatch {
       // A followup-queue backend's rows, and a review's, wait for the turn
       // to end (docs/delivery-rigor.md).
       if (!this.takesSteersMidTurn(task)) return;
-      const pictures = this.core.facts.rowPictures(taskId, due);
+      // Words the conversation already holds from a turn its provider failed
+      // wait for the next turn, which says so in their place (`HeldWords`).
+      const held = this.core.turns.held.of(taskId, task.session.sessionId);
+      const steered = due.filter((row) => !held.has(row.id));
+      if (steered.length === 0) return;
+      const pictures = this.core.facts.rowPictures(taskId, steered);
       if (pictures.blocked) return;
-      const ids = this.core.turns.deliverRows(taskId, due);
+      const ids = this.core.turns.deliverRows(taskId, steered);
       try {
         await this.core.steer.steerIntoTurn(
           task,
           task.session,
-          laneTurnText(due),
+          laneTurnText(steered),
           ids,
           pictures.images,
         );

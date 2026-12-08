@@ -34,6 +34,8 @@
   "projectFilesMergeScopeRemoved": "الدمج يعيد نطاق هذا المستودع إلى النطاق المحفوظ في التطبيق.",
   "projectFilesMergeSettings": "الدمج يغيّر ملف إعدادات المشروع.",
   "projectFilesMergeTimes": "الدمج يغيّر اسم القاعدة {rule} أو أوقاتها.",
+  "projectFilesMergeWorkingBranch": "الدمج يضبط فرع العمل لهذا المستودع على {branch}.",
+  "projectFilesMergeWorkingBranchRemoved": "الدمج يعيد فرع العمل لهذا المستودع إلى الفرع المحفوظ في التطبيق.",
   "projectFilesPending": "تغيّر الملف عند الإيداع {commit} في تغيير لم تدمجه أنت. تعمل الأتمتة بالنص الذي وافقت عليه حتى تطبّق هذا التغيير.",
   "projectFilesPendingRemoved": "أُزيلت الملفات عند الإيداع {commit} في تغيير لم تدمجه أنت. التطبيق يحذف الأتمتة.",
   "projectFilesRuleDelete": "تأتي هذه الأتمتة من {json} و{md} في مستودع المشروع. لحذفها، أزل هذين الملفين من فرعه الافتراضي.",

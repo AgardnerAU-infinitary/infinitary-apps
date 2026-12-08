@@ -829,6 +829,9 @@ export function focusPanelCard(entryId: string): void {
     if (forgotten) return true;
     const entry = root();
     if (entry === null || !available(entry) || entry.style.opacity === "0") return false;
+    // The card's view loads the first time one is shown and draws nothing
+    // until it has (EntrySurface): an entry without it holds nothing to enter.
+    if (entry.querySelector("[data-panel-card]") === null) return false;
     // A card in a page of its own takes focus once that page's frame is there.
     const page = entry.querySelector("[data-panel-card-page]");
     return page === null || page.querySelector("iframe") !== null;

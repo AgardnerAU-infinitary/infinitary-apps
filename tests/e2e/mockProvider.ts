@@ -14,6 +14,7 @@ import {
   ANSWER_MISSING_ENDED_OPENING,
   ANSWER_MISSING_OPENING,
 } from "../../src/core/orchestrator/captainWakes";
+import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import { WELCOME_WAKE_WORDS } from "../../src/core/orchestrator/noticeWakes";
 import { FINISHED_REPORT_WORDS } from "../../src/core/orchestrator/reportWakes";
 import { FIRSTMATE_PERSONA, KIND_CLASSIFIER_OPENING } from "../../src/core/pi/piResources";
@@ -23,6 +24,8 @@ import {
   finishAnthropicStream,
   writeAnthropicError,
   writeAnthropicText,
+  writeAnthropicTextEnd,
+  writeAnthropicTextStart,
   writeAnthropicToolUse,
 } from "../helpers/anthropicDialect";
 import type { ScriptedArgs, ScriptedCall } from "../helpers/scriptedCalls";
@@ -371,6 +374,9 @@ const RETRY_ANSWER_BODY = "<p>The retry showed this answer in a card.</p>";
 const SILENT_CLOSING_WORDS = "<p>HIDDEN closing words</p><script>alert(1)</script>";
 export const MOCK_FM_DONE_TEXT = "The crew has it under way.";
 
+/** The mock's reaction: its closing words with a nod's emote mark, one answer and no tool call. */
+export const MOCK_FM_NOD_TEXT = `${MOCK_FM_DONE_TEXT}\n${emoteMark("nod")}`;
+
 /** The step goal a sequences reproduce step carries; the kind classifier sorts it (`scenarios/sequences.ts`). */
 export const SEQ_REPRODUCE_GOAL =
   "as reported, in a clean setup; open your report with reproduced:";
@@ -436,11 +442,12 @@ export type ScenarioRequest = {
  * sends one, `held`, a turn the stand-in keeps open the way a crewmate goes
  * on working, or `threadHeld`, calls the stand-in keeps back until the spec
  * lets them go (`releaseThreadAnswer`). `afterMs` holds the answer back that
- * long, the way a real model takes its time over a turn's last line.
+ * long, the way a real model takes its time over a turn's last line; with a
+ * text's `lead`, that lead streams at once and only the rest waits.
  */
 export type ScenarioAnswer = (
   | { calls: ScriptedCall[] }
-  | { text: string }
+  | { text: string; lead?: string }
   | {
       refusal: {
         status: number;
@@ -739,7 +746,16 @@ export async function startMockProvider(
           res.end();
         };
 
-        const streamText = (text: string) => {
+        // `lead` streams at once and the rest of `text` after `restMs`, as a
+        // model's answer streams its first words and takes its time over the
+        // rest; the client reads the lead as the request runs.
+        const streamText = (text: string, lead = "", restMs = 0) => {
+          const rest = lead && text.startsWith(lead) ? text.slice(lead.length) : text;
+          const first = rest === text ? "" : lead;
+          const later = (write: () => void) => {
+            if (restMs > 0) setTimeout(write, restMs);
+            else write();
+          };
           if (responsesDialect) {
             beginResponsesStream(res, requestNumber);
             const item = { type: "message", id: `msg_${requestNumber}`, role: "assistant" };
@@ -748,23 +764,38 @@ export async function startMockProvider(
               output_index: 0,
               item: { ...item, content: [] },
             });
-            writeResponsesEvent(res, {
-              type: "response.output_text.delta",
-              output_index: 0,
-              delta: text,
+            const delta = (piece: string) =>
+              writeResponsesEvent(res, {
+                type: "response.output_text.delta",
+                output_index: 0,
+                delta: piece,
+              });
+            if (first) delta(first);
+            later(() => {
+              delta(rest);
+              writeResponsesEvent(res, {
+                type: "response.output_item.done",
+                output_index: 0,
+                item: { ...item, content: [{ type: "output_text", text }] },
+              });
+              finishResponsesStream(res, requestNumber, usage);
             });
-            writeResponsesEvent(res, {
-              type: "response.output_item.done",
-              output_index: 0,
-              item: { ...item, content: [{ type: "output_text", text }] },
-            });
-            finishResponsesStream(res, requestNumber, usage);
             return;
           }
           if (anthropicMessages) {
             beginAnthropicStream(res, usage.prompt_tokens, requestNumber);
-            writeAnthropicText(res, 0, text);
-            finishAnthropicStream(res, "end_turn", usage.completion_tokens);
+            if (!first) {
+              later(() => {
+                writeAnthropicText(res, 0, text);
+                finishAnthropicStream(res, "end_turn", usage.completion_tokens);
+              });
+              return;
+            }
+            writeAnthropicTextStart(res, 0, first);
+            later(() => {
+              writeAnthropicTextEnd(res, 0, rest);
+              finishAnthropicStream(res, "end_turn", usage.completion_tokens);
+            });
             return;
           }
           res.writeHead(200, {
@@ -783,15 +814,21 @@ export async function startMockProvider(
             ...base,
             choices: [{ index: 0, delta: { role: "assistant" }, finish_reason: null }],
           });
-          for (const piece of text.match(/[\s\S]{1,12}/g) ?? []) {
-            chunk({
-              ...base,
-              choices: [{ index: 0, delta: { content: piece }, finish_reason: null }],
-            });
-          }
-          chunk({ ...base, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage });
-          res.write("data: [DONE]\n\n");
-          res.end();
+          const pieces = (words: string) => {
+            for (const piece of words.match(/[\s\S]{1,12}/g) ?? []) {
+              chunk({
+                ...base,
+                choices: [{ index: 0, delta: { content: piece }, finish_reason: null }],
+              });
+            }
+          };
+          pieces(first);
+          later(() => {
+            pieces(rest);
+            chunk({ ...base, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage });
+            res.write("data: [DONE]\n\n");
+            res.end();
+          });
         };
 
         // A crewmate's step left waiting on the model: the response starts
@@ -820,7 +857,8 @@ export async function startMockProvider(
                 answer.refusal.headers,
               );
           };
-          if ("afterMs" in answer && answer.afterMs) setTimeout(now, answer.afterMs);
+          if ("text" in answer && answer.lead) streamText(answer.text, answer.lead, answer.afterMs);
+          else if ("afterMs" in answer && answer.afterMs) setTimeout(now, answer.afterMs);
           else now();
         };
 
@@ -1018,7 +1056,7 @@ export async function startMockProvider(
                 },
               ]);
             } else {
-              streamToolCalls([{ name: "emote", args: { emote: "nod" } }]);
+              streamText(MOCK_FM_NOD_TEXT);
             }
             return;
           }
@@ -1029,7 +1067,7 @@ export async function startMockProvider(
             latestUserTail.includes("[user]") &&
             latestUserTail.includes(REACT_PROMPT_MARKER)
           ) {
-            streamToolCalls([{ name: "emote", args: { emote: "nod" } }]);
+            streamText(MOCK_FM_NOD_TEXT);
             return;
           }
           // A captain message the mock answers with closing words only: no

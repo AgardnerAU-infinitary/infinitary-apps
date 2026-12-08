@@ -40,6 +40,15 @@ One command runs at a time per task, in the order they came, and each answers wi
 It composes its parts over one typed core (`BrowsersCore`, `browserRecord.ts`, with each browser's record): the crewmate's commands (`crewmateCommands.ts`), the input actions (`pageActions.ts`), signed-in sites (`savedSignInGrants.ts`), each browser's notices (`pageNotices.ts`), the files it writes to the evidence folder (`evidenceFiles.ts`), a site's asks (`siteAsks.ts`), whether anything answers at a page's loopback address (`pageOutages.ts`), who holds a browser and its crewmate's request for help (`browserControl.ts`) and what each of its pages does, a second page included (`pageEvents.ts`).
 Callers drive every browser through `TaskBrowsers`, and import the shapes and words they share from the part that owns them.
 
+## Finding pages without the browser
+
+The browser is for using a page, not for finding one: a search engine in it shows a window on the person's desktop and often meets a human check.
+Each provider's catalog entry names the web search its crewmate session has (`ProviderCatalogEntry.crewSearch`, `src/shared/providers.ts`): Claude's client's `WebSearch`, which ToolSearch loads by name (`docs/claude-client.md`), Antigravity's program's own `search_web`, and none for every Pi provider.
+Every crewmate but an unsafe data reader, which has no web, reads one line built from that fact (`crewmateSearchLine`, `src/core/pi/piResources.ts`): find pages with that search tool and read them from the shell.
+A crewmate with a search tool whose task has a browser also reads that it opens the browser only to use a page, such as signing in, clicking or filling a form.
+A crewmate with no search tool whose task has a browser still searches with a search engine in it, since nothing else finds a page it does not know, and tries another search engine when one asks whether it is a person; when none answers, or its task has no browser, it uses addresses it knows and says in its report what it could not find.
+A Pi session reads the fact by its routed provider, and a Claude or Antigravity session by its backend, which serves one provider and still names it when a resumed session names no model (`crewSearchFor`).
+
 ## Where a page may go
 
 A crewmate opens a public website over https, or an http or https address on this Mac's loopback: `localhost`, a name ending in `.localhost`, `127.0.0.0/8` or `[::1]`.
@@ -154,8 +163,9 @@ The frame's line names it and its site, as `frame "Card payment" from pay.exampl
 A frame's title names the frame, never the lines inside it.
 Inside a frame, a field's value is hidden by the same rules as on the page ("A signed-in page"), and a link drops its query on a page that may show the captain's account.
 
-A frame from a known issuer of human checks - Cloudflare's challenges, hCaptcha, reCAPTCHA, Arkose Labs and DataDome (`HUMAN_CHECKS`, `src/core/browser/outline.ts`) - says it is a human check, which only the captain answers.
-Its controls still carry refs, and each ref carries the check's site (`RefEntry.check`): a click, hover, drag, typing or fill that names one is refused in words, before anything reaches the page, telling the crewmate to ask the captain with `browser_handoff`.
+A frame from a known issuer of human checks - Cloudflare's challenges, hCaptcha, reCAPTCHA, Arkose Labs and DataDome (`HUMAN_CHECKS`, `src/core/browser/outline.ts`) - says it is a human check, which only the captain answers, and that on a search engine's page the crewmate searches another way instead.
+Its controls still carry refs, and each ref carries the check's site (`RefEntry.check`): a click, hover, drag, typing or fill that names one is refused in words, before anything reaches the page.
+The refusal names both ways on, since only the crewmate can tell whose page it is: on a search engine's page it asks no one and finds pages with its web search tool instead, or, when it has none, with another search engine or from addresses it knows; on a page its task needs it asks the captain with `browser_handoff`.
 The list is a floor, never a claim that nothing else is a check: a check drawn in the page itself, or from another issuer, reads as an ordinary control, and the crewmate's guidance still keeps it to the captain.
 
 The host reads a frame from the page's own site in the page's own session, and a frame from another site, which the browser runs apart from the page, through a session of its own that it attaches as the frame starts and lets run only once it is prepared as the page is (`PageFrames`, `src/main/host/taskBrowserFrames.ts`).

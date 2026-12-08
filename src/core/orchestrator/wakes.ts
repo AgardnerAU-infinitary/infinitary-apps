@@ -440,6 +440,16 @@ export const RESTART_REPLAY_NOTE =
   "Delivered again after a restart: the app closed - a quit or a crash - while your turn on the message below was running, so that turn may already have done part of it. Before you repeat a step, check what already took effect - your working copy and branch, a push, a pull request, a job or workflow you started, a card you showed - and carry on from there rather than doing it twice.";
 
 /**
+ * What a crewmate's retry says in place of the words its conversation
+ * already holds from the turn its provider failed (docs/inbox.md, "The
+ * honest retry", `HeldWords`): sending them again would only add a second
+ * copy to the conversation on every retry.
+ */
+// i18n-exempt: served to the crewmate's model
+export const PROVIDER_FAILED_RETRY_LINE =
+  "Your provider failed an earlier turn before it finished, so the app is sending its message again. That message is already above in this conversation and is not repeated here: carry on from it. Before you repeat a step, check what already took effect.";
+
+/**
  * How a crewmate's turn opens when its last turn called report and then
  * stopped before it ended clean - the provider failed it, or a quit or a
  * crash cut it (docs/inbox.md, "A report a failed turn kept"): the report

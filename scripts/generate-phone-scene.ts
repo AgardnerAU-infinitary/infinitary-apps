@@ -90,6 +90,7 @@ try {
     taskTabFactsOf: (task: TaskDetail) => unknown;
     taskTabsOf: (browser: null, facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
   }>(join(REPO_ROOT, "src/renderer/src/cards/taskTabs.ts"));
+  const { taskFilesOf } = await runner.import<typeof import("../src/shared/taskFiles.ts")>(join(REPO_ROOT, "src/shared/taskFiles.ts"));
   const { crewStateOf } = await runner.import<typeof import("../src/renderer/src/cards/crewmateState.ts")>(join(REPO_ROOT, "src/renderer/src/cards/crewmateState.ts"));
   const { recordAsksOf, recordWordsFoldName } = await runner.import<{
     recordAsksOf: (task: TaskDetail) => Array<{ id: string }>;
@@ -189,6 +190,14 @@ try {
       const known = new Set(panels.map((panel) => panel.id));
       return { name, layout, panels, column: RAIL_SLOTS.flatMap((slot) => arranged[slot.x][slot.y]).filter((id) => known.has(id)) };
     });
+  }
+  /** The Files tab's list as `taskFilesOf` reads a task's cards: each item by its identity and the card naming it. */
+  function filesReading(row: TaskDetail) {
+    const list = taskFilesOf(row.cards);
+    return { files: list.files.map(({ file, card }) => ({ id: file.id, card: card.id })),
+      pictures: list.pictures.map(({ picture, card }) => ({ src: picture.src, card: card.id })),
+      recordings: list.recordings.map(({ picture, card }) => ({ src: picture.src, card: card.id })),
+      sounds: list.sounds.map(({ sound, card }) => ({ src: sound.src, card: card.id })), count: list.count };
   }
   /** INF-3155: the card the Mac's stack brings up when the shown card leaves, for the phone's to replay. */
   function departureReadings() {
@@ -440,6 +449,7 @@ try {
       ["paused in a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "paused" } }],
       ["retrying at its provider", { ...read, workPosture: { state: "active", reason: "guidance", atProvider: "retrying" } }],
       ["stuck at its provider", { ...read, workPosture: { state: "idle", reason: "inactive", atProvider: "stuck" } }],
+      ["held after the app stopped twice", { ...read, activity: "interrupted", workPosture: { state: "idle", reason: "inactive", crashHeld: true } }],
       ["waiting for its checks", { ...read, workPosture: { state: "active", reason: "checks" }, delivery: { ...pr, ci: "red", ciStartedAt: now - 50 * min, ciFinishedAt: now - 38 * min,
         checks: checks(["failure", "success", "success"]) } }],
       ["background work", { workPosture: { state: "active", reason: "job" } }],
@@ -783,6 +793,36 @@ try {
       { id: "card-3001-a", kind: "note", title: "The chart so far", state: "closed", ending: "You pressed Got it", at: now - 3 * 60 * min },
     ];
     const log = [{ id: 1, at: now - 80 * min, kind: "dispatched", text: "The crewmate started." }];
+    // INF-9315's plan, part files-place-phone: what two cards hold for the Files tab, as the detail read sends it. The
+    // letter is on both cards, the gauge picture too, which lists once by its digest, and the valve picture, kept before
+    // pictures carried one, lists once by its copy; the form and the label picture share their bytes, which list once as a file and once as a
+    // picture; the knock is on both cards by its copy.
+    const digest = (n: number) => n.toString(16).padStart(2, "0").repeat(32);
+    const kept = (n: number, name: string, bytes: number) =>
+      ({ id: `t-3001-${digest(n).slice(0, 32)}`, name, bytes, sha256: digest(n), path: `/cards/t-3001/${name}` });
+    // Each kept copy has a served name of its own (`verifyCardImages`), so the same picture on two cards has two names.
+    const shot = (n: number, copy: number, alt: string, sha = true) => ({ src: `app-frame://images/t-3001-${digest(copy).slice(0, 32)}.png`,
+      alt, width: 1280, height: 720, ...(sha ? { sha256: digest(n) } : {}) });
+    const knock = { src: `app-frame://media/t-3001-${digest(9).slice(0, 32)}.m4a`, caption: "The knock before it stops", durationMs: 4_000 };
+    const holdingCards = [
+      { id: "card-3001-d", kind: "note", title: "The letter and the form", state: "open", at: now - 5 * min,
+        files: [kept(1, "landlord-letter.txt", 182), kept(2, "repair-form.pdf", 48_210)],
+        pictures: [shot(3, 0x31, "The gauge reading zero"), shot(2, 0x32, "The model label"),
+          { ...shot(4, 0x33, "The boiler starting"), demo: { src: `app-frame://media/t-3001-${digest(5).slice(0, 32)}.mp4`, kind: "mp4",
+            durationMs: 6_500, sha256: digest(5), caption: "The boiler lights after the reset.", sound: true } }],
+        sounds: [knock] },
+      { id: "card-3001-c", kind: "decision", title: "Which papers to send?", state: "closed", ending: "You picked Both", at: now - 60 * min,
+        files: [kept(1, "landlord-letter.txt", 182), kept(6, "gauge-note.txt", 77)],
+        pictures: [shot(3, 0x41, "The gauge again"), shot(7, 0x42, "The radiator valve", false), shot(7, 0x42, "The radiator valve", false)],
+        sounds: [knock, { ...knock, src: `app-frame://media/t-3001-${digest(8).slice(0, 32)}.m4a`, caption: "" }] },
+      { id: "card-3001-a", kind: "note", title: "The chart so far", state: "closed", ending: "You pressed Got it", at: now - 3 * 60 * min },
+    ];
+    // A newer card holding only a picture comes before an older one holding only a file.
+    const lateCards = [
+      { id: "card-3001-f", kind: "note", title: "A picture of the reef", state: "open", at: now - 2 * min, pictures: [shot(10, 0x51, "")] },
+      { id: "card-3001-e", kind: "note", title: "The survey", state: "closed", ending: "You pressed Got it", at: now - 9 * min,
+        files: [kept(11, "survey.csv", 2_048)] },
+    ];
     const effects = (parts: { key: string; title: string; started: boolean }[], waiting: string[], underway: string[]) => ({ parts,
       waiting: waiting.map((key) => ({ key, title: `Wait for ${key}` })), underway: underway.map((key) => ({ key, title: `Work on ${key}` })) });
     // A parent's parts as its record sends them (INF-6805): each as its Tasks row reads it.
@@ -794,7 +834,11 @@ try {
     const openPart = (seq: number, patch: Record<string, unknown>) => part(seq, "Mark the reef", patch);
     const cases: Array<[string, Record<string, unknown>, { since: number } | null]> = [
       ["working with its cards and activity", { cards, activityLog: log }, null],
+      ["working, its cards holding files, pictures, a recording and clips", { cards: holdingCards, activityLog: log }, null],
+      ["working, a newer card holding only a picture", { cards: lateCards }, null],
       ["working between turns, its live words still coming", { activity: "idle", workPosture: { state: "idle", reason: "inactive" } }, { since: now - 2 * min }],
+      // INF-9997: a turn held after the app stopped under it twice - its attention words, and no Continue on its bar.
+      ["held after the app stopped twice", { activity: "interrupted", workPosture: { state: "idle", reason: "inactive", crashHeld: true } }, null],
       ["backlog, never started", { ...unstarted, startPolicy: "on-request", dropEffects: effects([], ["INF-3002"], ["INF-3003", "INF-3004"]) }, null],
       ["queued behind other work, held by a gate", { ...unstarted, queueWait: { line: "Waiting for a free crewmate · since 9:40 AM", since: now - 20 * min },
         hold: { title: "Held until the allowance resets", text: "It starts once your plan's allowance resets." } }, null],
@@ -864,7 +908,50 @@ try {
         skippedPlanBecause: "A one-line fix.", intent: null, asks: [ask("a-3", 50, "go ahead")] }, null],
       ["a first mate's own operation", { kind: "operation", intent: null }, null],
     ];
-    return { now, cases: cases.map(([name, patch, live]) => {
+    // The Files tab's bound: every way two cards can each hold at most two items of a small pool that has each way two
+    // items can be the same content or not - a file on both cards, a file and a picture of the same bytes, two copies of
+    // one picture by digest, two pictures with no digest by their copies, two copies of one recording, each with its own
+    // poster and recording copy, by the recording's digest, and two clips by their copies. A card holds its items in the
+    // pool's order.
+    const recording = (poster: number, copy: number, alt: string) => ({ ...shot(poster, copy, alt), demo: {
+      src: `app-frame://media/t-3001-${digest(copy + 0x80).slice(0, 32)}.mp4`, kind: "mp4", durationMs: 6_500, sha256: digest(5),
+      caption: "The boiler lights after the reset.", sound: true } });
+    const pool = [
+      { kind: "files", item: kept(1, "landlord-letter.txt", 182) },
+      { kind: "files", item: kept(3, "gauge.png", 9_000) },
+      { kind: "pictures", item: shot(3, 0x31, "The gauge reading zero") },
+      { kind: "pictures", item: shot(3, 0x41, "The gauge again") },
+      { kind: "pictures", item: shot(7, 0x42, "The radiator valve", false) },
+      { kind: "pictures", item: shot(12, 0x43, "The pipe under the valve", false) },
+      { kind: "pictures", item: recording(4, 0x33, "The boiler starting") },
+      { kind: "pictures", item: recording(13, 0x44, "The boiler starting again") },
+      { kind: "sounds", item: knock },
+      { kind: "sounds", item: { ...knock, src: `app-frame://media/t-3001-${digest(8).slice(0, 32)}.m4a` } },
+    ];
+    const holdings = [[] as number[]];
+    for (let a = 0; a < pool.length; a++) {
+      holdings.push([a]);
+      for (let b = a + 1; b < pool.length; b++) holdings.push([a, b]);
+    }
+    const boundCard = (id: string, at: number, held: number[]) => {
+      const card: Record<string, unknown> = { id, kind: "note", title: id, state: "open", at };
+      pool.forEach(({ kind, item }, index) => {
+        if (held.includes(index)) card[kind] = [...((card[kind] as unknown[] | undefined) ?? []), item];
+      });
+      return card;
+    };
+    // Each case and its reading on one line, which keeps the fixture small: "newer/older|files|pictures|recordings|sounds|
+    // count", a card's holding as its pool places, "0,2", and each item `taskFilesOf` lists as its pool place and its
+    // card, "2n" for the newer card's and "2o" for the older's.
+    const named = (identity: string | undefined) => pool.findIndex(({ item }) => ("id" in item ? item.id : item.src) === identity);
+    const words = (items: { id?: string; src?: string; card: string }[]) =>
+      items.map((entry) => `${named(entry.id ?? entry.src)}${entry.card === "card-n" ? "n" : "o"}`).join(" ");
+    const filesBound = { pool, cases: holdings.flatMap((newer) => holdings.map((older) => {
+      const read = filesReading({ cards: [boundCard("card-n", now - min, newer), boundCard("card-o", now - 60 * min, older)] } as unknown as TaskDetail);
+      return [`${newer.join(",")}/${older.join(",")}`, words(read.files), words(read.pictures), words(read.recordings), words(read.sounds),
+        read.count].join("|");
+    })) };
+    return { now, filesBound, cases: cases.map(([name, patch, live]) => {
       const given = { ...base, ...patch } as unknown as TaskDetail;
       // The host's own fact on a parent: its open parts' most pressing word (`settlePartsStatus`).
       const partsStatus = given.parts ? partsStatusOf(given, given.parts) : undefined;
@@ -881,6 +968,7 @@ try {
       return { name, row, live: live ? { text: "", since: live.since } : null, bar, pillTone: recordPillToneOf(row),
         status: { mark: read.mark, word: read.word, reason }, notice: start.notice,
         tabs: taskTabsOf(null, taskTabFactsOf(row)).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
+        files: filesReading(row),
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: recordAttentionOf(row, now),
         closed: closed ? `${closed.lead}${closed.at !== null ? checksFinishedAgo(closed.at, now) : ""}${closed.change ? ` as ${closed.change.noun} ${closed.change.label}` : ""}${closed.tail}` : null,
@@ -928,6 +1016,9 @@ try {
       ["handed to the first mate", row(3128, "Draft the harbour notice", { startPolicy: "on-request", assignee: "firstmate", firstmate: "handed" })],
       ["working", row(3113, "Survey the floor", { ...started(30), activity: "running", workPosture: { state: "active", reason: "turn" } })],
       ["working, interrupted", row(3114, "Haul the nets", { ...started(40), activity: "interrupted", problem: "The model stopped answering." })],
+      // INF-9997: a turn held after the app stopped under it twice offers no Continue.
+      ["working, held after the app stopped twice", row(3129, "Haul the traps", { ...started(45), activity: "interrupted",
+        workPosture: { state: "idle", reason: "inactive", crashHeld: true } })],
       ["working, a part of a working parent", row(3115, "Mend the nets", { ...started(20), activity: "running",
         workPosture: { state: "active", reason: "turn" }, parentId: "t-3114" })],
       ["waiting on its decision", row(3116, "Pick the channel", { ...started(70), activity: "idle",

@@ -36,6 +36,7 @@ import { z } from "zod";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { writePrivate } from "../devices/identity";
+import { type StepRunner, unstepped } from "../freeze/passSteps";
 import {
   CLAUDE_FOLDERS,
   CLAUDE_PREFIX,
@@ -93,6 +94,8 @@ export type StandbyStreamHost = {
   addressesChanged?: () => void;
   log: (line: string) => void;
   now?: () => number;
+  /** Times the minute's look over the record, turn by turn, for the freeze recorder (`PassSteps.run`). */
+  step?: StepRunner;
 };
 
 /**
@@ -576,7 +579,10 @@ export class StandbyStream {
     for (const db of this.host.pagesDatabases()) this.readLog(db, false);
     this.snapshot = this.listSnapshot();
     this.watch();
-    this.rescanTimer = setInterval(() => void this.rescan(), RESCAN_MS);
+    this.rescanTimer = setInterval(
+      () => void (this.host.step ?? unstepped)("standby-rescan", () => this.rescan()),
+      RESCAN_MS,
+    );
     this.rescanTimer.unref?.();
   }
 
@@ -959,10 +965,18 @@ export class StandbyStream {
 
   private async lookOver(): Promise<void> {
     if (!this.active || this.disposed) return;
-    const now = new Map<string, { size: number; mtimeMs: number }>();
-    for (const entry of await listRecordInTurns(this.host.userData, this.host.claudeDir, {
+    const step = this.host.step;
+    const found = await listRecordInTurns(this.host.userData, this.host.claudeDir, {
       kinds: false,
-    })) {
+      ...(step ? { step: { run: step, name: "standby-look-over" } } : {}),
+    });
+    (step ?? unstepped)("standby-look-over", () => this.lookedOver(found), { tally: true });
+  }
+
+  /** What the look found against the last one: files to send, and each copy's time. */
+  private lookedOver(found: readonly { path: string; size: number; mtimeMs: number }[]): void {
+    const now = new Map<string, { size: number; mtimeMs: number }>();
+    for (const entry of found) {
       if (this.isPagesPath(entry.path)) continue;
       now.set(entry.path, { size: entry.size, mtimeMs: entry.mtimeMs });
     }

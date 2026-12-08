@@ -3,11 +3,13 @@
  * catalog under src/shared/i18n/messages/, one folder per language of area
  * files (`messages/<tag>/<area>.json`), checks each against the English
  * source, and writes src/shared/i18n/messages.generated.ts, one typed
- * function per message that answers in the process's current language.
- * The compiled file imports only its siblings, so it runs in every process
- * with no package at run time. It is built, never committed: install, the
- * typecheck, the tests and the build each write it first
- * (`writeCompiledMessages`).
+ * function per message that answers in the process's current language, and
+ * one module per other language under src/shared/i18n/translations/, which a
+ * process loads only once it speaks that language (docs/i18n.md, "One
+ * language loaded at a time"). The compiled files import only their
+ * siblings, so they run in every process with no package at run time. They
+ * are built, never committed: install, the typecheck, the tests and the
+ * build each write them first (`writeCompiledMessages`).
  *
  * Each area file keeps its messages in name order, and each glossary its
  * terms, so two changes that add different messages write different lines
@@ -50,6 +52,10 @@ import { printErrors } from "./github-errors.ts";
 
 export const CATALOG_DIR = "src/shared/i18n/messages";
 export const COMPILED_PATH = "src/shared/i18n/messages.generated.ts";
+/** The folder of each translation's own compiled module, beside the shared one; built, never committed. */
+export const TRANSLATIONS_DIR = "src/shared/i18n/translations";
+/** A translation's module, by its path from the shared module's folder. */
+export const translationFile = (tag: string): string => `translations/${tag}.generated.ts`;
 /** The design skill's glossaries, one per translation (docs/i18n.md, "Translating"). */
 export const GLOSSARY_DIR = ".claude/skills/infinitary-design/copy/glossary";
 
@@ -348,7 +354,7 @@ function templateOf(parts: Part[]): string {
 }
 
 /** The return statement of one language's form of a message. */
-function answerOf(message: Message, pluralLocale: string | undefined): string {
+function answerOf(message: Message, pluralLocale: string | undefined, count = "number"): string {
   if (message.kind === "text") return `return ${templateOf(message.parts)};`;
   const locale = pluralLocale ? `, ${JSON.stringify(pluralLocale)}` : "";
   const cases = [...message.forms]
@@ -356,11 +362,21 @@ function answerOf(message: Message, pluralLocale: string | undefined): string {
     .map(([category, parts]) => `case ${JSON.stringify(category)}: return ${templateOf(parts)};`);
   const other = message.forms.get("other") ?? [];
   return [
-    `switch (pluralCategory(input.${message.selector}${locale})) {`,
+    `switch (pluralCategory(input.${message.selector}${count === "number" ? "" : ` as number`}${locale})) {`,
     ...cases.map((line) => `      ${line}`),
     `      default: return ${templateOf(other)};`,
     "    }",
   ].join("\n");
+}
+
+/** A translation's fills, read from its untyped input: the count, formatted, and each other blank as given. */
+function fillsOf(english: Message): { names: string[]; fills: string[] } {
+  const names = placeholdersOf(english);
+  const selector = english.kind === "plural" ? english.selector : undefined;
+  const fills = names.map((name) =>
+    name === selector ? `  const ${name} = formatNumber(input.${name} as number);` : `  const ${name} = input.${name};`,
+  );
+  return { names, fills };
 }
 
 function compiledFunction(id: string, english: Message, languages: [string, Catalog][]): string {
@@ -383,6 +399,68 @@ function compiledFunction(id: string, english: Message, languages: [string, Cata
     ...(branches.length ? ["  switch (currentLanguage()) {", ...branches, "  }"] : []),
     `  ${answerOf(english, undefined)}`,
     "}",
+  ].join("\n");
+}
+
+/**
+ * One message of the shared module: the loaded translation of the language
+ * the process speaks when it has the message, and English otherwise.
+ */
+function sharedFunction(id: string, english: Message): string {
+  const names = placeholdersOf(english);
+  const selector = english.kind === "plural" ? english.selector : undefined;
+  const params = names.map((name) => `${name}: ${name === selector ? "number" : "string"}`).join("; ");
+  const signature = names.length ? `input: { ${params} }` : "";
+  const fills = names.map((name) =>
+    name === selector ? `  const ${name} = formatNumber(input.${name});` : `  const ${name} = input.${name};`,
+  );
+  return [
+    `export function ${id}(${signature}): string {`,
+    `  const translation = translated(currentLanguage())?.${id};`,
+    `  if (translation) return translation(${names.length ? "input" : "NO_FILLS"});`,
+    ...fills,
+    `  ${answerOf(english, undefined)}`,
+    "}",
+  ].join("\n");
+}
+
+/** One message of a translation's module, as an entry of its table. */
+function translatedEntry(id: string, english: Message, message: Message, pluralLocale: string | undefined): string {
+  const { names, fills } = fillsOf(english);
+  return [
+    `  ${id}(${names.length ? "input" : "_input"}: Fills): string {`,
+    ...fills.map((line) => `  ${line}`),
+    `    ${answerOf(message, pluralLocale, "fill").replace(/\n/g, "\n  ")}`,
+    "  },",
+  ].join("\n");
+}
+
+/**
+ * One translation's module (docs/i18n.md, "The catalog"): every message the
+ * language has, as one table a process loads only once it speaks the
+ * language (`src/shared/i18n/load.ts`).
+ */
+function translationModule(tag: string, catalog: Catalog, shared: [string, Message][]): string {
+  const pluralLocale = isPseudoLanguage(tag) ? SOURCE_LANGUAGE : undefined;
+  const entries = shared.flatMap(([id, english]) => {
+    const message = catalog.get(id);
+    return message ? [translatedEntry(id, english, message, pluralLocale)] : [];
+  });
+  const body = entries.join("\n");
+  const uses = (helper: string) => body.includes(`${helper}(`);
+  const helpers = ["formatNumber", "pluralCategory"].filter(uses);
+  return [
+    "// Generated by scripts/generate-messages.ts from src/shared/i18n/messages/; never edit by hand.",
+    `// The ${tag} words of every shared message, loaded once a process speaks ${tag} (docs/i18n.md, "The catalog").`,
+    ...(helpers.length ? [`import { ${helpers.join(", ")} } from "../format.ts";`] : []),
+    'import type { Fills, Translation } from "../translations.ts";',
+    "",
+    "const translation: Translation = {",
+    body,
+    "};",
+    "",
+    "export default translation;",
+    "",
   ].join("\n");
 }
 
@@ -504,6 +582,8 @@ function phoneMessagesSwift(english: Catalog): string {
 /** Every catalog checked and compiled: the compiled file's text, the panels' and the phone's files by path, and each problem found. */
 export function compileCatalogs(sources: Record<string, string>, infoPlist?: string, shortcutsSwift?: string): {
   output: string;
+  inline: string;
+  translations: Record<string, string>;
   problems: string[];
   panels: Record<string, string>;
   phone: Record<string, string>;
@@ -512,7 +592,15 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
   const problems: string[] = [];
   const englishSource = sources[SOURCE_LANGUAGE];
   if (englishSource === undefined)
-    return { output: "", problems: [`${CATALOG_DIR}/${SOURCE_LANGUAGE} is missing`], panels: {}, phone: {}, facts: [] };
+    return {
+      output: "",
+      inline: "",
+      translations: {},
+      problems: [`${CATALOG_DIR}/${SOURCE_LANGUAGE} is missing`],
+      panels: {},
+      phone: {},
+      facts: [],
+    };
   // Every compiled file lists the messages in name order, so a change adding one writes its own lines.
   const english: Catalog = new Map(
     [...parseCatalog(SOURCE_LANGUAGE, englishSource, problems)].sort(([a], [b]) => byName(a, b)),
@@ -546,11 +634,22 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
     "// Run `node scripts/generate-messages.ts` after changing a catalog (docs/i18n.md).",
     'import { currentLanguage } from "./current.ts";',
     'import { formatNumber, pluralCategory } from "./format.ts";',
+    'import { type Fills, type Translation, translated } from "./translations.ts";',
     "",
     "/** The languages the catalog has: English, each translation, then the pseudo-languages. */",
     `export const CATALOG_LANGUAGES = ${JSON.stringify([SOURCE_LANGUAGE, ...languages.map(([tag]) => tag)])} as const;`,
     "",
-    ...shared.map(([id, message]) => `${compiledFunction(id, message, languages)}\n`),
+    "/**",
+    " * Each language's own module but English's, which this module holds: a process",
+    " * loads one only once it speaks that language (`loadLanguage`, docs/i18n.md, \"The catalog\").",
+    " */",
+    "export const TRANSLATIONS: Readonly<Record<string, () => Promise<{ default: Translation }>>> = {",
+    ...languages.map(([tag]) => `  ${JSON.stringify(tag)}: () => import(${JSON.stringify(`./${translationFile(tag)}`)}),`),
+    "};",
+    "",
+    "const NO_FILLS: Fills = {};",
+    "",
+    ...shared.map(([id, message]) => `${sharedFunction(id, message)}\n`),
     // One message per line in both tables (INF-4334): the phone's card and panel hosts bundle them as written, so two
     // changes adding different messages write different lines of a committed host, never the same long line.
     "/** Every message by its name, for words saved as a fact and worded when shown (docs/i18n.md, \"Saved facts\"). */",
@@ -567,6 +666,27 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
     "};",
     "",
   ].join("\n");
+  const tables = output.slice(output.indexOf("/** Every message by its name"));
+  // The catalog as one module, every language in each message: what the frame realm's lib and the phone's hosts
+  // bundle (`inlineCatalogPlugin`), since a build of their own keeps only the messages they call.
+  const inline = [
+    "// Generated by scripts/generate-messages.ts from src/shared/i18n/messages/; never edit by hand.",
+    "// Run `node scripts/generate-messages.ts` after changing a catalog (docs/i18n.md).",
+    'import { currentLanguage } from "./current.ts";',
+    'import { formatNumber, pluralCategory } from "./format.ts";',
+    "",
+    "/** The languages the catalog has: English, each translation, then the pseudo-languages. */",
+    `export const CATALOG_LANGUAGES = ${JSON.stringify([SOURCE_LANGUAGE, ...languages.map(([tag]) => tag)])} as const;`,
+    "",
+    "/** Every language is in this module already, so none loads. */",
+    "export const TRANSLATIONS = {};",
+    "",
+    ...shared.map(([id, message]) => `${compiledFunction(id, message, languages)}\n`),
+    tables,
+  ].join("\n");
+  const translatedModules = Object.fromEntries(
+    languages.map(([tag, catalog]) => [tag, translationModule(tag, catalog, shared)]),
+  );
   const panels: Record<string, string> = {};
   for (const panel of Object.keys(APP_PANEL_PREFIXES)) {
     const own = [...english].filter(([id]) => panelOf(id) === panel);
@@ -593,7 +713,15 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
     );
   }
   checkShortcutPhrases(english, shortcutsSwift, problems);
-  return { output, problems, panels, phone, facts: phoneWordsFacts(sharedCatalog) };
+  return {
+    output,
+    inline,
+    translations: translatedModules,
+    problems,
+    panels,
+    phone,
+    facts: phoneWordsFacts(sharedCatalog),
+  };
 }
 
 /**
@@ -919,9 +1047,39 @@ export function writeCompiledMessages(root = "."): void {
   writeCompiled(root, compileCatalogs(readCatalogs(root)));
 }
 
-function writeCompiled(root: string, compiled: { output: string; panels: Record<string, string> }): void {
+/**
+ * Gives a build of its own the catalog as one module, every language in
+ * each message, in place of the shared module and its translations: the
+ * frame realm's lib (scripts/frame-lib.ts) and the phone's hosts
+ * (scripts/generate-phone-cards.ts) keep only the messages they call, and
+ * word them in their document's language at once, with nothing to load.
+ */
+export function inlineCatalogPlugin(root: string): { name: string; enforce: "pre"; load(id: string): string | undefined } {
+  const compiled = join(root, COMPILED_PATH);
+  let inline: string | undefined;
+  return {
+    name: "inline-catalog",
+    enforce: "pre",
+    load(id) {
+      if (id.split("?")[0] !== compiled) return undefined;
+      inline ??= compileCatalogs(readCatalogs(root)).inline;
+      return inline;
+    },
+  };
+}
+
+function writeCompiled(
+  root: string,
+  compiled: { output: string; translations: Record<string, string>; panels: Record<string, string> },
+): void {
   if (!compiled.output) return;
+  for (const [tag, text] of Object.entries(compiled.translations))
+    writeIfChanged(join(root, dirname(COMPILED_PATH), translationFile(tag)), text);
+  // The shared module after the translations it names, so a reader never finds one missing.
   writeIfChanged(join(root, COMPILED_PATH), compiled.output);
+  const kept = new Set(Object.keys(compiled.translations).map((tag) => `${tag}.generated.ts`));
+  for (const name of existsSync(join(root, TRANSLATIONS_DIR)) ? readdirSync(join(root, TRANSLATIONS_DIR)) : [])
+    if (name.endsWith(".generated.ts") && !kept.has(name)) rmSync(join(root, TRANSLATIONS_DIR, name), { force: true });
   for (const [path, text] of Object.entries(compiled.panels)) writeIfChanged(join(root, path), text);
   for (const panel of Object.keys(APP_PANEL_PREFIXES)) {
     const path = panelMessagesPath(panel);

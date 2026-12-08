@@ -5341,6 +5341,9 @@
                     },
                     "requireChecks": {
                       "type": "boolean"
+                    },
+                    "workingBranch": {
+                      "type": "string"
                     }
                   }
                 },
@@ -5374,6 +5377,16 @@
                     },
                     "requireChecks": {
                       "type": "boolean"
+                    },
+                    "workingBranch": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -5404,6 +5417,9 @@
                         },
                         "requireChecks": {
                           "type": "boolean"
+                        },
+                        "workingBranch": {
+                          "type": "string"
                         }
                       }
                     }
@@ -7551,6 +7567,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   },
@@ -7584,6 +7603,16 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -7614,6 +7643,9 @@
                           },
                           "requireChecks": {
                             "type": "boolean"
+                          },
+                          "workingBranch": {
+                            "type": "string"
                           }
                         }
                       }
@@ -10131,6 +10163,9 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "type": "string"
                   }
                 }
               },
@@ -10164,6 +10199,16 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -10194,6 +10239,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   }
@@ -12229,6 +12277,9 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "type": "string"
                   }
                 }
               },
@@ -12262,6 +12313,16 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -12292,6 +12353,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   }
@@ -22392,6 +22456,9 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "type": "string"
                   }
                 }
               },
@@ -22425,6 +22492,16 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -22455,6 +22532,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   }
@@ -29184,6 +29264,28 @@
               "type": "boolean",
               "const": true
             },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "taskId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "key",
+                  "taskId"
+                ]
+              }
+            },
             "seen": {
               "type": "boolean"
             },
@@ -30754,6 +30856,28 @@
               "unsafeData": {
                 "type": "boolean",
                 "const": true
+              },
+              "projects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "taskId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "projectId",
+                    "key",
+                    "taskId"
+                  ]
+                }
               },
               "seen": {
                 "type": "boolean"
@@ -66401,6 +66525,10 @@
                         "stuck"
                       ]
                     },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "batch": {
                       "type": "string",
                       "enum": [
@@ -68388,6 +68516,10 @@
                   "stuck"
                 ]
               },
+              "crashHeld": {
+                "type": "boolean",
+                "const": true
+              },
               "batch": {
                 "type": "string",
                 "enum": [
@@ -70290,6 +70422,10 @@
                         "retrying",
                         "stuck"
                       ]
+                    },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "batch": {
                       "type": "string",
@@ -76388,6 +76524,10 @@
                     "stuck"
                   ]
                 },
+                "crashHeld": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "batch": {
                   "type": "string",
                   "enum": [
@@ -78288,6 +78428,10 @@
                     "retrying",
                     "stuck"
                   ]
+                },
+                "crashHeld": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "batch": {
                   "type": "string",
@@ -132053,6 +132197,10 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "unexpected": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "paused": {
                                   "type": "boolean"
                                 },
@@ -133579,6 +133727,10 @@
                                         "stuck"
                                       ]
                                     },
+                                    "crashHeld": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
                                     "batch": {
                                       "type": "string",
                                       "enum": [
@@ -134127,6 +134279,10 @@
                                     "interrupted"
                                   ]
                                 },
+                                "unexpected": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "error": {
                                   "type": "string"
                                 },
@@ -134206,6 +134362,10 @@
                                       "const": true
                                     },
                                     "cut": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "unexpected": {
                                       "type": "boolean",
                                       "const": true
                                     },
@@ -138059,6 +138219,10 @@
                 "type": "boolean",
                 "const": true
               },
+              "unexpected": {
+                "type": "boolean",
+                "const": true
+              },
               "paused": {
                 "type": "boolean"
               },
@@ -139567,6 +139731,10 @@
                       "retrying",
                       "stuck"
                     ]
+                  },
+                  "crashHeld": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "batch": {
                     "type": "string",
@@ -141143,6 +141311,28 @@
             "unsafeData": {
               "type": "boolean",
               "const": true
+            },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "taskId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "key",
+                  "taskId"
+                ]
+              }
             },
             "seen": {
               "type": "boolean"
@@ -142851,6 +143041,10 @@
                         "retrying",
                         "stuck"
                       ]
+                    },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "batch": {
                       "type": "string",
@@ -144801,6 +144995,10 @@
                         "retrying",
                         "stuck"
                       ]
+                    },
+                    "crashHeld": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "batch": {
                       "type": "string",
@@ -159745,7 +159943,7 @@
                   }
                 },
                 "projectSettings": {
-                  "maxItems": 3,
+                  "maxItems": 4,
                   "type": "array",
                   "items": {
                     "oneOf": [
@@ -159757,7 +159955,8 @@
                             "enum": [
                               "scope",
                               "rigor",
-                              "requireChecks"
+                              "requireChecks",
+                              "workingBranch"
                             ]
                           },
                           "change": {
@@ -159790,7 +159989,8 @@
                             "enum": [
                               "scope",
                               "rigor",
-                              "requireChecks"
+                              "requireChecks",
+                              "workingBranch"
                             ]
                           },
                           "change": {
@@ -161854,6 +162054,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 253
+                },
+                "another": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

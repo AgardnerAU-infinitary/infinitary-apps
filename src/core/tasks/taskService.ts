@@ -98,7 +98,12 @@ import {
   tagIdsByName,
 } from "./taskTags";
 import { TaskTurns } from "./taskTurns";
-import { keyOrId, type TaskChangeListener, TaskWriter } from "./taskWriter";
+import {
+  keyOrId,
+  type PresentationSource,
+  type TaskChangeListener,
+  TaskWriter,
+} from "./taskWriter";
 import { liveWaitCycle, waitCycleWords } from "./waitCycles";
 
 /**
@@ -522,9 +527,10 @@ export class TaskService {
   }
 
   /** A derived presentation changed, without changing task state or its clocks. */
-  invalidatePresentation(): void {
+  invalidatePresentation(by?: PresentationSource): void {
     this.writer.write(() => {
       this.writer.pending.presentation = true;
+      if (by) this.writer.pending.presentationBy.add(by);
     })();
   }
 
@@ -1547,7 +1553,7 @@ export class TaskService {
   changeProjectTags(change: ProjectTagChange): ProjectTagChangeResult {
     const done = changeProjectTags(this.writer, change);
     // A project's tags ride its view, which no task row carries.
-    this.invalidatePresentation();
+    this.invalidatePresentation("projects");
     return { ...done, tags: this.projects.tags.views().get(done.projectId) ?? [] };
   }
 

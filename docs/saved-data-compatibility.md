@@ -427,6 +427,7 @@ An older build reads the row as before, but refuses the profile on its migration
 `repos.working_branch` stores the branch new work starts from, is brought up to date with, and is offered onto (`docs/forge.md`, "The working branch").
 Null on every existing project, which keeps the host's default branch.
 `RepoRegistry` is the only writer; no published view reads the column.
+A working branch a repository's own settings file sets lays over the column and never writes it ("Settings from a repository's own files").
 Dropping the column reverses it.
 An older build refuses the profile on its migration history ("Before services start").
 
@@ -924,11 +925,12 @@ To undo before any later writes, delete the rules whose `source_repo` is set wit
 
 ## Settings from a repository's own files
 
-A migration (`projectFileSettingsMigration.ts`) adds a nullable `repos.file_settings_json`: the scope, rigor and Require pull request checks a repository's `.infinitary/settings.json` last applied, with that commit and when it applied (`docs/project-files.md`, "Settings").
+A migration (`projectFileSettingsMigration.ts`) adds a nullable `repos.file_settings_json`: the scope, rigor, Require pull request checks and working branch a repository's `.infinitary/settings.json` last applied, with that commit and when it applied (`docs/project-files.md`, "Settings").
 Every repository saved before it keeps null and reads its settings from its own columns, as before.
-The file's values never write `repos.scope`, `rigor` or `no_checks_json`: the app's own values stay beneath, so removing a key from the file, or the column, returns them.
+The file's values never write `repos.scope`, `rigor`, `no_checks_json` or `working_branch`: the app's own values stay beneath, so removing a key from the file, or the column, returns them.
 `RepoRegistry.applyFileSettings`, called only by `ProjectFileRules`, is the column's only writer.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+The working branch needs no migration: a build from before it reads a column that names `workingBranch` as none, since it reads the column's settings as a closed set, so while it runs the file's scope, rigor and Require pull request checks fall back to the app's own and it reports the file as faulty; it writes nothing while the file names the branch, so a newer build reads them all again.
 The published `v_repos_v1` reads the file's rigor from the column, so undoing it before any later writes drops the published views first (`docs/ui-plugins.md`), then the column, and removes the migration's history row; the next open re-creates the views, and each repository reads the app's own values.
 
 ## Whether a project's merges need a review

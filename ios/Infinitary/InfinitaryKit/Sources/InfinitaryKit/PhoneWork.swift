@@ -89,6 +89,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let batch: String?
         /// A crewmate failing at its provider: `retrying` or `stuck` (the Mac's `AT_PROVIDER_WORDS`).
         public let atProvider: String?
+        /// Held after the app stopped unexpectedly twice during its turn (the Mac's `crashHeld`).
+        public let crashHeld: Bool?
         /// The account's typed cut-off while `access` stands on it; the record reads only its class.
         public let hold: Hold?
         public struct Hold: Decodable, Sendable { public let `class`: String? }
@@ -200,6 +202,10 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let minimized: Bool?
         public let ending: String?
         public let at: Double
+        /// What the card holds for the Files tab, each absent when it holds none (`PhoneTaskFiles`).
+        public let files: PhoneJSON?
+        public let pictures: PhoneJSON?
+        public let sounds: PhoneJSON?
     }
     public struct RunsOn: Decodable, Sendable { public let label: String; public let source: String; public let reason: String? }
     public struct Policies: Decodable, Sendable {

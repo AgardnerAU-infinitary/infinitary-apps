@@ -127,6 +127,7 @@ export function standbyCopies(
     read: Promise<Awaited<ReturnType<OutgoingHomeMove["takeOverFacts"]>> | null>;
   } | null = null;
   const stream = new StandbyStream({
+    ...(services.step ? { step: services.step } : {}),
     userData,
     claudeDir: defaultClaudeConfigDir(hostEnv()),
     stagingDir: join(userData, STANDBY_STAGING),

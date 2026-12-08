@@ -180,6 +180,41 @@ it("delivers a real mount reading from the reader's own worker when its first an
   }
 });
 
+// INF-10094: the disk is read every five seconds while the app rests, and starting a thread costs
+// tens of milliseconds of processor time, so a known volume is read again on a kept thread; an idle
+// thread holds about ten megabytes, so every reader in the process shares that one thread.
+it("reads known volumes again on one thread every reader shares, starting none", async () => {
+  const root = scratchDir("infinitary-disk-kept-thread-");
+  const roots = [{ path: root, location: { kind: "app-data" as const } }];
+  const device = (await stat(root, { bigint: true })).dev;
+  const mounts = await realMounts([root]);
+  const reader = new DiskVolumeReader(mounts);
+  const other = new DiskVolumeReader(mounts);
+  let threads = 0;
+  const started = () => {
+    threads += 1;
+  };
+  // The first reading of a known volume may start the kept thread, unless an earlier test did;
+  // a busy runner may answer a round late.
+  expect((await reader.read(roots)).incomplete).toBe(false);
+  await expect
+    .poll(async () => (await reader.read(roots)).incomplete, { timeout: 10_000 })
+    .toBe(false);
+  expect((await other.read(roots)).incomplete).toBe(false);
+  subscribe("worker_threads", started);
+  try {
+    for (let round = 0; round < 5; round++)
+      for (const each of [reader, other])
+        expect(await each.read(roots)).toMatchObject({
+          incomplete: false,
+          volumes: [{ device, location: roots[0]?.location }],
+        });
+    expect(threads).toBe(0);
+  } finally {
+    unsubscribe("worker_threads", started);
+  }
+});
+
 it("delivers a steady-low warning after the only work root disappears", async () => {
   // INF-7973: a steady-low disk warns even if the helper’s first answer never reaches the home.
   const root = scratchDir("infinitary-disk-disconnected-");

@@ -246,6 +246,47 @@ export function SplitTaskKey({
 }
 
 /**
+ * A project's key alone, drawn as a split key's project part in the quiet
+ * look (#311): a first mate card's head names the projects of its tasks
+ * this way, before "first mate". Its rest opens the project's summary and
+ * a click or Enter runs `onOpen`, as a split key's project part does. Its
+ * caller names it in words, so a screen reader hears more than `INF`.
+ */
+export function ProjectKeyPart({
+  children,
+  label,
+  onRest,
+  onOpen,
+  lit = false,
+}: {
+  /** The project's key, `INF`. */
+  children: string;
+  label: string;
+  onRest: (key: HTMLElement | null) => void;
+  onOpen: (event: KeyEvent) => void;
+  /** A rest elsewhere lights this project. */
+  lit?: boolean;
+}) {
+  const { hot, handlers } = useKeyLink(onRest, onOpen);
+  return (
+    <a
+      {...handlers}
+      data-project-key-part={children}
+      data-task-key-lit={lit ? "" : undefined}
+      role="link"
+      aria-label={label}
+      style={{
+        ...UNDERLINED,
+        color: hot || lit ? "var(--accent)" : "var(--fg-1)",
+        fontWeight: 500,
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/**
  * A task key drawn as text in a split key's dense look (#311): a row that
  * is itself one control, such as a Cards list row, keeps its key as words,
  * yet its project reads at a glance as on the card's own head. Anything

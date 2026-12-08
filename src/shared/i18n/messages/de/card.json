@@ -259,6 +259,13 @@
   "cardFilesSavedAll": "in „Downloads“ im Ordner {folder} gesichert",
   "cardFilesShowAll": "Alle anzeigen",
   "cardFilesShowFewer": "Weniger anzeigen",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "one": "{count} weiteres Projekt",
+    "other": "{count} weitere Projekte"
+  },
+  "cardHeadProject": "Projekt {key}",
   "cardHeadingAfter": "Nachher",
   "cardHeadingBefore": "Vorher",
   "cardHeadingWhatChanged": "Was sich geändert hat",
@@ -500,6 +507,7 @@
   "cardSpentStartTitleNext": "Die nächste Arbeit auf {where} mit einem anderen Modell ausführen?",
   "cardSpentStartTitleNoRoom": "{provider} auf {where} hat kein Kontingent mehr für diese Arbeit",
   "cardSpentTryOnce": "Wenn dein erster Offizier {provider} über eine andere Anmeldung erreicht, etwa einen Token, den deine eigene Einrichtung übergibt, sendet ein neuer Versuch deine Nachrichten einmal; ist das Kontingent noch aufgebraucht, pausiert er wieder.",
+  "cardStallCrashHeld": "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb gibt es kein Anstoßen: Dein erster Offizier entscheidet, ob er sie lenkt, neu startet oder verschiebt.",
   "cardStandingStripLead": "{button} bittet deinen ersten Offizier außerdem, dies als dauerhafte Vorgabe für dieses Projekt zu behalten",
   "cardStandingStripNote": "Spätere Schreibvorgänge, die es abdeckt, gehen ohne Rückfrage raus. Bitte deinen ersten Offizier, es zurückzunehmen.",
   "cardStandingYes": "Ja, und dauerhaft erlauben",

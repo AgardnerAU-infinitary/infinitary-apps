@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "combinando";
 "batchesPanelEmpty" = "No hay lotes en este proyecto";
 "batchesPanelEndedTook" = "%1$@ · duró %2$@";
-"batchesPanelFailed" = "Falló: %1$@";
 "batchesPanelFailedNames" = "Comprobaciones fallidas: %1$@";
 "batchesPanelFix" = "corrección %1$@";
 "batchesPanelHeld" = "retenido %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "Lotes nuevos en pausa";
 "batchesPanelPausedLine" = "Pausaste los lotes nuevos a las %1$@.";
 "batchesPanelPracticeHeldNote" = "Comprobado en una instantánea del lote detenido #%1$@. Los cambios en espera quedan fuera de su reparación.";
-"batchesPanelPracticeOnHeld" = "en instantánea detenida";
 "batchesPanelRepairing" = "reparando %1$@";
 "batchesPanelRerunPassed" = "repetición superada";
 "batchesPanelResume" = "Reanudar";
@@ -718,6 +716,8 @@
 "cardFilesSavedAll" = "guardado en Descargas en la carpeta %1$@";
 "cardFilesShowAll" = "Mostrar todo";
 "cardFilesShowFewer" = "Mostrar menos";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "Proyecto %1$@";
 "cardHeadingAfter" = "Después";
 "cardHeadingBefore" = "Antes";
 "cardHeadingWhatChanged" = "Qué cambió";
@@ -899,6 +899,7 @@
 "cardSpentStartTitleNext" = "¿Ejecutar el siguiente trabajo en %1$@ con otro modelo?";
 "cardSpentStartTitleNoRoom" = "%1$@ en %2$@ ya no tiene asignación para este trabajo";
 "cardSpentTryOnce" = "Si tu primer oficial llega a %1$@ con otro inicio de sesión, como un token que pasa tu propia configuración, volver a intentarlo envía tus mensajes una vez; si la asignación sigue agotada, vuelve a pausarse.";
+"cardStallCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que no hay Empujar: tu primer oficial decide si la guía, la reinicia o la mueve.";
 "cardStandingStripLead" = "%1$@ también pide a tu primer oficial que guarde esto como una directriz permanente para este proyecto";
 "cardStandingStripNote" = "Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.";
 "cardStandingYes" = "Sí, y que sea permanente";
@@ -3293,6 +3294,8 @@
 "projectFilesMergeScopeRemoved" = "Al fusionar, el alcance de este repositorio vuelve al guardado en la app.";
 "projectFilesMergeSettings" = "Fusionar cambia el archivo de ajustes del proyecto.";
 "projectFilesMergeTimes" = "Fusionar cambia el nombre o los horarios de la regla %1$@.";
+"projectFilesMergeWorkingBranch" = "Al fusionar, la rama de trabajo de este repositorio pasa a %1$@.";
+"projectFilesMergeWorkingBranchRemoved" = "Al fusionar, la rama de trabajo de este repositorio vuelve a la guardada en la app.";
 "projectFilesPending" = "El archivo cambió en %1$@ con un cambio que no fusionaste tú. La automatización usa el texto que aprobaste hasta que apliques este cambio.";
 "projectFilesPendingRemoved" = "Los archivos se quitaron en %1$@ con un cambio que no fusionaste tú. Aplicar elimina la automatización.";
 "projectFilesRuleDelete" = "Esta automatización viene de %1$@ y %2$@ en el repositorio del proyecto. Para eliminarla, quita esos archivos de su rama predeterminada.";
@@ -4210,6 +4213,7 @@
 "settingsDevicesShowProgress" = "Ver progreso";
 "settingsDevicesShownAsPart" = "se muestra como %1$@";
 "settingsDevicesSignInsAddressFor" = "La dirección para %1$@";
+"settingsDevicesSignInsAnotherUpdate" = "Actualiza Infinitary en %1$@ para iniciar sesión allí con otra cuenta de Google.";
 "settingsDevicesSignInsAsOf" = "a las %1$@";
 "settingsDevicesSignInsClaudeCode" = "Claude Code inicia sesión %1$@ por su cuenta. Inicia sesión en él allí una vez, e Infinitary usa esa sesión.";
 "settingsDevicesSignInsCodeFor" = "El código para %1$@";
@@ -5218,6 +5222,7 @@
 "settingsSubscriptionsMenuResetSlots" = "Restablecer los niveles de modelos";
 "settingsSubscriptionsMenuSignInAnother" = "Iniciar sesión con otra cuenta de Google";
 "settingsSubscriptionsMenuSignInAnotherDetail" = "Inicia sesión en la carpeta propia de esta fila; el Antigravity de tu terminal sigue igual";
+"settingsSubscriptionsMenuSignInAnotherDetailThere" = "Inicia sesión en la carpeta propia de esta fila en %1$@; el Antigravity de la terminal de allí sigue igual";
 "settingsSubscriptionsMenuStopUsingResets" = "Dejar de usar restablecimientos guardados por sí solo";
 "settingsSubscriptionsMenuUseOn" = "Usar en";
 "settingsSubscriptionsMenuUseReset" = "Usar un restablecimiento guardado";
@@ -5608,6 +5613,9 @@
 "settleDiscardedPullOpenThen" = "Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %2$@. %1$@";
 "settleDiscarding" = "Descartando";
 "settleDiscardingAfterTurn" = "Descartando cuando su tripulante termine lo que está haciendo";
+"settleFollowupDeferred" = "tras esta fusión, espera a que pulses Iniciar";
+"settleFollowupDeferredSentence" = "Espera a que esto se fusione y luego a que pulses Iniciar. No retrasa esta fusión.";
+"settleFollowupFilingVerdict" = "Veredicto de tu primer oficial: %1$@";
 "settleMerging" = "Fusionando";
 "settleMergingAfterTurn" = "Fusionando cuando su tripulante termine lo que está haciendo";
 "settleMergingChange" = "Fusionando %1$@";
@@ -5820,6 +5828,7 @@
 "taskKeptTemp" = "archivos temporales conservados aparte hasta el %2$@, %1$@";
 "taskKeptTempForever" = "archivos temporales conservados aparte hasta que los elimines, %1$@";
 "taskLeftoversEvidence" = "la carpeta de pruebas, %1$@";
+"taskMoveCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.";
 "taskMoveWithFirstmate" = "Está con tu primer oficial.";
 "taskNoteReworkHeld" = "Retuve la tarjeta de fusión «%1$@» hasta que terminen las comprobaciones de su nueva versión.";
 "taskNoteSameFiles" = "%1$@ tiene los mismos archivos que %2$@, así que la revisión y la prueba de esa versión lo cubren.";
@@ -5831,6 +5840,7 @@
 "taskPinUnpin" = "Desfijar";
 "taskPostureChangesRequested" = "%1$@ pidió cambios";
 "taskPostureChangesRequestedUnnamed" = "Cambios solicitados";
+"taskPostureCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno";
 "taskPostureMaintainers" = "Esperando a los mantenedores";
 "taskPosturePutOffDate" = "Pospuesto hasta una hora fijada";
 "taskPosturePutOffEvent" = "Pospuesto hasta un evento de %1$@";
@@ -5845,6 +5855,10 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · inicio de la espera no registrado";
 "taskQueueWaitTag" = "Esperando un tag que contenga %1$@";
+"taskRecordCrashHeldGuidance" = "Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.";
+"taskRecordCrashHeldNote" = "Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.";
+"taskRecordLeftBacklogHeldFirstmate" = "Tu primer oficial inició esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
+"taskRecordLeftBacklogHeldYou" = "Iniciaste esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskStartWaitsTag" = "Todavía no se puede iniciar %1$@: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.";
 "taskStartWithFirstmate" = "%1$@ ya está con tu primer oficial: hace el trabajo con sus propias herramientas, así que ningún tripulante la inicia.";
 "taskStatusComputerRestarting" = "%1$@ se está reiniciando";
@@ -6064,6 +6078,7 @@
 "viewReturnPasteRefused" = "Esa dirección no es la de este inicio de sesión. Pega la dirección en la que terminó tu navegador después de este inicio de sesión.";
 "viewReturnPasteSend" = "Enviar a %1$@";
 "viewSecretsUpdateThere" = "Actualiza Infinitary en %1$@ para gestionar Secretos desde aquí.";
+"viewSignInAnotherUpdateThere" = "Actualiza Infinitary en %1$@ para cambiar desde aquí la cuenta de Google de otra computadora.";
 "viewWorkAppPlace" = "Esta computadora no puede hacer trabajo para %1$@: Infinitary se abre desde una imagen de disco o desde su carpeta de descargas. Muévelo a Aplicaciones, ábrelo desde allí y vuelve a intentarlo.";
 "viewWorkBackgroundOff" = "Esta computadora no puede hacer trabajo para %1$@: Infinitary no tiene permiso para funcionar en segundo plano. En una Mac, actívalo en Configuración del Sistema › General › Ítems de inicio y vuelve a intentarlo.";
 "viewWorkFolded" = "Trabajo de esta computadora: ver por qué";

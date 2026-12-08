@@ -259,6 +259,13 @@
   "cardFilesSavedAll": "saved in Downloads in the folder {folder}",
   "cardFilesShowAll": "Show all",
   "cardFilesShowFewer": "Show fewer",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "one": "{count} more project",
+    "other": "{count} more projects"
+  },
+  "cardHeadProject": "Project {key}",
   "cardHeadingAfter": "After",
   "cardHeadingBefore": "Before",
   "cardHeadingWhatChanged": "What changed",
@@ -500,6 +507,7 @@
   "cardSpentStartTitleNext": "Run the next work on {where} on another model?",
   "cardSpentStartTitleNoRoom": "{provider} on {where} has no allowance left for this work",
   "cardSpentTryOnce": "If your first mate reaches {provider} on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again.",
+  "cardStallCrashHeld": "The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.",
   "cardStandingStripLead": "{button} also asks your first mate to keep this as a standing direction for this project",
   "cardStandingStripNote": "Later writes it covers go without asking you. Ask your first mate to take it back.",
   "cardStandingYes": "Yes, and make it standing",

@@ -238,6 +238,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     events,
     dispatch,
     dispose: () => {
+      // A quit is asked for here: whatever this stop cuts is a quit's cut,
+      // even when the shell's limit ends the process before it finishes.
+      services.runNote.end();
       cancelDeferredIndexes();
       // The health log dates the quit and the sign-in on file first, so a
       // sign-in that dies while the app is closed is bracketed (docs/forge.md).

@@ -48,6 +48,9 @@ export const LEDGER: Ledger = {
       stands("link", OUT_OF_REACH, 1),
     ],
     "src/core/orchestrator/crewmateCards.ts": [stands("owns", FILES_THERE, 3)],
+    "src/core/orchestrator/crewRenewals.ts": [
+      stands("owns", "a lane held after a run ended unexpectedly names the computer whose run it was", 1),
+    ],
     "src/core/orchestrator/crewServing.ts": [
       stands("owns", "a turn's usage is booked on the account id the computer that served it named", 1),
     ],
@@ -128,7 +131,7 @@ export const LEDGER: Ledger = {
     "src/core/workspace/projectSetups.ts": [merges("computer-port", 2)],
     "src/core/workspace/repoRegistry.ts": [merges("working-copies", 1)],
     "src/panels/now/cards/board.tsx": [stands("link", OUT_OF_REACH, 1)],
-    "src/panels/now/panel.tsx": [stands("link", OUT_OF_REACH, 3)],
+    "src/panels/now/row.tsx": [stands("link", OUT_OF_REACH, 3)],
     "src/renderer/src/design/core/TaskStatusMark.tsx": [stands("link", OUT_OF_REACH, 2)],
     "src/renderer/src/settings/devicesState.ts": [stands("link", DEVICES, 3)],
     "src/renderer/src/settings/DevicesTab.tsx": [stands("link", DEVICES, 1)],

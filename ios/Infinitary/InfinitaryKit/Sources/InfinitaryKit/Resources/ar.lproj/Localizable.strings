@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "قيد الجمع";
 "batchesPanelEmpty" = "لا توجد دفعات في هذا المشروع";
 "batchesPanelEndedTook" = "%1$@ · استغرقت %2$@";
-"batchesPanelFailed" = "فشل: %1$@";
 "batchesPanelFailedNames" = "الفحوصات التي فشلت: %1$@";
 "batchesPanelFix" = "الإصلاح %1$@";
 "batchesPanelHeld" = "معلّقة منذ %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "الدفعات الجديدة متوقفة مؤقتًا";
 "batchesPanelPausedLine" = "أوقفت الدفعات الجديدة مؤقتًا عند %1$@.";
 "batchesPanelPracticeHeldNote" = "تم التحقق على لقطة من الدفعة المعلّقة #%1$@. التغييرات المنتظرة تبقى خارج إصلاحها.";
-"batchesPanelPracticeOnHeld" = "على لقطة معلّقة";
 "batchesPanelRepairing" = "قيد الإصلاح منذ %1$@";
 "batchesPanelRerunPassed" = "نجحت إعادة التشغيل";
 "batchesPanelResume" = "استئناف";
@@ -718,6 +716,8 @@
 "cardFilesSavedAll" = "حُفظ في التنزيلات في المجلد %1$@";
 "cardFilesShowAll" = "عرض الكل";
 "cardFilesShowFewer" = "عرض أقل";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "مشروع %1$@";
 "cardHeadingAfter" = "بعد";
 "cardHeadingBefore" = "قبل";
 "cardHeadingWhatChanged" = "ما الذي تغيّر";
@@ -899,6 +899,7 @@
 "cardSpentStartTitleNext" = "هل تشغّل العمل التالي على %1$@ بنموذج آخر؟";
 "cardSpentStartTitleNoRoom" = "لم تعد لدى %1$@ على %2$@ حصة لهذا العمل";
 "cardSpentTryOnce" = "إذا كان نائب القبطان يصل إلى %1$@ بتسجيل دخول آخر، مثل رمز يمرّره إعدادك الخاص، فإن المحاولة مرة أخرى ترسل رسائلك مرة واحدة؛ وإذا كان الرصيد لا يزال مستنفدًا، يتوقف مؤقتًا مرة أخرى.";
+"cardStallCrashHeld" = "توقّف التطبيق فجأة مرتين أثناء دورها، لذا لا يوجد زر التنبيه: يختار نائب القبطان هل يوجّهها أو يعيد تشغيلها أو ينقلها.";
 "cardStandingStripLead" = "يطلب %1$@ أيضًا من نائب القبطان حفظ هذا توجيهًا دائمًا لهذا المشروع";
 "cardStandingStripNote" = "تُرسَل الكتابات اللاحقة التي يشملها دون سؤالك. اطلب من نائب القبطان التراجع عنه.";
 "cardStandingYes" = "نعم، واجعلها دائمة";
@@ -3293,6 +3294,8 @@
 "projectFilesMergeScopeRemoved" = "الدمج يعيد نطاق هذا المستودع إلى النطاق المحفوظ في التطبيق.";
 "projectFilesMergeSettings" = "الدمج يغيّر ملف إعدادات المشروع.";
 "projectFilesMergeTimes" = "الدمج يغيّر اسم القاعدة %1$@ أو أوقاتها.";
+"projectFilesMergeWorkingBranch" = "الدمج يضبط فرع العمل لهذا المستودع على %1$@.";
+"projectFilesMergeWorkingBranchRemoved" = "الدمج يعيد فرع العمل لهذا المستودع إلى الفرع المحفوظ في التطبيق.";
 "projectFilesPending" = "تغيّر الملف عند الإيداع %1$@ في تغيير لم تدمجه أنت. تعمل الأتمتة بالنص الذي وافقت عليه حتى تطبّق هذا التغيير.";
 "projectFilesPendingRemoved" = "أُزيلت الملفات عند الإيداع %1$@ في تغيير لم تدمجه أنت. التطبيق يحذف الأتمتة.";
 "projectFilesRuleDelete" = "تأتي هذه الأتمتة من %1$@ و%2$@ في مستودع المشروع. لحذفها، أزل هذين الملفين من فرعه الافتراضي.";
@@ -4210,6 +4213,7 @@
 "settingsDevicesShowProgress" = "عرض التقدم";
 "settingsDevicesShownAsPart" = "يظهر باسم %1$@";
 "settingsDevicesSignInsAddressFor" = "العنوان لـ%1$@";
+"settingsDevicesSignInsAnotherUpdate" = "حدّث Infinitary على %1$@ لتسجيل الدخول هناك بحساب Google آخر.";
 "settingsDevicesSignInsAsOf" = "حتى الساعة %1$@";
 "settingsDevicesSignInsClaudeCode" = "يسجّل Claude Code الدخول %1$@ بنفسه. سجّل الدخول إليه هناك مرة واحدة، وسيستخدم Infinitary تسجيل الدخول ذلك.";
 "settingsDevicesSignInsCodeFor" = "الرمز لـ%1$@";
@@ -5218,6 +5222,7 @@
 "settingsSubscriptionsMenuResetSlots" = "إعادة تعيين مستويات النماذج";
 "settingsSubscriptionsMenuSignInAnother" = "تسجيل الدخول بحساب Google آخر";
 "settingsSubscriptionsMenuSignInAnotherDetail" = "يسجّل الدخول في مجلد هذا الصف الخاص؛ يبقى Antigravity في الطرفية كما هو";
+"settingsSubscriptionsMenuSignInAnotherDetailThere" = "يسجّل الدخول في مجلد هذا الصف الخاص على %1$@؛ يبقى Antigravity في الطرفية هناك كما هو";
 "settingsSubscriptionsMenuStopUsingResets" = "إيقاف استخدام إعادات التعيين المحفوظة تلقائيًا";
 "settingsSubscriptionsMenuUseOn" = "الاستخدام في";
 "settingsSubscriptionsMenuUseReset" = "استخدم إعادة تعيين محفوظة";
@@ -5608,6 +5613,9 @@
 "settleDiscardedPullOpenThen" = "تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %2$@. %1$@";
 "settleDiscarding" = "جارٍ التجاهل";
 "settleDiscardingAfterTurn" = "سيتم التجاهل بعد أن ينهي فرد الطاقم ما يفعله";
+"settleFollowupDeferred" = "بعد دمج هذا، تنتظر أن تضغط على بدء";
+"settleFollowupDeferredSentence" = "تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.";
+"settleFollowupFilingVerdict" = "حكم نائب القبطان: %1$@";
 "settleMerging" = "جارٍ الدمج";
 "settleMergingAfterTurn" = "سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله";
 "settleMergingChange" = "جارٍ دمج %1$@";
@@ -5820,6 +5828,7 @@
 "taskKeptTemp" = "احتُفظ بالملفات المؤقتة جانبًا حتى %2$@، %1$@";
 "taskKeptTempForever" = "احتُفظ بالملفات المؤقتة جانبًا حتى تزيلها، %1$@";
 "taskLeftoversEvidence" = "مجلد الأدلة، %1$@";
+"taskMoveCrashHeld" = "توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.";
 "taskMoveWithFirstmate" = "إنها مع نائب القبطان.";
 "taskNoteReworkHeld" = "أبقيتُ بطاقة الدمج «%1$@» عندي حتى تنتهي فحوصات نسختها الجديدة.";
 "taskNoteSameFiles" = "%1$@ فيها الملفات نفسها التي في %2$@، لذا تشملها المراجعة والإثبات هناك.";
@@ -5831,6 +5840,7 @@
 "taskPinUnpin" = "إلغاء التثبيت";
 "taskPostureChangesRequested" = "طلب %1$@ تغييرات";
 "taskPostureChangesRequestedUnnamed" = "طُلبت تغييرات";
+"taskPostureCrashHeld" = "توقّف التطبيق فجأة مرتين أثناء دورها";
 "taskPostureMaintainers" = "بانتظار المشرفين على المشروع";
 "taskPosturePutOffDate" = "مؤجَّلة حتى وقت محدد";
 "taskPosturePutOffEvent" = "مؤجَّلة حتى حدث من %1$@";
@@ -5845,6 +5855,10 @@
 "taskQueueWaitSince" = "%2$@ · منذ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · لم يُسجَّل بدء الانتظار";
 "taskQueueWaitTag" = "بانتظار وسم يتضمن %1$@";
+"taskRecordCrashHeldGuidance" = "قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.";
+"taskRecordCrashHeldNote" = "موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.";
+"taskRecordLeftBacklogHeldFirstmate" = "بدأ نائب القبطان هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.";
+"taskRecordLeftBacklogHeldYou" = "بدأتَ هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.";
 "taskStartWaitsTag" = "لا يمكن بدء %1$@ بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.";
 "taskStartWithFirstmate" = "%1$@ لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.";
 "taskStatusComputerRestarting" = "%1$@ قيد إعادة التشغيل";
@@ -6064,6 +6078,7 @@
 "viewReturnPasteRefused" = "هذا العنوان ليس لتسجيل الدخول هذا. الصق العنوان الذي انتهى عنده متصفحك بعد تسجيل الدخول هذا.";
 "viewReturnPasteSend" = "إرسال إلى %1$@";
 "viewSecretsUpdateThere" = "حدّث Infinitary على %1$@ لإدارة الأسرار من هنا.";
+"viewSignInAnotherUpdateThere" = "حدّث Infinitary على %1$@ لتبديل حساب Google على حاسوب آخر من هنا.";
 "viewWorkAppPlace" = "لا يستطيع هذا الحاسوب تشغيل العمل لـ%1$@: يُفتح Infinitary من صورة قرص أو من مجلد التنزيلات. انقله إلى التطبيقات وافتحه من هناك، ثم حاول مجددًا.";
 "viewWorkBackgroundOff" = "لا يستطيع هذا الحاسوب تشغيل العمل لـ%1$@: غير مسموح لـInfinitary بالعمل في الخلفية. على حاسوب Mac، فعّله من إعدادات النظام › عام › عناصر تسجيل الدخول، ثم حاول مجددًا.";
 "viewWorkFolded" = "عمل هذا الحاسوب: اعرف السبب";

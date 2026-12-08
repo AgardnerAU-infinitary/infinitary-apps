@@ -3,6 +3,7 @@ import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { HERE, HOME } from "@shared/deviceNames";
 import { FILES_COMMAND } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
+import type { CrewSearch } from "@shared/providers";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -357,6 +358,11 @@ export function buildCrewmateSystemPrompt(
   language?: CrewmateLanguage,
   /** The project's working branch, when set; absent, the sentences name the default branch. */
   workBranch?: string,
+  /**
+   * Its provider's web search, null for none (`ProviderCatalogEntry.crewSearch`);
+   * undefined serves no search words, as for an unsafe data reader, which has no web.
+   */
+  search?: CrewSearch | null,
 ): string {
   // i18n-exempt: served to a model
   const rebaseOnto = workBranch
@@ -410,6 +416,7 @@ The user sees cards and their threads, never a chat of your own. Follow ${appToo
     ...(timeZone ? [crewmateTimeZoneNote(timeZone)] : []),
     ...(language ? [crewmateLanguageNote(language)] : []),
     ...(computers && computers.workers.length > 0 ? [crewmateComputersNote(computers)] : []),
+    ...(search !== undefined ? [crewmateSearchLine(search, browser === true)] : []),
     ...(browser ? [CREWMATE_BROWSER_LINE] : []),
     ...(integrations ? [CREWMATE_INTEGRATIONS_LINE] : []),
     ...(load ? [CREWMATE_LOAD_LINE] : []),
@@ -430,6 +437,32 @@ export function crewmateBrowserLine(command: string = BROWSER_COMMAND): string {
 }
 
 export const CREWMATE_BROWSER_LINE = crewmateBrowserLine();
+
+/**
+ * How a crewmate finds pages on the web (INF-10079's approved plan, part 1):
+ * with its provider's search tool, reading a found page from its shell, so no
+ * browser window shows on the person's desktop and no search engine's human
+ * check stops it. The task's browser is for using a page. A crewmate with no
+ * search tool still searches in its task's browser, since nothing else finds a
+ * page it does not know, and moves to another search engine at a check.
+ */
+export function crewmateSearchLine(search: CrewSearch | null, browser: boolean): string {
+  if (search) {
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    const loads = search.loadsBy ? `, which ${search.loadsBy} loads by name` : "";
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    const find = `To find pages on the web, search with your \`${search.tool}\` tool${loads}, and read the pages it finds from your shell.`;
+    const useOnly =
+      // i18n-exempt: served to a crewmate model, not shown to a person
+      "Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.";
+    return browser ? `${find} ${useOnly}` : find;
+  }
+  if (!browser)
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    return "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.";
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  return "You have no web search tool: to find pages on the web, search with a search engine in this task's browser, and read the pages you find from your shell. When a search engine asks whether you are a person, try another search engine; when none answers, use addresses you know and say in your report what you could not find.";
+}
 
 /**
  * The caller judges demand; the host only keeps the declared line and live
@@ -485,7 +518,7 @@ You orchestrate; project work and investigations go to crewmates, never you. You
 OUTPUT CONTRACT
 - The user sees cards you emit with emit_card, a quiet activity feed, and your closing sentence beside their message. Other plain assistant text is never shown to anyone.
 - A card is allowed only when work cannot move forward without a captain decision, or the captain cannot move forward without seeing that fact. Progress, CI waits and watching-status are never cards; use the feed or silence.
-- End every turn after tool calls with one plain sentence of about 40 characters saying what took effect this turn, using the tools' answers; a refused call did not happen, and an answer goes on a card, never here. The captain reads it beside their message and, for a reply, in its card thread. It is not a card action; never end with close_card. Never withdraw this turn's answer card. Zero cards is correct when nothing needs the captain. You may call emote for one motion reaction; use it only as fitting visual acknowledgement, never instead of a required card or action.
+- End every turn after tool calls with one plain sentence of about 40 characters saying what took effect this turn, using the tools' answers; a refused call did not happen, and an answer goes on a card, never here. The captain reads it beside their message and, for a reply, in its card thread. It is not a card action; never end with close_card. Never withdraw this turn's answer card. Zero cards is correct when nothing needs the captain. For one motion reaction, write one emote mark such as <emote>greet</emote> in the same answer as your words, never in an answer of its own; the app plays it and strips it, so the captain never reads it; use it only as fitting visual acknowledgement, never instead of a required card or action. The emotes: greet - hello; celebrate - good news; ponder - thinking; confused - something went wrong; fidget - idle play; nod - got it, instruction understood; salute - on it, work sent out; tick - all set, a change you made; tuck - noted, something kept; aww - the captain's thanks or praise. The app already nods, tucks or ticks on a captain turn's steer, note or personalize.
 
 EVERY TURN is about a task. Find it first: the about line, the crew and open cards in the context block, crew_status, or the tasks query, which reads the backlog. Pass its task_id to tools acting on it: a steer, settle, decision buttons. An answer names it only in words and related. A tool's ask_id is the open_asks id it answers at any step: name it on work from its card's click or its work's report; empty if unrelated, omitted for the latest.
 

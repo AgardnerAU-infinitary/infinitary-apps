@@ -188,7 +188,8 @@ Its checks still running where the project lives are cancelled, except on Bitbuc
 **Try again** appears first on a held batch when a setting blocks the merge, no repair is working on it, or nothing is moving it (its repair stopped, no check runs and no fix is on its way), combining the batch again and running every check over.
 When nothing is moving a held batch, your first mate hears about it once and gets it moving: it nudges the repair, tries the batch again, or tells you what stops it.
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
-While changes wait for the next batch, the **Batches** panel also shows how many fit and which ones are already rebuilding for a conflict, including when checked against a held batch's snapshot without mixing waiting work into its repair.
+The panel says what is happening, such as **repairing 14m** or **needs you 14m**, who has the next step and the repair's latest report, and shows its checks bar only while checks are running.
+Its details card, from the panel's header button, lists each failed check, the fix and the changes in the batch, and how each waiting change fits the next batch, including when checked against a held batch's snapshot without mixing waiting work into its repair.
 
 **Ask before merging** decides who merges.
 It is on for a new project, so finished work waits for your word.
@@ -215,23 +216,26 @@ Change the line and press **Save**, or turn the switch off to leave it out.
 
 ## Settings from a project's files
 
-A repository can set its own **Scope**, **Rigor** and **Require pull request checks** in `.infinitary/settings.json` on its default branch.
+A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch.
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` is `quick`, `standard` or `reviewed`, for **Quick**, **Default** or **Careful**.
+`workingBranch` names the branch new work goes into, as **Working branch** does, while the file itself is still read from the default branch.
 
 - A setting the file names shows on the project's page in **Settings → Projects** with the file and the version it came from, and changes only in the file.
 - A setting the file leaves out stays yours to change in Settings, and removing a setting from the file brings back the value Settings kept.
 - In a project of several repositories, each file sets only its own repository.
-- A change you merged yourself takes effect at once.
+- A change you merged yourself takes effect once it is on the default branch.
+  If it reaches the default branch from your working branch in one squashed commit, it waits for **Apply** instead.
   Any other change waits on the repository's page with **Before**, **After** and **Apply**.
 - Tags, **Where changes go**, **Ask before merging**, **Decision cards** and the cost limit stay in Settings.
 

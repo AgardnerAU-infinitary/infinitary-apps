@@ -494,7 +494,7 @@ export function startHomeCrew({
       pool: (deviceId) => placed.served(deviceId),
     }),
     broadcastEvent,
-    presentationChanged: () => tasks.invalidatePresentation(),
+    presentationChanged: () => tasks.invalidatePresentation("cards"),
     broadcastCards: (cards) => {
       scheduleWorkPresentation();
       notifier.observe(cards);

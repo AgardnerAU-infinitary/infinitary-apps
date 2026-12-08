@@ -99,6 +99,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
+  "src/core/helper/sessionHostUnexpectedEnd.test.ts",
   "src/core/helper/sessionHostUpdateSave.test.ts",
   "src/core/helper/stoppingLink.test.ts",
   "src/core/helper/signIns.forges.test.ts",
@@ -270,6 +271,7 @@ export default defineConfig({
           include: ["src/shared/**/*.test.ts"],
           isolate: false,
           setupFiles: [
+            "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -285,6 +287,7 @@ export default defineConfig({
           exclude: ["src/shared/**/*.test.ts", "tests/browser/**", ...integration, ...isolatedUnit],
           isolate: false,
           setupFiles: [
+            "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
@@ -300,6 +303,7 @@ export default defineConfig({
           include: isolatedUnit,
           isolate: true,
           setupFiles: [
+            "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -317,6 +321,7 @@ export default defineConfig({
           ),
           isolate: true,
           setupFiles: [
+            "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -354,7 +359,11 @@ export default defineConfig({
           // on a clock its command process ticks too (tests/browser/loadClock.ts),
           // and so does each user event's, the load time its test has left;
           // then each file starts from a fresh page.
-          setupFiles: ["./tests/browser/loadClock.ts", "./tests/browser/freshPageSetup.ts"],
+          setupFiles: [
+            "./tests/helpers/everyLanguage.ts",
+            "./tests/browser/loadClock.ts",
+            "./tests/browser/freshPageSetup.ts",
+          ],
           browser: {
             enabled: true,
             headless: true,
@@ -386,6 +395,7 @@ export default defineConfig({
           include: [...PROBE_FILES],
           isolate: true,
           setupFiles: [
+            "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",

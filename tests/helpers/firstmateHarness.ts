@@ -16,6 +16,7 @@ import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
 import type { IntegrationBinding, IntegrationsService } from "../../src/core/integrations";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
+import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import {
   FirstmateAgent,
   type FirstmateTurnOutcome,
@@ -616,13 +617,27 @@ function reactingSeats(
         const opened = await factory.open(spec);
         if (reacting.has(opened)) return opened;
         reacting.add(opened);
+        // The reaction is a mark in the model's words (INF-10096), so it
+        // reaches the agent as streamed words do, whatever the session is.
+        const listeners = new Set<(event: SessionEvent) => void>();
+        const subscribe = opened.subscribe.bind(opened);
+        opened.subscribe = (listener) => {
+          listeners.add(listener);
+          const stop = subscribe(listener);
+          return () => {
+            listeners.delete(listener);
+            stop();
+          };
+        };
         const react = (text: string) => {
           if (parseServedInput(text)?.some((segment) => segment.kind === "user")) {
-            void spec.tools.find((tool) => tool.name === "emote")?.run({ emote: "nod" });
+            const nod = emoteMark("nod");
+            for (const listener of listeners)
+              listener({ type: "assistant_delta", taskId: "firstmate", text: nod });
           }
         };
         const pending = new Map<string, string>();
-        opened.subscribe((event) => {
+        subscribe((event) => {
           if (event.type !== "input_read") return;
           const text = pending.get(event.textSha256);
           if (text === undefined) return;

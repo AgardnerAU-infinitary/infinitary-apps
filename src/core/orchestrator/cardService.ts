@@ -39,8 +39,8 @@ import type { SeenMergeAct } from "../storage/taskRecords";
 import { cardAskedOf } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
+import { cardHostMarks } from "./cardProjects";
 import { CardRelease } from "./cardRelease";
-import { cardShapeMarks } from "./cardShapeMarks";
 import type { CardAuthorRef, CardServiceHost, CardStack, CloseOut } from "./cardStackTypes";
 import { CardStage } from "./cardStage";
 import {
@@ -684,7 +684,7 @@ export class CardService {
       return {
         ...shown,
         ...(about ? { asked: about } : {}),
-        ...cardShapeMarks(this.host.tasks, shown),
+        ...cardHostMarks(this.host.tasks, shown),
       };
     });
   }

@@ -20,10 +20,10 @@ import { motionToken } from "../../design/motion";
 import { litTask, useLitTaskId } from "../../plugins/point/litTask";
 import { requestCharacterReceive, requestCharacterSendoff } from "../emoteSignal";
 import { useAnimationLoop } from "../motion";
-import { skipHiddenPaint } from "../paintHidden";
 import { onPixelRatioChange } from "../pixelRatio";
 import { prefersReducedMotion } from "../reducedMotion";
 import { stageClock, stageRateTarget } from "../stageClock";
+import { catchUp } from "./catchUp";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
 import "./computers.css";
 import "./scene.css";
@@ -615,7 +615,9 @@ export function CrewOrbit({
   const ariaRef = useRef("");
   /** Whether the last frame painted anything, so an empty ring skips the clears. */
   const paintedRef = useRef(true);
-  /** Whether the layers hold a frame, so a ring that mounted behind the stack draws once. */
+  /** The stage time the model last stepped to, so a loop shown again knows how long it stood. */
+  const steppedRef = useRef<number | null>(null);
+  /** Whether the layers hold a frame, so a ring that mounted while unseen draws once. */
   const pictureRef = useRef(false);
 
   // The summary, its brackets and its hairline follow the painted crewmate.
@@ -996,12 +998,19 @@ export function CrewOrbit({
     duration: null,
   });
 
-  useAnimationLoop(
-    (real) => {
+  const step = useAnimationLoop(
+    (real, paint, resumed) => {
       const reducedMotion = prefersReducedMotion();
       // Everything painted below reads stage time; only the theme re-read and
       // the pointer's rest are real time.
       const now = stageClock.advance(real);
+      // Shown again after its loop stood, the model first catches up, so the
+      // first frame shown does not jump (./catchUp.ts). A slow frame on a
+      // shown window takes its one clamped step, which keeps its cues.
+      const stood = steppedRef.current;
+      if (resumed && !reducedMotion && stood !== null)
+        catchUp(model, stood, now, (t) => crewRush.level(t));
+      steppedRef.current = now;
       const light = lightRef.current;
       light.duration ??= motionToken(document.documentElement, "--dur-med");
       const warp = reducedMotion ? null : crewWarp.frame(now);
@@ -1015,9 +1024,10 @@ export function CrewOrbit({
         reducedMotion ? 0 : light.duration,
       );
       light.at = real;
-      // Faded behind the card stack: clocks, the model and its signals keep
-      // running; drawing and label writes wait until the character is shown.
-      if (skipHiddenPaint(pictureRef.current)) {
+      // Stopped while nothing can be seen, a step keeps the model, its cues
+      // to the character and the label current, and draws nothing once the
+      // layers hold a frame.
+      if (!paint && pictureRef.current) {
         stageClock.target = stageRateTarget(null);
         for (const cue of model.takeCues()) {
           if (cue.kind === "sendoff") requestCharacterSendoff(cue.dx, cue.dy, cue.strength);
@@ -1349,7 +1359,11 @@ export function CrewOrbit({
       );
     },
     `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
+    { followsCards: true },
   );
+  // While the loop is stopped, each change to the crew steps it once, so the
+  // label and the character's cues stay current.
+  useEffect(() => model.subscribe(step), [model, step]);
 
   // A move to another display, or the size control's zoom, changes the pixel
   // ratio. The moving loop refits on its next frame; the reduced-motion still

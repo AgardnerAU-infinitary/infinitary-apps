@@ -23,6 +23,7 @@ import {
   type ResourceObservation,
 } from "@shared/resources";
 import { z } from "zod";
+import { type StepRunner, unstepped } from "../freeze/passSteps";
 import { hostPlatform } from "../platform";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
@@ -262,6 +263,8 @@ export class LoadLine {
       journalFile?: string;
       /** How long a repeated claim waits for its run to change (`CLAIM_HOLD_MS`). */
       claimHoldMs?: number;
+      /** Times each pass of its watch for the freeze recorder (`PassSteps.run`), tallied. */
+      step?: StepRunner;
     },
   ) {
     try {
@@ -1207,7 +1210,7 @@ export class LoadLine {
 
   private watch(): void {
     if (this.timer || this.stopped || !this.active) return;
-    this.timer = setInterval(() => {
+    const pass = () => {
       try {
         const exists = this.options.groupExists ?? loadGroupExists;
         this.commit(this.held.filter((held) => exists(held.pid)));
@@ -1219,7 +1222,11 @@ export class LoadLine {
       } catch (error) {
         this.failure = error;
       }
-    }, RESOURCE_REFRESH_MS);
+    };
+    this.timer = setInterval(
+      () => (this.options.step ?? unstepped)("load-line", pass, { tally: true }),
+      RESOURCE_REFRESH_MS,
+    );
     this.timer.unref();
   }
 

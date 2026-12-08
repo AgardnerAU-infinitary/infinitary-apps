@@ -349,6 +349,27 @@ export type DeliveryFacts =
     }
   | {
       /**
+       * A held batch's early run with its declared fix did not start once the
+       * fix's story was confirmed (docs/forge.md, "A held batch"): the combine
+       * left nothing out, yet could not carry every held change with the fix as
+       * its own difference from the held version. Nothing was pushed, and the
+       * fix's own crewmate, and the batch's repair where that is another task,
+       * hear why once for each version and reason.
+       */
+      kind: "batch-trial-not-started";
+      /** The fix's confirmed version. */
+      head: string;
+      /** The batch's version that held. */
+      held: string;
+      reason: string;
+      /** The batch's pull request as its host labels it, and its page. */
+      change?: string;
+      url?: string;
+      /** The fix's task, by key, when the reader is the batch's repair and not the fix's crewmate. */
+      fix?: string;
+    }
+  | {
+      /**
        * A held batch's declared fix or member could not be carried by a combine
        * or early run (INF-5323): nothing was pushed, the batch stays held, and
        * the change's crewmate and the batch's repair hear it once.
@@ -571,6 +592,20 @@ function renderBatchTrialFailed(facts: Extract<WakeFacts, { kind: "batch-trial-f
     : `Read those checks on that pull request at ${facts.trial}, repair the fix on your branch, still built on ${facts.held}, push and confirm its story with ${appTool("open_change")} again: the batch runs its checks with the new version.`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   return `${whose} at ${facts.head} ran in its held batch${batch} before approval, and the batch's checks at ${facts.trial}, its held version ${facts.held} plus the fix, failed${failed}. The batch stays held at ${facts.held}, and nothing merged. ${next} An approval of ${facts.head} leaves the batch held.`;
+}
+
+/**
+ * A held batch's early run with its declared fix did not start, for a reason no refusal records:
+ * the batch stays held as it was, and an approval of the fix combines it as without a run.
+ */
+function renderBatchTrialNotStarted(
+  facts: Extract<WakeFacts, { kind: "batch-trial-not-started" }>,
+): string {
+  const batch = facts.change ? ` ${facts.change}${facts.url ? ` (${facts.url})` : ""}` : "";
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  const whose = facts.fix ? `${facts.fix}'s declared fix` : "Your declared fix";
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  return `${whose} at ${facts.head} started no early run in its held batch${batch}: ${facts.reason}. Nothing was pushed, and the batch stays held at ${facts.held}, so no checks run with the fix before approval. An approval of ${facts.head} combines the fix with the held changes, as without an early run.`;
 }
 
 /**
@@ -1275,6 +1310,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   "batch-sent-back": (facts) => renderBatchSentBack(facts),
   "batch-rebuild": (facts) => renderBatchRebuild(facts),
   "batch-trial-failed": (facts) => renderBatchTrialFailed(facts),
+  "batch-trial-not-started": (facts) => renderBatchTrialNotStarted(facts),
   "batch-repair-refused": (facts) => renderBatchRepairRefused(facts),
   "approval-left-line": (facts) => renderApprovalLeftLine(facts),
   "batch-clash-merged": (facts) => renderBatchClashMerged(facts),

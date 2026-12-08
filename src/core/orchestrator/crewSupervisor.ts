@@ -1357,6 +1357,8 @@ export class CrewSupervisor {
       // computer could not say so, under the session held here: its next
       // turn is told the project's directions again (`crewDirections.ts`).
       task.directions = undefined;
+      task.heldAssignment = undefined;
+      task.heldPending = undefined;
       if (task.turn.busy && !this.restarts.observing(taskId)) {
         this.restarts.observe(taskId);
         this.restarts.recordRestartOutcome(

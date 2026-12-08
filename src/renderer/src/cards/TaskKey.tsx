@@ -1,8 +1,15 @@
+import type { CardProject } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import type { TaskView } from "@shared/tasks";
 import { useRef } from "react";
 import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
-import { SplitTaskKey, type TaskKeyLook, TaskKeyWords } from "../design/panel/TaskKey";
+import {
+  ProjectKeyPart,
+  SplitTaskKey,
+  type TaskKeyLook,
+  TaskKeyWords,
+} from "../design/panel/TaskKey";
 import { useLitTaskId } from "../plugins/point/litTask";
 import { openTaskFromKey } from "../plugins/point/openTask";
 import { taskPeek } from "../plugins/point/taskPeek";
@@ -159,6 +166,74 @@ export function CardTaskKey({
       look="quiet"
       open={() => useShellStore.getState().openRecord(task.id, { cardId })}
     />
+  );
+}
+
+/** How many of a first mate card's projects its head names before `+N` (#311). */
+export const HEAD_PROJECTS_SHOWN = 2;
+
+/** One project part in a first mate card's head. */
+function CardProjectPart({ project, cardId }: { project: CardProject; cardId: string }) {
+  const rest = useProjectRest(project.projectId);
+  const lit = useProjectLit(project.projectId);
+  return (
+    <ProjectKeyPart
+      label={m.cardHeadProject({ key: project.key })}
+      lit={lit}
+      onRest={rest}
+      onOpen={(event) => {
+        if (!event.nativeEvent.isTrusted) return;
+        taskPeek.release(event.currentTarget);
+        useShellStore.getState().openRecord(project.taskId, { cardId });
+      }}
+    >
+      {project.key}
+    </ProjectKeyPart>
+  );
+}
+
+/**
+ * The projects in a first mate card's head (#311), before "first mate": the
+ * projects of the tasks its buttons act on or it names (`Card.projects`),
+ * the first two as project parts and the rest as `+N`. The card still names
+ * no task (INF-2714). Each part rests open its project's summary, as a key's
+ * project part does, and a click or Enter - only the captain's own - opens
+ * the record of the task that brought the project in, in front of the card,
+ * as the head's key does on a card about a task.
+ */
+export function CardProjectParts({
+  projects,
+  cardId,
+}: {
+  projects: readonly CardProject[];
+  cardId: string;
+}) {
+  const shown = projects.slice(0, HEAD_PROJECTS_SHOWN);
+  const more = projects.length - shown.length;
+  return (
+    <span
+      data-card-projects=""
+      style={{ display: "inline-flex", gap: "1ch", whiteSpace: "nowrap" }}
+    >
+      {shown.map((project, index) => (
+        <span key={project.projectId} style={{ display: "contents" }}>
+          {index > 0 && <span aria-hidden="true">·</span>}
+          <CardProjectPart project={project} cardId={cardId} />
+        </span>
+      ))}
+      {more > 0 && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span
+            data-card-projects-more=""
+            role="img"
+            aria-label={m.cardHeadMoreProjectsLabel({ count: more })}
+          >
+            {m.cardHeadMoreProjects({ count: String(more) })}
+          </span>
+        </>
+      )}
+    </span>
   );
 }
 

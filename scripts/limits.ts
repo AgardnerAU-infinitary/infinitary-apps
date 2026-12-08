@@ -622,6 +622,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "the lane stops retrying and the first mate is told once: a steer, a fresh conversation or another model goes on",
     },
+    // INF-9988 part 6: "a lane whose turn was running at two unexpected ends in a row" is held.
+    CRASH_HOLD_LIMIT: {
+      rests: "consent",
+      way: "the lane stops replaying its turn and the first mate is told once: a steer, a fresh conversation or another model goes on",
+    },
   },
   "src/core/storage/scheduleStore.ts": {
     RUN_RETENTION_CAP: physical("the oldest settled runs are deleted for good"),

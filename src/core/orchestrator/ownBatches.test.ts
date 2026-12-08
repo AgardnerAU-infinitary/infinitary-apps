@@ -707,6 +707,52 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
   });
 
+  // Intent: INF-9970. A confirmed fix whose early run cannot start, though its combine left
+  // nothing out, tells its crewmate and the batch's repair why, once, instead of returning silently.
+  it("tells the fix's crewmate and the batch's repair once why the fix's early run did not start", async () => {
+    const at = home();
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    const held = at.forge.batchHead;
+    insertTask(at.tasks, { id: "repair04", repoId: REPO, branch: "fm/task-repair04" });
+    insertTask(at.tasks, { id: LEGEND.id, repoId: REPO, branch: branchOf(LEGEND) });
+    expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
+    expect(await at.batches().markRepair(REPO, "repair04")).toBeUndefined();
+    const steered = at.heard.steered.length;
+    const confirm = async () => {
+      await at.batches().revise(REPO, {
+        taskId: LEGEND.id,
+        branch: branchOf(LEGEND),
+        head: LEGEND.head,
+        title: LEGEND.title,
+        body: "",
+      });
+      await at.pass();
+    };
+
+    // As git reads it: the fix's branch does not build on the held version.
+    await confirm();
+    await confirm();
+
+    const facts = {
+      kind: "batch-trial-not-started",
+      head: LEGEND.head,
+      held,
+      reason: BATCH_WORDS.trialOffHeld(held),
+      change: "#31",
+      url: expect.any(String),
+    };
+    expect(at.heard.steered.slice(steered)).toEqual([
+      { taskId: LEGEND.id, wake: { facts } },
+      { taskId: "repair04", wake: { facts: { ...facts, fix: at.tasks.get(LEGEND.id)?.key } } },
+    ]);
+    expect(at.forge.batchHead).toBe(held);
+    expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
+  });
+
   // When a joined fix cannot be carried on a later combine (e.g. behind a moved
   // default branch), the batch-repair-refused wake keeps `held` as the hold's version and
   // names the fix's verified base in its own `base` fact.

@@ -19,6 +19,7 @@ import {
 import { privateSiteSchema } from "./privateSites";
 import {
   PROJECT_FILE_CHANGES_KEPT,
+  PROJECT_FILE_SETTING_KEYS,
   projectFileChangeSchema,
   projectSettingChangeSchema,
 } from "./projectFiles";
@@ -383,6 +384,12 @@ export const placedEventSchema = z.union([
       type: z.literal("turn_ended"),
       turn: z.number().int().positive(),
       outcome: z.enum(["done", "failed", "interrupted"]),
+      /**
+       * Beside `interrupted`: the computer's last run ended without its stop,
+       * a crash, a kill or a power loss, while this turn ran
+       * (`unexpected-end.md`). Absent from an older computer, which reads as a stop.
+       */
+      unexpected: z.literal(true).optional(),
       error: z.string().optional(),
       /** A failed turn its model never took, stopped by an update's save: its words go again. */
       unstarted: z.literal(true).optional(),
@@ -1264,7 +1271,10 @@ export const workOrders = {
           /** What the change does under `.infinitary/`; absent from an older computer. */
           projectFiles: z.array(projectFileChangeSchema).max(PROJECT_FILE_CHANGES_KEPT).optional(),
           /** What it does to each setting `settings.json` sets; absent from an older computer. */
-          projectSettings: z.array(projectSettingChangeSchema).max(3).optional(),
+          projectSettings: z
+            .array(projectSettingChangeSchema)
+            .max(PROJECT_FILE_SETTING_KEYS.length)
+            .optional(),
         })
         .optional(),
       /**

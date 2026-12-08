@@ -4,6 +4,8 @@ source:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
+  "#how-it-finds-pages":
+    "0cad863af20aca44"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -55,6 +57,15 @@ Cuando una página necesita un inicio de sesión, un código o un pago, el tripu
 
 El navegador se detiene cuando el tripulante lo cierra, cuando presionas **Detener el navegador**, cuando se cierra su tarea, tras 30 minutos sin uso mientras nadie lo mira, o cuando se cierra Infinitary.
 Una computadora ejecuta como máximo cuatro navegadores de tareas a la vez.
+
+## Cómo encuentra páginas {#how-it-finds-pages}
+
+Un tripulante con herramienta de búsqueda encuentra páginas en la web con ella, no con su navegador, así que sus búsquedas nunca abren una ventana del navegador y ninguna comprobación de un buscador para saber si es una persona lo detiene.
+Los tripulantes de Claude y Antigravity buscan con su propia herramienta de búsqueda, y abren el navegador solo para usar una página, por ejemplo para iniciar sesión, hacer clic o rellenar un formulario.
+Los demás tripulantes todavía no tienen herramienta de búsqueda: siguen buscando en el navegador, y prueban otro buscador cuando uno les pregunta si son una persona.
+Cuando ningún buscador responde, abren direcciones que ya conocen y dicen en su informe lo que no pudieron encontrar.
+Un tripulante lee una página que encontró sin su navegador cuando puede.
+Cuando una página que la tarea necesita pregunta si es una persona, el tripulante te pregunta a ti ([más abajo](#when-a-page-needs-you)).
 
 ## Míralo trabajar {#watch-it-work}
 

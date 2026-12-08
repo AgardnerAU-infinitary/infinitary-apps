@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "đang kết hợp";
 "batchesPanelEmpty" = "Chưa có lô nào trong dự án này";
 "batchesPanelEndedTook" = "%1$@ · mất %2$@";
-"batchesPanelFailed" = "Thất bại: %1$@";
 "batchesPanelFailedNames" = "Các kiểm tra thất bại: %1$@";
 "batchesPanelFix" = "bản sửa %1$@";
 "batchesPanelHeld" = "đang tạm giữ %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "Các lô mới đang tạm dừng";
 "batchesPanelPausedLine" = "Bạn đã tạm dừng các lô mới lúc %1$@.";
 "batchesPanelPracticeHeldNote" = "Đã kiểm tra trên ảnh chụp của lô đang tạm giữ #%1$@. Các thay đổi đang chờ vẫn nằm ngoài bản sửa của lô đó.";
-"batchesPanelPracticeOnHeld" = "trên ảnh chụp lô đang tạm giữ";
 "batchesPanelRepairing" = "đang sửa %1$@";
 "batchesPanelRerunPassed" = "chạy lại đã đạt";
 "batchesPanelResume" = "Tiếp tục";
@@ -718,6 +716,8 @@
 "cardFilesSavedAll" = "đã lưu trong thư mục Downloads tại thư mục %1$@";
 "cardFilesShowAll" = "Hiện tất cả";
 "cardFilesShowFewer" = "Thu gọn";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "Dự án %1$@";
 "cardHeadingAfter" = "Sau";
 "cardHeadingBefore" = "Trước";
 "cardHeadingWhatChanged" = "Những gì đã thay đổi";
@@ -899,6 +899,7 @@
 "cardSpentStartTitleNext" = "Chạy công việc tiếp theo trên %1$@ bằng mô hình khác?";
 "cardSpentStartTitleNoRoom" = "%1$@ trên %2$@ không còn hạn mức cho công việc này";
 "cardSpentTryOnce" = "Nếu thuyền phó của bạn truy cập %1$@ bằng một tài khoản đăng nhập khác, chẳng hạn một mã thông báo do thiết lập riêng của bạn truyền vào, việc thử lại sẽ gửi tin nhắn của bạn một lần; nếu hạn mức vẫn đã hết, quá trình sẽ tạm dừng lại.";
+"cardStallCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.";
 "cardStandingStripLead" = "%1$@ cũng yêu cầu thuyền phó của bạn giữ điều này làm chỉ dẫn cố định cho dự án này";
 "cardStandingStripNote" = "Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.";
 "cardStandingYes" = "Có, và đặt làm chỉ dẫn cố định";
@@ -3293,6 +3294,8 @@
 "projectFilesMergeScopeRemoved" = "Gộp sẽ đưa phạm vi của kho lưu trữ này về giá trị đã lưu trong ứng dụng.";
 "projectFilesMergeSettings" = "Gộp sẽ thay đổi tệp cài đặt của dự án.";
 "projectFilesMergeTimes" = "Gộp sẽ thay đổi tên hoặc thời gian của quy tắc %1$@.";
+"projectFilesMergeWorkingBranch" = "Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành %1$@.";
+"projectFilesMergeWorkingBranchRemoved" = "Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.";
 "projectFilesPending" = "Tệp đã thay đổi tại %1$@ trong một thay đổi bạn chưa gộp. Tự động hóa vẫn chạy nội dung bạn đã phê duyệt cho đến khi bạn áp dụng thay đổi này.";
 "projectFilesPendingRemoved" = "Các tệp đã bị xóa tại %1$@ trong một thay đổi bạn chưa gộp. Nhấn Áp dụng sẽ xóa tự động hóa.";
 "projectFilesRuleDelete" = "Tự động hóa này đến từ %1$@ và %2$@ trong kho lưu trữ của dự án. Hãy xóa các tệp đó trên nhánh mặc định để xóa tự động hóa.";
@@ -4210,6 +4213,7 @@
 "settingsDevicesShowProgress" = "Xem tiến trình";
 "settingsDevicesShownAsPart" = "hiển thị là %1$@";
 "settingsDevicesSignInsAddressFor" = "Địa chỉ cho %1$@";
+"settingsDevicesSignInsAnotherUpdate" = "Cập nhật Infinitary trên %1$@ để đăng nhập bằng tài khoản Google khác ở đó.";
 "settingsDevicesSignInsAsOf" = "tính đến %1$@";
 "settingsDevicesSignInsClaudeCode" = "Claude Code tự đăng nhập %1$@. Hãy đăng nhập một lần ở đó, và Infinitary sẽ dùng đăng nhập đó.";
 "settingsDevicesSignInsCodeFor" = "Mã cho %1$@";
@@ -5218,6 +5222,7 @@
 "settingsSubscriptionsMenuResetSlots" = "Đặt lại mức mô hình";
 "settingsSubscriptionsMenuSignInAnother" = "Đăng nhập bằng tài khoản Google khác";
 "settingsSubscriptionsMenuSignInAnotherDetail" = "Đăng nhập vào thư mục riêng của dòng này; Antigravity trong cửa sổ dòng lệnh của bạn vẫn giữ nguyên";
+"settingsSubscriptionsMenuSignInAnotherDetailThere" = "Đăng nhập vào thư mục riêng của hàng này trên %1$@; Antigravity trong terminal ở đó vẫn giữ nguyên";
 "settingsSubscriptionsMenuStopUsingResets" = "Ngừng tự động dùng lượt đặt lại đã lưu";
 "settingsSubscriptionsMenuUseOn" = "Dùng cho";
 "settingsSubscriptionsMenuUseReset" = "Dùng một lượt đặt lại đã lưu";
@@ -5608,6 +5613,9 @@
 "settleDiscardedPullOpenThen" = "Đã hủy bỏ. Pull request vẫn đang mở tại nơi lưu trữ dự án: %2$@. %1$@";
 "settleDiscarding" = "Đang hủy bỏ";
 "settleDiscardingAfterTurn" = "Sẽ hủy bỏ ngay khi thủy thủ hoàn tất việc đang làm";
+"settleFollowupDeferred" = "sau khi gộp, chờ bạn nhấn Bắt đầu";
+"settleFollowupDeferredSentence" = "Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.";
+"settleFollowupFilingVerdict" = "Nhận định của thuyền phó: %1$@";
 "settleMerging" = "Đang gộp";
 "settleMergingAfterTurn" = "Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm";
 "settleMergingChange" = "Đang gộp %1$@";
@@ -5820,6 +5828,7 @@
 "taskKeptTemp" = "tệp tạm được giữ riêng đến %2$@, %1$@";
 "taskKeptTempForever" = "tệp tạm được giữ riêng cho đến khi bạn xóa, %1$@";
 "taskLeftoversEvidence" = "thư mục bằng chứng, %1$@";
+"taskMoveCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.";
 "taskMoveWithFirstmate" = "Tác vụ đang ở chỗ thuyền phó của bạn.";
 "taskNoteReworkHeld" = "Đã giữ thẻ gộp “%1$@” chưa gửi cho bạn cho đến khi các kiểm tra của phiên bản mới kết thúc.";
 "taskNoteSameFiles" = "%1$@ có cùng các tệp với %2$@, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.";
@@ -5831,6 +5840,7 @@
 "taskPinUnpin" = "Bỏ ghim";
 "taskPostureChangesRequested" = "%1$@ đã yêu cầu chỉnh sửa";
 "taskPostureChangesRequestedUnnamed" = "Đã có yêu cầu chỉnh sửa";
+"taskPostureCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ";
 "taskPostureMaintainers" = "Đang chờ người bảo trì";
 "taskPosturePutOffDate" = "Đã hoãn đến thời điểm định sẵn";
 "taskPosturePutOffEvent" = "Đã hoãn cho đến khi có sự kiện từ %1$@";
@@ -5845,6 +5855,10 @@
 "taskQueueWaitSince" = "%2$@ · từ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · chưa ghi nhận thời điểm bắt đầu chờ";
 "taskQueueWaitTag" = "Đang chờ một tag chứa %1$@";
+"taskRecordCrashHeldGuidance" = "Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.";
+"taskRecordCrashHeldNote" = "Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.";
+"taskRecordLeftBacklogHeldFirstmate" = "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
+"taskRecordLeftBacklogHeldYou" = "Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
 "taskStartWaitsTag" = "Chưa thể khởi chạy %1$@: tác vụ sẽ khởi chạy khi một tag của dự án chứa tất cả công việc đã gộp mà nó đang chờ.";
 "taskStartWithFirstmate" = "%1$@ đã ở chỗ thuyền phó của bạn: thuyền phó tự thực hiện bằng các công cụ của mình, nên không có thủy thủ nào khởi chạy nó.";
 "taskStatusComputerRestarting" = "%1$@ đang khởi động lại";
@@ -6064,6 +6078,7 @@
 "viewReturnPasteRefused" = "Địa chỉ đó không phải của lần đăng nhập này. Hãy dán địa chỉ mà trình duyệt của bạn dừng lại sau lần đăng nhập này.";
 "viewReturnPasteSend" = "Gửi tới %1$@";
 "viewSecretsUpdateThere" = "Cập nhật Infinitary trên %1$@ để quản lý Bí mật từ đây.";
+"viewSignInAnotherUpdateThere" = "Cập nhật Infinitary trên %1$@ để đổi tài khoản Google của máy tính khác từ đây.";
 "viewWorkAppPlace" = "Máy tính này không thể chạy công việc cho %1$@: Infinitary đang mở từ tệp ảnh đĩa hoặc thư mục tải về. Hãy chuyển ứng dụng vào Ứng dụng (Applications), mở từ đó rồi thử lại.";
 "viewWorkBackgroundOff" = "Máy tính này không thể chạy công việc cho %1$@: Infinitary chưa được phép chạy nền. Trên máy Mac, hãy bật trong Cài đặt hệ thống › Cài đặt chung › Mục đăng nhập, rồi thử lại.";
 "viewWorkFolded" = "Công việc của máy tính này: xem lý do";

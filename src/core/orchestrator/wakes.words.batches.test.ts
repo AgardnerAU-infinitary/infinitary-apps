@@ -340,6 +340,43 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         "MTR-14's declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c ran in its held batch #31 (https://github.com/acme/meter/pull/31) before approval, and the batch's checks at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, its held version 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 plus the fix, failed: unit-tests. The batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, and nothing merged. MTR-14's crewmate repairs the fix in a new version on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0; account for these failures as the batch-repair skill says if they change your answer to the hold. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c leaves the batch held.",
     },
   ],
+  "batch-trial-not-started": [
+    {
+      // A confirmed fix whose combine left nothing out yet could not be the early run hears why.
+      name: "the fix's own crewmate hears its fix does not build on the held version",
+      wake: {
+        facts: {
+          kind: "batch-trial-not-started",
+          head: "7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c",
+          held: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          reason:
+            "the fix does not build on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, the version the batch holds, so an early run cannot carry it as its own difference from that version; build the fix on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 and confirm its story again for the batch's checks to run with it before approval",
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+        },
+      },
+      words:
+        "Your declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c started no early run in its held batch #31 (https://github.com/acme/meter/pull/31): the fix does not build on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, the version the batch holds, so an early run cannot carry it as its own difference from that version; build the fix on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 and confirm its story again for the batch's checks to run with it before approval. Nothing was pushed, and the batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, so no checks run with the fix before approval. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c combines the fix with the held changes, as without an early run.",
+    },
+    {
+      // The held batch's repair, another task, hears the same.
+      name: "the batch's repair hears a held change would wait",
+      wake: {
+        facts: {
+          kind: "batch-trial-not-started",
+          head: "7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c",
+          held: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          reason:
+            '"fix(chart): keep the legend inside the chart" would wait for the change it was built on, which is neither merged nor ahead of it in the batch, so the run would not carry every held change with the fix',
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          fix: "MTR-14",
+        },
+      },
+      words:
+        'MTR-14\'s declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c started no early run in its held batch #31 (https://github.com/acme/meter/pull/31): "fix(chart): keep the legend inside the chart" would wait for the change it was built on, which is neither merged nor ahead of it in the batch, so the run would not carry every held change with the fix. Nothing was pushed, and the batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, so no checks run with the fix before approval. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c combines the fix with the held changes, as without an early run.',
+    },
+  ],
   "approval-left-line": [
     {
       // INF-7706 piece B: a stop ended the approval of a change left out of its batch (INF-7453).

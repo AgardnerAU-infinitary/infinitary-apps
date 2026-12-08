@@ -35,6 +35,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/build-load-supervisor.ts",
   "scripts/fseventsd-restart.c",
   "scripts/bundled-packages.ts",
+  "scripts/ascii-source.ts",
   "scripts/frame-lib.ts",
   "scripts/copy-ort-assets.mjs",
   "scripts/clone-or-copy.ts",

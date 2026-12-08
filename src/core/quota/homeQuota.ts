@@ -15,6 +15,7 @@ import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import type { StepRunner } from "../freeze/passSteps";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import type { StandIns } from "../standIns";
@@ -128,6 +129,8 @@ export function startHomeQuota(options: {
   broadcast: (snapshot: QuotaSnapshotView) => void;
   /** The first mate's allowance reader offers, as the home keeps them (`SettingsStore.allowanceReaderOffers`). */
   allowanceReaderOffers?: () => AllowanceReaderOffers;
+  /** Times what each reading sets off on landing, for the freeze recorder. */
+  step?: StepRunner;
 }): HomeQuota {
   const { db, own, auth } = options;
   // When each account on Claude Code access or a custom connection was last
@@ -292,6 +295,7 @@ export function startHomeQuota(options: {
       spend: usage.monthlySpend(Date.now()),
     }),
     broadcast: options.broadcast,
+    ...(options.step ? { step: options.step } : {}),
   });
   // The captain's Try again on a spent allowance ends the vault's hold and
   // the refused readings laid over its meter together, so the seat, the crew

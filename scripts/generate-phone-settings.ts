@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { build } from "vite";
 import { REPO_ROOT } from "./moduleRunner.ts";
+import { inlineCatalogPlugin } from "./generate-messages.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 
 /**
@@ -20,6 +21,9 @@ export async function phoneSettingsScript(): Promise<string> {
     configFile: false,
     root: REPO_ROOT,
     logLevel: "error",
+    // The phone has no module loader for one language at a time, so its
+    // Settings words carry every language inline (docs/i18n.md, "The catalog").
+    plugins: [inlineCatalogPlugin(REPO_ROOT)],
     resolve: { alias: { "@shared": join(REPO_ROOT, "src/shared") } },
     build: {
       write: false,

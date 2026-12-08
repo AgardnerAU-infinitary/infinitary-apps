@@ -93,6 +93,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { beginRunNote } from "../runNote";
 import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
 import { type StandbyLockHost, StandbyLockKeeper } from "../standby/lock";
@@ -437,6 +438,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return { ok: false, reason: "not-joined" };
   }
   const log = options.log ?? workLog(dataDir);
+  // Under the lock, so the note has this one writer: whether the last run
+  // here stopped in order, which the conversations tell the home with a turn
+  // that run left running (docs/inbox.md, "A turn the app stops under twice").
+  const runNote = beginRunNote(dataDir, { log });
   const packageKind = (): SystemPackageKind | null =>
     options.packageKind !== undefined
       ? options.packageKind
@@ -738,6 +743,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           homeVersion: () => link.state().homeVersion,
           // The changes its home listed, which decide whether a report hands files on.
           homeChanges: () => link.state().homeChanges,
+          ...(runNote.endedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
           belowUi: !separateMac(dataDir, options.interfaces),
         }),
       )
@@ -753,6 +759,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const end = (how: HelperEnded): Promise<void> => {
     if (ending) return ending;
     stopped = true;
+    // A stop asked for: what it cuts is a stop's cut, even past the let-go limit.
+    runNote.end();
     // The home hears this computer leave before anything here lets go: it
     // stops reading it as in reach and placing work on it, and every request
     // still waiting on the home is refused. The conversations hear the stop

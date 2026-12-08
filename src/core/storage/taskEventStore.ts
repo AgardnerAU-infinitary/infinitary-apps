@@ -595,6 +595,20 @@ export class TaskEventStore {
     return row?.task_id;
   }
 
+  /** The data of the newest event of one of `kinds` carrying `ref`, on any task. */
+  latestDataForRef(
+    kinds: readonly TaskEventKind[],
+    ref: string,
+  ): Record<string, unknown> | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT * FROM task_events WHERE kind IN (${kinds.map(() => "?").join(", ")})
+       AND ref = ? ORDER BY id DESC LIMIT 1`,
+    ).get(...kinds, ref) as Row | undefined;
+    return row ? (fromRow(row).data ?? undefined) : undefined;
+  }
+
   /** Every task with an event of `kind` carrying `ref` (a message id → the tasks it attached to). */
   taskIdsWithRef(kind: TaskEventKind, ref: string): string[] {
     // Every card in a snapshot reads its message's reach here (INF-4464).

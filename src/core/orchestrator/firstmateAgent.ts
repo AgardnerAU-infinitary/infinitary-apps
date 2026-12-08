@@ -345,6 +345,11 @@ export class FirstmateAgent {
       contextRecoveryAttempted: () => this.contextRecoveryAttempted,
       servedOrigins: () => this.lane.servedOrigins,
       appSteer: (input, first) => this.appSteer(input, first),
+      emote: (emote) => {
+        this.turn.delivered = true;
+        this.noteDelivery({ outcome: "action", kind: "reaction", tool: "emote" });
+        this.options.broadcastEvent({ type: "firstmate_emote", emote });
+      },
     });
     this.takeBacks.ended(stranded);
     options.supervisor.setFirstmateHooks({

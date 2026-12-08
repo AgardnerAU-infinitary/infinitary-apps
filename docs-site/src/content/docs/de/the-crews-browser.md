@@ -4,6 +4,8 @@ source:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
+  "#how-it-finds-pages":
+    "0cad863af20aca44"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -55,6 +57,15 @@ Braucht eine Seite eine Anmeldung, einen Code oder eine Zahlung, fragt das Crewm
 
 Der Browser stoppt, wenn das Crewmitglied ihn schließt, wenn du **Browser stoppen** drückst, wenn seine Aufgabe geschlossen wird, nach 30 Minuten ohne Nutzung, solange niemand zusieht, oder wenn Infinitary beendet wird.
 Ein Computer führt höchstens vier Aufgabenbrowser gleichzeitig aus.
+
+## Wie es Seiten findet {#how-it-finds-pages}
+
+Ein Crewmitglied mit Suchwerkzeug findet Seiten im Web damit, nicht mit seinem Browser, sodass seine Suchen nie ein Browserfenster öffnen und keine Prüfung einer Suchmaschine, ob ein Mensch da ist, es aufhält.
+Crewmitglieder auf Claude und Antigravity suchen mit ihrem eigenen Suchwerkzeug und öffnen den Browser nur, um eine Seite zu benutzen, etwa um sich anzumelden, zu klicken oder ein Formular auszufüllen.
+Andere Crewmitglieder haben noch kein Suchwerkzeug: Sie suchen weiter im Browser und versuchen eine andere Suchmaschine, wenn eine fragt, ob sie ein Mensch sind.
+Antwortet keine Suchmaschine, öffnen sie Adressen, die sie schon kennen, und sagen in ihrem Bericht, was sie nicht finden konnten.
+Ein Crewmitglied liest eine gefundene Seite, wo es geht, ohne seinen Browser.
+Fragt eine Seite, die die Aufgabe braucht, ob es ein Mensch ist, fragt das Crewmitglied dich ([weiter unten](#when-a-page-needs-you)).
 
 ## Bei der Arbeit zusehen {#watch-it-work}
 

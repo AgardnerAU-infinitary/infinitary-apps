@@ -276,6 +276,14 @@
   "cardFilesSavedAll": "enregistré dans Téléchargements, dans le dossier {folder}",
   "cardFilesShowAll": "Tout afficher",
   "cardFilesShowFewer": "Afficher moins",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "one": "{count} autre projet",
+    "many": "{count} autres projets",
+    "other": "{count} autres projets"
+  },
+  "cardHeadProject": "Projet {key}",
   "cardHeadingAfter": "Après",
   "cardHeadingBefore": "Avant",
   "cardHeadingWhatChanged": "Ce qui a changé",
@@ -529,6 +537,7 @@
   "cardSpentStartTitleNext": "Exécuter le prochain travail sur {where} avec un autre modèle ?",
   "cardSpentStartTitleNoRoom": "{provider} sur {where} n’a plus d’allocation pour ce travail",
   "cardSpentTryOnce": "Si votre second atteint {provider} avec une autre connexion, comme un jeton que votre propre configuration transmet, réessayer envoie vos messages une fois ; si l’allocation est toujours épuisée, il se remet en pause.",
+  "cardStallCrashHeld": "L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc il n'y a pas de Relancer : votre second choisit de la guider, de la redémarrer ou de la déplacer.",
   "cardStandingStripLead": "{button} demande aussi à votre second de garder ceci comme consigne permanente pour ce projet",
   "cardStandingStripNote": "Les écritures suivantes qu’elle couvre partent sans vous demander. Demandez à votre second de la retirer.",
   "cardStandingYes": "Oui, et de façon permanente",

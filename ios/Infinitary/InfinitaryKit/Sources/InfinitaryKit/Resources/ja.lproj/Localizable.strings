@@ -422,7 +422,6 @@
 "batchesPanelCombining" = "まとめ中";
 "batchesPanelEmpty" = "このプロジェクトに一括プルリクエストはありません";
 "batchesPanelEndedTook" = "%1$@ · 所要時間 %2$@";
-"batchesPanelFailed" = "失敗: %1$@";
 "batchesPanelFailedNames" = "失敗したチェック：%1$@";
 "batchesPanelFix" = "修正：%1$@";
 "batchesPanelHeld" = "保留中 %1$@";
@@ -474,7 +473,6 @@
 "batchesPanelPausedHeading" = "新しい一括プルリクエストは一時停止中";
 "batchesPanelPausedLine" = "%1$@ に新しい一括プルリクエストを一時停止しました。";
 "batchesPanelPracticeHeldNote" = "保留中の #%1$@ のスナップショットで確認済みです。待機中の変更は修復に含まれません。";
-"batchesPanelPracticeOnHeld" = "保留スナップショット上";
 "batchesPanelRepairing" = "修復中 %1$@";
 "batchesPanelRerunPassed" = "再実行で合格";
 "batchesPanelResume" = "再開";
@@ -718,6 +716,8 @@
 "cardFilesSavedAll" = "「ダウンロード」のフォルダ %1$@ に保存しました";
 "cardFilesShowAll" = "すべて表示";
 "cardFilesShowFewer" = "表示を減らす";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "プロジェクト %1$@";
 "cardHeadingAfter" = "変更後";
 "cardHeadingBefore" = "変更前";
 "cardHeadingWhatChanged" = "変更内容";
@@ -899,6 +899,7 @@
 "cardSpentStartTitleNext" = "%1$@ の次の作業を別のモデルで実行しますか？";
 "cardSpentStartTitleNoRoom" = "%2$@ の %1$@ にはこの作業に使える利用枠が残っていません";
 "cardSpentTryOnce" = "一等航海士が別のサインイン（ご自身の設定が渡すトークンなど）で %1$@ に届く場合は、もう一度試すとメッセージを一度だけ送ります。利用枠がまだ使い切られていれば、再び一時停止します。";
+"cardStallCrashHeld" = "このタスクのターン中にアプリが予期せず2回停止したため、促す操作はありません。指示する、再開する、移すのどれにするかは一等航海士が選びます。";
 "cardStandingStripLead" = "%1$@を押すと、この内容をこのプロジェクトの方針として保持するよう一等航海士にも依頼します";
 "cardStandingStripNote" = "これに該当する今後の書き込みは確認なしで送信されます。取り消すには一等航海士に伝えてください。";
 "cardStandingYes" = "はい、今後も許可する";
@@ -3293,6 +3294,8 @@
 "projectFilesMergeScopeRemoved" = "マージすると、このリポジトリの範囲がアプリに保存されたものに戻ります。";
 "projectFilesMergeSettings" = "マージするとプロジェクトの設定ファイルが変わります。";
 "projectFilesMergeTimes" = "マージするとルール「%1$@」の名前または時刻が変わります。";
+"projectFilesMergeWorkingBranch" = "マージすると、このリポジトリの作業ブランチが%1$@になります。";
+"projectFilesMergeWorkingBranchRemoved" = "マージすると、このリポジトリの作業ブランチがアプリに保存されたものに戻ります。";
 "projectFilesPending" = "あなたがマージしていない変更で、コミット %1$@ でファイルが変わりました。この変更を適用するまで、自動化はあなたが承認したテキストで実行されます。";
 "projectFilesPendingRemoved" = "あなたがマージしていない変更で、コミット %1$@ でファイルが削除されました。適用すると自動化が削除されます。";
 "projectFilesRuleDelete" = "この自動化はプロジェクトのリポジトリにある %1$@ と %2$@ から来ています。削除するには、デフォルトブランチからこれらのファイルを削除してください。";
@@ -4210,6 +4213,7 @@
 "settingsDevicesShowProgress" = "進行状況を表示";
 "settingsDevicesShownAsPart" = "表示名 %1$@";
 "settingsDevicesSignInsAddressFor" = "%1$@ のアドレス";
+"settingsDevicesSignInsAnotherUpdate" = "そこで別の Google アカウントでサインインするには、%1$@ の Infinitary をアップデートしてください。";
 "settingsDevicesSignInsAsOf" = "%1$@ 時点";
 "settingsDevicesSignInsClaudeCode" = "Claude Code は%1$@自分でサインインします。そちらで一度ログインすれば、Infinitary はそのログインを使います。";
 "settingsDevicesSignInsCodeFor" = "%1$@ のコード";
@@ -5218,6 +5222,7 @@
 "settingsSubscriptionsMenuResetSlots" = "モデルのレベルをリセット";
 "settingsSubscriptionsMenuSignInAnother" = "別の Google アカウントでサインイン";
 "settingsSubscriptionsMenuSignInAnotherDetail" = "この行の専用フォルダにサインインします。ターミナルの Antigravity はそのまま残ります";
+"settingsSubscriptionsMenuSignInAnotherDetailThere" = "%1$@ 上のこの行の専用フォルダにサインインします。そこのターミナルの Antigravity はそのまま残ります";
 "settingsSubscriptionsMenuStopUsingResets" = "保存済みのリセットの自動使用をやめる";
 "settingsSubscriptionsMenuUseOn" = "使用先";
 "settingsSubscriptionsMenuUseReset" = "保存済みのリセットを使う";
@@ -5608,6 +5613,9 @@
 "settleDiscardedPullOpenThen" = "破棄しました。プルリクエストはプロジェクトの保管先でまだ開いています：%2$@。%1$@";
 "settleDiscarding" = "破棄中";
 "settleDiscardingAfterTurn" = "担当の乗組員が今の作業を終えたら破棄します";
+"settleFollowupDeferred" = "このマージ後、あなたが開始を押すのを待ちます";
+"settleFollowupDeferredSentence" = "このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。";
+"settleFollowupFilingVerdict" = "一等航海士の判断: %1$@";
 "settleMerging" = "マージ中";
 "settleMergingAfterTurn" = "担当の乗組員が今の作業を終えたらマージします";
 "settleMergingChange" = "%1$@ をマージ中";
@@ -5820,6 +5828,7 @@
 "taskKeptTemp" = "一時ファイルを%2$@まで別に残しました、%1$@";
 "taskKeptTempForever" = "一時ファイルを削除するまで別に残しました、%1$@";
 "taskLeftoversEvidence" = "証拠フォルダ、%1$@";
+"taskMoveCrashHeld" = "このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。";
 "taskMoveWithFirstmate" = "一等航海士が担当しています。";
 "taskNoteReworkHeld" = "新しいバージョンのチェックが終わるまで、マージカード「%1$@」をあなたに戻さずにおきました。";
 "taskNoteSameFiles" = "%1$@ は %2$@ と同じファイルなので、そこでのレビューと証明がこのバージョンにも適用されます。";
@@ -5831,6 +5840,7 @@
 "taskPinUnpin" = "固定を解除";
 "taskPostureChangesRequested" = "%1$@ が変更を要求";
 "taskPostureChangesRequestedUnnamed" = "変更が要求されています";
+"taskPostureCrashHeld" = "このタスクのターン中にアプリが予期せず2回停止しました";
 "taskPostureMaintainers" = "メンテナー待ち";
 "taskPosturePutOffDate" = "指定の時刻まで後回し";
 "taskPosturePutOffEvent" = "%1$@ からのイベントまで後回し";
@@ -5845,6 +5855,10 @@
 "taskQueueWaitSince" = "%2$@ · %1$@ から";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 待機開始時刻は記録されていません";
 "taskQueueWaitTag" = "%1$@ を含むタグ待ち";
+"taskRecordCrashHeldGuidance" = "このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。";
+"taskRecordCrashHeldNote" = "このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。";
+"taskRecordLeftBacklogHeldFirstmate" = "一等航海士がこのタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。";
+"taskRecordLeftBacklogHeldYou" = "このタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。";
 "taskStartWaitsTag" = "%1$@ はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。";
 "taskStartWithFirstmate" = "%1$@ はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。";
 "taskStatusComputerRestarting" = "%1$@ は再起動中";
@@ -6064,6 +6078,7 @@
 "viewReturnPasteRefused" = "このアドレスは今回のサインインのものではありません。このサインインのあとブラウザが止まったページのアドレスを貼り付けてください。";
 "viewReturnPasteSend" = "%1$@ に送信";
 "viewSecretsUpdateThere" = "ここからシークレットを管理するには、%1$@ の Infinitary をアップデートしてください。";
+"viewSignInAnotherUpdateThere" = "ここから別のコンピューターの Google アカウントを切り替えるには、%1$@ の Infinitary をアップデートしてください。";
 "viewWorkAppPlace" = "このコンピューターは %1$@ の作業を実行できません。Infinitary がディスクイメージまたはダウンロードフォルダーから開かれています。アプリケーションフォルダーに移動し、そこから開いてから再試行してください。";
 "viewWorkBackgroundOff" = "このコンピューターは %1$@ の作業を実行できません。Infinitary はバックグラウンドでの実行を許可されていません。Mac では システム設定 › 一般 › ログイン項目 でオンにしてから再試行してください。";
 "viewWorkFolded" = "このコンピューターの作業: 理由を見る";

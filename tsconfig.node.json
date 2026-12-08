@@ -86,6 +86,7 @@
     // The native scene generator consumes desktop geometry and motion without React.
     "src/renderer/src/character/targets.ts",
     "src/renderer/src/character/flicker.ts",
+    "src/renderer/src/character/requests.ts",
     "src/renderer/src/character/crew/crewmate.ts",
     "src/renderer/src/character/crew/constellation.ts",
     "src/renderer/src/character/crew/orbit.ts",

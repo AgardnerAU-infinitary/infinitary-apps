@@ -96,7 +96,10 @@ const SEARCH_LIMIT = 50;
 
 export function taskChangeTriggers(change: TaskChange): string[] {
   if (change.republish) return ["presentation-republish"];
-  if (change.presentation) return ["presentation-invalidate"];
+  if (change.presentation)
+    return change.presentationBy?.length
+      ? change.presentationBy.map((by) => `presentation-invalidate:${by}`)
+      : ["presentation-invalidate"];
   if (change.reset) return ["task:reset"];
   const triggers: string[] = [];
   if (change.removed.length > 0) triggers.push("task:removed");
