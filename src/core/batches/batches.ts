@@ -57,6 +57,7 @@ import {
   type missingCredit,
   pushBatch,
 } from "./combine";
+import { batchCombineInput } from "./combineInput";
 import {
   answerHeldBatch,
   type BatchPassedRefusal,
@@ -266,6 +267,20 @@ export type BatchesOptions = {
    */
   trialFailed?: (failed: { repo: RepoView; open: OpenBatch; trial: BatchTrial }) => void;
   /**
+   * A held batch's early run did not start once its declared fix's story was confirmed: the
+   * combine left nothing out, yet could not carry every held member with the fix last as its
+   * own difference from the version that held (`startTrial`). Nothing was pushed, and the fix's
+   * crewmate and the batch's repair hear why once for each version and reason. Absent, nobody
+   * hears it.
+   */
+  trialNotStarted?: (notStarted: {
+    repo: RepoView;
+    open: OpenBatch;
+    taskId: string;
+    head: string;
+    reason: string;
+  }) => void;
+  /**
    * A held batch's declared fix or member could not be carried by a combine or early run
    * (INF-5323): nothing was pushed, the batch stays held, and the change's crewmate and the
    * batch's repair hear it once. Absent, nobody hears it.
@@ -331,6 +346,12 @@ export class Batches {
    * project, kept in memory alone: after a restart the next pass reads them.
    */
   private readonly readings = new Map<string, BatchChecksReading>();
+  /**
+   * Each declared fix whose confirmed story started no early run, by project and task, with
+   * the version and why it heard (`TrialOwner.notStarted`), kept in memory alone: after a
+   * restart a confirmation tells it again once.
+   */
+  private readonly trialsNotStarted = new Map<string, string>();
 
   private readonly rebuilds: BatchRebuilds;
   private readonly practice: BatchPractice;
@@ -591,6 +612,7 @@ export class Batches {
         if (this.stories.described.get(repo.id) !== trialMark(open.head))
           await this.stories.describe(repo, open, forge, true);
       },
+      notStarted: this.trialsNotStarted,
     };
   }
 
@@ -1231,7 +1253,6 @@ export class Batches {
         (join !== "retry" && (hasMemberRefusal(record, "combine") || hasJoinedFixRefusal(record))))
     )
       return record;
-    const { merged, unmergedBase, mergedBase } = this.options;
     // A change waits for its base while that task is live; once it closed, merged or not, the combine decides.
     const changes = carried(
       record,
@@ -1250,21 +1271,11 @@ export class Batches {
     const retry = join === "retry" ? record.open : undefined;
     const retryHead = retry ? ((await this.moved(forge, retry)) ?? retry.head) : undefined;
     const result = await (this.options.combine ?? combineChanges)({
-      repoDir: repo.path,
-      defaultBranch: await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch()),
-      ...(repo.origin ? { remote: repo.origin } : {}),
-      ...(record.ways ? { mergeCommits: record.ways.merge } : {}),
+      ...(await batchCombineInput(this.options, repo, record)),
       changes,
       ...(fixTasks.size ? { fixTasks } : {}),
       at,
-      stackReplay: (child, parent) => this.options.stackReplay?.(repo, child, parent),
-      ...(merged ? { merged } : {}),
-      ...(unmergedBase ? { unmergedBase } : {}),
-      ...(mergedBase ? { mergedBase } : {}),
-      held,
       ...(retry && retryHead ? { excludeHeads: [retry.head, retryHead, ...held] } : {}),
-      mergedWith: (taskId) =>
-        record.receipts.find((entry) => entry.taskId === taskId)?.head ?? merged?.(taskId),
     });
     // Stop rule (INF-5323): a combine of a held batch that cannot carry a held member,
     // or a combine of a batch that is or was held that cannot carry a declared fix, pushes nothing,

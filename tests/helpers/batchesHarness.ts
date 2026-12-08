@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { Batches, type BatchHeld } from "../../src/core/batches/batches";
-import { type Combined, type CombineInput, LEFT_OUT_WORDS } from "../../src/core/batches/combine";
+import {
+  type Combined,
+  type CombineInput,
+  LEFT_OUT_WORDS,
+  type MergedBase,
+} from "../../src/core/batches/combine";
 import type {
   Forge,
   ForgeChange,
@@ -464,6 +469,15 @@ export function setup(
   const unmergedBases = new Map<string, string>();
   /** The versions whose branch still carries the work they were built on. */
   const carryingBase = new Set<string>();
+  /** The approved version each task's work merged at, once it closed done (`BatchesOptions.merged`). */
+  const mergedTasks = new Map<string, string>();
+  /** What the app knows of a merged task each change was built on (`BatchesOptions.mergedBase`). */
+  const mergedBases = new Map<string, MergedBase>();
+  /**
+   * Versions built on a task that merged since, whose branch was brought up to date with the
+   * default branch: it holds the commit that landed that task's work, not the version that merged.
+   */
+  const broughtUp = new Set<string>();
   /** A version and the held or open batch version its branch builds on, as git reads its history. */
   const builtOn = new Map<string, string>();
   /** Versions waiting in line whose branch no longer combines with the open batch's version, as `merge-tree` reads it. */
@@ -481,6 +495,8 @@ export function setup(
     held: [] as BatchHeld[],
     /** Each failure of a held batch's early run with its fix: the fix's task and the checks that failed. */
     trialFailed: [] as { task: string; failed: string[] | undefined }[],
+    /** Each early run with a confirmed fix that did not start, though nothing was left out. */
+    trialNotStarted: [] as { taskId: string; head: string; reason: string }[],
     /** Each stop-rule refusal on a held batch's fix or member (INF-5323). */
     repairRefused: [] as {
       kind: "fix" | "member";
@@ -550,6 +566,8 @@ export function setup(
         const version = unmergedBases.get(change.taskId);
         return version ? [version] : undefined;
       },
+      merged: (taskId) => mergedTasks.get(taskId),
+      mergedBase: (change) => mergedBases.get(change.taskId),
       story: async (member) => storyOf(member),
       settle: (taskIds) => heard.settled.push(taskIds),
       // As the app does it: a change sent back keeps its approval, and its crewmate hears why.
@@ -560,6 +578,8 @@ export function setup(
       held: (held) => heard.held.push(held),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
+      trialNotStarted: ({ taskId, head, reason }) =>
+        heard.trialNotStarted.push({ taskId, head, reason }),
       repairRefused: ({ kind, taskId, head, reason, base, trial }) =>
         heard.repairRefused.push({
           kind,
@@ -614,6 +634,14 @@ export function setup(
                 change,
                 reason: LEFT_OUT_WORDS.baseClosed(unmerged),
               });
+              continue;
+            }
+            // As git answers it (combine.test.ts, "goes as a change of its own once brought onto
+            // the default branch"): a branch that holds the commit that landed its base's work and
+            // not the version that merged goes whole only where the combine knows that commit.
+            const mergedAt = input.merged?.(change.after);
+            if (mergedAt && broughtUp.has(change.head) && !input.mergedBase?.(change)?.landed) {
+              leftOut.push({ change, reason: LEFT_OUT_WORDS.behindBase(mergedAt) });
               continue;
             }
           }
@@ -739,6 +767,9 @@ export function setup(
     storyOf,
     unmergedBases,
     carryingBase,
+    mergedTasks,
+    mergedBases,
+    broughtUp,
     builtOn,
     credits,
     lostCredit,

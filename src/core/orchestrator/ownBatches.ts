@@ -378,6 +378,33 @@ export function createOwnBatches(owners: {
           facts: { ...facts, fix: tasks.get(trial.task)?.key || trial.task },
         });
     },
+    trialNotStarted: ({ repo, open, taskId, head, reason }) => {
+      const label =
+        open.number === undefined
+          ? undefined
+          : forgeFor(repo).label({
+              number: open.number,
+              branch: open.branch,
+              headSha: open.head,
+              url: null,
+            });
+      const facts = {
+        kind: "batch-trial-not-started" as const,
+        head,
+        held: open.head,
+        reason,
+        ...(label ? { change: label } : {}),
+        ...(open.url ? { url: open.url } : {}),
+      };
+      const target = tasks.get(taskId);
+      if (target && !TaskService.isClosed(target)) owners.inbox.enqueue(taskId, { facts });
+      // The batch's repair, where another task, hears it too: it answers the hold.
+      const repair = open.repair ? tasks.get(open.repair) : undefined;
+      if (repair && repair.id !== taskId && !TaskService.isClosed(repair))
+        owners.inbox.enqueue(repair.id, {
+          facts: { ...facts, fix: target?.key || taskId },
+        });
+    },
     repairRefused: ({ repo, open, kind, taskId, head, reason, cause, base, trial }) => {
       const label =
         open.number === undefined

@@ -7,17 +7,16 @@ import {
 } from "@shared/batches";
 import { type CheckItem, checkSnapshotSummary, isRedCheckState } from "@shared/checkSnapshot";
 import type { RepoView } from "@shared/repos";
-import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { BatchesOptions } from "./batches";
 import { combine as combineChanges, pushBatch } from "./combine";
+import { batchCombineInput } from "./combineInput";
 import {
   asChange,
   declarationOf,
   declarationsOf,
   hasJoinedFixRefusal,
   hasMemberRefusal,
-  heldVersions,
   promoted,
   setFixRefusal,
   setMemberRefusal,
@@ -56,6 +55,8 @@ export type TrialOwner = {
   ) => Promise<string | null | undefined>;
   /** Give the pull request the run's words: `open` at the run's commit, with its members. */
   describe: (repo: RepoView, open: OpenBatch, forge: Forge) => Promise<void>;
+  /** The early run each fix last heard did not start, by project and task: its version and why. */
+  notStarted: Map<string, string>;
 };
 
 /** The fix's story as confirmed on its own branch, at its version. */
@@ -103,6 +104,8 @@ export function trialStartTarget(owner: TrialOwner, repoId: string, fix: Confirm
  * members, less any sent back, and the fix's own difference from the newest held version are
  * combined, pushed to the batch's branch and pull request, and kept as the run; the line does
  * not join. Anything else starts nothing and pushes nothing: the batch goes on as without it.
+ * A combine that leaves a change out records a refusal; one that leaves nothing out yet cannot
+ * be the run tells the fix's task why, once for each version and reason.
  */
 export async function startTrial(owner: TrialOwner, repoId: string, fix: ConfirmedFix) {
   const target = trialStartTarget(owner, repoId, fix);
@@ -117,21 +120,12 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
     ...open.members.filter((m) => !sentBack.has(m.taskId)).map(asChange),
     { ...fix, at, ...(heldBase ? { heldBase } : {}) },
   ];
-  const { merged, unmergedBase } = options;
   const result = await (options.combine ?? combineChanges)({
-    repoDir: repo.path,
-    defaultBranch: await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch()),
-    ...(repo.origin ? { remote: repo.origin } : {}),
+    ...(await batchCombineInput(options, repo, record)),
     changes,
     fixTasks: new Set([fix.taskId]),
-    stackReplay: (child, parent) => options.stackReplay?.(repo, child, parent),
     at,
-    ...(merged ? { merged } : {}),
-    ...(unmergedBase ? { unmergedBase } : {}),
-    held: heldVersions(record),
     excludeHeads: [open.head, ...(currentTrial ? [currentTrial.head] : [])],
-    mergedWith: (taskId) =>
-      record.receipts.find((entry) => entry.taskId === taskId)?.head ?? merged?.(taskId),
   });
   // Only every held member, plus the fix carried as its own difference from the version that
   // held: a run of anything else would answer for content the batch will not merge. Record
@@ -164,10 +158,7 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
       }
       return;
     }
-    const reason = fixLeft
-      ? fixLeft.reason
-      : // i18n-exempt: batch refusal reason for host check and crewmate wake
-        `it could not be carried with the held batch at ${hold.head}`;
+    const reason = fixLeft ? fixLeft.reason : BATCH_WORDS.trialNotCarried(hold.head);
     const refused = setFixRefusal(based, repair, {
       head: fix.head,
       reason,
@@ -190,13 +181,37 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
     }
     return;
   }
-  if (
-    result.waiting?.length ||
-    result.members.length !== changes.length ||
-    joined?.taskId !== fix.taskId ||
-    joined.heldBase !== hold.head
-  )
+  const waiting = result.waiting ?? [];
+  const notCarried = waiting.length
+    ? BATCH_WORDS.trialWaiting(waiting.map((change) => change.title))
+    : result.members.length !== changes.length || joined?.taskId !== fix.taskId
+      ? BATCH_WORDS.trialNotCarried(hold.head)
+      : joined.heldBase === hold.head
+        ? undefined
+        : joined.heldBase
+          ? BATCH_WORDS.trialEarlierHeld(joined.heldBase, hold.head)
+          : BATCH_WORDS.trialOffHeld(hold.head);
+  const told = `${repoId}\n${fix.taskId}`;
+  if (notCarried) {
+    // No refusal records this, so the crewmate that confirmed the fix would otherwise wait for
+    // a run that never comes; each confirmation calls here, so it hears each version and reason once.
+    const said = `${fix.head}\n${notCarried}`;
+    if (owner.notStarted.get(told) === said) return;
+    owner.notStarted.set(told, said);
+    options.taskNote(
+      fix.taskId,
+      BATCH_WORDS.trialNotStartedTask(owner.label(repo, open), notCarried),
+    );
+    options.trialNotStarted?.({
+      repo,
+      open,
+      taskId: fix.taskId,
+      head: fix.head,
+      reason: notCarried,
+    });
     return;
+  }
+  owner.notStarted.delete(told);
   const expected = (await owner.pushedHead(forge, open.branch)) ?? currentTrial?.head ?? open.head;
   if (!(await stackReady(options, repo, result.members)) || !owner.stillAt(repo)) return;
   await (options.push ?? pushBatch)({

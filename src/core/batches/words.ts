@@ -81,6 +81,25 @@ export const BATCH_WORDS = {
   // i18n-exempt: a task line beside the batch's other English task lines here
   trialTask: (label: string) =>
     `The checks of ${label} now run with this fix, before it is approved. Approved at this version once they pass, the batch merges as it is, with nothing combined again.`,
+  /** The fix's own task line when its confirmed story started no early run, and why. */
+  // i18n-exempt: a task line beside the batch's other English task lines here
+  trialNotStartedTask: (label: string, reason: string) =>
+    `The checks of ${label} did not start with this fix: ${reason}. Nothing was pushed, and the batch stays held at its version.`,
+  /**
+   * Why a held batch's early run did not start though its combine left nothing out, in words
+   * the fix's crewmate reads beside the combine's own reasons (`startTrial`).
+   */
+  // i18n-exempt: a reason served to the crewmate beside the combine's English left-out reasons
+  trialOffHeld: (held: string) =>
+    `the fix does not build on ${held}, the version the batch holds, so an early run cannot carry it as its own difference from that version; build the fix on ${held} and confirm its story again for the batch's checks to run with it before approval`,
+  // i18n-exempt: a reason served to the crewmate beside the combine's English left-out reasons
+  trialEarlierHeld: (base: string, held: string) =>
+    `the fix builds on ${base}, an earlier version of the held batch, and an early run carries only a fix built on ${held}, the version the batch holds now`,
+  // i18n-exempt: a reason served to the crewmate beside the combine's English left-out reasons
+  trialWaiting: (titles: readonly string[]) =>
+    `${titles.map((title) => `"${title}"`).join(", ")} would wait for the change ${titles.length === 1 ? "it was" : "each was"} built on, which is neither merged nor ahead of it in the batch, so the run would not carry every held change with the fix`,
+  // i18n-exempt: a reason served to the crewmate beside the combine's English left-out reasons
+  trialNotCarried: (held: string) => `it could not be carried with the held batch at ${held}`,
   noStory: (project: string, label: string, titles: readonly string[]): Said =>
     said("feedBatchNoStory", {
       project,
