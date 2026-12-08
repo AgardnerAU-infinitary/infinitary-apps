@@ -1408,9 +1408,9 @@ A GitLab or Bitbucket Data Center write or fallback naming another request canno
 A failed fallback after an identified wrong-request response also retains uncertainty; Data Center's actual HTTP 409 refusals and older failures keep their existing behavior.
 An explicit refusal from the requested merge request during the merge call keeps its existing refusal behavior.
 After a consistent matching merge the app reads each member's own commit and its credit, then saves receipts before closing superseded requests, deleting the batch branch and settling the member tasks.
-When the host supplies an endpoint, `landedCommits` uses the commits as written only if that verified endpoint kept them; originals that reached the default branch later do not replace rewritten receipts.
+When the host supplies an endpoint, `landedCommits` uses the commits as written only if that verified endpoint kept them; originals that reached the target branch later do not replace rewritten receipts.
 Otherwise it matches rewritten commits by title under that endpoint, using the merge commit's second parent when the rebase ended in one, never the merge commit itself, which carries a batch of one's own title.
-Rewritten lookup and the credit fallback require the host's endpoint on the default branch; without it, no later same-title commit is substituted.
+Rewritten lookup and the credit fallback require the host's endpoint on the working branch, or the default branch when none is set; without it, no later same-title commit is substituted.
 Each sent member gets a receipt; a member whose approval still stands reads it through its kept merge and closes as merged, naming its own commit.
 A commit that could not be read stays absent, never guessed.
 The batch gives the app a turn between members' settlements so the window can still respond during a large batch's closes.

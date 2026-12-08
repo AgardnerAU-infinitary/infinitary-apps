@@ -1078,7 +1078,7 @@ export async function missingCredit(input: {
   if (credited.length === 0 || shas.length === 0) return missing;
   try {
     const all = await Promise.all(shas.map((sha) => readable(input.repoDir, sha)));
-    // Readable alone does not establish that the fallback endpoint reached the default branch.
+    // Readable alone does not establish that the fallback endpoint reached the target branch.
     if (squash || !all.every(Boolean))
       await git(
         input.repoDir,
