@@ -148,6 +148,33 @@ describe("ReadExecutor", () => {
     expect(read).toHaveBeenLastCalledWith("observe.sessions", {}, {});
   });
 
+  // Intent: the captain's choice that the Crewmate tab re-reads its lines only
+  // when the transcript changed, so its per-second read carries none otherwise.
+  it("names the transcript it holds on each re-read and keeps it when the answer says it still stands", async () => {
+    const { fake, read, set } = api();
+    const first = { taskId: "t1", earlier: 0, lines: [], revision: "a.jsonl:3|s0:0|r0|i0|open" };
+    set(first);
+    const values: unknown[] = [];
+    new ReadExecutor(fake).subscribe(
+      "tasks.crewmate",
+      { id: "t1" },
+      { onValue: (v) => values.push(v), onError: () => {} },
+    );
+    await flush();
+    expect(read).toHaveBeenLastCalledWith("tasks.crewmate", { id: "t1" }, {});
+    set({ taskId: "t1", revision: first.revision, unchanged: true });
+    await vi.advanceTimersByTimeAsync(1_000 + COALESCE_MS * 2);
+    expect(read).toHaveBeenLastCalledWith("tasks.crewmate", { id: "t1" }, {}, first.revision);
+    expect(values).toEqual([first]);
+    const moved = { ...first, revision: "a.jsonl:4|s0:0|r0|i0|open" };
+    set(moved);
+    await vi.advanceTimersByTimeAsync(1_000 + COALESCE_MS * 2);
+    expect(values).toEqual([first, moved]);
+    expect(read).toHaveBeenLastCalledWith("tasks.crewmate", { id: "t1" }, {}, first.revision);
+    await vi.advanceTimersByTimeAsync(1_000 + COALESCE_MS * 2);
+    expect(read).toHaveBeenLastCalledWith("tasks.crewmate", { id: "t1" }, {}, moved.revision);
+  });
+
   it("takes a push declared as the value without a window or a read, and drops a stale read", async () => {
     const { fake, push } = api();
     let resolveRead: (value: unknown) => void = () => {};

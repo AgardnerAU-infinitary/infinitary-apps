@@ -2104,15 +2104,15 @@ The app ticks at its own period, so a minute pass may or may not fall in a stret
 ## The local scoreboard
 
 `pnpm bench:board` measures what a person feels and what a message costs on this Mac, and prints it as JSON on standard output; it grades nothing.
-Run `pnpm build` first and run it on a quiet Mac: it takes about five minutes, and shows the app's window and a grey cover over the whole screen for two of them.
-`INFINITARY_BOARD_PARTS` picks the parts to run, from `launch`, `claude` and `pi` (all three when unset).
+Run `pnpm build` first and run it on a quiet Mac: it takes about twelve minutes, and shows the app's window and a grey cover over the whole screen for two of them.
+`INFINITARY_BOARD_PARTS` picks the parts to run, from `launch`, `claude`, `pi` and `threads` (all four when unset).
 It launches the built app through `tests/e2e/launch.ts` in a throwaway data folder and HOME, with the stand-in model and the stand-in service manager (`tests/e2e/serviceManagerStandIn.ts`), never a real sign-in.
 Its launch and at-rest parts start the app through a small entry that first removes the switches Playwright adds to keep a hidden window painting, so a covered window may slow down as a person's does.
 Its in-front and behind-a-card readings keep the focus emulation Playwright sets on the window's page, so the message box holds the keys and its cursor blinks as in a person's frontmost window, even on a locked Mac.
 Before its covered reading it turns that emulation off, and it launches without the focus the launch helper emulates in each card's frame (`frameFocus: false`): either would keep a minimized or covered page visible.
 Its own Playwright configuration, `playwright.board.config.ts`, runs only `scripts/board/board.spec.ts`, so no journey lane, CI job or batch runs it.
 
-It reads three things:
+It reads four things:
 
 - **Launch.**
   Five cold launches, with no run in the background so the window starts one, and five relaunches beside the run the window before left running, each after one launch that is not counted.
@@ -2133,6 +2133,10 @@ It reads three things:
   The stand-in answers the question the way the first mate does today (`scripts/board/readQuestion.ts`): it starts a read-only crewmate, which reads both files and answers on a card, so a change to how the app answers such a question changes that script in the same change.
   It answers the hello the same way (`scripts/board/hello.ts`): one answer holding the first mate's words and a greeting's emote mark.
   The boxed Claude client runs with its switch for non-essential traffic on, which also skips the client's own session-title request, so that request never shows here.
+- **Long tasks** (`scripts/board/threads.ts`).
+  A seeded idle task whose crewmate session reads as 2,000 transcript lines, its Crewmate tab opened by keys five times: each open's time from the Enter on the tab to the first frame that shows the newest line inside the transcript's box, the median printed, and how many lines the tab drew and whether it left earlier ones out.
+  Then five stand-in crewmates whose turns stream words a piece every 40 ms, and 60 letters typed into one's Crewmate tab, a key every 120 ms sent the way the keyboard sends it: each letter's time from its key to the first frame showing it, with the 50th and 95th percentiles and the pieces each crewmate streamed meanwhile.
+  Last, the footprint of the window and its run before and after fifteen more stand-in crewmates finish a short turn and go idle, each one's Crewmate tab opened once: each reading after 20 seconds left alone and the page's garbage collected, by each process's part and with the page's script heap, and the difference for each added task.
 
 Each part that moves one of these numbers adds its own deterministic check for it; the scoreboard only shows where the numbers stand.
 Memory and request counts repeat closely from run to run, but every time moves together with the Mac's other load, by about a tenth on a busy Mac: compare times only between runs on the same quiet Mac, and look at each launch in `launches` when one median moves.

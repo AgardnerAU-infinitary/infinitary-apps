@@ -136,6 +136,8 @@ import Observation
     public private(set) var homeTakesPictureSets = false
     /// The home takes a Crewmate tab line of pictures alone (`crewmate-tab-files`), so the record's steer box offers Photos.
     public private(set) var homeTakesCrewmateFiles = false
+    /// Whether the home answers a Crewmate tab read that names the transcript it holds (`crewmate-transcript-held`).
+    public private(set) var homeHoldsTranscripts = false
     /// INF-5445 piece 2: each open card's unsent picks, the words in its field and its queued notes, which follow the
     /// captain between the phone and every other screen through a computer whose welcome lists `card-drafts`
     /// (docs/ios.md, "Unsent picks on the phone"); a computer without it leaves them on this phone, in memory, as before.
@@ -753,9 +755,14 @@ import Observation
         return task
     }
 
-    public func readCrew(_ id: String) async throws -> PhoneCrew {
-        let crew: PhoneCrew = try await request(.crew, args: [id])
-        saw(.crew(crew))
+    /// The Crewmate tab's transcript; nil when `holding`, the transcript the record already draws, still stands. Only a
+    /// home that lists `crewmate-transcript-held` is told its revision, since an older one refuses a second argument.
+    public func readCrew(_ id: String, holding: PhoneCrew? = nil) async throws -> PhoneCrew? {
+        let held = holding?.taskId == id ? holding : nil
+        let args: [Any] = if let revision = held?.revision, homeHoldsTranscripts { [id, revision] } else { [id] }
+        let read: PhoneCrewRead = try await request(.crew, args: args)
+        if let standing = read.standing(holding: held) { saw(.crew(standing)) }
+        guard case .crew(let crew) = read else { return nil }
         return crew
     }
 
@@ -1398,6 +1405,7 @@ import Observation
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)
             homeTakesCrewmateFiles = homeChanges.contains(PhoneContract.crewmateTabFiles)
+            homeHoldsTranscripts = homeChanges.contains(PhoneContract.crewmateTranscriptHeld)
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)

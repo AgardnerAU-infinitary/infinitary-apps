@@ -1385,11 +1385,13 @@ export type FirstmateApi = {
      * Executes one read-catalog entry (src/shared/reads.ts) by name. `grant`
      * is what the plugin host adds from the plugin's manifest (the views a
      * `sql` read may reach); a read without one reaches nothing it grants.
+     * `held` names the value the reader holds, for a read that declares it.
      */
     read: <N extends ReadName>(
       name: N,
       args: ReadArgs<N>,
       grant?: ReadGrant,
+      held?: string,
     ) => Promise<ReadResult<N>>;
     fetch: (call: MediatedFetchCall) => Promise<MediatedFetchResult>;
     /**

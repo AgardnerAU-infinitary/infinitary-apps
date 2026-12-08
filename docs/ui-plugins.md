@@ -207,6 +207,7 @@ Personal panels may declare this read; no undeclared frame or panel can subscrib
 No resource refresh writes the task record or the panel store.
 
 The host executes and pushes: `ReadExecutor` (`src/renderer/src/plugins/reads/executor.ts`) validates args, runs the read over `window.infinitary.plugins.read` (the preload maps the name to its channel and validates the response like any invoke), re-runs on each declared invalidation, and coalesces bursts to one read per `COALESCE_MS` with exactly one follow-up for an invalidation that lands mid-read.
+An entry that declares `held` names the revision of the value it holds on each re-read, and an answer saying that value still stands is not delivered, so an unmoved value never crosses whole (`tasks.crewmate`); a subscriber still receives only complete values.
 The plugin host serves the catalog as its one capability (`new PluginHost({ reads: READ_NAMES })`) and keeps each plugin's admitted capabilities so a controller can enforce `read_not_declared` per mount.
 Read values are immutable projections: a subscriber receives the complete value, and unchanged rows may retain their identity between deliveries.
 A frame whose `ready` declares `reuseReads` receives unchanged array members by their positions in that subscription's previous value, with only new members crossing the message boundary (`src/shared/plugins/readTransfer.ts`).

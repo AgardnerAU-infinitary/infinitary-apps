@@ -31,7 +31,8 @@ export type ReadApi = {
   present?: (name: ReadName, value: unknown) => unknown;
   onPresentation?: (listener: () => void) => () => void;
   /** `grant` is what the host adds for the plugin (src/shared/reads.ts ReadGrant). */
-  read: (name: ReadName, args: unknown, grant: ReadGrant) => Promise<unknown>;
+  /** `held` names the value the reader holds, for a read that declares `held` (src/shared/reads.ts). */
+  read: (name: ReadName, args: unknown, grant: ReadGrant, held?: string) => Promise<unknown>;
   onEvent: (listener: (event: FmEvent) => void) => () => void;
   onPush: (
     channel: Exclude<CorePushChannel, "inf:event">,
@@ -183,8 +184,9 @@ export class ReadExecutor {
       inFlight = true;
       inFlightLesser = narrows !== undefined && wholeReaders.size === 0;
       const started = epoch;
+      const held = entry.held && hasValue ? entry.held.of(current) : undefined;
       this.api
-        .read(readName, readArgs(), grant)
+        .read(readName, readArgs(), grant, ...(held === undefined ? [] : [held]))
         .then((value) => {
           if (disposed) return;
           if (started !== epoch) {
@@ -192,6 +194,7 @@ export class ReadExecutor {
             if (wantsWhole()) dirty = true;
             return;
           }
+          if (held !== undefined && entry.held?.unchanged(value)) return;
           if (hasValue && sameValue?.(current, value)) return;
           deliver(value);
         })

@@ -25,8 +25,12 @@ export const CREW_RESULT_TEXT_MAX = 8_000;
 export const CREW_TEXT_MAX = 20_000;
 /** The longest a call's target or description reads; a longer one ends in an ellipsis. */
 export const CREW_CALL_TEXT_MAX = 160;
-/** The most lines one transcript carries; the earlier ones are counted, not sent. */
-export const CREW_TRANSCRIPT_LINES_MAX = 1_500;
+/**
+ * The most lines one transcript carries; the earlier ones are counted, not
+ * sent. The tab draws only the lines near its visible box, so this bounds
+ * what one read carries across, not what the tab can draw.
+ */
+export const CREW_TRANSCRIPT_LINES_MAX = 10_000;
 /** The most lines of a diff a line carries; the rest are counted. */
 export const CREW_DIFF_LINES_MAX = 80;
 
@@ -169,6 +173,27 @@ export const crewTranscriptSchema = z.object({
   revision: z.string(),
 });
 export type CrewTranscript = z.infer<typeof crewTranscriptSchema>;
+
+/**
+ * The answer to a read that named the revision its reader already holds,
+ * when the transcript has not moved since: no lines cross, so a reader that
+ * re-reads each second while the tab shows carries only this
+ * (`crewmate-transcript-held.md`).
+ */
+export const crewTranscriptHeldSchema = z.object({
+  taskId: z.string(),
+  revision: z.string(),
+  unchanged: z.literal(true),
+});
+export type CrewTranscriptHeld = z.infer<typeof crewTranscriptHeldSchema>;
+
+/** What the Crewmate tab's read answers: the whole transcript, or that the held one still stands. */
+export const crewTranscriptReadSchema = z.union([crewTranscriptSchema, crewTranscriptHeldSchema]);
+export type CrewTranscriptRead = z.infer<typeof crewTranscriptReadSchema>;
+
+/** Whether a read answered that the transcript its reader holds still stands. */
+export const transcriptHeld = (read: unknown): read is CrewTranscriptHeld =>
+  typeof read === "object" && read !== null && (read as { unchanged?: unknown }).unchanged === true;
 
 /** The transcript of a task no crewmate has a session for yet. */
 export const emptyTranscript = (taskId: string): CrewTranscript => ({

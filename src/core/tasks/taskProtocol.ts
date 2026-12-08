@@ -4,6 +4,7 @@ import {
   type CrewPicture,
   type CrewResultText,
   type CrewTranscript,
+  type CrewTranscriptRead,
   emptyTranscript,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
@@ -423,6 +424,17 @@ export class TaskProtocol {
     return (
       this.options.transcript?.of(record, tasks.timeline(id), closed, served) ?? emptyTranscript(id)
     );
+  }
+
+  /**
+   * The Crewmate tab's read: the transcript, or, when the reader names the
+   * revision it holds and nothing moved since, that it still stands.
+   */
+  crewmateRead(id: string, held?: string): CrewTranscriptRead {
+    const transcript = this.crewmate(id);
+    return held !== undefined && held === transcript.revision
+      ? { taskId: transcript.taskId, revision: transcript.revision, unchanged: true }
+      : transcript;
   }
 
   /** One call's whole result in the task's crewmate's session; null when it is gone. */

@@ -92,9 +92,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     name: ReadName,
     args: unknown,
     grant: ReadGrant = {},
+    held?: string,
   ): Promise<unknown> {
     const entry: ReadEntry<CoreInvokeChannel, z.ZodType> = readCatalog[name];
-    const request = entry.toRequest(entry.args.parse(args) as never, grant) as unknown[];
+    const request = entry.toRequest(entry.args.parse(args) as never, grant, held) as unknown[];
     const raw = await ipc.invoke(entry.channel, ...request);
     return readAnswer(invokeContract[entry.channel].response, raw);
   }
@@ -989,8 +990,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       unmountFrame: (mountId) => invoke("inf:frames:unmount", mountId),
       mainAlive: () => invoke("inf:frames:alive"),
       focusedFrame: () => invoke("inf:frames:focused"),
-      read: <N extends ReadName>(name: N, args: ReadArgs<N>, grant?: ReadGrant) =>
-        invokeRead(name, args, grant) as Promise<ReadResult<N>>,
+      read: <N extends ReadName>(name: N, args: ReadArgs<N>, grant?: ReadGrant, held?: string) =>
+        invokeRead(name, args, grant, held) as Promise<ReadResult<N>>,
       fetch: (call) => invoke("inf:plugins:fetch", call),
       personal: {
         list: () => invoke("inf:plugins:personal:list"),

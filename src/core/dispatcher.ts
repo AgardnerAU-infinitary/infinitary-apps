@@ -1026,7 +1026,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:tasks:detail": (taskId) => services.taskProtocol.detail(taskId),
 
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate tab").
-    "inf:tasks:crewmate": (taskId) => services.taskProtocol.crewmate(taskId),
+    "inf:tasks:crewmate": (taskId, held) => services.taskProtocol.crewmateRead(taskId, held),
 
     "inf:tasks:crewmate:live": (taskId) =>
       services.crewLive.read(taskId, services.supervisor.facts.turnStartedAt(taskId)),

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TASK_KEYS_PER_READ } from "./channels/tasks";
-import type { CrewLive, CrewTranscript } from "./crewTranscript";
+import { type CrewLive, type CrewTranscript, transcriptHeld } from "./crewTranscript";
 import type { FmEvent } from "./events";
 import { changesFeed } from "./feed";
 import type { CoreInvokeChannel, CorePushChannel, InvokeRequest, InvokeResponse } from "./ipc";
@@ -104,8 +104,19 @@ export type ReadEntry<C extends CoreInvokeChannel, A extends z.ZodType> = {
   channel: C;
   /** What a subscriber may pass; strict, so a stray key is a refusal. */
   args: A;
-  toRequest: (args: z.infer<A>, grant: ReadGrant) => InvokeRequest<C>;
+  /** `held` is what `held.of` read from the value the reader holds, on a re-read. */
+  toRequest: (args: z.infer<A>, grant: ReadGrant, held?: string) => InvokeRequest<C>;
   invalidate: ReadInvalidation<z.infer<A>>;
+  /**
+   * A read whose channel can answer that the value its reader holds still
+   * stands: each re-read names that value's revision (`of`), and an answer
+   * `unchanged` recognizes is not delivered, so a value that did not move
+   * never crosses whole.
+   */
+  held?: {
+    of: (current: unknown) => string;
+    unchanged: (answer: unknown) => boolean;
+  };
   /**
    * Readers that ask for less of a pushed value share one value with the
    * readers that ask for all of it: it is read with `args` while every
@@ -511,12 +522,19 @@ export const readCatalog = {
   // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate
   // tab"): the crewmate's sessions as a transcript, re-read when the task
   // or its crewmate's calls move, and each second while it shows, since a
-  // call's result lands in the session after the call's own event. An
-  // answer whose sessions and record did not move is not delivered again.
+  // call's result lands in the session after the call's own event. A
+  // re-read names the revision it holds, so an answer whose sessions and
+  // record did not move carries no lines and is not delivered again; a
+  // home without that answer sends the whole transcript, which `sameValue`
+  // drops.
   "tasks.crewmate": entry({
     channel: "inf:tasks:crewmate",
     args: taskArgs,
-    toRequest: (args) => [args.id],
+    toRequest: (args, _grant, held) => (held === undefined ? [args.id] : [args.id, held]),
+    held: {
+      of: (current) => (current as CrewTranscript).revision,
+      unchanged: transcriptHeld,
+    },
     invalidate: {
       events: (event, args) => CREWMATE_EVENTS.has(event.type) && taskIdOf(event) === args.id,
       pollMs: 1_000,

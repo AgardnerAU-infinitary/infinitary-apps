@@ -75580,628 +75580,655 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "string"
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string"
-          },
-          "earlier": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "brief"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "taskId": {
+                "type": "string"
+              },
+              "earlier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "brief"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "text"
+                      ]
                     },
-                    "id": {
-                      "type": "string"
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "said"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "text"
+                      ]
                     },
-                    "at": {
-                      "type": "number"
-                    },
-                    "text": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "text"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "said"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "text": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "text"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "tool"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "target": {
-                      "type": "string"
-                    },
-                    "reading": {
-                      "type": "string"
-                    },
-                    "result": {
-                      "anyOf": [
-                        {
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "tool"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "target": {
+                          "type": "string"
+                        },
+                        "reading": {
+                          "type": "string"
+                        },
+                        "result": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "ref": {
+                                  "type": "string"
+                                },
+                                "lines": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "preview": {
+                                  "type": "string"
+                                },
+                                "error": {
+                                  "type": "boolean"
+                                },
+                                "pictures": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string"
+                                      },
+                                      "mimeType": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "ref",
+                                      "mimeType"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "ref",
+                                "lines",
+                                "preview",
+                                "error",
+                                "pictures"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diff": {
                           "type": "object",
                           "properties": {
-                            "ref": {
-                              "type": "string"
-                            },
-                            "lines": {
+                            "added": {
                               "type": "integer",
                               "minimum": 0,
                               "maximum": 9007199254740991
                             },
-                            "preview": {
-                              "type": "string"
+                            "removed": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
                             },
-                            "error": {
-                              "type": "boolean"
-                            },
-                            "pictures": {
+                            "lines": {
                               "type": "array",
                               "items": {
                                 "type": "object",
                                 "properties": {
-                                  "ref": {
-                                    "type": "string"
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "context",
+                                      "removed",
+                                      "added",
+                                      "gap"
+                                    ]
                                   },
-                                  "mimeType": {
+                                  "text": {
                                     "type": "string"
                                   }
                                 },
                                 "required": [
-                                  "ref",
-                                  "mimeType"
+                                  "kind",
+                                  "text"
+                                ]
+                              }
+                            },
+                            "more": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "added",
+                            "removed",
+                            "lines",
+                            "more"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "name",
+                        "target",
+                        "reading",
+                        "result"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "sent"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "from": {
+                          "type": "string",
+                          "enum": [
+                            "captain",
+                            "firstmate",
+                            "app"
+                          ]
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "queued": {
+                          "type": "boolean"
+                        },
+                        "undelivered": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "via": {
+                          "type": "string",
+                          "enum": [
+                            "crewmate-tab",
+                            "thread",
+                            "other"
+                          ]
+                        },
+                        "sent": {
+                          "type": "object",
+                          "properties": {
+                            "owner": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "ask"
+                                    },
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "id"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "card-message"
+                                    },
+                                    "id": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "id"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "choice"
+                                    },
+                                    "id": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "id"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "steer"
+                                    },
+                                    "id": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "id"
+                                  ]
+                                }
+                              ]
+                            },
+                            "pictures": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "mimeType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "image/png",
+                                      "image/jpeg",
+                                      "image/gif",
+                                      "image/webp"
+                                    ]
+                                  },
+                                  "bytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "mimeType",
+                                  "bytes"
                                 ]
                               }
                             }
                           },
                           "required": [
-                            "ref",
-                            "lines",
-                            "preview",
-                            "error",
+                            "owner",
                             "pictures"
                           ]
                         },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "diff": {
-                      "type": "object",
-                      "properties": {
-                        "added": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "removed": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "lines": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "kind": {
-                                "type": "string",
-                                "enum": [
-                                  "context",
-                                  "removed",
-                                  "added",
-                                  "gap"
-                                ]
-                              },
-                              "text": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "kind",
-                              "text"
-                            ]
-                          }
-                        },
-                        "more": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 9007199254740991
-                        }
-                      },
-                      "required": [
-                        "added",
-                        "removed",
-                        "lines",
-                        "more"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "name",
-                    "target",
-                    "reading",
-                    "result"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "sent"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "from": {
-                      "type": "string",
-                      "enum": [
-                        "captain",
-                        "firstmate",
-                        "app"
-                      ]
-                    },
-                    "text": {
-                      "type": "string"
-                    },
-                    "queued": {
-                      "type": "boolean"
-                    },
-                    "undelivered": {
-                      "type": "boolean",
-                      "const": true
-                    },
-                    "via": {
-                      "type": "string",
-                      "enum": [
-                        "crewmate-tab",
-                        "thread",
-                        "other"
-                      ]
-                    },
-                    "sent": {
-                      "type": "object",
-                      "properties": {
-                        "owner": {
-                          "oneOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "const": "ask"
-                                },
-                                "id": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 64
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "id"
-                              ]
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "const": "card-message"
-                                },
-                                "id": {
-                                  "type": "integer",
-                                  "exclusiveMinimum": 0,
-                                  "maximum": 9007199254740991
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "id"
-                              ]
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "const": "choice"
-                                },
-                                "id": {
-                                  "type": "integer",
-                                  "exclusiveMinimum": 0,
-                                  "maximum": 9007199254740991
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "id"
-                              ]
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "const": "steer"
-                                },
-                                "id": {
-                                  "type": "integer",
-                                  "exclusiveMinimum": 0,
-                                  "maximum": 9007199254740991
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "id"
-                              ]
-                            }
-                          ]
-                        },
-                        "pictures": {
+                        "files": {
                           "minItems": 1,
                           "type": "array",
                           "items": {
                             "type": "object",
                             "properties": {
-                              "id": {
-                                "type": "string"
-                              },
                               "name": {
-                                "type": "string"
-                              },
-                              "mimeType": {
                                 "type": "string",
-                                "enum": [
-                                  "image/png",
-                                  "image/jpeg",
-                                  "image/gif",
-                                  "image/webp"
-                                ]
+                                "maxLength": 120
                               },
                               "bytes": {
                                 "type": "integer",
                                 "minimum": 0,
                                 "maximum": 9007199254740991
+                              },
+                              "pasted": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
-                              "id",
                               "name",
-                              "mimeType",
                               "bytes"
+                            ]
+                          }
+                        },
+                        "words": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "from",
+                        "text",
+                        "queued"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "plan"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "done",
+                                  "current",
+                                  "next",
+                                  "skipped"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "state"
                             ]
                           }
                         }
                       },
                       "required": [
-                        "owner",
-                        "pictures"
+                        "kind",
+                        "id",
+                        "at",
+                        "text",
+                        "items"
                       ]
                     },
-                    "files": {
-                      "minItems": 1,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string",
-                            "maxLength": 120
-                          },
-                          "bytes": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
-                          },
-                          "pasted": {
-                            "type": "boolean",
-                            "const": true
-                          }
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "report"
                         },
-                        "required": [
-                          "name",
-                          "bytes"
-                        ]
-                      }
-                    },
-                    "words": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "from",
-                    "text",
-                    "queued"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "plan"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "text": {
-                      "type": "string"
-                    },
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "label": {
-                            "type": "string"
-                          },
-                          "state": {
-                            "type": "string",
-                            "enum": [
-                              "done",
-                              "current",
-                              "next",
-                              "skipped"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "label",
-                          "state"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "text",
-                    "items"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "report"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "summary": {
-                      "type": "string"
-                    },
-                    "text": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "summary",
-                    "text"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "card"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "cardId": {
-                      "anyOf": [
-                        {
+                        "id": {
                           "type": "string"
                         },
-                        {
-                          "type": "null"
+                        "at": {
+                          "type": "number"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
                         }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "summary",
+                        "text"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "card"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "cardId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "title",
+                        "cardId"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "change"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "title"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "stopped"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "by": {
+                          "type": "string",
+                          "enum": [
+                            "captain",
+                            "firstmate",
+                            "app"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "by"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "compacted"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "failed"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "at": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "at",
+                        "text"
                       ]
                     }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "title",
-                    "cardId"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "change"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "title": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "title"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "stopped"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "by": {
-                      "type": "string",
-                      "enum": [
-                        "captain",
-                        "firstmate",
-                        "app"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "by"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "compacted"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at"
-                  ]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "failed"
-                    },
-                    "id": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "text": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "id",
-                    "at",
-                    "text"
                   ]
                 }
-              ]
-            }
+              },
+              "revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "taskId",
+              "earlier",
+              "lines",
+              "revision"
+            ]
           },
-          "revision": {
-            "type": "string"
+          {
+            "type": "object",
+            "properties": {
+              "taskId": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "unchanged": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "taskId",
+              "revision",
+              "unchanged"
+            ]
           }
-        },
-        "required": [
-          "taskId",
-          "earlier",
-          "lines",
-          "revision"
         ]
       }
     },

@@ -763,10 +763,12 @@ struct PhoneTaskRecord: View {
             detail = next; readProblem = nil
             if crewmate && next.startedAt != nil {
                 do {
-                    let read = try await session.readCrew(initial.id)
+                    // Each second's read names the transcript the record draws, so an unmoved one comes back without lines.
+                    let read = try await session.readCrew(initial.id, holding: crew)
                     let running: PhoneCrewLive = try await session.request(.live, args: [initial.id])
                     guard !Task.isCancelled else { return }
-                    crew = read; live = running; crewUnreadable = false
+                    if let read { crew = read }
+                    live = running; crewUnreadable = false
                 } catch { if !Task.isCancelled && crew == nil { crewUnreadable = true } }
             }
         } catch { if !Task.isCancelled { readProblem = error.localizedDescription } }

@@ -87,8 +87,12 @@ export function assertPhoneReaderShapes(contract: ReaderContract): void {
     if (variant?.properties?.card)
       requireFields("conversation card", variant.properties.card, { id: "string", title: "string", presentation: "string" });
   }
-  const crew = contract.requests["inf:tasks:crewmate"]?.response;
-  requireFields("crewmate", crew, { taskId: "string", earlier: "integer", lines: "array" });
+  // The answer is the whole transcript, or, to a read naming the revision it holds, that it still stands.
+  const crewAnswers = contract.requests["inf:tasks:crewmate"]?.response;
+  const crew = crewAnswers?.anyOf?.find((part) => part.properties?.lines) ?? object(crewAnswers);
+  requireFields("crewmate", crew, { taskId: "string", earlier: "integer", lines: "array", revision: "string" });
+  const held = crewAnswers?.anyOf?.find((part) => part.properties?.unchanged);
+  requireFields("crewmate held", held, { revision: "string", unchanged: "boolean" });
   const line = crew?.properties?.lines?.items;
   for (const variant of line?.anyOf ?? line?.oneOf ?? [line]) requireFields("crew line", variant, { id: "string", kind: "string" });
   requireFields("live crewmate", contract.requests["inf:tasks:crewmate:live"]?.response, { text: "string" });

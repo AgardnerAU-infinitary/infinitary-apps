@@ -205103,7 +205103,7 @@ ${startersHtml()}`;
     /** A turn the model could not finish, in its error's words. */
     object({ kind: literal("failed"), ...line$1, text: string() })
   ]);
-  object({
+  const crewTranscriptSchema = object({
     taskId: string(),
     /** Lines before the first one carried, left out past `CREW_TRANSCRIPT_LINES_MAX`. */
     earlier: number().int().nonnegative(),
@@ -205111,6 +205111,13 @@ ${startersHtml()}`;
     /** Moves whenever the lines do, so a re-read that says the same thing is not delivered again. */
     revision: string()
   });
+  const crewTranscriptHeldSchema = object({
+    taskId: string(),
+    revision: string(),
+    unchanged: literal(true)
+  });
+  union([crewTranscriptSchema, crewTranscriptHeldSchema]);
+  const transcriptHeld = (read) => typeof read === "object" && read !== null && read.unchanged === true;
   object({
     taskId: string(),
     /** What it is writing now. */
@@ -213675,8 +213682,11 @@ ${startersHtml()}`;
     // tab"): the crewmate's sessions read as a transcript, its running turn's
     // words that its session does not hold yet, and one call's whole result
     // or one picture it holds, read when the tab opens or shows it.
+    // The second argument is the revision the reader holds, as long as its
+    // sessions make it; when the transcript has not moved since, the answer
+    // carries no lines (`crewmate-transcript-held.md`).
     "inf:tasks:crewmate": {
-      request: tuple([string().min(1).max(64)])
+      request: tuple([string().min(1).max(64), string().optional()])
     },
     "inf:tasks:crewmate:live": {
       request: tuple([string().min(1).max(64)])
@@ -214373,12 +214383,19 @@ ${startersHtml()}`;
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate
     // tab"): the crewmate's sessions as a transcript, re-read when the task
     // or its crewmate's calls move, and each second while it shows, since a
-    // call's result lands in the session after the call's own event. An
-    // answer whose sessions and record did not move is not delivered again.
+    // call's result lands in the session after the call's own event. A
+    // re-read names the revision it holds, so an answer whose sessions and
+    // record did not move carries no lines and is not delivered again; a
+    // home without that answer sends the whole transcript, which `sameValue`
+    // drops.
     "tasks.crewmate": entry({
       channel: "inf:tasks:crewmate",
       args: taskArgs,
-      toRequest: (args) => [args.id],
+      toRequest: (args, _grant, held) => held === void 0 ? [args.id] : [args.id, held],
+      held: {
+        of: (current) => current.revision,
+        unchanged: transcriptHeld
+      },
       invalidate: {
         events: (event, args) => CREWMATE_EVENTS.has(event.type) && taskIdOf(event) === args.id,
         pollMs: 1e3,
@@ -214655,12 +214672,14 @@ ${startersHtml()}`;
         inFlight = true;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
-        this.api.read(readName, readArgs(), grant).then((value) => {
+        const held = entry2.held && hasValue ? entry2.held.of(current) : void 0;
+        this.api.read(readName, readArgs(), grant, ...held === void 0 ? [] : [held]).then((value) => {
           if (disposed) return;
           if (started !== epoch) {
             if (wantsWhole()) dirty = true;
             return;
           }
+          if (held !== void 0 && entry2.held?.unchanged(value)) return;
           if (hasValue && sameValue?.(current, value)) return;
           deliver(value);
         }).catch((caught) => {

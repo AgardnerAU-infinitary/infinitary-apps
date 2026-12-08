@@ -200,14 +200,14 @@ export function firstmateReadApi(): ReadApi {
     return value;
   };
   return {
-    read: async (name, args, grant) => {
+    read: async (name, args, grant, held) => {
       if (name === "tasks.board" && (args as { closed?: false }).closed === false) {
         // An older home refuses the lesser read: the whole board answers it.
         return window.infinitary.plugins
           .read(name, args as never, grant)
           .catch(() => window.infinitary.plugins.read(name, {}, grant));
       }
-      const value = await window.infinitary.plugins.read(name, args as never, grant);
+      const value = await window.infinitary.plugins.read(name, args as never, grant, held);
       if (name === "projects.list") rememberBoard(await readBoardWithoutClosed());
       return value;
     },
