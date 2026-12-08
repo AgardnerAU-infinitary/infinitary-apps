@@ -419,6 +419,8 @@ function bound(paired: PairedDevices): PairedDevices {
     identity: () => paired.identity(),
     admit: (request) => paired.admit(request),
     holds: (deviceId) => paired.holds(deviceId),
+    controls: (deviceId) => paired.controls(deviceId),
+    takesWork: (deviceId) => paired.takesWork(deviceId),
     claim: (body, request) => paired.claim(body, request),
     leave: (deviceId) => paired.leave(deviceId),
     systemOf: (deviceId) => paired.systemOf(deviceId),

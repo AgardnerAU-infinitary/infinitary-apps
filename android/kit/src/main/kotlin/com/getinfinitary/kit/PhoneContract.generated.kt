@@ -76,6 +76,7 @@ enum class FeedChange(val raw: String) {
     `device_update`("device_update"),
     `device_connection`("device_connection"),
     `device_left`("device_left"),
+    `device_ability`("device_ability"),
     `device_reset_removal`("device_reset_removal"),
     `device_signed_in`("device_signed_in"),
     `device_signed_out`("device_signed_out"),

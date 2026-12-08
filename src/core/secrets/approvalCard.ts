@@ -55,15 +55,15 @@ export type SecretAllowsWhere = "here" | "elsewhere" | "nowhere";
  * stays while any device could sign it.
  */
 export async function secretAllowsWhere(
-  owner: Pick<ProtectedSecrets, "canConfirm" | "authority">,
+  owner: Pick<ProtectedSecrets, "canConfirm" | "approvers">,
 ): Promise<SecretAllowsWhere> {
   if (await owner.canConfirm()) return "here";
-  return (owner.authority()?.devices.length ?? 0) > 0 ? "elsewhere" : "nowhere";
+  return owner.approvers().length > 0 ? "elsewhere" : "nowhere";
 }
 
 /** The label of each enrolled phone, Mac or Windows PC, which the card names when only they can allow. */
-export function secretApprovers(owner: Pick<ProtectedSecrets, "authority">): string[] {
-  return (owner.authority()?.devices ?? []).map((device) => device.label);
+export function secretApprovers(owner: Pick<ProtectedSecrets, "approvers">): string[] {
+  return owner.approvers().map((device) => device.label);
 }
 
 export type SecretIdentities = readonly { ref: string; label: string; environment: string }[];

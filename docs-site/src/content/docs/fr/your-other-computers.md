@@ -12,6 +12,8 @@ source:
     "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -127,6 +129,17 @@ Ouvrez le menu de sa ligne, les trois points, et choisissez **Renommer**, ou dem
 Tapez le nom et appuyez sur Entrée : partout dans Infinitary, ce nom s’affiche, et son propre nom le désigne toujours quand vous le demandez.
 Laissez le nom vide pour revenir à son propre nom.
 Un nom qu’un autre de vos appareils affiche déjà est refusé.
+
+## Choisir ce qu'un ordinateur peut faire {#choose-what-a-computer-can-do}
+
+Chaque ordinateur de votre liste a deux interrupteurs sous **Ce qu’il peut faire**, sur sa ligne dans Réglages → Appareils.
+**Peut contrôler votre second** : Infinitary ouvert là-bas affiche votre second et ses cartes.
+Désactivez-le, et les fenêtres de cet ordinateur sont coupées aussitôt ; il reste dans votre liste et continue à exécuter du travail.
+**Peut prendre du travail** : de nouvelles tâches peuvent y démarrer.
+Désactivez-le, et les tâches déjà là-bas s'y terminent, aucune nouvelle tâche n'y démarre, et ses projets s'exécutent sur l'ordinateur où vit votre second.
+Désactiver un interrupteur demande d'abord, et désactiver le dernier d'un ordinateur demande plutôt de le retirer.
+Un interrupteur qu'un ordinateur ne peut pas utiliser reste désactivé et dit pourquoi : un téléphone ne fait que contrôler, par exemple.
+Chaque ordinateur que vous ajoutez peut faire les deux jusqu'à ce que vous changiez cela.
 
 ## Un ordinateur qui exécute le travail {#a-computer-that-runs-work}
 

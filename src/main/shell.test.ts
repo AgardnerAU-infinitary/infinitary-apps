@@ -1071,6 +1071,36 @@ describe("a Mac that controls another and runs its work", () => {
     }
   });
 
+  // docs/view.md, "A computer that cannot control": a window that kept its own first mate beside
+  // its work's grant still says that first mate refused its control, offers Control it from here
+  // once it allows it again, and the button follows that grant though a launch would not.
+  it("offers Control it from here and follows the grant a window kept its own first mate beside", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const dataDir = workDir();
+    const grant = await claimLink(await pro.link("mac"), {
+      kind: "mac",
+      name: "Mac mini",
+      user: sam,
+    });
+    const work = new JoinedHome(dataDir);
+    work.join(grant, Date.now());
+    const joinedDir = join(scratchDir("infinitary-shell-"), "joined");
+    mkdirSync(joinedDir, { recursive: true });
+    new JoinedHome(joinedDir).keepOwn(grant.deviceId);
+    const mini = shell(joinedDir, { dataDir });
+    await mini.shell.start();
+    expect(mini.shell.thisMac().role).toBe("home");
+
+    work.ownAbilities({ control: false, work: true });
+    expect(mini.shell.thisMac()).toMatchObject({ role: "home", workFor: { control: false } });
+    work.ownAbilities({ control: true, work: true });
+    expect(mini.shell.thisMac()).toMatchObject({ role: "home", workFor: { control: true } });
+
+    expect(await mini.shell.controlFromHere()).toBe(true);
+    expect(mini.shell.thisMac().role).toBe("view");
+    expect(mini.joined.read()?.grant.deviceId).toBe(grant.deviceId);
+  });
+
   // The review of INF-5409: a command with no window never opens a grant waiting in the work
   // folder, which the window beside it opens by following along, so the two never both take it and
   // the command never ends as a view for its service manager to start again.

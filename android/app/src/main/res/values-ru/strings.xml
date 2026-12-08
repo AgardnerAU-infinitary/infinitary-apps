@@ -1639,6 +1639,18 @@
     <string name="crewmateWaitsForModel">Модели %1$s больше нет ни на одном уровне в Настройках, и ни одна другая модель на ваших уровнях не может взять эту задачу, поэтому она ждёт, пока такая модель появится</string>
     <string name="crewmateWaitsForUpdate">Модели %2$s больше нет ни на одном уровне в Настройках, а компьютеру %1$s нужно обновление, прежде чем эта задача сможет перейти там на другую модель, поэтому она ждёт до тех пор</string>
     <string name="crewmateWorking">Работает…</string>
+    <string name="devicesAbilityCardControlOff">Infinitary, открытый там, перестанет показывать вашего старпома. Задачи он по-прежнему берёт.</string>
+    <string name="devicesAbilityCardControlOffTitle">Запретить компьютеру %1$s управлять вашим старпомом?</string>
+    <string name="devicesAbilityCardControlOn">Infinitary, открытый там, снова покажет вашего старпома и его карточки, без новой ссылки.</string>
+    <string name="devicesAbilityCardControlOnTitle">Разрешить компьютеру %1$s управлять вашим старпомом?</string>
+    <string name="devicesAbilityCardOffThere">Откройте его строку в разделе Настройки → Устройства, чтобы выключить это. Изменить это может только ваш щелчок там.</string>
+    <string name="devicesAbilityCardOnlyYou">Включить это может только ваш щелчок.</string>
+    <string name="devicesAbilityCardOpen">Открыть «Устройства»</string>
+    <string name="devicesAbilityCardTurnOn">Включить</string>
+    <string name="devicesAbilityCardWorkOff">Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся, а его проекты перейдут на компьютер вашего старпома.</string>
+    <string name="devicesAbilityCardWorkOffTitle">Больше не давать задачи компьютеру %1$s?</string>
+    <string name="devicesAbilityCardWorkOn">Там снова смогут начинаться новые задачи.</string>
+    <string name="devicesAbilityCardWorkOnTitle">Снова давать задачи компьютеру %1$s?</string>
     <string name="devicesAddressCardAdd">Добавить</string>
     <string name="devicesAddressCardAsk">Добавить компьютер можно только по вашему нажатию, поэтому я сначала спрашиваю.</string>
     <string name="devicesAddressCardNoAccount">В этом адресе не указан аккаунт, поэтому я войду на компьютер %1$s под вашим именем пользователя. Если ваш аккаунт там называется иначе, сначала скажите мне.</string>
@@ -1682,6 +1694,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">Добавить ещё одного старпома</string>
     <string name="devicesFirstMatesAnswers">Сейчас отвечает</string>
+    <string name="devicesFirstMatesCannotControl">Не может управлять</string>
     <string name="devicesFirstMatesChecking">Проверка…</string>
     <string name="devicesFirstMatesLineOwn">Ваш старпом на компьютере</string>
     <string name="devicesFirstMatesLineOwnNamed">Ваш старпом на компьютере %1$s</string>
@@ -1895,6 +1908,7 @@
     <string name="devicesSourceTooOld">На компьютере %1$s слишком старый Infinitary, чтобы собрать код этого компьютера.</string>
     <string name="devicesSourceTooOldNext">Установите там новейший выпуск Infinitary, затем снова нажмите «Синхронизировать».</string>
     <string name="devicesSourceWentBack">Компьютер %1$s вернулся к прежней копии, потому что его сборка кода этого компьютера не вышла на связь с этим компьютером вовремя.</string>
+    <string name="devicesTakesNoWork">Компьютер %1$s не берёт задачи. Включите для него «Может брать задачи» в разделе Настройки → Устройства.</string>
     <string name="devicesUpdateApp">Обновить приложение</string>
     <string name="devicesUpdateAppNamed">Обновить приложение на устройстве %1$s</string>
     <string name="devicesUpdateLater">Обновить позже</string>
@@ -1989,6 +2003,7 @@
     <string name="feedCareReviewed">Тщательно</string>
     <string name="feedCareStandard">Стандартно</string>
     <string name="feedCarriedOnBy">Продолжена в задаче %1$s</string>
+    <string name="feedChangedOn">\u0020Изменено на компьютере %1$s.</string>
     <string name="feedChecksFailed">Проверки не пройдены</string>
     <string name="feedChecksMergedOutside">Проверки: слито вне приложения</string>
     <string name="feedChecksNoPull">Проверки: пул-реквеста ещё нет</string>
@@ -1996,10 +2011,14 @@
     <string name="feedChecksRunning">Проверки выполняются</string>
     <string name="feedChecksUpdated">Проверки обновлены</string>
     <string name="feedClaudeBypassWithheld">политика Claude Code отключает обход разрешений, поэтому этот член экипажа не может выполнять команды и редактировать файлы</string>
+    <string name="feedComputerControlOff">Компьютер %1$s больше не может управлять вашим старпомом.%2$s</string>
+    <string name="feedComputerControlOn">Компьютер %1$s теперь может управлять вашим старпомом.%2$s</string>
     <string name="feedComputerLeft">%1$s больше нет среди ваших устройств.</string>
     <string name="feedComputerOtherFirstMate">Компьютер %2$s теперь выполняет работу для другого старпома. Его работа над %3$s остановится, когда вы удалите его %1$s.</string>
     <string name="feedComputerOutOfReach">Компьютер %2$s вне досягаемости. Состояние его работы над %3$s обновится %1$s, когда он вернётся.</string>
     <string name="feedComputerSignedIn">%2$s: выполнен вход в %1$s.</string>
+    <string name="feedComputerWorkOff">Компьютер %1$s больше не берёт новые задачи.%2$s</string>
+    <string name="feedComputerWorkOn">Компьютер %1$s снова может брать задачи.%2$s</string>
     <string name="feedContainerFinished">Готово: всё, что в неё входит, завершено</string>
     <string name="feedContainerStopped">Остановлена: ничего из того, что в неё входит, не выполнено</string>
     <string name="feedDeliveryBatched">пакетный пул-реквест</string>
@@ -4437,6 +4456,7 @@
     <string name="refuseDevicesOn">Раздел «Устройства» доступен только там: %1$s</string>
     <string name="refuseEachNewCardWasAlreadyShown">Все новые карточки уже показаны</string>
     <string name="refuseEveryProjectIsShown">Показаны все проекты</string>
+    <string name="refuseFirstMateCannotControl">Этот компьютер не может им управлять</string>
     <string name="refuseFirstMateShownNow">Он показан сейчас</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary не удалось определить, как была установлена эта копия</string>
     <string name="refuseNoCardIsShown">Ни одна карточка не показана</string>
@@ -5073,6 +5093,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">При включении вас один раз спросят разрешения для %1$s.</string>
     <string name="settingsDecisionsUsesTurnOn">Включить</string>
     <string name="settingsDecisionsUsesTurnOnNamed">Включить «%1$s»</string>
+    <string name="settingsDevicesAbilities">Что он может</string>
+    <string name="settingsDevicesAbilityControl">Может управлять вашим старпомом</string>
+    <string name="settingsDevicesAbilityControlLine">Infinitary, открытый там, показывает вашего старпома и его карточки.</string>
+    <string name="settingsDevicesAbilityControlNamed">Компьютер %1$s может управлять вашим старпомом</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary, открытый от имени %1$s, принадлежит пользователю %1$s.</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">Подключён до того, как компьютеры научились делать и то и другое. Чтобы это изменить, добавьте его заново.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">На нём работает собственный старпом или он берёт задачи для другого, поэтому этим он только управляет.</string>
+    <string name="settingsDevicesAbilityFixedPhone">Телефон только управляет.</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">Компьютер, на котором работает ваш старпом, всегда берёт задачи.</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">На нём работает ваш старпом, поэтому он всегда им управляет.</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">Это второй Infinitary на компьютере старпома, который уже берёт задачи.</string>
+    <string name="settingsDevicesAbilityKeepOn">Оставить включённым</string>
+    <string name="settingsDevicesAbilityTurnOff">Выключить</string>
+    <string name="settingsDevicesAbilityUnreadable">Сейчас не удаётся прочитать, что может каждый компьютер, поэтому ничего не изменилось.</string>
+    <string name="settingsDevicesAbilityWork">Может брать задачи</string>
+    <string name="settingsDevicesAbilityWorkLine">Там могут начинаться новые задачи.</string>
+    <string name="settingsDevicesAbilityWorkNamed">Компьютер %1$s может брать задачи</string>
     <string name="settingsDevicesAdd">Добавить</string>
     <string name="settingsDevicesAddByAddress">Добавить по адресу</string>
     <string name="settingsDevicesAddByAddressNamed">Добавить %1$s по адресу</string>
@@ -5132,7 +5169,11 @@
     <string name="settingsDevicesChangeAddressNamed">Изменить адрес устройства %1$s</string>
     <string name="settingsDevicesCheckingRow">Проверка адреса %1$s…</string>
     <string name="settingsDevicesConfirmThis">Это тот компьютер</string>
+    <string name="settingsDevicesControlOffAsk">Запретить компьютеру %1$s управлять вашим старпомом? Infinitary, открытый там, сразу перестанет показывать вашего старпома. Задачи он по-прежнему берёт.</string>
+    <string name="settingsDevicesControlOffHere">Вы сейчас им пользуетесь.</string>
+    <string name="settingsDevicesControlOffSecrets">Он также перестанет одобрять использование секретов.</string>
     <string name="settingsDevicesControllingNow">Сейчас управляет вашим старпомом</string>
+    <string name="settingsDevicesControlsOnly">Только управляет</string>
     <string name="settingsDevicesCopied">Скопировано</string>
     <string name="settingsDevicesCopyCommandFailed">Не удалось скопировать команду. Выделите её и скопируйте сами.</string>
     <string name="settingsDevicesCopyLinkFailed">Не удалось скопировать ссылку. Выделите её и скопируйте сами.</string>
@@ -5155,6 +5196,7 @@
     <string name="settingsDevicesKeepFailed">Не удалось оставить это устройство.</string>
     <string name="settingsDevicesKeepIt">Оставить</string>
     <string name="settingsDevicesLabel">Ваши устройства</string>
+    <string name="settingsDevicesLastAbilityAsk">Компьютеру %1$s больше нечего будет делать. Удалить его?</string>
     <string name="settingsDevicesLeaveAndAdd">Покинуть и добавить</string>
     <string name="settingsDevicesListMode">Список</string>
     <string name="settingsDevicesLivesHere">Здесь живёт ваш старпом</string>
@@ -5377,6 +5419,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">Встроенный Tailscale недоступен в этой сборке.</string>
     <string name="settingsDevicesTakeoverAddress">Последний адрес для подхвата</string>
+    <string name="settingsDevicesTakesWorkOnly">Только берёт задачи</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="one">%1$s задача</item>
         <item quantity="few">%1$s задачи</item>
@@ -5427,6 +5470,8 @@
     <string name="settingsDevicesWorkNewerWork">Работа не может начаться: более новая версия Infinitary сохранила свою работу на компьютере %1$s. Установите там эту более новую версию Infinitary.</string>
     <string name="settingsDevicesWorkNoBackground">Работа не может начаться: на компьютере %1$s нет способа запускать Infinitary в фоне.</string>
     <string name="settingsDevicesWorkNotReached">Работа на компьютере %1$s запущена, но пока не связалась с этим компьютером.</string>
+    <string name="settingsDevicesWorkOffAsk">Больше не давать задачи компьютеру %1$s? Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся.</string>
+    <string name="settingsDevicesWorkOffProjects">Новые задачи проектов %2$s будут начинаться на компьютере %1$s.</string>
     <string name="settingsDevicesWorkOtherEntry">Работа не может начаться: компьютер %1$s уже выполняет эту работу как другой компьютер из этого списка. Удалите тот, затем нажмите «Исправить».</string>
     <string name="settingsDevicesWorkOtherHome">Работа не может начаться: компьютер %1$s уже выполняет работу другого старпома.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">Работа пока не может начаться: прежнее удаление на компьютере %1$s ещё не завершено.</string>
@@ -7450,6 +7495,7 @@
     <string name="updateWindowsShutdownTimeout">Закрытие Infinitary заняло больше пяти минут, поэтому обновление остановлено и ничего не установлено.</string>
     <string name="viewBrowserAddressUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы вводить адрес здесь.</string>
     <string name="viewBrowserHttpUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы открывать здесь сайты по http.</string>
+    <string name="viewControlOnAgain">Этот компьютер снова может управлять вашим старпомом на компьютере %1$s.</string>
     <string name="viewFromHomeOnly">Этот параметр есть в Настройках только на компьютере %1$s. Выберите его там, в этой же карточке.</string>
     <string name="viewFromHomeOnlyThere">Этот параметр есть в Настройках только на компьютере вашего старпома. Выберите его там, в этой же карточке.</string>
     <string name="viewGoogleUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы входить в Google отсюда.</string>
@@ -7479,8 +7525,10 @@
     <string name="viewHomeUpdateStarting">Запуск обновления на компьютере %1$s.</string>
     <string name="viewHomeUpdateTryAgain">Попробовать снова</string>
     <string name="viewHomeUpdateWaitingFor">Ожидание, пока завершится текущая работа: %1$s.</string>
+    <string name="viewLineControlOff">отсюда управлять нельзя</string>
     <string name="viewModelCheckUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы проверять новые модели отсюда.</string>
     <string name="viewOwnListOutOfReach">Компьютер %1$s вне досягаемости. Попробуйте снова, когда он вернётся.</string>
+    <string name="viewPillControlOff">Этот компьютер берёт задачи для вашего старпома на компьютере %1$s, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере %1$s.</string>
     <string name="viewPillNewer">На компьютере %1$s более новая версия Infinitary. Обновите Infinitary на этом компьютере, чтобы вносить изменения.</string>
     <string name="viewPillNewerHears">На компьютере %1$s более новая версия Infinitary. Ваш старпом по-прежнему получает ваши сообщения, а кнопки вернутся, когда Infinitary на этом компьютере обновится.</string>
     <string name="viewPillOlderHears">На компьютере %1$s более старая версия Infinitary. Ваш старпом по-прежнему получает ваши сообщения, а кнопки вернутся, когда Infinitary там обновится.</string>

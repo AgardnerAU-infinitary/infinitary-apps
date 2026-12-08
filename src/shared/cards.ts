@@ -17,6 +17,7 @@ import { cardLiveReadsShape } from "./cardReads.ts";
 import { cardWidthSchema } from "./cardWidth.ts";
 import { type ChoiceCarriedRecord, choiceCarriedRecordSchema } from "./choiceCarriedRecord.ts";
 import { automaticChoiceRecordSchema } from "./decisionCards.ts";
+import { deviceAbilitySchema } from "./deviceAbilities.ts";
 import { deviceMakeSchema } from "./deviceArrival.ts";
 import { cardEndedSchema } from "./endedCard.ts";
 import { servedNumber } from "./i18n/format.ts";
@@ -1467,6 +1468,10 @@ export const shellEffectSchema = z.object({
   add: z.string().optional(),
   /** Settings -> Devices updates Firstmate on this computer, added by its address, on arrival. */
   update: z.string().optional(),
+  /** Settings -> Devices opens this computer's row to turn one of its switches on arrival. */
+  ability: z
+    .strictObject({ deviceId: z.string(), ability: deviceAbilitySchema, on: z.boolean() })
+    .optional(),
   updateNow: z.string().optional(), // Update now; an older view only opens Devices.
   /** Settings -> Devices turns built-in Tailscale on or off on arrival; an older view only opens Devices. */
   tailscale: z.boolean().optional(),

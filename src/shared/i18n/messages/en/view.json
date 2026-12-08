@@ -1,6 +1,7 @@
 {
   "viewBrowserAddressUpdateThere": "Update Infinitary on {mac} before typing an address here.",
   "viewBrowserHttpUpdateThere": "Update Infinitary on {mac} before opening a site over http here.",
+  "viewControlOnAgain": "This computer can control your first mate on {name} again.",
   "viewFromHomeOnly": "This is in Settings on {mac} only. Choose it on this card there.",
   "viewFromHomeOnlyThere": "This is in Settings on your first mate's computer only. Choose it on this card there.",
   "viewGoogleUpdateThere": "Update Infinitary on {mac} to sign in to Google from here.",
@@ -30,8 +31,10 @@
   "viewHomeUpdateStarting": "Starting the update on {name}.",
   "viewHomeUpdateTryAgain": "Try again",
   "viewHomeUpdateWaitingFor": "Waiting for {tasks} to finish what is running.",
+  "viewLineControlOff": "cannot be controlled from here",
   "viewModelCheckUpdateThere": "Update Infinitary on {mac} before checking for new models here.",
   "viewOwnListOutOfReach": "{mac} is out of reach. Try again once it is back.",
+  "viewPillControlOff": "This computer takes work for your first mate on {name}. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on {name}.",
   "viewPillNewer": "{name} has a newer Infinitary. Update Infinitary on this computer to make changes.",
   "viewPillNewerHears": "{name} has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.",
   "viewPillOlderHears": "{name} has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.",

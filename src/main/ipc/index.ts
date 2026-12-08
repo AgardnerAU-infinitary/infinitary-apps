@@ -184,6 +184,9 @@ export function registerIpc(options: IpcOptions): void {
     if (hostPlatform() === "darwin") await host.openExternal(SHARING_SETTINGS_URL);
     return { ok: true as const };
   });
+  handleInvoke("inf:devices:control-from-here", rendererSource, async () => ({
+    followed: await shell.controlFromHere(),
+  }));
   handleInvoke("inf:devices:follow-added", rendererSource, async () => ({
     followed: await shell.followAdded(),
     ...shell.followsAdded(),

@@ -414,6 +414,43 @@ describe("several first mates on one computer", () => {
     await air.until(() => reach() === "answers");
   });
 
+  // The approved plan for outside request #341: "With several first mates, the list shows
+  // 'MacBook Pro · this computer takes work for it · cannot control it', with no way to switch to it."
+  it("reads a first mate not shown that turned off this computer's control as one it cannot control", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const studio = await otherMac();
+    const held = await claimLink(await pro.link("mac"), {
+      kind: "mac",
+      name: "MacBook Air",
+      window: true,
+      user: { name: "sam", uid: 501 },
+    });
+    const joinedDir = join(scratchDir("infinitary-shell-"), "joined");
+    new JoinedHome(joinedDir).join(held, Date.now());
+    const air = shell(joinedDir);
+    await air.shell.start();
+    await air.until(() => air.view().contact === "in-reach");
+    await expect(air.shell.join(await studio.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => air.shell.firstMatesView().shown !== PRIMARY);
+    const reach = () => air.shell.firstMatesView().rows.find((row) => row.id === PRIMARY)?.reach;
+    await air.until(() => reach() === "answers");
+
+    expect(pro.pairing.setAbility(held.deviceId, "control", false)).toEqual({ ok: true });
+    await air.until(() => reach() === "cannot-control");
+    expect(
+      air.pushes
+        .filter(({ channel }) => channel === "inf:devices:first-mates")
+        .map(
+          ({ payload }) =>
+            (payload as FirstMatesView).rows.find((row) => row.id === PRIMARY)?.reach,
+        )
+        .at(-1),
+    ).toBe("cannot-control");
+    // Studio stays shown, and MacBook Pro keeps this computer on its list.
+    expect(air.shell.firstMatesView().shown).not.toBe(PRIMARY);
+    expect(pro.pairing.list().map((device) => device.id)).toContain(held.deviceId);
+  });
+
   // The captain's choice on INF-9801's review (F10): Update app pressed on this computer's row
   // there works for a first mate not shown, catching up to its version.
   it("catches up to a first mate not shown when Update app is pressed on this computer's row there", async () => {

@@ -1,6 +1,7 @@
 import {
   automaticStartupSchema,
   deviceChipSchema,
+  deviceKindSchema,
   deviceNameSchema,
   deviceSystemSchema,
   deviceViewSchema,
@@ -175,6 +176,27 @@ export const namesFileSchema = z.strictObject({
   own: deviceNameSchema.optional(),
 });
 export type NamesFile = z.infer<typeof namesFileSchema>;
+
+/**
+ * What the captain allows each device (docs/devices.md, "What a computer can
+ * do"): for each device whose switches changed, its true kind - the list
+ * keeps the narrower one (`narrowedKind`, `src/shared/deviceAbilities.ts`) -
+ * and both switches, and `ownFirstMate` for a computer that joined to
+ * control only beside a first mate of its own. A file of its own beside the
+ * list, so a list an older app reads is still the list it knows.
+ */
+export const ABILITIES_FILE = "abilities.json";
+export const abilityRecordSchema = z.strictObject({
+  kind: deviceKindSchema,
+  control: z.boolean(),
+  work: z.boolean(),
+  ownFirstMate: z.literal(true).optional(),
+});
+export type AbilityRecord = z.infer<typeof abilityRecordSchema>;
+export const abilitiesFileSchema = z.strictObject({
+  version: z.literal(1),
+  devices: z.record(z.string().min(1).max(64), abilityRecordSchema),
+});
 
 // What the list keeps of a device: never what the home reads of it live.
 export const entrySchema = deviceViewSchema

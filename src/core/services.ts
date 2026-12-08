@@ -1,4 +1,5 @@
 import { join, resolve } from "node:path";
+import { approvesSecretUses } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
@@ -1006,6 +1007,10 @@ export async function createServices(
           (device) =>
             device.id === id && (device.system === "macos" || device.system === "windows"),
         ),
+    approves: (id) => {
+      const device = devices.list().find((listed) => listed.id === id);
+      return !device || approvesSecretUses(device);
+    },
     note: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone: "info" }),
   });
   workDevices.onViewDevice(() => emit("inf:secrets:changed", {}));

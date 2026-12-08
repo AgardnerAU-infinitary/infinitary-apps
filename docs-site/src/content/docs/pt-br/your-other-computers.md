@@ -12,6 +12,8 @@ source:
     "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -127,6 +129,17 @@ Abra o menu da linha dele, os três pontos, e escolha **Renomear**, ou peça ao 
 Digite o nome e pressione Enter: todos os lugares do Infinitary passam a mostrá-lo, e o nome próprio dele continua selecionando-o quando você pede por ele.
 Deixe o nome vazio para voltar ao nome próprio dele.
 Um nome que outro dos seus dispositivos já mostra é recusado.
+
+## Escolha o que um computador pode fazer {#choose-what-a-computer-can-do}
+
+Cada computador da sua lista tem dois interruptores em **O que ele pode fazer**, na linha dele em Ajustes → Dispositivos.
+**Pode controlar seu imediato**: o Infinitary aberto lá mostra seu imediato e os cartões dele.
+Desative, e as janelas desse computador são cortadas na hora; ele continua na sua lista e continua executando trabalho.
+**Pode aceitar trabalho**: novas tarefas podem começar lá.
+Desative, e as tarefas que já estão lá terminam lá, nenhuma tarefa nova começa lá, e os projetos dele rodam no computador onde seu imediato mora.
+Desativar um interruptor pergunta antes, e desativar o último de um computador pergunta se você quer removê-lo.
+Um interruptor que um computador não pode usar fica desativado e diz por quê: um celular só controla, por exemplo.
+Todo computador que você adiciona pode fazer as duas coisas até você mudar isso.
 
 ## Um computador que roda trabalho {#a-computer-that-runs-work}
 

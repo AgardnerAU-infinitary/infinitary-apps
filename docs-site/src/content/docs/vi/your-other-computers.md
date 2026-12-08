@@ -12,6 +12,8 @@ source:
     "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -127,6 +129,17 @@ Mở menu trên hàng của nó, ba dấu chấm, và chọn **Đổi tên**, ho
 Gõ tên và nhấn Enter: mọi nơi trong Infinitary sau đó hiển thị tên này, và tên gốc của nó vẫn chọn được nó khi bạn yêu cầu.
 Để trống tên để quay lại tên gốc.
 Một tên mà thiết bị khác của bạn đang dùng sẽ bị từ chối.
+
+## Chọn những gì một máy tính có thể làm {#choose-what-a-computer-can-do}
+
+Mỗi máy tính trong danh sách có hai công tắc dưới **Máy này làm được gì** trên hàng của nó trong Cài đặt → Thiết bị.
+**Có thể điều khiển thuyền phó của bạn**: Infinitary mở ở đó hiện thuyền phó và các thẻ của nó.
+Tắt nó, các cửa sổ của máy tính đó bị ngắt ngay; nó vẫn ở trong danh sách và vẫn chạy công việc.
+**Có thể nhận công việc**: các tác vụ mới có thể bắt đầu ở đó.
+Tắt nó, các tác vụ đã ở đó sẽ hoàn thành ở đó, không tác vụ mới nào bắt đầu ở đó, và các dự án của nó chạy trên máy tính nơi thuyền phó của bạn ở.
+Tắt một công tắc sẽ hỏi trước, và tắt công tắc cuối cùng của một máy tính sẽ hỏi có gỡ nó không.
+Một công tắc mà máy tính không dùng được sẽ tắt và nói lý do: chẳng hạn điện thoại chỉ điều khiển.
+Mọi máy tính bạn thêm đều làm được cả hai cho đến khi bạn đổi.
 
 ## Một máy tính chạy công việc {#a-computer-that-runs-work}
 

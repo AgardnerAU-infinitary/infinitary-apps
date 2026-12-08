@@ -277,6 +277,11 @@ export type LaunchOptions = {
    * it, once the shell takes the window's keys.
    */
   keys?: PresetId | "new-profile";
+  /**
+   * The window may start over while the launch picks its keys, as a computer
+   * that hears on opening that it was removed does (`pickKeyPreset`).
+   */
+  startsOver?: boolean;
 };
 
 /** Where the default Claude stub lives in a run's userData (its Keychain record too). */
@@ -678,7 +683,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     // commands: the launch is ready once the shell marks the keys as its own.
     if (options.shell !== false) await untilWindowCommands(page, SHELL_READY_MS);
     const keys = options.keys ?? "legacy";
-    if (options.shell !== false && keys !== "new-profile") await pickKeyPreset(page, keys);
+    if (options.shell !== false && keys !== "new-profile")
+      await pickKeyPreset(page, keys, { startsOver: options.startsOver === true });
   } catch (error) {
     diagnostics.threads(watch(app).child.pid, "before closing a launch that failed");
     diagnostics.snapshot();

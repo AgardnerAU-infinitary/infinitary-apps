@@ -1465,6 +1465,18 @@
     <string name="crewmateWaitsForModel">%1$s이(가) 설정의 어떤 수준에도 없고 수준에 있는 다른 모델도 이 작업을 맡을 수 없어서, 맡을 수 있는 모델이 생길 때까지 기다립니다</string>
     <string name="crewmateWaitsForUpdate">%2$s이(가) 설정의 어떤 수준에도 없습니다. %1$s을(를) 업데이트해야 이 작업이 그곳에서 다른 모델로 옮겨갈 수 있으므로 그때까지 기다립니다</string>
     <string name="crewmateWorking">작업 중…</string>
+    <string name="devicesAbilityCardControlOff">그곳에서 연 Infinitary에 일등항해사가 더 이상 보이지 않아요. 작업은 계속 맡아요.</string>
+    <string name="devicesAbilityCardControlOffTitle">%1$s 컴퓨터에서 일등항해사를 조작하지 못하게 할까요?</string>
+    <string name="devicesAbilityCardControlOn">그곳에서 연 Infinitary에 새 링크 없이 일등항해사와 카드가 다시 보여요.</string>
+    <string name="devicesAbilityCardControlOnTitle">%1$s 컴퓨터에서 일등항해사를 조작할 수 있게 할까요?</string>
+    <string name="devicesAbilityCardOffThere">끄려면 설정 → 기기에서 그 행을 여세요. 그곳에서 직접 클릭해야만 바뀌어요.</string>
+    <string name="devicesAbilityCardOnlyYou">직접 클릭해야만 켜져요.</string>
+    <string name="devicesAbilityCardOpen">기기 열기</string>
+    <string name="devicesAbilityCardTurnOn">켜기</string>
+    <string name="devicesAbilityCardWorkOff">이미 그곳에 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작되지 않고, 그 프로젝트는 일등항해사의 컴퓨터로 옮겨져요.</string>
+    <string name="devicesAbilityCardWorkOffTitle">%1$s 컴퓨터에 작업을 그만 맡길까요?</string>
+    <string name="devicesAbilityCardWorkOn">그곳에서 새 작업을 다시 시작할 수 있어요.</string>
+    <string name="devicesAbilityCardWorkOnTitle">%1$s 컴퓨터가 다시 작업을 맡게 할까요?</string>
     <string name="devicesAddressCardAdd">추가</string>
     <string name="devicesAddressCardAsk">컴퓨터는 내 클릭으로만 추가할 수 있어서 먼저 물어볼게요.</string>
     <string name="devicesAddressCardNoAccount">이 주소에는 계정 이름이 없어서 %1$s의 사용자 이름으로 로그인할게요. 그곳의 계정 이름이 다르면 먼저 알려 주세요.</string>
@@ -1505,6 +1517,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">다른 일등항해사 추가</string>
     <string name="devicesFirstMatesAnswers">지금 응답해요</string>
+    <string name="devicesFirstMatesCannotControl">제어할 수 없어요</string>
     <string name="devicesFirstMatesChecking">확인 중…</string>
     <string name="devicesFirstMatesLineOwn">일등항해사:</string>
     <string name="devicesFirstMatesLineOwnNamed">%1$s의 일등항해사</string>
@@ -1712,6 +1725,7 @@
     <string name="devicesSourceTooOld">%1$s의 Infinitary가 너무 오래되어 이 컴퓨터의 코드를 빌드할 수 없어요.</string>
     <string name="devicesSourceTooOldNext">그곳에 최신 Infinitary 릴리스를 설치한 다음 맞추기를 다시 선택하세요.</string>
     <string name="devicesSourceWentBack">%1$s에서 이 컴퓨터의 코드로 만든 빌드가 제때 이 컴퓨터에 연결되지 않아, 이전에 쓰던 사본으로 돌아갔어요.</string>
+    <string name="devicesTakesNoWork">%1$s 컴퓨터는 작업을 맡지 않아요. 설정 → 기기에서 작업을 맡을 수 있음을 켜세요.</string>
     <string name="devicesUpdateApp">앱 업데이트</string>
     <string name="devicesUpdateAppNamed">%1$s의 앱 업데이트</string>
     <string name="devicesUpdateLater">나중에 업데이트</string>
@@ -1800,6 +1814,7 @@
     <string name="feedCareReviewed">신중하게</string>
     <string name="feedCareStandard">기본</string>
     <string name="feedCarriedOnBy">%1$s에서 이어서 진행</string>
+    <string name="feedChangedOn">\u0020%1$s에서 바꿨어요.</string>
     <string name="feedChecksFailed">검사 실패</string>
     <string name="feedChecksMergedOutside">검사: 앱 밖에서 병합됨</string>
     <string name="feedChecksNoPull">검사: 아직 끌어오기 요청 없음</string>
@@ -1807,10 +1822,14 @@
     <string name="feedChecksRunning">검사 실행 중</string>
     <string name="feedChecksUpdated">검사 업데이트됨</string>
     <string name="feedClaudeBypassWithheld">Claude Code 정책이 권한 우회를 끄고 있어 이 선원은 명령을 실행하거나 파일을 편집할 수 없습니다</string>
+    <string name="feedComputerControlOff">%1$s 컴퓨터는 이제 일등항해사를 조작할 수 없어요.%2$s</string>
+    <string name="feedComputerControlOn">%1$s 컴퓨터가 이제 일등항해사를 조작할 수 있어요.%2$s</string>
     <string name="feedComputerLeft">%1$s 컴퓨터가 나갔어요.</string>
     <string name="feedComputerOtherFirstMate">%2$s 컴퓨터는 이제 다른 일등항해사의 작업을 실행해요. %1$s 제거하면 %3$s에서 하던 작업이 멈춰요.</string>
     <string name="feedComputerOutOfReach">%2$s 컴퓨터와 연락이 닿지 않아요. 다시 돌아오면 %3$s에서 하던 작업의 상황이 %1$s 업데이트돼요.</string>
     <string name="feedComputerSignedIn">%2$s: %1$s에 로그인했어요.</string>
+    <string name="feedComputerWorkOff">%1$s 컴퓨터는 새 작업을 맡지 않아요.%2$s</string>
+    <string name="feedComputerWorkOn">%1$s 컴퓨터가 다시 작업을 맡을 수 있어요.%2$s</string>
     <string name="feedContainerFinished">완료: 하위 작업이 모두 끝났어요</string>
     <string name="feedContainerStopped">중지: 하위 작업이 하나도 진행되지 않았어요</string>
     <string name="feedDeliveryBatched">일괄 끌어오기 요청</string>
@@ -3972,6 +3991,7 @@
     <string name="refuseDevicesOn">기기는 %1$s에 있어요</string>
     <string name="refuseEachNewCardWasAlreadyShown">새 카드를 모두 이미 보여 드렸어요</string>
     <string name="refuseEveryProjectIsShown">모든 프로젝트가 표시되어 있어요</string>
+    <string name="refuseFirstMateCannotControl">이 컴퓨터에서는 제어할 수 없어요</string>
     <string name="refuseFirstMateShownNow">지금 표시 중이에요</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary가 이 사본의 설치 방식을 확인하지 못했어요</string>
     <string name="refuseNoCardIsShown">표시된 카드가 없어요</string>
@@ -4575,6 +4595,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">켜면 %1$s에 대해 한 번 승인을 요청해요.</string>
     <string name="settingsDecisionsUsesTurnOn">켜기</string>
     <string name="settingsDecisionsUsesTurnOnNamed">%1$s 켜기</string>
+    <string name="settingsDevicesAbilities">할 수 있는 일</string>
+    <string name="settingsDevicesAbilityControl">일등항해사를 조작할 수 있음</string>
+    <string name="settingsDevicesAbilityControlLine">그곳에서 연 Infinitary에 일등항해사와 카드가 보여요.</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s 컴퓨터가 일등항해사를 조작할 수 있음</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">%1$s(으)로 연 Infinitary는 %1$s의 것이에요.</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">컴퓨터가 두 가지를 모두 할 수 있기 전에 참여했어요. 바꾸려면 다시 추가하세요.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.</string>
+    <string name="settingsDevicesAbilityFixedPhone">휴대폰은 조작만 해요.</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">일등항해사를 실행하는 컴퓨터는 항상 작업을 맡아요.</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">일등항해사를 실행하므로 항상 조작할 수 있어요.</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">일등항해사 컴퓨터의 두 번째 Infinitary예요. 작업은 그 컴퓨터가 이미 맡고 있어요.</string>
+    <string name="settingsDevicesAbilityKeepOn">켠 채로 두기</string>
+    <string name="settingsDevicesAbilityTurnOff">끄기</string>
+    <string name="settingsDevicesAbilityUnreadable">지금은 각 컴퓨터가 할 수 있는 일을 읽을 수 없어 아무것도 바뀌지 않았어요.</string>
+    <string name="settingsDevicesAbilityWork">작업을 맡을 수 있음</string>
+    <string name="settingsDevicesAbilityWorkLine">새 작업을 그곳에서 시작할 수 있어요.</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s 컴퓨터가 작업을 맡을 수 있음</string>
     <string name="settingsDevicesAdd">추가</string>
     <string name="settingsDevicesAddByAddress">주소로 추가</string>
     <string name="settingsDevicesAddByAddressNamed">주소로 %1$s 추가</string>
@@ -4628,7 +4665,11 @@
     <string name="settingsDevicesChangeAddressNamed">%1$s의 주소 변경</string>
     <string name="settingsDevicesCheckingRow">%1$s 확인 중…</string>
     <string name="settingsDevicesConfirmThis">이 컴퓨터가 맞아요</string>
+    <string name="settingsDevicesControlOffAsk">%1$s 컴퓨터의 일등항해사 조작을 멈출까요? 그곳에서 연 Infinitary에 바로 보이지 않아요. 작업은 계속 맡아요.</string>
+    <string name="settingsDevicesControlOffHere">지금 이 컴퓨터를 사용 중이에요.</string>
+    <string name="settingsDevicesControlOffSecrets">비밀 사용 승인도 멈춰요.</string>
     <string name="settingsDevicesControllingNow">지금 일등항해사를 제어하는 중</string>
+    <string name="settingsDevicesControlsOnly">조작만 함</string>
     <string name="settingsDevicesCopied">복사됨</string>
     <string name="settingsDevicesCopyCommandFailed">명령을 복사할 수 없어요. 명령을 선택해 직접 복사하세요.</string>
     <string name="settingsDevicesCopyLinkFailed">링크를 복사할 수 없어요. 링크를 선택해 직접 복사하세요.</string>
@@ -4651,6 +4692,7 @@
     <string name="settingsDevicesKeepFailed">이 기기를 유지할 수 없어요.</string>
     <string name="settingsDevicesKeepIt">유지</string>
     <string name="settingsDevicesLabel">내 기기</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s 컴퓨터에 할 일이 남지 않아요. 제거할까요?</string>
     <string name="settingsDevicesLeaveAndAdd">나가고 추가</string>
     <string name="settingsDevicesListMode">목록</string>
     <string name="settingsDevicesLivesHere">일등항해사는 여기에 있어요</string>
@@ -4861,6 +4903,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">이 빌드에서는 내장 Tailscale을 사용할 수 없습니다.</string>
     <string name="settingsDevicesTakeoverAddress">인수용으로 마지막 보고된 주소</string>
+    <string name="settingsDevicesTakesWorkOnly">작업만 맡음</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="other">작업 %1$s개</item>
     </plurals>
@@ -4902,6 +4945,8 @@
     <string name="settingsDevicesWorkNewerWork">작업을 시작할 수 없어요. %1$s의 작업은 더 새로운 Infinitary가 저장했어요. 그곳에 그 새로운 Infinitary를 설치하세요.</string>
     <string name="settingsDevicesWorkNoBackground">작업을 시작할 수 없어요. %1$s에는 Infinitary를 백그라운드에서 실행할 방법이 없어요.</string>
     <string name="settingsDevicesWorkNotReached">%1$s에서 작업은 실행 중이지만 이 컴퓨터에 연결되지 않았어요.</string>
+    <string name="settingsDevicesWorkOffAsk">%1$s 컴퓨터에 작업 주기를 멈출까요? 이미 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작하지 않아요.</string>
+    <string name="settingsDevicesWorkOffProjects">%2$s의 새 작업은 대신 %1$s에서 시작돼요.</string>
     <string name="settingsDevicesWorkOtherEntry">작업을 시작할 수 없어요. %1$s는 이미 이 목록의 다른 컴퓨터로 이 작업을 실행하고 있어요. 그 항목을 제거한 다음 고치기를 누르세요.</string>
     <string name="settingsDevicesWorkOtherHome">작업을 시작할 수 없어요. %1$s는 이미 다른 일등항해사의 작업을 실행하고 있어요.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">아직 작업을 시작할 수 없어요. %1$s에서 이전 제거가 끝나지 않았어요.</string>
@@ -6784,6 +6829,7 @@
     <string name="updateWindowsShutdownTimeout">Infinitary가 종료되는 데 5분 넘게 걸려 업데이트를 중단했고, 아무것도 설치하지 않았습니다.</string>
     <string name="viewBrowserAddressUpdateThere">여기에 주소를 입력하려면 %1$s의 Infinitary를 업데이트하세요.</string>
     <string name="viewBrowserHttpUpdateThere">여기서 http로 사이트를 열려면 %1$s의 Infinitary를 업데이트하세요.</string>
+    <string name="viewControlOnAgain">이 컴퓨터에서 %1$s의 일등항해사를 다시 조작할 수 있어요.</string>
     <string name="viewFromHomeOnly">이 항목은 %1$s의 설정에만 있어요. 그곳에서 이 카드로 선택하세요.</string>
     <string name="viewFromHomeOnlyThere">이 항목은 일등항해사의 컴퓨터 설정에만 있어요. 그곳에서 이 카드로 선택하세요.</string>
     <string name="viewGoogleUpdateThere">여기서 Google에 로그인하려면 %1$s의 Infinitary를 업데이트하세요.</string>
@@ -6813,8 +6859,10 @@
     <string name="viewHomeUpdateStarting">%1$s에서 업데이트를 시작하고 있어요.</string>
     <string name="viewHomeUpdateTryAgain">다시 시도</string>
     <string name="viewHomeUpdateWaitingFor">%1$s이 실행 중인 일을 마치기를 기다리고 있어요.</string>
+    <string name="viewLineControlOff">여기서 조작할 수 없음</string>
     <string name="viewModelCheckUpdateThere">여기서 새 모델을 확인하려면 %1$s의 Infinitary를 업데이트하세요.</string>
     <string name="viewOwnListOutOfReach">%1$s에 연락이 닿지 않습니다. 다시 연락이 닿으면 다시 시도하세요.</string>
+    <string name="viewPillControlOff">이 컴퓨터는 %1$s의 일등항해사를 위해 작업을 맡아요. 조작은 할 수 없어요. 여기서 조작하려면 %1$s의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.</string>
     <string name="viewPillNewer">%1$s에서 더 최신 버전의 Infinitary를 사용하고 있습니다. 변경하려면 이 컴퓨터의 Infinitary를 업데이트하세요.</string>
     <string name="viewPillNewerHears">%1$s의 Infinitary가 더 새로워요. 일등항해사는 계속 메시지를 듣고 있고, 이 컴퓨터의 Infinitary를 업데이트하면 버튼이 돌아와요.</string>
     <string name="viewPillOlderHears">%1$s의 Infinitary가 더 오래됐어요. 일등항해사는 계속 메시지를 듣고 있고, 그곳의 Infinitary를 업데이트하면 버튼이 돌아와요.</string>

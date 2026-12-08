@@ -17,6 +17,9 @@ import {
   homeFrameSchema,
   invokeArgs,
   listedChanges,
+  OWN_ABILITIES_LIVE,
+  type OwnAbilities,
+  ownAbilitiesSchema,
   REPLACED_PUSH_CHANNEL,
 } from "@shared/connection";
 import { type ContractAccess, FOLDED_INTO_16_SINCE, speaksSince } from "@shared/contractFeatures";
@@ -125,6 +128,17 @@ export type HomeLinkState = {
   readonly heardAt: number | null;
   /** The home took this device off its list; it never dials again. */
   readonly removed: boolean;
+  /**
+   * What the home allows this computer, from the newest welcome or its push
+   * since (docs/devices.md, "What a computer can do"): only for a work whose
+   * home has the `device-abilities` change, null otherwise.
+   */
+  readonly abilities?: OwnAbilities | null;
+  /**
+   * The home refused this device's window because its Can control your
+   * first mate is off: it dials again only slowly, until a welcome clears it.
+   */
+  readonly controlOff?: boolean;
   /**
    * A second home answered with the number this device heard but another
    * takeover (docs/devices.md, "Two homes with one number"): the device
@@ -409,6 +423,8 @@ export class HomeLink {
    * waited for that close would read its removal late or as a lost home.
    */
   private readonly toldUnpaired = new WeakSet<WebSocket>();
+  /** A connection the home said it closes because this device may not control it. */
+  private readonly toldControlOff = new WeakSet<WebSocket>();
   private retryTimer: NodeJS.Timeout | undefined;
   private nextId = 1;
   /** The highest home number heard; a lower one is a home left behind by a move. */
@@ -738,6 +754,9 @@ export class HomeLink {
           }
         } else if (frame.t === "live" && ownChannel(frame.channel) === HOME_MOVED_LIVE) {
           if (this.moved(frame.payload)) socket.close(CONNECTION_CLOSE.closing);
+        } else if (frame.t === "live" && ownChannel(frame.channel) === OWN_ABILITIES_LIVE) {
+          const abilities = ownAbilitiesSchema.safeParse(frame.payload);
+          if (abilities.success && this.open === socket) this.update({ abilities: abilities.data });
         } else if (frame.t === "live" && ownChannel(frame.channel) === HOME_ROUTES_LIVE) {
           // Where the home's copies would answer, as its welcome would say now.
           const routes = homeRoutesSchema.safeParse(frame.payload);
@@ -766,6 +785,8 @@ export class HomeLink {
         } else if (frame.t === "unpaired") {
           this.toldUnpaired.add(socket);
           socket.close();
+        } else if (frame.t === "control-off") {
+          this.toldControlOff.add(socket);
         }
       });
       socket.once("close", (code: number) => {
@@ -781,8 +802,16 @@ export class HomeLink {
           ...(second ? { second } : {}),
           ...(refusedStatus === undefined ? {} : { refusedStatus }),
           ...(welcomed
-            ? { closeCode: this.toldUnpaired.has(socket) ? CONNECTION_CLOSE.unpaired : code }
-            : {}),
+            ? {
+                closeCode: this.toldUnpaired.has(socket)
+                  ? CONNECTION_CLOSE.unpaired
+                  : this.toldControlOff.has(socket)
+                    ? CONNECTION_CLOSE.controlOff
+                    : code,
+              }
+            : code === CONNECTION_CLOSE.controlOff
+              ? { closeCode: code }
+              : {}),
         });
       });
     });
@@ -828,6 +857,8 @@ export class HomeLink {
       name: frame.name ?? this.current.name,
       takesWork: frame.takesWork ?? null,
       onHomeMac: frame.onHomeMac ?? this.current.onHomeMac,
+      abilities: frame.abilities ?? null,
+      controlOff: false,
     });
     try {
       this.options.onCaughtUp?.(frame.catchUp);
@@ -1086,6 +1117,19 @@ export class HomeLink {
       else this.removeDevice();
       return;
     }
+    if (closeCode === CONNECTION_CLOSE.controlOff) {
+      // Still on the list, with its key: it asks again only at the slowest
+      // wait, so a switch turned back on lets it in with no new link.
+      this.grace = false;
+      this.update({ contact: "lost", controlOff: true });
+      const slowest = this.retryMs[this.retryMs.length - 1] ?? 60_000;
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = undefined;
+        if (!this.stopped) void this.attempt();
+      }, slowest);
+      this.retryTimer.unref?.();
+      return;
+    }
     if (refusedStatus === 401) {
       this.refusals += 1;
       if (this.refusals >= REFUSALS_TO_REMOVED) {
@@ -1195,6 +1239,8 @@ export class HomeLink {
       next.onHomeMac === this.current.onHomeMac &&
       next.heardAt === this.current.heardAt &&
       next.removed === this.current.removed &&
+      sameAbilities(next.abilities, this.current.abilities) &&
+      (next.controlOff ?? false) === (this.current.controlOff ?? false) &&
       next.twoHomes?.name === this.current.twoHomes?.name &&
       (next.twoHomes === undefined) === (this.current.twoHomes === undefined)
     )
@@ -1202,6 +1248,15 @@ export class HomeLink {
     this.current = next;
     this.options.onState?.(next);
   }
+}
+
+function sameAbilities(
+  a: OwnAbilities | null | undefined,
+  b: OwnAbilities | null | undefined,
+): boolean {
+  return (
+    (a ?? null) === (b ?? null) || (!!a && !!b && a.control === b.control && a.work === b.work)
+  );
 }
 
 /**

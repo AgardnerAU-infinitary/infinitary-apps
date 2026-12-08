@@ -40,6 +40,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `home.json` | The grant (`docs/devices.md`, "Joining"), with whether this computer runs on the home's own Mac once the home has said it (below, "In the background"), the home's name once it has said it, and when it joined, written by `JoinedHome` (`src/core/devices/joinedHome.ts`), the same writer the app as a view uses; for a Mac that joined at Infinitary's first launch, the window keeps its grant here too (below, "A Mac that also controls") |
 | `home-addresses.json` | The home's other addresses beside the grant's own, refreshed from each welcome, kept apart so a version that knows only the grant still reads `home.json` (`docs/devices.md`, "Finding the home again"); none on the home's own Mac or over the home's SSH |
 | `route.json`, `route.lock` | For a home that reaches this computer through its own SSH connection, the private socket that connection forwards to it now, written by `HomeRoute` (`src/core/helper/route.ts`), its one writer (below, "Through the home's SSH") |
+| `own-abilities.json` | What the home allows this computer, its two switches as the home's welcome and live push said them, keyed to the grant's device, written by `JoinedHome.ownAbilities` from the work's link (`src/core/helper/run.ts`); the window reads it to open as its own app with a note while control is off (`windowFromWork`, `controlSaidThere`) |
 | `left.json` | The home that removed it, which `status` says while the removal has not finished or unmerged work is kept; it goes once nothing is kept |
 | `running.lock` | The process that works from the folder now |
 | `run-note.json` | That the run working from the folder now has not stopped in order yet, written when it takes `running.lock` and removed when its stop begins; one left behind tells the next run that the last one ended unexpectedly (`RunNote`, `src/core/runNote.ts`; `docs/inbox.md`, "A turn the app stops under twice") |
@@ -367,6 +368,7 @@ Where both read this folder and how the background starts are one module, `workC
   A folder that runs work for another device already is left as it is, and so is one whose removal has not finished: the window names why and its home's row says so (`docs/view.md`, "Setting its work up again").
 - **At every connection to its home**, the first of each launch included and never before a welcome, the window checks this half again and sets up what is missing: the grant here, and the background when no live run holds the folder.
 - **Added by a command or its address** (`windowFromWork`): Infinitary opened there with no grant of its own controls the home this folder's grant names, a `mac`'s alone, with no new link; a grant for another user here only runs work, and stays this folder's.
+  While the home says this Mac may not control it (`own-abilities.json`, below), Infinitary opened there opens as its own app instead, with a note that says so (`docs/view.md`, "A computer that cannot control").
   Its window dials where the work's grant dials now, and through the route the home's SSH keeps here when the home reaches it that way.
 - **Added again** by a command or its address while its window holds a grant for the same home and this folder holds none (`adoptWindowGrant`): the work takes the window's grant under this folder's lock, so the join finds the home again as that same entry (`docs/devices.md`, "One computer, one entry").
 - **Leaving it** from its window is a removal of the whole Mac: the home brings its work home first (`docs/devices.md`, "Leave"), then cuts it, and the work here removes what Infinitary set up as any removal does (below, "Removed").
@@ -1087,7 +1089,8 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
 
 - **The setting.**
   `repos.runs_on` (migration 64) holds the computer's device id, or null for this Mac, written only by `RepoRegistry.setRunsOn`, and `RepoView.runsOn` carries it.
-  `inf:devices:runs-on` sets it to `automatic`, this computer (`null`), or a listed device that may run work (`mac` or `work`).
+  `inf:devices:runs-on` sets it to `automatic`, this computer (`null`), or a listed device that may run work (`mac` or `work`) whose Can take work is on (`resolveTakingWork`); a computer whose take work is off is refused with "Mac mini takes no work.
+  Turn on Can take work for it in Settings → Devices.", Runs on leaves it out of its choices, and Automatic never picks it (`docs/devices.md`, "What a computer can do").
   The personal workspace and a project with no origin run only here (`runsHereOnly`), since no other computer could clone them.
 - **In Settings and by talking.**
   Settings -> Projects draws Runs on in the Tasks group of the repository's settings on its project's page, for an eligible project or once a computer that runs work is on the list, with one select: Automatic, This computer, then "Your computers", then "As another user", each naming why it cannot take work now ("out of reach", "connecting" while its connection is being made, "no sign-ins yet").

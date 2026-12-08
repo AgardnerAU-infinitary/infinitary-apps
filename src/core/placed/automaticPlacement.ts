@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { speaksSince } from "@shared/contractFeatures";
 import { chipWords, HERE, SYSTEM_WORDS } from "@shared/deviceNames";
-import { type ComputerReach, type DeviceView, deviceLabel, deviceRunsWork } from "@shared/devices";
+import { type ComputerReach, type DeviceView, deviceLabel, deviceTakesWork } from "@shared/devices";
 import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
@@ -331,7 +331,7 @@ export class AutomaticPlacement {
       },
       ...this.options
         .devices()
-        .filter((device) => deviceRunsWork(device.kind))
+        .filter(deviceTakesWork)
         .map((device) => ({
           computerId: device.id,
           name: deviceLabel(device),

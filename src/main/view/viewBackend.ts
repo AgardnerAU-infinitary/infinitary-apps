@@ -733,6 +733,7 @@ export class ViewBackend {
       address: this.homeAddress(),
       joinedAt: this.record.joinedAt,
       contact: state.contact,
+      ...(state.controlOff ? { controlOff: true as const } : {}),
       readOnly: readOnly(state),
       ...(readOnly(state) !== null &&
       homeHearsWhileReading(state.homeVersion ?? undefined, state.homeChanges)

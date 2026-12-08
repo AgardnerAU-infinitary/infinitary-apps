@@ -2,6 +2,7 @@ import { z } from "zod";
 import { machineLoginOutcomeSchema } from "./accounts";
 import { sentLineFields } from "./attachments";
 import { CUT_OFF_CLASSES } from "./authFailure";
+import { deviceAbilitySchema } from "./deviceAbilities";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
 import { saidSchema } from "./i18n/said";
@@ -460,6 +461,20 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     deviceId: z.string(),
     name: z.string(),
     kind: deviceKindSchema,
+  }),
+  /**
+   * The captain turned one of a computer's switches (docs/devices.md, "What a
+   * computer can do"): Can control your first mate or Can take work.
+   * `changedOn` names the computer whose window turned it, when that is not
+   * the first mate's own.
+   */
+  z.object({
+    type: z.literal("device_ability"),
+    deviceId: z.string(),
+    name: z.string(),
+    ability: deviceAbilitySchema,
+    on: z.boolean(),
+    changedOn: z.string().optional(),
   }),
   /**
    * A paired computer out of reach when Infinitary was reset came back and

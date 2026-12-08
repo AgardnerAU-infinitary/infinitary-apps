@@ -12,6 +12,8 @@ source:
     "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -127,6 +129,17 @@ Jeder Computer, den du hinzufügst, dein Telefon und der Computer, auf dem dein 
 Tipp den Namen ein und drück die Eingabetaste: Überall in Infinitary steht dann dieser Name, und sein eigener Name wählt ihn weiterhin aus, wenn du danach fragst.
 Lass den Namen leer, um zu seinem eigenen Namen zurückzukehren.
 Ein Name, den schon ein anderes deiner Geräte trägt, wird abgelehnt.
+
+## Festlegen, was ein Computer kann {#choose-what-a-computer-can-do}
+
+Jeder Computer in deiner Liste hat in seiner Zeile unter Einstellungen → Geräte zwei Schalter unter **Was er kann**.
+**Kann deinen ersten Offizier steuern**: Dort geöffnetes Infinitary zeigt deinen ersten Offizier und seine Karten.
+Schaltest du ihn aus, werden die Fenster dieses Computers sofort getrennt; er bleibt in deiner Liste und führt weiter Arbeit aus.
+**Kann Arbeit übernehmen**: Dort können neue Aufgaben starten.
+Schaltest du ihn aus, enden die Aufgaben, die schon dort laufen, dort, keine neue Aufgabe startet dort, und seine Projekte laufen auf dem Computer, auf dem dein erster Offizier lebt.
+Bevor ein Schalter ausgeht, wirst du gefragt, und beim letzten Schalter eines Computers wirst du stattdessen gefragt, ob du ihn entfernen willst.
+Ein Schalter, den ein Computer nicht nutzen kann, bleibt aus und sagt, warum: Ein Telefon steuert zum Beispiel nur.
+Jeder Computer, den du hinzufügst, kann beides, bis du es änderst.
 
 ## Ein Computer, der Arbeit ausführt {#a-computer-that-runs-work}
 

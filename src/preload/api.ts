@@ -333,6 +333,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       ownName: () => invoke("inf:devices:own-name"),
       rename: (target, name) =>
         readableRequest("inf:devices:rename", () => invoke("inf:devices:rename", target, name)),
+      setAbility: (deviceId, ability, on) =>
+        invoke("inf:devices:set-ability", deviceId, ability, on),
       keep: (deviceId) => invoke("inf:devices:keep", deviceId),
       updateLater: (deviceId) => invoke("inf:devices:update-later", deviceId),
       restart: (deviceId) => invoke("inf:devices:restart", deviceId),
@@ -404,6 +406,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       setUpHere: (reads) => invoke("inf:devices:set-up-here", reads),
       openSharing: () => invoke("inf:devices:open-sharing"),
       followAdded: () => invoke("inf:devices:follow-added"),
+      controlFromHere: () => invoke("inf:devices:control-from-here"),
       fixWork: (deviceId) => invoke("inf:devices:fix-work", deviceId),
       updateApp: (deviceId) => invoke("inf:devices:update-app", deviceId),
       signIns: () => invoke("inf:devices:sign-ins"),

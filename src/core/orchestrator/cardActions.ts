@@ -1168,6 +1168,7 @@ export class CardActions {
             ...(effect.add ? { add: effect.add } : {}),
             ...(effect.addressForm ? { addressForm: effect.addressForm } : {}),
             ...(effect.update ? { update: effect.update } : {}),
+            ...(effect.ability ? { ability: effect.ability } : {}),
             ...(effect.updateNow ? { updateNow: effect.updateNow } : {}),
             ...(typeof effect.tailscale === "boolean" ? { tailscale: effect.tailscale } : {}),
             ...(effect.privateSite ? { privateSite: effect.privateSite } : {}),

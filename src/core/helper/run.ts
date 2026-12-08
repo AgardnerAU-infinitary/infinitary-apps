@@ -1295,6 +1295,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           log(`could not keep where the home says this computer runs: ${String(error)}`);
         }
       }
+      // What the home allows this computer, kept for the window beside it.
+      if (state.abilities) {
+        try {
+          joinedHome.ownAbilities(state.abilities);
+        } catch (error) {
+          // i18n-exempt: a log line, never shown
+          log(`could not keep what the home allows this computer: ${String(error)}`);
+        }
+      }
       if (state.removed) {
         // Noted as not finished until the removal says what it could not remove.
         joinedHome.leave(

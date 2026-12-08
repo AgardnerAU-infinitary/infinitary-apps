@@ -30,6 +30,7 @@ import {
   WORK_UPDATE_SAVING,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
+import { DEVICE_ABILITIES_CHANGE } from "./controlOff";
 
 /**
  * The additions major 16 folded in that a home and a view still check of
@@ -127,6 +128,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_SAVED_NAMES) ? [] : ["ownName"]),
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),
     ...(listsChange(hello.changes, PACKAGE_KEPT_COPY) ? [] : ["keepsOwnCopy"]),
+    // A computer's switches, which an older view's strict device list cannot read; it reads the narrower kind instead.
+    ...(listsChange(hello.changes, DEVICE_ABILITIES_CHANGE) ? [] : ["abilities"]),
     // A computer on its system package, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
     // A computer's package install order and its line, which an older view's strict device list cannot read.

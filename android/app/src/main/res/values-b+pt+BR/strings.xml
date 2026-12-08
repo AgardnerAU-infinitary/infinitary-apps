@@ -1581,6 +1581,18 @@
     <string name="crewmateWaitsForModel">%1$s não está mais em nenhum nível dos Ajustes e nenhum outro modelo dos seus níveis pode assumir esta tarefa, então ela espera até que um possa</string>
     <string name="crewmateWaitsForUpdate">%2$s não está mais em nenhum nível dos Ajustes e %1$s precisa de uma atualização antes que esta tarefa possa passar para outro modelo lá, então ela espera até lá</string>
     <string name="crewmateWorking">Trabalhando…</string>
+    <string name="devicesAbilityCardControlOff">O Infinitary aberto lá deixa de mostrar seu imediato. Ele continua aceitando trabalho.</string>
+    <string name="devicesAbilityCardControlOffTitle">Impedir que %1$s controle seu imediato?</string>
+    <string name="devicesAbilityCardControlOn">O Infinitary aberto lá volta a mostrar seu imediato e os cartões dele, sem um novo link.</string>
+    <string name="devicesAbilityCardControlOnTitle">Permitir que %1$s controle seu imediato?</string>
+    <string name="devicesAbilityCardOffThere">Abra a linha dele em Ajustes → Dispositivos para desativar. Só o seu clique lá muda isso.</string>
+    <string name="devicesAbilityCardOnlyYou">Só o seu clique o ativa.</string>
+    <string name="devicesAbilityCardOpen">Abrir Dispositivos</string>
+    <string name="devicesAbilityCardTurnOn">Ativar</string>
+    <string name="devicesAbilityCardWorkOff">As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá, e os projetos dele passam para o computador do seu imediato.</string>
+    <string name="devicesAbilityCardWorkOffTitle">Parar de dar trabalho a %1$s?</string>
+    <string name="devicesAbilityCardWorkOn">Novas tarefas podem voltar a começar lá.</string>
+    <string name="devicesAbilityCardWorkOnTitle">Permitir que %1$s volte a aceitar trabalho?</string>
     <string name="devicesAddressCardAdd">Adicionar</string>
     <string name="devicesAddressCardAsk">Só o seu clique pode adicionar um computador, por isso pergunto antes.</string>
     <string name="devicesAddressCardNoAccount">Este endereço não indica nenhuma conta, então entro com seu nome de usuário em %1$s. Se sua conta lá tiver outro nome, me diga antes.</string>
@@ -1623,6 +1635,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">Adicionar outro imediato</string>
     <string name="devicesFirstMatesAnswers">Responde agora</string>
+    <string name="devicesFirstMatesCannotControl">Não pode controlá-lo</string>
     <string name="devicesFirstMatesChecking">Verificando…</string>
     <string name="devicesFirstMatesLineOwn">Seu imediato em</string>
     <string name="devicesFirstMatesLineOwnNamed">Seu imediato em %1$s</string>
@@ -1834,6 +1847,7 @@
     <string name="devicesSourceTooOld">%1$s tem um Infinitary antigo demais para fazer o build do código deste computador.</string>
     <string name="devicesSourceTooOldNext">Instale lá a versão mais recente do Infinitary e escolha Igualar de novo.</string>
     <string name="devicesSourceWentBack">%1$s voltou para a cópia que usava antes, porque o build do código deste computador não chegou a este computador a tempo.</string>
+    <string name="devicesTakesNoWork">%1$s não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.</string>
     <string name="devicesUpdateApp">Atualizar app</string>
     <string name="devicesUpdateAppNamed">Atualizar o app em %1$s</string>
     <string name="devicesUpdateLater">Atualizar mais tarde</string>
@@ -1926,6 +1940,7 @@
     <string name="feedCareReviewed">Cuidadoso</string>
     <string name="feedCareStandard">Padrão</string>
     <string name="feedCarriedOnBy">Continuada por %1$s</string>
+    <string name="feedChangedOn">\u0020Alterado em %1$s.</string>
     <string name="feedChecksFailed">As verificações falharam</string>
     <string name="feedChecksMergedOutside">Verificações: mesclada fora do app</string>
     <string name="feedChecksNoPull">Verificações: ainda sem solicitação de pull</string>
@@ -1933,10 +1948,14 @@
     <string name="feedChecksRunning">As verificações estão em execução</string>
     <string name="feedChecksUpdated">Verificações atualizadas</string>
     <string name="feedClaudeBypassWithheld">uma política do Claude Code desativa o bypass de permissões, então este tripulante não pode executar comandos nem editar arquivos</string>
+    <string name="feedComputerControlOff">%1$s não pode mais controlar seu imediato.%2$s</string>
+    <string name="feedComputerControlOn">%1$s já pode controlar seu imediato.%2$s</string>
     <string name="feedComputerLeft">%1$s saiu.</string>
     <string name="feedComputerOtherFirstMate">%2$s agora roda trabalho para outro imediato. O trabalho dele em %3$s para quando você o remover %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s está fora de alcance. O que ele fez em %3$s se atualiza %1$s quando ele voltar.</string>
     <string name="feedComputerSignedIn">%2$s fez login em %1$s.</string>
+    <string name="feedComputerWorkOff">%1$s não aceita trabalho novo.%2$s</string>
+    <string name="feedComputerWorkOn">%1$s pode aceitar trabalho de novo.%2$s</string>
     <string name="feedContainerFinished">Concluída: tudo o que está dentro dela terminou</string>
     <string name="feedContainerStopped">Parada: nada dentro dela foi adiante</string>
     <string name="feedDeliveryBatched">solicitação de pull em lote</string>
@@ -4282,6 +4301,7 @@
     <string name="refuseDevicesOn">Dispositivos está em %1$s</string>
     <string name="refuseEachNewCardWasAlreadyShown">Cada cartão novo já foi mostrado</string>
     <string name="refuseEveryProjectIsShown">Todos os projetos estão sendo mostrados</string>
+    <string name="refuseFirstMateCannotControl">Este computador não pode controlá-lo</string>
     <string name="refuseFirstMateShownNow">Ele já está sendo exibido</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">O Infinitary não conseguiu confirmar como esta cópia foi instalada</string>
     <string name="refuseNoCardIsShown">Nenhum cartão está sendo mostrado</string>
@@ -4907,6 +4927,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">Ao ativar, seu OK para %1$s é pedido uma vez.</string>
     <string name="settingsDecisionsUsesTurnOn">Ativar</string>
     <string name="settingsDecisionsUsesTurnOnNamed">Ativar %1$s</string>
+    <string name="settingsDevicesAbilities">O que ele pode fazer</string>
+    <string name="settingsDevicesAbilityControl">Pode controlar seu imediato</string>
+    <string name="settingsDevicesAbilityControlLine">O Infinitary aberto lá mostra seu imediato e os cartões dele.</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s pode controlar seu imediato</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">O Infinitary aberto como %1$s é de %1$s.</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.</string>
+    <string name="settingsDevicesAbilityFixedPhone">Um telefone só controla.</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">O computador que executa seu imediato sempre aceita trabalho.</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">Ele executa seu imediato, então sempre o controla.</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">É um segundo Infinitary no computador do imediato, que já aceita o trabalho.</string>
+    <string name="settingsDevicesAbilityKeepOn">Manter ativado</string>
+    <string name="settingsDevicesAbilityTurnOff">Desativar</string>
+    <string name="settingsDevicesAbilityUnreadable">Não é possível ler agora o que cada computador pode fazer, então nada mudou.</string>
+    <string name="settingsDevicesAbilityWork">Pode aceitar trabalho</string>
+    <string name="settingsDevicesAbilityWorkLine">Novas tarefas podem começar lá.</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s pode aceitar trabalho</string>
     <string name="settingsDevicesAdd">Adicionar</string>
     <string name="settingsDevicesAddByAddress">Adicionar pelo endereço</string>
     <string name="settingsDevicesAddByAddressNamed">Adicionar %1$s pelo endereço</string>
@@ -4964,7 +5001,11 @@
     <string name="settingsDevicesChangeAddressNamed">Mudar o endereço de %1$s</string>
     <string name="settingsDevicesCheckingRow">Verificando %1$s…</string>
     <string name="settingsDevicesConfirmThis">Este é o computador</string>
+    <string name="settingsDevicesControlOffAsk">Impedir %1$s de controlar seu imediato? O Infinitary aberto lá deixa de mostrá-lo na hora. Ele continua aceitando trabalho.</string>
+    <string name="settingsDevicesControlOffHere">Você está usando ele agora.</string>
+    <string name="settingsDevicesControlOffSecrets">Ele também deixa de aprovar usos de segredos.</string>
     <string name="settingsDevicesControllingNow">Controlando seu imediato agora</string>
+    <string name="settingsDevicesControlsOnly">Só controla</string>
     <string name="settingsDevicesCopied">Copiado</string>
     <string name="settingsDevicesCopyCommandFailed">Não foi possível copiar o comando. Selecione e copie você mesmo.</string>
     <string name="settingsDevicesCopyLinkFailed">Não foi possível copiar o link. Selecione e copie você mesmo.</string>
@@ -4987,6 +5028,7 @@
     <string name="settingsDevicesKeepFailed">Não foi possível manter este dispositivo.</string>
     <string name="settingsDevicesKeepIt">Manter</string>
     <string name="settingsDevicesLabel">Seus dispositivos</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s ficaria sem nada para fazer. Remover?</string>
     <string name="settingsDevicesLeaveAndAdd">Sair dele e adicionar</string>
     <string name="settingsDevicesListMode">Lista</string>
     <string name="settingsDevicesLivesHere">Seu imediato mora aqui</string>
@@ -5205,6 +5247,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">O Tailscale integrado não está disponível nesta compilação.</string>
     <string name="settingsDevicesTakeoverAddress">Últimos endereços informados para assumir o controle</string>
+    <string name="settingsDevicesTakesWorkOnly">Só aceita trabalho</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="one">%1$s tarefa</item>
         <item quantity="many">%1$s tarefas</item>
@@ -5252,6 +5295,8 @@
     <string name="settingsDevicesWorkNewerWork">O trabalho dele não pode começar: uma versão mais nova do Infinitary salvou o trabalho dele em %1$s. Instale lá essa versão mais nova do Infinitary.</string>
     <string name="settingsDevicesWorkNoBackground">O trabalho dele não pode começar: %1$s não tem como rodar o Infinitary em segundo plano.</string>
     <string name="settingsDevicesWorkNotReached">O trabalho dele está rodando em %1$s, mas não alcançou este computador.</string>
+    <string name="settingsDevicesWorkOffAsk">Parar de dar trabalho a %1$s? As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá.</string>
+    <string name="settingsDevicesWorkOffProjects">Novas tarefas de %2$s começam em %1$s no lugar.</string>
     <string name="settingsDevicesWorkOtherEntry">O trabalho dele não pode começar: %1$s já faz este trabalho como outro computador desta lista. Remova esse outro e toque em Corrigir.</string>
     <string name="settingsDevicesWorkOtherHome">O trabalho dele não pode começar: %1$s já faz o trabalho de outro imediato.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">O trabalho dele ainda não pode começar: uma remoção anterior em %1$s não terminou.</string>
@@ -7228,6 +7273,7 @@
     <string name="updateWindowsShutdownTimeout">O Infinitary levou mais de cinco minutos para fechar, então a atualização parou e nada foi instalado.</string>
     <string name="viewBrowserAddressUpdateThere">Atualize o Infinitary em %1$s antes de digitar um endereço aqui.</string>
     <string name="viewBrowserHttpUpdateThere">Atualize o Infinitary em %1$s antes de abrir um site por http aqui.</string>
+    <string name="viewControlOnAgain">Este computador pode controlar seu imediato em %1$s de novo.</string>
     <string name="viewFromHomeOnly">Isso só está nos Ajustes de %1$s. Escolha lá, neste cartão.</string>
     <string name="viewFromHomeOnlyThere">Isso só está nos Ajustes do computador do seu imediato. Escolha lá, neste cartão.</string>
     <string name="viewGoogleUpdateThere">Atualize o Infinitary em %1$s para fazer login no Google daqui.</string>
@@ -7257,8 +7303,10 @@
     <string name="viewHomeUpdateStarting">Iniciando a atualização em %1$s.</string>
     <string name="viewHomeUpdateTryAgain">Tentar de novo</string>
     <string name="viewHomeUpdateWaitingFor">Esperando %1$s terminar o que está rodando.</string>
+    <string name="viewLineControlOff">não pode ser controlado daqui</string>
     <string name="viewModelCheckUpdateThere">Atualize o Infinitary em %1$s antes de verificar novos modelos aqui.</string>
     <string name="viewOwnListOutOfReach">%1$s está fora de alcance. Tente de novo quando ele voltar.</string>
+    <string name="viewPillControlOff">Este computador aceita trabalho para seu imediato em %1$s. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$s.</string>
     <string name="viewPillNewer">%1$s tem uma versão mais recente do Infinitary. Atualize o Infinitary neste computador para fazer alterações.</string>
     <string name="viewPillNewerHears">%1$s tem um Infinitary mais novo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary deste computador for atualizado.</string>
     <string name="viewPillOlderHears">%1$s tem um Infinitary mais antigo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary de lá for atualizado.</string>

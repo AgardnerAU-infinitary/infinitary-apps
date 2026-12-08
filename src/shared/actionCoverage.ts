@@ -642,6 +642,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     `Opens the Sharing settings on the ${COMPUTER.one} whose window asked, to turn on Remote Login there`,
   ],
+  "inf:devices:control-from-here": [
+    "window",
+    `The window of a ${COMPUTER.one} whose Can control was turned back on follows that first mate, switching only itself`,
+  ],
   "inf:devices:follow-added": [
     "window",
     `The window at a ${COMPUTER.one}'s first launch follows the first mate that added it, switching only itself`,

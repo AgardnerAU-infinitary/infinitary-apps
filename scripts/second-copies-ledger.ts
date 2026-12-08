@@ -111,7 +111,7 @@ export const LEDGER: Ledger = {
       stands("owns", "a task routes among the sign-ins of the computer it runs on, which live there; this Mac's own need no pool", 1),
       stands("link", "a computer that has said nothing of its sign-ins cannot be routed for, so the start or review waits", 2),
       merges("computer-port", 2),
-      stands("link", "placement chooses the computer a task runs on and waits for one out of reach", 9),
+      stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
     ],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 6)],
     "src/core/orchestrator/workShape.ts": [merges("working-copies", 3)],
@@ -297,6 +297,8 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/devicesWords.ts deviceSummary": "words summing up a computer; knowledge's summary reads an entry's",
     "src/shared/deviceSetup.ts deviceSetupCardId": "the setup card of a computer; setupCardId is a project's setup card",
     "src/shared/devices.ts deviceLabel": "a computer's label; the scheduler's label names a schedule",
+    "src/shared/devices.ts deviceTakesWork":
+      "whether a computer's Can take work switch is on; contractFeatures' takesWork reads whether a version can run work",
     "src/shared/devices.ts deviceNamed": "finds a computer by name; knowledge's named finds an entry",
   },
 };

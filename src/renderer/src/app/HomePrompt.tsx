@@ -22,6 +22,7 @@ import { VoiceInput } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { ComposerNotice } from "./ComposerNotice";
+import { ControlOffNotice } from "./ControlOffNotice";
 import { scrollShownCard } from "./cardStage";
 import { mainInputHeld, recordingIntoMain } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
@@ -377,6 +378,7 @@ export const HomePrompt = memo(function HomePrompt() {
         <VoiceNotice width={PROMPT_WIDTH} />
         <DiagnosticsNotice width={PROMPT_WIDTH} />
         <WorkSetupNotice width={PROMPT_WIDTH} />
+        <ControlOffNotice width={PROMPT_WIDTH} />
       </div>
     </div>
   );

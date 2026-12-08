@@ -1465,6 +1465,18 @@
     <string name="crewmateWaitsForModel">%1$s 已不在設定中的任何等級裡，你的等級中也沒有其他模型能接手這個任務，所以它會等到有模型能接手</string>
     <string name="crewmateWaitsForUpdate">%2$s 已不在設定中的任何等級裡，而 %1$s 需要更新後這個任務才能在那裡改用其他模型，所以它會等到那時</string>
     <string name="crewmateWorking">處理中…</string>
+    <string name="devicesAbilityCardControlOff">在那裡開啟的 Infinitary 不再顯示你的大副。它仍會接工作。</string>
+    <string name="devicesAbilityCardControlOffTitle">不再允許 %1$s 控制你的大副？</string>
+    <string name="devicesAbilityCardControlOn">在那裡開啟的 Infinitary 會重新顯示你的大副和它的卡片，不需要新連結。</string>
+    <string name="devicesAbilityCardControlOnTitle">允許 %1$s 控制你的大副？</string>
+    <string name="devicesAbilityCardOffThere">要關閉它，請在設定 → 裝置中開啟它那一列。只有你在那裡點擊才會變更。</string>
+    <string name="devicesAbilityCardOnlyYou">只有你點擊才會開啟它。</string>
+    <string name="devicesAbilityCardOpen">開啟裝置</string>
+    <string name="devicesAbilityCardTurnOn">開啟</string>
+    <string name="devicesAbilityCardWorkOff">已在那裡的任務會在那裡完成。不會有新任務在那裡開始，它的專案會改到你大副所在的電腦上執行。</string>
+    <string name="devicesAbilityCardWorkOffTitle">不再給 %1$s 派工作？</string>
+    <string name="devicesAbilityCardWorkOn">新任務可以重新在那裡開始。</string>
+    <string name="devicesAbilityCardWorkOnTitle">允許 %1$s 重新接工作？</string>
     <string name="devicesAddressCardAdd">加入</string>
     <string name="devicesAddressCardAsk">只有你的點擊才能加入電腦，所以我先問你。</string>
     <string name="devicesAddressCardNoAccount">這個位址沒有寫帳號名稱，所以我會用你在%1$s上的使用者名稱登入。如果你在那邊的帳號名稱不同，請先告訴我。</string>
@@ -1505,6 +1517,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">新增另一位大副</string>
     <string name="devicesFirstMatesAnswers">現在有回應</string>
+    <string name="devicesFirstMatesCannotControl">無法控制它</string>
     <string name="devicesFirstMatesChecking">正在檢查…</string>
     <string name="devicesFirstMatesLineOwn">大副：</string>
     <string name="devicesFirstMatesLineOwnNamed">%1$s 上的大副</string>
@@ -1712,6 +1725,7 @@
     <string name="devicesSourceTooOld">%1$s 上的 Infinitary 太舊，無法建置這台電腦的程式碼。</string>
     <string name="devicesSourceTooOldNext">請在那台電腦上安裝最新的 Infinitary 版本，然後再次選擇「對齊」。</string>
     <string name="devicesSourceWentBack">%1$s 已回到先前執行的副本，因為它用這台電腦的程式碼建置的版本沒有及時連上這台電腦。</string>
+    <string name="devicesTakesNoWork">%1$s 不接工作。請在設定 → 裝置中為它開啟「可以接工作」。</string>
     <string name="devicesUpdateApp">更新應用程式</string>
     <string name="devicesUpdateAppNamed">更新 %1$s 上的應用程式</string>
     <string name="devicesUpdateLater">稍後更新</string>
@@ -1800,6 +1814,7 @@
     <string name="feedCareReviewed">謹慎</string>
     <string name="feedCareStandard">預設</string>
     <string name="feedCarriedOnBy">由 %1$s 接續</string>
+    <string name="feedChangedOn">在 %1$s 上變更。</string>
     <string name="feedChecksFailed">檢查未通過</string>
     <string name="feedChecksMergedOutside">檢查：已在 Infinitary 之外合併</string>
     <string name="feedChecksNoPull">檢查：還沒有 pull request</string>
@@ -1807,10 +1822,14 @@
     <string name="feedChecksRunning">檢查執行中</string>
     <string name="feedChecksUpdated">檢查已更新</string>
     <string name="feedClaudeBypassWithheld">一項 Claude Code 政策關閉了權限繞過，因此這位船員無法執行指令或編輯檔案</string>
+    <string name="feedComputerControlOff">%1$s 不能再控制你的大副了。%2$s</string>
+    <string name="feedComputerControlOn">%1$s 現在可以控制你的大副了。%2$s</string>
     <string name="feedComputerLeft">%1$s 已退出。</string>
     <string name="feedComputerOtherFirstMate">%2$s 現在為另一位大副執行工作。你%1$s移除它後，它在 %3$s 上的工作就會停止。</string>
     <string name="feedComputerOutOfReach">%2$s 連絡不上。它回來後，它在 %3$s 上的工作會%1$s補上。</string>
     <string name="feedComputerSignedIn">%2$s 已登入 %1$s。</string>
+    <string name="feedComputerWorkOff">%1$s 不再接新工作。%2$s</string>
+    <string name="feedComputerWorkOn">%1$s 可以重新接工作了。%2$s</string>
     <string name="feedContainerFinished">完成：底下的項目都已結束</string>
     <string name="feedContainerStopped">已停止：底下沒有任何項目繼續進行</string>
     <string name="feedDeliveryBatched">批次 pull request</string>
@@ -3972,6 +3991,7 @@
     <string name="refuseDevicesOn">裝置在 %1$s 上</string>
     <string name="refuseEachNewCardWasAlreadyShown">每張新卡片都已顯示過</string>
     <string name="refuseEveryProjectIsShown">所有專案都已顯示</string>
+    <string name="refuseFirstMateCannotControl">這台電腦無法控制它</string>
     <string name="refuseFirstMateShownNow">已在顯示</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary 無法確認這份程式的安裝方式</string>
     <string name="refuseNoCardIsShown">目前沒有顯示卡片</string>
@@ -4575,6 +4595,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">開啟後會請你為 %1$s 同意一次。</string>
     <string name="settingsDecisionsUsesTurnOn">開啟</string>
     <string name="settingsDecisionsUsesTurnOnNamed">開啟 %1$s</string>
+    <string name="settingsDevicesAbilities">它能做什麼</string>
+    <string name="settingsDevicesAbilityControl">可以控制你的大副</string>
+    <string name="settingsDevicesAbilityControlLine">在那裡開啟的 Infinitary 會顯示你的大副和卡片。</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s 可以控制你的大副</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">以 %1$s 身分開啟的 Infinitary 屬於 %1$s 自己。</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">它在電腦能同時做兩件事之前加入。重新加入即可變更。</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">它執行著自己的大副，或為另一個大副接工作，所以只控制這一個。</string>
+    <string name="settingsDevicesAbilityFixedPhone">手機只能控制。</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">執行你的大副的電腦一律接工作。</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">它執行你的大副，所以一律可以控制。</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">這是大副所在電腦上的第二個 Infinitary，那部電腦已經在接工作。</string>
+    <string name="settingsDevicesAbilityKeepOn">保持開啟</string>
+    <string name="settingsDevicesAbilityTurnOff">關閉</string>
+    <string name="settingsDevicesAbilityUnreadable">暫時無法讀取每台電腦可以做什麼，所以沒有任何變更。</string>
+    <string name="settingsDevicesAbilityWork">可以接工作</string>
+    <string name="settingsDevicesAbilityWorkLine">新任務可以在那裡開始。</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s 可以接工作</string>
     <string name="settingsDevicesAdd">加入</string>
     <string name="settingsDevicesAddByAddress">用位址加入</string>
     <string name="settingsDevicesAddByAddressNamed">用位址加入 %1$s</string>
@@ -4628,7 +4665,11 @@
     <string name="settingsDevicesChangeAddressNamed">更改 %1$s 的位址</string>
     <string name="settingsDevicesCheckingRow">正在檢查 %1$s…</string>
     <string name="settingsDevicesConfirmThis">就是這台電腦</string>
+    <string name="settingsDevicesControlOffAsk">讓 %1$s 停止控制你的大副？在那裡開啟的 Infinitary 會立即不再顯示你的大副。它仍會接工作。</string>
+    <string name="settingsDevicesControlOffHere">你正在使用它。</string>
+    <string name="settingsDevicesControlOffSecrets">它也不再核准密鑰使用。</string>
     <string name="settingsDevicesControllingNow">正在控制你的大副</string>
+    <string name="settingsDevicesControlsOnly">只控制</string>
     <string name="settingsDevicesCopied">已複製</string>
     <string name="settingsDevicesCopyCommandFailed">無法複製指令。請選取後自行複製。</string>
     <string name="settingsDevicesCopyLinkFailed">無法複製連結。請選取後自行複製。</string>
@@ -4651,6 +4692,7 @@
     <string name="settingsDevicesKeepFailed">無法保留這個裝置。</string>
     <string name="settingsDevicesKeepIt">保留</string>
     <string name="settingsDevicesLabel">你的裝置</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s 將無事可做。要移除它嗎？</string>
     <string name="settingsDevicesLeaveAndAdd">退出它並加入</string>
     <string name="settingsDevicesListMode">列表</string>
     <string name="settingsDevicesLivesHere">你的大副在這裡</string>
@@ -4861,6 +4903,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">此版本未包含內建 Tailscale。</string>
     <string name="settingsDevicesTakeoverAddress">上次回報的接管位址</string>
+    <string name="settingsDevicesTakesWorkOnly">只接工作</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="other">%1$s 項任務</item>
     </plurals>
@@ -4902,6 +4945,8 @@
     <string name="settingsDevicesWorkNewerWork">它的工作無法開始：%1$s 上的工作由較新版本的 Infinitary 儲存。請在那裡安裝那個較新的 Infinitary。</string>
     <string name="settingsDevicesWorkNoBackground">它的工作無法開始：%1$s 沒有辦法在背景執行 Infinitary。</string>
     <string name="settingsDevicesWorkNotReached">它的工作正在 %1$s 上執行，但還沒有連上這台電腦。</string>
+    <string name="settingsDevicesWorkOffAsk">不再給 %1$s 工作？已在那裡的任務會在那裡完成。不會有新任務在那裡開始。</string>
+    <string name="settingsDevicesWorkOffProjects">%2$s 的新任務改為在 %1$s 上開始。</string>
     <string name="settingsDevicesWorkOtherEntry">它的工作無法開始：%1$s 已經以這個列表上的另一台電腦執行這項工作。請移除那一台，然後按「修正」。</string>
     <string name="settingsDevicesWorkOtherHome">它的工作無法開始：%1$s 已經在執行另一位大副的工作。</string>
     <string name="settingsDevicesWorkRemovalUnfinished">它的工作暫時無法開始：%1$s 上先前的一次移除還沒有完成。</string>
@@ -6784,6 +6829,7 @@
     <string name="updateWindowsShutdownTimeout">Infinitary 關閉花了超過五分鐘，因此更新已停止，未安裝任何內容。</string>
     <string name="viewBrowserAddressUpdateThere">請先更新 %1$s 上的 Infinitary，才能在這裡輸入位址。</string>
     <string name="viewBrowserHttpUpdateThere">請先更新 %1$s 上的 Infinitary，才能在這裡透過 http 開啟網站。</string>
+    <string name="viewControlOnAgain">這部電腦又可以控制 %1$s 上的大副了。</string>
     <string name="viewFromHomeOnly">這只在 %1$s 的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewFromHomeOnlyThere">這只在大副的電腦的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewGoogleUpdateThere">請先更新 %1$s 上的 Infinitary，才能從這裡登入 Google。</string>
@@ -6813,8 +6859,10 @@
     <string name="viewHomeUpdateStarting">正在 %1$s 上開始更新。</string>
     <string name="viewHomeUpdateTryAgain">再試一次</string>
     <string name="viewHomeUpdateWaitingFor">正在等待 %1$s 完成正在執行的內容。</string>
+    <string name="viewLineControlOff">無法從這裡控制</string>
     <string name="viewModelCheckUpdateThere">請先更新 %1$s 上的 Infinitary，再在這裡檢查新模型。</string>
     <string name="viewOwnListOutOfReach">%1$s 連絡不上。恢復連絡後請再試一次。</string>
+    <string name="viewPillControlOff">這部電腦為 %1$s 上的大副接工作，但不能控制它。要從這裡控制，請在 %1$s 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。</string>
     <string name="viewPillNewer">%1$s 上的 Infinitary 版本較新。請更新這部電腦上的 Infinitary 後再進行變更。</string>
     <string name="viewPillNewerHears">%1$s 上的 Infinitary 較新。你的大副仍能收到你的訊息，在這台電腦上更新 Infinitary 後按鈕就會回來。</string>
     <string name="viewPillOlderHears">%1$s 上的 Infinitary 較舊。你的大副仍能收到你的訊息，在那裡更新 Infinitary 後按鈕就會回來。</string>

@@ -1523,6 +1523,18 @@
     <string name="crewmateWaitsForModel">%1$s ist in den Einstellungen auf keiner Stufe mehr, und kein anderes Modell auf deinen Stufen kann diese Aufgabe übernehmen, deshalb wartet sie, bis eines es kann</string>
     <string name="crewmateWaitsForUpdate">%2$s ist in den Einstellungen auf keiner Stufe mehr, und %1$s braucht ein Update, bevor diese Aufgabe dort zu einem anderen Modell wechseln kann, deshalb wartet sie bis dahin</string>
     <string name="crewmateWorking">Arbeitet …</string>
+    <string name="devicesAbilityCardControlOff">Dort geöffnetes Infinitary zeigt deinen ersten Offizier nicht mehr. Es übernimmt weiter Arbeit.</string>
+    <string name="devicesAbilityCardControlOffTitle">Soll %1$s deinen ersten Offizier nicht mehr steuern?</string>
+    <string name="devicesAbilityCardControlOn">Dort geöffnetes Infinitary zeigt deinen ersten Offizier und seine Karten wieder, ohne neuen Link.</string>
+    <string name="devicesAbilityCardControlOnTitle">Darf %1$s deinen ersten Offizier steuern?</string>
+    <string name="devicesAbilityCardOffThere">Öffne seine Zeile unter Einstellungen → Geräte, um es auszuschalten. Nur dein Klick dort ändert es.</string>
+    <string name="devicesAbilityCardOnlyYou">Nur dein Klick schaltet es ein.</string>
+    <string name="devicesAbilityCardOpen">Geräte öffnen</string>
+    <string name="devicesAbilityCardTurnOn">Einschalten</string>
+    <string name="devicesAbilityCardWorkOff">Aufgaben, die schon dort laufen, enden dort. Keine neue Aufgabe startet dort, und seine Projekte wechseln auf den Computer deines ersten Offiziers.</string>
+    <string name="devicesAbilityCardWorkOffTitle">%1$s keine Arbeit mehr geben?</string>
+    <string name="devicesAbilityCardWorkOn">Neue Aufgaben können dort wieder starten.</string>
+    <string name="devicesAbilityCardWorkOnTitle">Darf %1$s wieder Arbeit übernehmen?</string>
     <string name="devicesAddressCardAdd">Hinzufügen</string>
     <string name="devicesAddressCardAsk">Nur dein Klick kann einen Computer hinzufügen, deshalb frage ich zuerst.</string>
     <string name="devicesAddressCardNoAccount">Diese Adresse nennt kein Benutzerkonto, also melde ich mich mit deinem Benutzernamen auf %1$s an. Wenn dein Konto dort anders heißt, sag es mir vorher.</string>
@@ -1564,6 +1576,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">Weiteren ersten Offizier hinzufügen</string>
     <string name="devicesFirstMatesAnswers">Antwortet gerade</string>
+    <string name="devicesFirstMatesCannotControl">Kann ihn nicht steuern</string>
     <string name="devicesFirstMatesChecking">Wird geprüft…</string>
     <string name="devicesFirstMatesLineOwn">Dein erster Offizier auf</string>
     <string name="devicesFirstMatesLineOwnNamed">Dein erster Offizier auf %1$s</string>
@@ -1773,6 +1786,7 @@
     <string name="devicesSourceTooOld">%1$s hat ein zu altes Infinitary, um den Code dieses Computers zu bauen.</string>
     <string name="devicesSourceTooOldNext">Installiere dort das neueste Infinitary-Release und wähle dann erneut Angleichen.</string>
     <string name="devicesSourceWentBack">%1$s ist zur vorherigen Kopie zurückgekehrt, weil sein Build des Codes dieses Computers diesen Computer nicht rechtzeitig erreicht hat.</string>
+    <string name="devicesTakesNoWork">%1$s übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.</string>
     <string name="devicesUpdateApp">App aktualisieren</string>
     <string name="devicesUpdateAppNamed">Die App auf %1$s aktualisieren</string>
     <string name="devicesUpdateLater">Später aktualisieren</string>
@@ -1863,6 +1877,7 @@
     <string name="feedCareReviewed">Sorgfältig</string>
     <string name="feedCareStandard">Standard</string>
     <string name="feedCarriedOnBy">Fortgeführt von %1$s</string>
+    <string name="feedChangedOn">\u0020Geändert auf %1$s.</string>
     <string name="feedChecksFailed">Die Überprüfungen sind fehlgeschlagen</string>
     <string name="feedChecksMergedOutside">Die Überprüfungen: außerhalb der App zusammengeführt</string>
     <string name="feedChecksNoPull">Die Überprüfungen: noch kein Pull Request</string>
@@ -1870,10 +1885,14 @@
     <string name="feedChecksRunning">Die Überprüfungen laufen</string>
     <string name="feedChecksUpdated">Überprüfungen aktualisiert</string>
     <string name="feedClaudeBypassWithheld">eine Claude-Code-Richtlinie schaltet das Umgehen von Berechtigungen aus, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten</string>
+    <string name="feedComputerControlOff">%1$s kann deinen ersten Offizier nicht mehr steuern.%2$s</string>
+    <string name="feedComputerControlOn">%1$s kann deinen ersten Offizier jetzt steuern.%2$s</string>
     <string name="feedComputerLeft">%1$s hat deine Geräte verlassen.</string>
     <string name="feedComputerOtherFirstMate">%2$s führt jetzt Arbeit für einen anderen ersten Offizier aus. Seine Arbeit an %3$s endet, wenn du ihn %1$s entfernst.</string>
     <string name="feedComputerOutOfReach">%2$s ist außer Reichweite. Der Stand seiner Arbeit an %3$s wird %1$s aktualisiert, sobald er wieder da ist.</string>
     <string name="feedComputerSignedIn">%2$s ist bei %1$s angemeldet.</string>
+    <string name="feedComputerWorkOff">%1$s übernimmt keine neue Arbeit.%2$s</string>
+    <string name="feedComputerWorkOn">%1$s kann wieder Arbeit übernehmen.%2$s</string>
     <string name="feedContainerFinished">Erledigt: Alles darunter ist abgeschlossen</string>
     <string name="feedContainerStopped">Gestoppt: Nichts darunter wurde weitergeführt</string>
     <string name="feedDeliveryBatched">gebündelter Pull Request</string>
@@ -4127,6 +4146,7 @@
     <string name="refuseDevicesOn">Geräte ist auf %1$s</string>
     <string name="refuseEachNewCardWasAlreadyShown">Jede neue Karte wurde schon gezeigt</string>
     <string name="refuseEveryProjectIsShown">Alle Projekte werden angezeigt</string>
+    <string name="refuseFirstMateCannotControl">Dieser Computer kann ihn nicht steuern</string>
     <string name="refuseFirstMateShownNow">Er wird gerade gezeigt</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary konnte nicht bestätigen, wie diese Kopie installiert wurde</string>
     <string name="refuseNoCardIsShown">Es wird keine Karte angezeigt</string>
@@ -4741,6 +4761,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">Beim Einschalten wird einmal dein Okay für %1$s eingeholt.</string>
     <string name="settingsDecisionsUsesTurnOn">Einschalten</string>
     <string name="settingsDecisionsUsesTurnOnNamed">%1$s einschalten</string>
+    <string name="settingsDevicesAbilities">Was er kann</string>
+    <string name="settingsDevicesAbilityControl">Kann deinen ersten Offizier steuern</string>
+    <string name="settingsDevicesAbilityControlLine">Infinitary zeigt dort deinen ersten Offizier und seine Karten.</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s kann deinen ersten Offizier steuern</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary, als %1$s geöffnet, gehört %1$s.</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">Beigetreten, bevor Computer beides konnten. Füge ihn erneut hinzu, um das zu ändern.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.</string>
+    <string name="settingsDevicesAbilityFixedPhone">Ein Telefon steuert nur.</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">Der Computer, der deinen ersten Offizier ausführt, übernimmt immer Arbeit.</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">Er führt deinen ersten Offizier aus und steuert ihn deshalb immer.</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">Es ist ein zweites Infinitary auf dem Computer des ersten Offiziers, der die Arbeit schon übernimmt.</string>
+    <string name="settingsDevicesAbilityKeepOn">Eingeschaltet lassen</string>
+    <string name="settingsDevicesAbilityTurnOff">Ausschalten</string>
+    <string name="settingsDevicesAbilityUnreadable">Was jeder Computer darf, kann gerade nicht gelesen werden, daher hat sich nichts geändert.</string>
+    <string name="settingsDevicesAbilityWork">Kann Arbeit übernehmen</string>
+    <string name="settingsDevicesAbilityWorkLine">Neue Aufgaben können dort starten.</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s kann Arbeit übernehmen</string>
     <string name="settingsDevicesAdd">Hinzufügen</string>
     <string name="settingsDevicesAddByAddress">Über seine Adresse hinzufügen</string>
     <string name="settingsDevicesAddByAddressNamed">%1$s über seine Adresse hinzufügen</string>
@@ -4796,7 +4833,11 @@
     <string name="settingsDevicesChangeAddressNamed">Adresse von %1$s ändern</string>
     <string name="settingsDevicesCheckingRow">%1$s wird geprüft …</string>
     <string name="settingsDevicesConfirmThis">Das ist der Computer</string>
+    <string name="settingsDevicesControlOffAsk">Soll %1$s deinen ersten Offizier nicht mehr steuern? Infinitary zeigt ihn dort sofort nicht mehr. Er übernimmt weiter Arbeit.</string>
+    <string name="settingsDevicesControlOffHere">Du benutzt ihn gerade.</string>
+    <string name="settingsDevicesControlOffSecrets">Er genehmigt dann auch keine Geheimnis-Nutzungen mehr.</string>
     <string name="settingsDevicesControllingNow">Steuert gerade deinen ersten Offizier</string>
+    <string name="settingsDevicesControlsOnly">Steuert nur</string>
     <string name="settingsDevicesCopied">Kopiert</string>
     <string name="settingsDevicesCopyCommandFailed">Der Befehl konnte nicht kopiert werden. Markier ihn und kopier ihn selbst.</string>
     <string name="settingsDevicesCopyLinkFailed">Der Link konnte nicht kopiert werden. Markier ihn und kopier ihn selbst.</string>
@@ -4819,6 +4860,7 @@
     <string name="settingsDevicesKeepFailed">Dieses Gerät konnte nicht behalten werden.</string>
     <string name="settingsDevicesKeepIt">Behalten</string>
     <string name="settingsDevicesLabel">Deine Geräte</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s hätte nichts mehr zu tun. Entfernen?</string>
     <string name="settingsDevicesLeaveAndAdd">Verlassen und hinzufügen</string>
     <string name="settingsDevicesListMode">Liste</string>
     <string name="settingsDevicesLivesHere">Dein erster Offizier lebt hier</string>
@@ -5033,6 +5075,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">Integriertes Tailscale ist in diesem Build nicht verfügbar.</string>
     <string name="settingsDevicesTakeoverAddress">Zuletzt für die Übernahme gemeldet</string>
+    <string name="settingsDevicesTakesWorkOnly">Übernimmt nur Arbeit</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="one">%1$s Aufgabe</item>
         <item quantity="other">%1$s Aufgaben</item>
@@ -5077,6 +5120,8 @@
     <string name="settingsDevicesWorkNewerWork">Seine Arbeit kann nicht starten: Eine neuere Infinitary-Version hat seine Arbeit auf %1$s gespeichert. Installiere dort diese neuere Infinitary-Version.</string>
     <string name="settingsDevicesWorkNoBackground">Seine Arbeit kann nicht starten: %1$s kann Infinitary nicht im Hintergrund ausführen.</string>
     <string name="settingsDevicesWorkNotReached">Seine Arbeit läuft auf %1$s, hat diesen Computer aber nicht erreicht.</string>
+    <string name="settingsDevicesWorkOffAsk">%1$s keine Arbeit mehr geben? Aufgaben, die schon dort sind, enden dort. Keine neue Aufgabe startet dort.</string>
+    <string name="settingsDevicesWorkOffProjects">Neue Aufgaben für %2$s starten stattdessen auf %1$s.</string>
     <string name="settingsDevicesWorkOtherEntry">Seine Arbeit kann nicht starten: %1$s führt diese Arbeit bereits als anderer Computer in dieser Liste aus. Entferne ihn und klicke dann auf Beheben.</string>
     <string name="settingsDevicesWorkOtherHome">Seine Arbeit kann nicht starten: %1$s führt bereits die Arbeit eines anderen ersten Offiziers aus.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">Seine Arbeit kann noch nicht starten: Eine frühere Entfernung auf %1$s ist nicht abgeschlossen.</string>
@@ -7006,6 +7051,7 @@
     <string name="updateWindowsShutdownTimeout">Infinitary brauchte mehr als fünf Minuten zum Beenden, daher wurde das Update abgebrochen und nichts installiert.</string>
     <string name="viewBrowserAddressUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du hier eine Adresse eingibst.</string>
     <string name="viewBrowserHttpUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du hier eine Seite über http öffnest.</string>
+    <string name="viewControlOnAgain">Dieser Computer kann deinen ersten Offizier auf %1$s wieder steuern.</string>
     <string name="viewFromHomeOnly">Das gibt es nur in den Einstellungen auf %1$s. Wähle es dort auf dieser Karte.</string>
     <string name="viewFromHomeOnlyThere">Das gibt es nur in den Einstellungen auf dem Computer deines ersten Offiziers. Wähle es dort auf dieser Karte.</string>
     <string name="viewGoogleUpdateThere">Aktualisiere Infinitary auf %1$s, um dich von hier aus bei Google anzumelden.</string>
@@ -7035,8 +7081,10 @@
     <string name="viewHomeUpdateStarting">Das Update auf %1$s wird gestartet.</string>
     <string name="viewHomeUpdateTryAgain">Erneut versuchen</string>
     <string name="viewHomeUpdateWaitingFor">Warte darauf, dass %1$s beendet, was gerade läuft.</string>
+    <string name="viewLineControlOff">kann von hier nicht gesteuert werden</string>
     <string name="viewModelCheckUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du hier nach neuen Modellen suchst.</string>
     <string name="viewOwnListOutOfReach">%1$s ist außer Reichweite. Versuche es erneut, sobald er wieder erreichbar ist.</string>
+    <string name="viewPillControlOff">Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf %1$s. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>
     <string name="viewPillNewer">Auf %1$s läuft eine neuere Version von Infinitary. Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen.</string>
     <string name="viewPillNewerHears">%1$s hat ein neueres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary auf diesem Computer aktualisiert ist.</string>
     <string name="viewPillOlderHears">%1$s hat ein älteres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary dort aktualisiert ist.</string>

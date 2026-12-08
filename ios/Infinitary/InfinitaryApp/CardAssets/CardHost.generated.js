@@ -48419,6 +48419,382 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Working…`;
   }
+  function devicesAbilityCardControlOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتوقف Infinitary المفتوح هناك عن عرض نائب القبطان. ويواصل أخذ العمل.`;
+      case "de":
+        return `Dort geöffnetes Infinitary zeigt deinen ersten Offizier nicht mehr. Es übernimmt weiter Arbeit.`;
+      case "es":
+        return `Infinitary abierto allí deja de mostrar a tu primer oficial. Sigue aceptando trabajo.`;
+      case "fr":
+        return `Infinitary ouvert là-bas n'affiche plus votre second. Il continue à prendre du travail.`;
+      case "ja":
+        return `そこで開いた Infinitary に一等航海士が表示されなくなります。作業は引き続き引き受けます。`;
+      case "ko":
+        return `그곳에서 연 Infinitary에 일등항해사가 더 이상 보이지 않아요. 작업은 계속 맡아요.`;
+      case "pt-BR":
+        return `O Infinitary aberto lá deixa de mostrar seu imediato. Ele continua aceitando trabalho.`;
+      case "ru":
+        return `Infinitary, открытый там, перестанет показывать вашего старпома. Задачи он по-прежнему берёт.`;
+      case "vi":
+        return `Infinitary mở ở đó không còn hiện thuyền phó. Máy đó vẫn nhận công việc.`;
+      case "zh-Hans":
+        return `在那里打开的 Infinitary 不再显示你的大副。它仍会接工作。`;
+      case "zh-Hant":
+        return `在那裡開啟的 Infinitary 不再顯示你的大副。它仍會接工作。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öþéñ ţĥéŕé šţöþš šĥöŵîñĝ ýöûŕ ƒîŕšţ ɱáţé. Îţ ķééþš ţáķîñĝ ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary open there stops showing your first mate. It keeps taking work.‬`;
+    }
+    return `Infinitary open there stops showing your first mate. It keeps taking work.`;
+  }
+  function devicesAbilityCardControlOffTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تمنع ${device} من التحكم في نائب القبطان؟`;
+      case "de":
+        return `Soll ${device} deinen ersten Offizier nicht mehr steuern?`;
+      case "es":
+        return `¿Dejar que ${device} deje de controlar a tu primer oficial?`;
+      case "fr":
+        return `Empêcher ${device} de contrôler votre second ?`;
+      case "ja":
+        return `${device} から一等航海士を操作できないようにしますか？`;
+      case "ko":
+        return `${device} 컴퓨터에서 일등항해사를 조작하지 못하게 할까요?`;
+      case "pt-BR":
+        return `Impedir que ${device} controle seu imediato?`;
+      case "ru":
+        return `Запретить компьютеру ${device} управлять вашим старпомом?`;
+      case "vi":
+        return `Ngừng cho ${device} điều khiển thuyền phó của bạn?`;
+      case "zh-Hans":
+        return `不再允许 ${device} 控制你的大副？`;
+      case "zh-Hant":
+        return `不再允許 ${device} 控制你的大副？`;
+      case "en-XA":
+        return `[Šţöþ ${device} çöñţŕöļļîñĝ ýöûŕ ƒîŕšţ ɱáţé? ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop ‬${device}‮ controlling your first mate?‬`;
+    }
+    return `Stop ${device} controlling your first mate?`;
+  }
+  function devicesAbilityCardControlOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعرض Infinitary المفتوح هناك نائب القبطان وبطاقاته مجددًا، دون رابط جديد.`;
+      case "de":
+        return `Dort geöffnetes Infinitary zeigt deinen ersten Offizier und seine Karten wieder, ohne neuen Link.`;
+      case "es":
+        return `Infinitary abierto allí vuelve a mostrar a tu primer oficial y sus tarjetas, sin un enlace nuevo.`;
+      case "fr":
+        return `Infinitary ouvert là-bas affiche de nouveau votre second et ses cartes, sans nouveau lien.`;
+      case "ja":
+        return `そこで開いた Infinitary に、新しいリンクなしで一等航海士とそのカードが再び表示されます。`;
+      case "ko":
+        return `그곳에서 연 Infinitary에 새 링크 없이 일등항해사와 카드가 다시 보여요.`;
+      case "pt-BR":
+        return `O Infinitary aberto lá volta a mostrar seu imediato e os cartões dele, sem um novo link.`;
+      case "ru":
+        return `Infinitary, открытый там, снова покажет вашего старпома и его карточки, без новой ссылки.`;
+      case "vi":
+        return `Infinitary mở ở đó lại hiện thuyền phó và các thẻ của nó, không cần liên kết mới.`;
+      case "zh-Hans":
+        return `在那里打开的 Infinitary 会重新显示你的大副和它的卡片，无需新链接。`;
+      case "zh-Hant":
+        return `在那裡開啟的 Infinitary 會重新顯示你的大副和它的卡片，不需要新連結。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öþéñ ţĥéŕé šĥöŵš ýöûŕ ƒîŕšţ ɱáţé áñð îţš çáŕðš áĝáîñ, ŵîţĥ ñö ñéŵ ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary open there shows your first mate and its cards again, with no new link.‬`;
+    }
+    return `Infinitary open there shows your first mate and its cards again, with no new link.`;
+  }
+  function devicesAbilityCardControlOnTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تسمح لـ ${device} بالتحكم في نائب القبطان؟`;
+      case "de":
+        return `Darf ${device} deinen ersten Offizier steuern?`;
+      case "es":
+        return `¿Permitir que ${device} controle a tu primer oficial?`;
+      case "fr":
+        return `Autoriser ${device} à contrôler votre second ?`;
+      case "ja":
+        return `${device} から一等航海士を操作できるようにしますか？`;
+      case "ko":
+        return `${device} 컴퓨터에서 일등항해사를 조작할 수 있게 할까요?`;
+      case "pt-BR":
+        return `Permitir que ${device} controle seu imediato?`;
+      case "ru":
+        return `Разрешить компьютеру ${device} управлять вашим старпомом?`;
+      case "vi":
+        return `Cho ${device} điều khiển thuyền phó của bạn?`;
+      case "zh-Hans":
+        return `允许 ${device} 控制你的大副？`;
+      case "zh-Hant":
+        return `允許 ${device} 控制你的大副？`;
+      case "en-XA":
+        return `[Ļéţ ${device} çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé? ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Let ‬${device}‮ control your first mate?‬`;
+    }
+    return `Let ${device} control your first mate?`;
+  }
+  function devicesAbilityCardOffThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح صفه في الإعدادات ← الأجهزة لإيقافه. لا يتغير إلا بنقرتك هناك.`;
+      case "de":
+        return `Öffne seine Zeile unter Einstellungen → Geräte, um es auszuschalten. Nur dein Klick dort ändert es.`;
+      case "es":
+        return `Abre su fila en Configuración → Dispositivos para desactivarlo. Solo tu clic allí lo cambia.`;
+      case "fr":
+        return `Ouvrez sa ligne dans Réglages → Appareils pour le désactiver. Seul votre clic là-bas le change.`;
+      case "ja":
+        return `オフにするには「設定 → デバイス」でその行を開いてください。そこでのあなたのクリックでのみ変わります。`;
+      case "ko":
+        return `끄려면 설정 → 기기에서 그 행을 여세요. 그곳에서 직접 클릭해야만 바뀌어요.`;
+      case "pt-BR":
+        return `Abra a linha dele em Ajustes → Dispositivos para desativar. Só o seu clique lá muda isso.`;
+      case "ru":
+        return `Откройте его строку в разделе Настройки → Устройства, чтобы выключить это. Изменить это может только ваш щелчок там.`;
+      case "vi":
+        return `Mở hàng của nó trong Cài đặt → Thiết bị để tắt. Chỉ cú nhấp của bạn ở đó mới thay đổi nó.`;
+      case "zh-Hans":
+        return `要关闭它，请在设置 → 设备中打开它那一行。只有你在那里点击才会更改。`;
+      case "zh-Hant":
+        return `要關閉它，請在設定 → 裝置中開啟它那一列。只有你在那裡點擊才會變更。`;
+      case "en-XA":
+        return `[Öþéñ îţš ŕöŵ îñ Šéţţîñĝš → Ðéṽîçéš ţö ţûŕñ îţ öƒƒ. Öñļý ýöûŕ çļîçķ ţĥéŕé çĥáñĝéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open its row in Settings → Devices to turn it off. Only your click there changes it.‬`;
+    }
+    return `Open its row in Settings → Devices to turn it off. Only your click there changes it.`;
+  }
+  function devicesAbilityCardOnlyYou() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يُفعَّل إلا بنقرتك.`;
+      case "de":
+        return `Nur dein Klick schaltet es ein.`;
+      case "es":
+        return `Solo tu clic lo activa.`;
+      case "fr":
+        return `Seul votre clic l'active.`;
+      case "ja":
+        return `あなたのクリックでのみオンになります。`;
+      case "ko":
+        return `직접 클릭해야만 켜져요.`;
+      case "pt-BR":
+        return `Só o seu clique o ativa.`;
+      case "ru":
+        return `Включить это может только ваш щелчок.`;
+      case "vi":
+        return `Chỉ cú nhấp của bạn mới bật nó.`;
+      case "zh-Hans":
+        return `只有你点击才会打开它。`;
+      case "zh-Hant":
+        return `只有你點擊才會開啟它。`;
+      case "en-XA":
+        return `[Öñļý ýöûŕ çļîçķ ţûŕñš îţ öñ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only your click turns it on.‬`;
+    }
+    return `Only your click turns it on.`;
+  }
+  function devicesAbilityCardOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الأجهزة`;
+      case "de":
+        return `Geräte öffnen`;
+      case "es":
+        return `Abrir Dispositivos`;
+      case "fr":
+        return `Ouvrir Appareils`;
+      case "ja":
+        return `デバイスを開く`;
+      case "ko":
+        return `기기 열기`;
+      case "pt-BR":
+        return `Abrir Dispositivos`;
+      case "ru":
+        return `Открыть «Устройства»`;
+      case "vi":
+        return `Mở Thiết bị`;
+      case "zh-Hans":
+        return `打开设备`;
+      case "zh-Hant":
+        return `開啟裝置`;
+      case "en-XA":
+        return `[Öþéñ Ðéṽîçéš ~~~~]`;
+      case "ar-XB":
+        return `‮Open Devices‬`;
+    }
+    return `Open Devices`;
+  }
+  function devicesAbilityCardTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل`;
+      case "de":
+        return `Einschalten`;
+      case "es":
+        return `Activar`;
+      case "fr":
+        return `Activer`;
+      case "ja":
+        return `オンにする`;
+      case "ko":
+        return `켜기`;
+      case "pt-BR":
+        return `Ativar`;
+      case "ru":
+        return `Включить`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `打开`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Ţûŕñ îţ öñ ~~~~]`;
+      case "ar-XB":
+        return `‮Turn it on‬`;
+    }
+    return `Turn it on`;
+  }
+  function devicesAbilityCardWorkOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهام الموجودة هناك تنتهي هناك. لا تبدأ أي مهمة جديدة هناك، وتنتقل مشاريعه إلى حاسوب نائب القبطان.`;
+      case "de":
+        return `Aufgaben, die schon dort laufen, enden dort. Keine neue Aufgabe startet dort, und seine Projekte wechseln auf den Computer deines ersten Offiziers.`;
+      case "es":
+        return `Las tareas que ya están allí terminan allí. Ninguna tarea nueva empieza allí, y sus proyectos pasan a la computadora de tu primer oficial.`;
+      case "fr":
+        return `Les tâches déjà là-bas s'y terminent. Aucune nouvelle tâche n'y démarre, et ses projets passent sur l'ordinateur de votre second.`;
+      case "ja":
+        return `すでにそこにあるタスクはそこで終わります。新しいタスクはそこで開始されず、そのプロジェクトは一等航海士のコンピューターに移ります。`;
+      case "ko":
+        return `이미 그곳에 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작되지 않고, 그 프로젝트는 일등항해사의 컴퓨터로 옮겨져요.`;
+      case "pt-BR":
+        return `As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá, e os projetos dele passam para o computador do seu imediato.`;
+      case "ru":
+        return `Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся, а его проекты перейдут на компьютер вашего старпома.`;
+      case "vi":
+        return `Các tác vụ đã ở đó sẽ hoàn thành ở đó. Không tác vụ mới nào bắt đầu ở đó, và các dự án của nó chuyển sang máy tính của thuyền phó.`;
+      case "zh-Hans":
+        return `已在那里的任务会在那里完成。不会有新任务在那里开始，它的项目会改到你大副所在的电脑上运行。`;
+      case "zh-Hant":
+        return `已在那裡的任務會在那裡完成。不會有新任務在那裡開始，它的專案會改到你大副所在的電腦上執行。`;
+      case "en-XA":
+        return `[Ţášķš áļŕéáðý ţĥéŕé ƒîñîšĥ ţĥéŕé. Ñö ñéŵ ţášķ šţáŕţš ţĥéŕé, áñð îţš þŕöĵéçţš ɱöṽé ţö ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tasks already there finish there. No new task starts there, and its projects move to your first mate's computer.‬`;
+    }
+    return `Tasks already there finish there. No new task starts there, and its projects move to your first mate's computer.`;
+  }
+  function devicesAbilityCardWorkOffTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تتوقف عن إعطاء ${device} عملًا؟`;
+      case "de":
+        return `${device} keine Arbeit mehr geben?`;
+      case "es":
+        return `¿Dejar de dar trabajo a ${device}?`;
+      case "fr":
+        return `Ne plus donner de travail à ${device} ?`;
+      case "ja":
+        return `${device} に作業を渡すのをやめますか？`;
+      case "ko":
+        return `${device} 컴퓨터에 작업을 그만 맡길까요?`;
+      case "pt-BR":
+        return `Parar de dar trabalho a ${device}?`;
+      case "ru":
+        return `Больше не давать задачи компьютеру ${device}?`;
+      case "vi":
+        return `Ngừng giao việc cho ${device}?`;
+      case "zh-Hans":
+        return `不再给 ${device} 派工作？`;
+      case "zh-Hant":
+        return `不再給 ${device} 派工作？`;
+      case "en-XA":
+        return `[Šţöþ ĝîṽîñĝ ${device} ŵöŕķ? ~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop giving ‬${device}‮ work?‬`;
+    }
+    return `Stop giving ${device} work?`;
+  }
+  function devicesAbilityCardWorkOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن أن تبدأ مهام جديدة هناك مجددًا.`;
+      case "de":
+        return `Neue Aufgaben können dort wieder starten.`;
+      case "es":
+        return `Allí pueden volver a empezar tareas nuevas.`;
+      case "fr":
+        return `De nouvelles tâches peuvent de nouveau y démarrer.`;
+      case "ja":
+        return `そこで新しいタスクを再び開始できます。`;
+      case "ko":
+        return `그곳에서 새 작업을 다시 시작할 수 있어요.`;
+      case "pt-BR":
+        return `Novas tarefas podem voltar a começar lá.`;
+      case "ru":
+        return `Там снова смогут начинаться новые задачи.`;
+      case "vi":
+        return `Các tác vụ mới lại có thể bắt đầu ở đó.`;
+      case "zh-Hans":
+        return `新任务可以重新在那里开始。`;
+      case "zh-Hant":
+        return `新任務可以重新在那裡開始。`;
+      case "en-XA":
+        return `[Ñéŵ ţášķš çáñ šţáŕţ ţĥéŕé áĝáîñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New tasks can start there again.‬`;
+    }
+    return `New tasks can start there again.`;
+  }
+  function devicesAbilityCardWorkOnTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تسمح لـ ${device} بأخذ العمل مجددًا؟`;
+      case "de":
+        return `Darf ${device} wieder Arbeit übernehmen?`;
+      case "es":
+        return `¿Permitir que ${device} vuelva a aceptar trabajo?`;
+      case "fr":
+        return `Autoriser ${device} à reprendre du travail ?`;
+      case "ja":
+        return `${device} が再び作業を引き受けられるようにしますか？`;
+      case "ko":
+        return `${device} 컴퓨터가 다시 작업을 맡게 할까요?`;
+      case "pt-BR":
+        return `Permitir que ${device} volte a aceitar trabalho?`;
+      case "ru":
+        return `Снова давать задачи компьютеру ${device}?`;
+      case "vi":
+        return `Cho ${device} nhận công việc trở lại?`;
+      case "zh-Hans":
+        return `允许 ${device} 重新接工作？`;
+      case "zh-Hant":
+        return `允許 ${device} 重新接工作？`;
+      case "en-XA":
+        return `[Ļéţ ${device} ţáķé ŵöŕķ áĝáîñ? ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Let ‬${device}‮ take work again?‬`;
+    }
+    return `Let ${device} take work again?`;
+  }
   function devicesAddressCardAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -49700,6 +50076,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Answers now‬`;
     }
     return `Answers now`;
+  }
+  function devicesFirstMatesCannotControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكنه التحكم فيه`;
+      case "de":
+        return `Kann ihn nicht steuern`;
+      case "es":
+        return `No puede controlarlo`;
+      case "fr":
+        return `Ne peut pas le contrôler`;
+      case "ja":
+        return `操作できません`;
+      case "ko":
+        return `제어할 수 없어요`;
+      case "pt-BR":
+        return `Não pode controlá-lo`;
+      case "ru":
+        return `Не может управлять`;
+      case "vi":
+        return `Không thể điều khiển`;
+      case "zh-Hans":
+        return `无法控制它`;
+      case "zh-Hant":
+        return `無法控制它`;
+      case "en-XA":
+        return `[Çáññöţ çöñţŕöļ îţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot control it‬`;
+    }
+    return `Cannot control it`;
   }
   function devicesFirstMatesChecking() {
     switch (currentLanguage()) {
@@ -56260,6 +56667,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} went back to the copy it ran before, because its build of this computer's code did not reach this computer in time.`;
   }
+  function devicesTakesNoWork(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يأخذ ${device} عملًا. فعّل يمكنه أخذ العمل له في الإعدادات ← الأجهزة.`;
+      case "de":
+        return `${device} übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.`;
+      case "es":
+        return `${device} no acepta trabajo. Activa Puede aceptar trabajo para él en Configuración → Dispositivos.`;
+      case "fr":
+        return `${device} ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.`;
+      case "ja":
+        return `${device} は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。`;
+      case "ko":
+        return `${device} 컴퓨터는 작업을 맡지 않아요. 설정 → 기기에서 작업을 맡을 수 있음을 켜세요.`;
+      case "pt-BR":
+        return `${device} não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.`;
+      case "ru":
+        return `Компьютер ${device} не берёт задачи. Включите для него «Может брать задачи» в разделе Настройки → Устройства.`;
+      case "vi":
+        return `${device} không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `${device} 不接工作。请在设置 → 设备中为它打开“可以接工作”。`;
+      case "zh-Hant":
+        return `${device} 不接工作。請在設定 → 裝置中為它開啟「可以接工作」。`;
+      case "en-XA":
+        return `[${device} ţáķéš ñö ŵöŕķ. Ţûŕñ öñ Çáñ ţáķé ŵöŕķ ƒöŕ îţ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ takes no work. Turn on Can take work for it in Settings → Devices.‬`;
+    }
+    return `${device} takes no work. Turn on Can take work for it in Settings → Devices.`;
+  }
   function devicesUpdateApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -59132,6 +59571,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Carried on by ${key}`;
   }
+  function feedChangedOn(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return ` تم التغيير على ${name}.`;
+      case "de":
+        return ` Geändert auf ${name}.`;
+      case "es":
+        return ` Cambiado en ${name}.`;
+      case "fr":
+        return ` Modifié sur ${name}.`;
+      case "ja":
+        return `${name} で変更しました。`;
+      case "ko":
+        return ` ${name}에서 바꿨어요.`;
+      case "pt-BR":
+        return ` Alterado em ${name}.`;
+      case "ru":
+        return ` Изменено на компьютере ${name}.`;
+      case "vi":
+        return ` Đã thay đổi trên ${name}.`;
+      case "zh-Hans":
+        return `在 ${name} 上更改。`;
+      case "zh-Hant":
+        return `在 ${name} 上變更。`;
+      case "en-XA":
+        return `[ Çĥáñĝéð öñ ${name}. ~~~~~]`;
+      case "ar-XB":
+        return `‮ Changed on ‬${name}‮.‬`;
+    }
+    return ` Changed on ${name}.`;
+  }
   function feedChecksFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -59349,6 +59820,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `a Claude Code policy turns off permission bypass, so this crewmate cannot run commands or edit files`;
   }
+  function feedComputerControlOff(input2) {
+    const name = input2.name;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد بإمكان ${name} التحكم في نائب القبطان.${where}`;
+      case "de":
+        return `${name} kann deinen ersten Offizier nicht mehr steuern.${where}`;
+      case "es":
+        return `${name} ya no puede controlar a tu primer oficial.${where}`;
+      case "fr":
+        return `${name} ne peut plus contrôler votre second.${where}`;
+      case "ja":
+        return `${name} は一等航海士を操作できなくなりました。${where}`;
+      case "ko":
+        return `${name} 컴퓨터는 이제 일등항해사를 조작할 수 없어요.${where}`;
+      case "pt-BR":
+        return `${name} não pode mais controlar seu imediato.${where}`;
+      case "ru":
+        return `Компьютер ${name} больше не может управлять вашим старпомом.${where}`;
+      case "vi":
+        return `${name} không còn điều khiển được thuyền phó của bạn.${where}`;
+      case "zh-Hans":
+        return `${name} 不能再控制你的大副了。${where}`;
+      case "zh-Hant":
+        return `${name} 不能再控制你的大副了。${where}`;
+      case "en-XA":
+        return `[${name} çáñ ñö ļöñĝéŕ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé.${where} ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ can no longer control your first mate.‬${where}`;
+    }
+    return `${name} can no longer control your first mate.${where}`;
+  }
+  function feedComputerControlOn(input2) {
+    const name = input2.name;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${name} التحكم في نائب القبطان الآن.${where}`;
+      case "de":
+        return `${name} kann deinen ersten Offizier jetzt steuern.${where}`;
+      case "es":
+        return `${name} ya puede controlar a tu primer oficial.${where}`;
+      case "fr":
+        return `${name} peut maintenant contrôler votre second.${where}`;
+      case "ja":
+        return `${name} が一等航海士を操作できるようになりました。${where}`;
+      case "ko":
+        return `${name} 컴퓨터가 이제 일등항해사를 조작할 수 있어요.${where}`;
+      case "pt-BR":
+        return `${name} já pode controlar seu imediato.${where}`;
+      case "ru":
+        return `Компьютер ${name} теперь может управлять вашим старпомом.${where}`;
+      case "vi":
+        return `${name} giờ có thể điều khiển thuyền phó của bạn.${where}`;
+      case "zh-Hans":
+        return `${name} 现在可以控制你的大副了。${where}`;
+      case "zh-Hant":
+        return `${name} 現在可以控制你的大副了。${where}`;
+      case "en-XA":
+        return `[${name} çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ñöŵ.${where} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ can control your first mate now.‬${where}`;
+    }
+    return `${name} can control your first mate now.${where}`;
+  }
   function feedComputerLeft(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -59481,6 +60018,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${who}‮ is signed in to ‬${provider}‮.‬`;
     }
     return `${who} is signed in to ${provider}.`;
+  }
+  function feedComputerWorkOff(input2) {
+    const name = input2.name;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يأخذ ${name} عملًا جديدًا.${where}`;
+      case "de":
+        return `${name} übernimmt keine neue Arbeit.${where}`;
+      case "es":
+        return `${name} no acepta trabajo nuevo.${where}`;
+      case "fr":
+        return `${name} ne prend plus de nouveau travail.${where}`;
+      case "ja":
+        return `${name} は新しい作業を引き受けません。${where}`;
+      case "ko":
+        return `${name} 컴퓨터는 새 작업을 맡지 않아요.${where}`;
+      case "pt-BR":
+        return `${name} não aceita trabalho novo.${where}`;
+      case "ru":
+        return `Компьютер ${name} больше не берёт новые задачи.${where}`;
+      case "vi":
+        return `${name} không nhận công việc mới.${where}`;
+      case "zh-Hans":
+        return `${name} 不再接新工作。${where}`;
+      case "zh-Hant":
+        return `${name} 不再接新工作。${where}`;
+      case "en-XA":
+        return `[${name} ţáķéš ñö ñéŵ ŵöŕķ.${where} ~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ takes no new work.‬${where}`;
+    }
+    return `${name} takes no new work.${where}`;
+  }
+  function feedComputerWorkOn(input2) {
+    const name = input2.name;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${name} أخذ العمل مجددًا.${where}`;
+      case "de":
+        return `${name} kann wieder Arbeit übernehmen.${where}`;
+      case "es":
+        return `${name} puede volver a aceptar trabajo.${where}`;
+      case "fr":
+        return `${name} peut de nouveau prendre du travail.${where}`;
+      case "ja":
+        return `${name} が再び作業を引き受けられるようになりました。${where}`;
+      case "ko":
+        return `${name} 컴퓨터가 다시 작업을 맡을 수 있어요.${where}`;
+      case "pt-BR":
+        return `${name} pode aceitar trabalho de novo.${where}`;
+      case "ru":
+        return `Компьютер ${name} снова может брать задачи.${where}`;
+      case "vi":
+        return `${name} có thể nhận công việc trở lại.${where}`;
+      case "zh-Hans":
+        return `${name} 可以重新接工作了。${where}`;
+      case "zh-Hant":
+        return `${name} 可以重新接工作了。${where}`;
+      case "en-XA":
+        return `[${name} çáñ ţáķé ŵöŕķ áĝáîñ.${where} ~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ can take work again.‬${where}`;
+    }
+    return `${name} can take work again.${where}`;
   }
   function feedContainerFinished() {
     switch (currentLanguage()) {
@@ -89188,6 +89791,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Every project is shown`;
   }
+  function refuseFirstMateCannotControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن لهذا الكمبيوتر التحكم فيه`;
+      case "de":
+        return `Dieser Computer kann ihn nicht steuern`;
+      case "es":
+        return `Este ordenador no puede controlarlo`;
+      case "fr":
+        return `Cet ordinateur ne peut pas le contrôler`;
+      case "ja":
+        return `このコンピュータからは操作できません`;
+      case "ko":
+        return `이 컴퓨터에서는 제어할 수 없어요`;
+      case "pt-BR":
+        return `Este computador não pode controlá-lo`;
+      case "ru":
+        return `Этот компьютер не может им управлять`;
+      case "vi":
+        return `Máy tính này không thể điều khiển nó`;
+      case "zh-Hans":
+        return `这台电脑无法控制它`;
+      case "zh-Hant":
+        return `這台電腦無法控制它`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñţŕöļ îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot control it‬`;
+    }
+    return `This computer cannot control it`;
+  }
   function refuseFirstMateShownNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -108251,6 +108885,536 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turn on ${name}`;
   }
+  function settingsDevicesAbilities() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يمكنه فعله`;
+      case "de":
+        return `Was er kann`;
+      case "es":
+        return `Qué puede hacer`;
+      case "fr":
+        return `Ce qu’il peut faire`;
+      case "ja":
+        return `できること`;
+      case "ko":
+        return `할 수 있는 일`;
+      case "pt-BR":
+        return `O que ele pode fazer`;
+      case "ru":
+        return `Что он может`;
+      case "vi":
+        return `Máy này làm được gì`;
+      case "zh-Hans":
+        return `它能做什么`;
+      case "zh-Hant":
+        return `它能做什麼`;
+      case "en-XA":
+        return `[Ŵĥáţ îţ çáñ ðö ~~~~~]`;
+      case "ar-XB":
+        return `‮What it can do‬`;
+    }
+    return `What it can do`;
+  }
+  function settingsDevicesAbilityControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكنه التحكم في نائب القبطان`;
+      case "de":
+        return `Kann deinen ersten Offizier steuern`;
+      case "es":
+        return `Puede controlar a tu primer oficial`;
+      case "fr":
+        return `Peut contrôler votre second`;
+      case "ja":
+        return `一等航海士を操作できる`;
+      case "ko":
+        return `일등항해사를 조작할 수 있음`;
+      case "pt-BR":
+        return `Pode controlar seu imediato`;
+      case "ru":
+        return `Может управлять вашим старпомом`;
+      case "vi":
+        return `Có thể điều khiển thuyền phó của bạn`;
+      case "zh-Hans":
+        return `可以控制你的大副`;
+      case "zh-Hant":
+        return `可以控制你的大副`;
+      case "en-XA":
+        return `[Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Can control your first mate‬`;
+    }
+    return `Can control your first mate`;
+  }
+  function settingsDevicesAbilityControlLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعرض Infinitary المفتوح هناك نائب القبطان وبطاقاته.`;
+      case "de":
+        return `Infinitary zeigt dort deinen ersten Offizier und seine Karten.`;
+      case "es":
+        return `Infinitary abierto allí muestra a tu primer oficial y sus tarjetas.`;
+      case "fr":
+        return `Infinitary ouvert là-bas montre votre second et ses cartes.`;
+      case "ja":
+        return `そこで開いた Infinitary に一等航海士とカードが表示されます。`;
+      case "ko":
+        return `그곳에서 연 Infinitary에 일등항해사와 카드가 보여요.`;
+      case "pt-BR":
+        return `O Infinitary aberto lá mostra seu imediato e os cartões dele.`;
+      case "ru":
+        return `Infinitary, открытый там, показывает вашего старпома и его карточки.`;
+      case "vi":
+        return `Infinitary mở ở đó hiển thị thuyền phó của bạn và các thẻ.`;
+      case "zh-Hans":
+        return `在那里打开的 Infinitary 会显示你的大副和卡片。`;
+      case "zh-Hant":
+        return `在那裡開啟的 Infinitary 會顯示你的大副和卡片。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öþéñ ţĥéŕé šĥöŵš ýöûŕ ƒîŕšţ ɱáţé áñð îţš çáŕðš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary open there shows your first mate and its cards.‬`;
+    }
+    return `Infinitary open there shows your first mate and its cards.`;
+  }
+  function settingsDevicesAbilityControlNamed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${device} التحكم في نائب القبطان`;
+      case "de":
+        return `${device} kann deinen ersten Offizier steuern`;
+      case "es":
+        return `${device} puede controlar a tu primer oficial`;
+      case "fr":
+        return `${device} peut contrôler votre second`;
+      case "ja":
+        return `${device} は一等航海士を操作できる`;
+      case "ko":
+        return `${device} 컴퓨터가 일등항해사를 조작할 수 있음`;
+      case "pt-BR":
+        return `${device} pode controlar seu imediato`;
+      case "ru":
+        return `Компьютер ${device} может управлять вашим старпомом`;
+      case "vi":
+        return `${device} có thể điều khiển thuyền phó của bạn`;
+      case "zh-Hans":
+        return `${device} 可以控制你的大副`;
+      case "zh-Hant":
+        return `${device} 可以控制你的大副`;
+      case "en-XA":
+        return `[${device} çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ can control your first mate‬`;
+    }
+    return `${device} can control your first mate`;
+  }
+  function settingsDevicesAbilityFixedAnotherUser(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `Infinitary المفتوح باسم ${device} خاص بـ ${device}.`;
+      case "de":
+        return `Infinitary, als ${device} geöffnet, gehört ${device}.`;
+      case "es":
+        return `Infinitary abierto como ${device} es de ${device}.`;
+      case "fr":
+        return `Infinitary ouvert en tant que ${device} appartient à ${device}.`;
+      case "ja":
+        return `${device} として開いた Infinitary は ${device} 自身のものです。`;
+      case "ko":
+        return `${device}(으)로 연 Infinitary는 ${device}의 것이에요.`;
+      case "pt-BR":
+        return `O Infinitary aberto como ${device} é de ${device}.`;
+      case "ru":
+        return `Infinitary, открытый от имени ${device}, принадлежит пользователю ${device}.`;
+      case "vi":
+        return `Infinitary mở dưới tên ${device} là của riêng ${device}.`;
+      case "zh-Hans":
+        return `以 ${device} 身份打开的 Infinitary 属于 ${device} 自己。`;
+      case "zh-Hant":
+        return `以 ${device} 身分開啟的 Infinitary 屬於 ${device} 自己。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öþéñéð áš ${device} îš ${device}'š öŵñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary opened as ‬${device}‮ is ‬${device}‮'s own.‬`;
+    }
+    return `Infinitary opened as ${device} is ${device}'s own.`;
+  }
+  function settingsDevicesAbilityFixedJoinedBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.`;
+      case "de":
+        return `Beigetreten, bevor Computer beides konnten. Füge ihn erneut hinzu, um das zu ändern.`;
+      case "es":
+        return `Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.`;
+      case "fr":
+        return `Ajouté avant que les ordinateurs puissent faire les deux. Ajoutez-le de nouveau pour changer cela.`;
+      case "ja":
+        return `コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。`;
+      case "ko":
+        return `컴퓨터가 두 가지를 모두 할 수 있기 전에 참여했어요. 바꾸려면 다시 추가하세요.`;
+      case "pt-BR":
+        return `Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.`;
+      case "ru":
+        return `Подключён до того, как компьютеры научились делать и то и другое. Чтобы это изменить, добавьте его заново.`;
+      case "vi":
+        return `Đã tham gia trước khi máy tính làm được cả hai. Thêm lại để thay đổi.`;
+      case "zh-Hans":
+        return `它在电脑能同时做两件事之前加入。重新添加即可更改。`;
+      case "zh-Hant":
+        return `它在電腦能同時做兩件事之前加入。重新加入即可變更。`;
+      case "en-XA":
+        return `[Ĵöîñéð ƀéƒöŕé çöɱþûţéŕš çöûļð ðö ƀöţĥ. Åðð îţ áĝáîñ ţö çĥáñĝé ţĥîš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Joined before computers could do both. Add it again to change this.‬`;
+    }
+    return `Joined before computers could do both. Add it again to change this.`;
+  }
+  function settingsDevicesAbilityFixedOwnFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.`;
+      case "de":
+        return `Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.`;
+      case "es":
+        return `Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.`;
+      case "fr":
+        return `Il a son propre second ou prend du travail pour un autre, il ne fait donc que contrôler celui-ci.`;
+      case "ja":
+        return `自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。`;
+      case "ko":
+        return `자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.`;
+      case "pt-BR":
+        return `Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.`;
+      case "ru":
+        return `На нём работает собственный старпом или он берёт задачи для другого, поэтому этим он только управляет.`;
+      case "vi":
+        return `Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.`;
+      case "zh-Hans":
+        return `它运行着自己的大副，或为另一个大副接工作，所以只控制这一个。`;
+      case "zh-Hant":
+        return `它執行著自己的大副，或為另一個大副接工作，所以只控制這一個。`;
+      case "en-XA":
+        return `[Îţ ŕûñš á ƒîŕšţ ɱáţé öƒ îţš öŵñ öŕ ţáķéš ŵöŕķ ƒöŕ áñöţĥéŕ, šö îţ öñļý çöñţŕöļš ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It runs a first mate of its own or takes work for another, so it only controls this one.‬`;
+    }
+    return `It runs a first mate of its own or takes work for another, so it only controls this one.`;
+  }
+  function settingsDevicesAbilityFixedPhone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الهاتف يتحكم فقط.`;
+      case "de":
+        return `Ein Telefon steuert nur.`;
+      case "es":
+        return `Un teléfono solo controla.`;
+      case "fr":
+        return `Un téléphone ne fait que contrôler.`;
+      case "ja":
+        return `スマートフォンは操作だけを行います。`;
+      case "ko":
+        return `휴대폰은 조작만 해요.`;
+      case "pt-BR":
+        return `Um telefone só controla.`;
+      case "ru":
+        return `Телефон только управляет.`;
+      case "vi":
+        return `Điện thoại chỉ điều khiển.`;
+      case "zh-Hans":
+        return `手机只能控制。`;
+      case "zh-Hant":
+        return `手機只能控制。`;
+      case "en-XA":
+        return `[Å þĥöñé öñļý çöñţŕöļš. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A phone only controls.‬`;
+    }
+    return `A phone only controls.`;
+  }
+  function settingsDevicesAbilityFixedRunnerWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحاسوب الذي يشغّل نائب القبطان يأخذ العمل دائمًا.`;
+      case "de":
+        return `Der Computer, der deinen ersten Offizier ausführt, übernimmt immer Arbeit.`;
+      case "es":
+        return `La computadora que ejecuta a tu primer oficial siempre acepta trabajo.`;
+      case "fr":
+        return `L’ordinateur qui fait tourner votre second prend toujours du travail.`;
+      case "ja":
+        return `一等航海士を実行するコンピューターは常に作業を引き受けます。`;
+      case "ko":
+        return `일등항해사를 실행하는 컴퓨터는 항상 작업을 맡아요.`;
+      case "pt-BR":
+        return `O computador que executa seu imediato sempre aceita trabalho.`;
+      case "ru":
+        return `Компьютер, на котором работает ваш старпом, всегда берёт задачи.`;
+      case "vi":
+        return `Máy tính chạy thuyền phó của bạn luôn nhận công việc.`;
+      case "zh-Hans":
+        return `运行你的大副的电脑始终接工作。`;
+      case "zh-Hant":
+        return `執行你的大副的電腦一律接工作。`;
+      case "en-XA":
+        return `[Ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ýöûŕ ƒîŕšţ ɱáţé áļŵáýš ţáķéš ŵöŕķ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The computer that runs your first mate always takes work.‬`;
+    }
+    return `The computer that runs your first mate always takes work.`;
+  }
+  function settingsDevicesAbilityFixedRunsFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل نائب القبطان، لذا يتحكم فيه دائمًا.`;
+      case "de":
+        return `Er führt deinen ersten Offizier aus und steuert ihn deshalb immer.`;
+      case "es":
+        return `Ejecuta a tu primer oficial, así que siempre lo controla.`;
+      case "fr":
+        return `Il fait tourner votre second, il le contrôle donc toujours.`;
+      case "ja":
+        return `一等航海士を実行しているため、常に操作できます。`;
+      case "ko":
+        return `일등항해사를 실행하므로 항상 조작할 수 있어요.`;
+      case "pt-BR":
+        return `Ele executa seu imediato, então sempre o controla.`;
+      case "ru":
+        return `На нём работает ваш старпом, поэтому он всегда им управляет.`;
+      case "vi":
+        return `Máy này chạy thuyền phó của bạn, nên luôn điều khiển được.`;
+      case "zh-Hans":
+        return `它运行你的大副，所以始终可以控制。`;
+      case "zh-Hant":
+        return `它執行你的大副，所以一律可以控制。`;
+      case "en-XA":
+        return `[Îţ ŕûñš ýöûŕ ƒîŕšţ ɱáţé, šö îţ áļŵáýš çöñţŕöļš îţ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It runs your first mate, so it always controls it.‬`;
+    }
+    return `It runs your first mate, so it always controls it.`;
+  }
+  function settingsDevicesAbilityFixedSameComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنه Infinitary ثانٍ على حاسوب نائب القبطان، الذي يأخذ العمل أصلًا.`;
+      case "de":
+        return `Es ist ein zweites Infinitary auf dem Computer des ersten Offiziers, der die Arbeit schon übernimmt.`;
+      case "es":
+        return `Es un segundo Infinitary en la computadora del primer oficial, que ya acepta el trabajo.`;
+      case "fr":
+        return `C’est un deuxième Infinitary sur l’ordinateur du second, qui prend déjà le travail.`;
+      case "ja":
+        return `一等航海士のコンピューター上の2つ目の Infinitary です。作業はそのコンピューターがすでに引き受けています。`;
+      case "ko":
+        return `일등항해사 컴퓨터의 두 번째 Infinitary예요. 작업은 그 컴퓨터가 이미 맡고 있어요.`;
+      case "pt-BR":
+        return `É um segundo Infinitary no computador do imediato, que já aceita o trabalho.`;
+      case "ru":
+        return `Это второй Infinitary на компьютере старпома, который уже берёт задачи.`;
+      case "vi":
+        return `Đây là Infinitary thứ hai trên máy tính của thuyền phó, máy đó đã nhận công việc.`;
+      case "zh-Hans":
+        return `这是大副所在电脑上的第二个 Infinitary，那台电脑已经在接工作。`;
+      case "zh-Hant":
+        return `這是大副所在電腦上的第二個 Infinitary，那部電腦已經在接工作。`;
+      case "en-XA":
+        return `[Îţ îš á šéçöñð Îñƒîñîţáŕý öñ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ, ŵĥîçĥ áļŕéáðý ţáķéš ţĥé ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is a second Infinitary on the first mate's computer, which already takes the work.‬`;
+    }
+    return `It is a second Infinitary on the first mate's computer, which already takes the work.`;
+  }
+  function settingsDevicesAbilityKeepOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبقاؤه مفعّلًا`;
+      case "de":
+        return `Eingeschaltet lassen`;
+      case "es":
+        return `Mantener activado`;
+      case "fr":
+        return `Laisser activé`;
+      case "ja":
+        return `オンのままにする`;
+      case "ko":
+        return `켠 채로 두기`;
+      case "pt-BR":
+        return `Manter ativado`;
+      case "ru":
+        return `Оставить включённым`;
+      case "vi":
+        return `Giữ bật`;
+      case "zh-Hans":
+        return `保持开启`;
+      case "zh-Hant":
+        return `保持開啟`;
+      case "en-XA":
+        return `[Ķééþ îţ öñ ~~~~]`;
+      case "ar-XB":
+        return `‮Keep it on‬`;
+    }
+    return `Keep it on`;
+  }
+  function settingsDevicesAbilityTurnOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Ausschalten`;
+      case "es":
+        return `Desactivar`;
+      case "fr":
+        return `Désactiver`;
+      case "ja":
+        return `オフにする`;
+      case "ko":
+        return `끄기`;
+      case "pt-BR":
+        return `Desativar`;
+      case "ru":
+        return `Выключить`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Turn off‬`;
+    }
+    return `Turn off`;
+  }
+  function settingsDevicesAbilityUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن قراءة ما يُسمح لكل حاسوب بفعله الآن، لذا لم يتغير شيء.`;
+      case "de":
+        return `Was jeder Computer darf, kann gerade nicht gelesen werden, daher hat sich nichts geändert.`;
+      case "es":
+        return `Ahora no se puede leer qué puede hacer cada computadora, así que no cambió nada.`;
+      case "fr":
+        return `Ce que chaque ordinateur peut faire ne peut pas être lu pour l’instant, donc rien n’a changé.`;
+      case "ja":
+        return `各コンピューターにできることを今は読み取れないため、何も変更されていません。`;
+      case "ko":
+        return `지금은 각 컴퓨터가 할 수 있는 일을 읽을 수 없어 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `Não é possível ler agora o que cada computador pode fazer, então nada mudou.`;
+      case "ru":
+        return `Сейчас не удаётся прочитать, что может каждый компьютер, поэтому ничего не изменилось.`;
+      case "vi":
+        return `Hiện không đọc được mỗi máy tính được làm gì, nên không có gì thay đổi.`;
+      case "zh-Hans":
+        return `暂时无法读取每台电脑可以做什么，所以没有任何更改。`;
+      case "zh-Hant":
+        return `暫時無法讀取每台電腦可以做什麼，所以沒有任何變更。`;
+      case "en-XA":
+        return `[Ŵĥáţ éáçĥ çöɱþûţéŕ ɱáý ðö çáññöţ ƀé ŕéáð ŕîĝĥţ ñöŵ, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What each computer may do cannot be read right now, so nothing changed.‬`;
+    }
+    return `What each computer may do cannot be read right now, so nothing changed.`;
+  }
+  function settingsDevicesAbilityWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكنه أخذ العمل`;
+      case "de":
+        return `Kann Arbeit übernehmen`;
+      case "es":
+        return `Puede aceptar trabajo`;
+      case "fr":
+        return `Peut prendre du travail`;
+      case "ja":
+        return `作業を引き受けられる`;
+      case "ko":
+        return `작업을 맡을 수 있음`;
+      case "pt-BR":
+        return `Pode aceitar trabalho`;
+      case "ru":
+        return `Может брать задачи`;
+      case "vi":
+        return `Có thể nhận công việc`;
+      case "zh-Hans":
+        return `可以接工作`;
+      case "zh-Hant":
+        return `可以接工作`;
+      case "en-XA":
+        return `[Çáñ ţáķé ŵöŕķ ~~~~~]`;
+      case "ar-XB":
+        return `‮Can take work‬`;
+    }
+    return `Can take work`;
+  }
+  function settingsDevicesAbilityWorkLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن أن تبدأ مهام جديدة هناك.`;
+      case "de":
+        return `Neue Aufgaben können dort starten.`;
+      case "es":
+        return `Allí pueden empezar tareas nuevas.`;
+      case "fr":
+        return `De nouvelles tâches peuvent y démarrer.`;
+      case "ja":
+        return `新しいタスクをそこで開始できます。`;
+      case "ko":
+        return `새 작업을 그곳에서 시작할 수 있어요.`;
+      case "pt-BR":
+        return `Novas tarefas podem começar lá.`;
+      case "ru":
+        return `Там могут начинаться новые задачи.`;
+      case "vi":
+        return `Tác vụ mới có thể bắt đầu ở đó.`;
+      case "zh-Hans":
+        return `新任务可以在那里开始。`;
+      case "zh-Hant":
+        return `新任務可以在那裡開始。`;
+      case "en-XA":
+        return `[Ñéŵ ţášķš çáñ šţáŕţ ţĥéŕé. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New tasks can start there.‬`;
+    }
+    return `New tasks can start there.`;
+  }
+  function settingsDevicesAbilityWorkNamed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${device} أخذ العمل`;
+      case "de":
+        return `${device} kann Arbeit übernehmen`;
+      case "es":
+        return `${device} puede aceptar trabajo`;
+      case "fr":
+        return `${device} peut prendre du travail`;
+      case "ja":
+        return `${device} は作業を引き受けられる`;
+      case "ko":
+        return `${device} 컴퓨터가 작업을 맡을 수 있음`;
+      case "pt-BR":
+        return `${device} pode aceitar trabalho`;
+      case "ru":
+        return `Компьютер ${device} может брать задачи`;
+      case "vi":
+        return `${device} có thể nhận công việc`;
+      case "zh-Hans":
+        return `${device} 可以接工作`;
+      case "zh-Hant":
+        return `${device} 可以接工作`;
+      case "en-XA":
+        return `[${device} çáñ ţáķé ŵöŕķ ~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ can take work‬`;
+    }
+    return `${device} can take work`;
+  }
   function settingsDevicesAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -109947,6 +111111,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This is the computer`;
   }
+  function settingsDevicesControlOffAsk(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف تحكم ${device} في نائب القبطان؟ يتوقف Infinitary المفتوح هناك عن عرضه فورًا. يظل يأخذ العمل.`;
+      case "de":
+        return `Soll ${device} deinen ersten Offizier nicht mehr steuern? Infinitary zeigt ihn dort sofort nicht mehr. Er übernimmt weiter Arbeit.`;
+      case "es":
+        return `¿Dejar que ${device} deje de controlar a tu primer oficial? Infinitary abierto allí deja de mostrarlo al instante. Sigue aceptando trabajo.`;
+      case "fr":
+        return `Empêcher ${device} de contrôler votre second ? Infinitary ouvert là-bas cesse aussitôt de le montrer. Il continue de prendre du travail.`;
+      case "ja":
+        return `${device} による一等航海士の操作を止めますか？そこで開いた Infinitary にはすぐ表示されなくなります。作業は引き続き引き受けます。`;
+      case "ko":
+        return `${device} 컴퓨터의 일등항해사 조작을 멈출까요? 그곳에서 연 Infinitary에 바로 보이지 않아요. 작업은 계속 맡아요.`;
+      case "pt-BR":
+        return `Impedir ${device} de controlar seu imediato? O Infinitary aberto lá deixa de mostrá-lo na hora. Ele continua aceitando trabalho.`;
+      case "ru":
+        return `Запретить компьютеру ${device} управлять вашим старпомом? Infinitary, открытый там, сразу перестанет показывать вашего старпома. Задачи он по-прежнему берёт.`;
+      case "vi":
+        return `Dừng ${device} điều khiển thuyền phó của bạn? Infinitary mở ở đó ngừng hiển thị thuyền phó ngay. Máy vẫn nhận công việc.`;
+      case "zh-Hans":
+        return `让 ${device} 停止控制你的大副？在那里打开的 Infinitary 会立即不再显示你的大副。它仍会接工作。`;
+      case "zh-Hant":
+        return `讓 ${device} 停止控制你的大副？在那裡開啟的 Infinitary 會立即不再顯示你的大副。它仍會接工作。`;
+      case "en-XA":
+        return `[Šţöþ ${device} çöñţŕöļļîñĝ ýöûŕ ƒîŕšţ ɱáţé? Îñƒîñîţáŕý öþéñ ţĥéŕé šţöþš šĥöŵîñĝ ýöûŕ ƒîŕšţ ɱáţé áţ öñçé. Îţ ķééþš ţáķîñĝ ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop ‬${device}‮ controlling your first mate? Infinitary open there stops showing your first mate at once. It keeps taking work.‬`;
+    }
+    return `Stop ${device} controlling your first mate? Infinitary open there stops showing your first mate at once. It keeps taking work.`;
+  }
+  function settingsDevicesControlOffHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنت تستخدمه الآن.`;
+      case "de":
+        return `Du benutzt ihn gerade.`;
+      case "es":
+        return `Lo estás usando ahora.`;
+      case "fr":
+        return `Vous l’utilisez en ce moment.`;
+      case "ja":
+        return `現在このコンピューターを使っています。`;
+      case "ko":
+        return `지금 이 컴퓨터를 사용 중이에요.`;
+      case "pt-BR":
+        return `Você está usando ele agora.`;
+      case "ru":
+        return `Вы сейчас им пользуетесь.`;
+      case "vi":
+        return `Bạn đang dùng máy này.`;
+      case "zh-Hans":
+        return `你正在使用它。`;
+      case "zh-Hant":
+        return `你正在使用它。`;
+      case "en-XA":
+        return `[Ýöû áŕé ûšîñĝ îţ ñöŵ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮You are using it now.‬`;
+    }
+    return `You are using it now.`;
+  }
+  function settingsDevicesControlOffSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ويتوقف أيضًا عن الموافقة على استخدامات الأسرار.`;
+      case "de":
+        return `Er genehmigt dann auch keine Geheimnis-Nutzungen mehr.`;
+      case "es":
+        return `También deja de aprobar usos de secretos.`;
+      case "fr":
+        return `Il cesse aussi d’approuver les utilisations de secrets.`;
+      case "ja":
+        return `シークレットの使用の承認もできなくなります。`;
+      case "ko":
+        return `비밀 사용 승인도 멈춰요.`;
+      case "pt-BR":
+        return `Ele também deixa de aprovar usos de segredos.`;
+      case "ru":
+        return `Он также перестанет одобрять использование секретов.`;
+      case "vi":
+        return `Máy cũng ngừng phê duyệt việc dùng bí mật.`;
+      case "zh-Hans":
+        return `它也不再批准密钥使用。`;
+      case "zh-Hant":
+        return `它也不再核准密鑰使用。`;
+      case "en-XA":
+        return `[Îţ áļšö šţöþš áþþŕöṽîñĝ šéçŕéţ ûšéš. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It also stops approving secret uses.‬`;
+    }
+    return `It also stops approving secret uses.`;
+  }
   function settingsDevicesControllingNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -109977,6 +111235,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Controlling your first mate now‬`;
     }
     return `Controlling your first mate now`;
+  }
+  function settingsDevicesControlsOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتحكم فقط`;
+      case "de":
+        return `Steuert nur`;
+      case "es":
+        return `Solo controla`;
+      case "fr":
+        return `Contrôle seulement`;
+      case "ja":
+        return `操作のみ`;
+      case "ko":
+        return `조작만 함`;
+      case "pt-BR":
+        return `Só controla`;
+      case "ru":
+        return `Только управляет`;
+      case "vi":
+        return `Chỉ điều khiển`;
+      case "zh-Hans":
+        return `只控制`;
+      case "zh-Hant":
+        return `只控制`;
+      case "en-XA":
+        return `[Çöñţŕöļš öñļý ~~~~~]`;
+      case "ar-XB":
+        return `‮Controls only‬`;
+    }
+    return `Controls only`;
   }
   function settingsDevicesCopied() {
     switch (currentLanguage()) {
@@ -110666,6 +111955,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your devices‬`;
     }
     return `Your devices`;
+  }
+  function settingsDevicesLastAbilityAsk(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لن يبقى لـ ${device} ما يفعله. إزالته؟`;
+      case "de":
+        return `${device} hätte nichts mehr zu tun. Entfernen?`;
+      case "es":
+        return `${device} se quedaría sin nada que hacer. ¿Quitarlo?`;
+      case "fr":
+        return `${device} n’aurait plus rien à faire. Le retirer ?`;
+      case "ja":
+        return `${device} にはできることがなくなります。削除しますか？`;
+      case "ko":
+        return `${device} 컴퓨터에 할 일이 남지 않아요. 제거할까요?`;
+      case "pt-BR":
+        return `${device} ficaria sem nada para fazer. Remover?`;
+      case "ru":
+        return `Компьютеру ${device} больше нечего будет делать. Удалить его?`;
+      case "vi":
+        return `${device} sẽ không còn việc gì để làm. Gỡ bỏ?`;
+      case "zh-Hans":
+        return `${device} 将无事可做。要移除它吗？`;
+      case "zh-Hant":
+        return `${device} 將無事可做。要移除它嗎？`;
+      case "en-XA":
+        return `[${device} ŵöûļð ĥáṽé ñöţĥîñĝ ļéƒţ ţö ðö. Ŕéɱöṽé îţ? ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ would have nothing left to do. Remove it?‬`;
+    }
+    return `${device} would have nothing left to do. Remove it?`;
   }
   function settingsDevicesLeaveAndAdd() {
     switch (currentLanguage()) {
@@ -117341,6 +118662,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Last reported for takeover`;
   }
+  function settingsDevicesTakesWorkOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يأخذ العمل فقط`;
+      case "de":
+        return `Übernimmt nur Arbeit`;
+      case "es":
+        return `Solo acepta trabajo`;
+      case "fr":
+        return `Prend du travail seulement`;
+      case "ja":
+        return `作業の引き受けのみ`;
+      case "ko":
+        return `작업만 맡음`;
+      case "pt-BR":
+        return `Só aceita trabalho`;
+      case "ru":
+        return `Только берёт задачи`;
+      case "vi":
+        return `Chỉ nhận công việc`;
+      case "zh-Hans":
+        return `只接工作`;
+      case "zh-Hant":
+        return `只接工作`;
+      case "en-XA":
+        return `[Ţáķéš ŵöŕķ öñļý ~~~~~]`;
+      case "ar-XB":
+        return `‮Takes work only‬`;
+    }
+    return `Takes work only`;
+  }
   function settingsDevicesTasks(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -118670,6 +120022,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Its work runs on ‬${device}‮, but it has not reached this computer.‬`;
     }
     return `Its work runs on ${device}, but it has not reached this computer.`;
+  }
+  function settingsDevicesWorkOffAsk(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التوقف عن إعطاء ${device} عملًا؟ المهام الموجودة هناك تنتهي هناك. لا تبدأ أي مهمة جديدة هناك.`;
+      case "de":
+        return `${device} keine Arbeit mehr geben? Aufgaben, die schon dort sind, enden dort. Keine neue Aufgabe startet dort.`;
+      case "es":
+        return `¿Dejar de darle trabajo a ${device}? Las tareas que ya están allí terminan allí. No empieza ninguna tarea nueva allí.`;
+      case "fr":
+        return `Ne plus donner de travail à ${device} ? Les tâches déjà là-bas s’y terminent. Aucune nouvelle tâche n’y démarre.`;
+      case "ja":
+        return `${device} に作業を渡すのをやめますか？すでにあるタスクはそこで完了します。新しいタスクはそこで開始しません。`;
+      case "ko":
+        return `${device} 컴퓨터에 작업 주기를 멈출까요? 이미 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작하지 않아요.`;
+      case "pt-BR":
+        return `Parar de dar trabalho a ${device}? As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá.`;
+      case "ru":
+        return `Больше не давать задачи компьютеру ${device}? Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся.`;
+      case "vi":
+        return `Ngừng giao việc cho ${device}? Các tác vụ đã ở đó sẽ hoàn tất ở đó. Không tác vụ mới nào bắt đầu ở đó.`;
+      case "zh-Hans":
+        return `不再给 ${device} 工作？已在那里的任务会在那里完成。不会有新任务在那里开始。`;
+      case "zh-Hant":
+        return `不再給 ${device} 工作？已在那裡的任務會在那裡完成。不會有新任務在那裡開始。`;
+      case "en-XA":
+        return `[Šţöþ ĝîṽîñĝ ${device} ŵöŕķ? Ţášķš áļŕéáðý ţĥéŕé ƒîñîšĥ ţĥéŕé. Ñö ñéŵ ţášķ šţáŕţš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop giving ‬${device}‮ work? Tasks already there finish there. No new task starts there.‬`;
+    }
+    return `Stop giving ${device} work? Tasks already there finish there. No new task starts there.`;
+  }
+  function settingsDevicesWorkOffProjects(input2) {
+    const home = input2.home;
+    const projects = input2.projects;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبدأ المهام الجديدة لـ ${projects} على ${home} بدلًا من ذلك.`;
+      case "de":
+        return `Neue Aufgaben für ${projects} starten stattdessen auf ${home}.`;
+      case "es":
+        return `Las tareas nuevas de ${projects} empiezan en ${home} en su lugar.`;
+      case "fr":
+        return `Les nouvelles tâches de ${projects} démarrent plutôt sur ${home}.`;
+      case "ja":
+        return `${projects} の新しいタスクは代わりに ${home} で開始されます。`;
+      case "ko":
+        return `${projects}의 새 작업은 대신 ${home}에서 시작돼요.`;
+      case "pt-BR":
+        return `Novas tarefas de ${projects} começam em ${home} no lugar.`;
+      case "ru":
+        return `Новые задачи проектов ${projects} будут начинаться на компьютере ${home}.`;
+      case "vi":
+        return `Các tác vụ mới của ${projects} sẽ bắt đầu trên ${home} thay vào đó.`;
+      case "zh-Hans":
+        return `${projects} 的新任务改为在 ${home} 上开始。`;
+      case "zh-Hant":
+        return `${projects} 的新任務改為在 ${home} 上開始。`;
+      case "en-XA":
+        return `[Ñéŵ ţášķš ƒöŕ ${projects} šţáŕţ öñ ${home} îñšţéáð. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New tasks for ‬${projects}‮ start on ‬${home}‮ instead.‬`;
+    }
+    return `New tasks for ${projects} start on ${home} instead.`;
   }
   function settingsDevicesWorkOtherEntry(input2) {
     const device = input2.device;
@@ -178390,6 +179807,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Update Infinitary on ${mac} before opening a site over http here.`;
   }
+  function viewControlOnAgain(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لهذا الحاسوب التحكم في نائب القبطان على ${name} مجددًا.`;
+      case "de":
+        return `Dieser Computer kann deinen ersten Offizier auf ${name} wieder steuern.`;
+      case "es":
+        return `Esta computadora puede volver a controlar a tu primer oficial en ${name}.`;
+      case "fr":
+        return `Cet ordinateur peut de nouveau contrôler votre second sur ${name}.`;
+      case "ja":
+        return `このコンピューターから ${name} の一等航海士をまた操作できます。`;
+      case "ko":
+        return `이 컴퓨터에서 ${name}의 일등항해사를 다시 조작할 수 있어요.`;
+      case "pt-BR":
+        return `Este computador pode controlar seu imediato em ${name} de novo.`;
+      case "ru":
+        return `Этот компьютер снова может управлять вашим старпомом на компьютере ${name}.`;
+      case "vi":
+        return `Máy tính này lại có thể điều khiển thuyền phó của bạn trên ${name}.`;
+      case "zh-Hans":
+        return `这台电脑又可以控制 ${name} 上的大副了。`;
+      case "zh-Hant":
+        return `這部電腦又可以控制 ${name} 上的大副了。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ ${name} áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer can control your first mate on ‬${name}‮ again.‬`;
+    }
+    return `This computer can control your first mate on ${name} again.`;
+  }
   function viewFromHomeOnly(input2) {
     const mac = input2.mac;
     switch (currentLanguage()) {
@@ -179314,6 +180763,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${tasks} to finish what is running.`;
   }
+  function viewLineControlOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن التحكم فيه من هنا`;
+      case "de":
+        return `kann von hier nicht gesteuert werden`;
+      case "es":
+        return `no se puede controlar desde aquí`;
+      case "fr":
+        return `ne peut pas être contrôlé d’ici`;
+      case "ja":
+        return `ここからは操作できません`;
+      case "ko":
+        return `여기서 조작할 수 없음`;
+      case "pt-BR":
+        return `não pode ser controlado daqui`;
+      case "ru":
+        return `отсюда управлять нельзя`;
+      case "vi":
+        return `không điều khiển được từ đây`;
+      case "zh-Hans":
+        return `无法从这里控制`;
+      case "zh-Hant":
+        return `無法從這裡控制`;
+      case "en-XA":
+        return `[çáññöţ ƀé çöñţŕöļļéð ƒŕöɱ ĥéŕé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮cannot be controlled from here‬`;
+    }
+    return `cannot be controlled from here`;
+  }
   function viewModelCheckUpdateThere(input2) {
     const mac = input2.mac;
     switch (currentLanguage()) {
@@ -179377,6 +180857,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${mac}‮ is out of reach. Try again once it is back.‬`;
     }
     return `${mac} is out of reach. Try again once it is back.`;
+  }
+  function viewPillControlOff(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يأخذ هذا الحاسوب العمل لنائب القبطان على ${name}، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على ${name}.`;
+      case "de":
+        return `Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf ${name}. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf ${name} unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.`;
+      case "es":
+        return `Esta computadora acepta trabajo para tu primer oficial en ${name}. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en ${name}.`;
+      case "fr":
+        return `Cet ordinateur prend du travail pour votre second sur ${name}. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur ${name}.`;
+      case "ja":
+        return `このコンピューターは ${name} の一等航海士のために作業を引き受けています。操作はできません。ここから操作するには、${name} の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。`;
+      case "ko":
+        return `이 컴퓨터는 ${name}의 일등항해사를 위해 작업을 맡아요. 조작은 할 수 없어요. 여기서 조작하려면 ${name}의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.`;
+      case "pt-BR":
+        return `Este computador aceita trabalho para seu imediato em ${name}. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em ${name}.`;
+      case "ru":
+        return `Этот компьютер берёт задачи для вашего старпома на компьютере ${name}, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере ${name}.`;
+      case "vi":
+        return `Máy tính này nhận công việc cho thuyền phó của bạn trên ${name}. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên ${name}.`;
+      case "zh-Hans":
+        return `这台电脑为 ${name} 上的大副接工作，但不能控制它。要从这里控制，请在 ${name} 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。`;
+      case "zh-Hant":
+        return `這部電腦為 ${name} 上的大副接工作，但不能控制它。要從這裡控制，請在 ${name} 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ţáķéš ŵöŕķ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñ ${name}. Îţ çáññöţ çöñţŕöļ îţ. Ţö çöñţŕöļ îţ ƒŕöɱ ĥéŕé, ţûŕñ öñ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ƒöŕ ţĥîš çöɱþûţéŕ îñ Šéţţîñĝš → Ðéṽîçéš öñ ${name}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer takes work for your first mate on ‬${name}‮. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ‬${name}‮.‬`;
+    }
+    return `This computer takes work for your first mate on ${name}. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ${name}.`;
   }
   function viewPillNewer(input2) {
     const name = input2.name;
@@ -183688,6 +185200,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateWaitsForModel,
     crewmateWaitsForUpdate,
     crewmateWorking,
+    devicesAbilityCardControlOff,
+    devicesAbilityCardControlOffTitle,
+    devicesAbilityCardControlOn,
+    devicesAbilityCardControlOnTitle,
+    devicesAbilityCardOffThere,
+    devicesAbilityCardOnlyYou,
+    devicesAbilityCardOpen,
+    devicesAbilityCardTurnOn,
+    devicesAbilityCardWorkOff,
+    devicesAbilityCardWorkOffTitle,
+    devicesAbilityCardWorkOn,
+    devicesAbilityCardWorkOnTitle,
     devicesAddressCardAdd,
     devicesAddressCardAsk,
     devicesAddressCardNoAccount,
@@ -183726,6 +185250,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesCarryStayed,
     devicesFirstMatesAdd,
     devicesFirstMatesAnswers,
+    devicesFirstMatesCannotControl,
     devicesFirstMatesChecking,
     devicesFirstMatesLineOwn,
     devicesFirstMatesLineOwnNamed,
@@ -183929,6 +185454,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesSourceTooOld,
     devicesSourceTooOldNext,
     devicesSourceWentBack,
+    devicesTakesNoWork,
     devicesUpdateApp,
     devicesUpdateAppNamed,
     devicesUpdateLater,
@@ -184013,6 +185539,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedCareReviewed,
     feedCareStandard,
     feedCarriedOnBy,
+    feedChangedOn,
     feedChecksFailed,
     feedChecksMergedOutside,
     feedChecksNoPull,
@@ -184020,10 +185547,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedChecksRunning,
     feedChecksUpdated,
     feedClaudeBypassWithheld,
+    feedComputerControlOff,
+    feedComputerControlOn,
     feedComputerLeft,
     feedComputerOtherFirstMate,
     feedComputerOutOfReach,
     feedComputerSignedIn,
+    feedComputerWorkOff,
+    feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
     feedDeliveryBatched,
@@ -184871,6 +186402,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseDevicesOn,
     refuseEachNewCardWasAlreadyShown,
     refuseEveryProjectIsShown,
+    refuseFirstMateCannotControl,
     refuseFirstMateShownNow,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
     refuseNoCardIsShown,
@@ -185452,6 +186984,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsUsesNeedsApproval,
     settingsDecisionsUsesTurnOn,
     settingsDecisionsUsesTurnOnNamed,
+    settingsDevicesAbilities,
+    settingsDevicesAbilityControl,
+    settingsDevicesAbilityControlLine,
+    settingsDevicesAbilityControlNamed,
+    settingsDevicesAbilityFixedAnotherUser,
+    settingsDevicesAbilityFixedJoinedBefore,
+    settingsDevicesAbilityFixedOwnFirstMate,
+    settingsDevicesAbilityFixedPhone,
+    settingsDevicesAbilityFixedRunnerWork,
+    settingsDevicesAbilityFixedRunsFirstMate,
+    settingsDevicesAbilityFixedSameComputer,
+    settingsDevicesAbilityKeepOn,
+    settingsDevicesAbilityTurnOff,
+    settingsDevicesAbilityUnreadable,
+    settingsDevicesAbilityWork,
+    settingsDevicesAbilityWorkLine,
+    settingsDevicesAbilityWorkNamed,
     settingsDevicesAdd,
     settingsDevicesAddByAddress,
     settingsDevicesAddByAddressNamed,
@@ -185501,7 +187050,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesChangeAddressNamed,
     settingsDevicesCheckingRow,
     settingsDevicesConfirmThis,
+    settingsDevicesControlOffAsk,
+    settingsDevicesControlOffHere,
+    settingsDevicesControlOffSecrets,
     settingsDevicesControllingNow,
+    settingsDevicesControlsOnly,
     settingsDevicesCopied,
     settingsDevicesCopyCommandFailed,
     settingsDevicesCopyLinkFailed,
@@ -185524,6 +187077,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesKeepFailed,
     settingsDevicesKeepIt,
     settingsDevicesLabel,
+    settingsDevicesLastAbilityAsk,
     settingsDevicesLeaveAndAdd,
     settingsDevicesListMode,
     settingsDevicesLivesHere,
@@ -185726,6 +187280,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleTitle,
     settingsDevicesTailscaleUnavailable,
     settingsDevicesTakeoverAddress,
+    settingsDevicesTakesWorkOnly,
     settingsDevicesTasks,
     settingsDevicesTasksWait,
     settingsDevicesThisComputerAlone,
@@ -185761,6 +187316,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWorkNewerWork,
     settingsDevicesWorkNoBackground,
     settingsDevicesWorkNotReached,
+    settingsDevicesWorkOffAsk,
+    settingsDevicesWorkOffProjects,
     settingsDevicesWorkOtherEntry,
     settingsDevicesWorkOtherHome,
     settingsDevicesWorkRemovalUnfinished,
@@ -187549,6 +189106,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateWindowsShutdownTimeout,
     viewBrowserAddressUpdateThere,
     viewBrowserHttpUpdateThere,
+    viewControlOnAgain,
     viewFromHomeOnly,
     viewFromHomeOnlyThere,
     viewGoogleUpdateThere,
@@ -187578,8 +189136,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateStarting,
     viewHomeUpdateTryAgain,
     viewHomeUpdateWaitingFor,
+    viewLineControlOff,
     viewModelCheckUpdateThere,
     viewOwnListOutOfReach,
+    viewPillControlOff,
     viewPillNewer,
     viewPillNewerHears,
     viewPillOlderHears,
@@ -188897,6 +190457,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateWaitsForModel": ["left"],
     "crewmateWaitsForUpdate": ["computer", "left"],
     "crewmateWorking": [],
+    "devicesAbilityCardControlOff": [],
+    "devicesAbilityCardControlOffTitle": ["device"],
+    "devicesAbilityCardControlOn": [],
+    "devicesAbilityCardControlOnTitle": ["device"],
+    "devicesAbilityCardOffThere": [],
+    "devicesAbilityCardOnlyYou": [],
+    "devicesAbilityCardOpen": [],
+    "devicesAbilityCardTurnOn": [],
+    "devicesAbilityCardWorkOff": [],
+    "devicesAbilityCardWorkOffTitle": ["device"],
+    "devicesAbilityCardWorkOn": [],
+    "devicesAbilityCardWorkOnTitle": ["device"],
     "devicesAddressCardAdd": [],
     "devicesAddressCardAsk": [],
     "devicesAddressCardNoAccount": ["computer"],
@@ -188935,6 +190507,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesCarryStayed": ["count", "from"],
     "devicesFirstMatesAdd": [],
     "devicesFirstMatesAnswers": [],
+    "devicesFirstMatesCannotControl": [],
     "devicesFirstMatesChecking": [],
     "devicesFirstMatesLineOwn": [],
     "devicesFirstMatesLineOwnNamed": ["name"],
@@ -189138,6 +190711,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesSourceTooOld": ["device"],
     "devicesSourceTooOldNext": [],
     "devicesSourceWentBack": ["device"],
+    "devicesTakesNoWork": ["device"],
     "devicesUpdateApp": [],
     "devicesUpdateAppNamed": ["device"],
     "devicesUpdateLater": [],
@@ -189222,6 +190796,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedCareReviewed": [],
     "feedCareStandard": [],
     "feedCarriedOnBy": ["key"],
+    "feedChangedOn": ["name"],
     "feedChecksFailed": [],
     "feedChecksMergedOutside": [],
     "feedChecksNoPull": [],
@@ -189229,10 +190804,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedChecksRunning": [],
     "feedChecksUpdated": [],
     "feedClaudeBypassWithheld": [],
+    "feedComputerControlOff": ["name", "where"],
+    "feedComputerControlOn": ["name", "where"],
     "feedComputerLeft": ["name"],
     "feedComputerOtherFirstMate": ["here", "name", "projects"],
     "feedComputerOutOfReach": ["here", "name", "projects"],
     "feedComputerSignedIn": ["provider", "who"],
+    "feedComputerWorkOff": ["name", "where"],
+    "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
     "feedDeliveryBatched": [],
@@ -190080,6 +191659,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseDevicesOn": ["home"],
     "refuseEachNewCardWasAlreadyShown": [],
     "refuseEveryProjectIsShown": [],
+    "refuseFirstMateCannotControl": [],
     "refuseFirstMateShownNow": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
     "refuseNoCardIsShown": [],
@@ -190661,6 +192241,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsUsesNeedsApproval": ["model"],
     "settingsDecisionsUsesTurnOn": [],
     "settingsDecisionsUsesTurnOnNamed": ["name"],
+    "settingsDevicesAbilities": [],
+    "settingsDevicesAbilityControl": [],
+    "settingsDevicesAbilityControlLine": [],
+    "settingsDevicesAbilityControlNamed": ["device"],
+    "settingsDevicesAbilityFixedAnotherUser": ["device"],
+    "settingsDevicesAbilityFixedJoinedBefore": [],
+    "settingsDevicesAbilityFixedOwnFirstMate": [],
+    "settingsDevicesAbilityFixedPhone": [],
+    "settingsDevicesAbilityFixedRunnerWork": [],
+    "settingsDevicesAbilityFixedRunsFirstMate": [],
+    "settingsDevicesAbilityFixedSameComputer": [],
+    "settingsDevicesAbilityKeepOn": [],
+    "settingsDevicesAbilityTurnOff": [],
+    "settingsDevicesAbilityUnreadable": [],
+    "settingsDevicesAbilityWork": [],
+    "settingsDevicesAbilityWorkLine": [],
+    "settingsDevicesAbilityWorkNamed": ["device"],
     "settingsDevicesAdd": [],
     "settingsDevicesAddByAddress": [],
     "settingsDevicesAddByAddressNamed": ["device"],
@@ -190710,7 +192307,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesChangeAddressNamed": ["device"],
     "settingsDevicesCheckingRow": ["address"],
     "settingsDevicesConfirmThis": [],
+    "settingsDevicesControlOffAsk": ["device"],
+    "settingsDevicesControlOffHere": [],
+    "settingsDevicesControlOffSecrets": [],
     "settingsDevicesControllingNow": [],
+    "settingsDevicesControlsOnly": [],
     "settingsDevicesCopied": [],
     "settingsDevicesCopyCommandFailed": [],
     "settingsDevicesCopyLinkFailed": [],
@@ -190733,6 +192334,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesKeepFailed": [],
     "settingsDevicesKeepIt": [],
     "settingsDevicesLabel": [],
+    "settingsDevicesLastAbilityAsk": ["device"],
     "settingsDevicesLeaveAndAdd": [],
     "settingsDevicesListMode": [],
     "settingsDevicesLivesHere": [],
@@ -190935,6 +192537,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleTitle": [],
     "settingsDevicesTailscaleUnavailable": [],
     "settingsDevicesTakeoverAddress": [],
+    "settingsDevicesTakesWorkOnly": [],
     "settingsDevicesTasks": ["count"],
     "settingsDevicesTasksWait": ["count"],
     "settingsDevicesThisComputerAlone": [],
@@ -190970,6 +192573,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWorkNewerWork": ["device"],
     "settingsDevicesWorkNoBackground": ["device"],
     "settingsDevicesWorkNotReached": ["device"],
+    "settingsDevicesWorkOffAsk": ["device"],
+    "settingsDevicesWorkOffProjects": ["home", "projects"],
     "settingsDevicesWorkOtherEntry": ["device"],
     "settingsDevicesWorkOtherHome": ["device"],
     "settingsDevicesWorkRemovalUnfinished": ["device"],
@@ -192758,6 +194363,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateWindowsShutdownTimeout": [],
     "viewBrowserAddressUpdateThere": ["mac"],
     "viewBrowserHttpUpdateThere": ["mac"],
+    "viewControlOnAgain": ["name"],
     "viewFromHomeOnly": ["mac"],
     "viewFromHomeOnlyThere": [],
     "viewGoogleUpdateThere": ["mac"],
@@ -192787,8 +194393,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateStarting": ["name"],
     "viewHomeUpdateTryAgain": [],
     "viewHomeUpdateWaitingFor": ["tasks"],
+    "viewLineControlOff": [],
     "viewModelCheckUpdateThere": ["mac"],
     "viewOwnListOutOfReach": ["mac"],
+    "viewPillControlOff": ["name"],
     "viewPillNewer": ["name"],
     "viewPillNewerHears": ["name"],
     "viewPillOlderHears": ["name"],
@@ -193075,6 +194683,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     files: sentFilesSchema.optional(),
     words: string().optional()
   };
+  const deviceAbilitySchema = _enum(["control", "work"]);
+  const abilityFixedSchema = _enum([
+    "phone",
+    "another-user",
+    "own-first-mate",
+    "same-computer",
+    "joined-before",
+    "runs-first-mate",
+    "runner-work"
+  ]);
+  const abilitySwitchSchema = strictObject({
+    on: boolean(),
+    fixed: abilityFixedSchema.optional()
+  });
+  const deviceAbilitiesSchema = strictObject({
+    control: abilitySwitchSchema,
+    work: abilitySwitchSchema
+  });
+  const abilityRefusalSchema = _enum(["last", "fixed", "unknown", "unreadable"]);
+  union([
+    strictObject({ ok: literal(true) }),
+    strictObject({ ok: literal(false), refused: abilityRefusalSchema })
+  ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
   const FSEVENTSD_RESTART_OP = "restart-fseventsd";
   const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic";
@@ -193186,6 +194817,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // (docs/devices.md, "Asking the first mate").
     addressForm: literal(true).optional(),
     update: string().min(1).max(64).optional(),
+    // A computer's switch the first mate offered to turn (docs/devices.md, "What
+    // a computer can do"): Devices opens that row, and turning off asks there
+    // first. A view without the `device-abilities` change opens Devices only.
+    ability: strictObject({
+      deviceId: string().min(1).max(64),
+      ability: deviceAbilitySchema,
+      on: boolean()
+    }).optional(),
     // Update now on the card the host raises when a computer's update by itself
     // was let go at its save's limit (docs/devices.md, "Saving work before an update").
     updateNow: string().min(1).max(64).optional(),
@@ -194257,6 +195896,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     add: string().optional(),
     /** Settings -> Devices updates Firstmate on this computer, added by its address, on arrival. */
     update: string().optional(),
+    /** Settings -> Devices opens this computer's row to turn one of its switches on arrival. */
+    ability: strictObject({ deviceId: string(), ability: deviceAbilitySchema, on: boolean() }).optional(),
     updateNow: string().optional(),
     // Update now; an older view only opens Devices.
     /** Settings -> Devices turns built-in Tailscale on or off on arrival; an older view only opens Devices. */
@@ -201043,6 +202684,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     "private-site-allow": ["consent", "Widens what every task browser may reach"],
     "device-remove": ["destructive", "Removes a computer and the work it holds"],
     "device-rename": true,
+    "device-ability": [
+      "consent",
+      "Decides whether another computer may control your first mate or take work"
+    ],
     "device-update": ["other-computer", "Installs a new version on another computer"],
     "device-sign-in": ["credential", "Signs another computer in to a subscription"],
     "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
@@ -206808,6 +208453,13 @@ ${startersHtml()}`;
     /** When it joined, in milliseconds since the epoch. */
     pairedAt: number().int().nonnegative(),
     /**
+     * What the captain allows it (docs/devices.md, "What a computer can do"):
+     * Can control your first mate and Can take work. A view that does not
+     * list `device-abilities` is sent the row without it, with the narrower
+     * kind the saved list keeps.
+     */
+    abilities: deviceAbilitiesSchema.optional(),
+    /**
      * The macOS user a computer that runs work runs as, as it said when it
      * joined; absent for a view.
      */
@@ -207157,6 +208809,14 @@ ${startersHtml()}`;
        */
       command: commandNoticeSchema.optional(),
       /**
+       * This computer's work takes work for the first mate on `name`, which
+       * turned off its Can control your first mate (docs/view.md, "A computer
+       * that cannot control"): with `control` false the window says so; once
+       * it is turned back on while this window runs, `control` is true and the
+       * window offers Control it from here, with no new link.
+       */
+      workFor: strictObject({ name: string().min(1).max(256), control: boolean() }).optional(),
+      /**
        * The window stands beside Infinitary started by a command, which runs
        * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
        * quitting closes only the window, and Settings → General offers Stop.
@@ -207171,6 +208831,12 @@ ${startersHtml()}`;
       joinedAt: number().int().nonnegative(),
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * The first mate there refused this computer's window because its Can
+       * control your first mate is off (docs/devices.md, "What a computer can
+       * do"): the window says so, and is let in again once it is on.
+       */
+      controlOff: literal(true).optional(),
       /**
        * While `readOnly`, the first mate there still hears this Mac's
        * plain-text messages (the `messages-while-reading` contract change), so
@@ -211132,6 +212798,20 @@ ${startersHtml()}`;
       kind: deviceKindSchema
     }),
     /**
+     * The captain turned one of a computer's switches (docs/devices.md, "What a
+     * computer can do"): Can control your first mate or Can take work.
+     * `changedOn` names the computer whose window turned it, when that is not
+     * the first mate's own.
+     */
+    object({
+      type: literal("device_ability"),
+      deviceId: string(),
+      name: string(),
+      ability: deviceAbilitySchema,
+      on: boolean(),
+      changedOn: string().optional()
+    }),
+    /**
      * A paired computer out of reach when Infinitary was reset came back and
      * heard it was removed, or stayed out of reach for the 30 days the reset
      * waits (docs/reset.md, "Computers out of reach"). `name` is how the old
@@ -212938,6 +214618,7 @@ ${startersHtml()}`;
   });
   const CONNECTION_MAX_FRAME_BYTES = 64 * 1024 * 1024;
   const versionSchema = string().regex(/^\d+\.\d+\.\d+$/);
+  const ownAbilitiesSchema = strictObject({ control: boolean(), work: boolean() });
   const connectionCursorSchema = strictObject({
     epoch: string().min(1).max(64),
     seq: number().int().nonnegative()
@@ -213135,6 +214816,12 @@ ${startersHtml()}`;
        */
       onHomeMac: boolean().optional(),
       /**
+       * For a computer's work whose hello listed `device-abilities`: its own
+       * switches (docs/devices.md, "What a computer can do"), which it keeps
+       * beside its grant for its window to read. Absent otherwise.
+       */
+      abilities: ownAbilitiesSchema.optional(),
+      /**
        * Sent only to a view from before one rule for every view
        * (`every-view-asks`), which waits to hear it before it asks what every
        * view now may. No build on this major reads it; a major that breaks
@@ -213178,6 +214865,13 @@ ${startersHtml()}`;
      * device answered for this frame, if it has not.
      */
     object({ t: literal("unpaired") }),
+    /**
+     * To a window whose hello listed `device-abilities`, once its computer's
+     * Can control your first mate went off (docs/devices.md, "What a computer
+     * can do"): the last frame it is sent, before the `controlOff` close. It
+     * stays on the list and stops dialing as a window until told control is on.
+     */
+    object({ t: literal("control-off") }),
     ...resultFrameSchemas,
     invokeFrameSchema
   ]);
@@ -214628,6 +216322,7 @@ ${startersHtml()}`;
     "device_update",
     "device_connection",
     "device_left",
+    "device_ability",
     "device_reset_removal",
     "device_signed_in",
     "device_signed_out",
@@ -214663,6 +216358,17 @@ ${startersHtml()}`;
   };
   function line(kind, fact) {
     return { kind, text: englishOf(fact), said: fact };
+  }
+  const ABILITY_SAID = {
+    control: { on: "feedComputerControlOn", off: "feedComputerControlOff" },
+    work: { on: "feedComputerWorkOn", off: "feedComputerWorkOff" }
+  };
+  function deviceAbilityLine(event) {
+    const where = event.changedOn ? saidPart("feedChangedOn", { name: event.changedOn }) : "";
+    return line(
+      "info",
+      said(ABILITY_SAID[event.ability][event.on ? "on" : "off"], { name: event.name, where })
+    );
   }
   function feedLineFrom(event) {
     if (!isFeedEvent(event)) return null;
@@ -214742,6 +216448,8 @@ ${startersHtml()}`;
         return { kind: event.tone, text: event.text };
       case "device_left":
         return line("info", said("feedComputerLeft", { name: event.name }));
+      case "device_ability":
+        return deviceAbilityLine(event);
       case "device_reset_removal":
         return event.outcome === "removed" ? line("info", said("feedResetRemovalRemoved", { name: event.name })) : line("warn", said("feedResetRemovalStayed", { name: event.name }));
       case "device_signed_in":

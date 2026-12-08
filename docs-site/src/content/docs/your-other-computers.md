@@ -95,6 +95,17 @@ Type the name and press Enter: every place in Infinitary then shows it, and its 
 Leave the name empty to go back to its own name.
 A name another of your devices already shows is refused.
 
+## Choose what a computer can do
+
+Each computer on your list has two switches under **What it can do** on its row in Settings → Devices.
+**Can control your first mate**: Infinitary open there shows your first mate and its cards.
+Turn it off, and that computer's windows are cut at once; it stays on your list and keeps running work.
+**Can take work**: new tasks can start there.
+Turn it off, and the tasks already there finish there, no new task starts there, and its projects run on the computer where your first mate lives.
+Turning a switch off asks first, and turning off a computer's last switch asks to remove it instead.
+A switch a computer cannot use stays off and says why: a phone only controls, for one.
+Every computer you add can do both until you change it.
+
 ## A computer that runs work
 
 Any computer you add can run a project's work, with no window open there.

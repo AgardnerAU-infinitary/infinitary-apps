@@ -12,6 +12,8 @@ source:
     "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -127,6 +129,17 @@ Abre el menú de su fila, los tres puntos, y elige **Cambiar nombre**, o pídele
 Escribe el nombre y pulsa Intro: todos los lugares de Infinitary muestran ese nombre, y su propio nombre la sigue seleccionando cuando lo pides.
 Deja el nombre vacío para volver a su propio nombre.
 Se rechaza un nombre que ya muestra otro de tus dispositivos.
+
+## Elige qué puede hacer una computadora {#choose-what-a-computer-can-do}
+
+Cada computadora de tu lista tiene dos interruptores en **Qué puede hacer**, en su fila de Configuración → Dispositivos.
+**Puede controlar a tu primer oficial**: Infinitary abierto allí muestra a tu primer oficial y sus tarjetas.
+Si lo desactivas, las ventanas de esa computadora se cortan al instante; sigue en tu lista y sigue ejecutando trabajo.
+**Puede aceptar trabajo**: allí pueden empezar tareas nuevas.
+Si lo desactivas, las tareas que ya están allí terminan allí, ninguna tarea nueva empieza allí, y sus proyectos se ejecutan en la computadora donde vive tu primer oficial.
+Desactivar un interruptor pregunta primero, y desactivar el último de una computadora pregunta si quieres quitarla.
+Un interruptor que una computadora no puede usar queda desactivado y dice por qué: un teléfono solo controla, por ejemplo.
+Cada computadora que agregas puede hacer ambas cosas hasta que lo cambies.
 
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 

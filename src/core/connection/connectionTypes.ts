@@ -92,6 +92,14 @@ export type PairedDevices = {
   admit(request: IncomingMessage): PairedDevice | null | Promise<PairedDevice | null>;
   /** Whether a device admitted earlier is still paired. */
   holds(deviceId: string): boolean;
+  /**
+   * Whether a paired device may control this first mate now: its Can control
+   * your first mate is on (docs/devices.md, "What a computer can do"). Asked
+   * at each window's welcome and each of its requests.
+   */
+  controls(deviceId: string): boolean;
+  /** Whether the first mate may give a paired device new work: its Can take work is on. */
+  takesWork(deviceId: string): boolean;
   /** A device uses its link: the parsed JSON body of `POST /pair`, and the request it came on. */
   claim(body: unknown, request: IncomingMessage): PairOutcome | Promise<PairOutcome>;
   /**

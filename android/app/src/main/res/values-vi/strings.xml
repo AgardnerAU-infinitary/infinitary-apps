@@ -1465,6 +1465,18 @@
     <string name="crewmateWaitsForModel">%1$s không còn nằm ở mức nào trong Cài đặt nữa, và không có mô hình nào khác ở các mức của bạn có thể đảm nhận tác vụ này, nên nó đang chờ đến khi có mô hình phù hợp</string>
     <string name="crewmateWaitsForUpdate">%2$s không còn nằm ở mức nào trong Cài đặt nữa, và %1$s cần cập nhật trước khi tác vụ này có thể chuyển sang mô hình khác ở đó, nên nó đang chờ đến lúc đó</string>
     <string name="crewmateWorking">Đang làm việc…</string>
+    <string name="devicesAbilityCardControlOff">Infinitary mở ở đó không còn hiện thuyền phó. Máy đó vẫn nhận công việc.</string>
+    <string name="devicesAbilityCardControlOffTitle">Ngừng cho %1$s điều khiển thuyền phó của bạn?</string>
+    <string name="devicesAbilityCardControlOn">Infinitary mở ở đó lại hiện thuyền phó và các thẻ của nó, không cần liên kết mới.</string>
+    <string name="devicesAbilityCardControlOnTitle">Cho %1$s điều khiển thuyền phó của bạn?</string>
+    <string name="devicesAbilityCardOffThere">Mở hàng của nó trong Cài đặt → Thiết bị để tắt. Chỉ cú nhấp của bạn ở đó mới thay đổi nó.</string>
+    <string name="devicesAbilityCardOnlyYou">Chỉ cú nhấp của bạn mới bật nó.</string>
+    <string name="devicesAbilityCardOpen">Mở Thiết bị</string>
+    <string name="devicesAbilityCardTurnOn">Bật</string>
+    <string name="devicesAbilityCardWorkOff">Các tác vụ đã ở đó sẽ hoàn thành ở đó. Không tác vụ mới nào bắt đầu ở đó, và các dự án của nó chuyển sang máy tính của thuyền phó.</string>
+    <string name="devicesAbilityCardWorkOffTitle">Ngừng giao việc cho %1$s?</string>
+    <string name="devicesAbilityCardWorkOn">Các tác vụ mới lại có thể bắt đầu ở đó.</string>
+    <string name="devicesAbilityCardWorkOnTitle">Cho %1$s nhận công việc trở lại?</string>
     <string name="devicesAddressCardAdd">Thêm máy này</string>
     <string name="devicesAddressCardAsk">Chỉ cú nhấp chuột của bạn mới có thể thêm một máy tính, nên tôi hỏi trước.</string>
     <string name="devicesAddressCardNoAccount">Địa chỉ này không ghi tên tài khoản, nên tôi sẽ đăng nhập bằng tên người dùng của bạn trên %1$s. Nếu tài khoản của bạn ở đó có tên khác, hãy cho tôi biết trước.</string>
@@ -1505,6 +1517,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">Thêm một thuyền phó khác</string>
     <string name="devicesFirstMatesAnswers">Đang phản hồi</string>
+    <string name="devicesFirstMatesCannotControl">Không thể điều khiển</string>
     <string name="devicesFirstMatesChecking">Đang kiểm tra…</string>
     <string name="devicesFirstMatesLineOwn">Thuyền phó của bạn trên</string>
     <string name="devicesFirstMatesLineOwnNamed">Thuyền phó của bạn trên %1$s</string>
@@ -1712,6 +1725,7 @@
     <string name="devicesSourceTooOld">%1$s đang chạy phiên bản Infinitary quá cũ để biên dịch mã của máy tính này.</string>
     <string name="devicesSourceTooOldNext">Hãy cài đặt bản phát hành Infinitary mới nhất ở đó, sau đó chọn Khớp lại.</string>
     <string name="devicesSourceWentBack">%1$s đã quay lại bản sao đã chạy trước đó, vì bản dựng từ mã của máy tính này không kịp liên lạc với máy tính này.</string>
+    <string name="devicesTakesNoWork">%1$s không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.</string>
     <string name="devicesUpdateApp">Cập nhật ứng dụng</string>
     <string name="devicesUpdateAppNamed">Cập nhật ứng dụng trên %1$s</string>
     <string name="devicesUpdateLater">Cập nhật sau</string>
@@ -1800,6 +1814,7 @@
     <string name="feedCareReviewed">Cẩn thận</string>
     <string name="feedCareStandard">Mặc định</string>
     <string name="feedCarriedOnBy">Được tiếp nối bởi %1$s</string>
+    <string name="feedChangedOn">\u0020Đã thay đổi trên %1$s.</string>
     <string name="feedChecksFailed">Các kiểm tra thất bại</string>
     <string name="feedChecksMergedOutside">Các kiểm tra đã được gộp bên ngoài ứng dụng</string>
     <string name="feedChecksNoPull">Các kiểm tra chưa có pull request</string>
@@ -1807,10 +1822,14 @@
     <string name="feedChecksRunning">Các kiểm tra đang chạy</string>
     <string name="feedChecksUpdated">Đã cập nhật các kiểm tra</string>
     <string name="feedClaudeBypassWithheld">một chính sách của Claude Code đang tắt chế độ bỏ qua quyền, nên thủy thủ này không thể chạy lệnh hay sửa tệp</string>
+    <string name="feedComputerControlOff">%1$s không còn điều khiển được thuyền phó của bạn.%2$s</string>
+    <string name="feedComputerControlOn">%1$s giờ có thể điều khiển thuyền phó của bạn.%2$s</string>
     <string name="feedComputerLeft">%1$s đã rời khỏi.</string>
     <string name="feedComputerOtherFirstMate">%2$s hiện đang chạy công việc cho một thuyền phó khác. Công việc của nó trên %3$s sẽ dừng khi bạn gỡ bỏ nó %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s đang ngoài tầm với. Công việc của nó trên %3$s sẽ đồng bộ lại %1$s khi máy tính quay lại.</string>
     <string name="feedComputerSignedIn">%2$s đã đăng nhập vào %1$s.</string>
+    <string name="feedComputerWorkOff">%1$s không nhận công việc mới.%2$s</string>
+    <string name="feedComputerWorkOn">%1$s có thể nhận công việc trở lại.%2$s</string>
     <string name="feedContainerFinished">Xong: mọi mục bên dưới đã hoàn tất</string>
     <string name="feedContainerStopped">Đã dừng: không có mục nào bên dưới tiếp tục</string>
     <string name="feedDeliveryBatched">pull request theo lô</string>
@@ -3972,6 +3991,7 @@
     <string name="refuseDevicesOn">Thiết bị nằm trên %1$s</string>
     <string name="refuseEachNewCardWasAlreadyShown">Tất cả các thẻ mới đều đã được hiển thị</string>
     <string name="refuseEveryProjectIsShown">Tất cả các dự án đều đang hiển thị</string>
+    <string name="refuseFirstMateCannotControl">Máy tính này không thể điều khiển nó</string>
     <string name="refuseFirstMateShownNow">Thuyền phó này đang được hiện</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary không thể xác nhận bản sao này đã được cài đặt theo cách nào</string>
     <string name="refuseNoCardIsShown">Không có thẻ nào đang hiển thị</string>
@@ -4575,6 +4595,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">Khi bật sẽ hỏi xác nhận của bạn cho %1$s một lần.</string>
     <string name="settingsDecisionsUsesTurnOn">Bật</string>
     <string name="settingsDecisionsUsesTurnOnNamed">Bật %1$s</string>
+    <string name="settingsDevicesAbilities">Máy này làm được gì</string>
+    <string name="settingsDevicesAbilityControl">Có thể điều khiển thuyền phó của bạn</string>
+    <string name="settingsDevicesAbilityControlLine">Infinitary mở ở đó hiển thị thuyền phó của bạn và các thẻ.</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s có thể điều khiển thuyền phó của bạn</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary mở dưới tên %1$s là của riêng %1$s.</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">Đã tham gia trước khi máy tính làm được cả hai. Thêm lại để thay đổi.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.</string>
+    <string name="settingsDevicesAbilityFixedPhone">Điện thoại chỉ điều khiển.</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">Máy tính chạy thuyền phó của bạn luôn nhận công việc.</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">Máy này chạy thuyền phó của bạn, nên luôn điều khiển được.</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">Đây là Infinitary thứ hai trên máy tính của thuyền phó, máy đó đã nhận công việc.</string>
+    <string name="settingsDevicesAbilityKeepOn">Giữ bật</string>
+    <string name="settingsDevicesAbilityTurnOff">Tắt</string>
+    <string name="settingsDevicesAbilityUnreadable">Hiện không đọc được mỗi máy tính được làm gì, nên không có gì thay đổi.</string>
+    <string name="settingsDevicesAbilityWork">Có thể nhận công việc</string>
+    <string name="settingsDevicesAbilityWorkLine">Tác vụ mới có thể bắt đầu ở đó.</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s có thể nhận công việc</string>
     <string name="settingsDevicesAdd">Thêm</string>
     <string name="settingsDevicesAddByAddress">Thêm bằng địa chỉ</string>
     <string name="settingsDevicesAddByAddressNamed">Thêm %1$s bằng địa chỉ</string>
@@ -4628,7 +4665,11 @@
     <string name="settingsDevicesChangeAddressNamed">Đổi địa chỉ của %1$s</string>
     <string name="settingsDevicesCheckingRow">Đang kiểm tra %1$s…</string>
     <string name="settingsDevicesConfirmThis">Đúng là máy tính này</string>
+    <string name="settingsDevicesControlOffAsk">Dừng %1$s điều khiển thuyền phó của bạn? Infinitary mở ở đó ngừng hiển thị thuyền phó ngay. Máy vẫn nhận công việc.</string>
+    <string name="settingsDevicesControlOffHere">Bạn đang dùng máy này.</string>
+    <string name="settingsDevicesControlOffSecrets">Máy cũng ngừng phê duyệt việc dùng bí mật.</string>
     <string name="settingsDevicesControllingNow">Đang điều khiển thuyền phó của bạn</string>
+    <string name="settingsDevicesControlsOnly">Chỉ điều khiển</string>
     <string name="settingsDevicesCopied">Đã sao chép</string>
     <string name="settingsDevicesCopyCommandFailed">Không thể sao chép lệnh. Hãy chọn và tự sao chép.</string>
     <string name="settingsDevicesCopyLinkFailed">Không thể sao chép liên kết. Hãy chọn và tự sao chép.</string>
@@ -4651,6 +4692,7 @@
     <string name="settingsDevicesKeepFailed">Không thể giữ lại thiết bị này.</string>
     <string name="settingsDevicesKeepIt">Giữ lại</string>
     <string name="settingsDevicesLabel">Thiết bị của bạn</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s sẽ không còn việc gì để làm. Gỡ bỏ?</string>
     <string name="settingsDevicesLeaveAndAdd">Rời khỏi và thêm</string>
     <string name="settingsDevicesListMode">Danh sách</string>
     <string name="settingsDevicesLivesHere">Thuyền phó của bạn chạy ở đây</string>
@@ -4861,6 +4903,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">Tailscale tích hợp không khả dụng trong bản dựng này.</string>
     <string name="settingsDevicesTakeoverAddress">Báo cáo gần nhất cho việc tiếp quản</string>
+    <string name="settingsDevicesTakesWorkOnly">Chỉ nhận công việc</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="other">%1$s tác vụ</item>
     </plurals>
@@ -4902,6 +4945,8 @@
     <string name="settingsDevicesWorkNewerWork">Không thể khởi chạy công việc: một phiên bản Infinitary mới hơn đã lưu công việc trên %1$s. Hãy cài phiên bản Infinitary mới hơn đó ở đó.</string>
     <string name="settingsDevicesWorkNoBackground">Không thể khởi chạy công việc: %1$s không có cách chạy Infinitary ở chế độ nền.</string>
     <string name="settingsDevicesWorkNotReached">Công việc đang chạy trên %1$s, nhưng chưa liên lạc được với máy tính này.</string>
+    <string name="settingsDevicesWorkOffAsk">Ngừng giao việc cho %1$s? Các tác vụ đã ở đó sẽ hoàn tất ở đó. Không tác vụ mới nào bắt đầu ở đó.</string>
+    <string name="settingsDevicesWorkOffProjects">Các tác vụ mới của %2$s sẽ bắt đầu trên %1$s thay vào đó.</string>
     <string name="settingsDevicesWorkOtherEntry">Không thể khởi chạy công việc: %1$s đã chạy công việc này với tư cách một máy tính khác trong danh sách. Hãy gỡ bỏ máy kia rồi nhấn Sửa lại.</string>
     <string name="settingsDevicesWorkOtherHome">Không thể khởi chạy công việc: %1$s đang chạy công việc cho một thuyền phó khác.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">Chưa thể khởi chạy công việc: lần gỡ bỏ trước đó trên %1$s chưa hoàn tất.</string>
@@ -6784,6 +6829,7 @@
     <string name="updateWindowsShutdownTimeout">Infinitary mất hơn năm phút để đóng, nên bản cập nhật đã dừng và chưa có gì được cài đặt.</string>
     <string name="viewBrowserAddressUpdateThere">Cập nhật Infinitary trên %1$s trước khi nhập địa chỉ ở đây.</string>
     <string name="viewBrowserHttpUpdateThere">Cập nhật Infinitary trên %1$s trước khi mở trang qua http ở đây.</string>
+    <string name="viewControlOnAgain">Máy tính này lại có thể điều khiển thuyền phó của bạn trên %1$s.</string>
     <string name="viewFromHomeOnly">Mục này chỉ có trong Cài đặt trên %1$s. Hãy chọn trên thẻ này ở máy đó.</string>
     <string name="viewFromHomeOnlyThere">Mục này chỉ có trong Cài đặt trên máy tính của thuyền phó. Hãy chọn trên thẻ này ở máy đó.</string>
     <string name="viewGoogleUpdateThere">Cập nhật Infinitary trên %1$s để đăng nhập Google từ đây.</string>
@@ -6813,8 +6859,10 @@
     <string name="viewHomeUpdateStarting">Đang bắt đầu cập nhật trên %1$s.</string>
     <string name="viewHomeUpdateTryAgain">Thử lại</string>
     <string name="viewHomeUpdateWaitingFor">Đang chờ %1$s hoàn tất phần đang chạy.</string>
+    <string name="viewLineControlOff">không điều khiển được từ đây</string>
     <string name="viewModelCheckUpdateThere">Cập nhật Infinitary trên %1$s trước khi kiểm tra mô hình mới ở đây.</string>
     <string name="viewOwnListOutOfReach">%1$s đang ngoài tầm với. Hãy thử lại khi máy trở lại.</string>
+    <string name="viewPillControlOff">Máy tính này nhận công việc cho thuyền phó của bạn trên %1$s. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>
     <string name="viewPillNewer">%1$s đang chạy bản Infinitary mới hơn. Hãy cập nhật Infinitary trên máy tính này để thực hiện thay đổi.</string>
     <string name="viewPillNewerHears">%1$s đang chạy bản Infinitary mới hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy tính này.</string>
     <string name="viewPillOlderHears">%1$s đang chạy bản Infinitary cũ hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy đó.</string>

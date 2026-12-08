@@ -704,3 +704,77 @@ select.fm-runs-on {
   padding-inline: 0;
   padding-bottom: 0;
 }
+
+/* What it can do: the row's two switches in view, under its facts (docs/devices.md, "What a computer can do"). */
+.fm-device-abilities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  margin-inline-start: calc(7px + var(--space-3));
+  margin-inline-end: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* The home's own switches sit above its Ways panel, which draws no top margin of its own. */
+.fm-device-abilities[data-device-abilities="this"] {
+  margin-bottom: var(--space-3);
+}
+
+.fm-device-abilities-label {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.fm-device-ability {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+}
+
+.fm-device-ability-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fm-device-ability-title {
+  font-size: var(--text-sm);
+  color: var(--fg-1);
+}
+
+.fm-device-ability-line {
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+
+.fm-device-ability-question {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-m);
+  background: var(--bg-1);
+}
+
+.fm-device-ability-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.fm-device-ability-problem {
+  font-size: var(--text-sm);
+  color: var(--danger);
+}

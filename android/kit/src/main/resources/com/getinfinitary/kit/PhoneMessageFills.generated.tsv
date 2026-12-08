@@ -1346,6 +1346,18 @@ crewmateWaiting
 crewmateWaitsForModel	left	
 crewmateWaitsForUpdate	computer,left	
 crewmateWorking		
+devicesAbilityCardControlOff		
+devicesAbilityCardControlOffTitle	device	
+devicesAbilityCardControlOn		
+devicesAbilityCardControlOnTitle	device	
+devicesAbilityCardOffThere		
+devicesAbilityCardOnlyYou		
+devicesAbilityCardOpen		
+devicesAbilityCardTurnOn		
+devicesAbilityCardWorkOff		
+devicesAbilityCardWorkOffTitle	device	
+devicesAbilityCardWorkOn		
+devicesAbilityCardWorkOnTitle	device	
 devicesAddressCardAdd		
 devicesAddressCardAsk		
 devicesAddressCardNoAccount	computer	
@@ -1384,6 +1396,7 @@ devicesCarryRunsOn	from,to
 devicesCarryStayed	count,from	count
 devicesFirstMatesAdd		
 devicesFirstMatesAnswers		
+devicesFirstMatesCannotControl		
 devicesFirstMatesChecking		
 devicesFirstMatesLineOwn		
 devicesFirstMatesLineOwnNamed	name	
@@ -1587,6 +1600,7 @@ devicesSourceSeenLine	device
 devicesSourceTooOld	device	
 devicesSourceTooOldNext		
 devicesSourceWentBack	device	
+devicesTakesNoWork	device	
 devicesUpdateApp		
 devicesUpdateAppNamed	device	
 devicesUpdateLater		
@@ -1671,6 +1685,7 @@ feedCareQuick
 feedCareReviewed		
 feedCareStandard		
 feedCarriedOnBy	key	
+feedChangedOn	name	
 feedChecksFailed		
 feedChecksMergedOutside		
 feedChecksNoPull		
@@ -1678,10 +1693,14 @@ feedChecksPassed
 feedChecksRunning		
 feedChecksUpdated		
 feedClaudeBypassWithheld		
+feedComputerControlOff	name,where	
+feedComputerControlOn	name,where	
 feedComputerLeft	name	
 feedComputerOtherFirstMate	here,name,projects	
 feedComputerOutOfReach	here,name,projects	
 feedComputerSignedIn	provider,who	
+feedComputerWorkOff	name,where	
+feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
 feedDeliveryBatched		
@@ -3659,6 +3678,7 @@ refuseCommandSearchIsOpen
 refuseDevicesOn	home	
 refuseEachNewCardWasAlreadyShown		
 refuseEveryProjectIsShown		
+refuseFirstMateCannotControl		
 refuseFirstMateShownNow		
 refuseInfinitaryCouldNotConfirmHowThisCopy		
 refuseNoCardIsShown		
@@ -4240,6 +4260,23 @@ settingsDecisionsUsesLocked
 settingsDecisionsUsesNeedsApproval	model	
 settingsDecisionsUsesTurnOn		
 settingsDecisionsUsesTurnOnNamed	name	
+settingsDevicesAbilities		
+settingsDevicesAbilityControl		
+settingsDevicesAbilityControlLine		
+settingsDevicesAbilityControlNamed	device	
+settingsDevicesAbilityFixedAnotherUser	device	
+settingsDevicesAbilityFixedJoinedBefore		
+settingsDevicesAbilityFixedOwnFirstMate		
+settingsDevicesAbilityFixedPhone		
+settingsDevicesAbilityFixedRunnerWork		
+settingsDevicesAbilityFixedRunsFirstMate		
+settingsDevicesAbilityFixedSameComputer		
+settingsDevicesAbilityKeepOn		
+settingsDevicesAbilityTurnOff		
+settingsDevicesAbilityUnreadable		
+settingsDevicesAbilityWork		
+settingsDevicesAbilityWorkLine		
+settingsDevicesAbilityWorkNamed	device	
 settingsDevicesAdd		
 settingsDevicesAddByAddress		
 settingsDevicesAddByAddressNamed	device	
@@ -4289,7 +4326,11 @@ settingsDevicesChangeAddressFailed
 settingsDevicesChangeAddressNamed	device	
 settingsDevicesCheckingRow	address	
 settingsDevicesConfirmThis		
+settingsDevicesControlOffAsk	device	
+settingsDevicesControlOffHere		
+settingsDevicesControlOffSecrets		
 settingsDevicesControllingNow		
+settingsDevicesControlsOnly		
 settingsDevicesCopied		
 settingsDevicesCopyCommandFailed		
 settingsDevicesCopyLinkFailed		
@@ -4312,6 +4353,7 @@ settingsDevicesJoinedYesterday	time
 settingsDevicesKeepFailed		
 settingsDevicesKeepIt		
 settingsDevicesLabel		
+settingsDevicesLastAbilityAsk	device	
 settingsDevicesLeaveAndAdd		
 settingsDevicesListMode		
 settingsDevicesLivesHere		
@@ -4514,6 +4556,7 @@ settingsDevicesTailscaleThisComputerTitle
 settingsDevicesTailscaleTitle		
 settingsDevicesTailscaleUnavailable		
 settingsDevicesTakeoverAddress		
+settingsDevicesTakesWorkOnly		
 settingsDevicesTasks	count	count
 settingsDevicesTasksWait	count	count
 settingsDevicesThisComputerAlone		
@@ -4549,6 +4592,8 @@ settingsDevicesWorkBackgroundOff	device
 settingsDevicesWorkNewerWork	device	
 settingsDevicesWorkNoBackground	device	
 settingsDevicesWorkNotReached	device	
+settingsDevicesWorkOffAsk	device	
+settingsDevicesWorkOffProjects	home,projects	
 settingsDevicesWorkOtherEntry	device	
 settingsDevicesWorkOtherHome	device	
 settingsDevicesWorkRemovalUnfinished	device	
@@ -6337,6 +6382,7 @@ updateWindowsNoCopy	page
 updateWindowsShutdownTimeout		
 viewBrowserAddressUpdateThere	mac	
 viewBrowserHttpUpdateThere	mac	
+viewControlOnAgain	name	
 viewFromHomeOnly	mac	
 viewFromHomeOnlyThere		
 viewGoogleUpdateThere	mac	
@@ -6366,8 +6412,10 @@ viewHomeUpdateSaving	name
 viewHomeUpdateStarting	name	
 viewHomeUpdateTryAgain		
 viewHomeUpdateWaitingFor	tasks	
+viewLineControlOff		
 viewModelCheckUpdateThere	mac	
 viewOwnListOutOfReach	mac	
+viewPillControlOff	name	
 viewPillNewer	name	
 viewPillNewerHears	name	
 viewPillOlderHears	name	

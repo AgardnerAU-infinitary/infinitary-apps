@@ -4,7 +4,7 @@ import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@share
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
-import { computerPresenceOf, deviceRunsWork } from "@shared/devices";
+import { computerPresenceOf } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { isFeedbackRequest } from "@shared/feedback";
 import { forgeOf } from "@shared/forge";
@@ -26,15 +26,16 @@ import { type AuthPromptView, providerServesRole } from "@shared/providers";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
-import { resolveWorkComputer } from "@shared/workComputer";
+import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import { asAView, askedFromAView } from "./askedFromAView";
+import { asAView, askedFromAView, askingView } from "./askedFromAView";
 import { batchesViewOf } from "./batches/viewSources";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
 import { CONTRACT_CHANGES } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
+import { setDeviceAbility } from "./devices/abilityChanges";
 import { isCaptainInput } from "./devices/captainPlaces";
 import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { accountHandlers } from "./dispatcher/accountHandlers";
@@ -572,6 +573,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:remove": (deviceId, when) => services.computers.remove(deviceId, when),
     "inf:devices:own-name": () => services.devices.names.ownNames(services.ownComputerName),
     "inf:devices:rename": (...a) => services.devices.rename(...a, services.ownComputerName),
+    "inf:devices:set-ability": (deviceId, ability, on) =>
+      setDeviceAbility(services, deviceId, ability, on, askingView()),
     // Answered in `Computers.foldAsked`, which knows the window that asked.
     "inf:devices:fold": () => Promise.reject(new Error("Only a Mac's own window folds its entry.")),
     "inf:devices:keep": (deviceId) => services.computers.keep(deviceId),
@@ -650,12 +653,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:runs-on": (repoId, deviceId) => {
       try {
         const resolved =
-          deviceId === null
-            ? null
-            : resolveWorkComputer(
-                deviceId,
-                services.devices.list().filter((device) => deviceRunsWork(device.kind)),
-              );
+          deviceId === null ? null : resolveTakingWork(deviceId, services.devices.list());
         return services.repos.setRunsOn(repoId, resolved === "this-mac" ? null : resolved);
       } catch (caught) {
         // A refused change is a feed line, as a refused project setting is.

@@ -61,7 +61,7 @@ With more than one, the line is a button, the switcher: the line it would show, 
 For this computer's own first mate the line reads an `ok` dot, "Your first mate on" at `--text-sm --fg-2` and this computer's name at `--text-base --fg-1` weight 500; for another, the Controlling line with its contact.
 Its name for a screen reader is "Switch first mate, showing MacBook Pro", and its tooltip "Switch first mate ⌘I".
 A press or ⌘I opens a `MenuPanel` in place, 4 px under the line and at least 240 px wide, named "Your first mates":
-- each first mate by its computer's name, the shown one checked, with a `--text-sm --fg-2` line under it: "Shown now", "On this computer" for this computer's own, "Answers now", "Not answering from here", or "Checking…" while its link dials;
+- each first mate by its computer's name, the shown one checked, with a `--text-sm --fg-2` line under it: "Shown now", "On this computer" for this computer's own, "Answers now", "Not answering from here", "Cannot control it" for one whose Can control your first mate is off for this computer, which stays in the list but cannot be picked, or "Checking…" while its link dials;
 - a separator, then "Add another first mate" and "Manage first mates", which open Settings → Devices at its first mates, Add another first mate's chips focused for the first.
 
 Focus lands on the shown one; the arrows walk the items, Return or Space picks, and Escape closes the menu and returns focus to the line.
@@ -69,6 +69,13 @@ Picking another starts the window over on it, as joining does; picking the shown
 Command search lists each as "Show your first mate on MacBook Pro" under the group "First mates", the shown one marked off with "It is shown now".
 Every first mate not shown, this computer's own included, posts its new cards as notifications under its own Notifications switch, with the window in front too, each with its first mate's name as the subtitle; a click shows that first mate and opens the card.
 The window never switches by itself.
+
+**A computer that cannot control** (the captain's ask: "can control first mate" as a switch per computer).
+While Can control your first mate is off for this computer on MacBook Pro's list, the window shows no cards of that first mate; the one pill reads "This computer takes work for your first mate on MacBook Pro.
+It cannot control it.
+To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here".
+Its work keeps running, and the window opens again by itself once the switch is back on.
+Infinitary opened there while the switch is off opens as its own app, with the same words in a strip under the input; once the switch is back on, the strip reads "This computer can control your first mate on MacBook Pro again." with a secondary Control it from here, which switches the window with no new link.
 
 **Live, catching up or out of reach.**
 The top line says how fresh what this window shows is.

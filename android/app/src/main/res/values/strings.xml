@@ -1523,6 +1523,18 @@
     <string name="crewmateWaitsForModel">%1$s is on no level in Settings any more, and no other model on your levels can take this task, so it waits until one can</string>
     <string name="crewmateWaitsForUpdate">%2$s is on no level in Settings any more, and %1$s needs an update before this task can move to another model there, so it waits until then</string>
     <string name="crewmateWorking">Working…</string>
+    <string name="devicesAbilityCardControlOff">Infinitary open there stops showing your first mate. It keeps taking work.</string>
+    <string name="devicesAbilityCardControlOffTitle">Stop %1$s controlling your first mate?</string>
+    <string name="devicesAbilityCardControlOn">Infinitary open there shows your first mate and its cards again, with no new link.</string>
+    <string name="devicesAbilityCardControlOnTitle">Let %1$s control your first mate?</string>
+    <string name="devicesAbilityCardOffThere">Open its row in Settings → Devices to turn it off. Only your click there changes it.</string>
+    <string name="devicesAbilityCardOnlyYou">Only your click turns it on.</string>
+    <string name="devicesAbilityCardOpen">Open Devices</string>
+    <string name="devicesAbilityCardTurnOn">Turn it on</string>
+    <string name="devicesAbilityCardWorkOff">Tasks already there finish there. No new task starts there, and its projects move to your first mate\'s computer.</string>
+    <string name="devicesAbilityCardWorkOffTitle">Stop giving %1$s work?</string>
+    <string name="devicesAbilityCardWorkOn">New tasks can start there again.</string>
+    <string name="devicesAbilityCardWorkOnTitle">Let %1$s take work again?</string>
     <string name="devicesAddressCardAdd">Add it</string>
     <string name="devicesAddressCardAsk">Only your click can add a computer, so I ask first.</string>
     <string name="devicesAddressCardNoAccount">This address names no account, so I sign in with your user name on %1$s. If your account there has another name, tell me first.</string>
@@ -1564,6 +1576,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">Add another first mate</string>
     <string name="devicesFirstMatesAnswers">Answers now</string>
+    <string name="devicesFirstMatesCannotControl">Cannot control it</string>
     <string name="devicesFirstMatesChecking">Checking…</string>
     <string name="devicesFirstMatesLineOwn">Your first mate on</string>
     <string name="devicesFirstMatesLineOwnNamed">Your first mate on %1$s</string>
@@ -1773,6 +1786,7 @@
     <string name="devicesSourceTooOld">%1$s runs an Infinitary too old to build this computer\'s code.</string>
     <string name="devicesSourceTooOldNext">Install the newest Infinitary release there, then choose Match again.</string>
     <string name="devicesSourceWentBack">%1$s went back to the copy it ran before, because its build of this computer\'s code did not reach this computer in time.</string>
+    <string name="devicesTakesNoWork">%1$s takes no work. Turn on Can take work for it in Settings → Devices.</string>
     <string name="devicesUpdateApp">Update app</string>
     <string name="devicesUpdateAppNamed">Update the app on %1$s</string>
     <string name="devicesUpdateLater">Update later</string>
@@ -1863,6 +1877,7 @@
     <string name="feedCareReviewed">Careful</string>
     <string name="feedCareStandard">Default</string>
     <string name="feedCarriedOnBy">Carried on by %1$s</string>
+    <string name="feedChangedOn">\u0020Changed on %1$s.</string>
     <string name="feedChecksFailed">The checks failed</string>
     <string name="feedChecksMergedOutside">The checks merged outside the app</string>
     <string name="feedChecksNoPull">The checks no pull request yet</string>
@@ -1870,10 +1885,14 @@
     <string name="feedChecksRunning">The checks running</string>
     <string name="feedChecksUpdated">Checks updated</string>
     <string name="feedClaudeBypassWithheld">a Claude Code policy turns off permission bypass, so this crewmate cannot run commands or edit files</string>
+    <string name="feedComputerControlOff">%1$s can no longer control your first mate.%2$s</string>
+    <string name="feedComputerControlOn">%1$s can control your first mate now.%2$s</string>
     <string name="feedComputerLeft">%1$s left.</string>
     <string name="feedComputerOtherFirstMate">%2$s runs work for another first mate now. Its work on %3$s stops when you remove it %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s is out of reach. Its work on %3$s catches up %1$s when it is back.</string>
     <string name="feedComputerSignedIn">%2$s is signed in to %1$s.</string>
+    <string name="feedComputerWorkOff">%1$s takes no new work.%2$s</string>
+    <string name="feedComputerWorkOn">%1$s can take work again.%2$s</string>
     <string name="feedContainerFinished">Done: everything under it is finished</string>
     <string name="feedContainerStopped">Stopped: nothing under it went ahead</string>
     <string name="feedDeliveryBatched">batched pull request</string>
@@ -4127,6 +4146,7 @@
     <string name="refuseDevicesOn">Devices is on %1$s</string>
     <string name="refuseEachNewCardWasAlreadyShown">Each new card was already shown</string>
     <string name="refuseEveryProjectIsShown">Every project is shown</string>
+    <string name="refuseFirstMateCannotControl">This computer cannot control it</string>
     <string name="refuseFirstMateShownNow">It is shown now</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary could not confirm how this copy was installed</string>
     <string name="refuseNoCardIsShown">No card is shown</string>
@@ -4741,6 +4761,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">Turning it on asks your OK for %1$s once.</string>
     <string name="settingsDecisionsUsesTurnOn">Turn on</string>
     <string name="settingsDecisionsUsesTurnOnNamed">Turn on %1$s</string>
+    <string name="settingsDevicesAbilities">What it can do</string>
+    <string name="settingsDevicesAbilityControl">Can control your first mate</string>
+    <string name="settingsDevicesAbilityControlLine">Infinitary open there shows your first mate and its cards.</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s can control your first mate</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary opened as %1$s is %1$s\'s own.</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">Joined before computers could do both. Add it again to change this.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">It runs a first mate of its own or takes work for another, so it only controls this one.</string>
+    <string name="settingsDevicesAbilityFixedPhone">A phone only controls.</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">The computer that runs your first mate always takes work.</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">It runs your first mate, so it always controls it.</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">It is a second Infinitary on the first mate\'s computer, which already takes the work.</string>
+    <string name="settingsDevicesAbilityKeepOn">Keep it on</string>
+    <string name="settingsDevicesAbilityTurnOff">Turn off</string>
+    <string name="settingsDevicesAbilityUnreadable">What each computer may do cannot be read right now, so nothing changed.</string>
+    <string name="settingsDevicesAbilityWork">Can take work</string>
+    <string name="settingsDevicesAbilityWorkLine">New tasks can start there.</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s can take work</string>
     <string name="settingsDevicesAdd">Add</string>
     <string name="settingsDevicesAddByAddress">Add it by its address</string>
     <string name="settingsDevicesAddByAddressNamed">Add %1$s by its address</string>
@@ -4796,7 +4833,11 @@
     <string name="settingsDevicesChangeAddressNamed">Change the address of %1$s</string>
     <string name="settingsDevicesCheckingRow">Checking %1$s…</string>
     <string name="settingsDevicesConfirmThis">This is the computer</string>
+    <string name="settingsDevicesControlOffAsk">Stop %1$s controlling your first mate? Infinitary open there stops showing your first mate at once. It keeps taking work.</string>
+    <string name="settingsDevicesControlOffHere">You are using it now.</string>
+    <string name="settingsDevicesControlOffSecrets">It also stops approving secret uses.</string>
     <string name="settingsDevicesControllingNow">Controlling your first mate now</string>
+    <string name="settingsDevicesControlsOnly">Controls only</string>
     <string name="settingsDevicesCopied">Copied</string>
     <string name="settingsDevicesCopyCommandFailed">Could not copy the command. Select it and copy it yourself.</string>
     <string name="settingsDevicesCopyLinkFailed">Could not copy the link. Select it and copy it yourself.</string>
@@ -4819,6 +4860,7 @@
     <string name="settingsDevicesKeepFailed">Could not keep this device.</string>
     <string name="settingsDevicesKeepIt">Keep it</string>
     <string name="settingsDevicesLabel">Your devices</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s would have nothing left to do. Remove it?</string>
     <string name="settingsDevicesLeaveAndAdd">Leave it and add</string>
     <string name="settingsDevicesListMode">List</string>
     <string name="settingsDevicesLivesHere">Your first mate lives here</string>
@@ -5033,6 +5075,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">Built-in Tailscale is not available in this build.</string>
     <string name="settingsDevicesTakeoverAddress">Last reported for takeover</string>
+    <string name="settingsDevicesTakesWorkOnly">Takes work only</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="one">%1$s task</item>
         <item quantity="other">%1$s tasks</item>
@@ -5077,6 +5120,8 @@
     <string name="settingsDevicesWorkNewerWork">Its work cannot start: a newer Infinitary saved its work on %1$s. Install that newer Infinitary there.</string>
     <string name="settingsDevicesWorkNoBackground">Its work cannot start: %1$s has no way to run Infinitary in the background.</string>
     <string name="settingsDevicesWorkNotReached">Its work runs on %1$s, but it has not reached this computer.</string>
+    <string name="settingsDevicesWorkOffAsk">Stop giving %1$s work? Tasks already there finish there. No new task starts there.</string>
+    <string name="settingsDevicesWorkOffProjects">New tasks for %2$s start on %1$s instead.</string>
     <string name="settingsDevicesWorkOtherEntry">Its work cannot start: %1$s already runs this work as another computer on this list. Remove that one, then press Fix it.</string>
     <string name="settingsDevicesWorkOtherHome">Its work cannot start: %1$s already runs another first mate\'s work.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">Its work cannot start yet: an earlier removal on %1$s has not finished.</string>
@@ -7006,6 +7051,7 @@
     <string name="updateWindowsShutdownTimeout">Infinitary took more than five minutes to close, so the update stopped and nothing was installed.</string>
     <string name="viewBrowserAddressUpdateThere">Update Infinitary on %1$s before typing an address here.</string>
     <string name="viewBrowserHttpUpdateThere">Update Infinitary on %1$s before opening a site over http here.</string>
+    <string name="viewControlOnAgain">This computer can control your first mate on %1$s again.</string>
     <string name="viewFromHomeOnly">This is in Settings on %1$s only. Choose it on this card there.</string>
     <string name="viewFromHomeOnlyThere">This is in Settings on your first mate\'s computer only. Choose it on this card there.</string>
     <string name="viewGoogleUpdateThere">Update Infinitary on %1$s to sign in to Google from here.</string>
@@ -7035,8 +7081,10 @@
     <string name="viewHomeUpdateStarting">Starting the update on %1$s.</string>
     <string name="viewHomeUpdateTryAgain">Try again</string>
     <string name="viewHomeUpdateWaitingFor">Waiting for %1$s to finish what is running.</string>
+    <string name="viewLineControlOff">cannot be controlled from here</string>
     <string name="viewModelCheckUpdateThere">Update Infinitary on %1$s before checking for new models here.</string>
     <string name="viewOwnListOutOfReach">%1$s is out of reach. Try again once it is back.</string>
+    <string name="viewPillControlOff">This computer takes work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewPillNewer">%1$s has a newer Infinitary. Update Infinitary on this computer to make changes.</string>
     <string name="viewPillNewerHears">%1$s has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.</string>
     <string name="viewPillOlderHears">%1$s has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.</string>

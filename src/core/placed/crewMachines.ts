@@ -471,6 +471,12 @@ export type CrewMachines = {
   unpushed?(taskId: string, pushed: string): Promise<Unpushed | undefined | null>;
   /** The computers that run work on the list, by device id. */
   computers(): readonly string[];
+  /**
+   * Whether the captain's Can take work is on for a listed computer
+   * (docs/devices.md, "What a computer can do"): off, no new task, Runs on
+   * or move goes there, while tasks already there finish there.
+   */
+  takesNewWork?(machine: string): boolean;
   /** The computer's name, as Devices lists it. */
   nameOf(machine: string): string;
   /** Its own name while the person chose another (`nameOf`), which selects it too. */

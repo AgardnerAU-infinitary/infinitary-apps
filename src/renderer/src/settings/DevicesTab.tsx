@@ -1,3 +1,4 @@
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import { anotherUserHere, HERE } from "@shared/deviceNames";
 import {
   type DeviceAddresses,
@@ -33,6 +34,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
+import { DeviceAbilities, HOME_ABILITIES } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
@@ -217,6 +219,10 @@ function HomeDevicesTab() {
   const deviceTailscalePushes = useRef(0);
   const tailscalePushes = useRef(0);
   const [removing, setRemoving] = useState<string | null>(null);
+  // A card's button that arrived to turn a switch off: its question opens on that row.
+  const [abilityAsk, setAbilityAsk] = useState<{ deviceId: string; ability: DeviceAbility } | null>(
+    null,
+  );
   const [carrying, setCarrying] = useState<CarryAsk | null>(null);
   const [changing, setChanging] = useState<string | null>(null);
   const [askingAddress, setAskingAddress] = useState(false);
@@ -924,6 +930,15 @@ function HomeDevicesTab() {
       if (takeArrival()) openAddressForm();
       return;
     }
+    if ("ability" in arrival) {
+      if (!takeArrival()) return;
+      const { deviceId, ability, on } = arrival.ability;
+      setSelected(deviceId);
+      // Turning on asks nothing; turning off opens the row's question, and only its click turns it.
+      if (on) void window.infinitary.devices.setAbility(deviceId, ability, true).catch(() => {});
+      else setAbilityAsk({ deviceId, ability });
+      return;
+    }
     if ("update" in arrival) {
       const now = arrival.now ? (true as const) : undefined;
       void window.infinitary.devices.list().then(
@@ -1018,6 +1033,8 @@ function HomeDevicesTab() {
       panel={shown}
       now={now}
       removing={removing}
+      abilityAsk={abilityAsk}
+      onAbilityAsked={() => setAbilityAsk(null)}
       carrying={carrying}
       changing={changing}
       moving={moving}
@@ -1460,6 +1477,9 @@ export function DevicesTabView(
                   )}
                 </div>
               )}
+              {renaming !== THIS_ROW && (
+                <DeviceAbilities abilities={HOME_ABILITIES} homeLabel={home} />
+              )}
               <WaysSection {...props} />
               {firewall && !panelForAnotherComputer(props.panel) && (
                 <FirewallLine firewall={firewall} under="address" />
@@ -1499,6 +1519,12 @@ export function DevicesTabView(
                     onKeepCopy={fromAView ? undefined : keepCopy}
                     onAskStandbyReady={fromAView ? undefined : ask(setStandbyAsking)}
                     onAskRename={ownNames ? ask(setRenaming) : undefined}
+                    askAbility={
+                      props.abilityAsk?.deviceId === device.id
+                        ? props.abilityAsk.ability
+                        : undefined
+                    }
+                    onAbilityAsked={props.onAbilityAsked}
                   />
                   {props.packageUpdate?.id === device.id &&
                     (props.workerAskingAddress ||

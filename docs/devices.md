@@ -18,6 +18,7 @@ The connection that carries a paired device's requests and pushes is `docs/conne
     Its work asks only the work requests about a conversation its home opened there, and is asked only its home's orders (`docs/helper.md`, "Holding a conversation").
   - `view`: only controls - a Mac that joined with a link before a Mac could do both, or a second app on this Mac (below, "Joining").
     A device keeps its kind until it is added again: a list saved before `mac` existed loads as it was, an old `view` keeps controlling and an old `work` keeps running work, and neither gains the other ability (`deviceControls`, `deviceRunsWork`).
+    What a device of a kind may do now is its two switches (below, "What a computer can do").
     A Mac still runs nothing until a project is set to run on it (`docs/helper.md`, "Runs on").
 - **What a device is** - the system it runs (`macos`, `linux`, `windows`, or `ios` or `android` for a phone) and its chip (`arm64` or `x64`, `deviceSystemSchema` and `deviceChipSchema`) - is the device's own word, said in every hello (`docs/connection.md`, "The handshake and the numbering") from the platform profile (`thisDeviceSystem`, `src/core/platform.ts`).
   The home keeps it beside the device's kind, never as a kind of its own, and Settings -> Devices and every other reader see it on the device as `system` and `chip`: a phone is a `view` whose system is `ios` or `android` (`isPhoneSystem`, `src/shared/devices.ts`).
@@ -28,6 +29,33 @@ The connection that carries a paired device's requests and pushes is `docs/conne
   It is also the connection's pairing seam (`PairedDevices`, `docs/connection.md`): what is paired, who a connection request proves to be, and the home's own key.
 - **The device's side** - checking the home's key, showing its own, using a link, dialing - is `src/core/devices/dial.ts`, written against the wire alone (`src/shared/connection.ts`, `src/shared/devices.ts`), so the app as a view and the helper share it.
 - **`Computers`** (`src/core/devices/computers.ts`) is the list as Settings -> Devices shows it - pairing's list, with what the home reads of each computer that runs work right now - and Remove for a computer that runs work, which brings its unmerged work here first (below, "Remove").
+
+## What a computer can do
+
+Every device on the list has two switches beside its kind: **Can control your first mate** and **Can take work** (`DeviceView.abilities`, `src/shared/deviceAbilities.ts`).
+A device does a thing only when its kind has the part and its switch is on; the kind stays what the device has installed.
+The captain sets them on the device's row in Settings -> Devices (below, "Settings -> Devices"), from this computer's window or from any computer that controls this first mate, and the first mate's computer keeps and enforces them (`inf:devices:set-ability`, `DevicePairing.setAbility`).
+
+- **Can control your first mate** off: the connection admits no window of that device and answers none of its requests (`mayNoLongerControl`, `src/core/connection/controlOff.ts`).
+  Turning it off cuts every open window connection of that device at once, in the same call, and the device stays on the list: a window whose hello lists `device-abilities` is told `control-off` in a frame and closed with `controlOff` (4403), which it reads as not allowed rather than out of reach; an older window is closed with `protocol` (4400) and reads the first mate out of reach.
+  Neither is told it was removed, so neither forgets its key.
+  A Mac's work hears its switches in its welcome and again on each change (`OWN_ABILITIES_LIVE`), keeps them beside its grant (`own-abilities.json`, `docs/helper.md`), and its window then opens with the note that it takes work and cannot control (`docs/view.md`, "A computer that cannot control").
+  It approves no secret use while control is off.
+  Turning it on lets the next window in, with no new link.
+- **Can take work** off: no new task is placed or moved there - by a project's Runs on, a task's own, the first mate's, Automatic, Move to or a handed-over start (`resolveTakingWork`, `src/shared/workComputer.ts`; `deviceTakesWork`, `src/shared/devices.ts`; `CrewMachines.takesNewWork`, which `TaskPlacement` and `ComputerMoveEligibility` read) - and each project whose Runs on names it runs on this computer from then on, with a `repo_runs_on` event for each so Settings, every window and the phone read it again (`setDeviceAbility`, `src/core/devices/abilityChanges.ts`).
+  Tasks already there finish there, each review of one included, which runs with its builder (docs/helper.md, "Independent reviews").
+  Keeping a copy of the record there does not depend on it: a computer whose take work is off keeps its copy (below, "Keeping a copy on another computer").
+
+No switch waits on another.
+A switch is fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
+Turning a computer's last ability off is refused as `last`, and the row asks to remove it instead (below, "Remove").
+Updating changes nothing: a list with no switches reads every part on, and no switches file is written until the captain turns one.
+Every way of adding a computer turns both on.
+
+Each change says so in Activity, with the window it was changed on when that was another computer's: "Mac mini can no longer control your first mate.
+Changed on MacBook Air."
+(`device_ability`).
+The first mate can only offer the captain's card for it (`device-ability`, tier `hands`), whose button opens the row with that switch's question asked; only the captain's click turns one.
 
 ## Keys
 
@@ -1690,9 +1718,12 @@ Someone at that Mac allowing Infinitary there brings it into reach too, and once
 ## The saved list
 
 `devices/devices.json` holds `{ "version": 1, "devices": [{ "id", "kind", "name", "pairedAt", "user", "onThisMac", "keyPin" }] }`.
-Beside it, in files of their own so a list an older app reads is still the list it knows: `seen.json`, when each device was last in reach; `reached.json`, where each last reached this Mac (above, "Finding the home again"); `removing.json`, the computers to remove once they are back; `removed.json`, the key pins of computers removed while out of reach that have yet to hear it (below, "Remove"); `ssh.json`, how this Mac reaches each computer it added over Remote Login (above, "Kept with the device"); `package-update-addresses.json`, verified Ubuntu update addresses by worker; `systems.json`, what each device said it is in its hello (above, "The shape"), with an Android phone kept as `ios` for an older build; `android.json`, which of those phones are Android phones (`docs/saved-data-compatibility.md`); `names.json`, the names the person chose (above, "A name the person chooses"); and `pushes.json`, where each paired phone's cards are pushed (`docs/phone-push.md`).
+Beside it, in files of their own so a list an older app reads is still the list it knows: `seen.json`, when each device was last in reach; `reached.json`, where each last reached this Mac (above, "Finding the home again"); `removing.json`, the computers to remove once they are back; `removed.json`, the key pins of computers removed while out of reach that have yet to hear it (below, "Remove"); `ssh.json`, how this Mac reaches each computer it added over Remote Login (above, "Kept with the device"); `package-update-addresses.json`, verified Ubuntu update addresses by worker; `systems.json`, what each device said it is in its hello (above, "The shape"), with an Android phone kept as `ios` for an older build; `android.json`, which of those phones are Android phones (`docs/saved-data-compatibility.md`); `names.json`, the names the person chose (above, "A name the person chooses"); `pushes.json`, where each paired phone's cards are pushed (`docs/phone-push.md`); and `abilities.json`, each device's true kind and both switches, kept only for a device whose switches the captain ever turned (above, "What a computer can do").
 A `systems.json` that cannot be read is never written over, and until it can be every device reads as a computer.
 A `pushes.json` that cannot be read is never written over, and until it can be no phone's cards are pushed.
+The list writes the narrower kind a device's switches leave it (`narrowedKind`): a Mac whose control is off is saved as `work`, and one whose take work alone is off as `view`, so an older app reading the list, or this one with `abilities.json` lost, never admits a controller the switches refuse.
+`abilities.json` is written first and the list after; reading back restores the true kind only where the list's kind is within it (`kindWithin`) and never turns on a switch the list's kind lacks (`readChoice`), so a write cut short in either order reads the narrower of the two and is written back narrower (`PairingAbilities.restore`).
+An `abilities.json` that cannot be read is never written over: until it can be, every device reads as its saved, narrower kind, no switch turns (`unreadable`), and no copy is forgotten for its kind.
 `user` is the macOS user a computer that runs work said it runs as, and `onThisMac` whether the device joined from this Mac itself, as the home found it: from its link when the look over SSH found it (above, "Where a computer joins from"), else from its socket; a list saved before either existed reads as it was.
 For such a computer, what the files command needs to know (`docs/files.md`, "Another user on this Mac") comes from where its newest connection dials from, by the same look a join takes, never through this Mac's own SSH connection (`DevicePairing.onThisMac`).
 The folder is 0700 and every file in it 0600, set again on each write.
@@ -1803,6 +1834,7 @@ A computer that runs work never loses work that never merged to a removal (`Comp
 | `inf:devices:remove` | views | `device-remove`, tier `hands`; a computer that runs work out of reach takes `when-back` or `now` |
 | `inf:devices:fold` | views | none: only a Mac's own window folds its entry into the one its work keeps ("One computer, one entry") |
 | `inf:devices:carry-on` | views | none: the captain's yes under Carry its tasks on moves an entry out of reach's tasks and projects to another computer, then removes it ("Joined again") |
+| `inf:devices:set-ability` | views | `device-ability`, tier `hands`, only offers the card: the captain's click turns one of a device's two switches (above, "What a computer can do") |
 | `inf:devices:keep` | views | none: it takes back the captain's own wait to remove a computer once it is back |
 | `inf:devices:try-again` | views | none: the captain's Try again, or the `devices.try-again` command, tries this Mac's own SSH connection once more and sets nothing |
 | `inf:devices:change-address` | views | none: the captain's Change address reaches a computer added by its address somewhere else, once a look there finds the same computer |
@@ -1913,6 +1945,22 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Stopped, its mono line says since when it is out of reach, the reason's two lines stand under its summary in `--warn`, and a secondary Try again stands before the rest.
   A ghost Change address stands on every such row and opens one question in place: "Where to reach Mac mini", its address in a mono field, Change it and Cancel; while it looks, the row reads "Reaching sam@studio.local with your SSH key…", with no state or Remove.
   Add it at its address while it is out of reach finds it again on the same row: "Checking sam@mini.local…", "Reaching sam@mini.local with your SSH key…", then "Telling Mac mini where this computer is now…".
+- **What it can do**: under a device's facts, the micro label "What it can do" over its two switches, each a row with its name, one line and the switch: "Can control your first mate" with "Infinitary open there shows your first mate and its cards.", and "Can take work" with "New tasks can start there."
+  (`DeviceAbilities`, `src/renderer/src/settings/DeviceAbilities.tsx`).
+  A fixed switch shows its reason in place of its line, such as "A phone only controls." or "Joined before computers could do both.
+  Add it again to change this.", stays a Tab stop, and does not turn; the home's row shows both on and fixed.
+  Turning one on asks nothing.
+  Turning one off asks in place first, with Keep it on focused and a danger Turn off: "Stop MacBook Air controlling your first mate?
+  Infinitary open there stops showing your first mate at once.
+  It keeps taking work."
+  (with "It also stops approving secret uses." for a Mac, and "You are using it now." while that computer's window is connected), or "Stop giving Mac mini work?
+  Tasks already there finish there.
+  No new task starts there." with "New tasks for website start on Kun's MacBook Pro instead." when projects run there.
+  Turning the last one off asks "Mac mini would have nothing left to do.
+  Remove it?" with Keep it and Remove, which opens Remove's own question.
+  Escape closes a question and gives focus back to its switch.
+  A device with one switch turned off leads its summary with "Takes work only" or "Controls only".
+  A switch the first mate's card opens arrives with its question already asked.
 - **Remove** asks once in place, with Keep it focused, so Enter never removes: "Remove MacBook Air?
   It is cut off at once." over "To come back, it needs a new link." for a Mac that controls this first mate; "Remove Mac mini?
   Its unmerged work comes here first." over "Its task on website stops.

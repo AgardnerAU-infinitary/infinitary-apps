@@ -1,3 +1,4 @@
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import type { DeviceAddresses, DeviceInvite, DeviceRemoveWhen, DeviceView } from "@shared/devices";
 import { deviceJoinedLine, deviceRunsWork } from "@shared/devices";
 import type { NearbyMacsView } from "@shared/nearbyMacs";
@@ -378,6 +379,10 @@ export type DevicesTabViewProps = {
   now: number;
   /** The device whose Remove question is open. */
   removing: string | null;
+  /** A switch a card's button arrived to turn off, whose question opens on its row. */
+  abilityAsk?: { deviceId: string; ability: DeviceAbility } | null;
+  /** The question `abilityAsk` asked for has opened on its row; a later arrival asks again. */
+  onAbilityAsked?: () => void;
   /**
    * The computer whose address question is open: Change address, or Add it
    * by its address for one held on the local network.
