@@ -615,6 +615,13 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "ios-release.yml:external",
     // Its token alone may write, so it never reaches the fleet (INF-7716's plan, part 4).
     "ios-release.yml:tag",
+    // The Android app's Play release (docs/android.md, "Releases on Google Play"): the upload key and Play's
+    // service account never reach the fleet, and its tag job's token alone may write.
+    "android-release.yml:resolve",
+    "android-release.yml:bundle",
+    "android-release.yml:internal",
+    "android-release.yml:tag",
+    "android-release.yml:move",
     // The App Store step, its watch and its preflight hold the Apple key and the release settings, as the readiness job does.
     "app-store.yml:prepare",
     "app-store.yml:apple",
