@@ -34,7 +34,6 @@
   "batchesPanelCombining": "объединение",
   "batchesPanelEmpty": "В этом проекте нет пакетов",
   "batchesPanelEndedTook": "{time} · длился {took}",
-  "batchesPanelFailed": "Не пройдены: {names}",
   "batchesPanelFailedNames": "Непройденные проверки: {names}",
   "batchesPanelFix": "исправление {keys}",
   "batchesPanelHeld": "приостановлен {duration}",
@@ -65,13 +64,6 @@
     "few": "{count} мин",
     "many": "{count} мин",
     "other": "{count} мин"
-  },
-  "batchesPanelMore": {
-    "plural": "count",
-    "one": "ещё {count}",
-    "few": "ещё {count}",
-    "many": "ещё {count}",
-    "other": "ещё {count}"
   },
   "batchesPanelNeedsYou": "ждёт вас {duration}",
   "batchesPanelNewBatchTitle": {
@@ -113,29 +105,7 @@
   "batchesPanelPausedFor": "на паузе {duration}",
   "batchesPanelPausedHeading": "Новые пакеты на паузе",
   "batchesPanelPausedLine": "Вы поставили новые пакеты на паузу в {time}.",
-  "batchesPanelPracticeFits": {
-    "plural": "count",
-    "one": "{count} подходит",
-    "few": "{count} подходят",
-    "many": "{count} подходят",
-    "other": "{count} подходят"
-  },
   "batchesPanelPracticeHeldNote": "Проверено на снимке приостановленного пакета #{number}. Ожидающие изменения не входят в его починку.",
-  "batchesPanelPracticeOnHeld": "на снимке приостановленного пакета",
-  "batchesPanelPracticeRebuilding": {
-    "plural": "count",
-    "one": "{count} пересобирается",
-    "few": "{count} пересобираются",
-    "many": "{count} пересобираются",
-    "other": "{count} пересобираются"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} ждёт починки",
-    "few": "{count} ждут починки",
-    "many": "{count} ждут починки",
-    "other": "{count} ждут починки"
-  },
   "batchesPanelRepairing": "чинится {duration}",
   "batchesPanelRerunPassed": "повторный запуск пройден",
   "batchesPanelResume": "Возобновить",

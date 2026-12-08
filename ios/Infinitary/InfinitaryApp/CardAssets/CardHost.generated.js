@@ -28222,6 +28222,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `+${count}`;
       case "pt-BR":
         return `+${count}`;
+      case "ru":
+        return `+${count}`;
       case "vi":
         return `+${count}`;
       case "zh-Hans":
@@ -28297,6 +28299,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `Mais ${count} projetos`;
         }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `ещё ${count} проект`;
+          case "few":
+            return `ещё ${count} проекта`;
+          case "many":
+            return `ещё ${count} проектов`;
+          default:
+            return `ещё ${count} проекта`;
+        }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
@@ -28351,6 +28364,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `프로젝트 ${key}`;
       case "pt-BR":
         return `Projeto ${key}`;
+      case "ru":
+        return `Проект ${key}`;
       case "vi":
         return `Dự án ${key}`;
       case "zh-Hans":
@@ -35387,6 +35402,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서 재촉하기가 없어요. 방향을 잡을지, 다시 시작할지, 옮길지는 일등항해사가 정해요.`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода, поэтому кнопки «Nudge» нет: ваш старпом решает, направить её, перезапустить или перенести.`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.`;
       case "zh-Hans":
@@ -79796,6 +79813,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `병합하면 이 저장소의 작업 브랜치가 ${branch}(으)로 설정됩니다.`;
       case "pt-BR":
         return `A mesclagem define o branch de trabalho deste repositório como ${branch}.`;
+      case "ru":
+        return `Слияние установит для этого репозитория рабочую ветку ${branch}.`;
       case "vi":
         return `Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành ${branch}.`;
       case "zh-Hans":
@@ -79825,6 +79844,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `병합하면 이 저장소의 작업 브랜치가 앱에 저장된 브랜치로 돌아갑니다.`;
       case "pt-BR":
         return `A mesclagem devolve o branch de trabalho deste repositório ao salvo no app.`;
+      case "ru":
+        return `Слияние вернёт рабочей ветке этого репозитория значение, сохранённое в приложении.`;
       case "vi":
         return `Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.`;
       case "zh-Hans":
@@ -113451,6 +113472,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그곳에서 다른 Google 계정으로 로그인하려면 ${here}의 Infinitary를 업데이트하세요.`;
       case "pt-BR":
         return `Atualize o Infinitary em ${here} para fazer login lá com outra conta do Google.`;
+      case "ru":
+        return `Обновите Infinitary на ${here}, чтобы войти там с другим аккаунтом Google.`;
       case "vi":
         return `Cập nhật Infinitary trên ${here} để đăng nhập bằng tài khoản Google khác ở đó.`;
       case "zh-Hans":
@@ -148033,6 +148056,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${here}에 있는 이 행의 자체 폴더로 로그인합니다. 그곳 터미널의 Antigravity는 그대로 유지됩니다`;
       case "pt-BR":
         return `Entra na pasta própria desta linha em ${here}; o Antigravity do terminal de lá continua como está`;
+      case "ru":
+        return `Вход сохраняется в собственной папке этой строки на ${here}; Antigravity в терминале там остаётся как есть`;
       case "vi":
         return `Đăng nhập vào thư mục riêng của hàng này trên ${here}; Antigravity trong terminal ở đó vẫn giữ nguyên`;
       case "zh-Hans":
@@ -161382,6 +161407,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 병합 후 시작을 누르기를 기다려요`;
       case "pt-BR":
         return `depois desta mesclagem, aguarda você pressionar Iniciar`;
+      case "ru":
+        return `после слияния ждёт, пока вы нажмёте «Запустить»`;
       case "vi":
         return `sau khi gộp, chờ bạn nhấn Bắt đầu`;
       case "zh-Hans":
@@ -161411,6 +161438,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.`;
       case "pt-BR":
         return `Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.`;
+      case "ru":
+        return `Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.`;
       case "vi":
         return `Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.`;
       case "zh-Hans":
@@ -161441,6 +161470,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사의 판단: ${verdict}`;
       case "pt-BR":
         return `Parecer do seu imediato: ${verdict}`;
+      case "ru":
+        return `Вердикт вашего старпома: ${verdict}`;
       case "vi":
         return `Nhận định của thuyền phó: ${verdict}`;
       case "zh-Hans":
@@ -168522,6 +168553,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.`;
       case "zh-Hans":
@@ -168906,6 +168939,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈췄어요`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ`;
       case "zh-Hans":
@@ -169377,6 +169412,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 턴 때문에 앱이 멈췄을 수 있어서, 앱이 턴 실행을 멈추고 메시지를 보관하고 있어요. 일등항해사가 방향을 알려 줄지, 새 대화에서 다시 시작할지, 다른 모델로 옮길지 고르고 있어요.`;
       case "pt-BR":
         return `Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.`;
+      case "ru":
+        return `Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.`;
       case "vi":
         return `Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.`;
       case "zh-Hans":
@@ -169406,6 +169443,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 이어서 하지 않고 멈춰 두었어요.`;
       case "pt-BR":
         return `Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.`;
+      case "ru":
+        return `Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.`;
       case "vi":
         return `Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.`;
       case "zh-Hans":
@@ -169435,6 +169474,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
       case "pt-BR":
         return `Seu imediato iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
       case "vi":
         return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
       case "zh-Hans":
@@ -169464,6 +169505,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
       case "pt-BR":
         return `Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
       case "vi":
         return `Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
       case "zh-Hans":
@@ -177501,6 +177544,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `여기서 다른 컴퓨터의 Google 계정을 바꾸려면 ${mac}의 Infinitary를 업데이트하세요.`;
       case "pt-BR":
         return `Atualize o Infinitary em ${mac} para trocar daqui a conta do Google de outro computador.`;
+      case "ru":
+        return `Обновите Infinitary на компьютере ${mac}, чтобы отсюда менять аккаунт Google другого компьютера.`;
       case "vi":
         return `Cập nhật Infinitary trên ${mac} để đổi tài khoản Google của máy tính khác từ đây.`;
       case "zh-Hans":

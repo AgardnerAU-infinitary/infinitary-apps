@@ -303,26 +303,6 @@
       <string>%1$ld мин</string>
     </dict>
   </dict>
-  <key>batchesPanelMore</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>ещё %1$ld</string>
-      <key>few</key>
-      <string>ещё %1$ld</string>
-      <key>many</key>
-      <string>ещё %1$ld</string>
-      <key>other</key>
-      <string>ещё %1$ld</string>
-    </dict>
-  </dict>
   <key>batchesPanelNewBatchTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -341,66 +321,6 @@
       <string>Новый пакет · %1$ld изменений</string>
       <key>other</key>
       <string>Новый пакет · %1$ld изменения</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeFits</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld подходит</string>
-      <key>few</key>
-      <string>%1$ld подходят</string>
-      <key>many</key>
-      <string>%1$ld подходят</string>
-      <key>other</key>
-      <string>%1$ld подходят</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeRebuilding</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld пересобирается</string>
-      <key>few</key>
-      <string>%1$ld пересобираются</string>
-      <key>many</key>
-      <string>%1$ld пересобираются</string>
-      <key>other</key>
-      <string>%1$ld пересобираются</string>
-    </dict>
-  </dict>
-  <key>batchesPanelPracticeWaitingRepair</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld ждёт починки</string>
-      <key>few</key>
-      <string>%1$ld ждут починки</string>
-      <key>many</key>
-      <string>%1$ld ждут починки</string>
-      <key>other</key>
-      <string>%1$ld ждут починки</string>
     </dict>
   </dict>
   <key>batchesPanelStopSays</key>
@@ -821,6 +741,26 @@
       <string>Ещё %1$ld файлов</string>
       <key>other</key>
       <string>Ещё %1$ld файла</string>
+    </dict>
+  </dict>
+  <key>cardHeadMoreProjectsLabel</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>ещё %1$ld проект</string>
+      <key>few</key>
+      <string>ещё %1$ld проекта</string>
+      <key>many</key>
+      <string>ещё %1$ld проектов</string>
+      <key>other</key>
+      <string>ещё %1$ld проекта</string>
     </dict>
   </dict>
   <key>cardLastPartDone</key>
