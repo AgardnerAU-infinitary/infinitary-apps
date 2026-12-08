@@ -17,9 +17,11 @@ import {
   type ObservedCall,
   scoreNextCall,
 } from "../scripts/evals/nextCall.ts";
-import { decide } from "../scripts/evals/nextCallLive.ts";
+import { bridgeFor, decide, relocated } from "../scripts/evals/nextCallLive.ts";
 import type { Entry } from "../scripts/evals/refusalReplay.ts";
+import { projectFolder } from "../scripts/evals/refusalReplayLive.ts";
 import { withAppToolWords } from "../src/core/axi/appToolWords.ts";
+import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools.ts";
 import { crewmateBackendNote } from "../src/core/pi/piResources.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
@@ -240,6 +242,73 @@ describe("the next-call fork", () => {
       "mcp__infinitary__web_read",
     ]);
     expect(served("tools")).toEqual(snapshot.attachment);
+  });
+
+  // Intent: INF-10405 - INF-9707's readers found a commands fork's help came from today's app, not
+  // from the version the session was recorded on, whose tool text the tools twin reads.
+  it("renders a commands fork's help from the session's own version of its tools", async () => {
+    const help = await bridgeFor(commands())("infinitary-task-axi progress --help");
+    expect(help).toContain("Note progress");
+    const today = crewmateToolsFor("commands").find((tool) => tool.name === "note_progress")!;
+    expect(help).not.toContain(today.description.split("\n")[0]);
+  });
+
+  // Intent: INF-10405 - INF-9707's forks ran from a scratch folder, and the client told each model
+  // its working folder had moved; the fork now names its own working copy wherever the history
+  // named the recorded one, and never resumes in a folder outside that copy.
+  it("moves the fork's history to its own working copy, and never outside it", () => {
+    const recorded = "/Users/someone/work/worktrees/a1b2c3d4";
+    const scratchpad = `/private/tmp/claude-501/${projectFolder(recorded)}/${SESSION}/scratchpad`;
+    const environment = (workingDirectory: string): Entry =>
+      ({
+        type: "attachment",
+        sessionId: SESSION,
+        cwd: workingDirectory,
+        attachment: {
+          type: "environment",
+          snapshot: {
+            workingDirectory,
+            isGitRepo: true,
+            isWorktree: true,
+            scratchpadDirectory: scratchpad,
+          },
+        },
+      }) as Entry;
+    const ran = (entries: Entry[]) => entries.map((entry) => ({ ...entry, cwd: recorded }));
+    const fork = forkBefore(
+      [environment(recorded), ...ran(transcript)],
+      "call-read",
+      "commands",
+      FORK,
+    );
+    expect(fork.place).toEqual({
+      root: recorded,
+      cwd: recorded,
+      isGitRepo: true,
+      isWorktree: true,
+      sessionId: SESSION,
+    });
+    const root = "/scratch/github_read-1/worktrees/a1b2c3d4";
+    const moved = relocated(fork, root, FORK);
+    expect(moved.cwd).toBe(root);
+    const written = JSON.stringify(moved.entries);
+    expect(written).not.toContain(recorded);
+    expect(written).not.toContain(projectFolder(recorded));
+    expect(written).toContain(`/private/tmp/claude-501/${projectFolder(root)}/${FORK}/scratchpad`);
+    expect(moved.entries.every((entry) => entry.cwd === root)).toBe(true);
+
+    const away = forkBefore(
+      [
+        environment(recorded),
+        ...ran(transcript.slice(0, 5)),
+        environment("/Users/someone/other"),
+        ...ran(transcript.slice(5)),
+      ],
+      "call-read",
+      "commands",
+      FORK,
+    );
+    expect(relocated(away, root, FORK).cwd).toBe(root);
   });
 
   it("forks a case the same way every time, so its run sheet hashes the same", () => {

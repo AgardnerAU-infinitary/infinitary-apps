@@ -49,6 +49,8 @@ export type Entry = {
   type?: string;
   uuid?: string;
   sessionId?: string;
+  /** The folder the client ran in when it wrote the row. */
+  cwd?: string;
   isSidechain?: boolean;
   shapeHash?: string;
   params?: { output_config?: { effort?: string } };

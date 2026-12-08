@@ -100,6 +100,18 @@ export function inCommandWords(text: string): string {
   return out;
 }
 
+/**
+ * A fixture's `text` as the arm its host is prepared in (`toolArm`) serves it: unchanged in the tools
+ * arm, which gives a builder no shell, and in the commands arm with its `tools` words on the shell
+ * replaced by `commands`, since that arm hands the seat the stand-in, which runs only the task
+ * commands. Throws when `text` no longer holds `tools`, so a reworded fixture cannot keep telling one
+ * arm it has no shell.
+ */
+export function shellInArm(text: string, tools: string, commands: string): string {
+  if (!text.includes(tools)) throw new Error(`The fixture no longer says: ${tools}`);
+  return toolArm() === "commands" ? text.replace(tools, commands) : text;
+}
+
 /** What `servedInArm` reads and rewrites of a prepared case host. */
 type ArmSeat = {
   spec: { tools: readonly BoundTool[]; instructions: { base: string } };
@@ -121,6 +133,34 @@ export function firstUseReads(arm: ToolArm, role: "firstmate" | "builder", host:
     return owner ? [owner.command] : [];
   });
   return new Set(commands).size;
+}
+
+/**
+ * The bytes of every help a seat's task commands print: each command's own (`<command> --help`) and
+ * each verb's it holds (`<command> <verb> --help`), read through the seat's served shell, in the
+ * commands arm only. The tools arm reads every tool's description whole in its prompt, so the runner
+ * serves help reads whole too: each request's tool-result allowance carries these bytes on top of
+ * its module's (docs/account-evaluation.md, "Tools or commands").
+ */
+export async function commandHelpBytes(
+  arm: ToolArm,
+  role: "firstmate" | "builder",
+  host: ArmSeat,
+  served: ArmSeat,
+): Promise<number> {
+  if (arm === "tools" || role === "firstmate" || host.fenced) return 0;
+  const shell = served.spec.tools.find((tool) => tool.name === SHELL_STAND_IN);
+  if (!shell) return 0;
+  const verbs = new Map<string, string[]>();
+  for (const tool of host.spec.tools) {
+    const owner = isBridgedAppTool(tool.name) ? appCommandForTool(tool.name) : undefined;
+    if (owner) verbs.set(owner.command, [...(verbs.get(owner.command) ?? []), owner.verb]);
+  }
+  let bytes = 0;
+  for (const [command, held] of verbs)
+    for (const line of [`${command} --help`, ...held.map((verb) => `${command} ${verb} --help`)])
+      bytes += Buffer.byteLength((await shell.run({ command: line })).text);
+  return bytes;
 }
 
 /**

@@ -56,12 +56,31 @@ afterAll(async () => {
   await api.close();
 });
 
-/** A crewmate session the boxed client records: a progress note, a read of the run, an answer. */
+/**
+ * A crewmate session the boxed client records in a task's worktree, as the app runs one: a progress
+ * note, a read of the run, an answer.
+ */
 async function recordedSession(home: string, executable: string) {
   const configDir = join(home, ".claude");
-  const cwd = join(home, "worktrees", "repo");
-  mkdirSync(cwd, { recursive: true });
-  execFileSync("git", ["init", "-q", cwd]);
+  const repo = join(home, "repo");
+  const cwd = join(home, "worktrees", "task-1");
+  mkdirSync(repo, { recursive: true });
+  const isolated = {
+    env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" },
+  };
+  execFileSync("git", ["init", "-q", repo], isolated);
+  execFileSync(
+    "git",
+    ["-C", repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"].concat([
+      "commit",
+      "-q",
+      "--allow-empty",
+      "-m",
+      "Fixture",
+    ]),
+    isolated,
+  );
+  execFileSync("git", ["-C", repo, "worktree", "add", "-q", "--detach", cwd], isolated);
   const paths = appPathsFor(scratchDir("next-call-resume-app-"));
   const store = new SessionRecordStore(crewmateSessionsDir(paths, "task-1"));
   const factory = createClaudeSessionFactory({
@@ -129,14 +148,18 @@ async function recordedSession(home: string, executable: string) {
     { type: "api-request-shape", shapeHash: "read", shape },
     ...recorded.slice(at),
   ];
-  return { configDir, entries };
+  return { configDir, entries, cwd: realpathSync(cwd) };
 }
 
 const served = (n: number) => {
   const body = api.requests[n]?.body ?? {};
+  const system = (body.system ?? []).map((block) => block.text ?? "").join("\n");
   return {
-    system: (body.system ?? []).map((block) => block.text ?? "").join("\n"),
+    system,
     tools: (body.tools ?? []).map((offered) => offered.name),
+    // A client names its working copy in the system prompt (the SDK's 2.1.234) or in an
+    // environment message (later ones), so what it told the model is read from both.
+    told: `${system}\n${JSON.stringify(body.messages ?? [])}`,
   };
 };
 
@@ -146,7 +169,7 @@ it("resumes each fork on its own arm's words", async () => {
   const executable = writeMockClaudeClient(home, {
     turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0, client },
   });
-  const { configDir, entries } = await recordedSession(home, executable);
+  const { configDir, entries, cwd } = await recordedSession(home, executable);
   // Only a client that records a `prompt_snapshot` (the installed 2.1.283 and later; the SDK's
   // own 2.1.234, which the Linux checks run, records none) resumes on it; next-call-eval owns
   // the snapshot's rewrite, and this reads what the client served either way.
@@ -170,6 +193,12 @@ it("resumes each fork on its own arm's words", async () => {
   expect(asCommands.tools).not.toContain("mcp__infinitary__note_progress");
   expect(asCommands.tools).not.toContain("mcp__infinitary__github_read");
   expect(asCommands.tools).toContain("Bash");
+  // INF-10405: the fork runs in a worktree of its own, which its history names where the recorded
+  // one stood, so the client tells the model of no move (INF-9707's forks were told theirs moved).
+  const forkCopy = join(realpathSync(join(home, "fork-commands")), "worktrees", "task-1");
+  expect(asCommands.told).not.toContain("Environment update");
+  expect(asCommands.told).not.toContain(cwd);
+  expect(asCommands.told).toContain(`Primary working directory: ${forkCopy}`);
 
   const toolsAt = api.requests.length;
   const tools = await nextCallOnce(forkBefore(entries, "toolu_read", "tools"), {
@@ -183,4 +212,6 @@ it("resumes each fork on its own arm's words", async () => {
   expect(asTools.system).toContain("mcp__infinitary__");
   expect(asTools.tools).toContain("mcp__infinitary__github_read");
   expect(asTools.tools).toContain("mcp__infinitary__note_progress");
+  expect(asTools.told).not.toContain("Environment update");
+  expect(asTools.told).not.toContain(cwd);
 });

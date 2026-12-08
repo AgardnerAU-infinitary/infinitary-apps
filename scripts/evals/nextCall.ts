@@ -144,12 +144,54 @@ export type NextCallFork = {
   tools: { name: string; description: string; inputSchema: unknown }[];
   /** The bridged tools the commands arm holds as commands. */
   held: string[];
+  /**
+   * Those tools as the session's own version served them, in tools words: the commands fork's help
+   * is rendered from these, never from today's tools.
+   */
+  heldTools: { name: string; description: string; inputSchema: unknown }[];
+  /** Where the recorded session ran, when its rows say. */
+  place?: RecordedPlace;
   effort?: string;
   model?: string;
   contextTokens: number;
   /** The calls the real session made from the target's message on, with their results. */
   recorded: { name: string; input: unknown; result: Block }[];
 };
+
+/**
+ * Where a recorded session ran, read from its client's own rows before the fork: the working copy
+ * it started in (`root`), the folder its last environment row names (`cwd`) and what that row says
+ * of it, and the session's own id, which names the client's folders for the session, such as its
+ * scratchpad.
+ */
+export type RecordedPlace = {
+  root: string;
+  cwd: string;
+  isGitRepo: boolean;
+  isWorktree: boolean;
+  sessionId: string;
+};
+
+type Environment = { workingDirectory?: string; isGitRepo?: boolean; isWorktree?: boolean };
+
+export function recordedPlace(entries: readonly Entry[]): RecordedPlace | undefined {
+  const environments = entries
+    .filter((entry) => entry.type === "attachment" && entry.attachment?.type === "environment")
+    .map((entry) => (entry.attachment!.snapshot ?? {}) as Environment)
+    .filter((snapshot) => typeof snapshot.workingDirectory === "string");
+  const folders = entries.map((entry) => entry.cwd).filter((cwd): cwd is string => typeof cwd === "string");
+  const root = environments[0]?.workingDirectory ?? folders[0];
+  const sessionId = entries.find((entry) => entry.sessionId)?.sessionId;
+  if (!root || !sessionId) return undefined;
+  const last = environments.at(-1);
+  return {
+    root,
+    cwd: last?.workingDirectory ?? folders.at(-1) ?? root,
+    isGitRepo: last?.isGitRepo === true,
+    isWorktree: last?.isWorktree === true,
+    sessionId,
+  };
+}
 
 /**
  * The fork of a session just before the assistant message that made `callId`, in `arm`. The case is
@@ -200,6 +242,7 @@ export function forkBefore(
       ...rewriteEntry(entry, arm, rewritten),
       ...(arm === "commands" ? commandsSnapshot(entry, held) : {}),
     }));
+  const place = recordedPlace(entries.slice(0, at));
   const owner = appCommandForTool(target.tool)!;
   const firstUse = !earlier.some((call) => appCommandForTool(call.tool)?.command === owner.command);
   const system = shape.system
@@ -231,6 +274,8 @@ export function forkBefore(
     system: arm === "commands" ? commandsSystem(system, held) : system,
     tools: arm === "commands" ? recordedTools.filter((tool) => !isBridgedAppTool(tool.name)) : recordedTools,
     held: arm === "commands" ? held : [],
+    heldTools: arm === "commands" ? recordedTools.filter((tool) => isBridgedAppTool(tool.name)) : [],
+    ...(place ? { place } : {}),
     ...(request?.params?.output_config?.effort ? { effort: request.params.output_config.effort } : {}),
     ...(entries[target.row]!.message?.model ? { model: entries[target.row]!.message!.model } : {}),
     contextTokens:
