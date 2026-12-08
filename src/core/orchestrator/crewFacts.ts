@@ -932,8 +932,11 @@ export class CrewFacts {
     }, active);
   }
 
+  /** The crew changed: the presentation's pass announces the counts when the home has one. */
   broadcastCrewCounts(): void {
-    this.core.options.broadcastEvent({ type: "crew_counts", ...this.crewCounts() });
+    const pass = this.core.options.crewCountsPass;
+    if (pass) pass();
+    else this.core.options.broadcastEvent({ type: "crew_counts", ...this.crewCounts() });
   }
 
   /** When the crewmate's running turn began; null while none runs (the Crewmate tab's clock). */

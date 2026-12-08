@@ -1283,14 +1283,16 @@ export class IdleLadder {
 
   /**
    * The work wait the newest report declared, until a later failed turn
-   * replaces it. Posture reads this for every active task, so it reads the
-   * two newest events, never the whole timeline (docs/task-record.md).
+   * replaces it. Posture reads this for every active task on each
+   * presentation pass, so it reads the newest report's time and wait and the
+   * newest failure's time, never a report's words or the whole timeline
+   * (docs/task-record.md).
    */
   private standingWait(record: TaskRecord): WorkWait | undefined {
-    const report = this.host.tasks.lastReportEntries(record.id).at(-1);
+    const report = this.host.tasks.turns.newestReportWait(record.id);
     if (!report) return undefined;
     if ((this.host.tasks.lastFailureAt(record.id) ?? -1) > report.at) return undefined;
-    return report.declared.workWait;
+    return report.workWait;
   }
 
   /**

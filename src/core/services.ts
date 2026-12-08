@@ -431,6 +431,7 @@ export async function createServices(
   // The Crewmate tab's transcripts: what each crewmate is writing now, fed from the seam below.
   const crewLive = new CrewLiveText();
   let scheduleWorkPresentation: (trigger?: string) => void = () => {};
+  let crewCountsPass: () => void = () => {};
   // Every event broadcast passes one seam (eventSeam.ts).
   const eventSeam = createEventSeam({ tasks, activity, sharing, crewLive, emit });
   const broadcastEvent = eventSeam.broadcastEvent;
@@ -967,6 +968,7 @@ export async function createServices(
     quota,
     broadcastEvent,
     scheduleWorkPresentation: () => scheduleWorkPresentation("crew"),
+    crewCountsPass: () => crewCountsPass(),
     notifier,
     cardDrafts,
     emit,
@@ -1031,6 +1033,7 @@ export async function createServices(
   };
   eventSeam.attachPresentation((event) => workPresentation.heard(event));
   scheduleWorkPresentation = (trigger) => workPresentation.schedule(trigger);
+  crewCountsPass = () => workPresentation.crewChanged();
   inbox.onChange(() => scheduleWorkPresentation("inbox"));
   // Holds may change without a task write. Reconcile on the existing host clock too.
   ticker.register("work-presentation", TICK_PERIOD_MS, () => scheduleWorkPresentation("tick"));

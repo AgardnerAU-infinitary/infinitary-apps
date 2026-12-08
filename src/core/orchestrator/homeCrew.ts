@@ -143,6 +143,7 @@ export function startHomeCrew({
   quota,
   broadcastEvent,
   scheduleWorkPresentation,
+  crewCountsPass,
   notifier,
   cardDrafts,
   emit,
@@ -214,6 +215,8 @@ export function startHomeCrew({
   broadcastEvent: (event: FmEvent) => void;
   /** Late-bound: the work presentation is built after the crew. */
   scheduleWorkPresentation: () => void;
+  /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
+  crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
   cardDrafts: Pick<CardDrafts, "prefill">;
   emit: CoreEventSink;
@@ -494,6 +497,7 @@ export function startHomeCrew({
       pool: (deviceId) => placed.served(deviceId),
     }),
     broadcastEvent,
+    crewCountsPass: () => crewCountsPass(),
     presentationChanged: () => tasks.invalidatePresentation("cards"),
     broadcastCards: (cards) => {
       scheduleWorkPresentation();

@@ -127,7 +127,7 @@ A task's close (`TaskClosing.closeTask`) runs each of its synchronous parts as a
 - `close-record`: closing the record and purging its lane and queued wakes in one transaction.
 - `close-cards`: retiring its cards, placing the outcome and releasing its kept notes.
 - `close-asks`: letting the first mate's answer check read how each of the captain's messages now stands.
-- `close-broadcast`: scheduling the cards' broadcast and sending the crew counts.
+- `close-broadcast`: scheduling the cards' broadcast and asking the presentation pass for the crew counts.
 - `close-worktree` and `close-children`: starting the working copy's retirement and the delivery tasks' closes.
 - `close-gates`: the sweep of the rows that waited on the task.
 

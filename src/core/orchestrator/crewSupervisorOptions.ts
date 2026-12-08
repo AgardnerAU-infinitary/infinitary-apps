@@ -850,6 +850,17 @@ export type CrewSupervisorOptions = {
     ) => Promise<TaskBrowserCommandResult>;
   };
   broadcastEvent: (event: FmEvent) => void;
+  /**
+   * Asks for the work presentation's pass, which reads every live row's
+   * posture and announces the crew counts from those readings
+   * (`WorkPresentation`). With it, a crew change asks for that pass instead
+   * of reading every active row's posture where it happens: a crewmate's
+   * turn end changes the crew as it ends and again as the next turn begins,
+   * reading the counts at each costs most of its main-thread time, and the
+   * pass after it reads them all again. Without it, the counts are read and
+   * broadcast at once.
+   */
+  crewCountsPass?: () => void;
   broadcastCards: (cards: Card[]) => void;
   /** A card was placed or released onto the stack (`CardService`). */
   onCardPlaced?: (card: Card) => void;
