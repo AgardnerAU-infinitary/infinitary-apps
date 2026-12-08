@@ -56,6 +56,7 @@ A pull request whose call names another base stays a stacked change, and a batch
 The crew prompt names the working branch in the rebase sentence and the no-shell-merge rule while it is set, and names the default branch while it is not.
 Fork-contribution routing and the record that a project runs no checks are unchanged.
 An independent review measures the change from where it meets the working branch: its changed-file list, counted lines and change reading, on this Mac and on a paired computer, and the reviewer's own diff.
+A repository's own `.infinitary/settings.json` can set the working branch instead, and then wins over the project's own setting (`docs/project-files.md`, "Settings").
 Rules and settings from a repository's own `.infinitary` files are still read from the default branch (`docs/project-files.md`).
 
 ## Contributing through an owned fork

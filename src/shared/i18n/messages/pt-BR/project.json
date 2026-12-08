@@ -34,6 +34,8 @@
   "projectFilesMergeScopeRemoved": "A mesclagem devolve o escopo deste repositório ao salvo no app.",
   "projectFilesMergeSettings": "Mesclar altera o arquivo de ajustes do projeto.",
   "projectFilesMergeTimes": "Mesclar altera o nome ou os horários da regra {rule}.",
+  "projectFilesMergeWorkingBranch": "A mesclagem define o branch de trabalho deste repositório como {branch}.",
+  "projectFilesMergeWorkingBranchRemoved": "A mesclagem devolve o branch de trabalho deste repositório ao salvo no app.",
   "projectFilesPending": "O arquivo mudou no commit {commit}, em uma alteração que você não mesclou. A automação usa o texto que você aprovou até você aplicar esta alteração.",
   "projectFilesPendingRemoved": "Os arquivos foram removidos no commit {commit}, em uma alteração que você não mesclou. Aplicar exclui a automação.",
   "projectFilesRuleDelete": "Esta automação vem de {json} e {md} no repositório do projeto. Para excluí-la, remova esses arquivos do branch padrão.",

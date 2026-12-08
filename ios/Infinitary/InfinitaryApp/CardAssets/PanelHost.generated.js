@@ -79822,6 +79822,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Merging changes the ${rule} rule's name or times.`;
   }
+  function projectFilesMergeWorkingBranch(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج يضبط فرع العمل لهذا المستودع على ${branch}.`;
+      case "de":
+        return `Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf ${branch}.`;
+      case "es":
+        return `Al fusionar, la rama de trabajo de este repositorio pasa a ${branch}.`;
+      case "fr":
+        return `La fusion règle la branche de travail de ce dépôt sur ${branch}.`;
+      case "ja":
+        return `マージすると、このリポジトリの作業ブランチが${branch}になります。`;
+      case "ko":
+        return `병합하면 이 저장소의 작업 브랜치가 ${branch}(으)로 설정됩니다.`;
+      case "pt-BR":
+        return `A mesclagem define o branch de trabalho deste repositório como ${branch}.`;
+      case "vi":
+        return `Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành ${branch}.`;
+      case "zh-Hans":
+        return `合并后，此仓库的工作分支设为${branch}。`;
+      case "zh-Hant":
+        return `合併後，此存放庫的工作分支設為${branch}。`;
+      case "en-XA":
+        return `[Ṁéŕĝîñĝ šéţš ţĥîš ŕéþöšîţöŕý'š ŵöŕķîñĝ ƀŕáñçĥ ţö ${branch}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merging sets this repository's working branch to ‬${branch}‮.‬`;
+    }
+    return `Merging sets this repository's working branch to ${branch}.`;
+  }
+  function projectFilesMergeWorkingBranchRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج يعيد فرع العمل لهذا المستودع إلى الفرع المحفوظ في التطبيق.`;
+      case "de":
+        return `Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf den in der App gespeicherten zurück.`;
+      case "es":
+        return `Al fusionar, la rama de trabajo de este repositorio vuelve a la guardada en la app.`;
+      case "fr":
+        return `La fusion rend à ce dépôt la branche de travail enregistrée dans l’app.`;
+      case "ja":
+        return `マージすると、このリポジトリの作業ブランチがアプリに保存されたものに戻ります。`;
+      case "ko":
+        return `병합하면 이 저장소의 작업 브랜치가 앱에 저장된 브랜치로 돌아갑니다.`;
+      case "pt-BR":
+        return `A mesclagem devolve o branch de trabalho deste repositório ao salvo no app.`;
+      case "vi":
+        return `Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.`;
+      case "zh-Hans":
+        return `合并后，此仓库的工作分支恢复为应用中保存的分支。`;
+      case "zh-Hant":
+        return `合併後，此存放庫的工作分支恢復為應用程式中儲存的分支。`;
+      case "en-XA":
+        return `[Ṁéŕĝîñĝ ŕéţûŕñš ţĥîš ŕéþöšîţöŕý'š ŵöŕķîñĝ ƀŕáñçĥ ţö ţĥé öñé šáṽéð îñ ţĥé áþþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merging returns this repository's working branch to the one saved in the app.‬`;
+    }
+    return `Merging returns this repository's working branch to the one saved in the app.`;
+  }
   function projectFilesPending(input2) {
     const commit = input2.commit;
     switch (currentLanguage()) {
@@ -182179,6 +182238,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectFilesMergeScopeRemoved,
     projectFilesMergeSettings,
     projectFilesMergeTimes,
+    projectFilesMergeWorkingBranch,
+    projectFilesMergeWorkingBranchRemoved,
     projectFilesPending,
     projectFilesPendingRemoved,
     projectFilesRuleDelete,
@@ -187306,6 +187367,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectFilesMergeScopeRemoved": [],
     "projectFilesMergeSettings": [],
     "projectFilesMergeTimes": ["rule"],
+    "projectFilesMergeWorkingBranch": ["branch"],
+    "projectFilesMergeWorkingBranchRemoved": [],
     "projectFilesPending": ["commit"],
     "projectFilesPendingRemoved": ["commit"],
     "projectFilesRuleDelete": ["json", "md"],
@@ -203061,6 +203124,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     }).optional(),
     told: literal(true).optional()
   });
+  function isWorkingBranchName(name) {
+    if (name.length < 1 || name.length > 250) return false;
+    if (name.startsWith("-") || name.startsWith("/") || name.endsWith("/") || name.endsWith("."))
+      return false;
+    if (name.includes("..") || name.includes("@{") || name.includes("//") || name.includes("\\"))
+      return false;
+    return /^[\p{L}\p{N}._/-]+$/u.test(name);
+  }
+  const workingBranchSchema = string().trim().min(1).max(250).refine(isWorkingBranchName, {
+    // i18n-exempt: a tool answer, not shown in the window
+    message: "Not a branch name."
+  });
   const clock = string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
   const WEEKDAYS = [
     "sunday",
@@ -203098,13 +203173,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     $schema: string().optional(),
     scope: string().trim().min(1).max(4e3).optional(),
     rigor: rigorSchema.optional(),
-    requireChecks: boolean().optional()
+    requireChecks: boolean().optional(),
+    workingBranch: workingBranchSchema.optional()
   });
-  const PROJECT_FILE_SETTING_KEYS = ["scope", "rigor", "requireChecks"];
+  const PROJECT_FILE_SETTING_KEYS = [
+    "scope",
+    "rigor",
+    "requireChecks",
+    "workingBranch"
+  ];
   const projectFileSettingsSchema = strictObject({
     scope: string().optional(),
     rigor: rigorSchema.optional(),
-    requireChecks: boolean().optional()
+    requireChecks: boolean().optional(),
+    workingBranch: string().optional()
   });
   strictObject({
     commit: string().regex(/^[0-9a-f]{40}$/),
@@ -203126,7 +203208,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     saved: object({
       scope: string().nullable(),
       rigor: rigorSchema.nullable(),
-      requireChecks: boolean()
+      requireChecks: boolean(),
+      /** Absent from an older home, which kept no working branch. */
+      workingBranch: string().nullable().optional()
     }),
     pending: object({ commit: string(), settings: projectFileSettingsSchema }).optional()
   });
@@ -203149,18 +203233,6 @@ ${FRAME_KEYBOARD_SCRIPT}
   strictObject({
     path: string().min(1).max(512),
     change: _enum(["add", "edit", "remove"])
-  });
-  function isWorkingBranchName(name) {
-    if (name.length < 1 || name.length > 250) return false;
-    if (name.startsWith("-") || name.startsWith("/") || name.endsWith("/") || name.endsWith("."))
-      return false;
-    if (name.includes("..") || name.includes("@{") || name.includes("//") || name.includes("\\"))
-      return false;
-    return /^[\p{L}\p{N}._/-]+$/u.test(name);
-  }
-  const workingBranchSchema = string().trim().min(1).max(250).refine(isWorkingBranchName, {
-    // i18n-exempt: a tool answer, not shown in the window
-    message: "Not a branch name."
   });
   const repoSetupKindSchema = _enum(["clone", "init", "adopt"]);
   const projectKeyChoiceSchema = string().trim().min(1).max(16);

@@ -38,6 +38,7 @@ import { appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { withAppToolWords } from "../axi/appToolWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { revisionFor } from "../connection/projectFileCompatibility";
 import {
   HomeLinkStoppedError,
   HomeRefusalError,
@@ -603,6 +604,10 @@ export class SessionHost {
       const [piece] = request as WorkOrderRequest<"inf:session:source-file">;
       return this.options.tasks.sourceFile(piece) as Promise<WorkOrderResponse<C>>;
     }
+    if (channel === "inf:working-copy:revision")
+      return workingCopyOrder(this.copyHost, channel, request).then((answer) =>
+        revisionFor(answer, this.options.homeChanges?.()),
+      ) as Promise<WorkOrderResponse<C>>;
     if (channel.startsWith("inf:working-copy:"))
       return workingCopyOrder(this.copyHost, channel, request) as Promise<WorkOrderResponse<C>>;
     const held = this.hold(fields.task);

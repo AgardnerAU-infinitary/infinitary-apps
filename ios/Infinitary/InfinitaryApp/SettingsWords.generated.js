@@ -17223,6 +17223,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     text: string().trim().min(1).max(4e3),
     action: findingActionSchema
   });
+  function isWorkingBranchName(name) {
+    if (name.length < 1 || name.length > 250) return false;
+    if (name.startsWith("-") || name.startsWith("/") || name.endsWith("/") || name.endsWith("."))
+      return false;
+    if (name.includes("..") || name.includes("@{") || name.includes("//") || name.includes("\\"))
+      return false;
+    return /^[\p{L}\p{N}._/-]+$/u.test(name);
+  }
+  const workingBranchSchema = string().trim().min(1).max(250).refine(isWorkingBranchName, {
+    // i18n-exempt: a tool answer, not shown in the window
+    message: "Not a branch name."
+  });
   const PROJECT_FOLDER = ".infinitary";
   const PROJECT_SETTINGS_PATH = `${PROJECT_FOLDER}/settings.json`;
   const clock = string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -17262,13 +17274,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     $schema: string().optional(),
     scope: string().trim().min(1).max(4e3).optional(),
     rigor: rigorSchema.optional(),
-    requireChecks: boolean().optional()
+    requireChecks: boolean().optional(),
+    workingBranch: workingBranchSchema.optional()
   });
-  const PROJECT_FILE_SETTING_KEYS = ["scope", "rigor", "requireChecks"];
+  const PROJECT_FILE_SETTING_KEYS = [
+    "scope",
+    "rigor",
+    "requireChecks",
+    "workingBranch"
+  ];
   const projectFileSettingsSchema = strictObject({
     scope: string().optional(),
     rigor: rigorSchema.optional(),
-    requireChecks: boolean().optional()
+    requireChecks: boolean().optional(),
+    workingBranch: string().optional()
   });
   strictObject({
     commit: string().regex(/^[0-9a-f]{40}$/),
@@ -17290,7 +17309,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     saved: object({
       scope: string().nullable(),
       rigor: rigorSchema.nullable(),
-      requireChecks: boolean()
+      requireChecks: boolean(),
+      /** Absent from an older home, which kept no working branch. */
+      workingBranch: string().nullable().optional()
     }),
     pending: object({ commit: string(), settings: projectFileSettingsSchema }).optional()
   });
@@ -21761,18 +21782,6 @@ ${events}` : prompt;
       removed: number().optional()
     }).optional(),
     told: literal(true).optional()
-  });
-  function isWorkingBranchName(name) {
-    if (name.length < 1 || name.length > 250) return false;
-    if (name.startsWith("-") || name.startsWith("/") || name.endsWith("/") || name.endsWith("."))
-      return false;
-    if (name.includes("..") || name.includes("@{") || name.includes("//") || name.includes("\\"))
-      return false;
-    return /^[\p{L}\p{N}._/-]+$/u.test(name);
-  }
-  const workingBranchSchema = string().trim().min(1).max(250).refine(isWorkingBranchName, {
-    // i18n-exempt: a tool answer, not shown in the window
-    message: "Not a branch name."
   });
   const repoSetupKindSchema = _enum(["clone", "init", "adopt"]);
   const projectKeyChoiceSchema = string().trim().min(1).max(16);

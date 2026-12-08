@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "a2bd90b80cf750dc"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -243,23 +243,26 @@ Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein
 
 ## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
 
-Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt** und **Überprüfungen für Pull Requests verlangen** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen.
+Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen** und seinen **Arbeitsbranch** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen.
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` ist `quick`, `standard` oder `reviewed`, für **Schnell**, **Standard** oder **Sorgfältig**.
+`workingBranch` nennt den Branch, in den neue Arbeit geht, wie **Arbeitsbranch** es tut; die Datei selbst wird weiterhin vom Standard-Branch gelesen.
 
 - Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts unter **Einstellungen → Projekte** mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
 - Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.
 - In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
-- Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
+- Eine Änderung, die du selbst zusammengeführt hast, gilt, sobald sie auf dem Standard-Branch ist.
+  Kommt sie vom Arbeitsbranch in einem einzigen zusammengefassten Commit dorthin, wartet sie stattdessen auf **Übernehmen**.
   Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
 - Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten** und das Kostenlimit bleiben in den Einstellungen.
 

@@ -19,6 +19,7 @@ import {
 import { privateSiteSchema } from "./privateSites";
 import {
   PROJECT_FILE_CHANGES_KEPT,
+  PROJECT_FILE_SETTING_KEYS,
   projectFileChangeSchema,
   projectSettingChangeSchema,
 } from "./projectFiles";
@@ -1264,7 +1265,10 @@ export const workOrders = {
           /** What the change does under `.infinitary/`; absent from an older computer. */
           projectFiles: z.array(projectFileChangeSchema).max(PROJECT_FILE_CHANGES_KEPT).optional(),
           /** What it does to each setting `settings.json` sets; absent from an older computer. */
-          projectSettings: z.array(projectSettingChangeSchema).max(3).optional(),
+          projectSettings: z
+            .array(projectSettingChangeSchema)
+            .max(PROJECT_FILE_SETTING_KEYS.length)
+            .optional(),
         })
         .optional(),
       /**

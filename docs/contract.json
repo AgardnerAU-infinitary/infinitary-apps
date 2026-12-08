@@ -5341,6 +5341,9 @@
                     },
                     "requireChecks": {
                       "type": "boolean"
+                    },
+                    "workingBranch": {
+                      "type": "string"
                     }
                   }
                 },
@@ -5374,6 +5377,16 @@
                     },
                     "requireChecks": {
                       "type": "boolean"
+                    },
+                    "workingBranch": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -5404,6 +5417,9 @@
                         },
                         "requireChecks": {
                           "type": "boolean"
+                        },
+                        "workingBranch": {
+                          "type": "string"
                         }
                       }
                     }
@@ -7551,6 +7567,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   },
@@ -7584,6 +7603,16 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -7614,6 +7643,9 @@
                           },
                           "requireChecks": {
                             "type": "boolean"
+                          },
+                          "workingBranch": {
+                            "type": "string"
                           }
                         }
                       }
@@ -10131,6 +10163,9 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "type": "string"
                   }
                 }
               },
@@ -10164,6 +10199,16 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -10194,6 +10239,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   }
@@ -12229,6 +12277,9 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "type": "string"
                   }
                 }
               },
@@ -12262,6 +12313,16 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -12292,6 +12353,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   }
@@ -22392,6 +22456,9 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "type": "string"
                   }
                 }
               },
@@ -22425,6 +22492,16 @@
                   },
                   "requireChecks": {
                     "type": "boolean"
+                  },
+                  "workingBranch": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -22455,6 +22532,9 @@
                       },
                       "requireChecks": {
                         "type": "boolean"
+                      },
+                      "workingBranch": {
+                        "type": "string"
                       }
                     }
                   }
@@ -159745,7 +159825,7 @@
                   }
                 },
                 "projectSettings": {
-                  "maxItems": 3,
+                  "maxItems": 4,
                   "type": "array",
                   "items": {
                     "oneOf": [
@@ -159757,7 +159837,8 @@
                             "enum": [
                               "scope",
                               "rigor",
-                              "requireChecks"
+                              "requireChecks",
+                              "workingBranch"
                             ]
                           },
                           "change": {
@@ -159790,7 +159871,8 @@
                             "enum": [
                               "scope",
                               "rigor",
-                              "requireChecks"
+                              "requireChecks",
+                              "workingBranch"
                             ]
                           },
                           "change": {

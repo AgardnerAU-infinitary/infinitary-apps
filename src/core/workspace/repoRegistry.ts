@@ -945,7 +945,8 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET decision_cards = ? WHERE id = ?")
             .run(changes.decisionCards, id);
-        if (changes.workingBranch !== undefined)
+        // As for scope and rigor: the app's saved branch stays beneath the file's.
+        if (changes.workingBranch !== undefined && !fileManages(repo, "workingBranch"))
           this.db
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")

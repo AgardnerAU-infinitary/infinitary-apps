@@ -3291,6 +3291,8 @@
 "projectFilesMergeScopeRemoved" = "Merging returns this repository's scope to the one saved in the app.";
 "projectFilesMergeSettings" = "Merging changes the project's settings file.";
 "projectFilesMergeTimes" = "Merging changes the %1$@ rule's name or times.";
+"projectFilesMergeWorkingBranch" = "Merging sets this repository's working branch to %1$@.";
+"projectFilesMergeWorkingBranchRemoved" = "Merging returns this repository's working branch to the one saved in the app.";
 "projectFilesPending" = "The file changed at %1$@ in a change you did not merge. The automation runs the text you approved until you apply this change.";
 "projectFilesPendingRemoved" = "The files were removed at %1$@ in a change you did not merge. Apply deletes the automation.";
 "projectFilesRuleDelete" = "This automation comes from %1$@ and %2$@ in the project's repository. Remove those files from its default branch to delete it.";

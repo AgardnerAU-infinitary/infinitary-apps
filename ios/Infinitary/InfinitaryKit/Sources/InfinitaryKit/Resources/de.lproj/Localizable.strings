@@ -3291,6 +3291,8 @@
 "projectFilesMergeScopeRemoved" = "Das Zusammenführen setzt den Umfang dieses Repositorys auf den in der App gespeicherten zurück.";
 "projectFilesMergeSettings" = "Das Zusammenführen ändert die Einstellungsdatei des Projekts.";
 "projectFilesMergeTimes" = "Das Zusammenführen ändert den Namen oder die Zeiten der Regel %1$@.";
+"projectFilesMergeWorkingBranch" = "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf %1$@.";
+"projectFilesMergeWorkingBranchRemoved" = "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf den in der App gespeicherten zurück.";
 "projectFilesPending" = "Die Datei hat sich bei %1$@ durch eine Änderung geändert, die du nicht zusammengeführt hast. Die Automatisierung läuft mit dem Text, den du freigegeben hast, bis du diese Änderung übernimmst.";
 "projectFilesPendingRemoved" = "Die Dateien wurden bei %1$@ durch eine Änderung entfernt, die du nicht zusammengeführt hast. Übernehmen löscht die Automatisierung.";
 "projectFilesRuleDelete" = "Diese Automatisierung stammt aus %1$@ und %2$@ im Repository des Projekts. Entferne diese Dateien vom Standardbranch, um sie zu löschen.";
