@@ -7,8 +7,14 @@ import { quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
 import { deviceSignInsSchema } from "@shared/signIns";
 import { projectViewSchema } from "@shared/tasks";
+import {
+  EMPTY_USAGE_AMOUNT,
+  type UsageAmount,
+  type UsageModel,
+  type UsageSummary,
+} from "@shared/usage";
 import { describe, expect, it } from "vitest";
-import { automationRulePage, intelligencePage, projectsPage } from "./phonePages";
+import { automationRulePage, intelligencePage, projectsPage, usagePage } from "./phonePages";
 
 /**
  * INF-3563's Intelligence page groups accounts by the computer they are on
@@ -489,5 +495,57 @@ describe("the phone's pages once an account's Use on limits it to some projects"
         home: "Studio",
       }).projects[0]?.notes,
     ).toEqual([{ text: m.settingsProjectsAccountsNone(), warn: true }]);
+  });
+});
+
+describe("the phone's Usage page for a model with no price", () => {
+  // The captain's report: Gemini 4 Neon's recorded usage read Not available
+  // with only its provider named, on the computer and on the phone.
+  const NEON: UsageAmount = {
+    tokens: { input: 20_110_807, output: 637_366, cacheRead: 407_448_517, cacheWrite: 0 },
+    records: 599,
+    counted: 599,
+    tokenReported: { input: 599, output: 599, cacheRead: 599, cacheWrite: 599 },
+    cost: null,
+    priced: 0,
+    costParts: { input: null, output: null, cacheRead: null, cacheWrite: null },
+    split: 0,
+  };
+  const neon: UsageModel = {
+    id: "google-antigravity/gemini-4-neon",
+    provider: ANTIGRAVITY_PROVIDER_ID,
+    providerName: "Antigravity",
+    model: "gemini-4-neon",
+    name: "Gemini 4 Neon",
+    attribution: "served",
+    priceSources: [],
+    amount: NEON,
+    places: [],
+    where: { firstmate: EMPTY_USAGE_AMOUNT, projects: [], other: EMPTY_USAGE_AMOUNT },
+  };
+  const summary: UsageSummary = {
+    query: { period: "30d", scope: "all" },
+    since: null,
+    at: 0,
+    total: NEON,
+    days: [],
+    models: [neon],
+    places: [],
+    where: { firstmate: EMPTY_USAGE_AMOUNT, projects: [], other: EMPTY_USAGE_AMOUNT },
+    finished: 0,
+    finishedEver: 0,
+  };
+  const page = (unit: "usd" | "tokens") => usagePage({ summary, unit, home: "Studio" });
+
+  it("names the recorded tokens on the row, in dollars only", () => {
+    expect(page("usd").models.rows[0]).toMatchObject({
+      name: "Gemini 4 Neon",
+      line: "Antigravity · 428.20M tokens recorded, no price",
+      value: "Not available",
+    });
+    expect(page("tokens").models.rows[0]).toMatchObject({
+      line: "Antigravity",
+      value: "428.20M",
+    });
   });
 });

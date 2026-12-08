@@ -53,7 +53,6 @@ import {
   taskFigures,
   taskNote,
   tokenCategoryCoverage,
-  tokensRecorded,
   UNIT_WORDS,
   unitHeading,
   whereRows,
@@ -471,7 +470,6 @@ export function ModelList({
       </div>
       {models.map((model) => {
         const value = usageValue(model.amount, unit);
-        const recorded = unit === "usd" ? tokensRecorded(model.amount) : undefined;
         return (
           <div key={model.id} className="fm-usage-row">
             <div style={{ minWidth: 0 }}>
@@ -485,10 +483,7 @@ export function ModelList({
               >
                 {modelName(model)}
               </button>
-              <span className="fm-usage-muted">
-                {modelLine(model)}
-                {recorded ? <span> · {recorded}</span> : null}
-              </span>
+              <span className="fm-usage-muted">{modelLine(model, unit)}</span>
             </div>
             <span className="fm-usage-mono">{formatUsage(value, unit)}</span>
             <span className="fm-usage-track" aria-hidden="true">

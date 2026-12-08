@@ -163717,7 +163717,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "es":
         return `${tokens} tokens registrados, sin precio`;
       case "fr":
-        return `${tokens} tokens enregistrés, sans prix`;
+        return `${tokens} jetons enregistrés, sans prix`;
       case "ja":
         return `${tokens}トークンを記録、価格なし`;
       case "ko":
