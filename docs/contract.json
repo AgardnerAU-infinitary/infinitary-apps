@@ -285,6 +285,11 @@
                 "staged": {
                   "type": "boolean",
                   "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -388,7 +393,11 @@
               "type": "boolean",
               "const": true
             },
-            "value": {}
+            "value": {},
+            "held": {
+              "type": "boolean",
+              "const": true
+            }
           },
           "required": [
             "t",
@@ -673,7 +682,11 @@
               "type": "boolean",
               "const": true
             },
-            "value": {}
+            "value": {},
+            "held": {
+              "type": "boolean",
+              "const": true
+            }
           },
           "required": [
             "t",
@@ -747,6 +760,11 @@
             "staged": {
               "type": "boolean",
               "const": true
+            },
+            "held": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           },
           "required": [

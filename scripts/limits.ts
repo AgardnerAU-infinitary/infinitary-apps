@@ -246,6 +246,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a string past it is dropped and its request refused, so nothing is sent; the view says to send it again",
     ),
   },
+  "src/core/connection/heldAnswers.ts": {
+    // A digest and a held frame cross in about 100 bytes, so a shorter answer saves nothing kept.
+    HELD_MIN_BYTES: physical("an answer under it is not kept and crosses whole each time, as before"),
+    // What one view's link keeps in memory of the answers it may name.
+    HELD_LIMITS: physical(
+      "the least recently asked answer drops, and its next read crosses whole once before it is held again",
+    ),
+  },
   "src/core/connection/journal.ts": {
     DEFAULT_JOURNAL_LIMITS: physical("the oldest pushes drop; a device behind them is told to reload"),
   },

@@ -47,6 +47,7 @@ import {
   listsChange,
 } from "../connection/contractChanges";
 import { FramePartsReader } from "../connection/frameParts";
+import { HELD_ANSWERS, HeldAnswers, type HeldRead } from "../connection/heldAnswers";
 import { type LocalDoorRun, localDoorRunOf } from "../connection/localDoor";
 import { packInvokeFrames, STAGED_CHANNELS } from "../connection/stagedText";
 import { thisDeviceSystem } from "../platform";
@@ -216,6 +217,11 @@ export type HomeLinkOptions = {
    */
   build?: BuildIdentity;
   /**
+   * How many answers, and how many bytes of their text, it keeps to name to its
+   * home (`HeldAnswers`). Defaults to `HELD_LIMITS`; a test reaches the bounds with smaller ones.
+   */
+  heldLimits?: { count: number; bytes: number };
+  /**
    * Opens the WebSocket; `dialHome` unless a test stands in its own. It is
    * told the grant's addresses as they stand, and tells `reached` the
    * address that answered when it is not the grant's `at`.
@@ -325,6 +331,9 @@ const REFUSALS_TO_REMOVED = 2;
 
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void };
 
+/** A view's own request, and for a read the answer it holds to it (`held-answers`). */
+type Sent = Pending & { read?: HeldRead };
+
 /** A work request: asked again on each new connection until the home answers it. */
 type Asked = Pending & {
   readonly channel: string;
@@ -406,7 +415,9 @@ export class HomeLink {
   private homeNumber: number;
   /** The takeover heard with the newest number; another at the same number is a second home. */
   private heardTakeOver: HeardTakeOver | null;
-  private readonly pending = new Map<number, Pending>();
+  private readonly pending = new Map<number, Sent>();
+  /** The newest answer to each read, named to a home that lists `held-answers`. */
+  private readonly held: HeldAnswers;
   /** Work requests not yet answered, by the id they went under last. */
   private readonly asked = new Set<Asked>();
   private waiters: (() => void)[] = [];
@@ -426,6 +437,7 @@ export class HomeLink {
     this.welcomeTimeoutMs = options.welcomeTimeoutMs ?? HOME_WELCOME_TIMEOUT_MS;
     this.homeNumber = options.homeNumber ?? FIRST_HOME_NUMBER;
     this.heardTakeOver = options.heardTakeOver ?? null;
+    this.held = new HeldAnswers(options.heldLimits);
   }
 
   state(): HomeLinkState {
@@ -742,10 +754,12 @@ export class HomeLink {
             (entry) => entry.sentOn === socket && entry.wireId === id,
           );
           if (asked) this.asked.delete(asked);
-          const pending = asked ?? this.pending.get(id);
+          const sent = this.pending.get(id);
+          const pending = asked ?? sent;
           if (!pending) return;
           this.pending.delete(id);
-          if (frame.ok) pending.resolve(frame.value);
+          if (frame.ok)
+            pending.resolve(!asked && sent?.read ? sent.read.answered(frame) : frame.value);
           else pending.reject(new HomeRefusalError(frame.error));
         } else if (frame.t === "invoke") {
           void this.answer(socket, { ...frame, channel: ownChannel(frame.channel) });
@@ -1113,15 +1127,21 @@ export class HomeLink {
     const id = this.nextId++;
     const canStage =
       STAGED_CHANNELS.has(channel) && listsChange(this.current.homeChanges, PICTURE_SETS);
+    const read =
+      invokeContract[channel as CoreInvokeChannel]?.effect === "read" &&
+      listsChange(this.current.homeChanges, HELD_ANSWERS)
+        ? this.held.read(channel, invokeArgs(args))
+        : undefined;
     const packed = packInvokeFrames(
       id,
       channelIn(channel, this.spelling),
       invokeArgs(args),
       canStage,
+      read?.digest,
     );
     if (!packed) return Promise.reject(new Error(FRAME_REFUSAL));
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      this.pending.set(id, { resolve, reject, ...(read ? { read } : {}) });
       try {
         for (const frame of packed.frames) socket.send(frame);
       } catch {

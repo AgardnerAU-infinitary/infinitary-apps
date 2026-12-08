@@ -137,6 +137,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 /** The name on the local door's own certificate. */
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
+import { resultText } from "./heldAnswers";
 import { Outbox } from "./outbox";
 import { holdStaged, readRequest } from "./stagedText";
 import { actionReadsFor, withoutUnreadActions } from "./taskAllow";
@@ -856,8 +857,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const { frame, refused } = readRequest(client, asked, ownChannel, CORE_CHANNELS);
       const reply = (outcome: { ok: true; value: unknown } | { ok: false; error: string }) => {
         let text: string;
+        let wholeBytes: number;
         try {
-          text = JSON.stringify({ t: "result", id: frame.id, ...outcome });
+          // A view that names the answer it holds hears only that it stands (`held-answers`).
+          ({ text, wholeBytes } = resultText(frame.id, outcome, frame.held));
         } catch {
           text = JSON.stringify({
             t: "result",
@@ -865,11 +868,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             ok: false,
             error: `The answer to ${frame.channel} could not be sent.`,
           });
+          wholeBytes = Buffer.byteLength(text);
         }
         if (outcome.ok && RELOAD_READ_SET.has(frame.channel))
-          reloadWeights.set(frame.channel, Buffer.byteLength(text));
+          reloadWeights.set(frame.channel, wholeBytes);
         if (outcome.ok && frame.channel === "inf:tasks:board" && asksLightBoard(frame.args))
-          lightBoardWeight = Buffer.byteLength(text);
+          lightBoardWeight = wholeBytes;
         send(client, text);
         if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
       };

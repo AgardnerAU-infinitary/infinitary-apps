@@ -210982,14 +210982,21 @@ ${startersHtml()}`;
      * A view's request sent in parts (docs/connection.md, "A request longer than a frame"): its
      * long strings came first in `stage` frames naming its id. Absent, the request is read as it came.
      */
-    staged: literal(true).optional()
+    staged: literal(true).optional(),
+    /**
+     * A view's read names the digest of the answer it holds to the same read (`held-answers`;
+     * docs/connection.md, "A read the view already holds"). Absent, the home answers whole.
+     */
+    held: string().min(1).max(64).optional()
   });
   const resultFrameSchemas = [
     object({
       t: literal("result"),
       id: requestIdSchema,
       ok: literal(true),
-      value: unknown().optional()
+      value: unknown().optional(),
+      /** The answer the read named by its digest stands, and no value crosses (`held-answers`). */
+      held: literal(true).optional()
     }),
     object({
       t: literal("result"),

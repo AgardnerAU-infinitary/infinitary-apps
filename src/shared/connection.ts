@@ -394,6 +394,11 @@ const invokeFrameSchema = z.object({
    * long strings came first in `stage` frames naming its id. Absent, the request is read as it came.
    */
   staged: z.literal(true).optional(),
+  /**
+   * A view's read names the digest of the answer it holds to the same read (`held-answers`;
+   * docs/connection.md, "A read the view already holds"). Absent, the home answers whole.
+   */
+  held: z.string().min(1).max(64).optional(),
 });
 
 /**
@@ -418,6 +423,8 @@ const resultFrameSchemas = [
     id: requestIdSchema,
     ok: z.literal(true),
     value: z.unknown().optional(),
+    /** The answer the read named by its digest stands, and no value crosses (`held-answers`). */
+    held: z.literal(true).optional(),
   }),
   z.object({
     t: z.literal("result"),
