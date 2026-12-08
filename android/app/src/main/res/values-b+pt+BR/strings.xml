@@ -1857,6 +1857,10 @@
     <string name="displayXvfbSaid">O Xvfb disse: %1$s</string>
     <string name="displayXvfbSilent">O Xvfb parou sem dizer por quê.</string>
     <string name="displayXvfbSlow">O Xvfb ainda estava iniciando quando o Infinitary parou de esperar por ele.</string>
+    <string name="feedAmbientMusicOff">%3$smúsica ambiente desligada, volume %2$s%%, estilo %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$smúsica ambiente desligada, volume %3$s%%, estilo %2$s em %1$s</string>
+    <string name="feedAmbientMusicOn">%3$smúsica ambiente ligada, volume %2$s%%, estilo %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$smúsica ambiente ligada, volume %3$s%%, estilo %2$s em %1$s</string>
     <string name="feedAnswered">Respondida</string>
     <string name="feedAnsweredWith">Respondida: %1$s</string>
     <string name="feedAsksFirst">pergunta antes</string>
@@ -3092,6 +3096,7 @@
     <string name="phoneCardsAddPhotos">Adicionar fotos</string>
     <string name="phoneCardsAnswerRequiredFirst">Responda primeiro a cada pergunta obrigatória.</string>
     <string name="phoneCardsApprovalAsks">Cada Permitir aqui pede %1$s.</string>
+    <string name="phoneCardsApprovalOnDevices">%1$s não consegue confirmar que é você, então permita esta vez em %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Seu computador não aceitou esta decisão. O uso continua aguardando.</string>
     <string name="phoneCardsApprovalTurnOn">Para permitir aqui, ative Aprova usos de segredos em Ajustes. Você também pode permitir em %1$s.</string>
     <string name="phoneCardsChooseFallback">Escolher</string>
@@ -3109,6 +3114,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">As escolhas usam as últimas respostas salvas. Tente de novo para ler o cartão outra vez.</string>
     <string name="phoneCardsSendReply">Enviar resposta</string>
+    <string name="phoneCardsSwipeAnswerFirst">Responda primeiro</string>
+    <string name="phoneCardsSwipeChoose">Escolher…</string>
+    <string name="phoneCardsSwipeOnComputer">No seu computador</string>
+    <string name="phoneCardsSwipeOtherChoices">Outras opções</string>
+    <string name="phoneCardsSwipeTakesATap">Precisa tocar</string>
+    <string name="phoneCardsSwipeUndo">Desfazer</string>
+    <string name="phoneCardsSwipeUndoChoice">Desfazer · %1$s</string>
     <string name="phoneCardsTakePhoto">Tirar foto</string>
     <string name="phoneCardsTaskKeyHint">Abre o registro dela</string>
     <string name="phoneCharacterFirstMate">Seu imediato</string>
@@ -3628,6 +3640,8 @@
     <string name="phoneSettingsPrivacy">Política de privacidade</string>
     <string name="phoneSettingsSecretsApprovals">Aprovações de Segredos</string>
     <string name="phoneSettingsSetUpAgain">Configurar aprovações de novo</string>
+    <string name="phoneSettingsSwipeToDecide">Deslizar para decidir</string>
+    <string name="phoneSettingsSwipeToDecideScope">Deslize um cartão na direção da opção principal para escolhê-la e para o outro lado para as outras opções. Definido só neste %1$s.</string>
     <string name="phoneSettingsTextSize">Tamanho do texto</string>
     <string name="phoneSettingsTextSizeScope">O Infinitary segue o tamanho do texto deste %1$s. Só para o Infinitary, use Tamanho do Texto na Central de Controle.</string>
     <string name="phoneSettingsTheme">Tema</string>
@@ -4362,7 +4376,7 @@
     <string name="secretsApprovalComputer">No computador</string>
     <string name="secretsApprovalConfirm">Cada sim pede sua impressão digital ou senha.</string>
     <string name="secretsApprovalConfirmAlways">Permitir o uso exato de Segredos mostrado no Infinitary agora e sempre que for pedido de novo.</string>
-    <string name="secretsApprovalConfirmElsewhere">Este computador não consegue confirmar que é você, então permita esta vez em um telefone ou Mac que aprova usos de segredos.</string>
+    <string name="secretsApprovalConfirmElsewhere">Este computador não consegue confirmar que é você, então permita esta vez em %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Permitir uma vez o uso exato de Segredos mostrado no Infinitary.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Permitir esta leitura exata por %1$s minutos ou %2$s uso, o que acabar primeiro.</item>
@@ -4430,6 +4444,7 @@
     <string name="secretsAskLockedTitle">O armazenamento de Segredos está bloqueado</string>
     <string name="secretsAskNoKeyringHow">Configurar chaveiro abre o aviso do próprio sistema no computador Linux. Escolha ali sua senha de login, para que o chaveiro abra sempre que você entrar.</string>
     <string name="secretsAskNoKeyringTitle">Seu armazenamento de segredos ainda não tem chaveiro</string>
+    <string name="secretsAskNoScreen">%1$s não tem tela para o aviso do armazenamento de segredos, então este cartão não consegue desbloqueá-lo. Ajustes → Segredos explica como.</string>
     <string name="secretsAskNoStoreHow">Segredos guarda a chave no armazenamento de segredos do sistema. Instale o GNOME Keyring, ou ative o armazenamento de segredos no KWallet ou no KeePassXC, e pressione Verificar de novo.</string>
     <string name="secretsAskNoStoreTitle">Nenhum armazenamento de segredos está em execução</string>
     <string name="secretsAskNotSaved">Nada foi salvo.</string>
@@ -4478,6 +4493,7 @@
     <string name="secretsKeySaveMessage">Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.</string>
     <string name="secretsKeySaveTitle">Salvar a chave de recuperação separada</string>
     <string name="secretsMacConfirmBring">entregar chaves guardadas a um programa uma vez para trazer segredos em %1$s</string>
+    <string name="secretsMacHomeCannotConfirm">%2$s não consegue confirmar que é você, então permita este uso em %1$s.</string>
     <string name="secretsMoveReasonApprovers">Mudar os Segredos e os dispositivos que aprovam do seu imediato para %1$s, selados para que só %1$s possa abri-los.</string>
     <string name="secretsMoveReplaceReason">Usar os Segredos que seu imediato trouxe do computador anterior, substituir os valores guardados neste computador, redefinir todas as permissões salvas e manter os dispositivos que aprovam que ele trouxe.</string>
     <string name="secretsMoveWaitingBody">Seus Segredos chegaram com seu imediato, selados para que só este computador possa abri-los. O chaveiro dele estava bloqueado ou ocupado, então eles ainda não foram abertos. Desbloqueie-o neste computador e toque em Tentar de novo.</string>
@@ -5152,6 +5168,8 @@
         <item quantity="many">Suas %1$s tarefas esperam até ele voltar.</item>
         <item quantity="other">Suas %1$s tarefas esperam até ele voltar.</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">Este computador</string>
+    <string name="settingsDevicesThisComputerAloneDetail">Seus outros dispositivos aparecem quando %1$s responder.</string>
     <string name="settingsDevicesTryAgain">Tentar de novo</string>
     <string name="settingsDevicesTryAgainFailed">Não foi possível tentar de novo.</string>
     <string name="settingsDevicesTryAgainNamed">Tentar alcançar %1$s de novo</string>
@@ -6005,6 +6023,14 @@
     <string name="settingsSecretsKeptLeftOver">Nenhuma conexão de relatórios usa mais este cabeçalho, então nada se perde se você esquecê-lo.</string>
     <string name="settingsSecretsKeptSignIn">O Infinitary guarda isto para um login que você fez em Integrações e o usa sem perguntar: fazer login foi o seu consentimento. Saia da conta por lá para removê-lo.</string>
     <string name="settingsSecretsKeptUsageReport">O Infinitary guarda este cabeçalho para sua conexão de relatórios e o envia sem perguntar: salvar a conexão foi o seu consentimento. Altere ou remova em Ajustes → Inteligência.</string>
+    <string name="settingsSecretsKeyringChanged">O chaveiro de %1$s mudou. Veja do que ele precisa agora e tente de novo.</string>
+    <string name="settingsSecretsKeyringDiffer">As duas senhas são diferentes.</string>
+    <string name="settingsSecretsKeyringPassword">Senha do chaveiro</string>
+    <string name="settingsSecretsKeyringPasswordAgain">Repita a senha do chaveiro</string>
+    <string name="settingsSecretsKeyringSetUpHow">Escolha uma senha para um chaveiro novo em %1$s e digite-a duas vezes. Use ali sua senha de login, para que o chaveiro abra sempre que você entrar. Ela vai para %1$s uma única vez e não fica guardada em lugar nenhum.</string>
+    <string name="settingsSecretsKeyringUnanswered">O chaveiro de %1$s não respondeu. Tente de novo.</string>
+    <string name="settingsSecretsKeyringUnlockHow">Digite a senha do chaveiro de %1$s. Ela vai para %1$s uma única vez para desbloquear o chaveiro e não fica guardada em lugar nenhum.</string>
+    <string name="settingsSecretsKeyringWrong">Essa senha não desbloqueou o chaveiro de %1$s. Confira e tente de novo.</string>
     <string name="settingsSecretsManageInIntegrations">Gerenciar em Integrações</string>
     <string name="settingsSecretsManageInIntelligence">Gerenciar em Inteligência</string>
     <string name="settingsSecretsManagement">Acesso, histórico e recuperação</string>
@@ -6015,6 +6041,8 @@
     <string name="settingsSecretsNoExport">Nenhuma exportação salva.</string>
     <string name="settingsSecretsNoHistory">Nenhum histórico registrado.</string>
     <string name="settingsSecretsNoReveal">O valor fica oculto depois de salvo. Só um uso aprovado o recebe, a menos que você mesmo o copie.</string>
+    <string name="settingsSecretsNoScreen">Este computador não tem tela para o aviso do armazenamento de segredos, e só a própria tela dele abre esse armazenamento.</string>
+    <string name="settingsSecretsNoScreenKeyring">Este computador não tem tela para o aviso do armazenamento de segredos. Desbloqueie-o em Ajustes → Segredos numa janela em outro computador, com a senha do chaveiro.</string>
     <string name="settingsSecretsNoneYet">Nenhum segredo adicionado ainda.</string>
     <string name="settingsSecretsNotRequested">Ainda não solicitado</string>
     <string name="settingsSecretsOnlyThere">Somente nos Ajustes em %1$s.</string>
@@ -6047,6 +6075,7 @@
     <string name="settingsSecretsTitle">Segredos</string>
     <string name="settingsSecretsUnlockAgain">Desbloquear ou verificar de novo</string>
     <string name="settingsSecretsUnlockBeforeRestore">Desbloqueie o armazenamento protegido antes de restaurar.</string>
+    <string name="settingsSecretsUnlockScreenThere">Só a tela de %1$s abre o armazenamento de segredos dele.</string>
     <string name="settingsSecretsUnlockToUse">Desbloqueie ou verifique o armazenamento para usar seus segredos. Os pedidos de aprovação continuam aguardando.</string>
     <string name="settingsSecretsWaitForChange">Espere a alteração atual terminar.</string>
     <string name="settingsSecretsWaitForSaving">Espere terminar de salvar.</string>
@@ -6293,7 +6322,6 @@
     <string name="settingsSubscriptionsUseOnSave">Salvar</string>
     <string name="settingsSubscriptionsUseOnSelected">Projetos escolhidos</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Usada só em %1$s</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">Usar esta conta em</string>
     <string name="settingsSummaryPointAutomatic">Automático</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Seu imediato e a tripulação resumem uma conversa em %1$s tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.</string>
@@ -6759,7 +6787,6 @@
     <string name="shellMainMessageConnectFirst">Conecte uma assinatura primeiro</string>
     <string name="shellMainMessagePickingKey">Ajustes está aguardando uma tecla de ditado</string>
     <string name="shellMainMessageRecording">Há uma gravação em andamento</string>
-    <string name="shellMainMessageStarting">O Infinitary ainda está iniciando</string>
     <string name="shellNextKeysHint">Esc cancela · outra tecla age como de costume</string>
     <string name="shellNextKeysLabel">Próximas teclas</string>
     <string name="shellNextKeysThen">depois</string>

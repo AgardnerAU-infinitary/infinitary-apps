@@ -1735,6 +1735,10 @@
     <string name="displayXvfbSaid">Xvfb báo: %1$s</string>
     <string name="displayXvfbSilent">Xvfb đã dừng mà không nêu lý do.</string>
     <string name="displayXvfbSlow">Xvfb vẫn đang khởi chạy khi Infinitary ngừng chờ.</string>
+    <string name="feedAmbientMusicOff">%3$snhạc nền tắt, âm lượng %2$s%%, phong cách %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$snhạc nền tắt, âm lượng %3$s%%, phong cách %2$s trên %1$s</string>
+    <string name="feedAmbientMusicOn">%3$snhạc nền bật, âm lượng %2$s%%, phong cách %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$snhạc nền bật, âm lượng %3$s%%, phong cách %2$s trên %1$s</string>
     <string name="feedAnswered">Đã trả lời</string>
     <string name="feedAnsweredWith">Đã trả lời: %1$s</string>
     <string name="feedAsksFirst">hỏi trước</string>
@@ -2888,6 +2892,7 @@
     <string name="phoneCardsAddPhotos">Thêm ảnh</string>
     <string name="phoneCardsAnswerRequiredFirst">Hãy trả lời tất cả các câu hỏi bắt buộc trước.</string>
     <string name="phoneCardsApprovalAsks">Mỗi lần nhấn Cho phép tại đây sẽ yêu cầu %1$s.</string>
+    <string name="phoneCardsApprovalOnDevices">%1$s không thể xác nhận đó là bạn, nên hãy cho phép lần này trên %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Máy tính của bạn chưa chấp nhận quyết định này. Yêu cầu sử dụng vẫn đang chờ.</string>
     <string name="phoneCardsApprovalTurnOn">Để cho phép tại đây, hãy bật Duyệt việc dùng bí mật trong Cài đặt. Bạn cũng có thể cho phép trên %1$s.</string>
     <string name="phoneCardsChooseFallback">Chọn</string>
@@ -2903,6 +2908,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">Các lựa chọn dùng câu trả lời đã lưu gần nhất. Thử lại để đọc lại thẻ.</string>
     <string name="phoneCardsSendReply">Gửi phản hồi</string>
+    <string name="phoneCardsSwipeAnswerFirst">Trả lời trước</string>
+    <string name="phoneCardsSwipeChoose">Chọn…</string>
+    <string name="phoneCardsSwipeOnComputer">Trên máy tính của bạn</string>
+    <string name="phoneCardsSwipeOtherChoices">Các lựa chọn khác</string>
+    <string name="phoneCardsSwipeTakesATap">Cần chạm để chọn</string>
+    <string name="phoneCardsSwipeUndo">Hoàn tác</string>
+    <string name="phoneCardsSwipeUndoChoice">Hoàn tác · %1$s</string>
     <string name="phoneCardsTakePhoto">Chụp ảnh</string>
     <string name="phoneCardsTaskKeyHint">Mở hồ sơ tác vụ</string>
     <string name="phoneCharacterFirstMate">Thuyền phó của bạn</string>
@@ -3388,6 +3400,8 @@
     <string name="phoneSettingsPrivacy">Chính sách quyền riêng tư</string>
     <string name="phoneSettingsSecretsApprovals">Quyền duyệt Bí mật</string>
     <string name="phoneSettingsSetUpAgain">Thiết lập lại quyền duyệt</string>
+    <string name="phoneSettingsSwipeToDecide">Vuốt để quyết định</string>
+    <string name="phoneSettingsSwipeToDecideScope">Vuốt thẻ về phía lựa chọn chính để chọn, và vuốt ngược lại cho các lựa chọn khác. Chỉ áp dụng trên %1$s này.</string>
     <string name="phoneSettingsTextSize">Cỡ chữ</string>
     <string name="phoneSettingsTextSizeScope">Infinitary dùng theo Cỡ chữ của %1$s này. Để chỉnh riêng cho Infinitary, hãy dùng Cỡ chữ trong Trung tâm điều khiển.</string>
     <string name="phoneSettingsTheme">Chủ đề</string>
@@ -4050,7 +4064,7 @@
     <string name="secretsApprovalComputer">Trên máy tính</string>
     <string name="secretsApprovalConfirm">Mỗi lần đồng ý đều yêu cầu dấu vân tay hoặc mật khẩu của bạn.</string>
     <string name="secretsApprovalConfirmAlways">Cho phép đúng lần dùng Bí mật đang hiển thị trong Infinitary, cả lúc này và mọi lần được hỏi lại sau này.</string>
-    <string name="secretsApprovalConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ một điện thoại hoặc máy Mac có bật duyệt việc dùng bí mật.</string>
+    <string name="secretsApprovalConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Cho phép đúng lần dùng Bí mật đang hiển thị trong Infinitary một lần.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="other">Cho phép đúng lần đọc này trong %1$s phút hoặc tối đa %2$s lần dùng, tùy điều kiện nào đến trước.</item>
@@ -4112,6 +4126,7 @@
     <string name="secretsAskLockedTitle">Kho lưu trữ Bí mật đang bị khóa</string>
     <string name="secretsAskNoKeyringHow">Thiết lập chuỗi khóa sẽ mở hộp thoại của hệ thống ngay trên máy tính Linux. Hãy chọn mật khẩu đăng nhập của bạn ở đó để chuỗi khóa tự mở mỗi khi bạn đăng nhập.</string>
     <string name="secretsAskNoKeyringTitle">Kho bí mật của bạn chưa có chuỗi khóa</string>
+    <string name="secretsAskNoScreen">%1$s không có màn hình để hiện hộp thoại của kho bí mật, nên thẻ này không mở khóa được. Cài đặt → Bí mật cho biết cách làm.</string>
     <string name="secretsAskNoStoreHow">Bí mật giữ khóa của nó trong kho bí mật của hệ thống. Hãy cài đặt GNOME Keyring, hoặc bật kho bí mật trong KWallet hoặc KeePassXC, rồi nhấn Kiểm tra lại.</string>
     <string name="secretsAskNoStoreTitle">Chưa có kho bí mật nào đang chạy</string>
     <string name="secretsAskNotSaved">Không có gì được lưu.</string>
@@ -4156,6 +4171,7 @@
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>
     <string name="secretsKeySaveTitle">Lưu khóa khôi phục riêng</string>
     <string name="secretsMacConfirmBring">cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$s</string>
+    <string name="secretsMacHomeCannotConfirm">%2$s không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên %1$s.</string>
     <string name="secretsMoveReasonApprovers">Chuyển Bí mật và các thiết bị duyệt của thuyền phó sang %1$s, được niêm phong để chỉ %1$s mới mở được.</string>
     <string name="secretsMoveReplaceReason">Dùng Bí mật mà thuyền phó mang từ máy tính trước, thay thế các giá trị đã lưu trên máy tính này, đặt lại mọi quyền đã lưu và giữ lại các thiết bị duyệt mà nó mang theo.</string>
     <string name="secretsMoveWaitingBody">Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.</string>
@@ -4804,6 +4820,8 @@
     <plurals name="settingsDevicesTasksWait">
         <item quantity="other">%1$s tác vụ của máy sẽ chờ đến khi máy hoạt động lại.</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">Máy tính này</string>
+    <string name="settingsDevicesThisComputerAloneDetail">Các thiết bị khác của bạn sẽ hiện khi %1$s phản hồi.</string>
     <string name="settingsDevicesTryAgain">Thử lại</string>
     <string name="settingsDevicesTryAgainFailed">Không thể thử lại.</string>
     <string name="settingsDevicesTryAgainNamed">Thử liên lạc lại với %1$s</string>
@@ -5615,6 +5633,14 @@
     <string name="settingsSecretsKeptLeftOver">Không còn kết nối báo cáo nào dùng tiêu đề (header) này nữa, nên bạn sẽ không mất gì nếu quên nó.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary giữ mục này cho một tài khoản đăng nhập bạn đã thực hiện trong Tích hợp và dùng mà không hỏi lại: việc đăng nhập là sự đồng ý của bạn. Đăng xuất ở đó để gỡ bỏ.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary giữ tiêu đề (header) này cho kết nối báo cáo của bạn và gửi đi mà không hỏi lại: việc lưu kết nối là sự đồng ý của bạn. Thay đổi hoặc gỡ bỏ trong Cài đặt → Trí tuệ.</string>
+    <string name="settingsSecretsKeyringChanged">Chuỗi khóa trên %1$s đã thay đổi. Hãy xem nó cần gì bây giờ và thử lại.</string>
+    <string name="settingsSecretsKeyringDiffer">Hai mật khẩu không khớp.</string>
+    <string name="settingsSecretsKeyringPassword">Mật khẩu chuỗi khóa</string>
+    <string name="settingsSecretsKeyringPasswordAgain">Nhập lại mật khẩu chuỗi khóa</string>
+    <string name="settingsSecretsKeyringSetUpHow">Chọn mật khẩu cho một chuỗi khóa mới trên %1$s và nhập hai lần. Hãy dùng mật khẩu đăng nhập ở đó để chuỗi khóa tự mở mỗi khi bạn đăng nhập. Mật khẩu được gửi đến %1$s một lần và không được lưu ở đâu cả.</string>
+    <string name="settingsSecretsKeyringUnanswered">Chuỗi khóa trên %1$s không phản hồi. Hãy thử lại.</string>
+    <string name="settingsSecretsKeyringUnlockHow">Nhập mật khẩu chuỗi khóa của %1$s. Mật khẩu được gửi đến %1$s một lần để mở khóa chuỗi khóa và không được lưu ở đâu cả.</string>
+    <string name="settingsSecretsKeyringWrong">Mật khẩu đó không mở khóa được chuỗi khóa trên %1$s. Hãy kiểm tra và thử lại.</string>
     <string name="settingsSecretsManageInIntegrations">Quản lý trong Tích hợp</string>
     <string name="settingsSecretsManageInIntelligence">Quản lý trong Trí tuệ</string>
     <string name="settingsSecretsManagement">Quyền truy cập, lịch sử &amp; khôi phục</string>
@@ -5625,6 +5651,8 @@
     <string name="settingsSecretsNoExport">Chưa có bản xuất nào được lưu.</string>
     <string name="settingsSecretsNoHistory">Chưa có lịch sử nào được ghi nhận.</string>
     <string name="settingsSecretsNoReveal">Giá trị sẽ luôn ẩn sau khi lưu. Chỉ lần dùng được duyệt mới nhận được, trừ khi bạn tự sao chép.</string>
+    <string name="settingsSecretsNoScreen">Máy tính này không có màn hình để hiện hộp thoại của kho bí mật, và chỉ màn hình của chính nó mới mở được kho đó.</string>
+    <string name="settingsSecretsNoScreenKeyring">Máy tính này không có màn hình để hiện hộp thoại của kho bí mật. Hãy mở khóa trong Cài đặt → Bí mật ở một cửa sổ trên máy tính khác, bằng mật khẩu chuỗi khóa.</string>
     <string name="settingsSecretsNoneYet">Chưa có bí mật nào được thêm.</string>
     <string name="settingsSecretsNotRequested">Chưa được yêu cầu</string>
     <string name="settingsSecretsOnlyThere">Chỉ có trong Cài đặt trên %1$s.</string>
@@ -5657,6 +5685,7 @@
     <string name="settingsSecretsTitle">Bí mật</string>
     <string name="settingsSecretsUnlockAgain">Mở khóa hoặc kiểm tra lại</string>
     <string name="settingsSecretsUnlockBeforeRestore">Mở khóa kho lưu trữ được bảo vệ trước khi khôi phục.</string>
+    <string name="settingsSecretsUnlockScreenThere">Chỉ màn hình của %1$s mới mở được kho bí mật của nó.</string>
     <string name="settingsSecretsUnlockToUse">Mở khóa hoặc kiểm tra kho lưu trữ để dùng các bí mật của bạn. Các yêu cầu duyệt vẫn tiếp tục chờ.</string>
     <string name="settingsSecretsWaitForChange">Chờ thay đổi hiện tại hoàn tất.</string>
     <string name="settingsSecretsWaitForSaving">Chờ quá trình lưu hoàn tất.</string>
@@ -5893,7 +5922,6 @@
     <string name="settingsSubscriptionsUseOnSave">Lưu</string>
     <string name="settingsSubscriptionsUseOnSelected">Dự án đã chọn</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Chỉ dùng cho %1$s</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">Dùng tài khoản này cho</string>
     <string name="settingsSummaryPointAutomatic">Tự động</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.</string>
@@ -6341,7 +6369,6 @@
     <string name="shellMainMessageConnectFirst">Hãy kết nối gói đăng ký trước</string>
     <string name="shellMainMessagePickingKey">Cài đặt đang chờ phím nhập giọng nói</string>
     <string name="shellMainMessageRecording">Đang có bản ghi đang chạy</string>
-    <string name="shellMainMessageStarting">Infinitary vẫn đang khởi động</string>
     <string name="shellNextKeysHint">Esc hủy · phím khác hoạt động như bình thường</string>
     <string name="shellNextKeysLabel">Phím tiếp theo</string>
     <string name="shellNextKeysThen">rồi</string>

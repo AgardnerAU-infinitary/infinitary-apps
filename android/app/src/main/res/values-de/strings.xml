@@ -1796,6 +1796,10 @@
     <string name="displayXvfbSaid">Xvfb meldete: %1$s</string>
     <string name="displayXvfbSilent">Xvfb hat sich beendet, ohne einen Grund zu nennen.</string>
     <string name="displayXvfbSlow">Xvfb startete noch, als Infinitary aufhörte, darauf zu warten.</string>
+    <string name="feedAmbientMusicOff">%3$sAmbient-Musik aus, Lautstärke %2$s %%, Stil %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$sAmbient-Musik aus, Lautstärke %3$s %%, Stil %2$s auf %1$s</string>
+    <string name="feedAmbientMusicOn">%3$sAmbient-Musik an, Lautstärke %2$s %%, Stil %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$sAmbient-Musik an, Lautstärke %3$s %%, Stil %2$s auf %1$s</string>
     <string name="feedAnswered">Beantwortet</string>
     <string name="feedAnsweredWith">Beantwortet: %1$s</string>
     <string name="feedAsksFirst">fragt vorher</string>
@@ -2990,6 +2994,7 @@
     <string name="phoneCardsAddPhotos">Fotos hinzufügen</string>
     <string name="phoneCardsAnswerRequiredFirst">Beantworte zuerst jede Pflichtfrage.</string>
     <string name="phoneCardsApprovalAsks">Jedes „Erlauben“ hier fragt nach %1$s.</string>
+    <string name="phoneCardsApprovalOnDevices">%1$s kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Dein Computer hat diese Entscheidung nicht angenommen. Die Nutzung wartet weiter.</string>
     <string name="phoneCardsApprovalTurnOn">Um hier zu erlauben, schalte in den Einstellungen „Gibt Geheimnisse frei“ ein. Du kannst auch auf %1$s erlauben.</string>
     <string name="phoneCardsChooseFallback">Wählen</string>
@@ -3006,6 +3011,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">Auswahlen nutzen die zuletzt gespeicherten Antworten. Tippe auf „Erneut versuchen“, um die Karte neu zu lesen.</string>
     <string name="phoneCardsSendReply">Antwort senden</string>
+    <string name="phoneCardsSwipeAnswerFirst">Erst antworten</string>
+    <string name="phoneCardsSwipeChoose">Wählen…</string>
+    <string name="phoneCardsSwipeOnComputer">Auf deinem Computer</string>
+    <string name="phoneCardsSwipeOtherChoices">Weitere Optionen</string>
+    <string name="phoneCardsSwipeTakesATap">Nur per Tippen</string>
+    <string name="phoneCardsSwipeUndo">Rückgängig</string>
+    <string name="phoneCardsSwipeUndoChoice">Rückgängig · %1$s</string>
     <string name="phoneCardsTakePhoto">Foto aufnehmen</string>
     <string name="phoneCardsTaskKeyHint">Öffnet ihr Protokoll</string>
     <string name="phoneCharacterFirstMate">Dein erster Offizier</string>
@@ -3508,6 +3520,8 @@
     <string name="phoneSettingsPrivacy">Datenschutzerklärung</string>
     <string name="phoneSettingsSecretsApprovals">Geheimnisfreigaben</string>
     <string name="phoneSettingsSetUpAgain">Freigaben neu einrichten</string>
+    <string name="phoneSettingsSwipeToDecide">Wischen zum Entscheiden</string>
+    <string name="phoneSettingsSwipeToDecideScope">Wische eine Karte in Richtung ihrer Hauptoption, um sie zu wählen, und in die andere Richtung für weitere Optionen. Nur auf diesem %1$s eingestellt.</string>
     <string name="phoneSettingsTextSize">Textgröße</string>
     <string name="phoneSettingsTextSizeScope">Infinitary folgt der Textgröße dieses %1$s. Nur für Infinitary nutze „Textgröße“ im Kontrollzentrum.</string>
     <string name="phoneSettingsTheme">Darstellung</string>
@@ -4206,7 +4220,7 @@
     <string name="secretsApprovalComputer">Auf Computer</string>
     <string name="secretsApprovalConfirm">Jedes Ja fragt nach deinem Fingerabdruck oder Passwort.</string>
     <string name="secretsApprovalConfirmAlways">Die in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</string>
-    <string name="secretsApprovalConfirmElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf einem Telefon oder Mac, das Geheimnisse freigibt.</string>
+    <string name="secretsApprovalConfirmElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Die in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Genau dieses Lesen für %1$s Minuten oder %2$s Nutzung erlauben, je nachdem, was zuerst endet.</item>
@@ -4271,6 +4285,7 @@
     <string name="secretsAskLockedTitle">Der Speicher für Geheimnisse ist gesperrt</string>
     <string name="secretsAskNoKeyringHow">Schlüsselbund einrichten öffnet die Abfrage deines Systems direkt auf dem Linux-Computer. Wähle dort dein Anmeldepasswort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet.</string>
     <string name="secretsAskNoKeyringTitle">Dein Geheimnisspeicher hat noch keinen Schlüsselbund</string>
+    <string name="secretsAskNoScreen">%1$s hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, daher kann diese Karte ihn nicht entsperren. Einstellungen → Geheimnisse sagt, wie es geht.</string>
     <string name="secretsAskNoStoreHow">Geheimnisse bewahrt seinen Schlüssel im Geheimnisspeicher deines Systems auf. Installiere GNOME Keyring oder schalte den Geheimnisspeicher in KWallet oder KeePassXC ein und drücke dann Erneut prüfen.</string>
     <string name="secretsAskNoStoreTitle">Kein Geheimnisspeicher läuft</string>
     <string name="secretsAskNotSaved">Es wurde nichts gespeichert.</string>
@@ -4317,6 +4332,7 @@
     <string name="secretsKeySaveMessage">Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.</string>
     <string name="secretsKeySaveTitle">Separaten Wiederherstellungsschlüssel sichern</string>
     <string name="secretsMacConfirmBring">einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$s zu übernehmen</string>
+    <string name="secretsMacHomeCannotConfirm">%2$s kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$s.</string>
     <string name="secretsMoveReasonApprovers">Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$s übertragen, so versiegelt, dass nur %1$s sie öffnen kann.</string>
     <string name="secretsMoveReplaceReason">Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.</string>
     <string name="secretsMoveWaitingBody">Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.</string>
@@ -4978,6 +4994,8 @@
         <item quantity="one">Seine Aufgabe wartet, bis er zurück ist.</item>
         <item quantity="other">Seine %1$s Aufgaben warten, bis er zurück ist.</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">Dieser Computer</string>
+    <string name="settingsDevicesThisComputerAloneDetail">Deine anderen Geräte erscheinen, sobald %1$s antwortet.</string>
     <string name="settingsDevicesTryAgain">Erneut versuchen</string>
     <string name="settingsDevicesTryAgainFailed">Erneuter Versuch nicht möglich.</string>
     <string name="settingsDevicesTryAgainNamed">Erneut versuchen, %1$s zu erreichen</string>
@@ -5810,6 +5828,14 @@
     <string name="settingsSecretsKeptLeftOver">Keine Berichtsverbindung nutzt diesen Header mehr, also geht nichts verloren, wenn du ihn vergisst.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary bewahrt dies für eine Anmeldung auf, die du in Integrationen vorgenommen hast, und nutzt es ohne Rückfrage: Die Anmeldung war deine Zustimmung. Melde dich dort ab, um es zu entfernen.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary bewahrt diesen Header für deine Berichtsverbindung auf und sendet ihn ohne Rückfrage: Das Speichern der Verbindung war deine Zustimmung. Ändere oder entferne ihn in Einstellungen → Intelligenz.</string>
+    <string name="settingsSecretsKeyringChanged">Der Schlüsselbund auf %1$s hat sich geändert. Prüfe, was er jetzt braucht, und versuche es erneut.</string>
+    <string name="settingsSecretsKeyringDiffer">Die beiden Passwörter sind verschieden.</string>
+    <string name="settingsSecretsKeyringPassword">Schlüsselbund-Passwort</string>
+    <string name="settingsSecretsKeyringPasswordAgain">Schlüsselbund-Passwort wiederholen</string>
+    <string name="settingsSecretsKeyringSetUpHow">Wähle ein Passwort für einen neuen Schlüsselbund auf %1$s und gib es zweimal ein. Nimm dein Anmeldepasswort dort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet. Es geht einmal an %1$s und wird nirgends aufbewahrt.</string>
+    <string name="settingsSecretsKeyringUnanswered">Der Schlüsselbund auf %1$s hat nicht geantwortet. Versuche es erneut.</string>
+    <string name="settingsSecretsKeyringUnlockHow">Gib das Schlüsselbund-Passwort für %1$s ein. Es geht einmal an %1$s, um den Schlüsselbund zu entsperren, und wird nirgends aufbewahrt.</string>
+    <string name="settingsSecretsKeyringWrong">Dieses Passwort hat den Schlüsselbund auf %1$s nicht entsperrt. Prüfe es und versuche es erneut.</string>
     <string name="settingsSecretsManageInIntegrations">In Integrationen verwalten</string>
     <string name="settingsSecretsManageInIntelligence">In Intelligenz verwalten</string>
     <string name="settingsSecretsManagement">Zugriff, Verlauf und Wiederherstellung</string>
@@ -5820,6 +5846,8 @@
     <string name="settingsSecretsNoExport">Kein Export gespeichert.</string>
     <string name="settingsSecretsNoHistory">Kein Verlauf aufgezeichnet.</string>
     <string name="settingsSecretsNoReveal">Der Wert bleibt nach dem Speichern verborgen. Nur eine freigegebene Nutzung erhält ihn, außer du kopierst ihn selbst.</string>
+    <string name="settingsSecretsNoScreen">Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, und nur sein eigener Bildschirm öffnet diesen Speicher.</string>
+    <string name="settingsSecretsNoScreenKeyring">Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers. Entsperre ihn in Einstellungen → Geheimnisse in einem Fenster auf einem anderen Computer, mit dem Schlüsselbund-Passwort.</string>
     <string name="settingsSecretsNoneYet">Noch keine Geheimnisse hinzugefügt.</string>
     <string name="settingsSecretsNotRequested">Noch nicht angefragt</string>
     <string name="settingsSecretsOnlyThere">Nur in den Einstellungen auf %1$s.</string>
@@ -5852,6 +5880,7 @@
     <string name="settingsSecretsTitle">Geheimnisse</string>
     <string name="settingsSecretsUnlockAgain">Entsperren oder erneut prüfen</string>
     <string name="settingsSecretsUnlockBeforeRestore">Entsperre den geschützten Speicher vor dem Wiederherstellen.</string>
+    <string name="settingsSecretsUnlockScreenThere">Nur der Bildschirm von %1$s öffnet seinen Geheimnisspeicher.</string>
     <string name="settingsSecretsUnlockToUse">Entsperre den Speicher oder prüfe ihn, um deine Geheimnisse zu nutzen. Freigabeanfragen warten weiter.</string>
     <string name="settingsSecretsWaitForChange">Warte, bis die laufende Änderung fertig ist.</string>
     <string name="settingsSecretsWaitForSaving">Warte, bis das Speichern fertig ist.</string>
@@ -6093,7 +6122,6 @@
     <string name="settingsSubscriptionsUseOnSave">Speichern</string>
     <string name="settingsSubscriptionsUseOnSelected">Ausgewählte Projekte</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Nur für %1$s verwendet</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">Dieses Konto verwenden für</string>
     <string name="settingsSummaryPointAutomatic">Automatisch</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$s Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.</string>
@@ -6550,7 +6578,6 @@
     <string name="shellMainMessageConnectFirst">Verbinde zuerst ein Abo</string>
     <string name="shellMainMessagePickingKey">Die Einstellungen warten auf eine Diktiertaste</string>
     <string name="shellMainMessageRecording">Eine Aufnahme läuft</string>
-    <string name="shellMainMessageStarting">Infinitary startet noch</string>
     <string name="shellNextKeysHint">Esc bricht ab · jede andere Taste wirkt wie gewohnt</string>
     <string name="shellNextKeysLabel">Nächste Tasten</string>
     <string name="shellNextKeysThen">dann</string>

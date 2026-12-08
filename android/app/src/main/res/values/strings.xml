@@ -1796,6 +1796,10 @@
     <string name="displayXvfbSaid">Xvfb said: %1$s</string>
     <string name="displayXvfbSilent">Xvfb stopped without saying why.</string>
     <string name="displayXvfbSlow">Xvfb was still starting when Infinitary stopped waiting for it.</string>
+    <string name="feedAmbientMusicOff">%3$sambient music off, volume %2$s%%, style %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$sambient music off, volume %3$s%%, style %2$s on %1$s</string>
+    <string name="feedAmbientMusicOn">%3$sambient music on, volume %2$s%%, style %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$sambient music on, volume %3$s%%, style %2$s on %1$s</string>
     <string name="feedAnswered">Answered</string>
     <string name="feedAnsweredWith">Answered: %1$s</string>
     <string name="feedAsksFirst">asks first</string>
@@ -2990,6 +2994,7 @@
     <string name="phoneCardsAddPhotos">Add photos</string>
     <string name="phoneCardsAnswerRequiredFirst">Answer each required question first.</string>
     <string name="phoneCardsApprovalAsks">Each Allow here asks for %1$s.</string>
+    <string name="phoneCardsApprovalOnDevices">%1$s cannot confirm it is you, so allow this once on %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Your computer did not accept this decision. The use is still waiting.</string>
     <string name="phoneCardsApprovalTurnOn">To allow here, turn on Approves secret uses in Settings. You can also allow on %1$s.</string>
     <string name="phoneCardsChooseFallback">Choose</string>
@@ -3006,6 +3011,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">Choices use the last saved answers. Retry to read the card again.</string>
     <string name="phoneCardsSendReply">Send reply</string>
+    <string name="phoneCardsSwipeAnswerFirst">Answer first</string>
+    <string name="phoneCardsSwipeChoose">Choose…</string>
+    <string name="phoneCardsSwipeOnComputer">On your computer</string>
+    <string name="phoneCardsSwipeOtherChoices">Other choices</string>
+    <string name="phoneCardsSwipeTakesATap">Takes a tap</string>
+    <string name="phoneCardsSwipeUndo">Undo</string>
+    <string name="phoneCardsSwipeUndoChoice">Undo · %1$s</string>
     <string name="phoneCardsTakePhoto">Take photo</string>
     <string name="phoneCardsTaskKeyHint">Opens its record</string>
     <string name="phoneCharacterFirstMate">Your first mate</string>
@@ -3508,6 +3520,8 @@
     <string name="phoneSettingsPrivacy">Privacy policy</string>
     <string name="phoneSettingsSecretsApprovals">Secrets approvals</string>
     <string name="phoneSettingsSetUpAgain">Set up approvals again</string>
+    <string name="phoneSettingsSwipeToDecide">Swipe to decide</string>
+    <string name="phoneSettingsSwipeToDecideScope">Swipe a card toward its main choice to choose it, and the other way for its other choices. Set on this %1$s only.</string>
     <string name="phoneSettingsTextSize">Text size</string>
     <string name="phoneSettingsTextSizeScope">Infinitary follows this %1$s\'s Text Size. For Infinitary alone, use Text Size in Control Center.</string>
     <string name="phoneSettingsTheme">Theme</string>
@@ -4206,7 +4220,7 @@
     <string name="secretsApprovalComputer">On computer</string>
     <string name="secretsApprovalConfirm">Each yes asks for your fingerprint or password.</string>
     <string name="secretsApprovalConfirmAlways">Allow the exact Secrets use shown in Infinitary now and every time it is asked again.</string>
-    <string name="secretsApprovalConfirmElsewhere">This computer cannot confirm it is you, so allow this once from a phone or Mac that approves secret uses.</string>
+    <string name="secretsApprovalConfirmElsewhere">This computer cannot confirm it is you, so allow this once from %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Allow the exact Secrets use shown in Infinitary once.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Allow this exact read for %1$s minutes or %2$s use, whichever ends first.</item>
@@ -4271,6 +4285,7 @@
     <string name="secretsAskLockedTitle">Secrets storage is locked</string>
     <string name="secretsAskNoKeyringHow">Set up keyring opens your system\'s own prompt on the Linux computer itself. Choose your login password there, so the keyring opens each time you log in.</string>
     <string name="secretsAskNoKeyringTitle">Your secret store has no keyring yet</string>
+    <string name="secretsAskNoScreen">%1$s has no screen for the secret store\'s prompt, so this card cannot unlock it. Settings → Secrets says how.</string>
     <string name="secretsAskNoStoreHow">Secrets keeps its key in your system\'s secret store. Install GNOME Keyring, or turn on the secret store in KWallet or KeePassXC, then press Check again.</string>
     <string name="secretsAskNoStoreTitle">No secret store is running</string>
     <string name="secretsAskNotSaved">Nothing was saved.</string>
@@ -4317,6 +4332,7 @@
     <string name="secretsKeySaveMessage">Keep this key separately from the archive. Anyone with both can read the saved secrets. There is no key reset.</string>
     <string name="secretsKeySaveTitle">Save the separate recovery key</string>
     <string name="secretsMacConfirmBring">give kept keys to a program once to bring secrets on %1$s</string>
+    <string name="secretsMacHomeCannotConfirm">%2$s cannot confirm it is you, so allow this use on %1$s.</string>
     <string name="secretsMoveReasonApprovers">Move your first mate\'s Secrets and approving devices to %1$s, sealed so only %1$s can open them.</string>
     <string name="secretsMoveReplaceReason">Use the Secrets your first mate brought from its earlier computer, replace this computer\'s stored values, reset all saved permissions and keep the approving devices it brought.</string>
     <string name="secretsMoveWaitingBody">Your Secrets came with your first mate, sealed so only this computer can open them. Its keychain was locked or busy, so they are not open yet. Unlock it on this computer, then press Try again.</string>
@@ -4978,6 +4994,8 @@
         <item quantity="one">Its task waits until it is back.</item>
         <item quantity="other">Its %1$s tasks wait until it is back.</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">This computer</string>
+    <string name="settingsDevicesThisComputerAloneDetail">Your other devices show once %1$s answers.</string>
     <string name="settingsDevicesTryAgain">Try again</string>
     <string name="settingsDevicesTryAgainFailed">Could not try again.</string>
     <string name="settingsDevicesTryAgainNamed">Try again to reach %1$s</string>
@@ -5810,6 +5828,14 @@
     <string name="settingsSecretsKeptLeftOver">No reporting connection uses this header any more, so nothing is lost if you forget it.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary keeps this for a sign-in you made in Integrations and uses it without asking: signing in was your consent. Sign out there to remove it.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary keeps this header for your reporting connection and sends it without asking: saving the connection was your consent. Change or remove it in Settings → Intelligence.</string>
+    <string name="settingsSecretsKeyringChanged">The keyring on %1$s changed. Check what it needs now and try again.</string>
+    <string name="settingsSecretsKeyringDiffer">The two passwords differ.</string>
+    <string name="settingsSecretsKeyringPassword">Keyring password</string>
+    <string name="settingsSecretsKeyringPasswordAgain">Keyring password again</string>
+    <string name="settingsSecretsKeyringSetUpHow">Choose a password for a new keyring on %1$s and type it twice. Use your login password there so the keyring opens each time you log in. It goes to %1$s once and is kept nowhere.</string>
+    <string name="settingsSecretsKeyringUnanswered">The keyring on %1$s did not answer. Try again.</string>
+    <string name="settingsSecretsKeyringUnlockHow">Type the keyring password for %1$s. It goes to %1$s once to unlock the keyring and is kept nowhere.</string>
+    <string name="settingsSecretsKeyringWrong">That password did not unlock the keyring on %1$s. Check it and try again.</string>
     <string name="settingsSecretsManageInIntegrations">Manage in Integrations</string>
     <string name="settingsSecretsManageInIntelligence">Manage in Intelligence</string>
     <string name="settingsSecretsManagement">Access, history &amp; recovery</string>
@@ -5820,6 +5846,8 @@
     <string name="settingsSecretsNoExport">No export saved.</string>
     <string name="settingsSecretsNoHistory">No history recorded.</string>
     <string name="settingsSecretsNoReveal">The value stays hidden after saving. Only an approved use receives it, unless you copy it yourself.</string>
+    <string name="settingsSecretsNoScreen">This computer has no screen for the secret store\'s prompt, and only its own screen opens that store.</string>
+    <string name="settingsSecretsNoScreenKeyring">This computer has no screen for the secret store\'s prompt. Unlock it in Settings → Secrets in a window on another computer, with the keyring password.</string>
     <string name="settingsSecretsNoneYet">No secrets added yet.</string>
     <string name="settingsSecretsNotRequested">Not requested yet</string>
     <string name="settingsSecretsOnlyThere">Only in Settings on %1$s.</string>
@@ -5852,6 +5880,7 @@
     <string name="settingsSecretsTitle">Secrets</string>
     <string name="settingsSecretsUnlockAgain">Unlock or check again</string>
     <string name="settingsSecretsUnlockBeforeRestore">Unlock protected storage before restoring.</string>
+    <string name="settingsSecretsUnlockScreenThere">Only the screen of %1$s opens its secret store.</string>
     <string name="settingsSecretsUnlockToUse">Unlock or check storage to use your secrets. Approval requests keep waiting.</string>
     <string name="settingsSecretsWaitForChange">Wait for the current change to finish.</string>
     <string name="settingsSecretsWaitForSaving">Wait for saving to finish.</string>
@@ -6093,7 +6122,6 @@
     <string name="settingsSubscriptionsUseOnSave">Save</string>
     <string name="settingsSubscriptionsUseOnSelected">Selected projects</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Used only on %1$s</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">Use this account on</string>
     <string name="settingsSummaryPointAutomatic">Automatic</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Your first mate and crew summarize a conversation at %1$s tokens, or sooner where a model charges more past a lower point.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Your first mate and crew summarize a conversation only near each model\'s own limit, which can be a million tokens.</string>
@@ -6550,7 +6578,6 @@
     <string name="shellMainMessageConnectFirst">Connect a subscription first</string>
     <string name="shellMainMessagePickingKey">Settings is waiting for a dictation key</string>
     <string name="shellMainMessageRecording">A recording is running</string>
-    <string name="shellMainMessageStarting">Infinitary is still starting</string>
     <string name="shellNextKeysHint">Esc cancels · another key acts as usual</string>
     <string name="shellNextKeysLabel">Next keys</string>
     <string name="shellNextKeysThen">then</string>

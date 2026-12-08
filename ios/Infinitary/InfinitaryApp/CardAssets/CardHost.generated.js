@@ -57002,6 +57002,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${who}앰비언트 음악 끔, 음량 ${volume2}%, 스타일 ${style}`;
       case "pt-BR":
         return `${who}música ambiente desligada, volume ${volume2}%, estilo ${style}`;
+      case "ru":
+        return `${who}фоновая музыка выключена, громкость ${volume2} %, стиль ${style}`;
       case "vi":
         return `${who}nhạc nền tắt, âm lượng ${volume2}%, phong cách ${style}`;
       case "zh-Hans":
@@ -57035,6 +57037,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${who}${computer}에서 앰비언트 음악 끔, 음량 ${volume2}%, 스타일 ${style}`;
       case "pt-BR":
         return `${who}música ambiente desligada, volume ${volume2}%, estilo ${style} em ${computer}`;
+      case "ru":
+        return `${who}фоновая музыка выключена, громкость ${volume2} %, стиль ${style} на компьютере ${computer}`;
       case "vi":
         return `${who}nhạc nền tắt, âm lượng ${volume2}%, phong cách ${style} trên ${computer}`;
       case "zh-Hans":
@@ -57067,6 +57071,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${who}앰비언트 음악 켬, 음량 ${volume2}%, 스타일 ${style}`;
       case "pt-BR":
         return `${who}música ambiente ligada, volume ${volume2}%, estilo ${style}`;
+      case "ru":
+        return `${who}фоновая музыка включена, громкость ${volume2} %, стиль ${style}`;
       case "vi":
         return `${who}nhạc nền bật, âm lượng ${volume2}%, phong cách ${style}`;
       case "zh-Hans":
@@ -57100,6 +57106,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${who}${computer}에서 앰비언트 음악 켬, 음량 ${volume2}%, 스타일 ${style}`;
       case "pt-BR":
         return `${who}música ambiente ligada, volume ${volume2}%, estilo ${style} em ${computer}`;
+      case "ru":
+        return `${who}фоновая музыка включена, громкость ${volume2} %, стиль ${style} на компьютере ${computer}`;
       case "vi":
         return `${who}nhạc nền bật, âm lượng ${volume2}%, phong cách ${style} trên ${computer}`;
       case "zh-Hans":
@@ -94077,6 +94085,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}에는 비밀 저장소의 안내 창을 띄울 화면이 없어서 이 카드로는 잠금을 해제할 수 없어요. 방법은 설정 → 비밀 정보에 있어요.`;
       case "pt-BR":
         return `${computer} não tem tela para o aviso do armazenamento de segredos, então este cartão não consegue desbloqueá-lo. Ajustes → Segredos explica como.`;
+      case "ru":
+        return `У компьютера ${computer} нет экрана для запроса хранилища секретов, поэтому эта карточка не может его разблокировать. Как это сделать, сказано в разделе Настройки → Секреты.`;
       case "vi":
         return `${computer} không có màn hình để hiện hộp thoại của kho bí mật, nên thẻ này không mở khóa được. Cài đặt → Bí mật cho biết cách làm.`;
       case "zh-Hans":
@@ -141918,6 +141928,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${mac}의 키링이 바뀌었어요. 지금 필요한 것을 확인하고 다시 시도하세요.`;
       case "pt-BR":
         return `O chaveiro de ${mac} mudou. Veja do que ele precisa agora e tente de novo.`;
+      case "ru":
+        return `Связка ключей на компьютере ${mac} изменилась. Проверьте, что ей теперь нужно, и попробуйте снова.`;
       case "vi":
         return `Chuỗi khóa trên ${mac} đã thay đổi. Hãy xem nó cần gì bây giờ và thử lại.`;
       case "zh-Hans":
@@ -141947,6 +141959,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `두 비밀번호가 달라요.`;
       case "pt-BR":
         return `As duas senhas são diferentes.`;
+      case "ru":
+        return `Пароли не совпадают.`;
       case "vi":
         return `Hai mật khẩu không khớp.`;
       case "zh-Hans":
@@ -141976,6 +141990,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `키링 비밀번호`;
       case "pt-BR":
         return `Senha do chaveiro`;
+      case "ru":
+        return `Пароль связки ключей`;
       case "vi":
         return `Mật khẩu chuỗi khóa`;
       case "zh-Hans":
@@ -142005,6 +142021,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `키링 비밀번호 다시 입력`;
       case "pt-BR":
         return `Repita a senha do chaveiro`;
+      case "ru":
+        return `Пароль связки ключей ещё раз`;
       case "vi":
         return `Nhập lại mật khẩu chuỗi khóa`;
       case "zh-Hans":
@@ -142035,6 +142053,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${mac}에 만들 새 키링의 비밀번호를 정해 두 번 입력하세요. 그곳의 로그인 비밀번호를 쓰면 로그인할 때마다 키링이 열려요. ${mac}에 한 번만 보내며, 어디에도 보관하지 않아요.`;
       case "pt-BR":
         return `Escolha uma senha para um chaveiro novo em ${mac} e digite-a duas vezes. Use ali sua senha de login, para que o chaveiro abra sempre que você entrar. Ela vai para ${mac} uma única vez e não fica guardada em lugar nenhum.`;
+      case "ru":
+        return `Придумайте пароль для новой связки ключей на компьютере ${mac} и введите его дважды. Укажите пароль для входа в систему на том компьютере, чтобы связка ключей открывалась при каждом входе. Пароль один раз отправляется на компьютер ${mac} и нигде не хранится.`;
       case "vi":
         return `Chọn mật khẩu cho một chuỗi khóa mới trên ${mac} và nhập hai lần. Hãy dùng mật khẩu đăng nhập ở đó để chuỗi khóa tự mở mỗi khi bạn đăng nhập. Mật khẩu được gửi đến ${mac} một lần và không được lưu ở đâu cả.`;
       case "zh-Hans":
@@ -142065,6 +142085,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${mac}의 키링이 응답하지 않았어요. 다시 시도하세요.`;
       case "pt-BR":
         return `O chaveiro de ${mac} não respondeu. Tente de novo.`;
+      case "ru":
+        return `Связка ключей на компьютере ${mac} не ответила. Попробуйте снова.`;
       case "vi":
         return `Chuỗi khóa trên ${mac} không phản hồi. Hãy thử lại.`;
       case "zh-Hans":
@@ -142095,6 +142117,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${mac}의 키링 비밀번호를 입력하세요. 키링 잠금을 해제하려고 ${mac}에 한 번만 보내며, 어디에도 보관하지 않아요.`;
       case "pt-BR":
         return `Digite a senha do chaveiro de ${mac}. Ela vai para ${mac} uma única vez para desbloquear o chaveiro e não fica guardada em lugar nenhum.`;
+      case "ru":
+        return `Введите пароль связки ключей для компьютера ${mac}. Он один раз отправляется на компьютер ${mac}, чтобы разблокировать связку ключей, и нигде не хранится.`;
       case "vi":
         return `Nhập mật khẩu chuỗi khóa của ${mac}. Mật khẩu được gửi đến ${mac} một lần để mở khóa chuỗi khóa và không được lưu ở đâu cả.`;
       case "zh-Hans":
@@ -142125,6 +142149,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 비밀번호로는 ${mac}의 키링 잠금이 해제되지 않았어요. 확인하고 다시 시도하세요.`;
       case "pt-BR":
         return `Essa senha não desbloqueou o chaveiro de ${mac}. Confira e tente de novo.`;
+      case "ru":
+        return `Этот пароль не разблокировал связку ключей на компьютере ${mac}. Проверьте его и попробуйте снова.`;
       case "vi":
         return `Mật khẩu đó không mở khóa được chuỗi khóa trên ${mac}. Hãy kiểm tra và thử lại.`;
       case "zh-Hans":
@@ -142464,6 +142490,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에는 비밀 저장소의 안내 창을 띄울 화면이 없고, 그 저장소는 이 컴퓨터 자체의 화면에서만 열 수 있어요.`;
       case "pt-BR":
         return `Este computador não tem tela para o aviso do armazenamento de segredos, e só a própria tela dele abre esse armazenamento.`;
+      case "ru":
+        return `У этого компьютера нет экрана для запроса хранилища секретов, а открыть это хранилище можно только с его собственного экрана.`;
       case "vi":
         return `Máy tính này không có màn hình để hiện hộp thoại của kho bí mật, và chỉ màn hình của chính nó mới mở được kho đó.`;
       case "zh-Hans":
@@ -142493,6 +142521,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에는 비밀 저장소의 안내 창을 띄울 화면이 없어요. 다른 컴퓨터의 창에서 설정 → 비밀 정보를 열고 키링 비밀번호로 잠금을 해제하세요.`;
       case "pt-BR":
         return `Este computador não tem tela para o aviso do armazenamento de segredos. Desbloqueie-o em Ajustes → Segredos numa janela em outro computador, com a senha do chaveiro.`;
+      case "ru":
+        return `У этого компьютера нет экрана для запроса хранилища секретов. Разблокируйте его в разделе Настройки → Секреты в окне на другом компьютере, указав пароль связки ключей.`;
       case "vi":
         return `Máy tính này không có màn hình để hiện hộp thoại của kho bí mật. Hãy mở khóa trong Cài đặt → Bí mật ở một cửa sổ trên máy tính khác, bằng mật khẩu chuỗi khóa.`;
       case "zh-Hans":
@@ -143527,6 +143557,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${mac}의 비밀 저장소는 그 컴퓨터의 화면에서만 열 수 있어요.`;
       case "pt-BR":
         return `Só a tela de ${mac} abre o armazenamento de segredos dele.`;
+      case "ru":
+        return `Открыть хранилище секретов компьютера ${mac} можно только с его собственного экрана.`;
       case "vi":
         return `Chỉ màn hình của ${mac} mới mở được kho bí mật của nó.`;
       case "zh-Hans":

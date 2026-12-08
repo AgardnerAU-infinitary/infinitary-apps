@@ -942,10 +942,12 @@
     <string name="cardFilesShowFewer">Показать меньше</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
-        <item quantity="one">%1$s more project</item>
-        <item quantity="other">%1$s more projects</item>
+        <item quantity="one">ещё %1$s проект</item>
+        <item quantity="few">ещё %1$s проекта</item>
+        <item quantity="many">ещё %1$s проектов</item>
+        <item quantity="other">ещё %1$s проекта</item>
     </plurals>
-    <string name="cardHeadProject">Project %1$s</string>
+    <string name="cardHeadProject">Проект %1$s</string>
     <string name="cardHeadingAfter">После</string>
     <string name="cardHeadingBefore">До</string>
     <string name="cardHeadingWhatChanged">Что изменилось</string>
@@ -1199,7 +1201,7 @@
     <string name="cardSpentStartTitleNext">Запускать следующую работу на %1$s с другой моделью?</string>
     <string name="cardSpentStartTitleNoRoom">У провайдера %1$s на %2$s не осталось лимита для этой работы</string>
     <string name="cardSpentTryOnce">Если ваш старпом обращается к %1$s через другой вход, например через токен из вашей собственной настройки, повторная попытка отправит ваши сообщения один раз; если лимит всё ещё исчерпан, он снова встанет на паузу.</string>
-    <string name="cardStallCrashHeld">The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.</string>
+    <string name="cardStallCrashHeld">Приложение дважды неожиданно остановилось во время её хода, поэтому кнопки «Nudge» нет: ваш старпом решает, направить её, перезапустить или перенести.</string>
     <string name="cardStandingStripLead">«%1$s» также просит вашего старпома сохранить это как постоянное указание для этого проекта</string>
     <string name="cardStandingStripNote">Последующие записи, на которые оно распространяется, будут выполняться без вопросов. Чтобы отменить его, попросите об этом старпома.</string>
     <string name="cardStandingYes">Да, и сделать постоянным</string>
@@ -1916,6 +1918,10 @@
     <string name="displayXvfbSaid">Xvfb сообщил: %1$s</string>
     <string name="displayXvfbSilent">Xvfb остановился, не сообщив причину.</string>
     <string name="displayXvfbSlow">Xvfb ещё запускался, когда Infinitary перестал его ждать.</string>
+    <string name="feedAmbientMusicOff">%3$sфоновая музыка выключена, громкость %2$s %%, стиль %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$sфоновая музыка выключена, громкость %3$s %%, стиль %2$s на компьютере %1$s</string>
+    <string name="feedAmbientMusicOn">%3$sфоновая музыка включена, громкость %2$s %%, стиль %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$sфоновая музыка включена, громкость %3$s %%, стиль %2$s на компьютере %1$s</string>
     <string name="feedAnswered">Ответ дан</string>
     <string name="feedAnsweredWith">Ответ: %1$s</string>
     <string name="feedAsksFirst">сначала спрашивает</string>
@@ -3192,6 +3198,7 @@
     <string name="phoneCardsAddPhotos">Добавить фото</string>
     <string name="phoneCardsAnswerRequiredFirst">Сначала ответьте на все обязательные вопросы.</string>
     <string name="phoneCardsApprovalAsks">Каждое нажатие «Разрешить» здесь запрашивает %1$s.</string>
+    <string name="phoneCardsApprovalOnDevices">%1$s не может подтвердить, что это вы, поэтому разрешите это один раз на %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Ваш компьютер не принял это решение. Запрос на использование всё ещё ждёт.</string>
     <string name="phoneCardsApprovalTurnOn">Чтобы разрешать здесь, включите «Одобряет использование секретов» в Настройках. Разрешить можно и на компьютере %1$s.</string>
     <string name="phoneCardsChooseFallback">Выбрать</string>
@@ -3210,6 +3217,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">При выборе используются последние сохранённые ответы. Нажмите «Повторить», чтобы перечитать карточку.</string>
     <string name="phoneCardsSendReply">Отправить ответ</string>
+    <string name="phoneCardsSwipeAnswerFirst">Сначала ответьте</string>
+    <string name="phoneCardsSwipeChoose">Выбрать…</string>
+    <string name="phoneCardsSwipeOnComputer">На компьютере</string>
+    <string name="phoneCardsSwipeOtherChoices">Другие варианты</string>
+    <string name="phoneCardsSwipeTakesATap">Нужно нажать</string>
+    <string name="phoneCardsSwipeUndo">Отменить</string>
+    <string name="phoneCardsSwipeUndoChoice">Отменить · %1$s</string>
     <string name="phoneCardsTakePhoto">Сделать фото</string>
     <string name="phoneCardsTaskKeyHint">Открывает журнал задачи</string>
     <string name="phoneCharacterFirstMate">Ваш старпом</string>
@@ -3746,6 +3760,8 @@
     <string name="phoneSettingsPrivacy">Политика конфиденциальности</string>
     <string name="phoneSettingsSecretsApprovals">Одобрение секретов</string>
     <string name="phoneSettingsSetUpAgain">Настроить одобрения заново</string>
+    <string name="phoneSettingsSwipeToDecide">Смахивание для выбора</string>
+    <string name="phoneSettingsSwipeToDecideScope">Смахните карточку в сторону основного варианта, чтобы выбрать его, или в другую сторону — для остальных вариантов. Действует только на этом %1$s.</string>
     <string name="phoneSettingsTextSize">Размер текста</string>
     <string name="phoneSettingsTextSizeScope">Infinitary следует настройке «Размер текста» на этом %1$s. Чтобы изменить размер только для Infinitary, используйте «Размер текста» в Пункте управления.</string>
     <string name="phoneSettingsTheme">Тема</string>
@@ -4056,8 +4072,8 @@
     <string name="projectFilesMergeScopeRemoved">Слияние вернёт области этого репозитория значение, сохранённое в приложении.</string>
     <string name="projectFilesMergeSettings">Слияние изменит файл настроек проекта.</string>
     <string name="projectFilesMergeTimes">Слияние изменит название или время правила %1$s.</string>
-    <string name="projectFilesMergeWorkingBranch">Merging sets this repository\'s working branch to %1$s.</string>
-    <string name="projectFilesMergeWorkingBranchRemoved">Merging returns this repository\'s working branch to the one saved in the app.</string>
+    <string name="projectFilesMergeWorkingBranch">Слияние установит для этого репозитория рабочую ветку %1$s.</string>
+    <string name="projectFilesMergeWorkingBranchRemoved">Слияние вернёт рабочей ветке этого репозитория значение, сохранённое в приложении.</string>
     <string name="projectFilesPending">Файл изменился на коммите %1$s в изменении, которое вы не сливали. Автоматизация выполняет одобренный вами текст, пока вы не примените это изменение.</string>
     <string name="projectFilesPendingRemoved">Файлы удалены на коммите %1$s в изменении, которое вы не сливали. «Применить» удалит автоматизацию.</string>
     <string name="projectFilesRuleDelete">Эта автоматизация задана файлами %1$s и %2$s в репозитории проекта. Чтобы удалить её, уберите эти файлы из его основной ветки.</string>
@@ -4516,7 +4532,7 @@
     <string name="secretsApprovalComputer">На компьютере</string>
     <string name="secretsApprovalConfirm">Каждое согласие требует отпечатка пальца или пароля.</string>
     <string name="secretsApprovalConfirmAlways">Разрешить показанное в Infinitary использование Секретов сейчас и каждый раз, когда его запросят снова.</string>
-    <string name="secretsApprovalConfirmElsewhere">Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с телефона или Mac, который одобряет использование секретов.</string>
+    <string name="secretsApprovalConfirmElsewhere">Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Разрешить один раз показанное в Infinitary использование Секретов.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Разрешить именно это чтение на %1$s мин или %2$s использование — что закончится раньше.</item>
@@ -4587,6 +4603,7 @@
     <string name="secretsAskLockedTitle">Секреты заблокированы</string>
     <string name="secretsAskNoKeyringHow">«Настроить связку ключей» открывает системный запрос прямо на компьютере с Linux. Укажите там пароль для входа в систему, чтобы связка ключей открывалась при каждом входе.</string>
     <string name="secretsAskNoKeyringTitle">В вашем хранилище секретов ещё нет связки ключей</string>
+    <string name="secretsAskNoScreen">У компьютера %1$s нет экрана для запроса хранилища секретов, поэтому эта карточка не может его разблокировать. Как это сделать, сказано в разделе Настройки → Секреты.</string>
     <string name="secretsAskNoStoreHow">Секреты хранят свой ключ в системном хранилище секретов. Установите GNOME Keyring или включите хранилище секретов в KWallet или KeePassXC, затем нажмите «Проверить снова».</string>
     <string name="secretsAskNoStoreTitle">Хранилище секретов не запущено</string>
     <string name="secretsAskNotSaved">Ничего не сохранено.</string>
@@ -4637,6 +4654,7 @@
     <string name="secretsKeySaveMessage">Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.</string>
     <string name="secretsKeySaveTitle">Сохранить отдельный ключ восстановления</string>
     <string name="secretsMacConfirmBring">передать сохранённые ключи программе один раз, чтобы перенести секреты на компьютере %1$s</string>
+    <string name="secretsMacHomeCannotConfirm">%2$s не может подтвердить, что это вы, поэтому разрешите это использование на %1$s.</string>
     <string name="secretsMoveReasonApprovers">Перенести Секреты вашего старпома и устройства, одобряющие их использование, на устройство %1$s в запечатанном виде, чтобы открыть их могло только устройство %1$s.</string>
     <string name="secretsMoveReplaceReason">Использовать Секреты, которые старпом принёс с прежнего компьютера, заменить значения, сохранённые на этом компьютере, сбросить все сохранённые разрешения и оставить одобряющие устройства, которые он принёс.</string>
     <string name="secretsMoveWaitingBody">Ваши Секреты переехали вместе со старпомом в запечатанном виде: открыть их может только этот компьютер. Его связка ключей была заблокирована или занята, поэтому они ещё не открыты. Разблокируйте её на этом компьютере, затем нажмите «Повторить».</string>
@@ -5239,7 +5257,7 @@
     <string name="settingsDevicesShowProgress">Показать ход</string>
     <string name="settingsDevicesShownAsPart">показано как %1$s</string>
     <string name="settingsDevicesSignInsAddressFor">Адрес для %1$s</string>
-    <string name="settingsDevicesSignInsAnotherUpdate">Update Infinitary on %1$s to sign in with another Google account there.</string>
+    <string name="settingsDevicesSignInsAnotherUpdate">Обновите Infinitary на %1$s, чтобы войти там с другим аккаунтом Google.</string>
     <string name="settingsDevicesSignInsAsOf">данные на %1$s</string>
     <string name="settingsDevicesSignInsClaudeCode">Claude Code сам выполняет вход %1$s. Войдите в него там один раз, и Infinitary будет использовать этот вход.</string>
     <string name="settingsDevicesSignInsCodeFor">Код для %1$s</string>
@@ -5324,6 +5342,8 @@
         <item quantity="many">Его %1$s задач ждут, пока он вернётся.</item>
         <item quantity="other">Его %1$s задачи ждут, пока он вернётся.</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">Этот компьютер</string>
+    <string name="settingsDevicesThisComputerAloneDetail">Другие ваши устройства появятся, когда компьютер %1$s ответит.</string>
     <string name="settingsDevicesTryAgain">Повторить</string>
     <string name="settingsDevicesTryAgainFailed">Не удалось повторить.</string>
     <string name="settingsDevicesTryAgainNamed">Снова попробовать связаться с компьютером %1$s</string>
@@ -6198,6 +6218,14 @@
     <string name="settingsSecretsKeptLeftOver">Этот заголовок больше не использует ни одно подключение для отчётов, поэтому, если его забыть, ничего не потеряется.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary хранит этот секрет для входа, который вы выполнили в Интеграциях, и использует его, не спрашивая: войдя, вы дали согласие. Чтобы удалить его, выйдите там из аккаунта.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary хранит этот заголовок для вашего подключения для отчётов и отправляет его, не спрашивая: сохранив подключение, вы дали согласие. Изменить или удалить его можно в разделе Настройки → Интеллект.</string>
+    <string name="settingsSecretsKeyringChanged">Связка ключей на компьютере %1$s изменилась. Проверьте, что ей теперь нужно, и попробуйте снова.</string>
+    <string name="settingsSecretsKeyringDiffer">Пароли не совпадают.</string>
+    <string name="settingsSecretsKeyringPassword">Пароль связки ключей</string>
+    <string name="settingsSecretsKeyringPasswordAgain">Пароль связки ключей ещё раз</string>
+    <string name="settingsSecretsKeyringSetUpHow">Придумайте пароль для новой связки ключей на компьютере %1$s и введите его дважды. Укажите пароль для входа в систему на том компьютере, чтобы связка ключей открывалась при каждом входе. Пароль один раз отправляется на компьютер %1$s и нигде не хранится.</string>
+    <string name="settingsSecretsKeyringUnanswered">Связка ключей на компьютере %1$s не ответила. Попробуйте снова.</string>
+    <string name="settingsSecretsKeyringUnlockHow">Введите пароль связки ключей для компьютера %1$s. Он один раз отправляется на компьютер %1$s, чтобы разблокировать связку ключей, и нигде не хранится.</string>
+    <string name="settingsSecretsKeyringWrong">Этот пароль не разблокировал связку ключей на компьютере %1$s. Проверьте его и попробуйте снова.</string>
     <string name="settingsSecretsManageInIntegrations">Управлять в разделе «Интеграции»</string>
     <string name="settingsSecretsManageInIntelligence">Управлять в разделе «Интеллект»</string>
     <string name="settingsSecretsManagement">Доступ, история и восстановление</string>
@@ -6208,6 +6236,8 @@
     <string name="settingsSecretsNoExport">Экспорт не сохранён.</string>
     <string name="settingsSecretsNoHistory">Записанной истории нет.</string>
     <string name="settingsSecretsNoReveal">После сохранения значение остаётся скрытым. Его получает только одобренное использование — если только вы не скопируете его сами.</string>
+    <string name="settingsSecretsNoScreen">У этого компьютера нет экрана для запроса хранилища секретов, а открыть это хранилище можно только с его собственного экрана.</string>
+    <string name="settingsSecretsNoScreenKeyring">У этого компьютера нет экрана для запроса хранилища секретов. Разблокируйте его в разделе Настройки → Секреты в окне на другом компьютере, указав пароль связки ключей.</string>
     <string name="settingsSecretsNoneYet">Секретов пока нет.</string>
     <string name="settingsSecretsNotRequested">Ещё не запрошено</string>
     <string name="settingsSecretsOnlyThere">Только в Настройках на компьютере %1$s.</string>
@@ -6240,6 +6270,7 @@
     <string name="settingsSecretsTitle">Секреты</string>
     <string name="settingsSecretsUnlockAgain">Разблокировать или проверить снова</string>
     <string name="settingsSecretsUnlockBeforeRestore">Перед восстановлением разблокируйте защищённое хранилище.</string>
+    <string name="settingsSecretsUnlockScreenThere">Открыть хранилище секретов компьютера %1$s можно только с его собственного экрана.</string>
     <string name="settingsSecretsUnlockToUse">Разблокируйте или проверьте хранилище, чтобы использовать секреты. Запросы на одобрение продолжают ждать.</string>
     <string name="settingsSecretsWaitForChange">Дождитесь окончания текущего изменения.</string>
     <string name="settingsSecretsWaitForSaving">Дождитесь окончания сохранения.</string>
@@ -6410,7 +6441,7 @@
     <string name="settingsSubscriptionsMenuResetSlots">Сбросить уровни моделей</string>
     <string name="settingsSubscriptionsMenuSignInAnother">Войти с другим аккаунтом Google</string>
     <string name="settingsSubscriptionsMenuSignInAnotherDetail">Вход сохраняется в собственной папке этой строки; Antigravity в вашем терминале остаётся как есть</string>
-    <string name="settingsSubscriptionsMenuSignInAnotherDetailThere">Signs into this row\'s own folder on %1$s; Antigravity in the terminal there stays as it is</string>
+    <string name="settingsSubscriptionsMenuSignInAnotherDetailThere">Вход сохраняется в собственной папке этой строки на %1$s; Antigravity в терминале там остаётся как есть</string>
     <string name="settingsSubscriptionsMenuStopUsingResets">Не использовать сохранённые сбросы автоматически</string>
     <string name="settingsSubscriptionsMenuUseOn">Использовать в</string>
     <string name="settingsSubscriptionsMenuUseReset">Использовать сохранённый сброс</string>
@@ -6491,7 +6522,6 @@
     <string name="settingsSubscriptionsUseOnSave">Сохранить</string>
     <string name="settingsSubscriptionsUseOnSelected">Выбранные проекты</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Используется только в проектах: %1$s</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">Где использовать этот аккаунт</string>
     <string name="settingsSummaryPointAutomatic">Автоматически</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Ваш старпом и экипаж делают сводку разговора, когда в нём набирается %1$s токенов, или раньше — у моделей, которые после меньшего порога берут дороже.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Ваш старпом и экипаж делают сводку разговора, только когда он подходит к пределу самой модели, а это может быть миллион токенов.</string>
@@ -6861,9 +6891,9 @@
     <string name="settleDiscardedPullOpenThen">Отброшено. Пул-реквест всё ещё открыт там, где размещён проект: %2$s. %1$s</string>
     <string name="settleDiscarding">Отбрасывается</string>
     <string name="settleDiscardingAfterTurn">Будет отброшено, когда член экипажа закончит текущую работу</string>
-    <string name="settleFollowupDeferred">after this merges, waits for your Start</string>
-    <string name="settleFollowupDeferredSentence">It waits for this to merge, then for your Start. It does not hold this merge up.</string>
-    <string name="settleFollowupFilingVerdict">Your first mate’s verdict: %1$s</string>
+    <string name="settleFollowupDeferred">после слияния ждёт, пока вы нажмёте «Запустить»</string>
+    <string name="settleFollowupDeferredSentence">Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.</string>
+    <string name="settleFollowupFilingVerdict">Вердикт вашего старпома: %1$s</string>
     <string name="settleMerging">Идёт слияние</string>
     <string name="settleMergingAfterTurn">Слияние выполнится, когда член экипажа закончит текущую работу</string>
     <string name="settleMergingChange">Идёт слияние %1$s</string>
@@ -6966,7 +6996,6 @@
     <string name="shellMainMessageConnectFirst">Сначала подключите подписку</string>
     <string name="shellMainMessagePickingKey">Настройки ждут выбора клавиши диктовки</string>
     <string name="shellMainMessageRecording">Идёт запись</string>
-    <string name="shellMainMessageStarting">Infinitary ещё запускается</string>
     <string name="shellNextKeysHint">Esc — отмена · другие клавиши работают как обычно</string>
     <string name="shellNextKeysLabel">Следующие клавиши</string>
     <string name="shellNextKeysThen">затем</string>
@@ -7100,7 +7129,7 @@
         <item quantity="many">%1$s объектов, оставленных членом экипажа, %2$s</item>
         <item quantity="other">%1$s объекта, оставленных членом экипажа, %2$s</item>
     </plurals>
-    <string name="taskMoveCrashHeld">The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.</string>
+    <string name="taskMoveCrashHeld">Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.</string>
     <string name="taskMoveWithFirstmate">Задача у вашего старпома.</string>
     <string name="taskNoteReworkHeld">Карточка слияния «%1$s» придержана до конца проверок новой версии.</string>
     <string name="taskNoteSameFiles">В версии %1$s те же файлы, что и в %2$s, поэтому ревью и подтверждение той версии распространяются и на неё.</string>
@@ -7112,7 +7141,7 @@
     <string name="taskPinUnpin">Открепить</string>
     <string name="taskPostureChangesRequested">Изменения запросил %1$s</string>
     <string name="taskPostureChangesRequestedUnnamed">Запрошены изменения</string>
-    <string name="taskPostureCrashHeld">The app stopped unexpectedly twice during its turn</string>
+    <string name="taskPostureCrashHeld">Приложение дважды неожиданно остановилось во время её хода</string>
     <string name="taskPostureMaintainers">Ждёт сопровождающих</string>
     <string name="taskPosturePutOffDate">Отложено до заданного времени</string>
     <string name="taskPosturePutOffEvent">Отложено до события из %1$s</string>
@@ -7127,10 +7156,10 @@
     <string name="taskQueueWaitSince">%2$s · с %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · начало ожидания не записано</string>
     <string name="taskQueueWaitTag">Ждёт тега, в который войдёт работа: %1$s</string>
-    <string name="taskRecordCrashHeldGuidance">Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.</string>
-    <string name="taskRecordCrashHeldNote">Held, not carried on, because the app stopped unexpectedly twice during its turn.</string>
-    <string name="taskRecordLeftBacklogHeldFirstmate">Your first mate started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
-    <string name="taskRecordLeftBacklogHeldYou">You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
+    <string name="taskRecordCrashHeldGuidance">Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.</string>
+    <string name="taskRecordCrashHeldNote">Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.</string>
+    <string name="taskRecordLeftBacklogHeldFirstmate">Ваш старпом снова запустил эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.</string>
+    <string name="taskRecordLeftBacklogHeldYou">Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.</string>
     <string name="taskStartWaitsTag">Пока нельзя запустить задачу %1$s: она запустится, как только один из тегов её проекта будет содержать всю слитую работу, которую она ждёт.</string>
     <string name="taskStartWithFirstmate">Задача %1$s уже у вашего старпома: он делает работу своими инструментами, поэтому член экипажа её не запускает.</string>
     <string name="taskStatusComputerRestarting">Компьютер %1$s перезапускается</string>
@@ -7410,7 +7439,7 @@
     <string name="viewReturnPasteRefused">Этот адрес не от этого входа. Вставьте адрес, на котором остановился браузер после этого входа.</string>
     <string name="viewReturnPasteSend">Отправить на компьютер %1$s</string>
     <string name="viewSecretsUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы управлять Секретами отсюда.</string>
-    <string name="viewSignInAnotherUpdateThere">Update Infinitary on %1$s to switch another computer\'s Google account from here.</string>
+    <string name="viewSignInAnotherUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы отсюда менять аккаунт Google другого компьютера.</string>
     <string name="viewWorkAppPlace">Этот компьютер не может выполнять работу для компьютера %1$s: Infinitary открывается из образа диска или из папки загрузки. Переместите приложение в «Программы», откройте его оттуда и попробуйте снова.</string>
     <string name="viewWorkBackgroundOff">Этот компьютер не может выполнять работу для компьютера %1$s: Infinitary не разрешено работать в фоновом режиме. На Mac включите это в Системных настройках › Основные › Объекты входа, затем попробуйте снова.</string>
     <string name="viewWorkFolded">Работа этого компьютера: узнать почему</string>

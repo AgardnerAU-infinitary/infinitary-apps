@@ -2040,6 +2040,10 @@
     <string name="displayXvfbSaid">قال Xvfb: %1$s</string>
     <string name="displayXvfbSilent">توقف Xvfb من دون أن يذكر السبب.</string>
     <string name="displayXvfbSlow">كان Xvfb لا يزال يبدأ عندما توقف Infinitary عن انتظاره.</string>
+    <string name="feedAmbientMusicOff">%3$sالموسيقى الهادئة متوقفة، مستوى الصوت %2$s%%، النمط %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$sالموسيقى الهادئة متوقفة، مستوى الصوت %3$s%%، النمط %2$s على %1$s</string>
+    <string name="feedAmbientMusicOn">%3$sالموسيقى الهادئة تعمل، مستوى الصوت %2$s%%، النمط %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$sالموسيقى الهادئة تعمل، مستوى الصوت %3$s%%، النمط %2$s على %1$s</string>
     <string name="feedAnswered">تمت الإجابة</string>
     <string name="feedAnsweredWith">الإجابة: %1$s</string>
     <string name="feedAsksFirst">يسأل أولًا</string>
@@ -3398,6 +3402,7 @@
     <string name="phoneCardsAddPhotos">إضافة صور</string>
     <string name="phoneCardsAnswerRequiredFirst">أجب عن كل سؤال مطلوب أولًا.</string>
     <string name="phoneCardsApprovalAsks">كل «سماح» هنا يطلب %1$s.</string>
+    <string name="phoneCardsApprovalOnDevices">لا يستطيع %1$s التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة على %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">لم يقبل حاسوبك هذا القرار. لا يزال الاستخدام بالانتظار.</string>
     <string name="phoneCardsApprovalTurnOn">للسماح من هنا، فعّل «يوافق على استخدام الأسرار» في الإعدادات. يمكنك أيضًا السماح على %1$s.</string>
     <string name="phoneCardsChooseFallback">اختيار</string>
@@ -3418,6 +3423,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">تستخدم الاختيارات آخر الإجابات المحفوظة. أعد المحاولة لقراءة البطاقة مجددًا.</string>
     <string name="phoneCardsSendReply">إرسال الرد</string>
+    <string name="phoneCardsSwipeAnswerFirst">أجب أولاً</string>
+    <string name="phoneCardsSwipeChoose">اختر…</string>
+    <string name="phoneCardsSwipeOnComputer">على جهاز الكمبيوتر</string>
+    <string name="phoneCardsSwipeOtherChoices">خيارات أخرى</string>
+    <string name="phoneCardsSwipeTakesATap">يتطلب نقرة</string>
+    <string name="phoneCardsSwipeUndo">تراجع</string>
+    <string name="phoneCardsSwipeUndoChoice">تراجع · %1$s</string>
     <string name="phoneCardsTakePhoto">التقاط صورة</string>
     <string name="phoneCardsTaskKeyHint">يفتح سجلها</string>
     <string name="phoneCharacterFirstMate">نائب القبطان</string>
@@ -3988,6 +4000,8 @@
     <string name="phoneSettingsPrivacy">سياسة الخصوصية</string>
     <string name="phoneSettingsSecretsApprovals">موافقات الأسرار</string>
     <string name="phoneSettingsSetUpAgain">إعادة إعداد الموافقات</string>
+    <string name="phoneSettingsSwipeToDecide">السحب لاتخاذ القرار</string>
+    <string name="phoneSettingsSwipeToDecideScope">اسحب البطاقة نحو خيارها الرئيسي لاختياره، وبالاتجاه الآخر لخياراتها الأخرى. مضبوط على جهاز %1$s هذا فقط.</string>
     <string name="phoneSettingsTextSize">حجم النص</string>
     <string name="phoneSettingsTextSizeScope">يتبع Infinitary حجم النص في جهاز %1$s هذا. لتغييره في Infinitary وحده، استخدم حجم النص في مركز التحكم.</string>
     <string name="phoneSettingsTheme">السمة</string>
@@ -4830,7 +4844,7 @@
     <string name="secretsApprovalComputer">على الحاسوب</string>
     <string name="secretsApprovalConfirm">كل موافقة تطلب بصمتك أو كلمة السر.</string>
     <string name="secretsApprovalConfirmAlways">السماح باستخدام الأسرار نفسه المعروض في Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
-    <string name="secretsApprovalConfirmElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة من هاتف أو Mac يوافق على استخدام الأسرار.</string>
+    <string name="secretsApprovalConfirmElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة من %1$s.</string>
     <string name="secretsApprovalConfirmOnce">السماح مرة واحدة باستخدام الأسرار نفسه المعروض في Infinitary.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="zero">السماح بهذه القراءة نفسها لمدة %1$s دقائق أو %2$s استخدام، أيهما ينتهي أولًا.</item>
@@ -4907,6 +4921,7 @@
     <string name="secretsAskLockedTitle">تخزين الأسرار مقفل</string>
     <string name="secretsAskNoKeyringHow">يفتح «إعداد سلسلة المفاتيح» نافذة نظامك على حاسوب Linux نفسه. اختر هناك كلمة مرور تسجيل الدخول، لتُفتح سلسلة المفاتيح في كل مرة تسجّل فيها الدخول.</string>
     <string name="secretsAskNoKeyringTitle">لا توجد سلسلة مفاتيح في مخزن الأسرار بعد</string>
+    <string name="secretsAskNoScreen">ليس لدى %1$s شاشة لنافذة مخزن الأسرار، لذا لا تستطيع هذه البطاقة فتح قفله. توضّح الإعدادات ← الأسرار الطريقة.</string>
     <string name="secretsAskNoStoreHow">تحفظ «الأسرار» مفتاحها في مخزن الأسرار في نظامك. ثبّت GNOME Keyring، أو شغّل مخزن الأسرار في KWallet أو KeePassXC، ثم اضغط «التحقق مرة أخرى».</string>
     <string name="secretsAskNoStoreTitle">لا يعمل أي مخزن للأسرار</string>
     <string name="secretsAskNotSaved">لم يُحفظ أي شيء.</string>
@@ -4961,6 +4976,7 @@
     <string name="secretsKeySaveMessage">احفظ هذا المفتاح بعيدًا عن الأرشيف. يستطيع أي شخص يملكهما معًا قراءة الأسرار المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
     <string name="secretsKeySaveTitle">حفظ مفتاح الاسترداد المنفصل</string>
     <string name="secretsMacConfirmBring">إعطاء مفاتيح محفوظة لبرنامج مرة واحدة لجلب الأسرار على %1$s</string>
+    <string name="secretsMacHomeCannotConfirm">لا يستطيع %2$s التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على %1$s.</string>
     <string name="secretsMoveReasonApprovers">نقل أسرار نائب القبطان والأجهزة التي توافق إلى %1$s، مختومة بحيث لا يفتحها إلا %1$s.</string>
     <string name="secretsMoveReplaceReason">استخدام الأسرار التي أحضرها نائب القبطان من حاسوبه السابق، واستبدال القيم المخزنة على هذا الحاسوب، وإعادة ضبط كل الأذونات المحفوظة، والاحتفاظ بالأجهزة التي توافق التي أحضرها.</string>
     <string name="secretsMoveWaitingBody">وصلت أسرارك مع نائب القبطان مختومة بحيث لا يفتحها إلا هذا الحاسوب. كانت سلسلة مفاتيحه مقفلة أو مشغولة، لذا لم تُفتح بعد. افتحها على هذا الحاسوب، ثم اضغط «إعادة المحاولة».</string>
@@ -5674,6 +5690,8 @@
         <item quantity="many">تنتظر %1$s مهمةً حتى يعود.</item>
         <item quantity="other">تنتظر %1$s مهمة حتى يعود.</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">هذا الحاسوب</string>
+    <string name="settingsDevicesThisComputerAloneDetail">تظهر أجهزتك الأخرى عندما يستجيب %1$s.</string>
     <string name="settingsDevicesTryAgain">المحاولة مجددًا</string>
     <string name="settingsDevicesTryAgainFailed">تعذّرت المحاولة مجددًا.</string>
     <string name="settingsDevicesTryAgainNamed">محاولة الوصول إلى %1$s مجددًا</string>
@@ -6590,6 +6608,14 @@
     <string name="settingsSecretsKeptLeftOver">لم يعد أي اتصال تقارير يستخدم هذه الترويسة، فلن تفقد شيئًا إن نسيتها.</string>
     <string name="settingsSecretsKeptSignIn">يحتفظ Infinitary بهذا لتسجيل دخول أجريته في التكاملات ويستخدمه دون أن يسألك: تسجيل الدخول كان موافقتك. سجّل الخروج هناك لإزالته.</string>
     <string name="settingsSecretsKeptUsageReport">يحتفظ Infinitary بهذه الترويسة لاتصال التقارير لديك ويرسلها دون أن يسألك: حفظ الاتصال كان موافقتك. غيّرها أو أزلها في الإعدادات ← الذكاء.</string>
+    <string name="settingsSecretsKeyringChanged">تغيّرت سلسلة المفاتيح على %1$s. تحقّق مما تحتاج إليه الآن وحاول مرة أخرى.</string>
+    <string name="settingsSecretsKeyringDiffer">كلمتا المرور مختلفتان.</string>
+    <string name="settingsSecretsKeyringPassword">كلمة مرور سلسلة المفاتيح</string>
+    <string name="settingsSecretsKeyringPasswordAgain">كلمة مرور سلسلة المفاتيح مرة أخرى</string>
+    <string name="settingsSecretsKeyringSetUpHow">اختر كلمة مرور لسلسلة مفاتيح جديدة على %1$s واكتبها مرتين. استخدم كلمة مرور تسجيل الدخول هناك، لتُفتح سلسلة المفاتيح في كل مرة تسجّل فيها الدخول. تُرسل إلى %1$s مرة واحدة ولا تُحفظ في أي مكان.</string>
+    <string name="settingsSecretsKeyringUnanswered">لم تستجب سلسلة المفاتيح على %1$s. حاول مرة أخرى.</string>
+    <string name="settingsSecretsKeyringUnlockHow">اكتب كلمة مرور سلسلة المفاتيح على %1$s. تُرسل إلى %1$s مرة واحدة لفتح قفل سلسلة المفاتيح، ولا تُحفظ في أي مكان.</string>
+    <string name="settingsSecretsKeyringWrong">لم تفتح كلمة المرور هذه قفل سلسلة المفاتيح على %1$s. تحقّق منها وحاول مرة أخرى.</string>
     <string name="settingsSecretsManageInIntegrations">الإدارة في التكاملات</string>
     <string name="settingsSecretsManageInIntelligence">الإدارة في الذكاء</string>
     <string name="settingsSecretsManagement">الوصول والسجل والاسترداد</string>
@@ -6600,6 +6626,8 @@
     <string name="settingsSecretsNoExport">لم يُحفظ أي تصدير.</string>
     <string name="settingsSecretsNoHistory">لا يوجد سجل مدوَّن.</string>
     <string name="settingsSecretsNoReveal">تبقى القيمة مخفية بعد الحفظ. لا يتلقاها إلا استخدام موافَق عليه، إلا إذا نسختها بنفسك.</string>
+    <string name="settingsSecretsNoScreen">ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار، ولا يفتح ذلك المخزن إلا شاشته هو.</string>
+    <string name="settingsSecretsNoScreenKeyring">ليس لهذا الحاسوب شاشة لنافذة مخزن الأسرار. افتح قفله من الإعدادات ← الأسرار في نافذة على حاسوب آخر، بكلمة مرور سلسلة المفاتيح.</string>
     <string name="settingsSecretsNoneYet">لم تُضف أي أسرار بعد.</string>
     <string name="settingsSecretsNotRequested">لم يُطلب بعد</string>
     <string name="settingsSecretsOnlyThere">فقط في الإعدادات على %1$s.</string>
@@ -6632,6 +6660,7 @@
     <string name="settingsSecretsTitle">الأسرار</string>
     <string name="settingsSecretsUnlockAgain">فتح القفل أو التحقق مجددًا</string>
     <string name="settingsSecretsUnlockBeforeRestore">افتح قفل التخزين المحمي قبل الاستعادة.</string>
+    <string name="settingsSecretsUnlockScreenThere">لا يفتح مخزن الأسرار على %1$s إلا شاشته.</string>
     <string name="settingsSecretsUnlockToUse">افتح قفل التخزين أو تحقّق منه لاستخدام أسرارك. تبقى طلبات الموافقة في الانتظار.</string>
     <string name="settingsSecretsWaitForChange">انتظر حتى ينتهي التغيير الجاري.</string>
     <string name="settingsSecretsWaitForSaving">انتظر حتى ينتهي الحفظ.</string>
@@ -6893,7 +6922,6 @@
     <string name="settingsSubscriptionsUseOnSave">حفظ</string>
     <string name="settingsSubscriptionsUseOnSelected">مشاريع مختارة</string>
     <string name="settingsSubscriptionsUseOnTagTitle">يُستخدم فقط في %1$s</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">استخدام هذا الحساب في</string>
     <string name="settingsSummaryPointAutomatic">تلقائي</string>
     <string name="settingsSummaryPointDescriptionAutomatic">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.</string>
@@ -7386,7 +7414,6 @@
     <string name="shellMainMessageConnectFirst">اربط اشتراكًا أولًا</string>
     <string name="shellMainMessagePickingKey">الإعدادات بانتظار مفتاح الإملاء</string>
     <string name="shellMainMessageRecording">يجري تسجيل الآن</string>
-    <string name="shellMainMessageStarting">لا يزال Infinitary قيد البدء</string>
     <string name="shellNextKeysHint">Esc للإلغاء · أي مفتاح آخر يعمل كالمعتاد</string>
     <string name="shellNextKeysLabel">المفاتيح التالية</string>
     <string name="shellNextKeysThen">ثم</string>

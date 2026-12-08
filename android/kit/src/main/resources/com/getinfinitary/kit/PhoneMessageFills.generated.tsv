@@ -1610,6 +1610,10 @@ displayXvfbFix
 displayXvfbSaid	said	
 displayXvfbSilent		
 displayXvfbSlow		
+feedAmbientMusicOff	style,volume,who	
+feedAmbientMusicOffThere	computer,style,volume,who	
+feedAmbientMusicOn	style,volume,who	
+feedAmbientMusicOnThere	computer,style,volume,who	
 feedAnswered		
 feedAnsweredWith	answer	
 feedAsksFirst		
@@ -2681,6 +2685,7 @@ phoneCardWebTooLarge
 phoneCardsAddPhotos		
 phoneCardsAnswerRequiredFirst		
 phoneCardsApprovalAsks	confirmation	
+phoneCardsApprovalOnDevices	computer,devices	
 phoneCardsApprovalStillWaiting		
 phoneCardsApprovalTurnOn	computer	
 phoneCardsChooseFallback		
@@ -2694,6 +2699,13 @@ phoneCardsPhotoNotAdded
 phoneCardsReplyTooLong	count	count
 phoneCardsRetryNote		
 phoneCardsSendReply		
+phoneCardsSwipeAnswerFirst		
+phoneCardsSwipeChoose		
+phoneCardsSwipeOnComputer		
+phoneCardsSwipeOtherChoices		
+phoneCardsSwipeTakesATap		
+phoneCardsSwipeUndo		
+phoneCardsSwipeUndoChoice	choice	
 phoneCardsTakePhoto		
 phoneCardsTaskKeyHint		
 phoneCharacterFirstMate		
@@ -3145,6 +3157,8 @@ phoneSettingsPencilTopScope
 phoneSettingsPrivacy		
 phoneSettingsSecretsApprovals		
 phoneSettingsSetUpAgain		
+phoneSettingsSwipeToDecide		
+phoneSettingsSwipeToDecideScope	device	
 phoneSettingsTextSize		
 phoneSettingsTextSizeScope	device	
 phoneSettingsTheme		
@@ -3735,7 +3749,7 @@ secretsApprovalChecked
 secretsApprovalComputer		
 secretsApprovalConfirm		
 secretsApprovalConfirmAlways		
-secretsApprovalConfirmElsewhere		
+secretsApprovalConfirmElsewhere	devices	
 secretsApprovalConfirmOnce		
 secretsApprovalConfirmRead	minutes,uses	uses
 secretsApprovalConfirmTask		
@@ -3791,6 +3805,7 @@ secretsAskLockedHowMac
 secretsAskLockedTitle		
 secretsAskNoKeyringHow		
 secretsAskNoKeyringTitle		
+secretsAskNoScreen	computer	
 secretsAskNoStoreHow		
 secretsAskNoStoreTitle		
 secretsAskNotSaved		
@@ -3831,6 +3846,7 @@ secretsKeyOpenTitle
 secretsKeySaveMessage		
 secretsKeySaveTitle		
 secretsMacConfirmBring	home	
+secretsMacHomeCannotConfirm	devices,home	
 secretsMoveReasonApprovers	device	
 secretsMoveReplaceReason		
 secretsMoveWaitingBody		
@@ -4453,6 +4469,8 @@ settingsDevicesTailscaleUnavailable
 settingsDevicesTakeoverAddress		
 settingsDevicesTasks	count	count
 settingsDevicesTasksWait	count	count
+settingsDevicesThisComputerAlone		
+settingsDevicesThisComputerAloneDetail	name	
 settingsDevicesTryAgain		
 settingsDevicesTryAgainFailed		
 settingsDevicesTryAgainNamed	device	
@@ -5222,6 +5240,14 @@ settingsSecretsKeptForProgram
 settingsSecretsKeptLeftOver		
 settingsSecretsKeptSignIn		
 settingsSecretsKeptUsageReport		
+settingsSecretsKeyringChanged	mac	
+settingsSecretsKeyringDiffer		
+settingsSecretsKeyringPassword		
+settingsSecretsKeyringPasswordAgain		
+settingsSecretsKeyringSetUpHow	mac	
+settingsSecretsKeyringUnanswered	mac	
+settingsSecretsKeyringUnlockHow	mac	
+settingsSecretsKeyringWrong	mac	
 settingsSecretsManageInIntegrations		
 settingsSecretsManageInIntelligence		
 settingsSecretsManagement		
@@ -5232,6 +5258,8 @@ settingsSecretsNewRefused
 settingsSecretsNoExport		
 settingsSecretsNoHistory		
 settingsSecretsNoReveal		
+settingsSecretsNoScreen		
+settingsSecretsNoScreenKeyring		
 settingsSecretsNoneYet		
 settingsSecretsNotRequested		
 settingsSecretsOnlyThere	mac	
@@ -5264,6 +5292,7 @@ settingsSecretsStorageUnavailable
 settingsSecretsTitle		
 settingsSecretsUnlockAgain		
 settingsSecretsUnlockBeforeRestore		
+settingsSecretsUnlockScreenThere	mac	
 settingsSecretsUnlockToUse		
 settingsSecretsWaitForChange		
 settingsSecretsWaitForSaving		
@@ -5490,7 +5519,6 @@ settingsSubscriptionsUseOnProjects
 settingsSubscriptionsUseOnSave		
 settingsSubscriptionsUseOnSelected		
 settingsSubscriptionsUseOnTagTitle	projects	
-settingsSubscriptionsUseThisAccountOn		
 settingsSummaryPointAutomatic		
 settingsSummaryPointDescriptionAutomatic	tokens	
 settingsSummaryPointDescriptionModelLimit		
@@ -5920,7 +5948,6 @@ shellLastTurnWorking
 shellMainMessageConnectFirst		
 shellMainMessagePickingKey		
 shellMainMessageRecording		
-shellMainMessageStarting		
 shellNextKeysHint		
 shellNextKeysLabel		
 shellNextKeysThen		

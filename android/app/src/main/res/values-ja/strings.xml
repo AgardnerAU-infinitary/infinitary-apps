@@ -1735,6 +1735,10 @@
     <string name="displayXvfbSaid">Xvfb のメッセージ: %1$s</string>
     <string name="displayXvfbSilent">Xvfb は理由を示さずに停止しました。</string>
     <string name="displayXvfbSlow">Infinitary が待つのをやめた時点で、Xvfb はまだ起動中でした。</string>
+    <string name="feedAmbientMusicOff">%3$sアンビエント音楽オフ、音量 %2$s%%、スタイル %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$s%1$s のアンビエント音楽オフ、音量 %3$s%%、スタイル %2$s</string>
+    <string name="feedAmbientMusicOn">%3$sアンビエント音楽オン、音量 %2$s%%、スタイル %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$s%1$s のアンビエント音楽オン、音量 %3$s%%、スタイル %2$s</string>
     <string name="feedAnswered">回答済み</string>
     <string name="feedAnsweredWith">回答：%1$s</string>
     <string name="feedAsksFirst">先に確認</string>
@@ -2888,6 +2892,7 @@
     <string name="phoneCardsAddPhotos">写真を追加</string>
     <string name="phoneCardsAnswerRequiredFirst">先に必須の質問すべてに答えてください。</string>
     <string name="phoneCardsApprovalAsks">ここでの「許可」のたびに %1$s が求められます。</string>
+    <string name="phoneCardsApprovalOnDevices">%1$s ではご本人の確認ができません。%2$s で、今回だけ許可してください。</string>
     <string name="phoneCardsApprovalStillWaiting">コンピューターはこの判断を受け付けませんでした。使用はまだ待機しています。</string>
     <string name="phoneCardsApprovalTurnOn">ここで許可するには、「設定」で「シークレットの使用を承認」をオンにしてください。%1$s で許可することもできます。</string>
     <string name="phoneCardsChooseFallback">選択</string>
@@ -2903,6 +2908,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">選択には最後に保存された回答が使われます。カードを読み込み直すには再試行してください。</string>
     <string name="phoneCardsSendReply">返信を送信</string>
+    <string name="phoneCardsSwipeAnswerFirst">先に回答してください</string>
+    <string name="phoneCardsSwipeChoose">選択…</string>
+    <string name="phoneCardsSwipeOnComputer">コンピュータで実行</string>
+    <string name="phoneCardsSwipeOtherChoices">その他の選択肢</string>
+    <string name="phoneCardsSwipeTakesATap">タップが必要です</string>
+    <string name="phoneCardsSwipeUndo">取り消す</string>
+    <string name="phoneCardsSwipeUndoChoice">取り消す · %1$s</string>
     <string name="phoneCardsTakePhoto">写真を撮る</string>
     <string name="phoneCardsTaskKeyHint">記録を開きます</string>
     <string name="phoneCharacterFirstMate">一等航海士</string>
@@ -3388,6 +3400,8 @@
     <string name="phoneSettingsPrivacy">プライバシーポリシー</string>
     <string name="phoneSettingsSecretsApprovals">シークレットの承認</string>
     <string name="phoneSettingsSetUpAgain">承認をもう一度設定</string>
+    <string name="phoneSettingsSwipeToDecide">スワイプで決定</string>
+    <string name="phoneSettingsSwipeToDecideScope">カードを主な選択肢の方向へスワイプすると選び、反対側へスワイプすると他の選択肢を開きます。この %1$s でのみ設定されます。</string>
     <string name="phoneSettingsTextSize">テキストサイズ</string>
     <string name="phoneSettingsTextSizeScope">Infinitary はこの %1$s のテキストサイズに従います。Infinitary だけを変えるには、コントロールセンターの「テキストサイズ」を使います。</string>
     <string name="phoneSettingsTheme">テーマ</string>
@@ -4050,7 +4064,7 @@
     <string name="secretsApprovalComputer">コンピューター</string>
     <string name="secretsApprovalConfirm">どの許可も、指紋かパスワードを求めます。</string>
     <string name="secretsApprovalConfirmAlways">Infinitary に表示されたシークレットの使い方を、今回と、今後同じ依頼が来るたびに許可します。</string>
-    <string name="secretsApprovalConfirmElsewhere">このコンピュータではご本人の確認ができません。シークレットの使用を承認する電話かMacで、今回だけ許可してください。</string>
+    <string name="secretsApprovalConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で、今回だけ許可してください。</string>
     <string name="secretsApprovalConfirmOnce">Infinitary に表示されたシークレットの使い方を、そのまま1回だけ許可します。</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="other">この読み取りを、%1$s 分間または %2$s 回のうち、先に終わるほうまで許可します。</item>
@@ -4112,6 +4126,7 @@
     <string name="secretsAskLockedTitle">シークレットの保管場所がロックされています</string>
     <string name="secretsAskNoKeyringHow">「キーリングを設定」を押すと、Linux コンピュータ本体でシステム自身の確認画面が開きます。そこでログインパスワードを選ぶと、ログインのたびにキーリングが開きます。</string>
     <string name="secretsAskNoKeyringTitle">シークレットの保管場所にまだキーリングがありません</string>
+    <string name="secretsAskNoScreen">%1$s には、シークレット保管場所の確認画面を出す画面がないため、このカードではロックを解除できません。方法は 設定 → シークレット にあります。</string>
     <string name="secretsAskNoStoreHow">シークレットは鍵をシステムのシークレット保管場所に置きます。GNOME Keyring をインストールするか、KWallet または KeePassXC でシークレット保管場所をオンにしてから、「もう一度確認」を押してください。</string>
     <string name="secretsAskNoStoreTitle">シークレットの保管場所が動いていません</string>
     <string name="secretsAskNotSaved">何も保存されませんでした。</string>
@@ -4156,6 +4171,7 @@
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
     <string name="secretsKeySaveTitle">アーカイブとは別の復元キーを保存</string>
     <string name="secretsMacConfirmBring">%1$s でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す</string>
+    <string name="secretsMacHomeCannotConfirm">%2$s ではご本人の確認ができません。%1$s でこの使用を許可してください。</string>
     <string name="secretsMoveReasonApprovers">一等航海士のシークレットと承認するデバイスを %1$s へ移し、%1$s だけが開けるように封をします。</string>
     <string name="secretsMoveReplaceReason">一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。</string>
     <string name="secretsMoveWaitingBody">シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。</string>
@@ -4804,6 +4820,8 @@
     <plurals name="settingsDevicesTasksWait">
         <item quantity="other">%1$s件のタスクが、戻るまで待機しています。</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">このコンピューター</string>
+    <string name="settingsDevicesThisComputerAloneDetail">%1$sが応答すると、ほかのデバイスが表示されます。</string>
     <string name="settingsDevicesTryAgain">再試行</string>
     <string name="settingsDevicesTryAgainFailed">再試行できませんでした。</string>
     <string name="settingsDevicesTryAgainNamed">%1$s への接続を再試行</string>
@@ -5615,6 +5633,14 @@
     <string name="settingsSecretsKeptLeftOver">このヘッダーを使うレポート接続はもうないため、削除しても失われるものはありません。</string>
     <string name="settingsSecretsKeptSignIn">Infinitary は連携でサインインしたときのためにこれを保管し、確認せずに使います。サインインしたことが同意です。削除するには連携でサインアウトしてください。</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary はこのヘッダーをレポート接続のために保管し、確認せずに送信します。接続を保存したことが同意です。変更や削除は 設定 → インテリジェンス で行ってください。</string>
+    <string name="settingsSecretsKeyringChanged">%1$s のキーリングが変わりました。いま必要なことを確認して、もう一度お試しください。</string>
+    <string name="settingsSecretsKeyringDiffer">2 つのパスワードが一致しません。</string>
+    <string name="settingsSecretsKeyringPassword">キーリングのパスワード</string>
+    <string name="settingsSecretsKeyringPasswordAgain">キーリングのパスワード（確認）</string>
+    <string name="settingsSecretsKeyringSetUpHow">%1$s の新しいキーリングのパスワードを決めて、2 回入力してください。そこでのログインパスワードにすると、ログインのたびにキーリングが開きます。%1$s へ一度だけ送られ、どこにも保存されません。</string>
+    <string name="settingsSecretsKeyringUnanswered">%1$s のキーリングが応答しませんでした。もう一度お試しください。</string>
+    <string name="settingsSecretsKeyringUnlockHow">%1$s のキーリングのパスワードを入力してください。キーリングのロックを解除するために %1$s へ一度だけ送られ、どこにも保存されません。</string>
+    <string name="settingsSecretsKeyringWrong">このパスワードでは %1$s のキーリングのロックを解除できませんでした。確認してもう一度お試しください。</string>
     <string name="settingsSecretsManageInIntegrations">連携で管理</string>
     <string name="settingsSecretsManageInIntelligence">インテリジェンスで管理</string>
     <string name="settingsSecretsManagement">アクセス、履歴、復旧</string>
@@ -5625,6 +5651,8 @@
     <string name="settingsSecretsNoExport">書き出したファイルは保存されませんでした。</string>
     <string name="settingsSecretsNoHistory">記録された履歴はありません。</string>
     <string name="settingsSecretsNoReveal">保存後、値は表示されません。受け取れるのは承認された使用だけです。あなたが自分でコピーする場合を除きます。</string>
+    <string name="settingsSecretsNoScreen">このコンピュータには、シークレット保管場所の確認画面を出す画面がありません。その保管場所を開けるのは、このコンピュータ自身の画面だけです。</string>
+    <string name="settingsSecretsNoScreenKeyring">このコンピュータには、シークレット保管場所の確認画面を出す画面がありません。別のコンピュータのウインドウで 設定 → シークレット を開き、キーリングのパスワードでロックを解除してください。</string>
     <string name="settingsSecretsNoneYet">まだシークレットは追加されていません。</string>
     <string name="settingsSecretsNotRequested">まだリクエストされていません</string>
     <string name="settingsSecretsOnlyThere">%1$s の設定でのみ行えます。</string>
@@ -5657,6 +5685,7 @@
     <string name="settingsSecretsTitle">シークレット</string>
     <string name="settingsSecretsUnlockAgain">ロック解除または再確認</string>
     <string name="settingsSecretsUnlockBeforeRestore">復元する前に、保護されたストレージのロックを解除してください。</string>
+    <string name="settingsSecretsUnlockScreenThere">%1$s のシークレット保管場所を開けるのは、その画面だけです。</string>
     <string name="settingsSecretsUnlockToUse">シークレットを使うには、ストレージのロックを解除するか確認してください。承認リクエストは待機したままです。</string>
     <string name="settingsSecretsWaitForChange">現在の変更が終わるまでお待ちください。</string>
     <string name="settingsSecretsWaitForSaving">保存が終わるまでお待ちください。</string>
@@ -5893,7 +5922,6 @@
     <string name="settingsSubscriptionsUseOnSave">保存</string>
     <string name="settingsSubscriptionsUseOnSelected">選んだプロジェクト</string>
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s でのみ使用</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">このアカウントの使用先</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
     <string name="settingsSummaryPointDescriptionAutomatic">一等航海士と乗組員は会話が %1$s トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。</string>
@@ -6341,7 +6369,6 @@
     <string name="shellMainMessageConnectFirst">先にサブスクリプションを接続してください</string>
     <string name="shellMainMessagePickingKey">設定が音声入力のキーを待っています</string>
     <string name="shellMainMessageRecording">録音中です</string>
-    <string name="shellMainMessageStarting">Infinitary はまだ起動中です</string>
     <string name="shellNextKeysHint">Esc で取り消し · 他のキーは通常どおり動作</string>
     <string name="shellNextKeysLabel">次のキー</string>
     <string name="shellNextKeysThen">続けて</string>

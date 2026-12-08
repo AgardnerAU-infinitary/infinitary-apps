@@ -1857,6 +1857,10 @@
     <string name="displayXvfbSaid">Xvfb a dit : %1$s</string>
     <string name="displayXvfbSilent">Xvfb s’est arrêté sans dire pourquoi.</string>
     <string name="displayXvfbSlow">Xvfb démarrait encore quand Infinitary a cessé de l’attendre.</string>
+    <string name="feedAmbientMusicOff">%3$smusique d’ambiance désactivée, volume %2$s %%, style %1$s</string>
+    <string name="feedAmbientMusicOffThere">%4$smusique d’ambiance désactivée, volume %3$s %%, style %2$s sur %1$s</string>
+    <string name="feedAmbientMusicOn">%3$smusique d’ambiance activée, volume %2$s %%, style %1$s</string>
+    <string name="feedAmbientMusicOnThere">%4$smusique d’ambiance activée, volume %3$s %%, style %2$s sur %1$s</string>
     <string name="feedAnswered">Réponse donnée</string>
     <string name="feedAnsweredWith">Réponse : %1$s</string>
     <string name="feedAsksFirst">demande d’abord</string>
@@ -3092,6 +3096,7 @@
     <string name="phoneCardsAddPhotos">Ajouter des photos</string>
     <string name="phoneCardsAnswerRequiredFirst">Répondez d’abord à chaque question obligatoire.</string>
     <string name="phoneCardsApprovalAsks">Ici, chaque « Autoriser » demande %1$s.</string>
+    <string name="phoneCardsApprovalOnDevices">%1$s ne peut pas confirmer que c’est vous : autorisez donc cette fois sur %2$s.</string>
     <string name="phoneCardsApprovalStillWaiting">Votre ordinateur n’a pas accepté cette décision. L’utilisation est toujours en attente.</string>
     <string name="phoneCardsApprovalTurnOn">Pour autoriser ici, activez « Approuve l’utilisation des secrets » dans Réglages. Vous pouvez aussi autoriser sur %1$s.</string>
     <string name="phoneCardsChooseFallback">Choisir</string>
@@ -3109,6 +3114,13 @@
     </plurals>
     <string name="phoneCardsRetryNote">Les choix utilisent les dernières réponses enregistrées. Réessayez pour relire la carte.</string>
     <string name="phoneCardsSendReply">Envoyer la réponse</string>
+    <string name="phoneCardsSwipeAnswerFirst">Répondez d’abord</string>
+    <string name="phoneCardsSwipeChoose">Choisir…</string>
+    <string name="phoneCardsSwipeOnComputer">Sur votre ordinateur</string>
+    <string name="phoneCardsSwipeOtherChoices">Autres choix</string>
+    <string name="phoneCardsSwipeTakesATap">Demande un toucher</string>
+    <string name="phoneCardsSwipeUndo">Annuler</string>
+    <string name="phoneCardsSwipeUndoChoice">Annuler · %1$s</string>
     <string name="phoneCardsTakePhoto">Prendre une photo</string>
     <string name="phoneCardsTaskKeyHint">Ouvre sa fiche</string>
     <string name="phoneCharacterFirstMate">Votre second</string>
@@ -3628,6 +3640,8 @@
     <string name="phoneSettingsPrivacy">Politique de confidentialité</string>
     <string name="phoneSettingsSecretsApprovals">Approbations des secrets</string>
     <string name="phoneSettingsSetUpAgain">Reconfigurer les approbations</string>
+    <string name="phoneSettingsSwipeToDecide">Balayer pour décider</string>
+    <string name="phoneSettingsSwipeToDecideScope">Balayez une carte vers son choix principal pour le sélectionner, et dans l’autre sens pour ses autres choix. Réglé sur cet %1$s uniquement.</string>
     <string name="phoneSettingsTextSize">Taille du texte</string>
     <string name="phoneSettingsTextSizeScope">Infinitary suit la taille du texte de cet %1$s. Pour Infinitary seulement, utilisez Taille du texte dans le centre de contrôle.</string>
     <string name="phoneSettingsTheme">Thème</string>
@@ -4362,7 +4376,7 @@
     <string name="secretsApprovalComputer">Sur l’ordinateur</string>
     <string name="secretsApprovalConfirm">Chaque oui demande votre empreinte digitale ou votre mot de passe.</string>
     <string name="secretsApprovalConfirmAlways">Autoriser l’utilisation exacte des Secrets affichée dans Infinitary maintenant et chaque fois qu’elle est redemandée.</string>
-    <string name="secretsApprovalConfirmElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis un téléphone ou un Mac qui approuve l’utilisation des secrets.</string>
+    <string name="secretsApprovalConfirmElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Autoriser une fois l’utilisation exacte des Secrets affichée dans Infinitary.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Autoriser cette lecture exacte pendant %1$s minutes ou %2$s utilisation, selon ce qui finit en premier.</item>
@@ -4430,6 +4444,7 @@
     <string name="secretsAskLockedTitle">Le stockage de Secrets est verrouillé</string>
     <string name="secretsAskNoKeyringHow">Configurer le trousseau ouvre l\'invite de votre système sur l\'ordinateur Linux lui-même. Choisissez-y votre mot de passe de session, pour que le trousseau s\'ouvre à chaque connexion.</string>
     <string name="secretsAskNoKeyringTitle">Votre stockage des secrets n\'a pas encore de trousseau</string>
+    <string name="secretsAskNoScreen">%1$s n\'a pas d\'écran pour l\'invite du stockage des secrets, donc cette carte ne peut pas le déverrouiller. Réglages → Secrets explique comment faire.</string>
     <string name="secretsAskNoStoreHow">Secrets garde sa clé dans le stockage des secrets de votre système. Installez GNOME Keyring, ou activez le stockage des secrets dans KWallet ou KeePassXC, puis appuyez sur Vérifier à nouveau.</string>
     <string name="secretsAskNoStoreTitle">Aucun stockage des secrets n\'est lancé</string>
     <string name="secretsAskNotSaved">Rien n\'a été enregistré.</string>
@@ -4478,6 +4493,7 @@
     <string name="secretsKeySaveMessage">Conservez cette clé à l’écart de l’archive. Quiconque possède les deux peut lire les secrets enregistrés. Cette clé ne peut pas être réinitialisée.</string>
     <string name="secretsKeySaveTitle">Enregistrer la clé de récupération séparée</string>
     <string name="secretsMacConfirmBring">donner une fois des clés conservées à un programme pour importer des secrets sur %1$s</string>
+    <string name="secretsMacHomeCannotConfirm">%2$s ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur %1$s.</string>
     <string name="secretsMoveReasonApprovers">Déplacer les Secrets et les appareils d’approbation de votre second vers %1$s, scellés pour que seul %1$s puisse les ouvrir.</string>
     <string name="secretsMoveReplaceReason">Utiliser les Secrets que votre second a apportés de son ancien ordinateur, remplacer les valeurs stockées sur cet ordinateur, réinitialiser toutes les autorisations enregistrées et garder les appareils d’approbation qu’il a apportés.</string>
     <string name="secretsMoveWaitingBody">Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.</string>
@@ -5152,6 +5168,8 @@
         <item quantity="many">Ses %1$s tâches attendent son retour.</item>
         <item quantity="other">Ses %1$s tâches attendent son retour.</item>
     </plurals>
+    <string name="settingsDevicesThisComputerAlone">Cet ordinateur</string>
+    <string name="settingsDevicesThisComputerAloneDetail">Vos autres appareils s’affichent dès que %1$s répond.</string>
     <string name="settingsDevicesTryAgain">Réessayer</string>
     <string name="settingsDevicesTryAgainFailed">Impossible de réessayer.</string>
     <string name="settingsDevicesTryAgainNamed">Réessayer de joindre %1$s</string>
@@ -6005,6 +6023,14 @@
     <string name="settingsSecretsKeptLeftOver">Aucune connexion de rapports n’utilise plus cet en-tête : l’oublier ne fait rien perdre.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary conserve ceci pour une connexion que vous avez faite dans Intégrations et l’utilise sans demander : vous connecter valait accord. Déconnectez-vous là-bas pour le retirer.</string>
     <string name="settingsSecretsKeptUsageReport">Infinitary conserve cet en-tête pour votre connexion de rapports et l’envoie sans demander : enregistrer la connexion valait accord. Modifiez-le ou retirez-le dans Réglages → Intelligence.</string>
+    <string name="settingsSecretsKeyringChanged">Le trousseau de %1$s a changé. Vérifiez ce qu\'il demande maintenant et réessayez.</string>
+    <string name="settingsSecretsKeyringDiffer">Les deux mots de passe diffèrent.</string>
+    <string name="settingsSecretsKeyringPassword">Mot de passe du trousseau</string>
+    <string name="settingsSecretsKeyringPasswordAgain">Mot de passe du trousseau à nouveau</string>
+    <string name="settingsSecretsKeyringSetUpHow">Choisissez un mot de passe pour un nouveau trousseau sur %1$s et saisissez-le deux fois. Utilisez votre mot de passe de session là-bas, pour que le trousseau s\'ouvre à chaque connexion. Il part une seule fois vers %1$s et n\'est conservé nulle part.</string>
+    <string name="settingsSecretsKeyringUnanswered">Le trousseau de %1$s n\'a pas répondu. Réessayez.</string>
+    <string name="settingsSecretsKeyringUnlockHow">Saisissez le mot de passe du trousseau de %1$s. Il part une seule fois vers %1$s pour déverrouiller le trousseau et n\'est conservé nulle part.</string>
+    <string name="settingsSecretsKeyringWrong">Ce mot de passe n\'a pas déverrouillé le trousseau de %1$s. Vérifiez-le et réessayez.</string>
     <string name="settingsSecretsManageInIntegrations">Gérer dans Intégrations</string>
     <string name="settingsSecretsManageInIntelligence">Gérer dans Intelligence</string>
     <string name="settingsSecretsManagement">Accès, historique et récupération</string>
@@ -6015,6 +6041,8 @@
     <string name="settingsSecretsNoExport">Aucune exportation enregistrée.</string>
     <string name="settingsSecretsNoHistory">Aucun historique enregistré.</string>
     <string name="settingsSecretsNoReveal">La valeur reste masquée après l’enregistrement. Seule une utilisation approuvée la reçoit, sauf si vous la copiez vous-même.</string>
+    <string name="settingsSecretsNoScreen">Cet ordinateur n\'a pas d\'écran pour l\'invite du stockage des secrets, et seul son propre écran ouvre ce stockage.</string>
+    <string name="settingsSecretsNoScreenKeyring">Cet ordinateur n\'a pas d\'écran pour l\'invite du stockage des secrets. Déverrouillez-le dans Réglages → Secrets dans une fenêtre sur un autre ordinateur, avec le mot de passe du trousseau.</string>
     <string name="settingsSecretsNoneYet">Aucun secret ajouté pour l’instant.</string>
     <string name="settingsSecretsNotRequested">Pas encore demandé</string>
     <string name="settingsSecretsOnlyThere">Seulement dans les Réglages sur %1$s.</string>
@@ -6047,6 +6075,7 @@
     <string name="settingsSecretsTitle">Secrets</string>
     <string name="settingsSecretsUnlockAgain">Déverrouiller ou revérifier</string>
     <string name="settingsSecretsUnlockBeforeRestore">Déverrouillez le stockage protégé avant de restaurer.</string>
+    <string name="settingsSecretsUnlockScreenThere">Seul l\'écran de %1$s ouvre son stockage des secrets.</string>
     <string name="settingsSecretsUnlockToUse">Déverrouillez ou vérifiez le stockage pour utiliser vos secrets. Les demandes d’approbation restent en attente.</string>
     <string name="settingsSecretsWaitForChange">Attendez la fin de la modification en cours.</string>
     <string name="settingsSecretsWaitForSaving">Attendez la fin de l’enregistrement.</string>
@@ -6293,7 +6322,6 @@
     <string name="settingsSubscriptionsUseOnSave">Enregistrer</string>
     <string name="settingsSubscriptionsUseOnSelected">Projets choisis</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Utilisé seulement pour %1$s</string>
-    <string name="settingsSubscriptionsUseThisAccountOn">Utiliser ce compte pour</string>
     <string name="settingsSummaryPointAutomatic">Automatique</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Votre second et l’équipage résument une conversation à %1$s jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Votre second et l’équipage ne résument une conversation que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.</string>
@@ -6759,7 +6787,6 @@
     <string name="shellMainMessageConnectFirst">Connectez d’abord un abonnement</string>
     <string name="shellMainMessagePickingKey">Les Réglages attendent une touche de dictée</string>
     <string name="shellMainMessageRecording">Un enregistrement est en cours</string>
-    <string name="shellMainMessageStarting">Infinitary démarre encore</string>
     <string name="shellNextKeysHint">Esc annule · une autre touche agit comme d’habitude</string>
     <string name="shellNextKeysLabel">Touches suivantes</string>
     <string name="shellNextKeysThen">puis</string>

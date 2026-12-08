@@ -1,4 +1,8 @@
 {
+  "feedAmbientMusicOff": "{who}фоновая музыка выключена, громкость {volume} %, стиль {style}",
+  "feedAmbientMusicOffThere": "{who}фоновая музыка выключена, громкость {volume} %, стиль {style} на компьютере {computer}",
+  "feedAmbientMusicOn": "{who}фоновая музыка включена, громкость {volume} %, стиль {style}",
+  "feedAmbientMusicOnThere": "{who}фоновая музыка включена, громкость {volume} %, стиль {style} на компьютере {computer}",
   "feedAnswered": "Ответ дан",
   "feedAnsweredWith": "Ответ: {answer}",
   "feedAsksFirst": "сначала спрашивает",
