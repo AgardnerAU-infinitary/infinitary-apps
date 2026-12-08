@@ -15,6 +15,7 @@ import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
 import { localTimeZoneName } from "../prompts/timeZone";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
 import { deliveryText, USER_WORDS_PRECEDENCE } from "./briefLines";
+import { FLEET_STARTED_ANSWER_WORDS, FLEET_STARTED_OPERATION_WORDS } from "./crewStartedWords";
 import { IN_PLACE_OPENING } from "./inPlaceBriefs";
 import { holdsReaderData, READER_DATA_LABEL } from "./readerData";
 
@@ -559,12 +560,22 @@ export function renderFiledAtLine(at: number, zone: string = localTimeZoneName()
   return `This task was filed ${when} (${zone}).`;
 }
 
-/** The effect, not a source change or an answer card, is the approved deliverable. */
-export function renderOperationShapeSection(): string {
+/**
+ * The effect, not a source change or an answer card, is the approved
+ * deliverable. `crewStarted` is an operation the crew started itself
+ * (`shape.internal_step`, INF-10301): the captain did not ask for its effect,
+ * so its outcome goes to the first mate in the report, and a note that stays
+ * until the captain's Got it would only ask them to acknowledge the crew's
+ * own step.
+ */
+export function renderOperationShapeSection(crewStarted = false): string {
+  const outcome = crewStarted
+    ? `${FLEET_STARTED_OPERATION_WORDS} The first mate closes it done and finished from that evidence.`
+    : "Show what took effect on a factual note with no settle action, naming the steps that ran under the captain's ask, then report the result and its evidence; the first mate closes it done and finished from that evidence. A note stays until the captain presses its Got it, but that press is not proof of success.";
   return [
     "Operation shape: the effect is the deliverable. Make the effect named in the goal and check that it took. Commit nothing, push nothing, open no pull request, and stop and report if code must change.",
     "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask the captain before. Keychain and signing access, writes outside this task's own project, payments and browser handoffs still ask under their existing consent rules; anything beyond the named effects asks too.",
-    `Your own project's writes go at once. You have no pull request tools and no merge card; ${appTool("check_change")} records the diagnosis of a workflow run you read and reserves its rerun. Show what took effect on a factual note with no settle action, naming the steps that ran under the captain's ask, then report the result and its evidence; the first mate closes it done and finished from that evidence. A note stays until the captain presses its Got it, but that press is not proof of success.`,
+    `Your own project's writes go at once. You have no pull request tools and no merge card; ${appTool("check_change")} records the diagnosis of a workflow run you read and reserves its rerun. ${outcome}`,
     "Rigor: none - this task delivers an effect, not code through a gate.",
   ].join("\n");
 }
@@ -796,26 +807,6 @@ function answerShape(internalStep: boolean): string {
   ];
   return shape.join(" ");
 }
-
-/**
- * The brief's line for a change the crew started itself
- * (`shape.internal_step`, INF-1467, the captain's direction A with their
- * answer "Also a note when it finds something you should see"): the first
- * mate's own, or since INF-4574 one the app filed when a merge card listed
- * it. The captain did not ask for it, so its crewmate puts up only what the
- * captain must give or should see, and a drop or finish goes quiet.
- */
-export const FLEET_STARTED_CHANGE_WORDS =
-  "The crew started this work itself; the captain did not ask for it. Show the captain a card only for what only they can give - a merge click, a consent, a sign-in - or a note for something you found that they should see. Your report goes to the first mate, and if this task closes without a merge or release, no note reaches the captain.";
-
-/**
- * The same words for an answer the crew started itself (INF-4574 change 2,
- * the captain's direction B): its result goes to the first mate, a note is
- * only for a fact the captain should see, and a decision only for what
- * only the captain can give - never a next move the crew can take itself.
- */
-export const FLEET_STARTED_ANSWER_WORDS =
-  "The crew started this work itself; the captain did not ask for its result, so your report is the answer and goes to the first mate. Show the captain a decision card only for what only they can give - a consent, a sign-in, a choice of what they want - and a note only for a fact they should see, naming who owns each thing still open. A next move you recommend goes in your report, not on a card.";
 
 /**
  * The result shape a task declared (INF-799 piece 1), printed where the

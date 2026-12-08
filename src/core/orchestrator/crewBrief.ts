@@ -32,6 +32,7 @@ import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
 import { type CrewmateProcedureFacts, crewmateProcedureFor } from "./crewSession";
+import { FLEET_STARTED_CHANGE_WORDS } from "./crewStartedWords";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { handedFilesLines, referencedFilesLines } from "./handedPictures";
 import {
@@ -40,7 +41,6 @@ import {
   type BriefPictures,
   basisSectionParts,
   type CodeElsewhere,
-  FLEET_STARTED_CHANGE_WORDS,
   joinParts,
   renderAnswerBasisSection,
   renderAnswerShapeSection,
@@ -80,6 +80,7 @@ import {
 // enters the inbox (`withAudience`).
 const ANSWER_AUDIENCE = "\u0000answer-audience\u0000";
 const CHANGE_AUDIENCE = "\u0000change-audience\u0000";
+const OPERATION_AUDIENCE = "\u0000operation-audience\u0000";
 
 /**
  * The tasks whose messages' pictures and files a fresh crewmate's brief
@@ -337,7 +338,7 @@ export class CrewBrief {
     if (record?.shape?.unsafe_data_reader) {
       sections.push([UNSAFE_DATA_READER_WORDS]);
     }
-    if (deliverable === "operation") sections.push([renderOperationShapeSection()]);
+    if (deliverable === "operation") sections.push([OPERATION_AUDIENCE]);
     // The waits' closes are read now, at the start they cleared for.
     if (record?.shape?.side_effect)
       sections.push([
@@ -533,6 +534,7 @@ export class CrewBrief {
     for (const part of parts) {
       if (part === ANSWER_AUDIENCE) worded.push(renderAnswerShapeSection(crewAnswer, kind));
       else if (part === CHANGE_AUDIENCE && crewAnswer) worded.push(FLEET_STARTED_CHANGE_WORDS);
+      else if (part === OPERATION_AUDIENCE) worded.push(renderOperationShapeSection(crewAnswer));
       // No words: the separator joined before it goes too.
       else if (part === CHANGE_AUDIENCE) worded.pop();
       else worded.push(part);

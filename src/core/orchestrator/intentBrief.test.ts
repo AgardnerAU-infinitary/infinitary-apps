@@ -1,5 +1,6 @@
 import { reviewerOverrideWords } from "@shared/holds";
 import { describe, expect, it } from "vitest";
+import { FLEET_STARTED_ANSWER_WORDS } from "./crewStartedWords";
 import {
   AFTER_MERGE_DELIVERY_RULE,
   ANSWER_MARK_WORDS,
@@ -9,7 +10,6 @@ import {
   basisSectionParts,
   briefText,
   deliverableFor,
-  FLEET_STARTED_ANSWER_WORDS,
   LOOK_DEEPER_LABEL,
   NO_WORDS_FOR_THIS_TASK,
   parseSpawnIntent,
