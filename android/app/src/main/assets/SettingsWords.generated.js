@@ -17888,7 +17888,10 @@ ${events}` : prompt;
       backend: "pi",
       roles: ["firstmate", "crewmate"],
       accountMode: "spread",
-      crewSearch: null
+      // The app's own tool on the Codex backend's search (`createWebSearchTool`,
+      // src/core/pi/codexSearch.ts; INF-10079's plan, part 2).
+      crewSearch: { tool: "web_search" }
+      // i18n-exempt: a tool's own name
     },
     {
       id: "xai",
@@ -18783,6 +18786,12 @@ ${events}` : prompt;
     /** The held members, then the fix, each with its commit at `head`. */
     members: array(batchMemberSchema),
     at: number(),
+    /**
+     * When the app last pushed `head` to the batch's branch, so a reading where no check
+     * ran counts as no checks only a minute later (`batchRunsNoChecks`). Absent on a run
+     * saved before it was kept: `at` stands in.
+     */
+    pushed: number().optional(),
     /** The checks that failed at `head` as last read; gone once they read otherwise. */
     failed: array(string()).optional(),
     /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
@@ -18842,6 +18851,13 @@ ${events}` : prompt;
     /** Empty once every member was withdrawn: the pull request is then closed. */
     members: array(batchMemberSchema),
     since: number(),
+    /**
+     * When the app last pushed `head` or the host confirmed the batch's pull request, whichever
+     * is later, so a reading where no check ran counts as no checks only a minute later
+     * (`batchRunsNoChecks`). Absent on a batch saved before it was kept: the first pass that
+     * reads no check started there keeps its own time, so that batch too waits its minute.
+     */
+    pushed: number().optional(),
     hold: batchHoldSchema.optional(),
     /**
      * The version the host's own merge queue took (docs/forge.md, "The host's
@@ -19547,7 +19563,7 @@ ${events}` : prompt;
   strictObject({ deviceId: string().min(1).max(64) });
   const deviceKindSchema = _enum(["mac", "work", "view"]);
   _enum(["view", "work"]);
-  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios"]);
+  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
   const deviceChipSchema = _enum(["arm64", "x64"]);
   const PAIRING_LINK_PREFIX = "infinitary://join?";
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -20083,6 +20099,12 @@ ${events}` : prompt;
        * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
        */
       signInAttempts: literal(true).optional(),
+      /**
+       * The first mate's computer takes the person's own app for an MCP
+       * server's sign-in (the `mcp-own-app` contract change), so Settings →
+       * Integrations offers its fields (docs/integrations.md, "An app of your own").
+       */
+      mcpOwnApps: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

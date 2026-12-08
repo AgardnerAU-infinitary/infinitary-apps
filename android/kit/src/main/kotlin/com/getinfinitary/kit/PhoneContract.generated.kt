@@ -550,6 +550,8 @@ enum class PhoneDiagnosticEvent(val raw: String) {
 enum class PhoneDiagnosticDevice(val raw: String) {
     `iphone`("iphone"),
     `ipad`("ipad"),
+    `android_phone`("android_phone"),
+    `android_tablet`("android_tablet"),
     ;
 
     companion object {
@@ -638,6 +640,7 @@ enum class PhonePanelRequest(val raw: String) {
     `pluginsFiles`("inf:plugins:files"),
     `pluginsIntegrations`("inf:plugins:integrations"),
     `pluginsInvoke`("inf:plugins:invoke"),
+    `pluginsKeptFile`("inf:plugins:kept-file"),
     `pluginsLibrary`("inf:plugins:library"),
     `pluginsPersonalList`("inf:plugins:personal:list"),
     `pluginsRetry`("inf:plugins:retry"),

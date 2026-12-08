@@ -68965,6 +68965,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `needs a sign-in again`;
   }
+  function integrationsMcpNoRegistration(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح ${name} لـ Infinitary بتسجيل نفسه لتسجيل الدخول. سجّل تطبيقًا خاصًا بك هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.`;
+      case "de":
+        return `${name} lässt Infinitary sich nicht selbst für die Anmeldung registrieren. Registriere dort eine eigene App und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.`;
+      case "es":
+        return `${name} no deja que Infinitary se registre solo para iniciar sesión. Registra ahí una app propia y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.`;
+      case "fr":
+        return `${name} ne laisse pas Infinitary s’enregistrer lui-même pour se connecter. Enregistrez-y votre propre app, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.`;
+      case "ja":
+        return `${name} は Infinitary の自己登録によるサインインを受け付けません。そこで自分のアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。`;
+      case "ko":
+        return `${name}은(는) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않아요. 거기서 내 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.`;
+      case "pt-BR":
+        return `${name} não deixa o Infinitary se registrar sozinho para entrar. Registre um app seu lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.`;
+      case "ru":
+        return `Сервер ${name} не позволяет Infinitary самостоятельно зарегистрироваться для входа. Зарегистрируйте там своё приложение, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.`;
+      case "vi":
+        return `${name} không cho Infinitary tự đăng ký để đăng nhập. Hãy đăng ký một ứng dụng của riêng bạn ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.`;
+      case "zh-Hans":
+        return `${name} 不允许 Infinitary 自行注册来登录。请在那里注册你自己的应用，然后在 MCP 服务器表单的“使用你自己的应用”中用它的 ID 连接。`;
+      case "zh-Hant":
+        return `${name} 不允許 Infinitary 自行註冊來登入。請在那裡註冊你自己的 App，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。`;
+      case "en-XA":
+        return `[${name} ðöéš ñöţ ļéţ Îñƒîñîţáŕý ŕéĝîšţéŕ îţšéļƒ ţö šîĝñ îñ. Ŕéĝîšţéŕ áñ áþþ öƒ ýöûŕ öŵñ ţĥéŕé, ţĥéñ çöññéçţ ŵîţĥ îţš ÎÐ ûñðéŕ “Ûšé áñ áþþ öƒ ýöûŕ öŵñ” îñ ţĥé ṀÇÞ šéŕṽéŕ ƒöŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ does not let Infinitary register itself to sign in. Register an app of your own there, then connect with its ID under “Use an app of your own” in the MCP server form.‬`;
+    }
+    return `${name} does not let Infinitary register itself to sign in. Register an app of your own there, then connect with its ID under “Use an app of your own” in the MCP server form.`;
+  }
   function integrationsMcpOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -69089,6 +69121,290 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Open Integrations: the MCP server form is filled in, and connecting opens the sign-in page.‬`;
     }
     return `Open Integrations: the MCP server form is filled in, and connecting opens the sign-in page.`;
+  }
+  function integrationsMcpOwnApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم تطبيقًا خاصًا بك`;
+      case "de":
+        return `Eigene App verwenden`;
+      case "es":
+        return `Usar una app propia`;
+      case "fr":
+        return `Utiliser votre propre app`;
+      case "ja":
+        return `自分のアプリを使う`;
+      case "ko":
+        return `내 앱 사용`;
+      case "pt-BR":
+        return `Usar um app seu`;
+      case "ru":
+        return `Использовать своё приложение`;
+      case "vi":
+        return `Dùng ứng dụng của riêng bạn`;
+      case "zh-Hans":
+        return `使用你自己的应用`;
+      case "zh-Hant":
+        return `使用你自己的 App`;
+      case "en-XA":
+        return `[Ûšé áñ áþþ öƒ ýöûŕ öŵñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use an app of your own‬`;
+    }
+    return `Use an app of your own`;
+  }
+  function integrationsMcpOwnAppCopied() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نُسخ`;
+      case "de":
+        return `Kopiert`;
+      case "es":
+        return `Copiado`;
+      case "fr":
+        return `Copié`;
+      case "ja":
+        return `コピーしました`;
+      case "ko":
+        return `복사됨`;
+      case "pt-BR":
+        return `Copiado`;
+      case "ru":
+        return `Скопировано`;
+      case "vi":
+        return `Đã sao chép`;
+      case "zh-Hans":
+        return `已复制`;
+      case "zh-Hant":
+        return `已複製`;
+      case "en-XA":
+        return `[Çöþîéð ~~]`;
+      case "ar-XB":
+        return `‮Copied‬`;
+    }
+    return `Copied`;
+  }
+  function integrationsMcpOwnAppCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ`;
+      case "de":
+        return `Kopieren`;
+      case "es":
+        return `Copiar`;
+      case "fr":
+        return `Copier`;
+      case "ja":
+        return `コピー`;
+      case "ko":
+        return `복사`;
+      case "pt-BR":
+        return `Copiar`;
+      case "ru":
+        return `Копировать`;
+      case "vi":
+        return `Sao chép`;
+      case "zh-Hans":
+        return `拷贝`;
+      case "zh-Hant":
+        return `拷貝`;
+      case "en-XA":
+        return `[Çöþý ~~]`;
+      case "ar-XB":
+        return `‮Copy‬`;
+    }
+    return `Copy`;
+  }
+  function integrationsMcpOwnAppHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لخادم لا يسمح لأي تطبيق بتسجيل نفسه. سجّل تطبيقًا هناك بعنوان العودة هذا، ثم أدخل معرّفه، وسرّه إن كان له سر. يحفظ Infinitary السر في الأسرار.`;
+      case "de":
+        return `Für einen Server, bei dem sich keine App selbst registrieren kann. Registriere dort eine App mit dieser Rücksprungadresse und gib dann ihre ID ein, und ihr Geheimnis, wenn sie eines hat. Infinitary bewahrt das Geheimnis in Geheimnisse auf.`;
+      case "es":
+        return `Para un servidor que no deja que ninguna app se registre sola. Registra ahí una app con esta dirección de vuelta y escribe su ID, y su secreto si tiene uno. Infinitary guarda el secreto en Secretos.`;
+      case "fr":
+        return `Pour un serveur qui ne laisse aucune app s’enregistrer elle-même. Enregistrez-y une app avec cette adresse de retour, puis saisissez son ID, et son secret si elle en a un. Infinitary garde le secret dans Secrets.`;
+      case "ja":
+        return `アプリの自己登録を受け付けないサーバー向けです。そこでこの戻り先アドレスを指定してアプリを登録し、その ID と、あればシークレットを入力します。Infinitary はシークレットをシークレットに保管します。`;
+      case "ko":
+        return `앱이 스스로 등록할 수 없는 서버용이에요. 거기서 이 돌아올 주소로 앱을 등록한 뒤, 앱 ID와 비밀 값이 있으면 그것도 입력하세요. Infinitary는 비밀 값을 비밀 정보에 보관해요.`;
+      case "pt-BR":
+        return `Para um servidor que não deixa nenhum app se registrar sozinho. Registre um app lá com este endereço de retorno e informe o ID dele, e o segredo, se tiver um. O Infinitary guarda o segredo em Segredos.`;
+      case "ru":
+        return `Для сервера, на котором приложения не могут зарегистрироваться сами. Зарегистрируйте там приложение с этим адресом возврата, затем введите его ID и секрет, если он есть. Infinitary хранит секрет в Секретах.`;
+      case "vi":
+        return `Dành cho máy chủ không cho ứng dụng nào tự đăng ký. Hãy đăng ký một ứng dụng ở đó với địa chỉ quay lại này, rồi nhập ID của nó, và mã bí mật nếu có. Infinitary giữ mã bí mật trong Bí mật.`;
+      case "zh-Hans":
+        return `适用于不允许应用自行注册的服务器。在那里用这个返回地址注册一个应用，然后输入它的 ID，有密钥的话也输入密钥。Infinitary 会把密钥保存在机密中。`;
+      case "zh-Hant":
+        return `適用於不允許 App 自行註冊的伺服器。在那裡用這個返回位址註冊一個 App，然後輸入它的 ID，有用戶端密碼的話也一併輸入。Infinitary 會把用戶端密碼保存在機密中。`;
+      case "en-XA":
+        return `[Ƒöŕ á šéŕṽéŕ ţĥáţ ļéţš ñö áþþ ŕéĝîšţéŕ îţšéļƒ. Ŕéĝîšţéŕ áñ áþþ ţĥéŕé ŵîţĥ ţĥîš ŕéţûŕñ áððŕéšš, ţĥéñ éñţéŕ îţš ÎÐ, áñð îţš šéçŕéţ îƒ îţ ĥáš öñé. Îñƒîñîţáŕý ķééþš ţĥé šéçŕéţ îñ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮For a server that lets no app register itself. Register an app there with this return address, then enter its ID, and its secret if it has one. Infinitary keeps the secret in Secrets.‬`;
+    }
+    return `For a server that lets no app register itself. Register an app there with this return address, then enter its ID, and its secret if it has one. Infinitary keeps the secret in Secrets.`;
+  }
+  function integrationsMcpOwnAppId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف التطبيق`;
+      case "de":
+        return `App-ID`;
+      case "es":
+        return `ID de la app`;
+      case "fr":
+        return `ID de l’app`;
+      case "ja":
+        return `アプリ ID`;
+      case "ko":
+        return `앱 ID`;
+      case "pt-BR":
+        return `ID do app`;
+      case "ru":
+        return `ID приложения`;
+      case "vi":
+        return `ID ứng dụng`;
+      case "zh-Hans":
+        return `应用 ID`;
+      case "zh-Hant":
+        return `App ID`;
+      case "en-XA":
+        return `[Åþþ ÎÐ ~~]`;
+      case "ar-XB":
+        return `‮App ID‬`;
+    }
+    return `App ID`;
+  }
+  function integrationsMcpOwnAppOtherSite(input2) {
+    const name = input2.name;
+    const page = input2.page;
+    const token = input2.token;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صفحة تسجيل الدخول لـ ${name} على ${page}، لكن مستنداته ترسل رمز تطبيقك وسرّه إلى ${token}، وهو موقع آخر. لا يستخدم Infinitary تطبيقًا خاصًا بك مع تسجيل دخول موزّع على أكثر من موقع.`;
+      case "de":
+        return `Die Anmeldeseite von ${name} liegt auf ${page}, aber seine Dokumente schicken den Code und das Geheimnis deiner App an ${token}, eine andere Website. Infinitary verwendet keine eigene App mit einer Anmeldung, die über mehrere Websites verteilt ist.`;
+      case "es":
+        return `La página de inicio de sesión de ${name} está en ${page}, pero sus documentos envían el código y el secreto de tu app a ${token}, otro sitio. Infinitary no usa una app propia con un inicio de sesión repartido entre sitios.`;
+      case "fr":
+        return `La page de connexion de ${name} est sur ${page}, mais ses documents envoient le code et le secret de votre app à ${token}, un autre site. Infinitary n’utilise pas votre propre app avec une connexion répartie sur plusieurs sites.`;
+      case "ja":
+        return `${name} のサインインページは ${page} にありますが、そのドキュメントはアプリのコードとシークレットを別のサイトの ${token} に送ります。Infinitary は、複数のサイトにまたがるサインインでは自分のアプリを使いません。`;
+      case "ko":
+        return `${name}의 로그인 페이지는 ${page}에 있지만, 문서에 따르면 내 앱의 코드와 시크릿이 다른 사이트인 ${token}(으)로 전송돼요. Infinitary는 여러 사이트에 걸친 로그인에는 내 앱을 사용하지 않아요.`;
+      case "pt-BR":
+        return `A página de entrada de ${name} fica em ${page}, mas os documentos dele enviam o código e o segredo do seu app para ${token}, outro site. O Infinitary não usa um app seu com uma entrada dividida entre sites.`;
+      case "ru":
+        return `Страница входа сервера ${name} находится по адресу ${page}, но его документы отправляют код и секрет вашего приложения по адресу ${token} — на другой сайт. Infinitary не использует своё приложение, когда вход разделён между разными сайтами.`;
+      case "vi":
+        return `Trang đăng nhập của ${name} ở ${page}, nhưng tài liệu của nó gửi mã và bí mật của ứng dụng bạn tới ${token}, một trang khác. Infinitary không dùng ứng dụng của riêng bạn với một lần đăng nhập trải trên nhiều trang.`;
+      case "zh-Hans":
+        return `${name} 的登录页面在 ${page}，但它的文档会把你应用的代码和密钥发送到另一个站点 ${token}。对于跨站点的登录，Infinitary 不使用你自己的应用。`;
+      case "zh-Hant":
+        return `${name} 的登入頁面在 ${page}，但它的文件會把你 App 的代碼和用戶端密碼傳送到另一個網站 ${token}。對於跨網站的登入，Infinitary 不使用你自己的 App。`;
+      case "en-XA":
+        return `[${name}'š šîĝñ-îñ þáĝé îš áţ ${page}, ƀûţ îţš ðöçûɱéñţš šéñð ýöûŕ áþþ'š çöðé áñð šéçŕéţ ţö ${token}, áñöţĥéŕ šîţé. Îñƒîñîţáŕý ðöéš ñöţ ûšé áñ áþþ öƒ ýöûŕ öŵñ ŵîţĥ á šîĝñ-îñ šþļîţ áçŕöšš šîţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮'s sign-in page is at ‬${page}‮, but its documents send your app's code and secret to ‬${token}‮, another site. Infinitary does not use an app of your own with a sign-in split across sites.‬`;
+    }
+    return `${name}'s sign-in page is at ${page}, but its documents send your app's code and secret to ${token}, another site. Infinitary does not use an app of your own with a sign-in split across sites.`;
+  }
+  function integrationsMcpOwnAppReturn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان العودة`;
+      case "de":
+        return `Rücksprungadresse`;
+      case "es":
+        return `Dirección de vuelta`;
+      case "fr":
+        return `Adresse de retour`;
+      case "ja":
+        return `戻り先アドレス`;
+      case "ko":
+        return `돌아올 주소`;
+      case "pt-BR":
+        return `Endereço de retorno`;
+      case "ru":
+        return `Адрес возврата`;
+      case "vi":
+        return `Địa chỉ quay lại`;
+      case "zh-Hans":
+        return `返回地址`;
+      case "zh-Hant":
+        return `返回位址`;
+      case "en-XA":
+        return `[Ŕéţûŕñ áððŕéšš ~~~~~]`;
+      case "ar-XB":
+        return `‮Return address‬`;
+    }
+    return `Return address`;
+  }
+  function integrationsMcpOwnAppSecret() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سر التطبيق، إن كان له سر`;
+      case "de":
+        return `App-Geheimnis, falls vorhanden`;
+      case "es":
+        return `Secreto de la app, si tiene`;
+      case "fr":
+        return `Secret de l’app, s’il y en a un`;
+      case "ja":
+        return `アプリのシークレット（ある場合）`;
+      case "ko":
+        return `앱 비밀 값(있는 경우)`;
+      case "pt-BR":
+        return `Segredo do app, se tiver`;
+      case "ru":
+        return `Секрет приложения, если он есть`;
+      case "vi":
+        return `Mã bí mật của ứng dụng, nếu có`;
+      case "zh-Hans":
+        return `应用密钥（如有）`;
+      case "zh-Hant":
+        return `App 的用戶端密碼（如有）`;
+      case "en-XA":
+        return `[Åþþ šéçŕéţ, îƒ îţ ĥáš öñé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮App secret, if it has one‬`;
+    }
+    return `App secret, if it has one`;
+  }
+  function integrationsMcpRegistrationRejected(input2) {
+    const name = input2.name;
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسمح ${name} لـ Infinitary بتسجيل نفسه لتسجيل الدخول (الحالة ${status}). قد يحتاج إلى تطبيق خاص بك: سجّل تطبيقًا هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.`;
+      case "de":
+        return `${name} hat Infinitary nicht erlaubt, sich selbst für die Anmeldung zu registrieren (Status ${status}). Vielleicht braucht es eine eigene App: Registriere dort eine und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.`;
+      case "es":
+        return `${name} no dejó que Infinitary se registrara solo para iniciar sesión (estado ${status}). Puede que necesite una app propia: registra una ahí y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.`;
+      case "fr":
+        return `${name} n’a pas laissé Infinitary s’enregistrer lui-même pour se connecter (statut ${status}). Il lui faut peut-être votre propre app : enregistrez-en une là-bas, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.`;
+      case "ja":
+        return `${name} は Infinitary の自己登録によるサインインを受け付けませんでした（ステータス ${status}）。自分のアプリが必要かもしれません。そこでアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。`;
+      case "ko":
+        return `${name}이(가) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않았어요(상태 ${status}). 내 앱이 필요할 수 있어요. 거기서 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.`;
+      case "pt-BR":
+        return `${name} não deixou o Infinitary se registrar sozinho para entrar (status ${status}). Talvez precise de um app seu: registre um lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.`;
+      case "ru":
+        return `Сервер ${name} не позволил Infinitary самостоятельно зарегистрироваться для входа (статус ${status}). Возможно, нужно своё приложение: зарегистрируйте его там, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.`;
+      case "vi":
+        return `${name} đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái ${status}). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.`;
+      case "zh-Hans":
+        return `${name} 没有允许 Infinitary 自行注册来登录（状态 ${status}）。它可能需要你自己的应用：请在那里注册一个，然后在 MCP 服务器表单的“使用你自己的应用”中用它的 ID 连接。`;
+      case "zh-Hant":
+        return `${name} 沒有允許 Infinitary 自行註冊來登入（狀態 ${status}）。它可能需要你自己的 App：請在那裡註冊一個，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。`;
+      case "en-XA":
+        return `[${name} ðîð ñöţ ļéţ Îñƒîñîţáŕý ŕéĝîšţéŕ îţšéļƒ ţö šîĝñ îñ (šţáţûš ${status}). Îţ ɱáý ñééð áñ áþþ öƒ ýöûŕ öŵñ: ŕéĝîšţéŕ öñé ţĥéŕé, ţĥéñ çöññéçţ ŵîţĥ îţš ÎÐ ûñðéŕ “Ûšé áñ áþþ öƒ ýöûŕ öŵñ” îñ ţĥé ṀÇÞ šéŕṽéŕ ƒöŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ did not let Infinitary register itself to sign in (status ‬${status}‮). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.‬`;
+    }
+    return `${name} did not let Infinitary register itself to sign in (status ${status}). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.`;
   }
   function integrationsMcpRenewOperation(input2) {
     const name = input2.name;
@@ -69312,6 +69628,102 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮What it runs can be at most ‬${max}‮ characters long.‬`;
     }
     return `What it runs can be at most ${max} characters long.`;
+  }
+  function integrationsMcpSignInOperation(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إكمال تسجيل الدخول إلى ${name} بسر تطبيقك`;
+      case "de":
+        return `Die Anmeldung bei ${name} mit dem Geheimnis deiner App abschließen`;
+      case "es":
+        return `Terminar el inicio de sesión en ${name} con el secreto de tu app`;
+      case "fr":
+        return `Terminer la connexion à ${name} avec le secret de votre app`;
+      case "ja":
+        return `アプリのシークレットで ${name} のサインインを完了する`;
+      case "ko":
+        return `내 앱의 비밀 값으로 ${name} 로그인 완료`;
+      case "pt-BR":
+        return `Concluir o login no ${name} com o segredo do seu app`;
+      case "ru":
+        return `Завершить вход в ${name} с секретом вашего приложения`;
+      case "vi":
+        return `Hoàn tất đăng nhập ${name} bằng mã bí mật của ứng dụng bạn`;
+      case "zh-Hans":
+        return `用你的应用密钥完成 ${name} 登录`;
+      case "zh-Hant":
+        return `用你 App 的用戶端密碼完成 ${name} 登入`;
+      case "en-XA":
+        return `[Ƒîñîšĥ ţĥé ${name} šîĝñ-îñ ŵîţĥ ýöûŕ áþþ'š šéçŕéţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Finish the ‬${name}‮ sign-in with your app's secret‬`;
+    }
+    return `Finish the ${name} sign-in with your app's secret`;
+  }
+  function integrationsMcpSignInReason(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يكمل Infinitary تسجيل دخولك إلى ${name} بسر تطبيقك.`;
+      case "de":
+        return `Infinitary schließt deine Anmeldung bei ${name} mit dem Geheimnis deiner App ab.`;
+      case "es":
+        return `Infinitary termina tu inicio de sesión en ${name} con el secreto de tu app.`;
+      case "fr":
+        return `Infinitary termine votre connexion à ${name} avec le secret de votre app.`;
+      case "ja":
+        return `Infinitary がアプリのシークレットで ${name} のサインインを完了します。`;
+      case "ko":
+        return `Infinitary가 내 앱의 비밀 값으로 ${name} 로그인을 완료해요.`;
+      case "pt-BR":
+        return `O Infinitary conclui seu login no ${name} com o segredo do seu app.`;
+      case "ru":
+        return `Infinitary завершает ваш вход в ${name} с секретом вашего приложения.`;
+      case "vi":
+        return `Infinitary hoàn tất đăng nhập ${name} của bạn bằng mã bí mật của ứng dụng bạn.`;
+      case "zh-Hans":
+        return `Infinitary 用你的应用密钥完成你的 ${name} 登录。`;
+      case "zh-Hant":
+        return `Infinitary 用你 App 的用戶端密碼完成你的 ${name} 登入。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ƒîñîšĥéš ýöûŕ ${name} šîĝñ-îñ ŵîţĥ ýöûŕ áþþ'š šéçŕéţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary finishes your ‬${name}‮ sign-in with your app's secret.‬`;
+    }
+    return `Infinitary finishes your ${name} sign-in with your app's secret.`;
+  }
+  function integrationsMcpSignInResult(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول إلى ${name}، مفتاحه الدائم محفوظ في الأسرار`;
+      case "de":
+        return `Eine Anmeldung bei ${name}, ihr dauerhafter Schlüssel in Geheimnisse`;
+      case "es":
+        return `Un inicio de sesión en ${name}, con su clave duradera guardada en Secretos`;
+      case "fr":
+        return `Une connexion à ${name}, sa clé durable gardée dans Secrets`;
+      case "ja":
+        return `${name} のサインイン。長期キーはシークレットに保管します`;
+      case "ko":
+        return `${name} 로그인, 오래 쓰는 키는 비밀 정보에 보관`;
+      case "pt-BR":
+        return `Um login no ${name}, com a chave duradoura guardada em Segredos`;
+      case "ru":
+        return `Вход в ${name}; его постоянный ключ хранится в Секретах`;
+      case "vi":
+        return `Một đăng nhập ${name}, khóa lâu dài giữ trong Bí mật`;
+      case "zh-Hans":
+        return `一个 ${name} 登录，其长期密钥保存在机密中`;
+      case "zh-Hant":
+        return `一個 ${name} 登入，其長期金鑰保存在機密中`;
+      case "en-XA":
+        return `[Å ${name} šîĝñ-îñ, îţš ļášţîñĝ ķéý ķéþţ îñ Šéçŕéţš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A ‬${name}‮ sign-in, its lasting key kept in Secrets‬`;
+    }
+    return `A ${name} sign-in, its lasting key kept in Secrets`;
   }
   function integrationsPlaceChanges(input2) {
     const project = input2.project;
@@ -111828,6 +112240,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Scan this code with your phone’s camera to get Infinitary from the App Store.`;
   }
+  function settingsDevicesPanelPhoneAppScanStores() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `امسح رمزًا بكاميرا هاتفك للحصول على Infinitary: من App Store لـ iPhone أو iPad، ومن Google Play لهاتف Android.`;
+      case "de":
+        return `Scanne einen Code mit der Kamera deines Telefons, um Infinitary zu holen: aus dem App Store für ein iPhone oder iPad, von Google Play für ein Android-Telefon.`;
+      case "es":
+        return `Escanea un código con la cámara de tu teléfono para conseguir Infinitary: en el App Store para un iPhone o iPad, en Google Play para un teléfono Android.`;
+      case "fr":
+        return `Scannez un code avec l’appareil photo de votre téléphone pour obtenir Infinitary : dans l’App Store pour un iPhone ou un iPad, sur Google Play pour un téléphone Android.`;
+      case "ja":
+        return `スマートフォンのカメラでコードを読み取ると Infinitary を入手できます。iPhone・iPad は App Store、Android スマートフォンは Google Play です。`;
+      case "ko":
+        return `휴대폰 카메라로 코드를 스캔해 Infinitary를 받으세요. iPhone이나 iPad는 App Store, Android 휴대폰은 Google Play예요.`;
+      case "pt-BR":
+        return `Escaneie um código com a câmera do celular para baixar o Infinitary: na App Store para iPhone ou iPad, no Google Play para celular Android.`;
+      case "ru":
+        return `Отсканируйте код камерой телефона, чтобы установить Infinitary: из App Store для iPhone или iPad, из Google Play для телефона Android.`;
+      case "vi":
+        return `Quét một mã bằng camera điện thoại để tải Infinitary: App Store cho iPhone hoặc iPad, Google Play cho điện thoại Android.`;
+      case "zh-Hans":
+        return `用手机相机扫描二维码获取 Infinitary：iPhone 或 iPad 用 App Store，Android 手机用 Google Play。`;
+      case "zh-Hant":
+        return `用手機相機掃描條碼取得 Infinitary：iPhone 或 iPad 用 App Store，Android 手機用 Google Play。`;
+      case "en-XA":
+        return `[Šçáñ á çöðé ŵîţĥ ýöûŕ þĥöñé’š çáɱéŕá ţö ĝéţ Îñƒîñîţáŕý: ţĥé Åþþ Šţöŕé ƒöŕ áñ îÞĥöñé öŕ îÞáð, Ĝööĝļé Þļáý ƒöŕ áñ Åñðŕöîð þĥöñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.‬`;
+    }
+    return `Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.`;
+  }
   function settingsDevicesPanelPhoneAppStore() {
     switch (currentLanguage()) {
       case "ar":
@@ -111858,6 +112301,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Get Infinitary for iPhone and iPad on the App Store.‬`;
     }
     return `Get Infinitary for iPhone and iPad on the App Store.`;
+  }
+  function settingsDevicesPanelPhoneGooglePlay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احصل على Infinitary لهواتف Android من Google Play.`;
+      case "de":
+        return `Hol dir Infinitary für Android-Telefone bei Google Play.`;
+      case "es":
+        return `Consigue Infinitary para teléfonos Android en Google Play.`;
+      case "fr":
+        return `Téléchargez Infinitary pour téléphones Android sur Google Play.`;
+      case "ja":
+        return `Android スマートフォン版の Infinitary は Google Play で入手できます。`;
+      case "ko":
+        return `Android 휴대폰용 Infinitary는 Google Play에서 받을 수 있어요.`;
+      case "pt-BR":
+        return `Baixe o Infinitary para celulares Android no Google Play.`;
+      case "ru":
+        return `Установите Infinitary для телефонов Android из Google Play.`;
+      case "vi":
+        return `Tải Infinitary cho điện thoại Android trên Google Play.`;
+      case "zh-Hans":
+        return `在 Google Play 获取 Android 手机版 Infinitary。`;
+      case "zh-Hant":
+        return `在 Google Play 取得 Android 手機版 Infinitary。`;
+      case "en-XA":
+        return `[Ĝéţ Îñƒîñîţáŕý ƒöŕ Åñðŕöîð þĥöñéš öñ Ĝööĝļé Þļáý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Get Infinitary for Android phones on Google Play.‬`;
+    }
+    return `Get Infinitary for Android phones on Google Play.`;
   }
   function settingsDevicesPanelPhoneHaveApp() {
     switch (currentLanguage()) {
@@ -112199,6 +112673,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Scan this code inside Infinitary on your phone‬`;
     }
     return `Scan this code inside Infinitary on your phone`;
+  }
+  function settingsDevicesPhonePlayCodeLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على Google Play`;
+      case "de":
+        return `Scanne diesen Code mit der Kamera deines Telefons, um Infinitary bei Google Play zu öffnen`;
+      case "es":
+        return `Escanea este código con la cámara de tu teléfono para abrir Infinitary en Google Play`;
+      case "fr":
+        return `Scannez ce code avec l’appareil photo de votre téléphone pour ouvrir Infinitary sur Google Play`;
+      case "ja":
+        return `スマートフォンのカメラでこのコードを読み取ると、Google Play の Infinitary が開きます`;
+      case "ko":
+        return `휴대폰 카메라로 이 코드를 스캔해 Google Play의 Infinitary를 여세요`;
+      case "pt-BR":
+        return `Escaneie este código com a câmera do celular para abrir o Infinitary no Google Play`;
+      case "ru":
+        return `Отсканируйте этот код камерой телефона, чтобы открыть Infinitary в Google Play`;
+      case "vi":
+        return `Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play`;
+      case "zh-Hans":
+        return `用手机相机扫描此二维码，在 Google Play 打开 Infinitary`;
+      case "zh-Hant":
+        return `用手機相機掃描這個條碼，在 Google Play 開啟 Infinitary`;
+      case "en-XA":
+        return `[Šçáñ ţĥîš çöðé ŵîţĥ ýöûŕ þĥöñé’š çáɱéŕá ţö öþéñ Îñƒîñîţáŕý öñ Ĝööĝļé Þļáý ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Scan this code with your phone’s camera to open Infinitary on Google Play‬`;
+    }
+    return `Scan this code with your phone’s camera to open Infinitary on Google Play`;
   }
   function settingsDevicesPreferredAddress() {
     switch (currentLanguage()) {
@@ -182942,10 +183447,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpGrantUpdateView,
     integrationsMcpNameTooLong,
     integrationsMcpNeedsSignIn,
+    integrationsMcpNoRegistration,
     integrationsMcpOfferBody,
     integrationsMcpOfferButton,
     integrationsMcpOfferNotNow,
     integrationsMcpOfferOpen,
+    integrationsMcpOwnApp,
+    integrationsMcpOwnAppCopied,
+    integrationsMcpOwnAppCopy,
+    integrationsMcpOwnAppHint,
+    integrationsMcpOwnAppId,
+    integrationsMcpOwnAppOtherSite,
+    integrationsMcpOwnAppReturn,
+    integrationsMcpOwnAppSecret,
+    integrationsMcpRegistrationRejected,
     integrationsMcpRenewOperation,
     integrationsMcpRenewReason,
     integrationsMcpRenewResult,
@@ -182953,6 +183468,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpRevokeReason,
     integrationsMcpRevokeResult,
     integrationsMcpRunsTooLong,
+    integrationsMcpSignInOperation,
+    integrationsMcpSignInReason,
+    integrationsMcpSignInResult,
     integrationsPlaceChanges,
     integrationsPlaceRemovals,
     integrationsSignInAgain,
@@ -184200,7 +184718,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelCopyLink,
     settingsDevicesPanelLinkLabel,
     settingsDevicesPanelPhoneAppScan,
+    settingsDevicesPanelPhoneAppScanStores,
     settingsDevicesPanelPhoneAppStore,
+    settingsDevicesPanelPhoneGooglePlay,
     settingsDevicesPanelPhoneHaveApp,
     settingsDevicesPanelPhoneLabel,
     settingsDevicesPanelPhoneStepApp,
@@ -184212,6 +184732,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelUserCommandSwitchBack,
     settingsDevicesPhoneAppCodeLabel,
     settingsDevicesPhoneCodeLabel,
+    settingsDevicesPhonePlayCodeLabel,
     settingsDevicesPreferredAddress,
     settingsDevicesReachedTailscaleAs,
     settingsDevicesRemoveAway,
@@ -188101,10 +188622,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpGrantUpdateView": [],
     "integrationsMcpNameTooLong": ["max"],
     "integrationsMcpNeedsSignIn": [],
+    "integrationsMcpNoRegistration": ["name"],
     "integrationsMcpOfferBody": ["name"],
     "integrationsMcpOfferButton": [],
     "integrationsMcpOfferNotNow": [],
     "integrationsMcpOfferOpen": [],
+    "integrationsMcpOwnApp": [],
+    "integrationsMcpOwnAppCopied": [],
+    "integrationsMcpOwnAppCopy": [],
+    "integrationsMcpOwnAppHint": [],
+    "integrationsMcpOwnAppId": [],
+    "integrationsMcpOwnAppOtherSite": ["name", "page", "token"],
+    "integrationsMcpOwnAppReturn": [],
+    "integrationsMcpOwnAppSecret": [],
+    "integrationsMcpRegistrationRejected": ["name", "status"],
     "integrationsMcpRenewOperation": ["name"],
     "integrationsMcpRenewReason": ["name"],
     "integrationsMcpRenewResult": ["name"],
@@ -188112,6 +188643,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpRevokeReason": ["name"],
     "integrationsMcpRevokeResult": [],
     "integrationsMcpRunsTooLong": ["max"],
+    "integrationsMcpSignInOperation": ["name"],
+    "integrationsMcpSignInReason": ["name"],
+    "integrationsMcpSignInResult": ["name"],
     "integrationsPlaceChanges": ["project"],
     "integrationsPlaceRemovals": ["project"],
     "integrationsSignInAgain": [],
@@ -189359,7 +189893,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelCopyLink": [],
     "settingsDevicesPanelLinkLabel": [],
     "settingsDevicesPanelPhoneAppScan": [],
+    "settingsDevicesPanelPhoneAppScanStores": [],
     "settingsDevicesPanelPhoneAppStore": [],
+    "settingsDevicesPanelPhoneGooglePlay": [],
     "settingsDevicesPanelPhoneHaveApp": [],
     "settingsDevicesPanelPhoneLabel": [],
     "settingsDevicesPanelPhoneStepApp": [],
@@ -189371,6 +189907,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelUserCommandSwitchBack": [],
     "settingsDevicesPhoneAppCodeLabel": [],
     "settingsDevicesPhoneCodeLabel": [],
+    "settingsDevicesPhonePlayCodeLabel": [],
     "settingsDevicesPreferredAddress": [],
     "settingsDevicesReachedTailscaleAs": ["name"],
     "settingsDevicesRemoveAway": ["device", "state"],
@@ -199989,6 +200526,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     ].join("\n");
   }
   const PANEL_SERVER_ACTION = "server.invoke";
+  const PANEL_FILES_SHOW_ACTION = "files.show";
   const PANEL_INTEGRATIONS_ACTION = "integrations";
   const PANEL_DRAFT_MAX = 500;
   const PANEL_CARD_ACTIONS = ["cards.emit", "cards.close", "cards.open"];
@@ -200005,6 +200543,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const PANEL_OPEN_SETTINGS_ACTION = "point.openSettings";
   const panelDraftSchema = string().max(PANEL_DRAFT_MAX).refine((text) => text.trim().length > 0 && !/[\r\n]/.test(text));
   const PANEL_LINE_PEEK_ACTION = "point.peekLine";
+  const PANEL_KEPT_FILE_ID = /^[0-9a-f]{32}$/;
   const SETTINGS_SECTION_NAMES = {
     general: "General",
     appearance: "Appearance",
@@ -200655,7 +201194,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   strictObject({ deviceId: string().min(1).max(64) });
   const deviceKindSchema = _enum(["mac", "work", "view"]);
   const deviceRoleSchema = _enum(["view", "work"]);
-  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios"]);
+  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
   const deviceChipSchema = _enum(["arm64", "x64"]);
   const PAIRING_LINK_PREFIX = "infinitary://join?";
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -201186,6 +201725,12 @@ ${FRAME_KEYBOARD_SCRIPT}
        * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
        */
       signInAttempts: literal(true).optional(),
+      /**
+       * The first mate's computer takes the person's own app for an MCP
+       * server's sign-in (the `mcp-own-app` contract change), so Settings →
+       * Integrations offers its fields (docs/integrations.md, "An app of your own").
+       */
+      mcpOwnApps: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
@@ -201792,6 +202337,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The held members, then the fix, each with its commit at `head`. */
     members: array(batchMemberSchema),
     at: number(),
+    /**
+     * When the app last pushed `head` to the batch's branch, so a reading where no check
+     * ran counts as no checks only a minute later (`batchRunsNoChecks`). Absent on a run
+     * saved before it was kept: `at` stands in.
+     */
+    pushed: number().optional(),
     /** The checks that failed at `head` as last read; gone once they read otherwise. */
     failed: array(string()).optional(),
     /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
@@ -201851,6 +202402,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Empty once every member was withdrawn: the pull request is then closed. */
     members: array(batchMemberSchema),
     since: number(),
+    /**
+     * When the app last pushed `head` or the host confirmed the batch's pull request, whichever
+     * is later, so a reading where no check ran counts as no checks only a minute later
+     * (`batchRunsNoChecks`). Absent on a batch saved before it was kept: the first pass that
+     * reads no check started there keeps its own time, so that batch too waits its minute.
+     */
+    pushed: number().optional(),
     hold: batchHoldSchema.optional(),
     /**
      * The version the host's own merge queue took (docs/forge.md, "The host's
@@ -206841,7 +207399,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     window: literal(true).optional(),
     /**
      * The system the device runs (docs/devices.md, "What a device is").
-     * A phone (`ios`) joins as a `view` whichever link it used, so it is never
+     * A phone (`ios` or `android`) joins as a `view` whichever link it used, so it is never
      * a computer that runs work (docs/devices.md, "Joining").
      */
     system: deviceSystemSchema.optional(),
@@ -210007,6 +210565,77 @@ ${FRAME_KEYBOARD_SCRIPT}
   function viewsOf(grant) {
     return (grant?.sql ?? []).join(",");
   }
+  const ABSENT = "absent";
+  function fingerprint(value) {
+    const text = JSON.stringify(value) ?? "";
+    let h1 = 3735928559;
+    let h2 = 1103547991;
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ code, 2654435761);
+      h2 = Math.imul(h2 ^ code, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507) ^ Math.imul(h2 ^ h2 >>> 13, 3266489909);
+    h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507) ^ Math.imul(h1 ^ h1 >>> 13, 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  class StoreSeen {
+    /** Key to the fingerprint the frame last had; undefined while unknown. */
+    seen = /* @__PURE__ */ new Map();
+    /** A request of the frame's own was answered: what it now has. */
+    answered(request, response) {
+      switch (request.op) {
+        case "get":
+          this.seen.set(
+            request.key,
+            response.value === void 0 ? ABSENT : fingerprint(response.value)
+          );
+          return;
+        case "set":
+          this.seen.set(request.key, fingerprint(request.value));
+          return;
+        case "delete":
+          this.seen.set(request.key, ABSENT);
+          return;
+        case "list":
+          for (const entry2 of response.entries ?? []) {
+            this.seen.set(entry2.key, fingerprint(entry2.value));
+          }
+          return;
+      }
+    }
+    /** The frame was told the key changed; what it has of it is unknown until it reads. */
+    told(key) {
+      this.seen.set(key, void 0);
+    }
+    /** A new document has read nothing yet. */
+    forget() {
+      this.seen.clear();
+    }
+    /**
+     * The keys to tell the frame of, given the whole slice as it is now: each
+     * listed key whose value the frame does not have, and each key it knew of
+     * that is gone, each once. Each is then counted as told at that value, so
+     * a later listing tells it again only when its value moved once more.
+     */
+    toTell(entries) {
+      const keys = [];
+      const listed = /* @__PURE__ */ new Set();
+      for (const entry2 of entries) {
+        listed.add(entry2.key);
+        const now = fingerprint(entry2.value);
+        if (this.seen.get(entry2.key) === now) continue;
+        this.seen.set(entry2.key, now);
+        keys.push(entry2.key);
+      }
+      for (const [key, seen] of this.seen) {
+        if (listed.has(key) || seen === ABSENT) continue;
+        this.seen.set(key, ABSENT);
+        keys.push(key);
+      }
+      return keys;
+    }
+  }
   const FRAME_COLLECT_TIMEOUT_MS = 1e3;
   const FRAME_WATCHDOG_INTERVAL_MS = 1e3;
   const FRAME_WATCHDOG_MISSES = 4;
@@ -210086,6 +210715,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     mainAsked = 0;
     mainAnswered = 0;
     stopStoreNotices = null;
+    storeSeen = new StoreSeen();
+    /** Store resyncs asked since the listing in flight began; 0 while none lists. */
+    storeResyncAsks = 0;
     activated = false;
     revealSeq = 0;
     revealing;
@@ -210227,6 +210859,7 @@ ${FRAME_KEYBOARD_SCRIPT}
             this.spec.form?.onDocumentChange?.();
           }
           this.dropSubscriptions();
+          this.storeSeen.forget();
           this.births += 1;
           this.ready = true;
           this.reuseReads = message.reuseReads === true;
@@ -210711,12 +211344,52 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     listenToStore() {
       if (this.stopStoreNotices || !this.spec.store || !this.deps.store) return;
-      this.stopStoreNotices = this.deps.store.onChange((change) => {
+      const stopChanges = this.deps.store.onChange((change) => {
         if (this.disposed || !this.ready) return;
         if (change.extensionId !== this.spec.store?.extensionId) return;
         if (change.draft === true !== (this.spec.store.draft === true)) return;
+        this.storeSeen.told(change.key);
         this.port.post({ fm: V, type: "store", key: change.key });
       });
+      const stopResyncs = this.deps.store.onResync?.(() => void this.resyncStore());
+      this.stopStoreNotices = () => {
+        stopChanges();
+        stopResyncs?.();
+      };
+    }
+    /**
+     * The view read everything again, so the store changes it missed are
+     * gone: the frame hears each key of its slice whose value differs from
+     * what it last read, and each key it knew of that is gone, so a panel
+     * drawing old data re-reads it while one already current reads nothing.
+     * Each key is told once a resync; one asked while the slice is listed
+     * waits and lists once more after it, so a burst of resyncs costs at most
+     * two listings and tells no key twice for the same value.
+     */
+    async resyncStore() {
+      this.storeResyncAsks += 1;
+      if (this.storeResyncAsks > 1) return;
+      try {
+        let asked;
+        do {
+          asked = this.storeResyncAsks;
+          const slice = this.spec.store;
+          const store = this.deps.store;
+          if (this.disposed || !this.ready || !slice || !store) return;
+          const birth = this.births;
+          const answer = await store.request({
+            op: "list",
+            extensionId: slice.extensionId,
+            ...slice.draft ? { draft: true } : {}
+          }).catch(() => void 0);
+          if (!answer || this.disposed || !this.ready || birth !== this.births) return;
+          for (const key of this.storeSeen.toTell(answer.entries ?? [])) {
+            this.port.post({ fm: V, type: "store", key });
+          }
+        } while (this.storeResyncAsks !== asked);
+      } finally {
+        this.storeResyncAsks = 0;
+      }
     }
     /**
      * The host just pointed the frame at a new document. An armed watchdog
@@ -210728,6 +211401,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     expectDocument() {
       if (this.disposed) return;
       this.retireDocument();
+      this.storeSeen.forget();
       this.documentId = void 0;
       this.spec.form?.onDocumentChange?.();
       this.births += 1;
@@ -210954,7 +211628,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       }
       if (!this.admit(asker)) return;
       try {
-        this.respond(asker, await this.deps.store.request(parsed.data));
+        const answer = await this.deps.store.request(parsed.data);
+        if (asker.birth === this.births) this.storeSeen.answered(parsed.data, answer);
+        this.respond(asker, answer);
       } catch (caught) {
         this.refuse(asker, "store_failed", caught instanceof Error ? caught.message : String(caught));
       } finally {
@@ -211491,7 +212167,13 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   function phoneReads(ask2) {
     const listeners = /* @__PURE__ */ new Map();
     const resyncs = /* @__PURE__ */ new Set();
-    function listen2(channel, listener) {
+    function onResync(listener) {
+      resyncs.add(listener);
+      return () => {
+        resyncs.delete(listener);
+      };
+    }
+    function listen(channel, listener) {
       let set = listeners.get(channel);
       if (!set) {
         set = /* @__PURE__ */ new Set();
@@ -211508,7 +212190,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     function needCards() {
       if (cardsAsked) return;
       cardsAsked = true;
-      listen2("inf:cards", (payload) => {
+      listen("inf:cards", (payload) => {
         cards = Array.isArray(payload) ? payload : cards;
         for (const tell of presentations) tell();
       });
@@ -211560,24 +212242,27 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
           presentations.delete(listener);
         };
       },
-      onEvent: (listener) => listen2("inf:event", (payload) => listener(payload)),
-      onPush: (channel, listener) => listen2(channel, listener),
-      onResync: (listener) => {
-        resyncs.add(listener);
-        return () => {
-          resyncs.delete(listener);
-        };
-      }
+      onEvent: (listener) => listen("inf:event", (payload) => listener(payload)),
+      onPush: (channel, listener) => listen(channel, listener),
+      onResync
     };
     return {
       executor: new ReadExecutor(readApi),
-      listen: listen2,
+      listen,
       push(channel, payload) {
         for (const listener of [...listeners.get(channel) ?? []]) listener(payload);
       },
       resync() {
         for (const listener of [...resyncs]) listener();
-      }
+      },
+      onResync
+    };
+  }
+  function phonePanelStore(ask2, reads2) {
+    return {
+      request: (request) => ask2("inf:plugins:db", [request]),
+      onChange: (listener) => reads2.listen("inf:plugins:db", (payload) => listener(payload)),
+      onResync: reads2.onResync
     };
   }
   function phonePressRule() {
@@ -212051,7 +212736,6 @@ svg { ${pinned} }
   const native = (message) => window.webkit.messageHandlers.panelHost.postMessage(message);
   const ask = (channel, args) => native({ type: "ask", channel, args });
   const reads = phoneReads(ask);
-  const listen = reads.listen;
   let frame;
   let controller;
   let input;
@@ -212089,6 +212773,8 @@ svg { ${pinned} }
       PANEL_OPEN_SETTINGS_ACTION,
       ...card ? [] : ["rail.summarize", "rail.show"],
       ...panel.server ? [PANEL_SERVER_ACTION] : [],
+      // Only the captain's own panel keeps files, as on the desktop (`FramedPanelBody`).
+      ...panel.server && panel.source === "yours" ? [PANEL_FILES_SHOW_ACTION] : [],
       // The app's own panels call no integrations, as on the desktop (`FramedPanelBody`).
       ...panel.source === "app" ? [] : [PANEL_INTEGRATIONS_ACTION]
     ];
@@ -212167,6 +212853,12 @@ svg { ${pinned} }
       if (!result.ok) throw new Error(result.error ?? "The panel's background work refused.");
       return result.result;
     }
+    if (id2 === PANEL_FILES_SHOW_ACTION && panel.server && panel.source === "yours") {
+      const fileId = value?.id;
+      if (typeof fileId !== "string" || !PANEL_KEPT_FILE_ID.test(fileId)) throw new Error("files.show: a kept file's id");
+      if (!pressed()) return false;
+      return await native({ type: "files", op: "show", id: fileId }) === true;
+    }
     if (id2 === PANEL_INTEGRATIONS_ACTION && panel.source !== "app") return ask("inf:plugins:integrations", [panel.id, value]);
     if (id2.startsWith("cards.") || id2 === "card.keep") return onCardAction(id2, value);
     if (id2.startsWith("point.")) return onPointAction(id2, value);
@@ -212222,10 +212914,7 @@ svg { ${pinned} }
       await native({ type: "document", body, csp });
       state = { collapsed: value.collapsed, shown: true, asks: {} };
       document.documentElement.style.colorScheme = value.theme;
-      const store = {
-        request: (request) => ask("inf:plugins:db", [request]),
-        onChange: (listener) => listen("inf:plugins:db", (payload) => listener(payload))
-      };
+      const store = phonePanelStore(ask, reads);
       frame = document.createElement("iframe");
       frame.title = card ? card.title : panel.title;
       frame.setAttribute("sandbox", FRAME_SANDBOX);
