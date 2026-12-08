@@ -439,7 +439,7 @@ The `tasks` tool serves a by-key read as an overview that names each long field,
 A list, or a by-key record with no field over 1,000 characters, whose original heading and indented JSON fit 50,000 characters stays byte-for-byte unchanged on every provider.
 That page size remains independent of the first mate’s larger Claude cap.
 It is `ANSWER_WHOLE_MAX_CHARACTERS` itself, so a full page reaches a crewmate’s model whole and never goes to a file.
-Every page of the original accepted-plan fixture and the larger INF-91 design record must fit that unconditional band (`tests/account-eval.test.ts` and `taskTools.test.ts`, with the verified client limit in `tests/helpers/claudeMcpLimit.ts`).
+Every page of the original accepted-plan fixture and the larger INF-91 design record must fit that unconditional band (`tests/account-eval-accepted-plan.test.ts` and `taskTools.test.ts`, with the verified client limit in `tests/helpers/claudeMcpLimit.ts`).
 `claudeToolSurface.test.ts` sends both production-host evaluation reads and the captured INF-91 row through the installed client, boxed into a scratch HOME with a local provider stub, and requires the model-bound request to carry each byte for byte.
 It also sends a first mate result between the client’s default and the seat’s band, the captured INF-91 row read whole and that record filling the band to its last character, and requires each to arrive byte for byte.
 This transport check calls no live model and does not establish that a model acts correctly on the plan; the approved account evaluation supplies that evidence.

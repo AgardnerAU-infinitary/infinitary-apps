@@ -327,7 +327,7 @@ Every module stays outside production imports.
 ## No-cost proof
 
 ```sh
-pnpm exec vitest run tests/account-eval.test.ts tests/account-eval-claude-account.test.ts tests/account-eval-usage.test.ts tests/eval-auth-turn-taking.test.ts
+pnpm exec vitest run tests/account-eval.test.ts tests/account-eval-claude-client.test.ts tests/account-eval-claude-usage.test.ts tests/account-eval-answer-ownership.test.ts tests/account-eval-accepted-plan.test.ts tests/account-eval-claude-account.test.ts tests/account-eval-usage.test.ts tests/eval-auth-turn-taking.test.ts
 ```
 
 The complete twelve-case path runs on the e2e mock Pi provider and the mock Claude client, with disposable HOME and local fake endpoints.
