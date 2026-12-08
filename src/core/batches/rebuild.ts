@@ -173,10 +173,28 @@ export class BatchRebuilds {
     const tried = this.triedAt(repo.id, open.head);
     for (const change of record.line) {
       // A version rebuilt on a batch whose changes no longer stand in the open batch at their
-      // versions, nor merged at them, is told once to rebuild on the open batch as it is now.
+      // versions, nor merged at them, is carried as its own difference from that version, as
+      // the combine carries it; only one whose difference clashes with the open batch as it is
+      // now is told once to rebuild on it (INF-10199).
       const isFix = declarationsOf(record, change).length > 0;
       if (change.onBatch && !isFix) {
-        if (!this.batchStands(record, change.onBatch) && !rebuildTold(record, change))
+        const key = `carried:${change.taskId}:${change.head}:${open.head}`;
+        if (
+          this.batchStands(record, change.onBatch) ||
+          rebuildTold(record, change) ||
+          tried.has(key)
+        )
+          continue;
+        const clashes = await (this.host.options.clashes ?? clashesWithBatch)({
+          repoDir: repo.path,
+          ...(repo.origin ? { remote: repo.origin } : {}),
+          branch: change.branch,
+          head: change.head,
+          batch: open.head,
+          onBatch: change.onBatch.head,
+        });
+        tried.add(key);
+        if (clashes && this.host.stillAt(repo))
           this.tellRebuild(repo.id, change, LEFT_OUT_WORDS.batchChanged(change.onBatch.head));
         continue;
       }

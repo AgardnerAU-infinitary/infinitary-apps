@@ -200,7 +200,9 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(home.record().practiced).toBeUndefined();
   });
 
-  it("tells a version rebuilt on a practice version that a change it carries moved, not that it clashes with the one it resolved", async () => {
+  // Intent: INF-10199's fix 1, which the captain picked: a change the practice version carried
+  // that moved no longer wakes the rebuilt version while its own difference still combines.
+  it("tells a version rebuilt on a practice version nothing when a change it carries moved and its own difference still combines", async () => {
     const at = host();
     const first = report(at, "task-first", "'date', 'total', 'tax'", 1_000);
     const legend = change(at, {
@@ -238,14 +240,7 @@ describe("a practice combine of the changes waiting in line", () => {
 
     await home.run();
 
-    expect(home.told).toHaveLength(2);
-    const retold = home.told[1] as Told;
-    expect(retold.taskId).toBe("task-third");
-    expect(retold.reason).toBe(LEFT_OUT_WORDS.batchChanged(told.on));
-    expect(retold.told.members).toEqual([
-      { taskId: "task-first", head: first.head },
-      { taskId: "task-legend", head: moved.head },
-    ]);
+    expect(home.told).toHaveLength(1);
   });
 
   it("tells the second of two changes rebuilt on one open batch that clash with each other to rebuild on the first", async () => {

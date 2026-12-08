@@ -105,8 +105,9 @@ export type CombineInput = {
   /**
    * The approved version of a task's change that merged, with a batch or
    * otherwise; absent while it has not. A change rebuilt on an open batch's
-   * version (`onBatch`) goes once each change that version carries is ahead
-   * of it at the same version or merged at it.
+   * version (`onBatch`) goes as its own difference from that version; when a
+   * change that version carries is neither ahead of it at the same version
+   * nor merged at it, it goes only while that difference still combines.
    */
   mergedWith?: (taskId: string) => string | undefined;
   /**
@@ -182,7 +183,7 @@ export const LEFT_OUT_WORDS = {
     `it builds on ${head}, the approved version of a change that closed without merging, so the batch would carry that change's work that never merged; rebuild your branch on the branch work goes into without that work`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   batchChanged: (head: string) =>
-    `it was rebuilt on ${head} and the changes it was built on are no longer all ahead of it at their versions, so the batch would carry work that was not approved with it; rebuild your branch on the batch's version as it is now and show a new version`,
+    `it was rebuilt on ${head}, the changes it was built on are no longer all ahead of it at their versions, and what it changes since that version no longer combines with the batch as it is now; rebuild your branch on the batch's version as it is now and show a new version`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   batchLost: (head: string) =>
     `it was declared rebuilt on ${head} and its pushed branch does not build on that version; rebuild your branch on the batch's version as it is now and show a new version`,
@@ -325,9 +326,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
     if (onBatch) {
-      // A version rebuilt on a batch that carried the task it was built on is built on that
-      // task's version the batch carried; on any other batch it is held to its base as below.
-      const carriedBase = onBatch.members.some((carried) => carried.taskId === change.after);
+      // A version rebuilt on a batch that carried the task it was built on, at the version now
+      // ahead of it or merged, is built on that task's version; on any other batch, or once that
+      // task moved, it is held to its base as below.
+      const carriedBase = onBatch.members.some(
+        (carried) => carried.taskId === change.after && carried.head === builtOn,
+      );
       if ((based === "behind" || based === "unread") && !carriedBase) {
         leftOut.push({ change, reason: behindWords(based, builtOn as string) });
         continue;
@@ -336,10 +340,10 @@ export async function combine(input: CombineInput): Promise<Combined> {
         preceding().some(
           (member) => member.taskId === carried.taskId && member.head === carried.head,
         ) || input.mergedWith?.(carried.taskId) === carried.head;
-      if (!onBatch.members.every(standsAhead)) {
-        leftOut.push({ change, reason: LEFT_OUT_WORDS.batchChanged(onBatch.head), clash: true });
-        continue;
-      }
+      // A change that version carried left or moved: only this change's own difference from that
+      // version goes, a three-way merge that leaves out what the batch no longer carries, so its
+      // crewmate rebuilds only when that difference clashes (INF-10199).
+      const departed = !onBatch.members.every(standsAhead);
       if (input.probe) await git(input.repoDir, ["cat-file", "-e", `${onBatch.head}^{commit}`]);
       if (!(await contains(input.repoDir, change.head, onBatch.head, !!input.probe))) {
         leftOut.push({ change, reason: LEFT_OUT_WORDS.batchLost(onBatch.head), clash: true });
@@ -363,7 +367,9 @@ export async function combine(input: CombineInput): Promise<Combined> {
         change.head,
       );
       if (own === null) {
-        if (authoredFrom) {
+        if (departed) {
+          leftOut.push({ change, reason: LEFT_OUT_WORDS.batchChanged(onBatch.head), clash: true });
+        } else if (authoredFrom) {
           const clash = await clashAhead(input.repoDir, base, members, change.head, authoredFrom);
           leftOut.push(
             clash
@@ -571,6 +577,11 @@ export async function clashesWithBatch(input: {
   batch: string;
   /** The merged version of the task a change was built on: its own difference from it is tried. */
   merged?: string;
+  /**
+   * The batch version a rebuilt change was built on (`onBatch`): its own difference from it is
+   * tried, as the combine carries it, and a branch that no longer holds it clashes.
+   */
+  onBatch?: string;
   remote?: string;
   timeoutMs?: number;
 }): Promise<boolean | undefined> {
@@ -590,6 +601,11 @@ export async function clashesWithBatch(input: {
     .catch(unread);
   if (fetched !== input.head || !(await sharesHistory(input.repoDir, input.batch, input.head)))
     return undefined;
+  if (input.onBatch) {
+    if (!(await readable(input.repoDir, input.onBatch))) return undefined;
+    if (!(await contains(input.repoDir, input.head, input.onBatch))) return true;
+    return ownClash(input.repoDir, input.batch, input.head, input.onBatch);
+  }
   const from = await mergedBaseIn(input.repoDir, input.head, input.merged);
   return ownClash(input.repoDir, input.batch, input.head, from);
 }
