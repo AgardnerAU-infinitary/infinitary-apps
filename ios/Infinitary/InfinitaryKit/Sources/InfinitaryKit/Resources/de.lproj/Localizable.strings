@@ -4144,10 +4144,13 @@
 "settingsDevicesMapMode" = "Karte";
 "settingsDevicesMapNext" = "Weiter";
 "settingsDevicesMapNoNewWork" = "Verbunden · keine neue Arbeit";
+"settingsDevicesMapNoTailscale" = "Kein Tailscale";
 "settingsDevicesMapPage" = "%1$@ von %2$@";
 "settingsDevicesMapPrevious" = "Zurück";
 "settingsDevicesMapReconnectingSsh" = "Erneute Verbindung per SSH";
 "settingsDevicesMapRestarting" = "Neustart";
+"settingsDevicesMapSigningIn" = "Anmeldung läuft";
+"settingsDevicesMapTailscaleCount" = "%1$@ von %2$@ mit Tailscale";
 "settingsDevicesMapTrying" = "Verbindet";
 "settingsDevicesMapUpdating" = "Aktualisierung";
 "settingsDevicesMapWaitingForWork" = "Wartet auf Antwort der Arbeit";
@@ -4294,8 +4297,11 @@
 "settingsDevicesStrandedAsUser" = "Er sucht diesen Computer noch unter seiner alten Adresse. Ein neuer Befehl, als %1$@ ausgeführt, holt ihn zurück.";
 "settingsDevicesStrandedThere" = "Er sucht diesen Computer noch unter seiner alten Adresse. Ein neuer Befehl, dort ausgeführt, holt ihn zurück.";
 "settingsDevicesTailscaleAccount" = "Konto: %1$@";
+"settingsDevicesTailscaleApp" = "Mit Tailscale verbunden über die Tailscale-App. Integriertes Tailscale ist dort nicht nötig.";
 "settingsDevicesTailscaleConsoleLink" = "Tailscale-DNS-Einstellungen öffnen";
 "settingsDevicesTailscaleError" = "Tailscale konnte keine Verbindung herstellen. Schalte es aus und wieder ein.";
+"settingsDevicesTailscaleGap" = "Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreicht %1$@ %2$@ nicht.";
+"settingsDevicesTailscaleGapHome" = "Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreichen deine anderen Geräte %1$@ nicht.";
 "settingsDevicesTailscaleHttpsOff" = "HTTPS-Zertifikate sind in deinem Tailscale-Netzwerk deaktiviert.";
 "settingsDevicesTailscaleKeyExpiry" = "Schlüssel läuft ab am %1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "MagicDNS und HTTPS-Zertifikate sind in deinem Tailscale-Netzwerk deaktiviert.";
@@ -4306,6 +4312,7 @@
 "settingsDevicesTailscaleOff" = "Aus. Verbinde diesen Computer direkt aus Infinitary mit deinem Tailscale-Netzwerk.";
 "settingsDevicesTailscaleOffPlace" = "Aus. Verbinde %1$@ direkt aus Infinitary mit deinem Tailscale-Netzwerk.";
 "settingsDevicesTailscaleOnPlace" = "Tailscale auf %1$@";
+"settingsDevicesTailscaleOtherTailnet" = "In einem anderen Tailscale-Netzwerk, %3$@. In einem anderen Netzwerk erreicht %1$@ %2$@ nicht.";
 "settingsDevicesTailscaleSignIn" = "Bei Tailscale anmelden";
 "settingsDevicesTailscaleSignOut" = "Abmelden";
 "settingsDevicesTailscaleStarting" = "Tailscale wird gestartet…";

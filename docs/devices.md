@@ -1860,6 +1860,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Like every user here, it can read files in your home folder." above the map or list; on Linux the last sentence reads "Like every user here, it can read the files your home folder lets other users read.", since Linux keeps no private folders from other users and leaves it to the home folder's own permissions (`anotherUserHere`, `src/shared/deviceNames.ts`).
   Map starts with home selected at the center and puts paired devices in fixed seats around it, up to eight per page.
   Solid lines mean connected, dots mean connecting, and a capped break means out of reach.
+  Each line carries its words in a small box between the two tiles, and the bar counts the devices on Tailscale beside the connected count (below, "Who is on Tailscale").
   A connected window or a device on an incompatible version can still have no work available.
   List shows every paired device at once and shares the selected device with Map.
   The inspector below holds each selected device's details and actions; other users on the same computer stay under home.
@@ -2072,6 +2073,8 @@ A link that expires with nothing paired stops the listener.
 
 ## Tests
 
+- `tests/e2e/tailscale.spec.ts`, "Your devices marks which devices are on Tailscale": with the first mate's computer off, every line, a phone's included, reads "No Tailscale" in `--warn`, its tile says so and its row names your other devices; once it turns on by keys, only a computer that is off stays a gap, a computer on the Tailscale app's address and a phone read Connected, the bar counts them, that computer's row says it cannot reach this computer, Signing in shows while it signs in, List carries the same words, and a controlling computer's own row says it is on through the Tailscale app (above, "Who is on Tailscale").
+  `src/renderer/src/settings/deviceTailnet.test.ts`: each device's place on Tailscale and its row's words; `src/core/tailscale/privateNetwork.test.ts`: the private-network address a computer reports, only to a first mate's computer that lists the change; `src/core/tailscale/deviceTailscale.test.ts`: the hub carries it on that computer's entry.
 - `src/core/devices/phoneDoor.test.ts`: a phone's fixed commands, run as sshd runs them under each login shell this computer has, with the system's curl: the link the real pairing made, answered only once the connection listens for it, the Mac and Linux data folders, the door's modes and refusals, not open, too old, no link, and the key let in once; and the door's answer to `infinitary link`, a computer's link and a phone's, answered only once the connection listens, its refusals and pairing's reason.
 - `tests/e2e/home-move.spec.ts`: the captain moves the live first mate by keys from Settings -> Devices to a computer that runs work; the old home's process ends, the new home keeps the record at number 2 with the project cloned with its branches, the old home opens as a Mac of the new one, and the computer that runs work follows it (above, "Moving the first mate"); a first mate started by a command moves from the window beside it, the command ending for good and forgetting its background while the window follows as a Mac of the new home with its work; and with a destination that never answers, Start my first mate here again from that window passes the move's hold, ends the command in its own words and starts the first mate here at the next home number ("A destination that never answers"); and the Secrets go along: the Ready list says so, a refusal of the confirmation here starts no move and leaves the destination no lock, one yes seals the values to that computer's lock alone while nobody there is asked, and the new home runs an approved use with the value and keeps a sign-in's hidden key, with no restore by hand ("Secrets in a move"); and with a destination short of disk space, Look for space to free pressed by keys tells the first mate that computer's figures once and turns the button off, while with Computer cleanup off the line offers nothing.
 - `tests/e2e/standby-copy.spec.ts`: the captain names two computers to keep a copy by keys; both read in sync, Ready to take over lists the copy first, one stops while the first mate saves and reads its copy's time, starts again and catches up, the three records compare equal after a quiet moment, neither computer holds a first mate's record outside its copy, a home killed in the middle of saving leaves copies that pass SQLite's integrity check, and once the home starts again both follow it and Stop keeping a copy deletes one computer's copy while the other keeps its own (above, "Keeping a copy on another computer").
@@ -2187,4 +2190,30 @@ Every connected desktop computer uses the same flow from the home or any control
 Each computer keeps one helper per `userData/tailscale` state folder (`owner.json` and `dial-proxy.json`, mode `0600`): the controlling window or home owns the helper while open, and the work helper on that computer (`dirname(dataDir)/tailscale`) reuses the live `dial-proxy.json` when open or starts a single dial-only helper when headless, yielding automatically if a window takes ownership or `enabled.json` turns off, and keeping its watch active for its whole run so it starts its device again once a live window or home owner exits while `enabled.json` is on.
 While running, pairing links and `welcome` carry the built-in device's Tailscale address and MagicDNS name, `TailscaleService.getCertificate()` fetches the device's HTTPS certificate when HTTPS certificates are enabled on the tailnet, and Settings → Devices shows the account, device name, key expiry date, and a link to Tailscale's DNS settings when MagicDNS or HTTPS certificates are off.
 A paired device arriving through the built-in Tailscale device reads "reached over Tailscale as" its Tailscale device name; TLS 1.3, pinned keys, and admission stay unchanged, and the Tailscale app route remains intact.
+
+### Who is on Tailscale
+
+Your devices shows which devices are on Tailscale, and a device that is not reads as a gap from the start (`src/renderer/src/settings/deviceTailnet.ts`).
+Each device is one of:
+
+- **On**: its built-in Tailscale runs on the first mate's computer's tailnet, or on one it cannot compare while the first mate's computer's built-in Tailscale is off.
+- **On through the Tailscale app**: it holds a private-network address of its own (100.64.0.0/10), which every computer reports with its built-in status.
+- **Signing in**: its built-in Tailscale is on and waits for its sign-in.
+- **On another tailnet**: its built-in Tailscale runs on another tailnet; it counts as off, and its row names that tailnet.
+- **Off**: none of these.
+- **Unknown**: a computer on an older Infinitary that does not report, a phone, which does not report yet, or a device on the first mate's computer itself, which reaches it over loopback; unknown never warns of its own, and its line turns only while the first mate's computer is off.
+
+A computer sends whether it holds a private-network address as the second argument of `inf:work:tailscale` and `inf:view:tailscale`, `{ privateNetwork }`, only to a first mate's computer that lists `computer-private-network`, and looks again every 15 seconds (`src/core/tailscale/privateNetwork.ts`); `DeviceTailscaleHub` adds `privateNetwork: true` to that computer's `inf:devices:tailscale:devices` entry.
+A development or end-to-end run reads only its stand-in addresses (`INFINITARY_STAND_IN_ADDRESSES`), as the first mate's computer's own addresses do there.
+
+On the map each connection line keeps its contact shape and carries its words in a small box between the tiles: Connected, Connecting, Out of reach, Signing in, or No Tailscale.
+A line is `--warn` and reads "No Tailscale" when the link cannot use Tailscale, which is when either end is off or on another tailnet; while the first mate's computer is off every line turns `--warn` and its tile reads "No Tailscale".
+A broken line breaks around its words, which stand on two lines when the link is out of reach and cannot use Tailscale.
+Words too long for the run between two tiles, such as between two tiles stacked close, stand beside the line, still between the tiles, and a broken line keeps a short break of its own.
+The words are drawn for the eye; each tile carries them for a screen reader.
+The map counts the words' room as it counts the tiles': a map too narrow for a line's words on or beside it, or whose words would cover a tile or each other, falls back to List, where each tile's status line carries "No Tailscale" and "Signing in".
+The bar adds "{on} of {total} on Tailscale" over every device, the first mate's computer included, in `--warn` while any device is off.
+A Tailscale row says where its device stands beside its switch: "Not on Tailscale.
+On another network, {device} cannot reach {first mate's computer}." in `--warn` while it is off, the first mate's computer's own row naming "your other devices", the tailnet named when it is on another one, and "On Tailscale through the Tailscale app.
+Built-in Tailscale is not needed there." for the Tailscale app.
 

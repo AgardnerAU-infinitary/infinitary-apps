@@ -13,6 +13,7 @@ import { writeTailscaleStandIn } from "../helpers/tailscaleStandIn";
 import { ask, linkInTab, openDevices, selectDevice } from "./deviceFixtures";
 import { type HelperRun, startHelper } from "./helperRun";
 import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -396,6 +397,219 @@ test("home and controlling apps set built-in Tailscale for every connected deskt
       "no",
     );
   } finally {
+    await workRun?.stop().catch(() => {});
+    await workTailscale.close().catch(() => {});
+    await air?.close();
+    await pro.close();
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+/**
+ * Your devices marks who is on Tailscale (the approved plan for the Tailscale
+ * marks; docs/devices.md, "Who is on Tailscale"): each map line says its
+ * contact and turns the warning color with "No Tailscale" when either end is
+ * off; the bar counts devices on Tailscale; a row that is off says who cannot
+ * reach the first mate's computer; a computer on the Tailscale app counts as
+ * on; a phone, which cannot say yet, never warns.
+ */
+test("Your devices marks which devices are on Tailscale on the map, the bar and each row", async () => {
+  const scratch = mkdtempSync(join(tmpdir(), "inf-e2e-ts-marks-"));
+  const workTrigger = join(scratch, "box-signed-in.flag");
+  const bin = (name: string) => {
+    const dir = join(scratch, name);
+    mkdirSync(dir, { recursive: true });
+    return dir;
+  };
+  const proStandIn = writeTailscaleStandIn(bin("pro-bin"), {
+    initialState: "Running",
+    account: "alex@example.com",
+    tailnet: "example.com",
+    dnsName: "infinitary-macbook-pro.tail1234.ts.net",
+    tailscaleIPs: ["100.64.0.70"],
+  });
+  const workStandIn = writeTailscaleStandIn(bin("work-bin"), {
+    initialState: "NeedsLogin",
+    signInTriggerFile: workTrigger,
+    account: "alex@example.com",
+    tailnet: "example.com",
+    dnsName: "infinitary-linux-box.tail1234.ts.net",
+    tailscaleIPs: ["100.64.0.71"],
+  });
+  const airStandIn = writeTailscaleStandIn(bin("air-bin"), {
+    initialState: "NeedsLogin",
+    account: "alex@example.com",
+    dnsName: "infinitary-macbook-air.tail1234.ts.net",
+    tailscaleIPs: ["100.64.0.72"],
+  });
+  const proData = join(scratch, "pro");
+  const airData = join(scratch, "air");
+  const workUserData = join(scratch, "work-user");
+  const workDataDir = join(workUserData, "work");
+  mkdirSync(workDataDir, { recursive: true });
+
+  const pro = await launchApp({
+    userDataDir: proData,
+    env: {
+      INFINITARY_DEVICE_NAME: "MacBook Pro",
+      INFINITARY_JOINS_FROM_ANOTHER_MAC: "1",
+      INFINITARY_TAILSCALE_BIN: proStandIn,
+    },
+  });
+  let air: Awaited<ReturnType<typeof launchApp>> | null = null;
+  let workRun: HelperRun | null = null;
+  let phone: Awaited<ReturnType<typeof connectClient>> | null = null;
+  const workTailscale = createClientTailscaleDialer({
+    userDataDir: workUserData,
+    binaryPath: workStandIn,
+    computerName: () => "Linux Box",
+    preferExistingProxy: true,
+  });
+  try {
+    const user = { name: userInfo().username, uid: userInfo().uid };
+    const invite = async (kind: "mac" | "work") =>
+      (await pro.page.evaluate((k) => window.infinitary.devices.invite({ kind: k }), kind)).link;
+
+    // Linux Box: built-in Tailscale off, and no Tailscale app.
+    const workJoined = await joinHome({
+      text: await invite("work"),
+      dataDir: workDataDir,
+      io: { say: () => {}, ask: async () => "yes" },
+      device: { name: "Linux Box", user },
+      timeoutMs: 5_000,
+    });
+    if (!workJoined.ok) throw new Error(workJoined.reason);
+    const boxId = workJoined.grant.deviceId;
+    const startedWork = startHelper({
+      dataDir: workDataDir,
+      say: () => {},
+      retryMs: [50],
+      log: () => {},
+      tailscale: workTailscale,
+      privateNetwork: () => false,
+    });
+    if (!startedWork.ok) throw new Error(startedWork.reason);
+    workRun = startedWork.run;
+
+    // MacBook Air: built-in Tailscale off, on Tailscale through the Tailscale app's address.
+    const airGrant = await claimLink(await invite("mac"), {
+      kind: "mac",
+      name: "MacBook Air",
+      window: true,
+      user,
+    });
+    const airId = airGrant.deviceId;
+    new JoinedHome(join(airData, "joined")).join(airGrant, Date.now(), "MacBook Pro");
+    air = await launchApp({
+      userDataDir: airData,
+      env: { INFINITARY_TAILSCALE_BIN: airStandIn, INFINITARY_STAND_IN_ADDRESSES: "100.101.12.7" },
+    });
+
+    // An iPhone, connected, which cannot say where it stands on Tailscale.
+    const iphoneGrant = await claimLink(await invite("mac"), {
+      kind: "mac",
+      name: "iPhone",
+      window: true,
+      user,
+    });
+    const iphoneId = iphoneGrant.deviceId;
+    phone = await connectClient(iphoneGrant, { system: { system: "ios", chip: "arm64" } });
+
+    await resizeWindow(pro.app, pro.page, { width: 1280, height: 1000 });
+    await openDevices(pro.page);
+    const map = pro.page.locator("[data-device-topology]");
+    const count = map.locator("[data-topology-tailscale]");
+    const line = (id: string) => map.locator(`[data-topology-line="${id}"]`);
+    const homeTile = map.locator('[data-device-select="this-mac"]');
+    await expect(map.locator('[data-layout="map"]')).toBeVisible();
+
+    // 1. This computer is off: every line, the phone's included, cannot use Tailscale.
+    await expect(count).toHaveText(m.settingsDevicesMapTailscaleCount({ count: "1", total: "4" }));
+    await expect(count).toHaveAttribute("data-tone", "warn");
+    await expect(homeTile).toHaveAttribute("data-tailscale-gap", "true");
+    await expect(homeTile).toContainText(m.settingsDevicesMapNoTailscale());
+    for (const id of [boxId, airId, iphoneId]) {
+      await expect(line(id)).toHaveAttribute("data-tone", "warn");
+      await expect(line(id)).toContainText(m.settingsDevicesMapNoTailscale());
+    }
+    const homeWay = pro.page.locator('[data-device-way="tailscale"]').first();
+    await expect(homeWay.locator('[data-tailscale-standing="gap"]')).toHaveText(
+      m.settingsDevicesTailscaleGapHome({ home: m.placeThisComputer() }),
+    );
+
+    // 2. This computer turns built-in Tailscale on from the keyboard: only Linux Box stays a gap.
+    await pressKey(homeWay.getByRole("switch", { name: "Built-in Tailscale" }), "Space");
+    await expect(homeWay).toHaveAttribute("data-on", "yes");
+    await expect(count).toHaveText(m.settingsDevicesMapTailscaleCount({ count: "2", total: "4" }));
+    await expect(count).toHaveAttribute("data-tone", "warn");
+    await expect(homeTile).not.toHaveAttribute("data-tailscale-gap", "true");
+    await expect(line(boxId)).toHaveAttribute("data-tone", "warn");
+    await expect(line(boxId)).toHaveText(m.settingsDevicesMapNoTailscale());
+    for (const id of [airId, iphoneId]) {
+      await expect(line(id)).toHaveAttribute("data-tone", "live");
+      await expect(line(id)).toHaveText(m.settingsDevicesMapLive());
+    }
+    // The line's words are drawn for the eye; its tile carries them for a screen reader.
+    await expect(line(boxId)).toHaveAttribute("aria-hidden", "true");
+    await expect(map.locator(`[data-device-select="${boxId}"]`)).toContainText(
+      m.settingsDevicesMapNoTailscale(),
+    );
+
+    await selectDevice(pro.page, boxId);
+    const boxWay = pro.page.locator(`[data-device-tailscale="${boxId}"]`);
+    await expect(boxWay.locator('[data-tailscale-standing="gap"]')).toHaveText(
+      m.settingsDevicesTailscaleGap({ device: "Linux Box", home: m.placeThisComputer() }),
+    );
+    await selectDevice(pro.page, airId);
+    await expect(
+      pro.page.locator(`[data-device-tailscale="${airId}"] [data-tailscale-standing="on"]`),
+    ).toHaveText(m.settingsDevicesTailscaleApp());
+
+    // 3. Linux Box turns built-in Tailscale on: Signing in, then on, and nothing warns.
+    await selectDevice(pro.page, boxId);
+    await pressKey(
+      boxWay.getByRole("switch", {
+        name: m.settingsDevicesTailscaleSwitchOnPlace({ place: "Linux Box" }),
+      }),
+      "Space",
+    );
+    await expect(line(boxId)).toHaveText(m.settingsDevicesMapSigningIn());
+    await expect(line(boxId)).toHaveAttribute("data-tone", "live");
+    await expect(boxWay.locator("[data-tailscale-standing]")).toHaveCount(0);
+    writeFileSync(workTrigger, "ok", "utf8");
+    await expect(line(boxId)).toHaveText(m.settingsDevicesMapLive());
+    await expect(count).toHaveText(m.settingsDevicesMapTailscaleCount({ count: "3", total: "4" }));
+    await expect(count).not.toHaveAttribute("data-tone", "warn");
+
+    // 4. List shows the same words on each row: Linux Box signs out and reads No Tailscale there.
+    await boxWay.getByRole("button", { name: m.settingsDevicesTailscaleSignOut() }).click();
+    await pressKey(
+      boxWay.getByRole("switch", {
+        name: m.settingsDevicesTailscaleSwitchOnPlace({ place: "Linux Box" }),
+      }),
+      "Space",
+    );
+    await expect(line(boxId)).toHaveText(m.settingsDevicesMapNoTailscale());
+    await pressKey(
+      map.getByRole("button", { name: m.settingsDevicesListMode(), exact: true }),
+      "Enter",
+    );
+    await expect(map.locator('[data-layout="list"]')).toBeVisible();
+    await expect(map.locator(`[data-device-select="${boxId}"] [data-contact]`)).toContainText(
+      m.settingsDevicesMapNoTailscale(),
+    );
+    await expect(map.locator(`[data-device-select="${airId}"] [data-contact]`)).not.toContainText(
+      m.settingsDevicesMapNoTailscale(),
+    );
+
+    // 5. The controlling computer's own row reads it is on through the Tailscale app.
+    await openDevices(air.page);
+    const airOwnRow = await selectDevice(air.page, airId);
+    await expect(
+      airOwnRow.locator('[data-local-tailscale] [data-tailscale-standing="on"]'),
+    ).toHaveText(m.settingsDevicesTailscaleApp());
+  } finally {
+    await phone?.close().catch(() => {});
     await workRun?.stop().catch(() => {});
     await workTailscale.close().catch(() => {});
     await air?.close();

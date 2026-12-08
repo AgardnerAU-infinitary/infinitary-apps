@@ -17350,6 +17350,10 @@
             "needsUpdate": {
               "type": "boolean",
               "const": true
+            },
+            "privateNetwork": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -17650,11 +17654,23 @@
               "ips"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "privateNetwork": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "privateNetwork"
+            ],
+            "additionalProperties": false
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
         "type": "object",
@@ -17752,11 +17768,23 @@
               "ips"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "privateNetwork": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "privateNetwork"
+            ],
+            "additionalProperties": false
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
         "type": "object",
@@ -153864,6 +153892,10 @@
               ]
             },
             "needsUpdate": {
+              "type": "boolean",
+              "const": true
+            },
+            "privateNetwork": {
               "type": "boolean",
               "const": true
             }

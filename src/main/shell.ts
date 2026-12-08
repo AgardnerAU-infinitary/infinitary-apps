@@ -215,6 +215,8 @@ export type ShellOptions = {
   now?: () => number;
   /** Opens a view; tests stand in their own link. */
   view?: Pick<ViewBackendOptions, "link">;
+  /** Whether this computer holds a private-network address, read in place of its own network in a development run. */
+  privateNetwork?: () => boolean;
   /**
    * Whose keys this computer's keyboard presses (docs/keyboard.md, "Keys on
    * each system"): the app passes its desktop's; a Mac's when absent.
@@ -1513,6 +1515,7 @@ export class Shell {
       ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
       ...(this.options.findHome ? { find: this.options.findHome } : {}),
       ...(this.options.view?.link ? { link: this.options.view.link } : {}),
+      ...(this.options.privateNetwork ? { privateNetwork: this.options.privateNetwork } : {}),
       ...(carriedOn ? { carriedOn: carriedOn.at, from: carriedOn.from } : {}),
       ...(primary ? this.foldFor(record) : {}),
       onConnected: () => {

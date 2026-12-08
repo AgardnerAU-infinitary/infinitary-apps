@@ -51,6 +51,7 @@ import {
   WaysSection,
 } from "./DevicesLinks";
 import { DeviceTopology } from "./DeviceTopology";
+import { readTailnets } from "./deviceTailnet";
 import { FirstMatesSection } from "./FirstMatesSection";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
 import { ThisComputerAlone } from "./LocalTailscaleRow";
@@ -1240,12 +1241,20 @@ export function DevicesTabView(
   const followed = given.devices
     .filter((device) => device.updating && !given.updating.includes(device.id))
     .map((device) => device.id);
-  const props =
-    followed.length > 0 ? { ...given, updating: [...given.updating, ...followed] } : given;
-  const { devices, addresses, busy, problem } = props;
-  const firewall = homeFirewallOf(addresses);
   const here = useHereAs();
   const fromAView = useShellStore((s) => isView(s.thisMac));
+  const props: typeof given = {
+    ...given,
+    ...(followed.length > 0 ? { updating: [...given.updating, ...followed] } : {}),
+    tailnets: readTailnets(
+      given.tailscale,
+      given.addresses?.addresses.some((entry) => entry.network === "private") ?? false,
+      given.deviceTailscales,
+    ),
+    homePlace: fromAView ? here(HERE.this) : m.placeThisComputer(),
+  };
+  const { devices, addresses, busy, problem } = props;
+  const firewall = homeFirewallOf(addresses);
   const homeMove = useHomeMove(devices);
   const reveal = usePanelReveal(props);
   const standbyViews = useStandbyViews();
@@ -1359,6 +1368,7 @@ export function DevicesTabView(
         home={home}
         peers={peers}
         selected={selectedPeer?.id ?? null}
+        tailnets={props.tailnets ?? readTailnets(null, false, undefined)}
         progressFor={(device) => {
           const adding = props.adding.find((each) => each.deviceId === device.id);
           const download = (adding?.copy ?? props.updateCopy?.[device.id])?.download;

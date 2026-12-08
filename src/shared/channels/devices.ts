@@ -67,7 +67,7 @@ import {
   standbyReadySchema,
   standbyViewsSchema,
 } from "../standby";
-import { deviceTailscaleSchema, tailscaleStatusSchema } from "../tailscale";
+import { computerNetworkSchema, deviceTailscaleSchema, tailscaleStatusSchema } from "../tailscale";
 import { windowAnswerSchema, windowAskSchema } from "../windowAsks";
 import { workSetupReportSchema } from "../workSetup";
 import { type ChannelDeclaration, okSchema } from "./common";
@@ -347,14 +347,14 @@ export const deviceChannels = {
     effect: "read",
     surface: "core",
     reach: "work",
-    request: z.tuple([tailscaleStatusSchema]),
+    request: z.tuple([tailscaleStatusSchema, computerNetworkSchema.optional()]),
     response: z.strictObject({ ok: z.literal(true) }),
   },
   "inf:view:tailscale": {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([tailscaleStatusSchema]),
+    request: z.tuple([tailscaleStatusSchema, computerNetworkSchema.optional()]),
     response: z.strictObject({ ok: z.literal(true) }),
   },
   // A computer that runs work out of reach is removed when it is back, or

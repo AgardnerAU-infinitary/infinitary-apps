@@ -133,6 +133,9 @@
   font-size: var(--text-sm);
   color: var(--fg-2);
 }
+.fm-devices-summary[data-tone="warn"] {
+  color: var(--warn);
+}
 
 /* A paired phone's Approves secret uses switch (components/devices/DevicesTab,
    "Approving secret uses"), with the line that says where it stands. */

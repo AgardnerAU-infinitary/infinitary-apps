@@ -41,7 +41,7 @@ import {
   STANDBY_PHONE_TAKE_OVER,
   standbyPhoneOrders,
 } from "@shared/standbyPhone";
-import { isTailscaleOrderChannel, tailscaleOrders } from "@shared/tailscale";
+import { isTailscaleOrderChannel, type TailscaleStatus, tailscaleOrders } from "@shared/tailscale";
 import { placedTaskFolders, worktreesDirOf } from "@shared/work";
 import { isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
@@ -102,6 +102,12 @@ import { readCopyPeers, StandbyPeers } from "../standby/peers";
 import { askTakeOver, phoneOffer, TakeOverHere } from "../standby/takeOver";
 import { readStandIns } from "../standIns";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
+import {
+  followPrivateNetwork,
+  holdsPrivateNetwork,
+  standInPrivateNetwork,
+  tailscaleReport,
+} from "../tailscale/privateNetwork";
 import { runKeptJobHere } from "../tasks/keptRunning";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
@@ -282,6 +288,12 @@ export type StartHelperOptions = {
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
   /** This computer's built-in Tailscale controller, answered remotely when the home toggles or signs it out. */
   tailscale?: ClientTailscaleDialer;
+  /**
+   * Whether this computer holds a private-network address of its own, said
+   * beside its Tailscale status (`computer-private-network`); its own
+   * addresses (`holdsPrivateNetwork`) unless a test stands one in.
+   */
+  privateNetwork?: () => boolean;
   retryMs?: readonly number[];
   /** How long a stop waits for what it holds to let go; `HELPER_LET_GO_MS` when left out. */
   letGoMs?: number;
@@ -573,6 +585,19 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // process up while the home is out of reach.
   const alive = setInterval(() => {}, 1 << 30);
   let stopped = false;
+  const privateNetwork =
+    options.privateNetwork ??
+    standInPrivateNetwork(readStandIns(packaged, process.env)) ??
+    (() => holdsPrivateNetwork(options.interfaces?.()));
+  // Its home hears its own private network beside the status once it lists the change.
+  const sayTailscale = (status: TailscaleStatus) => {
+    void link
+      .invoke(
+        "inf:work:tailscale",
+        tailscaleReport(status, link.state().homeChanges, privateNetwork),
+      )
+      .catch(() => undefined);
+  };
   // A home on this Mac is dialed at loopback from now on, so a change of
   // this Mac's network address never strands it.
   const grant = { ...joined.grant, at: homeDialAddress(joined.grant.at, options.interfaces) };
@@ -1160,9 +1185,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onCaughtUp: () => {
       void conversations?.then((held) => held.host.reached());
       void signIns?.then((held) => held.host.reached());
-      if (options.tailscale) {
-        void link.invoke("inf:work:tailscale", [options.tailscale.status()]).catch(() => undefined);
-      }
+      if (options.tailscale) sayTailscale(options.tailscale.status());
     },
     onInvoke: async (channel, args) => {
       if (stopped) throw new Error("This computer is stopping.");
@@ -1358,10 +1381,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     });
   else link.start();
   const unsubTailscale = options.tailscale?.subscribe((status) => {
-    if (!stopped && link.state().contact === "in-reach") {
-      void link.invoke("inf:work:tailscale", [status]).catch(() => undefined);
-    }
+    if (!stopped && link.state().contact === "in-reach") sayTailscale(status);
   });
+  const tailscale = options.tailscale;
+  const unfollowNetwork = tailscale
+    ? followPrivateNetwork(privateNetwork, () => {
+        if (!stopped && link.state().contact === "in-reach") sayTailscale(tailscale.status());
+      })
+    : undefined;
   return {
     ok: true,
     run: {
@@ -1369,6 +1396,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       ended,
       stop: () => {
         unsubTailscale?.();
+        unfollowNetwork?.();
         return end("stopped");
       },
       askCopy: (deviceId, channel, args) => peers.ask(deviceId, channel, args),

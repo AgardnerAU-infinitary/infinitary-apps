@@ -19,6 +19,11 @@ import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
 import { SIGN_IN_RETURN } from "@core/signInReturns";
 import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
+import {
+  followPrivateNetwork,
+  holdsPrivateNetwork,
+  tailscaleReport,
+} from "@core/tailscale/privateNetwork";
 import { AppFollowsHome } from "@core/update/appFollowsHome";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import { ACTIONS } from "@shared/actions";
@@ -54,6 +59,7 @@ import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferenc
 import type { SecretBringInput } from "@shared/secretBring";
 import { SECRET_COPY_WORDS, type SecretsView, secretActionSchema } from "@shared/secrets";
 import { HOME_GOODBYE_LIVE } from "@shared/standby";
+import type { TailscaleStatus } from "@shared/tailscale";
 import {
   answerKeyReminders,
   answerLocalTailscale,
@@ -316,6 +322,12 @@ export type ViewBackendOptions = {
   /** This computer's built-in Tailscale controller, answered remotely when another controlling app toggles it. */
   localTailscale?: Pick<ClientTailscaleDialer, "status" | "setEnabled" | "logout" | "subscribe">;
   /**
+   * Whether this computer holds a private-network address of its own, said
+   * beside its Tailscale status (`computer-private-network`); its own
+   * addresses unless a test stands one in.
+   */
+  privateNetwork?: () => boolean;
+  /**
    * When this window carried on as the entry its Mac's work keeps, after the
    * entry it held was removed (`Shell`); the window says so.
    */
@@ -425,6 +437,8 @@ export class ViewBackend {
   private following: Promise<void> | null = null;
   private disposed = false;
   private readonly unsubLocalTailscale?: () => void;
+  private readonly unfollowNetwork?: () => void;
+  private readonly privateNetwork: () => boolean;
   /** Whether this Mac's window is in front, as it last said (`front`). */
   private inFront = false;
   /** Whether someone is at this Mac, as its program last read it (`here`). */
@@ -450,6 +464,7 @@ export class ViewBackend {
   private background: boolean;
 
   constructor(private readonly options: ViewBackendOptions) {
+    this.privateNetwork = options.privateNetwork ?? (() => holdsPrivateNetwork());
     this.joined = options.joined;
     this.record = options.record;
     this.background = options.background ?? false;
@@ -648,11 +663,7 @@ export class ViewBackend {
         options.onConnected?.();
         // A home on a newer version has this app follow it, while the window shows it.
         if (!this.background) this.follows.connected();
-        if (options.localTailscale) {
-          void this.link
-            .invoke("inf:view:tailscale", [options.localTailscale.status()])
-            .catch(() => undefined);
-        }
+        if (options.localTailscale) this.sayTailscale(options.localTailscale.status());
         // Read again whole - at the start too - what the other Mac holds is
         // old news here, as restored cards are there. A replay needs
         // nothing: the missed pushes follow, and a card that became ready
@@ -673,11 +684,26 @@ export class ViewBackend {
       onState: (state) => this.followed(state),
     });
     this.unsubLocalTailscale = options.localTailscale?.subscribe((status) => {
-      if (!this.disposed && this.link.state().contact === "in-reach") {
-        void this.link.invoke("inf:view:tailscale", [status]).catch(() => undefined);
-      }
+      if (!this.disposed && this.link.state().contact === "in-reach") this.sayTailscale(status);
     });
+    const localTailscale = options.localTailscale;
+    this.unfollowNetwork = localTailscale
+      ? followPrivateNetwork(this.privateNetwork, () => {
+          if (!this.disposed && this.link.state().contact === "in-reach")
+            this.sayTailscale(localTailscale.status());
+        })
+      : undefined;
     this.link.start();
+  }
+
+  // Its home hears its own private network beside the status once it lists the change.
+  private sayTailscale(status: TailscaleStatus): void {
+    void this.link
+      .invoke(
+        "inf:view:tailscale",
+        tailscaleReport(status, this.link.state().homeChanges, this.privateNetwork),
+      )
+      .catch(() => undefined);
   }
 
   private homeAddress(): string {
@@ -1042,6 +1068,7 @@ export class ViewBackend {
     if (this.disposed) return;
     this.disposed = true;
     this.unsubLocalTailscale?.();
+    this.unfollowNetwork?.();
     this.taking?.dispose();
     // Only the shown link's follow is the updater's; one in the background stepped aside already.
     this.follows.dispose(!this.background);

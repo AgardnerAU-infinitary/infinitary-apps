@@ -4144,10 +4144,13 @@
 "settingsDevicesMapMode" = "الخريطة";
 "settingsDevicesMapNext" = "التالي";
 "settingsDevicesMapNoNewWork" = "متصل · لا يقبل عملاً جديدًا";
+"settingsDevicesMapNoTailscale" = "بلا Tailscale";
 "settingsDevicesMapPage" = "%1$@ من %2$@";
 "settingsDevicesMapPrevious" = "السابق";
 "settingsDevicesMapReconnectingSsh" = "جارٍ إعادة الاتصال عبر SSH";
 "settingsDevicesMapRestarting" = "جارٍ إعادة التشغيل";
+"settingsDevicesMapSigningIn" = "جارٍ تسجيل الدخول";
+"settingsDevicesMapTailscaleCount" = "%1$@ من أصل %2$@ على Tailscale";
 "settingsDevicesMapTrying" = "جارٍ الاتصال";
 "settingsDevicesMapUpdating" = "جارٍ التحديث";
 "settingsDevicesMapWaitingForWork" = "بانتظار رد العمل";
@@ -4294,8 +4297,11 @@
 "settingsDevicesStrandedAsUser" = "لا يزال يبحث عن هذا الحاسوب في عنوانه القديم. أمر جديد يُشغَّل باسم %1$@ يعيده.";
 "settingsDevicesStrandedThere" = "لا يزال يبحث عن هذا الحاسوب في عنوانه القديم. أمر جديد يُشغَّل هناك يعيده.";
 "settingsDevicesTailscaleAccount" = "الحساب: %1$@";
+"settingsDevicesTailscaleApp" = "على Tailscale عبر تطبيق Tailscale. لا حاجة إلى Tailscale المدمج هناك.";
 "settingsDevicesTailscaleConsoleLink" = "فتح إعدادات DNS في Tailscale";
 "settingsDevicesTailscaleError" = "تعذّر اتصال Tailscale. جرّب إيقافه وتشغيله مجدداً.";
+"settingsDevicesTailscaleGap" = "ليس على Tailscale. من شبكة أخرى، لا يصل %1$@ إلى %2$@.";
+"settingsDevicesTailscaleGapHome" = "ليس على Tailscale. من شبكة أخرى، لا تصل أجهزتك الأخرى إلى %1$@.";
 "settingsDevicesTailscaleHttpsOff" = "شهادات HTTPS متوقفة في شبكة Tailscale الخاصة بك.";
 "settingsDevicesTailscaleKeyExpiry" = "تنتهي صلاحية المفتاح في %1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "MagicDNS وشهادات HTTPS متوقفة في شبكة Tailscale الخاصة بك.";
@@ -4306,6 +4312,7 @@
 "settingsDevicesTailscaleOff" = "متوقف. اربط هذا الحاسوب مباشرةً بشبكة Tailscale من داخل Infinitary.";
 "settingsDevicesTailscaleOffPlace" = "متوقف. اربط %1$@ مباشرةً بشبكة Tailscale من داخل Infinitary.";
 "settingsDevicesTailscaleOnPlace" = "Tailscale على %1$@";
+"settingsDevicesTailscaleOtherTailnet" = "على شبكة Tailscale أخرى، %3$@. من شبكة أخرى، لا يصل %1$@ إلى %2$@.";
 "settingsDevicesTailscaleSignIn" = "تسجيل الدخول إلى Tailscale";
 "settingsDevicesTailscaleSignOut" = "تسجيل الخروج";
 "settingsDevicesTailscaleStarting" = "جارٍ تشغيل Tailscale…";

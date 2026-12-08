@@ -30,7 +30,7 @@ import {
   UnsupportedSavedDataError,
 } from "@core/storage/savedDataCompatibility";
 import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
-import { createViewTailscaleDialer } from "@core/tailscale/clientDialer";
+import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
@@ -1282,7 +1282,7 @@ export async function startApp(
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
         keySystem: desktop.keys,
-        dialTailscale: createViewTailscaleDialer(dataDir, app.isPackaged, process.resourcesPath),
+        ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath),
         joined: new JoinedHome(join(dataDir, "joined")),
         signIn: shellSignIn(dataDir, app.isPackaged),
         // Beside a run: its local door, its pictures, and this window's own look.

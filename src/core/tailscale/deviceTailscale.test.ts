@@ -91,6 +91,15 @@ describe("DeviceTailscaleHub", () => {
     expect(hub.list()).toEqual([{ deviceId: "work-1", status: RUNNING }]);
     expect(emitted.at(-1)).toEqual([{ deviceId: "work-1", status: RUNNING }]);
 
+    // A computer on the Tailscale app says so beside its status, and says so no longer once it leaves.
+    hub.reportedFromWork("work-1", OFF, { privateNetwork: true });
+    expect(hub.list()).toEqual([{ deviceId: "work-1", status: OFF, privateNetwork: true }]);
+    hub.reportedFromWork("work-1", RUNNING, { privateNetwork: false });
+    expect(hub.list()).toEqual([{ deviceId: "work-1", status: RUNNING }]);
+    hub.reportedFromWork("work-1", RUNNING, { privateNetwork: true });
+    hub.reportedFromWork("work-1", RUNNING);
+    expect(hub.list()).toEqual([{ deviceId: "work-1", status: RUNNING }]);
+
     // Remote logout routes through work orders.
     const loggedOut = await hub.logout("work-1");
     expect(loggedOut).toEqual(OFF);
@@ -144,12 +153,18 @@ describe("DeviceTailscaleHub", () => {
     expect(hub.list().find((entry) => entry.deviceId === "mac-1")?.status).toEqual(RUNNING);
 
     // When the Mac's window disconnects, drop stale window status and ask the work helper inf:tailscale:status.
+    // The Mac's own Tailscale app address stays: it belongs to the computer, not its window.
+    hub.reportedFromView("mac-1", RUNNING, { privateNetwork: true });
     macWindowOpen = false;
     hub.devicesChanged();
     await vi.waitFor(() => {
       expect(workAsk).toHaveBeenCalledWith("mac-1", "inf:tailscale:status", []);
     });
-    expect(hub.list().find((entry) => entry.deviceId === "mac-1")?.status).toEqual(NEEDS_LOGIN);
+    expect(hub.list().find((entry) => entry.deviceId === "mac-1")).toEqual({
+      deviceId: "mac-1",
+      status: NEEDS_LOGIN,
+      privateNetwork: true,
+    });
 
     // Subsequent remote logout routes through the work connection.
     expect(await hub.logout("mac-1")).toEqual(OFF);

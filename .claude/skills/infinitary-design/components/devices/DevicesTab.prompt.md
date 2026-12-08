@@ -42,6 +42,11 @@ Like every user here, it can read files in your home folder."
 The default Map is 380 px high and centers a cyan tesseract with quiet wireframe devices at fixed seats around it.
 Use up to eight seats, then six, four or two as the tab narrows, with a fleet-wide count and a shape-coded edge legend: solid for contact, dots for an attempt, and a capped gap for out of reach.
 Map and List select by device ID, use ordinary buttons and show the same inspector below.
+Each line carries its words in a small box between the two tiles (INF-9862's approved plan, captain's pick: on the line), `--font-mono` 11px on `--bg-0` with a `--line-1` border: "Connected" in `--accent`, "Connecting" and "Out of reach" in `--fg-2`, "Signing in" in `--accent`, and "No Tailscale" in `--warn` with a `--warn` border.
+A line that cannot use Tailscale, because either end is off, is drawn `--warn` at 1.75px whatever its shape; a capped gap breaks around its words, which stand on two lines when it is out of reach as well; words longer than the run between two tiles stand beside the line, off it by the focus ring's room.
+While this computer is off Tailscale every line turns `--warn` and its tile adds "No Tailscale" under its name; tiles keep their picture and name, and longer statuses stay under the name.
+The words' room counts as the tiles' does: a map too narrow for them, or whose words would cover a tile or each other, falls back to List, where each tile's status line carries "No Tailscale" and "Signing in".
+The bar adds " · 3 of 4 on Tailscale" after the connected count, in `--warn` while any device is off; the legend adds "No Tailscale" as a `--warn` solid line.
 Start with home selected; show Preferred address before Local address when available, and keep other users of this computer there.
 Only home displays a selected standby's saved takeover endpoints, with their provenance, never as a live status.
 The inspector uses the Projects list's box and the existing device row shape:
@@ -91,6 +96,9 @@ On the first mate's computer, its own built-in Tailscale is a row of Ways to rea
 Every other connected desktop computer's row adds, under its facts and above a `--line-1` rule, the same row titled "Tailscale on MacBook Air", with its switch, sign-in link, status and Sign out, set on that computer through the first mate's computer.
 On a computer that controls the first mate, that computer's own row draws "Tailscale on this computer" in its place, read and set on this computer itself; it never stands under `CONTROLLING`, which holds only what happens on the other computer.
 It shows wherever this computer's row shows, and so waits with the rest of the list while the first mate's computer is too old to answer it.
+Under its switch, a Tailscale row says where its device stands in one `--text-sm` line, with no status line of its own while it is off: "Not on Tailscale.
+On another network, Linux Box cannot reach this computer." in `--warn` with a `warn` dot (the first mate's computer's own row: "your other devices cannot reach this computer"), "On another Tailscale network, work.example.org. …" in `--warn` when it runs on another tailnet, and "On Tailscale through the Tailscale app.
+Built-in Tailscale is not needed there." in `--fg-2` with an `ok` dot when it holds the Tailscale app's address; a phone and a computer too old to say read nothing.
 While the first mate's computer cannot answer the list at all, such as while it is out of reach, this computer's row stands alone under the first mate's ways, named "This computer" with the mono line "Your other devices show once MacBook Pro answers.", and "Tailscale on this computer" under it, since built-in Tailscale is how this computer reaches the first mate from another network (the captain's pick on INF-10169's review).
 
 **Approving secret uses** (INF-1690 piece 4, captain's pick: "In Devices, as a switch on the paired iPhone"; INF-4207 decision 8 adds a Mac "set up once on the home, like a phone").

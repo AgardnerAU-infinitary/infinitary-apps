@@ -14,6 +14,7 @@ import type { DeviceSignIns } from "@shared/signIns";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { create } from "zustand";
 import type { AddingMac, DevicePanelMake } from "./devicesWords";
+import type { Tailnets } from "./deviceTailnet";
 
 /** The phone panel's two steps: get the app, then join with its code. */
 export type PhoneStep = "app" | "join";
@@ -503,6 +504,10 @@ export type DevicesTabViewProps = {
   selfDeviceId?: string;
   /** True while a controlling computer could not read the first mate's computer's list, so this computer's row stands alone. */
   thisComputerAlone?: boolean;
+  /** Where every device stands on Tailscale, read from the statuses above by `DevicesTabView`. */
+  tailnets?: Tailnets;
+  /** The first mate's computer as a row's sentence names it: "this computer", or its name on a view. */
+  homePlace?: string;
   /** Built-in Tailscale statuses for connected desktop computers, keyed by deviceId. */
   deviceTailscales?: Record<string, DeviceTailscale>;
   deviceTailscaleBusy?: Record<string, boolean>;

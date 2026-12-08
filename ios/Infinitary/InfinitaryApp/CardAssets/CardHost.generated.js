@@ -110595,6 +110595,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connected · no new work`;
   }
+  function settingsDevicesMapNoTailscale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا Tailscale`;
+      case "de":
+        return `Kein Tailscale`;
+      case "es":
+        return `Sin Tailscale`;
+      case "fr":
+        return `Sans Tailscale`;
+      case "ja":
+        return `Tailscaleなし`;
+      case "ko":
+        return `Tailscale 없음`;
+      case "pt-BR":
+        return `Sem Tailscale`;
+      case "ru":
+        return `Без Tailscale`;
+      case "vi":
+        return `Không có Tailscale`;
+      case "zh-Hans":
+        return `无 Tailscale`;
+      case "zh-Hant":
+        return `無 Tailscale`;
+      case "en-XA":
+        return `[Ñö Ţáîļšçáļé ~~~~]`;
+      case "ar-XB":
+        return `‮No Tailscale‬`;
+    }
+    return `No Tailscale`;
+  }
   function settingsDevicesMapPage(input2) {
     const page = input2.page;
     const total = input2.total;
@@ -110720,6 +110751,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Restarting‬`;
     }
     return `Restarting`;
+  }
+  function settingsDevicesMapSigningIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تسجيل الدخول`;
+      case "de":
+        return `Anmeldung läuft`;
+      case "es":
+        return `Iniciando sesión`;
+      case "fr":
+        return `Connexion en cours`;
+      case "ja":
+        return `サインイン中`;
+      case "ko":
+        return `로그인 중`;
+      case "pt-BR":
+        return `Entrando`;
+      case "ru":
+        return `Вход`;
+      case "vi":
+        return `Đang đăng nhập`;
+      case "zh-Hans":
+        return `正在登录`;
+      case "zh-Hant":
+        return `正在登入`;
+      case "en-XA":
+        return `[Šîĝñîñĝ îñ ~~~~]`;
+      case "ar-XB":
+        return `‮Signing in‬`;
+    }
+    return `Signing in`;
+  }
+  function settingsDevicesMapTailscaleCount(input2) {
+    const count = input2.count;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${count} من أصل ${total} على Tailscale`;
+      case "de":
+        return `${count} von ${total} mit Tailscale`;
+      case "es":
+        return `${count} de ${total} en Tailscale`;
+      case "fr":
+        return `${count} sur ${total} sur Tailscale`;
+      case "ja":
+        return `${total} 台中 ${count} 台がTailscale上`;
+      case "ko":
+        return `${total}대 중 ${count}대 Tailscale 사용`;
+      case "pt-BR":
+        return `${count} de ${total} no Tailscale`;
+      case "ru":
+        return `В Tailscale: ${count} из ${total}`;
+      case "vi":
+        return `${count} trên ${total} dùng Tailscale`;
+      case "zh-Hans":
+        return `${total} 台中有 ${count} 台在 Tailscale 上`;
+      case "zh-Hant":
+        return `${total} 台中有 ${count} 台在 Tailscale 上`;
+      case "en-XA":
+        return `[${count} öƒ ${total} öñ Ţáîļšçáļé ~~~~~~]`;
+      case "ar-XB":
+        return `${count}‮ of ‬${total}‮ on Tailscale‬`;
+    }
+    return `${count} of ${total} on Tailscale`;
   }
   function settingsDevicesMapTrying() {
     switch (currentLanguage()) {
@@ -115764,6 +115859,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Account: ${account}`;
   }
+  function settingsDevicesTailscaleApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على Tailscale عبر تطبيق Tailscale. لا حاجة إلى Tailscale المدمج هناك.`;
+      case "de":
+        return `Mit Tailscale verbunden über die Tailscale-App. Integriertes Tailscale ist dort nicht nötig.`;
+      case "es":
+        return `En Tailscale a través de la app de Tailscale. Allí no hace falta Tailscale integrado.`;
+      case "fr":
+        return `Sur Tailscale via l’app Tailscale. Tailscale intégré n’y est pas nécessaire.`;
+      case "ja":
+        return `TailscaleアプリでTailscaleに参加しています。そこでは内蔵Tailscaleは不要です。`;
+      case "ko":
+        return `Tailscale 앱으로 Tailscale에 있습니다. 그곳에는 내장 Tailscale이 필요하지 않습니다.`;
+      case "pt-BR":
+        return `No Tailscale pelo app do Tailscale. O Tailscale integrado não é necessário lá.`;
+      case "ru":
+        return `В Tailscale через приложение Tailscale. Встроенный Tailscale там не нужен.`;
+      case "vi":
+        return `Đang dùng Tailscale qua ứng dụng Tailscale. Không cần Tailscale tích hợp ở đó.`;
+      case "zh-Hans":
+        return `通过 Tailscale 应用在 Tailscale 上。那里不需要内置 Tailscale。`;
+      case "zh-Hant":
+        return `透過 Tailscale App 在 Tailscale 上。那裡不需要內建 Tailscale。`;
+      case "en-XA":
+        return `[Öñ Ţáîļšçáļé ţĥŕöûĝĥ ţĥé Ţáîļšçáļé áþþ. Ɓûîļţ-îñ Ţáîļšçáļé îš ñöţ ñééðéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.‬`;
+    }
+    return `On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.`;
+  }
   function settingsDevicesTailscaleConsoleLink() {
     switch (currentLanguage()) {
       case "ar":
@@ -115825,6 +115951,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tailscale could not connect. Try turning it off and on again.‬`;
     }
     return `Tailscale could not connect. Try turning it off and on again.`;
+  }
+  function settingsDevicesTailscaleGap(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على Tailscale. من شبكة أخرى، لا يصل ${device} إلى ${home}.`;
+      case "de":
+        return `Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreicht ${device} ${home} nicht.`;
+      case "es":
+        return `No está en Tailscale. Desde otra red, ${device} no puede llegar a ${home}.`;
+      case "fr":
+        return `Pas sur Tailscale. Depuis un autre réseau, ${device} ne peut pas joindre ${home}.`;
+      case "ja":
+        return `Tailscaleに参加していません。別のネットワークからは、${device}は${home}に接続できません。`;
+      case "ko":
+        return `Tailscale에 없습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Fora do Tailscale. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
+      case "vi":
+        return `Chưa dùng Tailscale. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `不在 Tailscale 上。在其他网络中，${device} 无法连接 ${home}。`;
+      case "zh-Hant":
+        return `不在 Tailscale 上。在其他網路中，${device} 無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Ñöţ öñ Ţáîļšçáļé. Öñ áñöţĥéŕ ñéţŵöŕķ, ${device} çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not on Tailscale. On another network, ‬${device}‮ cannot reach ‬${home}‮.‬`;
+    }
+    return `Not on Tailscale. On another network, ${device} cannot reach ${home}.`;
+  }
+  function settingsDevicesTailscaleGapHome(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على Tailscale. من شبكة أخرى، لا تصل أجهزتك الأخرى إلى ${home}.`;
+      case "de":
+        return `Nicht mit Tailscale verbunden. In einem anderen Netzwerk erreichen deine anderen Geräte ${home} nicht.`;
+      case "es":
+        return `No está en Tailscale. Desde otra red, tus otros dispositivos no pueden llegar a ${home}.`;
+      case "fr":
+        return `Pas sur Tailscale. Depuis un autre réseau, vos autres appareils ne peuvent pas joindre ${home}.`;
+      case "ja":
+        return `Tailscaleに参加していません。別のネットワークからは、ほかのデバイスは${home}に接続できません。`;
+      case "ko":
+        return `Tailscale에 없습니다. 다른 네트워크에서는 다른 기기가 ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Fora do Tailscale. Em outra rede, seus outros dispositivos não conseguem alcançar ${home}.`;
+      case "ru":
+        return `Не в Tailscale. Из другой сети ${home} будет недоступен для других ваших устройств.`;
+      case "vi":
+        return `Chưa dùng Tailscale. Ở mạng khác, các thiết bị khác của bạn không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `不在 Tailscale 上。在其他网络中，你的其他设备无法连接 ${home}。`;
+      case "zh-Hant":
+        return `不在 Tailscale 上。在其他網路中，你的其他裝置無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Ñöţ öñ Ţáîļšçáļé. Öñ áñöţĥéŕ ñéţŵöŕķ, ýöûŕ öţĥéŕ ðéṽîçéš çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not on Tailscale. On another network, your other devices cannot reach ‬${home}‮.‬`;
+    }
+    return `Not on Tailscale. On another network, your other devices cannot reach ${home}.`;
   }
   function settingsDevicesTailscaleHttpsOff() {
     switch (currentLanguage()) {
@@ -116140,6 +116331,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tailscale on ‬${place}`;
     }
     return `Tailscale on ${place}`;
+  }
+  function settingsDevicesTailscaleOtherTailnet(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    const tailnet = input2.tailnet;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على شبكة Tailscale أخرى، ${tailnet}. من شبكة أخرى، لا يصل ${device} إلى ${home}.`;
+      case "de":
+        return `In einem anderen Tailscale-Netzwerk, ${tailnet}. In einem anderen Netzwerk erreicht ${device} ${home} nicht.`;
+      case "es":
+        return `En otra red de Tailscale, ${tailnet}. Desde otra red, ${device} no puede llegar a ${home}.`;
+      case "fr":
+        return `Sur un autre réseau Tailscale, ${tailnet}. Depuis un autre réseau, ${device} ne peut pas joindre ${home}.`;
+      case "ja":
+        return `別のTailscaleネットワーク（${tailnet}）に参加しています。別のネットワークからは、${device}は${home}に接続できません。`;
+      case "ko":
+        return `다른 Tailscale 네트워크(${tailnet})에 있습니다. 다른 네트워크에서는 ${device}이(가) ${home}에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Em outra rede Tailscale, ${tailnet}. Em outra rede, ${device} não consegue alcançar ${home}.`;
+      case "ru":
+        return `В другой сети Tailscale: ${tailnet}. Из другой сети ${device} не сможет подключиться: ${home} будет недоступен.`;
+      case "vi":
+        return `Đang ở mạng Tailscale khác, ${tailnet}. Ở mạng khác, ${device} không thể kết nối tới ${home}.`;
+      case "zh-Hans":
+        return `在另一个 Tailscale 网络 ${tailnet} 上。在其他网络中，${device} 无法连接 ${home}。`;
+      case "zh-Hant":
+        return `在另一個 Tailscale 網路 ${tailnet} 上。在其他網路中，${device} 無法連線到 ${home}。`;
+      case "en-XA":
+        return `[Öñ áñöţĥéŕ Ţáîļšçáļé ñéţŵöŕķ, ${tailnet}. Öñ áñöţĥéŕ ñéţŵöŕķ, ${device} çáññöţ ŕéáçĥ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On another Tailscale network, ‬${tailnet}‮. On another network, ‬${device}‮ cannot reach ‬${home}‮.‬`;
+    }
+    return `On another Tailscale network, ${tailnet}. On another network, ${device} cannot reach ${home}.`;
   }
   function settingsDevicesTailscaleSignIn() {
     switch (currentLanguage()) {
@@ -184536,10 +184761,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMapMode,
     settingsDevicesMapNext,
     settingsDevicesMapNoNewWork,
+    settingsDevicesMapNoTailscale,
     settingsDevicesMapPage,
     settingsDevicesMapPrevious,
     settingsDevicesMapReconnectingSsh,
     settingsDevicesMapRestarting,
+    settingsDevicesMapSigningIn,
+    settingsDevicesMapTailscaleCount,
     settingsDevicesMapTrying,
     settingsDevicesMapUpdating,
     settingsDevicesMapWaitingForWork,
@@ -184690,8 +184918,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesStrandedAsUser,
     settingsDevicesStrandedThere,
     settingsDevicesTailscaleAccount,
+    settingsDevicesTailscaleApp,
     settingsDevicesTailscaleConsoleLink,
     settingsDevicesTailscaleError,
+    settingsDevicesTailscaleGap,
+    settingsDevicesTailscaleGapHome,
     settingsDevicesTailscaleHttpsOff,
     settingsDevicesTailscaleKeyExpiry,
     settingsDevicesTailscaleMagicDnsAndHttpsOff,
@@ -184702,6 +184933,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleOff,
     settingsDevicesTailscaleOffPlace,
     settingsDevicesTailscaleOnPlace,
+    settingsDevicesTailscaleOtherTailnet,
     settingsDevicesTailscaleSignIn,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
@@ -189714,10 +189946,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMapMode": [],
     "settingsDevicesMapNext": [],
     "settingsDevicesMapNoNewWork": [],
+    "settingsDevicesMapNoTailscale": [],
     "settingsDevicesMapPage": ["page", "total"],
     "settingsDevicesMapPrevious": [],
     "settingsDevicesMapReconnectingSsh": [],
     "settingsDevicesMapRestarting": [],
+    "settingsDevicesMapSigningIn": [],
+    "settingsDevicesMapTailscaleCount": ["count", "total"],
     "settingsDevicesMapTrying": [],
     "settingsDevicesMapUpdating": [],
     "settingsDevicesMapWaitingForWork": [],
@@ -189868,8 +190103,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesStrandedAsUser": ["user"],
     "settingsDevicesStrandedThere": [],
     "settingsDevicesTailscaleAccount": ["account"],
+    "settingsDevicesTailscaleApp": [],
     "settingsDevicesTailscaleConsoleLink": [],
     "settingsDevicesTailscaleError": [],
+    "settingsDevicesTailscaleGap": ["device", "home"],
+    "settingsDevicesTailscaleGapHome": ["home"],
     "settingsDevicesTailscaleHttpsOff": [],
     "settingsDevicesTailscaleKeyExpiry": ["when"],
     "settingsDevicesTailscaleMagicDnsAndHttpsOff": [],
@@ -189880,6 +190118,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleOff": [],
     "settingsDevicesTailscaleOffPlace": ["place"],
     "settingsDevicesTailscaleOnPlace": ["place"],
+    "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
     "settingsDevicesTailscaleSignIn": [],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],

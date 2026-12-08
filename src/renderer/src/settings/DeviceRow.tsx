@@ -48,6 +48,7 @@ import {
   wayBack,
   workSetupLine,
 } from "./devicesWords";
+import { tailnetStanding } from "./deviceTailnet";
 import { LocalTailscaleRow } from "./LocalTailscaleRow";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { StandbyLine } from "./Standby";
@@ -106,6 +107,8 @@ export function DeviceRow({
   onToggleDeviceTailscale,
   onLogoutDeviceTailscale,
   onOpenExternal,
+  tailnets,
+  homePlace,
 }: DevicesTabViewProps & {
   device: DeviceView;
   /** Opens Rename's question in place of the row; absent where the home cannot rename. */
@@ -123,6 +126,7 @@ export function DeviceRow({
   const label = deviceLabel(device);
   const works = deviceRunsWork(device.kind);
   const peerTailscale = deviceTailscales?.[device.id];
+  const home = homePlace ?? m.placeThisComputer();
   const own = signIns.find((entry) => entry.deviceId === device.id);
   // Its crew's work being saved before its update is part of that update, whichever window asked it.
   const saving = works && device.updateWork?.state === "saving";
@@ -404,10 +408,17 @@ export function DeviceRow({
                 onLogoutDeviceTailscale ? () => onLogoutDeviceTailscale(device.id) : undefined
               }
               onOpenExternal={onOpenExternal}
+              standing={tailnets ? tailnetStanding(tailnets.of(device), home, label) : undefined}
             />
           </div>
         )}
-      {!isPhone(device) && device.id === selfDeviceId && <LocalTailscaleRow />}
+      {!isPhone(device) && device.id === selfDeviceId && (
+        <LocalTailscaleRow
+          standing={
+            tailnets ? tailnetStanding(tailnets.of(device), home, m.placeThisComputer()) : undefined
+          }
+        />
+      )}
       {notices.length > 0 && (
         <div className="fm-devices-notices">
           {notices.map((notice) => (

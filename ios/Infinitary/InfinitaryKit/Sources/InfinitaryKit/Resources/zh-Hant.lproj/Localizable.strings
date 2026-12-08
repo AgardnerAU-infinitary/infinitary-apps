@@ -4144,10 +4144,13 @@
 "settingsDevicesMapMode" = "拓撲圖";
 "settingsDevicesMapNext" = "下一頁";
 "settingsDevicesMapNoNewWork" = "已連線 · 不接收新工作";
+"settingsDevicesMapNoTailscale" = "無 Tailscale";
 "settingsDevicesMapPage" = "第 %1$@ 頁，共 %2$@ 頁";
 "settingsDevicesMapPrevious" = "上一頁";
 "settingsDevicesMapReconnectingSsh" = "正在透過 SSH 重新連線";
 "settingsDevicesMapRestarting" = "正在重新啟動";
+"settingsDevicesMapSigningIn" = "正在登入";
+"settingsDevicesMapTailscaleCount" = "%2$@ 台中有 %1$@ 台在 Tailscale 上";
 "settingsDevicesMapTrying" = "正在連線";
 "settingsDevicesMapUpdating" = "正在更新";
 "settingsDevicesMapWaitingForWork" = "正在等待工作端回應";
@@ -4294,8 +4297,11 @@
 "settingsDevicesStrandedAsUser" = "它還在用舊的位址找這台電腦。以 %1$@ 身分執行一個新指令，就能讓它重新連上。";
 "settingsDevicesStrandedThere" = "它還在用舊的位址找這台電腦。在那裡執行一個新指令，就能讓它重新連上。";
 "settingsDevicesTailscaleAccount" = "帳號：%1$@";
+"settingsDevicesTailscaleApp" = "透過 Tailscale App 在 Tailscale 上。那裡不需要內建 Tailscale。";
 "settingsDevicesTailscaleConsoleLink" = "開啟 Tailscale DNS 設定";
 "settingsDevicesTailscaleError" = "Tailscale 無法連線。請嘗試關閉後再重新開啟。";
+"settingsDevicesTailscaleGap" = "不在 Tailscale 上。在其他網路中，%1$@ 無法連線到 %2$@。";
+"settingsDevicesTailscaleGapHome" = "不在 Tailscale 上。在其他網路中，你的其他裝置無法連線到 %1$@。";
 "settingsDevicesTailscaleHttpsOff" = "你的 Tailscale 網路中未開啟 HTTPS 憑證。";
 "settingsDevicesTailscaleKeyExpiry" = "金鑰到期日：%1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "你的 Tailscale 網路中未開啟 MagicDNS 與 HTTPS 憑證。";
@@ -4306,6 +4312,7 @@
 "settingsDevicesTailscaleOff" = "已關閉。直接透過 Infinitary 將這台電腦加入你的 Tailscale 網路。";
 "settingsDevicesTailscaleOffPlace" = "已關閉。直接透過 Infinitary 將 %1$@ 加入你的 Tailscale 網路。";
 "settingsDevicesTailscaleOnPlace" = "%1$@ 上的 Tailscale";
+"settingsDevicesTailscaleOtherTailnet" = "在另一個 Tailscale 網路 %3$@ 上。在其他網路中，%1$@ 無法連線到 %2$@。";
 "settingsDevicesTailscaleSignIn" = "登入 Tailscale";
 "settingsDevicesTailscaleSignOut" = "登出";
 "settingsDevicesTailscaleStarting" = "正在啟動 Tailscale…";

@@ -4144,10 +4144,13 @@
 "settingsDevicesMapMode" = "マップ";
 "settingsDevicesMapNext" = "次へ";
 "settingsDevicesMapNoNewWork" = "接続済み・新規作業は不可";
+"settingsDevicesMapNoTailscale" = "Tailscaleなし";
 "settingsDevicesMapPage" = "%2$@ ページ中 %1$@ ページ目";
 "settingsDevicesMapPrevious" = "前へ";
 "settingsDevicesMapReconnectingSsh" = "SSHで再接続中";
 "settingsDevicesMapRestarting" = "再起動中";
+"settingsDevicesMapSigningIn" = "サインイン中";
+"settingsDevicesMapTailscaleCount" = "%2$@ 台中 %1$@ 台がTailscale上";
 "settingsDevicesMapTrying" = "接続を試行中";
 "settingsDevicesMapUpdating" = "更新中";
 "settingsDevicesMapWaitingForWork" = "作業からの応答待ち";
@@ -4294,8 +4297,11 @@
 "settingsDevicesStrandedAsUser" = "このコンピューターを古いアドレスで探し続けています。%1$@ として新しいコマンドを実行すると、再び接続されます。";
 "settingsDevicesStrandedThere" = "このコンピューターを古いアドレスで探し続けています。そちらで新しいコマンドを実行すると、再び接続されます。";
 "settingsDevicesTailscaleAccount" = "アカウント: %1$@";
+"settingsDevicesTailscaleApp" = "TailscaleアプリでTailscaleに参加しています。そこでは内蔵Tailscaleは不要です。";
 "settingsDevicesTailscaleConsoleLink" = "Tailscale DNS 設定を開く";
 "settingsDevicesTailscaleError" = "Tailscaleに接続できませんでした。オフにしてから再度オンにしてみてください。";
+"settingsDevicesTailscaleGap" = "Tailscaleに参加していません。別のネットワークからは、%1$@は%2$@に接続できません。";
+"settingsDevicesTailscaleGapHome" = "Tailscaleに参加していません。別のネットワークからは、ほかのデバイスは%1$@に接続できません。";
 "settingsDevicesTailscaleHttpsOff" = "Tailscale ネットワークで HTTPS 証明書がオフです。";
 "settingsDevicesTailscaleKeyExpiry" = "キーの有効期限: %1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "Tailscale ネットワークで MagicDNS と HTTPS 証明書がオフです。";
@@ -4306,6 +4312,7 @@
 "settingsDevicesTailscaleOff" = "オフ。InfinitaryからこのコンピューターをTailscaleネットワークへ直接参加させます。";
 "settingsDevicesTailscaleOffPlace" = "オフ。Infinitaryから%1$@をTailscaleネットワークへ直接参加させます。";
 "settingsDevicesTailscaleOnPlace" = "%1$@のTailscale";
+"settingsDevicesTailscaleOtherTailnet" = "別のTailscaleネットワーク（%3$@）に参加しています。別のネットワークからは、%1$@は%2$@に接続できません。";
 "settingsDevicesTailscaleSignIn" = "Tailscale にサインイン";
 "settingsDevicesTailscaleSignOut" = "サインアウト";
 "settingsDevicesTailscaleStarting" = "Tailscale を起動中…";

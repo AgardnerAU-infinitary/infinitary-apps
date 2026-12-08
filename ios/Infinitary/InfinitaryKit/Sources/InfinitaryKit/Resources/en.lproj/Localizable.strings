@@ -4144,10 +4144,13 @@
 "settingsDevicesMapMode" = "Map";
 "settingsDevicesMapNext" = "Next";
 "settingsDevicesMapNoNewWork" = "Connected · no new work";
+"settingsDevicesMapNoTailscale" = "No Tailscale";
 "settingsDevicesMapPage" = "%1$@ of %2$@";
 "settingsDevicesMapPrevious" = "Previous";
 "settingsDevicesMapReconnectingSsh" = "Reconnecting via SSH";
 "settingsDevicesMapRestarting" = "Restarting";
+"settingsDevicesMapSigningIn" = "Signing in";
+"settingsDevicesMapTailscaleCount" = "%1$@ of %2$@ on Tailscale";
 "settingsDevicesMapTrying" = "Connecting";
 "settingsDevicesMapUpdating" = "Updating";
 "settingsDevicesMapWaitingForWork" = "Waiting for work to answer";
@@ -4294,8 +4297,11 @@
 "settingsDevicesStrandedAsUser" = "It still looks for this computer at its old address. A new command run as %1$@ brings it back.";
 "settingsDevicesStrandedThere" = "It still looks for this computer at its old address. A new command run there brings it back.";
 "settingsDevicesTailscaleAccount" = "Account: %1$@";
+"settingsDevicesTailscaleApp" = "On Tailscale through the Tailscale app. Built-in Tailscale is not needed there.";
 "settingsDevicesTailscaleConsoleLink" = "Open Tailscale DNS settings";
 "settingsDevicesTailscaleError" = "Tailscale could not connect. Try turning it off and on again.";
+"settingsDevicesTailscaleGap" = "Not on Tailscale. On another network, %1$@ cannot reach %2$@.";
+"settingsDevicesTailscaleGapHome" = "Not on Tailscale. On another network, your other devices cannot reach %1$@.";
 "settingsDevicesTailscaleHttpsOff" = "HTTPS certificates are off in your Tailscale network.";
 "settingsDevicesTailscaleKeyExpiry" = "Key expires %1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "MagicDNS and HTTPS certificates are off in your Tailscale network.";
@@ -4306,6 +4312,7 @@
 "settingsDevicesTailscaleOff" = "Off. Join this computer directly to your Tailscale network from Infinitary.";
 "settingsDevicesTailscaleOffPlace" = "Off. Join %1$@ directly to your Tailscale network from Infinitary.";
 "settingsDevicesTailscaleOnPlace" = "Tailscale on %1$@";
+"settingsDevicesTailscaleOtherTailnet" = "On another Tailscale network, %3$@. On another network, %1$@ cannot reach %2$@.";
 "settingsDevicesTailscaleSignIn" = "Sign in to Tailscale";
 "settingsDevicesTailscaleSignOut" = "Sign out";
 "settingsDevicesTailscaleStarting" = "Starting Tailscale…";

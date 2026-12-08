@@ -1570,10 +1570,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         request as InvokeRequest<"inf:work:sign-ins">[0],
       ) as InvokeResponse<C>;
     if (channel === "inf:work:tailscale") {
-      deviceTailscale.reportedFromWork(
-        actor.deviceId,
-        request as InvokeRequest<"inf:work:tailscale">[0],
-      );
+      const [status, network] = parseInvokeRequest("inf:work:tailscale", rawArgs);
+      deviceTailscale.reportedFromWork(actor.deviceId, status, network);
       return { ok: true } as InvokeResponse<C>;
     }
     return services.placed.answer(actor.deviceId, channel, request);
@@ -1645,9 +1643,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return Promise.resolve(viewWindows.answered(id, answer, actor) as InvokeResponse<C>);
     }
     if (channel === "inf:view:tailscale") {
-      const [status] = parseInvokeRequest("inf:view:tailscale", rawArgs);
+      const [status, network] = parseInvokeRequest("inf:view:tailscale", rawArgs);
       if (actor?.kind === "captain" && actor.view) {
-        deviceTailscale.reportedFromView(actor.view, status);
+        deviceTailscale.reportedFromView(actor.view, status, network);
       }
       return Promise.resolve({ ok: true } as InvokeResponse<C>);
     }

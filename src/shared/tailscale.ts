@@ -44,11 +44,27 @@ export const DEFAULT_TAILSCALE_STATUS: TailscaleStatus = {
   ips: [],
 };
 
+/**
+ * What a connected computer says of its own network beside its built-in
+ * Tailscale status (`computer-private-network`): whether it holds a
+ * private-network address of its own, as the Tailscale app gives it, so
+ * Settings -> Devices counts it on Tailscale with built-in Tailscale off.
+ */
+export const computerNetworkSchema = z.strictObject({
+  privateNetwork: z.boolean(),
+});
+export type ComputerNetwork = z.infer<typeof computerNetworkSchema>;
+
+/** Contract change name for a computer's own private-network report. */
+export const COMPUTER_PRIVATE_NETWORK_CHANGE = "computer-private-network";
+
 /** Built-in Tailscale status reported for one connected desktop computer. */
 export const deviceTailscaleSchema = z.strictObject({
   deviceId: z.string().min(1).max(64),
   status: tailscaleStatusSchema,
   needsUpdate: z.literal(true).optional(),
+  /** It holds a private-network address of its own (`computer-private-network`). */
+  privateNetwork: z.literal(true).optional(),
 });
 export type DeviceTailscale = z.infer<typeof deviceTailscaleSchema>;
 
