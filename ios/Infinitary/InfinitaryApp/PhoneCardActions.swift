@@ -397,6 +397,10 @@ extension PhoneCardPane {
         if let words = await addPickedPhotos(photoSelection, to: $photos, sets: session.homeTakesPictureSets,
                                              failed: PhoneMessages.phoneCardsPhotoNotAdded()) { problem = words }
     }
+    func pastePhotos(_ pictures: [Data]) async {
+        if let words = await addPastedPhotos(pictures, to: $photos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneCardsPhotoNotAdded()) { problem = words }
+    }
 }
 
 /// The pane's own record of whether it is the shown card at rest, shared by every copy of the pane.

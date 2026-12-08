@@ -236,6 +236,8 @@ extension PhoneCardPane {
                     .padding(.vertical, PhoneTheme.space2).frame(minHeight: 44)
                     .focused($replyFocus, equals: side).accessibilityIdentifier("card-reply")
                     .onAppear { if pendingFocus == side { replyFocus = side; pendingFocus = nil } }
+                    // A copied picture goes in as Add photos' do, and not while the card is changing.
+                    .pastesPhotos(when: !host.changing) { pictures in Task { await pastePhotos(pictures) } }
                 // INF-3746: the message box's own 32-point send circle, in a 44-point touch area.
                 Button(action: sendReply) {
                     Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))

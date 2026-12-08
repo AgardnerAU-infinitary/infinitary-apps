@@ -780,6 +780,8 @@ A send carries the visible entry’s `visibleCardId`, `pastCardId` or `taskId` t
 The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model or microphone permission.
 Photos uses the system library picker, converts selected images to orientation-correct JPEG thumbnails up to 2,048 pixels, and bounds each attachment and turn by the published limits.
 A computer whose welcome lists `message-picture-sets` takes a whole set per message, so the message box, a card's field and a task's steer box let the picker hand over any number and keep each photo that still fits 25 MB together (`PhoneLimits.messagePictures`), saying so in the Mac's words when one does not; a computer without it takes four, as before (`PhonePictureBudget` in the kit, `addPickedPhotos`; `docs/composer.md`, "Paste and limits").
+A picture copied in another app, such as a screenshot, pastes into the message box, a card's field or a task's steer box through the field's own Paste or Command-V, and joins its photos as the picker's do (`pastesPhotos`, `addPastedPhotos`).
+SwiftUI's text field pastes only words, so its UITextView offers Paste for a picture only while it allows text attributes: the box allows them only while it takes photos and what was copied holds pictures and no words or link, read again at each touch on the field, on a copy in the app and on coming back to it, so copied words paste as plain words, as before; while it does, the field's menu also shows Format, whose styles show only in the box, since a message is plain words.
 A chip keeps a small copy of its photo, so a whole set waiting in a box holds little memory.
 Selected photos appear as removable chips; a send clears the box and its photos at the tap, and a refusal puts them back in front of anything typed since.
 The newest message may be taken back for its first minute by the Mac's rules (`docs/composer.md`, "Taking back"; INF-6763's plan), once the computer lists `take-back-message` and while changes are on (`ReadOnlySession.canTakeBack`, `PhoneTakeBack` in the kit).
@@ -1136,7 +1138,7 @@ The phone and Mac need a network route to one another and a Mac build that accep
 A Mac that also lists `android-system` in its welcome accepts `system: "android"` the same way, for a phone app that is not this one.
 Open **A phone** in the Mac app's Devices settings, scan or paste its link in the phone app, and confirm that Mac.
 The phone should show Home, Tasks and Activity in its top bar, its cards on Home, and the Mac's name with In reach on Settings' Your computer page.
-Type a message or use keyboard dictation, attach a library photo, and confirm the last turn on the Mac.
+Type a message or use keyboard dictation, attach a library photo or paste a copied screenshot, and confirm the last turn on the Mac.
 Open a task’s record to start or continue it, and its Crewmate tab to steer or stop its running turn.
 A tester outside the team joins an external group instead, by the captain's email invitation or the group's public link; each build reaches that group once Beta App Review approves it ("External testing" below).
 TestFlight installation, camera scanning and the real Local Network prompt are the captain's checks on a physical phone.
@@ -1743,7 +1745,7 @@ A stopped or lost connection clears the busy reading; a home on major 12 or late
 Native keyboard dictation exposes no listening signal: the phone never infers listening from focus or typing, and the listening drawing is not a live conversation state.
 Native hero pictures use the same crop in both themes from the simulator's full-resolution attachments; the desktop-only `heroShot` cannot capture a SwiftUI view.
 
-`talk-compose` chooses a project-owned picture from the disposable photo library, types a message, and checks the real Mac’s captain actor, image bytes and last turn.
+`talk-compose` chooses a project-owned picture from the disposable photo library, types a message, pastes a copied screenshot from the box's menu (INF-10513), and checks the real Mac’s captain actor, both pictures' bytes and last turn.
 `talk-tasks` pulls the task search down, closes it, opens it again by Find a task's key, then searches and starts an on-request task, checks that the real Mac ran it, and interrupts its turn.
 Before that it pins the harbour task from its long press, checks that it lists under Pinned above every group and takes the `tasks-pinned` picture, then unpins it back under its state (INF-3127).
 It also presses the Start in the harbour task's long press, which sends the Mac's start with no ask, and pins and unpins a Done task from its long press, which keeps Open record.

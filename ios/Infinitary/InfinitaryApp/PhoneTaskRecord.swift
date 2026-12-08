@@ -721,6 +721,10 @@ struct PhoneTaskRecord: View {
                     .lineLimit(1...4).accessibilityLabel(PhoneRecordWords.crewField).accessibilityIdentifier("steer-box")
                     // The captain: steering from a record in the panel's place brings the panel above the fold.
                     .focused($steerFocused).phonePanelField(steerFocused)
+                    // A copied picture goes in as the Photos button's do, only where that button shows and works.
+                    .pastesPhotos(when: photosOffered && !steerLoading && !busy && session.canChange) { pictures in
+                        Task { await pasteSteerPhotos(pictures) }
+                    }
                 Button { steer(photosOffered: photosOffered) } label: {
                     Label(PhoneMessages.phoneRecordSteer(), systemImage: "arrow.up.circle.fill").labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
@@ -751,6 +755,12 @@ struct PhoneTaskRecord: View {
         steerLoading = true; problem = nil
         defer { steerLoading = false; steerSelection = [] }
         if let words = await addPickedPhotos(steerSelection, to: $steerPhotos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
+    }
+
+    private func pasteSteerPhotos(_ pictures: [Data]) async {
+        problem = nil
+        if let words = await addPastedPhotos(pictures, to: $steerPhotos, sets: session.homeTakesPictureSets,
                                              failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
     }
 
