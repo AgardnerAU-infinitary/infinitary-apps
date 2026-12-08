@@ -5505,7 +5505,6 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsUseOnSave`() -> String { PhoneWords.format("settingsSubscriptionsUseOnSave", []) }
     public static func `settingsSubscriptionsUseOnSelected`() -> String { PhoneWords.format("settingsSubscriptionsUseOnSelected", []) }
     public static func `settingsSubscriptionsUseOnTagTitle`(`projects`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnTagTitle", [`projects`]) }
-    public static func `settingsSubscriptionsUseThisAccountOn`() -> String { PhoneWords.format("settingsSubscriptionsUseThisAccountOn", []) }
     public static func `settingsSummaryPointAutomatic`() -> String { PhoneWords.format("settingsSummaryPointAutomatic", []) }
     public static func `settingsSummaryPointDescriptionAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionAutomatic", [`tokens`]) }
     public static func `settingsSummaryPointDescriptionModelLimit`() -> String { PhoneWords.format("settingsSummaryPointDescriptionModelLimit", []) }
@@ -11907,7 +11906,6 @@ extension PhoneWords {
         "settingsSubscriptionsUseOnSave": [],
         "settingsSubscriptionsUseOnSelected": [],
         "settingsSubscriptionsUseOnTagTitle": ["projects"],
-        "settingsSubscriptionsUseThisAccountOn": [],
         "settingsSummaryPointAutomatic": [],
         "settingsSummaryPointDescriptionAutomatic": ["tokens"],
         "settingsSummaryPointDescriptionModelLimit": [],

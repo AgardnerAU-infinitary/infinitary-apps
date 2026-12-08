@@ -1838,7 +1838,6 @@
   "settingsSubscriptionsUseOnSave": "Enregistrer",
   "settingsSubscriptionsUseOnSelected": "Projets choisis",
   "settingsSubscriptionsUseOnTagTitle": "Utilisé seulement pour {projects}",
-  "settingsSubscriptionsUseThisAccountOn": "Utiliser ce compte pour",
   "settingsSummaryPointAutomatic": "Automatique",
   "settingsSummaryPointDescriptionAutomatic": "Votre second et l’équipage résument une conversation à {tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.",
   "settingsSummaryPointDescriptionModelLimit": "Votre second et l’équipage ne résument une conversation que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.",

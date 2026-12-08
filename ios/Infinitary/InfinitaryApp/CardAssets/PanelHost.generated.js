@@ -150646,37 +150646,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Used only on ${projects}`;
   }
-  function settingsSubscriptionsUseThisAccountOn() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `استخدام هذا الحساب في`;
-      case "de":
-        return `Dieses Konto verwenden für`;
-      case "es":
-        return `Usar esta cuenta en`;
-      case "fr":
-        return `Utiliser ce compte pour`;
-      case "ja":
-        return `このアカウントの使用先`;
-      case "ko":
-        return `이 계정을 사용할 프로젝트`;
-      case "pt-BR":
-        return `Usar esta conta em`;
-      case "ru":
-        return `Где использовать этот аккаунт`;
-      case "vi":
-        return `Dùng tài khoản này cho`;
-      case "zh-Hans":
-        return `此账户用于`;
-      case "zh-Hant":
-        return `此帳號用於`;
-      case "en-XA":
-        return `[Ûšé ţĥîš áççöûñţ öñ ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Use this account on‬`;
-    }
-    return `Use this account on`;
-  }
   function settingsSummaryPointAutomatic() {
     switch (currentLanguage()) {
       case "ar":
@@ -184807,7 +184776,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsUseOnSave,
     settingsSubscriptionsUseOnSelected,
     settingsSubscriptionsUseOnTagTitle,
-    settingsSubscriptionsUseThisAccountOn,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
     settingsSummaryPointDescriptionModelLimit,
@@ -189949,7 +189917,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnSave": [],
     "settingsSubscriptionsUseOnSelected": [],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
-    "settingsSubscriptionsUseThisAccountOn": [],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],

@@ -1799,7 +1799,6 @@
   "settingsSubscriptionsUseOnSave": "Save",
   "settingsSubscriptionsUseOnSelected": "Selected projects",
   "settingsSubscriptionsUseOnTagTitle": "Used only on {projects}",
-  "settingsSubscriptionsUseThisAccountOn": "Use this account on",
   "settingsSummaryPointAutomatic": "Automatic",
   "settingsSummaryPointDescriptionAutomatic": "Your first mate and crew summarize a conversation at {tokens} tokens, or sooner where a model charges more past a lower point.",
   "settingsSummaryPointDescriptionModelLimit": "Your first mate and crew summarize a conversation only near each model's own limit, which can be a million tokens.",

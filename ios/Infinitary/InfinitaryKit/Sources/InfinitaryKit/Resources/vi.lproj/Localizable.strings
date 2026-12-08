@@ -5300,7 +5300,6 @@
 "settingsSubscriptionsUseOnSave" = "Lưu";
 "settingsSubscriptionsUseOnSelected" = "Dự án đã chọn";
 "settingsSubscriptionsUseOnTagTitle" = "Chỉ dùng cho %1$@";
-"settingsSubscriptionsUseThisAccountOn" = "Dùng tài khoản này cho";
 "settingsSummaryPointAutomatic" = "Tự động";
 "settingsSummaryPointDescriptionAutomatic" = "Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$@ token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.";
 "settingsSummaryPointDescriptionModelLimit" = "Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.";

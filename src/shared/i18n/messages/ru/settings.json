@@ -1877,7 +1877,6 @@
   "settingsSubscriptionsUseOnSave": "Сохранить",
   "settingsSubscriptionsUseOnSelected": "Выбранные проекты",
   "settingsSubscriptionsUseOnTagTitle": "Используется только в проектах: {projects}",
-  "settingsSubscriptionsUseThisAccountOn": "Где использовать этот аккаунт",
   "settingsSummaryPointAutomatic": "Автоматически",
   "settingsSummaryPointDescriptionAutomatic": "Ваш старпом и экипаж делают сводку разговора, когда в нём набирается {tokens} токенов, или раньше — у моделей, которые после меньшего порога берут дороже.",
   "settingsSummaryPointDescriptionModelLimit": "Ваш старпом и экипаж делают сводку разговора, только когда он подходит к пределу самой модели, а это может быть миллион токенов.",

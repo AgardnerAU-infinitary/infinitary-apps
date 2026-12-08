@@ -37,7 +37,7 @@ import {
 import { offersKeepGoing } from "./accountRows";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveConfirm } from "./OneActiveStop";
-import { oneActiveSeats } from "./oneActiveGroup";
+import { oneActiveSeats, railUnder } from "./oneActiveGroup";
 import { SettingError } from "./settingRows";
 
 /**
@@ -297,7 +297,12 @@ export function AccountGroup({
         const useOn = actions.offerUseOn(account);
         const question = place ? `${account.id}@${group}` : account.id;
         return (
-          <div key={account.id} ref={arrived ? landing.ref : undefined}>
+          <div
+            key={account.id}
+            ref={arrived ? landing.ref : undefined}
+            className="fm-subs-account"
+            data-account-block={account.id}
+          >
             <AccountRow
               account={account}
               providerName={providerName(account.providerId)}
@@ -365,9 +370,17 @@ export function AccountGroup({
               off={off}
               {...(place ? { place: place.who } : {})}
             />
-            {refusalUnder(account.id)}
+            {refusal?.accountId === account.id ||
+            flows.some((flow) => flow.accountId === account.id) ? (
+              <div
+                className="fm-subs-panel"
+                data-one-active-line={railUnder(seats.get(account.id))}
+              >
+                {refusalUnder(account.id)}
+                {flows.filter((flow) => flow.accountId === account.id).map(step)}
+              </div>
+            ) : null}
             {arrived ? landing.line : null}
-            {flows.filter((flow) => flow.accountId === account.id).map(step)}
             {switching && switching.providerId === account.providerId && lastOf(account) ? (
               <OneActiveConfirm
                 // A question about another account is a new one, so focus moves to its Make.

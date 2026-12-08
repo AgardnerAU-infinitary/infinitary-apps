@@ -1838,7 +1838,6 @@
   "settingsSubscriptionsUseOnSave": "Guardar",
   "settingsSubscriptionsUseOnSelected": "Proyectos elegidos",
   "settingsSubscriptionsUseOnTagTitle": "Solo se usa en {projects}",
-  "settingsSubscriptionsUseThisAccountOn": "Usar esta cuenta en",
   "settingsSummaryPointAutomatic": "Automático",
   "settingsSummaryPointDescriptionAutomatic": "Tu primer oficial y la tripulación resumen una conversación a los {tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.",
   "settingsSummaryPointDescriptionModelLimit": "Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.",

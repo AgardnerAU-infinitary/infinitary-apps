@@ -1760,7 +1760,6 @@
   "settingsSubscriptionsUseOnSave": "保存",
   "settingsSubscriptionsUseOnSelected": "選んだプロジェクト",
   "settingsSubscriptionsUseOnTagTitle": "{projects} でのみ使用",
-  "settingsSubscriptionsUseThisAccountOn": "このアカウントの使用先",
   "settingsSummaryPointAutomatic": "自動",
   "settingsSummaryPointDescriptionAutomatic": "一等航海士と乗組員は会話が {tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。",
   "settingsSummaryPointDescriptionModelLimit": "一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。",
