@@ -28436,6 +28436,165 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show fewer`;
   }
+  function cardHeadMoreProjects(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `+${count}`;
+      case "de":
+        return `+${count}`;
+      case "es":
+        return `+${count}`;
+      case "fr":
+        return `+${count}`;
+      case "ja":
+        return `+${count}`;
+      case "ko":
+        return `+${count}`;
+      case "pt-BR":
+        return `+${count}`;
+      case "vi":
+        return `+${count}`;
+      case "zh-Hans":
+        return `+${count}`;
+      case "zh-Hant":
+        return `+${count}`;
+      case "en-XA":
+        return `[+${count} ~]`;
+      case "ar-XB":
+        return `‮+‬${count}`;
+    }
+    return `+${count}`;
+  }
+  function cardHeadMoreProjectsLabel(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} مشروع آخر`;
+          case "one":
+            return `مشروع آخر واحد`;
+          case "two":
+            return `مشروعان آخران`;
+          case "few":
+            return `${count} مشاريع أخرى`;
+          case "many":
+            return `${count} مشروعًا آخر`;
+          default:
+            return `${count} مشروع آخر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} weiteres Projekt`;
+          default:
+            return `${count} weitere Projekte`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} proyecto más`;
+          case "many":
+            return `${count} proyectos más`;
+          default:
+            return `${count} proyectos más`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} autre projet`;
+          case "many":
+            return `${count} autres projets`;
+          default:
+            return `${count} autres projets`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほか${count}件のプロジェクト`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `프로젝트 ${count}개 더`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mais ${count} projeto`;
+          case "many":
+            return `Mais ${count} projetos`;
+          default:
+            return `Mais ${count} projetos`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Thêm ${count} dự án`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另外 ${count} 个项目`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另外 ${count} 個專案`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱöŕé þŕöĵéçţ ~~~~~]`;
+          default:
+            return `[${count} ɱöŕé þŕöĵéçţš ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ more project‬`;
+          default:
+            return `${count}‮ more projects‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} more project`;
+      default:
+        return `${count} more projects`;
+    }
+  }
+  function cardHeadProject(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشروع ${key}`;
+      case "de":
+        return `Projekt ${key}`;
+      case "es":
+        return `Proyecto ${key}`;
+      case "fr":
+        return `Projet ${key}`;
+      case "ja":
+        return `プロジェクト ${key}`;
+      case "ko":
+        return `프로젝트 ${key}`;
+      case "pt-BR":
+        return `Projeto ${key}`;
+      case "vi":
+        return `Dự án ${key}`;
+      case "zh-Hans":
+        return `项目 ${key}`;
+      case "zh-Hant":
+        return `專案 ${key}`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ${key} ~~~]`;
+      case "ar-XB":
+        return `‮Project ‬${key}`;
+    }
+    return `Project ${key}`;
+  }
   function cardHeadingAfter() {
     switch (currentLanguage()) {
       case "ar":
@@ -180896,6 +181055,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFilesSavedAll,
     cardFilesShowAll,
     cardFilesShowFewer,
+    cardHeadMoreProjects,
+    cardHeadMoreProjectsLabel,
+    cardHeadProject,
     cardHeadingAfter,
     cardHeadingBefore,
     cardHeadingWhatChanged,
@@ -186032,6 +186194,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFilesSavedAll": ["folder"],
     "cardFilesShowAll": [],
     "cardFilesShowFewer": [],
+    "cardHeadMoreProjects": ["count"],
+    "cardHeadMoreProjectsLabel": ["count"],
+    "cardHeadProject": ["key"],
     "cardHeadingAfter": [],
     "cardHeadingBefore": [],
     "cardHeadingWhatChanged": [],
@@ -193814,6 +193979,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * never stored on the row and never an author's.
      */
     unsafeData: literal(true).optional(),
+    /**
+     * The projects a first mate card is about (#311), which its head draws as
+     * project parts before "first mate": the project of the task its buttons
+     * act on, then those of the tasks its newest emit named as related, in
+     * that order, one each, with the task that brought each project in.
+     * Host-computed on the stage's snapshot (`firstmateCardProjects`), never
+     * stored on the row and never an author's; absent on every other card and
+     * on one about no task.
+     */
+    projects: array(strictObject({ projectId: string(), key: string(), taskId: string() })).optional(),
     /** Snapshot-only: the captain has seen an offer in this lifecycle, from card observations. */
     seen: boolean().optional(),
     /** Snapshot-only: the exact released update, distinct from its historical offer. */

@@ -758,6 +758,9 @@ public enum PhoneMessages {
     public static func `cardFilesSavedAll`(`folder`: String) -> String { PhoneWords.format("cardFilesSavedAll", [`folder`]) }
     public static func `cardFilesShowAll`() -> String { PhoneWords.format("cardFilesShowAll", []) }
     public static func `cardFilesShowFewer`() -> String { PhoneWords.format("cardFilesShowFewer", []) }
+    public static func `cardHeadMoreProjects`(`count`: String) -> String { PhoneWords.format("cardHeadMoreProjects", [`count`]) }
+    public static func `cardHeadMoreProjectsLabel`(`count`: Int) -> String { PhoneWords.format("cardHeadMoreProjectsLabel", [`count`]) }
+    public static func `cardHeadProject`(`key`: String) -> String { PhoneWords.format("cardHeadProject", [`key`]) }
     public static func `cardHeadingAfter`() -> String { PhoneWords.format("cardHeadingAfter", []) }
     public static func `cardHeadingBefore`() -> String { PhoneWords.format("cardHeadingBefore", []) }
     public static func `cardHeadingWhatChanged`() -> String { PhoneWords.format("cardHeadingWhatChanged", []) }
@@ -7145,6 +7148,9 @@ extension PhoneWords {
         "cardFilesSavedAll": ["folder"],
         "cardFilesShowAll": [],
         "cardFilesShowFewer": [],
+        "cardHeadMoreProjects": ["count"],
+        "cardHeadMoreProjectsLabel": ["count"],
+        "cardHeadProject": ["key"],
         "cardHeadingAfter": [],
         "cardHeadingBefore": [],
         "cardHeadingWhatChanged": [],
@@ -12814,6 +12820,7 @@ extension PhoneWords {
         "cardConsentUsesEvents": "count",
         "cardFilesAll": "count",
         "cardFilesMore": "count",
+        "cardHeadMoreProjectsLabel": "count",
         "cardLastPartDone": "count",
         "cardLastPartDropped": "count",
         "cardNoteQueued": "count",

@@ -669,6 +669,24 @@
       <string>%1$ld autres fichiers</string>
     </dict>
   </dict>
+  <key>cardHeadMoreProjectsLabel</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld autre projet</string>
+      <key>many</key>
+      <string>%1$ld autres projets</string>
+      <key>other</key>
+      <string>%1$ld autres projets</string>
+    </dict>
+  </dict>
   <key>cardLastPartDone</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

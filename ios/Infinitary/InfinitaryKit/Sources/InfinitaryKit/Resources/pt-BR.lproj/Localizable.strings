@@ -716,6 +716,8 @@
 "cardFilesSavedAll" = "salvo em Downloads na pasta %1$@";
 "cardFilesShowAll" = "Mostrar tudo";
 "cardFilesShowFewer" = "Mostrar menos";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "Projeto %1$@";
 "cardHeadingAfter" = "Depois";
 "cardHeadingBefore" = "Antes";
 "cardHeadingWhatChanged" = "O que mudou";

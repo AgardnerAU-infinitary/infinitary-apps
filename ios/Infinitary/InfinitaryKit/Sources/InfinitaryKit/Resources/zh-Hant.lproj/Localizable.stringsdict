@@ -521,6 +521,20 @@
       <string>另外 %1$ld 個檔案</string>
     </dict>
   </dict>
+  <key>cardHeadMoreProjectsLabel</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>另外 %1$ld 個專案</string>
+    </dict>
+  </dict>
   <key>cardLastPartDone</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

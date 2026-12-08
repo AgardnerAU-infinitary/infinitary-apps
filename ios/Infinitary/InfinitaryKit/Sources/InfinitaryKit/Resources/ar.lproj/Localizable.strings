@@ -716,6 +716,8 @@
 "cardFilesSavedAll" = "حُفظ في التنزيلات في المجلد %1$@";
 "cardFilesShowAll" = "عرض الكل";
 "cardFilesShowFewer" = "عرض أقل";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "مشروع %1$@";
 "cardHeadingAfter" = "بعد";
 "cardHeadingBefore" = "قبل";
 "cardHeadingWhatChanged" = "ما الذي تغيّر";

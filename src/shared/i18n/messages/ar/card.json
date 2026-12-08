@@ -327,6 +327,17 @@
   "cardFilesSavedAll": "حُفظ في التنزيلات في المجلد {folder}",
   "cardFilesShowAll": "عرض الكل",
   "cardFilesShowFewer": "عرض أقل",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "zero": "{count} مشروع آخر",
+    "one": "مشروع آخر واحد",
+    "two": "مشروعان آخران",
+    "few": "{count} مشاريع أخرى",
+    "many": "{count} مشروعًا آخر",
+    "other": "{count} مشروع آخر"
+  },
+  "cardHeadProject": "مشروع {key}",
   "cardHeadingAfter": "بعد",
   "cardHeadingBefore": "قبل",
   "cardHeadingWhatChanged": "ما الذي تغيّر",

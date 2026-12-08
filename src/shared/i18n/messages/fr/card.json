@@ -276,6 +276,14 @@
   "cardFilesSavedAll": "enregistré dans Téléchargements, dans le dossier {folder}",
   "cardFilesShowAll": "Tout afficher",
   "cardFilesShowFewer": "Afficher moins",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "one": "{count} autre projet",
+    "many": "{count} autres projets",
+    "other": "{count} autres projets"
+  },
+  "cardHeadProject": "Projet {key}",
   "cardHeadingAfter": "Après",
   "cardHeadingBefore": "Avant",
   "cardHeadingWhatChanged": "Ce qui a changé",

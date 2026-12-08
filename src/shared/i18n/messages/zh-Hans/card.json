@@ -242,6 +242,12 @@
   "cardFilesSavedAll": "已保存到“下载”中的文件夹 {folder}",
   "cardFilesShowAll": "显示全部",
   "cardFilesShowFewer": "收起",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "other": "另外 {count} 个项目"
+  },
+  "cardHeadProject": "项目 {key}",
   "cardHeadingAfter": "之后",
   "cardHeadingBefore": "之前",
   "cardHeadingWhatChanged": "改了什么",

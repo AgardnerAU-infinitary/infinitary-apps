@@ -242,6 +242,12 @@
   "cardFilesSavedAll": "다운로드의 {folder} 폴더에 저장됨",
   "cardFilesShowAll": "모두 보기",
   "cardFilesShowFewer": "적게 보기",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "other": "프로젝트 {count}개 더"
+  },
+  "cardHeadProject": "프로젝트 {key}",
   "cardHeadingAfter": "이후",
   "cardHeadingBefore": "이전",
   "cardHeadingWhatChanged": "바뀐 점",

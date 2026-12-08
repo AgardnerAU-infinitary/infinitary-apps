@@ -242,6 +242,12 @@
   "cardFilesSavedAll": "「ダウンロード」のフォルダ {folder} に保存しました",
   "cardFilesShowAll": "すべて表示",
   "cardFilesShowFewer": "表示を減らす",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "other": "ほか{count}件のプロジェクト"
+  },
+  "cardHeadProject": "プロジェクト {key}",
   "cardHeadingAfter": "変更後",
   "cardHeadingBefore": "変更前",
   "cardHeadingWhatChanged": "変更内容",

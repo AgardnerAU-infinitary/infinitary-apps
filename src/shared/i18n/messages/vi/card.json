@@ -242,6 +242,12 @@
   "cardFilesSavedAll": "đã lưu trong thư mục Downloads tại thư mục {folder}",
   "cardFilesShowAll": "Hiện tất cả",
   "cardFilesShowFewer": "Thu gọn",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "other": "Thêm {count} dự án"
+  },
+  "cardHeadProject": "Dự án {key}",
   "cardHeadingAfter": "Sau",
   "cardHeadingBefore": "Trước",
   "cardHeadingWhatChanged": "Những gì đã thay đổi",

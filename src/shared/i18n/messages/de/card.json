@@ -259,6 +259,13 @@
   "cardFilesSavedAll": "in „Downloads“ im Ordner {folder} gesichert",
   "cardFilesShowAll": "Alle anzeigen",
   "cardFilesShowFewer": "Weniger anzeigen",
+  "cardHeadMoreProjects": "+{count}",
+  "cardHeadMoreProjectsLabel": {
+    "plural": "count",
+    "one": "{count} weiteres Projekt",
+    "other": "{count} weitere Projekte"
+  },
+  "cardHeadProject": "Projekt {key}",
   "cardHeadingAfter": "Nachher",
   "cardHeadingBefore": "Vorher",
   "cardHeadingWhatChanged": "Was sich geändert hat",

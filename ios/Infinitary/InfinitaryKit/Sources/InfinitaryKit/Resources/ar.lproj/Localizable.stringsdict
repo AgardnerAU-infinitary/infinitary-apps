@@ -891,6 +891,30 @@
       <string>%1$ld ملف آخر</string>
     </dict>
   </dict>
+  <key>cardHeadMoreProjectsLabel</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld مشروع آخر</string>
+      <key>one</key>
+      <string>مشروع آخر واحد</string>
+      <key>two</key>
+      <string>مشروعان آخران</string>
+      <key>few</key>
+      <string>%1$ld مشاريع أخرى</string>
+      <key>many</key>
+      <string>%1$ld مشروعًا آخر</string>
+      <key>other</key>
+      <string>%1$ld مشروع آخر</string>
+    </dict>
+  </dict>
   <key>cardLastPartDone</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

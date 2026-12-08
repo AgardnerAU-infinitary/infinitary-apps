@@ -716,6 +716,8 @@
 "cardFilesSavedAll" = "다운로드의 %1$@ 폴더에 저장됨";
 "cardFilesShowAll" = "모두 보기";
 "cardFilesShowFewer" = "적게 보기";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "프로젝트 %1$@";
 "cardHeadingAfter" = "이후";
 "cardHeadingBefore" = "이전";
 "cardHeadingWhatChanged" = "바뀐 점";

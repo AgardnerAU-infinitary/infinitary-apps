@@ -716,6 +716,8 @@
 "cardFilesSavedAll" = "「ダウンロード」のフォルダ %1$@ に保存しました";
 "cardFilesShowAll" = "すべて表示";
 "cardFilesShowFewer" = "表示を減らす";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "プロジェクト %1$@";
 "cardHeadingAfter" = "変更後";
 "cardHeadingBefore" = "変更前";
 "cardHeadingWhatChanged" = "変更内容";

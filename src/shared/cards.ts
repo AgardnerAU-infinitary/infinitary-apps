@@ -1048,6 +1048,18 @@ export const cardSchema = z.strictObject({
    * never stored on the row and never an author's.
    */
   unsafeData: z.literal(true).optional(),
+  /**
+   * The projects a first mate card is about (#311), which its head draws as
+   * project parts before "first mate": the project of the task its buttons
+   * act on, then those of the tasks its newest emit named as related, in
+   * that order, one each, with the task that brought each project in.
+   * Host-computed on the stage's snapshot (`firstmateCardProjects`), never
+   * stored on the row and never an author's; absent on every other card and
+   * on one about no task.
+   */
+  projects: z
+    .array(z.strictObject({ projectId: z.string(), key: z.string(), taskId: z.string() }))
+    .optional(),
   /** Snapshot-only: the captain has seen an offer in this lifecycle, from card observations. */
   seen: z.boolean().optional(),
   /** Snapshot-only: the exact released update, distinct from its historical offer. */
@@ -1063,6 +1075,8 @@ export const cardSchema = z.strictObject({
   ended: cardEndedSchema.optional(),
 });
 export type Card = z.infer<typeof cardSchema>;
+/** One project a first mate card is about (`Card.projects`). */
+export type CardProject = NonNullable<Card["projects"]>[number];
 
 export const cardsSnapshotSchema = z.array(cardSchema);
 
