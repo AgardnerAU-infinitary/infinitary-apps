@@ -671,7 +671,7 @@ The signature is ECDSA P-256 over SHA-256, DER, base64, checked by `verifyDecisi
 The phone builds the same bytes from `PhoneDecision`, which `scripts/generate-phone-contract.ts` writes from those constants, and InfinitaryKit's `Fixtures/secrets.json` holds a real challenge the phone signed, which `approvals.test.ts` checks with the home's verifier.
 A refusal is never signed: any paired view that may change things can deny a waiting use.
 
-A paired view reaches this through three channels, each answered in `SecretsSettings`, and signs a bring that hands kept keys to its program through a fourth, `inf:secrets:bring` ("Bringing secrets from another tool"):
+A paired view reaches this through three channels, each answered in `SecretsSettings` by `SecretRemoteDecisions` (`remoteDecisions.ts`), and signs a bring that hands kept keys to its program through a fourth, `inf:secrets:bring` ("Bringing secrets from another tool"):
 
 - `inf:secrets:approvals` reads one device's enrollment and the uses waiting now, described as their approval cards describe them; a use's challenge goes only to an enrolled device.
   It also lists each waiting bring that hands kept keys to its program (`brings`): its card, pass, prepared request, digest, expiry, program and the kept keys it gives, with its challenge only for an enrolled device; an older home sends none.
@@ -692,6 +692,7 @@ Windows, Linux and Mac windows without a current approval key leave both buttons
 When the first mate cannot confirm locally, confirming the question in its own window hands it to the named approving Mac’s Secrets page, where it asks again with Keep focused.
 The other window receives only that question, not the first mate window’s regular Settings questions.
 
+`SecretsSettings` asks and saves each removal through `SecretAuthorityChanges` (`authorityChanges.ts`), which also saves the devices an enrollment adds.
 The home holds the exact next authority revision with the row's one-time question and offers its digest and a random challenge for 300 seconds (`signed-secret-removals`).
 The Mac signs the home, its device and generation, request, digest, nonce and expiry using the same signed format as a use, with a separate authority request and challenge store.
 The home checks the revision and its current approval key for that paired window, spends the code once and saves under the authority writer's lock.
@@ -840,6 +841,7 @@ A partial save leaves its newly created files in place and reports that the pair
 Native file dialogs choose both destinations or source files without sending their paths or contents through renderer, task or general IPC channels.
 The reader accepts only regular files and an exact-length recovery key, refuses final symbolic links, and never prints a parse error containing archived data.
 Settings → Secrets → Access, history & recovery → Backup and restore explains separate key storage, replacement of values, reset permissions, retained history and incomplete or unknown outcomes.
+The Settings controller runs Backup, Restore and Start over, and takes a copy's sealed values, through `SecretsRecovery` (`settingsRecovery.ts`), one at a time.
 Cancelling file choice or native confirmation grants nothing and changes no stored values.
 
 `src/core/secrets/recoveryHome.ts` provides the private activation boundary for a durably staged generation with a fresh root and empty authority.
