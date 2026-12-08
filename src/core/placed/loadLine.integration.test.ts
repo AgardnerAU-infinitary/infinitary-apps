@@ -284,8 +284,7 @@ describe("the declared heavy-run line through its native command", () => {
     const waiting = run(
       channel.grant("timeout", {
         load: {
-          read: load.read,
-          receipt: load.receipt,
+          ...load,
           claim: (input) => {
             identities.push(input.pid);
             const work = load.claim(input);
@@ -953,7 +952,7 @@ describe("the declared heavy-run line through its native command", () => {
     const first = run(
       channel.grant("receipt", {
         load: {
-          read: load.read,
+          ...load,
           claim: async (input) => {
             claims++;
             const answer = await load.claim(input);
