@@ -41,6 +41,7 @@ const CHANGE_REF = "refs/infinitary/batch/change";
 const HEAD_REF = "refs/infinitary/batch/head";
 const STACK_REF = "refs/infinitary/batch/stack";
 const BUILT_REF = "refs/infinitary/batch/built-on";
+const BUILT_DEFAULT_REF = "refs/infinitary/batch/built-default";
 const GENERATED_REF = "refs/infinitary/batch/generated";
 
 /**
@@ -244,7 +245,16 @@ export async function combine(input: CombineInput): Promise<Combined> {
   const preceding = () => [...(input.priorMembers ?? []), ...members];
   const leftOut: Combined["leftOut"] = [];
   const waiting: BatchChange[] = [];
+  const defaultTip = input.defaultTip ?? (input.onto === undefined ? base : undefined);
   for (let change of input.changes) {
+    if (
+      change.onBatch &&
+      defaultTip &&
+      (await contains(input.repoDir, defaultTip, change.onBatch.head))
+    ) {
+      const { onBatch: _landed, ...ordinary } = change;
+      change = ordinary;
+    }
     // A change built on another's approved version comes right behind it, or waits in line for it.
     const ahead = change.after
       ? preceding().find((member) => member.taskId === change.after)
@@ -643,17 +653,16 @@ export async function fetchDefault(input: {
 
 /**
  * The nearest of `versions`, batch or practice versions, that a change's
- * branch at `head` builds on (docs/forge.md, "A change rebuilt on an open batch"),
- * read from git's history whatever repair was declared: undefined when it
- * builds on none it can read; null when its branch could not be read at
- * `head`, so a later pass reads again. A head this clone does not hold yet
- * is fetched from its branch first.
+ * branch at `head` builds on and the default branch does not already hold
+ * (docs/forge.md, "A change rebuilt on an open batch"). Undefined for no
+ * match; null when either branch cannot be read, so a later pass reads again.
  */
 export async function batchVersionIn(input: {
   repoDir: string;
   branch: string;
   head: string;
   versions: readonly string[];
+  defaultBranch: string;
   remote?: string;
   timeoutMs?: number;
 }): Promise<string | undefined | null> {
@@ -673,9 +682,12 @@ export async function batchVersionIn(input: {
       .catch(unread);
     if (fetched !== input.head) return null;
   }
-  // The nearest match: a practice version descends from the open batch's version or the
-  // default branch, both also offered, and the version built on it holds them all.
-  return nearestAncestor(input.repoDir, input.head, input.versions);
+  const defaultTip = await fetchDefault({ ...input, ref: BUILT_DEFAULT_REF }).catch(unread);
+  if (!defaultTip) return null;
+  const unmerged: string[] = [];
+  for (const version of input.versions)
+    if (!(await contains(input.repoDir, defaultTip, version))) unmerged.push(version);
+  return nearestAncestor(input.repoDir, input.head, unmerged);
 }
 
 /** A missing merge base is an expected Git result, unlike an unreadable commit. */

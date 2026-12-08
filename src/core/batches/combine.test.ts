@@ -748,11 +748,78 @@ describe("a change rebuilt on an open batch's version", () => {
         repoDir: at.home,
         branch: entry.branch,
         head: entry.head,
+        defaultBranch: "main",
         versions: ["0".repeat(40), first.head],
       });
     expect(await ask(rebuilt)).toBe(first.head);
     expect(await ask(count)).toBeUndefined();
     expect(await ask({ ...rebuilt, head: "1".repeat(40) })).toBeNull();
+  });
+
+  it("uses only unmerged rebuilt-on versions after a batch reaches the default branch (INF-10709)", async () => {
+    const at = host();
+    const { first, rebuilt } = await openBatch(at);
+    const newer = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      onto: first.head,
+      changes: [rebuilt],
+      at: AT,
+    });
+    await pushBatch({ repoDir: at.home, branch: BATCH, head: newer.head, expected: first.head });
+    run(at.work, "push", "origin", `${first.head}:refs/heads/main`);
+    mainMoves(at);
+    const latest = change(at, { ...EXPORT, from: `origin/${BATCH}` });
+    const ask = (versions: string[]) =>
+      batchVersionIn({
+        repoDir: at.home,
+        defaultBranch: "main",
+        branch: latest.branch,
+        head: latest.head,
+        versions,
+      });
+
+    const candidates: { versions: string[]; unmerged?: string }[] = [
+      { versions: [first.head] },
+      { versions: [] },
+      { versions: [newer.head], unmerged: newer.head },
+      { versions: [first.head, newer.head], unmerged: newer.head },
+      { versions: [newer.head, first.head], unmerged: newer.head },
+    ];
+    for (const { versions, unmerged } of candidates) expect(await ask(versions)).toBe(unmerged);
+
+    run(at.work, "checkout", "--quiet", "main");
+    run(at.work, "merge", "--no-edit", `origin/${BATCH}`);
+    run(at.work, "push", "origin", "HEAD:refs/heads/main");
+    for (const { versions } of candidates) expect(await ask(versions)).toBeUndefined();
+  });
+
+  it("carries only the task's edit when a kept mark points to a merged batch (INF-10709)", async () => {
+    const at = host();
+    const { first, rows } = await openBatch(at);
+    run(at.work, "push", "origin", `${first.head}:refs/heads/main`);
+    mainMoves(at);
+    const docs = change(at, {
+      taskId: "task-docs",
+      title: "docs: explain the meter",
+      approvedAt: 1_000,
+      files: { "README.md": "# Meter\n\nReports show totals and zones.\n" },
+    });
+    const parser = {
+      ...change(at, { ...PARSER, approvedAt: 2_000 }),
+      onBatch: { head: first.head, members: [{ taskId: rows.taskId, head: rows.head }] },
+    };
+    const result = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [docs, parser],
+      mergedWith: (taskId) => (taskId === rows.taskId ? rows.head : undefined),
+      at: AT,
+    });
+    expect(result.leftOut).toEqual([]);
+    expect(run(at.home, "diff", "--name-only", `${result.head}^`, result.head)).toBe(
+      "src/parser.ts",
+    );
   });
 
   it("tells a change waiting in line that clashes with the open batch's version, and not one that combines", async () => {
