@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "이 빌드에서는 내장 Tailscale을 사용할 수 없습니다.";
 "settingsDevicesTakeoverAddress" = "인수용으로 마지막 보고된 주소";
+"settingsDevicesThisComputerAlone" = "이 컴퓨터";
+"settingsDevicesThisComputerAloneDetail" = "%1$@이(가) 응답하면 다른 기기가 표시돼요.";
 "settingsDevicesTryAgain" = "다시 시도";
 "settingsDevicesTryAgainFailed" = "다시 시도할 수 없어요.";
 "settingsDevicesTryAgainNamed" = "%1$@에 다시 연락하기";

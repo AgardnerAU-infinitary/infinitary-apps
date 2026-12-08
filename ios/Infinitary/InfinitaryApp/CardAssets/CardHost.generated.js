@@ -115935,6 +115935,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Its ${count} tasks wait until it is back.`;
     }
   }
+  function settingsDevicesThisComputerAlone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الحاسوب`;
+      case "de":
+        return `Dieser Computer`;
+      case "es":
+        return `Esta computadora`;
+      case "fr":
+        return `Cet ordinateur`;
+      case "ja":
+        return `このコンピューター`;
+      case "ko":
+        return `이 컴퓨터`;
+      case "pt-BR":
+        return `Este computador`;
+      case "ru":
+        return `Этот компьютер`;
+      case "vi":
+        return `Máy tính này`;
+      case "zh-Hans":
+        return `这台电脑`;
+      case "zh-Hant":
+        return `這台電腦`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮This computer‬`;
+    }
+    return `This computer`;
+  }
+  function settingsDevicesThisComputerAloneDetail(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر أجهزتك الأخرى عندما يستجيب ${name}.`;
+      case "de":
+        return `Deine anderen Geräte erscheinen, sobald ${name} antwortet.`;
+      case "es":
+        return `Tus otros dispositivos aparecen cuando ${name} responda.`;
+      case "fr":
+        return `Vos autres appareils s’affichent dès que ${name} répond.`;
+      case "ja":
+        return `${name}が応答すると、ほかのデバイスが表示されます。`;
+      case "ko":
+        return `${name}이(가) 응답하면 다른 기기가 표시돼요.`;
+      case "pt-BR":
+        return `Seus outros dispositivos aparecem quando ${name} responder.`;
+      case "ru":
+        return `Другие ваши устройства появятся, когда компьютер ${name} ответит.`;
+      case "vi":
+        return `Các thiết bị khác của bạn sẽ hiện khi ${name} phản hồi.`;
+      case "zh-Hans":
+        return `${name} 响应后，你的其他设备就会显示。`;
+      case "zh-Hant":
+        return `${name} 回應後，你的其他裝置就會顯示。`;
+      case "en-XA":
+        return `[Ýöûŕ öţĥéŕ ðéṽîçéš šĥöŵ öñçé ${name} áñšŵéŕš. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your other devices show once ‬${name}‮ answers.‬`;
+    }
+    return `Your other devices show once ${name} answers.`;
+  }
   function settingsDevicesTryAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -183512,6 +183575,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTakeoverAddress,
     settingsDevicesTasks,
     settingsDevicesTasksWait,
+    settingsDevicesThisComputerAlone,
+    settingsDevicesThisComputerAloneDetail,
     settingsDevicesTryAgain,
     settingsDevicesTryAgainFailed,
     settingsDevicesTryAgainNamed,
@@ -188653,6 +188718,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTakeoverAddress": [],
     "settingsDevicesTasks": ["count"],
     "settingsDevicesTasksWait": ["count"],
+    "settingsDevicesThisComputerAlone": [],
+    "settingsDevicesThisComputerAloneDetail": ["name"],
     "settingsDevicesTryAgain": [],
     "settingsDevicesTryAgainFailed": [],
     "settingsDevicesTryAgainNamed": ["device"],

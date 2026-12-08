@@ -671,6 +671,8 @@
     "many": "Sus {count} tareas esperan hasta que vuelva.",
     "other": "Sus {count} tareas esperan hasta que vuelva."
   },
+  "settingsDevicesThisComputerAlone": "Esta computadora",
+  "settingsDevicesThisComputerAloneDetail": "Tus otros dispositivos aparecen cuando {name} responda.",
   "settingsDevicesTryAgain": "Volver a intentar",
   "settingsDevicesTryAgainFailed": "No se pudo volver a intentar.",
   "settingsDevicesTryAgainNamed": "Volver a intentar conectar con {device}",

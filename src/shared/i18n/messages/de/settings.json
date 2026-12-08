@@ -658,6 +658,8 @@
     "one": "Seine Aufgabe wartet, bis er zurück ist.",
     "other": "Seine {count} Aufgaben warten, bis er zurück ist."
   },
+  "settingsDevicesThisComputerAlone": "Dieser Computer",
+  "settingsDevicesThisComputerAloneDetail": "Deine anderen Geräte erscheinen, sobald {name} antwortet.",
   "settingsDevicesTryAgain": "Erneut versuchen",
   "settingsDevicesTryAgainFailed": "Erneuter Versuch nicht möglich.",
   "settingsDevicesTryAgainNamed": "Erneut versuchen, {device} zu erreichen",

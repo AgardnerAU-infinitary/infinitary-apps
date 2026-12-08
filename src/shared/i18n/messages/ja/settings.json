@@ -645,6 +645,8 @@
     "plural": "count",
     "other": "{count}件のタスクが、戻るまで待機しています。"
   },
+  "settingsDevicesThisComputerAlone": "このコンピューター",
+  "settingsDevicesThisComputerAloneDetail": "{name}が応答すると、ほかのデバイスが表示されます。",
   "settingsDevicesTryAgain": "再試行",
   "settingsDevicesTryAgainFailed": "再試行できませんでした。",
   "settingsDevicesTryAgainNamed": "{device} への接続を再試行",

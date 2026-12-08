@@ -710,6 +710,8 @@
     "many": "تنتظر {count} مهمةً حتى يعود.",
     "other": "تنتظر {count} مهمة حتى يعود."
   },
+  "settingsDevicesThisComputerAlone": "هذا الحاسوب",
+  "settingsDevicesThisComputerAloneDetail": "تظهر أجهزتك الأخرى عندما يستجيب {name}.",
   "settingsDevicesTryAgain": "المحاولة مجددًا",
   "settingsDevicesTryAgainFailed": "تعذّرت المحاولة مجددًا.",
   "settingsDevicesTryAgainNamed": "محاولة الوصول إلى {device} مجددًا",

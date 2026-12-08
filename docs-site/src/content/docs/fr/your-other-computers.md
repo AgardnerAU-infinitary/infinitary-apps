@@ -31,7 +31,7 @@ source:
   "#how-computers-find-each-other":
     "cfb7966043b960cb"
   "#built-in-tailscale":
-    "49ffdd814b329a0a"
+    "7ceb89f8cb282db2"
 title: Vos autres ordinateurs
 description: Ajoutez vos autres ordinateurs pour piloter votre second depuis n’importe lequel d’entre eux, leur confier le travail de vos projets et garder une copie capable de prendre le relais.
 ---
@@ -256,6 +256,7 @@ Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le m�
 ## Tailscale intégré {#built-in-tailscale}
 
 Vous pouvez aussi connecter directement à votre réseau Tailscale un ordinateur exécutant Infinitary sans installer l’application Tailscale séparée dessus. Ouvrez **Réglages → Appareils**, activez **Tailscale**, puis connectez-vous sur la page de Tailscale. Depuis l’ordinateur où vit votre second ou tout ordinateur de contrôle, vous pouvez aussi activer Tailscale intégré, le connecter et le déconnecter depuis la ligne de chaque ordinateur connecté dans **Réglages → Appareils**.
+Sur un ordinateur qui contrôle votre second, l’interrupteur de cet ordinateur se trouve sur sa propre ligne dans **Vos appareils**, sous le titre **Tailscale sur cet ordinateur**. Il y reste tant que l’ordinateur de votre second est hors de portée, sur la seule ligne de cet ordinateur.
 
 Lorsque Tailscale intégré est activé, cet ordinateur apparaît dans votre tailnet sous `infinitary-<computer>`, les nouveaux liens d’association incluent son adresse Tailscale et un ordinateur de contrôle ou de travail doté de Tailscale intégré s’y connecte directement via son propre appareil lorsque les adresses locales ne répondent pas. L’accès exige toujours l’association Infinitary et les clés épinglées ; le nom Tailscale n’est affiché qu’à titre indicatif.
 

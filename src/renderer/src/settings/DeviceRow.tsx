@@ -48,6 +48,7 @@ import {
   wayBack,
   workSetupLine,
 } from "./devicesWords";
+import { LocalTailscaleRow } from "./LocalTailscaleRow";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { StandbyLine } from "./Standby";
 
@@ -406,6 +407,7 @@ export function DeviceRow({
             />
           </div>
         )}
+      {!isPhone(device) && device.id === selfDeviceId && <LocalTailscaleRow />}
       {notices.length > 0 && (
         <div className="fm-devices-notices">
           {notices.map((notice) => (

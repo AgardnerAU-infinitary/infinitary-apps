@@ -658,6 +658,8 @@
     "one": "Its task waits until it is back.",
     "other": "Its {count} tasks wait until it is back."
   },
+  "settingsDevicesThisComputerAlone": "This computer",
+  "settingsDevicesThisComputerAloneDetail": "Your other devices show once {name} answers.",
   "settingsDevicesTryAgain": "Try again",
   "settingsDevicesTryAgainFailed": "Could not try again.",
   "settingsDevicesTryAgainNamed": "Try again to reach {device}",

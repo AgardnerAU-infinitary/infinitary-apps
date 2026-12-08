@@ -24,6 +24,7 @@ MacBook Pro keeps its own."
 Devices holds the micro label `CONTROLLING`, the line "What you do here happens on MacBook Pro.
 Its Secrets and voice stay there.", and one row in the Devices list's shape: a `StatusDot`, the name, the mono line "joined today 14:06 · 192.168.1.20", and a small secondary "Leave".
 Under it, a section gap below, is MacBook Pro's own Devices tab, as MacBook Pro shows it: its computers and phones, its ways to add one, and each row's Update and Remove, read and changed there.
+This computer's own built-in Tailscale belongs to this computer, not to the link, so it never stands under `CONTROLLING`: it is on this computer's own row in that list, titled "Tailscale on this computer", which stands alone while MacBook Pro is out of reach (design skill `components/devices/DevicesTab`, "Built-in Tailscale on a row").
 Its intro says "Your first mate lives on MacBook Pro.
 Its tasks and conversation stay there.
 From any computer you add you can control it, and any computer you add can run a project's work.
@@ -37,7 +38,7 @@ While changes are off, these buttons are marked off like the rest.
 
 **A first mate on an older version.**
 Where MacBook Pro is too old to answer what a view asks, a Settings section shows the one line "Update Infinitary on MacBook Pro to do this from here." in place of its rows, and a card's button that opens Settings stays in its place, sends nothing and says the same.
-Appearance, Keyboard and Automation are unchanged; Devices keeps its `CONTROLLING` row and Leave, and shows the same line under it in place of MacBook Pro's list.
+Appearance, Keyboard and Automation are unchanged; Devices keeps its `CONTROLLING` row and Leave, and shows the same line under it in place of MacBook Pro's list, so this computer's Tailscale, which lives on its row in that list, waits for the update too.
 
 **A crewmate's request to take over its browser.**
 A task's browser shows its page here as on MacBook Pro, so a request card's button that hands it to the captain - `Open browser and sign in`, `Sign in myself`, `Open browser and pay` - works from here: the card is answered on both computers and the browser view opens here, its pictures sent from MacBook Pro, with Take control and the captain's typing going back to the page there.

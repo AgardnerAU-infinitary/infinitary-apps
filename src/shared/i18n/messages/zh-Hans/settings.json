@@ -645,6 +645,8 @@
     "plural": "count",
     "other": "它的 {count} 个任务会等到它恢复联系。"
   },
+  "settingsDevicesThisComputerAlone": "这台电脑",
+  "settingsDevicesThisComputerAloneDetail": "{name} 响应后，你的其他设备就会显示。",
   "settingsDevicesTryAgain": "重试",
   "settingsDevicesTryAgainFailed": "无法重试。",
   "settingsDevicesTryAgainNamed": "再次尝试连接 {device}",

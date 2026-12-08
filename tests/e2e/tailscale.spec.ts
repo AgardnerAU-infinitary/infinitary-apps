@@ -137,7 +137,7 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
   }
 });
 
-test("controlling computer shows distinct Tailscale row for this computer and signs in separately from the home", async () => {
+test("controlling computer shows this computer's Tailscale on its own row and signs in separately from the home", async () => {
   const scratch = mkdtempSync(join(tmpdir(), "inf-e2e-ts-view-"));
   const triggerFile = join(scratch, "air-signed-in.flag");
   const airStandIn = writeTailscaleStandIn(scratch, {
@@ -178,9 +178,17 @@ test("controlling computer shows distinct Tailscale row for this computer and si
     const { page } = air;
     await openDevices(page);
 
+    // This computer's Tailscale sits on its own row in Your devices, never under Controlling
+    // (the captain's ask: "the tailscale section doesn't feel belong under the 'controlling' one").
+    await expect(page.locator("[data-controlling-row]")).toBeVisible();
+    const ownRow = await selectDevice(page, grant.deviceId);
+
     // Distinct row and switch label for this controlling computer vs the home computer.
-    const localBox = page.locator("[data-local-tailscale]");
+    const localBox = ownRow.locator("[data-local-tailscale]");
     await expect(localBox).toBeVisible();
+    // Read once this computer's status has drawn its box, so a second box anywhere else,
+    // such as under Controlling, fails every time rather than by timing.
+    await expect(page.locator("[data-local-tailscale]")).toHaveCount(1);
     await expect(localBox).toContainText(m.settingsDevicesTailscaleThisComputerTitle());
     const localToggle = localBox.getByRole("switch", {
       name: m.settingsDevicesTailscaleThisComputerSwitch(),
@@ -357,11 +365,15 @@ test("home and controlling apps set built-in Tailscale for every connected deskt
     );
 
     // 5. From Controlling app ("MacBook Air") Settings -> Devices:
-    //    - Its own row omits the duplicate peer Tailscale row (ControllingTab already shows it).
+    //    - Its own row shows this computer's Tailscale from the local channels, not the peer row
+    //      the home drives, and reads the sign-out the home just made.
     //    - Linux Box's row turns built-in Tailscale on, signs in, and signs out.
     await openDevices(air.page);
-    await selectDevice(air.page, airId);
+    const airOwnRow = await selectDevice(air.page, airId);
     await expect(air.page.locator(`[data-device-tailscale="${airId}"]`)).toHaveCount(0);
+    await expect(
+      airOwnRow.locator("[data-local-tailscale] [data-tailscale-sign-in]"),
+    ).toBeVisible();
 
     await selectDevice(air.page, workId);
     const airWorkRow = air.page.locator(`[data-device-tailscale="${workId}"]`);

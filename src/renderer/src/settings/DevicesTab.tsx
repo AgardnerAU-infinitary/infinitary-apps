@@ -53,6 +53,7 @@ import {
 import { DeviceTopology } from "./DeviceTopology";
 import { FirstMatesSection } from "./FirstMatesSection";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
+import { ThisComputerAlone } from "./LocalTailscaleRow";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
@@ -332,8 +333,16 @@ function HomeDevicesTab() {
     [],
   );
 
+  // A refused read leaves this computer's row out of the list, so it stands alone until one answers.
+  const [listUnread, setListUnread] = useState(false);
   const refresh = useCallback(() => {
-    void window.infinitary.devices.list().then(updateDevices, () => undefined);
+    void window.infinitary.devices.list().then(
+      (listed) => {
+        setListUnread(false);
+        updateDevices(listed);
+      },
+      () => setListUnread(true),
+    );
   }, [updateDevices]);
 
   useEffect(() => {
@@ -1131,6 +1140,9 @@ function HomeDevicesTab() {
           .finally(() => setTailscaleBusy(false));
       }}
       selfDeviceId={fromView ? thisMac.deviceId : undefined}
+      thisComputerAlone={
+        fromView && listUnread && !devices.some((device) => device.id === thisMac.deviceId)
+      }
       deviceTailscales={deviceTailscales}
       deviceTailscaleBusy={deviceTailscaleBusy}
       onToggleDeviceTailscale={(deviceId, enabled) => {
@@ -1445,6 +1457,7 @@ export function DevicesTabView(
               {localUsers.length > 0 && (
                 <div className="fm-devices-local-users">{m.settingsDevicesLocalUsers()}</div>
               )}
+              {props.thisComputerAlone && <ThisComputerAlone home={home} />}
             </>
           )}
           {(selectedPeer ? [selectedPeer] : localUsers).map((device) => (

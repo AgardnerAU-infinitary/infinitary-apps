@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "このビルドでは内蔵 Tailscale を利用できません。";
 "settingsDevicesTakeoverAddress" = "引き継ぎ用に最後に報告されたアドレス";
+"settingsDevicesThisComputerAlone" = "このコンピューター";
+"settingsDevicesThisComputerAloneDetail" = "%1$@が応答すると、ほかのデバイスが表示されます。";
 "settingsDevicesTryAgain" = "再試行";
 "settingsDevicesTryAgainFailed" = "再試行できませんでした。";
 "settingsDevicesTryAgainNamed" = "%1$@ への接続を再試行";

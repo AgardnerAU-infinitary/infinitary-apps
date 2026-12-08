@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "Встроенный Tailscale недоступен в этой сборке.";
 "settingsDevicesTakeoverAddress" = "Последний адрес для подхвата";
+"settingsDevicesThisComputerAlone" = "Этот компьютер";
+"settingsDevicesThisComputerAloneDetail" = "Другие ваши устройства появятся, когда компьютер %1$@ ответит.";
 "settingsDevicesTryAgain" = "Повторить";
 "settingsDevicesTryAgainFailed" = "Не удалось повторить.";
 "settingsDevicesTryAgainNamed" = "Снова попробовать связаться с компьютером %1$@";

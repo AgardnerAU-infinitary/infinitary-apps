@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "此版本未包含內建 Tailscale。";
 "settingsDevicesTakeoverAddress" = "上次回報的接管位址";
+"settingsDevicesThisComputerAlone" = "這台電腦";
+"settingsDevicesThisComputerAloneDetail" = "%1$@ 回應後，你的其他裝置就會顯示。";
 "settingsDevicesTryAgain" = "再試一次";
 "settingsDevicesTryAgainFailed" = "無法再試一次。";
 "settingsDevicesTryAgainNamed" = "再次嘗試連絡 %1$@";

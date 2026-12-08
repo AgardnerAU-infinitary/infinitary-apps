@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "O Tailscale integrado não está disponível nesta compilação.";
 "settingsDevicesTakeoverAddress" = "Últimos endereços informados para assumir o controle";
+"settingsDevicesThisComputerAlone" = "Este computador";
+"settingsDevicesThisComputerAloneDetail" = "Seus outros dispositivos aparecem quando %1$@ responder.";
 "settingsDevicesTryAgain" = "Tentar de novo";
 "settingsDevicesTryAgainFailed" = "Não foi possível tentar de novo.";
 "settingsDevicesTryAgainNamed" = "Tentar alcançar %1$@ de novo";

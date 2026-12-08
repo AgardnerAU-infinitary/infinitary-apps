@@ -671,6 +671,8 @@
     "many": "Suas {count} tarefas esperam até ele voltar.",
     "other": "Suas {count} tarefas esperam até ele voltar."
   },
+  "settingsDevicesThisComputerAlone": "Este computador",
+  "settingsDevicesThisComputerAloneDetail": "Seus outros dispositivos aparecem quando {name} responder.",
   "settingsDevicesTryAgain": "Tentar de novo",
   "settingsDevicesTryAgainFailed": "Não foi possível tentar de novo.",
   "settingsDevicesTryAgainNamed": "Tentar alcançar {device} de novo",

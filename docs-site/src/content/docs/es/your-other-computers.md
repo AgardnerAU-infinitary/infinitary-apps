@@ -31,7 +31,7 @@ source:
   "#how-computers-find-each-other":
     "cfb7966043b960cb"
   "#built-in-tailscale":
-    "49ffdd814b329a0a"
+    "7ceb89f8cb282db2"
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
@@ -256,6 +256,7 @@ Para controlar a tu primer oficial desde otro lugar, pon las dos computadoras en
 ## Tailscale integrado {#built-in-tailscale}
 
 También puedes unir directamente a tu red de Tailscale una computadora con Infinitary sin instalar la app independiente de Tailscale en ella. Abre **Ajustes → Dispositivos**, activa **Tailscale** e inicia sesión en la página de Tailscale. Desde la computadora donde vive tu primer oficial o cualquier computadora de control, también puedes activar Tailscale integrado, iniciar sesión y cerrar sesión en la fila de cada computadora conectada en **Ajustes → Dispositivos**.
+En una computadora que controla a tu primer oficial, el interruptor de esta misma computadora está en su propia fila de **Tus dispositivos**, con el título **Tailscale en esta computadora**. Sigue ahí mientras la computadora de tu primer oficial está fuera de alcance, en la fila de esta computadora sola.
 
 Mientras Tailscale integrado está activo, esta computadora aparece en tu tailnet como `infinitary-<computer>`, los nuevos enlaces de vinculación incluyen su dirección de Tailscale y una computadora de control o de trabajo con Tailscale integrado activado se conecta directamente desde su propio dispositivo cuando las direcciones locales no responden. El acceso sigue exigiendo la vinculación de Infinitary y las claves fijadas; el nombre de Tailscale solo se muestra como referencia.
 

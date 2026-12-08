@@ -31,7 +31,7 @@ source:
   "#how-computers-find-each-other":
     "cfb7966043b960cb"
   "#built-in-tailscale":
-    "49ffdd814b329a0a"
+    "7ceb89f8cb282db2"
 title: 你的其他電腦
 description: 加入你的其他電腦，從任何一台控制大副、讓它們執行專案的工作，並保留一份能接手的副本。
 ---
@@ -256,6 +256,7 @@ Infinitary 不得不用密碼放入自己金鑰的電腦不在其中。
 ## 內建 Tailscale {#built-in-tailscale}
 
 你也可以直接將執行 Infinitary 的電腦加入 Tailscale 網路，無需在這台電腦上安裝獨立的 Tailscale 應用程式。開啟**設定 → 裝置**並開啟 **Tailscale**，然後在 Tailscale 頁面登入。在大副所在的那台電腦或任意控制電腦上，你也可以在**設定 → 裝置**中每台已連線電腦的對應列上開啟、登入或登出它的內建 Tailscale。
+在控制大副的電腦上，這台電腦自己的開關位於**你的裝置**中它自己的那一列，標題為**這台電腦上的 Tailscale**。大副的電腦無法連線時，這台電腦的那一列會單獨顯示，開關仍在那裡。
 
 內建 Tailscale 開啟期間，這台電腦會在你的 tailnet 中顯示為 `infinitary-<computer>`，新的配對連結會包含它的 Tailscale 位址，已開啟內建 Tailscale 的控制或工作電腦在本地位址不通時會透過自身內建裝置直接連線。存取權限仍僅由 Infinitary 的配對與固定裝置金鑰決定，Tailscale 來訪名稱僅供顯示。
 

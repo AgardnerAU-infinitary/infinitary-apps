@@ -4470,6 +4470,8 @@ public enum PhoneMessages {
     public static func `settingsDevicesTakeoverAddress`() -> String { PhoneWords.format("settingsDevicesTakeoverAddress", []) }
     public static func `settingsDevicesTasks`(`count`: Int) -> String { PhoneWords.format("settingsDevicesTasks", [`count`]) }
     public static func `settingsDevicesTasksWait`(`count`: Int) -> String { PhoneWords.format("settingsDevicesTasksWait", [`count`]) }
+    public static func `settingsDevicesThisComputerAlone`() -> String { PhoneWords.format("settingsDevicesThisComputerAlone", []) }
+    public static func `settingsDevicesThisComputerAloneDetail`(`name`: String) -> String { PhoneWords.format("settingsDevicesThisComputerAloneDetail", [`name`]) }
     public static func `settingsDevicesTryAgain`() -> String { PhoneWords.format("settingsDevicesTryAgain", []) }
     public static func `settingsDevicesTryAgainFailed`() -> String { PhoneWords.format("settingsDevicesTryAgainFailed", []) }
     public static func `settingsDevicesTryAgainNamed`(`device`: String) -> String { PhoneWords.format("settingsDevicesTryAgainNamed", [`device`]) }
@@ -10872,6 +10874,8 @@ extension PhoneWords {
         "settingsDevicesTakeoverAddress": [],
         "settingsDevicesTasks": ["count"],
         "settingsDevicesTasksWait": ["count"],
+        "settingsDevicesThisComputerAlone": [],
+        "settingsDevicesThisComputerAloneDetail": ["name"],
         "settingsDevicesTryAgain": [],
         "settingsDevicesTryAgainFailed": [],
         "settingsDevicesTryAgainNamed": ["device"],

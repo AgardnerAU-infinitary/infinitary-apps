@@ -671,6 +671,8 @@
     "many": "Ses {count} tâches attendent son retour.",
     "other": "Ses {count} tâches attendent son retour."
   },
+  "settingsDevicesThisComputerAlone": "Cet ordinateur",
+  "settingsDevicesThisComputerAloneDetail": "Vos autres appareils s’affichent dès que {name} répond.",
   "settingsDevicesTryAgain": "Réessayer",
   "settingsDevicesTryAgainFailed": "Impossible de réessayer.",
   "settingsDevicesTryAgainNamed": "Réessayer de joindre {device}",

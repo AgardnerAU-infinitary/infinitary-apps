@@ -684,6 +684,8 @@
     "many": "Его {count} задач ждут, пока он вернётся.",
     "other": "Его {count} задачи ждут, пока он вернётся."
   },
+  "settingsDevicesThisComputerAlone": "Этот компьютер",
+  "settingsDevicesThisComputerAloneDetail": "Другие ваши устройства появятся, когда компьютер {name} ответит.",
   "settingsDevicesTryAgain": "Повторить",
   "settingsDevicesTryAgainFailed": "Не удалось повторить.",
   "settingsDevicesTryAgainNamed": "Снова попробовать связаться с компьютером {device}",

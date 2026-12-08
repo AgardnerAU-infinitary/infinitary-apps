@@ -645,6 +645,8 @@
     "plural": "count",
     "other": "{count} tác vụ của máy sẽ chờ đến khi máy hoạt động lại."
   },
+  "settingsDevicesThisComputerAlone": "Máy tính này",
+  "settingsDevicesThisComputerAloneDetail": "Các thiết bị khác của bạn sẽ hiện khi {name} phản hồi.",
   "settingsDevicesTryAgain": "Thử lại",
   "settingsDevicesTryAgainFailed": "Không thể thử lại.",
   "settingsDevicesTryAgainNamed": "Thử liên lạc lại với {device}",

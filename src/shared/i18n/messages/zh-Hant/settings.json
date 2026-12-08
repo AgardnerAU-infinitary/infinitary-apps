@@ -645,6 +645,8 @@
     "plural": "count",
     "other": "它的 {count} 個任務會等到它恢復連絡。"
   },
+  "settingsDevicesThisComputerAlone": "這台電腦",
+  "settingsDevicesThisComputerAloneDetail": "{name} 回應後，你的其他裝置就會顯示。",
   "settingsDevicesTryAgain": "再試一次",
   "settingsDevicesTryAgainFailed": "無法再試一次。",
   "settingsDevicesTryAgainNamed": "再次嘗試連絡 {device}",

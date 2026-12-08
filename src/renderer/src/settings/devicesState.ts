@@ -495,8 +495,14 @@ export type DevicesTabViewProps = {
   tailscaleBusy?: boolean;
   onToggleTailscale?: (enabled: boolean) => void;
   onLogoutTailscale?: () => void;
-  /** The computer this window runs on, whose peer Tailscale row Settings omits. */
+  /**
+   * The computer this window runs on, set only on a computer that controls
+   * another's first mate: its row shows this computer's own Tailscale from
+   * the local channels in place of the peer row the first mate's computer drives.
+   */
   selfDeviceId?: string;
+  /** True while a controlling computer could not read the first mate's computer's list, so this computer's row stands alone. */
+  thisComputerAlone?: boolean;
   /** Built-in Tailscale statuses for connected desktop computers, keyed by deviceId. */
   deviceTailscales?: Record<string, DeviceTailscale>;
   deviceTailscaleBusy?: Record<string, boolean>;

@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "Tailscale intégré n'est pas disponible dans cette version.";
 "settingsDevicesTakeoverAddress" = "Dernières adresses signalées pour la reprise";
+"settingsDevicesThisComputerAlone" = "Cet ordinateur";
+"settingsDevicesThisComputerAloneDetail" = "Vos autres appareils s’affichent dès que %1$@ répond.";
 "settingsDevicesTryAgain" = "Réessayer";
 "settingsDevicesTryAgainFailed" = "Impossible de réessayer.";
 "settingsDevicesTryAgainNamed" = "Réessayer de joindre %1$@";

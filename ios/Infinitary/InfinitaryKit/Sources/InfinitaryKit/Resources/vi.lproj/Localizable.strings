@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "Tailscale tích hợp không khả dụng trong bản dựng này.";
 "settingsDevicesTakeoverAddress" = "Báo cáo gần nhất cho việc tiếp quản";
+"settingsDevicesThisComputerAlone" = "Máy tính này";
+"settingsDevicesThisComputerAloneDetail" = "Các thiết bị khác của bạn sẽ hiện khi %1$@ phản hồi.";
 "settingsDevicesTryAgain" = "Thử lại";
 "settingsDevicesTryAgainFailed" = "Không thể thử lại.";
 "settingsDevicesTryAgainNamed" = "Thử liên lạc lại với %1$@";

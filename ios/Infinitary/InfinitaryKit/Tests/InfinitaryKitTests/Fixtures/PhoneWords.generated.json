@@ -3534,6 +3534,8 @@
   {"said":{"m":"settingsDevicesTasksWait","a":{"count":1}},"words":"Its task waits until it is back."},
   {"said":{"m":"settingsDevicesTasksWait","a":{"count":2}},"words":"Its 2 tasks wait until it is back."},
   {"said":{"m":"settingsDevicesTasksWait","a":{"count":1234}},"words":"Its 1,234 tasks wait until it is back."},
+  {"said":{"m":"settingsDevicesThisComputerAlone"},"words":"This computer"},
+  {"said":{"m":"settingsDevicesThisComputerAloneDetail","a":{"name":"‹name›"}},"words":"Your other devices show once ‹name› answers."},
   {"said":{"m":"settingsDevicesTryAgain"},"words":"Try again"},
   {"said":{"m":"settingsDevicesTryAgainFailed"},"words":"Could not try again."},
   {"said":{"m":"settingsDevicesTryAgainNamed","a":{"device":"‹device›"}},"words":"Try again to reach ‹device›"},

@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "Tailscale المدمج غير متاح في هذا الإصدار.";
 "settingsDevicesTakeoverAddress" = "آخر عناوين أُبلغ عنها لتولي العمل";
+"settingsDevicesThisComputerAlone" = "هذا الحاسوب";
+"settingsDevicesThisComputerAloneDetail" = "تظهر أجهزتك الأخرى عندما يستجيب %1$@.";
 "settingsDevicesTryAgain" = "المحاولة مجددًا";
 "settingsDevicesTryAgainFailed" = "تعذّرت المحاولة مجددًا.";
 "settingsDevicesTryAgainNamed" = "محاولة الوصول إلى %1$@ مجددًا";

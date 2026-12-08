@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "Built-in Tailscale is not available in this build.";
 "settingsDevicesTakeoverAddress" = "Last reported for takeover";
+"settingsDevicesThisComputerAlone" = "This computer";
+"settingsDevicesThisComputerAloneDetail" = "Your other devices show once %1$@ answers.";
 "settingsDevicesTryAgain" = "Try again";
 "settingsDevicesTryAgainFailed" = "Could not try again.";
 "settingsDevicesTryAgainNamed" = "Try again to reach %1$@";

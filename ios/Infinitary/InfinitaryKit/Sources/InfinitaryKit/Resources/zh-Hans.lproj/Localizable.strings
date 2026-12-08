@@ -4291,6 +4291,8 @@
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "此版本未包含内置 Tailscale。";
 "settingsDevicesTakeoverAddress" = "最后一次报告的接管地址";
+"settingsDevicesThisComputerAlone" = "这台电脑";
+"settingsDevicesThisComputerAloneDetail" = "%1$@ 响应后，你的其他设备就会显示。";
 "settingsDevicesTryAgain" = "重试";
 "settingsDevicesTryAgainFailed" = "无法重试。";
 "settingsDevicesTryAgainNamed" = "再次尝试连接 %1$@";
