@@ -231,6 +231,8 @@ export type DeliveryFacts =
       waitedMs?: number;
       /** timed-out with no check started: none reported, or every one skipped. */
       noneStarted?: boolean;
+      /** timed-out on a pushed branch with no pull request of its own, which joins a batch. */
+      branch?: true;
       /** timed-out on a version waiting in the project's batch: what the app knows of that batch. */
       batch?: string;
       /** failed at the CI cap: the rounds spent and the cap. */
@@ -782,6 +784,9 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
     case "not-green":
       return `An earlier check-watch record reports ${JSON.stringify(facts)}. It is history, not a current readiness verdict. Repair counts are retired and place no hold. Read current check facts and follow your delivery guidance before offering a merge.`;
     case "timed-out":
+      if (facts.noneStarted && facts.branch)
+        // i18n-exempt: a wake served to the crewmate, never shown to a person
+        return `No check started on ${change}${head} in ${formatDurationShort(facts.waitedMs ?? 0)}, and nothing declares that it has none.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching it. If the project runs no checks on a pushed branch, declare that with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it). That declaration covers this branch only: its batch pull request runs the project's pull request checks. Add project true only when the evidence shows the project's pull requests run none either. If you have no such evidence, report that it has no checks and nothing to declare.`;
       if (facts.noneStarted)
         return `No check started on ${change}${head} in ${formatDurationShort(facts.waitedMs ?? 0)}, and nothing declares that it has none.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching it. If this pull request runs no checks, declare that with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it), adding project true when the project's default branch runs none; if you have no such evidence, report that it has no checks and nothing to declare.`;
       return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`;

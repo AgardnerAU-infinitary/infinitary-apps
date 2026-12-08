@@ -127,7 +127,6 @@ async function excluded(replays = new Map<string, StackReplay>()) {
     live: () => true,
     repos,
     naming: () => null,
-    runsNoChecks: () => false,
     story: async () => undefined,
     sentBack: () => {},
     addressMoved: () => {},

@@ -682,7 +682,13 @@ export function withBases(record: BatchRecord, result: Combined): BatchRecord {
 export function combined(
   record: BatchRecord,
   result: Combined,
-  batch: { branch: string; at: number; origin?: string | null },
+  batch: {
+    branch: string;
+    at: number;
+    /** When the push ended; `at` stands in where it is not given. */
+    pushed?: number;
+    origin?: string | null;
+  },
 ): BatchRecord {
   const carriedIds = new Set([
     ...result.members.map((member) => member.taskId),
@@ -704,6 +710,7 @@ export function combined(
         ...(previous?.repair !== undefined ? { repair: previous.repair } : {}),
         members: cleanMembers,
         since: previous?.since ?? batch.at,
+        pushed: batch.pushed ?? batch.at,
       }
     : undefined;
   // A new batch from the line starts the project's gap; the open batch combined again does not.
@@ -882,6 +889,7 @@ export function promoted(record: BatchRecord, approved: BatchChange): BatchRecor
       head: trial.head,
       base: trial.base,
       ...(trial.generated ? { generated: trial.generated } : {}),
+      pushed: trial.pushed ?? trial.at,
       members: nextMembers,
     },
   };

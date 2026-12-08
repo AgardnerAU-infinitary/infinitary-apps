@@ -474,6 +474,7 @@
         "!src/core/orchestrator/mergeReviews.test.ts",
         "!tests/gitlabMergeReview.test.ts",
         "!tests/mergeCardWay.test.ts",
+        "!tests/batchChecksWait.test.ts",
         "!src/core/orchestrator/settleService.test.ts",
         "!src/core/orchestrator/reviewCarry.test.ts",
         "!src/core/orchestrator/reviewCarry.rebuild.test.ts",

@@ -103,6 +103,7 @@ import {
   withdraw,
 } from "./line";
 import { BatchMerges } from "./merge";
+import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
 import { BatchRebuilds, stacked } from "./rebuild";
 import { type StackDisposition, stackReady } from "./stackPractice";
@@ -163,8 +164,6 @@ export type BatchesOptions = {
     change: BatchChange,
     repo: RepoView,
   ) => { id: string; generation: number } | undefined;
-  /** Whether the task's crew declared that this version runs no checks at all. */
-  runsNoChecks: (taskId: string, head: string) => boolean;
   /** Whether a task is still open: a closed task's receipts and notes are dropped. */
   live: (taskId: string) => boolean;
   /**
@@ -261,6 +260,12 @@ export type BatchesOptions = {
   practice?: boolean;
   /** A batch of several is held: the first mate hears it once. */
   held: (held: BatchHeld) => void;
+  /**
+   * The open batch's version has had no check started for `BATCH_NO_CHECKS_WAKE_MS`
+   * since its push, and nothing counts its empty reading as no checks: the owner tells the
+   * first mate once for that version. Called on each such pass. Absent, nobody hears it.
+   */
+  noneStarted?: (facts: { repo: RepoView; open: OpenBatch; waitedMs: number }) => void;
   /**
    * A held batch's early run with its declared fix failed (`repairSet.fixes[].trial`): the fix's
    * crewmate and the batch's repair hear it once. Absent, nobody hears it.
@@ -1024,7 +1029,12 @@ export class Batches {
           );
       const change = found ?? (opened as { change: ForgeChange }).change;
       if (change.number === undefined) return record;
-      open = { ...open, number: change.number, url: forge.url(change) };
+      open = {
+        ...open,
+        number: change.number,
+        url: forge.url(change),
+        pushed: this.options.now(),
+      };
       record = this.save(repo.id, { ...record, open });
       this.options.note(BATCH_WORDS.formed(repo.name, this.label(repo, open), open.members.length));
       // A pull request this pass opened carries the batch's words as sent, and the stories
@@ -1144,12 +1154,13 @@ export class Batches {
     const [ran] = repo.noChecks ? checksThatRan(checks.items) : [];
     if (ran)
       this.options.repos.endNoChecks(repo.id, { check: ran.name, change: forge.label(change) });
-    // The same reading a change's own pull request takes: every check passed
-    // or skipped is green, and a reading where no check ran - none at all, or
-    // only skipped ones - is green only where every member's own version was
-    // declared to run none. The failed checks the repair judged passed on a
-    // rerun are answered at this version; any other check, one that fails
-    // later included, still counts.
+    // Every check passed or skipped is green. A reading where no check ran - none at
+    // all, or only skipped ones - is green only on a host with no checks, or in a
+    // project recorded as running none a minute after this version's push; a member's
+    // declaration covers its own branch, never the batch pull request's checks
+    // (`batchRunsNoChecks`). The failed checks the repair judged passed on a rerun are
+    // answered at this version; any other check, one that fails later included, still
+    // counts.
     const answered =
       record.repairSet?.passed?.head === open.head ? record.repairSet.passed.checks : [];
     const items = checks.items.map((item) =>
@@ -1162,12 +1173,17 @@ export class Batches {
       items,
       ...(checks.complete !== undefined ? { complete: checks.complete } : {}),
       ...(checks.problem ? { problem: checks.problem } : {}),
-      absenceDeclared: open.members.every((member) =>
-        this.options.runsNoChecks(member.taskId, member.head),
-      ),
+      absenceDeclared: batchRunsNoChecks({
+        hostHasChecks: forge.hasChecks,
+        projectRecord: this.options.repos.get(repo.id)?.noChecks !== undefined,
+        pushed: open.pushed ?? this.options.now(),
+        now: this.options.now(),
+      }),
     });
     const failed = items.filter((item) => isRedCheckState(item.state));
     this.read(repo.id, open.head, items);
+    if (summary.overall === "pending" && noneStartedOn(checks))
+      record = this.noneStarted(repo, record);
     if (summary.overall === "red") {
       const never = notRun(checks);
       const held = hold(record, {
@@ -1221,6 +1237,21 @@ export class Batches {
     if (open.hold?.reason === "rules") record = this.save(repo.id, release(record));
     if (pull.readiness !== "clean") return record;
     return this.merges.merge(repo, record, forge, change);
+  }
+
+  /**
+   * The open batch's version read with no check started and nothing counting that as no
+   * checks. A batch saved before its push time was kept takes this reading's time, so it
+   * waits its minute too; two hours after the push, the owner hears it (`noneStarted`).
+   */
+  private noneStarted(repo: RepoView, record: BatchRecord): BatchRecord {
+    const open = record.open as OpenBatch;
+    const now = this.options.now();
+    if (open.pushed === undefined)
+      return this.save(repo.id, { ...record, open: { ...open, pushed: now } });
+    const waitedMs = now - open.pushed;
+    if (waitedMs >= BATCH_NO_CHECKS_WAKE_MS) this.options.noneStarted?.({ repo, open, waitedMs });
+    return record;
   }
 
   /**
@@ -1327,7 +1358,12 @@ export class Batches {
       : record;
     let next = this.save(
       repo.id,
-      combined(release(withVerified), result, { branch, at, origin: repo.origin }),
+      combined(release(withVerified), result, {
+        branch,
+        at,
+        pushed: this.options.now(),
+        origin: repo.origin,
+      }),
     );
     for (const left of result.leftOut) {
       if (left.stackMain) {
@@ -1394,7 +1430,7 @@ export class Batches {
     return this.save(repo.id, {
       ...record,
       ...(nextRs ? { repairSet: nextRs } : {}),
-      open: { ...open, head: written, generated: written },
+      open: { ...open, head: written, generated: written, pushed: this.options.now() },
     });
   }
 

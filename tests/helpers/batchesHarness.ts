@@ -438,6 +438,8 @@ export function setup(
     rebuilding?: boolean;
     /** Batch branch names after the first two, for a test whose batches open more than twice. */
     moreBranchNames?: readonly string[];
+    /** The project lives on a host that runs no checks, as a plain Git host. */
+    hostWithoutChecks?: boolean;
   } = {},
 ) {
   const db = openInMemoryDatabase();
@@ -450,11 +452,11 @@ export function setup(
     delivery: "queue-pr",
   });
   const { host, forge } = standInHost(ways);
+  if (opts.hostWithoutChecks) Object.assign(forge, { hasChecks: false });
   /** Each task's standing merge approval: the version the captain approved. */
   const approvals = new Map<string, string>();
   const approvedOrigins = new Map<string, string | null>();
   const closedTasks = new Set<string>();
-  const declaredNoChecks = new Set<string>();
   /** Changes whose branch no longer combines with what is ahead of it. */
   const conflicting = new Set<string>();
   /** Changes that combine with the default branch but clash with the named change, when it is ahead of them. */
@@ -560,7 +562,6 @@ export function setup(
           : approvedOrigins.has(taskId) && approvedOrigins.get(taskId) !== repo.origin
             ? "former-address"
             : true,
-      runsNoChecks: (taskId) => declaredNoChecks.has(taskId),
       live: (taskId) => !closedTasks.has(taskId),
       unmergedBase: (change) => {
         const version = unmergedBases.get(change.taskId);
@@ -757,7 +758,6 @@ export function setup(
     heard,
     approvals,
     closedTasks,
-    declaredNoChecks,
     conflicting,
     clashing,
     clashingOpen,

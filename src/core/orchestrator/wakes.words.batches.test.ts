@@ -1,7 +1,8 @@
 /**
  * The words of the wakes batches of your own queue, byte for byte
- * (`tests/helpers/wakeWords.ts` says why): the hold and the stuck batch the first mate hears and
- * the send-back a change's own crewmate hears (docs/forge.md, "Batches of your own"),
+ * (`tests/helpers/wakeWords.ts` says why): the hold, the stuck batch and the batch no
+ * check started on that the first mate hears, the send-back a change's own crewmate hears
+ * (docs/forge.md, "Batches of your own"),
  * the one steer telling a crewmate its approved change waits in a line, and the
  * one telling it to rebuild on the open batch's version (docs/forge.md, "A change
  * rebuilt on an open batch"), and the notices that an ended approval took a change
@@ -131,6 +132,28 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
       },
       words:
         "[fm-op] nothing moves a held batch of the captain's approved changes in project \"meter\" (repo_id p-7a21): its pull request at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e is held for its checks, its repair MTR-21 is open and not started, no check of it runs and no fix joins it. The Batches panel and Settings show it as stuck, with Try again first. Read MTR-21's latest report. If it has work left on this hold, steer it with this pull request and version. If you judge that running every check again answers the hold, such as a flake or a rerun that passed only some of those checks, try the batch again with app_change's project-batch-answer, giving your reason. Otherwise tell the captain on one card what stops it. You hear this once for this version.",
+    },
+  ],
+  "batch-no-checks": [
+    {
+      // INF-10303's plan for outside issue #355, part batch-checks-wait, spec 3: a batch version
+      // with no check started two hours after its push wakes the first mate once, naming the
+      // ways out: the Require pull request checks switch, a crewmate's project declaration from
+      // evidence, or closing a pull request the host never started runs for.
+      name: "a batch whose pull request no check started on for two hours",
+      wake: {
+        facts: {
+          kind: "batch-no-checks",
+          project: { id: "p-7a21", name: "meter" },
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          waitedMs: 2 * 60 * 60_000,
+          members: ["MTR-12", "MTR-14"],
+        },
+      },
+      words:
+        "[fm-op] no check has started on a batch of the captain's approved changes in project \"meter\" (repo_id p-7a21): #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, carrying MTR-12, MTR-14, has waited 2h since the app pushed it, and nothing counts its empty reading as no checks, so it never merges as it stands. A change's absentChecks declaration covers only its own pushed branch: the batch pull request runs the project's pull request checks. Offer the captain on one card the way that fits what you can find out: 1. if the project's pull requests run no checks, the captain turns off Require pull request checks for it (app_change's project-settings requireChecks false, on their words), and the batch merges at the app's next look; 2. if a change's crewmate holds evidence that the project's pull requests run none, steer it to declare that with check_change absentChecks project true; 3. if the project's pull request checks exist and the host never started them, as in a host outage, stop the batch with app_change's project-batch-control stop once the host runs again, which closes this pull request and puts its changes back in line, then start-now. You hear this once for this version.",
     },
   ],
   "batch-sent-back": [

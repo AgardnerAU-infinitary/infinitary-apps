@@ -149,7 +149,6 @@ function home(
         },
       },
       late: () => ({
-        checks: { declaredAbsent: () => false },
         settling: {
           kept: {
             runMergeAuthorization: async (taskId) => {
@@ -203,6 +202,10 @@ function home(
     approve,
     enqueue: (change: Parameters<Batches["enqueue"]>[1]) => batches.enqueue(REPO, change),
     pass: () => batches.pass(REPO),
+    /** Time passes on the batches' clock. */
+    advance(ms: number) {
+      clock += ms;
+    },
     members: () => batches.record(REPO).open?.members.map((member) => member.taskId),
     record: () => batches.record(REPO),
     batches: () => batches,
@@ -451,6 +454,46 @@ describe("the batches of a person's own, wired to the task record", () => {
     at.heard.ticks.find((tick) => tick.name === "batches-stalled")?.run(0);
     at.heard.ticks.find((tick) => tick.name === "batches-stalled")?.run(0);
     expect(stalled()).toHaveLength(1);
+  });
+
+  // Intent: outside issue #355, INF-10303's plan spec 3: a batch version no check started on two
+  // hours after its push wakes the first mate once, beside batch-stalled, so a project whose
+  // pull requests run no checks, or a pull request the host never started runs for, never waits
+  // in silence.
+  it("tells the first mate once when no check has started on a batch version two hours after its push", async () => {
+    const at = home();
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([], "clean");
+    await at.pass();
+    const told = () =>
+      at.heard.told.filter((t) => t.wake.facts.kind === "batch-no-checks").map((t) => t.wake);
+    at.advance(2 * 60 * 60_000 - 1_000);
+    await at.pass();
+    expect(told()).toEqual([]);
+    at.advance(1_000);
+    await at.pass();
+    await at.pass();
+    const head = at.forge.batchHead;
+    expect(told()).toEqual([
+      {
+        facts: {
+          kind: "batch-no-checks",
+          project: { id: REPO, name: "meter" },
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          head,
+          waitedMs: expect.any(Number),
+          members: [at.tasks.get(PARSER.id)?.key, at.tasks.get(EXPORT.id)?.key],
+        },
+        once: `batch-no-checks:${REPO}:${head}`,
+      },
+    ]);
+    expect(
+      Number((told()[0]?.facts as { waitedMs?: number } | undefined)?.waitedMs),
+    ).toBeGreaterThanOrEqual(7_200_000);
+    expect(at.forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
   });
 
   it("wakes the one change's own task when a batch of one fails, and tells the first mate nothing", async () => {

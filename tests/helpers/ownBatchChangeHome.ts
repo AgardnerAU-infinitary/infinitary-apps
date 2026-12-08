@@ -114,7 +114,6 @@ export function home(
       if (kept && candidateHead(kept) === version) return approvedWhere(kept, repo);
       return approvals.get(taskId) === version;
     },
-    runsNoChecks: (taskId, head) => at.service.checks.declaredAbsent(taskId, head),
     live: () => true,
     story: async (member) => ({ region: `<!-- story of ${member.taskId} -->`, projectText: "" }),
     settle: (taskIds) => heard.settled.push(taskIds),
@@ -164,6 +163,10 @@ export function home(
     guard,
     confirmed,
     pass: () => batches.pass(REPO),
+    /** Time passes on the batches' clock. */
+    advance(ms: number) {
+      clock += ms;
+    },
     line: () => batches.record(REPO).line,
     open: () => batches.record(REPO).open,
     /** Another task's approved change, already in line. */

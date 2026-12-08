@@ -970,14 +970,23 @@ Where the file does not set it, three ways start the record, and the same three 
 While the record stands, `ChangeChecks.absenceDeclared` answers true for every change in the project, its own or one a crewmate reviews there, so everything that already reads a declaration follows with no path of its own.
 A reading where no check ran is no checks: nothing is watched, so no two-hour wake comes, and `check_change` tells the crewmate so (`PROJECT_NO_CHECKS_WORDS`).
 The merge card goes up at once with its usual Merge the pull request, and a click merges with no checks override.
-A batch of the captain's own reads each of the project's changes as declared (`declaredAbsent`).
+A batch of the captain's own reads the record too, a minute after the app pushed the batch's version or opened its pull request, whichever is later (`batchRunsNoChecks`, `BATCH_EMPTY_READING_MIN_MS` in `src/core/batches/noChecks.ts`; outside issue #355).
+GitHub registers a pull request's workflow runs within seconds of it opening, and an empty list reads the same whether runs are on their way or none will come, so the minute lets them register first.
 An empty list alone never starts the record, and the app never infers it from missing workflow files.
 An empty, undeclared reading names this way to the crewmate, and its two-hour wake does too ("Check facts and crew judgment" above, `emptyWords` in `src/core/orchestrator/changeChecks.ts`).
 
 The first reading where a check ran on any of the project's changes ends the record, unless the project's own file sets it: a check that is queued, running or finished counts, while a skipped check and the app's own batch check do not (`checksThatRan` in `src/shared/checkSnapshot.ts`).
 Every reading of a change's checks ends it: a task's reading and the merge's own (`ChangeChecks.endNoChecks`), and the batch pull request's (`Batches.follow`), where a project whose workflows run only on pull requests runs them.
 Its checks then hold the merge again, and one Activity line names the check and the change it ran on (`noChecksSaid`, `RepoRegistry.onNoChecks`).
-A pull request that adds a recorded project's first check can merge before that check registers; the record ends at the first reading that sees it.
+A task's own pull request that adds a recorded project's first check can merge before that check registers, and a batch whose check registers more than a minute after its push can too; the record ends at the first reading that sees it.
+
+A crewmate's declaration for its own pushed branch covers that branch alone: its merge card reads green, and the change goes in line.
+Its batch's pull request runs the project's pull request checks, which no member's branch ran, so the batch waits for them, and a reading where no check ran there stays pending unless the project is recorded as running none or its host runs no checks.
+The words a crewmate hears say so where they offer the declaration: the empty reading's and its watch's end on a pushed branch (`emptyWords`), `check_change`'s absentChecks description and the delivery runbook, each adding that `project: true` needs the project's pull requests to run none, and `open_change`'s answer once it confirms the story on the pushed branch (`BATCH_OPEN_WORDS.confirmed`).
+The first mate's reading of such a branch, which a merge's refusal serves, says the same (`emptyWords`).
+A batch version that waits two hours with no check started reaches the first mate once, as the `batch-no-checks` wake (`BATCH_NO_CHECKS_WAKE_MS` in `src/core/batches/noChecks.ts`, `BATCH_NO_CHECKS_OPENING` in `src/core/orchestrator/noticeWakes.ts`), naming its pull request, version, wait and changes.
+It names three ways out: the captain turns off Require pull request checks for a project whose pull requests run none, a crewmate whose evidence shows that declares it with `project: true`, or, where the host never started checks that exist, the first mate stops the batch once the host runs again, which closes its pull request, puts its changes back in line and pauses new batches, then starts the line again.
+A batch saved before the app kept its push time (`OpenBatch.pushed`) keeps the time of its first such reading instead, so it too waits its minute.
 
 ## A requested merge
 
@@ -1262,7 +1271,7 @@ The change's page is its branch's compare page against the default branch where 
 A change read before its page was kept gains it at its next checks reading (`ChangeChecks.noteChange`); a plain Git host has no such page, and its branch stays unlinked.
 The words served to a crewmate that name a pull request's page read it only where the change has a number, so a compare page is never called a pull request.
 The merge reads Merge in the next batch, since its click puts the change in line.
-A branch whose project runs no checks on it is declared with `check_change`'s `absentChecks`, as for a pull request, and a project recorded as running none needs no declaration ("A project with no checks").
+A branch whose project runs no checks on it is declared with `check_change`'s `absentChecks`, as for a pull request, and a project recorded as running none needs no declaration ("A project with no checks"); the declaration covers the branch alone, and its batch waits for the checks the batch's pull request runs.
 The merge click keeps the captain's approval at that version and puts the change in line (`ChangeMerge.mergeInBatch`): it reads the branch's checks, range, title, review and story as any merge does, takes the last look a merge request takes right before it goes in line (`docs/delivery-rigor.md`, "Batches of your own"), and sends nothing to merge.
 The captain's own words recorded as passing asking first (`docs/delivery-rigor.md`, "The override") approve the same way: the first mate's merge, while the merge card is up at the task's current version, keeps the captain's approval from that card's offer, takes the card down unanswered (it reads as taken down by the app, not as a click), and puts the change in line (`SettleService.mergeOnCaptainWords`, INF-6091's audit, finding 2), unless the `decisions` hold refuses it as it does every first mate merge, then or at any later run before the change goes in line; with no such card at that version it is refused with `BATCH_MERGE_WORDS.needsCard`.
 A repair the app accepted under the kept approval, one its crewmate declared to leave the approved work as it was, moves the branch past its confirmed story; once the branch's checks pass, the kept merge confirms that story again at the repaired version, words and approved content unchanged, and puts that version in line with no wake (`ChangePresentations.confirmRepairedBranch`).
@@ -1350,7 +1359,8 @@ A story that cannot be written into the description or a comment, such as one wh
 
 The host's own reading decides what happens next, on each pass of the tick and after each change of the line (`Batches.follow`).
 A project's record has one writer at a time: a pass keeps the record it read through its work where the project lives, so an approval, a withdrawal and a declared fix each take their turn behind the pass at work, and none is saved over (`Batches.write`).
-Checks all passed or skipped, with the host reading the pull request as mergeable, merge it; a reading where no check ran, none at all or only skipped ones, counts as passed only where every member's version was declared to run none.
+Checks all passed or skipped, with the host reading the pull request as mergeable, merge it; a reading where no check ran, none at all or only skipped ones, counts as passed only on a host that runs no checks, or in a project recorded as running none a minute after the batch's push ("A project with no checks"); a member's declaration for its own branch never counts for the batch.
+A held batch's early run reads its run's commit by the same rule, from that run's push.
 On GitHub the batch's checks are the runs its pull request and the push of its own branch started, so a project can check a batch by either, telling it by the branch's `infinitary-batch/` prefix (`GitHubChecks.scopeWorkflows`).
 A pull request the host reads as behind or conflicting is combined again onto the default branch as it is now.
 The merge keeps one commit per change (`mergeWayFor`, `src/shared/batches.ts`); a batch holding an outside pull request takes a merge commit ("An outside pull request in a batch").

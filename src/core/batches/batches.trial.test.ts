@@ -122,6 +122,36 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.heard.pushes).toHaveLength(pushes + 1);
   });
 
+  // Outside issue #355, INF-10303's plan spec 1: the early run reads an empty reading by the
+  // batch's own rule, so a run where no check ran passes only under the project's record that
+  // it runs none, a minute after the run's push.
+  it("passes a run where no check ran only under the project's record, a minute after its push", async () => {
+    const { home } = await heldWithFix();
+    await confirm(home, FIX);
+    home.host.report([]);
+    home.host.ready("clean");
+    home.advance(2 * 60 * 60_000);
+    await home.pass();
+    expect(repairTrialOf(home.record())?.passed).toBeUndefined();
+    // The record stands from now: the run, pushed long ago, counts as no checks at once.
+    home.repos.configure(REPO, { requireChecks: false });
+    await home.pass();
+    expect(repairTrialOf(home.record())?.passed).toBe(true);
+  });
+
+  it("waits a minute after the run's push before its reading where no check ran counts as no checks", async () => {
+    const { home } = await heldWithFix();
+    home.repos.configure(REPO, { requireChecks: false });
+    await confirm(home, FIX);
+    home.host.report([]);
+    home.host.ready("clean");
+    await home.pass();
+    expect(repairTrialOf(home.record())?.passed).toBeUndefined();
+    home.advance(60_000);
+    await home.pass();
+    expect(repairTrialOf(home.record())?.passed).toBe(true);
+  });
+
   it("merges the run's exact commit once the fix is approved at that version and the run passed, and the line waits for the gap", async () => {
     const { home, held } = await heldWithFix();
     await confirm(home, FIX);

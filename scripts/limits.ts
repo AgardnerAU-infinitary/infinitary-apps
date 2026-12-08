@@ -157,6 +157,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a session whose tool list the program would cut refuses to open naming the tools, and a call of a cut tool stops the turn naming it; the app's tools are made smaller in a change",
     ),
   },
+  // GitHub registers a pull request's workflow runs within seconds of it opening (outside issue #355).
+  "src/core/batches/noChecks.ts": {
+    BATCH_EMPTY_READING_MIN_MS: outside(
+      "the batch reads again at the app's next look and any check that registered holds it until it passes; a check that runs ends the project's no-checks record",
+    ),
+  },
   "src/core/axi/appToolAnswers.ts": {
     TASK_KEY_FIELD_LIMIT: physical(
       "longer fields are named in omitted with their character size and read whole via tasks --key <KEY> --field <name>",

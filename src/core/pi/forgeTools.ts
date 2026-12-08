@@ -501,7 +501,7 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
         },
         {
           description:
-            "Head-bound declaration that this version intentionally has no checks. Does not waive a failed, pending or unreadable check. project true, for your own change only, also records that the whole project runs no checks, as its default branch shows: later changes read no checks, unwatched, until a check runs.",
+            "Head-bound declaration that this version intentionally has no checks. Does not waive a failed, pending or unreadable check. On a pushed branch that joins a batch it covers that branch only: the batch pull request runs the project's pull request checks. project true, for your own change only, also records that the project's pull requests run no checks, as its default branch shows: later changes and batches read no checks, unwatched, until a check runs.",
         },
       ),
     ),
