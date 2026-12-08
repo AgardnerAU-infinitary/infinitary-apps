@@ -11,7 +11,9 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#a-server-that-asks-you-to-sign-in":
-    "a93aa6151a947df2"
+    "1a7eba7bde140bc3"
+  "#a-server-that-needs-an-app-of-your-own":
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -198,7 +200,22 @@ O Infinitary guarda o login em [Segredos](/pt-br/secrets/) e o renova sozinho.
 Quando o serviço o encerra, a linha diz **precisa fazer login de novo**, com **Fazer login de novo** na linha e no menu dela.
 Fazer login de novo mantém o botão de cada ação como estava e volta todas as ações para **Pergunta a você**.
 Remover o servidor esquece o login e o encerra no serviço, quando o serviço permite isso.
-Um servidor que precisa de um app seu ainda não pode ser conectado, e o formulário avisa isso.
+
+#### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}
+
+Alguns serviços, como Slack, Asana, HubSpot e GitHub, não deixam o Infinitary se registrar sozinho para fazer login.
+Para esses, registre um app seu no site para desenvolvedores do serviço e depois conecte com ele:
+
+1. No formulário de servidor MCP, digite o endereço https do servidor em **Executa**.
+2. Aperte **Usar um app seu**.
+3. No site para desenvolvedores do serviço, registre um app cujo endereço de retorno ou de redirecionamento seja o **Endereço de retorno** que o formulário mostra, `http://localhost:47613/callback`; **Copiar** copia esse endereço.
+4. Digite o **ID do app** e, se tiver, o **Segredo do app**.
+5. Aperte **Conectar** e faça login no seu navegador.
+
+O Infinitary guarda o segredo do app em [Segredos](/pt-br/secrets/), e **Fazer login de novo** usa o mesmo app.
+Remover o servidor também esquece o segredo.
+Se outro programa usar a porta 47613 neste computador, o formulário avisa isso; feche esse programa e conecte de novo.
+O Infinitary só usa um app seu quando a página de entrada do serviço e o endereço que recebe o código e o segredo do app estão no mesmo site; senão, o formulário mostra os dois e não conecta.
 
 Seu imediato não pode abrir seu navegador.
 Para um servidor que pede login, ele traz um cartão com **Abrir Integrações**, que abre o formulário já preenchido.

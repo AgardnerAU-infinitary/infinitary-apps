@@ -491,6 +491,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "not-a-setting",
       "The window's own name for its sign-in wait, so a refilled form ends only that wait; the first mate's add starts no sign-in",
     ],
+    app: [
+      "credential",
+      "The ID and secret of an app the captain registered at the server, typed into the MCP form for a browser sign-in; the first mate's add never passes it, and integration-add hands the captain the form",
+    ],
   },
   "inf:settings:appearance:set": {
     cardView: [

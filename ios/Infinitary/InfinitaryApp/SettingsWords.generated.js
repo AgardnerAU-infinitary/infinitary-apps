@@ -20099,6 +20099,12 @@ ${events}` : prompt;
        * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
        */
       signInAttempts: literal(true).optional(),
+      /**
+       * The first mate's computer takes the person's own app for an MCP
+       * server's sign-in (the `mcp-own-app` contract change), so Settings →
+       * Integrations offers its fields (docs/integrations.md, "An app of your own").
+       */
+      mcpOwnApps: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

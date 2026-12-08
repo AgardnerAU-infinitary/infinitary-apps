@@ -11,7 +11,9 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#a-server-that-asks-you-to-sign-in":
-    "a93aa6151a947df2"
+    "1a7eba7bde140bc3"
+  "#a-server-that-needs-an-app-of-your-own":
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -198,7 +200,22 @@ Infinitary giữ đăng nhập trong [Bí mật](/vi/secrets/) và tự gia hạ
 Khi dịch vụ kết thúc đăng nhập, hàng hiển thị **cần đăng nhập lại**, kèm **Đăng nhập lại** trên hàng và trong menu của nó.
 Đăng nhập lại giữ nguyên công tắc của từng thao tác, và đặt mọi thao tác về lại **Hỏi bạn**.
 Gỡ bỏ máy chủ sẽ quên đăng nhập, và kết thúc nó tại dịch vụ nếu dịch vụ cho phép.
-Máy chủ cần một ứng dụng của riêng bạn thì chưa thể kết nối, và biểu mẫu sẽ cho biết như vậy.
+
+#### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}
+
+Một số dịch vụ, như Slack, Asana, HubSpot và GitHub, không cho Infinitary tự đăng ký để đăng nhập.
+Với những dịch vụ này, hãy đăng ký một ứng dụng của riêng bạn trên trang dành cho nhà phát triển của dịch vụ, rồi kết nối bằng ứng dụng đó:
+
+1. Trong biểu mẫu máy chủ MCP, nhập địa chỉ https của máy chủ trong **Chạy**.
+2. Nhấn **Dùng ứng dụng của riêng bạn**.
+3. Trên trang dành cho nhà phát triển của dịch vụ, đăng ký một ứng dụng có địa chỉ quay lại hoặc địa chỉ chuyển hướng là **Địa chỉ quay lại** mà biểu mẫu hiển thị, `http://localhost:47613/callback`; **Sao chép** sẽ sao chép địa chỉ này.
+4. Nhập **ID ứng dụng**, và **Mã bí mật của ứng dụng** nếu có.
+5. Nhấn **Kết nối**, rồi đăng nhập trong trình duyệt của bạn.
+
+Infinitary giữ mã bí mật của ứng dụng trong [Bí mật](/vi/secrets/), và **Đăng nhập lại** dùng cùng ứng dụng đó.
+Gỡ bỏ máy chủ cũng sẽ quên mã bí mật.
+Nếu một chương trình khác đang dùng cổng 47613 trên máy tính này, biểu mẫu sẽ cho biết; hãy đóng chương trình đó rồi kết nối lại.
+Infinitary chỉ dùng ứng dụng của riêng bạn khi trang đăng nhập của dịch vụ và địa chỉ nhận mã cùng bí mật của ứng dụng nằm trên cùng một trang; nếu không, biểu mẫu sẽ nêu cả hai và không kết nối.
 
 Thuyền phó không thể mở trình duyệt của bạn.
 Với máy chủ yêu cầu đăng nhập, thuyền phó mang đến cho bạn một thẻ có **Mở Tích hợp**, nút này mở biểu mẫu đã điền sẵn.

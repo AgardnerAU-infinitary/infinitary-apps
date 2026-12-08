@@ -5,6 +5,7 @@ import {
   INTEGRATION_NOTICES,
   type IntegrationApprovalChoice,
   type IntegrationKind,
+  type IntegrationOwnApp,
   type IntegrationPlacesView,
   type IntegrationRule,
   type IntegrationSettingsPatch,
@@ -1167,6 +1168,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     signIn = false,
     /** The window's id for the sign-in this addition may wait on. */
     attempt?: string,
+    /** The app the person registered there, for a sign-in that registers none itself. */
+    app?: IntegrationOwnApp,
   ) {
     const binding = this.options.bindings.find((entry) => entry.kind === kind);
     if (!binding?.add)
@@ -1191,7 +1194,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           this.names.claim(candidate, kind, by);
           return true;
         },
-        waiting?.handle,
+        waiting && app ? { ...waiting.handle, app } : waiting?.handle,
       );
     } catch (error) {
       const ended = waiting?.ended();

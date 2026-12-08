@@ -291,7 +291,7 @@ The servers, what each runs, its held network class and the lists it answered li
 A server at an address that answers 401 with a `WWW-Authenticate` challenge asks for a sign-in, made the way the MCP authorization rules describe (`signIn.ts`).
 Its documents name where its sign-in lives (RFC 9728, RFC 8414); Infinitary registers itself there as a new app for this server alone (RFC 7591), opens the sign-in page in the person's browser, and takes the code the browser brings back to this computer's loopback address (`src/core/integrations/loopback.ts`, which Google's sign-in uses too).
 PKCE (S256) ties the code to the sign-in, the state ties the browser's answer to the page, the issuer the browser brings back is checked (RFC 9207), and the keys are asked for this server alone (RFC 8707).
-A sign-in that does not let Infinitary register itself is refused in words saying it needs an app of the person's own, which Infinitary does not offer yet.
+A sign-in that does not let Infinitary register itself is refused before the browser opens, in words saying to register an app of the person's own there and connect with it under "Use an app of your own".
 Every request of the sign-in goes through `guardedSignInFetch`, ending at Cancel or after 30 seconds without an answer, at whatever address the documents name, since a sign-in often lives at another address than the server: each is https, resolves its name again, connects only to the checked addresses and follows no redirect.
 An address in a private network or on this computer is reached only when the server itself is there, and plain http only for a server on this computer; each address the documents name is checked before the browser opens.
 
@@ -313,6 +313,16 @@ The server refusing the lasting key, or refusing a request again with a key just
 Signing in again keeps the action switches, ends Always allow on each action, and forgets the earlier sign-in once the new one is kept.
 Sign in again pressed twice keeps the later press's sign-in: the earlier one, once its wait ended, takes back only its own keys and pending sign-in, never the later one's, however late its browser or its server answers.
 Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009) and forgets them in Secrets either way.
+
+### An app of the person's own
+
+A sign-in that lets no app register itself, such as Slack's, Asana's, HubSpot's or GitHub's, signs in with an app the person registered there by hand (`ownApp.ts`).
+The MCP form's "Use an app of your own", offered for an address on a home that lists the `mcp-own-app` change (`thisMac.mcpOwnApps`), shows the one return address such an app names, `http://localhost:47613/callback` (`mcpOwnAppReturn`), with Copy, and takes the app's ID and its secret if it has one, sent as `app` on `inf:integrations:add`.
+Its sign-in page and token address must be on one host, since the person approves the app on that page's site and the code and secret go to the token address; a sign-in whose documents split them across hosts is refused before the browser opens, naming both.
+That sign-in registers nothing; its loopback listens at port 47613 on 127.0.0.1 and ::1, since services differ on which `localhost` they send the browser to, and a port another program holds is refused before the browser opens, naming the port.
+The secret goes to the sign-in the way the server's documents offer: in the form when they offer `client_secret_post` and not `client_secret_basic`, otherwise as Basic; the code is still tied by PKCE, so an app the sign-in lets go without a secret signs in with its ID alone, while Slack's sign-in refuses a code trade without the app's secret.
+The secret is kept as the "<name> sign-in app" entry, and `mcp-sign-in-apps.json`, 0600 beside `mcp-sign-ins.json`, names the servers that signed in with an own app, so `mcp-sign-ins.json` keeps its shape.
+Sign in again uses the same app: its code is traded for keys through the `mcp-sign-in` broker's `exchange`, which adds the kept secret inside Secrets with no card and sends only a code trade's own fields, back to the fixed return address, and only to the token address saved with the sign-in it replaces, refusing one the server's documents name in its place; the new sign-in shares the secret's entry with the one it replaces, which is forgotten only once nothing names it.
 A sign-in whose server is gone is forgotten at launch, only when both files read whole.
 Answers and event summaries from a server at an address reach agents fenced as data from outside (`mcp-data`, "Data from outside"), kept for no days, so a read ties no conversation or panel to another kind's deletion; a program's stay unfenced.
 An older build reads `mcp.json` as before and still lists the server; its requests are refused until it signs in, which it cannot.

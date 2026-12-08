@@ -11,7 +11,9 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#a-server-that-asks-you-to-sign-in":
-    "a93aa6151a947df2"
+    "1a7eba7bde140bc3"
+  "#a-server-that-needs-an-app-of-your-own":
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -198,7 +200,22 @@ Infinitary garde la connexion dans [Secrets](/fr/secrets/) et la renouvelle de l
 Quand le service y met fin, la ligne indique **doit se reconnecter**, avec **Se reconnecter** sur la ligne et dans son menu.
 Se reconnecter garde l’interrupteur de chaque action, et remet chaque action sur **Vous demande**.
 Retirer le serveur oublie la connexion, et y met fin auprès du service quand celui-ci le permet.
-Un serveur qui a besoin d’une app à vous ne peut pas encore être connecté, et le formulaire le dit.
+
+#### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
+
+Certains services, comme Slack, Asana, HubSpot et GitHub, ne laissent pas Infinitary s’enregistrer lui-même pour se connecter.
+Pour ceux-là, enregistrez votre propre app sur le site pour développeurs du service, puis connectez-vous avec elle :
+
+1. Dans le formulaire de serveur MCP, saisissez l’adresse https du serveur sous **Exécute**.
+2. Appuyez sur **Utiliser votre propre app**.
+3. Sur le site pour développeurs du service, enregistrez une app dont l’adresse de retour ou de redirection est l’**Adresse de retour** indiquée par le formulaire, `http://localhost:47613/callback` ; **Copier** la copie.
+4. Saisissez l’**ID de l’app**, et son **Secret de l’app** s’il y en a un.
+5. Appuyez sur **Connecter**, puis connectez-vous dans votre navigateur.
+
+Infinitary garde le secret de l’app dans [Secrets](/fr/secrets/), et **Se reconnecter** utilise la même app.
+Retirer le serveur oublie aussi le secret.
+Si un autre programme utilise le port 47613 sur cet ordinateur, le formulaire le dit ; fermez-le et connectez-vous à nouveau.
+Infinitary n’utilise votre propre app que si la page de connexion du service et l’adresse qui reçoit le code et le secret de l’app sont sur le même site ; sinon, le formulaire nomme les deux et ne se connecte pas.
 
 Votre second ne peut pas ouvrir votre navigateur.
 Pour un serveur qui demande une connexion, il vous apporte une carte avec **Ouvrir Intégrations**, qui ouvre le formulaire déjà rempli.

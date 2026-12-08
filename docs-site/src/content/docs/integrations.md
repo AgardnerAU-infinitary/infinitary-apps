@@ -173,7 +173,22 @@ Infinitary keeps the sign-in in [Secrets](/secrets/) and renews it by itself.
 When the service ends it, the row says **needs a sign-in again**, with **Sign in again** on the row and in its menu.
 Signing in again keeps each action's switch, and sets every action back to **Asks you**.
 Removing the server forgets the sign-in, and ends it at the service where the service allows that.
-A server that needs an app of your own cannot be connected yet, and the form says so.
+
+#### A server that needs an app of your own
+
+Some services, such as Slack, Asana, HubSpot and GitHub, do not let Infinitary register itself to sign in.
+For these, register an app of your own on the service's developer site, then connect with it:
+
+1. In the MCP server form, enter the server's https address under **Runs**.
+2. Press **Use an app of your own**.
+3. On the service's developer site, register an app whose return or redirect address is the **Return address** the form shows, `http://localhost:47613/callback`; **Copy** copies it.
+4. Enter the app's **App ID**, and its **App secret** if it has one.
+5. Press **Connect**, and sign in in your browser.
+
+Infinitary keeps the app's secret in [Secrets](/secrets/), and **Sign in again** uses the same app.
+Removing the server forgets the secret too.
+If another program uses port 47613 on this computer, the form says so; close it and connect again.
+Infinitary uses an app of your own only where the service's sign-in page and the address that receives the app's code and secret are on the same site; otherwise the form names both and does not connect.
 
 Your first mate cannot open your browser.
 For a server that asks for a sign-in, it brings you a card with **Open Integrations**, which opens the form already filled in.

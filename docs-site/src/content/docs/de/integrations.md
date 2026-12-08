@@ -11,7 +11,9 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#a-server-that-asks-you-to-sign-in":
-    "a93aa6151a947df2"
+    "1a7eba7bde140bc3"
+  "#a-server-that-needs-an-app-of-your-own":
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -198,7 +200,22 @@ Infinitary bewahrt die Anmeldung in [Geheimnisse](/de/secrets/) auf und erneuert
 Wenn der Dienst sie beendet, sagt die Zeile **muss neu angemeldet werden**, mit **Erneut anmelden** in der Zeile und in ihrem Menü.
 Beim erneuten Anmelden bleibt der Schalter jeder Aktion, wie er ist, und jede Aktion steht wieder auf **Fragt dich**.
 Wenn du den Server entfernst, vergisst Infinitary die Anmeldung und beendet sie beim Dienst, sofern der Dienst das zulässt.
-Ein Server, der eine eigene App von dir braucht, lässt sich noch nicht verbinden, und das Formular sagt das.
+
+#### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
+
+Manche Dienste, etwa Slack, Asana, HubSpot und GitHub, lassen Infinitary sich nicht selbst für die Anmeldung registrieren.
+Registriere für sie auf der Entwicklerseite des Dienstes eine eigene App und verbinde dich dann darüber:
+
+1. Gib im Formular für MCP-Server unter **Führt aus** die https-Adresse des Servers ein.
+2. Drück **Eigene App verwenden**.
+3. Registriere auf der Entwicklerseite des Dienstes eine App, deren Rücksprung- oder Weiterleitungsadresse die **Rücksprungadresse** ist, die das Formular zeigt, `http://localhost:47613/callback`; **Kopieren** kopiert sie.
+4. Gib die **App-ID** der App ein und, falls sie eins hat, ihr **App-Geheimnis**.
+5. Drück **Verbinden** und melde dich in deinem Browser an.
+
+Infinitary bewahrt das Geheimnis der App in [Geheimnisse](/de/secrets/) auf, und **Erneut anmelden** verwendet dieselbe App.
+Wenn du den Server entfernst, vergisst Infinitary auch das Geheimnis.
+Wenn ein anderes Programm auf diesem Computer Port 47613 belegt, sagt das Formular das; schließ es und verbinde dich erneut.
+Infinitary verwendet eine eigene App nur, wenn die Anmeldeseite des Dienstes und die Adresse, die Code und Geheimnis der App empfängt, auf derselben Website liegen; sonst nennt das Formular beide und verbindet nicht.
 
 Dein erster Offizier kann deinen Browser nicht öffnen.
 Für einen Server, der eine Anmeldung verlangt, bringt er dir eine Karte mit **Integrationen öffnen**; damit öffnet sich das Formular schon ausgefüllt.

@@ -4,6 +4,7 @@ import type {
   IntegrationDoorView,
   IntegrationEffect,
   IntegrationKind,
+  IntegrationOwnApp,
 } from "@shared/integrations";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationScope } from "@shared/writeAsk";
@@ -271,6 +272,8 @@ export type IntegrationSignInPage = { page: string; again: () => Promise<void> }
 export type IntegrationSignInHandle = {
   signal: AbortSignal;
   opened: (page: IntegrationSignInPage) => void;
+  /** The app the person registered at a sign-in that registers none itself (`IntegrationOwnApp`). */
+  app?: IntegrationOwnApp;
 };
 
 export type IntegrationBinding = {

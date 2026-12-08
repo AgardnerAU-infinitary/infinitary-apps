@@ -51925,6 +51925,25 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "app": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "clientId"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [

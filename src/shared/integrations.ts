@@ -556,13 +556,48 @@ export const integrationMcpAddSchema = z
 export type IntegrationMcpAdd = z.infer<typeof integrationMcpAddSchema>;
 
 /**
+ * The fixed port on this computer that the person's own app returns to
+ * (docs/integrations.md, "An app of your own"): the address they register
+ * with the app names it, so it never changes.
+ */
+export const MCP_OWN_APP_PORT = 47613;
+
+/**
+ * The address the person's own app returns to, which they register with the
+ * app. `localhost`, not 127.0.0.1: some sign-ins (Slack's) take only
+ * `localhost` as a desktop app's return.
+ */
+export function mcpOwnAppReturn(port: number = MCP_OWN_APP_PORT): string {
+  return `http://localhost:${port}/callback`;
+}
+
+/**
+ * An app the person registered at a sign-in that lets no app register
+ * itself: its id, and its secret when it has one, which the home keeps in
+ * Secrets (the `mcp-own-app` contract change).
+ */
+export const integrationOwnAppSchema = z
+  .object({
+    // The saved sign-in's own bound on an app's id (`McpSavedSignIn.clientId`).
+    clientId: z.string().trim().min(1).max(1024),
+    clientSecret: z.string().min(1).max(4096).optional(),
+  })
+  .strict();
+export type IntegrationOwnApp = z.infer<typeof integrationOwnAppSchema>;
+
+/**
  * How Settings adds an MCP server: `signIn` lets a server that asks for a
  * sign-in open it in the person's browser, under the window's own
  * `attempt` when it names one (the `integration-sign-in-attempts` contract
- * change). The first mate's addition never passes it.
+ * change), with the person's own `app` when they gave one. The first mate's
+ * addition never passes it.
  */
 export const integrationAddHowSchema = z
-  .object({ signIn: z.literal(true), attempt: integrationSignInAttemptSchema.optional() })
+  .object({
+    signIn: z.literal(true),
+    attempt: integrationSignInAttemptSchema.optional(),
+    app: integrationOwnAppSchema.optional(),
+  })
   .strict();
 export type IntegrationAddHow = z.infer<typeof integrationAddHowSchema>;
 

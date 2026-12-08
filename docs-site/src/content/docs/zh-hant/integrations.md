@@ -11,7 +11,9 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#a-server-that-asks-you-to-sign-in":
-    "a93aa6151a947df2"
+    "1a7eba7bde140bc3"
+  "#a-server-that-needs-an-app-of-your-own":
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -198,7 +200,22 @@ Infinitary 會把這個登入保存在 [機密](/zh-hant/secrets/) 裡，並自�
 當服務結束這個登入時，那一列會顯示 **需要重新登入**，列上和它的選單裡都有 **重新登入**。
 重新登入後，每個動作的開關都會保留，每個動作也都會設回 **詢問你**。
 移除伺服器時，這個登入也會一併忘記，而且只要服務允許，也會在服務那一端結束它。
-需要你自己準備應用程式的伺服器目前還無法連結，表單會說明這一點。
+
+#### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
+
+有些服務，例如 Slack、Asana、HubSpot 和 GitHub，不讓 Infinitary 自行註冊來登入。
+遇到這些服務，請在服務的開發者網站上註冊你自己的 App，再用它來連結：
+
+1. 在 MCP 伺服器表單的 **執行** 底下，輸入伺服器的 https 位址。
+2. 按 **使用你自己的 App**。
+3. 在服務的開發者網站上註冊一個 App，把它的返回位址或重新導向位址設為表單顯示的 **返回位址** `http://localhost:47613/callback`；按 **拷貝** 就能拷貝它。
+4. 輸入 App 的 **App ID**，如果有的話，也輸入它的 **App 的用戶端密碼**。
+5. 按 **連結**，然後在瀏覽器裡登入。
+
+Infinitary 會把 App 的用戶端密碼保存在 [機密](/zh-hant/secrets/) 裡，**重新登入** 也會使用同一個 App。
+移除伺服器時，這個用戶端密碼也會一併忘記。
+如果這台電腦上有別的程式在使用 47613 連接埠，表單會說明這一點；關閉那個程式後再連結一次。
+只有當服務的登入頁面和接收 App 代碼與用戶端密碼的位址在同一個網站上時，Infinitary 才會使用你自己的 App；否則表單會列出兩者，並且不會連結。
 
 你的大副無法開啟你的瀏覽器。
 遇到要求登入的伺服器，它會給你一張附有 **開啟整合** 的卡片，按下後會打開已經填好的表單。

@@ -11,7 +11,9 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#a-server-that-asks-you-to-sign-in":
-    "a93aa6151a947df2"
+    "1a7eba7bde140bc3"
+  "#a-server-that-needs-an-app-of-your-own":
+    "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
     "158db82d08ae59c4"
   "#a-crewmate-that-reads-words-anyone-can-write":
@@ -198,7 +200,22 @@ Infinitary guarda el inicio de sesión en [Secretos](/es/secrets/) y lo renueva 
 Cuando el servicio le pone fin, la fila dice **necesita volver a iniciar sesión**, con **Volver a iniciar sesión** en la fila y en su menú.
 Volver a iniciar sesión conserva el interruptor de cada acción, y devuelve todas las acciones a **Te pregunta**.
 Quitar el servidor olvida el inicio de sesión, y le pone fin en el servicio cuando el servicio lo permite.
-Un servidor que necesita tu propia app todavía no se puede conectar, y el formulario lo dice.
+
+#### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
+
+Algunos servicios, como Slack, Asana, HubSpot y GitHub, no dejan que Infinitary se registre por sí mismo para iniciar sesión.
+Para estos, registra una app propia en el sitio para desarrolladores del servicio y luego conéctate con ella:
+
+1. En el formulario de servidor MCP, escribe la dirección https del servidor en **Ejecuta**.
+2. Presiona **Usar una app propia**.
+3. En el sitio para desarrolladores del servicio, registra una app cuya dirección de vuelta o de redirección sea la **Dirección de vuelta** que muestra el formulario, `http://localhost:47613/callback`; **Copiar** la copia.
+4. Escribe el **ID de la app** y, si tiene, su **Secreto de la app**.
+5. Presiona **Conectar** e inicia sesión en tu navegador.
+
+Infinitary guarda el secreto de la app en [Secretos](/es/secrets/), y **Volver a iniciar sesión** usa la misma app.
+Quitar el servidor también olvida el secreto.
+Si otro programa usa el puerto 47613 en esta computadora, el formulario lo dice; ciérralo y vuelve a conectar.
+Infinitary usa una app propia solo si la página de inicio de sesión del servicio y la dirección que recibe el código y el secreto de la app están en el mismo sitio; si no, el formulario nombra ambas y no conecta.
 
 Tu primer oficial no puede abrir tu navegador.
 Para un servidor que pide un inicio de sesión, te trae una tarjeta con **Abrir Integraciones**, que abre el formulario ya completo.
