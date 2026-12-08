@@ -22,7 +22,6 @@ import {
 } from "../pi/cardTool";
 import { createCorrectionTool } from "../pi/correctionTool";
 import { type CrewDelegate, createCrewTools } from "../pi/crewTools";
-import { createEmoteTool } from "../pi/emoteTool";
 import { createIntegrationTools } from "../pi/integrationTools";
 import { createLocateProjectTool } from "../pi/locateTool";
 import { createOpenWorkTool } from "../pi/openWorkTool";
@@ -572,11 +571,6 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         ref: input.cardId,
       });
       return result;
-    }),
-    createEmoteTool((emote) => {
-      host.turn.delivered = true;
-      host.noteDelivery({ outcome: "action", kind: "reaction", tool: "emote" });
-      host.options.broadcastEvent({ type: "firstmate_emote", emote });
     }),
     ...createCrewTools(delegate),
     // The graph (task-system P2): file on request by default or start when ready,

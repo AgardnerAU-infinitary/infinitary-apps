@@ -2106,6 +2106,8 @@ It reads three things:
   Every model request a typed `hi` causes, and every one a read-only question about two named files in a seeded project causes, from its Enter until no request has arrived for three seconds and the first mate is idle (for the question, until the crewmate's answer, so a later wake of the first mate is not counted): who asked, the model, the number of tools and the characters of its system text, its tools and its messages.
   Once with the first mate on Claude through its own client, and once on the stand-in's provider through Pi.
   The stand-in answers the question the way the first mate does today (`scripts/board/readQuestion.ts`): it starts a read-only crewmate, which reads both files and answers on a card, so a change to how the app answers such a question changes that script in the same change.
+  It answers the hello the same way (`scripts/board/hello.ts`): one answer holding the first mate's words and a greeting's emote mark.
+  The boxed Claude client runs with its switch for non-essential traffic on, which also skips the client's own session-title request, so that request never shows here.
 
 Each part that moves one of these numbers adds its own deterministic check for it; the scoreboard only shows where the numbers stand.
 Memory and request counts repeat closely from run to run, but every time moves together with the Mac's other load, by about a tenth on a busy Mac: compare times only between runs on the same quiet Mac, and look at each launch in `launches` when one median moves.

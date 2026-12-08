@@ -37,7 +37,7 @@ fakeClockEachTest();
 describe("FirstmateAgent", () => {
   // Intent: the approved sole-detector design adds typed case handling, never direct file or shell reading.
   it("exposes only orchestration and typed lookup tools, with no direct reading tool", async () => {
-    const { agent, specs, selfSourceDir, events } = setup();
+    const { agent, specs, selfSourceDir } = setup();
     await agent.converse("hello");
     expect(decodeContext(agent.buildContextBlock()).self_source).toBe(selfSourceDir);
     const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as Array<{
@@ -58,7 +58,6 @@ describe("FirstmateAgent", () => {
       "create_task",
       "crew_status",
       "emit_card",
-      "emote",
       "flag_duplicate",
       "interrupt_crewmate",
       "knowledge",
@@ -78,10 +77,6 @@ describe("FirstmateAgent", () => {
       "update_task",
     ]);
     expect(tools.some((tool) => tool.name === "consult")).toBe(false);
-    const emote = tools.find((tool) => tool.name === "emote");
-    const emoteResult = await emote?.execute("c3", { emote: "ponder" }, undefined, undefined, {});
-    expect(emoteResult?.content[0]?.text).toContain("Emote requested: ponder");
-    expect(events).toContainEqual({ type: "firstmate_emote", emote: "ponder" });
   });
 
   it("lists surfaces for catalog actions", async () => {

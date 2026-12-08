@@ -192254,11 +192254,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     /**
      * A character reaction, drained by the character renderer: one the
-     * Firstmate asked for with its emote tool, or a reply emote the host fired
-     * for a captain turn's steer (nod), note (tuck) or personalize (tick).
-     * `text` is the emote's few words, already clean by the shared rule
-     * (`emoteWords`): the Firstmate's own, or on a reply the host fired the
-     * app's own words (`AUTOMATIC_EMOTE_WORDS`), marked `automatic`. The
+     * Firstmate wrote as an emote mark in its words, or a reply emote the host
+     * fired for a captain turn's steer (nod), note (tuck) or personalize
+     * (tick). A mark carries no words; `text` is only on a reply the host
+     * fired, the app's own words (`AUTOMATIC_EMOTE_WORDS`) already clean by
+     * the shared rule (`emoteWords`), marked `automatic`. The
      * window shows them only as the turn's reply line, which the core chooses
      * and sends as `firstmate_reply`.
      */

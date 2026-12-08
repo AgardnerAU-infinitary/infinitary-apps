@@ -37,6 +37,7 @@ import {
   READ_QUESTION,
   readQuestion,
 } from "./readQuestion";
+import { HELLO, hello } from "./hello";
 import { type RequestReading, requestReading, requestsTotal } from "./requests";
 
 /** Launches of each kind; the printed number is their median. */
@@ -51,7 +52,6 @@ const LETTER_LIMIT_MS = 30_000;
 const QUIET_MS = 3_000;
 /** The first letter of the first message a person types. */
 const LETTER = "h";
-const HELLO = "hi";
 
 test.skip(process.platform !== "darwin", "the scoreboard reads macOS's own process figures");
 
@@ -447,7 +447,7 @@ async function readAnswered(
  */
 async function messages(seat: "claude" | "pi") {
   const question = readQuestion();
-  const provider = await startMockProvider({ scenarios: [question.scenario] });
+  const provider = await startMockProvider({ scenarios: [hello(), question.scenario] });
   const open = (userDataDir?: string) =>
     seat === "claude"
       ? launchClaudeSeat({ mockProvider: provider, ...(userDataDir ? { userDataDir } : {}) })
