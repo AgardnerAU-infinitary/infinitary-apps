@@ -5,6 +5,7 @@ import { cardReaderUnsafeData } from "@shared/i18n/messages.generated";
 import { type ProjectSetupRowOutcome, SETUP_CARD_WORDS } from "@shared/projectSetup";
 import type { RequiredAction } from "@shared/requiredActions";
 import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
+import { phoneSwipeCommand } from "./phoneSwipeFixture";
 import { raiseTaskFiles } from "./phoneTaskFiles";
 
 /** Puts every card away, so a part's own card is the only one the phone shows. */
@@ -329,6 +330,8 @@ export async function phoneCrewCardCommand(core: Core, route: string): Promise<u
         .map((repo) => ({ name: repo.name, rigor: repo.rigor, delivery: repo.delivery })),
     };
   }
+  const swipe = await phoneSwipeCommand(core, route);
+  if (swipe !== undefined) return swipe;
   if (!route.startsWith("POST ")) return undefined;
   return await CREW_CARD_FIXTURES[route.slice("POST ".length)]?.(core);
 }

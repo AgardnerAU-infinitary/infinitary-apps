@@ -2592,6 +2592,13 @@
 "phoneCardsPhotoNotAdded" = "Impossible d’ajouter cette photo. Choisissez-en une autre.";
 "phoneCardsRetryNote" = "Les choix utilisent les dernières réponses enregistrées. Réessayez pour relire la carte.";
 "phoneCardsSendReply" = "Envoyer la réponse";
+"phoneCardsSwipeAnswerFirst" = "Répondez d’abord";
+"phoneCardsSwipeChoose" = "Choisir…";
+"phoneCardsSwipeOnComputer" = "Sur votre ordinateur";
+"phoneCardsSwipeOtherChoices" = "Autres choix";
+"phoneCardsSwipeTakesATap" = "Demande un toucher";
+"phoneCardsSwipeUndo" = "Annuler";
+"phoneCardsSwipeUndoChoice" = "Annuler · %1$@";
 "phoneCardsTakePhoto" = "Prendre une photo";
 "phoneCardsTaskKeyHint" = "Ouvre sa fiche";
 "phoneCharacterFirstMate" = "Votre second";
@@ -3026,6 +3033,8 @@
 "phoneSettingsPrivacy" = "Politique de confidentialité";
 "phoneSettingsSecretsApprovals" = "Approbations des secrets";
 "phoneSettingsSetUpAgain" = "Reconfigurer les approbations";
+"phoneSettingsSwipeToDecide" = "Balayer pour décider";
+"phoneSettingsSwipeToDecideScope" = "Balayez une carte vers son choix principal pour le sélectionner, et dans l’autre sens pour ses autres choix. Réglé sur cet %1$@ uniquement.";
 "phoneSettingsTextSize" = "Taille du texte";
 "phoneSettingsTextSizeScope" = "Infinitary suit la taille du texte de cet %1$@. Pour Infinitary seulement, utilisez Taille du texte dans le centre de contrôle.";
 "phoneSettingsTheme" = "Thème";

@@ -12,6 +12,8 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
     "4587eb2ada3869a4"
   "#a-tasks-files-in-one-place":
@@ -100,6 +102,18 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 - **Atividade** mostra o que aconteceu, com o mais recente embaixo.
 
 Quando seus painéis estão ativados, uma quarta aba, **Painéis**, mostra todos eles, um embaixo do outro.
+
+## Deslizar para decidir {#swipe-to-decide}
+
+Ative **Deslizar para decidir** em Ajustes → **Aparência** para transformar **Início** em um baralho que você responde deslizando.
+Vem desativado por padrão e fica salvo só naquele iPhone ou iPad.
+
+- Deslize um cartão na direção do botão principal para escolher a ação padrão ou o botão de uma nota.
+- Deslize para o outro lado para deixar uma nota de lado, tocar no único outro botão do cartão ou abrir um menu acima das setas quando o cartão tiver mais de um outro botão ou uma opção vermelha.
+- Deslizar sozinho nunca aciona uma opção vermelha, uma opção respondida no computador, uma ação de Segredos ou um padrão com pergunta obrigatória sem resposta.
+- Um carimbo mostra o nome da opção antes de você soltar, e **Desfazer** segura uma resposta deslizada no celular por 4 segundos antes de enviá-la.
+
+Com **Deslizar para decidir** ativado, use as setas abaixo do cartão ou o menu da contagem para navegar entre os cartões sem respondê-los.
 
 ## Abrir os arquivos de um cartão {#open-a-cards-files}
 

@@ -9,11 +9,7 @@ extension PhoneCardPane {
     /// INF-944 item 5 with the captain's INF-945 pick: the Mac's row, pinned under a hairline while the body runs on beneath.
     /// The Mac's footer order (footerGroups.ts): quiet actions such as the app's Decline first, then the other choices,
     /// and the default last, at the trailing edge.
-    var footerOrder: [PhoneJSON] {
-        let quiet = card.actions.filter { $0["variant"].text == "ghost" }
-        let choices = card.actions.filter { $0["variant"].text != "ghost" }
-        return quiet + choices.filter { !$0["default"].flag } + choices.filter { $0["default"].flag }
-    }
+    var footerOrder: [PhoneJSON] { PhoneSwipeDecision.footerOrder(of: card) }
 
     /// The Mac's footerVariant: the action's own variant, else primary for the default. The default waits muted while a
     /// required question has no answer.
@@ -332,13 +328,6 @@ extension PhoneCardPane {
         return words?.isEmpty == false ? words : nil
     }
     func onMac(_ action: PhoneJSON) -> Bool {
-        let effect = action["effect"]
-        return (effect["kind"].text == "open" && !(effect["target"].text == "browser" && effect["savedSignIn"].flag))
-            || (effect["kind"].text == "host" && effect["op"].text == "restore-account")
-            // Its other Secrets choices need the person's confirmation on the computer itself, an ask's Unlock among
-            // them; an ask's Don't keep, its declining choice, allows nothing, so it is answered here, as are a bring's
-            // Don't bring and Read it.
-            || (effect["kind"].text == "host" && effect["op"].text == "secrets-decision"
-                && !(PhoneSecretAsk.of(card) != nil && action["declines"].flag) && !PhoneSecretBring.isDecision(action, on: card))
+        PhoneSwipeDecision.onMac(action, on: card)
     }
 }

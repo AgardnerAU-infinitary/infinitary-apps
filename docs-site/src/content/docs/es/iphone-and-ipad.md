@@ -12,6 +12,8 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
     "4587eb2ada3869a4"
   "#a-tasks-files-in-one-place":
@@ -100,6 +102,18 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 - **Actividad** muestra lo que pasó, lo más reciente abajo.
 
 Cuando tus paneles están activados, una cuarta pestaña, **Paneles**, los muestra uno debajo de otro.
+
+## Deslizar para decidir {#swipe-to-decide}
+
+Activa **Deslizar para decidir** en Configuración → **Apariencia** para convertir **Inicio** en una baraja que respondes deslizando.
+Está desactivado de forma predeterminada y se guarda solo en ese iPhone o iPad.
+
+- Desliza una tarjeta hacia su botón principal para elegir su opción predeterminada o el botón de una nota.
+- Desliza hacia el otro lado para apartar una nota, pulsar el único otro botón de la tarjeta o abrir un menú sobre las flechas cuando la tarjeta tiene más de otro botón o una opción roja.
+- Un deslizamiento por sí solo nunca pulsa una opción roja, una opción que se responde en tu computadora, una acción de Secretos ni una opción predeterminada con una pregunta obligatoria sin responder.
+- Un sello muestra el nombre de la opción antes de soltar y **Deshacer** retiene una respuesta deslizada en tu teléfono durante 4 segundos antes de enviarla.
+
+Con **Deslizar para decidir** activado, usa las flechas bajo la tarjeta o el menú del contador para moverte entre tarjetas sin responderlas.
 
 ## Abrir los archivos de una tarjeta {#open-a-cards-files}
 

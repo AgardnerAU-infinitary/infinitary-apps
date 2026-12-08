@@ -12,6 +12,8 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
     "4587eb2ada3869a4"
   "#a-tasks-files-in-one-place":
@@ -100,6 +102,18 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
 - **Hoạt động** hiển thị những gì đã xảy ra, mới nhất ở dưới cùng.
 
 Khi các bảng của bạn đang bật, thẻ mục thứ tư, **Bảng**, hiển thị chúng lần lượt từ trên xuống.
+
+## Vuốt để quyết định {#swipe-to-decide}
+
+Bật **Vuốt để quyết định** trong Cài đặt → **Giao diện** để biến **Trang chủ** thành bộ thẻ bạn trả lời bằng cách vuốt.
+Tùy chọn này mặc định tắt và chỉ được lưu trên iPhone hoặc iPad đó.
+
+- Vuốt thẻ về phía nút chính để chọn hành động mặc định, hoặc **Đã hiểu** / **Xong** trên một ghi chú.
+- Vuốt ngược lại để đặt ghi chú sang một bên, nhấn nút còn lại duy nhất của thẻ, hoặc mở trình đơn phía trên các mũi tên khi thẻ có nhiều hơn một nút khác hoặc có lựa chọn màu đỏ.
+- Chỉ riêng thao tác vuốt không bao giờ nhấn một lựa chọn màu đỏ, một lựa chọn cần trả lời trên máy tính của bạn, một hành động Bí mật, hay lựa chọn mặc định khi còn câu hỏi bắt buộc chưa trả lời.
+- Nhãn đóng dấu nêu tên lựa chọn trước khi bạn thả tay, và **Hoàn tác** giữ câu trả lời vừa vuốt trên điện thoại của bạn trong 4 giây trước khi gửi.
+
+Khi **Vuốt để quyết định** đang bật, hãy dùng các mũi tên bên dưới thẻ hoặc trình đơn số đếm để chuyển giữa các thẻ mà không trả lời chúng.
 
 ## Mở tệp của thẻ {#open-a-cards-files}
 

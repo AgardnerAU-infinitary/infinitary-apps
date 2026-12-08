@@ -2592,6 +2592,13 @@
 "phoneCardsPhotoNotAdded" = "Không thể thêm ảnh này. Hãy chọn ảnh khác.";
 "phoneCardsRetryNote" = "Các lựa chọn dùng câu trả lời đã lưu gần nhất. Thử lại để đọc lại thẻ.";
 "phoneCardsSendReply" = "Gửi phản hồi";
+"phoneCardsSwipeAnswerFirst" = "Trả lời trước";
+"phoneCardsSwipeChoose" = "Chọn…";
+"phoneCardsSwipeOnComputer" = "Trên máy tính của bạn";
+"phoneCardsSwipeOtherChoices" = "Các lựa chọn khác";
+"phoneCardsSwipeTakesATap" = "Cần chạm để chọn";
+"phoneCardsSwipeUndo" = "Hoàn tác";
+"phoneCardsSwipeUndoChoice" = "Hoàn tác · %1$@";
 "phoneCardsTakePhoto" = "Chụp ảnh";
 "phoneCardsTaskKeyHint" = "Mở hồ sơ tác vụ";
 "phoneCharacterFirstMate" = "Thuyền phó của bạn";
@@ -3026,6 +3033,8 @@
 "phoneSettingsPrivacy" = "Chính sách quyền riêng tư";
 "phoneSettingsSecretsApprovals" = "Quyền duyệt Bí mật";
 "phoneSettingsSetUpAgain" = "Thiết lập lại quyền duyệt";
+"phoneSettingsSwipeToDecide" = "Vuốt để quyết định";
+"phoneSettingsSwipeToDecideScope" = "Vuốt thẻ về phía lựa chọn chính để chọn, và vuốt ngược lại cho các lựa chọn khác. Chỉ áp dụng trên %1$@ này.";
 "phoneSettingsTextSize" = "Cỡ chữ";
 "phoneSettingsTextSizeScope" = "Infinitary dùng theo Cỡ chữ của %1$@ này. Để chỉnh riêng cho Infinitary, hãy dùng Cỡ chữ trong Trung tâm điều khiển.";
 "phoneSettingsTheme" = "Chủ đề";

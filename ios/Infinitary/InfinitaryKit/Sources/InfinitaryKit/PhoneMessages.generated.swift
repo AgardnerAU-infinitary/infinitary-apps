@@ -2700,6 +2700,13 @@ public enum PhoneMessages {
     public static func `phoneCardsReplyTooLong`(`count`: Int) -> String { PhoneWords.format("phoneCardsReplyTooLong", [`count`]) }
     public static func `phoneCardsRetryNote`() -> String { PhoneWords.format("phoneCardsRetryNote", []) }
     public static func `phoneCardsSendReply`() -> String { PhoneWords.format("phoneCardsSendReply", []) }
+    public static func `phoneCardsSwipeAnswerFirst`() -> String { PhoneWords.format("phoneCardsSwipeAnswerFirst", []) }
+    public static func `phoneCardsSwipeChoose`() -> String { PhoneWords.format("phoneCardsSwipeChoose", []) }
+    public static func `phoneCardsSwipeOnComputer`() -> String { PhoneWords.format("phoneCardsSwipeOnComputer", []) }
+    public static func `phoneCardsSwipeOtherChoices`() -> String { PhoneWords.format("phoneCardsSwipeOtherChoices", []) }
+    public static func `phoneCardsSwipeTakesATap`() -> String { PhoneWords.format("phoneCardsSwipeTakesATap", []) }
+    public static func `phoneCardsSwipeUndo`() -> String { PhoneWords.format("phoneCardsSwipeUndo", []) }
+    public static func `phoneCardsSwipeUndoChoice`(`choice`: String) -> String { PhoneWords.format("phoneCardsSwipeUndoChoice", [`choice`]) }
     public static func `phoneCardsTakePhoto`() -> String { PhoneWords.format("phoneCardsTakePhoto", []) }
     public static func `phoneCardsTaskKeyHint`() -> String { PhoneWords.format("phoneCardsTaskKeyHint", []) }
     public static func `phoneCharacterFirstMate`() -> String { PhoneWords.format("phoneCharacterFirstMate", []) }
@@ -3151,6 +3158,8 @@ public enum PhoneMessages {
     public static func `phoneSettingsPrivacy`() -> String { PhoneWords.format("phoneSettingsPrivacy", []) }
     public static func `phoneSettingsSecretsApprovals`() -> String { PhoneWords.format("phoneSettingsSecretsApprovals", []) }
     public static func `phoneSettingsSetUpAgain`() -> String { PhoneWords.format("phoneSettingsSetUpAgain", []) }
+    public static func `phoneSettingsSwipeToDecide`() -> String { PhoneWords.format("phoneSettingsSwipeToDecide", []) }
+    public static func `phoneSettingsSwipeToDecideScope`(`device`: String) -> String { PhoneWords.format("phoneSettingsSwipeToDecideScope", [`device`]) }
     public static func `phoneSettingsTextSize`() -> String { PhoneWords.format("phoneSettingsTextSize", []) }
     public static func `phoneSettingsTextSizeScope`(`device`: String) -> String { PhoneWords.format("phoneSettingsTextSizeScope", [`device`]) }
     public static func `phoneSettingsTheme`() -> String { PhoneWords.format("phoneSettingsTheme", []) }
@@ -9093,6 +9102,13 @@ extension PhoneWords {
         "phoneCardsReplyTooLong": ["count"],
         "phoneCardsRetryNote": [],
         "phoneCardsSendReply": [],
+        "phoneCardsSwipeAnswerFirst": [],
+        "phoneCardsSwipeChoose": [],
+        "phoneCardsSwipeOnComputer": [],
+        "phoneCardsSwipeOtherChoices": [],
+        "phoneCardsSwipeTakesATap": [],
+        "phoneCardsSwipeUndo": [],
+        "phoneCardsSwipeUndoChoice": ["choice"],
         "phoneCardsTakePhoto": [],
         "phoneCardsTaskKeyHint": [],
         "phoneCharacterFirstMate": [],
@@ -9544,6 +9560,8 @@ extension PhoneWords {
         "phoneSettingsPrivacy": [],
         "phoneSettingsSecretsApprovals": [],
         "phoneSettingsSetUpAgain": [],
+        "phoneSettingsSwipeToDecide": [],
+        "phoneSettingsSwipeToDecideScope": ["device"],
         "phoneSettingsTextSize": [],
         "phoneSettingsTextSizeScope": ["device"],
         "phoneSettingsTheme": [],

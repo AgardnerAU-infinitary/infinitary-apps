@@ -12,6 +12,8 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
     "4587eb2ada3869a4"
   "#a-tasks-files-in-one-place":
@@ -100,6 +102,18 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 - **Aktivität** zeigt, was passiert ist, das Neueste unten.
 
 Wenn deine Panels eingeschaltet sind, zeigt ein vierter Tab, **Panels**, sie untereinander.
+
+## Wischen zum Entscheiden {#swipe-to-decide}
+
+Aktiviere **Wischen zum Entscheiden** unter Einstellungen → **Darstellung**, um die **Übersicht** als Stapel darzustellen, den du per Wisch beantwortest.
+Es ist standardmäßig aus und wird nur auf diesem iPhone oder iPad gespeichert.
+
+- Wische eine Karte in Richtung ihrer Hauptschaltfläche, um die Standardoption zu wählen, oder den Knopf einer Notiz zu drücken.
+- Wische in die andere Richtung, um eine Notiz beiseitezulegen, die einzige andere Schaltfläche der Karte zu drücken oder über den Pfeilen ein Menü zu öffnen, wenn die Karte mehr als eine weitere Schaltfläche oder eine rote Option hat.
+- Ein Wisch allein drückt niemals eine rote Option, eine Option, die auf deinem Computer beantwortet wird, eine Geheimnis-Aktion oder eine Standardoption mit unbeantworteter Pflichtfrage.
+- Ein Stempel nennt die Option, bevor du loslässt, und **Rückgängig** hält eine gewischte Antwort 4 Sekunden lang auf deinem Telefon zurück, bevor sie gesendet wird.
+
+Ist **Wischen zum Entscheiden** an, wechselst du über die Pfeile unter der Karte oder das Zählermenü zwischen Karten, ohne sie zu beantworten.
 
 ## Dateien einer Karte öffnen {#open-a-cards-files}
 

@@ -198,5 +198,9 @@
   },
   "tailscale": {
     "iphone": 152970
+  },
+  "cards-swipe": {
+    "ipad": 165993,
+    "iphone": 205854
   }
 }

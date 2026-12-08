@@ -12,6 +12,8 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
     "4587eb2ada3869a4"
   "#a-tasks-files-in-one-place":
@@ -100,6 +102,18 @@ La barre du haut comporte **Accueil**, **Tâches** et **Activité**.
 - **Activité** montre ce qui s’est passé, le plus récent en bas.
 
 Quand vos panneaux sont activés, un quatrième onglet, **Panneaux**, les affiche les uns sous les autres.
+
+## Balayer pour décider {#swipe-to-decide}
+
+Activez **Balayer pour décider** dans Réglages → **Apparence** pour transformer **Accueil** en pile à laquelle vous répondez par balayage.
+Il est désactivé par défaut et enregistré uniquement sur cet iPhone ou cet iPad.
+
+- Balayez une carte vers son bouton principal pour choisir l’action par défaut ou le bouton d’une note.
+- Balayez dans l’autre sens pour mettre une note de côté, appuyer sur l’unique autre bouton de la carte ou ouvrir un menu au-dessus des flèches lorsque la carte comporte plusieurs autres boutons ou un choix rouge.
+- Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets ou un choix par défaut dont une question obligatoire reste sans réponse.
+- Un tampon indique le choix avant que vous relâchiez, et **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer.
+
+Lorsque **Balayer pour décider** est activé, utilisez les flèches sous la carte ou le menu du compteur pour passer d’une carte à l’autre sans y répondre.
 
 ## Ouvrir les fichiers d’une carte {#open-a-cards-files}
 

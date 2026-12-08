@@ -2592,6 +2592,13 @@
 "phoneCardsPhotoNotAdded" = "无法添加这张照片。请换一张。";
 "phoneCardsRetryNote" = "选择会使用最近保存的回答。点击重试以重新读取卡片。";
 "phoneCardsSendReply" = "发送回复";
+"phoneCardsSwipeAnswerFirst" = "请先作答";
+"phoneCardsSwipeChoose" = "选择…";
+"phoneCardsSwipeOnComputer" = "在电脑上完成";
+"phoneCardsSwipeOtherChoices" = "其他选项";
+"phoneCardsSwipeTakesATap" = "需要点按";
+"phoneCardsSwipeUndo" = "撤销";
+"phoneCardsSwipeUndoChoice" = "撤销 · %1$@";
 "phoneCardsTakePhoto" = "拍照";
 "phoneCardsTaskKeyHint" = "打开它的记录";
 "phoneCharacterFirstMate" = "你的大副";
@@ -3026,6 +3033,8 @@
 "phoneSettingsPrivacy" = "隐私政策";
 "phoneSettingsSecretsApprovals" = "机密批准";
 "phoneSettingsSetUpAgain" = "重新设置批准";
+"phoneSettingsSwipeToDecide" = "滑动决定";
+"phoneSettingsSwipeToDecideScope" = "将卡片向主选项一侧滑动即可选中，向另一侧滑动可处理其他选项。仅在这台 %1$@ 上设置。";
 "phoneSettingsTextSize" = "文字大小";
 "phoneSettingsTextSizeScope" = "Infinitary 跟随这台 %1$@ 的文字大小。若只调整 Infinitary，请使用控制中心里的“文字大小”。";
 "phoneSettingsTheme" = "主题";

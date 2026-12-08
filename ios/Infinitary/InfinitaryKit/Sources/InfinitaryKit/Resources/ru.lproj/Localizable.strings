@@ -2592,6 +2592,13 @@
 "phoneCardsPhotoNotAdded" = "Не удалось добавить это фото. Выберите другое.";
 "phoneCardsRetryNote" = "При выборе используются последние сохранённые ответы. Нажмите «Повторить», чтобы перечитать карточку.";
 "phoneCardsSendReply" = "Отправить ответ";
+"phoneCardsSwipeAnswerFirst" = "Сначала ответьте";
+"phoneCardsSwipeChoose" = "Выбрать…";
+"phoneCardsSwipeOnComputer" = "На компьютере";
+"phoneCardsSwipeOtherChoices" = "Другие варианты";
+"phoneCardsSwipeTakesATap" = "Нужно нажать";
+"phoneCardsSwipeUndo" = "Отменить";
+"phoneCardsSwipeUndoChoice" = "Отменить · %1$@";
 "phoneCardsTakePhoto" = "Сделать фото";
 "phoneCardsTaskKeyHint" = "Открывает журнал задачи";
 "phoneCharacterFirstMate" = "Ваш старпом";
@@ -3026,6 +3033,8 @@
 "phoneSettingsPrivacy" = "Политика конфиденциальности";
 "phoneSettingsSecretsApprovals" = "Одобрение секретов";
 "phoneSettingsSetUpAgain" = "Настроить одобрения заново";
+"phoneSettingsSwipeToDecide" = "Смахивание для выбора";
+"phoneSettingsSwipeToDecideScope" = "Смахните карточку в сторону основного варианта, чтобы выбрать его, или в другую сторону — для остальных вариантов. Действует только на этом %1$@.";
 "phoneSettingsTextSize" = "Размер текста";
 "phoneSettingsTextSizeScope" = "Infinitary следует настройке «Размер текста» на этом %1$@. Чтобы изменить размер только для Infinitary, используйте «Размер текста» в Пункте управления.";
 "phoneSettingsTheme" = "Тема";

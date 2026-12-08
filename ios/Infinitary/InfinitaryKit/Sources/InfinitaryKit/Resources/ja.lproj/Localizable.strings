@@ -2592,6 +2592,13 @@
 "phoneCardsPhotoNotAdded" = "この写真を追加できませんでした。別の写真を選んでください。";
 "phoneCardsRetryNote" = "選択には最後に保存された回答が使われます。カードを読み込み直すには再試行してください。";
 "phoneCardsSendReply" = "返信を送信";
+"phoneCardsSwipeAnswerFirst" = "先に回答してください";
+"phoneCardsSwipeChoose" = "選択…";
+"phoneCardsSwipeOnComputer" = "コンピュータで実行";
+"phoneCardsSwipeOtherChoices" = "その他の選択肢";
+"phoneCardsSwipeTakesATap" = "タップが必要です";
+"phoneCardsSwipeUndo" = "取り消す";
+"phoneCardsSwipeUndoChoice" = "取り消す · %1$@";
 "phoneCardsTakePhoto" = "写真を撮る";
 "phoneCardsTaskKeyHint" = "記録を開きます";
 "phoneCharacterFirstMate" = "一等航海士";
@@ -3026,6 +3033,8 @@
 "phoneSettingsPrivacy" = "プライバシーポリシー";
 "phoneSettingsSecretsApprovals" = "シークレットの承認";
 "phoneSettingsSetUpAgain" = "承認をもう一度設定";
+"phoneSettingsSwipeToDecide" = "スワイプで決定";
+"phoneSettingsSwipeToDecideScope" = "カードを主な選択肢の方向へスワイプすると選び、反対側へスワイプすると他の選択肢を開きます。この %1$@ でのみ設定されます。";
 "phoneSettingsTextSize" = "テキストサイズ";
 "phoneSettingsTextSizeScope" = "Infinitary はこの %1$@ のテキストサイズに従います。Infinitary だけを変えるには、コントロールセンターの「テキストサイズ」を使います。";
 "phoneSettingsTheme" = "テーマ";

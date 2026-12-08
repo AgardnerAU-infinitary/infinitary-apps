@@ -2592,6 +2592,13 @@
 "phoneCardsPhotoNotAdded" = "تعذّرت إضافة هذه الصورة. اختر صورة أخرى.";
 "phoneCardsRetryNote" = "تستخدم الاختيارات آخر الإجابات المحفوظة. أعد المحاولة لقراءة البطاقة مجددًا.";
 "phoneCardsSendReply" = "إرسال الرد";
+"phoneCardsSwipeAnswerFirst" = "أجب أولاً";
+"phoneCardsSwipeChoose" = "اختر…";
+"phoneCardsSwipeOnComputer" = "على جهاز الكمبيوتر";
+"phoneCardsSwipeOtherChoices" = "خيارات أخرى";
+"phoneCardsSwipeTakesATap" = "يتطلب نقرة";
+"phoneCardsSwipeUndo" = "تراجع";
+"phoneCardsSwipeUndoChoice" = "تراجع · %1$@";
 "phoneCardsTakePhoto" = "التقاط صورة";
 "phoneCardsTaskKeyHint" = "يفتح سجلها";
 "phoneCharacterFirstMate" = "نائب القبطان";
@@ -3026,6 +3033,8 @@
 "phoneSettingsPrivacy" = "سياسة الخصوصية";
 "phoneSettingsSecretsApprovals" = "موافقات الأسرار";
 "phoneSettingsSetUpAgain" = "إعادة إعداد الموافقات";
+"phoneSettingsSwipeToDecide" = "السحب لاتخاذ القرار";
+"phoneSettingsSwipeToDecideScope" = "اسحب البطاقة نحو خيارها الرئيسي لاختياره، وبالاتجاه الآخر لخياراتها الأخرى. مضبوط على جهاز %1$@ هذا فقط.";
 "phoneSettingsTextSize" = "حجم النص";
 "phoneSettingsTextSizeScope" = "يتبع Infinitary حجم النص في جهاز %1$@ هذا. لتغييره في Infinitary وحده، استخدم حجم النص في مركز التحكم.";
 "phoneSettingsTheme" = "السمة";
