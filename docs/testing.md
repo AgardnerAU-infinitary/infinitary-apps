@@ -1307,6 +1307,7 @@ INF-4500's weekly audit widened the journey request with the captain's choices "
 INF-6259's weekly audit widened it again with the captain's choice "Wider journey selection": journeys one import further, the importers of an edited helper and the first-run screen's fallback row, after such journeys broke in the batch on changes whose request ran none of them.
 INF-7820's weekly audit widened it with journeys that import a stand-in declaring the edited area (rule 13) and three fallback rows for requests: the host's card modules request the secret ask, secret bring and work setup journeys, the last turn, conversation card and prompt request the card threads journey, and the change story modules request the continued merge journey.
 INF-9437's audit kept hook rules 4 and 6 for every journey, not only `*-keys.spec.ts`: every journey reading a `data-*` hook the change adds or removes (rule 4) or drawn by an edited screen region (rule 6, hub hooks aside).
+INF-10224's weekly audit added five fallback rows for requests, each for journeys that broke in the batch through a flow no import reaches: automation prompt revisions, the English account and settings words, the task tools and task query, the held words and crew steer, and Pi's patches ("Journeys on the pull request" lists them).
 The swept batch runs every journey on Linux, the application and desktop projects on the mixed Macs, and the critical path before an approved change reaches `main` ("The swept batch").
 So a journey the change only reaches some other way, by a word, a helper most journeys import or an unmarked fallback row, is checked there, and a break found there sends the change back to its task.
 
@@ -1488,7 +1489,17 @@ The fallback table beside the existing selector unions these files into its resu
 | `src/core/devices/` | `devices.spec.ts`, `devices-links.spec.ts`, `devices-command.spec.ts`, `devices-address.spec.ts`, `devices-ssh.spec.ts` |
 | `src/core/routing/placementEngine.ts`, `src/main/host/resourceMemory.ts`, or `automaticPlacement.ts`, `placementFacts.ts`, `resourceSampler.ts`, `computerResources.ts` or `computerResourceFeed.ts` in `src/core/placed/` | `automatic-placement.spec.ts` |
 
-Directory paths match descendants; file paths match exactly.
+Rows marked `request` also run on a task branch's request; these name journeys that broke in the swept batch through a flow no import, hook or word rule reaches:
+
+| Changed path | Requested files under `tests/e2e/` |
+| --- | --- |
+| `src/core/prompts/contract-revisions/automation-*` | `agents-reach.spec.ts` |
+| `src/shared/i18n/messages/en/accounts.json` or `settings.json`, words the quota journey checks never name the client behind an account | `phase5-quota.spec.ts` |
+| `src/core/pi/taskTools.ts` or `src/core/tasks/taskQuery.ts`, whose task rows the scenarios read through `lookUpTask` | `sequences.spec.ts`, `filed-task-model.spec.ts`, `sequences-claude.spec.ts` |
+| `src/core/orchestrator/heldWords.ts` or `crewSteer.ts` | `claude-account-switch.spec.ts` |
+| `patches/@earendil-works__pi-*`, renamed by every Pi upgrade since the patches carry its version | `decision-models.spec.ts`, `bedrock-provider.spec.ts` |
+
+Directory paths match descendants, a path ending in `*` matches every file whose path starts with what comes before it, and other file paths match exactly.
 Each matched row reports its changed paths in the summary, including when existing rules already selected its files.
 A matched row with a target missing from the available specs refuses selection rather than silently omitting promised coverage.
 Documentation-only changes add no Mac files.
