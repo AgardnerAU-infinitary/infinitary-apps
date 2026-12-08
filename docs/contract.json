@@ -104396,12 +104396,17 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 512
+              },
+              "cannot": {
+                "type": "string",
+                "enum": [
+                  "windows-hello"
+                ]
               }
             },
             "required": [
               "device",
-              "label",
-              "key"
+              "label"
             ],
             "additionalProperties": false
           }
@@ -104684,7 +104689,7 @@
                   "signature": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 256
+                    "maxLength": 512
                   }
                 },
                 "required": [
@@ -104850,7 +104855,7 @@
                   "signature": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 256
+                    "maxLength": 512
                   }
                 },
                 "required": [
@@ -105557,6 +105562,12 @@
                 },
                 "card": {
                   "type": "string"
+                },
+                "needs": {
+                  "type": "string",
+                  "enum": [
+                    "windows-hello"
+                  ]
                 }
               },
               "required": [
@@ -106357,6 +106368,12 @@
                 },
                 "card": {
                   "type": "string"
+                },
+                "needs": {
+                  "type": "string",
+                  "enum": [
+                    "windows-hello"
+                  ]
                 }
               },
               "required": [
@@ -106511,7 +106528,7 @@
                   "signature": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 256
+                    "maxLength": 512
                   }
                 },
                 "required": [
@@ -106933,7 +106950,7 @@
                       "signature": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 256
+                        "maxLength": 512
                       }
                     },
                     "required": [
@@ -107639,6 +107656,12 @@
                 },
                 "card": {
                   "type": "string"
+                },
+                "needs": {
+                  "type": "string",
+                  "enum": [
+                    "windows-hello"
+                  ]
                 }
               },
               "required": [

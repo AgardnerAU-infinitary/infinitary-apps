@@ -105,14 +105,20 @@ export function installItThereWords(label: string): string {
 
 /**
  * Whether a device may approve Secrets uses with a key of its own
- * (docs/secrets.md, "Remote decisions"): a phone, or a Mac that may control
- * this Firstmate, which signs with its own Touch ID or password.
+ * (docs/secrets.md, "Remote decisions"): a phone; a Mac that may control
+ * this Firstmate, which signs with its own Touch ID or password; or a
+ * Windows PC that may control it, whose key Windows Hello holds and signs
+ * with. A Linux desktop is left out: its Secret Service hands a key to any
+ * program running as the person.
  */
 export function approvesSecretUses(device: {
   kind: DeviceKind;
   system?: DeviceSystem | undefined;
 }): boolean {
-  return isPhone(device) || (device.system === "macos" && deviceControls(device.kind));
+  return (
+    isPhone(device) ||
+    ((device.system === "macos" || device.system === "windows") && deviceControls(device.kind))
+  );
 }
 
 /** The chip a device runs on, as its system names it: Apple silicon and Arm are `arm64`. */

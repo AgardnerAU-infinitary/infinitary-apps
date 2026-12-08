@@ -44,14 +44,14 @@ export type SecretAsk = { task: string | null; run: SecretRun; runner?: string }
 /**
  * Where a use card's allows can be carried out: `here` with this computer's
  * own confirmation; `elsewhere` only as Only this time, signed by an enrolled
- * phone or Mac, because this computer cannot confirm the person; `nowhere`
+ * phone, Mac or Windows PC, because this computer cannot confirm the person; `nowhere`
  * when neither can.
  */
 export type SecretAllowsWhere = "here" | "elsewhere" | "nowhere";
 
 /**
  * Only this computer's own confirmation makes a lasting allow; an enrolled
- * phone or Mac signs Only this time from the card's own actions, so that one
+ * phone, Mac or Windows PC signs Only this time from the card's own actions, so that one
  * stays while any device could sign it.
  */
 export async function secretAllowsWhere(
@@ -61,7 +61,7 @@ export async function secretAllowsWhere(
   return (owner.authority()?.devices.length ?? 0) > 0 ? "elsewhere" : "nowhere";
 }
 
-/** The label of each enrolled phone or Mac, which the card names when only they can allow. */
+/** The label of each enrolled phone, Mac or Windows PC, which the card names when only they can allow. */
 export function secretApprovers(owner: Pick<ProtectedSecrets, "authority">): string[] {
   return (owner.authority()?.devices ?? []).map((device) => device.label);
 }
@@ -227,7 +227,7 @@ export function secretAllowLinesHidden(offers: "once" | "none"): string {
  * one click deeper, then one line per allow button, just above the footer,
  * saying how far it reaches, then one muted line on what holds for every yes.
  * The controller still owns the exact offer and every approval. Where only an
- * enrolled phone or Mac can allow, the line names each by its `approvers`
+ * enrolled phone, Mac or Windows PC can allow, the line names each by its `approvers`
  * label, since this computer cannot. `forTask` adds Allow for this task's
  * line, which only this computer's window offers.
  */

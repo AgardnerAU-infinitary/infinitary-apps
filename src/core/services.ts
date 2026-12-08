@@ -1000,7 +1000,12 @@ export async function createServices(
     computerName: (device) => deviceById(device)?.name,
     approvingMac: (id) =>
       workDevices.viewSupports(id, SIGNED_SECRET_REMOVALS) &&
-      devices.list().some((device) => device.id === id && device.system === "macos"),
+      devices
+        .list()
+        .some(
+          (device) =>
+            device.id === id && (device.system === "macos" || device.system === "windows"),
+        ),
     note: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone: "info" }),
   });
   workDevices.onViewDevice(() => emit("inf:secrets:changed", {}));

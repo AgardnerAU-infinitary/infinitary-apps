@@ -3619,7 +3619,7 @@
 "secretsApprovalAlways" = "Genau dieser Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst";
 "secretsApprovalAlwaysOn" = "Genau dieser Lauf auf %1$@, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst";
 "secretsApprovalAskedApp" = "Von Infinitary selbst erbeten, nicht von einer Aufgabe.";
-"secretsApprovalCannotConfirm" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon oder Mac gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.";
+"secretsApprovalCannotConfirm" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.";
 "secretsApprovalChanged" = "Etwas, das diese Anfrage nutzen würde, hat sich geändert, deshalb lief nichts. Das Crewmitglied kann erneut fragen.";
 "secretsApprovalChecked" = "Alles, was überprüft wurde";
 "secretsApprovalComputer" = "Auf Computer";
@@ -3704,7 +3704,7 @@
 "secretsAskTitleTwo" = "%1$@ und %2$@ zu Geheimnisse hinzufügen?";
 "secretsAskUnavailable" = "Geheimnisse konnte das gerade nicht speichern. Nichts wurde gespeichert; versuche es mit Speichern erneut.";
 "secretsAskUnlock" = "Entsperren";
-"secretsBringApproveHere" = "Diese Übernahme gibt ihrem Programm einen aufbewahrten Schlüssel, deshalb braucht sie deine Freigabe von einem Telefon oder Mac, das Geheimnisse freigeben darf, oder vom Computer deines ersten Offiziers. Nichts wurde ausgeführt.";
+"secretsBringApproveHere" = "Diese Übernahme gibt ihrem Programm einen aufbewahrten Schlüssel, deshalb braucht sie deine Freigabe von einem Telefon, Mac oder Windows-PC, das Geheimnisse freigeben darf, oder vom Computer deines ersten Offiziers. Nichts wurde ausgeführt.";
 "secretsBringCannotEmpty" = "In der Quelle leer, daher kann es nicht behalten werden.";
 "secretsBringCannotNotText" = "Kein Text, daher kann es nicht behalten werden.";
 "secretsBringCannotTooLarge" = "Größer als 1 MB, daher kann es nicht behalten werden.";
@@ -3712,6 +3712,7 @@
 "secretsBringPicks" = "Hake jedes Geheimnis an, das übernommen werden soll";
 "secretsBringReplaces" = "Schon in Geheimnisse, Version %1$@. Anhaken, um es zu ersetzen.";
 "secretsDeny" = "Nicht jetzt";
+"secretsDevicesNeedsWindowsHello" = "%1$@ braucht Windows Hello, bevor er freigeben kann. Richte auf %1$@ eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.";
 "secretsHistoryExportTitle" = "Verlauf der Geheimnisse exportieren";
 "secretsKeyOpenTitle" = "Den zugehörigen Wiederherstellungsschlüssel wählen";
 "secretsKeySaveMessage" = "Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.";
@@ -3723,6 +3724,11 @@
 "secretsMoveWaitingBody" = "Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.";
 "secretsMoveWaitingRetry" = "Erneut versuchen";
 "secretsMoveWaitingTitle" = "Deine Geheimnisse warten auf den Schlüsselbund dieses Computers";
+"secretsPcCode" = "Dieser PC zeigt den Code %1$@.";
+"secretsPcNoHello" = "Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf %1$@.";
+"secretsPcNotConfirmed" = "Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.";
+"secretsPcNotSetUp" = "Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$@.";
+"secretsPcSaveOnHome" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann jeweils eine Verwendung erlauben.";
 "secretsWindowAdded" = "%1$@ hat %2$@ zu Geheimnisse hinzugefügt.";
 "secretsWindowCancelled" = "%1$@ hat die wartende Anfrage für %2$@ abgebrochen.";
 "secretsWindowEnded" = "%1$@ hat den Zugriff auf %2$@ beendet.";

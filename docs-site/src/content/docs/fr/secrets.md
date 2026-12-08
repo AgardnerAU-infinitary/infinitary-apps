@@ -3,7 +3,7 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "056a5b542021cbb4"
+    "5130f5fde9ccc432"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
@@ -15,15 +15,15 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "71b70beb032bd45f"
+    "891d80216ffce79a"
   "#move-secrets-from-another-tool":
-    "f14128723a3f230e"
+    "7b2810b82d0fe005"
   "#keys-for-your-integrations":
     "c72fde7454e5ffb9"
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "d8ffc0c641e77bfd"
+    "74f5e2a158b80ce3"
   "#when-secrets-cannot-open":
     "8afb7d7f8c1f1271"
   "#signed-in-sites":
@@ -57,7 +57,7 @@ Vous pouvez y ajouter, remplacer et oublier un secret, mettre fin à un accès, 
 **Déverrouiller ou revérifier**, **Sauvegarde et restauration**, **Tout recommencer** et configurer les appareils qui approuvent restent sur l’ordinateur où vit votre second.
 Si le stockage des secrets de votre second est GNOME Keyring sous Linux, vous pouvez aussi le déverrouiller ou le configurer depuis là ([Quand Secrets ne s'ouvre pas](#when-secrets-cannot-open)).
 **Copier la valeur** fonctionne aussi dans une fenêtre Mac liée et configurée pour approuver, après confirmation avec Touch ID sur ce Mac.
-Dans une fenêtre liée d’un Mac déjà configuré pour approuver, vous pouvez retirer une décision enregistrée ou arrêter les approbations d’un appareil avec Touch ID ou le mot de passe de ce Mac.
+Dans une fenêtre liée d’un Mac ou d’un PC Windows déjà configuré pour approuver, vous pouvez retirer une décision enregistrée ou arrêter les approbations d’un appareil avec Touch ID, le mot de passe ou Windows Hello de cet ordinateur.
 Les changements de secrets, d’accès ou d’historique apparaissent dans **Activité**, avec le nom de l’ordinateur.
 
 ## Garder un secret {#keep-a-secret}
@@ -161,6 +161,8 @@ Dès lors, la carte d’une demande sur le téléphone propose **Seulement cette
 Chaque autorisation demande Face ID, Touch ID ou le code du téléphone.
 Une décision qui autorise toujours une exécution, ou l’autorise pour une tâche, ne se prend que sur votre ordinateur.
 Un Mac qui contrôle votre second depuis ailleurs peut aussi approuver des utilisations, configuré de la même façon depuis sa ligne.
+Un PC Windows le peut aussi, avec Windows Hello pour chaque autorisation.
+Si Windows Hello n’est pas configuré sur ce PC, sa ligne indique de le configurer d’abord là-bas ; votre mot de passe Windows n’approuve jamais à sa place.
 
 Pour arrêter, désactivez l’interrupteur, ou choisissez **Arrêter les approbations** sous **Appareils qui approuvent** dans **Accès, historique et récupération**.
 
@@ -177,7 +179,7 @@ Infinitary exécute la commande ou lit le fichier lui-même, et ne garde que ce 
 Pour un fichier comme un fichier .env, **Le lire** liste d’abord les noms qu’il contient.
 L’équipier reçoit des noms, jamais une valeur, et la copie dans l’autre outil reste telle quelle.
 Vous pouvez les choisir dans la fenêtre d’Infinitary sur l’ordinateur où vit votre second, ou sur la carte de votre iPhone ou iPad.
-Quand la commande a besoin d’une clé que Secrets conserve, comme la clé de déverrouillage de votre coffre, **Importer dans Secrets** vous demande de confirmer là où vous le choisissez, comme une autorisation : un téléphone ou un Mac doit d’abord avoir **Approuve l’utilisation des secrets** activé.
+Quand la commande a besoin d’une clé que Secrets conserve, comme la clé de déverrouillage de votre coffre, **Importer dans Secrets** vous demande de confirmer là où vous le choisissez, comme une autorisation : un téléphone, un Mac ou un PC Windows doit d’abord avoir **Approuve l’utilisation des secrets** activé.
 
 Si l’outil se trouve sur un autre de vos ordinateurs qui exécutent du travail, nommez cet ordinateur dans votre demande, et un équipier qui y travaille importe les secrets depuis celui-ci.
 La carte s’affiche toujours sur l’ordinateur où vit votre second, avec une ligne **Sur l’ordinateur** qui nomme l’ordinateur où la commande s’exécute.
@@ -211,9 +213,9 @@ Là, Secrets garde toujours les connexions d’**Intégrations**, mais aucune no
 Un avis en haut de la section Secrets le dit, et comment changer cela, par exemple en installant le paquet .deb, .rpm ou Arch.
 **Ajouter un secret** et **Importer d’un autre outil** sont désactivés, tout comme **Approuve l’utilisation des secrets** dans Réglages → **Appareils**, **Retirer** dans **Décisions enregistrées** et **Arrêter les approbations**.
 Une utilisation que vous avez enregistrée avec **Toujours autoriser** s’exécute toujours.
-Si un téléphone ou un Mac approuve déjà l’utilisation des secrets, la section le nomme, tout comme chaque utilisation en attente : autorisez chaque utilisation une fois depuis celui-ci, et **Ajouter un secret** et **Importer d’un autre outil** restent activés.
-Si une fenêtre liée d’un Mac peut déjà approuver, Retirer et Arrêter les approbations sont de nouveau disponibles dans les réglages Secrets du second.
-Répondez à la question, puis ouvrez Secrets sur le Mac nommé et confirmez avec son Touch ID ou son mot de passe.
+Si un téléphone, un Mac ou un PC Windows approuve déjà l’utilisation des secrets, la section le nomme, tout comme chaque utilisation en attente : autorisez chaque utilisation une fois depuis celui-ci, et **Ajouter un secret** et **Importer d’un autre outil** restent activés.
+Si une fenêtre liée d’un Mac ou d’un PC Windows peut déjà approuver, Retirer et Arrêter les approbations sont de nouveau disponibles dans les réglages Secrets du second.
+Répondez à la question, puis ouvrez Secrets sur l’ordinateur nommé et confirmez avec son Touch ID, son mot de passe ou Windows Hello.
 
 ## Quand Secrets ne peut pas s’ouvrir {#when-secrets-cannot-open}
 

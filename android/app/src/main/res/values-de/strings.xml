@@ -4245,7 +4245,7 @@
     <string name="secretsApprovalAlways">Genau dieser Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst</string>
     <string name="secretsApprovalAlwaysOn">Genau dieser Lauf auf %1$s, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst</string>
     <string name="secretsApprovalAskedApp">Von Infinitary selbst erbeten, nicht von einer Aufgabe.</string>
-    <string name="secretsApprovalCannotConfirm">Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon oder Mac gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.</string>
+    <string name="secretsApprovalCannotConfirm">Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.</string>
     <string name="secretsApprovalChanged">Etwas, das diese Anfrage nutzen würde, hat sich geändert, deshalb lief nichts. Das Crewmitglied kann erneut fragen.</string>
     <string name="secretsApprovalChecked">Alles, was überprüft wurde</string>
     <string name="secretsApprovalComputer">Auf Computer</string>
@@ -4350,7 +4350,7 @@
     <string name="secretsAskTitleTwo">%1$s und %2$s zu Geheimnisse hinzufügen?</string>
     <string name="secretsAskUnavailable">Geheimnisse konnte das gerade nicht speichern. Nichts wurde gespeichert; versuche es mit Speichern erneut.</string>
     <string name="secretsAskUnlock">Entsperren</string>
-    <string name="secretsBringApproveHere">Diese Übernahme gibt ihrem Programm einen aufbewahrten Schlüssel, deshalb braucht sie deine Freigabe von einem Telefon oder Mac, das Geheimnisse freigeben darf, oder vom Computer deines ersten Offiziers. Nichts wurde ausgeführt.</string>
+    <string name="secretsBringApproveHere">Diese Übernahme gibt ihrem Programm einen aufbewahrten Schlüssel, deshalb braucht sie deine Freigabe von einem Telefon, Mac oder Windows-PC, das Geheimnisse freigeben darf, oder vom Computer deines ersten Offiziers. Nichts wurde ausgeführt.</string>
     <string name="secretsBringCannotEmpty">In der Quelle leer, daher kann es nicht behalten werden.</string>
     <string name="secretsBringCannotNotText">Kein Text, daher kann es nicht behalten werden.</string>
     <string name="secretsBringCannotTooLarge">Größer als 1 MB, daher kann es nicht behalten werden.</string>
@@ -4358,6 +4358,7 @@
     <string name="secretsBringPicks">Hake jedes Geheimnis an, das übernommen werden soll</string>
     <string name="secretsBringReplaces">Schon in Geheimnisse, Version %1$s. Anhaken, um es zu ersetzen.</string>
     <string name="secretsDeny">Nicht jetzt</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s braucht Windows Hello, bevor er freigeben kann. Richte auf %1$s eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.</string>
     <string name="secretsHistoryExportTitle">Verlauf der Geheimnisse exportieren</string>
     <string name="secretsKeyOpenTitle">Den zugehörigen Wiederherstellungsschlüssel wählen</string>
     <string name="secretsKeySaveMessage">Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.</string>
@@ -4369,6 +4370,11 @@
     <string name="secretsMoveWaitingBody">Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.</string>
     <string name="secretsMoveWaitingRetry">Erneut versuchen</string>
     <string name="secretsMoveWaitingTitle">Deine Geheimnisse warten auf den Schlüsselbund dieses Computers</string>
+    <string name="secretsPcCode">Dieser PC zeigt den Code %1$s.</string>
+    <string name="secretsPcNoHello">Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf %1$s.</string>
+    <string name="secretsPcNotConfirmed">Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.</string>
+    <string name="secretsPcNotSetUp">Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$s.</string>
+    <string name="secretsPcSaveOnHome">Speichere eine Entscheidung auf %1$s. Dieser PC kann jeweils eine Verwendung erlauben.</string>
     <string name="secretsWindowAdded">%1$s hat %2$s zu Geheimnisse hinzugefügt.</string>
     <string name="secretsWindowCancelled">%1$s hat die wartende Anfrage für %2$s abgebrochen.</string>
     <string name="secretsWindowEnded">%1$s hat den Zugriff auf %2$s beendet.</string>

@@ -4401,7 +4401,7 @@
     <string name="secretsApprovalAlways">Cette exécution exacte, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages</string>
     <string name="secretsApprovalAlwaysOn">Cette exécution exacte sur %1$s, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages</string>
     <string name="secretsApprovalAskedApp">Demandé par Infinitary lui-même, pas par une tâche.</string>
-    <string name="secretsApprovalCannotConfirm">Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone ni Mac n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.</string>
+    <string name="secretsApprovalCannotConfirm">Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.</string>
     <string name="secretsApprovalChanged">Quelque chose que cette demande utiliserait a changé, donc rien n’a été exécuté. L’équipier peut redemander.</string>
     <string name="secretsApprovalChecked">Tout ce qui a été vérifié</string>
     <string name="secretsApprovalComputer">Sur l’ordinateur</string>
@@ -4511,7 +4511,7 @@
     <string name="secretsAskTitleTwo">Ajouter %1$s et %2$s à Secrets ?</string>
     <string name="secretsAskUnavailable">Secrets n’a pas pu enregistrer cela pour l’instant. Rien n’a été enregistré ; réessayez Enregistrer.</string>
     <string name="secretsAskUnlock">Déverrouiller</string>
-    <string name="secretsBringApproveHere">Cette importation donne une clé conservée à son programme : elle demande donc votre approbation depuis un téléphone ou un Mac configuré pour approuver l’utilisation des secrets, ou depuis l’ordinateur du second. Rien n’a été lancé.</string>
+    <string name="secretsBringApproveHere">Cette importation donne une clé conservée à son programme : elle demande donc votre approbation depuis un téléphone, un Mac ou un PC Windows configuré pour approuver l’utilisation des secrets, ou depuis l’ordinateur du second. Rien n’a été lancé.</string>
     <string name="secretsBringCannotEmpty">Vide dans la source, il ne peut donc pas être gardé.</string>
     <string name="secretsBringCannotNotText">Ce n’est pas du texte, il ne peut donc pas être gardé.</string>
     <string name="secretsBringCannotTooLarge">Plus de 1 Mo, il ne peut donc pas être gardé.</string>
@@ -4519,6 +4519,7 @@
     <string name="secretsBringPicks">Cochez chaque secret à importer</string>
     <string name="secretsBringReplaces">Déjà dans Secrets, version %1$s. Cochez pour le remplacer.</string>
     <string name="secretsDeny">Pas maintenant</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s a besoin de Windows Hello pour pouvoir approuver. Sur %1$s, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.</string>
     <string name="secretsHistoryExportTitle">Exporter l’historique des Secrets</string>
     <string name="secretsKeyOpenTitle">Choisir sa clé de récupération séparée</string>
     <string name="secretsKeySaveMessage">Conservez cette clé à l’écart de l’archive. Quiconque possède les deux peut lire les secrets enregistrés. Cette clé ne peut pas être réinitialisée.</string>
@@ -4530,6 +4531,11 @@
     <string name="secretsMoveWaitingBody">Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.</string>
     <string name="secretsMoveWaitingRetry">Réessayer</string>
     <string name="secretsMoveWaitingTitle">Vos Secrets attendent le trousseau de cet ordinateur</string>
+    <string name="secretsPcCode">Ce PC affiche le code %1$s.</string>
+    <string name="secretsPcNoHello">Ce PC ne peut pas approuver l’utilisation des secrets tant que Windows Hello n’y est pas configuré. Configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion, ou autorisez cette utilisation sur %1$s.</string>
+    <string name="secretsPcNotConfirmed">Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.</string>
+    <string name="secretsPcNotSetUp">Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$s.</string>
+    <string name="secretsPcSaveOnHome">Enregistrez une décision sur %1$s. Ce PC peut autoriser une utilisation à la fois.</string>
     <string name="secretsWindowAdded">%1$s a ajouté %2$s à Secrets.</string>
     <string name="secretsWindowCancelled">%1$s a annulé la demande en attente pour %2$s.</string>
     <string name="secretsWindowEnded">%1$s a mis fin à l’accès à %2$s.</string>

@@ -4089,7 +4089,7 @@
     <string name="secretsApprovalAlways">完全相同的这次运行，来自任何任务，直到在设置中移除</string>
     <string name="secretsApprovalAlwaysOn">%1$s 上完全相同的这次运行，来自任何任务，直到在设置中移除</string>
     <string name="secretsApprovalAskedApp">由 Infinitary 自己提出，而不是某个任务。</string>
-    <string name="secretsApprovalCannotConfirm">这台电脑无法确认是你本人，因此不提供允许，也没有手机或 Mac 批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。</string>
+    <string name="secretsApprovalCannotConfirm">这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。</string>
     <string name="secretsApprovalChanged">此请求要用到的内容已更改，因此没有运行任何内容。船员可以再次请求。</string>
     <string name="secretsApprovalChecked">检查过的全部内容</string>
     <string name="secretsApprovalComputer">所在电脑</string>
@@ -4189,7 +4189,7 @@
     <string name="secretsAskTitleTwo">将 %1$s 和 %2$s 添加到机密？</string>
     <string name="secretsAskUnavailable">机密暂时无法保存它。没有保存任何内容；请再试一次保存。</string>
     <string name="secretsAskUnlock">解锁</string>
-    <string name="secretsBringApproveHere">这次导入会把保存的密钥交给它的程序，所以需要你在已设置为批准机密使用的手机或 Mac 上批准，或在大副所在的电脑上批准。没有运行任何内容。</string>
+    <string name="secretsBringApproveHere">这次导入会把保存的密钥交给它的程序，所以需要你在已设置为批准机密使用的手机、Mac 或 Windows 电脑 上批准，或在大副所在的电脑上批准。没有运行任何内容。</string>
     <string name="secretsBringCannotEmpty">在来源中为空，因此无法保存。</string>
     <string name="secretsBringCannotNotText">不是文本，因此无法保存。</string>
     <string name="secretsBringCannotTooLarge">大于 1 MB，因此无法保存。</string>
@@ -4197,6 +4197,7 @@
     <string name="secretsBringPicks">勾选要导入的每项机密</string>
     <string name="secretsBringReplaces">已在机密中，版本 %1$s。勾选即可替换。</string>
     <string name="secretsDeny">暂不</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先设置 Windows Hello 才能批准。请在 %1$s 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。</string>
     <string name="secretsHistoryExportTitle">导出机密历史记录</string>
     <string name="secretsKeyOpenTitle">选择它单独的恢复密钥</string>
     <string name="secretsKeySaveMessage">请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。</string>
@@ -4208,6 +4209,11 @@
     <string name="secretsMoveWaitingBody">你的机密随大副一起到达，已密封，只有这台电脑能打开。它的钥匙串当时已锁定或正忙，所以还没有打开。请在这台电脑上解锁，然后按“重试”。</string>
     <string name="secretsMoveWaitingRetry">重试</string>
     <string name="secretsMoveWaitingTitle">你的机密正在等待这台电脑的钥匙串</string>
+    <string name="secretsPcCode">这台电脑显示的代码是 %1$s。</string>
+    <string name="secretsPcNoHello">在这台电脑上设置 Windows Hello 之前，它无法批准机密使用。请在 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸，或在 %1$s 上允许这次使用。</string>
+    <string name="secretsPcNotConfirmed">没有允许任何内容。Windows Hello 未能确认你本人。</string>
+    <string name="secretsPcNotSetUp">这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 %1$s 上确认。</string>
+    <string name="secretsPcSaveOnHome">请在 %1$s 上保存决定。这台电脑一次只能允许一次使用。</string>
     <string name="secretsWindowAdded">%1$s 在机密中添加了 %2$s。</string>
     <string name="secretsWindowCancelled">%1$s 取消了对 %2$s 的待处理请求。</string>
     <string name="secretsWindowEnded">%1$s 结束了对 %2$s 的访问。</string>

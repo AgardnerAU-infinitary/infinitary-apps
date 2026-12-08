@@ -3619,7 +3619,7 @@
 "secretsApprovalAlways" = "この実行そのもの。どのタスクからでも、設定で削除するまで";
 "secretsApprovalAlwaysOn" = "%1$@ でのこの実行そのもの。どのタスクからでも、設定で削除するまで";
 "secretsApprovalAskedApp" = "タスクではなく、Infinitary 自身が頼んでいます。";
-"secretsApprovalCannotConfirm" = "このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話やMacもありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。";
+"secretsApprovalCannotConfirm" = "このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。";
 "secretsApprovalChanged" = "このリクエストが使うものが変わったため、何も実行されませんでした。乗組員はもう一度依頼できます。";
 "secretsApprovalChecked" = "確認したことすべて";
 "secretsApprovalComputer" = "コンピューター";
@@ -3704,7 +3704,7 @@
 "secretsAskTitleTwo" = "%1$@ と %2$@ をシークレットに追加しますか？";
 "secretsAskUnavailable" = "シークレットは今これを保存できませんでした。何も保存されていません。もう一度「保存」を押してください。";
 "secretsAskUnlock" = "ロック解除";
-"secretsBringApproveHere" = "この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話や Mac、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。";
+"secretsBringApproveHere" = "この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話、Mac、Windows PC、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。";
 "secretsBringCannotEmpty" = "元の場所で空のため、保管できません。";
 "secretsBringCannotNotText" = "テキストではないため、保管できません。";
 "secretsBringCannotTooLarge" = "1 MB を超えるため、保管できません。";
@@ -3712,6 +3712,7 @@
 "secretsBringPicks" = "取り込むシークレットにチェックを入れてください";
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
 "secretsDeny" = "今はしない";
+"secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
 "secretsHistoryExportTitle" = "シークレットの履歴を書き出す";
 "secretsKeyOpenTitle" = "対応する別の復元キーを選択";
 "secretsKeySaveMessage" = "このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。";
@@ -3723,6 +3724,11 @@
 "secretsMoveWaitingBody" = "シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。";
 "secretsMoveWaitingRetry" = "もう一度試す";
 "secretsMoveWaitingTitle" = "シークレットはこのコンピューターのキーチェーンを待っています";
+"secretsPcCode" = "この PC にはコード %1$@ が表示されています。";
+"secretsPcNoHello" = "この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$@でこの使用を許可してください。";
+"secretsPcNotConfirmed" = "何も許可されませんでした。Windows Hello でご本人を確認できませんでした。";
+"secretsPcNotSetUp" = "この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$@で確認してください。";
+"secretsPcSaveOnHome" = "%1$@で決定を保存してください。この PC では一度に1回の使用だけを許可できます。";
 "secretsWindowAdded" = "%1$@ がシークレットに %2$@ を追加しました。";
 "secretsWindowCancelled" = "%1$@ が %2$@ の保留中のリクエストを取り消しました。";
 "secretsWindowEnded" = "%1$@ が %2$@ へのアクセスを終了しました。";

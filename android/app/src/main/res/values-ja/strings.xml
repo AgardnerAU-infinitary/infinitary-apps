@@ -4089,7 +4089,7 @@
     <string name="secretsApprovalAlways">この実行そのもの。どのタスクからでも、設定で削除するまで</string>
     <string name="secretsApprovalAlwaysOn">%1$s でのこの実行そのもの。どのタスクからでも、設定で削除するまで</string>
     <string name="secretsApprovalAskedApp">タスクではなく、Infinitary 自身が頼んでいます。</string>
-    <string name="secretsApprovalCannotConfirm">このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話やMacもありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。</string>
+    <string name="secretsApprovalCannotConfirm">このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。</string>
     <string name="secretsApprovalChanged">このリクエストが使うものが変わったため、何も実行されませんでした。乗組員はもう一度依頼できます。</string>
     <string name="secretsApprovalChecked">確認したことすべて</string>
     <string name="secretsApprovalComputer">コンピューター</string>
@@ -4189,7 +4189,7 @@
     <string name="secretsAskTitleTwo">%1$s と %2$s をシークレットに追加しますか？</string>
     <string name="secretsAskUnavailable">シークレットは今これを保存できませんでした。何も保存されていません。もう一度「保存」を押してください。</string>
     <string name="secretsAskUnlock">ロック解除</string>
-    <string name="secretsBringApproveHere">この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話や Mac、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。</string>
+    <string name="secretsBringApproveHere">この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話、Mac、Windows PC、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。</string>
     <string name="secretsBringCannotEmpty">元の場所で空のため、保管できません。</string>
     <string name="secretsBringCannotNotText">テキストではないため、保管できません。</string>
     <string name="secretsBringCannotTooLarge">1 MB を超えるため、保管できません。</string>
@@ -4197,6 +4197,7 @@
     <string name="secretsBringPicks">取り込むシークレットにチェックを入れてください</string>
     <string name="secretsBringReplaces">すでにシークレットにあります（バージョン %1$s）。置き換えるにはチェックを入れてください。</string>
     <string name="secretsDeny">今はしない</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$sで承認するには Windows Hello が必要です。%1$sの Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。</string>
     <string name="secretsHistoryExportTitle">シークレットの履歴を書き出す</string>
     <string name="secretsKeyOpenTitle">対応する別の復元キーを選択</string>
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
@@ -4208,6 +4209,11 @@
     <string name="secretsMoveWaitingBody">シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。</string>
     <string name="secretsMoveWaitingRetry">もう一度試す</string>
     <string name="secretsMoveWaitingTitle">シークレットはこのコンピューターのキーチェーンを待っています</string>
+    <string name="secretsPcCode">この PC にはコード %1$s が表示されています。</string>
+    <string name="secretsPcNoHello">この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$sでこの使用を許可してください。</string>
+    <string name="secretsPcNotConfirmed">何も許可されませんでした。Windows Hello でご本人を確認できませんでした。</string>
+    <string name="secretsPcNotSetUp">この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$sで確認してください。</string>
+    <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC では一度に1回の使用だけを許可できます。</string>
     <string name="secretsWindowAdded">%1$s がシークレットに %2$s を追加しました。</string>
     <string name="secretsWindowCancelled">%1$s が %2$s の保留中のリクエストを取り消しました。</string>
     <string name="secretsWindowEnded">%1$s が %2$s へのアクセスを終了しました。</string>

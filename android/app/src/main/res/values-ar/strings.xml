@@ -4869,7 +4869,7 @@
     <string name="secretsApprovalAlways">هذا التشغيل نفسه، من أي مهمة، حتى تزيله من الإعدادات</string>
     <string name="secretsApprovalAlwaysOn">هذا التشغيل نفسه على %1$s، من أي مهمة، حتى تزيله من الإعدادات</string>
     <string name="secretsApprovalAskedApp">طلبه Infinitary نفسه، لا مهمة.</string>
-    <string name="secretsApprovalCannotConfirm">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.</string>
+    <string name="secretsApprovalCannotConfirm">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.</string>
     <string name="secretsApprovalChanged">تغيّر شيء سيستخدمه هذا الطلب، لذلك لم يُشغَّل أي شيء. يمكن لفرد الطاقم أن يطلب مرة أخرى.</string>
     <string name="secretsApprovalChecked">كل ما جرى فحصه</string>
     <string name="secretsApprovalComputer">على الحاسوب</string>
@@ -4994,7 +4994,7 @@
     <string name="secretsAskTitleTwo">هل تضيف %1$s و%2$s إلى الأسرار؟</string>
     <string name="secretsAskUnavailable">تعذّر على الأسرار حفظ هذا الآن. لم يُحفظ شيء؛ جرّب «حفظ» مرة أخرى.</string>
     <string name="secretsAskUnlock">فتح القفل</string>
-    <string name="secretsBringApproveHere">هذا الجلب يعطي برنامجه مفتاحًا محفوظًا، لذا يحتاج إلى موافقتك من هاتف أو جهاز Mac مُعَدّ للموافقة على استخدام الأسرار، أو من حاسوب نائب القبطان. لم يُشغَّل شيء.</string>
+    <string name="secretsBringApproveHere">هذا الجلب يعطي برنامجه مفتاحًا محفوظًا، لذا يحتاج إلى موافقتك من هاتف أو جهاز Mac أو حاسوب Windows مُعَدّ للموافقة على استخدام الأسرار، أو من حاسوب نائب القبطان. لم يُشغَّل شيء.</string>
     <string name="secretsBringCannotEmpty">فارغ في المصدر، لذا لا يمكن الاحتفاظ به.</string>
     <string name="secretsBringCannotNotText">ليس نصًا، لذا لا يمكن الاحتفاظ به.</string>
     <string name="secretsBringCannotTooLarge">أكبر من 1 ميغابايت، لذا لا يمكن الاحتفاظ به.</string>
@@ -5002,6 +5002,7 @@
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
     <string name="secretsDeny">ليس الآن</string>
+    <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsHistoryExportTitle">تصدير سجل الأسرار</string>
     <string name="secretsKeyOpenTitle">اختيار مفتاح الاسترداد المنفصل الخاص به</string>
     <string name="secretsKeySaveMessage">احفظ هذا المفتاح بعيدًا عن الأرشيف. يستطيع أي شخص يملكهما معًا قراءة الأسرار المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
@@ -5013,6 +5014,11 @@
     <string name="secretsMoveWaitingBody">وصلت أسرارك مع نائب القبطان مختومة بحيث لا يفتحها إلا هذا الحاسوب. كانت سلسلة مفاتيحه مقفلة أو مشغولة، لذا لم تُفتح بعد. افتحها على هذا الحاسوب، ثم اضغط «إعادة المحاولة».</string>
     <string name="secretsMoveWaitingRetry">إعادة المحاولة</string>
     <string name="secretsMoveWaitingTitle">أسرارك تنتظر سلسلة مفاتيح هذا الحاسوب</string>
+    <string name="secretsPcCode">يعرض هذا الحاسوب الرمز %1$s.</string>
+    <string name="secretsPcNoHello">لا يستطيع هذا الحاسوب الموافقة على استخدام الأسرار حتى يُضبط Windows Hello عليه. اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، أو اسمح بهذا الاستخدام على %1$s.</string>
+    <string name="secretsPcNotConfirmed">لم يُسمح بشيء. لم يؤكد Windows Hello أنك أنت.</string>
+    <string name="secretsPcNotSetUp">لا يوافق هذا الحاسوب على استخدام الأسرار. لإعداده، شغّل يوافق على استخدام الأسرار في صفّه ضمن الإعدادات، الأجهزة، ثم أكّد ذلك على %1$s.</string>
+    <string name="secretsPcSaveOnHome">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح باستخدام واحد في كل مرة.</string>
     <string name="secretsWindowAdded">أضاف %1$s ‏%2$s إلى الأسرار.</string>
     <string name="secretsWindowCancelled">ألغى %1$s الطلب المنتظر لـ %2$s.</string>
     <string name="secretsWindowEnded">أنهى %1$s الوصول إلى %2$s.</string>

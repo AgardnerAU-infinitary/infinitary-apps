@@ -394,7 +394,7 @@ The phone draws the same rows on the card's face, between the body and the butto
 A Bring the home refuses, such as one while storage is locked, leaves the card up with its ticks, and the phone says why beside the buttons; the words stay if the home raises the card again with new passes, as a Save's do.
 The phone presses Don't bring and Read it as it presses any choice, since they hand nothing out; the other Secrets cards' one-time choices, except an ask's Don't save, still wait for the computer (`PhoneSecretBring.isDecision`, by the bring card's id).
 An iPad's keyboard reaches the rows as the window's does: Tab reaches them, the arrows move between them, Space ticks and Return brings.
-A bring that hands kept keys to its program (`uses`) is approved where Bring into Secrets is pressed: a phone or Mac set up to approve signs the press as it signs an Only this time ("Remote decisions"), and the first mate's computer confirms only a press made in its own window.
+A bring that hands kept keys to its program (`uses`) is approved where Bring into Secrets is pressed: a phone, Mac or Windows PC set up to approve signs the press as it signs an Only this time ("Remote decisions"), and the first mate's computer confirms only a press made in its own window.
 
 On the press the controller spends the pass, journals the bring, and runs the program with only the recipient's base variables and none of Infinitary's secrets by default; it discards error output and reads standard output through a pipe into this process's memory, never a file (`readSource`).
 For a trusted command that needs an unlock key, `uses` maps environment variable names to discoverable kept references, for example `{"VAULT_SESSION":"vault-session"}`.
@@ -439,7 +439,7 @@ The skill holds the rules - never run a command that prints a value, never open 
 
 The approval card's answers are Only this time, Allow for this task (only on this computer, for a task's ask), Always allow (Allow for 10 minutes for an eligible read instead) and Not now, drawn as Not now, the lasting allow, Allow for this task, then Only this time, so the refusal stands apart from the allows.
 A computer that cannot confirm the person (`canConfirm` false, such as a headless start, a Linux install without the polkit action, or a Linux session polkit refuses or that has no polkit authentication agent) offers no allow it cannot carry out, read when the card goes up (`SecretAllowsWhere` in `approvalCard.ts`).
-With an enrolled phone or Mac, the card keeps Only this time and Not now, because that device signs Only this time from the card's own actions, and its fine print says to allow once from those devices, each named by its label (`secretApprovers`), so the person knows which one the use waits on; a press of Only this time in this computer's own window asks the system nothing and brings the card back with that same line.
+With an enrolled phone, Mac or Windows PC, the card keeps Only this time and Not now, because that device signs Only this time from the card's own actions, and its fine print says to allow once from those devices, each named by its label (`secretApprovers`), so the person knows which one the use waits on; a press of Only this time in this computer's own window asks the system nothing and brings the card back with that same line.
 While this computer cannot confirm the person, `inf:secrets:approvals` sends the same labels as `approvers` (`secret-approvers.md`), so another Mac's window and the phone name those devices under the card too, and never send the person to this computer or to an approver setup it would refuse; with no enrolled device they add nothing, since the card already says so.
 With no enrolled device, a fresh use raises no card at all ("On a computer that cannot confirm you"); a card already up when the computer stops confirming offers only Not now, and a line in place of the allows says this computer cannot confirm the person and that on Linux the .deb or .rpm package installs that confirmation where an AppImage cannot.
 `LocalApprovals.confirmEach` itself never asks the system to confirm while it answers that it cannot.
@@ -587,8 +587,8 @@ The base variables add what a Windows program needs to start and find its folder
 
 ## On a computer that cannot confirm you
 
-A computer that keeps Secrets but cannot confirm the person, with no phone or Mac set up to approve secret uses, can allow no new crewmate's use; a saved Allow and a task's own allowance still run (INF-7715's plan, the captain's pick "Keep it for your sign-ins; turn off the crew's part and say why").
-Such a computer is a Linux AppImage install, a NixOS install only in a user profile, a Linux system without polkit, a Linux package install whose app runs in a session polkit refuses (a remote desktop, an SSH start or a session in the background) or in one with no polkit authentication agent (a console, or a desktop that runs none), or a start outside the logged-in session; the typed fact is `secretAllowsWhere` (`approvalCard.ts`), which answers `nowhere`, `elsewhere` with an enrolled phone or Mac, or `here`.
+A computer that keeps Secrets but cannot confirm the person, with no phone, Mac or Windows PC set up to approve secret uses, can allow no new crewmate's use; a saved Allow and a task's own allowance still run (INF-7715's plan, the captain's pick "Keep it for your sign-ins; turn off the crew's part and say why").
+Such a computer is a Linux AppImage install, a NixOS install only in a user profile, a Linux system without polkit, a Linux package install whose app runs in a session polkit refuses (a remote desktop, an SSH start or a session in the background) or in one with no polkit authentication agent (a console, or a desktop that runs none), or a start outside the logged-in session; the typed fact is `secretAllowsWhere` (`approvalCard.ts`), which answers `nowhere`, `elsewhere` with an enrolled phone, Mac or Windows PC, or `here`.
 Secrets stays on there, because its storage also keeps the app's own sign-ins, which need no confirmation ("App sign-ins"); only the crew's part turns off, and each answer reads the fact when it is asked.
 
 - Settings -> Secrets leads with a notice that no new secret use can be allowed on this computer, that saved Allows still run, and the way out, chosen by how the app was installed (`install` on the view, `secretsInstall` in `wiring.ts`): an AppImage or an install Infinitary cannot name names the .deb, .rpm and Arch packages, a NixOS user profile names the system configuration, a deb, rpm or Arch install says to start it from the desktop session at that computer, where polkit can ask, and where it already runs there to start polkit and the desktop's polkit authentication agent or reinstall it, and any other run says to start from the person's own desktop session.
@@ -598,13 +598,13 @@ Secrets stays on there, because its storage also keeps the app's own sign-ins, w
   A computer that runs work and lists `secret-use-confirmation` hears the same `confirmation` problem and receipt reason; an older one hears `unavailable` with no reason (`usesForComputer` in `crewToolHooks.ts` asks what that computer listed, and `forOlderComputer` in `elsewhere.ts` writes the older answer).
 - A new ask to keep a secret, from a crewmate, a computer that runs work or the first mate's `ask_secret`, and a new bring answer `unavailable` with words to say so in a report (`SECRET_ASK_WORDS.cannotConfirm`, `SECRET_BRING_WORDS.cannotConfirm`), and raise no card; asking again for one already waiting answers that it waits, since its card can still finish.
 - Settings -> Devices turns off Approves secret uses with the same note, and Remove on a saved decision and Stop approvals are off too, because each saves under this computer's own confirmation; a phone's offered key raises no code card (`enroll`).
-- Where storage needs recovery (lost or tampered), Restore from backup and Start over each need this computer's own fresh confirmation, which no phone or Mac gives (`secretsRecoveryCannotConfirm`).
+- Where storage needs recovery (lost or tampered), Restore from backup and Start over each need this computer's own fresh confirmation, which no phone, Mac or Windows PC gives (`secretsRecoveryCannotConfirm`).
   The recovery notice says so in place of offering them, followed by the same way out by install kind; both buttons are off with the same note, which in a window on another computer names the first mate's computer.
   The controller refuses either one before it opens a file chooser or asks the system (`SECRETS_RECOVERY_WORDS.cannotConfirmRefused`), so nothing answers that the confirmation was not accepted.
 
-With an enrolled phone or Mac, such as one a move carried over, every use can still be allowed once from that device: Settings names it in a quieter line, and Add secret, Move from another tool and the crew's asks stay on, while Approves secret uses stays off.
-If an enrolled Mac window can confirm the person, Remove and Stop approvals in this computer’s Secrets settings ask on the row, then direct the person to that Mac’s Secrets page to confirm.
-Without an enrolled Mac window they stay off.
+With an enrolled phone, Mac or Windows PC, such as one a move carried over, every use can still be allowed once from that device: Settings names it in a quieter line, and Add secret, Move from another tool and the crew's asks stay on, while Approves secret uses stays off.
+If an enrolled Mac or Windows PC window can confirm the person, Remove and Stop approvals in this computer’s Secrets settings ask on the row, then direct the person to that computer’s Secrets page to confirm.
+Without such a window they stay off.
 The use card that offers only Not now ("Saved decisions") remains for a computer that stops confirming while a card waits.
 
 ## On a computer that runs work
@@ -662,12 +662,13 @@ A computer that cannot confirm the person, such as a headless start, refuses loc
 
 ## Remote decisions
 
-A device approves from elsewhere only with a P-256 key enrolled for this purpose, never its paired-view identity, and each re-enrollment raises its generation.
+A device approves from elsewhere only with a key enrolled for this purpose, never its paired-view identity, and each re-enrollment raises its generation.
+The key is a P-256 key on a phone or Mac, and on a Windows PC the RSA-2048 key, exponent 65537, that Windows Hello holds; the home reads no other kind (`approvalKey`).
 Each waiting use gets one random nonce, and a decision passes only when the device, at its current generation, signed the home, request, digest, nonce, expiry and decision.
 Racing decisions spend the nonce once, and challenges live in memory only.
 
 The signed bytes are `decisionMessage` in `src/core/secrets/approvals.ts`: the format line, one `binding:value` line per entry of `DECISION_BINDINGS` in order, then `decision:allow`, joined by newlines.
-The signature is ECDSA P-256 over SHA-256, DER, base64, checked by `verifyDecision`.
+The signature is ECDSA P-256 over SHA-256, DER, or for a Windows Hello key RSASSA-PKCS1-v1_5 over SHA-256, the only scheme Windows Hello signs with, in base64, checked by `verifyDecision`.
 The phone builds the same bytes from `PhoneDecision`, which `scripts/generate-phone-contract.ts` writes from those constants, and InfinitaryKit's `Fixtures/secrets.json` holds a real challenge the phone signed, which `approvals.test.ts` checks with the home's verifier.
 A refusal is never signed: any paired view that may change things can deny a waiting use.
 
@@ -677,7 +678,8 @@ A paired view reaches this through three channels, each answered in `SecretsSett
   It also lists each waiting bring that hands kept keys to its program (`brings`): its card, pass, prepared request, digest, expiry, program and the kept keys it gives, with its challenge only for an enrolled device; an older home sends none.
   Each requested secret comes with its name, environment label, reference and version as the use prepared them, never its value, so two secrets with the same name stay apart.
 - `inf:secrets:enroll` offers a device's key.
-  It raises a host card only while Secrets is set up and open and the key is a P-256 key the home does not already hold for that device, or the key it holds offered from a paired phone it has not linked that key to.
+  A Windows PC asked to approve whose Windows Hello is not set up sends `cannot: "windows-hello"` instead of a key (`secret-approver-windows-hello.md`), and its waiting row then says to set Windows Hello up on it.
+  It raises a host card only while Secrets is set up and open and the key is one the home reads that it does not already hold for that device, or the key it holds offered from a paired phone it has not linked that key to.
 - `inf:secrets:decide` carries one signed Allow or one Deny.
   A signed Allow that moves the use to executing closes its approval card on every view without waiting for the program to finish.
 
@@ -686,15 +688,15 @@ Recovery, Start over and enrolling new approvers stay on the home, and so does U
 
 ### Signed removals
 
-In Settings → Secrets, an enrolled Mac window offers Remove on saved decisions and Stop approvals on approving devices even when the first mate's computer cannot confirm locally.
-Keep has focus first; confirming asks the Mac window's own Touch ID or password.
-Windows, Linux and Mac windows without a current approval key leave both buttons off.
-When the first mate cannot confirm locally, confirming the question in its own window hands it to the named approving Mac’s Secrets page, where it asks again with Keep focused.
+In Settings → Secrets, an enrolled Mac or Windows PC window offers Remove on saved decisions and Stop approvals on approving devices even when the first mate's computer cannot confirm locally.
+Keep has focus first; confirming asks the Mac window's own Touch ID or password, or the Windows PC's own Windows Hello.
+Linux windows, and Mac and Windows PC windows without a current approval key, leave both buttons off.
+When the first mate cannot confirm locally, confirming the question in its own window hands it to the named approving Mac’s or Windows PC’s Secrets page, where it asks again with Keep focused.
 The other window receives only that question, not the first mate window’s regular Settings questions.
 
 `SecretsSettings` asks and saves each removal through `SecretAuthorityChanges` (`authorityChanges.ts`), which also saves the devices an enrollment adds.
 The home holds the exact next authority revision with the row's one-time question and offers its digest and a random challenge for 300 seconds (`signed-secret-removals`).
-The Mac signs the home, its device and generation, request, digest, nonce and expiry using the same signed format as a use, with a separate authority request and challenge store.
+The Mac or Windows PC signs the home, its device and generation, request, digest, nonce and expiry using the same signed format as a use, with a separate authority request and challenge store.
 The home checks the revision and its current approval key for that paired window, spends the code once and saves under the authority writer's lock.
 The proposal can remove one decision or device, never add or edit one; stale or cancelled attempts change nothing.
 
@@ -756,6 +758,16 @@ The home leaves any Allow pass a paired view presses unspent (`askingView`), so 
 The phone check's `testSecretsApprovals` enrolls the simulator, allows one brokered read with its Face ID and denies another, against the real controller with disposable custody; before enrolling it presses Bring on a bring that hands a kept key to its program and reads that nothing ran, and after enrolling it brings one with Face ID and reads the key's use as the phone's approval.
 Before it allows, it reads the shared body's prepared environment and computer-only temporary scope, scrolling to that scope and then to the choices.
 
+A Windows PC that controls the first mate approves as a Mac does, through the same `MacApprover` with Windows Hello's signer (`createWindowsHelloSigner`, `src/main/host/windowsHelloKey.ts`), set up once on the home.
+Settings → Devices shows Approves secret uses on its row too; turning it on asks that PC, which asks Windows Hello (`KeyCredentialManager`) for an RSA-2048 key under its own name (`SECRET_APPROVER_NAMES`) and offers its public half.
+The private half stays in Windows Hello, and the PC keeps only its approval device id, in its own Credential Manager item, only on the person's own data folder.
+Each Allow, Bring or signed removal there asks Windows Hello (a PIN, a fingerprint or a face) for that one signature over the exact decision bytes; a dismissed or failed Windows Hello signs nothing, and the card in that PC's window names the use, since Windows Hello's own dialog names none.
+A PC whose Windows Hello is not set up keeps no key and never asks for the Windows password in its place, because any program running as the person can read Credential Manager, so a key kept there would sign without the person.
+It tells the home it needs Windows Hello, and the home's row for it says to set Windows Hello up on that PC; once Windows Hello is set up, the PC's next read makes the key and the row moves to comparing codes.
+A key Windows Hello lost, as after Windows Hello was reset, counts as none, so the PC offers a new one for the captain to confirm again.
+Copy value stays a Mac's, under Touch ID, and a move carries only a Mac's approval key ("Approving devices in a move").
+Linux windows do not approve: the Secret Service hands a key to any program running as the person.
+
 ## History
 
 History is the journal read as metadata: what was asked, which secrets, the bound program, the requester's reason shown as theirs, how it was approved and how it ended.
@@ -773,6 +785,7 @@ These remain unproven in the app:
 - An Allow from a real iPhone or iPad, whose Secure Enclave key and Face ID, Touch ID or passcode only a device has.
 - An Allow from a second Mac's real Touch ID and Keychain, and a program run on a real computer that runs work over its work route.
 - An Allow on a real Windows PC through Windows Hello or the Windows password, which only a person at the PC can answer.
+- An Allow or signed removal from a Windows PC set up to approve, through a real Windows Hello press: the checks reach `KeyCredentialManager` on the Windows check's machine, which has no Windows Hello, and drive the signer through a stand-in holding a real RSA-2048 key; whether Windows Hello's dialog stands in front of the app's window, which no interop for `KeyCredentialManager` can name, is unproven too.
 - Copy value's writers on a real Windows PC and a real Linux desktop: their checks drive the writing and clearing rules through stand-ins of user32's calls and of Electron's clipboard, not Windows' clipboard history and cloud clipboard or a desktop's clipboard.
 - Each consumer migration in the register below.
 

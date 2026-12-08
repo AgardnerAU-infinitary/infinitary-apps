@@ -4557,7 +4557,7 @@
     <string name="secretsApprovalAlways">Именно этот запуск из любой задачи, пока вы не удалите разрешение в Настройках</string>
     <string name="secretsApprovalAlwaysOn">Именно этот запуск на компьютере %1$s из любой задачи, пока вы не удалите разрешение в Настройках</string>
     <string name="secretsApprovalAskedApp">Запрос от самого Infinitary, а не от задачи.</string>
-    <string name="secretsApprovalCannotConfirm">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон или Mac не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.</string>
+    <string name="secretsApprovalCannotConfirm">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.</string>
     <string name="secretsApprovalChanged">Что-то из того, что использует этот запрос, изменилось, поэтому ничего не запущено. Член экипажа может запросить снова.</string>
     <string name="secretsApprovalChecked">Всё, что было проверено</string>
     <string name="secretsApprovalComputer">На компьютере</string>
@@ -4672,7 +4672,7 @@
     <string name="secretsAskTitleTwo">Добавить %1$s и %2$s в Секреты?</string>
     <string name="secretsAskUnavailable">Сейчас не удалось сохранить это в Секреты. Ничего не сохранено; нажмите «Сохранить» ещё раз.</string>
     <string name="secretsAskUnlock">Разблокировать</string>
-    <string name="secretsBringApproveHere">Этот перенос передаёт сохранённый ключ своей программе, поэтому нужно ваше одобрение с телефона или Mac, настроенного на одобрение использования секретов, или с компьютера старпома. Ничего не запущено.</string>
+    <string name="secretsBringApproveHere">Этот перенос передаёт сохранённый ключ своей программе, поэтому нужно ваше одобрение с телефона, Mac или ПК с Windows, настроенного на одобрение использования секретов, или с компьютера старпома. Ничего не запущено.</string>
     <string name="secretsBringCannotEmpty">В источнике пусто, поэтому сохранить нельзя.</string>
     <string name="secretsBringCannotNotText">Это не текст, поэтому сохранить нельзя.</string>
     <string name="secretsBringCannotTooLarge">Больше 1 МБ, поэтому сохранить нельзя.</string>
@@ -4680,6 +4680,7 @@
     <string name="secretsBringPicks">Отметьте секреты, которые нужно перенести</string>
     <string name="secretsBringReplaces">Уже есть в Секретах, версия %1$s. Отметьте, чтобы заменить.</string>
     <string name="secretsDeny">Не сейчас</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s сможет одобрять только после настройки Windows Hello. На %1$s настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
     <string name="secretsHistoryExportTitle">Экспортировать историю Секретов</string>
     <string name="secretsKeyOpenTitle">Выберите отдельный ключ восстановления</string>
     <string name="secretsKeySaveMessage">Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.</string>
@@ -4691,6 +4692,11 @@
     <string name="secretsMoveWaitingBody">Ваши Секреты переехали вместе со старпомом в запечатанном виде: открыть их может только этот компьютер. Его связка ключей была заблокирована или занята, поэтому они ещё не открыты. Разблокируйте её на этом компьютере, затем нажмите «Повторить».</string>
     <string name="secretsMoveWaitingRetry">Повторить</string>
     <string name="secretsMoveWaitingTitle">Ваши Секреты ждут доступа к связке ключей этого компьютера</string>
+    <string name="secretsPcCode">Этот ПК показывает код %1$s.</string>
+    <string name="secretsPcNoHello">Этот ПК не может одобрять использование секретов, пока на нём не настроен Windows Hello. Настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа или разрешите это использование на %1$s.</string>
+    <string name="secretsPcNotConfirmed">Ничего не разрешено. Windows Hello не подтвердил, что это вы.</string>
+    <string name="secretsPcNotSetUp">Этот ПК не одобряет использование секретов. Чтобы настроить это, включите «Одобряет использование секретов» в его строке в разделе Настройки → Устройства, а затем подтвердите на %1$s.</string>
+    <string name="secretsPcSaveOnHome">Сохраните решение на %1$s. Этот ПК может разрешать только по одному использованию за раз.</string>
     <string name="secretsWindowAdded">Компьютер %1$s добавил %2$s в Секреты.</string>
     <string name="secretsWindowCancelled">Компьютер %1$s отменил ожидающий запрос для %2$s.</string>
     <string name="secretsWindowEnded">Компьютер %1$s закрыл доступ к %2$s.</string>

@@ -4089,7 +4089,7 @@
     <string name="secretsApprovalAlways">Lần chạy chính xác này, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
     <string name="secretsApprovalAlwaysOn">Lần chạy chính xác này trên %1$s, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
     <string name="secretsApprovalAskedApp">Do chính Infinitary yêu cầu, không phải từ một tác vụ.</string>
-    <string name="secretsApprovalCannotConfirm">Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại hay máy Mac nào duyệt việc dùng bí mật. Trên Linux, gói .deb hoặc .rpm sẽ cài đặt phần xác nhận này; tệp AppImage thì không thể.</string>
+    <string name="secretsApprovalCannotConfirm">Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Trên Linux, gói .deb hoặc .rpm sẽ cài đặt phần xác nhận này; tệp AppImage thì không thể.</string>
     <string name="secretsApprovalChanged">Một phần mà yêu cầu này sẽ dùng đã thay đổi, nên không có gì chạy. Thủy thủ có thể hỏi lại.</string>
     <string name="secretsApprovalChecked">Mọi thứ đã được kiểm tra</string>
     <string name="secretsApprovalComputer">Trên máy tính</string>
@@ -4189,7 +4189,7 @@
     <string name="secretsAskTitleTwo">Thêm %1$s và %2$s vào Bí mật?</string>
     <string name="secretsAskUnavailable">Bí mật hiện không thể lưu mục này. Chưa có gì được lưu; hãy thử Lưu lại.</string>
     <string name="secretsAskUnlock">Mở khóa</string>
-    <string name="secretsBringApproveHere">Thao tác lấy này cấp một khóa đã lưu cho chương trình của nó, nên cần bạn duyệt từ một điện thoại hay máy Mac có bật duyệt việc dùng bí mật, hoặc từ máy tính của thuyền phó. Không có gì đã chạy.</string>
+    <string name="secretsBringApproveHere">Thao tác lấy này cấp một khóa đã lưu cho chương trình của nó, nên cần bạn duyệt từ một điện thoại, máy Mac hay máy tính Windows có bật duyệt việc dùng bí mật, hoặc từ máy tính của thuyền phó. Không có gì đã chạy.</string>
     <string name="secretsBringCannotEmpty">Trống ở nguồn, nên không thể lưu giữ.</string>
     <string name="secretsBringCannotNotText">Không phải văn bản, nên không thể lưu giữ.</string>
     <string name="secretsBringCannotTooLarge">Lớn hơn 1 MB, nên không thể lưu giữ.</string>
@@ -4197,6 +4197,7 @@
     <string name="secretsBringPicks">Đánh dấu từng bí mật muốn lấy</string>
     <string name="secretsBringReplaces">Đã có trong Bí mật, phiên bản %1$s. Đánh dấu để thay thế.</string>
     <string name="secretsDeny">Để sau</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s cần Windows Hello thì mới duyệt được. Trên %1$s, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.</string>
     <string name="secretsHistoryExportTitle">Xuất lịch sử Bí mật</string>
     <string name="secretsKeyOpenTitle">Chọn khóa khôi phục riêng của tệp lưu trữ</string>
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>
@@ -4208,6 +4209,11 @@
     <string name="secretsMoveWaitingBody">Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.</string>
     <string name="secretsMoveWaitingRetry">Thử lại</string>
     <string name="secretsMoveWaitingTitle">Bí mật của bạn đang chờ chuỗi khóa của máy tính này</string>
+    <string name="secretsPcCode">Máy tính này hiện mã %1$s.</string>
+    <string name="secretsPcNoHello">Máy tính này chưa thể duyệt việc dùng bí mật cho đến khi Windows Hello được thiết lập trên nó. Hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập, hoặc cho phép lần dùng này trên %1$s.</string>
+    <string name="secretsPcNotConfirmed">Không có gì được cho phép. Windows Hello không xác nhận được bạn.</string>
+    <string name="secretsPcNotSetUp">Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$s.</string>
+    <string name="secretsPcSaveOnHome">Hãy lưu quyết định trên %1$s. Máy tính này chỉ cho phép từng lần dùng một.</string>
     <string name="secretsWindowAdded">%1$s đã thêm %2$s vào Bí mật.</string>
     <string name="secretsWindowCancelled">%1$s đã hủy yêu cầu đang chờ cho %2$s.</string>
     <string name="secretsWindowEnded">%1$s đã kết thúc quyền truy cập vào %2$s.</string>

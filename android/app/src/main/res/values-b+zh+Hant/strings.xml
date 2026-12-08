@@ -4089,7 +4089,7 @@
     <string name="secretsApprovalAlways">完全相同的這次執行，來自任何任務，直到在設定中移除</string>
     <string name="secretsApprovalAlwaysOn">%1$s 上完全相同的這次執行，來自任何任務，直到在設定中移除</string>
     <string name="secretsApprovalAskedApp">由 Infinitary 自己提出，不是某項任務。</string>
-    <string name="secretsApprovalCannotConfirm">這台電腦無法確認是你本人，因此不提供允許，也沒有手機或 Mac 核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。</string>
+    <string name="secretsApprovalCannotConfirm">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。</string>
     <string name="secretsApprovalChanged">此請求要用到的內容已變更，因此沒有執行任何內容。船員可以再次請求。</string>
     <string name="secretsApprovalChecked">檢查過的全部內容</string>
     <string name="secretsApprovalComputer">所在電腦</string>
@@ -4189,7 +4189,7 @@
     <string name="secretsAskTitleTwo">將 %1$s 和 %2$s 新增到機密？</string>
     <string name="secretsAskUnavailable">機密暫時無法儲存它。沒有儲存任何內容；請再試一次儲存。</string>
     <string name="secretsAskUnlock">解鎖</string>
-    <string name="secretsBringApproveHere">這次帶入會把保存的金鑰交給它的程式，所以需要你在已設定為核准使用機密的手機或 Mac 上核准，或在大副所在的電腦上核准。沒有執行任何內容。</string>
+    <string name="secretsBringApproveHere">這次帶入會把保存的金鑰交給它的程式，所以需要你在已設定為核准使用機密的手機、Mac 或 Windows 電腦 上核准，或在大副所在的電腦上核准。沒有執行任何內容。</string>
     <string name="secretsBringCannotEmpty">在來源中為空，因此無法保存。</string>
     <string name="secretsBringCannotNotText">不是文字，因此無法保存。</string>
     <string name="secretsBringCannotTooLarge">大於 1 MB，因此無法保存。</string>
@@ -4197,6 +4197,7 @@
     <string name="secretsBringPicks">勾選要匯入的每項機密</string>
     <string name="secretsBringReplaces">已在機密中，版本 %1$s。勾選即可取代。</string>
     <string name="secretsDeny">暫時不要</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先設定 Windows Hello 才能核准。請在 %1$s 的 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識。</string>
     <string name="secretsHistoryExportTitle">匯出機密的歷史紀錄</string>
     <string name="secretsKeyOpenTitle">選擇它另外存放的復原金鑰</string>
     <string name="secretsKeySaveMessage">請將這把金鑰和封存檔分開保管。同時擁有兩者的人就能讀取儲存的機密。金鑰無法重設。</string>
@@ -4208,6 +4209,11 @@
     <string name="secretsMoveWaitingBody">你的機密隨大副一起到達，已密封，只有這台電腦能開啟。它的鑰匙圈當時已鎖定或正忙，所以還沒有開啟。請在這台電腦上解鎖，然後按「再試一次」。</string>
     <string name="secretsMoveWaitingRetry">再試一次</string>
     <string name="secretsMoveWaitingTitle">你的機密正在等待這台電腦的鑰匙圈</string>
+    <string name="secretsPcCode">這台電腦顯示的代碼是 %1$s。</string>
+    <string name="secretsPcNoHello">在這台電腦上設定 Windows Hello 之前，它無法核准使用機密。請在 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識，或在 %1$s 上允許這次使用。</string>
+    <string name="secretsPcNotConfirmed">沒有允許任何內容。Windows Hello 未能確認你本人。</string>
+    <string name="secretsPcNotSetUp">這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 %1$s 上確認。</string>
+    <string name="secretsPcSaveOnHome">請在 %1$s 上儲存決定。這台電腦一次只能允許一次使用。</string>
     <string name="secretsWindowAdded">%1$s 在機密中新增了 %2$s。</string>
     <string name="secretsWindowCancelled">%1$s 取消了對 %2$s 的待處理請求。</string>
     <string name="secretsWindowEnded">%1$s 結束了對 %2$s 的存取。</string>

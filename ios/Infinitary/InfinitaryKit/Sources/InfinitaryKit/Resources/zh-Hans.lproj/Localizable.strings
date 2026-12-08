@@ -3619,7 +3619,7 @@
 "secretsApprovalAlways" = "完全相同的这次运行，来自任何任务，直到在设置中移除";
 "secretsApprovalAlwaysOn" = "%1$@ 上完全相同的这次运行，来自任何任务，直到在设置中移除";
 "secretsApprovalAskedApp" = "由 Infinitary 自己提出，而不是某个任务。";
-"secretsApprovalCannotConfirm" = "这台电脑无法确认是你本人，因此不提供允许，也没有手机或 Mac 批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。";
+"secretsApprovalCannotConfirm" = "这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。";
 "secretsApprovalChanged" = "此请求要用到的内容已更改，因此没有运行任何内容。船员可以再次请求。";
 "secretsApprovalChecked" = "检查过的全部内容";
 "secretsApprovalComputer" = "所在电脑";
@@ -3704,7 +3704,7 @@
 "secretsAskTitleTwo" = "将 %1$@ 和 %2$@ 添加到机密？";
 "secretsAskUnavailable" = "机密暂时无法保存它。没有保存任何内容；请再试一次保存。";
 "secretsAskUnlock" = "解锁";
-"secretsBringApproveHere" = "这次导入会把保存的密钥交给它的程序，所以需要你在已设置为批准机密使用的手机或 Mac 上批准，或在大副所在的电脑上批准。没有运行任何内容。";
+"secretsBringApproveHere" = "这次导入会把保存的密钥交给它的程序，所以需要你在已设置为批准机密使用的手机、Mac 或 Windows 电脑 上批准，或在大副所在的电脑上批准。没有运行任何内容。";
 "secretsBringCannotEmpty" = "在来源中为空，因此无法保存。";
 "secretsBringCannotNotText" = "不是文本，因此无法保存。";
 "secretsBringCannotTooLarge" = "大于 1 MB，因此无法保存。";
@@ -3712,6 +3712,7 @@
 "secretsBringPicks" = "勾选要导入的每项机密";
 "secretsBringReplaces" = "已在机密中，版本 %1$@。勾选即可替换。";
 "secretsDeny" = "暂不";
+"secretsDevicesNeedsWindowsHello" = "%1$@ 需要先设置 Windows Hello 才能批准。请在 %1$@ 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。";
 "secretsHistoryExportTitle" = "导出机密历史记录";
 "secretsKeyOpenTitle" = "选择它单独的恢复密钥";
 "secretsKeySaveMessage" = "请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。";
@@ -3723,6 +3724,11 @@
 "secretsMoveWaitingBody" = "你的机密随大副一起到达，已密封，只有这台电脑能打开。它的钥匙串当时已锁定或正忙，所以还没有打开。请在这台电脑上解锁，然后按“重试”。";
 "secretsMoveWaitingRetry" = "重试";
 "secretsMoveWaitingTitle" = "你的机密正在等待这台电脑的钥匙串";
+"secretsPcCode" = "这台电脑显示的代码是 %1$@。";
+"secretsPcNoHello" = "在这台电脑上设置 Windows Hello 之前，它无法批准机密使用。请在 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸，或在 %1$@ 上允许这次使用。";
+"secretsPcNotConfirmed" = "没有允许任何内容。Windows Hello 未能确认你本人。";
+"secretsPcNotSetUp" = "这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 %1$@ 上确认。";
+"secretsPcSaveOnHome" = "请在 %1$@ 上保存决定。这台电脑一次只能允许一次使用。";
 "secretsWindowAdded" = "%1$@ 在机密中添加了 %2$@。";
 "secretsWindowCancelled" = "%1$@ 取消了对 %2$@ 的待处理请求。";
 "secretsWindowEnded" = "%1$@ 结束了对 %2$@ 的访问。";

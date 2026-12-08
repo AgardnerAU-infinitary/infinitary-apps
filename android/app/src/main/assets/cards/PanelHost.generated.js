@@ -93075,33 +93075,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalCannotConfirm() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.`;
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.`;
       case "de":
-        return `Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon oder Mac gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.`;
+        return `Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.`;
       case "es":
-        return `Este ordenador no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono ni Mac aprueba usos de secretos. En Linux, el paquete .deb o .rpm instala esa confirmación; una AppImage no puede.`;
+        return `Este ordenador no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. En Linux, el paquete .deb o .rpm instala esa confirmación; una AppImage no puede.`;
       case "fr":
-        return `Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone ni Mac n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.`;
+        return `Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.`;
       case "ja":
-        return `このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話やMacもありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。`;
+        return `このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。`;
       case "ko":
-        return `이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰이나 Mac도 없어요. Linux에서는 .deb 또는 .rpm 패키지가 이 확인을 설치해요. AppImage는 설치할 수 없어요.`;
+        return `이 컴퓨터는 본인인지 확인할 수 없어서 허용을 제공하지 않고, 비밀 정보 사용을 승인하는 휴대폰, Mac 또는 Windows PC도 없어요. Linux에서는 .deb 또는 .rpm 패키지가 이 확인을 설치해요. AppImage는 설치할 수 없어요.`;
       case "pt-BR":
-        return `Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum telefone ou Mac aprova usos de segredos. No Linux, o pacote .deb ou .rpm instala essa confirmação; um AppImage não consegue.`;
+        return `Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum telefone, Mac ou PC com Windows aprova usos de segredos. No Linux, o pacote .deb ou .rpm instala essa confirmação; um AppImage não consegue.`;
       case "ru":
-        return `Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон или Mac не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.`;
+        return `Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.`;
       case "vi":
-        return `Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại hay máy Mac nào duyệt việc dùng bí mật. Trên Linux, gói .deb hoặc .rpm sẽ cài đặt phần xác nhận này; tệp AppImage thì không thể.`;
+        return `Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Trên Linux, gói .deb hoặc .rpm sẽ cài đặt phần xác nhận này; tệp AppImage thì không thể.`;
       case "zh-Hans":
-        return `这台电脑无法确认是你本人，因此不提供允许，也没有手机或 Mac 批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。`;
+        return `这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。`;
       case "zh-Hant":
-        return `這台電腦無法確認是你本人，因此不提供允許，也沒有手機或 Mac 核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。`;
+        return `這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö îţ öƒƒéŕš ñö Åļļöŵ, áñð ñö þĥöñé öŕ Ṁáç áþþŕöṽéš šéçŕéţ ûšéš. Öñ Ļîñûẋ, ţĥé .ðéƀ öŕ .ŕþɱ þáçķáĝé îñšţáļļš ţĥáţ çöñƒîŕɱáţîöñ; áñ ÅþþÎɱáĝé çáññöţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö îţ öƒƒéŕš ñö Åļļöŵ, áñð ñö þĥöñé, Ṁáç öŕ Ŵîñðöŵš ÞÇ áþþŕöṽéš šéçŕéţ ûšéš. Öñ Ļîñûẋ, ţĥé .ðéƀ öŕ .ŕþɱ þáçķáĝé îñšţáļļš ţĥáţ çöñƒîŕɱáţîöñ; áñ ÅþþÎɱáĝé çáññöţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer cannot confirm it is you, so it offers no Allow, and no phone or Mac approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.‬`;
+        return `‮This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.‬`;
     }
-    return `This computer cannot confirm it is you, so it offers no Allow, and no phone or Mac approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.`;
+    return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.`;
   }
   function secretsApprovalChanged() {
     switch (currentLanguage()) {
@@ -96284,33 +96284,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsBringApproveHere() {
     switch (currentLanguage()) {
       case "ar":
-        return `هذا الجلب يعطي برنامجه مفتاحًا محفوظًا، لذا يحتاج إلى موافقتك من هاتف أو جهاز Mac مُعَدّ للموافقة على استخدام الأسرار، أو من حاسوب نائب القبطان. لم يُشغَّل شيء.`;
+        return `هذا الجلب يعطي برنامجه مفتاحًا محفوظًا، لذا يحتاج إلى موافقتك من هاتف أو جهاز Mac أو حاسوب Windows مُعَدّ للموافقة على استخدام الأسرار، أو من حاسوب نائب القبطان. لم يُشغَّل شيء.`;
       case "de":
-        return `Diese Übernahme gibt ihrem Programm einen aufbewahrten Schlüssel, deshalb braucht sie deine Freigabe von einem Telefon oder Mac, das Geheimnisse freigeben darf, oder vom Computer deines ersten Offiziers. Nichts wurde ausgeführt.`;
+        return `Diese Übernahme gibt ihrem Programm einen aufbewahrten Schlüssel, deshalb braucht sie deine Freigabe von einem Telefon, Mac oder Windows-PC, das Geheimnisse freigeben darf, oder vom Computer deines ersten Offiziers. Nichts wurde ausgeführt.`;
       case "es":
-        return `Esta importación da una clave guardada a su programa, así que necesita tu aprobación desde un teléfono o Mac configurado para aprobar usos de secretos, o desde la computadora del primer oficial. No se ejecutó nada.`;
+        return `Esta importación da una clave guardada a su programa, así que necesita tu aprobación desde un teléfono, Mac o PC con Windows configurado para aprobar usos de secretos, o desde la computadora del primer oficial. No se ejecutó nada.`;
       case "fr":
-        return `Cette importation donne une clé conservée à son programme : elle demande donc votre approbation depuis un téléphone ou un Mac configuré pour approuver l’utilisation des secrets, ou depuis l’ordinateur du second. Rien n’a été lancé.`;
+        return `Cette importation donne une clé conservée à son programme : elle demande donc votre approbation depuis un téléphone, un Mac ou un PC Windows configuré pour approuver l’utilisation des secrets, ou depuis l’ordinateur du second. Rien n’a été lancé.`;
       case "ja":
-        return `この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話や Mac、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。`;
+        return `この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話、Mac、Windows PC、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。`;
       case "ko":
-        return `이 가져오기는 보관된 키를 프로그램에 넘기므로, 비밀 정보 사용을 승인하도록 설정한 휴대폰이나 Mac, 또는 일등항해사의 컴퓨터에서 승인해야 해요. 아무것도 실행되지 않았어요.`;
+        return `이 가져오기는 보관된 키를 프로그램에 넘기므로, 비밀 정보 사용을 승인하도록 설정한 휴대폰, Mac 또는 Windows PC, 또는 일등항해사의 컴퓨터에서 승인해야 해요. 아무것도 실행되지 않았어요.`;
       case "pt-BR":
-        return `Esta importação entrega uma chave guardada ao programa, então precisa da sua aprovação em um celular ou Mac configurado para aprovar usos de segredos, ou no computador do imediato. Nada foi executado.`;
+        return `Esta importação entrega uma chave guardada ao programa, então precisa da sua aprovação em um celular, Mac ou PC com Windows configurado para aprovar usos de segredos, ou no computador do imediato. Nada foi executado.`;
       case "ru":
-        return `Этот перенос передаёт сохранённый ключ своей программе, поэтому нужно ваше одобрение с телефона или Mac, настроенного на одобрение использования секретов, или с компьютера старпома. Ничего не запущено.`;
+        return `Этот перенос передаёт сохранённый ключ своей программе, поэтому нужно ваше одобрение с телефона, Mac или ПК с Windows, настроенного на одобрение использования секретов, или с компьютера старпома. Ничего не запущено.`;
       case "vi":
-        return `Thao tác lấy này cấp một khóa đã lưu cho chương trình của nó, nên cần bạn duyệt từ một điện thoại hay máy Mac có bật duyệt việc dùng bí mật, hoặc từ máy tính của thuyền phó. Không có gì đã chạy.`;
+        return `Thao tác lấy này cấp một khóa đã lưu cho chương trình của nó, nên cần bạn duyệt từ một điện thoại, máy Mac hay máy tính Windows có bật duyệt việc dùng bí mật, hoặc từ máy tính của thuyền phó. Không có gì đã chạy.`;
       case "zh-Hans":
-        return `这次导入会把保存的密钥交给它的程序，所以需要你在已设置为批准机密使用的手机或 Mac 上批准，或在大副所在的电脑上批准。没有运行任何内容。`;
+        return `这次导入会把保存的密钥交给它的程序，所以需要你在已设置为批准机密使用的手机、Mac 或 Windows 电脑 上批准，或在大副所在的电脑上批准。没有运行任何内容。`;
       case "zh-Hant":
-        return `這次帶入會把保存的金鑰交給它的程式，所以需要你在已設定為核准使用機密的手機或 Mac 上核准，或在大副所在的電腦上核准。沒有執行任何內容。`;
+        return `這次帶入會把保存的金鑰交給它的程式，所以需要你在已設定為核准使用機密的手機、Mac 或 Windows 電腦 上核准，或在大副所在的電腦上核准。沒有執行任何內容。`;
       case "en-XA":
-        return `[Ţĥîš ƀŕîñĝ ĝîṽéš á ķéþţ ķéý ţö îţš þŕöĝŕáɱ, šö îţ ñééðš ýöûŕ áþþŕöṽáļ ƒŕöɱ á þĥöñé öŕ Ṁáç šéţ ûþ ţö áþþŕöṽé šéçŕéţ ûšéš, öŕ ƒŕöɱ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ. Ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš ƀŕîñĝ ĝîṽéš á ķéþţ ķéý ţö îţš þŕöĝŕáɱ, šö îţ ñééðš ýöûŕ áþþŕöṽáļ ƒŕöɱ á þĥöñé, Ṁáç öŕ Ŵîñðöŵš ÞÇ šéţ ûþ ţö áþþŕöṽé šéçŕéţ ûšéš, öŕ ƒŕöɱ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ. Ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This bring gives a kept key to its program, so it needs your approval from a phone or Mac set up to approve secret uses, or from the first mate's computer. Nothing ran.‬`;
+        return `‮This bring gives a kept key to its program, so it needs your approval from a phone, Mac or Windows PC set up to approve secret uses, or from the first mate's computer. Nothing ran.‬`;
     }
-    return `This bring gives a kept key to its program, so it needs your approval from a phone or Mac set up to approve secret uses, or from the first mate's computer. Nothing ran.`;
+    return `This bring gives a kept key to its program, so it needs your approval from a phone, Mac or Windows PC set up to approve secret uses, or from the first mate's computer. Nothing ran.`;
   }
   function secretsBringCannotEmpty() {
     switch (currentLanguage()) {
@@ -96529,6 +96529,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not now‬`;
     }
     return `Not now`;
+  }
+  function secretsDevicesNeedsWindowsHello(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج ${name} إلى Windows Hello قبل أن يستطيع الموافقة. على ${name}، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.`;
+      case "de":
+        return `${name} braucht Windows Hello, bevor er freigeben kann. Richte auf ${name} eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.`;
+      case "es":
+        return `${name} necesita Windows Hello para poder aprobar. En ${name}, configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión.`;
+      case "fr":
+        return `${name} a besoin de Windows Hello pour pouvoir approuver. Sur ${name}, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.`;
+      case "ja":
+        return `${name}で承認するには Windows Hello が必要です。${name}の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。`;
+      case "ko":
+        return `${name}에서 승인하려면 Windows Hello가 필요해요. ${name}의 Windows 설정, 계정, 로그인 옵션에서 PIN, 지문 또는 얼굴 인식을 설정하세요.`;
+      case "pt-BR":
+        return `${name} precisa do Windows Hello para poder aprovar. Em ${name}, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.`;
+      case "ru":
+        return `${name} сможет одобрять только после настройки Windows Hello. На ${name} настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.`;
+      case "vi":
+        return `${name} cần Windows Hello thì mới duyệt được. Trên ${name}, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.`;
+      case "zh-Hans":
+        return `${name} 需要先设置 Windows Hello 才能批准。请在 ${name} 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。`;
+      case "zh-Hant":
+        return `${name} 需要先設定 Windows Hello 才能核准。請在 ${name} 的 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識。`;
+      case "en-XA":
+        return `[${name} ñééðš Ŵîñðöŵš Ĥéļļö ƀéƒöŕé îţ çáñ áþþŕöṽé. Öñ ${name}, šéţ ûþ á ÞÎÑ, ƒîñĝéŕþŕîñţ öŕ ƒáçé îñ Ŵîñðöŵš Šéţţîñĝš, Åççöûñţš, Šîĝñ-îñ öþţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ needs Windows Hello before it can approve. On ‬${name}‮, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.‬`;
+    }
+    return `${name} needs Windows Hello before it can approve. On ${name}, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.`;
   }
   function secretsHistoryExportTitle() {
     switch (currentLanguage()) {
@@ -96874,6 +96906,165 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your Secrets wait for this computer's keychain‬`;
     }
     return `Your Secrets wait for this computer's keychain`;
+  }
+  function secretsPcCode(input2) {
+    const code = input2.code;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعرض هذا الحاسوب الرمز ${code}.`;
+      case "de":
+        return `Dieser PC zeigt den Code ${code}.`;
+      case "es":
+        return `Este PC muestra el código ${code}.`;
+      case "fr":
+        return `Ce PC affiche le code ${code}.`;
+      case "ja":
+        return `この PC にはコード ${code} が表示されています。`;
+      case "ko":
+        return `이 PC에는 코드 ${code}가 표시돼요.`;
+      case "pt-BR":
+        return `Este PC mostra o código ${code}.`;
+      case "ru":
+        return `Этот ПК показывает код ${code}.`;
+      case "vi":
+        return `Máy tính này hiện mã ${code}.`;
+      case "zh-Hans":
+        return `这台电脑显示的代码是 ${code}。`;
+      case "zh-Hant":
+        return `這台電腦顯示的代碼是 ${code}。`;
+      case "en-XA":
+        return `[Ţĥîš ÞÇ šĥöŵš ţĥé çöðé ${code}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This PC shows the code ‬${code}‮.‬`;
+    }
+    return `This PC shows the code ${code}.`;
+  }
+  function secretsPcNoHello(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب الموافقة على استخدام الأسرار حتى يُضبط Windows Hello عليه. اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، أو اسمح بهذا الاستخدام على ${home}.`;
+      case "de":
+        return `Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf ${home}.`;
+      case "es":
+        return `Este PC no puede aprobar usos de secretos hasta que Windows Hello esté configurado en él. Configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión, o permite este uso en ${home}.`;
+      case "fr":
+        return `Ce PC ne peut pas approuver l’utilisation des secrets tant que Windows Hello n’y est pas configuré. Configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion, ou autorisez cette utilisation sur ${home}.`;
+      case "ja":
+        return `この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、${home}でこの使用を許可してください。`;
+      case "ko":
+        return `이 PC에 Windows Hello를 설정하기 전에는 비밀 정보 사용을 승인할 수 없어요. Windows 설정, 계정, 로그인 옵션에서 PIN, 지문 또는 얼굴 인식을 설정하거나, ${home}에서 이 사용을 허용하세요.`;
+      case "pt-BR":
+        return `Este PC não pode aprovar usos de segredos até que o Windows Hello esteja configurado nele. Configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada, ou permita este uso em ${home}.`;
+      case "ru":
+        return `Этот ПК не может одобрять использование секретов, пока на нём не настроен Windows Hello. Настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа или разрешите это использование на ${home}.`;
+      case "vi":
+        return `Máy tính này chưa thể duyệt việc dùng bí mật cho đến khi Windows Hello được thiết lập trên nó. Hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập, hoặc cho phép lần dùng này trên ${home}.`;
+      case "zh-Hans":
+        return `在这台电脑上设置 Windows Hello 之前，它无法批准机密使用。请在 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸，或在 ${home} 上允许这次使用。`;
+      case "zh-Hant":
+        return `在這台電腦上設定 Windows Hello 之前，它無法核准使用機密。請在 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識，或在 ${home} 上允許這次使用。`;
+      case "en-XA":
+        return `[Ţĥîš ÞÇ çáññöţ áþþŕöṽé Šéçŕéţš ûšéš ûñţîļ Ŵîñðöŵš Ĥéļļö îš šéţ ûþ öñ îţ. Šéţ ûþ á ÞÎÑ, ƒîñĝéŕþŕîñţ öŕ ƒáçé îñ Ŵîñðöŵš Šéţţîñĝš, Åççöûñţš, Šîĝñ-îñ öþţîöñš, öŕ áļļöŵ ţĥîš ûšé öñ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This PC cannot approve Secrets uses until Windows Hello is set up on it. Set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options, or allow this use on ‬${home}‮.‬`;
+    }
+    return `This PC cannot approve Secrets uses until Windows Hello is set up on it. Set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options, or allow this use on ${home}.`;
+  }
+  function secretsPcNotConfirmed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُسمح بشيء. لم يؤكد Windows Hello أنك أنت.`;
+      case "de":
+        return `Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.`;
+      case "es":
+        return `No se permitió nada. Windows Hello no confirmó que eres tú.`;
+      case "fr":
+        return `Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.`;
+      case "ja":
+        return `何も許可されませんでした。Windows Hello でご本人を確認できませんでした。`;
+      case "ko":
+        return `아무것도 허용되지 않았어요. Windows Hello가 본인임을 확인하지 못했어요.`;
+      case "pt-BR":
+        return `Nada foi permitido. O Windows Hello não confirmou que é você.`;
+      case "ru":
+        return `Ничего не разрешено. Windows Hello не подтвердил, что это вы.`;
+      case "vi":
+        return `Không có gì được cho phép. Windows Hello không xác nhận được bạn.`;
+      case "zh-Hans":
+        return `没有允许任何内容。Windows Hello 未能确认你本人。`;
+      case "zh-Hant":
+        return `沒有允許任何內容。Windows Hello 未能確認你本人。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš áļļöŵéð. Ŵîñðöŵš Ĥéļļö ðîð ñöţ çöñƒîŕɱ ýöû. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was allowed. Windows Hello did not confirm you.‬`;
+    }
+    return `Nothing was allowed. Windows Hello did not confirm you.`;
+  }
+  function secretsPcNotSetUp(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوافق هذا الحاسوب على استخدام الأسرار. لإعداده، شغّل يوافق على استخدام الأسرار في صفّه ضمن الإعدادات، الأجهزة، ثم أكّد ذلك على ${home}.`;
+      case "de":
+        return `Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf ${home}.`;
+      case "es":
+        return `Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en ${home}.`;
+      case "fr":
+        return `Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur ${home}.`;
+      case "ja":
+        return `この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、${home}で確認してください。`;
+      case "ko":
+        return `이 PC는 비밀 정보 사용을 승인하지 않아요. 설정하려면 설정, 기기에서 이 PC 행의 비밀 정보 사용 승인을 켠 다음 ${home}에서 확인하세요.`;
+      case "pt-BR":
+        return `Este PC não aprova usos de segredos. Para configurar, ative Aprova usos de segredos na linha dele em Ajustes, Dispositivos, e depois confirme em ${home}.`;
+      case "ru":
+        return `Этот ПК не одобряет использование секретов. Чтобы настроить это, включите «Одобряет использование секретов» в его строке в разделе Настройки → Устройства, а затем подтвердите на ${home}.`;
+      case "vi":
+        return `Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên ${home}.`;
+      case "zh-Hans":
+        return `这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 ${home} 上确认。`;
+      case "zh-Hant":
+        return `這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 ${home} 上確認。`;
+      case "en-XA":
+        return `[Ţĥîš ÞÇ ðöéš ñöţ áþþŕöṽé Šéçŕéţš ûšéš. Ţö šéţ îţ ûþ, ţûŕñ öñ Åþþŕöṽéš šéçŕéţ ûšéš öñ îţš ŕöŵ îñ Šéţţîñĝš, Ðéṽîçéš, ţĥéñ çöñƒîŕɱ îţ öñ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ‬${home}‮.‬`;
+    }
+    return `This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ${home}.`;
+  }
+  function secretsPcSaveOnHome(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظ قرارًا على ${home}. يستطيع هذا الحاسوب السماح باستخدام واحد في كل مرة.`;
+      case "de":
+        return `Speichere eine Entscheidung auf ${home}. Dieser PC kann jeweils eine Verwendung erlauben.`;
+      case "es":
+        return `Guarda una decisión en ${home}. Este PC puede permitir un uso cada vez.`;
+      case "fr":
+        return `Enregistrez une décision sur ${home}. Ce PC peut autoriser une utilisation à la fois.`;
+      case "ja":
+        return `${home}で決定を保存してください。この PC では一度に1回の使用だけを許可できます。`;
+      case "ko":
+        return `${home}에서 결정을 저장하세요. 이 PC에서는 한 번에 한 사용만 허용할 수 있어요.`;
+      case "pt-BR":
+        return `Salve uma decisão em ${home}. Este PC pode permitir um uso de cada vez.`;
+      case "ru":
+        return `Сохраните решение на ${home}. Этот ПК может разрешать только по одному использованию за раз.`;
+      case "vi":
+        return `Hãy lưu quyết định trên ${home}. Máy tính này chỉ cho phép từng lần dùng một.`;
+      case "zh-Hans":
+        return `请在 ${home} 上保存决定。这台电脑一次只能允许一次使用。`;
+      case "zh-Hant":
+        return `請在 ${home} 上儲存決定。這台電腦一次只能允許一次使用。`;
+      case "en-XA":
+        return `[Šáṽé á ðéçîšîöñ öñ ${home}. Ţĥîš ÞÇ çáñ áļļöŵ öñé ûšé áţ á ţîɱé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save a decision on ‬${home}‮. This PC can allow one use at a time.‬`;
+    }
+    return `Save a decision on ${home}. This PC can allow one use at a time.`;
   }
   function secretsWindowAdded(input2) {
     const computer = input2.computer;
@@ -185124,6 +185315,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsBringPicks,
     secretsBringReplaces,
     secretsDeny,
+    secretsDevicesNeedsWindowsHello,
     secretsHistoryExportTitle,
     secretsKeyOpenTitle,
     secretsKeySaveMessage,
@@ -185135,6 +185327,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsMoveWaitingBody,
     secretsMoveWaitingRetry,
     secretsMoveWaitingTitle,
+    secretsPcCode,
+    secretsPcNoHello,
+    secretsPcNotConfirmed,
+    secretsPcNotSetUp,
+    secretsPcSaveOnHome,
     secretsWindowAdded,
     secretsWindowCancelled,
     secretsWindowEnded,
@@ -190327,6 +190524,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsBringPicks": [],
     "secretsBringReplaces": ["version"],
     "secretsDeny": [],
+    "secretsDevicesNeedsWindowsHello": ["name"],
     "secretsHistoryExportTitle": [],
     "secretsKeyOpenTitle": [],
     "secretsKeySaveMessage": [],
@@ -190338,6 +190536,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsMoveWaitingBody": [],
     "secretsMoveWaitingRetry": [],
     "secretsMoveWaitingTitle": [],
+    "secretsPcCode": ["code"],
+    "secretsPcNoHello": ["home"],
+    "secretsPcNotConfirmed": [],
+    "secretsPcNotSetUp": ["home"],
+    "secretsPcSaveOnHome": ["home"],
     "secretsWindowAdded": ["computer", "secret"],
     "secretsWindowCancelled": ["computer", "secret"],
     "secretsWindowEnded": ["computer", "secret"],

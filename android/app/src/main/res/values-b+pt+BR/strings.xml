@@ -4401,7 +4401,7 @@
     <string name="secretsApprovalAlways">Esta execução exata, de qualquer tarefa, até você remover nos Ajustes</string>
     <string name="secretsApprovalAlwaysOn">Esta execução exata em %1$s, de qualquer tarefa, até você remover nos Ajustes</string>
     <string name="secretsApprovalAskedApp">Pedido pelo próprio Infinitary, não por uma tarefa.</string>
-    <string name="secretsApprovalCannotConfirm">Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum telefone ou Mac aprova usos de segredos. No Linux, o pacote .deb ou .rpm instala essa confirmação; um AppImage não consegue.</string>
+    <string name="secretsApprovalCannotConfirm">Este computador não consegue confirmar que é você, então não oferece Permitir, e nenhum telefone, Mac ou PC com Windows aprova usos de segredos. No Linux, o pacote .deb ou .rpm instala essa confirmação; um AppImage não consegue.</string>
     <string name="secretsApprovalChanged">Algo que este pedido usaria mudou, então nada foi executado. O tripulante pode pedir de novo.</string>
     <string name="secretsApprovalChecked">Tudo o que foi verificado</string>
     <string name="secretsApprovalComputer">No computador</string>
@@ -4511,7 +4511,7 @@
     <string name="secretsAskTitleTwo">Adicionar %1$s e %2$s a Segredos?</string>
     <string name="secretsAskUnavailable">Segredos não conseguiu salvar isso agora. Nada foi salvo; tente Salvar de novo.</string>
     <string name="secretsAskUnlock">Desbloquear</string>
-    <string name="secretsBringApproveHere">Esta importação entrega uma chave guardada ao programa, então precisa da sua aprovação em um celular ou Mac configurado para aprovar usos de segredos, ou no computador do imediato. Nada foi executado.</string>
+    <string name="secretsBringApproveHere">Esta importação entrega uma chave guardada ao programa, então precisa da sua aprovação em um celular, Mac ou PC com Windows configurado para aprovar usos de segredos, ou no computador do imediato. Nada foi executado.</string>
     <string name="secretsBringCannotEmpty">Está vazio na origem, então não pode ser guardado.</string>
     <string name="secretsBringCannotNotText">Não é texto, então não pode ser guardado.</string>
     <string name="secretsBringCannotTooLarge">Tem mais de 1 MB, então não pode ser guardado.</string>
@@ -4519,6 +4519,7 @@
     <string name="secretsBringPicks">Marque cada segredo que deseja trazer</string>
     <string name="secretsBringReplaces">Já está em Segredos, versão %1$s. Marque para substituí-lo.</string>
     <string name="secretsDeny">Agora não</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s precisa do Windows Hello para poder aprovar. Em %1$s, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.</string>
     <string name="secretsHistoryExportTitle">Exportar o histórico de Segredos</string>
     <string name="secretsKeyOpenTitle">Escolha a chave de recuperação separada dele</string>
     <string name="secretsKeySaveMessage">Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.</string>
@@ -4530,6 +4531,11 @@
     <string name="secretsMoveWaitingBody">Seus Segredos chegaram com seu imediato, selados para que só este computador possa abri-los. O chaveiro dele estava bloqueado ou ocupado, então eles ainda não foram abertos. Desbloqueie-o neste computador e toque em Tentar de novo.</string>
     <string name="secretsMoveWaitingRetry">Tentar de novo</string>
     <string name="secretsMoveWaitingTitle">Seus Segredos esperam o chaveiro deste computador</string>
+    <string name="secretsPcCode">Este PC mostra o código %1$s.</string>
+    <string name="secretsPcNoHello">Este PC não pode aprovar usos de segredos até que o Windows Hello esteja configurado nele. Configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada, ou permita este uso em %1$s.</string>
+    <string name="secretsPcNotConfirmed">Nada foi permitido. O Windows Hello não confirmou que é você.</string>
+    <string name="secretsPcNotSetUp">Este PC não aprova usos de segredos. Para configurar, ative Aprova usos de segredos na linha dele em Ajustes, Dispositivos, e depois confirme em %1$s.</string>
+    <string name="secretsPcSaveOnHome">Salve uma decisão em %1$s. Este PC pode permitir um uso de cada vez.</string>
     <string name="secretsWindowAdded">%1$s adicionou %2$s a Segredos.</string>
     <string name="secretsWindowCancelled">%1$s cancelou o pedido pendente de %2$s.</string>
     <string name="secretsWindowEnded">%1$s encerrou o acesso a %2$s.</string>
