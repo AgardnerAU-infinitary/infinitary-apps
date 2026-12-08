@@ -104,6 +104,16 @@ export function formatAmount(amount: UsageAmount, unit: UsageUnit): string {
   return formatUsage(usageValue(amount, unit), unit);
 }
 
+/**
+ * A model's recorded tokens where nothing priced it: the dollars view names
+ * them beside "Not available", so a model the ledger has usage for never
+ * reads as if nothing was recorded (docs/usage.md).
+ */
+export function tokensRecorded(amount: UsageAmount): string | undefined {
+  if (amount.priced > 0 || amount.counted === 0) return undefined;
+  return m.settingsUsageTokensRecorded({ tokens: compactTokens(usageTokens(amount)) });
+}
+
 /** An amount with nothing recorded says so; it is not a measured zero. */
 export function formatRecorded(amount: UsageAmount, unit: UsageUnit): string {
   return amount.records === 0 ? m.settingsUsageNoActivity() : formatAmount(amount, unit);

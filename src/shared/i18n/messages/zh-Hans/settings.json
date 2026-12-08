@@ -2110,6 +2110,7 @@
   "settingsUsageTaskUnpriced": "这个任务的记录都没有价格，所以没有估算。",
   "settingsUsageTitle": "用量",
   "settingsUsageToday": "今天",
+  "settingsUsageTokensRecorded": "已记录 {tokens} 个 token，无价格",
   "settingsUsageTryAgain": "重试",
   "settingsUsageUnitTokens": "Token",
   "settingsUsageUnitUsd": "估算 $",

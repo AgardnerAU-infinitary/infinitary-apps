@@ -2110,6 +2110,7 @@
   "settingsUsageTaskUnpriced": "Không có mục ghi nào của tác vụ này có đơn giá, nên chưa có ước tính.",
   "settingsUsageTitle": "Sử dụng",
   "settingsUsageToday": "Hôm nay",
+  "settingsUsageTokensRecorded": "Đã ghi {tokens} token, không có giá",
   "settingsUsageTryAgain": "Thử lại",
   "settingsUsageUnitTokens": "Token",
   "settingsUsageUnitUsd": "$ ước tính",

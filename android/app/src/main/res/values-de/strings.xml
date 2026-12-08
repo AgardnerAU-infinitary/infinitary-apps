@@ -6522,6 +6522,7 @@
     <string name="settingsUsageTaskUnpriced">Kein Eintrag dieser Aufgabe hat einen Preis, deshalb gibt es keine Schätzung.</string>
     <string name="settingsUsageTitle">Nutzung</string>
     <string name="settingsUsageToday">Heute</string>
+    <string name="settingsUsageTokensRecorded">%1$s Tokens erfasst, kein Preis</string>
     <string name="settingsUsageTryAgain">Erneut versuchen</string>
     <string name="settingsUsageUnitTokens">Tokens</string>
     <string name="settingsUsageUnitUsd">Geschätzt $</string>

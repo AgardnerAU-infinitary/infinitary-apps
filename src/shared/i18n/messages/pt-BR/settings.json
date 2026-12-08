@@ -2200,6 +2200,7 @@
   "settingsUsageTaskUnpriced": "Nenhum registro desta tarefa tem preço, então ela não tem estimativa.",
   "settingsUsageTitle": "Uso",
   "settingsUsageToday": "Hoje",
+  "settingsUsageTokensRecorded": "{tokens} tokens registrados, sem preço",
   "settingsUsageTryAgain": "Tentar de novo",
   "settingsUsageUnitTokens": "Tokens",
   "settingsUsageUnitUsd": "$ estimados",
