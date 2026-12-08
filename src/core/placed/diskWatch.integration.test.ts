@@ -15,7 +15,7 @@ import { readDiskOpenFiles } from "./diskOpenFiles";
 import { READ_VOLUME } from "./diskVolumeProbe";
 import { type DiskDiscovery, DiskVolumeReader, type PathReading } from "./diskVolumes";
 import { DiskWatch } from "./diskWatch";
-import { ProcessAttribution, readProcesses } from "./processResources";
+import { ProcessAttribution, readProcesses, readProcessPass } from "./processResources";
 import { ResourceSampler } from "./resourceSampler";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
@@ -77,7 +77,7 @@ it.skipIf(process.platform !== "darwin")(
       .mockResolvedValueOnce({ ...space, volumes: [{ ...volume, freeBytes: 20 * gib }] })
       .mockResolvedValueOnce({ ...space, volumes: [{ ...volume, freeBytes: 19.75 * gib }] });
     let at = 0;
-    const processes = vi.fn(readProcesses);
+    const processes = vi.fn(readProcessPass);
     let fullReads = 0;
     const sampler = new ResourceSampler({
       now: () => at,

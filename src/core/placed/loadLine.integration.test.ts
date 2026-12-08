@@ -14,7 +14,7 @@ import { hostEnv } from "../hostEnv";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { ComputerLoads } from "./computerLoads";
 import { LoadLine, type LoadReceipt } from "./loadLine";
-import { ProcessAttribution, readProcesses } from "./processResources";
+import { ProcessAttribution, readProcesses, readProcessPass } from "./processResources";
 import { processRoots } from "./processRoots";
 import { ResourceSampler } from "./resourceSampler";
 
@@ -912,7 +912,7 @@ describe("the declared heavy-run line through its native command", () => {
       expect(reader.read(null)).toEqual({ ...before, status: "unknown" });
       const sampler = new ResourceSampler({
         memory: () => reading.memory,
-        processes: readProcesses,
+        processes: readProcessPass,
         observed: (observation, processes, started, window, cpuWindow) =>
           line.observe(observation, processes, started, window, cpuWindow),
       });

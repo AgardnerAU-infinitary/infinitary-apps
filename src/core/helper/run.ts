@@ -91,7 +91,7 @@ import {
 } from "../placed/fseventsdRestart";
 import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
-import { readProcesses } from "../placed/processResources";
+import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
@@ -539,7 +539,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
               options.fseventsdHelper ? readAutoRestart(options.fseventsdHelper) : undefined,
             ),
           ),
-    processes: readProcesses,
+    processes: readProcessPass,
     disk: {
       pauses: diskPausesAt(dataDir),
       discovery: options.diskDiscovery,

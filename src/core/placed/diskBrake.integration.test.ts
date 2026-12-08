@@ -488,7 +488,13 @@ describe.skipIf(!runsHere)("a log its holders share", { timeout: 30_000 }, () =>
       release();
       // Every holder of the log, stopped or not, ends with the case.
       for (const holder of await lsofHolders(log)) {
-        process.kill(holder, "SIGKILL");
+        try {
+          process.kill(holder, "SIGKILL");
+        } catch (error) {
+          // Killing the wrapper first lets its supervisor end the payload below it
+          // before this loop reaches it; on GitHub's macos-15 that race lost often.
+          if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+        }
       }
       if (client.exitCode === null && client.signalCode === null) {
         const exit = once(client, "exit");
