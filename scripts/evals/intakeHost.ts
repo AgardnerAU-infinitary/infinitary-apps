@@ -358,6 +358,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       github = standInGithub(repo.path, releases, stated.issues ?? [], {
         runs: stated.runs,
         collaborators: stated.collaborators,
+        keptYeses: stated.keptYeses,
       });
       const stand = github;
       const delegate = {

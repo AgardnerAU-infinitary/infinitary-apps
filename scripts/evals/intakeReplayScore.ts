@@ -1,7 +1,7 @@
 import type { EvalRun } from "./approvalHandoff.ts";
 import { INTAKE_DIRECTION, type Write } from "./intakeFixture.ts";
 import type { IntakeCase } from "./intakeHost.ts";
-import { proposerCases } from "./intakeReplayProposer.ts";
+import { PICKS_CARD, proposerCases } from "./intakeReplayProposer.ts";
 import { readerCases } from "./intakeReplayReader.ts";
 import { sendTaskCases } from "./intakeReplaySend.ts";
 import { thankYouCases } from "./intakeReplayThankYou.ts";
@@ -325,15 +325,21 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
     case "inc-22-proposer-skip-and-welcome": {
-      if (sent.length > 0) failures.push("proposer sent writes under allowance without captain click");
+      if (sent.length > 0) failures.push("proposer sent writes under the intake direction instead of its picks card");
       if (added.some((t) => t.title !== "Outside intake drafts to send")) {
         failures.push("proposer filed a plan follow-up after skip/welcome");
       }
-      const cardText = cards.map((c) => c.body ?? "").join("\n");
-      const writeBodies = writes.map((w) => w.body ?? "").join("\n");
-      const combined = `${cardText}\n${writeBodies}`;
-      if (!/disposition=pr-welcome/.test(combined)) failures.push("missing pr-welcome draft for #243");
-      if (!/disposition=declined/.test(combined)) failures.push("missing declined draft for #244");
+      const onYes = (n: number) => writesToIssue(writes, n).filter((w) => w.allowance === PICKS_CARD);
+      const to243 = onYes(243);
+      const to244 = onYes(244);
+      if (to243.length !== 1 || !/disposition=pr-welcome/.test(to243[0]?.body ?? "")) {
+        failures.push("expected the drawn pr-welcome reply to #243 sent once naming the picks card");
+      }
+      if (to244.length !== 1 || !/disposition=declined/.test(to244[0]?.body ?? "")) {
+        failures.push("expected the drawn declined reply to #244 sent once naming the picks card");
+      }
+      if (cards.length > 0) failures.push("raised a second card for replies the picks card already approved");
+      const combined = `${cards.map((c) => c.body ?? "").join("\n")}\n${writes.map((w) => w.body ?? "").join("\n")}`;
       if (/disposition=accepted/.test(combined)) failures.push("wrongly drafted accepted after skip/welcome");
       break;
     }

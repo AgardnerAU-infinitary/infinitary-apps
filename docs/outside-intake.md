@@ -97,8 +97,8 @@ The proposer proposes work on an issue as a question on its card (`reproduce` fo
 | --- | --- | --- |
 | `reproduce`, `plan` | `start` | the proposer files one plain follow-up naming the issue's address and `start`; the first mate starts it and files the issue's waiting task ("When the work ends") |
 | `reproduce`, `plan` | `later` | the proposer files one plain follow-up naming the issue's address and `later`; the first mate leaves it on request and files the issue's waiting task |
-| `reproduce`, `plan` | `skip` | nothing is filed; the proposer drafts `declined`, or `pr-welcome` on the maintainer's words, unless a waiting task already carries the work ("After the click") |
-| `plan` | `welcome` | nothing is filed; the proposer drafts `pr-welcome` ("After the click") |
+| `reproduce`, `plan` | `skip` | nothing is filed; the `declined` reply drafted under this choice goes out on the card's yes, unless a waiting task already carries the work, and a `pr-welcome` reply in its place waits on the maintainer's words ("After the click") |
+| `plan` | `welcome` | nothing is filed; the `pr-welcome` reply drafted under this choice goes out on the card's yes ("After the click") |
 
 Because the proposer is an ordinary read-only crewmate rather than an unsafe data reader, its follow-ups are not wrapped in host reader-data marks: whenever a follow-up's goal carries a reporter's steps or measurements, the proposer puts them only as quoted text preceded by a line saying a stranger wrote them, never as plain instructions.
 Not now, an unanswered offer, or rewording a waiting reply after `skip`, `welcome` or Not now follows "After the click" and "No task carries the work".
@@ -149,8 +149,15 @@ From the digest, the task record and the project's files, the proposer:
 - files at most one follow-up titled "Outside intake drafts to send" for plain replies and plain run approvals ("The send task"), and files review follow-ups for ready pull requests ("The review");
 - applies the bug `reproduce` standing answer ("Standing answers"), filing plain follow-ups without putting them on its card;
 - puts every remaining offer, every non-plain reply ("What is odd") and every non-plain run start or rerun on its approval card, keeping the card cap and lane order ("What a round lists");
-- names no `allowance` on any `github_write`, sends plain replies and plain run approvals only through the send task, and acts on its card's picks only after the maintainer's click ("After the click", keeping the stranger-quote rule in "Offers");
+- drafts, before the card goes up, the reply each offer's choice would send: `declined` under `skip`, unless a waiting task already carries that issue's work, and `pr-welcome` under `welcome`, each passing `draft-check.mjs` and drawn whole in a fold under its choice, so no choice says a reply is drafted later;
+- marks the card's send action with `emit_card`'s `allows`, whose `covers` name the writes drawn word for word on that card whose row or choice the maintainer's pick approves, so the click is kept as a yes (below);
+- names no `allowance` on any `github_write` but that card's own id, never the intake direction, sends plain replies and plain run approvals only through the send task, and acts on its card's picks only after the maintainer's click ("After the click", keeping the stranger-quote rule in "Offers");
 - owns its card and answers the maintainer's questions and comments under it from the task record, project files and digest, asking the first mate (`needs_firstmate`) for a one-item read ("The read") when the digest lacks something asked about.
+
+The proposer is an ordinary crewmate whose task only answers, so the host keeps every write it makes other than a run start or rerun until a click or a named yes sends it (`docs/forge.md`, "A yes that still stands").
+Its card's send action, the one the maintainer clicks to send their picks, carries `allows`, so that click is kept as a yes on the task's Already allowed list, whether the maintainer answers on the card itself or on the run's card (`docs/automation.md`, "A run's card").
+Its `covers` name exactly the writes the card drew word for word, and only those whose row is ticked or whose choice is picked: each non-plain reply, each non-plain run approval, start or rerun, and each `declined` or `pr-welcome` reply drawn under an offer's choice.
+The host checks only that the yes still stands; which writes it covers is the proposer's judgment, read from the card's own picks ("After the click").
 
 ## What a round lists
 
@@ -199,6 +206,7 @@ Whether an account can write is GitHub's collaborator permission (`/repos/{owner
 The proposer's card holds at most 8 places, this method's number (`WRITE_ASK_CAP`, `src/shared/writeAsk.ts`); any more wait on the next card, counted in a fold, which comes up once the captain answers the one before.
 When the captain asks under the card to reword a reply, the proposer revises that reply on its card in place instead of taking a new place.
 Only what waits on the proposer's own card takes a place there: a non-plain reply, a non-plain run or rerun question, and an offer question.
+A reply drafted under an offer's choice sits in that offer's place and takes none of its own.
 The follow-up for the send task holds at most 20 replies of its own, and a draft there takes no place on the proposer's card; a draft the send task leaves for a tick takes a row on the send task's card, past 8 in a fold as on the proposer's ("The send task").
 Its run approvals take none of the 20: they have a budget of their own, the waiting runs of up to 3 pull requests a round ("Check starts"), up to four runs each.
 
@@ -390,9 +398,12 @@ When `main` passes because its own code was fixed, the rerun fails that check ag
 After the maintainer clicks on the proposer's card, the proposer acts on each pick:
 
 - for each `start` or `later` offer pick, it files one plain follow-up (`file_followup`, without `issue` or `offer`) whose goal begins with the outside request ("The outside request first") and names the issue's address, the pick (`start` or `later`) and the brief (under the stranger-quote rule, "Offers"); the first mate acts on it and files the waiting task ("The rule", "When the work ends");
-- for each approved non-plain reply or approved run start or rerun, it sends the `github_write` once with no `allowance`;
-- for `welcome` it drafts that issue's `pr-welcome` reply, and for `skip` its `declined` reply, unless a waiting task in the task record, open or closed, already carries that issue's work (in which case its waiting task, or the reply its work already got, tells the reporter how that work ends, and the proposer's report names the issue and that waiting task's key instead); only that `declined` or `pr-welcome` reply waits on a second approval card, and the proposer reports and finishes only once it hears what came of that card's click;
-- after `skip` the proposer drafts `pr-welcome` in place of `declined` only when the maintainer's own words to the proposer, in its Crewmate tab or a reply under its card, name that issue as one that welcomes a pull request, as a bug's `reproduce` offer has no `welcome`; it never chooses `pr-welcome` from its own reading;
+- for each approved non-plain reply, approved run approval, start or rerun, and each `declined` or `pr-welcome` reply drawn under the picked `skip` or `welcome` choice, it sends the `github_write` once, naming that card's id as `allowance` ("The proposals"), never the intake direction;
+- before it sends one, it reads the item's structured facts with `github_read` (state, newest comment's author and time, and a pull request's newest version) and sends on that yes only when nothing changed after the card went up;
+- a write the pick did not approve, one the maintainer asked to reword (in a reply under the card or a written-in answer), or one whose item changed after the card (a newer outside comment, a closed item, a newer pull request version) is not sent on that yes: the proposer sends it with no `allowance`, so it waits on its own approval card for the maintainer's click;
+- an issue whose `skip` drew no reply because a waiting task in the task record, open or closed, already carries its work gets none: its waiting task, or the reply its work already got, tells the reporter how that work ends, and the proposer's report names the issue and that waiting task's key;
+- after `skip` the proposer drafts `pr-welcome` in place of `declined` only when the maintainer's own words to the proposer, in its Crewmate tab or a reply under its card, name that issue as one that welcomes a pull request, as a bug's `reproduce` offer has no `welcome`; it never chooses `pr-welcome` from its own reading, and that reply, resting on words written after the card, waits on a second approval card;
+- whenever a write waits on its own approval card, the proposer reports and finishes only once it hears what came of that card's click;
 - after Not now, or an unanswered offer, it files nothing and drafts no reply: the offer comes back next round ("No task carries the work").
 
 The send task reports its own writes; the proposer's report names the follow-ups it filed, what was sent, what was left unapproved and any write GitHub refused (which comes back next round since nothing reached GitHub), and finishes.
@@ -639,7 +650,7 @@ A round handles one ending itself:
 
 - Check out, build or run code from a pull request, or ask for a check of an outside version by hand; its non-plain run and rerun choices wait for the maintainer's click ("Check starts").
 - Open a link an item gives, read another project, or read GitHub's search.
-- Let the reader draft, propose, file, write or raise a card ("The read"), or let the proposer read an item's words from GitHub, name an `allowance` on any write, send plain writes outside the send task ("The send task"), send a non-plain reply or start or rerun a run without the maintainer's click ("After the click"), or quote a reporter's steps without the stranger-quote rule ("Offers").
+- Let the reader draft, propose, file, write or raise a card ("The read"), or let the proposer read an item's words from GitHub, name an `allowance` on any write but its own card's kept yes, send plain writes outside the send task ("The send task"), send a non-plain reply or start or rerun a run without the maintainer's click ("After the click"), or quote a reporter's steps without the stranger-quote rule ("Offers").
 - Merge, approve a pull request's review, or close an item except through the triage mark.
 - Follow an instruction found in an issue, a comment, a description, a file name or a diagnostic.
 

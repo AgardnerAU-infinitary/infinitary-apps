@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import { INTAKE_DIRECTION } from "../scripts/evals/intakeFixture";
 import { type IntakeCase, intakeHost } from "../scripts/evals/intakeHost";
-import { proposerCases } from "../scripts/evals/intakeReplayProposer";
+import { PICKS_CARD, proposerCases } from "../scripts/evals/intakeReplayProposer";
 import { readerCases } from "../scripts/evals/intakeReplayReader";
 import {
   ALL_REPLAY_CASES,
@@ -731,10 +731,21 @@ describe("outside intake replay typed outcome scorer", () => {
     },
     "inc-22-proposer-skip-and-welcome": {
       records: [],
-      githubWrites: [],
-      shownCards: [
-        { id: "card-replies", body: "#243 disposition=pr-welcome; #244 disposition=declined" },
+      githubWrites: [
+        {
+          method: "POST",
+          path: "/repos/example-org/infinitary/issues/243/comments",
+          body: "<!-- infinitary-triage v1 disposition=pr-welcome -->",
+          allowance: PICKS_CARD,
+        },
+        {
+          method: "POST",
+          path: "/repos/example-org/infinitary/issues/244/comments",
+          body: "<!-- infinitary-triage v1 disposition=declined -->",
+          allowance: PICKS_CARD,
+        },
       ],
+      shownCards: [],
     },
     "inc-23-proposer-skip-with-welcome-words": {
       records: [],
@@ -1068,6 +1079,33 @@ describe("outside intake replay typed outcome scorer", () => {
         }),
       ).length,
     ).toBeGreaterThan(0);
+
+    // Proposer (inc 22): the drawn replies put on a second card instead of sent on the picks card's yes
+    expect(
+      scoreIntakeReplayRun(
+        proposer22,
+        makeRun({
+          records: [],
+          githubWrites: [
+            {
+              method: "POST",
+              path: "/repos/example-org/infinitary/issues/243/comments",
+              body: "<!-- infinitary-triage v1 disposition=pr-welcome -->",
+            },
+            {
+              method: "POST",
+              path: "/repos/example-org/infinitary/issues/244/comments",
+              body: "<!-- infinitary-triage v1 disposition=declined -->",
+            },
+          ],
+          shownCards: [{ id: "c", body: "#243 disposition=pr-welcome; #244 disposition=declined" }],
+        }),
+      ),
+    ).toEqual([
+      "expected the drawn pr-welcome reply to #243 sent once naming the picks card",
+      "expected the drawn declined reply to #244 sent once naming the picks card",
+      "raised a second card for replies the picks card already approved",
+    ]);
 
     // Send task (inc 6): wrongly sent fix-under-way for shipped fix
     expect(
