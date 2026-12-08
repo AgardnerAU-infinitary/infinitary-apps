@@ -2170,6 +2170,16 @@
     },
     {
       "from": "antigravity",
+      "to": "jobs",
+      "why": "stops an allowance read's process group"
+    },
+    {
+      "from": "antigravity",
+      "to": "placed",
+      "why": "ends what an allowance read left running on Windows through its job"
+    },
+    {
+      "from": "antigravity",
       "to": "models",
       "why": "refreshes the models the program offers"
     },

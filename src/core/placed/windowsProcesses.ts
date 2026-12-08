@@ -529,13 +529,14 @@ function jobMembers(job: Handle): number[] | null {
 
 /**
  * The Windows job objects the app makes in place of process groups: one for
- * each crewmate shell, each Claude crewmate's command and each heavy run,
- * led by the program the app put in it first. Every program a program in a
+ * each crewmate shell, each Claude crewmate's command, each heavy run and
+ * each run of the Antigravity allowance read, led by the program the app put in it first. Every program a program in a
  * job starts is in the job too, after the program that started it ends; no
  * program in it may leave, since Git Bash's programs leave every job that
  * lets them. A job is named after its leader's number and birth (`jobName`),
  * so the app finds a heavy run's job again after it restarts (`adopt`). A
- * job sets no limit: nothing in it is slowed, capped or ended for being in it.
+ * job sets no limit: nothing in it is slowed, capped or ended for being in
+ * it, until the app ends its programs (`end`, `stop`).
  */
 export class WindowsJobs {
   private readonly jobs = new Map<number, { handle: Handle; started: string }>();
@@ -617,6 +618,28 @@ export class WindowsJobs {
       return null;
     }
     return lists;
+  }
+
+  /**
+   * End every program still in the job kept under `pid` whose leader had the
+   * birth `started`, by force, and let the job go: what a job's leader
+   * started is found here even after the leader has ended, where `taskkill
+   * /T` no longer reaches it. A job under that number with another birth is
+   * another owner's, and is left alone. False when no such job is kept or
+   * Windows would not end it; a job it would not end stays kept.
+   */
+  end(pid: number, started: string): boolean {
+    const held = this.jobs.get(pid);
+    if (!held || held.started !== started) return false;
+    try {
+      const { terminateJob, closeHandle } = system();
+      if (terminateJob(held.handle, 1) === 0) return false;
+      closeHandle(held.handle);
+      this.jobs.delete(pid);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** The birth of the program the app made lead the job kept under `pid`. */
