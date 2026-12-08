@@ -249,6 +249,12 @@ export type CaptainFacts =
        * crewmate cannot revise or close (`Card.answeredBy`).
        */
       appCard?: true;
+      /**
+       * The card had already ended when the captain typed under it: it
+       * takes no revision, and showing it again under its id would ask
+       * them anew (docs/card-threads.md, "Shared cards").
+       */
+      ended?: true;
     }
   | {
       /**
@@ -734,6 +740,17 @@ export const THREAD_BROWSER_HELD =
 
 export const THREAD_APP_CARD_PREAMBLE = appCardThreadPreamble(THIS_CARD_RELAY);
 
+/**
+ * What a thread reply's steer adds when the card had already ended: the
+ * captain still reads its thread, so the answer goes there, never on the
+ * card shown again.
+ */
+export function threadEndedCard(messageId: number | undefined): string {
+  const named = messageId !== undefined ? ` ${messageId}` : "";
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return `This card had already ended when the captain wrote, so it takes no revision, and ${appTool("emit_card")} under its id would show it to them again. Answer in its thread with ${appTool("reply")} on this card_id naming answers_message${named}: the line answers them, dated after the card ended. Anything new they must decide goes on a new card of its own.`;
+}
+
 /** The line after which a captain's message to a crewmate carries their words, then what rode them. */
 export const CAPTAIN_WORDS_HEAD = "The captain's words, verbatim:";
 
@@ -741,6 +758,7 @@ export function threadReplyLead(facts: Extract<WakeFacts, { kind: "thread-reply"
   return [
     facts.appCard ? THREAD_APP_CARD_PREAMBLE : threadSteerPreamble(),
     ...(facts.browserHeld ? [THREAD_BROWSER_HELD] : []),
+    ...(facts.ended ? [threadEndedCard(facts.card.messageId)] : []),
     `Card "${facts.card.title}" (${facts.card.id}).${facts.card.messageId !== undefined ? ` This is the captain's message ${facts.card.messageId}${facts.card.lifecycle ? ` in lifecycle ${facts.card.lifecycle}` : ""}; a line on this card answers it only when it names it in answers_message.` : ""}${fromText(facts.from, "wrote it")}`,
     CAPTAIN_WORDS_HEAD,
   ].join("\n");

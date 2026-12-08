@@ -616,9 +616,12 @@ A line without it - a handoff, a comment, the host's `revised:` - ends nothing, 
 The answer is saved on the line (`card_messages.answers_message`), so when the card's own answerer, queued behind the steer, comes to the same question, the host tells it who already answered and with what (`CardService.answeredByContributor`), and its own line is kept as a comment.
 A response a crewmate's `reply` correlates with the line is saved once with it (`crew_responses.card_message_id`), so a report naming the same response notifies nobody a second time (`docs/inbox.md`), and, on an open card, the captain's message the request was asked for ends on that line's card.
 
-A closed card takes a dated clarification alone: a reply that is marked as written after the card closed, reopens nothing and changes no choice.
-A revision or an `answers_message` on a closed card is refused.
+A closed card takes a dated clarification: a reply that is marked as written after the card closed, reopens nothing and changes no choice.
+A revision on a closed card is refused.
 An ended card still on the captain's screen is the exception for lines: it takes a line and an `answers_message` as an open card does, so its author answers what the captain wrote from its field, and the card stays ended.
+Any other closed card often closed seconds after the captain replied under it - their own click, a returned browser - so a line naming the captain's newest message on the card's latest showing still answers it, as a dated clarification (`CardThreads.endedAnswerRefusal`).
+An `answers_message` naming an older message there, or one from an earlier showing, is refused with what passes: the line without it.
+The crewmate's wake for a reply typed under a card that has already ended says so, so it answers with `reply` and never shows the card again to answer.
 
 A write the stage holds from someone else, a revision of a card the stage shows or an answer that names the captain's question, reaches the captain with its writer's own turn.
 The host keeps that writer (`StageHold.writer`) and releases the card when it closes out, as an author's own revision waits for its close-out, never with an unrelated turn of the card's author.

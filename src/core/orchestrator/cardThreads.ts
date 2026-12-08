@@ -901,12 +901,10 @@ export class CardThreads {
     const facts: MessageFacts = answerer ? {} : { contributor };
     if (!answerable) facts.clarification = true;
     if (!answerable && input.answersMessage !== undefined) {
-      return refuse(
-        "the card is closed, so a line on it answers no question; drop answers_message to add a dated clarification.",
-        card,
-      );
+      const late = this.endedAnswerRefusal(card, input.answersMessage);
+      if (late) return refuse(late, card);
     }
-    let answer = answerable ? this.answerFacts(card, input.answersMessage) : undefined;
+    let answer = this.answerFacts(card, input.answersMessage);
     if (answer && "refusal" in answer) return refuse(answer.refusal, card);
     // A queued answerer whose question someone else already answered hears
     // that answer instead of answering again: its line is a comment.
@@ -1140,6 +1138,23 @@ export class CardThreads {
     const already = this.host.cardStore.answerTo(card.id, named);
     if (already) return { facts: {}, already };
     return { facts: { answersMessage: named } };
+  }
+
+  /**
+   * Why a line on a closed card cannot answer this captain message, or
+   * undefined when it can (docs/card-threads.md, "Shared cards"). A card
+   * often ends seconds after the captain replies under it - their own click,
+   * a returned browser, its author's close - so the answer to their newest
+   * message on its latest showing still lands, as a dated line. An older
+   * message, or one from an earlier showing, was overtaken by what came
+   * after it.
+   */
+  private endedAnswerRefusal(card: Card, named: number): string | undefined {
+    const message = this.host.cardStore.messageById(named);
+    if (!message || message.cardId !== card.id || message.who !== "captain") return undefined;
+    const newest = this.host.cardStore.newestCaptainMessage(card.id);
+    if (newest?.id === named && message.at >= card.createdAt) return undefined;
+    return `the card is closed, and message ${named} is not the captain's newest message on its latest showing, so a line on it answers no question; drop answers_message to add a dated clarification.`;
   }
 
   /**
