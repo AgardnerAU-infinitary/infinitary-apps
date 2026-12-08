@@ -371,7 +371,7 @@ Persistence:
 - **Retention (decision D-13, amended by D2 on 2026-09-08)**: voice audio is never persisted (transcribe-and-discard).
   A task is a record, not a handle: settling (land, merge, discard) removes the worktree and branch only, and so does every other close - always, with whatever never landed saved first as one commit on the hidden ref `refs/infinitary/kept/<task-id>` (a failed save is the one case a tree stays, said in the feed; boot sweeps closed rows' trees and record-less directories under `userData/worktrees` the same way; a saved tree is reset clean into the warm worktree pool rather than deleted, see D-8); the row, its timeline and its session JSONL stay, and Observe can open a closed task's kept session.
   Ordinary timeline history is compacted past a 500-event target into one `compacted` event (counts, never content); prospective-provenance events remain verbatim, so evidence-heavy timelines may exceed the target.
-  The board push is the live set, as deltas above a measured trigger.
+  The board push is the live set, as deltas after the first push at any size.
   A closed task's leftover files - its evidence folder and whatever else its crewmate left in `crewmates/<taskId>/` beside the app's own parts - go a week after the close, unless live work builds on it, was filed from it or waits on it (FI3-1199, `docs/task-retention.md`).
   A temporary folder the app provisioned, `crewmates/<taskId>/temp/`, goes when the task closes, after its writers stop; evidence keeps the week (FI3-1701, `docs/task-retention.md`).
   The purge in Settings is the ONE control that deletes the record: every task, event, link, ask, card, lane and session directory; projects stay.
@@ -940,7 +940,7 @@ The two seams between them:
   The connection (`src/core/connection/connection.ts`) forwards, also by loop and also as the captain, only the channels whose `reach` lets a paired view ask them; its own job is admission and the reach check.
 - **Out**: `core.events` (`src/core/events.ts`), a sink registry.
   Core code hands a typed push payload to `emit` and never learns who is listening; the shell subscribes one sink that fans out to its windows, and the connection, while it listens, subscribes one more that numbers each push once and sends it to every device.
-  The task protocol's pushes (`inf:tasks`, and `inf:tasks:delta` above the measured trigger) ride the same registry; a device folds deltas exactly as the renderer's read executor does (`src/shared/tasks.ts`).
+  The task protocol's pushes (`inf:tasks` whole first, then `inf:tasks:delta`) ride the same registry; a device folds deltas exactly as the renderer's read executor does (`src/shared/tasks.ts`).
 - **Sideways**: `HostCapabilities` (`src/core/host.ts`), the D0 seam - the browser, Notification Center, the login item, the dock, voice-model status/download, build identity, the userData root, and the host Keychain read.
   Effects only: the host opens whatever URL it is handed, and the open-external allowlist stays with the caller.
   Darwin Electron implements `keychain` through disposable utility processes (`src/main/host/keychainProcess.ts`); the native binding and guarded Apple-first read stay inside them, and failures classify honestly in the core, never as false absence.
@@ -1017,7 +1017,7 @@ The per-phase documents are the authority on their parts: `docs/task-capture.md`
   Arriving cards wait behind the shown entry unread; Hide or Esc removes only the shown record, an accepted Start removes the record it started, and stage clicks do nothing.
   Every open row remains selected through pushed view state (`inf.onState`, see `docs/ui-plugins.md`).
   Cards, record surfaces and peeks are solid in both themes; any stack entry fades out the whole mounted character frame without stopping character, crew or agent work (see `docs/renderer.md`).
-- **Scale, polish, retention** (P5): `inf:tasks:delta` above the measured trigger (`PROTOCOL_VERSION` 1.3.0), ordinary timeline history compacted past a 500-event target, provenance retained verbatim, the JSONL export and its reload, the session-footprint measurement and the scrubbing proposal, Observe opening a closed task's kept session at a bounded list cost, and the character's emotes keyed on `task_changed` transitions.
+- **Scale, polish, retention** (P5): `inf:tasks:delta` after the first push, at any size (`PROTOCOL_VERSION` 1.3.0), ordinary timeline history compacted past a 500-event target, provenance retained verbatim, the JSONL export and its reload, the session-footprint measurement and the scrubbing proposal, Observe opening a closed task's kept session at a bounded list cost, and the character's emotes keyed on `task_changed` transitions.
 
 Standing rules that must not regress: a task is a record, never a handle; one writer, one transaction, one event; derive (blocked, held, ready, needs-you) rather than store; the panel and the card are display; setup and unregister stay conversational while Settings → Projects may set delivery, autonomy, and rigor (captain 2026-09-19); the D-13 purge is the only thing that removes a session.
 

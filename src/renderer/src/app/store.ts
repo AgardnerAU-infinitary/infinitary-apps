@@ -479,8 +479,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // A new or cleared wait, and a task's parts and their links, arrive on the
     // sequenced board, not on task_changed, and so does a record erased with
     // no close of its own, such as a failed start's (INF-2371). The stage reads the board the
-    // Tasks panel reads, which folds the core's deltas above the trigger (P5)
-    // and reads again on a gap, so a large board moves the stage too.
+    // Tasks panel reads, which folds the core's deltas and reads again on a
+    // gap, so every board change moves the stage too.
     appReadExecutor().subscribe(
       "tasks.board",
       { closed: false },

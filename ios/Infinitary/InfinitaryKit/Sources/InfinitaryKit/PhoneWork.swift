@@ -523,7 +523,7 @@ public struct PhoneBoard: Decodable, Sendable {
     }
 }
 
-/// What changed between two boards, as the Mac pushes it above its delta trigger (`taskBoardDeltaSchema`).
+/// What changed between two boards, as the Mac pushes it after its first board (`taskBoardDeltaSchema`).
 public struct PhoneBoardDelta: Decodable, Sendable {
     public let baseSeq: Int
     public let seq: Int

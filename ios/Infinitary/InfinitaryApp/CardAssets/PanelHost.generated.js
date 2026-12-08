@@ -205833,7 +205833,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     /**
      * A task record changed (task-system P3): per-task invalidation for
      * `tasks.detail`. `seq` is the board sequence the change committed
-     * under, the same one the next `inf:tasks` push carries. Emitted after
+     * under, the same one the next board push carries (`inf:tasks` first and
+     * after rows vanish, `inf:tasks:delta` otherwise). Emitted after
      * the commit, never from memory.
      */
     object({
@@ -210028,8 +210029,8 @@ ${FRAME_KEYBOARD_SCRIPT}
           if (held.seq !== read.seq) return held.seq > read.seq;
           return held.closedLeftOut === void 0 || read.closedLeftOut !== void 0;
         },
-        // Above the measured trigger the core pushes what changed (P5); the
-        // executor folds it onto the board it holds, and a gap re-reads.
+        // After the first push the core pushes what changed; the executor
+        // folds it onto the board it holds, and a gap re-reads.
         deltaFromPush: {
           channel: "inf:tasks:delta",
           apply: (current, delta) => applyTaskBoardDelta(current, delta)

@@ -41,7 +41,7 @@ The explicit `ring` mode remains available for the historical comparison and reg
 Production uses the first orbit even for a small roster; the historical single-ring geometry survives only in explicit `ring` mode.
 Geometry, radius and angular slots follow the existing springs, so an orbit that widens or shrinks glides there.
 A settled boot roster is placed on its planes immediately, without re-emitting already active crewmates.
-Waits and tasks with parts come from the board the Tasks panel reads (`tasks.board` through the read executor), so above the board's delta trigger (more than 500 rows or 256 KiB) the folded deltas move them as a snapshot does, and a gap reads the board again.
+Waits and tasks with parts come from the board the Tasks panel reads (`tasks.board` through the read executor), so the folded deltas move them as a whole board does, and a gap reads the board again.
 The same board is the roster's last word: a crewmate it no longer lists as active work drifts away, once the board's `seq` has reached the `task_changed` that sent it out (`reconcileCrew`), so a task a failed start erased, which closes with no event of its own, leaves the ring as it leaves the phone's.
 Reduced motion snaps the formation and lifecycle clips to their settled state.
 
@@ -265,7 +265,7 @@ A part's summary carries a Part of row naming its program's key, which opens the
 The mark's summary carries the program's parts (INF-1037, the captain: "Add a row such as '20 finished, 5 running, 0 waiting' when pointing at the ring" and "make the hover preview for a ring a bit richer than just the counts"): a Parts row with the count of each state (`programProgress`, `partsCountWords`), one bar with each state's share, and a Running row naming each running part by its key, which opens its record, with the computer it runs on as its Tasks row says it.
 A dropped part counts in none.
 The near crew canvas publishes each program's ring count and gem share as `data-constellation` and the parts circling it as `data-constellation-crew`, compare-before-write.
-`constellation.test.ts` checks the program read from a board, the rings and their room between crewmates, the seats, the packets, the gem, the fold home, the settled frame and the summary's counts; `computers.test.ts` checks a mark on each of two computers with only its own crewmates and the whole program's gem, a mark kept between stages, and pointing at either copy; `tests/e2e/program-constellation.spec.ts` seeds a review program beside an umbrella task that draws none, reads its ring and gem off the painted stage, and reads a part's Part of row and the mark's own summary with its counts and running keys, and `tests/e2e/crew-board-delta.spec.ts` links two running parts above the delta trigger and reads the arrow between them.
+`constellation.test.ts` checks the program read from a board, the rings and their room between crewmates, the seats, the packets, the gem, the fold home, the settled frame and the summary's counts; `computers.test.ts` checks a mark on each of two computers with only its own crewmates and the whole program's gem, a mark kept between stages, and pointing at either copy; `tests/e2e/program-constellation.spec.ts` seeds a review program beside an umbrella task that draws none, reads its ring and gem off the painted stage, and reads a part's Part of row and the mark's own summary with its counts and running keys, and `tests/e2e/crew-board-delta.spec.ts` links two running parts through board deltas and reads the arrow between them.
 The phone's `PhoneSceneRosterTests` compares each running part's place on the ring to the desktop's `layoutProgram`.
 
 ## Tier solids
@@ -309,7 +309,7 @@ Reduced motion paints one settled frame.
 Inspecting a Tasks row does not pause the stage.
 `dependencyVisual.ts` is the one projection both surfaces read.
 The near crew canvas publishes each arrow it draws as `data-crew-arrows`, `wait:<waiter>><blocker>` or `review:<reviewer>><builder>`, compare-before-write.
-`crewmate.test.ts` checks each kind's color at rest and lit; `tests/e2e/computer-clusters.spec.ts` reads a wait's gray and a review's ember off the painted stage between two computers, and `tests/e2e/crew-board-delta.spec.ts` reads a wait's arrow appear and clear above the delta trigger.
+`crewmate.test.ts` checks each kind's color at rest and lit; `tests/e2e/computer-clusters.spec.ts` reads a wait's gray and a review's ember off the painted stage between two computers, and `tests/e2e/crew-board-delta.spec.ts` reads a wait's arrow appear and clear through board deltas.
 `satellites.ts` owns the circle.
 The Tasks gutter is specified in the design skill's NowPanel.
 

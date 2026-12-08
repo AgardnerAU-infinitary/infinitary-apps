@@ -23103,7 +23103,8 @@ ${events}` : prompt;
     /**
      * A task record changed (task-system P3): per-task invalidation for
      * `tasks.detail`. `seq` is the board sequence the change committed
-     * under, the same one the next `inf:tasks` push carries. Emitted after
+     * under, the same one the next board push carries (`inf:tasks` first and
+     * after rows vanish, `inf:tasks:delta` otherwise). Emitted after
      * the commit, never from memory.
      */
     object({

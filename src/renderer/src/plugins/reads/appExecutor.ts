@@ -6,7 +6,14 @@ import type { CorePushChannel } from "@shared/ipc";
 import type { PanelFeedLine } from "@shared/personal/contracts";
 import { panelQuotaSnapshot, type QuotaSnapshotView } from "@shared/quota";
 import { type ComputerResourcesView, panelComputerResources } from "@shared/resources";
-import type { ProjectView, TaskBoard, TaskBoardDelta, TaskDetail, TaskView } from "@shared/tasks";
+import {
+  applyTaskBoardDelta,
+  type ProjectView,
+  type TaskBoard,
+  type TaskBoardDelta,
+  type TaskDetail,
+  type TaskView,
+} from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
@@ -190,6 +197,27 @@ export function firstmateReadApi(): ReadApi {
       board = next;
     return board;
   };
+  // The board a project read counts against: what the window's own
+  // `tasks.board` reading last held, kept current by the pushes this window
+  // hears anyway, so a project re-run after each push reads no board of its
+  // own (#356: about 29 KiB a re-run over a slow link). A gap, or a resync
+  // after the other Mac could not replay what this one missed, leaves none
+  // held, and the next project read reads it.
+  let following = false;
+  const followBoard = () => {
+    if (following) return;
+    following = true;
+    onResync(() => {
+      board = undefined;
+    });
+    boardPushes((next) => rememberBoard(next));
+    boardDeltaPushes((delta) => {
+      if (!board) return;
+      const next = applyTaskBoardDelta(board, delta);
+      if (next) rememberBoard(next);
+      else board = undefined;
+    });
+  };
   let projected: { raw: TaskBoard; cards: unknown; value: TaskBoard } | undefined;
   const projectBoard = (raw: TaskBoard) => {
     const { cards } = useShellStore.getState();
@@ -208,7 +236,10 @@ export function firstmateReadApi(): ReadApi {
           .catch(() => window.infinitary.plugins.read(name, {}, grant));
       }
       const value = await window.infinitary.plugins.read(name, args as never, grant, held);
-      if (name === "projects.list") rememberBoard(await readBoardWithoutClosed());
+      if (name === "projects.list") {
+        followBoard();
+        if (!board) rememberBoard(await readBoardWithoutClosed());
+      }
       return value;
     },
     present: (name, value) => {

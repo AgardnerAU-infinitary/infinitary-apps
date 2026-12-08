@@ -121,8 +121,6 @@ export type TaskProtocolOptions = {
   emit: CoreEventSink;
   now?: () => number;
   coalesceMs?: number;
-  /** The live-set size above which pushes are deltas; the design's trigger by default. */
-  deltaTrigger?: { rows: number; bytes: number };
   /**
    * Runs a part of a board pushed from nothing on the main thread's next
    * turn (`setImmediate` by default) and answers how to call it off.

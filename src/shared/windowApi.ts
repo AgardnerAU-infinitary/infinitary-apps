@@ -898,7 +898,7 @@ export type FirstmateApi = {
      * executor takes this one, parses it once and shares it.
      */
     onBoardJson: (listener: (board: string) => void) => () => void;
-    /** Deltas above the measured trigger; `applyTaskBoardDelta` folds one onto a board. */
+    /** Every board change after the first push; `applyTaskBoardDelta` folds one onto a board. */
     onBoardDelta: (listener: (delta: TaskBoardDelta) => void) => () => void;
   };
   /**

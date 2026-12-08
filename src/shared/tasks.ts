@@ -32,7 +32,8 @@ import { workPostureSchema } from "./workPosture";
  *
  * Everything a client learns about tasks crosses in these shapes: the
  * board (`inf:tasks` push, `inf:tasks:board` invoke) is the bounded LIVE set
- * rebuilt from SQLite after every commit and pushed whole, coalesced;
+ * rebuilt from SQLite after every commit and pushed, coalesced, as what
+ * changed (`inf:tasks:delta`) after its first push;
  * `inf:tasks:detail` is one record in full; `inf:projects:list` is the
  * project index with counts. Two FmEvents ride beside them
  * (`src/shared/events.ts`): `task_changed` for per-task invalidation and
@@ -988,23 +989,14 @@ export const taskDetailSchema = taskViewSchema.extend({
 export type TaskDetail = z.infer<typeof taskDetailSchema>;
 
 /**
- * The live set above which the core pushes deltas instead of snapshots
- * (design section 9.1: "a snapshot over 256 KB or a live set over 500").
- * Below the trigger the snapshot stays: it is simplest and provably
- * consistent. Above it, one `inf:tasks:delta` per coalescing window carries
- * only what changed since the last push, on the same `seq`.
- */
-export const BOARD_DELTA_TRIGGER = Object.freeze({
-  rows: 500,
-  /** Serialized snapshot size, in bytes of JSON. */
-  bytes: 256 * 1024,
-});
-
-/**
- * What changed between two boards. `baseSeq` is the seq of the board the
- * delta applies to; a client whose board carries any other seq has missed
- * a push and resyncs from `inf:tasks:board`. `projects` ride whole: the
- * index is one row per managed repo, and its counts move on most writes.
+ * What changed between two boards: every board push after the first, at any
+ * size, rides `inf:tasks:delta`; the first push and the first after rows
+ * vanish ride `inf:tasks` whole. No size keeps a board whole: a whole board
+ * of thirty rows is about 30 KiB, and a view on a slow link that takes it on
+ * every write has its clicks wait behind it (#356). `baseSeq` is the seq of the board
+ * the delta applies to; a client whose board carries any other seq has
+ * missed a push and resyncs from `inf:tasks:board`. `projects` ride whole:
+ * the index is one row per managed repo, and its counts move on most writes.
  */
 export const taskBoardDeltaSchema = z.object({
   /** The seq the client's board must carry for this delta to apply. */

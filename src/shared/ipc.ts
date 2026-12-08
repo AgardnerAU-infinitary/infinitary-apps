@@ -367,9 +367,9 @@ export const pushContract = {
   // The live board, whole, rebuilt from SQLite after each commit and
   // coalesced like inf:cards; `seq` orders pushes (task-system P3).
   "inf:tasks": { payload: taskBoardSchema, surface: "core" },
-  // Above the measured trigger (task-system P5, design section 9.1) the
-  // board rides as deltas on the same seq: what changed since the last
-  // push, applied by the client, resynced from inf:tasks:board on a gap.
+  // After the first push the board rides as deltas on the same seq: what
+  // changed since the last push, applied by the client, resynced from
+  // inf:tasks:board on a gap.
   "inf:tasks:delta": { payload: taskBoardDeltaSchema, surface: "core" },
   // Personal extensions: the whole snapshot on any change (a file saved, a
   // presence key written, a task on an extension starting or ending), and
