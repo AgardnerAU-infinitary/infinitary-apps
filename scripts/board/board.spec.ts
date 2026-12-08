@@ -419,11 +419,14 @@ async function launchAndRest() {
     if (!last) throw new Error("no relaunch to read at rest");
     try {
       await firstmateIdle(last.page);
-      await endFocusEmulation(last.page);
       const roots = { window: last.app.process().pid ?? 0, run: runPid(userDataDir) };
+      // In front and behind a card the window keeps Playwright's focus
+      // emulation, so its message box holds the keys and draws its cursor as
+      // a person's frontmost window does; on a locked Mac it would have none.
       await inFront(last.app);
       const front = await restReading(last.app, roots);
       const behindCard = await behindCardReading(last, roots);
+      await endFocusEmulation(last.page);
       // A Mac whose screen is locked or asleep never tells a window it is
       // covered; there the window is minimized instead, which hides its page
       // the same way, and the reading names which it was.

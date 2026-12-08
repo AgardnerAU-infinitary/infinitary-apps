@@ -249,6 +249,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   An icon button's label is drawn by the app, never the native title, for the pointer's rest and the keyboard's focus alike: the first waits `--delay-label` (500ms) and fades in, the next moves over from its neighbour at once, and leaving or a press takes it away at once.
   Animate opacity and transform; the sole geometry exception is replacement-only card-shell height over `--dur-med`, after initialized destination-width drawing, without scaling content or tweening width.
   Never animate same-entry growth, new blur or perpetual UI motion, and never bounce; state commits immediately and never waits for motion.
+  The text cursor blinks for 10 s after the last key, press or move of focus, then holds steady until the next one (the captain's pick on INF-10265; `app/caretBlink.ts`).
   The ambient sound control alone may move while music plays: its four bars rise and fall slowly with the music, each band against its own recent range, at the same height at any volume above zero, stop while hidden or quiet, and hold still under reduced motion.
   The shared `tokens/effects.css` rule zeroes every duration token under reduced motion in the shell and every frame, so each move above is a cut, and a summary opens after the beat and closes at once.
   Only opacity-only fades of 160 ms or less may opt in with `--dur-fade` (160 ms), which stays nonzero; drift, size and blur transitions stop.

@@ -9,14 +9,29 @@ export type AnimationLoopOptions = {
 };
 
 /**
- * Whether a loop's drawing can be seen. Chromium marks the page hidden while
- * the window is minimized, hidden, covered or on another Space; on a locked
- * screen, a sleeping display or a screen saver it marks no window hidden, so
- * the main process's presence reading (src/main/presence.ts) covers those.
+ * Whether a figure's drawing can be seen. Chromium marks the page hidden
+ * while the window is minimized, hidden, covered or on another Space; on a
+ * locked screen, a sleeping display or a screen saver it marks no window
+ * hidden, so the main process's presence reading (src/main/presence.ts)
+ * covers those.
  */
-function loopSeen(followsCards: boolean): boolean {
+export function figuresSeen(followsCards: boolean): boolean {
   if (document.hidden || usePresence.getState().away) return false;
   return !(followsCards && characterBehindCards());
+}
+
+/** Hears each change of a fact `figuresSeen` reads; returns the unsubscribe. */
+export function onFiguresSeenChange(followsCards: boolean, listener: () => void): () => void {
+  document.addEventListener("visibilitychange", listener);
+  const unbindPresence = usePresence.subscribe((now, before) => {
+    if (now.away !== before.away) listener();
+  });
+  const unbindCards = followsCards ? onCharacterBehindCardsChange(listener) : () => undefined;
+  return () => {
+    document.removeEventListener("visibilitychange", listener);
+    unbindPresence();
+    unbindCards();
+  };
 }
 
 /**
@@ -82,7 +97,7 @@ export function useAnimationLoop(
     // Shown again after a stop, the loop draws a fresh frame, so a
     // reduced-motion still comes back current too.
     const follow = () => {
-      if (loopSeen(followsCards)) start();
+      if (figuresSeen(followsCards)) start();
       else {
         // Only standing unseen makes the next frame a resumed one: a
         // restart for a new resetKey or a motion toggle is not a gap.
@@ -99,20 +114,14 @@ export function useAnimationLoop(
       follow();
     };
 
-    document.addEventListener("visibilitychange", follow);
-    const unbindPresence = usePresence.subscribe((now, before) => {
-      if (now.away !== before.away) follow();
-    });
-    const unbindCards = followsCards ? onCharacterBehindCardsChange(follow) : () => undefined;
+    const unbindSeen = onFiguresSeenChange(followsCards, follow);
     const unbindMotion = onReducedMotionChange(onMotionChange);
     follow();
 
     return () => {
       stop();
       state.mounted = false;
-      document.removeEventListener("visibilitychange", follow);
-      unbindPresence();
-      unbindCards();
+      unbindSeen();
       unbindMotion();
     };
   }, [resetKey, followsCards]);

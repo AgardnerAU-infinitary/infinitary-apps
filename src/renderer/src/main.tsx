@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { followAmbientMusic } from "./ambient/ambient";
+import { followCaretBlink } from "./app/caretBlink";
 import { followColorTheme } from "./app/colorTheme";
 import { followFonts } from "./app/fonts";
 import { LanguageRoot } from "./app/LanguageRoot";
@@ -25,6 +26,8 @@ if (!container) throw new Error("Renderer root element missing");
 // The captain's presses are counted before anything else listens, so a
 // card pointed at knows whether a press began since (app/presses.ts).
 countPresses();
+// The text cursor blinks only for a while after the last key or press (app/caretBlink.ts).
+followCaretBlink();
 
 // The app's own UI is the first plugin (docs/ui-plugins.md); it registers
 // before the first render so every registry is populated when read.

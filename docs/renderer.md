@@ -332,7 +332,17 @@ Each changes only on an event, so the loop's `step` runs one frame that draws no
 A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).
 Shown again, a loop draws at once; the stage clock has run on meanwhile, and on that first frame the crew model first runs the last 2.5 s it missed in 50 ms steps (`crew/catchUp.ts`), so its springs stand where a loop that never stopped would have them and the first frame shown does not jump.
 A reduced-motion still draws once more when shown, so it shows the state reached meanwhile.
-`tests/browser/figures-pause.test.tsx` holds the three facts and the label behind the stack.
+`figuresSeen` and `onFiguresSeenChange` read and follow the same three facts for anything else that runs only while the crew can be seen: the crew's state-word clock (`docs/first-launch.md`, "The crewmate's state words") stops with the loop, after one read that cuts a word being shown.
+`tests/browser/figures-pause.test.tsx` holds the three facts and the label behind the stack, and `tests/browser/crew-state-word-unseen.test.ts` the state-word clock.
+
+## The text cursor
+
+A text cursor blinks for 10 s after the last key, press, typed or dictated word, or move of focus on its page, then holds steady until the next one (the captain's pick on INF-10265: "Blink for 10 seconds after typing or a click, then hold steady").
+Each blink repaints the window, and Chromium's graphics process keeps drawing at the display's rate for half a second after each repaint, so a cursor left blinking in a window nobody types in, behind a card or on a sleeping display, costs about as much as a running figure.
+`app/caretBlink.ts` marks the page with `data-caret-steady` once the stretch ends, and `design/styles.css` sets `caret-animation: manual` there, which every field inherits; it runs on the window's page and the card overlay's page alike.
+Focus coming back to the window counts as a move of focus, so switching back to the app blinks again.
+A field inside a card's or a panel's frame keeps Chromium's own blink.
+`tests/browser/caret-steady-idle.test.tsx` holds the rule.
 
 ## The list view
 

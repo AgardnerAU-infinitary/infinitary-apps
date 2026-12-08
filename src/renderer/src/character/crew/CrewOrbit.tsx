@@ -19,7 +19,7 @@ import { useCommandKeys } from "../../app/keyHints";
 import { motionToken } from "../../design/motion";
 import { litTask, useLitTaskId } from "../../plugins/point/litTask";
 import { requestCharacterReceive, requestCharacterSendoff } from "../emoteSignal";
-import { useAnimationLoop } from "../motion";
+import { figuresSeen, onFiguresSeenChange, useAnimationLoop } from "../motion";
 import { onPixelRatioChange } from "../pixelRatio";
 import { prefersReducedMotion } from "../reducedMotion";
 import { stageClock, stageRateTarget } from "../stageClock";
@@ -516,7 +516,10 @@ export function CrewOrbit({
   interactiveRef.current = interactive;
   // The state word (./stateWords.ts) rides a clock of its own: the painted
   // frames are read at 5 Hz, so it works while a reduced-motion stage is one
-  // still frame, and its 6 s are real seconds, whatever the stage rate.
+  // still frame, and its 6 s are real seconds, whatever the stage rate. The
+  // clock runs only while the crew can be seen, like the stage's own loop:
+  // one read as the crew goes unseen cuts a showing, and a stretch unseen
+  // longer than the rule's stall restarts every hold.
   const teachRef = useRef(teach);
   teachRef.current = teach;
   const [word, setWord] = useState<StateWordView | null>(null);
@@ -544,7 +547,7 @@ export function CrewOrbit({
         now: performance.now(),
         crew: viewRef.current?.frame.crew ?? [],
         taught: t?.taught ?? { working: true, idle: true },
-        visible: interactiveRef.current && !document.hidden,
+        visible: interactiveRef.current && figuresSeen(true),
         summaryOf: shownRef.current,
         reducedMotion: prefersReducedMotion(),
       });
@@ -558,8 +561,19 @@ export function CrewOrbit({
       }
       if (step.taught) t?.onTaught(step.taught);
     };
-    const id = window.setInterval(read, 200);
-    return () => window.clearInterval(id);
+    let clock = 0;
+    const follow = () => {
+      window.clearInterval(clock);
+      clock = 0;
+      read();
+      if (figuresSeen(true)) clock = window.setInterval(read, 200);
+    };
+    const unbindSeen = onFiguresSeenChange(true, follow);
+    follow();
+    return () => {
+      window.clearInterval(clock);
+      unbindSeen();
+    };
   }, [wordLive]);
   useLayoutEffect(() => {
     if (word) placeWord();

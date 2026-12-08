@@ -2108,7 +2108,8 @@ Run `pnpm build` first and run it on a quiet Mac: it takes about five minutes, a
 `INFINITARY_BOARD_PARTS` picks the parts to run, from `launch`, `claude` and `pi` (all three when unset).
 It launches the built app through `tests/e2e/launch.ts` in a throwaway data folder and HOME, with the stand-in model and the stand-in service manager (`tests/e2e/serviceManagerStandIn.ts`), never a real sign-in.
 Its launch and at-rest parts start the app through a small entry that first removes the switches Playwright adds to keep a hidden window painting, so a covered window may slow down as a person's does.
-Before its readings at rest it also turns off the focus emulation Playwright sets on the window's page, and it launches without the focus the launch helper emulates in each card's frame (`frameFocus: false`): either would keep a minimized or covered page visible.
+Its in-front and behind-a-card readings keep the focus emulation Playwright sets on the window's page, so the message box holds the keys and its cursor blinks as in a person's frontmost window, even on a locked Mac.
+Before its covered reading it turns that emulation off, and it launches without the focus the launch helper emulates in each card's frame (`frameFocus: false`): either would keep a minimized or covered page visible.
 Its own Playwright configuration, `playwright.board.config.ts`, runs only `scripts/board/board.spec.ts`, so no journey lane, CI job or batch runs it.
 
 It reads three things:
