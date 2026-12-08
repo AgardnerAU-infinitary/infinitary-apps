@@ -26,6 +26,7 @@ import type { CrewmateSpec } from "./crewSession";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
 import { REVIEWER_IDLE_NEXT, reviewFindingsNext } from "./reportWakes";
 import { renderReviewHistory } from "./reviewHistory";
+import { renderWake } from "./wakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -571,6 +572,53 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       await tick();
       expect(reading.reads).toBe(readsTold);
       expect(ops.length).toBe(beforeTwice + 1);
+    } finally {
+      repo.dispose();
+    }
+  });
+
+  // docs/routing.md: a review spawned behind the first mate's answer wakes it
+  // with `asked` only when it started on another model than the one named (INF-5123).
+  it("tells the first mate a review named a model for started on another (INF-5123)", async () => {
+    const repo = gitRepo();
+    try {
+      const builder = fakeCrewmate();
+      // Routing chose the named model; the reviewer's session opened on another.
+      const reviewer = fakeCrewmate({ model: { provider: "openai-codex", id: "gpt-5.4" } });
+      const { supervisor, tasks, repos, workspace, ops } = setup(builder, {
+        routedModel: { provider: "openai-codex", id: "gpt-5.5" },
+        crewmates: [reviewer],
+      });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId } = await supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await tick();
+      await reportTurn(builder, taskId, BUILDER_REPORT);
+      vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
+
+      const review = await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("review it on gpt"),
+        shape: { review_of: taskId, override_model_id: "gpt-5.5" },
+      });
+      expect(review.crewmate).toBe("starting");
+      await review.started;
+      expect(tasks.get(review.taskId)?.model).toBe("openai-codex/gpt-5.4");
+      expect(ops.filter((line) => line.includes(`task ${review.taskId} `))).toEqual([
+        renderWake({
+          facts: {
+            kind: "queued-started",
+            task: { id: review.taskId, title: "Review: Fix the meter test" },
+            model: { named: "gpt-5.5", took: "openai-codex/gpt-5.4", served: false },
+            asked: true,
+          },
+        }),
+      ]);
     } finally {
       repo.dispose();
     }
