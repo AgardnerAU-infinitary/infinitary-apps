@@ -310,11 +310,29 @@ The record reports its initialized draw to the shared presentation shell and let
 Frames and the picture viewer are unchanged.
 `HomeMate` fades the whole mounted character frame (orbit and labels included) to opacity zero and delayed visibility hidden over `--dur-slow`, and back without a visibility delay; reduced motion snaps.
 Stack presence is independent of recording phase.
-Animation loops, state machines and agents continue underneath, at full speed (a hidden frame never slows or pauses the stage); the pager is the notice while hidden.
-After the fade, those loops skip canvas drawing and the per-frame name placement until the character is shown again.
-A canvas that holds no picture yet, because it mounted behind the stack (coming back from Settings, say) or its backing was resized there, still draws once (`character/paintHidden.ts`).
-The reduced-motion still always draws, because it has no next frame to catch up on when the character shows again.
-The state name on the character stays current, because it is the signal, not the paint.
+State machines and agents continue underneath; the pager is the notice while hidden.
+After the fade the figures' animation loops stop until the character is shown again ("When the figures can be seen", below).
+
+## When the figures can be seen
+
+The first mate and the crew draw 60 frames a second while they can be seen, and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
+Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
+
+- **The page is hidden.**
+  Chromium marks it so while the window is minimized, hidden, fully covered by another window or on another Space.
+- **Nobody is present.**
+  On a locked screen, a sleeping display or a screen saver Chromium marks no window hidden, so the loops follow the main process's presence reading (`src/main/presence.ts`, `ambient/presence.ts`), which reads a lock already in place when the app starts.
+  An isolated run reads no presence unless `INFINITARY_PRESENCE=system` is set, so a journey's loops never stop for this.
+- **The character is behind the card stack.**
+  `HomeMate` sets it once the fade over `--dur-slow` has ended (`character/behindCards.ts`); only the home character's loops follow it.
+
+A stopped loop draws nothing once its canvas holds a picture; a canvas that mounted or was resized while unseen, coming back from Settings with a card up, say, draws once, so it is never blank when shown or read.
+The state name on the first mate's canvas and the crew's working and idle count stay current, because they are the signal, not the paint.
+Each changes only on an event, so the loop's `step` runs one frame that draws nothing when one comes: a prop of the first mate, a request on its channel (`character/emoteSignal.ts`, `character/flicker.ts`), or a change to the crew model.
+A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).
+Shown again, a loop draws at once; the stage clock has run on meanwhile, and on that first frame the crew model first runs the last 2.5 s it missed in 50 ms steps (`crew/catchUp.ts`), so its springs stand where a loop that never stopped would have them and the first frame shown does not jump.
+A reduced-motion still draws once more when shown, so it shows the state reached meanwhile.
+`tests/browser/figures-pause.test.tsx` holds the three facts and the label behind the stack.
 
 ## The list view
 

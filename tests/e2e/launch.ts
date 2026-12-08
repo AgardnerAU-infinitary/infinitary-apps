@@ -263,6 +263,13 @@ export type LaunchOptions = {
    */
   shell?: boolean;
   /**
+   * Whether each frame in a process of its own gets emulated focus
+   * (`emulateFocusInFrames`, the default). Chromium keeps a page with any
+   * such session visible, so a minimized or covered window would still
+   * draw; a launch that measures the window at rest passes false.
+   */
+  frameFocus?: boolean;
+  /**
    * The keyboard preset the window starts on (docs/keyboard.md, "Presets"):
    * Legacy, today's keys, unless a journey names another, since a journey
    * about the app's keys is written against them; `new-profile` leaves the
@@ -663,7 +670,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     app.on("window", keysWaitForCards);
     page = await app.firstWindow();
     keysWaitForCards(page);
-    emulateFocusInFrames(page);
+    if (options.frameFocus !== false) emulateFocusInFrames(page);
     if (process.platform === "linux") await paintLikeAMac(app);
     await page.waitForLoadState("domcontentloaded");
     // The page loads before the shell has drawn, and the key of a command

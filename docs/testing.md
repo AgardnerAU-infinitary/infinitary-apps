@@ -2088,6 +2088,7 @@ Run `pnpm build` first and run it on a quiet Mac: it takes about five minutes, a
 `INFINITARY_BOARD_PARTS` picks the parts to run, from `launch`, `claude` and `pi` (all three when unset).
 It launches the built app through `tests/e2e/launch.ts` in a throwaway data folder and HOME, with the stand-in model and the stand-in service manager (`tests/e2e/serviceManagerStandIn.ts`), never a real sign-in.
 Its launch and at-rest parts start the app through a small entry that first removes the switches Playwright adds to keep a hidden window painting, so a covered window may slow down as a person's does.
+Before its readings at rest it also turns off the focus emulation Playwright sets on the window's page, and it launches without the focus the launch helper emulates in each card's frame (`frameFocus: false`): either would keep a minimized or covered page visible.
 Its own Playwright configuration, `playwright.board.config.ts`, runs only `scripts/board/board.spec.ts`, so no journey lane, CI job or batch runs it.
 
 It reads three things:
@@ -2099,8 +2100,10 @@ It reads three things:
   The printed number is the median of the five.
 - **At rest.**
   Each process of the window and its run, by its part (the program, or Chromium's process type), over 60 seconds after 15 seconds left alone: its memory footprint at the end (the number Activity Monitor shows as Memory), its processor use and its interrupt wakeups a second, read from the kernel's own record of each process (`proc_pid_rusage`); `top`'s idle wakeups read 0 for every Electron process.
-  Once with the window shown and in front, once with another program's window covering it, or minimized when the cover leaves the page visible (`how` says which); `pageHidden` says whether the page read itself as hidden then.
+  Once with the window shown and in front, once in front with a card up over the first mate and the crew (`behindCard`), and once with another program's window covering it, or minimized when the cover leaves the page visible (`how` says which); `pageHidden` says whether the page read itself as hidden then.
+  `INFINITARY_BOARD_COVER=minimize` minimizes the window instead of covering it, for a minimized reading on a Mac whose cover hides the page.
   A Mac whose screen is locked or asleep reports no window as hidden, even a minimized one, so its covered reading is the window at rest unhidden: compare covered readings only where `pageHidden` is true.
+  An isolated launch reads no presence, so the figures draw there even on a locked screen; with `INFINITARY_PRESENCE=system` set, the app reads this Mac's own, and on a locked screen every reading is the app with nobody present (`docs/renderer.md`, "When the figures can be seen"); since nothing draws there, its launches wait for the first mate's state name instead of its first drawn frame.
   An isolated launch draws its window opaque, so the translucent material a person's window has is not in the reading.
 - **Requests.**
   Every model request a typed `hi` causes, and every one a read-only question about two named files in a seeded project causes, from its Enter until no request has arrived for three seconds and the first mate is idle (for the question, until the crewmate's answer, so a later wake of the first mate is not counted): who asked, the model, the number of tools and the characters of its system text, its tools and its messages.

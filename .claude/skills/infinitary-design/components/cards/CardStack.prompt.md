@@ -28,7 +28,7 @@ The exact released update counts as seen only after it actually draws in a foreg
 A released revision or final author answer is new again, even with the same body and offer; redraws and ordinary pushes are not.
 Selection alone and a prepared successor never count, and reading changes neither membership nor another view's selection.
 No animation on the badge; the page number slides only when an arrow pages, and a change of count is immediate.
-While cards are up the character frame is hidden, so the pager’s dot and count are the notice; loops continue unseen.
+While cards are up the character frame is hidden, so the pager’s dot and count are the notice; once the fade ends the figures' animation loops stop until it shows again.
 
 Notes never hide automatically after reading, elapsed time or paging away.
 Close, Put aside, restoration, author withdrawal and ordinary task lifecycle rules retain their meanings.
