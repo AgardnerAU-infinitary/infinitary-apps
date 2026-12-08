@@ -783,6 +783,7 @@
     <string name="cardBrowserReturnWordsTooLong">Текст в поле слишком длинный, чтобы отправить его вместе с «Вернуть управление». Сначала сократите его.</string>
     <string name="cardBrowserStop">Остановить браузер</string>
     <string name="cardBrowserSurface">Браузер задачи</string>
+    <string name="cardBrowserToldApp">%1$s пытался открыть другое приложение, а этот браузер никогда этого не делает. Войдите иначе, например с кодом.</string>
     <string name="cardBrowserUnansweredAsked">По адресу %1$s никто не отвечает, поэтому члена экипажа попросили снова его запустить. Страница появится здесь, как только сайт ответит.</string>
     <string name="cardBrowserUnansweredStarting">По адресу %1$s никто не отвечает, поэтому Infinitary снова его запускает. Страница появится здесь, как только сайт ответит.</string>
     <string name="cardBrowserUnansweredWorking">По адресу %1$s никто не отвечает, а член экипажа сейчас работает. Страница появится здесь, как только сайт ответит.</string>

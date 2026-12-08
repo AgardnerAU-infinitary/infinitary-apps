@@ -833,6 +833,7 @@
     <string name="cardBrowserReturnWordsTooLong">الكلمات في الحقل أطول من أن تُرسل مع إعادة التحكم. اختصرها أولًا.</string>
     <string name="cardBrowserStop">إيقاف المتصفح</string>
     <string name="cardBrowserSurface">متصفح المهمة</string>
+    <string name="cardBrowserToldApp">حاول ‏%1$s فتح تطبيق آخر، وهذا المتصفح لا يفعل ذلك أبدًا. سجّل الدخول بطريقة أخرى، مثل رمز.</string>
     <string name="cardBrowserUnansweredAsked">لا شيء يستجيب على %1$s، لذا طُلب من فرد الطاقم تشغيله من جديد. ستظهر الصفحة هنا حين يستجيب.</string>
     <string name="cardBrowserUnansweredStarting">لا شيء يستجيب على %1$s، لذا يعيد Infinitary تشغيله الآن. ستظهر الصفحة هنا حين يستجيب.</string>
     <string name="cardBrowserUnansweredWorking">لا شيء يستجيب على %1$s، وفرد الطاقم يعمل الآن. ستظهر الصفحة هنا حين يستجيب.</string>

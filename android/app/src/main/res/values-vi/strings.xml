@@ -708,6 +708,7 @@
     <string name="cardBrowserReturnWordsTooLong">Nội dung trong ô quá dài để gửi cùng Trả lại quyền điều khiển. Hãy rút gọn trước.</string>
     <string name="cardBrowserStop">Dừng trình duyệt</string>
     <string name="cardBrowserSurface">Trình duyệt tác vụ</string>
+    <string name="cardBrowserToldApp">%1$s đã cố mở một ứng dụng khác, việc trình duyệt này không bao giờ làm. Hãy đăng nhập theo cách khác, chẳng hạn bằng mã.</string>
     <string name="cardBrowserUnansweredAsked">Không có phản hồi tại %1$s, nên thủy thủ của nó đã được yêu cầu khởi chạy lại. Trang sẽ hiện tại đây khi có phản hồi.</string>
     <string name="cardBrowserUnansweredStarting">Không có phản hồi tại %1$s, nên Infinitary đang khởi chạy lại. Trang sẽ hiện tại đây khi có phản hồi.</string>
     <string name="cardBrowserUnansweredWorking">Không có phản hồi tại %1$s, và thủy thủ của nó đang làm việc. Trang sẽ hiện tại đây khi có phản hồi.</string>

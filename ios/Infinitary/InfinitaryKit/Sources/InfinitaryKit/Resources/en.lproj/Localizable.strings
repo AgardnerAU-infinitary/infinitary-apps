@@ -631,6 +631,7 @@
 "cardBrowserReturnWordsTooLong" = "The words in the field are too long to go with Return control. Shorten them first.";
 "cardBrowserStop" = "Stop browser";
 "cardBrowserSurface" = "Task browser";
+"cardBrowserToldApp" = "%1$@ tried to open another app, which this browser never does. Sign in another way, such as a code.";
 "cardBrowserUnansweredAsked" = "Nothing answers at %1$@, so its crewmate was asked to start it again. The page shows here once it answers.";
 "cardBrowserUnansweredStarting" = "Nothing answers at %1$@, so Infinitary is starting it again. The page shows here once it answers.";
 "cardBrowserUnansweredWorking" = "Nothing answers at %1$@, and its crewmate is working now. The page shows here once it answers.";

@@ -708,6 +708,7 @@
     <string name="cardBrowserReturnWordsTooLong">欄位中的文字太長，無法在交還控制時一起送出。請先縮短。</string>
     <string name="cardBrowserStop">停止瀏覽器</string>
     <string name="cardBrowserSurface">任務瀏覽器</string>
+    <string name="cardBrowserToldApp">%1$s 嘗試開啟另一個 App，而這個瀏覽器從不這麼做。請換一種方式登入，例如使用驗證碼。</string>
     <string name="cardBrowserUnansweredAsked">%1$s 沒有回應，已請船員重新啟動。它一回應，頁面就會顯示在這裡。</string>
     <string name="cardBrowserUnansweredStarting">%1$s 沒有回應，Infinitary 正在重新啟動它。它一回應，頁面就會顯示在這裡。</string>
     <string name="cardBrowserUnansweredWorking">%1$s 沒有回應，船員正在工作。它一回應，頁面就會顯示在這裡。</string>

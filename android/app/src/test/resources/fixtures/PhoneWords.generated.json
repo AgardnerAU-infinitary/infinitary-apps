@@ -569,6 +569,7 @@
   {"said":{"m":"cardBrowserReturnWordsTooLong"},"words":"The words in the field are too long to go with Return control. Shorten them first."},
   {"said":{"m":"cardBrowserStop"},"words":"Stop browser"},
   {"said":{"m":"cardBrowserSurface"},"words":"Task browser"},
+  {"said":{"m":"cardBrowserToldApp","a":{"site":"‹site›"}},"words":"‹site› tried to open another app, which this browser never does. Sign in another way, such as a code."},
   {"said":{"m":"cardBrowserUnansweredAsked","a":{"site":"‹site›"}},"words":"Nothing answers at ‹site›, so its crewmate was asked to start it again. The page shows here once it answers."},
   {"said":{"m":"cardBrowserUnansweredStarting","a":{"site":"‹site›"}},"words":"Nothing answers at ‹site›, so Infinitary is starting it again. The page shows here once it answers."},
   {"said":{"m":"cardBrowserUnansweredWorking","a":{"site":"‹site›"}},"words":"Nothing answers at ‹site›, and its crewmate is working now. The page shows here once it answers."},

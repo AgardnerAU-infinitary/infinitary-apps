@@ -661,6 +661,7 @@ public enum PhoneMessages {
     public static func `cardBrowserReturnWordsTooLong`() -> String { PhoneWords.format("cardBrowserReturnWordsTooLong", []) }
     public static func `cardBrowserStop`() -> String { PhoneWords.format("cardBrowserStop", []) }
     public static func `cardBrowserSurface`() -> String { PhoneWords.format("cardBrowserSurface", []) }
+    public static func `cardBrowserToldApp`(`site`: String) -> String { PhoneWords.format("cardBrowserToldApp", [`site`]) }
     public static func `cardBrowserUnansweredAsked`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredAsked", [`site`]) }
     public static func `cardBrowserUnansweredStarting`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredStarting", [`site`]) }
     public static func `cardBrowserUnansweredWorking`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredWorking", [`site`]) }
@@ -7231,6 +7232,7 @@ extension PhoneWords {
         "cardBrowserReturnWordsTooLong": [],
         "cardBrowserStop": [],
         "cardBrowserSurface": [],
+        "cardBrowserToldApp": ["site"],
         "cardBrowserUnansweredAsked": ["site"],
         "cardBrowserUnansweredStarting": ["site"],
         "cardBrowserUnansweredWorking": ["site"],

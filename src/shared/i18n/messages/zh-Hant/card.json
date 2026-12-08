@@ -105,6 +105,7 @@
   "cardBrowserReturnWordsTooLong": "欄位中的文字太長，無法在交還控制時一起送出。請先縮短。",
   "cardBrowserStop": "停止瀏覽器",
   "cardBrowserSurface": "任務瀏覽器",
+  "cardBrowserToldApp": "{site} 嘗試開啟另一個 App，而這個瀏覽器從不這麼做。請換一種方式登入，例如使用驗證碼。",
   "cardBrowserUnansweredAsked": "{site} 沒有回應，已請船員重新啟動。它一回應，頁面就會顯示在這裡。",
   "cardBrowserUnansweredStarting": "{site} 沒有回應，Infinitary 正在重新啟動它。它一回應，頁面就會顯示在這裡。",
   "cardBrowserUnansweredWorking": "{site} 沒有回應，船員正在工作。它一回應，頁面就會顯示在這裡。",

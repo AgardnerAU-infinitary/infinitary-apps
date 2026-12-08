@@ -661,6 +661,7 @@ object PhoneMessages {
     fun `cardBrowserReturnWordsTooLong`(): String = PhoneWords.format("cardBrowserReturnWordsTooLong", listOf())
     fun `cardBrowserStop`(): String = PhoneWords.format("cardBrowserStop", listOf())
     fun `cardBrowserSurface`(): String = PhoneWords.format("cardBrowserSurface", listOf())
+    fun `cardBrowserToldApp`(`site`: String): String = PhoneWords.format("cardBrowserToldApp", listOf(`site`))
     fun `cardBrowserUnansweredAsked`(`site`: String): String = PhoneWords.format("cardBrowserUnansweredAsked", listOf(`site`))
     fun `cardBrowserUnansweredStarting`(`site`: String): String = PhoneWords.format("cardBrowserUnansweredStarting", listOf(`site`))
     fun `cardBrowserUnansweredWorking`(`site`: String): String = PhoneWords.format("cardBrowserUnansweredWorking", listOf(`site`))

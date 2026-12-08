@@ -631,6 +631,7 @@
 "cardBrowserReturnWordsTooLong" = "Las palabras del campo son demasiado largas para enviarse al devolver el control. Acórtalas primero.";
 "cardBrowserStop" = "Detener el navegador";
 "cardBrowserSurface" = "Navegador de la tarea";
+"cardBrowserToldApp" = "%1$@ intentó abrir otra app, algo que este navegador nunca hace. Inicia sesión de otra forma, como con un código.";
 "cardBrowserUnansweredAsked" = "Nada responde en %1$@, así que se pidió al tripulante que lo vuelva a iniciar. La página aparecerá aquí en cuanto responda.";
 "cardBrowserUnansweredStarting" = "Nada responde en %1$@, así que Infinitary lo está volviendo a iniciar. La página aparecerá aquí en cuanto responda.";
 "cardBrowserUnansweredWorking" = "Nada responde en %1$@ y el tripulante está trabajando ahora. La página aparecerá aquí en cuanto responda.";

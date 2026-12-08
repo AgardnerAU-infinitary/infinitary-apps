@@ -3,13 +3,13 @@ source:
   start:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
-    "61545bfb88717a0f"
+    "a69dcb7242a9f48c"
   "#how-it-finds-pages":
     "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "a748e98542207ac8"
+    "80e0d46038b47f19"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -44,6 +44,8 @@ Ist auf diesem Computer Google Chrome oder Microsoft Edge installiert, läuft de
 Sein Fenster bleibt minimiert, und die Bilder, die das Crewmitglied von der Seite macht, holen es nie auf deinen Bildschirm.
 Es kann kurz erscheinen, wenn eine Website eine zweite Seite öffnet, und unter Linux auch, wenn der Browser startet.
 Nichts, was eine Seite verlangt, öffnet sich in deinem eigenen Browser oder in einer anderen App.
+Auch eine Anmeldung, die eine App auf deinem Computer öffnen will, etwa einen Authenticator, wird abgelehnt.
+Wenn du die Steuerung hast, sagt es dir die Zeile unter der Adressleiste: Melde dich anders an, etwa mit einem Code.
 
 Der Browser eines Crewmitglieds darf Folgendes öffnen:
 
@@ -100,7 +102,7 @@ Nichts anderes verschiebt die Steuerung: kein Klick auf die Seite, keine Anmeldu
 
 Solange du die Steuerung hast:
 
-- wird nichts, was du auf der Seite tust, aufgezeichnet, und das Crewmitglied erfährt nie, was die Seite in deiner Zeit gezeigt hat;
+- wird nichts, was du auf der Seite tust, aufgezeichnet, und das Crewmitglied erfährt nie, was die Seite in deiner Zeit gezeigt hat, außer dem Namen einer Website, die eine andere App öffnen wollte;
 - du kannst eine Webadresse ins Adressfeld tippen oder einfügen, in das dich ein Klick oder ⌥⌘L (Strg+Alt+L unter Linux und Windows) bringt, und sie mit Enter öffnen; nichts hält fest, was du dort tippst, also muss ein Anmeldelink aus deinen E-Mails nie durch eine Karte;
 - eine Website, die über https nicht antwortet, oder ein Link, der zu einfachem http führt, bietet in der Zeile unter dem Adressfeld **Über http öffnen** an; dein Klick öffnet diese Website über http, bis du die Steuerung zurückgibst, das Feld zeigt dort **Nicht sicher**, und das Crewmitglied öffnet Websites weiterhin nur über https;
 - fragt dich eine Seite, die deine Kamera, dein Mikrofon, die Zwischenablage oder Mitteilungen verlangt, in einer Zeile über der Seite, mit **Einmal erlauben** und **Nicht jetzt**, und „Steuerung zurückgeben“ nimmt zurück, was du erlaubt hast;

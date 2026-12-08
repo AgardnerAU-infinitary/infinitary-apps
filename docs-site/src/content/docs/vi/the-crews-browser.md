@@ -3,13 +3,13 @@ source:
   start:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
-    "61545bfb88717a0f"
+    "a69dcb7242a9f48c"
   "#how-it-finds-pages":
     "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "a748e98542207ac8"
+    "80e0d46038b47f19"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -44,6 +44,8 @@ Khi Google Chrome hoặc Microsoft Edge được cài trên máy tính đó, tr�
 Cửa sổ của nó luôn được thu nhỏ, và việc thủy thủ chụp ảnh trang không bao giờ đưa nó lên màn hình của bạn.
 Nó có thể hiện ra trong chốc lát khi một trang web mở trang thứ hai, và trên Linux cũng vậy khi trình duyệt mở ra.
 Không có gì mà một trang yêu cầu được mở trong trình duyệt của bạn hay trong ứng dụng khác.
+Một lần đăng nhập cố mở ứng dụng trên máy tính của bạn, chẳng hạn ứng dụng xác thực, cũng bị từ chối.
+Khi bạn đang điều khiển, dòng dưới thanh địa chỉ sẽ cho biết: hãy đăng nhập theo cách khác, chẳng hạn bằng mã.
 
 Trình duyệt của một thủy thủ có thể mở:
 
@@ -100,7 +102,7 @@ Không có gì khác chuyển quyền điều khiển: không phải một cú n
 
 Khi bạn đang điều khiển:
 
-- không có gì bạn làm trên trang được ghi lại, và thủy thủ không bao giờ biết trang đã nói gì trong thời gian của bạn;
+- không có gì bạn làm trên trang được ghi lại, và thủy thủ không bao giờ biết trang đã nói gì trong thời gian của bạn, ngoại trừ tên của trang web đã cố mở một ứng dụng khác;
 - bạn có thể gõ hoặc dán một địa chỉ web vào ô địa chỉ, nơi bạn vào được bằng một cú nhấp hoặc ⌥⌘L (Ctrl+Alt+L trên Linux và Windows), và nhấn Enter để mở; không có gì ghi lại những gì bạn gõ ở đó, nên một liên kết đăng nhập từ email của bạn không bao giờ cần đi qua một thẻ;
 - một trang web không trả lời qua https, hoặc một liên kết dẫn tới http thường, sẽ đưa ra **Mở qua http** ở dòng dưới ô địa chỉ; cú nhấp của bạn mở trang đó qua http cho đến khi bạn trả lại quyền điều khiển, ô địa chỉ ghi **Không bảo mật** trong lúc bạn ở đó, và thủy thủ vẫn chỉ mở trang web qua https;
 - một trang yêu cầu camera, micrô, bộ nhớ tạm hoặc thông báo của bạn sẽ hỏi bạn ở một dòng phía trên trang, với **Cho phép một lần** và **Để sau**, và Trả lại quyền điều khiển sẽ thu hồi những gì bạn đã cho phép;

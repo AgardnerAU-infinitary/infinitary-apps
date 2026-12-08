@@ -655,6 +655,7 @@ cardBrowserReport
 cardBrowserReturnWordsTooLong		
 cardBrowserStop		
 cardBrowserSurface		
+cardBrowserToldApp	site	
 cardBrowserUnansweredAsked	site	
 cardBrowserUnansweredStarting	site	
 cardBrowserUnansweredWorking	site	

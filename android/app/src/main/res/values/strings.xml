@@ -733,6 +733,7 @@
     <string name="cardBrowserReturnWordsTooLong">The words in the field are too long to go with Return control. Shorten them first.</string>
     <string name="cardBrowserStop">Stop browser</string>
     <string name="cardBrowserSurface">Task browser</string>
+    <string name="cardBrowserToldApp">%1$s tried to open another app, which this browser never does. Sign in another way, such as a code.</string>
     <string name="cardBrowserUnansweredAsked">Nothing answers at %1$s, so its crewmate was asked to start it again. The page shows here once it answers.</string>
     <string name="cardBrowserUnansweredStarting">Nothing answers at %1$s, so Infinitary is starting it again. The page shows here once it answers.</string>
     <string name="cardBrowserUnansweredWorking">Nothing answers at %1$s, and its crewmate is working now. The page shows here once it answers.</string>

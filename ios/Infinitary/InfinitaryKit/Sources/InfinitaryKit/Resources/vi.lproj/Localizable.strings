@@ -631,6 +631,7 @@
 "cardBrowserReturnWordsTooLong" = "Nội dung trong ô quá dài để gửi cùng Trả lại quyền điều khiển. Hãy rút gọn trước.";
 "cardBrowserStop" = "Dừng trình duyệt";
 "cardBrowserSurface" = "Trình duyệt tác vụ";
+"cardBrowserToldApp" = "%1$@ đã cố mở một ứng dụng khác, việc trình duyệt này không bao giờ làm. Hãy đăng nhập theo cách khác, chẳng hạn bằng mã.";
 "cardBrowserUnansweredAsked" = "Không có phản hồi tại %1$@, nên thủy thủ của nó đã được yêu cầu khởi chạy lại. Trang sẽ hiện tại đây khi có phản hồi.";
 "cardBrowserUnansweredStarting" = "Không có phản hồi tại %1$@, nên Infinitary đang khởi chạy lại. Trang sẽ hiện tại đây khi có phản hồi.";
 "cardBrowserUnansweredWorking" = "Không có phản hồi tại %1$@, và thủy thủ của nó đang làm việc. Trang sẽ hiện tại đây khi có phản hồi.";

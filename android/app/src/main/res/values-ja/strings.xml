@@ -708,6 +708,7 @@
     <string name="cardBrowserReturnWordsTooLong">欄の言葉が長すぎて、操作を返すときに送れません。先に短くしてください。</string>
     <string name="cardBrowserStop">ブラウザを停止</string>
     <string name="cardBrowserSurface">タスクのブラウザ</string>
+    <string name="cardBrowserToldApp">%1$s が別のアプリを開こうとしましたが、このブラウザーはアプリを開きません。コードなど別の方法でサインインしてください。</string>
     <string name="cardBrowserUnansweredAsked">%1$s が応答しないため、乗組員に再起動を依頼しました。応答するとページがここに表示されます。</string>
     <string name="cardBrowserUnansweredStarting">%1$s が応答しないため、Infinitary が再起動しています。応答するとページがここに表示されます。</string>
     <string name="cardBrowserUnansweredWorking">%1$s が応答しません。乗組員は現在作業中です。応答するとページがここに表示されます。</string>

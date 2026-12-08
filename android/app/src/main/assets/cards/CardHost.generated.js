@@ -24200,6 +24200,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task browser`;
   }
+  function cardBrowserToldApp(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حاول ‏${site} فتح تطبيق آخر، وهذا المتصفح لا يفعل ذلك أبدًا. سجّل الدخول بطريقة أخرى، مثل رمز.`;
+      case "de":
+        return `${site} wollte eine andere App öffnen, was dieser Browser nie tut. Melde dich anders an, etwa mit einem Code.`;
+      case "es":
+        return `${site} intentó abrir otra app, algo que este navegador nunca hace. Inicia sesión de otra forma, como con un código.`;
+      case "fr":
+        return `${site} a tenté d’ouvrir une autre app, ce que ce navigateur ne fait jamais. Connectez-vous autrement, par exemple avec un code.`;
+      case "ja":
+        return `${site} が別のアプリを開こうとしましたが、このブラウザーはアプリを開きません。コードなど別の方法でサインインしてください。`;
+      case "ko":
+        return `${site}이(가) 다른 앱을 열려고 했지만 이 브라우저는 앱을 열지 않아요. 코드 같은 다른 방법으로 로그인하세요.`;
+      case "pt-BR":
+        return `${site} tentou abrir outro app, algo que este navegador nunca faz. Faça login de outro jeito, como com um código.`;
+      case "ru":
+        return `${site} пытался открыть другое приложение, а этот браузер никогда этого не делает. Войдите иначе, например с кодом.`;
+      case "vi":
+        return `${site} đã cố mở một ứng dụng khác, việc trình duyệt này không bao giờ làm. Hãy đăng nhập theo cách khác, chẳng hạn bằng mã.`;
+      case "zh-Hans":
+        return `${site} 试图打开另一个应用，而这个浏览器从不这样做。请换一种方式登录，例如使用验证码。`;
+      case "zh-Hant":
+        return `${site} 嘗試開啟另一個 App，而這個瀏覽器從不這麼做。請換一種方式登入，例如使用驗證碼。`;
+      case "en-XA":
+        return `[${site} ţŕîéð ţö öþéñ áñöţĥéŕ áþþ, ŵĥîçĥ ţĥîš ƀŕöŵšéŕ ñéṽéŕ ðöéš. Šîĝñ îñ áñöţĥéŕ ŵáý, šûçĥ áš á çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ tried to open another app, which this browser never does. Sign in another way, such as a code.‬`;
+    }
+    return `${site} tried to open another app, which this browser never does. Sign in another way, such as a code.`;
+  }
   function cardBrowserUnansweredAsked(input2) {
     const site = input2.site;
     switch (currentLanguage()) {
@@ -186109,6 +186141,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserReturnWordsTooLong,
     cardBrowserStop,
     cardBrowserSurface,
+    cardBrowserToldApp,
     cardBrowserUnansweredAsked,
     cardBrowserUnansweredStarting,
     cardBrowserUnansweredWorking,
@@ -191417,6 +191450,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserReturnWordsTooLong": [],
     "cardBrowserStop": [],
     "cardBrowserSurface": [],
+    "cardBrowserToldApp": ["site"],
     "cardBrowserUnansweredAsked": ["site"],
     "cardBrowserUnansweredStarting": ["site"],
     "cardBrowserUnansweredWorking": ["site"],
@@ -216700,6 +216734,7 @@ ${startersHtml()}`;
     site: string(),
     where: _enum(["engine", "away"])
   });
+  const taskBrowserToldAppSchema = object({ site: string() });
   const TASK_BROWSER_ASK_ANSWERS = ["allow", "not-now", "show"];
   const TASK_BROWSER_BLOCKS = ["local", "private", "insecure"];
   const taskBrowserFactSchema = discriminatedUnion("state", [
@@ -216772,6 +216807,8 @@ ${startersHtml()}`;
       ask: taskBrowserAskSchema.optional(),
       /** While the captain holds it, the passkey request it last told the site no to. */
       told: taskBrowserToldSchema.optional(),
+      /** While the captain holds it, a move to another app it last refused, when no passkey was told since. */
+      toldApp: taskBrowserToldAppSchema.optional(),
       /**
        * Nothing answers at the loopback address its page is on: a connection
        * to it was refused (docs/task-browser.md, "When nothing answers"). It

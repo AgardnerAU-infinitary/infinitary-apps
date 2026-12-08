@@ -758,6 +758,7 @@
     <string name="cardBrowserReturnWordsTooLong">As palavras do campo são longas demais para ir quando você devolver o controle. Encurte-as primeiro.</string>
     <string name="cardBrowserStop">Parar o navegador</string>
     <string name="cardBrowserSurface">Navegador da tarefa</string>
+    <string name="cardBrowserToldApp">%1$s tentou abrir outro app, algo que este navegador nunca faz. Faça login de outro jeito, como com um código.</string>
     <string name="cardBrowserUnansweredAsked">Nada responde em %1$s, então o tripulante foi chamado para iniciá-lo de novo. A página aparece aqui assim que responder.</string>
     <string name="cardBrowserUnansweredStarting">Nada responde em %1$s, então o Infinitary está iniciando-o de novo. A página aparece aqui assim que responder.</string>
     <string name="cardBrowserUnansweredWorking">Nada responde em %1$s, e o tripulante está trabalhando agora. A página aparece aqui assim que responder.</string>

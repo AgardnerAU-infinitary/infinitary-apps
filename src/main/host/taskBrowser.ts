@@ -641,6 +641,7 @@ async function drivePage(
     ): Promise<T> => (await protocol.sendCommand(method, params, sessionId)) as T,
     events,
     onRefused: open.onRefused,
+    allow: open.allow,
     grants,
     alive: () => !contents.isDestroyed(),
     url: () => (contents.isDestroyed() ? "" : contents.getURL()),
@@ -908,6 +909,7 @@ function chromeEngine(browser: InstalledBrowser, options: { kept?: true } = {}):
     env: () => hostEnv(),
     clipboard: systemClipboard,
     log: (line) => console.info(line),
+    claims: (url) => app.getApplicationNameForProtocol(url) !== "",
     ...options,
   });
   // The quit waits until Chrome has let go of its profile under the app's data,
