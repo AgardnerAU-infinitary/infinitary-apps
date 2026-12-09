@@ -160,6 +160,13 @@ export type Combined = {
     clash?: true;
     stackFrom?: string;
     stackMain?: { branch: string; head: string };
+    /**
+     * A stacked pull request (`base` without `after`) whose stacked branch's
+     * version the default branch already holds: its base merged, so practice
+     * tries it as an ordinary change (docs/forge.md, "A change rebuilt while
+     * it waits").
+     */
+    stackLanded?: true;
     /** An outside pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
     alone?: true;
   }[];
@@ -341,6 +348,24 @@ export async function combine(input: CombineInput): Promise<Combined> {
         based = "own";
       }
     }
+    // The stacked branch's version it was verified against, whose commits are not this change's own.
+    // Read before a rebuilt version's own path too: a stacked change goes only while the batch so
+    // far holds its stacked branch, whatever version it was rebuilt on.
+    let stackedOn: string | undefined;
+    let stackLanded = false;
+    if (!change.after && change.base) {
+      stackedOn = await carries(input.repoDir, head, change.base, fetch);
+      if (!stackedOn) {
+        leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base) });
+        continue;
+      }
+      // Read against the default branch, not the batch: a stacked branch carried only by a
+      // change ahead in line or in the open batch has not merged.
+      stackLanded = !!defaultTip && (await holds(input.repoDir, defaultTip, stackedOn));
+    }
+    // Every clash entry of a stacked change whose base merged says so, rebuilt or not, so practice
+    // tells it as an ordinary change.
+    const landed = stackLanded ? { stackLanded: true as const } : {};
     // Rebuilt on an open batch's version: it goes right behind the changes that version
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
@@ -365,7 +390,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
       const departed = !onBatch.members.every(standsAhead);
       if (input.probe) await git(input.repoDir, ["cat-file", "-e", `${onBatch.head}^{commit}`]);
       if (!(await contains(input.repoDir, change.head, onBatch.head, !!input.probe))) {
-        leftOut.push({ change, reason: LEFT_OUT_WORDS.batchLost(onBatch.head), clash: true });
+        leftOut.push({
+          change,
+          ...landed,
+          reason: LEFT_OUT_WORDS.batchLost(onBatch.head),
+          clash: true,
+        });
         continue;
       }
       // Mixed-base child: when the branch descends from an older batch and then its verified
@@ -388,7 +418,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
       );
       if (own === null) {
         if (departed) {
-          leftOut.push({ change, reason: LEFT_OUT_WORDS.batchChanged(onBatch.head), clash: true });
+          leftOut.push({
+            change,
+            ...landed,
+            reason: LEFT_OUT_WORDS.batchChanged(onBatch.head),
+            clash: true,
+          });
         } else if (authoredFrom) {
           const clash = await clashAhead(
             input.repoDir,
@@ -415,7 +450,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
                 },
           );
         } else {
-          leftOut.push({ change, reason: LEFT_OUT_WORDS.batchClash(onBatch.head), clash: true });
+          leftOut.push({
+            change,
+            ...landed,
+            reason: LEFT_OUT_WORDS.batchClash(onBatch.head),
+            clash: true,
+          });
         }
         continue;
       }
@@ -454,15 +494,6 @@ export async function combine(input: CombineInput): Promise<Combined> {
       } else leftOut.push({ change, reason: behindWords(based, builtOn as string) });
       continue;
     }
-    // The stacked branch's version it was verified against, whose commits are not this change's own.
-    let stackedOn: string | undefined;
-    if (!change.after && change.base) {
-      stackedOn = await carries(input.repoDir, head, change.base, fetch);
-      if (!stackedOn) {
-        leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base) });
-        continue;
-      }
-    }
     // A fix built on a version of the held batch carries only its own difference from it,
     // and once verified that version goes with it: a branch that lost it, or a version that
     // can no longer be read, is never carried whole.
@@ -493,7 +524,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     if (settled === null) {
       const clash = await clashAhead(input.repoDir, base, members, change.head, from, regenerates);
       const ownFrom = stackFrom ?? (based === "own" && ahead && builtOn ? builtOn : undefined);
-      const own = ownFrom ? { stackFrom: ownFrom } : {};
+      const own = { ...(ownFrom ? { stackFrom: ownFrom } : {}), ...landed };
       leftOut.push(
         clash
           ? {
@@ -847,11 +878,18 @@ async function carries(
   const base = await fetch(branch, STACK_REF)
     .then(() => git(repoDir, ["rev-parse", "--verify", `${STACK_REF}^{commit}`]))
     .catch(unread);
-  if (base === null || !(await sharesHistory(repoDir, head, base))) return undefined;
-  const tree = await mergedTree(repoDir, head, base);
-  return tree !== null && tree === (await git(repoDir, ["rev-parse", `${head}^{tree}`]))
-    ? base
-    : undefined;
+  if (base === null) return undefined;
+  return (await holds(repoDir, head, base)) ? base : undefined;
+}
+
+/**
+ * Whether `head` already holds `version`'s work: merging it in changes
+ * nothing, so a rewritten (squashed) copy of that work counts too.
+ */
+async function holds(repoDir: string, head: string, version: string): Promise<boolean> {
+  if (!(await sharesHistory(repoDir, head, version))) return false;
+  const tree = await mergedTree(repoDir, head, version);
+  return tree !== null && tree === (await git(repoDir, ["rev-parse", `${head}^{tree}`]));
 }
 
 /**

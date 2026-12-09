@@ -89,8 +89,20 @@ export function tellStackMain(
 }
 
 /** A change stacked on another pull request's branch, rather than built on another task's version. */
-export function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
+function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
   return change.base !== undefined && change.after === undefined;
+}
+
+/**
+ * A stacked change no rebuild was told for. One told was practiced or left out for a clash
+ * with its stacked branch's work already held, so its rebuilt version is read as built on the
+ * version it was told, as an ordinary change's is.
+ */
+export function untoldStack(
+  record: BatchRecord,
+  change: Pick<BatchChange, "taskId" | "after" | "base">,
+): boolean {
+  return stacked(change) && !record.rebuilds?.some((told) => told.taskId === change.taskId);
 }
 
 export class BatchRebuilds {
@@ -129,8 +141,9 @@ export class BatchRebuilds {
     let workBranch: Promise<string | undefined> | undefined;
     for (const change of record.line) {
       // A part built on another's version is marked too: the combine counts a batch version
-      // that carried that part as built on it (INF-6854). A stacked pull request is not.
-      if (change.onBatch || stacked(change)) continue;
+      // that carried that part as built on it (INF-6854). A stacked pull request is marked only
+      // once told to rebuild.
+      if (change.onBatch || untoldStack(record, change)) continue;
       if (declarationsOf(record, change).length) continue;
       const versions = rebuildVersions(record, change.taskId);
       if (versions.length === 0) continue;
@@ -595,12 +608,14 @@ export class BatchRebuilds {
    * it back onto them, again and again with no change to its work
    * (INF-10344). Practice tries it behind them and names a version that
    * carries them. The conditions are the ones under which practice tells a
-   * clashing change at all: it never tells a stacked change, a part on a
-   * part that has not merged, or a version whose rebuild stands.
+   * clashing change at all: it never tells a part on a part that has not
+   * merged, or a version whose rebuild stands. A stacked change is marked
+   * only once told, and practice tells it only once its stacked branch
+   * merged (`stackLanded`); one whose branch has not merged keeps its own
+   * place until a batch forms, as an unmarked stacked change does here.
    */
   private practiceJudges(record: BatchRecord, change: BatchChange): boolean {
-    if (!this.host.options.practice || stacked(change) || rebuildStands(record, change))
-      return false;
+    if (!this.host.options.practice || rebuildStands(record, change)) return false;
     if (change.after && !this.mergedBase(record, change.after)) return false;
     return (change.onBatch?.members ?? []).some((carried) =>
       record.line.some((entry) => entry.taskId === carried.taskId),
