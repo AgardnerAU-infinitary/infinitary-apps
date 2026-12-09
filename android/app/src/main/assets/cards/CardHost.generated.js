@@ -44949,6 +44949,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `download, picture, image, file, pdf, video, viewer`;
   }
+  function commandViewsLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليسار`;
+      case "de":
+        return `Die Ansicht links zeigen`;
+      case "es":
+        return `Mostrar la vista de la izquierda`;
+      case "fr":
+        return `Afficher la vue de gauche`;
+      case "ja":
+        return `左の表示に切り替える`;
+      case "ko":
+        return `왼쪽 보기 표시`;
+      case "pt-BR":
+        return `Mostrar a visualização à esquerda`;
+      case "ru":
+        return `Показать вид слева`;
+      case "vi":
+        return `Hiện chế độ xem bên trái`;
+      case "zh-Hans":
+        return `显示左侧的视图`;
+      case "zh-Hant":
+        return `顯示左側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ļéƒţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the left‬`;
+    }
+    return `Show the view on the left`;
+  }
+  function commandViewsLeftWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يسار`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, links`;
+      case "es":
+        return `lista, pila, conversación, vista, izquierda`;
+      case "fr":
+        return `liste, pile, conversation, vue, gauche`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 左`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 왼쪽`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, esquerda`;
+      case "ru":
+        return `список, стопка, разговор, вид, слева`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 左`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 左`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ļéƒţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, left‬`;
+    }
+    return `list, stack, conversation, view, left`;
+  }
+  function commandViewsRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليمين`;
+      case "de":
+        return `Die Ansicht rechts zeigen`;
+      case "es":
+        return `Mostrar la vista de la derecha`;
+      case "fr":
+        return `Afficher la vue de droite`;
+      case "ja":
+        return `右の表示に切り替える`;
+      case "ko":
+        return `오른쪽 보기 표시`;
+      case "pt-BR":
+        return `Mostrar a visualização à direita`;
+      case "ru":
+        return `Показать вид справа`;
+      case "vi":
+        return `Hiện chế độ xem bên phải`;
+      case "zh-Hans":
+        return `显示右侧的视图`;
+      case "zh-Hant":
+        return `顯示右側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ŕîĝĥţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the right‬`;
+    }
+    return `Show the view on the right`;
+  }
+  function commandViewsRightWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يمين`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, rechts`;
+      case "es":
+        return `lista, pila, conversación, vista, derecha`;
+      case "fr":
+        return `liste, pile, conversation, vue, droite`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 右`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 오른쪽`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, direita`;
+      case "ru":
+        return `список, стопка, разговор, вид, справа`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 右`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 右`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ŕîĝĥţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, right‬`;
+    }
+    return `list, stack, conversation, view, right`;
+  }
   function commandWhatsNewShow() {
     switch (currentLanguage()) {
       case "ar":
@@ -128758,6 +128882,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keyboard`;
   }
+  function settingsKeyboardJobSwitchesWorkspaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدّل مساحات العمل`;
+      case "de":
+        return `wechselt den Arbeitsbereich`;
+      case "es":
+        return `cambia de espacio de trabajo`;
+      case "fr":
+        return `change d’espace de travail`;
+      case "ja":
+        return `ワークスペースを切り替えます`;
+      case "ko":
+        return `작업 공간을 전환합니다`;
+      case "pt-BR":
+        return `alterna entre áreas de trabalho`;
+      case "ru":
+        return `переключает рабочие столы`;
+      case "vi":
+        return `chuyển không gian làm việc`;
+      case "zh-Hans":
+        return `切换工作区`;
+      case "zh-Hant":
+        return `切換工作區`;
+      case "en-XA":
+        return `[šŵîţçĥéš ŵöŕķšþáçéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮switches workspaces‬`;
+    }
+    return `switches workspaces`;
+  }
   function settingsKeyboardNoKey() {
     switch (currentLanguage()) {
       case "ar":
@@ -177010,37 +177165,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} put aside`;
     }
   }
-  function uiCardListBack() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `العودة إلى القائمة`;
-      case "de":
-        return `Zurück zur Liste`;
-      case "es":
-        return `Volver a la lista`;
-      case "fr":
-        return `Revenir à la liste`;
-      case "ja":
-        return `リストに戻る`;
-      case "ko":
-        return `목록으로 돌아가기`;
-      case "pt-BR":
-        return `Voltar à lista`;
-      case "ru":
-        return `Назад к списку`;
-      case "vi":
-        return `Quay lại danh sách`;
-      case "zh-Hans":
-        return `返回列表`;
-      case "zh-Hant":
-        return `返回清單`;
-      case "en-XA":
-        return `[Ɓáçķ ţö ļîšţ ~~~~]`;
-      case "ar-XB":
-        return `‮Back to list‬`;
-    }
-    return `Back to list`;
-  }
   function uiCardListCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -177725,6 +177849,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Task record‬`;
     }
     return `Task record`;
+  }
+  function uiCardViews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرق العرض`;
+      case "de":
+        return `Ansichten`;
+      case "es":
+        return `Vistas`;
+      case "fr":
+        return `Vues`;
+      case "ja":
+        return `表示`;
+      case "ko":
+        return `보기`;
+      case "pt-BR":
+        return `Visualizações`;
+      case "ru":
+        return `Виды`;
+      case "vi":
+        return `Chế độ xem`;
+      case "zh-Hans":
+        return `视图`;
+      case "zh-Hant":
+        return `檢視`;
+      case "en-XA":
+        return `[Ṽîéŵš ~~]`;
+      case "ar-XB":
+        return `‮Views‬`;
+    }
+    return `Views`;
   }
   function uiConsentNotNow() {
     switch (currentLanguage()) {
@@ -187911,6 +188066,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandUsageWrappedWords,
     commandViewerSavePicture,
     commandViewerSavePictureWords,
+    commandViewsLeft,
+    commandViewsLeftWords,
+    commandViewsRight,
+    commandViewsRightWords,
     commandWhatsNewShow,
     commandWhatsNewShowWords,
     composerContinueWriting,
@@ -190382,6 +190541,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardClashMovesNoKey,
     settingsKeyboardFree,
     settingsKeyboardHeading,
+    settingsKeyboardJobSwitchesWorkspaces,
     settingsKeyboardNoKey,
     settingsKeyboardNoMatch,
     settingsKeyboardNotTyping,
@@ -191843,7 +192003,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardKindNote,
     uiCardKindTask,
     uiCardListAside,
-    uiCardListBack,
     uiCardListCount,
     uiCardListLabel,
     uiCardListShow,
@@ -191861,6 +192020,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardStackPrevious,
     uiCardStackShowNew,
     uiCardTaskRecord,
+    uiCardViews,
     uiConsentNotNow,
     uiFileViewerNextPage,
     uiFileViewerNotViewable,
@@ -193252,6 +193412,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandUsageWrappedWords": [],
     "commandViewerSavePicture": [],
     "commandViewerSavePictureWords": [],
+    "commandViewsLeft": [],
+    "commandViewsLeftWords": [],
+    "commandViewsRight": [],
+    "commandViewsRightWords": [],
     "commandWhatsNewShow": [],
     "commandWhatsNewShowWords": [],
     "composerContinueWriting": [],
@@ -195723,6 +195887,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardClashMovesNoKey": ["clash", "command"],
     "settingsKeyboardFree": [],
     "settingsKeyboardHeading": [],
+    "settingsKeyboardJobSwitchesWorkspaces": [],
     "settingsKeyboardNoKey": [],
     "settingsKeyboardNoMatch": [],
     "settingsKeyboardNotTyping": [],
@@ -197184,7 +197349,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardKindNote": [],
     "uiCardKindTask": [],
     "uiCardListAside": ["count"],
-    "uiCardListBack": [],
     "uiCardListCount": ["count"],
     "uiCardListLabel": [],
     "uiCardListShow": [],
@@ -197202,6 +197366,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardStackPrevious": [],
     "uiCardStackShowNew": [],
     "uiCardTaskRecord": [],
+    "uiCardViews": [],
     "uiConsentNotNow": [],
     "uiFileViewerNextPage": [],
     "uiFileViewerNotViewable": [],
@@ -204388,6 +204553,35 @@ ${FRAME_KEYBOARD_SCRIPT}
       risk: "view",
       keys: [{ key: "u", meta: true, shift: true }]
     },
+    // The stage's views in their row, list, stack and conversation
+    // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
+    // an arrow is the desktop's (`systemChord`), so there they have no key.
+    "views.left": {
+      get label() {
+        return commandViewsLeft();
+      },
+      get searchWords() {
+        return searchWords(commandViewsLeftWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowLeft", meta: true, alt: true }]
+    },
+    "views.right": {
+      get label() {
+        return commandViewsRight();
+      },
+      get searchWords() {
+        return searchWords(commandViewsRightWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowRight", meta: true, alt: true }]
+    },
     "cards.minimize": {
       get label() {
         return commandCardsMinimize();
@@ -205499,6 +205693,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   function systemChord(chord, system) {
     if (system === "mac" || !chord.meta && !chord.ctrl) return chord;
     if (chord.ctrl) return null;
+    if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
     return {
       key: chord.key,
       ctrl: true,
@@ -205506,6 +205701,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       ...chord.shift ? { shift: true } : {}
     };
   }
+  const DESKTOP_ARROWS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+  [...DESKTOP_ARROWS].map((key) => ({
+    key,
+    ctrl: true,
+    alt: true
+  }));
   function systemKeys(keys, system) {
     if (system === "mac") return keys;
     const pressed2 = [];

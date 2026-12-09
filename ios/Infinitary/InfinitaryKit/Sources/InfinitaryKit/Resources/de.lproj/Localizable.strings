@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, teilen, Bild, Jahresrückblick, posten";
 "commandViewerSavePicture" = "Sichern, was der Betrachter zeigt";
 "commandViewerSavePictureWords" = "Download, Bild, Foto, Datei, PDF, Video, Betrachter";
+"commandViewsLeft" = "Die Ansicht links zeigen";
+"commandViewsLeftWords" = "Liste, Stapel, Unterhaltung, Ansicht, links";
+"commandViewsRight" = "Die Ansicht rechts zeigen";
+"commandViewsRightWords" = "Liste, Stapel, Unterhaltung, Ansicht, rechts";
 "commandWhatsNewShow" = "Neuigkeiten anzeigen";
 "commandWhatsNewShowWords" = "Versionshinweise, Neuigkeiten, Änderungen, Version";
 "composerContinueWriting" = "Weiterschreiben";
@@ -4667,6 +4671,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Beim Speichern wandert sie hierher, und „%2$@“ hat dann keine Taste mehr.";
 "settingsKeyboardFree" = "Kein anderer Befehl nutzt sie.";
 "settingsKeyboardHeading" = "Tastatur";
+"settingsKeyboardJobSwitchesWorkspaces" = "wechselt den Arbeitsbereich";
 "settingsKeyboardNoKey" = "Keine Taste";
 "settingsKeyboardNoMatch" = "Kein Befehl passt";
 "settingsKeyboardNotTyping" = "Außer beim Tippen";
@@ -6096,7 +6101,6 @@
 "uiCardKindDecision" = "Entscheidung";
 "uiCardKindNote" = "Notiz";
 "uiCardKindTask" = "Aufgabe";
-"uiCardListBack" = "Zurück zur Liste";
 "uiCardListLabel" = "Karten, die auf dich warten";
 "uiCardListShow" = "Liste";
 "uiCardListStack" = "Stapel";
@@ -6112,6 +6116,7 @@
 "uiCardStackPrevious" = "Vorherige Karte";
 "uiCardStackShowNew" = "Nächste neue Karte anzeigen";
 "uiCardTaskRecord" = "Aufgabenprotokoll";
+"uiCardViews" = "Ansichten";
 "uiConsentNotNow" = "Nicht jetzt";
 "uiFileViewerNextPage" = "Nächste Seite";
 "uiFileViewerNotViewable" = "Diese Datei ist kein PDF, keine Aufnahme, kein Bild und kein Ton, den der Betrachter zeigen kann. Sichere sie, um sie zu öffnen.";

@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, مشاركة, صورة, حصاد العام, نشر";
 "commandViewerSavePicture" = "حفظ ما يعرضه العارض";
 "commandViewerSavePictureWords" = "تنزيل, صورة, ملف, pdf, فيديو, عارض";
+"commandViewsLeft" = "إظهار العرض على اليسار";
+"commandViewsLeftWords" = "قائمة, كومة, محادثة, عرض, يسار";
+"commandViewsRight" = "إظهار العرض على اليمين";
+"commandViewsRightWords" = "قائمة, كومة, محادثة, عرض, يمين";
 "commandWhatsNewShow" = "عرض ما الجديد";
 "commandWhatsNewShowWords" = "إصدار, ملاحظات, تغييرات, نسخة";
 "composerContinueWriting" = "متابعة الكتابة";
@@ -4667,6 +4671,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. الحفظ ينقله إلى هنا، ولن يبقى لـ «%2$@» أي مفتاح.";
 "settingsKeyboardFree" = "لا يستخدمه أي أمر آخر.";
 "settingsKeyboardHeading" = "لوحة المفاتيح";
+"settingsKeyboardJobSwitchesWorkspaces" = "يبدّل مساحات العمل";
 "settingsKeyboardNoKey" = "بلا مفتاح";
 "settingsKeyboardNoMatch" = "لا يطابق أي أمر";
 "settingsKeyboardNotTyping" = "في غير أثناء الكتابة";
@@ -6096,7 +6101,6 @@
 "uiCardKindDecision" = "قرار";
 "uiCardKindNote" = "ملاحظة";
 "uiCardKindTask" = "مهمة";
-"uiCardListBack" = "العودة إلى القائمة";
 "uiCardListLabel" = "بطاقات تنتظرك";
 "uiCardListShow" = "القائمة";
 "uiCardListStack" = "الكومة";
@@ -6112,6 +6116,7 @@
 "uiCardStackPrevious" = "البطاقة السابقة";
 "uiCardStackShowNew" = "عرض البطاقة الجديدة التالية";
 "uiCardTaskRecord" = "سجل المهمة";
+"uiCardViews" = "طرق العرض";
 "uiConsentNotNow" = "ليس الآن";
 "uiFileViewerNextPage" = "الصفحة التالية";
 "uiFileViewerNotViewable" = "هذا الملف ليس ملف PDF أو تسجيلًا أو صورة أو صوتًا يستطيع العارض عرضه. احفظه لتفتحه.";
