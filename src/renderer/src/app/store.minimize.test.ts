@@ -120,21 +120,40 @@ describe("bringing back a card that was put away", () => {
     expect(state().cards.find((c) => c.id === "card-b")?.minimized).toBeUndefined();
   });
 
-  it("keeps the card aside, and its decision out of reach, until the owner has accepted", async () => {
+  it("waits for the owner's reply before focusing, even once its push has brought the card back", async () => {
     let accept: () => void = () => {};
     minimize.mockImplementation(
       () => new Promise((resolve) => (accept = () => resolve({ ok: true }))),
     );
 
     state().focusCard("card-b");
-    await settle();
-
     expect(state().cards.find((c) => c.id === "card-b")?.minimized).toBe(true);
-    expect(state().cardFocusTarget).not.toBe("card-b");
 
-    stackThere = [WELCOME, FIX];
+    state().applyCards([WELCOME, FIX]);
+    await settle();
+    expect(state().cardFocusTarget).not.toBe("card-b");
+    expect(list).not.toHaveBeenCalled();
+
     accept();
     await settle();
+    expect(state()).toMatchObject({ cardIndex: 1, cardFocusTarget: "card-b" });
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it("reads the stack when the reply comes before any push, and shows the card only then", async () => {
+    let accept: () => void = () => {};
+    minimize.mockImplementation(
+      () => new Promise((resolve) => (accept = () => resolve({ ok: true }))),
+    );
+    stackThere = [WELCOME, FIX];
+
+    state().focusCard("card-b");
+    await settle();
+    expect(state().cardFocusTarget).not.toBe("card-b");
+
+    accept();
+    await settle();
+    expect(list).toHaveBeenCalledTimes(1);
     expect(state().cardFocusTarget).toBe("card-b");
   });
 
