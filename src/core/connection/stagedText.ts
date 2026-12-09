@@ -37,7 +37,8 @@ export function stagedFitsLimits(staged: readonly StageFrame[]): boolean {
 
 /**
  * Packs one `invoke` request into the JSON frames to write on the wire, staging strings of at
- * least `STAGED_TEXT_MIN_BYTES` when the request exceeds `STAGE_ABOVE_BYTES` and `canStage` holds.
+ * least `STAGED_TEXT_MIN_BYTES` when the request exceeds `STAGE_ABOVE_BYTES` and `canStage` holds,
+ * naming `held`, the digest of an answer the view holds to the same read (`held-answers`), when given.
  * Returns `null` when staged counts/bytes exceed `STAGED_MAX` / `STAGED_MAX_BYTES` or any frame
  * exceeds `CONNECTION_MAX_FRAME_BYTES`, so the caller refuses before writing anything.
  */
@@ -46,8 +47,9 @@ export function packInvokeFrames(
   wireChannel: string,
   args: unknown,
   canStage: boolean,
+  held?: string,
 ): { frames: string[]; staged: StageFrame[]; compact: unknown; wasStaged: boolean } | null {
-  const asked = { t: "invoke", id, channel: wireChannel };
+  const asked = { t: "invoke", id, channel: wireChannel, ...(held ? { held } : {}) };
   let text = JSON.stringify({ ...asked, args });
   let ahead: StageFrame[] = [];
   let compact: unknown = args;

@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "0d10fcfd6eaceb04"
+    "1400a986f2161dcd"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -195,6 +195,9 @@ Un ordinateur jumelé est invité à se mettre à jour avant que le nouveau trav
 Laissez-la vide pour utiliser la branche par défaut du projet.
 Un nom qui n'est pas une branche là où le projet vit est refusé, et le travail ne part pas d'une autre branche.
 Une demande de fusion que vous visez vers une autre branche y reste visée.
+Quand vous nommez une branche pour un seul travail, cette tâche part de cette branche et sa modification y va.
+Cette modification ouvre sa propre demande de fusion et est fusionnée seule quand vous l'approuvez, même quand le projet fusionne par lots.
+Les détails de la tâche et sa carte de fusion nomment cette branche.
 **Où vont les modifications** propose :
 
 - **demandes de tirage** : chaque changement est proposé en demande de tirage sur GitHub, GitLab ou Bitbucket.
@@ -214,8 +217,11 @@ Sur un projet en demandes de tirage groupées, le panneau **Lots** vous laisse g
 Ses vérifications encore en cours là où se trouve le projet sont annulées, sauf sur Bitbucket Data Center, dont les vérifications sont lancées par un autre service.
 **Réessayer** apparaît en premier sur un lot retenu lorsqu’un réglage bloque la fusion, qu’aucune réparation n’y travaille ou que rien ne le fait avancer (sa réparation s’est arrêtée, aucune vérification ne tourne et aucune correction n’est en route) ; il recombine le lot et relance toutes les vérifications.
 Quand rien ne fait avancer un lot retenu, votre second l’apprend une fois et le relance : il relance la réparation, réessaie le lot ou vous dit ce qui le bloque.
+Un lot attend les vérifications que lance sa propre demande de tirage, même quand la branche de chacune de ses modifications n’en a lancé aucune.
+Quand un lot attend deux heures sans qu’aucune vérification ne commence, votre second l’apprend une fois et propose une issue, comme désactiver **Exiger les vérifications des demandes de tirage** pour un projet dont les demandes de tirage ne lancent aucune vérification.
 Pendant qu’une réparation travaille ou qu’un correctif attend votre approbation, le panneau **Lots** affiche seulement l’état (avec **Examiner le correctif** ou **Ouvrir sa carte** quand une carte vous attend), et les actions manuelles restent dans **Réglages → Projets** sous **Intervenir vous-même**.
-Pendant que des modifications attendent le prochain lot, le panneau **Lots** indique aussi combien s’accordent et lesquelles sont déjà en cours de reconstruction après un conflit, y compris lorsqu’elles sont vérifiées sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
+Le panneau dit ce qui se passe, comme **en réparation depuis 14 min** ou **vous attend depuis 14 min**, qui a la prochaine étape et la dernière ligne du compte rendu de la réparation, et n’affiche sa barre de vérifications que pendant que des vérifications tournent.
+Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, liste chaque vérification échouée, le correctif et les modifications du lot, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
 
 **Demander avant de fusionner** décide qui fusionne.
 Il est activé pour un nouveau projet, si bien que le travail terminé attend votre feu vert.
@@ -242,23 +248,26 @@ Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteu
 
 ## Réglages depuis les fichiers d’un projet {#settings-from-a-projects-files}
 
-Un dépôt peut définir son propre **Périmètre**, son **Soin** et **Exiger les vérifications des demandes de tirage** dans `.infinitary/settings.json` sur sa branche par défaut.
+Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les vérifications des demandes de tirage** et sa **Branche de travail** dans `.infinitary/settings.json` sur sa branche par défaut.
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` vaut `quick`, `standard` ou `reviewed`, pour **Rapide**, **Par défaut** ou **Minutieux**.
+`workingBranch` nomme la branche où va le nouveau travail, comme le fait **Branche de travail**, tandis que le fichier lui-même reste lu sur la branche par défaut.
 
 - Un réglage que le fichier nomme apparaît sur la page du projet dans **Réglages → Projets** avec le fichier et la version dont il vient, et ne change que dans le fichier.
 - Un réglage que le fichier omet reste modifiable dans les Réglages, et retirer un réglage du fichier rend la valeur que les Réglages ont gardée.
 - Dans un projet de plusieurs dépôts, chaque fichier ne règle que son propre dépôt.
-- Une modification que tu as fusionnée toi-même s’applique tout de suite.
+- Une modification que tu as fusionnée toi-même s’applique dès qu’elle est sur la branche par défaut.
+  Si elle y arrive depuis la branche de travail en un seul commit écrasé, elle attend **Appliquer** à la place.
   Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
 - Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision** et la limite de coût restent dans les Réglages.
 

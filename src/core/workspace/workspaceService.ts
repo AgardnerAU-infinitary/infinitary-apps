@@ -147,8 +147,12 @@ export type WorkspaceServiceOptions = {
   pool?: WorktreePoolOptions | false;
   /** Bound on the dispatch-time fetch of the branch work starts from. */
   fetchTimeoutMs?: number;
-  /** The working branch, read at each start. Empty keeps the host default; a missing name refuses the start. */
-  workingBranch?: (repoDir: string) => string | null | undefined;
+  /**
+   * The branch work goes into, by name (`branchWorkGoesInto`): a task's own when its id is
+   * given, else the project's working branch. Empty keeps the host default; a missing name
+   * refuses the start.
+   */
+  workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -550,6 +554,21 @@ export class WorkspaceService {
   }
 
   /**
+   * The ref a task's change is measured from when its work goes into a branch
+   * other than its project's (docs/forge.md, "A task's own branch"), passed as
+   * the readers' `defaultBranch`; undefined when it follows its project.
+   */
+  async taskReviewBase(
+    repoDir: string,
+    taskId: string,
+    fetch: boolean,
+  ): Promise<string | undefined> {
+    const own = this.options.workingBranch?.(repoDir, taskId)?.trim();
+    if (!own || own === this.options.workingBranch?.(repoDir)?.trim()) return undefined;
+    return this.workingReviewBase(repoDir, own, fetch);
+  }
+
+  /**
    * The branch a review of a task's branch is measured from when
    * the branch's own remote names another project than this clone's
    * `origin`. A task that started before its project moved stays in the
@@ -758,7 +777,8 @@ export class WorkspaceService {
           : startAt && "sha" in startAt
             ? startAt
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
-                ...(fromBranch ? { named: fromBranch } : {}),
+                // A task's own branch, by its id, before the project's working branch.
+                named: fromBranch || this.options.workingBranch?.(repo, taskId) || undefined,
               });
       const checkout = existing ? [branch] : ["-b", branch, base.sha];
       const add = existing ? [cwd, branch] : ["-b", branch, cwd, base.sha];
@@ -1166,7 +1186,10 @@ export class WorkspaceService {
     const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
       () => "",
     );
-    const into = await landingBranch(repoDir, this.options.workingBranch?.(repoDir));
+    const into = await landingBranch(
+      repoDir,
+      this.options.workingBranch?.(repoDir, workspace.taskId || undefined),
+    );
     if (!into) throw new Error("The repository is on a detached HEAD; check out a branch first.");
     const target = await git(repoDir, ["rev-parse", `refs/heads/${into}^{commit}`]);
     const base = await git(repoDir, ["merge-base", target, head]);
@@ -1208,17 +1231,18 @@ export class WorkspaceService {
    * Whether `commit` is on the project's main line in `repoDir` (INF-3169's
    * plan, piece 2): reachable from its checked-out HEAD or a tracked
    * integration ref, the same refs `taskWorkStatus` counts as merged. Null
-   * when the commit cannot be found there, so nobody can say. A squash
+   * when the commit cannot be found there, so nobody can say. With a task,
+   * its own branch's line counts in place of the project's. A squash
    * merge's original commits read false; its pull request's merged flag is
    * the fact for those.
    */
-  async commitOnMain(repoDir: string, commit: string): Promise<boolean | null> {
+  async commitOnMain(repoDir: string, commit: string, taskId?: string): Promise<boolean | null> {
     if (!repoDir) return null;
     const sha = await resolveCommit(repoDir, commit);
     if (!sha) return null;
     const refs = await trackedIntegrationRefs(
       { taskId: "", cwd: "", branch: "", repoDir },
-      this.options.workingBranch?.(repoDir),
+      this.options.workingBranch?.(repoDir, taskId),
     );
     for (const ref of ["HEAD", ...refs]) if (await isAncestor(repoDir, sha, ref)) return true;
     return false;
@@ -1241,7 +1265,7 @@ export class WorkspaceService {
     try {
       mainLine = await trackedIntegrationRefs(
         workspace,
-        this.options.workingBranch?.(workspace.repoDir),
+        this.options.workingBranch?.(workspace.repoDir, workspace.taskId || undefined),
       );
     } catch (caught) {
       if (options.strict) throw caught;
@@ -1314,7 +1338,7 @@ export class WorkspaceService {
     if (!tip) return null;
     const integrationRefs = await trackedIntegrationRefs(
       workspace,
-      this.options.workingBranch?.(repoDir),
+      this.options.workingBranch?.(repoDir, taskId),
     );
     const unlandedCommits = await countCommits(repoDir, tips, ["HEAD", ...integrationRefs]);
     if (!dirty && unlandedCommits === 0 && !options.keepAlways) return null;

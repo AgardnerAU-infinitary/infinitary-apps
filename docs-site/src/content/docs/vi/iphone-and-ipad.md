@@ -12,8 +12,12 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
+  "#a-tasks-files-in-one-place":
+    "d9a763349f0e0c7a"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -99,6 +103,18 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
 
 Khi các bảng của bạn đang bật, thẻ mục thứ tư, **Bảng**, hiển thị chúng lần lượt từ trên xuống.
 
+## Vuốt để quyết định {#swipe-to-decide}
+
+Bật **Vuốt để quyết định** trong Cài đặt → **Giao diện** để biến **Trang chủ** thành bộ thẻ bạn trả lời bằng cách vuốt.
+Tùy chọn này mặc định tắt và chỉ được lưu trên iPhone hoặc iPad đó.
+
+- Vuốt thẻ về phía nút chính để chọn hành động mặc định, hoặc **Đã hiểu** / **Xong** trên một ghi chú.
+- Vuốt ngược lại để đặt ghi chú sang một bên, nhấn nút còn lại duy nhất của thẻ, hoặc mở trình đơn phía trên các mũi tên khi thẻ có nhiều hơn một nút khác hoặc có lựa chọn màu đỏ.
+- Chỉ riêng thao tác vuốt không bao giờ nhấn một lựa chọn màu đỏ, một lựa chọn cần trả lời trên máy tính của bạn, một hành động Bí mật, hay lựa chọn mặc định khi còn câu hỏi bắt buộc chưa trả lời.
+- Nhãn đóng dấu nêu tên lựa chọn trước khi bạn thả tay, và **Hoàn tác** giữ câu trả lời vừa vuốt trên điện thoại của bạn trong 4 giây trước khi gửi.
+
+Khi **Vuốt để quyết định** đang bật, hãy dùng các mũi tên bên dưới thẻ hoặc trình đơn số đếm để chuyển giữa các thẻ mà không trả lời chúng.
+
 ## Mở tệp của thẻ {#open-a-cards-files}
 
 Khi một thủy thủ giao tệp cho bạn trên một thẻ, mỗi tệp hiển thị bên dưới thẻ kèm tên, kích thước và **Mở**.
@@ -107,6 +123,13 @@ Khi có từ năm tệp trở lên, thẻ hiển thị ba tệp đầu; **Hiện
 Sau đó tệp mở trong trình xem của điện thoại, nơi **Chia sẻ** gửi tệp sang ứng dụng khác, sang Tệp hoặc, với ảnh hay video, sang Ảnh.
 Điện thoại chỉ giữ tệp trong khi trình xem đang hiển thị nó.
 Một thẻ cũ bạn đã trả lời vẫn giữ các hàng tệp như phiên bản mới nhất của nó, để bạn có thể mở lại tệp sau này.
+Bảng hiển thị cho bạn một tệp, chẳng hạn một báo cáo nó đã lấy về, cũng làm như vậy: nhấn nút của nó, chẳng hạn **Show**, tệp sẽ được lấy từ máy tính với **Hủy** bên dưới bảng, rồi mở trong trình xem của điện thoại với **Chia sẻ**.
+
+## Tệp của một tác vụ ở một nơi {#a-tasks-files-in-one-place}
+
+Trong thẻ của một tác vụ, **Tệp** đứng sau **Thẻ** và gom mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng bên cạnh.
+Chúng nằm dưới thẻ mà chúng đến từ đó, thẻ mới nhất trước; chạm vào tiêu đề của một thẻ để hiện thẻ đó.
+**Mở** một tệp như trên thẻ của nó, chạm vào một ảnh để lướt qua mọi ảnh của tác vụ, chạm vào một bản ghi để phát, và nhấn **Nghe** để nghe một đoạn âm thanh.
 
 ## Chủ đề riêng của điện thoại {#your-phones-own-theme}
 

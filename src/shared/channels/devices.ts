@@ -10,6 +10,7 @@ import {
   customListedModelSchema,
   customNetworkModeSchema,
 } from "../customApi";
+import { abilityAnswerSchema, deviceAbilitySchema } from "../deviceAbilities";
 import { deviceRestartResultSchema } from "../deviceRestart";
 import {
   computerPresenceSchema,
@@ -20,9 +21,11 @@ import {
   deviceInviteSchema,
   deviceRemoveWhenSchema,
   deviceViewSchema,
+  dialAddressSchema,
   joinOutcomeSchema,
   ownComputerNamesSchema,
   PAIRING_LINK_ALSO_MAX,
+  reachAtAnswerSchema,
   thisMacSchema,
 } from "../devices";
 import { firstMatesViewSchema } from "../firstMates";
@@ -41,6 +44,7 @@ import {
   setUpHereSchema,
   setUpReadsSchema,
 } from "../joinByAddress";
+import { managedPolicySchema } from "../managedPolicy";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
 import {
@@ -67,7 +71,7 @@ import {
   standbyReadySchema,
   standbyViewsSchema,
 } from "../standby";
-import { deviceTailscaleSchema, tailscaleStatusSchema } from "../tailscale";
+import { computerNetworkSchema, deviceTailscaleSchema, tailscaleStatusSchema } from "../tailscale";
 import { windowAnswerSchema, windowAskSchema } from "../windowAsks";
 import { workSetupReportSchema } from "../workSetup";
 import { type ChannelDeclaration, okSchema } from "./common";
@@ -298,6 +302,16 @@ export const deviceChannels = {
     request: z.tuple([z.string().min(1).max(64), z.string().max(256).nullable()]),
     response: okSchema,
   },
+  // The captain turning one of a computer's switches, Can control your first
+  // mate or Can take work (docs/devices.md, "What a computer can do"); the
+  // last one left, or one the device lacks the part for, is refused.
+  "inf:devices:set-ability": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), deviceAbilitySchema, z.boolean()]),
+    response: abilityAnswerSchema,
+  },
   // This computer's own name and the one chosen for it, which its row in
   // Settings -> Devices renames (docs/devices.md, "A name the person chooses").
   "inf:devices:own-name": {
@@ -347,14 +361,23 @@ export const deviceChannels = {
     effect: "read",
     surface: "core",
     reach: "work",
-    request: z.tuple([tailscaleStatusSchema]),
+    request: z.tuple([tailscaleStatusSchema, computerNetworkSchema.optional()]),
+    response: z.strictObject({ ok: z.literal(true) }),
+  },
+  // A computer that runs work says its administrator's policy whole as it
+  // reaches the home and on each change (docs/managed-policy.md, "On every computer").
+  "inf:work:policy": {
+    effect: "change",
+    surface: "core",
+    reach: "work",
+    request: z.tuple([managedPolicySchema]),
     response: z.strictObject({ ok: z.literal(true) }),
   },
   "inf:view:tailscale": {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([tailscaleStatusSchema]),
+    request: z.tuple([tailscaleStatusSchema, computerNetworkSchema.optional()]),
     response: z.strictObject({ ok: z.literal(true) }),
   },
   // A computer that runs work out of reach is removed when it is back, or
@@ -526,6 +549,27 @@ export const deviceChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().min(1).max(64).nullable()]),
+    response: deviceAddressesSchema,
+  },
+  // An address a window reached this home at with the home's own key, which
+  // the window sends once its connection there is welcomed (docs/devices.md,
+  // "An address a window gave"). Only a paired window asks it, never the
+  // home's own window or a computer that runs work; the home keeps at most
+  // two and offers them after its own.
+  "inf:devices:added-address:add": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([dialAddressSchema]),
+    response: deviceAddressesSchema,
+  },
+  // Remove on an address a window gave, in Settings -> Devices: links and
+  // welcomes stop offering it.
+  "inf:devices:added-address:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([dialAddressSchema]),
     response: deviceAddressesSchema,
   },
   // Where a project's next task starts (docs/helper.md, "Runs on"): a paired
@@ -718,8 +762,8 @@ export const deviceChannels = {
     response: thisMacSchema,
   },
   // The first mates this computer keeps and which one its window shows
-  // (docs/view.md, "Several first mates"); a read also checks again
-  // whether each kept one answers from here, as the list opens.
+  // (docs/view.md, "Several first mates"), each with whether it answers
+  // from here as its live link says, and whether a join keeps the others.
   "inf:devices:first-mates": {
     effect: "read",
     surface: "host",
@@ -800,6 +844,15 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // Control it from here, in a computer's own window once the first mate its
+  // work runs for turned its Can control back on (docs/view.md, "A computer
+  // that cannot control"): false when nothing waits to be followed.
+  "inf:devices:control-from-here": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.strictObject({ followed: z.boolean() }),
+  },
   "inf:devices:follow-added": {
     effect: "change",
     surface: "host",
@@ -836,6 +889,16 @@ export const deviceChannels = {
     surface: "host",
     request: z.tuple([]),
     response: okSchema,
+  },
+  // Try it under the Controlling row while the first mate is out of reach
+  // (docs/view.md, "Out of reach: another address"): this computer dials the
+  // typed address pinned to the first mate's key, and keeps it only when the
+  // first mate answered there.
+  "inf:devices:reach-at": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(260)]),
+    response: reachAtAnswerSchema,
   },
   // Try again on the notice of a Mac whose work is not set up (docs/view.md,
   // "A Mac that runs work"): the window checks its work half and sets it up

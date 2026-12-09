@@ -11,6 +11,7 @@ import {
 } from "@shared/presentationDestination";
 import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
+import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   AttachmentUploadError,
@@ -55,7 +56,7 @@ import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry"
 /** What open_change answers for a change that joins this person's batch instead of opening a pull request. */
 export const BATCH_OPEN_WORDS = {
   confirmed: (branch: string) =>
-    `Confirmed the story on the pushed branch ${branch}. This project merges approved changes together, as one batch pull request, so this change opens no pull request of its own: its story is published on its batch's pull request once the change is approved. Read its checks with ${appTool("check_change")}, which reads the checks the project runs on the pushed branch; if the project runs none there, declare that with ${appTool("check_change")} absentChecks after the local gate. Then show the merge card: the captain's click on it, or the task's autonomy, puts this version in line for the project's next batch, where it merges as one commit of its own. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card.`,
+    `Confirmed the story on the pushed branch ${branch}. This project merges approved changes together, as one batch pull request, so this change opens no pull request of its own: its story is published on its batch's pull request once the change is approved. Read its checks with ${appTool("check_change")}, which reads the checks the project runs on the pushed branch; if the project runs none there, declare that with ${appTool("check_change")} absentChecks after the local gate. That declaration covers this branch only: the batch pull request runs the project's pull request checks and merges once they pass. Then show the merge card: the captain's click on it, or the task's autonomy, puts this version in line for the project's next batch, where it merges as one commit of its own. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card.`,
   around:
     "This change has no pull request of its own: it merges in this project's batch, so there are no words around its story to change. Pass presentation alone.",
   /** A confirm that restarts a passed early run with the same files (INF-8069 / INF-9435). */
@@ -325,7 +326,7 @@ export class ChangePublication {
     if (!record) throw new Error("The task no longer exists.");
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
     if (record.repoId && !repo) throw new Error("The task's project is no longer registered.");
-    if (deliveryForRecord(record, repo?.delivery) !== "local-only") return undefined;
+    if (deliveryForRecord(record, repo?.delivery, repo) !== "local-only") return undefined;
     return { kind: "local", project: record.repoId ?? record.repoDir };
   }
 
@@ -376,7 +377,7 @@ export class ChangePublication {
             located.forge,
             branch,
             located.record.delivery,
-            located.repo?.workingBranch,
+            branchWorkGoesInto(located.record, located.repo),
           )
         : null);
     if (selectedRequest !== undefined && change && change.number !== selectedRequest)
@@ -716,6 +717,8 @@ export class ChangePublication {
         forge,
         read,
         batchRoute ? taskId : undefined,
+        // An explicit or stacked base is the branch the change goes onto, so its range starts there.
+        input.base?.trim() || undefined,
       );
       if (batchRoute) {
         if (input.around) return BATCH_OPEN_WORDS.around;
@@ -786,7 +789,9 @@ export class ChangePublication {
               : {}),
             ...(reviewDraft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
-            base: input.base?.trim() || (await this.context.workBranch(located.repo, forge)),
+            base:
+              input.base?.trim() ||
+              (await this.context.workBranch(located.repo, forge, located.record)),
             ...(input.record ? { record: true } : {}),
             ...(located.repo ? { branchOrigin: () => this.context.approvedOrigin(taskId) } : {}),
             ...(read === branch ? {} : { source: read }),
@@ -813,7 +818,9 @@ export class ChangePublication {
           branch,
           title: input.title,
           body: input.body ?? "",
-          base: input.base?.trim() || (await this.context.workBranch(located.repo, forge)),
+          base:
+            input.base?.trim() ||
+            (await this.context.workBranch(located.repo, forge, located.record)),
           ...(read === branch ? {} : { source: read }),
           ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft
             ? { draft: true }
@@ -887,7 +894,7 @@ export class ChangePublication {
     if (kept) return kept.state === "on";
     if (!forge.reviewRequired) return false;
     try {
-      const branch = base?.trim() || (await this.context.workBranch(repo, forge));
+      const branch = base?.trim() || (await this.context.workBranch(repo, forge, record));
       if (!branch || !(await forge.reviewRequired(branch))) return false;
     } catch (caught) {
       if (isSignInForgeFailure(caught)) throw caught;
@@ -1251,7 +1258,7 @@ export class ChangePublication {
       !origin.name
     )
       return;
-    const base = change.base ?? asked ?? (await this.context.workBranch(repo, forge));
+    const base = change.base ?? asked ?? (await this.context.workBranch(repo, forge, record));
     this.context.select(
       this.options.tasks.get(record.id) ?? record,
       reviewOf(

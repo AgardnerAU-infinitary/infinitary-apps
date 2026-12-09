@@ -164,11 +164,8 @@ export function registerIpc(options: IpcOptions): void {
     shell.joinAt(address, options),
   );
   handleInvoke("inf:devices:join-held", rendererSource, (_event, choice) => shell.joinHeld(choice));
-  // The first mates this computer keeps, checked again as the list opens (docs/view.md, "Several first mates").
-  handleInvoke("inf:devices:first-mates", rendererSource, () => {
-    void shell.checkReach();
-    return shell.readFirstMates();
-  });
+  // The first mates this computer keeps, each with its link's reach (docs/view.md, "Several first mates").
+  handleInvoke("inf:devices:first-mates", rendererSource, () => shell.readFirstMates());
   handleInvoke("inf:devices:show-first-mate", rendererSource, async (_event, id) => ({
     shown: await shell.show(id),
   }));
@@ -177,6 +174,8 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
   handleInvoke("inf:devices:take-over", rendererSource, () => shell.takeOver());
+  // Try it under the Controlling row (docs/view.md, "Out of reach: another address").
+  handleInvoke("inf:devices:reach-at", rendererSource, (_event, address) => shell.reachAt(address));
   // Set up from your first mate's computer, at the first launch (docs/view.md, "Joining").
   // A development or end-to-end run reads its own stand-ins; an installed app reads none.
   const setUpRead = setUpStandIns(readStandIns(host.app.packaged, process.env));
@@ -187,6 +186,9 @@ export function registerIpc(options: IpcOptions): void {
     if (hostPlatform() === "darwin") await host.openExternal(SHARING_SETTINGS_URL);
     return { ok: true as const };
   });
+  handleInvoke("inf:devices:control-from-here", rendererSource, async () => ({
+    followed: await shell.controlFromHere(),
+  }));
   handleInvoke("inf:devices:follow-added", rendererSource, async () => ({
     followed: await shell.followAdded(),
     ...shell.followsAdded(),

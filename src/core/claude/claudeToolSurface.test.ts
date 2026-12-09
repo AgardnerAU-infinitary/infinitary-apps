@@ -277,7 +277,7 @@ describe("the app's tool descriptions fit the Claude transport", () => {
     expect(
       [...descriptions.keys()].filter((name) => name.endsWith("(firstmate)")),
       "the census covers the Firstmate's whole tool set",
-    ).toHaveLength(FIRSTMATE_TOOLS.length + 1);
+    ).toHaveLength(FIRSTMATE_TOOLS.length);
     const over = [...descriptions]
       .filter(([, description]) => description.length >= CLAUDE_TOOL_DESCRIPTION_CAP)
       .map(([name, description]) => `${name}: ${description.length} chars`);

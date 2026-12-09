@@ -10,6 +10,7 @@ import type {
   AutomationSpec,
 } from "./automation";
 import type { BatchAnswer } from "./batches";
+import type { AccountBudget } from "./budget";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
 import type {
   CardFileSaved,
@@ -56,6 +57,7 @@ import type {
 import type { CustomApiFileView } from "./customApiFile";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
 import type { DecisionUseRequest } from "./decisionUses";
+import type { AbilityAnswer, DeviceAbility } from "./deviceAbilities";
 import type { DeviceRestartResult } from "./deviceRestart";
 import type {
   DeviceAddresses,
@@ -66,6 +68,7 @@ import type {
   DeviceView,
   JoinOutcome,
   OwnComputerNames,
+  ReachAtAnswer,
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
@@ -105,6 +108,7 @@ import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
+import type { ManagedPolicy } from "./managedPolicy";
 import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { NearbyMacsView } from "./nearbyMacs";
@@ -584,6 +588,11 @@ export type FirstmateApi = {
     ownName: () => Promise<OwnComputerNames>;
     /** A device's chosen name, or this computer's as `"this"`; null goes back to its own (docs/devices.md, "A name the person chooses"). */
     rename: (target: string, name: string | null) => Promise<{ ok: true }>;
+    /**
+     * Turns one of a computer's switches (docs/devices.md, "What a computer
+     * can do"); a refusal comes back as an answer, never thrown.
+     */
+    setAbility: (deviceId: string, ability: DeviceAbility, on: boolean) => Promise<AbilityAnswer>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
     keep: (deviceId: string) => Promise<DeviceView>;
     /**
@@ -671,6 +680,14 @@ export type FirstmateApi = {
     onLocalTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
     /** One of this Mac's own private addresses, or null to take the first. */
     setAddress: (address: string | null) => Promise<DeviceAddresses>;
+    /** Remove on an address a window gave this first mate's computer. */
+    removeAddedAddress: (address: string) => Promise<DeviceAddresses>;
+    /**
+     * Try it under the Controlling row: dials the typed address pinned to
+     * the first mate's key, and keeps it only when the first mate answered
+     * there (docs/view.md, "Out of reach: another address").
+     */
+    reachAt: (address: string) => Promise<ReachAtAnswer>;
     /** Where a project's next task starts: a computer that runs work by its id, or null for this Mac. */
     runsOn: (repoId: string, deviceId: string | null) => Promise<RepoView>;
     /** What this app is on its Mac: the one holding Firstmate, or controlling another. */
@@ -692,7 +709,7 @@ export type FirstmateApi = {
      * recently shown other, else this computer's own, else its first launch.
      */
     leave: () => Promise<{ ok: true }>;
-    /** The first mates this computer keeps; asking checks again whether each answers from here. */
+    /** The first mates this computer keeps, each with whether its live link answers, read fresh as a list opens. */
     firstMates: () => Promise<FirstMatesView>;
     onFirstMates: (listener: (view: FirstMatesView) => void) => () => void;
     /** Shows another kept first mate, or this computer's own (`own`); false while it cannot switch. */
@@ -724,6 +741,8 @@ export type FirstmateApi = {
       pastes: boolean;
       outside: boolean;
     }>;
+    /** Control it from here, once this computer's Can control is on again there (`ThisMac.workFor`). */
+    controlFromHere: () => Promise<{ followed: boolean }>;
     /**
      * Fix it on a Mac's row: its window, connected now, checks its work and
      * sets it up again; `asked` is false when no window of it is connected.
@@ -898,7 +917,7 @@ export type FirstmateApi = {
      * executor takes this one, parses it once and shares it.
      */
     onBoardJson: (listener: (board: string) => void) => () => void;
-    /** Deltas above the measured trigger; `applyTaskBoardDelta` folds one onto a board. */
+    /** Every board change after the first push; `applyTaskBoardDelta` folds one onto a board. */
     onBoardDelta: (listener: (delta: TaskBoardDelta) => void) => () => void;
   };
   /**
@@ -1111,6 +1130,11 @@ export type FirstmateApi = {
     show: (version: string | null) => Promise<ShownReleaseNote & { open: boolean }>;
     onChange: (listener: (view: ReleaseNotesView) => void) => () => void;
   };
+  /** The first mate's computer's administrator policy (docs/managed-policy.md). */
+  policy: {
+    get: () => Promise<ManagedPolicy>;
+    onChange: (listener: (policy: ManagedPolicy) => void) => () => void;
+  };
   presence: {
     get: () => Promise<PresenceSettings>;
     set: (settings: PresenceSettings) => Promise<PresenceSettings>;
@@ -1237,6 +1261,12 @@ export type FirstmateApi = {
       command: string | null,
       deviceId?: string,
     ) => Promise<{ ok: true }>;
+    /**
+     * Saves (a budget) or removes (null) a spending budget on one of the
+     * first mate's computer's own pay-per-use accounts (docs/quota.md, "A
+     * spending budget").
+     */
+    setBudget: (accountId: string, budget: AccountBudget | null) => Promise<{ ok: true }>;
     /** Check now: runs a reader once on the computer the account is on, saving nothing. */
     checkAllowanceReader: (command: string, deviceId?: string) => Promise<AllowanceReaderCheck>;
     /**
@@ -1385,11 +1415,13 @@ export type FirstmateApi = {
      * Executes one read-catalog entry (src/shared/reads.ts) by name. `grant`
      * is what the plugin host adds from the plugin's manifest (the views a
      * `sql` read may reach); a read without one reaches nothing it grants.
+     * `held` names the value the reader holds, for a read that declares it.
      */
     read: <N extends ReadName>(
       name: N,
       args: ReadArgs<N>,
       grant?: ReadGrant,
+      held?: string,
     ) => Promise<ReadResult<N>>;
     fetch: (call: MediatedFetchCall) => Promise<MediatedFetchResult>;
     /**

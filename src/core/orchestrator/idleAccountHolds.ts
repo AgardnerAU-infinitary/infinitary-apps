@@ -176,7 +176,7 @@ export class AccountHolds {
       const tasks = (open.get(accountId) ?? []).filter(
         (task) => !heldModel || this.modelOf(task.id) === heldModel.model,
       );
-      for (const task of tasks) this.host.inbox.endOutage(task.id);
+      const goingOn = tasks.filter((task) => this.host.inbox.endOutage(task.id));
       const wake = providerBackWake(
         {
           id: accountId,
@@ -184,10 +184,10 @@ export class AccountHolds {
           ...(heldModel ? { model: heldModel.model } : {}),
         },
         since,
-        tasks,
+        goingOn,
       );
       this.recordAccountWake(
-        tasks,
+        goingOn,
         wake,
         "its account serves again, so its kept guidance is due now; the first mate heard it.",
         "provider-back",

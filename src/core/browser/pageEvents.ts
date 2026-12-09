@@ -11,6 +11,7 @@ import {
   shown,
   signedIn,
   siteOf,
+  toldApp,
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import { decideRequest } from "./destinations";
@@ -156,6 +157,7 @@ export class PageEvents {
       const decision = decideRequest(url, browser.origins, (host) => this.core.listed(host));
       if (!decision.allowed) {
         if (browser.control !== "captain") browser.notices.block(decision.host, decision.kind);
+        else if (toldApp(browser, url)) this.core.options.onChange?.(taskId);
         return undefined;
       }
       if (browser.kept && !this.core.grants.allows(browser, url)) {

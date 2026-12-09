@@ -8,6 +8,7 @@ import { HERE } from "@shared/deviceNames";
 import type { FmUsage } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
 import type { Reasoning } from "@shared/reasoning";
+import { servedTextBlocks } from "@shared/servedFrame";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
@@ -1688,7 +1689,8 @@ function skillLine(skill: { name: string; dir: string }): string {
 /** A prompt's blocks: its words, then its images. */
 function promptBlocks(text: string, images?: SessionImage[]): Record<string, unknown>[] {
   return [
-    { type: "text", text },
+    // A person's typed words go as a text block of their own (`servedTextBlocks`).
+    ...servedTextBlocks(text).map((block) => ({ type: "text", text: block })),
     ...(images ?? []).map((image) => ({
       type: "image",
       data: image.data,

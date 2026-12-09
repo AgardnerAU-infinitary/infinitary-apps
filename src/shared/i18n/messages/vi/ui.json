@@ -100,6 +100,7 @@
   "uiTaskFactsAllDone": "Đã xong hết",
   "uiTaskFactsBetweenItems": "Giữa các mục",
   "uiTaskFactsBrowser": "Trình duyệt",
+  "uiTaskFactsBudget": "Ngân sách: {spent}",
   "uiTaskFactsChecks": "Các kiểm tra",
   "uiTaskFactsDifficulty": "Độ khó",
   "uiTaskFactsFoldedDone": {

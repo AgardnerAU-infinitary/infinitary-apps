@@ -125,6 +125,7 @@ export class BatchRebuilds {
     // version; only a waiting change explicitly told a provisional practice ref is marked onBatch.
     const tried = this.triedAt(repo.id, record.open?.head ?? "");
     let next = record;
+    let workBranch: Promise<string | undefined> | undefined;
     for (const change of record.line) {
       // A part built on another's version is marked too: the combine counts a batch version
       // that carried that part as built on it (INF-6854). A stacked pull request is not.
@@ -134,9 +135,17 @@ export class BatchRebuilds {
       if (versions.length === 0) continue;
       const key = `built:${change.taskId}:${change.head}:${versions.join(",")}`;
       if (tried.has(key)) continue;
+      workBranch ??= resolvedWorkBranch(repo.workingBranch, async () => {
+        const forge = this.host.options.forgeFor?.(repo);
+        if (!forge) throw new Error("Cannot read the branch work goes into");
+        return forge.defaultBranch();
+      }).catch(() => undefined);
+      const defaultBranch = await workBranch;
+      if (!defaultBranch) return record;
       const on = await (this.host.options.builtOnVersion ?? batchVersionIn)({
         repoDir: repo.path,
         ...(repo.origin ? { remote: repo.origin } : {}),
+        defaultBranch,
         branch: change.branch,
         head: change.head,
         versions,
@@ -173,10 +182,28 @@ export class BatchRebuilds {
     const tried = this.triedAt(repo.id, open.head);
     for (const change of record.line) {
       // A version rebuilt on a batch whose changes no longer stand in the open batch at their
-      // versions, nor merged at them, is told once to rebuild on the open batch as it is now.
+      // versions, nor merged at them, is carried as its own difference from that version, as
+      // the combine carries it; only one whose difference clashes with the open batch as it is
+      // now is told once to rebuild on it (INF-10199).
       const isFix = declarationsOf(record, change).length > 0;
       if (change.onBatch && !isFix) {
-        if (!this.batchStands(record, change.onBatch) && !rebuildTold(record, change))
+        const key = `carried:${change.taskId}:${change.head}:${open.head}`;
+        if (
+          this.batchStands(record, change.onBatch) ||
+          rebuildTold(record, change) ||
+          tried.has(key)
+        )
+          continue;
+        const clashes = await (this.host.options.clashes ?? clashesWithBatch)({
+          repoDir: repo.path,
+          ...(repo.origin ? { remote: repo.origin } : {}),
+          branch: change.branch,
+          head: change.head,
+          batch: open.head,
+          onBatch: change.onBatch.head,
+        });
+        tried.add(key);
+        if (clashes && this.host.stillAt(repo))
           this.tellRebuild(repo.id, change, LEFT_OUT_WORDS.batchChanged(change.onBatch.head));
         continue;
       }

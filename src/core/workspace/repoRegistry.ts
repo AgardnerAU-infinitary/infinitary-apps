@@ -71,8 +71,9 @@ import {
 } from "../storage/projectStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import { prepared } from "../storage/statements";
+import { branchWhereProjectLives } from "./branchWhereProjectLives";
 import { cloneProject } from "./clone";
-import { APP_GIT_IDENTITY, git, isGitRepo, REMOTE_TIMEOUT_MS } from "./git";
+import { APP_GIT_IDENTITY, git, isGitRepo } from "./git";
 import { composedName } from "./naming";
 import {
   appliedFileSettingsOf,
@@ -945,7 +946,8 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET decision_cards = ? WHERE id = ?")
             .run(changes.decisionCards, id);
-        if (changes.workingBranch !== undefined)
+        // As for scope and rigor: the app's saved branch stays beneath the file's.
+        if (changes.workingBranch !== undefined && !fileManages(repo, "workingBranch"))
           this.db
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
@@ -1077,17 +1079,7 @@ export class RepoRegistry {
     }
     const branch = changes.workingBranch?.trim();
     if (branch && branch !== repo.workingBranch?.trim()) {
-      // Where the project lives is origin, or the folder itself for a project kept on this computer.
-      const remotes = await git(path, ["remote"]);
-      const found = remotes.split("\n").some((remote) => remote.trim() === "origin")
-        ? (await git(path, ["ls-remote", "--heads", "--", "origin", `refs/heads/${branch}`], {
-            timeoutMs: REMOTE_TIMEOUT_MS,
-            env: { GIT_TERMINAL_PROMPT: "0" },
-          })) !== ""
-        : await git(path, ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`]).then(
-            () => true,
-            () => false,
-          );
+      const found = await branchWhereProjectLives(path, branch);
       if (!found) throw new Error(m.projectsWorkingBranchMissing({ branch }));
     }
   }

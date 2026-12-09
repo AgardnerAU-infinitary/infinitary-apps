@@ -100,6 +100,7 @@
   "uiTaskFactsAllDone": "すべて完了",
   "uiTaskFactsBetweenItems": "項目の合間",
   "uiTaskFactsBrowser": "ブラウザ",
+  "uiTaskFactsBudget": "予算：{spent}",
   "uiTaskFactsChecks": "チェック",
   "uiTaskFactsDifficulty": "難易度",
   "uiTaskFactsFoldedDone": {

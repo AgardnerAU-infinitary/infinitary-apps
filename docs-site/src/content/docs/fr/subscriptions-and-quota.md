@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "552d473a0cd328bf"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -34,6 +34,8 @@ source:
     "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "36b179f2be217c30"
   "#connections-from-a-file":
     "db93c0184ee2b71b"
   "#on-your-other-computers":
@@ -107,11 +109,15 @@ Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et
 
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
 
-Si Antigravity de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
+Si Antigravity CLI (`agy`) de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
+Infinitary lance Antigravity CLI, que Google installe à part de son app et de son IDE Antigravity.
+Sans lui, la puce **Antigravity** est grisée avec **installez d’abord Antigravity CLI**, et le lien **Installer Antigravity CLI** à côté ouvre [la page d’installation de Google](https://antigravity.google/docs/getting-started/?tab=cli).
+Sur un Mac doté de l’app ou de l’IDE Antigravity sans Antigravity CLI, la puce le dit quand vous vous y arrêtez.
 
 Un ordinateur de travail jumelé peut aussi utiliser sa propre installation d’Antigravity et sa propre connexion Google.
 Mettez les deux ordinateurs à jour, puis choisissez **Antigravity** dans les commandes d’ajout de compte de cet ordinateur.
 Ouvrez le lien Google sur l'ordinateur principal et collez le code dans les réglages pour connecter ce compte dans son propre dossier sur l'ordinateur de travail.
+Pour changer le compte Google de l’ordinateur de travail, choisissez **Se connecter avec un autre compte Google** dans le menu de son compte ; cela connecte le dossier propre à ce compte et laisse inchangé l’Antigravity du terminal de cet ordinateur.
 Votre second peut aussi l’utiliser : choisissez un modèle Gemini sous **Modèle du second**.
 Tant qu’il fonctionne avec Antigravity, votre second ne lit pas lui-même Gmail, Agenda ni d’autres contenus Google, car Antigravity garde sa propre copie de la conversation, que **Supprimer le contenu Google** n’atteint pas ; vos équipiers continuent de les lire.
 Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
@@ -299,6 +305,20 @@ Infinitary l’exécute ensuite toutes les cinq minutes, et la connexion affiche
 Votre équipage pèse alors les modèles de cette connexion selon l’allocation restante, comme pour un abonnement.
 Quand le serveur refuse du travail pour cause de trop de requêtes, Infinitary exécute le lecteur aussitôt, et une allocation qu’il lit à 0 % met la connexion en pause jusqu’à ce que cette allocation se renouvelle.
 Sans lecteur, l’allocation de la connexion reste inconnue.
+
+### Un budget de dépenses {#a-spending-budget}
+
+OpenRouter, Amazon Bedrock et une API personnalisée sans lecteur d’allocation peuvent avoir à la place un budget de dépenses : un montant en dollars américains par jour, par semaine ou par mois.
+Définissez-le depuis le menu du compte avec **Budget de dépenses**, depuis le bouton **Budget** ou **Modifier** d’une API personnalisée, ou avec **Définir un budget de dépenses** dans la recherche de commandes.
+Un jour commence à minuit, une semaine le lundi et un mois le 1er, à l’heure de cet ordinateur.
+Infinitary compte ce que le compte a dépensé sur cette période à partir du prix de chaque modèle, sur n’importe lequel de vos ordinateurs, et votre équipage pèse le compte comme il pèse l’allocation d’un abonnement.
+Tant que les dépenses sont en retard sur un rythme régulier jusqu’à la fin de la période, l’équipage utilise davantage le compte ; dès qu’elles sont en avance, l’équipage utilise d’abord d’autres comptes.
+Quand le budget est dépensé, le compte est mis en pause jusqu’au début du jour, de la semaine ou du mois suivant.
+Avec deux comptes OpenRouter ou Amazon Bedrock ou plus, donnez un budget à chacun : tant qu’ils n’en ont pas tous un, tous sont pondérés comme sans budget.
+Une API personnalisée a d’abord besoin d’un prix ou de **Gratuit** sur chaque modèle, et une API personnalisée dont tous les modèles sont **Gratuit** n’a rien à compter.
+Quand des réponses n’avaient pas de prix ou pas de nombre de jetons, la ligne indique que son montant est au moins celui affiché ; sans aucune réponse avec un prix pour l’instant, le compte est pesé comme sans budget.
+Un lecteur d’allocation, s’il est défini, l’emporte sur un budget.
+**Why this model** et la carte d’une allocation épuisée nomment le budget.
 
 ### Connexions depuis un fichier {#connections-from-a-file}
 

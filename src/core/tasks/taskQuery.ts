@@ -716,6 +716,7 @@ function toRow(
       ? { moment_tag: record.shape.side_effect_tag }
       : {}),
     ...(record.shape?.branch ? { branch: record.shape.branch } : {}),
+    ...(record.shape?.into ? { into: record.shape.into } : {}),
     ...(cardBody && record.shape?.result_schema
       ? { result_schema: record.shape.result_schema }
       : {}),

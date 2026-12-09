@@ -1,9 +1,8 @@
-import type { TailscaleStatus } from "@shared/tailscale";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "../design";
 import type { ViewMac } from "../devices/viewWords";
-import { TailscaleWayRow } from "./DevicesLinks";
 import { joinedWhen } from "./devicesWords";
+import { ReachAnotherAddress } from "./ReachAnotherAddress";
 import "./devices.css";
 import * as m from "@shared/i18n/messages.generated";
 import { SECTION_GAP, SectionLabel } from "./settingRows";
@@ -13,7 +12,8 @@ import { SteppedDownNote, TakeOverSection, TwoHomesNote } from "./TakeOverSectio
  * Settings -> Devices on a Mac that controls Firstmate on another (design
  * skill `components/devices/RemoteControl`, docs/view.md): which Mac, when
  * this one joined it and at what address, and Leave, which asks once in
- * place with Stay focused so Enter never leaves.
+ * place with Stay focused so Enter never leaves. While it is out of reach,
+ * Reach <name> at another address sits under the row.
  */
 export function ControllingTab({
   mac,
@@ -25,29 +25,6 @@ export function ControllingTab({
 }) {
   const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [localTailscale, setLocalTailscale] = useState<TailscaleStatus | null>(null);
-  const [localTailscaleBusy, setLocalTailscaleBusy] = useState(false);
-  const localPushes = useRef(0);
-
-  useEffect(() => {
-    let active = true;
-    const initialPushes = localPushes.current;
-    void window.infinitary.devices
-      .localTailscale()
-      .then((status) => {
-        if (active && localPushes.current === initialPushes) setLocalTailscale(status);
-      })
-      .catch(() => {});
-    const off = window.infinitary.devices.onLocalTailscale((status) => {
-      localPushes.current += 1;
-      setLocalTailscale(status);
-    });
-    return () => {
-      active = false;
-      off();
-    };
-  }, []);
-
   return (
     <>
       {!rowHidden && (
@@ -64,38 +41,11 @@ export function ControllingTab({
           }}
         />
       )}
-      {localTailscale && (
-        <div className="fm-devices-box" data-local-tailscale="" style={{ marginTop: SECTION_GAP }}>
-          <TailscaleWayRow
-            tailscale={localTailscale}
-            busy={localTailscaleBusy}
-            title={m.settingsDevicesTailscaleThisComputerTitle()}
-            switchLabel={m.settingsDevicesTailscaleThisComputerSwitch()}
-            onToggle={(enabled) => {
-              const pushes = localPushes.current;
-              setLocalTailscaleBusy(true);
-              void window.infinitary.devices
-                .setLocalTailscale(enabled)
-                .then((status) => {
-                  if (localPushes.current === pushes) setLocalTailscale(status);
-                })
-                .catch(() => {})
-                .finally(() => setLocalTailscaleBusy(false));
-            }}
-            onLogout={() => {
-              const pushes = localPushes.current;
-              setLocalTailscaleBusy(true);
-              void window.infinitary.devices
-                .logoutLocalTailscale()
-                .then((status) => {
-                  if (localPushes.current === pushes) setLocalTailscale(status);
-                })
-                .catch(() => {})
-                .finally(() => setLocalTailscaleBusy(false));
-            }}
-            onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
-          />
-        </div>
+      {mac.reachesAnother && (
+        <ReachAnotherAddress
+          name={mac.name}
+          away={mac.contact === "lost" || mac.contact === "closed"}
+        />
       )}
       {mac.carriedOn && <CarriedOnNote name={mac.name} />}
       {mac.twoHomes && <TwoHomesNote name={mac.name} other={mac.twoHomes.name} />}

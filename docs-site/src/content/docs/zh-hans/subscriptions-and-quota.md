@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "552d473a0cd328bf"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -34,6 +34,8 @@ source:
     "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "36b179f2be217c30"
   "#connections-from-a-file":
     "db93c0184ee2b71b"
   "#on-your-other-computers":
@@ -107,11 +109,15 @@ Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人�
 
 ## 通过 Antigravity 使用 Google AI 套餐 {#your-google-ai-plan-through-antigravity}
 
-如果你的电脑上安装了 Google 的 Antigravity，**添加账户** 也会提供 **Antigravity**，让你的船员使用你 Google AI 套餐里的 Gemini 模型工作。
+如果你的电脑上安装了 Google 的 Antigravity CLI（`agy`），**添加账户** 也会提供 **Antigravity**，让你的船员使用你 Google AI 套餐里的 Gemini 模型工作。
+Infinitary 运行的是 Antigravity CLI，Google 将它与 Antigravity 应用和 IDE 分开安装。
+没有它时，**Antigravity** 按钮显示为灰色并标有 **请先安装 Antigravity CLI**，旁边的 **安装 Antigravity CLI** 链接会打开 [Google 的安装页面](https://antigravity.google/docs/getting-started/?tab=cli)。
+在装有 Antigravity 应用或 IDE 但没有 Antigravity CLI 的 Mac 上，将指针停在按钮上即可看到这一说明。
 
 配对的工作电脑也可以使用自己安装的 Antigravity 和自己的 Google 登录。
 更新两台电脑后，在该电脑的添加账户选项中选择 **Antigravity**。
 在主电脑上打开 Google 链接并将代码粘贴回设置，即可在工作电脑上将该账户登录到它自己的文件夹。
+要切换工作电脑的 Google 账户，请在它的账户菜单中选择 **使用其他 Google 账户登录**；这会登录到该账户自己的文件夹，该电脑终端中的 Antigravity 保持不变。
 你的大副也可以用它工作：在 **大副模型** 里选一个 Gemini 模型。
 大副在 Antigravity 上运行时，不会自己读取 Gmail、日历或其他 Google 内容，因为 Antigravity 会保留自己的一份对话副本，**删除 Google 内容** 无法触及；你的船员仍然可以读取。
 登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
@@ -299,6 +305,20 @@ Infinitary 会列出文件中的每个 CA 证书，并说明它排除的每个�
 你的船员随后会像对待订阅一样，按剩余额度权衡这个连接的模型。
 当服务器因请求过多而拒绝工作时，Infinitary 会立即运行读取器；若读到额度为 0%，就会暂停该连接，直到这份额度重置。
 没有读取器时，连接的额度仍为未知。
+
+### 支出预算 {#a-spending-budget}
+
+OpenRouter、Amazon Bedrock 以及没有额度读取器的自定义 API 可以改为设置支出预算：每天、每周或每月的美元金额。
+可以在账户的菜单中选择 **支出预算**，在自定义 API 的 **预算** 按钮或 **编辑** 中设置，或在命令搜索中使用 **设置支出预算**。
+按这台电脑的时间，一天从午夜开始，一周从周一开始，一个月从 1 日开始。
+Infinitary 会按各模型的价格计算该账户在这段时间内的支出，无论在你的哪台电脑上，你的船员会像权衡订阅的额度一样权衡这个账户。
+当支出慢于到周期结束为止的均匀节奏时，船员们会更多地使用这个账户；一旦超前，船员们会先使用其他账户。
+预算用完后，账户会暂停，直到下一天、下一周或下一个月开始。
+如果有两个或更多 OpenRouter 或 Amazon Bedrock 账户，请为每个账户都设置预算：在每个账户都有预算之前，它们都按没有预算时的方式衡量。
+自定义 API 需要先为每个模型填写价格或 **免费**，而模型全是 **免费** 的自定义 API 没有可计算的内容。
+当有回复没有价格或 token 数时，该行会说明金额至少是显示的数值；还没有带价格的回复时，这个账户会像没有预算一样被权衡。
+设置了额度读取器时，额度读取器优先于预算。
+**Why this model** 和额度用尽的卡片会说明这个预算。
 
 ### 来自文件的连接 {#connections-from-a-file}
 

@@ -93,6 +93,7 @@ function engine(scrollY: number) {
     },
     events,
     onRefused: () => undefined,
+    allow: () => false,
     grants: new AskGrants(async () => undefined),
     alive: () => true,
     url: () => "https://shop.example/",

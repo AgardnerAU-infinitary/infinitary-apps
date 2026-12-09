@@ -12,8 +12,12 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
+  "#a-tasks-files-in-one-place":
+    "d9a763349f0e0c7a"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -99,6 +103,18 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 
 Wenn deine Panels eingeschaltet sind, zeigt ein vierter Tab, **Panels**, sie untereinander.
 
+## Wischen zum Entscheiden {#swipe-to-decide}
+
+Aktiviere **Wischen zum Entscheiden** unter Einstellungen → **Darstellung**, um die **Übersicht** als Stapel darzustellen, den du per Wisch beantwortest.
+Es ist standardmäßig aus und wird nur auf diesem iPhone oder iPad gespeichert.
+
+- Wische eine Karte in Richtung ihrer Hauptschaltfläche, um die Standardoption zu wählen, oder den Knopf einer Notiz zu drücken.
+- Wische in die andere Richtung, um eine Notiz beiseitezulegen, die einzige andere Schaltfläche der Karte zu drücken oder über den Pfeilen ein Menü zu öffnen, wenn die Karte mehr als eine weitere Schaltfläche oder eine rote Option hat.
+- Ein Wisch allein drückt niemals eine rote Option, eine Option, die auf deinem Computer beantwortet wird, eine Geheimnis-Aktion oder eine Standardoption mit unbeantworteter Pflichtfrage.
+- Ein Stempel nennt die Option, bevor du loslässt, und **Rückgängig** hält eine gewischte Antwort 4 Sekunden lang auf deinem Telefon zurück, bevor sie gesendet wird.
+
+Ist **Wischen zum Entscheiden** an, wechselst du über die Pfeile unter der Karte oder das Zählermenü zwischen Karten, ohne sie zu beantworten.
+
 ## Dateien einer Karte öffnen {#open-a-cards-files}
 
 Wenn dir ein Crewmitglied Dateien auf einer Karte gibt, steht jede unter der Karte mit Namen, Größe und **Öffnen**.
@@ -107,6 +123,13 @@ Bei fünf Dateien oder mehr zeigt die Karte die ersten drei; **Alle anzeigen** l
 Dann öffnet sich die Datei in der Vorschau deines Telefons, wo **Teilen** sie an eine andere App, an Dateien oder, bei einem Bild oder Video, an Fotos gibt.
 Dein Telefon behält die Datei nur, solange die Vorschau sie zeigt.
 Eine frühere Karte, die du schon beantwortet hast, behält dieselben Zeilen aus ihrer neuesten Version, damit du ihre Dateien später wieder öffnen kannst.
+Ein Panel, das dir eine Datei zeigt, etwa einen Bericht, den es geholt hat, macht es genauso: Drück seine Taste, etwa **Show**, und die Datei kommt von deinem Computer, mit **Abbrechen** unter dem Panel, und öffnet sich dann in der Vorschau deines Telefons mit **Teilen**.
+
+## Die Dateien einer Aufgabe an einem Ort {#a-tasks-files-in-one-place}
+
+Im Protokoll einer Aufgabe folgt **Dateien** auf **Karten** und sammelt jede Datei, jedes Bild, jede Aufnahme und jeden Soundclip der Karten der Aufgabe, jeweils einmal, mit ihrer Anzahl daneben.
+Sie stehen unter der Karte, von der sie stammen, die neueste Karte zuerst; tipp auf den Titel einer Karte, um diese Karte zu zeigen.
+**Öffnen** öffnet eine Datei wie auf ihrer Karte, ein Tipp auf ein Bild blättert durch alle Bilder der Aufgabe, ein Tipp auf eine Aufnahme spielt sie ab, und **Anhören** spielt einen Soundclip.
 
 ## Die eigene Darstellung deines Telefons {#your-phones-own-theme}
 

@@ -32,8 +32,9 @@ export type PersonalExtensionsOptions = {
   /** Off in tests that drive `refresh()` by hand. */
   watch?: boolean;
   /**
-   * Fallback scan of extension sources so a dropped filesystem event still
-   * hot-reloads. 0 disables it. Off when `watch` is false.
+   * Scan of extension sources on a clock while the workspace cannot be
+   * watched, so a save still hot-reloads there. 0 disables it. Off when
+   * `watch` is false.
    */
   pollMs?: number;
   /**

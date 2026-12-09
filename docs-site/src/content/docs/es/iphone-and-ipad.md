@@ -12,8 +12,12 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
+  "#a-tasks-files-in-one-place":
+    "d9a763349f0e0c7a"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -99,6 +103,18 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 
 Cuando tus paneles están activados, una cuarta pestaña, **Paneles**, los muestra uno debajo de otro.
 
+## Deslizar para decidir {#swipe-to-decide}
+
+Activa **Deslizar para decidir** en Configuración → **Apariencia** para convertir **Inicio** en una baraja que respondes deslizando.
+Está desactivado de forma predeterminada y se guarda solo en ese iPhone o iPad.
+
+- Desliza una tarjeta hacia su botón principal para elegir su opción predeterminada o el botón de una nota.
+- Desliza hacia el otro lado para apartar una nota, pulsar el único otro botón de la tarjeta o abrir un menú sobre las flechas cuando la tarjeta tiene más de otro botón o una opción roja.
+- Un deslizamiento por sí solo nunca pulsa una opción roja, una opción que se responde en tu computadora, una acción de Secretos ni una opción predeterminada con una pregunta obligatoria sin responder.
+- Un sello muestra el nombre de la opción antes de soltar y **Deshacer** retiene una respuesta deslizada en tu teléfono durante 4 segundos antes de enviarla.
+
+Con **Deslizar para decidir** activado, usa las flechas bajo la tarjeta o el menú del contador para moverte entre tarjetas sin responderlas.
+
 ## Abrir los archivos de una tarjeta {#open-a-cards-files}
 
 Cuando un tripulante te entrega archivos en una tarjeta, cada uno aparece bajo la tarjeta con su nombre, su tamaño y **Abrir**.
@@ -107,6 +123,13 @@ Con cinco archivos o más, la tarjeta muestra los tres primeros; **Mostrar todo*
 Después el archivo se abre en el visor de tu teléfono, donde **Compartir** lo envía a otra app, a Archivos o, si es una imagen o un video, a Fotos.
 Tu teléfono guarda el archivo solo mientras el visor lo muestra.
 Una tarjeta anterior que ya respondiste conserva las mismas filas de su última versión, para que puedas volver a abrir sus archivos más tarde.
+Un panel que te muestra un archivo, como un informe que obtuvo, hace lo mismo: pulsa su botón, como **Show**, y el archivo llega de tu computadora con **Cancelar** bajo el panel, y luego se abre en el visor de tu teléfono con **Compartir**.
+
+## Los archivos de una tarea en un solo lugar {#a-tasks-files-in-one-place}
+
+En el registro de una tarea, **Archivos** va después de **Tarjetas** y reúne cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, una vez cada uno, con cuántos hay al lado.
+Aparecen bajo la tarjeta de la que vienen, la más reciente primero; toca el título de una tarjeta para mostrarla.
+Usa **Abrir** con un archivo como en su tarjeta, toca una imagen para recorrer todas las imágenes de la tarea, toca una grabación para reproducirla y pulsa **Escuchar** para oír un clip de sonido.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 

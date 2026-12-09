@@ -17,7 +17,7 @@ import {
 } from "@shared/presentationDestination";
 import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
-import { resolvedWorkBranch } from "@shared/workingBranch";
+import { branchWorkGoesInto, resolvedWorkBranch } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   BATCH_WAITING_WORDS,
@@ -396,7 +396,14 @@ export class ChangeMerge {
       const repo =
         elsewhere ?? (record?.repoId ? this.options.repos.get(record.repoId) : undefined);
       const dir = own
-        ? await this.context.validateRange(record, change.branch, forge, change.headSha)
+        ? await this.context.validateRange(
+            record,
+            change.branch,
+            forge,
+            change.headSha,
+            undefined,
+            change.base,
+          )
         : (repo?.path ?? record?.repoDir ?? "");
       if (!fork && hasChangeRequests(forge.kind))
         requireNamed(change.title ?? "", "pull request title", this.options.namingRule?.() ?? null);
@@ -691,6 +698,7 @@ export class ChangeMerge {
         change.headSha,
         // Only the batch applies a held batch's fix as its own difference from the held version.
         record && change.branch === record.branch ? taskId : undefined,
+        change.base,
       );
       // A change that still has a pull request of its own carries that
       // pull request's story; a pushed branch carries the one confirmed on it.
@@ -1095,7 +1103,7 @@ export class ChangeMerge {
     const pinned = place ? this.pinnedRepo(record, place) : undefined;
     if (place && !pinned) return undefined;
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    if (!pinned && (!repo || !opensPullRequest(deliveryForRecord(record, repo.delivery))))
+    if (!pinned && (!repo || !opensPullRequest(deliveryForRecord(record, repo.delivery, repo))))
       return undefined;
     // Reading a named pull request needs the project's saved host identity,
     // not a local branch or folder (nor an in-reach work computer): the
@@ -1270,8 +1278,10 @@ export class ChangeMerge {
     | { ok: false; text: string; stop?: MergeStop }
   > {
     const place = forge.place ?? "GitHub";
-    const repoId = this.options.tasks.get(taskId)?.repoId;
-    const work = repoId ? this.options.repos.get(repoId)?.workingBranch : undefined;
+    const task = this.options.tasks.get(taskId);
+    const work = task?.repoId
+      ? branchWorkGoesInto(task, this.options.repos.get(task.repoId))
+      : undefined;
     const destination = await resolvedWorkBranch(work, () => forge.defaultBranch()).catch(
       () => undefined,
     );

@@ -11,6 +11,7 @@ import {
   type PairRefusal,
   pairRequestSchema,
 } from "@shared/connection";
+import type { AbilityAnswer, DeviceAbility } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   buildPairingLink,
@@ -45,6 +46,7 @@ import {
 } from "../connection/addresses";
 import type { PairedDevice, PairedDevices, PairOutcome } from "../connection/connection";
 import type { ResetRemoval } from "../reset/removals";
+import type { Repeat } from "../restClock";
 import { isTailscaleSocket, socketPeerAddress, tailscaleCallerOf } from "../tailscale/callerTag";
 import { readHomeNumber, writeHomeNumber } from "./homeNumber";
 import type { HostKey } from "./hostTrust";
@@ -58,12 +60,17 @@ import {
 } from "./identity";
 import type { Locality } from "./locality";
 import type { OwnKey } from "./ownKey";
+import { PairingAbilities } from "./pairingAbilities";
+import { PairingAdded } from "./pairingAdded";
 import { PairingAddresses } from "./pairingAddresses";
 import { PairingHostTrust } from "./pairingHostTrust";
 import { PairingNames } from "./pairingNames";
 import type { DevicePairingOptions, Link } from "./pairingOptions";
+import { PairingPackageUpdate } from "./pairingPackageUpdate";
 import { type LetterTaken, PairingPushRecords, type PhoneLetterBox } from "./pairingPushRecords";
 import {
+  ANDROID_FILE,
+  androidFileSchema,
   type Entry,
   FAILED_UPDATES_FILE,
   FAREWELL_FILE,
@@ -72,8 +79,6 @@ import {
   LIST_FILE,
   LIST_VERSION,
   listSchema,
-  PACKAGE_UPDATE_ADDRESSES,
-  packageUpdateAddressesSchema,
   REACHED_FILE,
   RETURNING_FILE,
   RETURNING_KEY_FILE,
@@ -123,10 +128,32 @@ function defaultSchedule(ms: number, run: () => void): () => void {
   return () => clearTimeout(timer);
 }
 
+/** Repeats on a one-shot `schedule`, each run scheduling the next once it ran. */
+function repeatOn(
+  schedule: (ms: number, run: () => void) => () => void,
+  ms: number,
+  run: () => void,
+): () => void {
+  let stopped = false;
+  let cancel = () => {};
+  const next = () => {
+    cancel = schedule(ms, () => {
+      run();
+      if (!stopped) next();
+    });
+  };
+  next();
+  return () => {
+    stopped = true;
+    cancel();
+  };
+}
+
 export class DevicePairing implements PairedDevices {
   private readonly dir: string;
   private readonly now: () => number;
   private readonly schedule: (ms: number, run: () => void) => () => void;
+  private readonly repeat: Repeat;
   private readonly onProblem: (text: string) => void;
   private readonly onJoined: (
     device: DeviceView,
@@ -161,7 +188,7 @@ export class DevicePairing implements PairedDevices {
   private sshUnreadable = false;
   /** The yeses on a check line, by the address the captain typed. */
   private readonly updatePeers = new Map<string, string>();
-  private packageUpdateAddresses: Record<string, string> | null = {};
+  private readonly packageUpdates: PairingPackageUpdate;
   /** The captain's yes for each address's host key, and Infinitary's own SSH key. */
   private readonly hostTrust: PairingHostTrust;
   /** Where each device last reached this Mac. */
@@ -182,9 +209,13 @@ export class DevicePairing implements PairedDevices {
   private systems = new Map<string, SystemRecord>();
   /** That could not be read this run: it is never written over, so nothing in it is lost. */
   private systemsUnreadable = false;
+  /** `android.json` could not be read: it is never written over, and its phones read as iPhones meanwhile. */
+  private androidUnreadable = false;
   private readonly phonePushRecords: PairingPushRecords;
   /** The names a person chose (docs/devices.md, "A name the person chooses"). */
   readonly names: PairingNames;
+  /** What the captain allows each device (docs/devices.md, "What a computer can do"). */
+  private readonly abilities: PairingAbilities;
   /** null when the saved list cannot be read: then nobody is admitted and nothing is written. */
   private unreadable: string | null = null;
   private readonly links = new Map<string, Link>();
@@ -192,12 +223,15 @@ export class DevicePairing implements PairedDevices {
   private readonly timers = new Set<() => void>();
   /** Where devices find this computer, and following its network. */
   private readonly whereFound: PairingAddresses;
+  /** Addresses windows gave this home (docs/devices.md, "An address a window gave"). */
+  private readonly added: PairingAdded;
   private home: KeyIdentity | null = null;
 
   constructor(options: DevicePairingOptions) {
     this.dir = options.dir;
     this.now = options.now ?? Date.now;
     this.schedule = options.schedule ?? defaultSchedule;
+    this.repeat = options.repeat ?? ((ms, run) => repeatOn(this.schedule, ms, run));
     this.onProblem = options.onProblem ?? ((text) => console.warn(`[devices] ${text}`));
     this.onJoined = options.onJoined ?? (() => {});
     this.onLeft = options.onLeft ?? (() => {});
@@ -217,20 +251,25 @@ export class DevicePairing implements PairedDevices {
       options.computer,
     );
     this.names = new PairingNames(this.dir, write, problem);
+    this.abilities = new PairingAbilities(this.dir, write, problem);
     this.hostTrust = new PairingHostTrust(this.dir, write, problem);
+    this.packageUpdates = new PairingPackageUpdate(this.dir, write, problem);
     this.whereFound = new PairingAddresses({
       port: this.port,
       addsByAddress: options.addsByAddress ?? true,
       lookAtFirewall: options.firewall ?? null,
       interfaces: () => this.interfaces(),
       now: () => this.now(),
-      schedule: (ms, run) => this.schedule(ms, run),
+      repeat: (ms, run) => this.repeat(ms, run),
       changed: () => this.changed(),
     });
+    this.added = new PairingAdded(this.dir, write, problem);
+    this.whereFound.offerAdded(() => this.added.targets());
     this.load();
+    this.added.load();
     this.loadSeen();
     this.hostTrust.load();
-    this.loadPackageUpdateAddresses();
+    this.packageUpdates.load();
   }
 
   private projection:
@@ -380,11 +419,34 @@ export class DevicePairing implements PairedDevices {
   // Where devices find this computer (`PairingAddresses`, `./pairingAddresses.ts`).
 
   addresses(): DeviceAddresses {
-    return this.whereFound.addresses();
+    return this.withAdded(this.whereFound.addresses());
   }
 
-  addressesAfterLook(): Promise<DeviceAddresses> {
-    return this.whereFound.addressesAfterLook();
+  async addressesAfterLook(): Promise<DeviceAddresses> {
+    return this.withAdded(await this.whereFound.addressesAfterLook());
+  }
+
+  // The giving window verified the home's key before it offered this address.
+  // See docs/devices.md, "An address a window gave".
+  addAddress(address: string, by: string): DeviceAddresses {
+    if (!this.entries.some((entry) => entry.id === by))
+      throw new Error(`Only a device on ${HERE.this}'s list gives it an address.`);
+    if (this.added.add(address, by, this.now(), this.whereFound.ownTargets(false))) this.changed();
+    return this.addresses();
+  }
+
+  /** Remove on an address a window gave, in Settings -> Devices. */
+  removeAddedAddress(address: string): DeviceAddresses {
+    if (this.added.remove(address)) this.changed();
+    return this.addresses();
+  }
+
+  private withAdded(addresses: DeviceAddresses): DeviceAddresses {
+    return this.added.named(
+      addresses,
+      (id) => this.entries.find((entry) => entry.id === id),
+      (entry) => deviceLabel(this.viewOf(entry)),
+    );
   }
 
   checkFirewall(): Promise<void> {
@@ -481,15 +543,7 @@ export class DevicePairing implements PairedDevices {
     if (this.seenAt.delete(deviceId)) this.saveSeen();
     if (this.failedUpdates.delete(deviceId)) this.saveFailedUpdates();
     if (this.sourceAllowedIds.delete(deviceId)) this.saveSourceAllowed();
-    if (this.packageUpdateAddresses && Object.hasOwn(this.packageUpdateAddresses, deviceId)) {
-      const { [deviceId]: _removed, ...remaining } = this.packageUpdateAddresses;
-      try {
-        this.writeFile(PACKAGE_UPDATE_ADDRESSES, remaining);
-        this.packageUpdateAddresses = remaining;
-      } catch {
-        this.onProblem("The Ubuntu update address could not be removed.");
-      }
-    }
+    this.packageUpdates.forget(deviceId);
     if (this.whenBack.delete(deviceId)) this.saveWhenBack();
     const ssh = this.sshRecords.get(deviceId);
     if (ssh) {
@@ -506,6 +560,8 @@ export class DevicePairing implements PairedDevices {
     this.tailscaleCallers.delete(deviceId);
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
     this.names.forget(deviceId);
+    this.abilities.forget(deviceId);
+    this.added.forget(deviceId);
     this.phonePushRecords.remove(deviceId);
     this.changed();
     return view;
@@ -1000,6 +1056,8 @@ export class DevicePairing implements PairedDevices {
       throw error;
     }
     link.deviceId = entry.id;
+    if (kind === "view" && request.data.controls === true && !this.abilities.unreadable())
+      this.abilities.keep(entry.id, kind, { control: true, work: false }, true);
     this.noteReached(entry.id, reached);
     this.keepSshRecord(entry.id, link);
     // What it said it runs is kept now, so a phone is known to be one before its first hello.
@@ -1196,8 +1254,55 @@ export class DevicePairing implements PairedDevices {
     return !this.unreadable;
   }
 
+  /** The pin of the key a device on the list joined with, which every pinned dial to it checks; undefined when not listed. */
+  keyPinOf(deviceId: string): string | undefined {
+    if (this.unreadable) return undefined;
+    return this.entries.find((entry) => entry.id === deviceId)?.keyPin;
+  }
+
   holds(deviceId: string): boolean {
     return !this.unreadable && this.entries.some((entry) => entry.id === deviceId);
+  }
+
+  /**
+   * Whether a device on the list may control this first mate now
+   * (docs/devices.md, "What a computer can do"): it has the window part and
+   * its Can control is on. The connection asks it at each welcome and each
+   * request of a window.
+   */
+  controls(deviceId: string): boolean {
+    const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
+    return !!entry && this.abilities.choice(entry.id, entry.kind).control;
+  }
+
+  /** Whether `abilities.json` could not be read, so each device reads as its saved, narrower kind. */
+  abilitiesUnreadable(): boolean {
+    return this.abilities.unreadable();
+  }
+
+  /** Whether the first mate may place a new task on a device on the list: its Can take work is on. */
+  takesWork(deviceId: string): boolean {
+    const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
+    return !!entry && this.abilities.choice(entry.id, entry.kind).work;
+  }
+
+  /**
+   * Turns one switch of a device (`inf:devices:set-ability`). The sibling
+   * file is written before the list, and either order cut short reads the
+   * narrower of the two (`PairingAbilities.restore`). Listeners hear it
+   * before this returns, so the connection has cut a window that may no
+   * longer control by then.
+   */
+  setAbility(deviceId: string, ability: DeviceAbility, on: boolean): AbilityAnswer {
+    if (this.unreadable || this.abilities.unreadable()) return { ok: false, refused: "unreadable" };
+    const entry = this.entries.find((each) => each.id === deviceId);
+    if (!entry) return { ok: false, refused: "unknown" };
+    const change = this.abilities.change(entry.id, entry.kind, ability, on);
+    if (change === "unchanged") return { ok: true };
+    if (change !== "changed") return { ok: false, refused: change };
+    this.save(this.entries);
+    this.changed();
+    return { ok: true };
   }
 
   identity(): KeyIdentity {
@@ -1344,6 +1449,7 @@ export class DevicePairing implements PairedDevices {
   }
 
   private load(): void {
+    this.abilities.load();
     const path = join(this.dir, LIST_FILE);
     if (!existsSync(path)) return;
     try {
@@ -1356,7 +1462,25 @@ export class DevicePairing implements PairedDevices {
       this.onProblem(this.unreadable);
       return;
     }
+    this.restoreKinds();
     this.dropCarriedReturning();
+  }
+
+  /**
+   * Each device's true kind, from `abilities.json` beside the list
+   * (docs/devices.md, "The saved list"); a list whose kind is wider than its
+   * switches allow, from a write cut short, is written narrower again.
+   */
+  private restoreKinds(): void {
+    const { entries, wider } = this.abilities.restoreAll(this.entries);
+    this.entries = entries;
+    try {
+      this.abilities.settle();
+      if (wider) this.save(this.entries);
+    } catch (error) {
+      // i18n-exempt: a log line, never shown
+      this.onProblem(`could not write the list narrower again: ${(error as Error).message}`);
+    }
   }
 
   /**
@@ -1473,20 +1597,19 @@ export class DevicePairing implements PairedDevices {
       this.systemsUnreadable = true;
       this.onProblem("What each device is cannot be read; Devices names each one a computer.");
     }
-    this.phonePushRecords.load();
-  }
-
-  private loadPackageUpdateAddresses(): void {
-    const path = join(this.dir, PACKAGE_UPDATE_ADDRESSES);
-    if (!existsSync(path)) return;
     try {
-      this.packageUpdateAddresses = packageUpdateAddressesSchema.parse(
-        JSON.parse(readFileSync(path, "utf8")),
-      );
+      const path = join(this.dir, ANDROID_FILE);
+      if (!this.systemsUnreadable && existsSync(path))
+        for (const id of androidFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).devices) {
+          const kept = this.systems.get(id);
+          if (kept?.system === "ios") this.systems.set(id, { ...kept, system: "android" });
+        }
     } catch {
-      this.packageUpdateAddresses = null;
-      this.onProblem("The saved Ubuntu update addresses cannot be read.");
+      this.androidUnreadable = true;
+      // i18n-exempt: a log line, never shown
+      this.onProblem("Which phones are Android phones cannot be read; each reads as an iPhone.");
     }
+    this.phonePushRecords.load();
   }
 
   /** One candidate from the authenticated socket, never a trusted SSH identity. */
@@ -1496,16 +1619,7 @@ export class DevicePairing implements PairedDevices {
 
   /** Keeps an address only after Remote Login verified this worker's grant. */
   rememberPackageUpdateAddress(deviceId: string, address: string): void {
-    const before = this.packageUpdateAddresses;
-    if (!before || !this.holds(deviceId) || before[deviceId] === address) return;
-    const next = { ...before, [deviceId]: address };
-    try {
-      this.writeFile(PACKAGE_UPDATE_ADDRESSES, next);
-      this.packageUpdateAddresses = next;
-      this.changed();
-    } catch {
-      this.onProblem("The Ubuntu update address could not be saved.");
-    }
+    if (this.holds(deviceId) && this.packageUpdates.remember(deviceId, address)) this.changed();
   }
 
   /**
@@ -1548,7 +1662,7 @@ export class DevicePairing implements PairedDevices {
   private viewOf(entry: Entry): DeviceView {
     const { keyPin: _pin, ...view } = entry;
     const remoteLogin = this.sshRecords.get(entry.id)?.address;
-    const packageUpdateAt = this.packageUpdateAddresses?.[entry.id];
+    const packageUpdateAt = this.packageUpdates.address(entry.id);
     const said = this.systems.get(entry.id);
     const reached = this.reachedAt.get(entry.id);
     let classified = this.reachedNetworks.get(entry);
@@ -1568,6 +1682,11 @@ export class DevicePairing implements PairedDevices {
       ...(said?.automaticStartup ? { automaticStartup: said.automaticStartup } : {}),
       ...(reachedOn ? { reachedOn } : {}),
       ...(tailscaleCaller ? { tailscaleCaller } : {}),
+      abilities: this.abilities.shown(entry.id, {
+        kind: entry.kind,
+        phone: isPhone({ system: said?.system }),
+        onThisMac: entry.onThisMac,
+      }),
     };
   }
 
@@ -1606,8 +1725,26 @@ export class DevicePairing implements PairedDevices {
     });
   }
 
+  /**
+   * An Android phone is saved as `ios` in `systems.json`, which an older build reads strictly, and named in
+   * `android.json` beside it (`ANDROID_FILE`). Only an id `systems.json` keeps as `ios` is read as `android`, so a
+   * stop between the two writes leaves every phone a phone and never makes a computer or an iPhone one.
+   */
   private saveSystems(): void {
-    this.writeFile(SYSTEMS_FILE, { version: 1, devices: Object.fromEntries(this.systems) });
+    const android = [...this.systems]
+      .filter(([, record]) => record.system === "android")
+      .map(([id]) => id);
+    if (!this.androidUnreadable && (android.length || existsSync(join(this.dir, ANDROID_FILE))))
+      this.writeFile(ANDROID_FILE, { version: 1, devices: android });
+    this.writeFile(SYSTEMS_FILE, {
+      version: 1,
+      devices: Object.fromEntries(
+        [...this.systems].map(([id, record]) => [
+          id,
+          record.system === "android" ? { ...record, system: "ios" } : record,
+        ]),
+      ),
+    });
   }
 
   private saveReached(): void {
@@ -1627,9 +1764,11 @@ export class DevicePairing implements PairedDevices {
   private save(entries: Entry[]): void {
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     chmodSync(this.dir, 0o700);
+    // An older app reads the narrower kind, so it never admits a controller the switches refuse.
+    const saved = this.abilities.narrowed(entries);
     writePrivate(
       join(this.dir, LIST_FILE),
-      `${JSON.stringify({ version: LIST_VERSION, devices: entries }, null, 2)}\n`,
+      `${JSON.stringify({ version: LIST_VERSION, devices: saved }, null, 2)}\n`,
     );
     this.entries = entries;
   }

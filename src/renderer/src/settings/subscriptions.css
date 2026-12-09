@@ -24,6 +24,30 @@
   border-top: 0;
 }
 
+/* One account: its row and what opens under it. Each account is its own
+   element, so its row is always a first child; the hairline between
+   accounts is the account's, not the row's. */
+.fm-subs-account + .fm-subs-account {
+  border-top: 1px solid var(--line-1);
+}
+
+/* While a panel is open under the row (its Use on, Reset model slots, its
+   allowance reader, a sign-in step or refusal), the row and panel read as
+   one block: the --bg-2 tint and a 2px accent edge on the leading side run
+   from the row through the panel's last button. */
+.fm-subs-account:has(> .fm-subs-panel) {
+  background: var(--bg-2);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+[dir="rtl"] .fm-subs-account:has(> .fm-subs-panel) {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+
+.fm-subs-account:has(> .fm-subs-panel) .fm-subs-stop:not([data-lit]) {
+  background: var(--bg-2);
+}
+
 .fm-subs-row:hover {
   background: var(--bg-2);
 }
@@ -136,26 +160,40 @@
 }
 
 /* Check for new models' line under its row (docs/model-lists.md, "Checking
-   one account now"): indented to the account's name, as the row's own facts
-   read, and only a failure takes a warning color. */
+   one account now"), and each panel that opens under a row: indented to the
+   account's name, as the row's own facts read. Only a failed check takes a
+   warning color. */
+.fm-subs-model-check,
+.fm-subs-panel {
+  padding-inline: calc(var(--space-4) + 6px + 14px + 112px + 14px) var(--space-4);
+}
+
 .fm-subs-model-check {
   padding-block: 0 9px;
-  padding-inline: calc(var(--space-4) + 6px + 14px + 112px + 14px) var(--space-4);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--fg-3);
   overflow-wrap: anywhere;
 }
 
+.fm-subs-panel {
+  padding-block: 2px 14px;
+}
+
+/* A panel's own aside takes the panel's padding. */
+.fm-subs-panel > .fm-connect-aside {
+  padding: 0;
+}
+
 /* Under a grouped row the name sits past its stop, and the group's rail runs
-   on through the line to the next row's stop. */
-.fm-subs-model-check[data-one-active-line] {
+   on through the line or panel to the next row's stop. */
+:is(.fm-subs-model-check, .fm-subs-panel)[data-one-active-line] {
   --fm-subs-name-start: calc(var(--space-4) + 6px + 14px + 112px + 14px);
   position: relative;
   padding-inline-start: calc(var(--fm-subs-name-start) + 24px);
 }
 
-.fm-subs-model-check[data-one-active-line="through"]::before {
+:is(.fm-subs-model-check, .fm-subs-panel)[data-one-active-line="through"]::before {
   content: "";
   position: absolute;
   inset-inline-start: calc(var(--fm-subs-name-start) + 6px);
@@ -334,10 +372,11 @@ button.fm-subs-stop:hover {
 /* A cramped column: dot · identity · kebab, the meter flow underneath, and
    the provider name joins the label ("Codex · Personal"). */
 @container (max-width: 640px) {
-  .fm-subs-model-check {
+  .fm-subs-model-check,
+  .fm-subs-panel {
     padding-inline-start: calc(var(--space-4) + 6px + 14px);
   }
-  .fm-subs-model-check[data-one-active-line] {
+  :is(.fm-subs-model-check, .fm-subs-panel)[data-one-active-line] {
     --fm-subs-name-start: calc(var(--space-4) + 6px + 14px);
   }
   .fm-subs-row {

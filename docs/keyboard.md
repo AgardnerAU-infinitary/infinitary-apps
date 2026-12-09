@@ -148,6 +148,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `usage.wrapped`, Open Wrapped | window, run by the shell page | none: chosen by name (wrapped, share, picture, year in review and post find it too) |
 | `allowance.recheck`, Recheck allowance | window, run by the shell page | none: chosen by name (quota, refresh, usage, limit, account and switch find it too) |
 | `allowance.reader`, Set an allowance reader | window, run by the shell page | none: chosen by name (quota, hub, gateway, usage, limit, command and measure find it too) |
+| `allowance.budget`, Set a spending budget | window, run by the shell page | none: chosen by name (budget, spend, cost, dollars, money, limit, pay, OpenRouter and Bedrock find it too) |
 | `models.check`, Check for new models | window, run by the shell page | none: chosen by name (models, refresh, new, list, subscription and account find it too) |
 | `devices.update-now`, Update a let-go computer now | window, run by the shell page | none: chosen by name (devices, update, now, let go and computers find it too), only where Devices shows |
 | `devices.try-again`, Try again to reach your computers | window, run by the shell page | none: chosen by name (devices, ssh, reconnect and connect find it too), only where Devices shows |
@@ -305,7 +306,7 @@ The main process's own commands, the size keys, are never refused by the page.
 - `focus.main-message`, Go to the main message, is the way back from wherever focus is.
   It focuses the main message through the store's `focusMainMessage`, the same focus request a closing card uses, so the words, pictures, pastes and caret wait as they were.
   From Settings it goes home first.
-  It does nothing while a recording runs, while Settings picks the dictation key, or while the main message is held: the first-launch gate is up, or the window has not yet read whether it is (`mainMessageRefusal`).
+  It does nothing while a recording runs, while Settings picks the dictation key, or while the main message is held by the first-launch gate (`mainMessageRefusal`).
 - `focus.card-reply`, Go to the card's reply, focuses the shown card's one field (`docs/card-authoring.md`, "The card's one field"), its words and caret as they were; from Settings it goes home first and focuses the reply once that card finishes appearing.
   In the Browser tab it focuses a docked card's reply field or, with no card docked, opens the Crewmate column and focuses its message box.
   `browser.address`, Go to the browser's address (⌥⌘L), focuses the shown browser's address field while you hold its page, and refuses in words otherwise; Escape there hands the keys back to the page.
@@ -414,6 +415,7 @@ The main process's own commands, the size keys, are never refused by the page.
   In December the top bar's Wrapped door, a Tab stop, does the same with Enter or Space, and Escape from the view it opened leaves Settings with focus back on the door (`docs/usage.md`, "The December door").
 - `allowance.recheck`, Recheck allowance, reads which login each account's store names and its allowance again, the way the spent-allowance card's button does, so a switched Claude login is heard at once (`docs/quota.md`, "A changed login").
 - `allowance.reader`, Set an allowance reader, opens Subscriptions with the allowance reader sheet on this Mac's first Claude Code access row and focus on its command, as the row's Allowance reader item does (`docs/quota.md`, "An allowance reader"); with no such row it opens Subscriptions on its rows.
+- `allowance.budget`, Set a spending budget, opens Subscriptions with the spending budget sheet on the first pay-per-use account of the first mate's computer that has a budget, else the first that takes one, with focus on its amount, as the row's Spending budget item and a custom connection's Budget button do (`docs/quota.md`, "A spending budget"); with no such account it opens Subscriptions on its rows.
 - `models.check`, Check for new models, reads the model list of every account of this Mac's whose row offers Check for new models, as that item does, and opens Subscriptions so each row says how its check ended (`docs/model-lists.md`, "Checking one account now").
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
 - `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings and while there is only one project.
@@ -434,7 +436,7 @@ The parts go in the order a person reads the window:
 - Settings: its tabs, then the open section.
 
 `moveToRegion` (`src/renderer/src/app/regions.ts`) reads the parts from the window as it stands: each part's root carries `data-window-region` with its kind (`panel`, `card`, `main-message`, `settings-tabs`, `settings-section`), painted by the code that draws it (`SidePanelChrome`, `CreatePanelSlot`, `StageEntry`, `CardList`, `HomePrompt`, `SettingsScreen`; while the list view rests, `CardList`'s listbox is the card part, and F6 lands there on its lit row), so the module keeps no list of its own.
-A part that is hidden, inert, held transparent (a card selected but not ready to appear) or not drawn is skipped, and so is the main message while it is held (the first-launch gate, or a window that has not read it yet).
+A part that is hidden, inert, held transparent (a card selected but not ready to appear) or not drawn is skipped, and so is the main message while the first-launch gate holds it.
 A side panel on a folded rail is hidden, so it is skipped until the rail opens again (`docs/renderer.md`, "Docked rails and the input's room").
 From outside every part (the top bar, nothing), F6 starts at the first part and ⇧F6 at the last.
 
@@ -702,6 +704,10 @@ Only the window starts or moves the cursor and selection, with the bridge's `vis
 The phone has no cursor or visual mode.
 
 ## Where focus lands
+
+The window opens with the caret in the main message, in every preset: `HomePrompt` focuses it before its first frame is drawn, with no card in front, no recording and no control already holding focus, so the first letters typed at launch are words, never a command or the first of two keys.
+It takes the keys before the first mate is ready too, since only a send waits for that (`docs/composer.md`, "At launch").
+From there the rules below hold as always: a card in front takes focus as today, Escape leaves the box, and a press the person began decides where focus goes.
 
 A shortcut never changes whether a person is typing while a card is left to act on.
 It may move focus to the thing it acted on; only the person moves the caret into a text field or out of one.

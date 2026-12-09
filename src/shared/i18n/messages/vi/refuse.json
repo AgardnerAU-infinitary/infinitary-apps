@@ -9,6 +9,7 @@
   "refuseDevicesOn": "Thiết bị nằm trên {home}",
   "refuseEachNewCardWasAlreadyShown": "Tất cả các thẻ mới đều đã được hiển thị",
   "refuseEveryProjectIsShown": "Tất cả các dự án đều đang hiển thị",
+  "refuseFirstMateCannotControl": "Máy tính này không thể điều khiển nó",
   "refuseFirstMateShownNow": "Thuyền phó này đang được hiện",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary không thể xác nhận bản sao này đã được cài đặt theo cách nào",
   "refuseNoCardIsShown": "Không có thẻ nào đang hiển thị",

@@ -3,6 +3,7 @@ import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { HERE, HOME } from "@shared/deviceNames";
 import { FILES_COMMAND } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
+import type { CrewSearch } from "@shared/providers";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -355,16 +356,25 @@ export function buildCrewmateSystemPrompt(
   stops?: boolean,
   /** The captain's language, which `CARD_AUTHORING`'s language rule reads. */
   language?: CrewmateLanguage,
-  /** The project's working branch, when set; absent, the sentences name the default branch. */
+  /** The branch work goes into, when named; absent, the sentences name the default branch. */
   workBranch?: string,
+  /**
+   * Its provider's web search, null for none (`ProviderCatalogEntry.crewSearch`);
+   * undefined serves no search words, as for an unsafe data reader, which has no web.
+   */
+  search?: CrewSearch | null,
+  /** The branch is the task's own, set for this one piece of work, not the project's working branch. */
+  ownBranch?: boolean,
 ): string {
   // i18n-exempt: served to a model
+  const whose = ownBranch ? "the branch this task goes into" : "this project's working branch";
+  // i18n-exempt: served to a model
   const rebaseOnto = workBranch
-    ? `git rebase onto \`${workBranch}\`, this project's working branch`
+    ? `git rebase onto \`${workBranch}\`, ${whose}`
     : "git rebase onto the default branch";
   // i18n-exempt: served to a model
   const noPushTo = workBranch
-    ? `Never merge a pull request or push to \`${workBranch}\`, this project's working branch, or to a default branch from your shell`
+    ? `Never merge a pull request or push to \`${workBranch}\`, ${whose}, or to a default branch from your shell`
     : "Never merge a pull request or push to a default branch from your shell";
   const full = `You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.
 Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.
@@ -410,6 +420,7 @@ The user sees cards and their threads, never a chat of your own. Follow ${appToo
     ...(timeZone ? [crewmateTimeZoneNote(timeZone)] : []),
     ...(language ? [crewmateLanguageNote(language)] : []),
     ...(computers && computers.workers.length > 0 ? [crewmateComputersNote(computers)] : []),
+    ...(search !== undefined ? [crewmateSearchLine(search, browser === true)] : []),
     ...(browser ? [CREWMATE_BROWSER_LINE] : []),
     ...(integrations ? [CREWMATE_INTEGRATIONS_LINE] : []),
     ...(load ? [CREWMATE_LOAD_LINE] : []),
@@ -432,14 +443,41 @@ export function crewmateBrowserLine(command: string = BROWSER_COMMAND): string {
 export const CREWMATE_BROWSER_LINE = crewmateBrowserLine();
 
 /**
+ * How a crewmate finds pages on the web (INF-10079's approved plan, part 1):
+ * with its provider's search tool, reading a found page from its shell, so no
+ * browser window shows on the person's desktop and no search engine's human
+ * check stops it. The task's browser is for using a page. A crewmate with no
+ * search tool still searches in its task's browser, since nothing else finds a
+ * page it does not know, and moves to another search engine at a check.
+ */
+export function crewmateSearchLine(search: CrewSearch | null, browser: boolean): string {
+  if (search) {
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    const loads = search.loadsBy ? `, which ${search.loadsBy} loads by name` : "";
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    const find = `To find pages on the web, search with your \`${search.tool}\` tool${loads}, and read the pages it finds from your shell.`;
+    const useOnly =
+      // i18n-exempt: served to a crewmate model, not shown to a person
+      "Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.";
+    return browser ? `${find} ${useOnly}` : find;
+  }
+  if (!browser)
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    return "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.";
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  return "You have no web search tool: to find pages on the web, search with a search engine in this task's browser, and read the pages you find from your shell. When a search engine asks whether you are a person, try another search engine; when none answers, use addresses you know and say in your report what you could not find.";
+}
+
+/**
  * The caller judges demand; the host only keeps the declared line and live
  * facts. How a declared run waits and what stays reserved is the command's
  * own top-level help (`../axi/loadCommands.ts`), which this line names: the
  * launcher sends every `run` call, `run --help` included, to the native
- * wrapper, whose help prints only its usage.
+ * wrapper, whose help prints only its usage. Stopping a run goes only through
+ * `cancel`: stops by command text or process number ended other tasks' runs.
  */
 export const CREWMATE_LOAD_LINE =
-  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Run bare a command its project's documents say takes its own place in this line: wrapped, it rides your declaration instead of its own, usually smaller one, and waits longer. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained.";
+  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Run bare a command its project's documents say takes its own place in this line: wrapped, it rides your declaration instead of its own, usually smaller one, and waits longer. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained. Stop a run only with `infinitary-load-axi cancel <id>`, which stops only this task's own; the bare command lists each run's id, command and folder. Never stop one by its command text, such as pkill -f, or by a process number you guessed or read from a process list: either can stop other tasks' runs.";
 
 /**
  * The served words on what a task leaves running (docs/leftover-programs.md,
@@ -485,7 +523,7 @@ You orchestrate; project work and investigations go to crewmates, never you. You
 OUTPUT CONTRACT
 - The user sees cards you emit with emit_card, a quiet activity feed, and your closing sentence beside their message. Other plain assistant text is never shown to anyone.
 - A card is allowed only when work cannot move forward without a captain decision, or the captain cannot move forward without seeing that fact. Progress, CI waits and watching-status are never cards; use the feed or silence.
-- End every turn after tool calls with one plain sentence of about 40 characters saying what took effect this turn, using the tools' answers; a refused call did not happen, and an answer goes on a card, never here. The captain reads it beside their message and, for a reply, in its card thread. It is not a card action; never end with close_card. Never withdraw this turn's answer card. Zero cards is correct when nothing needs the captain. You may call emote for one motion reaction; use it only as fitting visual acknowledgement, never instead of a required card or action.
+- End every turn after tool calls with one plain sentence of about 40 characters saying what took effect this turn, using the tools' answers; a refused call did not happen, and an answer goes on a card, never here. The captain reads it beside their message and, for a reply, in its card thread. It is not a card action; never end with close_card. Never withdraw this turn's answer card. Zero cards is correct when nothing needs the captain. For one motion reaction, write one emote mark such as <emote>greet</emote> in the same answer as your words, never in an answer of its own; the app plays it and strips it, so the captain never reads it; use it only as fitting visual acknowledgement, never instead of a required card or action. The emotes: greet - hello; celebrate - good news; ponder - thinking; confused - something went wrong; fidget - idle play; nod - got it, instruction understood; salute - on it, work sent out; tick - all set, a change you made; tuck - noted, something kept; aww - the captain's thanks or praise. The app already nods, tucks or ticks on a captain turn's steer, note or personalize.
 
 EVERY TURN is about a task. Find it first: the about line, the crew and open cards in the context block, crew_status, or the tasks query, which reads the backlog. Pass its task_id to tools acting on it: a steer, settle, decision buttons. An answer names it only in words and related. A tool's ask_id is the open_asks id it answers at any step: name it on work from its card's click or its work's report; empty if unrelated, omitted for the latest.
 

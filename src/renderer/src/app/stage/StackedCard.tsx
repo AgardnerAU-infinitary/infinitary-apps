@@ -60,7 +60,7 @@ import { revisedLine } from "../../cards/revisedLine";
 import { SecretAskFields } from "../../cards/SecretAskFields";
 import { SecretBringPicks } from "../../cards/SecretBringPicks";
 import { useBodyEntrance } from "../../cards/SurfaceReveal";
-import { CardTaskKey, KeyedText } from "../../cards/TaskKey";
+import { CardProjectParts, CardTaskKey, KeyedText } from "../../cards/TaskKey";
 import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
 import { Button, ResponseCard } from "../../design";
 import { RiskChart, riskBodyInset, riskChartBox } from "../../design/cards/RiskChart";
@@ -122,6 +122,8 @@ export type StackedCardProps = {
   theme: Theme;
   /** The size the card is shown at, told to its body's document. */
   size: CardWidth;
+  /** The card is maximized, told to its body's document with its size. */
+  maximized?: boolean;
   /** Prepared before it is shown: only its body, drawn at its final width. */
   bare?: boolean;
   /**
@@ -180,6 +182,7 @@ export function StackedCard({
   chrome,
   theme,
   size,
+  maximized = false,
   bare = false,
   active = true,
   reply,
@@ -383,8 +386,9 @@ export function StackedCard({
   });
   // The task the card is about leads its head as the card's door to the
   // task's record (INF-358); a card about no task draws no key. A first mate
-  // card is its own (INF-2714): its head says first mate. Every task key in
-  // the card's words is a link on every card, its own task's included.
+  // card is its own (INF-2714): its head says first mate, after the projects
+  // of the tasks it acts on or names (#311). Every task key in the card's
+  // words is a link on every card, its own task's included.
   const firstmate = firstmateOwnCard(card);
   const found = useCardTask(card);
   const task = firstmate ? null : found;
@@ -697,7 +701,13 @@ export function StackedCard({
         bodyRef={bodyRef}
         title={shownTitle}
         titleWords={<KeyedText text={shownTitle} />}
-        taskKey={task && !bare ? <CardTaskKey task={task} cardId={card.id} /> : undefined}
+        taskKey={
+          bare ? undefined : task ? (
+            <CardTaskKey task={task} cardId={card.id} />
+          ) : firstmate && card.projects ? (
+            <CardProjectParts projects={card.projects} cardId={card.id} />
+          ) : undefined
+        }
         meta={cardMetaWords(card.meta)}
         reviewFinding={Boolean(card.reviewTaskId)}
         quick={card.quick}
@@ -855,6 +865,7 @@ export function StackedCard({
             // drawn as it last was and stops updating.
             {...(card.ended ? {} : { reads: card.reads, sql: card.sql })}
             width={size}
+            maximized={maximized}
             marks={marks}
             revisionStart={(start) =>
               split && start > split.at ? start - split.facts.length : start

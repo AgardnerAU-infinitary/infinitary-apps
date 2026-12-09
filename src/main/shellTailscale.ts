@@ -2,7 +2,7 @@ import { claimLink, type DialOptions } from "@core/devices/dial";
 import type { Core } from "@core/index";
 import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import { DEFAULT_TAILSCALE_STATUS, type TailscaleStatus } from "@shared/tailscale";
-import type { ViewBackend, ViewBackendOptions } from "./view/viewBackend";
+import type { ViewBackendOptions } from "./view/viewBackend";
 
 type ShellTailscaleMode = { kind: "home"; core: Core } | { kind: string } | null;
 type ShellTailscaleSource = { dialTailscale?: ClientTailscaleDialer };
@@ -77,10 +77,5 @@ export class ShellTailscale {
     this.unsub?.();
     this.unsub = null;
     await this.source.dialTailscale?.close();
-  }
-
-  async disposeView(view: ViewBackend): Promise<void> {
-    view.dispose();
-    await this.stopView();
   }
 }

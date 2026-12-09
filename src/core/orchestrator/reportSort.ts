@@ -685,7 +685,7 @@ function reworkInFlight(witnesses: Witnesses): boolean {
 }
 
 /** Moving on its own: nobody needs to act for its next turn to start. */
-function stillMoving(witnesses: Witnesses): boolean {
+export function stillMoving(witnesses: Witnesses): boolean {
   return (
     witnesses.jobsRunning ||
     witnesses.deliverable ||

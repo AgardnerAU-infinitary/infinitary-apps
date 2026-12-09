@@ -46,6 +46,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A Claude row on access set up for Claude Code (`access`, `docs/claude-client.md` "Access a company set up") is named "Claude Code access" and names where the access comes from in place of a plan and email, a subscription whose requests go to an address in Claude Code's settings (`gateway`) says so after its email, and its sign-out hold asks for the access to be renewed and offers Try again, which opens no browser.
   The three components are design-skill rules first (`components/core/StatusDot`, `RowMenu`, `components/quota/QuotaMicroMeter`); layout that inline styles cannot express (row grid, hover, the 640px container query, reduced motion via the shared zeroed duration tokens in `design/tokens/effects.css`) is `settings/subscriptions.css`.
   `tests/e2e/subscriptions-instruments.spec.ts` runs the review's eleven-account every-state dataset; how the rows fit is judged by eye and by pictures (`docs/testing.md`, "The e2e assertion contract").
+  A hairline separates one account from the next (`.fm-subs-account`, each account's row with what opens under it).
+  While a panel is open under a row (Use on, Reset model slots, the allowance reader, the spending budget, or a sign-in step or refusal; `.fm-subs-panel`), the row and panel read as one block: a `--bg-2` tint and a 2px accent edge on the leading side, mirrored right to left, run from the row through the panel's buttons, and the panel starts where the row's name does, past a one-at-a-time group's stop, with the group's rail running through it.
   A `RowMenu` swallows its own Escape so the shell's Escape-closes-Settings listener does not fire.
   An account row's menu (`accountMenu`) lists its on/off settings first as switches that keep one name and leave the menu open when picked (Prefer for crew work, Keep going on credits, Use saved resets on their own, Paused; design skill `RowMenu`, "Settings"), then a line and its actions (Use a saved reset, Rename, Check for new models, Model slots, Reset model slots), then a line and Disconnect; a computer that runs work's account keeps the same order without Check for new models (`docs/model-lists.md`, "Checking one account now").
 
@@ -103,8 +105,8 @@ It covers subscriptions, key sign-ins, Custom API connections, Amazon Bedrock an
 `usedOn` is the one rule every routing path reads: an account serves a task only while it is on All projects or lists the task's project, and work tied to no project uses only an account on All projects.
 An account saved before the setting existed reads All projects.
 
-After a sign-in from Add account, if another account is already connected here or on a computer that runs work, the new row asks once where to use this account.
-All projects is selected; Selected projects opens the same checklist the menu uses.
+After a sign-in from Add account, if another account is already connected here or on a computer that runs work, the new row asks once where to use it, in the same checklist the menu opens, under the same "Use {account} on" legend naming the new account.
+All projects is selected; Selected projects opens the project boxes.
 In Settings → Projects, Add project lists limited accounts with unchecked boxes before setup, whether the project starts empty, links a folder or comes from a remote repository.
 A checked account adds only the newly created project to its own saved list; adding a repository to an existing project makes no account changes.
 If access cannot be confirmed for a selected account, setup still opens the new project's page and names the affected accounts.
@@ -123,7 +125,7 @@ A move by hand onto an account whose Use on leaves out the task's project is ref
 A limit saved while a conversation is open takes hold at its next turn: a conversation whose account now leaves its project out takes no turn there and lets go with its words kept; its reopen binds an account the project allows, a sibling included, or waits, and only then says the wait once, so no line asks for a Settings change while the task carries on (`CrewTurns.runTurn`, `CrewSessions.openResumed`, `leftOutUnsaid`).
 A reopen that finds no account at all waits the same way when Use on is why, every account on that serves its model leaving the project out (`ResumeAccount.leftOut`); with no such account it opens as it did before.
 The same holds when a computer refuses the turn because its own account's Use on changed before this home heard: the task goes idle with the words waiting and its browser turn ended, and once that computer refuses the reopen too for Use on (`leftOut` on its open's answer), this home says the wait in its own words; a reopen that fails there for another reason says nothing of Use on.
-The Use on wait is said once whether routing or a computer's refusal finds it first, until the task opens a conversation or moves (`TaskMoves.firstUseOnWait`).
+The Use on wait is said once whether routing or a computer's refusal finds it first, until the task opens a conversation or moves (`ModelReroutes.firstUseOnWait`).
 That record is kept in memory, so after the app restarts, a wait still in effect is said once more.
 A start's wait is read from routing itself, so it is said only when Use on alone leaves the task no model, judged by the accounts that serve each model rather than by provider (`RouteResult.useOnOnly`, `AccountSelector.servesProject`).
 A review routes as a task of its builder's project before its own row is filed (`expectTaskProject`).
@@ -213,4 +215,4 @@ When Claude Code's settings turn Bedrock on (`CLAUDE_CODE_USE_BEDROCK`), from th
 Signing in again answers every step from what was saved but the key; when the address's name now reads as another network class, the approval step shows the new class for the person to approve.
 The account's row says sent through and the address's host.
 Connect separately on each computer that runs work.
-The account is billed by use and shows this month's estimate from Infinitary's own usage record, not an allowance meter or an AWS bill (`docs/usage.md`, "A pay-per-use account's month").
+The account is billed by use and shows this month's estimate from Infinitary's own usage record, not an AWS bill (`docs/usage.md`, "A pay-per-use account's month"); with a spending budget it also shows the budget's meter and what it spent of the budget (`docs/quota.md`, "A spending budget").

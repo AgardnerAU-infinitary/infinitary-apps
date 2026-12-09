@@ -268,12 +268,21 @@ It runs, and its reading becomes the connection's row, exactly as an access acco
 Without a reader, the block says what the connection spent this calendar month, names a model with no price and offers **Add prices** (`docs/usage.md`, "A pay-per-use account's month").
 The connection's block in Settings, Intelligence then shows a Reader tag, the reader's windows and their age, and the reader's failure words while a run gives no reading (`CustomApiAccountsSection`, through `rowView`).
 
-With a reading, a connection on the first mate's computer has its models join the home's quota catalog (`readerCustomModels` in `src/core/quota/homeQuota.ts`, `allowanceRowProviderOf` in `src/core/quota/catalog.ts`), so routing ranks them as measured, as any subscription's; without a reader, or before its first reading lands, they stay models no allowance is read for (`docs/routing.md`).
+With a reading, a connection on the first mate's computer has its models join the home's quota catalog (`readerCustomModels` in `src/core/quota/homeQuota.ts`, `allowanceRowProviderOf` in `src/core/quota/catalog.ts`), so routing ranks them as measured, as any subscription's; without a reader, a connection with a spending budget is measured by its budget instead ("A spending budget" below), and one with neither, or before its first reading lands, stays models no allowance is read for (`docs/routing.md`).
 A computer that runs work reads its own connection's reader and tells the home the row, which Settings draws under that computer with the same Reader tag and reading (`CustomAllowance`); routing ranks that connection's models on that computer by the row, as its own catalog (`computerPool`) reads that computer's allowance rows.
 A turn the connection's server refuses with a 429, which the transport translates to a rate-limit failure (`customApiStream`, `CustomApiAccountOwner.onLimitRefused`), asks the reader at once and holds the account exactly as a refused access turn does (`OwnAllowance.limitRefused`): only a reading taken after the refusal counts, and only an account-wide window at 0% holds it.
 An enabled connection on the home with a token command and no reader appears on the first mate's allowance line (`customTokenConnectionsWithoutReader` in `src/core/quota/homeQuota.ts`), so the first mate offers once to have a crewmate write its reader, and the crewmate's card button (`reader:<account id>` with `readerCommand`) opens Edit with its Allowance reader field filled in (`docs/quota.md`, "Offering a reader").
 A home receiving a reader from a view, and a work computer, must list `custom-allowance-reader` before a connection with a reader is forwarded to it (`src/shared/contract-changes/custom-allowance-reader.md`); an older one is refused with words that ask to update it there.
 `customAllowanceReader.integration.test.ts` runs a real reader, token command and transport against a stand-in gateway; `customApiKeptChecks.test.ts` checks, over seeded edits, that a reader-only change keeps every check.
+
+## A spending budget
+
+A connection with no allowance reader can take a spending budget instead (`docs/quota.md`, "A spending budget"): US dollars per day, week or month, counted from each model's price on every computer, which routing paces the connection to as it paces a measured subscription.
+On the first mate's computer the block's **Budget** button opens the sheet under its head, and Edit holds the same field under the models, saved once the connection saves (`CustomApiForm`'s `budget`); neither shows on a computer that runs work, whose copy counts against the home connection's one budget.
+A budget needs a price or Free on every model: the sheet names each model with neither and keeps Save off, and Edit asks before anything saves, after the connection's draft names its unpriced models.
+A connection whose models are all Free has nothing to count and takes none.
+A reader, when set, wins: the block offers no Budget, Edit hides the field while the reader field holds a command, and a saved budget waits unused.
+The block then draws the budget's window as a reader's (`CustomAllowance`) and what it spent of the amount this period (`BudgetLine`).
 
 ## Checked reasoning and cache settings
 
@@ -406,7 +415,8 @@ Disconnect or an applied replacement meanwhile ends it.
 A crewmate or the first mate that cannot reach its custom connection raises the usual sign-in card, which names the connection and says to press Edit and then Save in Settings → Intelligence to check it again (`CrewServing.signInCardBody`, `FirstmateSeat.signInCardBody`).
 Like every sign-in card, it never quotes the failure: Pi's own text names its terminal sign-in and paths into the app's files, so the raw text stays on the task's timeline or the first mate turn's records.
 Every consumer (turns, compaction and decision/background sessions) uses this same guarded stream; custom sessions disable automatic provider retries.
-Infinitary does not estimate a request's tokens or refuse it for the documented window before it is sent.
+Infinitary does not estimate a first mate request's tokens or refuse it for the documented window before it is sent.
+A crewmate's prompt is the exception: it is measured with Pi's character estimate before it is sent, shortened first, and never sent past the window (`docs/inbox.md`, "The honest retry").
 Pi sizes each request and compacts a rolling session from the server's reported count when it sends one.
 When it sends none, the token counts stay zero rather than an invalid number, and Pi compacts from its own character estimate.
 A server overflow is recognized from the error reply and raised as the context refusal Pi already compacts and retries once.

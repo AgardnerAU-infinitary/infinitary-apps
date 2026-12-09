@@ -1109,7 +1109,8 @@ function BatchGapPicker({
 /**
  * Working branch (docs/forge.md, "The working branch"): empty keeps the
  * host's default branch. Save stores a name, or clears it; an invalid name
- * stays in the field and is not saved.
+ * stays in the field and is not saved. A branch the repository's own
+ * settings file sets reads as from the file, without the field.
  */
 function WorkingBranchField({
   repo,
@@ -1119,6 +1120,7 @@ function WorkingBranchField({
   onPatch: (changes: RepoPolicyPatch) => void;
 }) {
   const saved = repo.workingBranch ?? "";
+  const branchFromFile = fromFile(repo, "workingBranch");
   const [draft, setDraft] = useState(saved);
   const [invalid, setInvalid] = useState(false);
   useEffect(() => setDraft(saved), [saved]);
@@ -1137,32 +1139,42 @@ function WorkingBranchField({
     <>
       <PolicyRow
         title={m.settingsProjectsWorkingBranch()}
-        description={m.settingsProjectsWorkingBranchDescription()}
+        description={
+          branchFromFile ? (
+            <FileSettingLine repo={repo} setting="workingBranch" />
+          ) : (
+            m.settingsProjectsWorkingBranchDescription()
+          )
+        }
         wrapsBesideControl
         control={
-          <form
-            style={{ display: "flex", gap: "var(--space-2)" }}
-            onSubmit={(event) => {
-              event.preventDefault();
-              save();
-            }}
-          >
-            <Input
-              aria-label={m.settingsProjectsWorkingBranch()}
-              data-working-branch=""
-              value={draft}
-              placeholder={m.settingsProjectsWorkingBranchEmpty()}
-              maxLength={250}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setInvalid(false);
+          branchFromFile ? (
+            <FileSettingValue>{saved}</FileSettingValue>
+          ) : (
+            <form
+              style={{ display: "flex", gap: "var(--space-2)" }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                save();
               }}
-              style={{ width: 220 }}
-            />
-            <Button size="sm" variant="secondary" disabled={!changed} onClick={save}>
-              {m.settingsProjectsFolderSave()}
-            </Button>
-          </form>
+            >
+              <Input
+                aria-label={m.settingsProjectsWorkingBranch()}
+                data-working-branch=""
+                value={draft}
+                placeholder={m.settingsProjectsWorkingBranchEmpty()}
+                maxLength={250}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setInvalid(false);
+                }}
+                style={{ width: 220 }}
+              />
+              <Button size="sm" variant="secondary" disabled={!changed} onClick={save}>
+                {m.settingsProjectsFolderSave()}
+              </Button>
+            </form>
+          )
         }
       />
       {invalid && (

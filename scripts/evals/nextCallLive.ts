@@ -1,24 +1,26 @@
+import { randomUUID } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { query, type SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { claudeEnvFor, resolveClaudeExecutable } from "../../src/core/claude/claudeCli.ts";
 import { CLAUDE_SESSION_ENV } from "../../src/core/claude/claudeSessionOptions.ts";
 import { claudeToolServer } from "../../src/core/claude/claudeTaskTools.ts";
 import { hostEnv } from "../../src/core/hostEnv.ts";
-import { crewmateToolsFor } from "../../src/core/pi/crewmateTaskTools.ts";
 import type { BoundTool } from "../../src/core/session/tools.ts";
+import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 import { commandShell } from "./commandShell.ts";
 import {
   CLAUDE_SHELL,
   commandAnswer,
   equivalent,
+  inForkCommandWords,
   type NextCallFork,
   type ObservedCall,
   readCall,
   recordedFor,
   resultText,
 } from "./nextCall.ts";
-import { NUDGE } from "./refusalReplay.ts";
+import { type Entry, NUDGE } from "./refusalReplay.ts";
 import { projectFolder, sweepForks } from "./refusalReplayLive.ts";
 import { CLIENT_ENDED, claudeAccountFolder, claudeCrewClient, claudeCrewFolder } from "./runner.ts";
 
@@ -63,7 +65,7 @@ export function decide(
     return { allow: true as const, updatedInput: { command: `cat '${file}'${exit ? `; exit ${exit}` : ""}` } };
   };
   if (reading.kind === "help" || reading.kind === "home" || reading.kind === "malformed") {
-    const line = String((call.input as { command?: unknown }).command ?? "");
+    const line = reading.line ?? String((call.input as { command?: unknown }).command ?? "");
     return bridge(line).then((text) => {
       const exit = /Command exited with code (\d+)\s*$/.exec(text);
       return printed(text.replace(/\nCommand exited with code \d+\s*$/, ""), exit ? Number(exit[1]) : 0);
@@ -84,29 +86,91 @@ export function decide(
 
 /**
  * The real bridge's answer to a help read, home view or malformed line, over the fork's held tools
- * in commands words; nothing it answers runs a tool.
+ * as the session's own version served them, in commands words; nothing it answers runs a tool.
  */
-function bridgeFor(fork: NextCallFork): (line: string) => Promise<string> {
-  const held = crewmateToolsFor("commands")
-    .filter((tool) => fork.held.includes(tool.name))
-    .map(
-      (tool): BoundTool => ({
-        name: tool.name,
-        label: tool.name,
-        description: tool.description,
-        parameters: tool.parameters,
-        run: async () => {
-          throw new Error(STOP);
-        },
-      }),
-    );
+export function bridgeFor(fork: NextCallFork): (line: string) => Promise<string> {
+  const held = fork.heldTools.map(
+    (tool): BoundTool => ({
+      name: tool.name,
+      label: tool.name,
+      description: inForkCommandWords(tool.description),
+      parameters: JSON.parse(inForkCommandWords(JSON.stringify(tool.inputSchema ?? {}))),
+      run: async () => {
+        throw new Error(STOP);
+      },
+    }),
+  );
   const shell = commandShell({ appTools: held });
   return async (line) => (await shell.run({ command: line })).text;
 }
 
+/**
+ * The fork's history and prompt moved to `root`, a folder made as the recorded working copy was
+ * (`workingCopy`), for the client to resume as session `sessionId`: every mention of the recorded
+ * working copy, of the client's folder name for it and of the recorded session's id names the
+ * fork's own instead. The client then finds the environment its history recorded and tells the model
+ * of no move; INF-9707's forks, run from a scratch folder, were told their working directory had
+ * moved and was no git repository, and spent their next call checking. `cwd` is the folder the last
+ * environment row names, moved likewise, and never a folder outside `root`.
+ */
+export function relocated(
+  fork: NextCallFork,
+  root: string,
+  sessionId: string,
+): { entries: Entry[]; system: string; cwd: string } {
+  const place = fork.place;
+  if (!place) return { entries: fork.entries.map((entry) => ({ ...entry, cwd: root })), system: fork.system, cwd: root };
+  const swaps: [string, string][] = [
+    [place.root, root],
+    [projectFolder(place.root), projectFolder(root)],
+    [place.sessionId, sessionId],
+  ];
+  const swap = (text: string, quoted = false) =>
+    swaps.reduce(
+      (out, [from, to]) =>
+        quoted ? out.replaceAll(JSON.stringify(from).slice(1, -1), JSON.stringify(to).slice(1, -1)) : out.replaceAll(from, to),
+      text,
+    );
+  const within = (folder: string | undefined) =>
+    folder !== undefined && (folder === root || folder.startsWith(`${root}/`));
+  const moved = swap(place.cwd);
+  const cwd = within(moved) ? moved : root;
+  const entries = fork.entries.map((entry) => {
+    const out = JSON.parse(swap(JSON.stringify(entry), true)) as Entry;
+    return { ...out, cwd: within(out.cwd) ? out.cwd : cwd };
+  });
+  return { entries, system: swap(fork.system), cwd };
+}
+
+/**
+ * A folder at `root` made as the recorded working copy was: a git worktree of a scratch repository
+ * beside it, a repository of its own, or a plain folder. Git reads none of the person's settings
+ * here, and its one commit is empty.
+ */
+async function workingCopy(scratch: string, root: string, place: NextCallFork["place"]): Promise<void> {
+  const isolated = {
+    env: { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_TEMPLATE_DIR: "" },
+  };
+  const gitIn = (folder: string, args: string[]) =>
+    git(folder, [...APP_GIT_IDENTITY, "-c", "commit.gpgSign=false", ...args], isolated);
+  // A case run again in the same scratch folder starts from a new working copy.
+  rmSync(dirname(root), { recursive: true, force: true });
+  rmSync(join(scratch, "repo"), { recursive: true, force: true });
+  if (place?.isWorktree) {
+    const repo = join(scratch, "repo");
+    mkdirSync(repo, { recursive: true });
+    await gitIn(repo, ["init", "-q"]);
+    await gitIn(repo, ["commit", "-q", "--allow-empty", "-m", "Fork working copy"]);
+    await gitIn(repo, ["worktree", "add", "-q", "--detach", root]);
+    return;
+  }
+  mkdirSync(root, { recursive: true });
+  if (place?.isGitRepo) await gitIn(root, ["init", "-q"]);
+}
+
 /** Whether the session the client forked holds the fork's last entry as the fork wrote it. */
-function carriesFork(fork: NextCallFork, folder: string, sessionId: string): boolean {
-  const last = JSON.stringify(fork.entries.at(-1)?.message?.content);
+function carriesFork(entries: readonly Entry[], folder: string, sessionId: string): boolean {
+  const last = JSON.stringify(entries.at(-1)?.message?.content);
   return readdirSync(folder)
     .filter((name) => name.endsWith(".jsonl") && name !== `${sessionId}.jsonl`)
     .some((name) =>
@@ -125,16 +189,32 @@ function carriesFork(fork: NextCallFork, folder: string, sessionId: string): boo
  */
 export async function nextCallOnce(
   fork: NextCallFork,
-  input: { configDir: string; model: string; scratch: string },
+  input: {
+    configDir: string;
+    model: string;
+    scratch: string;
+    /** The client and its environment, where a test boxes one; else the installed client on the host's. */
+    client?: { executable: string; env: NodeJS.ProcessEnv };
+  },
 ): Promise<NextCallAnswer> {
   mkdirSync(input.scratch, { recursive: true });
-  const cwd = realpathSync(input.scratch);
+  const scratch = realpathSync(input.scratch);
+  // The client's fork of the session takes this id, so its folders can be named in the history.
+  const forkId = randomUUID();
+  const root = join(scratch, "worktrees", basename(fork.place?.root ?? "repo"));
+  await workingCopy(scratch, root, fork.place);
+  const place = relocated(fork, root, forkId);
+  const cwd = place.cwd;
+  mkdirSync(cwd, { recursive: true });
+  // What a read prints lies outside the working copy, as a crewmate's own files would.
+  const answers = join(scratch, "answers");
+  mkdirSync(answers, { recursive: true });
   const folder = join(input.configDir, "projects", projectFolder(cwd));
   const sessionId = fork.entries[0]?.sessionId ?? "";
   mkdirSync(folder, { recursive: true });
   writeFileSync(
     join(folder, `${sessionId}.jsonl`),
-    `${fork.entries.map((entry) => JSON.stringify({ ...entry, cwd })).join("\n")}\n`,
+    `${place.entries.map((entry) => JSON.stringify(entry)).join("\n")}\n`,
   );
   const tools: BoundTool[] = fork.tools.map((tool) => ({
     name: tool.name,
@@ -165,10 +245,15 @@ export async function nextCallOnce(
       cwd,
       resume: sessionId,
       forkSession: true,
-      env: { ...claudeEnvFor(hostEnv(), input.configDir), ...CLAUDE_SESSION_ENV, CLAUDE_CODE_MAX_RETRIES: "0" },
+      sessionId: forkId,
+      env: {
+        ...claudeEnvFor(input.client?.env ?? hostEnv(), input.configDir),
+        ...CLAUDE_SESSION_ENV,
+        CLAUDE_CODE_MAX_RETRIES: "0",
+      },
       settingSources: [],
       strictMcpConfig: true,
-      systemPrompt: fork.system,
+      systemPrompt: place.system,
       mcpServers: { infinitary: claudeToolServer(tools) } as never,
       model: input.model,
       ...(fork.effort ? { effort: fork.effort as never } : {}),
@@ -180,7 +265,7 @@ export async function nextCallOnce(
             hooks: [
               async (hook) => {
                 const call = hook as { tool_name: string; tool_input: unknown };
-                const decision = await decide(fork, { name: call.tool_name, input: call.tool_input }, cwd, readBacks++, bridge);
+                const decision = await decide(fork, { name: call.tool_name, input: call.tool_input }, answers, readBacks++, bridge);
                 if (!decision.allow)
                   return {
                     ...(decision.stop ? { continue: false, stopReason: STOP } : {}),
@@ -202,7 +287,11 @@ export async function nextCallOnce(
           },
         ],
       },
-      ...(resolveClaudeExecutable() ? { pathToClaudeCodeExecutable: resolveClaudeExecutable()! } : {}),
+      ...(input.client
+        ? { pathToClaudeCodeExecutable: input.client.executable }
+        : resolveClaudeExecutable()
+          ? { pathToClaudeCodeExecutable: resolveClaudeExecutable()! }
+          : {}),
     },
   });
   try {
@@ -227,9 +316,11 @@ export async function nextCallOnce(
   }
   let delivered = false;
   try {
-    delivered = carriesFork(fork, folder, sessionId);
+    delivered = carriesFork(place.entries, folder, sessionId);
   } finally {
     rmSync(folder, { recursive: true, force: true });
+    rmSync(join(scratch, "worktrees"), { recursive: true, force: true });
+    rmSync(join(scratch, "repo"), { recursive: true, force: true });
   }
   const ended: NextCallAnswer["ended"] = blocks.length > 0 && !failure && delivered ? "answered" : "failed";
   return { observed, blocks, ended, delivered, usage, modelUsage };

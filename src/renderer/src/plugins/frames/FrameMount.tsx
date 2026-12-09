@@ -18,6 +18,7 @@ import { reportFrameTyping } from "../../app/typingMarkState";
 import { Button } from "../../design";
 import { hasShellPainted } from "../../design/reveals";
 import { appReadExecutor } from "../reads/appExecutor";
+import { onResync } from "../reads/resync";
 import { FrameController, type FrameMountSpec } from "./frameController";
 import { trackFrame } from "./frameFocus";
 import { frameStylesheet, panelStylesheet } from "./frameStylesheet";
@@ -73,6 +74,18 @@ export function frameWatchPaused(frame: HTMLIFrameElement | null): boolean {
   if (!panel) return false;
   return panel.hasAttribute("hidden") || panel.hasAttribute("data-side-panel-collapsed");
 }
+
+/** The window's page as the frame watchdog follows it: hidden, and its word once it shows. */
+const windowPage = {
+  hidden: () => document.hidden,
+  onShown: (listener: () => void) => {
+    const changed = () => {
+      if (!document.hidden) listener();
+    };
+    document.addEventListener("visibilitychange", changed);
+    return () => document.removeEventListener("visibilitychange", changed);
+  },
+};
 
 /** Why a mount drew nothing: a reason the host typed, or a rejection it did not. */
 type MountFailure = PanelMountRefusal | "unexpected";
@@ -230,9 +243,12 @@ export function useFrameController(
       {
         executor: appReadExecutor(),
         fetch: (call) => window.infinitary.plugins.fetch(call),
-        store: window.infinitary.plugins.db,
+        // A window viewing another computer that reads everything again
+        // missed the store's changes meanwhile (docs/view.md, "A gap").
+        store: { ...window.infinitary.plugins.db, onResync },
         data: async (name) => (await window.infinitary.cards.data(name)).data,
         paused: () => frameWatchPaused(frameRef.current),
+        page: windowPage,
         askMain: () => window.infinitary.plugins.mainAlive(),
       },
       port,
@@ -298,8 +314,8 @@ export function useFrameController(
   }, [spec.state]);
 
   useEffect(() => {
-    controllerRef.current?.setWidth(spec.width);
-  }, [spec.width]);
+    controllerRef.current?.setWidth(spec.width, spec.maximized);
+  }, [spec.width, spec.maximized]);
 
   const insetWidth = spec.inset?.width;
   const insetHeight = spec.inset?.height;

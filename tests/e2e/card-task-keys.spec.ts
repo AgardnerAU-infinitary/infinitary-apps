@@ -1,13 +1,17 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { FIRSTMATE_CARD_META } from "../../src/shared/cards";
 import { BOARD_RECENT_MS } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, cardBodySelector } from "./frames";
 import { launchApp } from "./launch";
 import { expectClearOf, leaveWindow, type Point, resizeWindow, slidePointer } from "./layout";
+import { seedProject } from "./projectSeed";
 import {
   activityFrame,
   atRest,
@@ -1096,6 +1100,136 @@ test("a task key in a choice's label opens its task and leaves the choice as it 
       await clickInBody(body.locator("label").filter({ has: checkbox }));
       await expect(checkbox).toBeChecked();
       await expect(recordCard(page)).toHaveCount(0);
+    });
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * Two projects with a task each, and a first mate decision whose buttons act
+ * on the desktop task and which named the website task in `related`.
+ */
+function seedFirstmateCard(userDataDir: string) {
+  const db = openDatabase(userDataDir);
+  try {
+    for (const [key, name] of [
+      ["APP", "Desktop client"],
+      ["WEB", "Website"],
+    ] as const) {
+      const path = join(userDataDir, key);
+      mkdirSync(path, { recursive: true });
+      seedProject(db, { id: key, key, name, path, setupKind: "init" });
+    }
+    const tasks = new TaskService({ db, strict: true });
+    const unstarted = { status: "queued", startPolicy: "on-request" } as const;
+    const release = seedTask(tasks, {
+      id: "fm-release",
+      title: "Prepare the desktop release",
+      repoId: "APP",
+      ...unstarted,
+    });
+    const copy = seedTask(tasks, {
+      id: "fm-copy",
+      title: "Refresh the website copy",
+      repoId: "WEB",
+      ...unstarted,
+    });
+    // What emit_card writes for a decision on a task naming another: the
+    // filing line carrying the named task, and the related link.
+    tasks.capture.recordCardRaised(release.id, {
+      cardId: "fm-card-release",
+      kind: "decision",
+      title: FIRSTMATE_CARD,
+      related: [copy.id],
+    });
+    tasks.graph.link(release.id, copy.id, "related", "firstmate");
+    new CardStore(db).upsert({
+      id: "fm-card-release",
+      taskId: release.id,
+      author: "firstmate",
+      meta: FIRSTMATE_CARD_META,
+      priority: 40,
+      title: FIRSTMATE_CARD,
+      body: "<p>The website copy can ship with the desktop release.</p>",
+      status: "ready",
+      createdAt: Date.now(),
+      actions: [
+        { id: "together", label: "Ship together", default: true },
+        { id: "apart", label: "Ship apart" },
+      ],
+    });
+    return { release, copy };
+  } finally {
+    db.close();
+  }
+}
+
+const FIRSTMATE_CARD = "Ship the website copy with the desktop release?";
+
+test("a first mate card's head names its tasks' projects, each opening its summary and its task", async () => {
+  // #311, part first-mate-card-project of the approved plan, with the
+  // captain's answers "Only from the tasks its buttons act on or it names"
+  // and "Open the task's record, as a click on the whole key does now".
+  const userDataDir = scratchDir("infinitary-card-head-projects-");
+  const work = seedFirstmateCard(userDataDir);
+  const launched = await launchApp({ userDataDir, gpuBenchmarking: true });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1440, height: 900 });
+    await showCard(page, FIRSTMATE_CARD);
+    const head = shownCard(page, FIRSTMATE_CARD).locator("[data-card-head]");
+    const part = (key: string) => head.locator(`[data-project-key-part="${key}"]`);
+
+    await test.step("the head names both projects before first mate, and no task", async () => {
+      await expect(head.locator("[data-project-key-part]")).toHaveText(["APP", "WEB"]);
+      await expect(head.locator("[data-card-meta]")).toHaveText("first mate");
+      await expect(head.locator("[data-task-key]")).toHaveCount(0);
+    });
+
+    await test.step("resting on a project part opens its project's summary and lights it", async () => {
+      await restOnTaskKey(page, part("WEB"));
+      await expect(projectSummary(page)).toHaveAttribute(
+        "data-project-summary",
+        work.copy.projectId,
+      );
+      await expect(projectSummary(page).locator("[data-project-summary-key]")).toHaveText("WEB");
+      await expect(part("WEB")).toHaveAttribute("data-task-key-lit", "");
+      const off = { x: 4, y: 400 };
+      await slidePointer(page, off, off, 1);
+      await expect(projectSummary(page)).toHaveCount(0);
+    });
+
+    await test.step("by keys each part is a Tab stop whose focus opens its project's summary", async () => {
+      await pressKey(part("APP"), "Tab");
+      await expect(part("WEB")).toBeFocused();
+      await expect(projectSummary(page)).toHaveAttribute(
+        "data-project-summary",
+        work.copy.projectId,
+      );
+      await page.keyboard.press("Shift+Tab");
+      await expect(part("APP")).toBeFocused();
+      await expect(projectSummary(page)).toHaveAttribute(
+        "data-project-summary",
+        work.release.projectId,
+      );
+      await page.keyboard.press("Escape");
+      await expect(projectSummary(page)).toHaveCount(0);
+    });
+
+    await test.step("Enter on a part opens the record of the task that brought its project in", async () => {
+      await pressKey(part("APP"), "Enter");
+      await expect(recordCard(page)).toHaveAttribute("data-task-record", work.release.id);
+      await hideRecord(page).click();
+      await expect(shownCard(page, FIRSTMATE_CARD)).toBeVisible();
+    });
+
+    await test.step("a click on the other part opens its own task's record, and Hide returns", async () => {
+      await part("WEB").click();
+      await expect(recordCard(page)).toHaveAttribute("data-task-record", work.copy.id);
+      await hideRecord(page).click();
+      await expect(recordCard(page)).toHaveCount(0);
+      await expect(shownCard(page, FIRSTMATE_CARD)).toBeVisible();
     });
   } finally {
     await launched.close();

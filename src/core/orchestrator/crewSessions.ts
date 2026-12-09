@@ -70,6 +70,9 @@ import { accountLeftOut, boundLeftOutWait, sayLeftOutOnce } from "./useOnHold";
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
 
+/** A Codex crewmate's `web_search`, added by the Pi factory of the computer it runs on (`codex-web-search.md`). */
+const CODEX_WEB_SEARCH = contractChange("codex-web-search");
+
 /**
  * A crewmate's session and its conversation (docs/architecture.md section 2):
  * opening it and recording where it runs, reopening it to resume a task,
@@ -188,6 +191,10 @@ export class CrewSessions {
       ...this.core.placement.computersFor(crewmate.machineId),
       // Its app reads here are answerable by the quiet check; there, that computer keeps its own.
       ...(crewmate.machineId === LOCAL_MACHINE_ID ? { openReads: task.openReads } : {}),
+      ...(crewmate.machineId === LOCAL_MACHINE_ID ||
+      this.core.options.machines?.listsChange?.(crewmate.machineId, CODEX_WEB_SEARCH)
+        ? {}
+        : { noAppSearch: true as const }),
     };
     task.backend = binding.backend;
     let runbookSkills: SessionSpec["runbookSkills"];
@@ -554,7 +561,9 @@ export class CrewSessions {
       if (facts?.kind !== "conversation-restart") continue;
       const restart = facts.restart;
       if (
-        (restart.changed === "context" || restart.changed === "refused") &&
+        (restart.changed === "context" ||
+          restart.changed === "refused" ||
+          restart.changed === "crashed") &&
         restart.from === record.sessionFile
       )
         return restart;

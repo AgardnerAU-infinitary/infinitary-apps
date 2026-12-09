@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { BROWSER_SCHEMES } from "@core/browser/destinations";
 import type { BrowserKey } from "@core/browser/keys";
 import {
   applyMarks,
@@ -97,6 +98,12 @@ const CHOOSE_OPTION = `function (wanted) {
  * for a passkey to be picked (`mediation: "conditional"`) is left to wait,
  * and the page is told the browser offers no such request, so a site asks
  * through its own passkey button instead.
+ * A document's own move to an address only another app could open - a
+ * link, a script's move, a refresh tag, a form sent there or a frame a
+ * script points there - is cancelled before the browser hands it on, and
+ * told to the host (docs/task-browser.md, "Where a page may go"). A form is
+ * stopped as it is sent, since Chrome acts on a form's move before the
+ * page's navigate event.
  * This runs in every document, a frame's too, before the page's own script,
  * tells the host through a binding whose name it removes at once, and hears
  * the host's answer through a function only the host knows the name of.
@@ -206,6 +213,57 @@ function pickerGuard(binding: string, answerName: string): string {
     if (isColor(this)) { say("color"); return; }
     return showPicker.call(this);
   };
+  const loads = new RegExp(${JSON.stringify(`^(?:${BROWSER_SCHEMES.join("|")}):`)}, "i");
+  const appAddress = (value) => {
+    try {
+      const href = new URL(String(value), document.baseURI).href;
+      return loads.test(href) ? "" : href;
+    } catch { return ""; }
+  };
+  const refuseApp = (where, href) => say("app " + where + " " + href);
+  const place = window.top === window ? "top" : "frame";
+  if (globalThis.navigation) {
+    navigation.addEventListener("navigate", (event) => {
+      const href = appAddress(event.destination.url);
+      if (!href || !event.cancelable) return;
+      event.preventDefault();
+      refuseApp(place, href);
+    });
+  }
+  // A field named action or method hides the form's own, so the form's getters
+  // are read as they were before the page's script ran.
+  const formReads = {
+    action: Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, "action").get,
+    method: Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, "method").get,
+  };
+  addEventListener("submit", (event) => {
+    const form = event.target, by = event.submitter;
+    if (!(form instanceof HTMLFormElement)) return;
+    const pick = (attribute, byName, formName) =>
+      by && by.hasAttribute && by.hasAttribute(attribute) ? by[byName] : formReads[formName].call(form);
+    if (String(pick("formmethod", "formMethod", "method")).toLowerCase() === "dialog") return;
+    const href = appAddress(pick("formaction", "formAction", "action"));
+    if (!href) return;
+    event.preventDefault();
+    refuseApp(place, href);
+  }, true);
+  const frame = globalThis.HTMLIFrameElement && HTMLIFrameElement.prototype;
+  const src = frame && Object.getOwnPropertyDescriptor(frame, "src");
+  if (src && src.set) {
+    Object.defineProperty(frame, "src", { ...src, set(value) {
+      const href = appAddress(value);
+      if (href) { refuseApp("frame", href); return; }
+      src.set.call(this, value);
+    } });
+  }
+  replace(globalThis.Element && Element.prototype, "setAttribute", (own) =>
+    function setAttribute(name, value) {
+      if (this instanceof HTMLIFrameElement && String(name).toLowerCase() === "src") {
+        const href = appAddress(value);
+        if (href) { refuseApp("frame", href); return; }
+      }
+      return own.apply(this, arguments);
+    });
 })();`;
 }
 
@@ -344,6 +402,8 @@ export type ProtocolPage = {
   events: HostPageEvents;
   /** The browser's refusals: a certificate that did not verify is one. */
   onRefused: HostBrowserOpen["onRefused"];
+  /** The core's policy, asked about a move the page's guard refused, so the core hears of it. */
+  allow: HostBrowserOpen["allow"];
   /** What this page's browser was let use: an ask a site already holds is answered yes at once. */
   grants: AskGrants;
   alive: () => boolean;
@@ -518,7 +578,16 @@ export function protocolMessage(
       state.copying.copied += 1;
       state.copying.settled?.();
     } else if (payload === "menu") state.copying.menu = true;
-    else if (payload.startsWith("ask ")) {
+    else if (payload.startsWith("app ")) {
+      // A move to another app the guard cancelled: the core's no is already the page's.
+      const [, where = "", ...address] = payload.split(" ");
+      const url = page.url();
+      page.allow({
+        url: address.join(" "),
+        topLevel: where === "top" && !sessionId,
+        ...(url ? { page: url } : {}),
+      });
+    } else if (payload.startsWith("ask ")) {
       pageAsked(page, state, payload, Number(params.executionContextId), sessionId);
     } else if (payload.startsWith("done ")) {
       endAsk(state, `${sessionId ?? ""} ${payload.slice("done ".length)}`);
@@ -729,6 +798,22 @@ export function screencast(send: ProtocolSend, state: ProtocolState): void {
     maxWidth: state.size.width,
     maxHeight: state.size.height,
   }).catch(() => undefined);
+}
+
+/**
+ * Ask a watched page's picture stream again at the page's size now, as a
+ * resize needs. Chrome refuses a second stream while one runs and goes on
+ * drawing at the old size, so the running one stops first. A picture being
+ * taken holds the stream until it is taken, then starts the watcher's again
+ * at the size of that moment.
+ */
+export async function restream(send: ProtocolSend, state: ProtocolState): Promise<void> {
+  const watcher = state.watcher;
+  if (!watcher || state.picture) return;
+  await send("Page.stopScreencast").catch(() => undefined);
+  // A watcher that left or came anew during the stop, or a picture begun in
+  // it, already has the stream it needs.
+  if (state.watcher === watcher && !state.picture) screencast(send, state);
 }
 
 /** How long a wait for the page to draw lasts before it goes on anyway, since a page Chrome stopped drawing never answers. */

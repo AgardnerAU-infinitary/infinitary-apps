@@ -8,7 +8,7 @@ import {
 } from "@shared/devices";
 import { formatDate, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { APP_STORE_PAGE } from "@shared/sitePages";
+import { phoneAppStores } from "@shared/sitePages";
 import { TAILSCALE_CONSOLE_DNS_URL, type TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing, Switch } from "../design";
@@ -21,6 +21,7 @@ import {
   WAYS_WORDS,
   wayCount,
 } from "./devicesWords";
+import { tailnetStanding } from "./deviceTailnet";
 import { PhoneCode } from "./PhoneCode";
 import { SectionLabel, SettingError, SettingRow } from "./settingRows";
 
@@ -85,6 +86,8 @@ export function WaysSection({
   onToggleTailscale,
   onLogoutTailscale,
   onOpenExternal,
+  tailnets,
+  homePlace,
 }: DevicesTabViewProps) {
   const here = useHereAs();
   if (!addresses) return null;
@@ -101,6 +104,7 @@ export function WaysSection({
       onToggle={onToggleTailscale}
       onLogout={onLogoutTailscale}
       onOpenExternal={onOpenExternal}
+      standing={tailnets ? tailnetStanding(tailnets.home, homePlace ?? herePlace) : undefined}
       {...(fromView
         ? {
             title: m.settingsDevicesTailscaleOnPlace({ place: herePlace }),
@@ -216,6 +220,7 @@ export function TailscaleWayRow({
   offSummary,
   needsLoginSummary,
   unavailableSummary,
+  standing,
 }: {
   tailscale: TailscaleStatus;
   busy: boolean;
@@ -227,6 +232,12 @@ export function TailscaleWayRow({
   offSummary?: string;
   needsLoginSummary?: string;
   unavailableSummary?: string;
+  /**
+   * Where it stands on Tailscale beyond its own switch (docs/devices.md, "Who
+   * is on Tailscale"): a gap in the warning color, or on through the Tailscale
+   * app. Said in place of the off summary, and under a running one's facts.
+   */
+  standing?: { text: string; warn: boolean } | undefined;
 }) {
   const running = tailscale.enabled && tailscale.state === "running";
   const detailParts: string[] = [];
@@ -282,11 +293,13 @@ export function TailscaleWayRow({
       <span
         className="fm-devices-dot"
         data-tone={
-          running
+          running && !standing?.warn
             ? "ok"
-            : tailscale.state === "needs-login" || tailscale.state === "error"
+            : standing?.warn || tailscale.state === "needs-login" || tailscale.state === "error"
               ? "warn"
-              : undefined
+              : standing
+                ? "ok"
+                : undefined
         }
       />
       <span className="fm-devices-text">
@@ -294,7 +307,18 @@ export function TailscaleWayRow({
         {detailParts.length > 0 && (
           <span className="fm-devices-detail">{detailParts.join(" · ")}</span>
         )}
-        {summary && <span className="fm-devices-summary">{summary}</span>}
+        {summary && !(standing && !tailscale.enabled) && (
+          <span className="fm-devices-summary">{summary}</span>
+        )}
+        {standing && (!tailscale.enabled || running) && (
+          <span
+            className="fm-devices-summary"
+            data-tailscale-standing={standing.warn ? "gap" : "on"}
+            data-tone={standing.warn ? "warn" : undefined}
+          >
+            {standing.text}
+          </span>
+        )}
         {tailscale.state === "needs-login" && tailscale.authUrl && onOpenExternal && (
           <span className="fm-devices-tailscale-actions" data-tailscale-sign-in="">
             <Button
@@ -580,8 +604,7 @@ function PhonePanel({
       <div role="tabpanel" id={id} aria-labelledby={`${id}-${step}`}>
         {panel.state === "app" ? (
           <>
-            <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
-            <PhoneCode link={APP_STORE_PAGE} label={m.settingsDevicesPhoneAppCodeLabel()} />
+            <PhoneStores />
             <div className="fm-devices-panel-foot">
               <Button size="sm" disabled={busy === "link"} onClick={() => onPhoneStep("join")}>
                 {m.settingsDevicesPanelPhoneHaveApp()}
@@ -604,6 +627,49 @@ function PhonePanel({
         )}
       </div>
     </div>
+  );
+}
+
+/** The name under each store's code: a product name in every language. */
+// i18n-exempt: store product names, written the same in every language
+const STORE_NAMES = { "app-store": "App Store", "google-play": "Google Play" } as const;
+
+/**
+ * Get the app's codes, one per store that lists Infinitary (`phoneAppStores`):
+ * the App Store's alone says it in the step's sentence, and with Google Play
+ * beside it each code carries its store's name.
+ */
+export function PhoneStores({
+  stores = phoneAppStores(),
+}: {
+  stores?: ReturnType<typeof phoneAppStores>;
+}) {
+  if (stores.length === 1)
+    return (
+      <>
+        <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
+        <PhoneCode link={stores[0]?.page ?? ""} label={m.settingsDevicesPhoneAppCodeLabel()} />
+      </>
+    );
+  return (
+    <>
+      <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScanStores()}</div>
+      <div className="fm-devices-stores">
+        {stores.map(({ store, page }) => (
+          <figure key={store} className="fm-devices-store" data-phone-store={store}>
+            <PhoneCode
+              link={page}
+              label={
+                store === "app-store"
+                  ? m.settingsDevicesPhoneAppCodeLabel()
+                  : m.settingsDevicesPhonePlayCodeLabel()
+              }
+            />
+            <figcaption>{STORE_NAMES[store]}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </>
   );
 }
 

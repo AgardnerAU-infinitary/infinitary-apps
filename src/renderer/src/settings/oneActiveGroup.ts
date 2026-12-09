@@ -17,6 +17,16 @@ export type OneActiveSeat = {
   active?: string;
 };
 
+/**
+ * How the group's rail crosses a line or panel under a grouped row: on
+ * through it to the next row's stop, or, under the last row, not at all
+ * while the line still starts where the name does.
+ */
+export function railUnder(seat: OneActiveSeat | undefined): "through" | "end" | undefined {
+  if (!seat) return undefined;
+  return seat.place === "last" ? "end" : "through";
+}
+
 type Seated = Pick<AccountView, "id" | "providerId" | "label" | "pinned" | "enabled">;
 
 /**

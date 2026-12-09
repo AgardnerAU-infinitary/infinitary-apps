@@ -9,6 +9,7 @@ import {
   decisionsViewBeforeChecks,
   decisionsViewBeforeProviders,
 } from "@shared/decisions";
+import { type DeviceAbilities, narrowedKind } from "@shared/deviceAbilities";
 import {
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
@@ -61,6 +62,8 @@ export const COMPUTER_RESTARTING = contractChange("computer-restarting");
 export const DEVICE_SAVED_NAMES = contractChange("device-saved-names");
 /** Built-in Tailscale device support (`computer-tailnet.md`). */
 export const COMPUTER_TAILNET = contractChange("computer-tailnet");
+/** Addresses a window gave its home, and Remove on one (`home-added-addresses.md`). */
+export const HOME_ADDED_ADDRESSES = contractChange("home-added-addresses");
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */
 const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:set"]);
 
@@ -71,6 +74,8 @@ export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
  * view's `signingIn`, which an older view reads strictly.
  */
 export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
+/** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
+export const MCP_OWN_APPS = contractChange("mcp-own-app");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
@@ -82,6 +87,14 @@ export const PACKAGE_INSTALL_ORDER = contractChange("package-install-order");
 export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
 export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
+
+/**
+ * An Android phone is a device whose system is `android` (`android-system.md`).
+ * An older view's strict device list cannot read that word, so `unreadLook`
+ * names it and `lookFor` says `ios` for such a phone instead.
+ */
+export const ANDROID_SYSTEM = contractChange("android-system");
+const ANDROID_UNREAD = "androidSystem";
 
 const DEVICE_FIELDS = [
   "keepsOwnCopy",
@@ -95,6 +108,7 @@ const DEVICE_FIELDS = [
   "updateLetGo",
   "ownName",
   "tailscaleCaller",
+  "abilities",
 ];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
@@ -322,7 +336,13 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
             ...(unread.includes("updateLetGo") ? ["continues"] : []),
           ]
         : [];
-    const drop = (device: unknown) => without(device, [...fields, ...asked]);
+    const drop = (device: unknown) => {
+      const kept = without(unread.includes("abilities") ? withNarrowedKind(device) : device, [
+        ...fields,
+        ...asked,
+      ]);
+      return unread.includes(ANDROID_UNREAD) ? androidAsIos(kept) : kept;
+    };
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
@@ -363,9 +383,35 @@ function panelsWithoutSettingsRead(value: object): unknown {
   };
 }
 
-/** A device list's answer or push, or a device's, holding a field the view cannot read. */
+function androidAsIos(device: unknown): unknown {
+  if (!device || typeof device !== "object") return device;
+  return (device as { system?: unknown }).system === "android"
+    ? { ...device, system: "ios" }
+    : device;
+}
+
+/**
+ * A device as an older view reads it, which knows no switches: the narrower
+ * kind the saved list keeps (`narrowedKind`), so it never offers a computer
+ * whose control is off as one that controls, nor one whose take work is off
+ * as one that runs work.
+ */
+function withNarrowedKind(device: unknown): unknown {
+  if (!device || typeof device !== "object" || !("abilities" in device)) return device;
+  const { kind, abilities } = device as { kind?: unknown; abilities?: DeviceAbilities };
+  if ((kind !== "mac" && kind !== "work" && kind !== "view") || !abilities) return device;
+  return {
+    ...device,
+    kind: narrowedKind(kind, { control: abilities.control.on, work: abilities.work.on }),
+  };
+}
+
+/** A device list's answer or push, or a device's, holding a field or a system word the view cannot read. */
 function devicesRead(channel: string, unread: readonly string[]): boolean {
-  return channel.startsWith("inf:devices") && DEVICE_FIELDS.some((field) => unread.includes(field));
+  return (
+    channel.startsWith("inf:devices") &&
+    (unread.includes(ANDROID_UNREAD) || DEVICE_FIELDS.some((field) => unread.includes(field)))
+  );
 }
 
 function integrationRowsRead(channel: string, unread: readonly string[]): boolean {

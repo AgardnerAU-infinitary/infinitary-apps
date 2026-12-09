@@ -13,7 +13,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "9364095e5ee5a5d7"
   "#files-a-panel-shows":
-    "d5695322794d9c28"
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: 패널
@@ -115,6 +115,7 @@ PDF는 화살표 키와 + 또는 -로 페이지를 넘기고 확대하며, 동�
 **저장**은 파일을 다운로드 폴더에 복사합니다.
 패널은 각 파일의 사본을 2GB까지 따로 보관하고, 가장 오래된 것부터 내보냅니다.
 패널을 제거하면 그 사본도 사라집니다.
+iPhone이나 iPad에서는 [카드의 파일](/ko/iphone-and-ipad/#open-a-cards-files)처럼 파일이 휴대폰의 뷰어에서 열려요.
 
 ## 내 패널 끄기 {#turn-your-panels-off}
 

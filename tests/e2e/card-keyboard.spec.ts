@@ -12,7 +12,7 @@ import { INLINE_PNG } from "./crewCards";
 import { hintOf } from "./desktop";
 import { cardBody, cardBodySelector, frameGesturesDecided } from "./frames";
 import { launchApp } from "./launch";
-import { pressPointer, resizeWindow } from "./layout";
+import { pressPointer, resizeWindow, settled } from "./layout";
 import { promptInput } from "./prompt";
 import { framedKeyPart, keySummary, linkedTaskKeys, recordCard } from "./rails";
 import {
@@ -239,6 +239,10 @@ test("page keys read the shown card from either draft, and keep their native job
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1280, height: 820 });
     await showCard(page, TITLE);
+    // A card on an empty stage shows before its body's page has drawn, and the
+    // body reaches its full height only from that drawing: read earlier, it has
+    // nothing to page.
+    await expect(cardBody(page, TITLE).locator("body")).toBeVisible();
     const body = shownEntry(page).locator("[data-card-body]");
     const draft = [
       "Confirm the launch window with support.",
@@ -259,12 +263,15 @@ test("page keys read the shown card from either draft, and keep their native job
         (element: HTMLTextAreaElement, at) => element.setSelectionRange(at, at),
         CARET,
       );
-      // Use the viewport after typing: a multi-line reply can change the body’s height.
-      const box = await body.evaluate((element) => ({
-        top: element.scrollTop,
-        height: element.clientHeight,
-        scrollHeight: element.scrollHeight,
-      }));
+      // Use the viewport after typing, once it holds still as the key will find
+      // it: a multi-line reply can change the body’s height.
+      const box = await settled(page, () =>
+        body.evaluate((element) => ({
+          top: element.scrollTop,
+          height: element.clientHeight,
+          scrollHeight: element.scrollHeight,
+        })),
+      );
       const nextPage = readingScrollTop("PageDown", false, box);
       expect(nextPage).toBeGreaterThan(0);
       for (const [key, expectedTop] of [

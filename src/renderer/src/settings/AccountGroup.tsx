@@ -1,6 +1,8 @@
 import type { AccountView } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { AccountBudget } from "@shared/budget";
+import { takesBudget } from "@shared/budgetProviders";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, isOneActiveProvider, type ProviderView } from "@shared/providers";
@@ -37,7 +39,7 @@ import {
 import { offersKeepGoing } from "./accountRows";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveConfirm } from "./OneActiveStop";
-import { oneActiveSeats } from "./oneActiveGroup";
+import { oneActiveSeats, railUnder } from "./oneActiveGroup";
 import { SettingError } from "./settingRows";
 
 /**
@@ -70,6 +72,12 @@ export type AccountActions = {
   checkReader: (command: string) => Promise<AllowanceReaderCheck>;
   /** Saves or, with null, removes the account's allowance reader on its computer. */
   saveReader: (account: AccountView, command: string | null) => Promise<unknown>;
+  /**
+   * Saves or, with null, removes a pay-per-use account's spending budget
+   * (docs/quota.md, "A spending budget"): the first mate's computer's own
+   * accounts only, so absent on a computer that runs work.
+   */
+  saveBudget?: (account: AccountView, budget: AccountBudget | null) => Promise<unknown>;
   /** The Use GitHub Enterprise row of a new Copilot account's code step, where it offers one. */
   enterprise?: (flow: SignInView) => EnterpriseChoice | undefined;
 };
@@ -297,7 +305,12 @@ export function AccountGroup({
         const useOn = actions.offerUseOn(account);
         const question = place ? `${account.id}@${group}` : account.id;
         return (
-          <div key={account.id} ref={arrived ? landing.ref : undefined}>
+          <div
+            key={account.id}
+            ref={arrived ? landing.ref : undefined}
+            className="fm-subs-account"
+            data-account-block={account.id}
+          >
             <AccountRow
               account={account}
               providerName={providerName(account.providerId)}
@@ -337,7 +350,7 @@ export function AccountGroup({
               }
               onDisconnect={() => void edit(account, () => actions.remove(account))}
               onSignIn={() => signIn(account)}
-              {...(account.providerId === ANTIGRAVITY_PROVIDER_ID && !place
+              {...(account.providerId === ANTIGRAVITY_PROVIDER_ID
                 ? { onSignInAnother: () => signIn(account, { another: true }) }
                 : {})}
               {...(more.onRetry ? { onRetry: more.onRetry } : {})}
@@ -362,12 +375,29 @@ export function AccountGroup({
                     },
                   }
                 : {})}
+              {...(actions.saveBudget &&
+              !place &&
+              takesBudget(account.providerId) &&
+              !isCustomApiProvider(account.providerId)
+                ? {
+                    budget: (budget: AccountBudget | null) =>
+                      actions.saveBudget?.(account, budget) ?? Promise.resolve(),
+                  }
+                : {})}
               off={off}
               {...(place ? { place: place.who } : {})}
             />
-            {refusalUnder(account.id)}
+            {refusal?.accountId === account.id ||
+            flows.some((flow) => flow.accountId === account.id) ? (
+              <div
+                className="fm-subs-panel"
+                data-one-active-line={railUnder(seats.get(account.id))}
+              >
+                {refusalUnder(account.id)}
+                {flows.filter((flow) => flow.accountId === account.id).map(step)}
+              </div>
+            ) : null}
             {arrived ? landing.line : null}
-            {flows.filter((flow) => flow.accountId === account.id).map(step)}
             {switching && switching.providerId === account.providerId && lastOf(account) ? (
               <OneActiveConfirm
                 // A question about another account is a new one, so focus moves to its Make.

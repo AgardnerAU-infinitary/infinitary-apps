@@ -1,6 +1,7 @@
 import { type DeviceView, isPhone } from "@shared/devices";
 import {
   COMPUTER_TAILNET_CHANGE,
+  type ComputerNetwork,
   DEFAULT_TAILSCALE_STATUS,
   type DeviceTailscale,
   type TailscaleStatus,
@@ -43,6 +44,8 @@ export type DeviceTailscaleHubOptions = {
  */
 export class DeviceTailscaleHub {
   private readonly statuses = new Map<string, TailscaleStatus>();
+  // A computer's own private-network address, beside its status (`computer-private-network`).
+  private readonly privateNetworks = new Set<string>();
   private readonly viewOwned = new Set<string>();
   private lastEmitted = "[]";
 
@@ -68,6 +71,7 @@ export class DeviceTailscaleHub {
         out.push({
           deviceId: device.id,
           status: this.statuses.get(device.id) ?? DEFAULT_TAILSCALE_STATUS,
+          ...(this.privateNetworks.has(device.id) ? { privateNetwork: true as const } : {}),
         });
       } else if (device.inReach || device.controlling) {
         out.push({
@@ -80,22 +84,30 @@ export class DeviceTailscaleHub {
     return out;
   }
 
-  reportedFromView(id: string, status: TailscaleStatus): void {
+  reportedFromView(id: string, status: TailscaleStatus, network?: ComputerNetwork): void {
     const device = this.options.devices().find((d) => d.id === id);
     if (!device || isPhone(device)) return;
     this.viewOwned.add(id);
     this.statuses.set(id, tailscaleStatusSchema.parse(status));
+    this.notePrivateNetwork(id, network);
     this.emitIfChanged();
   }
 
-  reportedFromWork(id: string, status: TailscaleStatus): void {
+  reportedFromWork(id: string, status: TailscaleStatus, network?: ComputerNetwork): void {
     const device = this.options.devices().find((d) => d.id === id);
     if (!device || isPhone(device)) return;
     // When a controlling window is currently open on the same computer, that
     // window owns userData/tailscale and reports live state directly.
     if (this.options.hasView(id) && this.viewOwned.has(id)) return;
     this.statuses.set(id, tailscaleStatusSchema.parse(status));
+    this.notePrivateNetwork(id, network);
     this.emitIfChanged();
+  }
+
+  // A report without it comes from a computer too old to say, which holds none as far as is known.
+  private notePrivateNetwork(id: string, network: ComputerNetwork | undefined): void {
+    if (network?.privateNetwork) this.privateNetworks.add(id);
+    else this.privateNetworks.delete(id);
   }
 
   devicesChanged(): void {
@@ -109,6 +121,7 @@ export class DeviceTailscaleHub {
       if (!valid.has(id)) {
         this.statuses.delete(id);
         this.viewOwned.delete(id);
+        this.privateNetworks.delete(id);
       }
     }
     const refreshWork: string[] = [];
@@ -120,7 +133,9 @@ export class DeviceTailscaleHub {
       if (!this.options.hasView(id)) {
         this.viewOwned.delete(id);
         this.statuses.delete(id);
+        // The address belongs to the computer, not its window, and the work helper's status read does not carry it.
         if (this.workSupports(id)) refreshWork.push(id);
+        else this.privateNetworks.delete(id);
       }
     }
     this.emitIfChanged();

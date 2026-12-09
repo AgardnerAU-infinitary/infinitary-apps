@@ -66,6 +66,18 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
 
 When your panels are on, a fourth tab, **Panels**, shows them one under another.
 
+## Swipe to decide
+
+Turn on **Swipe to decide** under Settings → **Appearance** to turn **Home** into a deck you answer by swiping.
+It is off by default and saved on that iPhone or iPad only.
+
+- Swipe a card toward its main button to choose its default action, or **Got it** / **Done** on a note.
+- Swipe the other way to put a note aside, press the card's single other button, or open a menu above the arrows when the card has more than one other button or a red choice.
+- A swipe alone never presses a red choice, a choice answered on your computer, a Secrets action, or a default with an unanswered required question.
+- A stamp names the choice before you let go, and **Undo** holds a swiped answer on your phone for 4 seconds before sending it.
+
+With **Swipe to decide** on, use the arrows under the card or the count menu to move between cards without answering them.
+
 ## Open a card's files
 
 When a crewmate hands you files on a card, each one shows under the card with its name, its size and **Open**.
@@ -74,6 +86,13 @@ With five files or more, the card shows the first three; **Show all** lists the 
 The file then opens in your phone's viewer, where **Share** sends it to another app, to Files or, for a picture or video, to Photos.
 Your phone keeps the file only while the viewer shows it.
 A past card you already answered keeps the same rows from its latest version, so you can open its files again later.
+A panel that shows you a file, such as a report it fetched, does the same: press its button, such as **Show**, and the file comes from your computer with **Cancel** under the panel, then opens in your phone's viewer with **Share**.
+
+## A task's files in one place
+
+In a task's record, **Files** comes after **Cards** and gathers every file, picture, recording and sound clip on the task's cards, each once, with how many beside it.
+They sit under the card they came from, newest card first; tap a card's title to show that card.
+**Open** a file as on its card, tap a picture to step through every picture of the task, tap a recording to play it, and press **Listen** to hear a sound clip.
 
 ## Your phone's own theme
 

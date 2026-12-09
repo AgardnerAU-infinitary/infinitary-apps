@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { approvalCases } from "../scripts/evals/approvalHandoff.ts";
 import {
   caseFor,
@@ -12,9 +14,20 @@ import {
   shellCallOf,
 } from "../scripts/evals/commandShell.ts";
 import { approvalHost } from "../scripts/evals/host.ts";
+import { evaluation as proposerEvaluation } from "../scripts/evals/intakeReplayProposer2.ts";
 import { evaluation as readerEvaluation } from "../scripts/evals/intakeReplayReader.ts";
 import { sendTaskCases } from "../scripts/evals/intakeReplaySend.ts";
-import { approvalEvaluation, prepareHost, runEvaluation } from "../scripts/evals/runner.ts";
+import { evaluation as progressEvaluation } from "../scripts/evals/progressCadence.ts";
+import {
+  type AccountModel,
+  approvalEvaluation,
+  boundedToolText,
+  prepareHost,
+  readOnlyVault,
+  runEvaluation,
+  SHORT_CUT_LINE,
+} from "../scripts/evals/runner.ts";
+import { evaluation as splitEvaluation } from "../scripts/evals/splitHomework.ts";
 import {
   applyToolArm,
   armMismatch,
@@ -24,9 +37,14 @@ import {
   type ToolArm,
 } from "../scripts/evals/toolArm.ts";
 import { isBridgedAppTool } from "../src/core/axi/appToolRegistry.ts";
+import { appPathsFor } from "../src/core/paths.ts";
+import { AccountVault } from "../src/core/pi/accountVault.ts";
 import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools.ts";
+import { PiAccountBackend } from "../src/core/pi/piAccountBackend.ts";
+import { createPiSessionFactory } from "../src/core/pi/session.ts";
+import type { SessionBinding } from "../src/core/session/session.ts";
 import type { BoundTool, ToolOutput } from "../src/core/session/tools.ts";
-import { options } from "./helpers/accountEvalRun.ts";
+import { disposablePiAccounts, options, scriptedEndpoint } from "./helpers/accountEvalRun.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
 // Intent: INF-9584's approved plan (part eval-arms) runs every crew evaluation in two arms - tools,
@@ -160,6 +178,37 @@ describe("what each arm serves", () => {
     }
   });
 
+  // Intent: INF-10405 - INF-9707's readers found the pictures, progress and split-homework briefs
+  // telling a commands seat it had no shell while it held the stand-in. Each module's every case, the
+  // progress module's folded ones included, is prepared in both arms.
+  it("tells a commands seat its shell runs only the task commands, and a tools seat it has none", async () => {
+    const modules = [
+      { evaluation: picturesEvaluation, cases: [caseFor("a0", FIXTURES[0]!, 1)] },
+      { evaluation: progressEvaluation, cases: progressEvaluation.cases },
+      { evaluation: splitEvaluation, cases: splitEvaluation.cases },
+    ];
+    for (const arm of ["tools", "commands"] as const)
+      for (const { evaluation, cases } of modules)
+        for (const test of cases) {
+          const host = await prepareHost(
+            evaluation,
+            test,
+            scratchDir(`eval-arm-shell-${arm}-`),
+            { ...options(scratchDir("eval-arm-shell-run-")), arm },
+            [],
+          );
+          try {
+            const where = `${evaluation.name} ${test.id} in ${arm}`;
+            if (arm === "commands") {
+              expect(host.prompt, where).not.toMatch(/no shell/);
+              expect(host.prompt, where).toContain("runs only the task commands");
+            } else expect(host.prompt, where).toMatch(/no shell/);
+          } finally {
+            await host.close();
+          }
+        }
+  });
+
   it("records the arm on the run sheet, so an approval names one arm", async () => {
     const deps = {
       module: approvalEvaluation,
@@ -176,6 +225,16 @@ describe("what each arm serves", () => {
     expect(tools.sheet.arm).toBe("tools");
     expect(commands.sheet.arm).toBe("commands");
     expect(commands.sheetHash).not.toBe(tools.sheetHash);
+    // The plan counts one extra request at a command's first use as the command form's own cost
+    // (INF-9584, part eval-gate): the builder case's tools belong to two task commands, so its
+    // allowance carries two more requests than its tools twin, one help read each.
+    const builder = (sheet: typeof tools.sheet) =>
+      sheet.cases.find((row) => row.role === "builder")!;
+    expect(builder(commands.sheet).firstUseReads).toBe(2);
+    expect(builder(commands.sheet).calls).toBe(builder(tools.sheet).calls + 2);
+    expect(builder(tools.sheet).firstUseReads).toBeUndefined();
+    const firstmate = commands.sheet.cases.find((row) => row.role === "firstmate")!;
+    expect(firstmate.firstUseReads).toBeUndefined();
   });
 
   it("puts the attempt driver's arm on the environment the switch reads", () => {
@@ -275,5 +334,127 @@ describe("the shell stand-in", () => {
       expect(shellCallOf(piped)).toMatchObject({ exitCode: 2, kind: "refused-line" });
       expect(reachedToolOf(piped)).toBeUndefined();
     });
+  });
+});
+
+describe("a help read in the commands arm", () => {
+  let closeProvider: (() => Promise<void>) | undefined;
+  afterEach(async () => {
+    await closeProvider?.();
+    closeProvider = undefined;
+    vi.unstubAllEnvs();
+  });
+
+  // Intent: INF-10405 - the tools arm reads every tool's description whole, so a commands case's
+  // help read is served whole too; INF-9707's run served the card command's help at about a quarter
+  // of its length, cut at the proposer module's per-request budget with nothing saying so.
+  const budget = proposerEvaluation.toolResultBytes;
+  it("ends a help read cut to a smaller budget on a line saying how much of it was shown", async () => {
+    const appTools = crewmateToolsFor("commands")
+      .filter((tool) => tool.name === "emit_card")
+      .map(
+        (tool): BoundTool => ({
+          name: tool.name,
+          label: tool.name,
+          description: tool.description,
+          parameters: tool.parameters,
+          run: async () => {
+            throw new Error("A help read runs no tool");
+          },
+        }),
+      );
+    const help = (
+      await commandShell({ appTools }).run({ command: "infinitary-card-axi emit --help" })
+    ).text;
+    const cut = boundedToolText(help, budget);
+    expect(Buffer.byteLength(cut)).toBeLessThanOrEqual(budget);
+    const line =
+      /\n\[The evaluation cut this answer at its per-request limit: (\d+) of (\d+) bytes shown\.\]$/.exec(
+        cut,
+      );
+    expect(line).not.toBeNull();
+    const shown = cut.slice(0, line!.index);
+    expect(help.startsWith(shown)).toBe(true);
+    expect(Number(line![1])).toBe(Buffer.byteLength(shown));
+    expect(Number(line![2])).toBe(Buffer.byteLength(help));
+    // A budget too small for that line still says the answer was cut, within the budget.
+    expect(boundedToolText(help, 20).endsWith(SHORT_CUT_LINE)).toBe(true);
+  });
+  // Formal verification, a bounded check of docs/account-evaluation.md's rule for a tool's answer:
+  // it never passes its request's bytes, it arrives unchanged when it fits, and a cut one keeps the
+  // start of its text and says it was cut wherever the budget holds the short line.
+  it("serves no answer past its budget, whole when it fits and marked when cut, up to 400 bytes", () => {
+    const texts = [
+      "",
+      "infinitary-task-axi progress --text 'Reading the failed run'",
+      "Groß café, naïve façade: two-byte letters in a line of help.",
+      "日本語のヘルプ: three-byte characters in every place.",
+      "🙂 four-byte 🧭 characters 🚀 between words 🛠️",
+      "x".repeat(300),
+    ];
+    const whole = /\n\[The evaluation cut this answer at [^\]]*: (\d+) of (\d+) bytes shown\.\]$/;
+    for (const text of texts)
+      for (let bytes = 0; bytes <= 400; bytes++) {
+        const out = boundedToolText(text, bytes);
+        const at = `${JSON.stringify(text.slice(0, 12))} at ${bytes} bytes`;
+        expect(Buffer.byteLength(out), at).toBeLessThanOrEqual(bytes);
+        if (Buffer.byteLength(text) <= bytes) {
+          expect(out, at).toBe(text);
+          continue;
+        }
+        const line = whole.exec(out);
+        const short = out.endsWith(SHORT_CUT_LINE);
+        if (bytes >= Buffer.byteLength(SHORT_CUT_LINE))
+          expect(line !== null || short, at).toBe(true);
+        const kept = line
+          ? out.slice(0, line.index)
+          : short
+            ? out.slice(0, -SHORT_CUT_LINE.length)
+            : out;
+        expect(text.startsWith(kept), at).toBe(true);
+        if (line)
+          expect([Number(line[1]), Number(line[2])], at).toEqual([
+            Buffer.byteLength(kept),
+            Buffer.byteLength(text),
+          ]);
+      }
+  });
+  it("serves the card command's help whole past the module's per-request budget", async () => {
+    const api = await scriptedEndpoint((messages) =>
+      messages.at(-1)!.role === "tool"
+        ? undefined
+        : { name: SHELL_STAND_IN, args: { command: "infinitary-card-axi emit --help" } },
+    );
+    closeProvider = api.close;
+    const opts = { ...options(scratchDir("eval-arm-help-")), arm: "commands" as const };
+    disposablePiAccounts(opts, api.port);
+    const paths = appPathsFor(opts.userData as string);
+    const vault = readOnlyVault(
+      AccountVault.create(paths, { pi: new PiAccountBackend({ modelsPath: paths.modelsPath }) }),
+    );
+    const deps = {
+      module: { ...approvalEvaluation, toolResultBytes: budget, cases: [builderCase] },
+      scratch: () => scratchDir("eval-arm-help-case-"),
+      factory: async (role: AccountModel, dir: string) => ({
+        factory: createPiSessionFactory({ agentDir: join(dir, "pi-agent") }),
+        binding: {
+          backend: "pi",
+          accountId: role.accountId,
+          runtime: await vault.runtimeFor(role.accountId),
+        } as SessionBinding,
+      }),
+    };
+    const dry = await runEvaluation(opts, deps);
+    expect(dry.sheet.cases[0]!.helpBytes).toBeGreaterThan(budget);
+    await runEvaluation({ ...opts, live: true, approvedHash: dry.sheetHash }, deps);
+    const record = JSON.parse(readFileSync(join(opts.out, `${builderCase.id}.json`), "utf8"));
+    const [help] = record.results as {
+      text: string;
+      servedText: string;
+      shell: { kind: string };
+    }[];
+    expect(help!.shell.kind).toBe("help");
+    expect(Buffer.byteLength(help!.text)).toBeGreaterThan(budget);
+    expect(help!.servedText).toBe(help!.text);
   });
 });

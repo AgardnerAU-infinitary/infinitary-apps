@@ -180,6 +180,10 @@ export function standInHome() {
       };
     if (actor) actors.push(actor);
     const [request] = rawArgs as [Record<string, unknown>];
+    // A computer's administrator policy is a standing report its helper says
+    // on reaching the home and on each change (docs/managed-policy.md), not a
+    // crewmate's work, so it is kept apart from the effects the tests order.
+    if (channel === "inf:work:policy") return { ok: true };
     if (channel === "inf:work:events") {
       const gate = gates.get(channel);
       if (gate) {

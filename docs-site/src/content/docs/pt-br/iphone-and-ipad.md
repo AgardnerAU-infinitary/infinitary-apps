@@ -12,8 +12,12 @@ source:
     "9d8c6a349f2d62d9"
   "#what-it-shows":
     "d188846b2dd4392d"
+  "#swipe-to-decide":
+    "0471042bc2c0f218"
   "#open-a-cards-files":
-    "4587eb2ada3869a4"
+    "97fd70c6ffe7b5f2"
+  "#a-tasks-files-in-one-place":
+    "d9a763349f0e0c7a"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -99,6 +103,18 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 
 Quando seus painéis estão ativados, uma quarta aba, **Painéis**, mostra todos eles, um embaixo do outro.
 
+## Deslizar para decidir {#swipe-to-decide}
+
+Ative **Deslizar para decidir** em Ajustes → **Aparência** para transformar **Início** em um baralho que você responde deslizando.
+Vem desativado por padrão e fica salvo só naquele iPhone ou iPad.
+
+- Deslize um cartão na direção do botão principal para escolher a ação padrão ou o botão de uma nota.
+- Deslize para o outro lado para deixar uma nota de lado, tocar no único outro botão do cartão ou abrir um menu acima das setas quando o cartão tiver mais de um outro botão ou uma opção vermelha.
+- Deslizar sozinho nunca aciona uma opção vermelha, uma opção respondida no computador, uma ação de Segredos ou um padrão com pergunta obrigatória sem resposta.
+- Um carimbo mostra o nome da opção antes de você soltar, e **Desfazer** segura uma resposta deslizada no celular por 4 segundos antes de enviá-la.
+
+Com **Deslizar para decidir** ativado, use as setas abaixo do cartão ou o menu da contagem para navegar entre os cartões sem respondê-los.
+
 ## Abrir os arquivos de um cartão {#open-a-cards-files}
 
 Quando um tripulante entrega arquivos para você em um cartão, cada um aparece abaixo do cartão com o nome, o tamanho e **Abrir**.
@@ -107,6 +123,13 @@ Com cinco arquivos ou mais, o cartão mostra os três primeiros; **Mostrar tudo*
 Depois o arquivo abre no visualizador do celular, onde **Compartilhar** o envia para outro app, para Arquivos ou, se for uma imagem ou um vídeo, para Fotos.
 Seu celular guarda o arquivo só enquanto o visualizador o mostra.
 Um cartão anterior que você já respondeu mantém as mesmas linhas da versão mais recente, para você poder abrir os arquivos dele de novo depois.
+Um painel que mostra um arquivo, como um relatório que ele buscou, faz o mesmo: toque no botão dele, como **Show**, e o arquivo vem do seu computador com **Cancelar** sob o painel, e depois abre no visualizador do seu celular com **Compartilhar**.
+
+## Os arquivos de uma tarefa em um só lugar {#a-tasks-files-in-one-place}
+
+No registro de uma tarefa, **Arquivos** vem depois de **Cartões** e reúne cada arquivo, imagem, gravação e clipe de som dos cartões da tarefa, uma vez cada, com quantos são ao lado.
+Eles ficam sob o cartão de onde vieram, o mais recente primeiro; toque no título de um cartão para mostrá-lo.
+Use **Abrir** em um arquivo como no cartão dele, toque em uma imagem para passar por todas as imagens da tarefa, toque em uma gravação para reproduzi-la e toque em **Ouvir** para escutar um clipe de som.
 
 ## O tema próprio do seu celular {#your-phones-own-theme}
 

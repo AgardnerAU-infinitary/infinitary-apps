@@ -64,11 +64,15 @@ Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordi
 
 ## Your Google AI plan through Antigravity
 
-If Google's Antigravity is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
+If Google's Antigravity CLI (`agy`) is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
+Infinitary runs Antigravity CLI, which Google installs separately from its Antigravity app and IDE.
+Without it, the **Antigravity** chip is greyed out with **install Antigravity CLI first**, and the **Install Antigravity CLI** link beside it opens [Google's install page](https://antigravity.google/docs/getting-started/?tab=cli).
+On a Mac with the Antigravity app or IDE but no Antigravity CLI, resting on the chip says so.
 
 A paired computer that runs work can also use its own Antigravity installation and Google sign-in.
 Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.
 Open the Google link at the home and paste the code back in Settings to sign that account into its own folder on the work computer.
+To switch the work computer's Google account, choose **Sign in with another Google account** in its account's menu there; it signs into that account's own folder and leaves that computer's terminal Antigravity as it is.
 Your first mate can run on it too: pick a Gemini model under **First mate model**.
 While it runs on Antigravity, your first mate does not read Gmail, Calendar or other Google content itself, because Antigravity keeps its own copy of the conversation, which **Delete Google content** cannot reach; your crewmates still read it.
 Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
@@ -256,6 +260,20 @@ Infinitary then runs it every five minutes, and the connection shows what it rea
 Your crew then weighs that connection's models by the allowance left, as it does a subscription's.
 When the server refuses work as too many requests, Infinitary runs the reader at once, and an allowance it reads at 0% pauses the connection until that allowance resets.
 Without a reader, the connection's allowance stays unknown.
+
+### A spending budget
+
+OpenRouter, Amazon Bedrock and a custom API without an allowance reader can have a spending budget instead: an amount in US dollars per day, week or month.
+Set it from the account's menu with **Spending budget**, from a custom API's **Budget** button or **Edit**, or with **Set a spending budget** in command search.
+A day starts at midnight, a week on Monday and a month on the 1st, in this computer's time.
+Infinitary counts what the account spent in that period from each model's price, on any of your computers, and your crew weighs the account as it weighs a subscription's allowance.
+While spending is behind an even pace to the end of the period, the crew uses the account more; once it is ahead, the crew uses other accounts first.
+When the budget is spent, the account pauses until the next day, week or month starts.
+With two or more OpenRouter or Amazon Bedrock accounts, give each one a budget: until every one has one, they are all weighed as they are without a budget.
+A custom API needs a price or **Free** on every model first, and a custom API whose models are all **Free** has nothing to count.
+When replies had no price or no token counts, the row says its amount is at least what it shows; with no priced reply yet, the account is weighed as it is without a budget.
+An allowance reader, when set, wins over a budget.
+**Why this model** and the card for a spent allowance name the budget.
 
 ### Connections from a file
 

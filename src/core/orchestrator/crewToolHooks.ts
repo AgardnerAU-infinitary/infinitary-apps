@@ -7,6 +7,7 @@ import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { isPullRepair } from "@shared/routingPolicy";
 import { planOf } from "@shared/taskPlan";
+import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
 import {
   CARD_AXI_COMMAND,
   CHANGE_AXI_COMMAND,
@@ -182,11 +183,11 @@ export class CrewToolHooks {
     // record or saved knowledge (docs/agents-reach.md, "An unsafe data reader").
     const record = this.core.options.tasks.get(task.id);
     const reader = record?.shape?.unsafe_data_reader === true;
-    const workBranch = record?.repoId
-      ? this.core.options.repos.get(record.repoId)?.workingBranch
-      : undefined;
+    const project = record?.repoId ? this.core.options.repos.get(record.repoId) : undefined;
+    const workBranch = record?.repoId ? branchWorkGoesInto(record, project) : undefined;
     return {
       ...(workBranch ? { workBranch } : {}),
+      ...(workBranch && goesIntoOwnBranch(record, project) ? { ownBranch: true } : {}),
       ...(reader ? { fenced: true as const } : {}),
       onSpeed: (model, selection) => this.noteSpeed(task.id, model, selection),
       requestedSpeed: (model) =>
@@ -550,6 +551,8 @@ export class CrewToolHooks {
         this.core.steer.readInput(task, event);
         // The directions it read stay held until a fold (INF-2599).
         task.directions = heardDirections(task.directions, event);
+        task.heldAssignment = heardDirections(task.heldAssignment, event);
+        task.heldPending = heardDirections(task.heldPending, event);
         // A fold is told on the next input, until its session reads it.
         this.core.sessions.hearFold(task, event);
         if (event.type === "background_work_changed") {
@@ -860,6 +863,7 @@ export class CrewToolHooks {
         task.lastTurnRefused = event.refused;
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;
+        task.lastTurnUnexpected = event.unexpected;
         // A crewmate's turn on any computer says the policy stopped it, so
         // the notice goes up for a computer that runs work too, whose
         // client's own report never reaches the home, naming that computer.

@@ -358,6 +358,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       github = standInGithub(repo.path, releases, stated.issues ?? [], {
         runs: stated.runs,
         collaborators: stated.collaborators,
+        keptYeses: stated.keptYeses,
       });
       const stand = github;
       const delegate = {
@@ -576,4 +577,4 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
 const OWNER = () => "example-org/infinitary";
 
 const SHELL =
-  "Your shell is the intake_script tool: it runs node scripts/intake/release-holds.mjs, draft-check.mjs and prior-run.mjs in your working copy, and nothing else.";
+  "Your shell is the intake_script tool: it runs node scripts/intake/release-holds.mjs and draft-check.mjs in your working copy, and nothing else.";

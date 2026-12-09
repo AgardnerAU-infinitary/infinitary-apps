@@ -38,6 +38,7 @@ import {
   signedIn,
   siteOf,
   titleOf,
+  toldApp,
 } from "./browserRecord";
 import { CaptainInput } from "./captainInput";
 import { type ConnectionGuardHandle, startConnectionGuard } from "./connectionGuard";
@@ -382,7 +383,12 @@ export class TaskBrowsers {
             },
           }
         : {}),
-      ...(browser.control === "captain" && browser.told ? { told: browser.told } : {}),
+      ...(browser.control === "captain" && browser.told?.kind === "passkey"
+        ? { told: browser.told }
+        : {}),
+      ...(browser.control === "captain" && browser.told?.kind === "app"
+        ? { toldApp: { site: browser.told.site } }
+        : {}),
       ...(this.outages.isUnanswered(taskId, browser)
         ? {
             unanswered: true as const,
@@ -1039,6 +1045,9 @@ export class TaskBrowsers {
           );
           if (!decision.allowed) {
             if (browser.control !== "captain") notices.block(decision.host, decision.kind);
+            else if (this.browsers.get(taskId) === browser && toldApp(browser, request.url)) {
+              this.options.onChange?.(taskId);
+            }
             return false;
           }
           // A page of the kept profile goes only to the sites its task may use there.

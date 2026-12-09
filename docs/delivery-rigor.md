@@ -175,6 +175,7 @@ Its brief says the effect is the deliverable: make it, check it took, commit and
 The captain’s own words naming an effect, never a goal standing in for them, are their yes to every step it needs, including steps a project’s own instructions say to ask the captain before; keychain, signing, outside writes, payments, browser handoffs and anything beyond the named effects retain their existing consent requirements, and the outcome note names the steps that ran under the ask.
 Its own project’s forge writes go at once, while outside-project writes still ask, and it has no prepare/open/check change tools.
 An operation has no delivery, autonomy or care policy, and no merge card; its factual outcome note stays until the captain closes it.
+An operation the crew started itself (`internal_step`) puts no outcome note up: its brief sends what took effect and its evidence to the first mate in the report, with a card only for what only the captain can give and a note only for a fact they should see (`FLEET_STARTED_OPERATION_WORDS` in `src/core/orchestrator/crewStartedWords.ts`, worded in where the brief enters the inbox as the answer and change briefs are).
 So a merge is never an operation's effect, past the branch rules included: the first mate is told so where it declares the constraint, and the crewmate is told never to merge from its shell (`docs/forge.md`, "A merge past the branch rules").
 Once its crewmate is idle and has reported, the first mate declares verification with `settle_task` done, why `finished`, and `evidence`.
 The existing settle owner records `done/finished` and the evidence, checks outstanding work and decisions, and retires any scratch working copy through its existing owner; the project folder stays untouched.
@@ -262,7 +263,7 @@ A Default or Careful report, and a legacy PR body, carry five headings, in this 
 | **What changed** | the change itself, at the level a reviewer reads first |
 | **Verified** | the exact commands and tests run and the evidence that the intent is met, one or more product-level artifacts for each concrete thing an end user would do - pictures of any visible surface among them (a demo recording where the change is behavior), kept in the task's evidence folder, never committed, and shown as `<img>` (or `figure[data-inf-demo]`) absolute paths in the merge card, which the host verifies and serves - and what each artifact shows, or what stopped you gathering it |
 | **Risk** | low, medium or high, with one sentence |
-| **Not done** | what the words asked for that this change leaves out, and why |
+| **Not done** | what the words asked for that this change leaves out, and why, and each setup the change leaves out with its reason (`docs/principles.md`, "A new feature works in every setup") |
 
 The report and the PR body are where the contract lives.
 The merge card is not a third copy of it (captain lock 3, 2026-09-19).
@@ -377,9 +378,10 @@ Since FI3-566 (cut C) those instructions sit where each step arises: the first m
    A project rule makes a finding ask-user only when its sentence, read on the page that owns it, names that very case, and the finding quotes the sentence: a rule shortened where it is repeated, such as a test rule summarized without its "there before the change", does not reach a case its own page leaves to the crew.
    A noticeable finding settled this way says Settled without asking in its text and the reviewer's report, with what was found, what was done and why the captain was not asked; the builder lists them on its merge card as story checked facts, one line of a few words each for what was found, what was done and why, in words for a stranger (`SETTLED_FINDINGS_RULES`), where a reply that overturns one is the captain's decision.
    A settled fix carries warning or error, since the host sends a builder no info finding; info is only for a settled note.
-   A builder that disputes a settled fix leaves it unmade and says why: a report with a new commit returns to the reviewer, which makes it an ask-user finding, and one with no new commit or after the review passed names the dispute in `needs_firstmate` for the first mate to take on.
+   A builder that disputes a settled fix leaves it unmade and says why: while the review is open its report returns to the reviewer, which makes the dispute an ask-user finding, with a new commit once per assignment and with none once per findings verdict; after the review passed, it names the dispute in `needs_firstmate` for the first mate to take on.
    An ask-user finding goes back to the reviewer that read the change, with the card rules (`REVIEW_CARD_RULES`), which reach only a reviewer whose verdict holds such a finding (INF-4338, direction D).
    The reviewer settles a finding the user's own words, the approved plan or the review history already answer, and a finding whose recommended way is the plan or the user's words as written: it records that finding again as auto-fix at the same head, which sends it to the builder as a fix, and raises no card that turn, since the next handoff carries only the findings still left for the captain.
+   A finding the builder's answer at the same version disputes, or says it cannot make, is never settled that way: it stays on the card for the captain, so the settle clause cannot send the same auto-fix back with no new commit (INF-9867).
    It puts the rest to the captain on ONE decision card per round; a card from an earlier round that is still open is revised in place, keeping each question still waiting on it.
    Before asking a question an earlier round's card asked, the reviewer reads that card, since the round's decisions date from the round's start: an answer the captain gave settles the question, and the reviewer raises no card for it (`docs/card-threads.md`, "A question already answered").
    The host labels a decision card from an independent review Review finding and draws the builder's change on it, with none of its checks or the review's own state, which stay on the merge card; the first mate raises no card for an ask-user finding and is not told about one, and a builder's report wake names its reviewer's open Review finding cards so the first mate asks nobody for another.
@@ -401,7 +403,9 @@ Since FI3-566 (cut C) those instructions sit where each step arises: the first m
    The app defines no size scale and checks no size: sizes and reasons ride the finding's text.
    The builder's next report names its open review, that review's last verdict and the head it read (`review` on the `report` wake).
    When that report brings a new committed head, evidence revision or validation state, or follows the captain's answer on the reviewer's own card since its verdict, the host returns it directly to the same reviewer, once per assignment.
-   An unchanged report starts no review turn and takes the ordinary report sort, so a dispute or prose blocker still reaches an owner; the review history carries the captain's declined findings without anyone retyping them.
+   After a findings verdict, an unchanged report returns too, once per verdict, as the builder's answer at the same version, and the reviewer records a verdict on it (INF-9867), except while the decision is the captain's: the verdict holds an ask-user finding, the reviewer's question card is up, the builder's merge card is, the captain's merge click came after the verdict, or the builder closed, and the builder restates that answer after the captain's answer; `needs_firstmate` beside it still wakes the first mate for work only it routes.
+   A finding the reviewer keeps that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again (`REVIEW_HANDOFF_NEXT.reread`), so a builder and reviewer never trade one finding with no new commit.
+   A later unchanged report against the same verdict, a blocked verdict's, one naming a check-back, or one closing a turn while the builder's work still moves starts no review turn and takes the ordinary report sort, whose wake says the host did not return it, so a dispute or prose blocker still reaches an owner; the review history carries the captain's declined findings without anyone retyping them.
    An idle reader retained for proof does not count as moving work for the builder, so a stopped builder still receives the ordinary missing-witness nudge.
    A reviewer report with no review record while its own card is up records nothing.
    It stays silent when it declares nothing for the first mate and its assignment is still the head, evidence revision and state revision its last verdict read: that is the card's turn or an answer under it.
@@ -431,6 +435,14 @@ A reviewer's brief also names that task in a short section of its own - its key,
 
 A builder's brief puts what the captain sent with the plan choice directly after the original ask.
 On approval, the captain's words and notes take precedence over the goal and the plan card where they differ.
+
+### A review handoff on the record
+
+Each handoff the host sends between a review and the change it reads keeps its typed facts on its steer (`SteerEventData.handoff`, `reviewHandoffOf` in `reportWakes.ts`): its step (fix, proof, ship, reread, card, decision or decided), the version, the task it came from, how many findings it carried and its round.
+The round counts the review verdicts already on the change's record (`Reviews.roundsOf`, the rounds of the review history), one more for a reread; it is for reading only, is not the retired `reviewRounds` count, and nothing holds, caps or routes by it.
+The task's Activity reads each such steer as one sentence from those facts in the reader's language (`handoffSaid` in `recordActivity.ts`, the `recordHandoff*` messages), such as "Review round 2 at 7551832 found 8 things to fix; the app sent them to the crewmate."; the words the crewmate was sent stay whole on the steer, which the Crewmate tab reads.
+The phone shows the same line, from the English the record saves beside the fact.
+A steer recorded before handoffs kept their facts reads its words as before.
 
 Where the review stands is on every surface the fleet already has: `crew_status` and the context block's crew lines carry `rigor` and the review state (`review open (<key>)`, `review: findings`, `review passed at <sha>`, `waiting for its Careful review: committed at <sha>, ...` for Careful work committed with no review open and no pass covering it, and `reviews <key>` on the reviewer's own row), the task detail carries `rigor` and the review facts in `delivery`, and Details shows current Care separately from Delivery, with the verdict and its risk beside CI.
 Nothing new reaches a user surface: no card kind, no setting, no control.
@@ -680,7 +692,7 @@ Which level a hold takes is a judgment by the four questions above, made by its 
 | Kind | Level | Rests on | What it holds | What passes it |
 |---|---|---|---|---|
 | `asks-first` | soft | consent | a first mate merge while autonomy is off | the captain's click on the merge card, or the override |
-| `decisions` | soft | record | a first mate merge, or its own close as done, while another decision on the task is open | the override, or the captain's words on the close |
+| `decisions` | soft | record | a first mate merge, or its own close as done, while another decision on the task is open | the override, or the captain's words on the close; for an answer the captain has not read, also a close carried on by the work the captain's reply under its card started, or, once no card of its is up, its crewmate's finished report (`docs/task-record.md`, "One close as done") |
 | `waits` | soft | record | a close or merge card while a wait on other work stands | the override, or the captain's words on the close |
 | `parts` | soft | record | a close while the task's planned parts are open | `proceed_with_open`, the override, or the captain's words on the close |
 | `checks` | soft | record | a merge card or merge while the checks failed or are running | Merge anyway on the merge card, or the override |

@@ -52,6 +52,18 @@ const HOME_FILE = "home.json";
  */
 export const HOME_ADDRESSES_FILE = "home-addresses.json";
 const LEFT_FILE = "left.json";
+/**
+ * What the home allows this computer, as its work last heard it
+ * (docs/devices.md, "What a computer can do"): the window beside the work
+ * reads it to open as this home's window only while it may control it.
+ */
+export const OWN_ABILITIES_FILE = "own-abilities.json";
+const ownAbilitiesFileSchema = z.strictObject({
+  version: z.literal(1),
+  deviceId: z.string().min(1).max(64),
+  control: z.boolean(),
+  work: z.boolean(),
+});
 /** What this computer saved as the home after the copy that took over from it (docs/devices.md, "An old home that returns"). */
 const STEPPED_DOWN_FILE = "stepped-down.json";
 const LOOK_FILE = "appearance.json";
@@ -348,6 +360,31 @@ export class JoinedHome {
    */
   onHomeMac(onHomeMac: boolean): void {
     this.heard({ onHomeMac });
+  }
+
+  /** Keeps what the home allows this computer, as its work heard it; nothing without a grant. */
+  ownAbilities(abilities: { control: boolean; work: boolean }): void {
+    const joined = this.read();
+    if (!joined) return;
+    const kept = this.readOwnAbilities(joined.grant.deviceId);
+    if (kept?.control === abilities.control && kept.work === abilities.work) return;
+    this.write(OWN_ABILITIES_FILE, { version: 1, deviceId: joined.grant.deviceId, ...abilities });
+  }
+
+  /**
+   * What the home last said it allows the device `deviceId`, or null when it
+   * never said, or said it of another grant: a home from before switches
+   * says nothing, and its window opens as it always has.
+   */
+  readOwnAbilities(deviceId: string): { control: boolean; work: boolean } | null {
+    try {
+      const read = ownAbilitiesFileSchema.parse(
+        JSON.parse(readFileSync(join(this.dir, OWN_ABILITIES_FILE), "utf8")),
+      );
+      return read.deviceId === deviceId ? { control: read.control, work: read.work } : null;
+    } catch {
+      return null;
+    }
   }
 
   /**

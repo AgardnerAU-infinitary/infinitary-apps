@@ -13,7 +13,7 @@ import {
   MERGE_REPAIR_IMPACTS,
 } from "@shared/checkRepair";
 import { Type } from "typebox";
-import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { type AppToolWordsMode, appTool, appToolWordsMode } from "../axi/appToolWords";
 import { githubRead } from "../session/githubRead";
 import {
   callWithSignal,
@@ -287,13 +287,21 @@ export function showMergeCardToolFor(mode?: AppToolWordsMode) {
       id: Type.String({
         description: "The merge card's stable kebab-case id, such as merge-footer-fix.",
       }),
-      // The full shape and its rules are served once on prepare_change. Both
-      // paths parse the same draft before staging; this object preserves it whole.
+      // A tool's schema is standing context, so the full shape and its rules
+      // are served once, on prepare_change, and this object preserves the
+      // draft whole for the same parse before staging. A command's schema is
+      // only its help, read when needed, and a bare object there left the
+      // shape unread, so commands carry the shape here too.
       story: Type.Optional(
-        Type.Unsafe<ChangePresentationDraft>({
-          type: "object",
-          description: `A change story in ${appTool("prepare_change", mode)}'s story shape and rules.`,
-        }),
+        (mode ?? appToolWordsMode()) === "commands"
+          ? zodParameter<ChangePresentationDraft>(changePresentationDraftSchema, {
+              dropPatterns: true,
+              description: `A change story in ${appTool("prepare_change", mode)}'s story shape and rules.`,
+            })
+          : Type.Unsafe<ChangePresentationDraft>({
+              type: "object",
+              description: `A change story in ${appTool("prepare_change", mode)}'s story shape and rules.`,
+            }),
       ),
       reply: Type.Optional(
         Type.String({
@@ -493,7 +501,7 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
         },
         {
           description:
-            "Head-bound declaration that this version intentionally has no checks. Does not waive a failed, pending or unreadable check. project true, for your own change only, also records that the whole project runs no checks, as its default branch shows: later changes read no checks, unwatched, until a check runs.",
+            "Head-bound declaration that this version intentionally has no checks. Does not waive a failed, pending or unreadable check. On a pushed branch that joins a batch it covers that branch only: the batch pull request runs the project's pull request checks. project true, for your own change only, also records that the project's pull requests run no checks, as its default branch shows: later changes and batches read no checks, unwatched, until a check runs.",
         },
       ),
     ),

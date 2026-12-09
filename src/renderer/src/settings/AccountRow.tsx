@@ -1,4 +1,5 @@
 import { ACCOUNT_LABEL_MAX, type AccountView, standingCutOff } from "@shared/accounts";
+import type { AccountBudget } from "@shared/budget";
 import { hereAs } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
@@ -20,9 +21,10 @@ import {
   useReaderSheet,
 } from "./AllowanceReaderSheet";
 import { ownFolderSignIn, rowView } from "./accountRows";
+import { BudgetLine, BudgetSheet, budgetItem, useBudgetSheet } from "./BudgetSheet";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
-import { type OneActiveSeat, oneActiveCaption, saysNotActive } from "./oneActiveGroup";
+import { type OneActiveSeat, oneActiveCaption, railUnder, saysNotActive } from "./oneActiveGroup";
 import { CREDITS_SITE, CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
 
 /**
@@ -266,6 +268,7 @@ export function AccountRow({
   useOn,
   onAnswerUseOn,
   reader,
+  budget,
   off = {},
   arrived = false,
   place,
@@ -324,6 +327,11 @@ export function AccountRow({
    */
   reader?: ReaderSheetActions;
   /**
+   * Saves its spending budget (docs/quota.md, "A spending budget"), or
+   * removes it with null: absent where the row offers none.
+   */
+  budget?: (budget: AccountBudget | null) => Promise<unknown>;
+  /**
    * Why an item is dim while the computer the account is on cannot take it
    * yet, saying so in its place: its sign-in, its own settings (Prefer,
    * Paused, Rename), Keep going on credits, a saved reset's use, Use
@@ -358,6 +366,7 @@ export function AccountRow({
     state.open === account.id ? state.draft : undefined,
   );
   const readerFill = useReaderSheet((state) => state.fill);
+  const budgetOpen = useBudgetSheet((state) => state.open === account.id);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).
   const terminalThere =
@@ -416,12 +425,17 @@ export function AccountRow({
     ],
     [
       reader ? readerItem(account.id, off.reader) : null,
+      budget ? budgetItem(account.id, account.budget) : null,
       onUseSavedReset ? savedResetItem(quotaRow, onUseSavedReset, off.savedReset) : null,
       onSignInAnother
         ? {
             id: "sign-in-another",
             label: m.settingsSubscriptionsMenuSignInAnother(),
-            detail: m.settingsSubscriptionsMenuSignInAnotherDetail(),
+            // A row on another computer names the computer whose folder it signs into.
+            detail:
+              place === undefined
+                ? m.settingsSubscriptionsMenuSignInAnotherDetail()
+                : m.settingsSubscriptionsMenuSignInAnotherDetailThere({ here: place }),
             onSelect: onSignInAnother,
           }
         : null,
@@ -615,6 +629,9 @@ export function AccountRow({
               {view.stateText}
             </span>
           ) : null}
+          {budget && account.budget && (
+            <BudgetLine className="fm-subs-credits" budget={account.budget} row={quotaRow} />
+          )}
           {rowSaysMonth(account) && (
             <SpendLine className="fm-subs-credits" accountId={account.id} />
           )}
@@ -654,7 +671,7 @@ export function AccountRow({
         <div
           className="fm-subs-model-check"
           data-model-check={account.id}
-          data-one-active-line={seat ? (seat.place === "last" ? "end" : "through") : undefined}
+          data-one-active-line={railUnder(seat)}
           data-outcome={modelCheck.state === "running" ? "running" : modelCheck.outcome}
           role="status"
         >
@@ -664,27 +681,28 @@ export function AccountRow({
         </div>
       )}
       {(useOnOpen || onAnswerUseOn) && useOn && (
-        <UseOnPanel
-          account={account.label}
-          useOn={account.useOn}
-          offer={useOn}
-          newAccount={Boolean(onAnswerUseOn)}
-          onClose={() => {
-            setUseOnOpen(false);
-            onAnswerUseOn?.();
-          }}
-        />
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          <UseOnPanel
+            account={account.label}
+            useOn={account.useOn}
+            offer={useOn}
+            framed
+            onClose={() => {
+              setUseOnOpen(false);
+              onAnswerUseOn?.();
+            }}
+          />
+        </div>
       )}
       {resetArmed && (
         <div
-          className="fm-subs-reset-confirm"
+          className="fm-subs-panel fm-subs-reset-confirm"
+          data-one-active-line={railUnder(seat)}
           style={{
             display: "flex",
             alignItems: "center",
             gap: 10,
             flexWrap: "wrap",
-            padding: "8px 18px 12px",
-            background: "var(--bg-1)",
           }}
         >
           <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", flex: 1, minWidth: 0 }}>
@@ -706,13 +724,20 @@ export function AccountRow({
         </div>
       )}
       {readerOpen && reader && !off.reader && (
-        // Each fill redraws the sheet, so a card's command replaces whatever the sheet showed.
-        <AllowanceReaderSheet
-          key={readerFill}
-          account={account}
-          actions={reader}
-          {...(readerDraft !== undefined ? { draft: readerDraft } : {})}
-        />
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          {/* Each fill redraws the sheet, so a card's command replaces whatever the sheet showed. */}
+          <AllowanceReaderSheet
+            key={readerFill}
+            account={account}
+            actions={reader}
+            {...(readerDraft !== undefined ? { draft: readerDraft } : {})}
+          />
+        </div>
+      )}
+      {budgetOpen && budget && (
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          <BudgetSheet account={account} save={budget} />
+        </div>
       )}
     </>
   );

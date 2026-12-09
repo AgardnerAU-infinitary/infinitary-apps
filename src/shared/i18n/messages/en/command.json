@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Set a spending budget",
+  "commandAllowanceBudgetWords": "budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock",
   "commandAllowanceReader": "Set an allowance reader",
   "commandAllowanceReaderWords": "quota, hub, gateway, usage, limit, command, measure",
   "commandAllowanceRecheck": "Recheck allowance",

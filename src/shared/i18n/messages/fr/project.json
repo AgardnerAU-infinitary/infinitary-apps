@@ -34,6 +34,8 @@
   "projectFilesMergeScopeRemoved": "La fusion rend à ce dépôt le périmètre enregistré dans l’app.",
   "projectFilesMergeSettings": "La fusion modifie le fichier de réglages du projet.",
   "projectFilesMergeTimes": "La fusion modifie le nom ou les horaires de la règle {rule}.",
+  "projectFilesMergeWorkingBranch": "La fusion règle la branche de travail de ce dépôt sur {branch}.",
+  "projectFilesMergeWorkingBranchRemoved": "La fusion rend à ce dépôt la branche de travail enregistrée dans l’app.",
   "projectFilesPending": "Le fichier a changé au commit {commit}, dans une modification que vous n'avez pas fusionnée. L'automatisation utilise le texte que vous avez approuvé jusqu'à ce que vous appliquiez cette modification.",
   "projectFilesPendingRemoved": "Les fichiers ont été retirés au commit {commit}, dans une modification que vous n'avez pas fusionnée. Appliquer supprime l'automatisation.",
   "projectFilesRuleDelete": "Cette automatisation vient de {json} et {md} dans le dépôt du projet. Pour la supprimer, retirez ces fichiers de sa branche par défaut.",

@@ -13,7 +13,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "9364095e5ee5a5d7"
   "#files-a-panel-shows":
-    "d5695322794d9c28"
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: パネル
@@ -115,6 +115,7 @@ PDF は矢印キーと + または - でページ送りとズームができ、�
 **保存** はファイルをダウンロードフォルダーにコピーします。
 パネルは各ファイルのコピーを 2 GB まで自分で持ち、古いものから手放します。
 パネルを削除すると、そのコピーも消えます。
+iPhone や iPad では、[カードのファイル](/ja/iphone-and-ipad/#open-a-cards-files) と同じように、ファイルはスマートフォンのビューアで開きます。
 
 ## パネルをオフにする {#turn-your-panels-off}
 

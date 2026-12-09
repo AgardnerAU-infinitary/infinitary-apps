@@ -9,6 +9,7 @@ import { SettingsStore } from "@core/storage/settingsStore";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import { withAnythingElse } from "@shared/cards";
 import { customApiConnectInputSchema } from "@shared/customApi";
+import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { OwnList, OwnListRemoval } from "@shared/ownList";
@@ -803,6 +804,87 @@ it("tells the window each return of the link, replayed or not, even one that cha
   const told = said.length;
   welcome("replay", true);
   expect(said.slice(told)).toEqual([2]);
+});
+
+// INF-10325's plan, part health-checks-once: a view's cards read what the home takes from
+// `ThisMac`, so each welcome says it again, since a home that comes back may be another version.
+it("tells the window the card requests its home takes at each welcome, and drops them when an older home comes back", () => {
+  let link: HomeLinkOptions | undefined;
+  let state: HomeLinkState = {
+    contact: "in-reach",
+    access: "full",
+    homeVersion: PROTOCOL_VERSION,
+    homeChanges: CONTRACT_CHANGES.names,
+    name: null,
+    takesWork: null,
+    onHomeMac: null,
+    heardAt: null,
+    removed: false,
+  };
+  const said: ThisMac[] = [];
+  const view = new ViewBackend({
+    joined: new JoinedHome(scratchDir("view-card-reads-")),
+    record: {
+      version: 1,
+      grant: {
+        at: "127.0.0.1:1",
+        homeKey: "unused",
+        deviceId: "view",
+        kind: "view",
+        key: "unused",
+        cert: "unused",
+      },
+      name: null,
+      joinedAt: 1,
+    },
+    broadcast: () => {},
+    notifications: { supported: () => false, focused: () => true, show: () => {} },
+    onThisMac: (thisMac) => said.push(thisMac),
+    onRemoved: () => {},
+    updates: unusedUpdates,
+    link: (options) => {
+      link = options;
+      return {
+        start: () => {},
+        state: () => state,
+        invoke: (async () => null) as never,
+        leave: async () => true,
+        close: () => {},
+      };
+    },
+  });
+  views.push(view);
+  const reads = (mac: ThisMac | undefined) =>
+    mac?.role === "view"
+      ? {
+          cardAnnotations: mac.cardAnnotations,
+          notePlaces: mac.notePlaces,
+          choiceAttachments: mac.choiceAttachments,
+          crewmateFiles: mac.crewmateFiles,
+          seenUpdates: mac.seenUpdates,
+          cardDrafts: mac.cardDrafts,
+        }
+      : undefined;
+  link?.onState?.(state);
+  expect(reads(said.at(-1))).toEqual({
+    cardAnnotations: true,
+    notePlaces: true,
+    choiceAttachments: true,
+    crewmateFiles: true,
+    seenUpdates: true,
+    cardDrafts: true,
+  });
+  // The home came back on major 12, listing none of these changes.
+  state = { ...state, homeVersion: "12.0.0", homeChanges: [] };
+  link?.onState?.(state);
+  expect(reads(said.at(-1))).toEqual({
+    cardAnnotations: undefined,
+    notePlaces: undefined,
+    choiceAttachments: undefined,
+    crewmateFiles: undefined,
+    seenUpdates: undefined,
+    cardDrafts: undefined,
+  });
 });
 
 // INF-4835 piece 3 (captain: "Fold them into one row by itself, keeping the one
@@ -1611,4 +1693,34 @@ it("tells the window any file may go as a chip only while the home's welcome lis
   expect(view.thisMac()).toMatchObject({ anyFiles: true });
   changes = ["message-picture-sets"];
   expect(view.thisMac()).not.toHaveProperty("anyFiles");
+});
+
+// Approved Antigravity work-computer plan, part 2 (`computer-sign-in-another`): a home without
+// the change would drop `another` for a work computer's account and use the sign-in already
+// there, so a window controlling it says to update the home and sends nothing.
+it("says to update an older home before a work computer signs in with another account, and sends it to a home that has the change", async () => {
+  let changes: HomeLinkState["homeChanges"] = ["computer-sign-in-channels"];
+  const invoke = vi.fn(async () => ({ signInId: "si-1" }));
+  const view = viewOf(
+    () => ({
+      contact: "in-reach",
+      access: "full",
+      homeVersion: PROTOCOL_VERSION,
+      homeChanges: changes,
+      name: null,
+      takesWork: null,
+      onHomeMac: null,
+      heardAt: null,
+      removed: false,
+    }),
+    invoke,
+  );
+  const another = ["acct-agy", { another: true, deviceId: "mini" }] as const;
+  await expect(view.dispatch("inf:accounts:sign-in", [...another] as never)).rejects.toThrow(
+    /^Update Infinitary on .+ to switch another computer's Google account from here\.$/,
+  );
+  expect(invoke).not.toHaveBeenCalled();
+  changes = ["computer-sign-in-channels", "computer-sign-in-another"];
+  await view.dispatch("inf:accounts:sign-in", [...another] as never);
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:accounts:sign-in", [...another]);
 });

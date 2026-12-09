@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "552d473a0cd328bf"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -34,6 +34,8 @@ source:
     "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "36b179f2be217c30"
   "#connections-from-a-file":
     "db93c0184ee2b71b"
   "#on-your-other-computers":
@@ -107,11 +109,15 @@ Anthropic の規約はサインインの共有を認めておらず、プラン�
 
 ## Antigravity を通じた Google AI プラン {#your-google-ai-plan-through-antigravity}
 
-コンピューターに Google の Antigravity がインストールされていると、**アカウントを追加** に **Antigravity** も表示され、乗組員が Google AI プランの Gemini モデルで作業できます。
+コンピューターに Google の Antigravity CLI（`agy`）がインストールされていると、**アカウントを追加** に **Antigravity** も表示され、乗組員が Google AI プランの Gemini モデルで作業できます。
+Infinitary が実行するのは Antigravity CLI で、Google は Antigravity アプリや IDE とは別にインストールします。
+これがないと **Antigravity** のチップは **先に Antigravity CLI をインストールしてください** と表示されて灰色になり、横のリンク **Antigravity CLI をインストール** で [Google のインストールページ](https://antigravity.google/docs/getting-started/?tab=cli) が開きます。
+Antigravity アプリや IDE はあるのに Antigravity CLI がない Mac では、チップにポインターを置くとそのことが表示されます。
 
 ペアリングした作業用コンピュータも、自分の Antigravity と Google ログインを使用できます。
 両方のコンピュータを更新し、そのコンピュータのアカウント追加欄で **Antigravity** を選びます。
 ホームのコンピュータで Google のリンクを開き、設定にコードを貼り付けると、作業用コンピュータ上の専用フォルダにそのアカウントがサインインされます。
+作業用コンピューターの Google アカウントを切り替えるには、そのアカウントのメニューで **別の Google アカウントでサインイン** を選びます。そのアカウントの専用フォルダにサインインし、そのコンピューターのターミナルの Antigravity はそのまま残ります。
 一等航海士もこれで動かせます。**一等航海士のモデル** で Gemini モデルを選んでください。
 Antigravity で動いている間、一等航海士は Gmail、カレンダー、その他の Google の内容を自分では読みません。Antigravity は会話の独自のコピーを保持しており、**Google の内容を削除** がそこまで届かないためです。乗組員は引き続き読めます。
 サインインの前に、Infinitary は Google の規約の内容を表示します。規約では、ほかのアプリが Antigravity を改変せずに動かすことが認められています。Google がある使い方を規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てることができます。
@@ -300,6 +306,20 @@ Chat Completions または Responses では、**短** と **長** にはそこ�
 乗組員はその接続のモデルを、サブスクリプションと同じように残りの利用枠で比べます。
 サーバーがリクエスト過多で作業を拒否すると、Infinitary はすぐにリーダーを実行し、利用枠が 0% と読み取れたら、その利用枠がリセットされるまで接続を一時停止します。
 リーダーがなければ、接続の利用枠は不明のままです。
+
+### 支出予算 {#a-spending-budget}
+
+OpenRouter、Amazon Bedrock、そして利用枠リーダーのないカスタム API には、代わりに支出予算を設定できます。1日、1週間、または1か月あたりの米ドルの金額です。
+アカウントのメニューの **支出予算**、カスタム API の **予算** ボタンか **編集**、またはコマンド検索の **支出予算を設定** から設定します。
+1日は午前0時、1週間は月曜日、1か月は1日に、このコンピューターの時刻で始まります。
+Infinitary は、その期間にアカウントが使った金額を各モデルの価格から、どのコンピューターでの分も合わせて数え、乗組員はサブスクリプションの利用枠と同じようにそのアカウントを比べます。
+期間の終わりまで均等に使うペースより支出が遅れているあいだ、乗組員はそのアカウントを多めに使います。ペースを超えると、ほかのアカウントを先に使います。
+予算を使い切ると、次の日、週、または月が始まるまでアカウントは一時停止します。
+OpenRouter または Amazon Bedrock のアカウントが 2 つ以上ある場合は、それぞれに予算を設定してください。すべてに予算が設定されるまでは、どのアカウントも予算がないときと同じように扱われます。
+カスタム API では先にすべてのモデルに価格か **無料** が必要で、モデルがすべて **無料** のカスタム API には数えるものがありません。
+価格やトークン数のない返答があったときは、行の金額は表示額以上であることが示されます。価格のある返答がまだなければ、そのアカウントは予算がない場合と同じように比べられます。
+利用枠リーダーを設定している場合は、予算よりもそちらが優先されます。
+**Why this model** と、利用枠を使い切ったときのカードには、予算の名前が表示されます。
 
 ### ファイルから読み込む接続 {#connections-from-a-file}
 

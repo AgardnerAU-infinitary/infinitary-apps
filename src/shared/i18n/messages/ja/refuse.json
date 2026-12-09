@@ -9,6 +9,7 @@
   "refuseDevicesOn": "デバイスは {home} にあります",
   "refuseEachNewCardWasAlreadyShown": "新着カードはすべて表示済みです",
   "refuseEveryProjectIsShown": "すべてのプロジェクトが表示されています",
+  "refuseFirstMateCannotControl": "このコンピュータからは操作できません",
   "refuseFirstMateShownNow": "すでに表示中です",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary はこのコピーのインストール方法を確認できませんでした",
   "refuseNoCardIsShown": "カードが表示されていません",

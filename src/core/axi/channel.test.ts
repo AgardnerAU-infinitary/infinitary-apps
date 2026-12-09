@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   readdirSync,
   readFileSync,
@@ -428,6 +429,8 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     );
     for (const name of ["infinitary-load-axi", "infinitary-browser-axi"])
       writeFileSync(join(dir, name), launcher, { mode: 0o700 });
+    // The bare load command lists through the native wrapper, which asks the launcher beside it.
+    copyFileSync(join(BIN_DIR, "infinitary-load-run"), join(dir, "infinitary-load-run"));
     const channel = await openChannel();
     const granted = channel.grant("transport", { browser: standIn("Sign up") });
     const fixture = { ...granted, path: [dir] };
@@ -505,6 +508,10 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
           receipts.push(input);
         },
         read: () => ({ runs: [] }),
+        groups: () => [],
+        cancel: async (hold) => {
+          throw new Error(`This task has no run ${hold} in this computer's line.`);
+        },
       },
     });
     const load = (args: string[]) => shell(granted, args, {}, "infinitary-load-axi");

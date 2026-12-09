@@ -12,7 +12,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import {
   type CardMediaExtension,
   parseCardMediaFileName,
@@ -43,6 +43,7 @@ import { APP_KEPT_PARTS, leftoverNames, removeTaskLeftovers } from "../tasks/tas
 import { provisionTaskTemp, removeOwnedTempFolder } from "../tasks/taskTemp";
 import { sha256Of } from "../workspace/bundles";
 import { migrateConversations } from "./migrateConversations";
+import { type OutboxTransportFactory, OutboxWriter, outboxThread } from "./outboxWriter";
 
 /**
  * The one writer over `userData/work/tasks/` on a computer that runs work
@@ -94,6 +95,14 @@ const taskStateSchema = z.object({
   account: z.string().min(1).max(256).optional(),
 });
 export type PlacedTaskState = z.infer<typeof taskStateSchema>;
+
+/** What a task's outbox writer says (`PlacedTasks.listenToOutboxes`). */
+export type OutboxListener = {
+  /** Every event of the task up to `through` is on disk. */
+  synced(task: string, through: number): void;
+  /** A write failed, or the writer stopped on its own (no task); either is tried again. */
+  failed(task: string | undefined, message: string): void;
+};
 
 const EMPTY_STATE: PlacedTaskState = { turn: 0, seq: 0, kept: 0, closed: false };
 
@@ -151,16 +160,48 @@ export class PlacedTasks {
    * seconds, and this computer keeps every task's folder for good.
    */
   private known: { open: Set<string>; closed: Set<string> } | undefined;
+  /** Every outbox's appends, syncs and trims, on a thread of their own (`OutboxWriter`). */
+  private readonly outboxes: OutboxWriter;
+  /** Which task each outbox file is, for what its writer says of it. */
+  private readonly outboxTasks = new Map<string, string>();
+  /**
+   * Each task's outbox file, once its folder is made this run: a crew's
+   * stream asks for it many times a second, and only `remove` takes the
+   * folder away.
+   */
+  private readonly outboxFiles = new Map<string, string>();
+  private outboxListeners: OutboxListener[] = [];
+  /** Each state asked of the outbox's thread and not yet written there, which `state` reads first. */
+  private readonly unsaved = new Map<string, PlacedTaskState>();
 
   /**
    * `worktreesDir` is where this computer's working copies are
    * (`WorkingCopies`), which their own writer makes; absent, a task's
-   * working folder is an empty one of its own.
+   * working folder is an empty one of its own. `outboxWriter` is where the
+   * outbox's writes run, a thread of their own unless a test steps them.
    */
   constructor(
     dataDir: string,
     private readonly worktreesDir?: string,
+    outboxWriter: OutboxTransportFactory = outboxThread,
   ) {
+    this.outboxes = new OutboxWriter(
+      {
+        synced: (file, through) => {
+          const task = this.outboxTasks.get(file);
+          if (task) for (const listener of this.outboxListeners) listener.synced(task, through);
+        },
+        failed: (file, message) => {
+          const task = file === undefined ? undefined : this.outboxTasks.get(file);
+          for (const listener of this.outboxListeners) listener.failed(task, message);
+        },
+        written: (file) => {
+          const task = this.outboxTasks.get(file);
+          if (task) this.unsaved.delete(task);
+        },
+      },
+      outboxWriter,
+    );
     this.tasksDir = join(dataDir, "tasks");
     this.trashDir = join(dataDir, "worktree-trash");
     this.kept = new KeptFilesStore(join(dataDir, "kept-files"), this.trashDir, (dir) => {
@@ -263,6 +304,8 @@ export class PlacedTasks {
    */
   remove(task: string): void {
     rmSync(this.folders(task).root, { recursive: true, force: true });
+    this.unsaved.delete(task);
+    this.outboxFiles.delete(task);
     this.known?.open.delete(task);
     this.known?.closed.delete(task);
   }
@@ -297,6 +340,7 @@ export class PlacedTasks {
     task: string,
     keep?: KeptFilesKeep,
   ): Promise<WorkOrderResponse<"inf:session:clean-files">> {
+    await this.outboxWritten(task);
     if (!this.state(task).closed)
       throw new Error("This task's conversation is not closed here yet.");
     const root = this.folders(task).root;
@@ -314,6 +358,8 @@ export class PlacedTasks {
   }
 
   state(task: string): PlacedTaskState {
+    const unsaved = this.unsaved.get(task);
+    if (unsaved) return { ...unsaved };
     try {
       return taskStateSchema.parse(
         JSON.parse(readFileSync(join(this.folders(task).root, "state.json"), "utf8")),
@@ -321,6 +367,21 @@ export class PlacedTasks {
     } catch {
       return { ...EMPTY_STATE };
     }
+  }
+
+  /**
+   * Saved on the outbox's thread after every event asked of it before, so
+   * `state.json` never names an event its outbox does not hold yet; read
+   * back at once by `state`. Only a task whose state nothing else writes
+   * now, as `SessionHost`'s, is saved so.
+   */
+  saveState(task: string, state: PlacedTaskState): void {
+    this.unsaved.set(task, state);
+    const file = this.outboxFile(task);
+    this.outboxes.state(file, join(dirname(file), "state.json"), `${JSON.stringify(state)}\n`);
+    if (!state.closed) return;
+    this.known?.open.delete(task);
+    this.known?.closed.add(task);
   }
 
   /** Written whole, then moved into place, so a quit never leaves half a state. */
@@ -334,24 +395,86 @@ export class PlacedTasks {
     this.known?.closed.add(task);
   }
 
-  /** The events after `kept` in the task's outbox, oldest first. */
+  /**
+   * The events after `kept` in the task's outbox, oldest first, each once:
+   * a line a write left twice, before it was taken back, is read once.
+   */
   outbox(task: string, kept: number): PlacedEventRecord[] {
+    let newest = 0;
     return this.log(task, "outbox.jsonl").read((value) => {
       const record = placedEventRecordSchema.safeParse(value);
-      return record.success && record.data.seq > kept ? record.data : undefined;
+      if (!record.success || record.data.seq <= newest) return undefined;
+      newest = record.data.seq;
+      return record.data.seq > kept ? record.data : undefined;
     });
   }
 
-  /** Each event kept before it is sent, synced, so a stop never loses one the home was not told. */
+  /**
+   * Keeps the events in the task's outbox, in order, synced on the outbox's
+   * own thread; each listener hears `synced` once they are on disk, and
+   * only then may they be sent (`SessionHost`).
+   */
   keepEvents(task: string, records: readonly PlacedEventRecord[]): void {
-    if (records.length === 0) return;
-    this.root(task);
-    this.log(task, "outbox.jsonl").append(records);
+    const last = records.at(-1);
+    if (!last) return;
+    this.outboxes.append(
+      this.outboxFile(task),
+      records.map((record) => `${JSON.stringify(record)}\n`).join(""),
+      last.seq,
+    );
   }
 
-  trim(task: string, kept: number): void {
-    this.root(task);
-    this.log(task, "outbox.jsonl").rewrite(this.outbox(task, kept));
+  /**
+   * Forgets the events up to `kept`, after every event asked before it is
+   * written. `keepNewest` leaves the newest line even when the home keeps
+   * it, so the newest event number outlives the trim whatever `state.json`
+   * says; only a conversation that sends nothing more goes without it.
+   */
+  trim(task: string, kept: number, keepNewest = true): void {
+    this.outboxes.trim(this.outboxFile(task), kept, keepNewest);
+  }
+
+  /**
+   * Resolves once everything asked of the task's outbox, or of every outbox,
+   * so far is written, or a write of it failed and waits to be tried again.
+   */
+  outboxWritten(task?: string): Promise<void> {
+    // Never makes the folder: a removal asks after a folder that may be gone.
+    return this.outboxes.idle(
+      task === undefined ? undefined : join(this.folders(task).root, "outbox.jsonl"),
+    );
+  }
+
+  /**
+   * Drops what waits to be written to the task's outbox, after any write of
+   * it already running, for a removal: resolves once nothing more of it is
+   * written, so its folder can go and none makes it again.
+   */
+  forgetOutbox(task: string): Promise<void> {
+    return this.outboxes.forget(join(this.folders(task).root, "outbox.jsonl"));
+  }
+
+  /** Tries every outbox write still asked once more, then lets the outbox's thread go. */
+  closeOutboxes(): Promise<void> {
+    return this.outboxes.close();
+  }
+
+  /** Hears what the outbox's thread says of each task's outbox; answers how to stop hearing. */
+  listenToOutboxes(listener: OutboxListener): () => void {
+    this.outboxListeners.push(listener);
+    return () => {
+      this.outboxListeners = this.outboxListeners.filter((each) => each !== listener);
+    };
+  }
+
+  /** The task's outbox file, its folder made first. */
+  private outboxFile(task: string): string {
+    const made = this.outboxFiles.get(task);
+    if (made) return made;
+    const file = join(this.root(task), "outbox.jsonl");
+    this.outboxTasks.set(file, task);
+    this.outboxFiles.set(task, file);
+    return file;
   }
 
   orders(task: string): Map<string, unknown> {

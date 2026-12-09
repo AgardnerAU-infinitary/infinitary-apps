@@ -1,4 +1,5 @@
 import { appFollowLine } from "@shared/appFollow";
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import {
   offersAddressChange,
   offersHomeMove,
@@ -30,6 +31,7 @@ import { Fragment, useState } from "react";
 import { Button, GroupedPills, Input, RowMenu, type RowMenuItem } from "../design";
 import { sshMustBeOn } from "../devices/NearbyList";
 import { useHereAs } from "../devices/useFirstMatePlace";
+import { abilitiesLead, DeviceAbilities } from "./DeviceAbilities";
 import { TailscaleWayRow } from "./DevicesLinks";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
@@ -48,6 +50,8 @@ import {
   wayBack,
   workSetupLine,
 } from "./devicesWords";
+import { tailnetStanding } from "./deviceTailnet";
+import { LocalTailscaleRow } from "./LocalTailscaleRow";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { StandbyLine } from "./Standby";
 
@@ -105,8 +109,14 @@ export function DeviceRow({
   onToggleDeviceTailscale,
   onLogoutDeviceTailscale,
   onOpenExternal,
+  tailnets,
+  homePlace,
+  askAbility,
+  onAbilityAsked,
 }: DevicesTabViewProps & {
   device: DeviceView;
+  /** A card's button arrived to turn this switch off: its question opens on the row. */
+  askAbility?: DeviceAbility | undefined;
   /** Opens Rename's question in place of the row; absent where the home cannot rename. */
   onAskRename?: (deviceId: string) => void;
   /** Opens the Ready list for moving the first mate there; absent in a window of another computer. */
@@ -122,6 +132,7 @@ export function DeviceRow({
   const label = deviceLabel(device);
   const works = deviceRunsWork(device.kind);
   const peerTailscale = deviceTailscales?.[device.id];
+  const home = homePlace ?? m.placeThisComputer();
   const own = signIns.find((entry) => entry.deviceId === device.id);
   // Its crew's work being saved before its update is part of that update, whichever window asked it.
   const saving = works && device.updateWork?.state === "saving";
@@ -304,6 +315,8 @@ export function DeviceRow({
                   : deviceSummary(device, own),
       )
     : deviceSummary(device, undefined);
+  const lead = abilitiesLead(device.abilities);
+  const shownSummary = lead ? [lead, summary].filter(Boolean).join(" · ") : summary;
   return (
     <div
       className="fm-devices-row fm-devices-entry"
@@ -349,9 +362,9 @@ export function DeviceRow({
         <span className="fm-devices-detail" data-device-identity="">
           <DetailParts text={here(deviceIdentity(device, now))} />
         </span>
-        {summary && (
+        {shownSummary && (
           <span className="fm-devices-summary" role={settling ? "status" : undefined}>
-            {summary}
+            {shownSummary}
           </span>
         )}
         {!saving && workLine && (
@@ -367,6 +380,15 @@ export function DeviceRow({
         {standby && <StandbyLine view={standby} now={now} />}
         {approvesSecretUses(device) && <PhoneApprovals paired={device.id} name={label} />}
       </div>
+      {device.abilities && (
+        <DeviceAbilities
+          device={device}
+          abilities={device.abilities}
+          askFirst={askAbility}
+          onAskedFirst={onAbilityAsked}
+          onAskRemove={onAskRemove}
+        />
+      )}
       {works && onRestart && offersRestart(device, settling) && (
         <div className="fm-devices-row-acts">
           <Button
@@ -403,9 +425,17 @@ export function DeviceRow({
                 onLogoutDeviceTailscale ? () => onLogoutDeviceTailscale(device.id) : undefined
               }
               onOpenExternal={onOpenExternal}
+              standing={tailnets ? tailnetStanding(tailnets.of(device), home, label) : undefined}
             />
           </div>
         )}
+      {!isPhone(device) && device.id === selfDeviceId && (
+        <LocalTailscaleRow
+          standing={
+            tailnets ? tailnetStanding(tailnets.of(device), home, m.placeThisComputer()) : undefined
+          }
+        />
+      )}
       {notices.length > 0 && (
         <div className="fm-devices-notices">
           {notices.map((notice) => (

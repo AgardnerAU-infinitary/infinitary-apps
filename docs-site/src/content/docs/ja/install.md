@@ -5,7 +5,7 @@ source:
   "#on-a-mac":
     "41e34bebe6aafab9"
   "#on-linux":
-    "1315ec682a810477"
+    "fde4398c6d62f791"
   "#on-windows":
     "58efc96df0345ded"
   "#on-iphone-and-ipad":
@@ -33,7 +33,7 @@ Ubuntu または Debian では **.deb** パッケージを、Fedora または op
 openSUSE は署名のないパッケージをインストールする前に確認を求めるため、openSUSE ではターミナルで `sudo zypper install --allow-unsigned-rpm ./infinitary-*.rpm` を実行して .rpm をインストールします。
 Arch または Omarchy では Arch パッケージのレシピを、NixOS では Nix のレシピを使います。
 そのほかの x64 または ARM64 の Linux システムでは、**AppImage** をダウンロードし、ファイルのプロパティでプログラムとしての実行を許可してから開きます。
-AppImage ではコンピューターがあなた本人であることを確認できないため、そこでは乗組員のシークレットの使用を、使用を承認するスマートフォンや Mac からしか許可できません。.deb、.rpm、Arch のパッケージなら、コンピューター自体であなたを確認できます。
+AppImage ではコンピューターがあなた本人であることを確認できないため、そこでは乗組員のシークレットの使用を、使用を承認するスマートフォン、Mac、Windows PC からしか許可できません。.deb、.rpm、Arch のパッケージなら、コンピューター自体であなたを確認できます。
 
 ## Windows の場合 {#on-windows}
 

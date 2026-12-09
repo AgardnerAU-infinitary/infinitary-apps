@@ -60,6 +60,9 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
       ];
     }
     case "tool_execution_end": {
+      // A tool whose work is a model request of its own (`web_search`,
+      // codexSearch.ts) reports that request's usage on its result.
+      const usage = usageFromMessage(typed.result);
       return [
         {
           type: "tool_end",
@@ -67,6 +70,7 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
           callId: String(typed.toolCallId),
           toolName: String(typed.toolName),
           isError: Boolean(typed.isError),
+          ...(usage ? { usage } : {}),
         },
       ];
     }

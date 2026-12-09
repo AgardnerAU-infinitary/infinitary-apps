@@ -34,6 +34,8 @@
   "projectFilesMergeScopeRemoved": "合并后，此仓库的范围恢复为应用中保存的范围。",
   "projectFilesMergeSettings": "合并会更改项目的设置文件。",
   "projectFilesMergeTimes": "合并会更改规则“{rule}”的名称或时间。",
+  "projectFilesMergeWorkingBranch": "合并后，此仓库的工作分支设为{branch}。",
+  "projectFilesMergeWorkingBranchRemoved": "合并后，此仓库的工作分支恢复为应用中保存的分支。",
   "projectFilesPending": "文件在提交 {commit} 中被更改，该更改不是你合并的。在你应用此更改之前，自动化会运行你批准过的文本。",
   "projectFilesPendingRemoved": "文件在提交 {commit} 中被移除，该更改不是你合并的。应用会删除此自动化。",
   "projectFilesRuleDelete": "此自动化来自项目仓库中的 {json} 和 {md}。请从默认分支中移除这些文件来删除它。",

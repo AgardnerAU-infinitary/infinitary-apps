@@ -57,7 +57,6 @@ export type RefusalState = Pick<
   | "pickingDictationKey"
   | "recordingKeys"
   | "firstRun"
-  | "firstRunSettled"
   | "commandSearchOpen"
   | "cards"
   | "cardIndex"
@@ -574,6 +573,8 @@ const REFUSALS: Readonly<
   "allowance.recheck": refusedUntilUpdate,
   // The reader is saved where the first mate lives, from any Mac.
   "allowance.reader": refusedUntilUpdate,
+  // The budget is saved where the first mate lives, from any Mac.
+  "allowance.budget": refusedUntilUpdate,
   // Lists are read where the first mate lives, from any Mac.
   "models.check": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).

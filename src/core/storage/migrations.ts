@@ -17,6 +17,7 @@ import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
 import {
+  addCrashCounts,
   addCrewResponses,
   addProviderRefusals,
   migrateIdleRecovery,
@@ -1683,6 +1684,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // branch. RepoRegistry is the only writer; no published view reads it.
   // Dropping the column reverses it.
   (db) => addColumn(db, "repos", "working_branch", "TEXT"),
+  // A task lane held after the app stopped under its turn twice; its own comment says what and how to undo it.
+  addCrashCounts,
 ];
 
 export function addPluginKind(db: AppDatabase): void {

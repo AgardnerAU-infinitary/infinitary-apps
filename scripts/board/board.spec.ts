@@ -3,19 +3,19 @@
 // messages cost, on this Mac, with the stand-in model in a throwaway home.
 // It measures and prints; it grades nothing.
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
-import electronPath from "electron";
-import { openDatabase } from "../../src/core/storage/db";
+import type { Card } from "../../src/shared/cards";
+import { settingFrom } from "../../src/shared/envSettings";
 import { RUN_MARKER, RunMarkerSchema } from "../../src/main/runCommand";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { launchClaudeSeat } from "../../tests/e2e/claudeSeat";
 import { waitForFirstmateIdle } from "../../tests/e2e/crew";
 import { type LaunchedApp, launchApp } from "../../tests/e2e/launch";
 import { type MockProviderServer, startMockProvider } from "../../tests/e2e/mockProvider";
-import { seedProject } from "../../tests/e2e/projectSeed";
+import { pushCards, SHOWN_ENTRY } from "../../tests/e2e/stack";
 import { promptInput, TASK_PROMPT_SELECTOR } from "../../tests/e2e/prompt";
 import {
   type ServiceManagerStandIn,
@@ -30,6 +30,7 @@ import {
   totalOf,
   treeOf,
 } from "./processes";
+import { seedRepoProject } from "./project";
 import {
   READ_FILES,
   READ_PROJECT_ID,
@@ -37,7 +38,9 @@ import {
   READ_QUESTION,
   readQuestion,
 } from "./readQuestion";
+import { HELLO, hello } from "./hello";
 import { type RequestReading, requestReading, requestsTotal } from "./requests";
+import { threads } from "./threads";
 
 /** Launches of each kind; the printed number is their median. */
 const LAUNCHES = 5;
@@ -51,7 +54,6 @@ const LETTER_LIMIT_MS = 30_000;
 const QUIET_MS = 3_000;
 /** The first letter of the first message a person types. */
 const LETTER = "h";
-const HELLO = "hi";
 
 test.skip(process.platform !== "darwin", "the scoreboard reads macOS's own process figures");
 
@@ -203,6 +205,55 @@ async function restReading(app: ElectronApplication, roots: { window: number; ru
   return { pageHidden: await pageHidden(app), total: totalOf(readings), processes: readings };
 }
 
+/** A note from the first mate, as the window draws any card it is told of. */
+const BOARD_CARD: Card = {
+  id: "board-card",
+  author: "firstmate",
+  meta: "firstmate",
+  priority: 50,
+  title: "Nightly backup",
+  body: "<p>The nightly backup finished.</p>",
+  status: "ready",
+  createdAt: 1,
+  actions: [],
+};
+
+/**
+ * The processes at rest with a card up in front of the first mate and the
+ * crew, as a person reading a card has them; the card goes again after.
+ */
+async function behindCardReading(launched: LaunchedApp, roots: { window: number; run: number }) {
+  await pushCards(launched.app, [BOARD_CARD]);
+  await expect(launched.page.locator(SHOWN_ENTRY)).toBeVisible();
+  try {
+    return await restReading(launched.app, roots);
+  } finally {
+    await pushCards(launched.app, []);
+    await expect(launched.page.locator(SHOWN_ENTRY)).toHaveCount(0);
+  }
+}
+
+/**
+ * Playwright turns on focus emulation for every page it attaches to, and
+ * Chromium keeps an emulating page visible, so a minimized or covered
+ * window would still read shown and keep drawing. A person's window has no
+ * such session. A setting belongs to the session that sent it, so this turns
+ * it off through Playwright's own session, reached through its in-process
+ * objects; it throws if they change shape rather than read a hidden window
+ * as shown.
+ */
+async function endFocusEmulation(page: Page): Promise<void> {
+  type Session = { send: (method: string, params: object) => Promise<unknown> };
+  const connection = (page as unknown as { _connection?: { toImpl?: (o: unknown) => unknown } })
+    ._connection;
+  const impl = connection?.toImpl?.(page) as
+    | { delegate?: { _mainFrameSession?: { _client?: Session } } }
+    | undefined;
+  const session = impl?.delegate?._mainFrameSession?._client;
+  if (!session) throw new Error("Playwright's page session is out of reach; focus emulation stays on.");
+  await session.send("Emulation.setFocusEmulationEnabled", { enabled: false });
+}
+
 /** Puts the app's window in front, shown and focused, as a person's app is while they look at it. */
 async function inFront(app: ElectronApplication): Promise<void> {
   await app.evaluate(({ app: electronApp, BrowserWindow }) => {
@@ -213,28 +264,40 @@ async function inFront(app: ElectronApplication): Promise<void> {
   });
 }
 
+/** How long the cover may take to hide the page before the window is minimized instead. */
+const COVER_WAIT_MS = 15_000;
+
+/**
+ * The cover ends itself after this long, so a board stopped before it could
+ * end the cover never leaves a grey screen behind: longer than the wait for
+ * it and the reading at rest it covers.
+ */
+const COVER_LIMIT_S = Math.ceil((COVER_WAIT_MS + SETTLE_MS + REST_MS) / 1000) + 60;
+
 /**
  * Covers the app's window with another program's window over the whole
  * screen, as another app in front of it does; the cover is a program of its
- * own, so none of its processes is counted.
+ * own, so none of its processes is counted. macOS tells a window it is
+ * covered only by an opaque window: an Electron window over it, framed or
+ * not, leaves the page visible, so the cover is a plain opaque window drawn
+ * through osascript.
  */
 function coverWindow(): { stop: () => void } {
-  const dir = scratchDir("infinitary-board-cover-");
-  writeFileSync(
-    join(dir, "main.js"),
-    `const { app, BrowserWindow, screen } = require("electron");
-app.whenReady().then(() => {
-  const { bounds } = screen.getPrimaryDisplay();
-  const win = new BrowserWindow({ ...bounds, frame: false, backgroundColor: "#808080", alwaysOnTop: true });
-  win.loadURL("about:blank");
-  app.focus({ steal: true });
-});`,
-  );
-  writeFileSync(
-    join(dir, "package.json"),
-    JSON.stringify({ name: "board-cover", main: "main.js" }),
-  );
-  const child = spawn(electronPath as unknown as string, [dir], { stdio: "ignore" });
+  const script = `ObjC.import("Cocoa");
+const ns = $.NSApplication.sharedApplication;
+ns.setActivationPolicy($.NSApplicationActivationPolicyRegular);
+const cover = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(
+  $.NSScreen.mainScreen.frame, $.NSWindowStyleMaskBorderless, $.NSBackingStoreBuffered, false);
+cover.opaque = true;
+cover.backgroundColor = $.NSColor.grayColor;
+cover.level = $.NSFloatingWindowLevel;
+cover.makeKeyAndOrderFront(null);
+ns.activateIgnoringOtherApps(true);
+for (let s = 0; s < ${COVER_LIMIT_S}; s++) $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(1));`;
+  // Its errors reach the board's own, so a cover that never showed says why.
+  const child = spawn("/usr/bin/osascript", ["-l", "JavaScript", "-e", script], {
+    stdio: ["ignore", "ignore", "inherit"],
+  });
   return { stop: () => child.kill() };
 }
 
@@ -245,16 +308,25 @@ app.whenReady().then(() => {
  * would read as shown and keep drawing. This entry takes those switches out
  * again before the app starts, as a person's launch has none of them, then
  * starts the built app (`tests/e2e/launch.ts`, `shippedChromiumEntry`, is
- * the same kind of entry).
+ * the same kind of entry). It gives the app its own version too, as
+ * Electron does for an app it starts from the app's folder: started from this
+ * entry, the window would read Electron's version instead, keep its compiled
+ * code apart from the background run's, which reads the app's, and each would
+ * remove the other's (src/main/compileCache.ts), so every launch after a run
+ * started would compile all its code again.
  */
 function boardEntry(): string {
   const appDir = process.cwd();
+  const { version } = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8")) as {
+    version: string;
+  };
   const entry = join(scratchDir("infinitary-board-entry-"), "entry.mjs");
   writeFileSync(
     entry,
     `import { app } from "electron";
 for (const name of ${JSON.stringify(PLAYWRIGHT_BACKGROUND_SWITCHES)}) app.commandLine.removeSwitch(name);
 app.setAppPath(${JSON.stringify(appDir)});
+app.setVersion(${JSON.stringify(version)});
 await import(${JSON.stringify(pathToFileURL(join(appDir, "out/main/index.js")).href)});
 `,
   );
@@ -267,7 +339,29 @@ const PLAYWRIGHT_BACKGROUND_SWITCHES = [
   "disable-background-timer-throttling",
 ];
 
-/** The launch times, and the processes at rest with the window in front and covered. */
+/**
+ * The first mate idle once it has drawn. With `INFINITARY_PRESENCE=system`
+ * on a locked screen nobody is present, so the figures never draw
+ * (docs/renderer.md, "When the figures can be seen"); there only the state
+ * name, which stays current, is waited on.
+ */
+async function firstmateIdle(page: Page): Promise<void> {
+  if (settingFrom(process.env, "PRESENCE") !== "system") {
+    await waitForFirstmateIdle(page, 60_000);
+    return;
+  }
+  await expect
+    .poll(
+      () =>
+        page
+          .getByRole("img", { name: /^First mate - /, includeHidden: true })
+          .getAttribute("aria-label"),
+      { timeout: 60_000 },
+    )
+    .toBe("First mate - idle");
+}
+
+/** The launch times, and the processes at rest with the window in front, behind a card and covered. */
 async function launchAndRest() {
   const provider = await startMockProvider();
   const userDataDir = scratchDir("infinitary-board-");
@@ -285,6 +379,9 @@ async function launchAndRest() {
         reuseMockProvider: provider,
         // The keys a new profile starts on, as a person's first launch has them.
         keys: "new-profile",
+        // Focus emulated in a card's frame keeps the page visible, so a
+        // minimized or covered window would still draw.
+        frameFocus: false,
         env: { ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" },
       });
   };
@@ -292,7 +389,7 @@ async function launchAndRest() {
   try {
     // A first launch makes the profile and warms the disk; it is not counted.
     const warm = await open()();
-    await waitForFirstmateIdle(warm.page, 60_000);
+    await firstmateIdle(warm.page);
     await warm.close();
     endRun();
 
@@ -301,7 +398,7 @@ async function launchAndRest() {
     for (let n = 0; n < LAUNCHES; n += 1) {
       const { launched, reading } = await timedLaunch(open());
       cold.push(reading);
-      await waitForFirstmateIdle(launched.page, 60_000);
+      await firstmateIdle(launched.page);
       await launched.close();
       endRun();
     }
@@ -309,7 +406,7 @@ async function launchAndRest() {
     // Relaunch: the run kept from the window before, as quitting the window leaves it.
     const kept = open();
     const first = await kept();
-    await waitForFirstmateIdle(first.page, 60_000);
+    await firstmateIdle(first.page);
     await first.close();
     const relaunch: LaunchReading[] = [];
     let last: LaunchedApp | undefined;
@@ -321,27 +418,40 @@ async function launchAndRest() {
     }
     if (!last) throw new Error("no relaunch to read at rest");
     try {
-      await waitForFirstmateIdle(last.page, 60_000);
+      await firstmateIdle(last.page);
       const roots = { window: last.app.process().pid ?? 0, run: runPid(userDataDir) };
+      // In front and behind a card the window keeps Playwright's focus
+      // emulation, so its message box holds the keys and draws its cursor as
+      // a person's frontmost window does; on a locked Mac it would have none.
       await inFront(last.app);
       const front = await restReading(last.app, roots);
+      const behindCard = await behindCardReading(last, roots);
+      await endFocusEmulation(last.page);
       // A Mac whose screen is locked or asleep never tells a window it is
       // covered; there the window is minimized instead, which hides its page
       // the same way, and the reading names which it was.
-      const cover = coverWindow();
+      const minimizeOnly = process.env.INFINITARY_BOARD_COVER === "minimize";
+      const cover = minimizeOnly ? { stop: () => undefined } : coverWindow();
       try {
         const coveredAt = performance.now();
-        while (!(await pageHidden(last.app)) && performance.now() - coveredAt < 5_000)
+        while (
+          !minimizeOnly &&
+          !(await pageHidden(last.app)) &&
+          performance.now() - coveredAt < COVER_WAIT_MS
+        )
           await wait(250);
         const how = (await pageHidden(last.app)) ? "covered" : "minimized";
-        if (how === "minimized")
+        if (how === "minimized") {
+          if (!minimizeOnly)
+            console.error(`[board] the cover left the page shown for ${COVER_WAIT_MS} ms; minimizing`);
           await last.app.evaluate(({ BrowserWindow }) =>
             BrowserWindow.getAllWindows()[0]?.minimize(),
           );
+        }
         const covered = { how, ...(await restReading(last.app, roots)) };
         return {
           launch: { cold: summary(cold), relaunch: summary(relaunch) },
-          rest: { front, covered },
+          rest: { front, behindCard, covered },
         };
       } finally {
         cover.stop();
@@ -363,22 +473,7 @@ async function launchAndRest() {
 
 /** The project the read question names, with its two files committed. */
 function seedReadProject(userDataDir: string): void {
-  const repoDir = join(userDataDir, READ_PROJECT_NAME);
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-C", repoDir, ...args], { stdio: "pipe" });
-  mkdirSync(join(repoDir, "src"), { recursive: true });
-  execFileSync("git", ["init", "--initial-branch=main", repoDir], { stdio: "pipe" });
-  git("config", "user.name", "Board");
-  git("config", "user.email", "board@localhost");
-  for (const [path, text] of Object.entries(READ_FILES)) writeFileSync(join(repoDir, path), text);
-  git("add", ".");
-  git("commit", "-m", "init");
-  const db = openDatabase(userDataDir);
-  try {
-    seedProject(db, { id: READ_PROJECT_ID, name: READ_PROJECT_NAME, path: repoDir, runsOn: null });
-  } finally {
-    db.close();
-  }
+  seedRepoProject(userDataDir, { id: READ_PROJECT_ID, name: READ_PROJECT_NAME, files: READ_FILES });
 }
 
 /** Waits until no request has arrived for QUIET_MS and the first mate is idle. */
@@ -391,7 +486,7 @@ async function quiet(page: Page, provider: MockProviderServer): Promise<void> {
         const settled = now === count;
         count = now;
         if (!settled) return false;
-        await waitForFirstmateIdle(page, 60_000);
+        await firstmateIdle(page);
         return provider.allRequestBodies().length === now;
       },
       { timeout: 180_000, intervals: [QUIET_MS] },
@@ -447,7 +542,7 @@ async function readAnswered(
  */
 async function messages(seat: "claude" | "pi") {
   const question = readQuestion();
-  const provider = await startMockProvider({ scenarios: [question.scenario] });
+  const provider = await startMockProvider({ scenarios: [hello(), question.scenario] });
   const open = (userDataDir?: string) =>
     seat === "claude"
       ? launchClaudeSeat({ mockProvider: provider, ...(userDataDir ? { userDataDir } : {}) })
@@ -458,7 +553,7 @@ async function messages(seat: "claude" | "pi") {
     const first = await open();
     const userDataDir = first.userDataDir;
     const homeDir = first.homeDir;
-    await waitForFirstmateIdle(first.page, 60_000);
+    await firstmateIdle(first.page);
     await first.close();
     seedReadProject(userDataDir);
     const launched =
@@ -492,14 +587,14 @@ function machine() {
 
 /**
  * The parts to read, all of them unless INFINITARY_BOARD_PARTS names some,
- * comma-separated: launch (with the readings at rest), claude, pi.
+ * comma-separated: launch (with the readings at rest), claude, pi, threads.
  */
 const PARTS = new Set(
-  (process.env.INFINITARY_BOARD_PARTS || "launch,claude,pi").split(",").map((part) => part.trim()),
+  (process.env.INFINITARY_BOARD_PARTS || "launch,claude,pi,threads").split(",").map((part) => part.trim()),
 );
 
 test("the scoreboard", async () => {
-  test.setTimeout(30 * 60_000);
+  test.setTimeout(50 * 60_000);
   const board: Record<string, unknown> = {
     commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     machine: machine(),
@@ -515,6 +610,17 @@ test("the scoreboard", async () => {
   for (const seat of ["claude", "pi"] as const)
     if (PARTS.has(seat)) requests[seat] = await read(seat, () => messages(seat));
   board.requests = requests;
+  if (PARTS.has("threads"))
+    board.threads = await read("threads", () =>
+      threads((launched) => {
+        // A launch whose window holds its run itself has no run of its own to read.
+        try {
+          return runPid(launched.userDataDir);
+        } catch {
+          return launched.app.process().pid ?? 0;
+        }
+      }),
+    );
   const text = `${JSON.stringify(board, null, 2)}\n`;
   writeFileSync(test.info().outputPath("board.json"), text);
   if (process.env.INFINITARY_BOARD_OUT) writeFileSync(process.env.INFINITARY_BOARD_OUT, text);

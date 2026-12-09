@@ -1,4 +1,5 @@
 import { type FoldedInto16, hasSince16 } from "@shared/contractFeatures";
+import { isPhoneSystem } from "@shared/devices";
 import {
   AMBIENT_AWAY,
   AMBIENT_MUSIC,
@@ -6,6 +7,7 @@ import {
   AMBIENT_OWN_STYLES_UNCAPPED,
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
+  ANDROID_SYSTEM,
   CARD_VIEW,
   COLOR_THEME,
   COMPUTER_RESTARTING,
@@ -15,6 +17,7 @@ import {
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
   FORGE_COMMIT_IDENTITY,
+  HOME_ADDED_ADDRESSES,
   MCP_COMMAND_EDIT,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
@@ -28,6 +31,7 @@ import {
   WORK_UPDATE_SAVING,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
+import { DEVICE_ABILITIES_CHANGE } from "./controlOff";
 
 /**
  * The additions major 16 folded in that a home and a view still check of
@@ -73,7 +77,7 @@ export type ViewHello = { protocolVersion: string; system?: string; changes?: re
  * speaks, because it lists what it draws.
  */
 export function viewHas(hello: ViewHello, name: FoldedInto16): boolean {
-  return hello.system === "ios"
+  return isPhoneSystem(hello.system)
     ? (hello.changes?.includes(name) ?? false)
     : hasSince16(hello.protocolVersion, hello.changes, name);
 }
@@ -86,7 +90,7 @@ export function viewHas(hello: ViewHello, name: FoldedInto16): boolean {
 export type Unnumbered = "live" | "numbered" | "none";
 
 export function unnumberedFor(hello: ViewHello, name: FoldedInto16): Unnumbered {
-  if (hello.system === "ios") return "none";
+  if (isPhoneSystem(hello.system)) return "none";
   return viewHas(hello, name) ? "live" : "numbered";
 }
 
@@ -113,6 +117,8 @@ export function unreadLook(hello: ViewHello): string[] {
       : ["ambientOwnStyles"]),
     // Not the look, but read as strictly: where devices find a Windows home.
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
+    // The addresses a window gave a home, read as strictly.
+    ...(listsChange(hello.changes, HOME_ADDED_ADDRESSES) ? [] : ["added"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
     // A computer's update its save's limit let go, which an older view's strict device list cannot read.
@@ -125,6 +131,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_SAVED_NAMES) ? [] : ["ownName"]),
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),
     ...(listsChange(hello.changes, PACKAGE_KEPT_COPY) ? [] : ["keepsOwnCopy"]),
+    // A computer's switches, which an older view's strict device list cannot read; it reads the narrower kind instead.
+    ...(listsChange(hello.changes, DEVICE_ABILITIES_CHANGE) ? [] : ["abilities"]),
     // A computer on its system package, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
     // A computer's package install order and its line, which an older view's strict device list cannot read.
@@ -132,5 +140,7 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
+    // An Android phone's system word, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
   ];
 }

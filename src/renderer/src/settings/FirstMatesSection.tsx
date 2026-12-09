@@ -21,7 +21,7 @@ import { SECTION_GAP, SectionLabel } from "./settingRows";
 export function FirstMatesSection({ addOnly = false }: { addOnly?: boolean }) {
   const view = useShellStore((s) => s.firstMates);
   const thisMac = useShellStore((s) => s.thisMac);
-  // Opening the section checks again whether each answers from here.
+  // Opening the section reads the list fresh: each one's reach from its live link, and whether a join keeps the others.
   useEffect(() => {
     void window.infinitary.devices
       .firstMates()
@@ -174,7 +174,7 @@ function FirstMateRowView({
         <span className="fm-devices-name">{row.name}</span>
         <span className="fm-devices-detail">{detail}</span>
       </span>
-      {!shown && (
+      {!shown && row.reach !== "cannot-control" && (
         <Button
           variant="secondary"
           size="sm"
