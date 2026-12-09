@@ -317,17 +317,17 @@ function pageTo(s: ShellState, dir: 1 | -1): Partial<ShellState> {
 /**
  * Brings a card put aside back, then `then`: the shared owner accepts the
  * restore before this window shows it. The owner pushes the new stack before
- * it answers, so a push that landed since the request already holds the card
- * back and the full-stack read is skipped; it is made only when no push
- * landed, or when the pushed stack still has the card aside.
+ * it answers, so once it has answered, a stack that already holds the card
+ * back needs no full-stack read; one that still has it aside, or has lost
+ * it, is read again. Every caller starts from a card put aside, so a card
+ * found back after the answer was brought back by the owner's push.
  */
 function restoreCard(get: ShellGet, set: ShellSet, cardId: string, then: () => void): void {
-  const stackAtRequest = get().cards;
   void window.infinitary.cards
     .minimize(cardId, false)
     .then(() => {
       const back = get().cards.find((card) => card.id === cardId);
-      if (get().cards !== stackAtRequest && back && !back.minimized) return;
+      if (back && !back.minimized) return;
       return readCardsAgain(get);
     })
     .then(then)
