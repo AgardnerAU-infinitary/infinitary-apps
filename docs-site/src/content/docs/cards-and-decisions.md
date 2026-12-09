@@ -45,6 +45,16 @@ The minus at the top right of the list's title bar puts every card aside at once
 Cards you put aside are folded at the foot of the list.
 Press **Stack** to go back to one card at a time; the app remembers your choice.
 
+## Side by side on a wide window
+
+On a wide window the list, the card and the conversation show side by side as columns, wherever the middle of the window would otherwise sit empty beside a card.
+With room for two, the list stands beside the card, and opening the conversation shows it in the list's place; with room for three, all three stand.
+One column at a time takes ↑, ↓ and Enter, and its part of the switch is underlined: ⌥⌘← and ⌥⌘→ move between the columns, and ⇧⌘U (Ctrl+Shift+U on Linux and Windows) moves between the list and the card.
+In the list, ↑ and ↓ show each card beside it as you go, and Enter moves to the card.
+Esc goes back to the column you came from; with two columns, Esc in the conversation closes it and brings the list back.
+A maximized card still fills the window, and Esc brings the columns back.
+To keep one view at a time, turn off **Show views side by side on wide windows** in Settings, Appearance.
+
 ## Notes and decisions
 
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="A decision card in the middle of the window, above the message box: a question with two options, the reply field, and the Decline, Save and defer, and Approve and build buttons." width="1280" height="720" />
@@ -223,7 +233,7 @@ Its card lists it under "Steps only you can do", and once you approve the plan, 
 A plan split into parts shows "When each part and step starts" as a chart after its own words and questions, with these steps right after it; any other plan lists its steps at the top.
 In the chart, each part and step is a bar where it starts, such as when you approve the plan or once an earlier part merges, with a dashed line from each thing it waits for.
 Every bar is the same length: the app knows the order parts start in, not how long each takes.
-A key under the chart names each mark it draws, and a part's careful review tick sits in that part's row.
+A key under the chart names each mark it draws, and a part that ships a change has its careful review tick in its row; a part that only finds an answer says it changes nothing and has no tick.
 When every part and step starts as soon as you approve the plan, the card lists them without the chart, each with its start, its condition and its careful review tick.
 A step's card comes only once the crew has finished the work the step needs.
 
@@ -231,6 +241,7 @@ The offer and the step’s own card explain why the crew cannot do the step for 
 After you merge the change or approve the plan, each of these comes back as a card of its own.
 Do what it says, then press its button to confirm.
 If it did not work, paste what you saw into its field and choose **It failed**, and your first mate arranges a fix.
+A step done on a website can also offer **Do it in the crew's browser**: your first mate starts a task that does the step in the crew's browser, and you only sign in, enter a code, pay or choose there.
 **Not now** leaves it under Waiting on you in Tasks.
 **Decline** says you will not do it: the card closes, the step is dropped, and your first mate hears your no with anything you typed.
 

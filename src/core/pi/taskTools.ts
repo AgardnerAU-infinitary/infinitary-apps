@@ -9,7 +9,7 @@ import type { RequiredActionRevisionInput } from "@shared/requiredActions";
 import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
 import { type Static, Type } from "typebox";
-import { parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
+import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 import {
   bindTool,
@@ -172,8 +172,12 @@ export type TaskToolsDelegate = {
    * its project's or the app's again.
    */
   costLimit?(input: { task: string; limit: CostLimit | null }): string;
-  /** A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text. */
-  startNow(input: { task: string }): Promise<string>;
+  /**
+   * A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text.
+   * A task the crew stopped starts on the captain's words (`from`, or this
+   * turn's) or the reason its stop's wait cleared (INF-10347's plan, part crew-stop).
+   */
+  startNow(input: { task: string; from?: string; reason?: string }): Promise<string>;
   startAgain(input: { task: string }): Promise<string>;
   link(input: { from: string; to: string; type: TaskLinkType; remove?: boolean }): string;
   /** One card as it stands, before a revision or an answer on it (docs/card-threads.md). */
@@ -358,6 +362,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.constraints ? { constraints: params.constraints } : {}),
         ...(params.delivery_note !== undefined ? { delivery_note: params.delivery_note } : {}),
       });
+      const contradicts = answerKindRefusal(intent, params.kind);
+      if (contradicts) return { text: `Nothing was filed. ${contradicts}` };
       const planned = delegate.plan({
         title: params.title,
         intent,
@@ -531,6 +537,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // What start_again and start_now do is said once, in the description above.
       start_again: Type.Optional(Type.Boolean()),
       start_now: Type.Optional(Type.Boolean()),
+      from: Type.Optional(
+        Type.String({
+          description:
+            "With start_now on a task its crew stopped: where the captain's words to start it are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
+        }),
+      ),
       // The description says how to drop a task (drop true with reason), and the
       // refusal says a drop needs its reason, so drop is served bare.
       drop: Type.Optional(Type.Boolean()),
@@ -554,7 +566,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           },
           {
             description:
-              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part whose when the answers missed, title?, goal?, repo?, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
+              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part or step whose when the answers missed, title?, goal?, repo?, kind?: what it delivers, as the card's kinds, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
           },
         ),
       ),
@@ -890,7 +902,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       const tagged = params.tags !== undefined ? tagsOf(params.task, params.tags) : undefined;
       const intoNote = into && "note" in into ? into.note : undefined;
       if (params.start_now) {
-        const started = await delegate.startNow({ task: params.task });
+        const started = await delegate.startNow({
+          task: params.task,
+          ...(params.from?.trim() ? { from: params.from.trim() } : {}),
+          ...(params.reason?.trim() && !params.start_policy
+            ? { reason: params.reason.trim() }
+            : {}),
+        });
         return { text: [updated?.text, intoNote, tagged, started].filter(Boolean).join("\n") };
       }
       return { text: [updated?.text, intoNote, tagged].filter(Boolean).join("\n") };

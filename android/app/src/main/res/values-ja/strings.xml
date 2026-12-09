@@ -740,13 +740,13 @@
     <string name="cardChosenAutomaticallyReply">方針を変えるにはここに返信してください。それまでは、この選択のまま作業が進みます。</string>
     <string name="cardChosenAutomaticallyTitle">自動で決定：%1$s</string>
     <string name="cardClaudeAccountRemoved">アカウントは削除されました</string>
-    <string name="cardClaudeBypassBody">このコンピューター、または Claude の組織から適用された Claude Code のポリシーが、権限のバイパスをオフにしています。Infinitary は自身のツールを許可しているため、ポリシーが独自の権限ルールしか受け付けない場合を除き、一等航海士は作業を続けます。</string>
-    <string name="cardClaudeBypassBodyThere">%1$s 上、または Claude の組織から適用された Claude Code のポリシーが、そこにいる Claude の乗組員の権限のバイパスをオフにしています。</string>
+    <string name="cardClaudeBypassBody">このコンピューター、または Claude の組織から適用された Claude Code のポリシーが権限のバイパスをオフにしており、Claude Code は代わりの自動モードでも動作しません。Infinitary は自身のツールを許可しているため、ポリシーが独自の権限ルールしか受け付けない場合を除き、一等航海士は作業を続けます。</string>
+    <string name="cardClaudeBypassBodyThere">%1$s 上、または Claude の組織から適用された Claude Code のポリシーが、そこにいる Claude の乗組員の権限のバイパスをオフにしており、Claude Code は代わりの自動モードでも動作しません。</string>
     <string name="cardClaudeBypassCrew">このポリシーのもとでは Claude の乗組員はコマンドの実行やファイルの編集ができないため、そのタスクは止まり、一等航海士がどのタスクかをお知らせします。</string>
     <string name="cardClaudeBypassSomeComputer">お使いの別のコンピューター</string>
-    <string name="cardClaudeBypassTitle">Claude Code のポリシーが権限のバイパスをオフにしています</string>
-    <string name="cardClaudeBypassWays">Claude を使い続けるには、ポリシーの管理者に権限のバイパスを許可してもらうか、少なくとも一等航海士のために %1$s を許可してもらってください。それが難しい場合は、設定で一等航海士と乗組員に Claude 以外のモデルを選んでください。</string>
-    <string name="cardClaudeBypassWaysThere">そこで Claude を使い続けるには、ポリシーの管理者に %1$s での権限のバイパスを許可してもらってください。それが難しい場合は、設定で %1$s の乗組員に Claude 以外のモデルを選んでください。</string>
+    <string name="cardClaudeBypassTitle">Claude Code のポリシーが Claude の乗組員を止めています</string>
+    <string name="cardClaudeBypassWays">Claude を使い続けるには、ポリシーの管理者に自動モードか権限のバイパスを許可してもらうか、少なくとも一等航海士のために %1$s を許可してもらってください。それが難しい場合は、設定で一等航海士と乗組員に Claude 以外のモデルを選んでください。</string>
+    <string name="cardClaudeBypassWaysThere">そこで Claude を使い続けるには、ポリシーの管理者に %1$s での自動モードか権限のバイパスを許可してもらってください。それが難しい場合は、設定で %1$s の乗組員に Claude 以外のモデルを選んでください。</string>
     <string name="cardClaudeOwnFolderBody">Claude アカウントごとに専用の Claude Code フォルダを持つようになり、複数のアカウントを同時に接続できます。%1$s はまだ「ターミナル」の Claude ログインを使っています。</string>
     <string name="cardClaudeOwnFolderBodyThere">Claude アカウントごとに専用の Claude Code フォルダを持つようになり、複数のアカウントを同時に接続できます。%2$s の %1$s はまだそのコンピュータの「ターミナル」の Claude ログインを使っています。</string>
     <string name="cardClaudeOwnFolderKeeps">一度サインインすると、%1$s は専用のフォルダに移ります。「ターミナル」の Claude ログインはそのまま残ります。</string>
@@ -998,6 +998,7 @@
     <string name="cardRecordWhy">理由</string>
     <string name="cardRecordYouSaid">あなたの発言</string>
     <string name="cardReplyHint">補足があれば</string>
+    <string name="cardRequiredActionCrewBrowser">乗組員のブラウザーで行う</string>
     <string name="cardRequiredActionWaits">%1$s はこのステップを待っています。</string>
     <string name="cardRequiredActionsLead">マージ後、次の作業が必要です…</string>
     <string name="cardReviewFinding">レビューの指摘</string>
@@ -1068,6 +1069,7 @@
     <string name="cardSpentStartTitleNoRoom">%2$s の %1$s にはこの作業に使える利用枠が残っていません</string>
     <string name="cardSpentTryOnce">一等航海士が別のサインイン（ご自身の設定が渡すトークンなど）で %1$s に届く場合は、もう一度試すとメッセージを一度だけ送ります。利用枠がまだ使い切られていれば、再び一時停止します。</string>
     <string name="cardStallCrashHeld">このタスクのターン中にアプリが予期せず2回停止したため、促す操作はありません。指示する、再開する、移すのどれにするかは一等航海士が選びます。</string>
+    <string name="cardStallPullRequest">このタスクのプルリクエストは %1$s です。</string>
     <string name="cardStandingStripLead">%1$sを押すと、この内容をこのプロジェクトの方針として保持するよう一等航海士にも依頼します</string>
     <string name="cardStandingStripNote">これに該当する今後の書き込みは確認なしで送信されます。取り消すには一等航海士に伝えてください。</string>
     <string name="cardStandingYes">はい、今後も許可する</string>
@@ -1384,8 +1386,10 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s行</item>
     </plurals>
+    <string name="composerPictureTooBig">この画像は大きすぎるため、追加されませんでした。画像は 1 枚 %1$s MB までです。</string>
     <string name="composerPicturesBudget">1 件のメッセージに付けられる画像は合計 %1$s MB までです。</string>
     <string name="composerReplacesLast">最後のメッセージを置き換えます</string>
+    <string name="composerTextTooBig">このテキストは大きすぎるため、追加されませんでした。貼り付けるテキストは %1$s MB までです。</string>
     <string name="composerTooLargeForHome">このメッセージは長すぎて、別のコンピューターに一度に送れません。添える画像を減らすかファイルを短くするか、そちらの Infinitary を更新してください。</string>
     <string name="composerTooLongShorten">長すぎて送信できません。先に短くしてください。</string>
     <string name="composerWordsOnly">Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。</string>
@@ -1648,6 +1652,8 @@
     <string name="devicesMoveReachNotHere">このアドレスは今 %1$s のものではないため、そこで待ち受けできませんでした</string>
     <string name="devicesMoveReachOtherKey">別のコンピューターが応答しました</string>
     <string name="devicesMoveReachRefused">接続が拒否されたか、切れました</string>
+    <string name="devicesMoveReached">%2$s は %1$s で応答しました。移動後、デバイスはまずここに接続を試みます。</string>
+    <string name="devicesMoveReachedTailscale">%2$s は Tailscale 経由で %1$s で応答しました。移動後、デバイスはまずここに接続を試みます。</string>
     <string name="devicesMoveSpace">%1$s の空きは %2$s で、移動には約 %3$s が必要です。先にそちらで約 %4$s を空けてください。</string>
     <string name="devicesMoveSpaceHere">%1$s の空きは %2$s で、移動の準備に約 %3$s が必要です。先に %1$s で約 %4$s を空けてください。</string>
     <string name="devicesMoveStoppedAnswering">Infinitary が確認している間に %1$s が応答しなくなりました。少ししてからもう一度試してください。</string>
@@ -1842,7 +1848,7 @@
     <string name="feedChecksPassed">チェックに合格しました</string>
     <string name="feedChecksRunning">チェック実行中</string>
     <string name="feedChecksUpdated">チェックを更新</string>
-    <string name="feedClaudeBypassWithheld">Claude Code のポリシーが権限のバイパスをオフにしているため、この乗組員はコマンドの実行やファイルの編集ができません</string>
+    <string name="feedClaudeBypassWithheld">Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません</string>
     <string name="feedComputerControlOff">%1$s は一等航海士を操作できなくなりました。%2$s</string>
     <string name="feedComputerControlOn">%1$s が一等航海士を操作できるようになりました。%2$s</string>
     <string name="feedComputerLeft">%1$s が離脱しました。</string>
@@ -2190,6 +2196,22 @@
     <string name="integrationsSignInPageSignedIn">%1$s にサインインしました。このタブを閉じて Infinitary に戻れます。</string>
     <string name="integrationsSignInTimedOut">%1$s のサインインがタイムアウトしました。15 分以内にページから応答がありませんでした。もう一度お試しください。</string>
     <string name="integrationsSignInWaiting">ブラウザで %1$s へのサインインを完了してください。</string>
+    <string name="integrationsSlackMcpOff">このアプリで MCP がオフになっているため、Slack が接続を断りました。Slack のアプリページでアプリを開き、設定で MCP をオンにしてから、もう一度接続してください。</string>
+    <string name="integrationsSlackOfferBody">%1$s は、チームが Slack のページで作るアプリを通して接続します。そのページは Infinitary が記入します。そのツールは、常に許可を選ぶまでカードであなたに確認します。</string>
+    <string name="integrationsSlackOfferOpen">連携を開くと Slack の設定が開きます。接続を押すまで何も始まりません。</string>
+    <string name="integrationsSlackSetupClientId">Client ID</string>
+    <string name="integrationsSlackSetupClientSecret">Client Secret</string>
+    <string name="integrationsSlackSetupConnect">接続</string>
+    <string name="integrationsSlackSetupConnecting">接続中…</string>
+    <string name="integrationsSlackSetupLead">Slack は、ワークスペースで作られたアプリを通してのみ Infinitary のようなアプリを受け入れます。Slack のページは記入済みで開き、2 分ほどで終わります。</string>
+    <string name="integrationsSlackSetupName">Infinitary での名前</string>
+    <string name="integrationsSlackSetupOpenPage">Slack のページを開く</string>
+    <string name="integrationsSlackSetupStays">Infinitary は Client Secret をこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。</string>
+    <string name="integrationsSlackSetupStepAdmin">ワークスペースで新しいアプリに管理者の承認が必要な場合、Slack が管理者に依頼します。承認されてから接続してください。</string>
+    <string name="integrationsSlackSetupStepConnect">接続を押し、ブラウザで Slack にサインインして Allow を押します。</string>
+    <string name="integrationsSlackSetupStepCopy">アプリの Basic Information ページで、Client ID と Client Secret をここにコピーします。</string>
+    <string name="integrationsSlackSetupStepPage">Slack のページを開くを押し、ワークスペースを選んで Create を押します。Infinitary が記入した内容はそのままにします。</string>
+    <string name="integrationsSlackSetupTitle">チーム自身のアプリで Slack を接続</string>
     <string name="keptCap">まだマージできません：修正の試行について、あなたの回答を待っています。マージの承認はその後のために残ります。</string>
     <string name="keptChecks">マージは待機中です：チェックがまだすべて合格していません。承認はそのまま残ります。修正で作業が変わる場合は、タスクが自動でマージするのでなければ担当の乗組員が改めて確認し、そうでなければチェックに合格した時点でマージが実行されます。</string>
     <string name="keptChecksFailed">マージは修正待ちです：チェックに失敗しました。修正で新しいバージョンができ、チェックもやり直します：作業が変わった場合は、タスクが自動でマージするのでなければ担当の乗組員が新しいカードで改めて確認し、変わらなければチェックに合格した時点でマージが実行されます。</string>
@@ -2783,6 +2805,7 @@
     <string name="panelChangeRunbookCopy">ランブックの自分用コピーを作る</string>
     <string name="panelChangeShowInDock">Dockに表示</string>
     <string name="panelChangeShowWhatsNew">新機能を表示</string>
+    <string name="panelChangeSideBySideViews">広いウィンドウでビューを並べて表示</string>
     <string name="panelChangeStartAtLogin">ログイン時に起動</string>
     <string name="panelChangeSummaryPoint">長い会話を要約するタイミング</string>
     <string name="panelChangeTheme">テーマ</string>
@@ -3703,6 +3726,7 @@
     <string name="planNeedTaskDone">%1$s「%2$s」が完了する</string>
     <string name="planNeedTaskMerged">%1$s「%2$s」がマージされる</string>
     <string name="planNeedTaskMergedFor">%1$s「%2$s」がマージされる（%3$sのため）</string>
+    <string name="planPartAnswers">答えを見つけ、何も変更しません</string>
     <string name="planPartCareful">パート%1$sを慎重なレビュー付きで作る</string>
     <string name="planPartOnlyIf">「%1$s」を選んだ場合のみ</string>
     <string name="planPartPlansFirst">先に計画を立て、作成する前に確認します</string>
@@ -3909,9 +3933,13 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">レビューの第%3$sラウンド（%2$s）で直す点が%1$s件見つかり、アプリが乗組員に送りました。</item>
     </plurals>
+    <string name="recordHandoffHeld">アプリは%1$sのレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。</string>
+    <string name="recordHandoffLines">+%1$s −%2$s 行</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s 行と、生成ファイルで +%3$s −%4$s 行</string>
     <string name="recordHandoffProof">レビューの第%2$sラウンド（%1$s）でコードが通り、アプリが乗組員に実地検証を頼みました。</string>
     <string name="recordHandoffReread">アプリが %1$s のバージョン %2$s を、レビューの第%3$sラウンドのためにレビュー担当へ戻しました。</string>
     <string name="recordHandoffShip">レビューの第%2$sラウンド（%1$s）が通り、アプリが乗組員に変更を届けるよう伝えました。</string>
+    <string name="recordHandoffSized">%1$s%2$s 時点の変更は %3$s です。</string>
     <string name="recordHelperAskFirstMate">このタスクのこれらの設定を変えるには、一等航海士に頼んでください。</string>
     <string name="recordHelperClosed">このタスクは終了しています。方針は履歴として残ります。</string>
     <string name="recordHelperLocalCare">ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。</string>
@@ -4350,6 +4378,8 @@
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>
+    <string name="settingsAppearanceSideBySide">広いウィンドウでビューを並べて表示</string>
+    <string name="settingsAppearanceSideBySideDescription">広いウィンドウでは、リスト、カード、会話が列として並びます。</string>
     <string name="settingsAppearanceSize">サイズ</string>
     <string name="settingsAppearanceSizeDescription">テキストとその周りのすべてを大きくします。</string>
     <string name="settingsAppearanceSizeDescriptionKey">テキストとその周りのすべてを大きくします。%1$s でも同じサイズを変更できます。</string>
@@ -4563,6 +4593,15 @@
     <string name="settingsBudgetTitle">%1$s の支出予算</string>
     <string name="settingsBudgetWeek">週</string>
     <string name="settingsBudgetWindow">予算</string>
+    <string name="settingsClaudePolicyAutoMode">自動モード</string>
+    <string name="settingsClaudePolicyCrew">Claude の乗組員</string>
+    <string name="settingsClaudePolicyCrewAuto">ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Claude Code 自身のレビュアーが各操作を確認し、承認待ちで保留された操作は実行されません。</string>
+    <string name="settingsClaudePolicyCrewStopped">ポリシーが権限のバイパスと自動モードの両方をオフにしているため、コマンドの実行もファイルの編集もできません。管理者にどちらかを許可してもらうか、Claude 以外のモデルを選んでください。</string>
+    <string name="settingsClaudePolicyFirstMate">Claude の一等航海士</string>
+    <string name="settingsClaudePolicyFirstMateStopped">ポリシーが独自の権限ルールしか受け付けないため、ツールが拒否されます。管理者に自動モードを許可してもらうか、Claude 以外のモデルを選んでください。</string>
+    <string name="settingsClaudePolicyHeading">Claude Code のポリシー</string>
+    <string name="settingsClaudePolicyIntro">組織の Claude Code のポリシーが、このコンピューターでの Claude の動作を制限しています。Infinitary はその範囲内で動作し、ポリシーを緩めることはありません。</string>
+    <string name="settingsClaudePolicyStopped">停止中</string>
     <string name="settingsCommandStartAtLogin">サインインしたときに一等航海士と乗組員を開始します。</string>
     <string name="settingsCommandStop">停止</string>
     <string name="settingsCommandStopConfirm">停止を確定</string>
@@ -6191,6 +6230,7 @@
     <string name="settingsUsageConnectionAddHeader">ヘッダーを追加</string>
     <string name="settingsUsageConnectionAddress">アドレス</string>
     <string name="settingsUsageConnectionAddressHint">ツールの HTTP 経由の OpenTelemetry アドレスです。記録の種類ごとに、その下のそれぞれのパスへ送ります。</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">ツールの OpenTelemetry gRPC アドレスです（例: https://collector.example.com:4317）。すべての種類の記録をここへ送ります。</string>
     <string name="settingsUsageConnectionCancel">キャンセル</string>
     <string name="settingsUsageConnectionClaudeCode">乗組員の使用量を Claude Code の形式で %1$s に送ります。モデル、トークン、推定コストだけで、プロンプトや返答は送りません。</string>
     <string name="settingsUsageConnectionClaudeCodeWords">乗組員の使用量を Claude Code の形式で %1$s に送ります。モデル、トークン、推定コストに加え、プロンプトと返答も送ります。</string>
@@ -6215,6 +6255,7 @@
     <string name="settingsUsageConnectionProblemNotFound">このアドレスが見つかりませんでした。</string>
     <string name="settingsUsageConnectionProblemPlainHttp">通常の http はこのコンピューター上のツールにだけ使えます。ツールの https アドレスを使ってください。</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">シークレットが今ヘッダーを保管できませんでした。設定 → シークレットを開いてから、もう一度保存してください。</string>
+    <string name="settingsUsageConnectionProtocol">プロトコル</string>
     <string name="settingsUsageConnectionReads">読み取るツール</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Claude Code 自身の報告を読み取るツール</string>
     <string name="settingsUsageConnectionReadsStandard">Grafana、Datadog、Langfuse などの標準的な OpenTelemetry ツール</string>
@@ -6676,6 +6717,12 @@
     <string name="starAskButton">GitHub でスターを付ける</string>
     <string name="starAskLabel">オープンソース</string>
     <string name="starAskWords">Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。</string>
+    <string name="taskBacklogCrewStopped">担当の乗組員がこのタスクを停止し、バックログに移動しました: %2$s。待っているもの: %1$s。作業は保持されます。</string>
+    <string name="taskBacklogReviewStopped">レビュー %1$s がこのタスクを停止し、バックログに移動しました: %3$s。待っているもの: %2$s。作業は保持されます。</string>
+    <string name="taskBacklogStartedOnReason">一等航海士がこのタスクをバックログから再開しました: %1$s。担当の乗組員が同じ会話で続けます。</string>
+    <string name="taskBacklogStartedOnReasonHeld">一等航海士がこのタスクをバックログから再開しました: %1$s。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
+    <string name="taskBacklogStartedOnWords">一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$s」。担当の乗組員が同じ会話で続けます。</string>
+    <string name="taskBacklogStartedOnWordsHeld">一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$s」。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
     <string name="taskBrowserDriverCaptain">あなたが操作中</string>
     <string name="taskBrowserDriverCrewmate">乗組員が操作中</string>
     <string name="taskBrowserDriverNobody">誰も操作していません</string>
@@ -6729,6 +6776,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。</string>
     <string name="taskMoveWithFirstmate">一等航海士が担当しています。</string>
+    <string name="taskNextMoveCrewStopped">担当の乗組員が %1$s 前に停止し、バックログに移動しました: %3$s。待っているもの: %2$s。開始されるまで、何もレビューに戻りません。</string>
+    <string name="taskNextMoveReviewStopped">レビュー %2$s が %1$s 前に停止し、バックログに移動しました: %4$s。待っているもの: %3$s。開始されるまで、何もレビューに戻りません。</string>
     <string name="taskNoteReworkHeld">新しいバージョンのチェックが終わるまで、マージカード「%1$s」をあなたに戻さずにおきました。</string>
     <string name="taskNoteSameFiles">%1$s は %2$s と同じファイルなので、そこでのレビューと証明がこのバージョンにも適用されます。</string>
     <string name="taskOverrideDirectionGone">あなたの方針 d:%1$s は有効でなくなったため、このタスクで%2$sの保留を越えられなくなりました。</string>
@@ -6763,6 +6812,8 @@
     <string name="taskStatusComputerRestarting">%1$s は再起動中</string>
     <string name="taskStatusComputerUpdating">%1$s は更新中</string>
     <string name="taskStatusFirstmateOnStart">開始を押すと一等航海士が担当します</string>
+    <string name="taskStatusStoppedByCrewmate">担当の乗組員が停止 · %1$s</string>
+    <string name="taskStatusStoppedByReview">レビュー %1$s が停止 · %2$s</string>
     <string name="taskStatusWithFirstmate">一等航海士が担当中</string>
     <string name="taskTabActivity">アクティビティ</string>
     <string name="taskTabCards">カード</string>

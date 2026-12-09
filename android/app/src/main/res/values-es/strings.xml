@@ -796,13 +796,13 @@
     <string name="cardChosenAutomaticallyReply">Responde aquí para cambiar el rumbo; mientras tanto, el trabajo sigue con esta elección.</string>
     <string name="cardChosenAutomaticallyTitle">Decidido automáticamente: %1$s</string>
     <string name="cardClaudeAccountRemoved">Se quitó la cuenta</string>
-    <string name="cardClaudeBypassBody">Una política de Claude Code en esta computadora, o de tu organización de Claude, desactiva la omisión de permisos. Infinitary permite sus propias herramientas, así que tu primer oficial sigue trabajando, salvo que la política solo acepte sus propias reglas de permisos.</string>
-    <string name="cardClaudeBypassBodyThere">Una política de Claude Code en %1$s, o de tu organización de Claude, desactiva la omisión de permisos para los tripulantes de Claude de allí.</string>
+    <string name="cardClaudeBypassBody">Una política de Claude Code en esta computadora, o de tu organización de Claude, desactiva la omisión de permisos, y Claude Code tampoco funcionaría en modo automático. Infinitary permite sus propias herramientas, así que tu primer oficial sigue trabajando, salvo que la política solo acepte sus propias reglas de permisos.</string>
+    <string name="cardClaudeBypassBodyThere">Una política de Claude Code en %1$s, o de tu organización de Claude, desactiva la omisión de permisos para los tripulantes de Claude de allí, y Claude Code tampoco funcionaría en modo automático.</string>
     <string name="cardClaudeBypassCrew">Con ella, los tripulantes de Claude no pueden ejecutar comandos ni editar archivos, así que sus tareas se detienen y tu primer oficial te dice cuáles.</string>
     <string name="cardClaudeBypassSomeComputer">otra de tus computadoras</string>
-    <string name="cardClaudeBypassTitle">Una política de Claude Code desactiva la omisión de permisos</string>
-    <string name="cardClaudeBypassWays">Para seguir con Claude, pide al administrador de la política que permita la omisión de permisos, o al menos %1$s para tu primer oficial. Si no, elige en Configuración un modelo que no sea Claude para tu primer oficial y la tripulación.</string>
-    <string name="cardClaudeBypassWaysThere">Para seguir con Claude allí, pide al administrador de la política que permita la omisión de permisos en %1$s. Si no, elige en Configuración un modelo que no sea Claude para la tripulación de %1$s.</string>
+    <string name="cardClaudeBypassTitle">Una política de Claude Code detiene a los tripulantes de Claude</string>
+    <string name="cardClaudeBypassWays">Para seguir con Claude, pide al administrador de la política que permita el modo automático o la omisión de permisos, o al menos %1$s para tu primer oficial. Si no, elige en Configuración un modelo que no sea Claude para tu primer oficial y la tripulación.</string>
+    <string name="cardClaudeBypassWaysThere">Para seguir con Claude allí, pide al administrador de la política que permita el modo automático o la omisión de permisos en %1$s. Si no, elige en Configuración un modelo que no sea Claude para la tripulación de %1$s.</string>
     <string name="cardClaudeOwnFolderBody">Cada cuenta de Claude tiene ahora su propia carpeta de Claude Code, así que puedes conectar varias a la vez. %1$s todavía usa el inicio de sesión de Claude de tu Terminal.</string>
     <string name="cardClaudeOwnFolderBodyThere">Cada cuenta de Claude tiene ahora su propia carpeta de Claude Code, así que puedes conectar varias a la vez. %1$s %2$s sigue usando el inicio de sesión de Claude que usa la Terminal de ese ordenador.</string>
     <string name="cardClaudeOwnFolderKeeps">Inicia sesión una vez y %1$s pasa a su propia carpeta. El inicio de sesión de Claude de tu Terminal queda como está.</string>
@@ -1086,6 +1086,7 @@
     <string name="cardRecordWhy">Por qué</string>
     <string name="cardRecordYouSaid">Dijiste</string>
     <string name="cardReplyHint">¿algo que agregar?</string>
+    <string name="cardRequiredActionCrewBrowser">Hacerlo en el navegador de la tripulación</string>
     <string name="cardRequiredActionWaits">%1$s espera este paso.</string>
     <string name="cardRequiredActionsLead">Después de fusionar, tienes que…</string>
     <string name="cardReviewFinding">Hallazgo de la revisión</string>
@@ -1168,6 +1169,7 @@
     <string name="cardSpentStartTitleNoRoom">%1$s en %2$s ya no tiene asignación para este trabajo</string>
     <string name="cardSpentTryOnce">Si tu primer oficial llega a %1$s con otro inicio de sesión, como un token que pasa tu propia configuración, volver a intentarlo envía tus mensajes una vez; si la asignación sigue agotada, vuelve a pausarse.</string>
     <string name="cardStallCrashHeld">La app se cerró de forma inesperada dos veces durante su turno, así que no hay Empujar: tu primer oficial decide si la guía, la reinicia o la mueve.</string>
+    <string name="cardStallPullRequest">Su solicitud de incorporación de cambios es %1$s.</string>
     <string name="cardStandingStripLead">%1$s también pide a tu primer oficial que guarde esto como una directriz permanente para este proyecto</string>
     <string name="cardStandingStripNote">Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.</string>
     <string name="cardStandingYes">Sí, y que sea permanente</string>
@@ -1492,8 +1494,10 @@
         <item quantity="many">%1$s de líneas</item>
         <item quantity="other">%1$s líneas</item>
     </plurals>
+    <string name="composerPictureTooBig">Esa imagen es demasiado grande, así que no se añadió. Cada imagen puede tener hasta %1$s MB.</string>
     <string name="composerPicturesBudget">Un mensaje lleva hasta %1$s MB de imágenes en total.</string>
     <string name="composerReplacesLast">Reemplaza tu último mensaje</string>
+    <string name="composerTextTooBig">Ese texto es demasiado grande, así que no se añadió. El texto pegado puede tener hasta %1$s MB.</string>
     <string name="composerTooLargeForHome">Este mensaje es demasiado largo para enviarlo de una vez a la otra computadora. Envía menos imágenes o archivos más cortos con él, o actualiza Infinitary allí.</string>
     <string name="composerTooLongShorten">Demasiado largo para enviar. Acórtalo primero.</string>
     <string name="composerWordsOnly">Solo se pueden enviar palabras hasta que se actualice Infinitary. Quita las imágenes y los archivos para enviar esto.</string>
@@ -1770,6 +1774,8 @@
     <string name="devicesMoveReachNotHere">%1$s no pudo escuchar allí, porque la dirección ya no es suya</string>
     <string name="devicesMoveReachOtherKey">respondió otra computadora</string>
     <string name="devicesMoveReachRefused">la conexión se rechazó o se cortó</string>
+    <string name="devicesMoveReached">%2$s respondió en %1$s, donde tus dispositivos lo intentan primero después de la mudanza.</string>
+    <string name="devicesMoveReachedTailscale">%2$s respondió por Tailscale en %1$s, donde tus dispositivos lo intentan primero después de la mudanza.</string>
     <string name="devicesMoveSpace">%1$s tiene %2$s libres y la mudanza necesita unos %3$s. Libera primero unos %4$s allí.</string>
     <string name="devicesMoveSpaceHere">%1$s tiene %2$s libres y necesita unos %3$s para preparar la mudanza. Libera primero unos %4$s en %1$s.</string>
     <string name="devicesMoveStoppedAnswering">%1$s dejó de responder mientras Infinitary lo comprobaba. Vuelve a intentarlo en un momento.</string>
@@ -1968,7 +1974,7 @@
     <string name="feedChecksPassed">Las comprobaciones se superaron</string>
     <string name="feedChecksRunning">Comprobaciones: en curso</string>
     <string name="feedChecksUpdated">Comprobaciones actualizadas</string>
-    <string name="feedClaudeBypassWithheld">una política de Claude Code desactiva la omisión de permisos, así que este tripulante no puede ejecutar comandos ni editar archivos</string>
+    <string name="feedClaudeBypassWithheld">una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos</string>
     <string name="feedComputerControlOff">%1$s ya no puede controlar a tu primer oficial.%2$s</string>
     <string name="feedComputerControlOn">%1$s ya puede controlar a tu primer oficial.%2$s</string>
     <string name="feedComputerLeft">%1$s salió.</string>
@@ -2332,6 +2338,22 @@
     <string name="integrationsSignInPageSignedIn">Sesión iniciada en %1$s. Puedes cerrar esta pestaña y volver a Infinitary.</string>
     <string name="integrationsSignInTimedOut">El inicio de sesión en %1$s caducó: su página no devolvió nada en 15 minutos. Vuelve a intentarlo.</string>
     <string name="integrationsSignInWaiting">Termina de iniciar sesión en %1$s en tu navegador.</string>
+    <string name="integrationsSlackMcpOff">Slack rechazó la conexión porque MCP está desactivado para esta app. Abre la app en la página de apps de Slack, activa MCP en su configuración y vuelve a conectar.</string>
+    <string name="integrationsSlackOfferBody">%1$s se conecta a través de una app que tu equipo crea en la página de Slack y que Infinitary rellena. Sus herramientas te preguntan en una tarjeta hasta que elijas Permitir siempre.</string>
+    <string name="integrationsSlackOfferOpen">Abrir Integraciones: se abre la configuración de Slack, y nada empieza hasta que pulses Conectar.</string>
+    <string name="integrationsSlackSetupClientId">Client ID</string>
+    <string name="integrationsSlackSetupClientSecret">Client Secret</string>
+    <string name="integrationsSlackSetupConnect">Conectar</string>
+    <string name="integrationsSlackSetupConnecting">Conectando…</string>
+    <string name="integrationsSlackSetupLead">Slack solo deja entrar a una app como Infinitary a través de una app creada en tu espacio de trabajo. La página de Slack llega rellenada y tarda unos dos minutos.</string>
+    <string name="integrationsSlackSetupName">Nombre en Infinitary</string>
+    <string name="integrationsSlackSetupOpenPage">Abrir la página de Slack</string>
+    <string name="integrationsSlackSetupStays">Infinitary guarda el Client Secret en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.</string>
+    <string name="integrationsSlackSetupStepAdmin">Si tu espacio de trabajo necesita que un administrador apruebe las apps nuevas, Slack se lo pide. Espera su aprobación antes de conectar.</string>
+    <string name="integrationsSlackSetupStepConnect">Pulsa Conectar, luego inicia sesión en Slack en tu navegador y pulsa Allow.</string>
+    <string name="integrationsSlackSetupStepCopy">En la página Basic Information de la app, copia aquí su Client ID y su Client Secret.</string>
+    <string name="integrationsSlackSetupStepPage">Pulsa Abrir la página de Slack, elige tu espacio de trabajo y pulsa Create. Deja como está lo que Infinitary rellenó.</string>
+    <string name="integrationsSlackSetupTitle">Conectar Slack con la app propia de tu equipo</string>
     <string name="keptCap">Todavía no se puede fusionar: espera tu respuesta sobre sus intentos de reparación. Tu fusión queda pendiente para después.</string>
     <string name="keptChecks">Tu fusión espera: no se superaron todas las comprobaciones. Tu aprobación se mantiene. Si una corrección cambia el trabajo, su tripulante te vuelve a preguntar, salvo que la tarea fusione por su cuenta; si no, la fusión se hace cuando se superen sus comprobaciones.</string>
     <string name="keptChecksFailed">Tu fusión espera una corrección: sus comprobaciones fallaron. Una corrección trae una versión nueva con comprobaciones nuevas: si cambió el trabajo, su tripulante te vuelve a preguntar en una tarjeta nueva, salvo que la tarea fusione por su cuenta; si no, tu fusión se hace cuando se superen.</string>
@@ -2979,6 +3001,7 @@
     <string name="panelChangeRunbookCopy">Hacer tu propia copia de un manual</string>
     <string name="panelChangeShowInDock">Mostrar en el Dock</string>
     <string name="panelChangeShowWhatsNew">Mostrar las novedades</string>
+    <string name="panelChangeSideBySideViews">Mostrar las vistas lado a lado en ventanas anchas</string>
     <string name="panelChangeStartAtLogin">Abrir al iniciar sesión</string>
     <string name="panelChangeSummaryPoint">Cuándo se resumen las conversaciones largas</string>
     <string name="panelChangeTheme">Tema</string>
@@ -3957,6 +3980,7 @@
     <string name="planNeedTaskDone">%1$s «%2$s» esté terminada</string>
     <string name="planNeedTaskMerged">%1$s «%2$s» se fusione</string>
     <string name="planNeedTaskMergedFor">%1$s «%2$s» se fusione (para %3$s)</string>
+    <string name="planPartAnswers">Encuentra la respuesta y no cambia nada</string>
     <string name="planPartCareful">Construir la parte %1$s con una revisión cuidadosa</string>
     <string name="planPartOnlyIf">Solo si eliges «%1$s»</string>
     <string name="planPartPlansFirst">Primero planifica y te pregunta antes de construir</string>
@@ -4199,9 +4223,13 @@
         <item quantity="many">La ronda de revisión %3$s en %2$s encontró %1$s cosas que corregir; la app se las envió al tripulante.</item>
         <item quantity="other">La ronda de revisión %3$s en %2$s encontró %1$s cosas que corregir; la app se las envió al tripulante.</item>
     </plurals>
+    <string name="recordHandoffHeld">La app retuvo una entrega de revisión en %1$s hasta que el tripulante pudo recibirla.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s líneas</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s líneas, y +%3$s −%4$s en archivos generados</string>
     <string name="recordHandoffProof">La ronda de revisión %2$s en %1$s aprobó el código; la app le pidió al tripulante la validación en vivo.</string>
     <string name="recordHandoffReread">La app devolvió la versión %2$s de %1$s al revisor para la ronda de revisión %3$s.</string>
     <string name="recordHandoffShip">La ronda de revisión %2$s en %1$s se superó; la app le dijo al tripulante que entregue el cambio.</string>
+    <string name="recordHandoffSized">%1$s El cambio en %2$s suma %3$s.</string>
     <string name="recordHelperAskFirstMate">Pídele a tu primer oficial que cambie esto para esta tarea.</string>
     <string name="recordHelperClosed">Esta tarea está cerrada. Sus políticas se conservan como historial.</string>
     <string name="recordHelperLocalCare">La fusión local usa el cuidado Predeterminado; para las solicitudes de incorporación de cambios se sigue pidiendo Cuidadoso.</string>
@@ -4680,6 +4708,8 @@
     <string name="settingsAppearanceKeepMaximized">Mantener las tarjetas maximizadas</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.</string>
     <string name="settingsAppearanceOwnLook">Solo se aplica en %2$s. %1$s conserva el suyo.</string>
+    <string name="settingsAppearanceSideBySide">Mostrar las vistas lado a lado en ventanas anchas</string>
+    <string name="settingsAppearanceSideBySideDescription">En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.</string>
     <string name="settingsAppearanceSize">Tamaño</string>
     <string name="settingsAppearanceSizeDescription">Agranda el texto y todo lo que lo rodea.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Agranda el texto y todo lo que lo rodea. %1$s cambia el mismo tamaño.</string>
@@ -4899,6 +4929,15 @@
     <string name="settingsBudgetTitle">Presupuesto de gasto de %1$s</string>
     <string name="settingsBudgetWeek">Semana</string>
     <string name="settingsBudgetWindow">Presupuesto</string>
+    <string name="settingsClaudePolicyAutoMode">Modo automático</string>
+    <string name="settingsClaudePolicyCrew">Tripulantes de Claude</string>
+    <string name="settingsClaudePolicyCrewAuto">Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción, y una acción que retiene a la espera de un sí no se ejecuta.</string>
+    <string name="settingsClaudePolicyCrewStopped">No pueden ejecutar comandos ni editar archivos, porque la política desactiva tanto la omisión de permisos como el modo automático. Pide a su administrador que permita uno de ellos, o elige un modelo que no sea Claude.</string>
+    <string name="settingsClaudePolicyFirstMate">Primer oficial en Claude</string>
+    <string name="settingsClaudePolicyFirstMateStopped">Sus herramientas se rechazan, porque la política además solo acepta sus propias reglas de permisos. Pide a su administrador que permita el modo automático, o elige un modelo que no sea Claude.</string>
+    <string name="settingsClaudePolicyHeading">Política de Claude Code</string>
+    <string name="settingsClaudePolicyIntro">La política de Claude Code de tu organización limita cómo trabaja Claude en esta computadora. Infinitary trabaja dentro de ella y nunca la relaja.</string>
+    <string name="settingsClaudePolicyStopped">Detenido</string>
     <string name="settingsCommandStartAtLogin">Iniciar tu primer oficial y tu tripulación cuando inicies sesión.</string>
     <string name="settingsCommandStop">Detener</string>
     <string name="settingsCommandStopConfirm">Confirmar detención</string>
@@ -6595,6 +6634,7 @@
     <string name="settingsUsageConnectionAddHeader">Agregar encabezado</string>
     <string name="settingsUsageConnectionAddress">Dirección</string>
     <string name="settingsUsageConnectionAddressHint">La dirección de OpenTelemetry de la herramienta por HTTP. Cada tipo de registro va a su propia ruta debajo de ella.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">La dirección gRPC de OpenTelemetry de la herramienta, como https://collector.example.com:4317. Todos los tipos de registro van a ella.</string>
     <string name="settingsUsageConnectionCancel">Cancelar</string>
     <string name="settingsUsageConnectionClaudeCode">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, nunca prompts ni respuestas.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, con prompts y respuestas.</string>
@@ -6619,6 +6659,7 @@
     <string name="settingsUsageConnectionProblemNotFound">No se encontró esa dirección.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">El http simple es solo para una herramienta en esta computadora: usa la dirección https de la herramienta.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Secretos no pudo guardar un encabezado ahora. Abre Configuración → Secretos y vuelve a guardar.</string>
+    <string name="settingsUsageConnectionProtocol">Protocolo</string>
     <string name="settingsUsageConnectionReads">Qué herramienta la lee</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Una herramienta que lee los informes propios de Claude Code</string>
     <string name="settingsUsageConnectionReadsStandard">Una herramienta estándar de OpenTelemetry, como Grafana, Datadog o Langfuse</string>
@@ -7100,6 +7141,12 @@
     <string name="starAskButton">Dar una estrella en GitHub</string>
     <string name="starAskLabel">Código abierto</string>
     <string name="starAskWords">Infinitary es de código abierto. Si te resulta útil, una estrella en GitHub ayuda a que más personas lo descubran.</string>
+    <string name="taskBacklogCrewStopped">Su tripulante detuvo esta tarea y la movió a Pendientes: %2$s. Espera a: %1$s. Su trabajo se conserva.</string>
+    <string name="taskBacklogReviewStopped">Su revisión %1$s detuvo esta tarea y la movió a Pendientes: %3$s. Espera a: %2$s. Su trabajo se conserva.</string>
+    <string name="taskBacklogStartedOnReason">Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$s. Su tripulante continúa en la misma conversación.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$s. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
+    <string name="taskBacklogStartedOnWords">Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$s». Su tripulante continúa en la misma conversación.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$s». La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
     <string name="taskBrowserDriverCaptain">tienes el control</string>
     <string name="taskBrowserDriverCrewmate">el tripulante lo está manejando</string>
     <string name="taskBrowserDriverNobody">nadie lo está manejando</string>
@@ -7157,6 +7204,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.</string>
     <string name="taskMoveWithFirstmate">Está con tu primer oficial.</string>
+    <string name="taskNextMoveCrewStopped">Su tripulante la detuvo hace %1$s y la movió a Pendientes: %3$s. Espera a: %2$s, y nada vuelve a revisión hasta que se inicie.</string>
+    <string name="taskNextMoveReviewStopped">Su revisión %2$s la detuvo hace %1$s y la movió a Pendientes: %4$s. Espera a: %3$s, y nada vuelve a revisión hasta que se inicie.</string>
     <string name="taskNoteReworkHeld">Retuve la tarjeta de fusión «%1$s» hasta que terminen las comprobaciones de su nueva versión.</string>
     <string name="taskNoteSameFiles">%1$s tiene los mismos archivos que %2$s, así que la revisión y la prueba de esa versión lo cubren.</string>
     <string name="taskOverrideDirectionGone">Tu directriz d:%1$s ya no está vigente, así que deja de superar %2$s en esta tarea.</string>
@@ -7191,6 +7240,8 @@
     <string name="taskStatusComputerRestarting">%1$s se está reiniciando</string>
     <string name="taskStatusComputerUpdating">%1$s se está actualizando</string>
     <string name="taskStatusFirstmateOnStart">Tu primer oficial la hace cuando pulsas Iniciar</string>
+    <string name="taskStatusStoppedByCrewmate">Detenida por su tripulante · %1$s</string>
+    <string name="taskStatusStoppedByReview">Detenida por su revisión %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">Con tu primer oficial</string>
     <string name="taskTabActivity">Actividad</string>
     <string name="taskTabCards">Tarjetas</string>

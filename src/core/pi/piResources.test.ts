@@ -853,5 +853,9 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-8804's approved plan has a planner give approved for a need on another part's code, and merged only with a why naming what outside must see the merge.
   // INF-9056 (the captain: "one part still needs to offer that option") draws the careful review tick on a plan card of one part,
   // and has a plan card that builds work without declaring parts ask careful review of a lone piece too.
-  expect(hash(HANDOFF)).toBe("7dbd22c4f99d7423002542f960841098417b22a222b414d9666dc20baf7ecd76");
+  // INF-10751's approved plan (#401, INF-10746) has a plan card's part name its kind, an answer kind for a part that ships nothing,
+  // draws the careful review tick only on change parts, and files a partless plan's read-only piece with its answer kind.
+  // INF-10718 finding 1 (the captain's "Start a task now to build it") lets a plan's step carry when, as a part does.
+  // INF-10718 finding 2 (the captain's "Start a task now to build it") drops an account from a plan's examples of a step only the captain can give.
+  expect(hash(HANDOFF)).toBe("0898c3b0976c2148215a3542e54d52dc5451370b63a67374578330686e6d85e5");
 });

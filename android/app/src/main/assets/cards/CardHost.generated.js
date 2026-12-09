@@ -24944,65 +24944,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardClaudeBypassBody() {
     switch (currentLanguage()) {
       case "ar":
-        return `سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل، إلا إذا كانت السياسة لا تقبل إلا قواعد الأذونات الخاصة بها.`;
+        return `سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.`;
       case "de":
-        return `Eine Claude-Code-Richtlinie auf diesem Computer oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen aus. Infinitary erlaubt seine eigenen Werkzeuge, daher arbeitet dein erster Offizier weiter, außer die Richtlinie akzeptiert nur ihre eigenen Berechtigungsregeln.`;
+        return `Eine Claude-Code-Richtlinie auf diesem Computer oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen aus, und Claude Code würde stattdessen nicht im automatischen Modus laufen. Infinitary erlaubt seine eigenen Werkzeuge, daher arbeitet dein erster Offizier weiter, außer die Richtlinie akzeptiert nur ihre eigenen Berechtigungsregeln.`;
       case "es":
-        return `Una política de Claude Code en esta computadora, o de tu organización de Claude, desactiva la omisión de permisos. Infinitary permite sus propias herramientas, así que tu primer oficial sigue trabajando, salvo que la política solo acepte sus propias reglas de permisos.`;
+        return `Una política de Claude Code en esta computadora, o de tu organización de Claude, desactiva la omisión de permisos, y Claude Code tampoco funcionaría en modo automático. Infinitary permite sus propias herramientas, así que tu primer oficial sigue trabajando, salvo que la política solo acepte sus propias reglas de permisos.`;
       case "fr":
-        return `Une politique Claude Code sur cet ordinateur, ou venant de votre organisation Claude, désactive le contournement des autorisations. Infinitary autorise ses propres outils, donc votre second continue de travailler, sauf si la politique n’accepte que ses propres règles d’autorisation.`;
+        return `Une politique Claude Code sur cet ordinateur, ou venant de votre organisation Claude, désactive le contournement des autorisations, et Claude Code ne fonctionnerait pas non plus en mode automatique. Infinitary autorise ses propres outils, donc votre second continue de travailler, sauf si la politique n’accepte que ses propres règles d’autorisation.`;
       case "ja":
-        return `このコンピューター、または Claude の組織から適用された Claude Code のポリシーが、権限のバイパスをオフにしています。Infinitary は自身のツールを許可しているため、ポリシーが独自の権限ルールしか受け付けない場合を除き、一等航海士は作業を続けます。`;
+        return `このコンピューター、または Claude の組織から適用された Claude Code のポリシーが権限のバイパスをオフにしており、Claude Code は代わりの自動モードでも動作しません。Infinitary は自身のツールを許可しているため、ポリシーが独自の権限ルールしか受け付けない場合を除き、一等航海士は作業を続けます。`;
       case "ko":
-        return `이 컴퓨터 또는 Claude 조직에서 적용한 Claude Code 정책이 권한 우회를 끄고 있습니다. Infinitary는 자체 도구를 허용하므로, 정책이 자체 권한 규칙만 받아들이지 않는 한 일등항해사는 계속 작업합니다.`;
+        return `이 컴퓨터 또는 Claude 조직에서 적용한 Claude Code 정책이 권한 우회를 끄고 있으며, Claude Code는 대신 자동 모드로도 실행되지 않습니다. Infinitary는 자체 도구를 허용하므로, 정책이 자체 권한 규칙만 받아들이지 않는 한 일등항해사는 계속 작업합니다.`;
       case "pt-BR":
-        return `Uma política do Claude Code neste computador, ou da sua organização no Claude, desativa o bypass de permissões. O Infinitary permite as próprias ferramentas, então seu imediato continua trabalhando, a menos que a política aceite só as próprias regras de permissão.`;
+        return `Uma política do Claude Code neste computador, ou da sua organização no Claude, desativa o bypass de permissões, e o Claude Code também não funcionaria no modo automático. O Infinitary permite as próprias ferramentas, então seu imediato continua trabalhando, a menos que a política aceite apenas as próprias regras de permissão.`;
       case "ru":
-        return `Политика Claude Code на этом компьютере или из вашей организации Claude отключает обход разрешений. Infinitary разрешает свои собственные инструменты, поэтому ваш старпом продолжает работать, если только политика не признаёт исключительно свои правила разрешений.`;
+        return `Политика Claude Code на этом компьютере или из вашей организации Claude отключает обход разрешений, а в автоматическом режиме Claude Code тоже работать не будет. Infinitary разрешает свои инструменты, поэтому ваш старпом продолжает работать, если только политика не принимает лишь собственные правила разрешений.`;
       case "vi":
-        return `Chính sách Claude Code trên máy tính này, hoặc từ tổ chức Claude của bạn, đang tắt chế độ bỏ qua xác nhận quyền. Infinitary cho phép các công cụ của riêng mình, nên thuyền phó của bạn vẫn tiếp tục làm việc trừ khi chính sách đó chỉ chấp nhận quy tắc quyền riêng của nó.`;
+        return `Chính sách Claude Code trên máy tính này, hoặc từ tổ chức Claude của bạn, đang tắt chế độ bỏ qua xác nhận quyền, và Claude Code cũng không chạy ở chế độ tự động thay thế. Infinitary cho phép các công cụ của chính nó, nên thuyền phó vẫn tiếp tục làm việc, trừ khi chính sách chỉ chấp nhận quy tắc quyền của riêng nó.`;
       case "zh-Hans":
-        return `这台电脑上或你的 Claude 组织设置的一项 Claude Code 策略关闭了权限绕过。Infinitary 允许使用它自己的工具，因此你的大副会继续工作，除非该策略只接受它自己的权限规则。`;
+        return `这台电脑上或你的 Claude 组织设置的一项 Claude Code 策略关闭了权限绕过，Claude Code 也不会改用自动模式运行。Infinitary 允许使用它自己的工具，因此你的大副会继续工作，除非该策略只接受它自己的权限规则。`;
       case "zh-Hant":
-        return `這台電腦上或你的 Claude 組織設定的一項 Claude Code 政策關閉了權限繞過。Infinitary 允許使用自己的工具，因此你的大副會繼續工作，除非該政策只接受它自己的權限規則。`;
+        return `這台電腦上或你的 Claude 組織設定的一項 Claude Code 政策關閉了權限繞過，Claude Code 也不會改用自動模式執行。Infinitary 允許使用它自己的工具，因此你的大副會繼續工作，除非該政策只接受它自己的權限規則。`;
       case "en-XA":
-        return `[Å Çļáûðé Çöðé þöļîçý öñ ţĥîš çöɱþûţéŕ, öŕ ƒŕöɱ ýöûŕ Çļáûðé öŕĝáñîžáţîöñ, ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš. Îñƒîñîţáŕý áļļöŵš îţš öŵñ ţööļš, šö ýöûŕ ƒîŕšţ ɱáţé ķééþš ŵöŕķîñĝ ûñļéšš ţĥé þöļîçý áççéþţš öñļý îţš öŵñ þéŕɱîššîöñ ŕûļéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Å Çļáûðé Çöðé þöļîçý öñ ţĥîš çöɱþûţéŕ, öŕ ƒŕöɱ ýöûŕ Çļáûðé öŕĝáñîžáţîöñ, ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš, áñð Çļáûðé Çöðé ŵöûļð ñöţ ŕûñ îñ áûţö ɱöðé îñšţéáð. Îñƒîñîţáŕý áļļöŵš îţš öŵñ ţööļš, šö ýöûŕ ƒîŕšţ ɱáţé ķééþš ŵöŕķîñĝ ûñļéšš ţĥé þöļîçý áççéþţš öñļý îţš öŵñ þéŕɱîššîöñ ŕûļéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.‬`;
+        return `‮A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass, and Claude Code would not run in auto mode instead. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.‬`;
     }
-    return `A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.`;
+    return `A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass, and Claude Code would not run in auto mode instead. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.`;
   }
   function cardClaudeBypassBodyThere(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `سياسة Claude Code على ${computer}، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك.`;
+        return `سياسة Claude Code على ${computer}، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك.`;
       case "de":
-        return `Eine Claude-Code-Richtlinie auf ${computer} oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen für die Claude-Crewmitglieder dort aus.`;
+        return `Eine Claude-Code-Richtlinie auf ${computer} oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen für die Claude-Crewmitglieder dort aus, und Claude Code würde stattdessen nicht im automatischen Modus laufen.`;
       case "es":
-        return `Una política de Claude Code en ${computer}, o de tu organización de Claude, desactiva la omisión de permisos para los tripulantes de Claude de allí.`;
+        return `Una política de Claude Code en ${computer}, o de tu organización de Claude, desactiva la omisión de permisos para los tripulantes de Claude de allí, y Claude Code tampoco funcionaría en modo automático.`;
       case "fr":
-        return `Une politique Claude Code sur ${computer}, ou venant de votre organisation Claude, désactive le contournement des autorisations pour les équipiers Claude qui y travaillent.`;
+        return `Une politique Claude Code sur ${computer}, ou venant de votre organisation Claude, désactive le contournement des autorisations pour les équipiers Claude qui y travaillent, et Claude Code ne fonctionnerait pas non plus en mode automatique.`;
       case "ja":
-        return `${computer} 上、または Claude の組織から適用された Claude Code のポリシーが、そこにいる Claude の乗組員の権限のバイパスをオフにしています。`;
+        return `${computer} 上、または Claude の組織から適用された Claude Code のポリシーが、そこにいる Claude の乗組員の権限のバイパスをオフにしており、Claude Code は代わりの自動モードでも動作しません。`;
       case "ko":
-        return `${computer} 또는 Claude 조직에서 적용한 Claude Code 정책이 그곳의 Claude 선원에 대해 권한 우회를 끄고 있습니다.`;
+        return `${computer} 또는 Claude 조직에서 적용한 Claude Code 정책이 그곳의 Claude 선원에 대해 권한 우회를 끄고 있으며, Claude Code는 대신 자동 모드로도 실행되지 않습니다.`;
       case "pt-BR":
-        return `Uma política do Claude Code em ${computer}, ou da sua organização no Claude, desativa o bypass de permissões para os tripulantes do Claude de lá.`;
+        return `Uma política do Claude Code em ${computer}, ou da sua organização no Claude, desativa o bypass de permissões para os tripulantes do Claude de lá, e o Claude Code também não funcionaria no modo automático.`;
       case "ru":
-        return `Политика Claude Code на ${computer} или из вашей организации Claude отключает обход разрешений для членов экипажа на Claude там.`;
+        return `Политика Claude Code на ${computer} или из вашей организации Claude отключает обход разрешений для членов экипажа на Claude там, а в автоматическом режиме Claude Code тоже работать не будет.`;
       case "vi":
-        return `Chính sách Claude Code trên ${computer}, hoặc từ tổ chức Claude của bạn, đang tắt chế độ bỏ qua xác nhận quyền đối với các thủy thủ Claude ở đó.`;
+        return `Chính sách Claude Code trên ${computer}, hoặc từ tổ chức Claude của bạn, đang tắt chế độ bỏ qua xác nhận quyền đối với các thủy thủ Claude ở đó, và Claude Code cũng không chạy ở chế độ tự động thay thế.`;
       case "zh-Hans":
-        return `${computer} 上或你的 Claude 组织设置的一项 Claude Code 策略，为那里的 Claude 船员关闭了权限绕过。`;
+        return `${computer} 上或你的 Claude 组织设置的一项 Claude Code 策略，为那里的 Claude 船员关闭了权限绕过，Claude Code 也不会改用自动模式运行。`;
       case "zh-Hant":
-        return `${computer} 上或你的 Claude 組織設定的一項 Claude Code 政策，為那裡的 Claude 船員關閉了權限繞過。`;
+        return `${computer} 上或你的 Claude 組織設定的一項 Claude Code 政策，為那裡的 Claude 船員關閉了權限繞過，Claude Code 也不會改用自動模式執行。`;
       case "en-XA":
-        return `[Å Çļáûðé Çöðé þöļîçý öñ ${computer}, öŕ ƒŕöɱ ýöûŕ Çļáûðé öŕĝáñîžáţîöñ, ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš ƒöŕ ţĥé Çļáûðé çŕéŵɱáţéš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Å Çļáûðé Çöðé þöļîçý öñ ${computer}, öŕ ƒŕöɱ ýöûŕ Çļáûðé öŕĝáñîžáţîöñ, ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš ƒöŕ ţĥé Çļáûðé çŕéŵɱáţéš ţĥéŕé, áñð Çļáûðé Çöðé ŵöûļð ñöţ ŕûñ îñ áûţö ɱöðé îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A Claude Code policy on ‬${computer}‮, or from your Claude organization, turns off permission bypass for the Claude crewmates there.‬`;
+        return `‮A Claude Code policy on ‬${computer}‮, or from your Claude organization, turns off permission bypass for the Claude crewmates there, and Claude Code would not run in auto mode instead.‬`;
     }
-    return `A Claude Code policy on ${computer}, or from your Claude organization, turns off permission bypass for the Claude crewmates there.`;
+    return `A Claude Code policy on ${computer}, or from your Claude organization, turns off permission bypass for the Claude crewmates there, and Claude Code would not run in auto mode instead.`;
   }
   function cardClaudeBypassCrew() {
     switch (currentLanguage()) {
@@ -25069,97 +25069,97 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardClaudeBypassTitle() {
     switch (currentLanguage()) {
       case "ar":
-        return `سياسة Claude Code توقف تجاوز الأذونات`;
+        return `سياسة Claude Code توقف أفراد الطاقم على Claude`;
       case "de":
-        return `Eine Claude-Code-Richtlinie schaltet das Umgehen von Berechtigungen aus`;
+        return `Eine Claude-Code-Richtlinie hält Claude-Crewmitglieder an`;
       case "es":
-        return `Una política de Claude Code desactiva la omisión de permisos`;
+        return `Una política de Claude Code detiene a los tripulantes de Claude`;
       case "fr":
-        return `Une politique Claude Code désactive le contournement des autorisations`;
+        return `Une politique Claude Code arrête les équipiers Claude`;
       case "ja":
-        return `Claude Code のポリシーが権限のバイパスをオフにしています`;
+        return `Claude Code のポリシーが Claude の乗組員を止めています`;
       case "ko":
-        return `Claude Code 정책이 권한 우회를 끄고 있습니다`;
+        return `Claude Code 정책이 Claude 선원을 멈추고 있습니다`;
       case "pt-BR":
-        return `Uma política do Claude Code desativa o bypass de permissões`;
+        return `Uma política do Claude Code para os tripulantes do Claude`;
       case "ru":
-        return `Политика Claude Code отключает обход разрешений`;
+        return `Политика Claude Code останавливает членов экипажа на Claude`;
       case "vi":
-        return `Chính sách Claude Code đang tắt chế độ bỏ qua xác nhận quyền`;
+        return `Chính sách Claude Code đang chặn các thủy thủ Claude`;
       case "zh-Hans":
-        return `一项 Claude Code 策略关闭了权限绕过`;
+        return `一项 Claude Code 策略让 Claude 船员停了下来`;
       case "zh-Hant":
-        return `一項 Claude Code 政策關閉了權限繞過`;
+        return `一項 Claude Code 政策讓 Claude 船員停了下來`;
       case "en-XA":
-        return `[Å Çļáûðé Çöðé þöļîçý ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš ~~~~~~~~~~~~~~~~]`;
+        return `[Å Çļáûðé Çöðé þöļîçý šţöþš Çļáûðé çŕéŵɱáţéš ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A Claude Code policy turns off permission bypass‬`;
+        return `‮A Claude Code policy stops Claude crewmates‬`;
     }
-    return `A Claude Code policy turns off permission bypass`;
+    return `A Claude Code policy stops Claude crewmates`;
   }
   function cardClaudeBypassWays(input2) {
     const rule = input2.rule;
     switch (currentLanguage()) {
       case "ar":
-        return `للاستمرار مع Claude، اطلب من مسؤول السياسة السماح بتجاوز الأذونات، أو على الأقل السماح بـ ${rule} لنائب القبطان. وإلا فاختر في الإعدادات نموذجًا غير Claude لنائب القبطان والطاقم.`;
+        return `للاستمرار مع Claude، اطلب من مسؤول السياسة السماح بالوضع التلقائي أو بتجاوز الأذونات، أو على الأقل بـ ${rule} لنائب القبطان. وإلا فاختر في الإعدادات نموذجًا غير Claude لنائب القبطان والطاقم.`;
       case "de":
-        return `Um bei Claude zu bleiben, bitte den Administrator der Richtlinie, das Umgehen von Berechtigungen zu erlauben, oder zumindest ${rule} für deinen ersten Offizier. Andernfalls wähle in den Einstellungen für deinen ersten Offizier und die Crew ein Modell, das nicht Claude ist.`;
+        return `Um bei Claude zu bleiben, bitte den Administrator der Richtlinie, den automatischen Modus oder das Umgehen von Berechtigungen zu erlauben, oder zumindest ${rule} für deinen ersten Offizier. Andernfalls wähle in den Einstellungen für deinen ersten Offizier und die Crew ein Modell, das nicht Claude ist.`;
       case "es":
-        return `Para seguir con Claude, pide al administrador de la política que permita la omisión de permisos, o al menos ${rule} para tu primer oficial. Si no, elige en Configuración un modelo que no sea Claude para tu primer oficial y la tripulación.`;
+        return `Para seguir con Claude, pide al administrador de la política que permita el modo automático o la omisión de permisos, o al menos ${rule} para tu primer oficial. Si no, elige en Configuración un modelo que no sea Claude para tu primer oficial y la tripulación.`;
       case "fr":
-        return `Pour garder Claude, demandez à l’administrateur de la politique d’autoriser le contournement des autorisations, ou au moins ${rule} pour votre second. Sinon, choisissez dans les Réglages un modèle autre que Claude pour votre second et l’équipage.`;
+        return `Pour garder Claude, demandez à l’administrateur de la politique d’autoriser le mode automatique ou le contournement des autorisations, ou au moins ${rule} pour votre second. Sinon, choisissez dans les Réglages un modèle autre que Claude pour votre second et l’équipage.`;
       case "ja":
-        return `Claude を使い続けるには、ポリシーの管理者に権限のバイパスを許可してもらうか、少なくとも一等航海士のために ${rule} を許可してもらってください。それが難しい場合は、設定で一等航海士と乗組員に Claude 以外のモデルを選んでください。`;
+        return `Claude を使い続けるには、ポリシーの管理者に自動モードか権限のバイパスを許可してもらうか、少なくとも一等航海士のために ${rule} を許可してもらってください。それが難しい場合は、設定で一等航海士と乗組員に Claude 以外のモデルを選んでください。`;
       case "ko":
-        return `Claude를 계속 사용하려면 정책 관리자에게 권한 우회를 허용하거나, 최소한 일등항해사를 위해 ${rule}을(를) 허용해 달라고 요청하세요. 그렇지 않으면 설정에서 일등항해사와 선원에게 Claude가 아닌 모델을 선택하세요.`;
+        return `Claude를 계속 사용하려면 정책 관리자에게 자동 모드나 권한 우회를 허용하거나, 최소한 일등항해사를 위해 ${rule}을(를) 허용해 달라고 요청하세요. 그렇지 않으면 설정에서 일등항해사와 선원에게 Claude가 아닌 모델을 선택하세요.`;
       case "pt-BR":
-        return `Para continuar com o Claude, peça ao administrador da política que permita o bypass de permissões, ou pelo menos ${rule} para seu imediato. Se não, escolha em Ajustes um modelo que não seja o Claude para seu imediato e a tripulação.`;
+        return `Para continuar com o Claude, peça ao administrador da política que permita o modo automático ou o bypass de permissões, ou pelo menos ${rule} para seu imediato. Se não, escolha em Ajustes um modelo que não seja o Claude para seu imediato e a tripulação.`;
       case "ru":
-        return `Чтобы продолжить с Claude, попросите администратора политики разрешить обход разрешений или хотя бы ${rule} для вашего старпома. Иначе выберите в Настройках для старпома и экипажа модель не от Claude.`;
+        return `Чтобы оставить Claude, попросите администратора политики разрешить автоматический режим или обход разрешений, или хотя бы ${rule} для вашего старпома. Иначе выберите в Настройках для старпома и экипажа модель не от Claude.`;
       case "vi":
-        return `Để tiếp tục dùng Claude, hãy nhờ quản trị viên chính sách cho phép bỏ qua xác nhận quyền, hoặc ít nhất là ${rule} cho thuyền phó của bạn. Nếu không, hãy chọn một mô hình không phải Claude cho thuyền phó và thủy thủ đoàn trong Cài đặt.`;
+        return `Để tiếp tục dùng Claude, hãy nhờ quản trị viên chính sách cho phép chế độ tự động hoặc bỏ qua xác nhận quyền, hoặc ít nhất là ${rule} cho thuyền phó. Nếu không, hãy chọn một mô hình không phải Claude cho thuyền phó và thủy thủ đoàn trong Cài đặt.`;
       case "zh-Hans":
-        return `如需继续使用 Claude，请让该策略的管理员允许权限绕过，或至少为你的大副允许 ${rule}。否则，请在设置中为你的大副和船员选择非 Claude 的模型。`;
+        return `如需继续使用 Claude，请让该策略的管理员允许自动模式或权限绕过，或至少为你的大副允许 ${rule}。否则，请在设置中为你的大副和船员选择非 Claude 的模型。`;
       case "zh-Hant":
-        return `若要繼續使用 Claude，請該政策的管理員允許權限繞過，或至少為你的大副允許 ${rule}。否則，請在設定中為你的大副和船員選擇非 Claude 的模型。`;
+        return `若要繼續使用 Claude，請該政策的管理員允許自動模式或權限繞過，或至少為你的大副允許 ${rule}。否則，請在設定中為你的大副和船員選擇非 Claude 的模型。`;
       case "en-XA":
-        return `[Ţö ķééþ Çļáûðé, ášķ ţĥé þöļîçý'š áðɱîñîšţŕáţöŕ ţö áļļöŵ þéŕɱîššîöñ ƀýþášš, öŕ áţ ļéášţ ${rule} ƒöŕ ýöûŕ ƒîŕšţ ɱáţé. Öţĥéŕŵîšé, çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé ƒöŕ ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţö ķééþ Çļáûðé, ášķ ţĥé þöļîçý'š áðɱîñîšţŕáţöŕ ţö áļļöŵ áûţö ɱöðé öŕ þéŕɱîššîöñ ƀýþášš, öŕ áţ ļéášţ ${rule} ƒöŕ ýöûŕ ƒîŕšţ ɱáţé. Öţĥéŕŵîšé, çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé ƒöŕ ýöûŕ ƒîŕšţ ɱáţé áñð çŕéŵ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮To keep Claude, ask the policy's administrator to allow permission bypass, or at least ‬${rule}‮ for your first mate. Otherwise, choose a model that is not Claude for your first mate and crew in Settings.‬`;
+        return `‮To keep Claude, ask the policy's administrator to allow auto mode or permission bypass, or at least ‬${rule}‮ for your first mate. Otherwise, choose a model that is not Claude for your first mate and crew in Settings.‬`;
     }
-    return `To keep Claude, ask the policy's administrator to allow permission bypass, or at least ${rule} for your first mate. Otherwise, choose a model that is not Claude for your first mate and crew in Settings.`;
+    return `To keep Claude, ask the policy's administrator to allow auto mode or permission bypass, or at least ${rule} for your first mate. Otherwise, choose a model that is not Claude for your first mate and crew in Settings.`;
   }
   function cardClaudeBypassWaysThere(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `للاستمرار مع Claude هناك، اطلب من مسؤول السياسة السماح بتجاوز الأذونات على ${computer}. وإلا فاختر في الإعدادات نموذجًا غير Claude للطاقم على ${computer}.`;
+        return `للاستمرار مع Claude هناك، اطلب من مسؤول السياسة السماح بالوضع التلقائي أو بتجاوز الأذونات على ${computer}. وإلا فاختر في الإعدادات نموذجًا غير Claude للطاقم على ${computer}.`;
       case "de":
-        return `Um dort bei Claude zu bleiben, bitte den Administrator der Richtlinie, das Umgehen von Berechtigungen auf ${computer} zu erlauben. Andernfalls wähle in den Einstellungen für die Crew auf ${computer} ein Modell, das nicht Claude ist.`;
+        return `Um dort bei Claude zu bleiben, bitte den Administrator der Richtlinie, den automatischen Modus oder das Umgehen von Berechtigungen auf ${computer} zu erlauben. Andernfalls wähle in den Einstellungen für die Crew auf ${computer} ein Modell, das nicht Claude ist.`;
       case "es":
-        return `Para seguir con Claude allí, pide al administrador de la política que permita la omisión de permisos en ${computer}. Si no, elige en Configuración un modelo que no sea Claude para la tripulación de ${computer}.`;
+        return `Para seguir con Claude allí, pide al administrador de la política que permita el modo automático o la omisión de permisos en ${computer}. Si no, elige en Configuración un modelo que no sea Claude para la tripulación de ${computer}.`;
       case "fr":
-        return `Pour y garder Claude, demandez à l’administrateur de la politique d’autoriser le contournement des autorisations sur ${computer}. Sinon, choisissez dans les Réglages un modèle autre que Claude pour l’équipage sur ${computer}.`;
+        return `Pour y garder Claude, demandez à l’administrateur de la politique d’autoriser le mode automatique ou le contournement des autorisations sur ${computer}. Sinon, choisissez dans les Réglages un modèle autre que Claude pour l’équipage sur ${computer}.`;
       case "ja":
-        return `そこで Claude を使い続けるには、ポリシーの管理者に ${computer} での権限のバイパスを許可してもらってください。それが難しい場合は、設定で ${computer} の乗組員に Claude 以外のモデルを選んでください。`;
+        return `そこで Claude を使い続けるには、ポリシーの管理者に ${computer} での自動モードか権限のバイパスを許可してもらってください。それが難しい場合は、設定で ${computer} の乗組員に Claude 以外のモデルを選んでください。`;
       case "ko":
-        return `그곳에서 Claude를 계속 사용하려면 정책 관리자에게 ${computer}에서 권한 우회를 허용해 달라고 요청하세요. 그렇지 않으면 설정에서 ${computer}의 선원에게 Claude가 아닌 모델을 선택하세요.`;
+        return `그곳에서 Claude를 계속 사용하려면 정책 관리자에게 ${computer}에서 자동 모드나 권한 우회를 허용해 달라고 요청하세요. 그렇지 않으면 설정에서 ${computer}의 선원에게 Claude가 아닌 모델을 선택하세요.`;
       case "pt-BR":
-        return `Para continuar com o Claude lá, peça ao administrador da política que permita o bypass de permissões em ${computer}. Se não, escolha em Ajustes um modelo que não seja o Claude para a tripulação de ${computer}.`;
+        return `Para continuar com o Claude lá, peça ao administrador da política que permita o modo automático ou o bypass de permissões em ${computer}. Se não, escolha em Ajustes um modelo que não seja o Claude para a tripulação de ${computer}.`;
       case "ru":
-        return `Чтобы оставить там Claude, попросите администратора политики разрешить обход разрешений на ${computer}. Иначе выберите в Настройках для экипажа на ${computer} модель не от Claude.`;
+        return `Чтобы оставить там Claude, попросите администратора политики разрешить автоматический режим или обход разрешений на ${computer}. Иначе выберите в Настройках для экипажа на ${computer} модель не от Claude.`;
       case "vi":
-        return `Để tiếp tục dùng Claude ở đó, hãy nhờ quản trị viên chính sách cho phép bỏ qua xác nhận quyền trên ${computer}. Nếu không, hãy chọn một mô hình không phải Claude cho thủy thủ đoàn trên ${computer} trong Cài đặt.`;
+        return `Để tiếp tục dùng Claude ở đó, hãy nhờ quản trị viên chính sách cho phép chế độ tự động hoặc bỏ qua xác nhận quyền trên ${computer}. Nếu không, hãy chọn một mô hình không phải Claude cho thủy thủ đoàn trên ${computer} trong Cài đặt.`;
       case "zh-Hans":
-        return `如需在那里继续使用 Claude，请让该策略的管理员在 ${computer} 上允许权限绕过。否则，请在设置中为 ${computer} 上的船员选择非 Claude 的模型。`;
+        return `如需在那里继续使用 Claude，请让该策略的管理员在 ${computer} 上允许自动模式或权限绕过。否则，请在设置中为 ${computer} 上的船员选择非 Claude 的模型。`;
       case "zh-Hant":
-        return `若要在那裡繼續使用 Claude，請該政策的管理員在 ${computer} 上允許權限繞過。否則，請在設定中為 ${computer} 上的船員選擇非 Claude 的模型。`;
+        return `若要在那裡繼續使用 Claude，請該政策的管理員在 ${computer} 上允許自動模式或權限繞過。否則，請在設定中為 ${computer} 上的船員選擇非 Claude 的模型。`;
       case "en-XA":
-        return `[Ţö ķééþ Çļáûðé ţĥéŕé, ášķ ţĥé þöļîçý'š áðɱîñîšţŕáţöŕ ţö áļļöŵ þéŕɱîššîöñ ƀýþášš öñ ${computer}. Öţĥéŕŵîšé, çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé ƒöŕ ţĥé çŕéŵ öñ ${computer} îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţö ķééþ Çļáûðé ţĥéŕé, ášķ ţĥé þöļîçý'š áðɱîñîšţŕáţöŕ ţö áļļöŵ áûţö ɱöðé öŕ þéŕɱîššîöñ ƀýþášš öñ ${computer}. Öţĥéŕŵîšé, çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé ƒöŕ ţĥé çŕéŵ öñ ${computer} îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮To keep Claude there, ask the policy's administrator to allow permission bypass on ‬${computer}‮. Otherwise, choose a model that is not Claude for the crew on ‬${computer}‮ in Settings.‬`;
+        return `‮To keep Claude there, ask the policy's administrator to allow auto mode or permission bypass on ‬${computer}‮. Otherwise, choose a model that is not Claude for the crew on ‬${computer}‮ in Settings.‬`;
     }
-    return `To keep Claude there, ask the policy's administrator to allow permission bypass on ${computer}. Otherwise, choose a model that is not Claude for the crew on ${computer} in Settings.`;
+    return `To keep Claude there, ask the policy's administrator to allow auto mode or permission bypass on ${computer}. Otherwise, choose a model that is not Claude for the crew on ${computer} in Settings.`;
   }
   function cardClaudeOwnFolderBody(input2) {
     const account = input2.account;
@@ -33301,6 +33301,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `anything to add?`;
   }
+  function cardRequiredActionCrewBrowser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفّذها في متصفح الطاقم`;
+      case "de":
+        return `Im Browser der Crew erledigen`;
+      case "es":
+        return `Hacerlo en el navegador de la tripulación`;
+      case "fr":
+        return `Le faire dans le navigateur de l’équipage`;
+      case "ja":
+        return `乗組員のブラウザーで行う`;
+      case "ko":
+        return `선원들의 브라우저에서 하기`;
+      case "pt-BR":
+        return `Fazer no navegador da tripulação`;
+      case "ru":
+        return `Сделать в браузере экипажа`;
+      case "vi":
+        return `Làm trong trình duyệt của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `在船员的浏览器中完成`;
+      case "zh-Hant":
+        return `在船員的瀏覽器中完成`;
+      case "en-XA":
+        return `[Ðö îţ îñ ţĥé çŕéŵ'š ƀŕöŵšéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Do it in the crew's browser‬`;
+    }
+    return `Do it in the crew's browser`;
+  }
   function cardRequiredActionWaits(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -35606,6 +35637,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.‬`;
     }
     return `The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.`;
+  }
+  function cardStallPullRequest(input2) {
+    const pullRequest = input2.pullRequest;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب السحب الخاص بها هو ${pullRequest}.`;
+      case "de":
+        return `Ihr Pull Request ist ${pullRequest}.`;
+      case "es":
+        return `Su solicitud de incorporación de cambios es ${pullRequest}.`;
+      case "fr":
+        return `Sa demande de tirage est ${pullRequest}.`;
+      case "ja":
+        return `このタスクのプルリクエストは ${pullRequest} です。`;
+      case "ko":
+        return `이 작업의 끌어오기 요청은 ${pullRequest}에서 볼 수 있어요.`;
+      case "pt-BR":
+        return `A solicitação de pull dela é ${pullRequest}.`;
+      case "ru":
+        return `Её пул-реквест — ${pullRequest}.`;
+      case "vi":
+        return `Pull request của tác vụ là ${pullRequest}.`;
+      case "zh-Hans":
+        return `它的拉取请求是 ${pullRequest}。`;
+      case "zh-Hant":
+        return `它的 pull request 是 ${pullRequest}。`;
+      case "en-XA":
+        return `[Îţš þûļļ ŕéǫûéšţ îš ${pullRequest}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its pull request is ‬${pullRequest}‮.‬`;
+    }
+    return `Its pull request is ${pullRequest}.`;
   }
   function cardStandingStripLead(input2) {
     const button = input2.button;
@@ -45495,6 +45558,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} lines`;
     }
   }
+  function composerPictureTooBig(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه الصورة كبيرة جدًا، لذا لم تُضف. يمكن أن يصل حجم كل صورة إلى ${max} ميغابايت.`;
+      case "de":
+        return `Dieses Bild ist zu groß und wurde nicht hinzugefügt. Ein Bild darf höchstens ${max} MB groß sein.`;
+      case "es":
+        return `Esa imagen es demasiado grande, así que no se añadió. Cada imagen puede tener hasta ${max} MB.`;
+      case "fr":
+        return `Cette image est trop volumineuse, elle n’a donc pas été ajoutée. Chaque image peut faire jusqu’à ${max} Mo.`;
+      case "ja":
+        return `この画像は大きすぎるため、追加されませんでした。画像は 1 枚 ${max} MB までです。`;
+      case "ko":
+        return `이 사진은 너무 커서 추가하지 않았어요. 사진은 한 장에 ${max}MB까지 넣을 수 있어요.`;
+      case "pt-BR":
+        return `Essa imagem é grande demais, então não foi adicionada. Cada imagem pode ter até ${max} MB.`;
+      case "ru":
+        return `Это изображение слишком большое, поэтому оно не добавлено. Каждое изображение может занимать до ${max} МБ.`;
+      case "vi":
+        return `Ảnh đó quá lớn nên chưa được thêm. Mỗi ảnh tối đa ${max} MB.`;
+      case "zh-Hans":
+        return `该图片太大，未添加。每张图片最大 ${max} MB。`;
+      case "zh-Hant":
+        return `該圖片太大，未新增。每張圖片最大 ${max} MB。`;
+      case "en-XA":
+        return `[Ţĥáţ þîçţûŕé îš ţöö ļáŕĝé, šö îţ ŵáš ñöţ áððéð. Éáçĥ þîçţûŕé çáñ ƀé ûþ ţö ${max} ṀƁ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That picture is too large, so it was not added. Each picture can be up to ‬${max}‮ MB.‬`;
+    }
+    return `That picture is too large, so it was not added. Each picture can be up to ${max} MB.`;
+  }
   function composerPicturesBudget(input2) {
     const max = input2.max;
     switch (currentLanguage()) {
@@ -45557,6 +45652,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Replaces your last message‬`;
     }
     return `Replaces your last message`;
+  }
+  function composerTextTooBig(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا النص كبير جدًا، لذا لم يُضف. يمكن أن يصل حجم النص الملصق إلى ${max} ميغابايت.`;
+      case "de":
+        return `Dieser Text ist zu groß und wurde nicht hinzugefügt. Eingefügter Text darf höchstens ${max} MB groß sein.`;
+      case "es":
+        return `Ese texto es demasiado grande, así que no se añadió. El texto pegado puede tener hasta ${max} MB.`;
+      case "fr":
+        return `Ce texte est trop volumineux, il n’a donc pas été ajouté. Un texte collé peut faire jusqu’à ${max} Mo.`;
+      case "ja":
+        return `このテキストは大きすぎるため、追加されませんでした。貼り付けるテキストは ${max} MB までです。`;
+      case "ko":
+        return `이 텍스트는 너무 커서 추가하지 않았어요. 붙여 넣는 텍스트는 ${max}MB까지 넣을 수 있어요.`;
+      case "pt-BR":
+        return `Esse texto é grande demais, então não foi adicionado. Um texto colado pode ter até ${max} MB.`;
+      case "ru":
+        return `Этот текст слишком большой, поэтому он не добавлен. Вставленный текст может занимать до ${max} МБ.`;
+      case "vi":
+        return `Văn bản đó quá lớn nên chưa được thêm. Văn bản dán vào tối đa ${max} MB.`;
+      case "zh-Hans":
+        return `该文本太大，未添加。粘贴的文本最大 ${max} MB。`;
+      case "zh-Hant":
+        return `該文字太大，未新增。貼上的文字最大 ${max} MB。`;
+      case "en-XA":
+        return `[Ţĥáţ ţéẋţ îš ţöö ļáŕĝé, šö îţ ŵáš ñöţ áððéð. Þášţéð ţéẋţ çáñ ƀé ûþ ţö ${max} ṀƁ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That text is too large, so it was not added. Pasted text can be up to ‬${max}‮ MB.‬`;
+    }
+    return `That text is too large, so it was not added. Pasted text can be up to ${max} MB.`;
   }
   function composerTooLargeForHome() {
     switch (currentLanguage()) {
@@ -53909,6 +54036,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `the connection was refused or dropped`;
   }
+  function devicesMoveReached(input2) {
+    const address = input2.address;
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استجاب ${computer} على ${address}، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.`;
+      case "de":
+        return `${computer} hat unter ${address} geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.`;
+      case "es":
+        return `${computer} respondió en ${address}, donde tus dispositivos lo intentan primero después de la mudanza.`;
+      case "fr":
+        return `${computer} a répondu à ${address}, où vos appareils l’essaient en premier après le déplacement.`;
+      case "ja":
+        return `${computer} は ${address} で応答しました。移動後、デバイスはまずここに接続を試みます。`;
+      case "ko":
+        return `${computer}이(가) ${address}에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.`;
+      case "pt-BR":
+        return `${computer} respondeu em ${address}, onde seus dispositivos tentam primeiro depois da mudança.`;
+      case "ru":
+        return `Компьютер ${computer} ответил по адресу ${address}; после переноса ваши устройства сначала попробуют этот адрес.`;
+      case "vi":
+        return `${computer} đã phản hồi tại ${address}, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.`;
+      case "zh-Hans":
+        return `${computer} 在 ${address} 作了响应，移动后你的设备会先尝试这个地址。`;
+      case "zh-Hant":
+        return `${computer} 在 ${address} 作了回應，移動後你的裝置會先嘗試這個位址。`;
+      case "en-XA":
+        return `[${computer} áñšŵéŕéð áţ ${address}, ŵĥéŕé ýöûŕ ðéṽîçéš ţŕý îţ ƒîŕšţ áƒţéŕ ţĥé ɱöṽé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ answered at ‬${address}‮, where your devices try it first after the move.‬`;
+    }
+    return `${computer} answered at ${address}, where your devices try it first after the move.`;
+  }
+  function devicesMoveReachedTailscale(input2) {
+    const address = input2.address;
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استجاب ${computer} عبر Tailscale على ${address}، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.`;
+      case "de":
+        return `${computer} hat über Tailscale unter ${address} geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.`;
+      case "es":
+        return `${computer} respondió por Tailscale en ${address}, donde tus dispositivos lo intentan primero después de la mudanza.`;
+      case "fr":
+        return `${computer} a répondu via Tailscale à ${address}, où vos appareils l’essaient en premier après le déplacement.`;
+      case "ja":
+        return `${computer} は Tailscale 経由で ${address} で応答しました。移動後、デバイスはまずここに接続を試みます。`;
+      case "ko":
+        return `${computer}이(가) Tailscale을 통해 ${address}에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.`;
+      case "pt-BR":
+        return `${computer} respondeu pelo Tailscale em ${address}, onde seus dispositivos tentam primeiro depois da mudança.`;
+      case "ru":
+        return `Компьютер ${computer} ответил через Tailscale по адресу ${address}; после переноса ваши устройства сначала попробуют этот адрес.`;
+      case "vi":
+        return `${computer} đã phản hồi qua Tailscale tại ${address}, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.`;
+      case "zh-Hans":
+        return `${computer} 通过 Tailscale 在 ${address} 作了响应，移动后你的设备会先尝试这个地址。`;
+      case "zh-Hant":
+        return `${computer} 透過 Tailscale 在 ${address} 作了回應，移動後你的裝置會先嘗試這個位址。`;
+      case "en-XA":
+        return `[${computer} áñšŵéŕéð öṽéŕ Ţáîļšçáļé áţ ${address}, ŵĥéŕé ýöûŕ ðéṽîçéš ţŕý îţ ƒîŕšţ áƒţéŕ ţĥé ɱöṽé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ answered over Tailscale at ‬${address}‮, where your devices try it first after the move.‬`;
+    }
+    return `${computer} answered over Tailscale at ${address}, where your devices try it first after the move.`;
+  }
   function devicesMoveSpace(input2) {
     const computer = input2.computer;
     const free = input2.free;
@@ -60136,33 +60329,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function feedClaudeBypassWithheld() {
     switch (currentLanguage()) {
       case "ar":
-        return `سياسة Claude Code توقف تجاوز الأذونات، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات`;
+        return `سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات`;
       case "de":
-        return `eine Claude-Code-Richtlinie schaltet das Umgehen von Berechtigungen aus, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten`;
+        return `eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten`;
       case "es":
-        return `una política de Claude Code desactiva la omisión de permisos, así que este tripulante no puede ejecutar comandos ni editar archivos`;
+        return `una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos`;
       case "fr":
-        return `une politique Claude Code désactive le contournement des autorisations, donc cet équipier ne peut ni exécuter de commandes ni modifier de fichiers`;
+        return `une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers`;
       case "ja":
-        return `Claude Code のポリシーが権限のバイパスをオフにしているため、この乗組員はコマンドの実行やファイルの編集ができません`;
+        return `Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません`;
       case "ko":
-        return `Claude Code 정책이 권한 우회를 끄고 있어 이 선원은 명령을 실행하거나 파일을 편집할 수 없습니다`;
+        return `Claude Code 정책 때문에 이 선원은 권한 우회도 자동 모드도 쓸 수 없어 명령을 실행하거나 파일을 편집할 수 없습니다`;
       case "pt-BR":
-        return `uma política do Claude Code desativa o bypass de permissões, então este tripulante não pode executar comandos nem editar arquivos`;
+        return `uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos`;
       case "ru":
-        return `политика Claude Code отключает обход разрешений, поэтому этот член экипажа не может выполнять команды и редактировать файлы`;
+        return `политика Claude Code не оставляет этому члену экипажа ни обхода разрешений, ни автоматического режима, поэтому он не может выполнять команды и редактировать файлы`;
       case "vi":
-        return `một chính sách của Claude Code đang tắt chế độ bỏ qua quyền, nên thủy thủ này không thể chạy lệnh hay sửa tệp`;
+        return `một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp`;
       case "zh-Hans":
-        return `一项 Claude Code 策略关闭了权限绕过，因此这位船员无法运行命令或编辑文件`;
+        return `一项 Claude Code 策略让这位船员既不能使用权限绕过也不能使用自动模式，因此它无法运行命令或编辑文件`;
       case "zh-Hant":
-        return `一項 Claude Code 政策關閉了權限繞過，因此這位船員無法執行指令或編輯檔案`;
+        return `一項 Claude Code 政策讓這位船員既不能使用權限繞過也不能使用自動模式，因此它無法執行指令或編輯檔案`;
       case "en-XA":
-        return `[á Çļáûðé Çöðé þöļîçý ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš, šö ţĥîš çŕéŵɱáţé çáññöţ ŕûñ çöɱɱáñðš öŕ éðîţ ƒîļéš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[á Çļáûðé Çöðé þöļîçý ļéáṽéš ţĥîš çŕéŵɱáţé ñéîţĥéŕ þéŕɱîššîöñ ƀýþášš ñöŕ áûţö ɱöðé, šö îţ çáññöţ ŕûñ çöɱɱáñðš öŕ éðîţ ƒîļéš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮a Claude Code policy turns off permission bypass, so this crewmate cannot run commands or edit files‬`;
+        return `‮a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files‬`;
     }
-    return `a Claude Code policy turns off permission bypass, so this crewmate cannot run commands or edit files`;
+    return `a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files`;
   }
   function feedComputerControlOff(input2) {
     const name = input2.name;
@@ -71294,6 +71487,503 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Finish signing in to ${name} in your browser.`;
   }
+  function integrationsSlackMcpOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Slack الاتصال لأن MCP متوقف لهذا التطبيق. افتح التطبيق في صفحة تطبيقات Slack، وشغّل MCP في إعداداته، ثم اتصل مرة أخرى.`;
+      case "de":
+        return `Slack hat die Verbindung abgelehnt, weil MCP für diese App aus ist. Öffne die App auf Slacks App-Seite, schalte MCP in ihren Einstellungen ein und verbinde dann erneut.`;
+      case "es":
+        return `Slack rechazó la conexión porque MCP está desactivado para esta app. Abre la app en la página de apps de Slack, activa MCP en su configuración y vuelve a conectar.`;
+      case "fr":
+        return `Slack a refusé la connexion car MCP est désactivé pour cette app. Ouvrez l'app sur la page des apps de Slack, activez MCP dans ses réglages, puis reconnectez-vous.`;
+      case "ja":
+        return `このアプリで MCP がオフになっているため、Slack が接続を断りました。Slack のアプリページでアプリを開き、設定で MCP をオンにしてから、もう一度接続してください。`;
+      case "ko":
+        return `이 앱의 MCP가 꺼져 있어 Slack이 연결을 거절했습니다. Slack 앱 페이지에서 앱을 열고 설정에서 MCP를 켠 뒤 다시 연결하세요.`;
+      case "pt-BR":
+        return `O Slack recusou a conexão porque o MCP está desligado para este app. Abra o app na página de apps do Slack, ligue o MCP nas configurações dele e conecte de novo.`;
+      case "ru":
+        return `Slack отклонил подключение, потому что MCP для этого приложения выключен. Откройте приложение на странице приложений Slack, включите MCP в его настройках и подключитесь снова.`;
+      case "vi":
+        return `Slack đã từ chối kết nối vì MCP đang tắt cho ứng dụng này. Mở ứng dụng trên trang ứng dụng của Slack, bật MCP trong phần cài đặt của nó, rồi kết nối lại.`;
+      case "zh-Hans":
+        return `这个应用的 MCP 已关闭，Slack 拒绝了连接。在 Slack 的应用页面打开这个应用，在设置中打开 MCP，然后再连接。`;
+      case "zh-Hant":
+        return `這個應用程式的 MCP 已關閉，Slack 拒絕了連線。在 Slack 的應用程式頁面開啟這個應用程式，在設定中開啟 MCP，然後再連線。`;
+      case "en-XA":
+        return `[Šļáçķ ţûŕñéð ţĥé çöññéçţîöñ áŵáý ƀéçáûšé ṀÇÞ îš öƒƒ ƒöŕ ţĥîš áþþ. Öþéñ ţĥé áþþ öñ Šļáçķ'š áþþ þáĝé, ţûŕñ ṀÇÞ öñ îñ îţš šéţţîñĝš, ţĥéñ çöññéçţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Slack turned the connection away because MCP is off for this app. Open the app on Slack's app page, turn MCP on in its settings, then connect again.‬`;
+    }
+    return `Slack turned the connection away because MCP is off for this app. Open the app on Slack's app page, turn MCP on in its settings, then connect again.`;
+  }
+  function integrationsSlackOfferBody(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتصل ${name} عبر تطبيق ينشئه فريقك في صفحة Slack، ويملؤه Infinitary. ثم تسألك أدواته على بطاقة حتى تختار السماح دائمًا.`;
+      case "de":
+        return `${name} verbindet sich über eine App, die dein Team auf Slacks Seite erstellt und die Infinitary ausfüllt. Ihre Werkzeuge fragen dich dann auf einer Karte, bis du Immer erlauben wählst.`;
+      case "es":
+        return `${name} se conecta a través de una app que tu equipo crea en la página de Slack y que Infinitary rellena. Sus herramientas te preguntan en una tarjeta hasta que elijas Permitir siempre.`;
+      case "fr":
+        return `${name} se connecte par une app que votre équipe crée sur la page de Slack, qu'Infinitary remplit. Ses outils vous demandent ensuite sur une carte jusqu'à ce que vous choisissiez Toujours autoriser.`;
+      case "ja":
+        return `${name} は、チームが Slack のページで作るアプリを通して接続します。そのページは Infinitary が記入します。そのツールは、常に許可を選ぶまでカードであなたに確認します。`;
+      case "ko":
+        return `${name}은(는) 팀이 Slack 페이지에서 만드는 앱을 통해 연결되며, 그 페이지는 Infinitary가 채웁니다. 그 도구는 항상 허용을 고를 때까지 카드로 물어봅니다.`;
+      case "pt-BR":
+        return `${name} se conecta por um app que sua equipe cria na página do Slack, que o Infinitary preenche. As ferramentas dele perguntam a você em um cartão até você escolher Sempre permitir.`;
+      case "ru":
+        return `${name} подключается через приложение, которое ваша команда создаёт на странице Slack, а Infinitary заполняет. Его инструменты спрашивают вас на карточке, пока вы не выберете «Разрешать всегда».`;
+      case "vi":
+        return `${name} kết nối qua một ứng dụng nhóm bạn tạo trên trang của Slack, do Infinitary điền sẵn. Sau đó các công cụ của nó hỏi bạn trên một thẻ cho đến khi bạn chọn Luôn cho phép.`;
+      case "zh-Hans":
+        return `${name} 通过你的团队在 Slack 页面上创建的应用连接，页面由 Infinitary 填好。之后它的工具会在卡片上询问你，直到你选择始终允许。`;
+      case "zh-Hant":
+        return `${name} 透過你的團隊在 Slack 頁面上建立的應用程式連線，頁面由 Infinitary 填好。之後它的工具會在卡片上詢問你，直到你選擇一律允許。`;
+      case "en-XA":
+        return `[${name} çöññéçţš ţĥŕöûĝĥ áñ áþþ ýöûŕ ţéáɱ ɱáķéš öñ Šļáçķ'š þáĝé, ŵĥîçĥ Îñƒîñîţáŕý ƒîļļš îñ. Îţš ţööļš ţĥéñ ášķ ýöû öñ á çáŕð ûñţîļ ýöû çĥööšé Åļŵáýš áļļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ connects through an app your team makes on Slack's page, which Infinitary fills in. Its tools then ask you on a card until you choose Always allow.‬`;
+    }
+    return `${name} connects through an app your team makes on Slack's page, which Infinitary fills in. Its tools then ask you on a card until you choose Always allow.`;
+  }
+  function integrationsSlackOfferOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح التكاملات: يُفتح إعداد Slack، ولا يبدأ شيء حتى تضغط اتصال.`;
+      case "de":
+        return `Integrationen öffnen: Die Einrichtung für Slack öffnet sich, und nichts beginnt, bevor du Verbinden drückst.`;
+      case "es":
+        return `Abrir Integraciones: se abre la configuración de Slack, y nada empieza hasta que pulses Conectar.`;
+      case "fr":
+        return `Ouvrir Intégrations : la configuration de Slack s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.`;
+      case "ja":
+        return `連携を開くと Slack の設定が開きます。接続を押すまで何も始まりません。`;
+      case "ko":
+        return `연동 열기: Slack 설정이 열리고, 연결을 누를 때까지 아무것도 시작되지 않습니다.`;
+      case "pt-BR":
+        return `Abrir Integrações: a configuração do Slack abre, e nada começa até você pressionar Conectar.`;
+      case "ru":
+        return `Открыть Интеграции: откроется настройка Slack, и ничего не начнётся, пока вы не нажмёте «Подключить».`;
+      case "vi":
+        return `Mở Tích hợp: phần thiết lập Slack mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.`;
+      case "zh-Hans":
+        return `打开集成：Slack 的设置会打开，你按下连接之前什么都不会开始。`;
+      case "zh-Hant":
+        return `開啟整合：Slack 的設定會開啟，你按下連線之前什麼都不會開始。`;
+      case "en-XA":
+        return `[Öþéñ Îñţéĝŕáţîöñš: Šļáçķ'š šéţûþ öþéñš, áñð ñöţĥîñĝ šţáŕţš ûñţîļ ýöû þŕéšš Çöññéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Integrations: Slack's setup opens, and nothing starts until you press Connect.‬`;
+    }
+    return `Open Integrations: Slack's setup opens, and nothing starts until you press Connect.`;
+  }
+  function integrationsSlackSetupClientId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Client ID`;
+      case "de":
+        return `Client ID`;
+      case "es":
+        return `Client ID`;
+      case "fr":
+        return `Client ID`;
+      case "ja":
+        return `Client ID`;
+      case "ko":
+        return `Client ID`;
+      case "pt-BR":
+        return `Client ID`;
+      case "ru":
+        return `Client ID`;
+      case "vi":
+        return `Client ID`;
+      case "zh-Hans":
+        return `Client ID`;
+      case "zh-Hant":
+        return `Client ID`;
+      case "en-XA":
+        return `[Çļîéñţ ÎÐ ~~~]`;
+      case "ar-XB":
+        return `‮Client ID‬`;
+    }
+    return `Client ID`;
+  }
+  function integrationsSlackSetupClientSecret() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Client Secret`;
+      case "de":
+        return `Client Secret`;
+      case "es":
+        return `Client Secret`;
+      case "fr":
+        return `Client Secret`;
+      case "ja":
+        return `Client Secret`;
+      case "ko":
+        return `Client Secret`;
+      case "pt-BR":
+        return `Client Secret`;
+      case "ru":
+        return `Client Secret`;
+      case "vi":
+        return `Client Secret`;
+      case "zh-Hans":
+        return `Client Secret`;
+      case "zh-Hant":
+        return `Client Secret`;
+      case "en-XA":
+        return `[Çļîéñţ Šéçŕéţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Client Secret‬`;
+    }
+    return `Client Secret`;
+  }
+  function integrationsSlackSetupConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال`;
+      case "de":
+        return `Verbinden`;
+      case "es":
+        return `Conectar`;
+      case "fr":
+        return `Connecter`;
+      case "ja":
+        return `接続`;
+      case "ko":
+        return `연결`;
+      case "pt-BR":
+        return `Conectar`;
+      case "ru":
+        return `Подключить`;
+      case "vi":
+        return `Kết nối`;
+      case "zh-Hans":
+        return `连接`;
+      case "zh-Hant":
+        return `連線`;
+      case "en-XA":
+        return `[Çöññéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Connect‬`;
+    }
+    return `Connect`;
+  }
+  function integrationsSlackSetupConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال…`;
+      case "de":
+        return `Verbinde…`;
+      case "es":
+        return `Conectando…`;
+      case "fr":
+        return `Connexion…`;
+      case "ja":
+        return `接続中…`;
+      case "ko":
+        return `연결 중…`;
+      case "pt-BR":
+        return `Conectando…`;
+      case "ru":
+        return `Подключение…`;
+      case "vi":
+        return `Đang kết nối…`;
+      case "zh-Hans":
+        return `正在连接…`;
+      case "zh-Hant":
+        return `正在連線…`;
+      case "en-XA":
+        return `[Çöññéçţîñĝ… ~~~~]`;
+      case "ar-XB":
+        return `‮Connecting…‬`;
+    }
+    return `Connecting…`;
+  }
+  function integrationsSlackSetupLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح Slack لتطبيق مثل Infinitary بالدخول إلا عبر تطبيق أُنشئ في مساحة عملك. تصل صفحة Slack معبّأة، ويستغرق الأمر نحو دقيقتين.`;
+      case "de":
+        return `Slack lässt eine App wie Infinitary nur über eine App herein, die in deinem Workspace erstellt wurde. Slacks Seite kommt ausgefüllt an, und es dauert etwa zwei Minuten.`;
+      case "es":
+        return `Slack solo deja entrar a una app como Infinitary a través de una app creada en tu espacio de trabajo. La página de Slack llega rellenada y tarda unos dos minutos.`;
+      case "fr":
+        return `Slack ne laisse entrer une app comme Infinitary que par une app créée dans votre espace de travail. La page de Slack arrive remplie, et cela prend environ deux minutes.`;
+      case "ja":
+        return `Slack は、ワークスペースで作られたアプリを通してのみ Infinitary のようなアプリを受け入れます。Slack のページは記入済みで開き、2 分ほどで終わります。`;
+      case "ko":
+        return `Slack은 워크스페이스에서 만든 앱을 통해서만 Infinitary 같은 앱을 받아들입니다. Slack 페이지가 채워진 채로 열리며, 2분 정도 걸립니다.`;
+      case "pt-BR":
+        return `O Slack só deixa entrar um app como o Infinitary por meio de um app criado no seu workspace. A página do Slack chega preenchida, e leva uns dois minutos.`;
+      case "ru":
+        return `Slack пускает приложение вроде Infinitary только через приложение, созданное в вашем рабочем пространстве. Страница Slack открывается заполненной, это займёт около двух минут.`;
+      case "vi":
+        return `Slack chỉ cho một ứng dụng như Infinitary vào qua một ứng dụng được tạo trong workspace của bạn. Trang của Slack mở ra đã điền sẵn, mất khoảng hai phút.`;
+      case "zh-Hans":
+        return `Slack 只通过在你的工作区中创建的应用接入 Infinitary 这样的应用。Slack 的页面会预先填好，大约需要两分钟。`;
+      case "zh-Hant":
+        return `Slack 只透過在你的工作區中建立的應用程式接入 Infinitary 這樣的應用程式。Slack 的頁面會預先填好，大約需要兩分鐘。`;
+      case "en-XA":
+        return `[Šļáçķ ļéţš áñ áþþ ļîķé Îñƒîñîţáŕý îñ öñļý ţĥŕöûĝĥ áñ áþþ ɱáðé îñ ýöûŕ ŵöŕķšþáçé. Šļáçķ'š þáĝé áŕŕîṽéš ƒîļļéð îñ, áñð îţ ţáķéš áƀöûţ ţŵö ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Slack lets an app like Infinitary in only through an app made in your workspace. Slack's page arrives filled in, and it takes about two minutes.‬`;
+    }
+    return `Slack lets an app like Infinitary in only through an app made in your workspace. Slack's page arrives filled in, and it takes about two minutes.`;
+  }
+  function integrationsSlackSetupName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاسم في Infinitary`;
+      case "de":
+        return `Name in Infinitary`;
+      case "es":
+        return `Nombre en Infinitary`;
+      case "fr":
+        return `Nom dans Infinitary`;
+      case "ja":
+        return `Infinitary での名前`;
+      case "ko":
+        return `Infinitary에서 쓸 이름`;
+      case "pt-BR":
+        return `Nome no Infinitary`;
+      case "ru":
+        return `Название в Infinitary`;
+      case "vi":
+        return `Tên trong Infinitary`;
+      case "zh-Hans":
+        return `在 Infinitary 中的名称`;
+      case "zh-Hant":
+        return `在 Infinitary 中的名稱`;
+      case "en-XA":
+        return `[Ñáɱé îñ Îñƒîñîţáŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Name in Infinitary‬`;
+    }
+    return `Name in Infinitary`;
+  }
+  function integrationsSlackSetupOpenPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح صفحة Slack`;
+      case "de":
+        return `Slacks Seite öffnen`;
+      case "es":
+        return `Abrir la página de Slack`;
+      case "fr":
+        return `Ouvrir la page de Slack`;
+      case "ja":
+        return `Slack のページを開く`;
+      case "ko":
+        return `Slack 페이지 열기`;
+      case "pt-BR":
+        return `Abrir a página do Slack`;
+      case "ru":
+        return `Открыть страницу Slack`;
+      case "vi":
+        return `Mở trang của Slack`;
+      case "zh-Hans":
+        return `打开 Slack 的页面`;
+      case "zh-Hant":
+        return `開啟 Slack 的頁面`;
+      case "en-XA":
+        return `[Öþéñ Šļáçķ'š þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Slack's page‬`;
+    }
+    return `Open Slack's page`;
+  }
+  function integrationsSlackSetupStays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ Infinitary الـ Client Secret في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.`;
+      case "de":
+        return `Infinitary bewahrt das Client Secret in Geheimnisse auf diesem Computer auf. Dein erster Offizier und deine Crew sehen es nie.`;
+      case "es":
+        return `Infinitary guarda el Client Secret en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.`;
+      case "fr":
+        return `Infinitary garde le Client Secret dans Secrets sur cet ordinateur. Votre second et votre équipage ne le voient jamais.`;
+      case "ja":
+        return `Infinitary は Client Secret をこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。`;
+      case "ko":
+        return `Infinitary는 Client Secret을 이 컴퓨터의 비밀 정보에 보관합니다. 일등항해사와 선원들은 그것을 볼 수 없습니다.`;
+      case "pt-BR":
+        return `O Infinitary guarda o Client Secret em Segredos neste computador. Seu imediato e sua tripulação nunca o veem.`;
+      case "ru":
+        return `Infinitary хранит Client Secret в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.`;
+      case "vi":
+        return `Infinitary giữ Client Secret trong mục Bí mật trên máy tính này. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.`;
+      case "zh-Hans":
+        return `Infinitary 把 Client Secret 保存在这台电脑的机密中。你的大副和船员永远看不到它。`;
+      case "zh-Hant":
+        return `Infinitary 把 Client Secret 保存在這台電腦的機密中。你的大副和船員永遠看不到它。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥé Çļîéñţ Šéçŕéţ îñ Šéçŕéţš öñ ţĥîš çöɱþûţéŕ. Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ ñéṽéŕ šéé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps the Client Secret in Secrets on this computer. Your first mate and your crew never see it.‬`;
+    }
+    return `Infinitary keeps the Client Secret in Secrets on this computer. Your first mate and your crew never see it.`;
+  }
+  function integrationsSlackSetupStepAdmin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كانت مساحة عملك تحتاج إلى موافقة مسؤول على التطبيقات الجديدة، فسيطلبها Slack منه. انتظر موافقته قبل أن تتصل.`;
+      case "de":
+        return `Wenn in deinem Workspace ein Admin neue Apps genehmigen muss, fragt Slack ihn. Warte auf die Genehmigung, bevor du verbindest.`;
+      case "es":
+        return `Si tu espacio de trabajo necesita que un administrador apruebe las apps nuevas, Slack se lo pide. Espera su aprobación antes de conectar.`;
+      case "fr":
+        return `Si votre espace de travail exige qu'un administrateur approuve les nouvelles apps, Slack le lui demande. Attendez son accord avant de vous connecter.`;
+      case "ja":
+        return `ワークスペースで新しいアプリに管理者の承認が必要な場合、Slack が管理者に依頼します。承認されてから接続してください。`;
+      case "ko":
+        return `워크스페이스에서 새 앱에 관리자 승인이 필요하면 Slack이 관리자에게 요청합니다. 승인을 받은 뒤 연결하세요.`;
+      case "pt-BR":
+        return `Se o seu workspace exige que um administrador aprove apps novos, o Slack pede a ele. Espere a aprovação antes de conectar.`;
+      case "ru":
+        return `Если в вашем рабочем пространстве новые приложения одобряет администратор, Slack спросит его. Дождитесь одобрения, прежде чем подключаться.`;
+      case "vi":
+        return `Nếu workspace của bạn cần quản trị viên duyệt ứng dụng mới, Slack sẽ hỏi họ. Hãy chờ họ duyệt rồi mới kết nối.`;
+      case "zh-Hans":
+        return `如果你的工作区要求管理员批准新应用，Slack 会请管理员批准。批准后再连接。`;
+      case "zh-Hant":
+        return `如果你的工作區要求管理員核准新應用程式，Slack 會請管理員核准。核准後再連線。`;
+      case "en-XA":
+        return `[Îƒ ýöûŕ ŵöŕķšþáçé ñééðš áñ áðɱîñ ţö áþþŕöṽé ñéŵ áþþš, Šļáçķ ášķš ţĥéɱ. Ŵáîţ ƒöŕ ţĥéîŕ áþþŕöṽáļ ƀéƒöŕé ýöû çöññéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If your workspace needs an admin to approve new apps, Slack asks them. Wait for their approval before you connect.‬`;
+    }
+    return `If your workspace needs an admin to approve new apps, Slack asks them. Wait for their approval before you connect.`;
+  }
+  function integrationsSlackSetupStepConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط اتصال، ثم سجّل الدخول إلى Slack في متصفحك واضغط Allow.`;
+      case "de":
+        return `Drücke Verbinden, melde dich dann im Browser bei Slack an und drücke Allow.`;
+      case "es":
+        return `Pulsa Conectar, luego inicia sesión en Slack en tu navegador y pulsa Allow.`;
+      case "fr":
+        return `Appuyez sur Connecter, puis connectez-vous à Slack dans votre navigateur et appuyez sur Allow.`;
+      case "ja":
+        return `接続を押し、ブラウザで Slack にサインインして Allow を押します。`;
+      case "ko":
+        return `연결을 누른 뒤 브라우저에서 Slack에 로그인하고 Allow를 누르세요.`;
+      case "pt-BR":
+        return `Pressione Conectar, depois entre no Slack no navegador e pressione Allow.`;
+      case "ru":
+        return `Нажмите «Подключить», затем войдите в Slack в браузере и нажмите Allow.`;
+      case "vi":
+        return `Nhấn Kết nối, rồi đăng nhập Slack trong trình duyệt và nhấn Allow.`;
+      case "zh-Hans":
+        return `按下连接，然后在浏览器中登录 Slack 并按 Allow。`;
+      case "zh-Hant":
+        return `按下連線，然後在瀏覽器中登入 Slack 並按 Allow。`;
+      case "en-XA":
+        return `[Þŕéšš Çöññéçţ, ţĥéñ šîĝñ îñ ţö Šļáçķ îñ ýöûŕ ƀŕöŵšéŕ áñð þŕéšš Åļļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Connect, then sign in to Slack in your browser and press Allow.‬`;
+    }
+    return `Press Connect, then sign in to Slack in your browser and press Allow.`;
+  }
+  function integrationsSlackSetupStepCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في صفحة Basic Information للتطبيق، انسخ الـ Client ID والـ Client Secret هنا.`;
+      case "de":
+        return `Kopiere auf der Seite Basic Information der App ihre Client ID und ihr Client Secret hierher.`;
+      case "es":
+        return `En la página Basic Information de la app, copia aquí su Client ID y su Client Secret.`;
+      case "fr":
+        return `Sur la page Basic Information de l'app, copiez ici son Client ID et son Client Secret.`;
+      case "ja":
+        return `アプリの Basic Information ページで、Client ID と Client Secret をここにコピーします。`;
+      case "ko":
+        return `앱의 Basic Information 페이지에서 Client ID와 Client Secret을 여기에 복사하세요.`;
+      case "pt-BR":
+        return `Na página Basic Information do app, copie aqui o Client ID e o Client Secret dele.`;
+      case "ru":
+        return `На странице приложения Basic Information скопируйте сюда его Client ID и Client Secret.`;
+      case "vi":
+        return `Trên trang Basic Information của ứng dụng, sao chép Client ID và Client Secret của nó vào đây.`;
+      case "zh-Hans":
+        return `在应用的 Basic Information 页面，把它的 Client ID 和 Client Secret 复制到这里。`;
+      case "zh-Hant":
+        return `在應用程式的 Basic Information 頁面，把它的 Client ID 和 Client Secret 複製到這裡。`;
+      case "en-XA":
+        return `[Öñ ţĥé áþþ'š Ɓášîç Îñƒöŕɱáţîöñ þáĝé, çöþý îţš Çļîéñţ ÎÐ áñð Çļîéñţ Šéçŕéţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On the app's Basic Information page, copy its Client ID and Client Secret here.‬`;
+    }
+    return `On the app's Basic Information page, copy its Client ID and Client Secret here.`;
+  }
+  function integrationsSlackSetupStepPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط فتح صفحة Slack، واختر مساحة عملك، ثم اضغط Create. اترك ما ملأه Infinitary كما هو.`;
+      case "de":
+        return `Drücke Slacks Seite öffnen, wähle deinen Workspace und drücke Create. Lass, was Infinitary ausgefüllt hat, wie es ist.`;
+      case "es":
+        return `Pulsa Abrir la página de Slack, elige tu espacio de trabajo y pulsa Create. Deja como está lo que Infinitary rellenó.`;
+      case "fr":
+        return `Appuyez sur Ouvrir la page de Slack, choisissez votre espace de travail et appuyez sur Create. Laissez tel quel ce qu'Infinitary a rempli.`;
+      case "ja":
+        return `Slack のページを開くを押し、ワークスペースを選んで Create を押します。Infinitary が記入した内容はそのままにします。`;
+      case "ko":
+        return `Slack 페이지 열기를 누르고 워크스페이스를 고른 뒤 Create를 누르세요. Infinitary가 채운 내용은 그대로 두세요.`;
+      case "pt-BR":
+        return `Pressione Abrir a página do Slack, escolha seu workspace e pressione Create. Deixe como está o que o Infinitary preencheu.`;
+      case "ru":
+        return `Нажмите «Открыть страницу Slack», выберите рабочее пространство и нажмите Create. Оставьте заполненное Infinitary как есть.`;
+      case "vi":
+        return `Nhấn Mở trang của Slack, chọn workspace của bạn rồi nhấn Create. Giữ nguyên những gì Infinitary đã điền.`;
+      case "zh-Hans":
+        return `按下打开 Slack 的页面，选择你的工作区，然后按 Create。Infinitary 填好的内容保持不变。`;
+      case "zh-Hant":
+        return `按下開啟 Slack 的頁面，選擇你的工作區，然後按 Create。Infinitary 填好的內容保持不變。`;
+      case "en-XA":
+        return `[Þŕéšš Öþéñ Šļáçķ'š þáĝé, çĥööšé ýöûŕ ŵöŕķšþáçé áñð þŕéšš Çŕéáţé. Ļéáṽé ŵĥáţ Îñƒîñîţáŕý ƒîļļéð îñ áš îţ îš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Open Slack's page, choose your workspace and press Create. Leave what Infinitary filled in as it is.‬`;
+    }
+    return `Press Open Slack's page, choose your workspace and press Create. Leave what Infinitary filled in as it is.`;
+  }
+  function integrationsSlackSetupTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط Slack عبر تطبيق فريقك الخاص`;
+      case "de":
+        return `Slack über die eigene App deines Teams verbinden`;
+      case "es":
+        return `Conectar Slack con la app propia de tu equipo`;
+      case "fr":
+        return `Connecter Slack par l'app de votre équipe`;
+      case "ja":
+        return `チーム自身のアプリで Slack を接続`;
+      case "ko":
+        return `팀의 자체 앱으로 Slack 연결`;
+      case "pt-BR":
+        return `Conectar o Slack pelo app da sua equipe`;
+      case "ru":
+        return `Подключить Slack через приложение вашей команды`;
+      case "vi":
+        return `Kết nối Slack qua ứng dụng riêng của nhóm bạn`;
+      case "zh-Hans":
+        return `通过团队自己的应用连接 Slack`;
+      case "zh-Hant":
+        return `透過團隊自己的應用程式連線 Slack`;
+      case "en-XA":
+        return `[Çöññéçţ Šļáçķ ţĥŕöûĝĥ ýöûŕ ţéáɱ'š öŵñ áþþ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect Slack through your team's own app‬`;
+    }
+    return `Connect Slack through your team's own app`;
+  }
   function keptCap() {
     switch (currentLanguage()) {
       case "ar":
@@ -76117,6 +76807,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show what's new`;
   }
+  function panelChangeSideBySideViews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة`;
+      case "de":
+        return `Ansichten in breiten Fenstern nebeneinander zeigen`;
+      case "es":
+        return `Mostrar las vistas lado a lado en ventanas anchas`;
+      case "fr":
+        return `Afficher les vues côte à côte dans les fenêtres larges`;
+      case "ja":
+        return `広いウィンドウでビューを並べて表示`;
+      case "ko":
+        return `넓은 창에서 보기를 나란히 표시`;
+      case "pt-BR":
+        return `Mostrar as visualizações lado a lado em janelas largas`;
+      case "ru":
+        return `Показывать виды рядом в широких окнах`;
+      case "vi":
+        return `Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng`;
+      case "zh-Hans":
+        return `在宽窗口中并排显示视图`;
+      case "zh-Hant":
+        return `在寬視窗中並排顯示檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ṽîéŵš šîðé ƀý šîðé öñ ŵîðé ŵîñðöŵš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show views side by side on wide windows‬`;
+    }
+    return `Show views side by side on wide windows`;
+  }
   function panelChangeStartAtLogin() {
     switch (currentLanguage()) {
       case "ar":
@@ -79903,6 +80624,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}‮ “‬${title}‮” merges, for ‬${why}`;
     }
     return `${key} “${title}” merges, for ${why}`;
+  }
+  function planPartAnswers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجد الإجابة ولا يغيّر شيئًا`;
+      case "de":
+        return `Findet die Antwort und ändert nichts`;
+      case "es":
+        return `Encuentra la respuesta y no cambia nada`;
+      case "fr":
+        return `Trouve la réponse et ne modifie rien`;
+      case "ja":
+        return `答えを見つけ、何も変更しません`;
+      case "ko":
+        return `답을 찾고, 아무것도 바꾸지 않아요`;
+      case "pt-BR":
+        return `Encontra a resposta e não altera nada`;
+      case "ru":
+        return `Находит ответ и ничего не меняет`;
+      case "vi":
+        return `Tìm câu trả lời và không thay đổi gì`;
+      case "zh-Hans":
+        return `找出答案，不做任何更改`;
+      case "zh-Hant":
+        return `找出答案，不做任何變更`;
+      case "en-XA":
+        return `[Ƒîñðš ţĥé áñšŵéŕ áñð çĥáñĝéš ñöţĥîñĝ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Finds the answer and changes nothing‬`;
+    }
+    return `Finds the answer and changes nothing`;
   }
   function planPartCareful(input2) {
     const part = input2.part;
@@ -86688,6 +87440,106 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Review round ${round2} at ${head2} found ${count} things to fix; the app sent them to the crewmate.`;
     }
   }
+  function recordHandoffHeld(input2) {
+    const head2 = input2.head;
+    switch (currentLanguage()) {
+      case "ar":
+        return `احتفظ التطبيق بتسليم مراجعة على النسخة ${head2} حتى استطاع فرد الطاقم استلامه.`;
+      case "de":
+        return `Die App hat eine Review-Übergabe bei ${head2} zurückgehalten, bis das Crewmitglied sie annehmen konnte.`;
+      case "es":
+        return `La app retuvo una entrega de revisión en ${head2} hasta que el tripulante pudo recibirla.`;
+      case "fr":
+        return `L’app a retenu une transmission de revue sur ${head2} jusqu’à ce que l’équipier puisse la recevoir.`;
+      case "ja":
+        return `アプリは${head2}のレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。`;
+      case "ko":
+        return `앱이 ${head2}의 검토 전달을 선원이 받을 수 있을 때까지 보류했어요.`;
+      case "pt-BR":
+        return `O app reteve uma entrega de revisão em ${head2} até que o tripulante pudesse recebê-la.`;
+      case "ru":
+        return `Приложение задержало передачу ревью на версии ${head2}, пока член экипажа не смог её принять.`;
+      case "vi":
+        return `Ứng dụng đã giữ một lần bàn giao rà soát ở ${head2} cho đến khi thủy thủ có thể nhận.`;
+      case "zh-Hans":
+        return `应用暂扣了 ${head2} 的一次审查交接，直到船员能够接收。`;
+      case "zh-Hant":
+        return `應用程式暫扣了 ${head2} 的一次審查交接，直到船員能夠接收。`;
+      case "en-XA":
+        return `[Ţĥé áþþ ĥéļð á ŕéṽîéŵ ĥáñðöƒƒ áţ ${head2} ûñţîļ ţĥé çŕéŵɱáţé çöûļð ţáķé îţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app held a review handoff at ‬${head2}‮ until the crewmate could take it.‬`;
+    }
+    return `The app held a review handoff at ${head2} until the crewmate could take it.`;
+  }
+  function recordHandoffLines(input2) {
+    const added = input2.added;
+    const deleted = input2.deleted;
+    switch (currentLanguage()) {
+      case "ar":
+        return `+${added} −${deleted} سطر`;
+      case "de":
+        return `+${added} −${deleted} Zeilen`;
+      case "es":
+        return `+${added} −${deleted} líneas`;
+      case "fr":
+        return `+${added} −${deleted} lignes`;
+      case "ja":
+        return `+${added} −${deleted} 行`;
+      case "ko":
+        return `+${added} −${deleted}줄`;
+      case "pt-BR":
+        return `+${added} −${deleted} linhas`;
+      case "ru":
+        return `+${added} −${deleted} строк`;
+      case "vi":
+        return `+${added} −${deleted} dòng`;
+      case "zh-Hans":
+        return `+${added} −${deleted} 行`;
+      case "zh-Hant":
+        return `+${added} −${deleted} 行`;
+      case "en-XA":
+        return `[+${added} −${deleted} ļîñéš ~~~]`;
+      case "ar-XB":
+        return `‮+‬${added}‮ −‬${deleted}‮ lines‬`;
+    }
+    return `+${added} −${deleted} lines`;
+  }
+  function recordHandoffLinesGenerated(input2) {
+    const added = input2.added;
+    const deleted = input2.deleted;
+    const generatedAdded = input2.generatedAdded;
+    const generatedDeleted = input2.generatedDeleted;
+    switch (currentLanguage()) {
+      case "ar":
+        return `+${added} −${deleted} سطر، و+${generatedAdded} −${generatedDeleted} في ملفات مولّدة`;
+      case "de":
+        return `+${added} −${deleted} Zeilen sowie +${generatedAdded} −${generatedDeleted} in generierten Dateien`;
+      case "es":
+        return `+${added} −${deleted} líneas, y +${generatedAdded} −${generatedDeleted} en archivos generados`;
+      case "fr":
+        return `+${added} −${deleted} lignes, et +${generatedAdded} −${generatedDeleted} dans des fichiers générés`;
+      case "ja":
+        return `+${added} −${deleted} 行と、生成ファイルで +${generatedAdded} −${generatedDeleted} 行`;
+      case "ko":
+        return `+${added} −${deleted}줄, 그리고 생성된 파일에서 +${generatedAdded} −${generatedDeleted}줄`;
+      case "pt-BR":
+        return `+${added} −${deleted} linhas, e +${generatedAdded} −${generatedDeleted} em arquivos gerados`;
+      case "ru":
+        return `+${added} −${deleted} строк и +${generatedAdded} −${generatedDeleted} в сгенерированных файлах`;
+      case "vi":
+        return `+${added} −${deleted} dòng, và +${generatedAdded} −${generatedDeleted} trong tệp được tạo tự động`;
+      case "zh-Hans":
+        return `+${added} −${deleted} 行，另有生成文件中 +${generatedAdded} −${generatedDeleted} 行`;
+      case "zh-Hant":
+        return `+${added} −${deleted} 行，另有產生的檔案中 +${generatedAdded} −${generatedDeleted} 行`;
+      case "en-XA":
+        return `[+${added} −${deleted} ļîñéš, áñð +${generatedAdded} −${generatedDeleted} îñ ĝéñéŕáţéð ƒîļéš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮+‬${added}‮ −‬${deleted}‮ lines, and +‬${generatedAdded}‮ −‬${generatedDeleted}‮ in generated files‬`;
+    }
+    return `+${added} −${deleted} lines, and +${generatedAdded} −${generatedDeleted} in generated files`;
+  }
   function recordHandoffProof(input2) {
     const head2 = input2.head;
     const round2 = input2.round;
@@ -86787,6 +87639,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Review round ‬${round2}‮ at ‬${head2}‮ passed; the app told the crewmate to deliver the change.‬`;
     }
     return `Review round ${round2} at ${head2} passed; the app told the crewmate to deliver the change.`;
+  }
+  function recordHandoffSized(input2) {
+    const handoff2 = input2.handoff;
+    const head2 = input2.head;
+    const lines = input2.lines;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${handoff2} يضم التغيير على النسخة ${head2}: ${lines}.`;
+      case "de":
+        return `${handoff2} Die Änderung bei ${head2} umfasst ${lines}.`;
+      case "es":
+        return `${handoff2} El cambio en ${head2} suma ${lines}.`;
+      case "fr":
+        return `${handoff2} La modification à ${head2} compte ${lines}.`;
+      case "ja":
+        return `${handoff2}${head2} 時点の変更は ${lines} です。`;
+      case "ko":
+        return `${handoff2} ${head2} 시점의 변경은 ${lines}입니다.`;
+      case "pt-BR":
+        return `${handoff2} A mudança em ${head2} soma ${lines}.`;
+      case "ru":
+        return `${handoff2} Изменение на ${head2}: ${lines}.`;
+      case "vi":
+        return `${handoff2} Thay đổi ở ${head2} gồm ${lines}.`;
+      case "zh-Hans":
+        return `${handoff2}${head2} 处的改动共 ${lines}。`;
+      case "zh-Hant":
+        return `${handoff2}${head2} 處的變更共 ${lines}。`;
+      case "en-XA":
+        return `[${handoff2} Ţĥé çĥáñĝé áţ ${head2} çöûñţš ${lines}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `${handoff2}‮ The change at ‬${head2}‮ counts ‬${lines}‮.‬`;
+    }
+    return `${handoff2} The change at ${head2} counts ${lines}.`;
   }
   function recordHelperAskFirstMate() {
     switch (currentLanguage()) {
@@ -100826,6 +101712,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set on ${place} only. ${computer} keeps its own.`;
   }
+  function settingsAppearanceSideBySide() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة`;
+      case "de":
+        return `Ansichten in breiten Fenstern nebeneinander zeigen`;
+      case "es":
+        return `Mostrar las vistas lado a lado en ventanas anchas`;
+      case "fr":
+        return `Afficher les vues côte à côte dans les fenêtres larges`;
+      case "ja":
+        return `広いウィンドウでビューを並べて表示`;
+      case "ko":
+        return `넓은 창에서 보기를 나란히 표시`;
+      case "pt-BR":
+        return `Mostrar as visualizações lado a lado em janelas largas`;
+      case "ru":
+        return `Показывать виды рядом в широких окнах`;
+      case "vi":
+        return `Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng`;
+      case "zh-Hans":
+        return `在宽窗口中并排显示视图`;
+      case "zh-Hant":
+        return `在寬視窗中並排顯示檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ṽîéŵš šîðé ƀý šîðé öñ ŵîðé ŵîñðöŵš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show views side by side on wide windows‬`;
+    }
+    return `Show views side by side on wide windows`;
+  }
+  function settingsAppearanceSideBySideDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.`;
+      case "de":
+        return `In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.`;
+      case "es":
+        return `En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.`;
+      case "fr":
+        return `Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.`;
+      case "ja":
+        return `広いウィンドウでは、リスト、カード、会話が列として並びます。`;
+      case "ko":
+        return `넓은 창에서는 목록, 카드, 대화가 열로 나란히 보여요.`;
+      case "pt-BR":
+        return `Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.`;
+      case "ru":
+        return `В широком окне список, карточка и разговор показываются колонками.`;
+      case "vi":
+        return `Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.`;
+      case "zh-Hans":
+        return `在宽窗口中，列表、卡片和对话以列的形式并排显示。`;
+      case "zh-Hant":
+        return `在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。`;
+      case "en-XA":
+        return `[Öñ á ŵîðé ŵîñðöŵ, ţĥé ļîšţ, ţĥé çáŕð áñð ţĥé çöñṽéŕšáţîöñ šĥöŵ áš çöļûɱñš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a wide window, the list, the card and the conversation show as columns.‬`;
+    }
+    return `On a wide window, the list, the card and the conversation show as columns.`;
+  }
   function settingsAppearanceSize() {
     switch (currentLanguage()) {
       case "ar":
@@ -107540,6 +108488,285 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Budget‬`;
     }
     return `Budget`;
+  }
+  function settingsClaudePolicyAutoMode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوضع التلقائي`;
+      case "de":
+        return `Automatischer Modus`;
+      case "es":
+        return `Modo automático`;
+      case "fr":
+        return `Mode automatique`;
+      case "ja":
+        return `自動モード`;
+      case "ko":
+        return `자동 모드`;
+      case "pt-BR":
+        return `Modo automático`;
+      case "ru":
+        return `Автоматический режим`;
+      case "vi":
+        return `Chế độ tự động`;
+      case "zh-Hans":
+        return `自动模式`;
+      case "zh-Hant":
+        return `自動模式`;
+      case "en-XA":
+        return `[Åûţö ɱöðé ~~~]`;
+      case "ar-XB":
+        return `‮Auto mode‬`;
+    }
+    return `Auto mode`;
+  }
+  function settingsClaudePolicyCrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أفراد الطاقم على Claude`;
+      case "de":
+        return `Claude-Crewmitglieder`;
+      case "es":
+        return `Tripulantes de Claude`;
+      case "fr":
+        return `Équipiers Claude`;
+      case "ja":
+        return `Claude の乗組員`;
+      case "ko":
+        return `Claude 선원`;
+      case "pt-BR":
+        return `Tripulantes no Claude`;
+      case "ru":
+        return `Члены экипажа на Claude`;
+      case "vi":
+        return `Thủy thủ Claude`;
+      case "zh-Hans":
+        return `Claude 船员`;
+      case "zh-Hant":
+        return `Claude 船員`;
+      case "en-XA":
+        return `[Çļáûðé çŕéŵɱáţéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude crewmates‬`;
+    }
+    return `Claude crewmates`;
+  }
+  function settingsClaudePolicyCrewAuto() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعملون في الوضع التلقائي لـ Claude Code، لأن السياسة توقف تجاوز الأذونات. يتحقق مراجع Claude Code نفسه من كل إجراء، ولا يُنفَّذ الإجراء الذي يوقفه بانتظار الموافقة.`;
+      case "de":
+        return `Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion, und eine Aktion, die er für ein Ja zurückhält, wird nicht ausgeführt.`;
+      case "es":
+        return `Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción, y una acción que retiene a la espera de un sí no se ejecuta.`;
+      case "fr":
+        return `Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action, et une action qu’il retient en attente d’un oui ne s’exécute pas.`;
+      case "ja":
+        return `ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Claude Code 自身のレビュアーが各操作を確認し、承認待ちで保留された操作は実行されません。`;
+      case "ko":
+        return `정책이 권한 우회를 꺼 두었기 때문에 Claude Code의 자동 모드에서 작업합니다. Claude Code 자체 검토자가 각 작업을 확인하며, 승인을 기다리며 보류된 작업은 실행되지 않습니다.`;
+      case "pt-BR":
+        return `Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação, e uma ação que ele retém à espera de um sim não é executada.`;
+      case "ru":
+        return `Они работают в автоматическом режиме Claude Code, потому что политика отключает обход разрешений. Собственный проверяющий Claude Code оценивает каждое действие, а действие, которое он задерживает до согласия, не выполняется.`;
+      case "vi":
+        return `Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác, và thao tác nào bị giữ lại để chờ đồng ý thì không chạy.`;
+      case "zh-Hans":
+        return `由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器会检查每个操作，被它扣下等待同意的操作不会运行。`;
+      case "zh-Hant":
+        return `由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器會檢查每個操作，被它扣下等待同意的操作不會執行。`;
+      case "en-XA":
+        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š áûţö ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš. Çļáûðé Çöðé'š öŵñ ŕéṽîéŵéŕ çĥéçķš éáçĥ áçţîöñ, áñð áñ áçţîöñ îţ ĥöļðš ƒöŕ á ýéš ðöéš ñöţ ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action, and an action it holds for a yes does not run.‬`;
+    }
+    return `They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action, and an action it holds for a yes does not run.`;
+  }
+  function settingsClaudePolicyCrewStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكنهم تشغيل الأوامر أو تعديل الملفات، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. اطلب من مسؤولها السماح بأحدهما، أو اختر نموذجًا غير Claude.`;
+      case "de":
+        return `Sie können keine Befehle ausführen und keine Dateien bearbeiten, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Bitte ihren Administrator, eines davon zu erlauben, oder wähle ein Modell, das nicht Claude ist.`;
+      case "es":
+        return `No pueden ejecutar comandos ni editar archivos, porque la política desactiva tanto la omisión de permisos como el modo automático. Pide a su administrador que permita uno de ellos, o elige un modelo que no sea Claude.`;
+      case "fr":
+        return `Ils ne peuvent ni exécuter de commandes ni modifier de fichiers, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Demandez à son administrateur d’autoriser l’un des deux, ou choisissez un modèle qui n’est pas Claude.`;
+      case "ja":
+        return `ポリシーが権限のバイパスと自動モードの両方をオフにしているため、コマンドの実行もファイルの編集もできません。管理者にどちらかを許可してもらうか、Claude 以外のモデルを選んでください。`;
+      case "ko":
+        return `정책이 권한 우회와 자동 모드를 모두 꺼 두었기 때문에 명령을 실행하거나 파일을 편집할 수 없습니다. 관리자에게 둘 중 하나를 허용해 달라고 요청하거나 Claude가 아닌 모델을 선택하세요.`;
+      case "pt-BR":
+        return `Eles não conseguem executar comandos nem editar arquivos, porque a política desativa tanto o bypass de permissões quanto o modo automático. Peça ao administrador dela para permitir um dos dois, ou escolha um modelo que não seja o Claude.`;
+      case "ru":
+        return `Они не могут выполнять команды и редактировать файлы, потому что политика отключает и обход разрешений, и автоматический режим. Попросите её администратора разрешить одно из них или выберите модель, отличную от Claude.`;
+      case "vi":
+        return `Họ không thể chạy lệnh hay sửa tệp, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Hãy nhờ quản trị viên của chính sách cho phép một trong hai, hoặc chọn một mô hình không phải Claude.`;
+      case "zh-Hans":
+        return `由于该策略同时关闭了权限绕过和自动模式，它们无法运行命令或编辑文件。请让该策略的管理员允许其中之一，或选择非 Claude 的模型。`;
+      case "zh-Hant":
+        return `由於該政策同時關閉了權限繞過和自動模式，它們無法執行指令或編輯檔案。請讓該政策的管理員允許其中之一，或選擇非 Claude 的模型。`;
+      case "en-XA":
+        return `[Ţĥéý çáññöţ ŕûñ çöɱɱáñðš öŕ éðîţ ƒîļéš, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ ƀöţĥ þéŕɱîššîöñ ƀýþášš áñð áûţö ɱöðé. Åšķ îţš áðɱîñîšţŕáţöŕ ţö áļļöŵ öñé öƒ ţĥéɱ, öŕ çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They cannot run commands or edit files, because the policy turns off both permission bypass and auto mode. Ask its administrator to allow one of them, or choose a model that is not Claude.‬`;
+    }
+    return `They cannot run commands or edit files, because the policy turns off both permission bypass and auto mode. Ask its administrator to allow one of them, or choose a model that is not Claude.`;
+  }
+  function settingsClaudePolicyFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نائب القبطان على Claude`;
+      case "de":
+        return `Erster Offizier auf Claude`;
+      case "es":
+        return `Primer oficial en Claude`;
+      case "fr":
+        return `Second sur Claude`;
+      case "ja":
+        return `Claude の一等航海士`;
+      case "ko":
+        return `Claude 일등항해사`;
+      case "pt-BR":
+        return `Imediato no Claude`;
+      case "ru":
+        return `Старпом на Claude`;
+      case "vi":
+        return `Thuyền phó dùng Claude`;
+      case "zh-Hans":
+        return `Claude 大副`;
+      case "zh-Hant":
+        return `Claude 大副`;
+      case "en-XA":
+        return `[Çļáûðé ƒîŕšţ ɱáţé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude first mate‬`;
+    }
+    return `Claude first mate`;
+  }
+  function settingsClaudePolicyFirstMateStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُرفض أدواته، لأن السياسة تقبل أيضًا قواعد أذوناتها فقط. اطلب من مسؤولها السماح بالوضع التلقائي، أو اختر نموذجًا غير Claude.`;
+      case "de":
+        return `Seine Werkzeuge werden abgelehnt, weil die Richtlinie außerdem nur ihre eigenen Berechtigungsregeln akzeptiert. Bitte ihren Administrator, den automatischen Modus zu erlauben, oder wähle ein Modell, das nicht Claude ist.`;
+      case "es":
+        return `Sus herramientas se rechazan, porque la política además solo acepta sus propias reglas de permisos. Pide a su administrador que permita el modo automático, o elige un modelo que no sea Claude.`;
+      case "fr":
+        return `Ses outils sont refusés, car la politique n’accepte en outre que ses propres règles d’autorisation. Demandez à son administrateur d’autoriser le mode automatique, ou choisissez un modèle qui n’est pas Claude.`;
+      case "ja":
+        return `ポリシーが独自の権限ルールしか受け付けないため、ツールが拒否されます。管理者に自動モードを許可してもらうか、Claude 以外のモデルを選んでください。`;
+      case "ko":
+        return `정책이 자체 권한 규칙만 받아들이기 때문에 도구가 거부됩니다. 관리자에게 자동 모드를 허용해 달라고 요청하거나 Claude가 아닌 모델을 선택하세요.`;
+      case "pt-BR":
+        return `As ferramentas dele são recusadas, porque a política também aceita apenas as próprias regras de permissão. Peça ao administrador dela para permitir o modo automático, ou escolha um modelo que não seja o Claude.`;
+      case "ru":
+        return `Его инструменты отклоняются, потому что политика к тому же принимает только собственные правила разрешений. Попросите её администратора разрешить автоматический режим или выберите модель, отличную от Claude.`;
+      case "vi":
+        return `Các công cụ của thuyền phó bị từ chối, vì chính sách còn chỉ chấp nhận quy tắc quyền của riêng nó. Hãy nhờ quản trị viên của chính sách cho phép chế độ tự động, hoặc chọn một mô hình không phải Claude.`;
+      case "zh-Hans":
+        return `由于该策略还只接受它自己的权限规则，大副的工具会被拒绝。请让该策略的管理员允许自动模式，或选择非 Claude 的模型。`;
+      case "zh-Hant":
+        return `由於該政策還只接受它自己的權限規則，大副的工具會被拒絕。請讓該政策的管理員允許自動模式，或選擇非 Claude 的模型。`;
+      case "en-XA":
+        return `[Îţš ţööļš áŕé ŕéƒûšéð, ƀéçáûšé ţĥé þöļîçý áļšö áççéþţš öñļý îţš öŵñ þéŕɱîššîöñ ŕûļéš. Åšķ îţš áðɱîñîšţŕáţöŕ ţö áļļöŵ áûţö ɱöðé, öŕ çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its tools are refused, because the policy also accepts only its own permission rules. Ask its administrator to allow auto mode, or choose a model that is not Claude.‬`;
+    }
+    return `Its tools are refused, because the policy also accepts only its own permission rules. Ask its administrator to allow auto mode, or choose a model that is not Claude.`;
+  }
+  function settingsClaudePolicyHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياسة Claude Code`;
+      case "de":
+        return `Claude-Code-Richtlinie`;
+      case "es":
+        return `Política de Claude Code`;
+      case "fr":
+        return `Politique Claude Code`;
+      case "ja":
+        return `Claude Code のポリシー`;
+      case "ko":
+        return `Claude Code 정책`;
+      case "pt-BR":
+        return `Política do Claude Code`;
+      case "ru":
+        return `Политика Claude Code`;
+      case "vi":
+        return `Chính sách Claude Code`;
+      case "zh-Hans":
+        return `Claude Code 策略`;
+      case "zh-Hant":
+        return `Claude Code 政策`;
+      case "en-XA":
+        return `[Çļáûðé Çöðé þöļîçý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude Code policy‬`;
+    }
+    return `Claude Code policy`;
+  }
+  function settingsClaudePolicyIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الحاسوب. يعمل Infinitary ضمنها ولا يخففها أبدًا.`;
+      case "de":
+        return `Die Claude-Code-Richtlinie deiner Organisation schränkt ein, wie Claude auf diesem Computer arbeitet. Infinitary arbeitet innerhalb dieser Richtlinie und lockert sie nie.`;
+      case "es":
+        return `La política de Claude Code de tu organización limita cómo trabaja Claude en esta computadora. Infinitary trabaja dentro de ella y nunca la relaja.`;
+      case "fr":
+        return `La politique Claude Code de votre organisation limite la façon dont Claude travaille sur cet ordinateur. Infinitary travaille dans son cadre et ne l’assouplit jamais.`;
+      case "ja":
+        return `組織の Claude Code のポリシーが、このコンピューターでの Claude の動作を制限しています。Infinitary はその範囲内で動作し、ポリシーを緩めることはありません。`;
+      case "ko":
+        return `조직의 Claude Code 정책이 이 컴퓨터에서 Claude가 작업하는 방식을 제한합니다. Infinitary는 그 범위 안에서 작업하며 정책을 완화하지 않습니다.`;
+      case "pt-BR":
+        return `A política do Claude Code da sua organização limita como o Claude trabalha neste computador. O Infinitary trabalha dentro dela e nunca a afrouxa.`;
+      case "ru":
+        return `Политика Claude Code вашей организации ограничивает работу Claude на этом компьютере. Infinitary работает в её рамках и никогда её не ослабляет.`;
+      case "vi":
+        return `Chính sách Claude Code của tổ chức bạn giới hạn cách Claude làm việc trên máy tính này. Infinitary làm việc trong phạm vi đó và không bao giờ nới lỏng nó.`;
+      case "zh-Hans":
+        return `你的组织的 Claude Code 策略限制了 Claude 在这台电脑上的工作方式。Infinitary 在其范围内工作，从不放宽它。`;
+      case "zh-Hant":
+        return `你的組織的 Claude Code 政策限制了 Claude 在這台電腦上的工作方式。Infinitary 在其範圍內工作，從不放寬它。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ'š Çļáûðé Çöðé þöļîçý ļîɱîţš ĥöŵ Çļáûðé ŵöŕķš öñ ţĥîš çöɱþûţéŕ. Îñƒîñîţáŕý ŵöŕķš ŵîţĥîñ îţ áñð ñéṽéŕ ļööšéñš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization's Claude Code policy limits how Claude works on this computer. Infinitary works within it and never loosens it.‬`;
+    }
+    return `Your organization's Claude Code policy limits how Claude works on this computer. Infinitary works within it and never loosens it.`;
+  }
+  function settingsClaudePolicyStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Angehalten`;
+      case "es":
+        return `Detenido`;
+      case "fr":
+        return `Arrêté`;
+      case "ja":
+        return `停止中`;
+      case "ko":
+        return `중지됨`;
+      case "pt-BR":
+        return `Parado`;
+      case "ru":
+        return `Остановлено`;
+      case "vi":
+        return `Đã dừng`;
+      case "zh-Hans":
+        return `已停止`;
+      case "zh-Hant":
+        return `已停止`;
+      case "en-XA":
+        return `[Šţöþþéð ~~~]`;
+      case "ar-XB":
+        return `‮Stopped‬`;
+    }
+    return `Stopped`;
   }
   function settingsCommandStartAtLogin() {
     switch (currentLanguage()) {
@@ -159150,6 +160377,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The tool’s OpenTelemetry address over HTTP. Each kind of record goes to its own path under it.`;
   }
+  function settingsUsageConnectionAddressHintGrpc() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان gRPC الخاص بـ OpenTelemetry للأداة، مثل https://collector.example.com:4317. يذهب إليه كل نوع من السجلات.`;
+      case "de":
+        return `Die OpenTelemetry-gRPC-Adresse des Werkzeugs, etwa https://collector.example.com:4317. Jede Art von Eintrag geht an sie.`;
+      case "es":
+        return `La dirección gRPC de OpenTelemetry de la herramienta, como https://collector.example.com:4317. Todos los tipos de registro van a ella.`;
+      case "fr":
+        return `L’adresse gRPC OpenTelemetry de l’outil, comme https://collector.example.com:4317. Chaque type d’entrée y est envoyé.`;
+      case "ja":
+        return `ツールの OpenTelemetry gRPC アドレスです（例: https://collector.example.com:4317）。すべての種類の記録をここへ送ります。`;
+      case "ko":
+        return `도구의 OpenTelemetry gRPC 주소입니다(예: https://collector.example.com:4317). 모든 종류의 기록을 이 주소로 보냅니다.`;
+      case "pt-BR":
+        return `O endereço gRPC do OpenTelemetry da ferramenta, como https://collector.example.com:4317. Todos os tipos de registro vão para ele.`;
+      case "ru":
+        return `Адрес OpenTelemetry gRPC этого инструмента, например https://collector.example.com:4317. Все виды записей уходят на него.`;
+      case "vi":
+        return `Địa chỉ gRPC OpenTelemetry của công cụ, chẳng hạn https://collector.example.com:4317. Mọi loại mục ghi đều đi đến địa chỉ này.`;
+      case "zh-Hans":
+        return `该工具接收 OpenTelemetry gRPC 的地址，例如 https://collector.example.com:4317。每类记录都发往这里。`;
+      case "zh-Hant":
+        return `該工具接收 OpenTelemetry gRPC 的位址，例如 https://collector.example.com:4317。每種記錄都會送往這裡。`;
+      case "en-XA":
+        return `[Ţĥé ţööļ’š ÖþéñŢéļéɱéţŕý ĝŔÞÇ áððŕéšš, šûçĥ áš ĥţţþš://çöļļéçţöŕ.éẋáɱþļé.çöɱ:4317. Éṽéŕý ķîñð öƒ ŕéçöŕð ĝöéš ţö îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The tool’s OpenTelemetry gRPC address, such as https://collector.example.com:4317. Every kind of record goes to it.‬`;
+    }
+    return `The tool’s OpenTelemetry gRPC address, such as https://collector.example.com:4317. Every kind of record goes to it.`;
+  }
   function settingsUsageConnectionCancel() {
     switch (currentLanguage()) {
       case "ar":
@@ -159898,6 +161156,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Secrets could not keep a header just now. Open Settings → Secrets, then save again.‬`;
     }
     return `Secrets could not keep a header just now. Open Settings → Secrets, then save again.`;
+  }
+  function settingsUsageConnectionProtocol() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البروتوكول`;
+      case "de":
+        return `Protokoll`;
+      case "es":
+        return `Protocolo`;
+      case "fr":
+        return `Protocole`;
+      case "ja":
+        return `プロトコル`;
+      case "ko":
+        return `프로토콜`;
+      case "pt-BR":
+        return `Protocolo`;
+      case "ru":
+        return `Протокол`;
+      case "vi":
+        return `Giao thức`;
+      case "zh-Hans":
+        return `协议`;
+      case "zh-Hant":
+        return `通訊協定`;
+      case "en-XA":
+        return `[Þŕöţöçöļ ~~~]`;
+      case "ar-XB":
+        return `‮Protocol‬`;
+    }
+    return `Protocol`;
   }
   function settingsUsageConnectionReads() {
     switch (currentLanguage()) {
@@ -174479,6 +175768,201 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.`;
   }
+  function taskBacklogCrewStopped(input2) {
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف فرد الطاقم هذه المهمة ونقلها إلى المهام المؤجلة: ${why}. تنتظر: ${until}. عملها محفوظ.`;
+      case "de":
+        return `Ihr Crewmitglied hat diese Aufgabe gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}. Ihre Arbeit bleibt erhalten.`;
+      case "es":
+        return `Su tripulante detuvo esta tarea y la movió a Pendientes: ${why}. Espera a: ${until}. Su trabajo se conserva.`;
+      case "fr":
+        return `Son équipier a arrêté cette tâche et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}. Son travail est conservé.`;
+      case "ja":
+        return `担当の乗組員がこのタスクを停止し、バックログに移動しました: ${why}。待っているもの: ${until}。作業は保持されます。`;
+      case "ko":
+        return `담당 선원이 이 작업을 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 작업 내용은 그대로예요.`;
+      case "pt-BR":
+        return `O tripulante dela parou esta tarefa e a moveu para o Backlog: ${why}. Ela aguarda: ${until}. O trabalho dela fica guardado.`;
+      case "ru":
+        return `Член экипажа остановил эту задачу и перенёс её в бэклог: ${why}. Она ждёт, пока ${until}. Её работа сохранена.`;
+      case "vi":
+        return `Thủy thủ của tác vụ đã dừng tác vụ này và chuyển về Kho chờ: ${why}. Đang chờ: ${until}. Công việc vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它的船员停止了这个任务并移到待办列表：${why}。它在等待：${until}。工作已保留。`;
+      case "zh-Hant":
+        return `它的船員停止了這個任務並移到待辦清單：${why}。它在等待：${until}。工作會保留。`;
+      case "en-XA":
+        return `[Îţš çŕéŵɱáţé šţöþþéð ţĥîš ţášķ áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}. Îţš ŵöŕķ îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its crewmate stopped this task and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮. Its work is kept.‬`;
+    }
+    return `Its crewmate stopped this task and moved it to the backlog: ${why}. It waits until ${until}. Its work is kept.`;
+  }
+  function taskBacklogReviewStopped(input2) {
+    const review = input2.review;
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفت المراجعة ${review} هذه المهمة ونقلتها إلى المهام المؤجلة: ${why}. تنتظر: ${until}. عملها محفوظ.`;
+      case "de":
+        return `Ihr Review ${review} hat diese Aufgabe gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}. Ihre Arbeit bleibt erhalten.`;
+      case "es":
+        return `Su revisión ${review} detuvo esta tarea y la movió a Pendientes: ${why}. Espera a: ${until}. Su trabajo se conserva.`;
+      case "fr":
+        return `Sa revue ${review} a arrêté cette tâche et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}. Son travail est conservé.`;
+      case "ja":
+        return `レビュー ${review} がこのタスクを停止し、バックログに移動しました: ${why}。待っているもの: ${until}。作業は保持されます。`;
+      case "ko":
+        return `검토 ${review}이(가) 이 작업을 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 작업 내용은 그대로예요.`;
+      case "pt-BR":
+        return `A revisão ${review} parou esta tarefa e a moveu para o Backlog: ${why}. Ela aguarda: ${until}. O trabalho dela fica guardado.`;
+      case "ru":
+        return `Ревью ${review} остановило эту задачу и перенесло её в бэклог: ${why}. Она ждёт, пока ${until}. Её работа сохранена.`;
+      case "vi":
+        return `Lượt rà soát ${review} đã dừng tác vụ này và chuyển về Kho chờ: ${why}. Đang chờ: ${until}. Công việc vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它的审查 ${review} 停止了这个任务并移到待办列表：${why}。它在等待：${until}。工作已保留。`;
+      case "zh-Hant":
+        return `它的審查 ${review} 停止了這個任務並移到待辦清單：${why}。它在等待：${until}。工作會保留。`;
+      case "en-XA":
+        return `[Îţš ŕéṽîéŵ ${review} šţöþþéð ţĥîš ţášķ áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}. Îţš ŵöŕķ îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its review ‬${review}‮ stopped this task and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮. Its work is kept.‬`;
+    }
+    return `Its review ${review} stopped this task and moved it to the backlog: ${why}. It waits until ${until}. Its work is kept.`;
+  }
+  function taskBacklogStartedOnReason(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: ${reason}. يواصل فرد الطاقم في المحادثة نفسها.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: ${reason}. Ihr Crewmitglied macht im selben Gespräch weiter.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes: ${reason}. Su tripulante continúa en la misma conversación.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve : ${reason}. Son équipier continue dans la même conversation.`;
+      case "ja":
+        return `一等航海士がこのタスクをバックログから再開しました: ${reason}。担当の乗組員が同じ会話で続けます。`;
+      case "ko":
+        return `일등항해사가 이 작업을 백로그에서 다시 시작했어요: ${reason}. 담당 선원이 같은 대화에서 이어서 해요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog: ${reason}. O tripulante dela continua na mesma conversa.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога: ${reason}. Член экипажа продолжает в том же разговоре.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: ${reason}. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.`;
+      case "zh-Hans":
+        return `你的大副从待办列表重新开始了这个任务：${reason}。它的船员在同一对话中继续。`;
+      case "zh-Hant":
+        return `你的大副從待辦清單重新開始了這個任務：${reason}。它的船員會在同一段對話中繼續。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ: ${reason}. Îţš çŕéŵɱáţé çáŕŕîéš öñ îñ ţĥé šáɱé çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog: ‬${reason}‮. Its crewmate carries on in the same conversation.‬`;
+    }
+    return `Your first mate started this task again from the backlog: ${reason}. Its crewmate carries on in the same conversation.`;
+  }
+  function taskBacklogStartedOnReasonHeld(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: ${reason}. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: ${reason}. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes: ${reason}. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve : ${reason}. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.`;
+      case "ja":
+        return `一等航海士がこのタスクをバックログから再開しました: ${reason}。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。`;
+      case "ko":
+        return `일등항해사가 이 작업을 백로그에서 다시 시작했어요: ${reason}. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog: ${reason}. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога: ${reason}. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: ${reason}. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
+      case "zh-Hans":
+        return `你的大副从待办列表重新开始了这个任务：${reason}。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。`;
+      case "zh-Hant":
+        return `你的大副從待辦清單重新開始了這個任務：${reason}。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ: ${reason}. Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥé ţûŕñ šţáýš ĥéļð ûñţîļ ýöûŕ ƒîŕšţ ɱáţé šţééŕš îţ, ŕéšţáŕţš îţ öŕ ɱöṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog: ‬${reason}‮. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.‬`;
+    }
+    return `Your first mate started this task again from the backlog: ${reason}. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
+  }
+  function taskBacklogStartedOnWords(input2) {
+    const words2 = input2.words;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «${words2}». يواصل فرد الطاقم في المحادثة نفسها.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „${words2}“. Ihr Crewmitglied macht im selben Gespräch weiter.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «${words2}». Su tripulante continúa en la misma conversación.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve sur vos mots : « ${words2} ». Son équipier continue dans la même conversation.`;
+      case "ja":
+        return `一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「${words2}」。担当の乗組員が同じ会話で続けます。`;
+      case "ko":
+        return `일등항해사가 선장님의 말에 따라 이 작업을 백로그에서 다시 시작했어요: “${words2}”. 담당 선원이 같은 대화에서 이어서 해요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “${words2}”. O tripulante dela continua na mesma conversa.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога по вашим словам: «${words2}». Член экипажа продолжает в том же разговоре.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “${words2}”. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.`;
+      case "zh-Hans":
+        return `你的大副根据你的话从待办列表重新开始了这个任务：“${words2}”。它的船员在同一对话中继续。`;
+      case "zh-Hant":
+        return `你的大副依照你的話從待辦清單重新開始了這個任務：「${words2}」。它的船員會在同一段對話中繼續。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ öñ ýöûŕ ŵöŕðš: “${words2}”. Îţš çŕéŵɱáţé çáŕŕîéš öñ îñ ţĥé šáɱé çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog on your words: “‬${words2}‮”. Its crewmate carries on in the same conversation.‬`;
+    }
+    return `Your first mate started this task again from the backlog on your words: “${words2}”. Its crewmate carries on in the same conversation.`;
+  }
+  function taskBacklogStartedOnWordsHeld(input2) {
+    const words2 = input2.words;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «${words2}». توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „${words2}“. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «${words2}». La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve sur vos mots : « ${words2} ». L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.`;
+      case "ja":
+        return `一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「${words2}」。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。`;
+      case "ko":
+        return `일등항해사가 선장님의 말에 따라 이 작업을 백로그에서 다시 시작했어요: “${words2}”. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “${words2}”. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога по вашим словам: «${words2}». Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “${words2}”. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
+      case "zh-Hans":
+        return `你的大副根据你的话从待办列表重新开始了这个任务：“${words2}”。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。`;
+      case "zh-Hant":
+        return `你的大副依照你的話從待辦清單重新開始了這個任務：「${words2}」。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ öñ ýöûŕ ŵöŕðš: “${words2}”. Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥé ţûŕñ šţáýš ĥéļð ûñţîļ ýöûŕ ƒîŕšţ ɱáţé šţééŕš îţ, ŕéšţáŕţš îţ öŕ ɱöṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog on your words: “‬${words2}‮”. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.‬`;
+    }
+    return `Your first mate started this task again from the backlog on your words: “${words2}”. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
+  }
   function taskBrowserDriverCaptain() {
     switch (currentLanguage()) {
       case "ar":
@@ -176171,6 +177655,75 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It is with your first mate.`;
   }
+  function taskNextMoveCrewStopped(input2) {
+    const ago = input2.ago;
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفها فرد الطاقم قبل ${ago} ونقلها إلى المهام المؤجلة: ${why}. تنتظر: ${until}، ولا يعود شيء إلى المراجعة حتى تبدأ.`;
+      case "de":
+        return `Ihr Crewmitglied hat sie vor ${ago} gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}, und nichts geht zurück ins Review, bis sie startet.`;
+      case "es":
+        return `Su tripulante la detuvo hace ${ago} y la movió a Pendientes: ${why}. Espera a: ${until}, y nada vuelve a revisión hasta que se inicie.`;
+      case "fr":
+        return `Son équipier l’a arrêtée il y a ${ago} et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}, et rien ne retourne en revue avant qu’elle démarre.`;
+      case "ja":
+        return `担当の乗組員が ${ago} 前に停止し、バックログに移動しました: ${why}。待っているもの: ${until}。開始されるまで、何もレビューに戻りません。`;
+      case "ko":
+        return `담당 선원이 ${ago} 전에 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.`;
+      case "pt-BR":
+        return `O tripulante dela a parou há ${ago} e a moveu para o Backlog: ${why}. Ela aguarda: ${until}, e nada volta para revisão até ela começar.`;
+      case "ru":
+        return `Член экипажа остановил её ${ago} назад и перенёс в бэклог: ${why}. Она ждёт, пока ${until}, и ничего не вернётся на ревью, пока её не запустят.`;
+      case "vi":
+        return `Thủy thủ của tác vụ đã dừng nó ${ago} trước và chuyển về Kho chờ: ${why}. Đang chờ: ${until}, và không có gì quay lại rà soát cho đến khi nó bắt đầu.`;
+      case "zh-Hans":
+        return `它的船员在 ${ago} 前停止了它并移到待办列表：${why}。它在等待：${until}。在它开始之前，不会有任何内容回到审查。`;
+      case "zh-Hant":
+        return `它的船員在 ${ago} 前停止了它並移到待辦清單：${why}。它在等待：${until}。在它開始之前，不會有任何內容回到審查。`;
+      case "en-XA":
+        return `[Îţš çŕéŵɱáţé šţöþþéð îţ ${ago} áĝö áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}, áñð ñöţĥîñĝ ŕéţûŕñš ţö ŕéṽîéŵ ûñţîļ îţ šţáŕţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its crewmate stopped it ‬${ago}‮ ago and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮, and nothing returns to review until it starts.‬`;
+    }
+    return `Its crewmate stopped it ${ago} ago and moved it to the backlog: ${why}. It waits until ${until}, and nothing returns to review until it starts.`;
+  }
+  function taskNextMoveReviewStopped(input2) {
+    const ago = input2.ago;
+    const review = input2.review;
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفتها المراجعة ${review} قبل ${ago} ونقلتها إلى المهام المؤجلة: ${why}. تنتظر: ${until}، ولا يعود شيء إلى المراجعة حتى تبدأ.`;
+      case "de":
+        return `Ihr Review ${review} hat sie vor ${ago} gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}, und nichts geht zurück ins Review, bis sie startet.`;
+      case "es":
+        return `Su revisión ${review} la detuvo hace ${ago} y la movió a Pendientes: ${why}. Espera a: ${until}, y nada vuelve a revisión hasta que se inicie.`;
+      case "fr":
+        return `Sa revue ${review} l’a arrêtée il y a ${ago} et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}, et rien ne retourne en revue avant qu’elle démarre.`;
+      case "ja":
+        return `レビュー ${review} が ${ago} 前に停止し、バックログに移動しました: ${why}。待っているもの: ${until}。開始されるまで、何もレビューに戻りません。`;
+      case "ko":
+        return `검토 ${review}이(가) ${ago} 전에 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.`;
+      case "pt-BR":
+        return `A revisão ${review} a parou há ${ago} e a moveu para o Backlog: ${why}. Ela aguarda: ${until}, e nada volta para revisão até ela começar.`;
+      case "ru":
+        return `Ревью ${review} остановило её ${ago} назад и перенесло в бэклог: ${why}. Она ждёт, пока ${until}, и ничего не вернётся на ревью, пока её не запустят.`;
+      case "vi":
+        return `Lượt rà soát ${review} đã dừng nó ${ago} trước và chuyển về Kho chờ: ${why}. Đang chờ: ${until}, và không có gì quay lại rà soát cho đến khi nó bắt đầu.`;
+      case "zh-Hans":
+        return `它的审查 ${review} 在 ${ago} 前停止了它并移到待办列表：${why}。它在等待：${until}。在它开始之前，不会有任何内容回到审查。`;
+      case "zh-Hant":
+        return `它的審查 ${review} 在 ${ago} 前停止了它並移到待辦清單：${why}。它在等待：${until}。在它開始之前，不會有任何內容回到審查。`;
+      case "en-XA":
+        return `[Îţš ŕéṽîéŵ ${review} šţöþþéð îţ ${ago} áĝö áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}, áñð ñöţĥîñĝ ŕéţûŕñš ţö ŕéṽîéŵ ûñţîļ îţ šţáŕţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its review ‬${review}‮ stopped it ‬${ago}‮ ago and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮, and nothing returns to review until it starts.‬`;
+    }
+    return `Its review ${review} stopped it ${ago} ago and moved it to the backlog: ${why}. It waits until ${until}, and nothing returns to review until it starts.`;
+  }
   function taskNoteReworkHeld(input2) {
     const title = input2.title;
     switch (currentLanguage()) {
@@ -177250,6 +178803,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your first mate does it when you press Start‬`;
     }
     return `Your first mate does it when you press Start`;
+  }
+  function taskStatusStoppedByCrewmate(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفها فرد الطاقم · ${why}`;
+      case "de":
+        return `Von ihrem Crewmitglied gestoppt · ${why}`;
+      case "es":
+        return `Detenida por su tripulante · ${why}`;
+      case "fr":
+        return `Arrêtée par son équipier · ${why}`;
+      case "ja":
+        return `担当の乗組員が停止 · ${why}`;
+      case "ko":
+        return `담당 선원이 중지함 · ${why}`;
+      case "pt-BR":
+        return `Parada pelo tripulante dela · ${why}`;
+      case "ru":
+        return `Остановлена членом экипажа · ${why}`;
+      case "vi":
+        return `Thủy thủ của tác vụ đã dừng · ${why}`;
+      case "zh-Hans":
+        return `由它的船员停止 · ${why}`;
+      case "zh-Hant":
+        return `由它的船員停止 · ${why}`;
+      case "en-XA":
+        return `[Šţöþþéð ƀý îţš çŕéŵɱáţé · ${why} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped by its crewmate · ‬${why}`;
+    }
+    return `Stopped by its crewmate · ${why}`;
+  }
+  function taskStatusStoppedByReview(input2) {
+    const review = input2.review;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفتها المراجعة ${review} · ${why}`;
+      case "de":
+        return `Von ihrem Review ${review} gestoppt · ${why}`;
+      case "es":
+        return `Detenida por su revisión ${review} · ${why}`;
+      case "fr":
+        return `Arrêtée par sa revue ${review} · ${why}`;
+      case "ja":
+        return `レビュー ${review} が停止 · ${why}`;
+      case "ko":
+        return `검토 ${review}이(가) 중지함 · ${why}`;
+      case "pt-BR":
+        return `Parada pela revisão ${review} · ${why}`;
+      case "ru":
+        return `Остановлена ревью ${review} · ${why}`;
+      case "vi":
+        return `Lượt rà soát ${review} đã dừng · ${why}`;
+      case "zh-Hans":
+        return `由它的审查 ${review} 停止 · ${why}`;
+      case "zh-Hant":
+        return `由它的審查 ${review} 停止 · ${why}`;
+      case "en-XA":
+        return `[Šţöþþéð ƀý îţš ŕéṽîéŵ ${review} · ${why} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped by its review ‬${review}‮ · ‬${why}`;
+    }
+    return `Stopped by its review ${review} · ${why}`;
   }
   function taskStatusWithFirstmate() {
     switch (currentLanguage()) {
@@ -189018,6 +190636,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordWhy,
     cardRecordYouSaid,
     cardReplyHint,
+    cardRequiredActionCrewBrowser,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
     cardReviewFinding,
@@ -189076,6 +190695,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSpentStartTitleNoRoom,
     cardSpentTryOnce,
     cardStallCrashHeld,
+    cardStallPullRequest,
     cardStandingStripLead,
     cardStandingStripNote,
     cardStandingYes,
@@ -189384,8 +191004,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
+    composerPictureTooBig,
     composerPicturesBudget,
     composerReplacesLast,
+    composerTextTooBig,
     composerTooLargeForHome,
     composerTooLongShorten,
     composerWordsOnly,
@@ -189634,6 +191256,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveReachNotHere,
     devicesMoveReachOtherKey,
     devicesMoveReachRefused,
+    devicesMoveReached,
+    devicesMoveReachedTailscale,
     devicesMoveSpace,
     devicesMoveSpaceHere,
     devicesMoveStoppedAnswering,
@@ -190156,6 +191780,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsSignInPageSignedIn,
     integrationsSignInTimedOut,
     integrationsSignInWaiting,
+    integrationsSlackMcpOff,
+    integrationsSlackOfferBody,
+    integrationsSlackOfferOpen,
+    integrationsSlackSetupClientId,
+    integrationsSlackSetupClientSecret,
+    integrationsSlackSetupConnect,
+    integrationsSlackSetupConnecting,
+    integrationsSlackSetupLead,
+    integrationsSlackSetupName,
+    integrationsSlackSetupOpenPage,
+    integrationsSlackSetupStays,
+    integrationsSlackSetupStepAdmin,
+    integrationsSlackSetupStepConnect,
+    integrationsSlackSetupStepCopy,
+    integrationsSlackSetupStepPage,
+    integrationsSlackSetupTitle,
     keptCap,
     keptChecks,
     keptChecksFailed,
@@ -190310,6 +191950,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeRunbookCopy,
     panelChangeShowInDock,
     panelChangeShowWhatsNew,
+    panelChangeSideBySideViews,
     panelChangeStartAtLogin,
     panelChangeSummaryPoint,
     panelChangeTheme,
@@ -190425,6 +192066,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planNeedTaskDone,
     planNeedTaskMerged,
     planNeedTaskMergedFor,
+    planPartAnswers,
     planPartCareful,
     planPartOnlyIf,
     planPartPlansFirst,
@@ -190595,9 +192237,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordHandoffDecided,
     recordHandoffDecision,
     recordHandoffFix,
+    recordHandoffHeld,
+    recordHandoffLines,
+    recordHandoffLinesGenerated,
     recordHandoffProof,
     recordHandoffReread,
     recordHandoffShip,
+    recordHandoffSized,
     recordHelperAskFirstMate,
     recordHelperClosed,
     recordHelperLocalCare,
@@ -190996,6 +192642,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
+    settingsAppearanceSideBySide,
+    settingsAppearanceSideBySideDescription,
     settingsAppearanceSize,
     settingsAppearanceSizeDescription,
     settingsAppearanceSizeDescriptionKey,
@@ -191203,6 +192851,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsBudgetTitle,
     settingsBudgetWeek,
     settingsBudgetWindow,
+    settingsClaudePolicyAutoMode,
+    settingsClaudePolicyCrew,
+    settingsClaudePolicyCrewAuto,
+    settingsClaudePolicyCrewStopped,
+    settingsClaudePolicyFirstMate,
+    settingsClaudePolicyFirstMateStopped,
+    settingsClaudePolicyHeading,
+    settingsClaudePolicyIntro,
+    settingsClaudePolicyStopped,
     settingsCommandStartAtLogin,
     settingsCommandStop,
     settingsCommandStopConfirm,
@@ -192763,6 +194420,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionAddHeader,
     settingsUsageConnectionAddress,
     settingsUsageConnectionAddressHint,
+    settingsUsageConnectionAddressHintGrpc,
     settingsUsageConnectionCancel,
     settingsUsageConnectionClaudeCode,
     settingsUsageConnectionClaudeCodeWords,
@@ -192787,6 +194445,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionProblemNotFound,
     settingsUsageConnectionProblemPlainHttp,
     settingsUsageConnectionProblemSecretsLocked,
+    settingsUsageConnectionProtocol,
     settingsUsageConnectionReads,
     settingsUsageConnectionReadsClaudeCode,
     settingsUsageConnectionReadsStandard,
@@ -193228,6 +194887,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     starAskButton,
     starAskLabel,
     starAskWords,
+    taskBacklogCrewStopped,
+    taskBacklogReviewStopped,
+    taskBacklogStartedOnReason,
+    taskBacklogStartedOnReasonHeld,
+    taskBacklogStartedOnWords,
+    taskBacklogStartedOnWordsHeld,
     taskBrowserDriverCaptain,
     taskBrowserDriverCrewmate,
     taskBrowserDriverNobody,
@@ -193277,6 +194942,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskLeftoversOthers,
     taskMoveCrashHeld,
     taskMoveWithFirstmate,
+    taskNextMoveCrewStopped,
+    taskNextMoveReviewStopped,
     taskNoteReworkHeld,
     taskNoteSameFiles,
     taskOverrideDirectionGone,
@@ -193311,6 +194978,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
     taskStatusFirstmateOnStart,
+    taskStatusStoppedByCrewmate,
+    taskStatusStoppedByReview,
     taskStatusWithFirstmate,
     taskTabActivity,
     taskTabCards,
@@ -194405,6 +196074,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordWhy": [],
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
+    "cardRequiredActionCrewBrowser": [],
     "cardRequiredActionWaits": ["task"],
     "cardRequiredActionsLead": [],
     "cardReviewFinding": [],
@@ -194463,6 +196133,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSpentStartTitleNoRoom": ["provider", "where"],
     "cardSpentTryOnce": ["provider"],
     "cardStallCrashHeld": [],
+    "cardStallPullRequest": ["pullRequest"],
     "cardStandingStripLead": ["button"],
     "cardStandingStripNote": [],
     "cardStandingYes": [],
@@ -194771,8 +196442,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerHintReplaces": [],
     "composerHintSendsAsNew": [],
     "composerLines": ["count"],
+    "composerPictureTooBig": ["max"],
     "composerPicturesBudget": ["max"],
     "composerReplacesLast": [],
+    "composerTextTooBig": ["max"],
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
@@ -195021,6 +196694,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveReachNotHere": ["computer"],
     "devicesMoveReachOtherKey": [],
     "devicesMoveReachRefused": [],
+    "devicesMoveReached": ["address", "computer"],
+    "devicesMoveReachedTailscale": ["address", "computer"],
     "devicesMoveSpace": ["computer", "free", "needs", "short"],
     "devicesMoveSpaceHere": ["computer", "free", "needs", "short"],
     "devicesMoveStoppedAnswering": ["computer"],
@@ -195543,6 +197218,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsSignInPageSignedIn": ["name"],
     "integrationsSignInTimedOut": ["name"],
     "integrationsSignInWaiting": ["name"],
+    "integrationsSlackMcpOff": [],
+    "integrationsSlackOfferBody": ["name"],
+    "integrationsSlackOfferOpen": [],
+    "integrationsSlackSetupClientId": [],
+    "integrationsSlackSetupClientSecret": [],
+    "integrationsSlackSetupConnect": [],
+    "integrationsSlackSetupConnecting": [],
+    "integrationsSlackSetupLead": [],
+    "integrationsSlackSetupName": [],
+    "integrationsSlackSetupOpenPage": [],
+    "integrationsSlackSetupStays": [],
+    "integrationsSlackSetupStepAdmin": [],
+    "integrationsSlackSetupStepConnect": [],
+    "integrationsSlackSetupStepCopy": [],
+    "integrationsSlackSetupStepPage": [],
+    "integrationsSlackSetupTitle": [],
     "keptCap": [],
     "keptChecks": [],
     "keptChecksFailed": [],
@@ -195697,6 +197388,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeRunbookCopy": [],
     "panelChangeShowInDock": [],
     "panelChangeShowWhatsNew": [],
+    "panelChangeSideBySideViews": [],
     "panelChangeStartAtLogin": [],
     "panelChangeSummaryPoint": [],
     "panelChangeTheme": [],
@@ -195812,6 +197504,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planNeedTaskDone": ["key", "title"],
     "planNeedTaskMerged": ["key", "title"],
     "planNeedTaskMergedFor": ["key", "title", "why"],
+    "planPartAnswers": [],
     "planPartCareful": ["part"],
     "planPartOnlyIf": ["choice"],
     "planPartPlansFirst": [],
@@ -195982,9 +197675,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordHandoffDecided": [],
     "recordHandoffDecision": [],
     "recordHandoffFix": ["count", "head", "round"],
+    "recordHandoffHeld": ["head"],
+    "recordHandoffLines": ["added", "deleted"],
+    "recordHandoffLinesGenerated": ["added", "deleted", "generatedAdded", "generatedDeleted"],
     "recordHandoffProof": ["head", "round"],
     "recordHandoffReread": ["change", "head", "round"],
     "recordHandoffShip": ["head", "round"],
+    "recordHandoffSized": ["handoff", "head", "lines"],
     "recordHelperAskFirstMate": [],
     "recordHelperClosed": [],
     "recordHelperLocalCare": [],
@@ -196383,6 +198080,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
+    "settingsAppearanceSideBySide": [],
+    "settingsAppearanceSideBySideDescription": [],
     "settingsAppearanceSize": [],
     "settingsAppearanceSizeDescription": [],
     "settingsAppearanceSizeDescriptionKey": ["key"],
@@ -196590,6 +198289,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsBudgetTitle": ["account"],
     "settingsBudgetWeek": [],
     "settingsBudgetWindow": [],
+    "settingsClaudePolicyAutoMode": [],
+    "settingsClaudePolicyCrew": [],
+    "settingsClaudePolicyCrewAuto": [],
+    "settingsClaudePolicyCrewStopped": [],
+    "settingsClaudePolicyFirstMate": [],
+    "settingsClaudePolicyFirstMateStopped": [],
+    "settingsClaudePolicyHeading": [],
+    "settingsClaudePolicyIntro": [],
+    "settingsClaudePolicyStopped": [],
     "settingsCommandStartAtLogin": [],
     "settingsCommandStop": [],
     "settingsCommandStopConfirm": [],
@@ -198150,6 +199858,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionAddHeader": [],
     "settingsUsageConnectionAddress": [],
     "settingsUsageConnectionAddressHint": [],
+    "settingsUsageConnectionAddressHintGrpc": [],
     "settingsUsageConnectionCancel": [],
     "settingsUsageConnectionClaudeCode": ["host"],
     "settingsUsageConnectionClaudeCodeWords": ["host"],
@@ -198174,6 +199883,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionProblemNotFound": [],
     "settingsUsageConnectionProblemPlainHttp": [],
     "settingsUsageConnectionProblemSecretsLocked": [],
+    "settingsUsageConnectionProtocol": [],
     "settingsUsageConnectionReads": [],
     "settingsUsageConnectionReadsClaudeCode": [],
     "settingsUsageConnectionReadsStandard": [],
@@ -198615,6 +200325,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "starAskButton": [],
     "starAskLabel": [],
     "starAskWords": [],
+    "taskBacklogCrewStopped": ["until", "why"],
+    "taskBacklogReviewStopped": ["review", "until", "why"],
+    "taskBacklogStartedOnReason": ["reason"],
+    "taskBacklogStartedOnReasonHeld": ["reason"],
+    "taskBacklogStartedOnWords": ["words"],
+    "taskBacklogStartedOnWordsHeld": ["words"],
     "taskBrowserDriverCaptain": [],
     "taskBrowserDriverCrewmate": [],
     "taskBrowserDriverNobody": [],
@@ -198664,6 +200380,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskLeftoversOthers": ["count", "size"],
     "taskMoveCrashHeld": [],
     "taskMoveWithFirstmate": [],
+    "taskNextMoveCrewStopped": ["ago", "until", "why"],
+    "taskNextMoveReviewStopped": ["ago", "review", "until", "why"],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],
     "taskOverrideDirectionGone": ["direction", "holds"],
@@ -198698,6 +200416,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
     "taskStatusFirstmateOnStart": [],
+    "taskStatusStoppedByCrewmate": ["why"],
+    "taskStatusStoppedByReview": ["review", "why"],
     "taskStatusWithFirstmate": [],
     "taskTabActivity": [],
     "taskTabCards": [],
@@ -199608,6 +201328,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     moved: number().int().nonnegative().optional()
   });
   const whyOnlyYou = string().trim().min(1).max(100).regex(/^[^\r\n\u2028\u2029]+$/);
+  const requiredActionWhenSchema = object({
+    question: string().min(1).max(64),
+    values: array(string().min(1).max(200)).min(1).max(20)
+  });
+  const requiredActionCompletionSchema = discriminatedUnion(
+    "kind",
+    [
+      object({ kind: literal("manual"), label: string().min(1).max(64) }),
+      object({
+        kind: literal("device-version"),
+        deviceId: string().min(1).max(64),
+        minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
+      })
+    ]
+  );
   const requiredActionSchema = object({
     id: string().min(1).max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     sharedId: string().min(1).max(64).optional(),
@@ -199618,18 +201353,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     instructions: array(string().min(1).max(2e3)).min(1).max(20),
     criterion: string().min(1).max(1e3),
     prerequisites: array(string().min(1).max(64)).max(50),
-    completion: discriminatedUnion("kind", [
-      object({ kind: literal("manual"), label: string().min(1).max(64) }),
-      object({
-        kind: literal("device-version"),
-        deviceId: string().min(1).max(64),
-        minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
-      })
-    ])
+    completion: requiredActionCompletionSchema,
+    when: requiredActionWhenSchema.optional(),
+    /**
+     * The host of the website the step is done on, such as play.google.com: its card then offers
+     * to hand the step to a task's browser (docs/required-actions.md, "A step on a website").
+     */
+    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(newRequiredActionSchema).max(20);
+  array(newRequiredActionSchema.omit({ when: true })).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
   array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
@@ -207366,6 +209100,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "window-size": true,
     "crew-model-names": true,
     "crew-grouping": true,
+    "side-by-side-views": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,
@@ -212806,47 +214541,6 @@ ${startersHtml()}`;
     /** True for a run from source: absent for an installed release. */
     source: literal(true).optional()
   });
-  const commandEndingSchema = _enum([
-    "quit",
-    "signal",
-    "updated",
-    "restart",
-    "start-failed",
-    "crashed",
-    "not-answering"
-  ]);
-  const commandNoticeSchema = strictObject({
-    /**
-     * `waiting` while its start entry is expected to start it again, or, on
-     * `not-answering`, while Start it here waits for that run to stop;
-     * `stopped` once Start it here is offered.
-     */
-    state: _enum(["waiting", "stopped"]),
-    ending: commandEndingSchema,
-    /**
-     * Set when this window started the program itself (docs/run.md, "The
-     * window starts it"): the person never ran a command, so the line speaks
-     * of their first mate, and Start it here starts that program again.
-     */
-    byWindow: literal(true).optional(),
-    /**
-     * Set on `not-answering` when the notice names no run that does not
-     * answer: its door named none, or another run holds the folder now.
-     * Start it here then stops nothing, and the app starting again connects
-     * to whichever run is there; the line says so.
-     */
-    retries: literal(true).optional(),
-    /**
-     * Why a start this window asked of macOS ran nothing: launchd's own reason from its log, a log
-     * this account cannot read, or `never-ran`, where launchd took the job, was asked to start it
-     * directly too and never ran it, which writes no reason (`kickRunAgent`).
-     */
-    macStartDiagnostic: discriminatedUnion("kind", [
-      strictObject({ kind: literal("reason"), text: string() }),
-      strictObject({ kind: literal("unreadable") }),
-      strictObject({ kind: literal("never-ran") })
-    ]).optional()
-  });
   const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
   const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
   const IPV6 = /^[0-9a-f:.]{2,45}$/i;
@@ -213025,6 +214719,361 @@ ${startersHtml()}`;
     reason: workSetupReasonSchema.optional()
   });
   strictObject({ deviceId: string().min(1).max(64) });
+  const ADDED_ADDRESSES_MAX = 2;
+  const deviceAddressNetworkSchema = _enum(["local", "private"]);
+  const deviceFirewallSchema = strictObject({
+    name: _enum(["ufw", "firewalld", "nixos"]),
+    port: number().int().min(1).max(65535)
+  });
+  const windowsFirewallSchema = strictObject({
+    name: literal("windows"),
+    port: number().int().min(1).max(65535),
+    program: string().min(1).max(1024),
+    profiles: array(_enum(["domain", "private", "public"])).min(1).max(3),
+    blockRule: boolean(),
+    blockAll: boolean()
+  });
+  strictObject({
+    addresses: array(
+      strictObject({ address: string().min(1).max(64), network: deviceAddressNetworkSchema })
+    ),
+    chosen: string().min(1).max(64).nullable(),
+    current: string().min(1).max(64).nullable(),
+    /** This computer's name on the local network, such as `kuns-macbook-pro.local`, when it has one. */
+    name: string().min(1).max(253).optional(),
+    firewall: deviceFirewallSchema.optional(),
+    /** On a Windows home, its firewall that may keep devices out; absent when none is known to. */
+    windowsFirewall: windowsFirewallSchema.optional(),
+    /**
+     * False on a home that cannot set a computer up by its address (a Windows
+     * PC): + A computer offers the link and the command instead of the address
+     * form. Absent where it can.
+     */
+    addsByAddress: literal(false).optional(),
+    /**
+     * Addresses a window gave this home after it reached the home there with
+     * the home's own key (docs/devices.md, "An address a window gave"),
+     * newest first: who gave each, by id and the name Devices shows, and
+     * when. Links and welcomes offer them after this computer's own; the
+     * connection never listens on them. Absent while there are none.
+     */
+    added: array(
+      strictObject({
+        address: dialAddressSchema,
+        by: string().min(1).max(64),
+        byName: string().min(1).max(128).optional(),
+        at: number().int().nonnegative()
+      })
+    ).max(ADDED_ADDRESSES_MAX).optional()
+  });
+  strictObject({
+    outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
+    at: dialAddressSchema.optional()
+  });
+  const commandEndingSchema = _enum([
+    "quit",
+    "signal",
+    "updated",
+    "restart",
+    "start-failed",
+    "crashed",
+    "not-answering"
+  ]);
+  const commandNoticeSchema = strictObject({
+    /**
+     * `waiting` while its start entry is expected to start it again, or, on
+     * `not-answering`, while Start it here waits for that run to stop;
+     * `stopped` once Start it here is offered.
+     */
+    state: _enum(["waiting", "stopped"]),
+    ending: commandEndingSchema,
+    /**
+     * Set when this window started the program itself (docs/run.md, "The
+     * window starts it"): the person never ran a command, so the line speaks
+     * of their first mate, and Start it here starts that program again.
+     */
+    byWindow: literal(true).optional(),
+    /**
+     * Set on `not-answering` when the notice names no run that does not
+     * answer: its door named none, or another run holds the folder now.
+     * Start it here then stops nothing, and the app starting again connects
+     * to whichever run is there; the line says so.
+     */
+    retries: literal(true).optional(),
+    /**
+     * Why a start this window asked of macOS ran nothing: launchd's own reason from its log, a log
+     * this account cannot read, or `never-ran`, where launchd took the job, was asked to start it
+     * directly too and never ran it, which writes no reason (`kickRunAgent`).
+     */
+    macStartDiagnostic: discriminatedUnion("kind", [
+      strictObject({ kind: literal("reason"), text: string() }),
+      strictObject({ kind: literal("unreadable") }),
+      strictObject({ kind: literal("never-ran") })
+    ]).optional()
+  });
+  const leftReasonSchema = _enum(["left", "removed"]);
+  const viewContactSchema = _enum(["reaching", "in-reach", "lost", "closed"]);
+  const takeOverOfferSchema = strictObject({
+    copyAt: number().int().nonnegative(),
+    goodbye: _enum(["sleep", "quit"]).nullable(),
+    copies: array(
+      strictObject({
+        name: string().min(1).max(64),
+        copyAt: number().int().nonnegative().nullable(),
+        newer: boolean()
+      })
+    ).max(64),
+    ready: boolean(),
+    asked: strictObject({
+      state: _enum(["running", "started", "refused"]),
+      text: string().min(1).max(600)
+    }).nullable()
+  });
+  const STEPPED_DOWN_LINES = 20;
+  const steppedDownSchema = strictObject({
+    from: string().min(1).max(160),
+    at: number().int().nonnegative(),
+    since: number().int().nonnegative().nullable(),
+    lines: array(
+      strictObject({
+        task: string().max(160),
+        at: number().int().nonnegative(),
+        text: string().max(300)
+      })
+    ).max(STEPPED_DOWN_LINES)
+  });
+  discriminatedUnion("role", [
+    strictObject({
+      role: literal("home"),
+      left: strictObject({
+        name: string().min(1).max(128),
+        reason: leftReasonSchema,
+        at: number().int().nonnegative()
+      }).nullable(),
+      /**
+       * The times the window here read everything again after a gap in what
+       * its first mate told it over the local door; absent until the first.
+       */
+      caughtUp: number().int().positive().optional(),
+      /**
+       * The times the window's link to its first mate over the local door came
+       * back after a drop, replayed or not; absent until the first. The window
+       * asks its one-time reads again on each.
+       */
+      linkBack: number().int().positive().optional(),
+      /**
+       * The window was opened beside Infinitary started by a command, which no
+       * longer runs (`./commandNotice.ts`): absent while it runs, and in a
+       * window whose own program runs the first mate.
+       */
+      command: commandNoticeSchema.optional(),
+      /**
+       * This computer's work takes work for the first mate on `name`, which
+       * turned off its Can control your first mate (docs/view.md, "A computer
+       * that cannot control"): with `control` false the window says so; once
+       * it is turned back on while this window runs, `control` is true and the
+       * window offers Control it from here, with no new link.
+       */
+      workFor: strictObject({ name: string().min(1).max(256), control: boolean() }).optional(),
+      /**
+       * The window stands beside Infinitary started by a command, which runs
+       * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
+       * quitting closes only the window, and Settings → General offers Stop.
+       */
+      byCommand: literal(true).optional()
+    }),
+    strictObject({
+      role: literal("view"),
+      deviceId: string().min(1).max(128).optional(),
+      name: string().min(1).max(128),
+      address: string().min(1).max(256),
+      joinedAt: number().int().nonnegative(),
+      contact: viewContactSchema,
+      readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * The first mate there refused this computer's window because its Can
+       * control your first mate is off (docs/devices.md, "What a computer can
+       * do"): the window says so, and is let in again once it is on.
+       */
+      controlOff: literal(true).optional(),
+      /**
+       * While `readOnly`, the first mate there still hears this Mac's
+       * plain-text messages (the `messages-while-reading` contract change), so
+       * the message box stays on (docs/view.md, "Two versions apart").
+       */
+      messagesWhileReading: literal(true).optional(),
+      /**
+       * The first mate there answers its own update's requests
+       * (`inf:home-update:*`, the `home-update` contract change), so Settings
+       * → General offers its Update row (docs/view.md, "Updating the first
+       * mate's computer").
+       */
+      homeUpdates: literal(true).optional(),
+      /**
+       * The first mate's computer resets itself when this Mac's Reset
+       * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
+       * change), so Settings → General offers that row (docs/reset.md).
+       */
+      homeResets: literal(true).optional(),
+      /**
+       * The first mate takes a whole set of pictures in one message (the
+       * `message-picture-sets` contract change), so a message from this Mac may
+       * carry more than four (docs/composer.md, "Paste and limits").
+       */
+      pictureSets: literal(true).optional(),
+      /**
+       * The first mate takes any attached file up to 25 MB together in one
+       * message (the `message-any-files` contract change), so a view turns
+       * non-text or >5 MB files into chips instead of refusing them
+       * (docs/composer.md, "Files").
+       */
+      anyFiles: literal(true).optional(),
+      /**
+       * The first mate takes >25 MB file references in one message (the
+       * `message-file-references` contract change), so a computer that runs work
+       * may attach files up to 1 GB by reference without copying them at send
+       * (docs/composer.md, "Files").
+       */
+      fileReferences: literal(true).optional(),
+      /**
+       * The first mate's computer names each browser sign-in's attempt (the
+       * `integration-sign-in-attempts` contract change), so Settings →
+       * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
+       */
+      signInAttempts: literal(true).optional(),
+      /**
+       * The first mate's computer takes the person's own app for an MCP
+       * server's sign-in (the `mcp-own-app` contract change), so Settings →
+       * Integrations offers its fields (docs/integrations.md, "An app of your own").
+       */
+      mcpOwnApps: literal(true).optional(),
+      homeUsageTaskSort: literal(true).optional(),
+      /**
+       * What this Mac's cards ask of the first mate there, read from its latest
+       * welcome so showing, seeing or answering a card asks nothing more
+       * (docs/view.md, "What the cards there read"): notes on a card
+       * (`card-annotations`), a note's place (`card-note-places`), a button
+       * that carries the field (`choice-attachments`), the Crewmate tab's
+       * files (`crewmate-tab-files`), the exact update seen
+       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
+       */
+      cardAnnotations: literal(true).optional(),
+      notePlaces: literal(true).optional(),
+      choiceAttachments: literal(true).optional(),
+      crewmateFiles: literal(true).optional(),
+      seenUpdates: literal(true).optional(),
+      cardDrafts: literal(true).optional(),
+      heardAt: number().int().nonnegative().nullable(),
+      caughtUp: number().int().nonnegative(),
+      /**
+       * The times this Mac's link to the first mate there came back after a
+       * drop, replayed or not; absent until the first. The window asks its
+       * one-time reads again on each.
+       */
+      linkBack: number().int().positive().optional(),
+      /**
+       * The pushes this Mac missed are still arriving from a welcome that
+       * replays them, so the window says it is catching up until they are in
+       * (docs/view.md, "Live, catching up or out of reach").
+       */
+      replaying: literal(true).optional(),
+      runsWork: boolean().optional(),
+      /**
+       * The first mate there is too old to answer what every view now asks
+       * (the `every-view-asks` contract change), so its settings and sign-ins
+       * wait for an update there (docs/view.md, "A first mate on an older version").
+       */
+      needsUpdateThere: literal(true).optional(),
+      /**
+       * The first mate there is too old to show a task's browser here (the
+       * `browser-from-any-view` contract change), so its view says to update
+       * Infinitary there (docs/view.md, "A task's browser on a view").
+       */
+      browserNeedsUpdateThere: literal(true).optional(),
+      /**
+       * The first mate there cannot take a sign-in's return from this computer
+       * (the `sign-in-return` contract change), so a sign-in whose page comes
+       * back to that computer waits for an update there (docs/view.md, "A
+       * sign-in that returns to the first mate's computer").
+       */
+      returnsNeedUpdateThere: literal(true).optional(),
+      /**
+       * A sign-in there waits for its page's return from this computer, by the
+       * return's id: `caught` while this computer listens for the browser, and
+       * false when it could not, so Settings asks for the address instead.
+       */
+      signInReturn: strictObject({ id: string().min(1).max(64), caught: boolean() }).optional(),
+      /**
+       * The first mate there does not answer a view its computers, phones
+       * and Knowledge (the `devices-from-a-view` contract change), so Devices
+       * waits for an update there (docs/view.md, "A first mate on an older version").
+       */
+      devicesNeedUpdateThere: literal(true).optional(),
+      /**
+       * This computer dials the first mate at addresses it keeps, rather than
+       * only through that computer's own SSH, so while it is out of reach
+       * Settings -> Devices offers Reach it at another address (docs/view.md,
+       * "Out of reach: another address"). Absent when Can control your first
+       * mate is off: the home refuses this window's hello at every address.
+       */
+      reachesAnother: literal(true).optional(),
+      /**
+       * The first mate there does not answer Settings -> Secrets from a view
+       * (the `secrets-from-a-view` contract change), so Secrets says to update
+       * Infinitary there (docs/view.md, "Settings on a view").
+       */
+      secretsNeedUpdateThere: literal(true).optional(),
+      /**
+       * This Mac keeps a copy of the first mate's record and the first mate
+       * is out of reach: Take over, with what it is based on (docs/devices.md,
+       * "Taking over"). Absent while that Mac is in reach, or this Mac keeps
+       * no whole copy.
+       */
+      takeOver: takeOverOfferSchema.optional(),
+      /**
+       * This Mac's own work half is not running, or has not reached the first
+       * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
+       * window's notice says so with Try again. Absent while it runs and is
+       * in reach, or is still being set up.
+       */
+      workSetup: deviceWorkSetupSchema.optional(),
+      /**
+       * A second first mate answered with the same home number but another
+       * takeover (docs/devices.md, "Two homes with one number"): this Mac
+       * refused it and stays with the one it knew; its name when it said one.
+       */
+      twoHomes: strictObject({ name: string().max(200).nullable() }).optional(),
+      /**
+       * This Mac was the first mate's home until a computer that kept a copy
+       * took over (docs/devices.md, "An old home that returns"): what it saved
+       * after that copy, which never reached it. Absent otherwise.
+       */
+      steppedDown: steppedDownSchema.optional(),
+      /**
+       * The first mate's computer removed the entry this window held while this
+       * Mac's work still runs for it as another, so the window carries on as
+       * that one (docs/view.md, "A Mac that runs work"): when it did. Absent
+       * otherwise.
+       */
+      carriedOn: strictObject({ at: number().int().nonnegative() }).optional()
+    })
+  ]);
+  discriminatedUnion("ok", [
+    strictObject({ ok: literal(true) }),
+    strictObject({
+      ok: literal(false),
+      refused: _enum([
+        "not-a-link",
+        "kind",
+        "used",
+        "expired",
+        "unknown",
+        "unreachable",
+        "not-that-mac",
+        "other"
+      ])
+    })
+  ]);
   const deviceKindSchema = _enum(["mac", "work", "view"]);
   const deviceRoleSchema = _enum(["view", "work"]);
   const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
@@ -213035,7 +215084,6 @@ ${startersHtml()}`;
   const deviceNameSchema = string().trim().min(1).max(64).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
   const homeViaSchema = literal("ssh");
   const PAIRING_LINK_ALSO_MAX = 8;
-  const ADDED_ADDRESSES_MAX = 2;
   strictObject({
     /** The kind the home made the link for. */
     kind: deviceKindSchema,
@@ -213383,56 +215431,6 @@ ${startersHtml()}`;
      */
     command: strictObject({ for: deviceCommandForSchema, text: string().min(1).max(131072) }).optional()
   });
-  const deviceAddressNetworkSchema = _enum(["local", "private"]);
-  const deviceFirewallSchema = strictObject({
-    name: _enum(["ufw", "firewalld", "nixos"]),
-    port: number().int().min(1).max(65535)
-  });
-  const windowsFirewallSchema = strictObject({
-    name: literal("windows"),
-    port: number().int().min(1).max(65535),
-    program: string().min(1).max(1024),
-    profiles: array(_enum(["domain", "private", "public"])).min(1).max(3),
-    blockRule: boolean(),
-    blockAll: boolean()
-  });
-  strictObject({
-    addresses: array(
-      strictObject({ address: string().min(1).max(64), network: deviceAddressNetworkSchema })
-    ),
-    chosen: string().min(1).max(64).nullable(),
-    current: string().min(1).max(64).nullable(),
-    /** This computer's name on the local network, such as `kuns-macbook-pro.local`, when it has one. */
-    name: string().min(1).max(253).optional(),
-    firewall: deviceFirewallSchema.optional(),
-    /** On a Windows home, its firewall that may keep devices out; absent when none is known to. */
-    windowsFirewall: windowsFirewallSchema.optional(),
-    /**
-     * False on a home that cannot set a computer up by its address (a Windows
-     * PC): + A computer offers the link and the command instead of the address
-     * form. Absent where it can.
-     */
-    addsByAddress: literal(false).optional(),
-    /**
-     * Addresses a window gave this home after it reached the home there with
-     * the home's own key (docs/devices.md, "An address a window gave"),
-     * newest first: who gave each, by id and the name Devices shows, and
-     * when. Links and welcomes offer them after this computer's own; the
-     * connection never listens on them. Absent while there are none.
-     */
-    added: array(
-      strictObject({
-        address: dialAddressSchema,
-        by: string().min(1).max(64),
-        byName: string().min(1).max(128).optional(),
-        at: number().int().nonnegative()
-      })
-    ).max(ADDED_ADDRESSES_MAX).optional()
-  });
-  strictObject({
-    outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
-    at: dialAddressSchema.optional()
-  });
   strictObject({
     /** The address that answered last, dialed first. */
     at: dialAddressSchema,
@@ -213462,269 +215460,6 @@ ${startersHtml()}`;
      */
     onHomeMac: boolean().optional()
   });
-  const leftReasonSchema = _enum(["left", "removed"]);
-  const viewContactSchema = _enum(["reaching", "in-reach", "lost", "closed"]);
-  const takeOverOfferSchema = strictObject({
-    copyAt: number().int().nonnegative(),
-    goodbye: _enum(["sleep", "quit"]).nullable(),
-    copies: array(
-      strictObject({
-        name: string().min(1).max(64),
-        copyAt: number().int().nonnegative().nullable(),
-        newer: boolean()
-      })
-    ).max(64),
-    ready: boolean(),
-    asked: strictObject({
-      state: _enum(["running", "started", "refused"]),
-      text: string().min(1).max(600)
-    }).nullable()
-  });
-  const STEPPED_DOWN_LINES = 20;
-  const steppedDownSchema = strictObject({
-    from: string().min(1).max(160),
-    at: number().int().nonnegative(),
-    since: number().int().nonnegative().nullable(),
-    lines: array(
-      strictObject({
-        task: string().max(160),
-        at: number().int().nonnegative(),
-        text: string().max(300)
-      })
-    ).max(STEPPED_DOWN_LINES)
-  });
-  discriminatedUnion("role", [
-    strictObject({
-      role: literal("home"),
-      left: strictObject({
-        name: string().min(1).max(128),
-        reason: leftReasonSchema,
-        at: number().int().nonnegative()
-      }).nullable(),
-      /**
-       * The times the window here read everything again after a gap in what
-       * its first mate told it over the local door; absent until the first.
-       */
-      caughtUp: number().int().positive().optional(),
-      /**
-       * The times the window's link to its first mate over the local door came
-       * back after a drop, replayed or not; absent until the first. The window
-       * asks its one-time reads again on each.
-       */
-      linkBack: number().int().positive().optional(),
-      /**
-       * The window was opened beside Infinitary started by a command, which no
-       * longer runs (`./commandNotice.ts`): absent while it runs, and in a
-       * window whose own program runs the first mate.
-       */
-      command: commandNoticeSchema.optional(),
-      /**
-       * This computer's work takes work for the first mate on `name`, which
-       * turned off its Can control your first mate (docs/view.md, "A computer
-       * that cannot control"): with `control` false the window says so; once
-       * it is turned back on while this window runs, `control` is true and the
-       * window offers Control it from here, with no new link.
-       */
-      workFor: strictObject({ name: string().min(1).max(256), control: boolean() }).optional(),
-      /**
-       * The window stands beside Infinitary started by a command, which runs
-       * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
-       * quitting closes only the window, and Settings → General offers Stop.
-       */
-      byCommand: literal(true).optional()
-    }),
-    strictObject({
-      role: literal("view"),
-      deviceId: string().min(1).max(128).optional(),
-      name: string().min(1).max(128),
-      address: string().min(1).max(256),
-      joinedAt: number().int().nonnegative(),
-      contact: viewContactSchema,
-      readOnly: _enum(["newer-there", "older-there"]).nullable(),
-      /**
-       * The first mate there refused this computer's window because its Can
-       * control your first mate is off (docs/devices.md, "What a computer can
-       * do"): the window says so, and is let in again once it is on.
-       */
-      controlOff: literal(true).optional(),
-      /**
-       * While `readOnly`, the first mate there still hears this Mac's
-       * plain-text messages (the `messages-while-reading` contract change), so
-       * the message box stays on (docs/view.md, "Two versions apart").
-       */
-      messagesWhileReading: literal(true).optional(),
-      /**
-       * The first mate there answers its own update's requests
-       * (`inf:home-update:*`, the `home-update` contract change), so Settings
-       * → General offers its Update row (docs/view.md, "Updating the first
-       * mate's computer").
-       */
-      homeUpdates: literal(true).optional(),
-      /**
-       * The first mate's computer resets itself when this Mac's Reset
-       * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
-       * change), so Settings → General offers that row (docs/reset.md).
-       */
-      homeResets: literal(true).optional(),
-      /**
-       * The first mate takes a whole set of pictures in one message (the
-       * `message-picture-sets` contract change), so a message from this Mac may
-       * carry more than four (docs/composer.md, "Paste and limits").
-       */
-      pictureSets: literal(true).optional(),
-      /**
-       * The first mate takes any attached file up to 25 MB together in one
-       * message (the `message-any-files` contract change), so a view turns
-       * non-text or >5 MB files into chips instead of refusing them
-       * (docs/composer.md, "Files").
-       */
-      anyFiles: literal(true).optional(),
-      /**
-       * The first mate takes >25 MB file references in one message (the
-       * `message-file-references` contract change), so a computer that runs work
-       * may attach files up to 1 GB by reference without copying them at send
-       * (docs/composer.md, "Files").
-       */
-      fileReferences: literal(true).optional(),
-      /**
-       * The first mate's computer names each browser sign-in's attempt (the
-       * `integration-sign-in-attempts` contract change), so Settings →
-       * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
-       */
-      signInAttempts: literal(true).optional(),
-      /**
-       * The first mate's computer takes the person's own app for an MCP
-       * server's sign-in (the `mcp-own-app` contract change), so Settings →
-       * Integrations offers its fields (docs/integrations.md, "An app of your own").
-       */
-      mcpOwnApps: literal(true).optional(),
-      homeUsageTaskSort: literal(true).optional(),
-      /**
-       * What this Mac's cards ask of the first mate there, read from its latest
-       * welcome so showing, seeing or answering a card asks nothing more
-       * (docs/view.md, "What the cards there read"): notes on a card
-       * (`card-annotations`), a note's place (`card-note-places`), a button
-       * that carries the field (`choice-attachments`), the Crewmate tab's
-       * files (`crewmate-tab-files`), the exact update seen
-       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
-       */
-      cardAnnotations: literal(true).optional(),
-      notePlaces: literal(true).optional(),
-      choiceAttachments: literal(true).optional(),
-      crewmateFiles: literal(true).optional(),
-      seenUpdates: literal(true).optional(),
-      cardDrafts: literal(true).optional(),
-      heardAt: number().int().nonnegative().nullable(),
-      caughtUp: number().int().nonnegative(),
-      /**
-       * The times this Mac's link to the first mate there came back after a
-       * drop, replayed or not; absent until the first. The window asks its
-       * one-time reads again on each.
-       */
-      linkBack: number().int().positive().optional(),
-      /**
-       * The pushes this Mac missed are still arriving from a welcome that
-       * replays them, so the window says it is catching up until they are in
-       * (docs/view.md, "Live, catching up or out of reach").
-       */
-      replaying: literal(true).optional(),
-      runsWork: boolean().optional(),
-      /**
-       * The first mate there is too old to answer what every view now asks
-       * (the `every-view-asks` contract change), so its settings and sign-ins
-       * wait for an update there (docs/view.md, "A first mate on an older version").
-       */
-      needsUpdateThere: literal(true).optional(),
-      /**
-       * The first mate there is too old to show a task's browser here (the
-       * `browser-from-any-view` contract change), so its view says to update
-       * Infinitary there (docs/view.md, "A task's browser on a view").
-       */
-      browserNeedsUpdateThere: literal(true).optional(),
-      /**
-       * The first mate there cannot take a sign-in's return from this computer
-       * (the `sign-in-return` contract change), so a sign-in whose page comes
-       * back to that computer waits for an update there (docs/view.md, "A
-       * sign-in that returns to the first mate's computer").
-       */
-      returnsNeedUpdateThere: literal(true).optional(),
-      /**
-       * A sign-in there waits for its page's return from this computer, by the
-       * return's id: `caught` while this computer listens for the browser, and
-       * false when it could not, so Settings asks for the address instead.
-       */
-      signInReturn: strictObject({ id: string().min(1).max(64), caught: boolean() }).optional(),
-      /**
-       * The first mate there does not answer a view its computers, phones
-       * and Knowledge (the `devices-from-a-view` contract change), so Devices
-       * waits for an update there (docs/view.md, "A first mate on an older version").
-       */
-      devicesNeedUpdateThere: literal(true).optional(),
-      /**
-       * This computer dials the first mate at addresses it keeps, rather than
-       * only through that computer's own SSH, so while it is out of reach
-       * Settings -> Devices offers Reach it at another address (docs/view.md,
-       * "Out of reach: another address"). Absent when Can control your first
-       * mate is off: the home refuses this window's hello at every address.
-       */
-      reachesAnother: literal(true).optional(),
-      /**
-       * The first mate there does not answer Settings -> Secrets from a view
-       * (the `secrets-from-a-view` contract change), so Secrets says to update
-       * Infinitary there (docs/view.md, "Settings on a view").
-       */
-      secretsNeedUpdateThere: literal(true).optional(),
-      /**
-       * This Mac keeps a copy of the first mate's record and the first mate
-       * is out of reach: Take over, with what it is based on (docs/devices.md,
-       * "Taking over"). Absent while that Mac is in reach, or this Mac keeps
-       * no whole copy.
-       */
-      takeOver: takeOverOfferSchema.optional(),
-      /**
-       * This Mac's own work half is not running, or has not reached the first
-       * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
-       * window's notice says so with Try again. Absent while it runs and is
-       * in reach, or is still being set up.
-       */
-      workSetup: deviceWorkSetupSchema.optional(),
-      /**
-       * A second first mate answered with the same home number but another
-       * takeover (docs/devices.md, "Two homes with one number"): this Mac
-       * refused it and stays with the one it knew; its name when it said one.
-       */
-      twoHomes: strictObject({ name: string().max(200).nullable() }).optional(),
-      /**
-       * This Mac was the first mate's home until a computer that kept a copy
-       * took over (docs/devices.md, "An old home that returns"): what it saved
-       * after that copy, which never reached it. Absent otherwise.
-       */
-      steppedDown: steppedDownSchema.optional(),
-      /**
-       * The first mate's computer removed the entry this window held while this
-       * Mac's work still runs for it as another, so the window carries on as
-       * that one (docs/view.md, "A Mac that runs work"): when it did. Absent
-       * otherwise.
-       */
-      carriedOn: strictObject({ at: number().int().nonnegative() }).optional()
-    })
-  ]);
-  discriminatedUnion("ok", [
-    strictObject({ ok: literal(true) }),
-    strictObject({
-      ok: literal(false),
-      refused: _enum([
-        "not-a-link",
-        "kind",
-        "used",
-        "expired",
-        "unknown",
-        "unreachable",
-        "not-that-mac",
-        "other"
-      ])
-    })
-  ]);
   function userDisplayName(user) {
     return `${user.charAt(0).toUpperCase()}${user.slice(1)}`;
   }
@@ -214297,15 +216032,29 @@ ${startersHtml()}`;
      */
     queued: string().optional(),
     /**
-     * The version a merge was sent at whose outcome the host did not confirm,
-     * on a host whose merge names no version (docs/forge.md, "Batches of your
-     * own"): later passes read how it ended and never send it again.
+     * A sent merge awaiting its outcome, delivered-source verification or receipt
+     * preparation (docs/forge.md, "Batches of your own"): failed reads keep its
+     * delivery facts available without another send.
      * `mergeTask` is the host's own reference to that merge, when it gave one.
      * `pending` is when a pass first read the host's merge as still running:
      * from then Settings → Projects shows the wait with Try again, and the
      * Activity feed said so once. No time decides that the merge ended.
      */
-    unconfirmed: object({ head: string(), mergeTask: string().optional(), pending: number().optional() }).optional(),
+    unconfirmed: object({
+      head: string(),
+      mergeTask: string().optional(),
+      pending: number().optional(),
+      /** Sent facts survive confirmation and receipt-read failures without a second request. */
+      result: object({
+        sha: string().optional(),
+        head: string().optional(),
+        squash: literal(true).optional(),
+        /** The sent order and words remain evidence even after approvals change. */
+        members: array(batchMemberSchema).optional(),
+        /** Raw endpoint/source pairs never inherit a source from another reading. */
+        reports: array(object({ sha: string(), head: string() })).optional()
+      }).optional()
+    }).optional(),
     /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
     stale: literal(true).optional(),
     /** Legacy read-only field mapped into `BatchRecord.repairSet.awaits` on load. */
@@ -217279,9 +219028,9 @@ ${startersHtml()}`;
      */
     refused: object({ category: string().optional() }).optional(),
     /**
-     * A Claude Code policy turned the client's permission bypass off, so a
-     * crewmate's commands and edits would each wait for a yes nobody can
-     * give: the turn stopped before its work (docs/claude-client.md, "A
+     * A Claude Code policy left the client in neither permission bypass nor
+     * auto mode, so a crewmate's commands and edits would each wait for a yes
+     * nobody can give: the turn stopped before its work (docs/claude-client.md, "A
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),
@@ -218855,6 +220604,15 @@ ${startersHtml()}`;
      */
     branch_from: string().optional(),
     /**
+     * The earlier parts of a program, by key in the order the script listed
+     * them, whose saved work this part brings in, each as one commit of its
+     * own (docs/programs.md, "Parts that combine"). Written only by the
+     * program runner when a task() call's `from` lists two or more parts,
+     * never beside `branch_from`: the part starts at the branch work goes
+     * into, and its brief names each part's saved commit.
+     */
+    merge_from: array(string()).optional(),
+    /**
      * The earlier part of a plan, by key, whose approved merge starts this
      * task (docs/task-graph.md, "A part that starts at approval"): one of its
      * `blocks` prerequisites, declared by the first mate to name which wait
@@ -220041,7 +221799,9 @@ ${startersHtml()}`;
       return reading("starting", "");
     }
     if (task.status === "active" && task.backlogSince !== void 0) {
-      return { ...reading("backlog", STARTED_BACKLOG_REASON), since: task.backlogSince };
+      const stop = task.backlogStop;
+      const reason2 = !stop ? STARTED_BACKLOG_REASON : stop.by === "review" ? taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why }) : taskStatusStoppedByCrewmate({ why: stop.why });
+      return { ...reading("backlog", reason2), since: task.backlogSince };
     }
     if (task.startNotice && (task.status === "open" || task.status === "active")) {
       const mark = task.startPolicy === "on-request" ? "backlog" : "queued";
@@ -220474,7 +222234,14 @@ ${startersHtml()}`;
     }),
     object({ ok: literal(false), text: string().min(1) })
   ]);
-  const taskViewSchema = object({
+  const crewStopSchema = strictObject({
+    by: _enum(["crewmate", "review"]),
+    /** The review's key, when the review stopped the change it reads. */
+    review: string().optional(),
+    why: string(),
+    until: string()
+  });
+  const taskViewShape = {
     id: string(),
     /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
     key: string(),
@@ -220646,6 +222413,13 @@ ${startersHtml()}`;
      */
     backlogSince: number().optional(),
     /**
+     * Who stopped it, when the crew did (INF-10347's plan, part crew-stop):
+     * its crewmate, or the review of its change, with why and what it waits
+     * until, as they wrote them. Absent when the captain or the first mate
+     * moved it, and on an older home.
+     */
+    backlogStop: crewStopSchema.optional(),
+    /**
      * When the captain pinned it to the top of Tasks (INF-3127): it lists in
      * Pinned whatever its state. Absent while it is not pinned, and on an older home.
      */
@@ -220659,7 +222433,8 @@ ${startersHtml()}`;
     updatedAt: number(),
     startedAt: number().nullable(),
     closedAt: number().nullable()
-  });
+  };
+  const taskViewSchema = object(taskViewShape);
   function isUnstartedWork(task) {
     return task.kind === "work" && task.status === "open" && task.startedAt == null && task.activity == null;
   }

@@ -134,7 +134,8 @@ export type PlacementRecord = {
 };
 
 export type InterruptSource = {
-  actor: "firstmate" | "captain";
+  /** The crewmate's only interrupt is a review's stop of the change it reads (`HostOps.crewStop`). */
+  actor: "firstmate" | "captain" | "crewmate";
   via: InterruptEventData["via"];
   decision: string | null;
   /** The panel the captain moved it from, by its title (a panel's Drop task on started work). */
@@ -379,7 +380,7 @@ export type TaskRuntime = {
   servedAssignment?: string;
   /** `lastTurnError` is the model refusing the conversation, as the backend typed it. */
   lastTurnRefused?: { category?: string };
-  /** `lastTurnError` is a Claude Code policy that turned permission bypass off, as the backend typed it. */
+  /** `lastTurnError` is a Claude Code policy that left the client in neither permission bypass nor auto mode, as the backend typed it. */
   lastTurnBypassWithheld?: true;
   /** `lastTurnError` is the stop or crash of the computer that ran the turn (`turn_failed`'s `cut`). */
   lastTurnCut?: true;

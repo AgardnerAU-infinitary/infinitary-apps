@@ -768,13 +768,13 @@
     <string name="cardChosenAutomaticallyReply">Antworte hier, um den Kurs zu ändern; bis dahin geht die Arbeit mit dieser Wahl weiter.</string>
     <string name="cardChosenAutomaticallyTitle">Automatisch entschieden: %1$s</string>
     <string name="cardClaudeAccountRemoved">Das Konto wurde entfernt</string>
-    <string name="cardClaudeBypassBody">Eine Claude-Code-Richtlinie auf diesem Computer oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen aus. Infinitary erlaubt seine eigenen Werkzeuge, daher arbeitet dein erster Offizier weiter, außer die Richtlinie akzeptiert nur ihre eigenen Berechtigungsregeln.</string>
-    <string name="cardClaudeBypassBodyThere">Eine Claude-Code-Richtlinie auf %1$s oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen für die Claude-Crewmitglieder dort aus.</string>
+    <string name="cardClaudeBypassBody">Eine Claude-Code-Richtlinie auf diesem Computer oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen aus, und Claude Code würde stattdessen nicht im automatischen Modus laufen. Infinitary erlaubt seine eigenen Werkzeuge, daher arbeitet dein erster Offizier weiter, außer die Richtlinie akzeptiert nur ihre eigenen Berechtigungsregeln.</string>
+    <string name="cardClaudeBypassBodyThere">Eine Claude-Code-Richtlinie auf %1$s oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen für die Claude-Crewmitglieder dort aus, und Claude Code würde stattdessen nicht im automatischen Modus laufen.</string>
     <string name="cardClaudeBypassCrew">Unter ihr können Claude-Crewmitglieder keine Befehle ausführen und keine Dateien bearbeiten, daher halten ihre Aufgaben an und dein erster Offizier sagt dir, welche.</string>
     <string name="cardClaudeBypassSomeComputer">ein anderer deiner Computer</string>
-    <string name="cardClaudeBypassTitle">Eine Claude-Code-Richtlinie schaltet das Umgehen von Berechtigungen aus</string>
-    <string name="cardClaudeBypassWays">Um bei Claude zu bleiben, bitte den Administrator der Richtlinie, das Umgehen von Berechtigungen zu erlauben, oder zumindest %1$s für deinen ersten Offizier. Andernfalls wähle in den Einstellungen für deinen ersten Offizier und die Crew ein Modell, das nicht Claude ist.</string>
-    <string name="cardClaudeBypassWaysThere">Um dort bei Claude zu bleiben, bitte den Administrator der Richtlinie, das Umgehen von Berechtigungen auf %1$s zu erlauben. Andernfalls wähle in den Einstellungen für die Crew auf %1$s ein Modell, das nicht Claude ist.</string>
+    <string name="cardClaudeBypassTitle">Eine Claude-Code-Richtlinie hält Claude-Crewmitglieder an</string>
+    <string name="cardClaudeBypassWays">Um bei Claude zu bleiben, bitte den Administrator der Richtlinie, den automatischen Modus oder das Umgehen von Berechtigungen zu erlauben, oder zumindest %1$s für deinen ersten Offizier. Andernfalls wähle in den Einstellungen für deinen ersten Offizier und die Crew ein Modell, das nicht Claude ist.</string>
+    <string name="cardClaudeBypassWaysThere">Um dort bei Claude zu bleiben, bitte den Administrator der Richtlinie, den automatischen Modus oder das Umgehen von Berechtigungen auf %1$s zu erlauben. Andernfalls wähle in den Einstellungen für die Crew auf %1$s ein Modell, das nicht Claude ist.</string>
     <string name="cardClaudeOwnFolderBody">Jedes Claude-Konto hat jetzt seinen eigenen Claude-Code-Ordner, daher können mehrere gleichzeitig verbunden sein. %1$s nutzt noch die Claude-Anmeldung deines Terminals.</string>
     <string name="cardClaudeOwnFolderBodyThere">Jedes Claude-Konto hat jetzt seinen eigenen Claude-Code-Ordner, daher können mehrere gleichzeitig verbunden sein. %1$s %2$s nutzt noch die Claude-Anmeldung des Terminals dieses Computers.</string>
     <string name="cardClaudeOwnFolderKeeps">Melde dich einmal an, dann zieht %1$s in seinen eigenen Ordner. Die Claude-Anmeldung deines Terminals bleibt, wie sie ist.</string>
@@ -1042,6 +1042,7 @@
     <string name="cardRecordWhy">Warum</string>
     <string name="cardRecordYouSaid">Du hast gesagt</string>
     <string name="cardReplyHint">noch etwas hinzuzufügen?</string>
+    <string name="cardRequiredActionCrewBrowser">Im Browser der Crew erledigen</string>
     <string name="cardRequiredActionWaits">%1$s wartet auf diesen Schritt.</string>
     <string name="cardRequiredActionsLead">Nach dem Zusammenführen musst du …</string>
     <string name="cardReviewFinding">Befund im Review</string>
@@ -1118,6 +1119,7 @@
     <string name="cardSpentStartTitleNoRoom">%1$s auf %2$s hat kein Kontingent mehr für diese Arbeit</string>
     <string name="cardSpentTryOnce">Wenn dein erster Offizier %1$s über eine andere Anmeldung erreicht, etwa einen Token, den deine eigene Einrichtung übergibt, sendet ein neuer Versuch deine Nachrichten einmal; ist das Kontingent noch aufgebraucht, pausiert er wieder.</string>
     <string name="cardStallCrashHeld">Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb gibt es kein Anstoßen: Dein erster Offizier entscheidet, ob er sie lenkt, neu startet oder verschiebt.</string>
+    <string name="cardStallPullRequest">Ihr Pull Request ist %1$s.</string>
     <string name="cardStandingStripLead">%1$s bittet deinen ersten Offizier außerdem, dies als dauerhafte Vorgabe für dieses Projekt zu behalten</string>
     <string name="cardStandingStripNote">Spätere Schreibvorgänge, die es abdeckt, gehen ohne Rückfrage raus. Bitte deinen ersten Offizier, es zurückzunehmen.</string>
     <string name="cardStandingYes">Ja, und dauerhaft erlauben</string>
@@ -1438,8 +1440,10 @@
         <item quantity="one">%1$s Zeile</item>
         <item quantity="other">%1$s Zeilen</item>
     </plurals>
+    <string name="composerPictureTooBig">Dieses Bild ist zu groß und wurde nicht hinzugefügt. Ein Bild darf höchstens %1$s MB groß sein.</string>
     <string name="composerPicturesBudget">Eine Nachricht nimmt Bilder bis zu %1$s MB zusammen auf.</string>
     <string name="composerReplacesLast">Ersetzt deine letzte Nachricht</string>
+    <string name="composerTextTooBig">Dieser Text ist zu groß und wurde nicht hinzugefügt. Eingefügter Text darf höchstens %1$s MB groß sein.</string>
     <string name="composerTooLargeForHome">Diese Nachricht ist zu lang, um sie auf einmal an den anderen Computer zu senden. Sende weniger Bilder oder kürzere Dateien mit, oder aktualisiere Infinitary dort.</string>
     <string name="composerTooLongShorten">Zu lang zum Senden. Kürze es zuerst.</string>
     <string name="composerWordsOnly">Bis Infinitary aktualisiert ist, können nur Worte gesendet werden. Entferne die Bilder und Dateien, um dies zu senden.</string>
@@ -1709,6 +1713,8 @@
     <string name="devicesMoveReachNotHere">%1$s konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist</string>
     <string name="devicesMoveReachOtherKey">dort hat ein anderer Computer geantwortet</string>
     <string name="devicesMoveReachRefused">die Verbindung wurde abgelehnt oder abgebrochen</string>
+    <string name="devicesMoveReached">%2$s hat unter %1$s geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.</string>
+    <string name="devicesMoveReachedTailscale">%2$s hat über Tailscale unter %1$s geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.</string>
     <string name="devicesMoveSpace">%1$s hat %2$s frei, und der Umzug braucht etwa %3$s. Gib dort zuerst etwa %4$s frei.</string>
     <string name="devicesMoveSpaceHere">%1$s hat %2$s frei und braucht etwa %3$s, um den Umzug vorzubereiten. Gib auf %1$s zuerst etwa %4$s frei.</string>
     <string name="devicesMoveStoppedAnswering">%1$s hat nicht mehr geantwortet, während Infinitary ihn geprüft hat. Versuch es gleich noch einmal.</string>
@@ -1905,7 +1911,7 @@
     <string name="feedChecksPassed">Die Überprüfungen waren erfolgreich</string>
     <string name="feedChecksRunning">Die Überprüfungen laufen</string>
     <string name="feedChecksUpdated">Überprüfungen aktualisiert</string>
-    <string name="feedClaudeBypassWithheld">eine Claude-Code-Richtlinie schaltet das Umgehen von Berechtigungen aus, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten</string>
+    <string name="feedClaudeBypassWithheld">eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten</string>
     <string name="feedComputerControlOff">%1$s kann deinen ersten Offizier nicht mehr steuern.%2$s</string>
     <string name="feedComputerControlOn">%1$s kann deinen ersten Offizier jetzt steuern.%2$s</string>
     <string name="feedComputerLeft">%1$s hat deine Geräte verlassen.</string>
@@ -2261,6 +2267,22 @@
     <string name="integrationsSignInPageSignedIn">Bei %1$s angemeldet. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.</string>
     <string name="integrationsSignInTimedOut">Die Anmeldung bei %1$s ist abgelaufen: Von der Seite kam 15 Minuten lang nichts zurück. Versuch es noch einmal.</string>
     <string name="integrationsSignInWaiting">Schließe die Anmeldung bei %1$s in deinem Browser ab.</string>
+    <string name="integrationsSlackMcpOff">Slack hat die Verbindung abgelehnt, weil MCP für diese App aus ist. Öffne die App auf Slacks App-Seite, schalte MCP in ihren Einstellungen ein und verbinde dann erneut.</string>
+    <string name="integrationsSlackOfferBody">%1$s verbindet sich über eine App, die dein Team auf Slacks Seite erstellt und die Infinitary ausfüllt. Ihre Werkzeuge fragen dich dann auf einer Karte, bis du Immer erlauben wählst.</string>
+    <string name="integrationsSlackOfferOpen">Integrationen öffnen: Die Einrichtung für Slack öffnet sich, und nichts beginnt, bevor du Verbinden drückst.</string>
+    <string name="integrationsSlackSetupClientId">Client ID</string>
+    <string name="integrationsSlackSetupClientSecret">Client Secret</string>
+    <string name="integrationsSlackSetupConnect">Verbinden</string>
+    <string name="integrationsSlackSetupConnecting">Verbinde…</string>
+    <string name="integrationsSlackSetupLead">Slack lässt eine App wie Infinitary nur über eine App herein, die in deinem Workspace erstellt wurde. Slacks Seite kommt ausgefüllt an, und es dauert etwa zwei Minuten.</string>
+    <string name="integrationsSlackSetupName">Name in Infinitary</string>
+    <string name="integrationsSlackSetupOpenPage">Slacks Seite öffnen</string>
+    <string name="integrationsSlackSetupStays">Infinitary bewahrt das Client Secret in Geheimnisse auf diesem Computer auf. Dein erster Offizier und deine Crew sehen es nie.</string>
+    <string name="integrationsSlackSetupStepAdmin">Wenn in deinem Workspace ein Admin neue Apps genehmigen muss, fragt Slack ihn. Warte auf die Genehmigung, bevor du verbindest.</string>
+    <string name="integrationsSlackSetupStepConnect">Drücke Verbinden, melde dich dann im Browser bei Slack an und drücke Allow.</string>
+    <string name="integrationsSlackSetupStepCopy">Kopiere auf der Seite Basic Information der App ihre Client ID und ihr Client Secret hierher.</string>
+    <string name="integrationsSlackSetupStepPage">Drücke Slacks Seite öffnen, wähle deinen Workspace und drücke Create. Lass, was Infinitary ausgefüllt hat, wie es ist.</string>
+    <string name="integrationsSlackSetupTitle">Slack über die eigene App deines Teams verbinden</string>
     <string name="keptCap">Noch kein Zusammenführen möglich: Es wartet auf deine Antwort zu seinen Reparaturversuchen. Dein Zusammenführen bleibt für danach vorgemerkt.</string>
     <string name="keptChecks">Dein Zusammenführen wartet: Noch sind nicht alle Überprüfungen erfolgreich. Deine Bestätigung bleibt bestehen. Verändert eine Korrektur die Arbeit, fragt dich sein Crewmitglied erneut, außer die Aufgabe führt selbst zusammen; sonst läuft das Zusammenführen, sobald die Überprüfungen erfolgreich sind.</string>
     <string name="keptChecksFailed">Dein Zusammenführen wartet auf eine Korrektur: Die Überprüfungen sind fehlgeschlagen. Eine Korrektur bringt eine neue Version mit neuen Überprüfungen: Hat sie die Arbeit verändert, fragt dich sein Crewmitglied auf einer neuen Karte erneut, außer die Aufgabe führt selbst zusammen; sonst läuft dein Zusammenführen, sobald sie erfolgreich sind.</string>
@@ -2881,6 +2903,7 @@
     <string name="panelChangeRunbookCopy">Eigene Kopie eines Leitfadens anlegen</string>
     <string name="panelChangeShowInDock">Im Dock anzeigen</string>
     <string name="panelChangeShowWhatsNew">Neuigkeiten anzeigen</string>
+    <string name="panelChangeSideBySideViews">Ansichten in breiten Fenstern nebeneinander zeigen</string>
     <string name="panelChangeStartAtLogin">Beim Anmelden starten</string>
     <string name="panelChangeSummaryPoint">Wann lange Unterhaltungen zusammengefasst werden</string>
     <string name="panelChangeTheme">Design</string>
@@ -3830,6 +3853,7 @@
     <string name="planNeedTaskDone">%1$s „%2$s“ fertig ist</string>
     <string name="planNeedTaskMerged">%1$s „%2$s“ zusammengeführt ist</string>
     <string name="planNeedTaskMergedFor">%1$s „%2$s“ zusammengeführt ist (für %3$s)</string>
+    <string name="planPartAnswers">Findet die Antwort und ändert nichts</string>
     <string name="planPartCareful">Teil %1$s mit sorgfältigem Review bauen</string>
     <string name="planPartOnlyIf">Nur wenn du „%1$s“ wählst</string>
     <string name="planPartPlansFirst">Plant zuerst und fragt dich, bevor er baut</string>
@@ -4054,9 +4078,13 @@
         <item quantity="one">Review-Runde %3$s bei %2$s fand %1$s Punkt zum Beheben; die App hat ihn an das Crewmitglied geschickt.</item>
         <item quantity="other">Review-Runde %3$s bei %2$s fand %1$s Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.</item>
     </plurals>
+    <string name="recordHandoffHeld">Die App hat eine Review-Übergabe bei %1$s zurückgehalten, bis das Crewmitglied sie annehmen konnte.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s Zeilen</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s Zeilen sowie +%3$s −%4$s in generierten Dateien</string>
     <string name="recordHandoffProof">Review-Runde %2$s bei %1$s hat den Code bestanden; die App hat das Crewmitglied um die Live-Prüfung gebeten.</string>
     <string name="recordHandoffReread">Die App hat Version %2$s von %1$s für Review-Runde %3$s an den Reviewer zurückgegeben.</string>
     <string name="recordHandoffShip">Review-Runde %2$s bei %1$s ist bestanden; die App hat dem Crewmitglied gesagt, die Änderung auszuliefern.</string>
+    <string name="recordHandoffSized">%1$s Die Änderung bei %2$s umfasst %3$s.</string>
     <string name="recordHelperAskFirstMate">Bitte deinen ersten Offizier, sie für diese Aufgabe zu ändern.</string>
     <string name="recordHelperClosed">Diese Aufgabe ist geschlossen. Ihre Regeln bleiben zur Nachverfolgung erhalten.</string>
     <string name="recordHelperLocalCare">Lokales Zusammenführen nutzt die Sorgfalt „Standard“; für Pull Requests bleibt „Sorgfältig“ angefordert.</string>
@@ -4515,6 +4543,8 @@
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
+    <string name="settingsAppearanceSideBySide">Ansichten in breiten Fenstern nebeneinander zeigen</string>
+    <string name="settingsAppearanceSideBySideDescription">In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.</string>
     <string name="settingsAppearanceSize">Größe</string>
     <string name="settingsAppearanceSizeDescription">Text und alles drumherum größer machen.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Text und alles drumherum größer machen. %1$s ändert dieselbe Größe.</string>
@@ -4731,6 +4761,15 @@
     <string name="settingsBudgetTitle">Ausgabenbudget für %1$s</string>
     <string name="settingsBudgetWeek">Woche</string>
     <string name="settingsBudgetWindow">Budget</string>
+    <string name="settingsClaudePolicyAutoMode">Automatischer Modus</string>
+    <string name="settingsClaudePolicyCrew">Claude-Crewmitglieder</string>
+    <string name="settingsClaudePolicyCrewAuto">Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion, und eine Aktion, die er für ein Ja zurückhält, wird nicht ausgeführt.</string>
+    <string name="settingsClaudePolicyCrewStopped">Sie können keine Befehle ausführen und keine Dateien bearbeiten, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Bitte ihren Administrator, eines davon zu erlauben, oder wähle ein Modell, das nicht Claude ist.</string>
+    <string name="settingsClaudePolicyFirstMate">Erster Offizier auf Claude</string>
+    <string name="settingsClaudePolicyFirstMateStopped">Seine Werkzeuge werden abgelehnt, weil die Richtlinie außerdem nur ihre eigenen Berechtigungsregeln akzeptiert. Bitte ihren Administrator, den automatischen Modus zu erlauben, oder wähle ein Modell, das nicht Claude ist.</string>
+    <string name="settingsClaudePolicyHeading">Claude-Code-Richtlinie</string>
+    <string name="settingsClaudePolicyIntro">Die Claude-Code-Richtlinie deiner Organisation schränkt ein, wie Claude auf diesem Computer arbeitet. Infinitary arbeitet innerhalb dieser Richtlinie und lockert sie nie.</string>
+    <string name="settingsClaudePolicyStopped">Angehalten</string>
     <string name="settingsCommandStartAtLogin">Deinen ersten Offizier und deine Crew starten, wenn du dich anmeldest.</string>
     <string name="settingsCommandStop">Stoppen</string>
     <string name="settingsCommandStopConfirm">Stoppen bestätigen</string>
@@ -6393,6 +6432,7 @@
     <string name="settingsUsageConnectionAddHeader">Header hinzufügen</string>
     <string name="settingsUsageConnectionAddress">Adresse</string>
     <string name="settingsUsageConnectionAddressHint">Die OpenTelemetry-Adresse des Werkzeugs über HTTP. Jede Art von Eintrag geht an einen eigenen Pfad darunter.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">Die OpenTelemetry-gRPC-Adresse des Werkzeugs, etwa https://collector.example.com:4317. Jede Art von Eintrag geht an sie.</string>
     <string name="settingsUsageConnectionCancel">Abbrechen</string>
     <string name="settingsUsageConnectionClaudeCode">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, nie Prompts oder Antworten.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, mit Prompts und Antworten.</string>
@@ -6417,6 +6457,7 @@
     <string name="settingsUsageConnectionProblemNotFound">Diese Adresse wurde nicht gefunden.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">Einfaches http gibt es nur für ein Werkzeug auf diesem Computer: Verwende die https-Adresse des Werkzeugs.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Geheimnisse konnte gerade keinen Header aufbewahren. Öffne Einstellungen → Geheimnisse und speichere dann erneut.</string>
+    <string name="settingsUsageConnectionProtocol">Protokoll</string>
     <string name="settingsUsageConnectionReads">Welches Werkzeug sie liest</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Ein Werkzeug, das die eigenen Berichte von Claude Code liest</string>
     <string name="settingsUsageConnectionReadsStandard">Ein Standardwerkzeug für OpenTelemetry, etwa Grafana, Datadog oder Langfuse</string>
@@ -6888,6 +6929,12 @@
     <string name="starAskButton">Auf GitHub mit einem Stern markieren</string>
     <string name="starAskLabel">Open Source</string>
     <string name="starAskWords">Infinitary ist Open Source. Wenn du es nützlich findest, hilft ein Stern auf GitHub mehr Menschen, es zu entdecken.</string>
+    <string name="taskBacklogCrewStopped">Ihr Crewmitglied hat diese Aufgabe gestoppt und ins Backlog verschoben: %2$s. Sie wartet auf: %1$s. Ihre Arbeit bleibt erhalten.</string>
+    <string name="taskBacklogReviewStopped">Ihr Review %1$s hat diese Aufgabe gestoppt und ins Backlog verschoben: %3$s. Sie wartet auf: %2$s. Ihre Arbeit bleibt erhalten.</string>
+    <string name="taskBacklogStartedOnReason">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$s. Ihr Crewmitglied macht im selben Gespräch weiter.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$s. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
+    <string name="taskBacklogStartedOnWords">Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$s“. Ihr Crewmitglied macht im selben Gespräch weiter.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$s“. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
     <string name="taskBrowserDriverCaptain">du hast die Steuerung</string>
     <string name="taskBrowserDriverCrewmate">das Crewmitglied steuert</string>
     <string name="taskBrowserDriverNobody">niemand steuert</string>
@@ -6943,6 +6990,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.</string>
     <string name="taskMoveWithFirstmate">Sie liegt bei deinem ersten Offizier.</string>
+    <string name="taskNextMoveCrewStopped">Ihr Crewmitglied hat sie vor %1$s gestoppt und ins Backlog verschoben: %3$s. Sie wartet auf: %2$s, und nichts geht zurück ins Review, bis sie startet.</string>
+    <string name="taskNextMoveReviewStopped">Ihr Review %2$s hat sie vor %1$s gestoppt und ins Backlog verschoben: %4$s. Sie wartet auf: %3$s, und nichts geht zurück ins Review, bis sie startet.</string>
     <string name="taskNoteReworkHeld">Die Karte zum Zusammenführen „%1$s“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.</string>
     <string name="taskNoteSameFiles">%1$s hat dieselben Dateien wie %2$s, daher gelten das Review und der Nachweis dort auch hierfür.</string>
     <string name="taskOverrideDirectionGone">Deine Vorgabe d:%1$s gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
@@ -6977,6 +7026,8 @@
     <string name="taskStatusComputerRestarting">%1$s wird neu gestartet</string>
     <string name="taskStatusComputerUpdating">%1$s wird aktualisiert</string>
     <string name="taskStatusFirstmateOnStart">Dein erster Offizier erledigt sie, wenn du auf Starten drückst</string>
+    <string name="taskStatusStoppedByCrewmate">Von ihrem Crewmitglied gestoppt · %1$s</string>
+    <string name="taskStatusStoppedByReview">Von ihrem Review %1$s gestoppt · %2$s</string>
     <string name="taskStatusWithFirstmate">Bei deinem ersten Offizier</string>
     <string name="taskTabActivity">Aktivität</string>
     <string name="taskTabCards">Karten</string>

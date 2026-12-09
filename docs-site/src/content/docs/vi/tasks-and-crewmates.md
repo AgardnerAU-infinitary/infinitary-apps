@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "031faab8fbe2762e"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "ec0584cf67df91ec"
+    "57a15fb6a33cbfbd"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -113,6 +113,11 @@ Khi dự án của bạn có nhãn, bảng hiển thị một hàng nhãn, và n
 Một thao tác di chuyển sẽ khởi chạy hoặc bỏ qua công việc sẽ hỏi lại một lần trước.
 Bảng không bao giờ gộp gì cả: việc gộp chỉ diễn ra trên thẻ gộp của tác vụ.
 
+Một thủy thủ có thể tự dừng tác vụ của mình khi hướng dẫn của dự án, một lượt kiểm tra hoặc lời của bạn bảo tạm dừng trước khi lượt rà soát tiếp tục.
+Tác vụ trở lại Kho chờ, và trạng thái của nó cho biết ai đã dừng nó và vì sao.
+Không có gì quay lại rà soát cho đến khi bạn nhấn **Bắt đầu**, hoặc thuyền phó của bạn bắt đầu nó theo lời bạn hoặc khi điều nó chờ đã được giải quyết.
+Mục **Hoạt động** của nó cho biết ai đã bắt đầu lại và dựa trên điều gì.
+
 ## Thẻ của một tác vụ {#a-tasks-card}
 
 Mở một tác vụ để xem thẻ của nó.
@@ -196,6 +201,7 @@ Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của n�
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
 Một lần đẩy lên làm thay đổi tệp sẽ được rà soát phần đã thay đổi, và thủy thủ chạy lại các kiểm tra mà thay đổi đó chạm tới.
 Mỗi bước giữa rà soát và thủy thủ hiện trong **Hoạt động** của tác vụ thành một dòng, chẳng hạn "Vòng rà soát 2 ở 7551832 tìm thấy 8 điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.", còn những lời đã gửi cho thủy thủ vẫn nằm trong thẻ **Thủy thủ**.
+Dòng của một vòng rà soát cũng cho biết thay đổi lớn đến đâu ở phiên bản đó, chẳng hạn "Thay đổi ở 7551832 gồm +4.621 −0 dòng.", các tệp mà dự án đánh dấu là được tạo tự động được đếm riêng, để bạn thấy một thay đổi lớn dần qua từng vòng.
 
 ### Mô hình nào rà soát {#which-model-reviews}
 

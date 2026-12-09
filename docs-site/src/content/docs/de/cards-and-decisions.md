@@ -8,6 +8,8 @@ source:
     "18593b55bd1241fb"
   "#the-list":
     "0e3838dbc6218dd8"
+  "#side-by-side-on-a-wide-window":
+    "087b2128119fb9d0"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -29,7 +31,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "57e2669030332ef6"
+    "3394ebb4aa65ec32"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -77,6 +79,16 @@ Unter dem Mauszeiger bietet eine Zeile **Beiseitelegen** an, und eine Notiz zus�
 Das Minus oben rechts in der Titelleiste der Liste legt alle Karten auf einmal beiseite, wie ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows), und macht die Fenstermitte frei.
 Karten, die du beiseitegelegt hast, liegen zusammengeklappt am Ende der Liste.
 Drücke **Stapel**, um wieder eine Karte nach der anderen zu sehen; die App merkt sich deine Wahl.
+
+## Nebeneinander in einem breiten Fenster {#side-by-side-on-a-wide-window}
+
+In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung nebeneinander als Spalten, überall dort, wo die Mitte des Fensters neben einer Karte sonst leer bliebe.
+Ist Platz für zwei, steht die Liste neben der Karte, und wenn du die Unterhaltung öffnest, erscheint sie an der Stelle der Liste; ist Platz für drei, stehen alle drei.
+Immer nur eine Spalte nimmt ↑, ↓ und Enter an, und ihr Teil des Umschalters ist unterstrichen: ⌥⌘← und ⌥⌘→ wechseln zwischen den Spalten, und ⇧⌘U (Ctrl+Shift+U unter Linux und Windows) wechselt zwischen der Liste und der Karte.
+In der Liste zeigen ↑ und ↓ jede Karte gleich daneben, und Enter wechselt zur Karte.
+Esc kehrt zu der Spalte zurück, aus der du kamst; bei zwei Spalten schließt Esc in der Unterhaltung diese und bringt die Liste zurück.
+Eine maximierte Karte füllt weiterhin das Fenster, und Esc bringt die Spalten zurück.
+Um immer nur eine Ansicht zu sehen, schalte **Ansichten in breiten Fenstern nebeneinander zeigen** unter Einstellungen, Erscheinungsbild aus.
 
 ## Notizen und Entscheidungen {#notes-and-decisions}
 
@@ -256,7 +268,7 @@ Seine Karte listet ihn unter „Schritte, die nur du erledigen kannst“ auf, un
 Ein Plan in Teilen zeigt „Wann jeder Teil und Schritt startet“ als Diagramm nach seinem eigenen Text und seinen Fragen, mit diesen Schritten direkt danach; jeder andere Plan listet seine Schritte ganz oben auf.
 Im Diagramm ist jeder Teil und Schritt ein Balken dort, wo er startet, etwa sobald du den Plan freigibst oder sobald ein früherer Teil zusammengeführt ist, mit einer gestrichelten Linie von allem, worauf er wartet.
 Jeder Balken ist gleich lang: Die App kennt die Reihenfolge, in der Teile starten, nicht wie lange einer dauert.
-Eine Legende unter dem Diagramm nennt jede Markierung, die es zeichnet, und das Häkchen für ein sorgfältiges Review eines Teils steht in seiner Zeile.
+Eine Legende unter dem Diagramm nennt jede Markierung, die es zeichnet, und ein Teil, der eine Änderung liefert, hat sein Häkchen für ein sorgfältiges Review in seiner Zeile; ein Teil, der nur eine Antwort findet, sagt, dass er nichts ändert, und hat kein Häkchen.
 Wenn jeder Teil und Schritt startet, sobald du den Plan freigibst, listet die Karte sie ohne Diagramm auf, jeweils mit seinem Start, seiner Bedingung und seinem Häkchen für ein sorgfältiges Review.
 Die Karte eines Schritts kommt erst, wenn die Crew die Arbeit erledigt hat, die der Schritt braucht.
 
@@ -264,6 +276,7 @@ Die Karte, die den Schritt ankündigt, und die Karte des Schritts selbst erklär
 Nachdem du die Änderung zusammengeführt oder den Plan genehmigt hast, kommt jedes davon als eigene Karte zurück.
 Tu, was sie sagt, und drück dann ihre Schaltfläche zur Bestätigung.
 Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl **Es ist fehlgeschlagen**, und dein erster Offizier sorgt für eine Lösung.
+Ein Schritt auf einer Website kann außerdem **Im Browser der Crew erledigen** anbieten: Dein erster Offizier startet eine Aufgabe, die den Schritt im Browser der Crew erledigt, und du meldest dich dort nur an, gibst einen Code ein, bezahlst oder wählst.
 **Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen.
 **Ablehnen** heißt, dass du es nicht tust: Die Karte schließt sich, der Schritt wird verworfen, und dein erster Offizier erfährt dein Nein mit allem, was du geschrieben hast.
 

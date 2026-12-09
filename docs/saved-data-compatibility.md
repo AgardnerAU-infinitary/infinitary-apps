@@ -277,12 +277,14 @@ No database migration or saved-data format revision is needed.
 
 ## The reporting connection
 
-The reporting connection saves `<userData>/usage-connection.json` (`docs/usage-report.md`, "The person's reporting connection"): the address, its network class, the format, each header's name and Secrets reference, never a value, and `words: true` only while prompts and replies are on.
+The reporting connection saves `<userData>/usage-connection.json` (`docs/usage-report.md`, "The person's reporting connection"): the address, its network class, the format, `protocol: "grpc"` only over gRPC, each header's name and Secrets reference, never a value, and `words: true` only while prompts and replies are on.
 An older build never reads the file, so it sends nothing there and Settings shows no connection; going back to a newer build sends again.
 Each header's vault record, and its entry in a recovery archive, carries `consumer: "usage-report"` (`docs/secrets.md`, "App sign-ins").
 An older build still opens such a record, since its check covers the stored fields, and lists it as a kept sign-in; its strict recovery-archive schema refuses an archive holding one, as it does one holding `forProgram`.
 A damaged file reads as no connection and forgets no header, since a file that cannot be read names nothing for certain; a field a newer build adds is ignored.
 A file saved before `words` existed reads as off, and a build without it ignores the field and sends no words; its next save drops the field, so going back to a newer build reads the switch as off.
+A file saved before `protocol` existed reads as OTLP/HTTP, and only a connection over gRPC writes `protocol: "grpc"`.
+A build without it ignores the field and posts OTLP/HTTP to the gRPC collector's origin, which turns it away, so its Settings → Usage warns that the crew's usage is not reaching that host; its next save drops the field, so going back to a newer build reads the connection as OTLP/HTTP until the person chooses OTLP/gRPC again.
 The format revision therefore stays at 1.
 
 ## An ask's how-to in waiting asks
@@ -443,6 +445,11 @@ The appearance it hands a view carries `crewGrouping` only for a view whose hell
 The card list view (`docs/renderer.md`, "The list view") is the `card-view` settings row, written only while it is `list`, so a profile with nothing chosen needs no migration and an older build ignores the row and shows the stack.
 The appearance it hands a view carries `cardView` only for a view whose hello lists the `card-view` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## Side-by-side views
+
+Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
+The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+
 ## Self-reported merge-card risk
 
 Risk assessments keep only the crewmate's seven declared levels and reasons.
@@ -586,6 +593,8 @@ An export this build writes carries the binding's conversation on the task's lin
 Migration 99 moves each task's delivery facts out of the delivery column into a `task_delivery_evidence` row and a `task_permissions` row, and its settle that has not run off the task row into the permissions row, in one transaction before any service starts (`docs/task-record.md`, "A task's change evidence and permissions").
 Each value moves exactly as saved, a `null` and a field this build does not know included, and the delivery column keeps the closed policy snapshot and an older result copy.
 A kept merge approval keeps its approved version, its repairs and an attempt whose answer never came, so the boot reads that pull request back and never sends the merge again.
+A newly unbound write keeps an optional `unbound` fact on that same attempt: after restart, an open read cannot permit a resend.
+Older attempts without that fact keep their existing reconciliation behavior.
 The migration makes no consent: a permission is only one the profile already held, and nothing is sent, granted or resumed by the move.
 An unreadable delivery or settle stays where it was saved, read as before.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
@@ -922,6 +931,14 @@ A plan part's merged need takes an optional `why` (`planNeedSchema`, `docs/task-
 A chain saved before the `why` was asked for parses as it was, and `start_plan` files it unchanged: only a new card and `start_plan`'s own changes must give one (`mergedNeedRefusal`).
 Its card's strip words such a need as before, with no reason.
 An older build drops the `why` when it reads the chain and files the part as it did.
+
+## Plan parts saved without a kind
+
+A plan part's `kind` takes the change kinds `implement`, `fix` and `chore` and the answer kinds `research`, `reproduce`, `retrieval` and `plan` (`planPartKindSchema`, `docs/task-graph.md`, "An approved plan's chain"), saved in the plan's kept chain on its `requiredActionOffer` JSON, so no migration marks it and no saved row changes.
+A chain saved before kinds were asked for parses as it was, and `start_plan` files a part with no kind as `implement`, as before: only a new card must name one (`missingKindRefusal`).
+Its card's strip draws such a part as a change part, with its careful review tick.
+An older build reads a saved part's kind without checking it and files the read-only constraint only for `plan`, so it files a part of another answer kind as a change; a computer that runs work never sends such a card to an older home (`plan-part-answer-kinds`).
+`planAnswerParts.test.ts` files a saved part with no kind as `implement`.
 
 ## A task assigned to the first mate
 

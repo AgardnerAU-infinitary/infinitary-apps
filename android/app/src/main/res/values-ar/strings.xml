@@ -880,13 +880,13 @@
     <string name="cardChosenAutomaticallyReply">ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.</string>
     <string name="cardChosenAutomaticallyTitle">تقرر تلقائيًا: %1$s</string>
     <string name="cardClaudeAccountRemoved">أُزيل الحساب</string>
-    <string name="cardClaudeBypassBody">سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل، إلا إذا كانت السياسة لا تقبل إلا قواعد الأذونات الخاصة بها.</string>
-    <string name="cardClaudeBypassBodyThere">سياسة Claude Code على %1$s، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك.</string>
+    <string name="cardClaudeBypassBody">سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.</string>
+    <string name="cardClaudeBypassBodyThere">سياسة Claude Code على %1$s، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك.</string>
     <string name="cardClaudeBypassCrew">في ظلها لا يستطيع أفراد الطاقم على Claude تشغيل الأوامر أو تعديل الملفات، لذا تتوقف مهامهم ويخبرك نائب القبطان بها.</string>
     <string name="cardClaudeBypassSomeComputer">حاسوب آخر من حواسيبك</string>
-    <string name="cardClaudeBypassTitle">سياسة Claude Code توقف تجاوز الأذونات</string>
-    <string name="cardClaudeBypassWays">للاستمرار مع Claude، اطلب من مسؤول السياسة السماح بتجاوز الأذونات، أو على الأقل السماح بـ %1$s لنائب القبطان. وإلا فاختر في الإعدادات نموذجًا غير Claude لنائب القبطان والطاقم.</string>
-    <string name="cardClaudeBypassWaysThere">للاستمرار مع Claude هناك، اطلب من مسؤول السياسة السماح بتجاوز الأذونات على %1$s. وإلا فاختر في الإعدادات نموذجًا غير Claude للطاقم على %1$s.</string>
+    <string name="cardClaudeBypassTitle">سياسة Claude Code توقف أفراد الطاقم على Claude</string>
+    <string name="cardClaudeBypassWays">للاستمرار مع Claude، اطلب من مسؤول السياسة السماح بالوضع التلقائي أو بتجاوز الأذونات، أو على الأقل بـ %1$s لنائب القبطان. وإلا فاختر في الإعدادات نموذجًا غير Claude لنائب القبطان والطاقم.</string>
+    <string name="cardClaudeBypassWaysThere">للاستمرار مع Claude هناك، اطلب من مسؤول السياسة السماح بالوضع التلقائي أو بتجاوز الأذونات على %1$s. وإلا فاختر في الإعدادات نموذجًا غير Claude للطاقم على %1$s.</string>
     <string name="cardClaudeOwnFolderBody">أصبح لكل حساب Claude الآن مجلد Claude Code خاص به، لذا يمكن ربط عدة حسابات في وقت واحد. لا يزال %1$s يستخدم تسجيل دخول Claude في الطرفية.</string>
     <string name="cardClaudeOwnFolderBodyThere">أصبح لكل حساب Claude الآن مجلد Claude Code خاص به، لذا يمكن ربط عدة حسابات في وقت واحد. لا يزال %1$s %2$s يستخدم تسجيل دخول Claude في طرفية ذلك الحاسوب.</string>
     <string name="cardClaudeOwnFolderKeeps">سجّل الدخول مرة واحدة فينتقل %1$s إلى مجلده الخاص. يبقى تسجيل دخول Claude في الطرفية كما هو.</string>
@@ -1218,6 +1218,7 @@
     <string name="cardRecordWhy">السبب</string>
     <string name="cardRecordYouSaid">قلت</string>
     <string name="cardReplyHint">هل من إضافة؟</string>
+    <string name="cardRequiredActionCrewBrowser">نفّذها في متصفح الطاقم</string>
     <string name="cardRequiredActionWaits">تنتظر %1$s هذه الخطوة.</string>
     <string name="cardRequiredActionsLead">بعد الدمج، عليك أن…</string>
     <string name="cardReviewFinding">نتيجة المراجعة</string>
@@ -1318,6 +1319,7 @@
     <string name="cardSpentStartTitleNoRoom">لم تعد لدى %1$s على %2$s حصة لهذا العمل</string>
     <string name="cardSpentTryOnce">إذا كان نائب القبطان يصل إلى %1$s بتسجيل دخول آخر، مثل رمز يمرّره إعدادك الخاص، فإن المحاولة مرة أخرى ترسل رسائلك مرة واحدة؛ وإذا كان الرصيد لا يزال مستنفدًا، يتوقف مؤقتًا مرة أخرى.</string>
     <string name="cardStallCrashHeld">توقّف التطبيق فجأة مرتين أثناء دورها، لذا لا يوجد زر التنبيه: يختار نائب القبطان هل يوجّهها أو يعيد تشغيلها أو ينقلها.</string>
+    <string name="cardStallPullRequest">طلب السحب الخاص بها هو %1$s.</string>
     <string name="cardStandingStripLead">يطلب %1$s أيضًا من نائب القبطان حفظ هذا توجيهًا دائمًا لهذا المشروع</string>
     <string name="cardStandingStripNote">تُرسَل الكتابات اللاحقة التي يشملها دون سؤالك. اطلب من نائب القبطان التراجع عنه.</string>
     <string name="cardStandingYes">نعم، واجعلها دائمة</string>
@@ -1654,8 +1656,10 @@
         <item quantity="many">%1$s سطرًا</item>
         <item quantity="other">%1$s سطر</item>
     </plurals>
+    <string name="composerPictureTooBig">هذه الصورة كبيرة جدًا، لذا لم تُضف. يمكن أن يصل حجم كل صورة إلى %1$s ميغابايت.</string>
     <string name="composerPicturesBudget">تحمل الرسالة حتى %1$s ميغابايت من الصور معًا.</string>
     <string name="composerReplacesLast">تحل محل آخر رسالة لك</string>
+    <string name="composerTextTooBig">هذا النص كبير جدًا، لذا لم يُضف. يمكن أن يصل حجم النص الملصق إلى %1$s ميغابايت.</string>
     <string name="composerTooLargeForHome">هذه الرسالة أطول من أن تُرسل إلى الحاسوب الآخر دفعة واحدة. أرسل معها صورًا أقل أو ملفات أقصر، أو حدّث Infinitary هناك.</string>
     <string name="composerTooLongShorten">النص أطول من أن يُرسل. اختصره أولًا.</string>
     <string name="composerWordsOnly">يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.</string>
@@ -1953,6 +1957,8 @@
     <string name="devicesMoveReachNotHere">تعذّر على %1$s الاستماع هناك، لأن العنوان لم يعد عنوانه الآن</string>
     <string name="devicesMoveReachOtherKey">استجاب حاسوب آخر هناك</string>
     <string name="devicesMoveReachRefused">رُفض الاتصال أو انقطع</string>
+    <string name="devicesMoveReached">استجاب %2$s على %1$s، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.</string>
+    <string name="devicesMoveReachedTailscale">استجاب %2$s عبر Tailscale على %1$s، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.</string>
     <string name="devicesMoveSpace">في %1$s مساحة حرة قدرها %2$s، ويحتاج النقل إلى نحو %3$s. وفّر نحو %4$s هناك أولًا.</string>
     <string name="devicesMoveSpaceHere">في %1$s مساحة حرة قدرها %2$s، ويحتاج إلى نحو %3$s لتجهيز النقل. وفّر نحو %4$s على %1$s أولًا.</string>
     <string name="devicesMoveStoppedAnswering">توقّف %1$s عن الاستجابة بينما كان Infinitary يفحصه. حاول مرة أخرى بعد قليل.</string>
@@ -2157,7 +2163,7 @@
     <string name="feedChecksPassed">نجحت الفحوصات</string>
     <string name="feedChecksRunning">الفحوصات قيد التشغيل</string>
     <string name="feedChecksUpdated">تحديث الفحوصات</string>
-    <string name="feedClaudeBypassWithheld">سياسة Claude Code توقف تجاوز الأذونات، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات</string>
+    <string name="feedClaudeBypassWithheld">سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات</string>
     <string name="feedComputerControlOff">لم يعد بإمكان %1$s التحكم في نائب القبطان.%2$s</string>
     <string name="feedComputerControlOn">يمكن لـ %1$s التحكم في نائب القبطان الآن.%2$s</string>
     <string name="feedComputerLeft">غادر %1$s.</string>
@@ -2545,6 +2551,22 @@
     <string name="integrationsSignInPageSignedIn">تم تسجيل الدخول إلى %1$s. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.</string>
     <string name="integrationsSignInTimedOut">انتهت مهلة تسجيل الدخول إلى %1$s: لم يرجع شيء من صفحته خلال 15 دقيقة. حاول مرة أخرى.</string>
     <string name="integrationsSignInWaiting">أكمل تسجيل الدخول إلى %1$s في متصفحك.</string>
+    <string name="integrationsSlackMcpOff">رفض Slack الاتصال لأن MCP متوقف لهذا التطبيق. افتح التطبيق في صفحة تطبيقات Slack، وشغّل MCP في إعداداته، ثم اتصل مرة أخرى.</string>
+    <string name="integrationsSlackOfferBody">يتصل %1$s عبر تطبيق ينشئه فريقك في صفحة Slack، ويملؤه Infinitary. ثم تسألك أدواته على بطاقة حتى تختار السماح دائمًا.</string>
+    <string name="integrationsSlackOfferOpen">فتح التكاملات: يُفتح إعداد Slack، ولا يبدأ شيء حتى تضغط اتصال.</string>
+    <string name="integrationsSlackSetupClientId">Client ID</string>
+    <string name="integrationsSlackSetupClientSecret">Client Secret</string>
+    <string name="integrationsSlackSetupConnect">اتصال</string>
+    <string name="integrationsSlackSetupConnecting">جارٍ الاتصال…</string>
+    <string name="integrationsSlackSetupLead">لا يسمح Slack لتطبيق مثل Infinitary بالدخول إلا عبر تطبيق أُنشئ في مساحة عملك. تصل صفحة Slack معبّأة، ويستغرق الأمر نحو دقيقتين.</string>
+    <string name="integrationsSlackSetupName">الاسم في Infinitary</string>
+    <string name="integrationsSlackSetupOpenPage">فتح صفحة Slack</string>
+    <string name="integrationsSlackSetupStays">يحفظ Infinitary الـ Client Secret في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.</string>
+    <string name="integrationsSlackSetupStepAdmin">إذا كانت مساحة عملك تحتاج إلى موافقة مسؤول على التطبيقات الجديدة، فسيطلبها Slack منه. انتظر موافقته قبل أن تتصل.</string>
+    <string name="integrationsSlackSetupStepConnect">اضغط اتصال، ثم سجّل الدخول إلى Slack في متصفحك واضغط Allow.</string>
+    <string name="integrationsSlackSetupStepCopy">في صفحة Basic Information للتطبيق، انسخ الـ Client ID والـ Client Secret هنا.</string>
+    <string name="integrationsSlackSetupStepPage">اضغط فتح صفحة Slack، واختر مساحة عملك، ثم اضغط Create. اترك ما ملأه Infinitary كما هو.</string>
+    <string name="integrationsSlackSetupTitle">ربط Slack عبر تطبيق فريقك الخاص</string>
     <string name="keptCap">تعذّر الدمج حاليًا: ينتظر إجابتك عن محاولات الإصلاح. قرار الدمج محفوظ لما بعد ذلك.</string>
     <string name="keptChecks">قرار الدمج ينتظر: لم تنجح كل الفحوصات بعد. موافقتك محفوظة. إذا غيّر إصلاحٌ العمل، يسألك فرد الطاقم مجددًا، إلا إذا كانت المهمة تدمج تلقائيًا؛ وإلا يُنفَّذ الدمج عند نجاح فحوصاته.</string>
     <string name="keptChecksFailed">قرار الدمج ينتظر إصلاحًا: فشلت فحوصاته. يأتي الإصلاح بنسخة جديدة وفحوصات جديدة: إذا غيّر العمل، يسألك فرد الطاقم مجددًا في بطاقة جديدة، إلا إذا كانت المهمة تدمج تلقائيًا؛ وإلا يُنفَّذ الدمج بعد نجاحها.</string>
@@ -3273,6 +3295,7 @@
     <string name="panelChangeRunbookCopy">إنشاء نسختك من دليل تشغيل</string>
     <string name="panelChangeShowInDock">العرض في Dock</string>
     <string name="panelChangeShowWhatsNew">عرض الجديد</string>
+    <string name="panelChangeSideBySideViews">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="panelChangeStartAtLogin">التشغيل عند تسجيل الدخول</string>
     <string name="panelChangeSummaryPoint">متى تُلخَّص المحادثات الطويلة</string>
     <string name="panelChangeTheme">السمة</string>
@@ -4338,6 +4361,7 @@
     <string name="planNeedTaskDone">اكتمال %1$s «%2$s»</string>
     <string name="planNeedTaskMerged">دمج %1$s «%2$s»</string>
     <string name="planNeedTaskMergedFor">دمج %1$s «%2$s» (من أجل %3$s)</string>
+    <string name="planPartAnswers">يجد الإجابة ولا يغيّر شيئًا</string>
     <string name="planPartCareful">بناء الجزء %1$s مع مراجعة متأنية</string>
     <string name="planPartOnlyIf">فقط إذا اخترت «%1$s»</string>
     <string name="planPartPlansFirst">يضع خطة أولًا، ويسألك قبل أن يبني</string>
@@ -4634,9 +4658,13 @@
         <item quantity="many">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
         <item quantity="other">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
     </plurals>
+    <string name="recordHandoffHeld">احتفظ التطبيق بتسليم مراجعة على النسخة %1$s حتى استطاع فرد الطاقم استلامه.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s سطر</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s سطر، و+%3$s −%4$s في ملفات مولّدة</string>
     <string name="recordHandoffProof">اجتازت الشيفرة جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم التحقق المباشر.</string>
     <string name="recordHandoffReread">أعاد التطبيق النسخة %2$s من %1$s إلى المراجِع لجولة المراجعة %3$s.</string>
     <string name="recordHandoffShip">اجتاز التغيير جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم تسليم التغيير.</string>
+    <string name="recordHandoffSized">%1$s يضم التغيير على النسخة %2$s: %3$s.</string>
     <string name="recordHelperAskFirstMate">اطلب من نائب القبطان تغيير هذه الإعدادات لهذه المهمة.</string>
     <string name="recordHelperClosed">هذه المهمة مغلقة. تبقى سياساتها محفوظة كسجل.</string>
     <string name="recordHelperLocalCare">يستخدم الدمج المحلي العناية «افتراضي»؛ وتبقى العناية «متأنٍّ» مطلوبة لطلبات السحب.</string>
@@ -5175,6 +5203,8 @@
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>
+    <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
+    <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
     <string name="settingsAppearanceSize">الحجم</string>
     <string name="settingsAppearanceSizeDescription">تكبير النص وكل ما حوله.</string>
     <string name="settingsAppearanceSizeDescriptionKey">تكبير النص وكل ما حوله. %1$s يغيّر الحجم نفسه.</string>
@@ -5403,6 +5433,15 @@
     <string name="settingsBudgetTitle">ميزانية الإنفاق لحساب %1$s</string>
     <string name="settingsBudgetWeek">أسبوع</string>
     <string name="settingsBudgetWindow">الميزانية</string>
+    <string name="settingsClaudePolicyAutoMode">الوضع التلقائي</string>
+    <string name="settingsClaudePolicyCrew">أفراد الطاقم على Claude</string>
+    <string name="settingsClaudePolicyCrewAuto">يعملون في الوضع التلقائي لـ Claude Code، لأن السياسة توقف تجاوز الأذونات. يتحقق مراجع Claude Code نفسه من كل إجراء، ولا يُنفَّذ الإجراء الذي يوقفه بانتظار الموافقة.</string>
+    <string name="settingsClaudePolicyCrewStopped">لا يمكنهم تشغيل الأوامر أو تعديل الملفات، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. اطلب من مسؤولها السماح بأحدهما، أو اختر نموذجًا غير Claude.</string>
+    <string name="settingsClaudePolicyFirstMate">نائب القبطان على Claude</string>
+    <string name="settingsClaudePolicyFirstMateStopped">تُرفض أدواته، لأن السياسة تقبل أيضًا قواعد أذوناتها فقط. اطلب من مسؤولها السماح بالوضع التلقائي، أو اختر نموذجًا غير Claude.</string>
+    <string name="settingsClaudePolicyHeading">سياسة Claude Code</string>
+    <string name="settingsClaudePolicyIntro">تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الحاسوب. يعمل Infinitary ضمنها ولا يخففها أبدًا.</string>
+    <string name="settingsClaudePolicyStopped">متوقف</string>
     <string name="settingsCommandStartAtLogin">ابدأ نائب القبطان والطاقم عند تسجيل الدخول.</string>
     <string name="settingsCommandStop">إيقاف</string>
     <string name="settingsCommandStopConfirm">تأكيد الإيقاف</string>
@@ -7201,6 +7240,7 @@
     <string name="settingsUsageConnectionAddHeader">إضافة ترويسة</string>
     <string name="settingsUsageConnectionAddress">العنوان</string>
     <string name="settingsUsageConnectionAddressHint">عنوان OpenTelemetry الخاص بالأداة عبر HTTP. يذهب كل نوع من السجلات إلى مساره الخاص تحته.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">عنوان gRPC الخاص بـ OpenTelemetry للأداة، مثل https://collector.example.com:4317. يذهب إليه كل نوع من السجلات.</string>
     <string name="settingsUsageConnectionCancel">إلغاء</string>
     <string name="settingsUsageConnectionClaudeCode">يرسل استخدام طاقمك إلى %1$s بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، ولا يرسل المطالبات أو الردود أبدًا.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">يرسل استخدام طاقمك إلى %1$s بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود.</string>
@@ -7225,6 +7265,7 @@
     <string name="settingsUsageConnectionProblemNotFound">تعذّر العثور على هذا العنوان.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">http العادي مخصّص لأداة على هذا الحاسوب فقط: استخدم عنوان https الخاص بالأداة.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">تعذّر على الأسرار حفظ ترويسة الآن. افتح الإعدادات ← الأسرار، ثم احفظ مرة أخرى.</string>
+    <string name="settingsUsageConnectionProtocol">البروتوكول</string>
     <string name="settingsUsageConnectionReads">الأداة التي تقرؤه</string>
     <string name="settingsUsageConnectionReadsClaudeCode">أداة تقرأ تقارير Claude Code نفسه</string>
     <string name="settingsUsageConnectionReadsStandard">أداة OpenTelemetry قياسية، مثل Grafana أو Datadog أو Langfuse</string>
@@ -7736,6 +7777,12 @@
     <string name="starAskButton">ضع نجمة على GitHub</string>
     <string name="starAskLabel">مفتوح المصدر</string>
     <string name="starAskWords">Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.</string>
+    <string name="taskBacklogCrewStopped">أوقف فرد الطاقم هذه المهمة ونقلها إلى المهام المؤجلة: %2$s. تنتظر: %1$s. عملها محفوظ.</string>
+    <string name="taskBacklogReviewStopped">أوقفت المراجعة %1$s هذه المهمة ونقلتها إلى المهام المؤجلة: %3$s. تنتظر: %2$s. عملها محفوظ.</string>
+    <string name="taskBacklogStartedOnReason">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: %1$s. يواصل فرد الطاقم في المحادثة نفسها.</string>
+    <string name="taskBacklogStartedOnReasonHeld">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: %1$s. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
+    <string name="taskBacklogStartedOnWords">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «%1$s». يواصل فرد الطاقم في المحادثة نفسها.</string>
+    <string name="taskBacklogStartedOnWordsHeld">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «%1$s». توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskBrowserDriverCaptain">التحكم بيدك</string>
     <string name="taskBrowserDriverCrewmate">فرد الطاقم يتحكم فيه</string>
     <string name="taskBrowserDriverNobody">لا أحد يتحكم فيه</string>
@@ -7799,6 +7846,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.</string>
     <string name="taskMoveWithFirstmate">إنها مع نائب القبطان.</string>
+    <string name="taskNextMoveCrewStopped">أوقفها فرد الطاقم قبل %1$s ونقلها إلى المهام المؤجلة: %3$s. تنتظر: %2$s، ولا يعود شيء إلى المراجعة حتى تبدأ.</string>
+    <string name="taskNextMoveReviewStopped">أوقفتها المراجعة %2$s قبل %1$s ونقلتها إلى المهام المؤجلة: %4$s. تنتظر: %3$s، ولا يعود شيء إلى المراجعة حتى تبدأ.</string>
     <string name="taskNoteReworkHeld">أبقيتُ بطاقة الدمج «%1$s» عندي حتى تنتهي فحوصات نسختها الجديدة.</string>
     <string name="taskNoteSameFiles">%1$s فيها الملفات نفسها التي في %2$s، لذا تشملها المراجعة والإثبات هناك.</string>
     <string name="taskOverrideDirectionGone">لم يعد توجيهك d:%1$s قائمًا، فتوقّف عن تجاوز %2$s في هذه المهمة.</string>
@@ -7833,6 +7882,8 @@
     <string name="taskStatusComputerRestarting">%1$s قيد إعادة التشغيل</string>
     <string name="taskStatusComputerUpdating">%1$s قيد التحديث</string>
     <string name="taskStatusFirstmateOnStart">يتولاها نائب القبطان عندما تضغط على بدء</string>
+    <string name="taskStatusStoppedByCrewmate">أوقفها فرد الطاقم · %1$s</string>
+    <string name="taskStatusStoppedByReview">أوقفتها المراجعة %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">مع نائب القبطان</string>
     <string name="taskTabActivity">النشاط</string>
     <string name="taskTabCards">البطاقات</string>

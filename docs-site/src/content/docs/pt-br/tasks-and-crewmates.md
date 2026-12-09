@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "031faab8fbe2762e"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "ec0584cf67df91ec"
+    "57a15fb6a33cbfbd"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -113,6 +113,11 @@ Para mover uma tarefa, arraste o bloco dela para outra coluna ou use o menu ⋯ 
 Um movimento que iniciaria ou abandonaria um trabalho pergunta uma vez antes.
 O quadro nunca mescla nada: uma mesclagem só acontece no cartão de mesclagem da tarefa.
 
+Um tripulante pode parar a própria tarefa quando as instruções do projeto, uma verificação ou as suas palavras dizem para pausar antes que a revisão continue.
+A tarefa volta para o Backlog, e o status dela diz quem a parou e por quê.
+Nada volta para revisão até você pressionar **Iniciar**, ou seu imediato iniciá-la com base nas suas palavras ou quando o que ela aguardava se resolver.
+A **Atividade** dela diz quem a iniciou de novo e com base em quê.
+
 ## O cartão da tarefa {#a-tasks-card}
 
 Abra uma tarefa para ver o cartão dela.
@@ -196,6 +201,7 @@ Um envio que atualiza a tarefa com o ramo principal mantém a revisão do códig
 Um envio que refaz a mudança sobre outras mudanças aprovadas que entram junto com ela mantém a revisão do código do mesmo jeito: só contam as linhas da própria mudança, e ficam de fora os arquivos que o projeto marca como gerados.
 Um envio que muda arquivos recebe uma revisão do que mudou, e o tripulante roda de novo as verificações que essa mudança alcança.
 Cada passo entre a revisão e o tripulante aparece na **Atividade** da tarefa como uma linha, como "A rodada de revisão 2 em 7551832 encontrou 8 pontos a corrigir; o app os enviou ao tripulante.", e as palavras enviadas ao tripulante ficam na aba **Tripulante**.
+Uma linha de uma rodada de revisão também diz o tamanho da mudança naquela versão, como "A mudança em 7551832 soma +4.621 −0 linhas.", contando à parte os arquivos que o projeto marca como gerados, para você ver uma mudança crescer de uma rodada para a outra.
 
 ### Qual modelo revisa {#which-model-reviews}
 

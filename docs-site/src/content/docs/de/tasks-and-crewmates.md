@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "031faab8fbe2762e"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "ec0584cf67df91ec"
+    "57a15fb6a33cbfbd"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -113,6 +113,11 @@ Um eine Aufgabe zu verschieben, zieh ihre Kachel in eine andere Spalte oder nutz
 Bei einem Verschieben, das Arbeit starten oder aufgeben würde, wird vorher einmal nachgefragt.
 Das Board führt nie etwas zusammen: Ein Zusammenführen geschieht nur auf der Karte zum Zusammenführen der Aufgabe.
 
+Ein Crewmitglied kann seine Aufgabe selbst stoppen, wenn die Anweisungen des Projekts, eine Prüfung oder deine Worte sagen, vor dem weiteren Review anzuhalten.
+Die Aufgabe geht zurück ins Backlog, und ihr Status nennt, wer sie gestoppt hat und warum.
+Nichts geht zurück ins Review, bis du **Starten** drückst oder dein erster Offizier sie auf deine Worte hin startet oder sobald erledigt ist, worauf sie gewartet hat.
+Ihre **Aktivität** zeigt, wer sie wieder gestartet hat und worauf hin.
+
 ## Die Karte einer Aufgabe {#a-tasks-card}
 
 Öffne eine Aufgabe, um ihre Karte zu sehen.
@@ -196,6 +201,7 @@ Ein Push, der die Aufgabe auf den Stand ihres Hauptzweigs bringt, behält das Co
 Ein Push, der die Änderung auf anderen freigegebenen Änderungen neu aufbaut, die mit ihr zusammengeführt werden, behält das Code-Review genauso: Es zählen nur die eigenen Zeilen der Änderung, und Dateien, die das Projekt als generiert markiert, bleiben außen vor.
 Ein Push, der Dateien ändert, bekommt ein Review der Änderung, und das Crewmitglied führt die Prüfungen, die diese Änderung berührt, erneut aus.
 Jeder Schritt zwischen dem Review und dem Crewmitglied steht in der **Aktivität** der Aufgabe als eine Zeile, etwa „Review-Runde 2 bei 7551832 fand 8 Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.“, und die Worte, die das Crewmitglied bekam, bleiben im Tab **Crewmitglied**.
+Eine Zeile aus einer Review-Runde nennt auch, wie groß die Änderung bei dieser Version war, etwa „Die Änderung bei 7551832 umfasst +4.621 −0 Zeilen.“, wobei Dateien, die das Projekt als generiert markiert, getrennt gezählt werden; so siehst du, wie eine Änderung von Runde zu Runde wächst.
 
 ### Welches Modell das Review macht {#which-model-reviews}
 

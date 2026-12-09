@@ -193,6 +193,11 @@ export type IntegrationConnection = {
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
   /**
+   * What the crew reads about this connection before its actions, in
+   * `show`: how the place names what a person points at (a Slack link).
+   */
+  about?: string;
+  /**
    * This connection's answers and event summaries carry words anyone can
    * write, in place of the binding's `fence`, with no days kept: an MCP
    * server at an address, whose program-run servers stay unfenced.

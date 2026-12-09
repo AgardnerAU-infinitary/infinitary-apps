@@ -907,6 +907,7 @@ cardRecordWaitsOn
 cardRecordWhy		
 cardRecordYouSaid		
 cardReplyHint		
+cardRequiredActionCrewBrowser		
 cardRequiredActionWaits	task	
 cardRequiredActionsLead		
 cardReviewFinding		
@@ -965,6 +966,7 @@ cardSpentStartTitleNext	where
 cardSpentStartTitleNoRoom	provider,where	
 cardSpentTryOnce	provider	
 cardStallCrashHeld		
+cardStallPullRequest	pullRequest	
 cardStandingStripLead	button	
 cardStandingStripNote		
 cardStandingYes		
@@ -1273,8 +1275,10 @@ composerHintFeedback	command
 composerHintReplaces		
 composerHintSendsAsNew		
 composerLines	count	count
+composerPictureTooBig	max	
 composerPicturesBudget	max	
 composerReplacesLast		
+composerTextTooBig	max	
 composerTooLargeForHome		
 composerTooLongShorten		
 composerWordsOnly		
@@ -1523,6 +1527,8 @@ devicesMoveReachNone	computer
 devicesMoveReachNotHere	computer	
 devicesMoveReachOtherKey		
 devicesMoveReachRefused		
+devicesMoveReached	address,computer	
+devicesMoveReachedTailscale	address,computer	
 devicesMoveSpace	computer,free,needs,short	
 devicesMoveSpaceHere	computer,free,needs,short	
 devicesMoveStoppedAnswering	computer	
@@ -2045,6 +2051,22 @@ integrationsSignInPageNotSignedIn	name
 integrationsSignInPageSignedIn	name	
 integrationsSignInTimedOut	name	
 integrationsSignInWaiting	name	
+integrationsSlackMcpOff		
+integrationsSlackOfferBody	name	
+integrationsSlackOfferOpen		
+integrationsSlackSetupClientId		
+integrationsSlackSetupClientSecret		
+integrationsSlackSetupConnect		
+integrationsSlackSetupConnecting		
+integrationsSlackSetupLead		
+integrationsSlackSetupName		
+integrationsSlackSetupOpenPage		
+integrationsSlackSetupStays		
+integrationsSlackSetupStepAdmin		
+integrationsSlackSetupStepConnect		
+integrationsSlackSetupStepCopy		
+integrationsSlackSetupStepPage		
+integrationsSlackSetupTitle		
 keptCap		
 keptChecks		
 keptChecksFailed		
@@ -2584,6 +2606,7 @@ panelChangeRunbook
 panelChangeRunbookCopy		
 panelChangeShowInDock		
 panelChangeShowWhatsNew		
+panelChangeSideBySideViews		
 panelChangeStartAtLogin		
 panelChangeSummaryPoint		
 panelChangeTheme		
@@ -3446,6 +3469,7 @@ planNeedTaskApproved	key,title
 planNeedTaskDone	key,title	
 planNeedTaskMerged	key,title	
 planNeedTaskMergedFor	key,title,why	
+planPartAnswers		
 planPartCareful	part	
 planPartOnlyIf	choice	
 planPartPlansFirst		
@@ -3616,9 +3640,13 @@ recordHandoffCard	count,head,round	count
 recordHandoffDecided		
 recordHandoffDecision		
 recordHandoffFix	count,head,round	count
+recordHandoffHeld	head	
+recordHandoffLines	added,deleted	
+recordHandoffLinesGenerated	added,deleted,generatedAdded,generatedDeleted	
 recordHandoffProof	head,round	
 recordHandoffReread	change,head,round	
 recordHandoffShip	head,round	
+recordHandoffSized	handoff,head,lines	
 recordHelperAskFirstMate		
 recordHelperClosed		
 recordHelperLocalCare		
@@ -4017,6 +4045,8 @@ settingsAppearanceHeading
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
 settingsAppearanceOwnLook	computer,place	
+settingsAppearanceSideBySide		
+settingsAppearanceSideBySideDescription		
 settingsAppearanceSize		
 settingsAppearanceSizeDescription		
 settingsAppearanceSizeDescriptionKey	key	
@@ -4224,6 +4254,15 @@ settingsBudgetSpentWeek	amount,spent
 settingsBudgetTitle	account	
 settingsBudgetWeek		
 settingsBudgetWindow		
+settingsClaudePolicyAutoMode		
+settingsClaudePolicyCrew		
+settingsClaudePolicyCrewAuto		
+settingsClaudePolicyCrewStopped		
+settingsClaudePolicyFirstMate		
+settingsClaudePolicyFirstMateStopped		
+settingsClaudePolicyHeading		
+settingsClaudePolicyIntro		
+settingsClaudePolicyStopped		
 settingsCommandStartAtLogin		
 settingsCommandStop		
 settingsCommandStopConfirm		
@@ -5784,6 +5823,7 @@ settingsUsageConnectionAdd
 settingsUsageConnectionAddHeader		
 settingsUsageConnectionAddress		
 settingsUsageConnectionAddressHint		
+settingsUsageConnectionAddressHintGrpc		
 settingsUsageConnectionCancel		
 settingsUsageConnectionClaudeCode	host	
 settingsUsageConnectionClaudeCodeWords	host	
@@ -5808,6 +5848,7 @@ settingsUsageConnectionProblemNoSecrets
 settingsUsageConnectionProblemNotFound		
 settingsUsageConnectionProblemPlainHttp		
 settingsUsageConnectionProblemSecretsLocked		
+settingsUsageConnectionProtocol		
 settingsUsageConnectionReads		
 settingsUsageConnectionReadsClaudeCode		
 settingsUsageConnectionReadsStandard		
@@ -6249,6 +6290,12 @@ shellVoiceOpenWindowsSettings
 starAskButton		
 starAskLabel		
 starAskWords		
+taskBacklogCrewStopped	until,why	
+taskBacklogReviewStopped	review,until,why	
+taskBacklogStartedOnReason	reason	
+taskBacklogStartedOnReasonHeld	reason	
+taskBacklogStartedOnWords	words	
+taskBacklogStartedOnWordsHeld	words	
 taskBrowserDriverCaptain		
 taskBrowserDriverCrewmate		
 taskBrowserDriverNobody		
@@ -6298,6 +6345,8 @@ taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
+taskNextMoveCrewStopped	ago,until,why	
+taskNextMoveReviewStopped	ago,review,until,why	
 taskNoteReworkHeld	title	
 taskNoteSameFiles	head,reviewed	
 taskOverrideDirectionGone	direction,holds	
@@ -6332,6 +6381,8 @@ taskStartWithFirstmate	task
 taskStatusComputerRestarting	computer	
 taskStatusComputerUpdating	computer	
 taskStatusFirstmateOnStart		
+taskStatusStoppedByCrewmate	why	
+taskStatusStoppedByReview	review,why	
 taskStatusWithFirstmate		
 taskTabActivity		
 taskTabCards		

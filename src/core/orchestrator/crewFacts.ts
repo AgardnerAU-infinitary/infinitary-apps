@@ -8,6 +8,7 @@ import { forgePlace } from "@shared/forge";
 import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import type { RoundLines } from "@shared/provenance";
 import { formatDurationShort } from "@shared/quotaSignals";
 import {
   autonomyForRecord,
@@ -17,6 +18,7 @@ import {
 } from "@shared/repos";
 import { SESSION_ORDER_ROOM } from "@shared/sessionOrders";
 import { cutText } from "@shared/textCut";
+import { roundLinesWords } from "@shared/vocabulary";
 import { AttachmentUnavailableError, loadImages } from "../attachments";
 import { capWithOverflow } from "../overflow";
 import type { CrewStatusEntry } from "../pi/crewTools";
@@ -43,9 +45,11 @@ import {
   type GuidanceUnfit,
   guidanceMarkOf,
   guidanceOf,
+  innerKindOf,
   laneTurnText,
   oneRequestOfRows,
   rowAttachments,
+  type WakeFacts,
 } from "./wakes";
 import { deliverableOf } from "./workShape";
 
@@ -64,6 +68,15 @@ export function isStandingNotice(row: InboxRow): boolean {
 }
 
 /** Whether a lane row is due as `InboxStore.pending` selects one, its limit aside. */
+/**
+ * A review's version and the change's lines there, for a crew line (#411's
+ * plan, part size-each-round): empty while either is unread, never a zero.
+ */
+function sizeAt(head: string | undefined, lines: RoundLines | undefined): string {
+  // i18n-exempt: crew status served to the first mate, stays English
+  return head && lines ? ` at ${head.slice(0, 7)}, a change of ${roundLinesWords(lines)}` : "";
+}
+
 function dueNow(row: InboxRow, now: number): boolean {
   return (
     row.deliveredAt === null &&
@@ -157,10 +170,13 @@ export class CrewFacts {
   constructor(private readonly core: CrewCore) {}
 
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
-    // A row past the newest a send let through (`admit`) is not due to this delivery.
+    // A row past the newest a send let through (`admit`) is not due to this delivery. A change its
+    // crew stopped hears no review handoff until a recorded start, whatever a send let through (#357).
+    const stopped = this.crewStopped(taskId);
+    const stopHeld = (row: InboxRow) => stopped && reviewHandoff(row.facts);
     const pending = this.core.options.inbox
       .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through);
+      .filter((row) => row.id <= through && !stopHeld(row));
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first
@@ -175,9 +191,12 @@ export class CrewFacts {
     // its link takes - as a prefix of that order, so what is left stays due behind what it follows.
     const marked = this.unreadMarks(taskId);
     const listed = new Set(pending.map((row) => row.id));
+    // A marked row the stop holds stays in `marked`, so the marks after it wait behind it.
     const rows = [
       ...pending,
-      ...marked.filter((row) => !listed.has(row.id) && row.id <= through && dueNow(row, now)),
+      ...marked.filter(
+        (row) => !listed.has(row.id) && row.id <= through && dueNow(row, now) && !stopHeld(row),
+      ),
     ];
     const due = new Set(rows.map((row) => row.id));
     const setAside = this.strandedRows(taskId);
@@ -333,13 +352,11 @@ export class CrewFacts {
    * counting it would hide idle work for as long as it stays (INF-7116).
    */
   servesTurn(taskId: string, now: number): boolean {
-    const fresh = this.core.options.inbox
-      .deliverable(taskId, INBOX_ATTEMPT_MAX)
-      .filter(
-        (row) =>
-          Math.max(row.createdAt, row.lastAttemptAt ?? 0, row.nextAttemptAt ?? 0) >
-          now - SERVABLE_BOUND_MS,
-      );
+    const fresh = this.core.options.inbox.deliverable(
+      taskId,
+      INBOX_ATTEMPT_MAX,
+      now - SERVABLE_BOUND_MS,
+    );
     return this.served(taskId, fresh).length > 0;
   }
 
@@ -409,6 +426,20 @@ export class CrewFacts {
   inBacklog(taskId: string): boolean {
     const record = this.core.options.tasks.get(taskId);
     return record?.status === "active" && record.backlogSince != null;
+  }
+
+  /** Whether a crew stop holds this message on the task's lane until a recorded start (#357). */
+  stopHolds(taskId: string, facts: WakeFacts | undefined): boolean {
+    return reviewHandoff(facts) && this.crewStopped(taskId);
+  }
+
+  private crewStopped(taskId: string): boolean {
+    const record = this.core.options.tasks.get(taskId);
+    return Boolean(
+      record?.status === "active" &&
+        record.backlogSince != null &&
+        this.core.options.tasks.starts.crewStopOf(record),
+    );
   }
 
   /**
@@ -525,7 +556,7 @@ export class CrewFacts {
       const builder = this.core.options.tasks.get(record.parentId);
       return isRepairAssessment(shape)
         ? `assesses ${builder?.key || record.parentId}'s repair`
-        : `reviews ${builder?.key || record.parentId}`;
+        : `reviews ${builder?.key || record.parentId}${sizeAt(record.delivery?.headSha, record.delivery?.reviewLines)}`;
     }
     const owed = this.core.ladder.carefulUnreviewed(record);
     if (owed)
@@ -547,7 +578,8 @@ export class CrewFacts {
         : `review passed at ${read.slice(0, 7)} only, an earlier version than ${offered.slice(0, 7)} on offer`;
     }
     const open = this.core.openReviewOf(record.id);
-    if (open) return `review open (${open.key || open.id})`;
+    if (open)
+      return `review open (${open.key || open.id})${sizeAt(open.delivery?.headSha, open.delivery?.reviewLines)}`;
     if (!verdict) return undefined;
     // A verdict short of a pass names the version it read too, and a newer
     // version that has none: the one its newest review was handed and ended
@@ -556,9 +588,10 @@ export class CrewFacts {
     // repairs committed and never pushed.
     const read = record.delivery?.reviewSha;
     const newer = this.lastReviewedHead(record.id) ?? record.delivery?.headSha;
+    const size = sizeAt(read, record.delivery?.reviewLines);
     return read && newer && read !== newer
-      ? `review: ${verdict} at ${read.slice(0, 7)}; ${newer.slice(0, 7)} has no verdict`
-      : `review: ${verdict}`;
+      ? `review: ${verdict}${size || ` at ${read.slice(0, 7)}`}; ${newer.slice(0, 7)} has no verdict`
+      : `review: ${verdict}${size}`;
   }
 
   /** The version the builder's newest review was handed to read. */
@@ -666,9 +699,14 @@ export class CrewFacts {
               ),
             );
       // A started task in the backlog (INF-2062) waits for start_now, with how long it has.
+      // A stop its crew declared (#357) names who, why and until, and what a start rests on.
+      const stop = this.core.options.tasks.starts.crewStopOf(record);
+      // i18n-exempt: crew_status, served only to the first mate's model
       const backlog =
         record.status === "active" && record.backlogSince != null
-          ? `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
+          ? stop
+            ? `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}: ${stop.why}; until ${stop.until}. start_now picks it up with from naming the captain's words to start it, or reason naming what cleared`
+            : `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
           : undefined;
       const gate = starting
         ? undefined
@@ -968,4 +1006,8 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     known: (account) => machines?.knows(account) ?? true,
     movesByItself: (taskId, account) => here?.movesByItself?.(taskId, account) ?? false,
   };
+}
+
+function reviewHandoff(facts: WakeFacts | undefined): boolean {
+  return innerKindOf(facts) === "review-handoff";
 }

@@ -740,13 +740,13 @@
     <string name="cardChosenAutomaticallyReply">在这里回复即可改变方向；在此之前，工作会按这个选择继续。</string>
     <string name="cardChosenAutomaticallyTitle">已自动决定：%1$s</string>
     <string name="cardClaudeAccountRemoved">该账户已被移除</string>
-    <string name="cardClaudeBypassBody">这台电脑上或你的 Claude 组织设置的一项 Claude Code 策略关闭了权限绕过。Infinitary 允许使用它自己的工具，因此你的大副会继续工作，除非该策略只接受它自己的权限规则。</string>
-    <string name="cardClaudeBypassBodyThere">%1$s 上或你的 Claude 组织设置的一项 Claude Code 策略，为那里的 Claude 船员关闭了权限绕过。</string>
+    <string name="cardClaudeBypassBody">这台电脑上或你的 Claude 组织设置的一项 Claude Code 策略关闭了权限绕过，Claude Code 也不会改用自动模式运行。Infinitary 允许使用它自己的工具，因此你的大副会继续工作，除非该策略只接受它自己的权限规则。</string>
+    <string name="cardClaudeBypassBodyThere">%1$s 上或你的 Claude 组织设置的一项 Claude Code 策略，为那里的 Claude 船员关闭了权限绕过，Claude Code 也不会改用自动模式运行。</string>
     <string name="cardClaudeBypassCrew">在此策略下，Claude 船员无法运行命令或编辑文件，因此它们的任务会停下，你的大副会告诉你是哪些任务。</string>
     <string name="cardClaudeBypassSomeComputer">你的另一台电脑</string>
-    <string name="cardClaudeBypassTitle">一项 Claude Code 策略关闭了权限绕过</string>
-    <string name="cardClaudeBypassWays">如需继续使用 Claude，请让该策略的管理员允许权限绕过，或至少为你的大副允许 %1$s。否则，请在设置中为你的大副和船员选择非 Claude 的模型。</string>
-    <string name="cardClaudeBypassWaysThere">如需在那里继续使用 Claude，请让该策略的管理员在 %1$s 上允许权限绕过。否则，请在设置中为 %1$s 上的船员选择非 Claude 的模型。</string>
+    <string name="cardClaudeBypassTitle">一项 Claude Code 策略让 Claude 船员停了下来</string>
+    <string name="cardClaudeBypassWays">如需继续使用 Claude，请让该策略的管理员允许自动模式或权限绕过，或至少为你的大副允许 %1$s。否则，请在设置中为你的大副和船员选择非 Claude 的模型。</string>
+    <string name="cardClaudeBypassWaysThere">如需在那里继续使用 Claude，请让该策略的管理员在 %1$s 上允许自动模式或权限绕过。否则，请在设置中为 %1$s 上的船员选择非 Claude 的模型。</string>
     <string name="cardClaudeOwnFolderBody">每个 Claude 账户现在都有自己的 Claude Code 文件夹，所以可以同时连接多个账户。%1$s 仍在使用“终端”的 Claude 登录。</string>
     <string name="cardClaudeOwnFolderBodyThere">现在每个 Claude 账户都有自己的 Claude Code 文件夹，因此可以同时连接多个账户。%2$s的 %1$s 仍在使用那台电脑终端的 Claude 登录。</string>
     <string name="cardClaudeOwnFolderKeeps">登录一次，%1$s 就会移到自己的文件夹。“终端”的 Claude 登录保持不变。</string>
@@ -998,6 +998,7 @@
     <string name="cardRecordWhy">原因</string>
     <string name="cardRecordYouSaid">你说了</string>
     <string name="cardReplyHint">还有要补充的吗？</string>
+    <string name="cardRequiredActionCrewBrowser">在船员的浏览器中完成</string>
     <string name="cardRequiredActionWaits">%1$s 正在等待此步骤。</string>
     <string name="cardRequiredActionsLead">合并之后，你需要……</string>
     <string name="cardReviewFinding">审查发现</string>
@@ -1068,6 +1069,7 @@
     <string name="cardSpentStartTitleNoRoom">%2$s 上的 %1$s 已没有可用于这些工作的额度</string>
     <string name="cardSpentTryOnce">如果你的大副通过另一个登录（例如你自己的设置传入的令牌）连接 %1$s，再试一次会把你的消息发送一次；如果额度仍已用完，它会再次暂停。</string>
     <string name="cardStallCrashHeld">应用在它的回合中意外停止了两次，所以没有“催促”：由你的大副决定是引导它、重新开始还是移走它。</string>
+    <string name="cardStallPullRequest">它的拉取请求是 %1$s。</string>
     <string name="cardStandingStripLead">%1$s还会请你的大副把这句话保存为此项目的长期指引</string>
     <string name="cardStandingStripNote">之后它涵盖的写入会直接发送，不再问你。要收回，请告诉你的大副。</string>
     <string name="cardStandingYes">同意，并长期有效</string>
@@ -1384,8 +1386,10 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s 行</item>
     </plurals>
+    <string name="composerPictureTooBig">该图片太大，未添加。每张图片最大 %1$s MB。</string>
     <string name="composerPicturesBudget">一条消息的图片合计最多 %1$s MB。</string>
     <string name="composerReplacesLast">替换你的上一条消息</string>
+    <string name="composerTextTooBig">该文本太大，未添加。粘贴的文本最大 %1$s MB。</string>
     <string name="composerTooLargeForHome">这条消息太长，无法一次发送到另一台电脑。请少附一些图片或缩短文件，或者更新那边的 Infinitary。</string>
     <string name="composerTooLongShorten">太长了，无法发送。请先缩短。</string>
     <string name="composerWordsOnly">在 Infinitary 更新之前只能发送文字。请移除图片和文件后再发送。</string>
@@ -1648,6 +1652,8 @@
     <string name="devicesMoveReachNotHere">%1$s 无法在那里监听，因为这个地址现在不是它的</string>
     <string name="devicesMoveReachOtherKey">另一台电脑作了响应</string>
     <string name="devicesMoveReachRefused">连接被拒绝或中断</string>
+    <string name="devicesMoveReached">%2$s 在 %1$s 作了响应，移动后你的设备会先尝试这个地址。</string>
+    <string name="devicesMoveReachedTailscale">%2$s 通过 Tailscale 在 %1$s 作了响应，移动后你的设备会先尝试这个地址。</string>
     <string name="devicesMoveSpace">%1$s 有 %2$s 可用空间，而这次移动大约需要 %3$s。请先在那里腾出约 %4$s。</string>
     <string name="devicesMoveSpaceHere">%1$s 有 %2$s 可用空间，准备这次移动大约需要 %3$s。请先在 %1$s 上腾出约 %4$s。</string>
     <string name="devicesMoveStoppedAnswering">Infinitary 检查 %1$s 时，它停止了响应。请稍后重试。</string>
@@ -1842,7 +1848,7 @@
     <string name="feedChecksPassed">检查已通过</string>
     <string name="feedChecksRunning">检查正在运行</string>
     <string name="feedChecksUpdated">检查已更新</string>
-    <string name="feedClaudeBypassWithheld">一项 Claude Code 策略关闭了权限绕过，因此这位船员无法运行命令或编辑文件</string>
+    <string name="feedClaudeBypassWithheld">一项 Claude Code 策略让这位船员既不能使用权限绕过也不能使用自动模式，因此它无法运行命令或编辑文件</string>
     <string name="feedComputerControlOff">%1$s 不能再控制你的大副了。%2$s</string>
     <string name="feedComputerControlOn">%1$s 现在可以控制你的大副了。%2$s</string>
     <string name="feedComputerLeft">%1$s 已离开。</string>
@@ -2190,6 +2196,22 @@
     <string name="integrationsSignInPageSignedIn">已登录 %1$s。你可以关闭此标签页，回到 Infinitary。</string>
     <string name="integrationsSignInTimedOut">%1$s 的登录已超时：15 分钟内页面没有返回任何内容。请重试。</string>
     <string name="integrationsSignInWaiting">请在浏览器中完成 %1$s 的登录。</string>
+    <string name="integrationsSlackMcpOff">这个应用的 MCP 已关闭，Slack 拒绝了连接。在 Slack 的应用页面打开这个应用，在设置中打开 MCP，然后再连接。</string>
+    <string name="integrationsSlackOfferBody">%1$s 通过你的团队在 Slack 页面上创建的应用连接，页面由 Infinitary 填好。之后它的工具会在卡片上询问你，直到你选择始终允许。</string>
+    <string name="integrationsSlackOfferOpen">打开集成：Slack 的设置会打开，你按下连接之前什么都不会开始。</string>
+    <string name="integrationsSlackSetupClientId">Client ID</string>
+    <string name="integrationsSlackSetupClientSecret">Client Secret</string>
+    <string name="integrationsSlackSetupConnect">连接</string>
+    <string name="integrationsSlackSetupConnecting">正在连接…</string>
+    <string name="integrationsSlackSetupLead">Slack 只通过在你的工作区中创建的应用接入 Infinitary 这样的应用。Slack 的页面会预先填好，大约需要两分钟。</string>
+    <string name="integrationsSlackSetupName">在 Infinitary 中的名称</string>
+    <string name="integrationsSlackSetupOpenPage">打开 Slack 的页面</string>
+    <string name="integrationsSlackSetupStays">Infinitary 把 Client Secret 保存在这台电脑的机密中。你的大副和船员永远看不到它。</string>
+    <string name="integrationsSlackSetupStepAdmin">如果你的工作区要求管理员批准新应用，Slack 会请管理员批准。批准后再连接。</string>
+    <string name="integrationsSlackSetupStepConnect">按下连接，然后在浏览器中登录 Slack 并按 Allow。</string>
+    <string name="integrationsSlackSetupStepCopy">在应用的 Basic Information 页面，把它的 Client ID 和 Client Secret 复制到这里。</string>
+    <string name="integrationsSlackSetupStepPage">按下打开 Slack 的页面，选择你的工作区，然后按 Create。Infinitary 填好的内容保持不变。</string>
+    <string name="integrationsSlackSetupTitle">通过团队自己的应用连接 Slack</string>
     <string name="keptCap">暂时无法合并：它在等你对修复尝试作出答复。你的合并会保留到那之后。</string>
     <string name="keptChecks">你的合并在等待：检查尚未全部通过。你的批准已保留。如果修复改变了工作，除非任务会自动合并，否则它的船员会再问你一次；如果没有改变，检查通过后就会合并。</string>
     <string name="keptChecksFailed">你的合并在等待修复：检查未通过。修复会带来一个新版本和新的检查：如果修复改变了工作，除非任务会自动合并，否则它的船员会用一张新卡片再问你一次；如果没有改变，检查通过后你的合并就会执行。</string>
@@ -2783,6 +2805,7 @@
     <string name="panelChangeRunbookCopy">复制一份自己的操作手册</string>
     <string name="panelChangeShowInDock">在程序坞中显示</string>
     <string name="panelChangeShowWhatsNew">显示新功能</string>
+    <string name="panelChangeSideBySideViews">在宽窗口中并排显示视图</string>
     <string name="panelChangeStartAtLogin">登录时启动</string>
     <string name="panelChangeSummaryPoint">长对话何时总结</string>
     <string name="panelChangeTheme">主题</string>
@@ -3703,6 +3726,7 @@
     <string name="planNeedTaskDone">%1$s“%2$s”完成</string>
     <string name="planNeedTaskMerged">%1$s“%2$s”合并</string>
     <string name="planNeedTaskMergedFor">%1$s“%2$s”合并（为了%3$s）</string>
+    <string name="planPartAnswers">找出答案，不做任何更改</string>
     <string name="planPartCareful">以仔细审查构建第 %1$s 部分</string>
     <string name="planPartOnlyIf">仅当你选择“%1$s”时</string>
     <string name="planPartPlansFirst">先做计划，开始构建前会问你</string>
@@ -3909,9 +3933,13 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">第 %3$s 轮审查（%2$s）发现 %1$s 处需要修正，应用已把它们发给船员。</item>
     </plurals>
+    <string name="recordHandoffHeld">应用暂扣了 %1$s 的一次审查交接，直到船员能够接收。</string>
+    <string name="recordHandoffLines">+%1$s −%2$s 行</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s 行，另有生成文件中 +%3$s −%4$s 行</string>
     <string name="recordHandoffProof">第 %2$s 轮审查（%1$s）通过了代码，应用已请船员做实测验证。</string>
     <string name="recordHandoffReread">应用已把 %1$s 的版本 %2$s 退回给审查者，进行第 %3$s 轮审查。</string>
     <string name="recordHandoffShip">第 %2$s 轮审查（%1$s）已通过，应用已告诉船员交付这项更改。</string>
+    <string name="recordHandoffSized">%1$s%2$s 处的改动共 %3$s。</string>
     <string name="recordHelperAskFirstMate">如需为这个任务更改这些设置，请告诉你的大副。</string>
     <string name="recordHelperClosed">这个任务已关闭。它的策略作为历史保留。</string>
     <string name="recordHelperLocalCare">本地合并使用默认把关；拉取请求仍要求谨慎把关。</string>
@@ -4350,6 +4378,8 @@
     <string name="settingsAppearanceKeepMaximized">保持卡片最大化</string>
     <string name="settingsAppearanceKeepMaximizedDescription">最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。</string>
     <string name="settingsAppearanceOwnLook">仅在 %2$s 上设置。%1$s 保留自己的设置。</string>
+    <string name="settingsAppearanceSideBySide">在宽窗口中并排显示视图</string>
+    <string name="settingsAppearanceSideBySideDescription">在宽窗口中，列表、卡片和对话以列的形式并排显示。</string>
     <string name="settingsAppearanceSize">大小</string>
     <string name="settingsAppearanceSizeDescription">放大文字及其周围的一切。</string>
     <string name="settingsAppearanceSizeDescriptionKey">放大文字及其周围的一切。%1$s 调整的是同一个大小。</string>
@@ -4563,6 +4593,15 @@
     <string name="settingsBudgetTitle">%1$s 的支出预算</string>
     <string name="settingsBudgetWeek">每周</string>
     <string name="settingsBudgetWindow">预算</string>
+    <string name="settingsClaudePolicyAutoMode">自动模式</string>
+    <string name="settingsClaudePolicyCrew">Claude 船员</string>
+    <string name="settingsClaudePolicyCrewAuto">由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器会检查每个操作，被它扣下等待同意的操作不会运行。</string>
+    <string name="settingsClaudePolicyCrewStopped">由于该策略同时关闭了权限绕过和自动模式，它们无法运行命令或编辑文件。请让该策略的管理员允许其中之一，或选择非 Claude 的模型。</string>
+    <string name="settingsClaudePolicyFirstMate">Claude 大副</string>
+    <string name="settingsClaudePolicyFirstMateStopped">由于该策略还只接受它自己的权限规则，大副的工具会被拒绝。请让该策略的管理员允许自动模式，或选择非 Claude 的模型。</string>
+    <string name="settingsClaudePolicyHeading">Claude Code 策略</string>
+    <string name="settingsClaudePolicyIntro">你的组织的 Claude Code 策略限制了 Claude 在这台电脑上的工作方式。Infinitary 在其范围内工作，从不放宽它。</string>
+    <string name="settingsClaudePolicyStopped">已停止</string>
     <string name="settingsCommandStartAtLogin">登录时开始你的大副和船员们。</string>
     <string name="settingsCommandStop">停止</string>
     <string name="settingsCommandStopConfirm">确认停止</string>
@@ -6191,6 +6230,7 @@
     <string name="settingsUsageConnectionAddHeader">添加请求头</string>
     <string name="settingsUsageConnectionAddress">地址</string>
     <string name="settingsUsageConnectionAddressHint">该工具通过 HTTP 接收 OpenTelemetry 的地址。每类记录发往它下面各自的路径。</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">该工具接收 OpenTelemetry gRPC 的地址，例如 https://collector.example.com:4317。每类记录都发往这里。</string>
     <string name="settingsUsageConnectionCancel">取消</string>
     <string name="settingsUsageConnectionClaudeCode">以 Claude Code 的格式把船员的用量发送到 %1$s：模型、token 和预估费用，从不包含提示或回复。</string>
     <string name="settingsUsageConnectionClaudeCodeWords">以 Claude Code 的格式把船员的用量发送到 %1$s：模型、token 和预估费用，并包含提示和回复。</string>
@@ -6215,6 +6255,7 @@
     <string name="settingsUsageConnectionProblemNotFound">找不到这个地址。</string>
     <string name="settingsUsageConnectionProblemPlainHttp">普通 http 只能用于这台电脑上的工具：请使用该工具的 https 地址。</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">机密暂时无法保存请求头。请打开设置 → 机密，然后再保存一次。</string>
+    <string name="settingsUsageConnectionProtocol">协议</string>
     <string name="settingsUsageConnectionReads">读取它的工具</string>
     <string name="settingsUsageConnectionReadsClaudeCode">读取 Claude Code 自身报告的工具</string>
     <string name="settingsUsageConnectionReadsStandard">标准的 OpenTelemetry 工具，例如 Grafana、Datadog 或 Langfuse</string>
@@ -6676,6 +6717,12 @@
     <string name="starAskButton">在 GitHub 上点星</string>
     <string name="starAskLabel">开源</string>
     <string name="starAskWords">Infinitary 是开源的。如果你觉得它有用，在 GitHub 上点一颗星能帮助更多人发现它。</string>
+    <string name="taskBacklogCrewStopped">它的船员停止了这个任务并移到待办列表：%2$s。它在等待：%1$s。工作已保留。</string>
+    <string name="taskBacklogReviewStopped">它的审查 %1$s 停止了这个任务并移到待办列表：%3$s。它在等待：%2$s。工作已保留。</string>
+    <string name="taskBacklogStartedOnReason">你的大副从待办列表重新开始了这个任务：%1$s。它的船员在同一对话中继续。</string>
+    <string name="taskBacklogStartedOnReasonHeld">你的大副从待办列表重新开始了这个任务：%1$s。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。</string>
+    <string name="taskBacklogStartedOnWords">你的大副根据你的话从待办列表重新开始了这个任务：“%1$s”。它的船员在同一对话中继续。</string>
+    <string name="taskBacklogStartedOnWordsHeld">你的大副根据你的话从待办列表重新开始了这个任务：“%1$s”。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。</string>
     <string name="taskBrowserDriverCaptain">由你操作</string>
     <string name="taskBrowserDriverCrewmate">船员正在操作</string>
     <string name="taskBrowserDriverNobody">没有人在操作</string>
@@ -6729,6 +6776,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。</string>
     <string name="taskMoveWithFirstmate">它在你的大副手上。</string>
+    <string name="taskNextMoveCrewStopped">它的船员在 %1$s 前停止了它并移到待办列表：%3$s。它在等待：%2$s。在它开始之前，不会有任何内容回到审查。</string>
+    <string name="taskNextMoveReviewStopped">它的审查 %2$s 在 %1$s 前停止了它并移到待办列表：%4$s。它在等待：%3$s。在它开始之前，不会有任何内容回到审查。</string>
     <string name="taskNoteReworkHeld">在新版本的检查结束前，暂不把合并卡片“%1$s”交给你。</string>
     <string name="taskNoteSameFiles">%1$s 与 %2$s 文件相同，因此那里的审查和证明也涵盖它。</string>
     <string name="taskOverrideDirectionGone">你的指引 d:%1$s 已不再有效，它在这个任务上不再越过%2$s的暂缓。</string>
@@ -6763,6 +6812,8 @@
     <string name="taskStatusComputerRestarting">%1$s 正在重启</string>
     <string name="taskStatusComputerUpdating">%1$s 正在更新</string>
     <string name="taskStatusFirstmateOnStart">按下开始后由你的大副处理</string>
+    <string name="taskStatusStoppedByCrewmate">由它的船员停止 · %1$s</string>
+    <string name="taskStatusStoppedByReview">由它的审查 %1$s 停止 · %2$s</string>
     <string name="taskStatusWithFirstmate">由大副处理</string>
     <string name="taskTabActivity">动态</string>
     <string name="taskTabCards">卡片</string>

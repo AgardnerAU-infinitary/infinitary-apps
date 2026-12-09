@@ -768,13 +768,13 @@
     <string name="cardChosenAutomaticallyReply">Reply here to change course; work goes on with this choice meanwhile.</string>
     <string name="cardChosenAutomaticallyTitle">Decided automatically: %1$s</string>
     <string name="cardClaudeAccountRemoved">The account was removed</string>
-    <string name="cardClaudeBypassBody">A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.</string>
-    <string name="cardClaudeBypassBodyThere">A Claude Code policy on %1$s, or from your Claude organization, turns off permission bypass for the Claude crewmates there.</string>
+    <string name="cardClaudeBypassBody">A Claude Code policy on this computer, or from your Claude organization, turns off permission bypass, and Claude Code would not run in auto mode instead. Infinitary allows its own tools, so your first mate keeps working unless the policy accepts only its own permission rules.</string>
+    <string name="cardClaudeBypassBodyThere">A Claude Code policy on %1$s, or from your Claude organization, turns off permission bypass for the Claude crewmates there, and Claude Code would not run in auto mode instead.</string>
     <string name="cardClaudeBypassCrew">Claude crewmates cannot run commands or edit files under it, so their tasks stop and your first mate tells you which.</string>
     <string name="cardClaudeBypassSomeComputer">another of your computers</string>
-    <string name="cardClaudeBypassTitle">A Claude Code policy turns off permission bypass</string>
-    <string name="cardClaudeBypassWays">To keep Claude, ask the policy\'s administrator to allow permission bypass, or at least %1$s for your first mate. Otherwise, choose a model that is not Claude for your first mate and crew in Settings.</string>
-    <string name="cardClaudeBypassWaysThere">To keep Claude there, ask the policy\'s administrator to allow permission bypass on %1$s. Otherwise, choose a model that is not Claude for the crew on %1$s in Settings.</string>
+    <string name="cardClaudeBypassTitle">A Claude Code policy stops Claude crewmates</string>
+    <string name="cardClaudeBypassWays">To keep Claude, ask the policy\'s administrator to allow auto mode or permission bypass, or at least %1$s for your first mate. Otherwise, choose a model that is not Claude for your first mate and crew in Settings.</string>
+    <string name="cardClaudeBypassWaysThere">To keep Claude there, ask the policy\'s administrator to allow auto mode or permission bypass on %1$s. Otherwise, choose a model that is not Claude for the crew on %1$s in Settings.</string>
     <string name="cardClaudeOwnFolderBody">Each Claude account now keeps its own Claude Code folder, so several can be connected at once. %1$s still uses the Claude login your Terminal uses.</string>
     <string name="cardClaudeOwnFolderBodyThere">Each Claude account now keeps its own Claude Code folder, so several can be connected at once. %1$s %2$s still uses the Claude login that computer\'s Terminal uses.</string>
     <string name="cardClaudeOwnFolderKeeps">Sign in once and %1$s moves into its own folder. Your Terminal\'s Claude login stays as it is.</string>
@@ -1042,6 +1042,7 @@
     <string name="cardRecordWhy">Why</string>
     <string name="cardRecordYouSaid">You said</string>
     <string name="cardReplyHint">anything to add?</string>
+    <string name="cardRequiredActionCrewBrowser">Do it in the crew\'s browser</string>
     <string name="cardRequiredActionWaits">%1$s waits on this step.</string>
     <string name="cardRequiredActionsLead">After merging, you need to…</string>
     <string name="cardReviewFinding">Review finding</string>
@@ -1118,6 +1119,7 @@
     <string name="cardSpentStartTitleNoRoom">%1$s on %2$s has no allowance left for this work</string>
     <string name="cardSpentTryOnce">If your first mate reaches %1$s on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again.</string>
     <string name="cardStallCrashHeld">The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.</string>
+    <string name="cardStallPullRequest">Its pull request is %1$s.</string>
     <string name="cardStandingStripLead">%1$s also asks your first mate to keep this as a standing direction for this project</string>
     <string name="cardStandingStripNote">Later writes it covers go without asking you. Ask your first mate to take it back.</string>
     <string name="cardStandingYes">Yes, and make it standing</string>
@@ -1438,8 +1440,10 @@
         <item quantity="one">%1$s line</item>
         <item quantity="other">%1$s lines</item>
     </plurals>
+    <string name="composerPictureTooBig">That picture is too large, so it was not added. Each picture can be up to %1$s MB.</string>
     <string name="composerPicturesBudget">A message takes up to %1$s MB of pictures together.</string>
     <string name="composerReplacesLast">Replaces your last message</string>
+    <string name="composerTextTooBig">That text is too large, so it was not added. Pasted text can be up to %1$s MB.</string>
     <string name="composerTooLargeForHome">This message is too long to send to the other computer at once. Send fewer pictures or shorter files with it, or update Infinitary there.</string>
     <string name="composerTooLongShorten">Too long to send. Shorten it first.</string>
     <string name="composerWordsOnly">Only words can go until Infinitary is updated. Remove the pictures and files to send this.</string>
@@ -1709,6 +1713,8 @@
     <string name="devicesMoveReachNotHere">%1$s could not listen there, since the address is not its own now</string>
     <string name="devicesMoveReachOtherKey">another computer answered there</string>
     <string name="devicesMoveReachRefused">the connection was refused or dropped</string>
+    <string name="devicesMoveReached">%2$s answered at %1$s, where your devices try it first after the move.</string>
+    <string name="devicesMoveReachedTailscale">%2$s answered over Tailscale at %1$s, where your devices try it first after the move.</string>
     <string name="devicesMoveSpace">%1$s has %2$s free and the move needs about %3$s. Free about %4$s there first.</string>
     <string name="devicesMoveSpaceHere">%1$s has %2$s free and needs about %3$s to prepare the move. Free about %4$s on %1$s first.</string>
     <string name="devicesMoveStoppedAnswering">%1$s stopped answering while Infinitary checked it. Try again in a moment.</string>
@@ -1905,7 +1911,7 @@
     <string name="feedChecksPassed">The checks passed</string>
     <string name="feedChecksRunning">The checks running</string>
     <string name="feedChecksUpdated">Checks updated</string>
-    <string name="feedClaudeBypassWithheld">a Claude Code policy turns off permission bypass, so this crewmate cannot run commands or edit files</string>
+    <string name="feedClaudeBypassWithheld">a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files</string>
     <string name="feedComputerControlOff">%1$s can no longer control your first mate.%2$s</string>
     <string name="feedComputerControlOn">%1$s can control your first mate now.%2$s</string>
     <string name="feedComputerLeft">%1$s left.</string>
@@ -2261,6 +2267,22 @@
     <string name="integrationsSignInPageSignedIn">Signed in to %1$s. You can close this tab and go back to Infinitary.</string>
     <string name="integrationsSignInTimedOut">The sign-in to %1$s timed out: nothing came back from its page in 15 minutes. Try again.</string>
     <string name="integrationsSignInWaiting">Finish signing in to %1$s in your browser.</string>
+    <string name="integrationsSlackMcpOff">Slack turned the connection away because MCP is off for this app. Open the app on Slack\'s app page, turn MCP on in its settings, then connect again.</string>
+    <string name="integrationsSlackOfferBody">%1$s connects through an app your team makes on Slack\'s page, which Infinitary fills in. Its tools then ask you on a card until you choose Always allow.</string>
+    <string name="integrationsSlackOfferOpen">Open Integrations: Slack\'s setup opens, and nothing starts until you press Connect.</string>
+    <string name="integrationsSlackSetupClientId">Client ID</string>
+    <string name="integrationsSlackSetupClientSecret">Client Secret</string>
+    <string name="integrationsSlackSetupConnect">Connect</string>
+    <string name="integrationsSlackSetupConnecting">Connecting…</string>
+    <string name="integrationsSlackSetupLead">Slack lets an app like Infinitary in only through an app made in your workspace. Slack\'s page arrives filled in, and it takes about two minutes.</string>
+    <string name="integrationsSlackSetupName">Name in Infinitary</string>
+    <string name="integrationsSlackSetupOpenPage">Open Slack\'s page</string>
+    <string name="integrationsSlackSetupStays">Infinitary keeps the Client Secret in Secrets on this computer. Your first mate and your crew never see it.</string>
+    <string name="integrationsSlackSetupStepAdmin">If your workspace needs an admin to approve new apps, Slack asks them. Wait for their approval before you connect.</string>
+    <string name="integrationsSlackSetupStepConnect">Press Connect, then sign in to Slack in your browser and press Allow.</string>
+    <string name="integrationsSlackSetupStepCopy">On the app\'s Basic Information page, copy its Client ID and Client Secret here.</string>
+    <string name="integrationsSlackSetupStepPage">Press Open Slack\'s page, choose your workspace and press Create. Leave what Infinitary filled in as it is.</string>
+    <string name="integrationsSlackSetupTitle">Connect Slack through your team\'s own app</string>
     <string name="keptCap">Cannot merge yet: it is waiting for your answer about its repair attempts. Your merge is kept for after that.</string>
     <string name="keptChecks">Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own; otherwise the merge runs when its checks pass.</string>
     <string name="keptChecksFailed">Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own; otherwise your merge runs once they pass.</string>
@@ -2881,6 +2903,7 @@
     <string name="panelChangeRunbookCopy">Make your own copy of a runbook</string>
     <string name="panelChangeShowInDock">Show in the Dock</string>
     <string name="panelChangeShowWhatsNew">Show what\'s new</string>
+    <string name="panelChangeSideBySideViews">Show views side by side on wide windows</string>
     <string name="panelChangeStartAtLogin">Start at login</string>
     <string name="panelChangeSummaryPoint">When long conversations are summarized</string>
     <string name="panelChangeTheme">Theme</string>
@@ -3830,6 +3853,7 @@
     <string name="planNeedTaskDone">%1$s “%2$s” is done</string>
     <string name="planNeedTaskMerged">%1$s “%2$s” merges</string>
     <string name="planNeedTaskMergedFor">%1$s “%2$s” merges, for %3$s</string>
+    <string name="planPartAnswers">Finds the answer and changes nothing</string>
     <string name="planPartCareful">Build part %1$s with a careful review</string>
     <string name="planPartOnlyIf">Only if you choose “%1$s”</string>
     <string name="planPartPlansFirst">Plans first, and asks you before it builds</string>
@@ -4054,9 +4078,13 @@
         <item quantity="one">Review round %3$s at %2$s found %1$s thing to fix; the app sent it to the crewmate.</item>
         <item quantity="other">Review round %3$s at %2$s found %1$s things to fix; the app sent them to the crewmate.</item>
     </plurals>
+    <string name="recordHandoffHeld">The app held a review handoff at %1$s until the crewmate could take it.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s lines</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s lines, and +%3$s −%4$s in generated files</string>
     <string name="recordHandoffProof">Review round %2$s at %1$s passed the code; the app asked the crewmate for live validation.</string>
     <string name="recordHandoffReread">The app returned version %2$s of %1$s to the reviewer for review round %3$s.</string>
     <string name="recordHandoffShip">Review round %2$s at %1$s passed; the app told the crewmate to deliver the change.</string>
+    <string name="recordHandoffSized">%1$s The change at %2$s counts %3$s.</string>
     <string name="recordHelperAskFirstMate">Ask your first mate to change these for this task.</string>
     <string name="recordHelperClosed">This task is closed. Its policies are kept as history.</string>
     <string name="recordHelperLocalCare">Local merge uses Default rigor; Careful remains requested for pull requests.</string>
@@ -4515,6 +4543,8 @@
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
+    <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
+    <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
     <string name="settingsAppearanceSize">Size</string>
     <string name="settingsAppearanceSizeDescription">Make text and everything around it larger.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Make text and everything around it larger. %1$s changes the same size.</string>
@@ -4731,6 +4761,15 @@
     <string name="settingsBudgetTitle">Spending budget for %1$s</string>
     <string name="settingsBudgetWeek">Week</string>
     <string name="settingsBudgetWindow">Budget</string>
+    <string name="settingsClaudePolicyAutoMode">Auto mode</string>
+    <string name="settingsClaudePolicyCrew">Claude crewmates</string>
+    <string name="settingsClaudePolicyCrewAuto">They work in Claude Code\'s auto mode, because the policy turns off permission bypass. Claude Code\'s own reviewer checks each action, and an action it holds for a yes does not run.</string>
+    <string name="settingsClaudePolicyCrewStopped">They cannot run commands or edit files, because the policy turns off both permission bypass and auto mode. Ask its administrator to allow one of them, or choose a model that is not Claude.</string>
+    <string name="settingsClaudePolicyFirstMate">Claude first mate</string>
+    <string name="settingsClaudePolicyFirstMateStopped">Its tools are refused, because the policy also accepts only its own permission rules. Ask its administrator to allow auto mode, or choose a model that is not Claude.</string>
+    <string name="settingsClaudePolicyHeading">Claude Code policy</string>
+    <string name="settingsClaudePolicyIntro">Your organization\'s Claude Code policy limits how Claude works on this computer. Infinitary works within it and never loosens it.</string>
+    <string name="settingsClaudePolicyStopped">Stopped</string>
     <string name="settingsCommandStartAtLogin">Start your first mate and crew when you sign in.</string>
     <string name="settingsCommandStop">Stop</string>
     <string name="settingsCommandStopConfirm">Confirm stop</string>
@@ -6393,6 +6432,7 @@
     <string name="settingsUsageConnectionAddHeader">Add header</string>
     <string name="settingsUsageConnectionAddress">Address</string>
     <string name="settingsUsageConnectionAddressHint">The tool’s OpenTelemetry address over HTTP. Each kind of record goes to its own path under it.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">The tool’s OpenTelemetry gRPC address, such as https://collector.example.com:4317. Every kind of record goes to it.</string>
     <string name="settingsUsageConnectionCancel">Cancel</string>
     <string name="settingsUsageConnectionClaudeCode">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens and estimated cost, never prompts or replies.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens and estimated cost, with prompts and replies.</string>
@@ -6417,6 +6457,7 @@
     <string name="settingsUsageConnectionProblemNotFound">That address could not be found.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">Plain http is only for a tool on this computer: use the tool’s https address.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Secrets could not keep a header just now. Open Settings → Secrets, then save again.</string>
+    <string name="settingsUsageConnectionProtocol">Protocol</string>
     <string name="settingsUsageConnectionReads">Which tool reads it</string>
     <string name="settingsUsageConnectionReadsClaudeCode">A tool that reads Claude Code’s own reports</string>
     <string name="settingsUsageConnectionReadsStandard">A standard OpenTelemetry tool, such as Grafana, Datadog or Langfuse</string>
@@ -6888,6 +6929,12 @@
     <string name="starAskButton">Star on GitHub</string>
     <string name="starAskLabel">Open source</string>
     <string name="starAskWords">Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.</string>
+    <string name="taskBacklogCrewStopped">Its crewmate stopped this task and moved it to the backlog: %2$s. It waits until %1$s. Its work is kept.</string>
+    <string name="taskBacklogReviewStopped">Its review %1$s stopped this task and moved it to the backlog: %3$s. It waits until %2$s. Its work is kept.</string>
+    <string name="taskBacklogStartedOnReason">Your first mate started this task again from the backlog: %1$s. Its crewmate carries on in the same conversation.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Your first mate started this task again from the backlog: %1$s. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
+    <string name="taskBacklogStartedOnWords">Your first mate started this task again from the backlog on your words: “%1$s”. Its crewmate carries on in the same conversation.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Your first mate started this task again from the backlog on your words: “%1$s”. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
     <string name="taskBrowserDriverCaptain">you have control</string>
     <string name="taskBrowserDriverCrewmate">the crewmate is driving</string>
     <string name="taskBrowserDriverNobody">nobody is driving</string>
@@ -6943,6 +6990,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.</string>
     <string name="taskMoveWithFirstmate">It is with your first mate.</string>
+    <string name="taskNextMoveCrewStopped">Its crewmate stopped it %1$s ago and moved it to the backlog: %3$s. It waits until %2$s, and nothing returns to review until it starts.</string>
+    <string name="taskNextMoveReviewStopped">Its review %2$s stopped it %1$s ago and moved it to the backlog: %4$s. It waits until %3$s, and nothing returns to review until it starts.</string>
     <string name="taskNoteReworkHeld">Kept the merge card “%1$s” from you until its new version\'s checks end.</string>
     <string name="taskNoteSameFiles">%1$s has the same files as %2$s, so the review and proof there cover it.</string>
     <string name="taskOverrideDirectionGone">Your direction d:%1$s no longer stands, so it stops passing %2$s on this task.</string>
@@ -6977,6 +7026,8 @@
     <string name="taskStatusComputerRestarting">%1$s is restarting</string>
     <string name="taskStatusComputerUpdating">%1$s is updating</string>
     <string name="taskStatusFirstmateOnStart">Your first mate does it when you press Start</string>
+    <string name="taskStatusStoppedByCrewmate">Stopped by its crewmate · %1$s</string>
+    <string name="taskStatusStoppedByReview">Stopped by its review %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">With your first mate</string>
     <string name="taskTabActivity">Activity</string>
     <string name="taskTabCards">Cards</string>

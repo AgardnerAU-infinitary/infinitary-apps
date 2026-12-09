@@ -824,13 +824,13 @@
     <string name="cardChosenAutomaticallyReply">Ответьте здесь, чтобы изменить курс; пока работа продолжается с этим выбором.</string>
     <string name="cardChosenAutomaticallyTitle">Решено автоматически: %1$s</string>
     <string name="cardClaudeAccountRemoved">Аккаунт удалён</string>
-    <string name="cardClaudeBypassBody">Политика Claude Code на этом компьютере или из вашей организации Claude отключает обход разрешений. Infinitary разрешает свои собственные инструменты, поэтому ваш старпом продолжает работать, если только политика не признаёт исключительно свои правила разрешений.</string>
-    <string name="cardClaudeBypassBodyThere">Политика Claude Code на %1$s или из вашей организации Claude отключает обход разрешений для членов экипажа на Claude там.</string>
+    <string name="cardClaudeBypassBody">Политика Claude Code на этом компьютере или из вашей организации Claude отключает обход разрешений, а в автоматическом режиме Claude Code тоже работать не будет. Infinitary разрешает свои инструменты, поэтому ваш старпом продолжает работать, если только политика не принимает лишь собственные правила разрешений.</string>
+    <string name="cardClaudeBypassBodyThere">Политика Claude Code на %1$s или из вашей организации Claude отключает обход разрешений для членов экипажа на Claude там, а в автоматическом режиме Claude Code тоже работать не будет.</string>
     <string name="cardClaudeBypassCrew">При этой политике члены экипажа на Claude не могут запускать команды или редактировать файлы, поэтому их задачи останавливаются, а ваш старпом сообщает вам, какие именно.</string>
     <string name="cardClaudeBypassSomeComputer">одном из ваших компьютеров</string>
-    <string name="cardClaudeBypassTitle">Политика Claude Code отключает обход разрешений</string>
-    <string name="cardClaudeBypassWays">Чтобы продолжить с Claude, попросите администратора политики разрешить обход разрешений или хотя бы %1$s для вашего старпома. Иначе выберите в Настройках для старпома и экипажа модель не от Claude.</string>
-    <string name="cardClaudeBypassWaysThere">Чтобы оставить там Claude, попросите администратора политики разрешить обход разрешений на %1$s. Иначе выберите в Настройках для экипажа на %1$s модель не от Claude.</string>
+    <string name="cardClaudeBypassTitle">Политика Claude Code останавливает членов экипажа на Claude</string>
+    <string name="cardClaudeBypassWays">Чтобы оставить Claude, попросите администратора политики разрешить автоматический режим или обход разрешений, или хотя бы %1$s для вашего старпома. Иначе выберите в Настройках для старпома и экипажа модель не от Claude.</string>
+    <string name="cardClaudeBypassWaysThere">Чтобы оставить там Claude, попросите администратора политики разрешить автоматический режим или обход разрешений на %1$s. Иначе выберите в Настройках для экипажа на %1$s модель не от Claude.</string>
     <string name="cardClaudeOwnFolderBody">Теперь у каждого аккаунта Claude своя папка Claude Code, поэтому можно подключить сразу несколько. Аккаунт %1$s всё ещё использует вход в Claude, которым пользуется ваш Терминал.</string>
     <string name="cardClaudeOwnFolderBodyThere">Теперь у каждого аккаунта Claude своя папка Claude Code, поэтому можно подключить сразу несколько. Аккаунт %1$s %2$s всё ещё использует вход в Claude, которым пользуется Терминал того компьютера.</string>
     <string name="cardClaudeOwnFolderKeeps">Войдите один раз, и аккаунт %1$s переедет в свою папку. Вход в Claude в вашем терминале останется как есть.</string>
@@ -1130,6 +1130,7 @@
     <string name="cardRecordWhy">Зачем</string>
     <string name="cardRecordYouSaid">Вы сказали</string>
     <string name="cardReplyHint">что-нибудь добавить?</string>
+    <string name="cardRequiredActionCrewBrowser">Сделать в браузере экипажа</string>
     <string name="cardRequiredActionWaits">Этого шага ждёт задача «%1$s».</string>
     <string name="cardRequiredActionsLead">После слияния вам нужно…</string>
     <string name="cardReviewFinding">Замечание ревью</string>
@@ -1218,6 +1219,7 @@
     <string name="cardSpentStartTitleNoRoom">У провайдера %1$s на %2$s не осталось лимита для этой работы</string>
     <string name="cardSpentTryOnce">Если ваш старпом обращается к %1$s через другой вход, например через токен из вашей собственной настройки, повторная попытка отправит ваши сообщения один раз; если лимит всё ещё исчерпан, он снова встанет на паузу.</string>
     <string name="cardStallCrashHeld">Приложение дважды неожиданно остановилось во время её хода, поэтому кнопки «Nudge» нет: ваш старпом решает, направить её, перезапустить или перенести.</string>
+    <string name="cardStallPullRequest">Её пул-реквест — %1$s.</string>
     <string name="cardStandingStripLead">«%1$s» также просит вашего старпома сохранить это как постоянное указание для этого проекта</string>
     <string name="cardStandingStripNote">Последующие записи, на которые оно распространяется, будут выполняться без вопросов. Чтобы отменить его, попросите об этом старпома.</string>
     <string name="cardStandingYes">Да, и сделать постоянным</string>
@@ -1546,8 +1548,10 @@
         <item quantity="many">%1$s строк</item>
         <item quantity="other">%1$s строки</item>
     </plurals>
+    <string name="composerPictureTooBig">Это изображение слишком большое, поэтому оно не добавлено. Каждое изображение может занимать до %1$s МБ.</string>
     <string name="composerPicturesBudget">В одном сообщении можно отправить изображения общим объёмом до %1$s МБ.</string>
     <string name="composerReplacesLast">Заменяет ваше последнее сообщение</string>
+    <string name="composerTextTooBig">Этот текст слишком большой, поэтому он не добавлен. Вставленный текст может занимать до %1$s МБ.</string>
     <string name="composerTooLargeForHome">Это сообщение слишком большое, чтобы отправить его на другой компьютер за один раз. Приложите меньше изображений или более короткие файлы либо обновите Infinitary на том компьютере.</string>
     <string name="composerTooLongShorten">Слишком длинное для отправки. Сначала сократите его.</string>
     <string name="composerWordsOnly">Пока Infinitary не обновят, можно отправлять только текст. Удалите изображения и файлы, чтобы отправить это сообщение.</string>
@@ -1831,6 +1835,8 @@
     <string name="devicesMoveReachNotHere">компьютер %1$s не смог принимать подключения по этому адресу: этот адрес ему больше не принадлежит</string>
     <string name="devicesMoveReachOtherKey">по этому адресу ответил другой компьютер</string>
     <string name="devicesMoveReachRefused">подключение было отклонено или прервано</string>
+    <string name="devicesMoveReached">Компьютер %2$s ответил по адресу %1$s; после переноса ваши устройства сначала попробуют этот адрес.</string>
+    <string name="devicesMoveReachedTailscale">Компьютер %2$s ответил через Tailscale по адресу %1$s; после переноса ваши устройства сначала попробуют этот адрес.</string>
     <string name="devicesMoveSpace">На компьютере %1$s свободно %2$s, а для переноса нужно около %3$s. Сначала освободите там около %4$s.</string>
     <string name="devicesMoveSpaceHere">На компьютере %1$s свободно %2$s, а для подготовки переноса нужно около %3$s. Сначала освободите около %4$s на компьютере %1$s.</string>
     <string name="devicesMoveStoppedAnswering">Компьютер %1$s перестал отвечать, пока Infinitary его проверял. Попробуйте ещё раз чуть позже.</string>
@@ -2031,7 +2037,7 @@
     <string name="feedChecksPassed">Проверки пройдены</string>
     <string name="feedChecksRunning">Проверки выполняются</string>
     <string name="feedChecksUpdated">Проверки обновлены</string>
-    <string name="feedClaudeBypassWithheld">политика Claude Code отключает обход разрешений, поэтому этот член экипажа не может выполнять команды и редактировать файлы</string>
+    <string name="feedClaudeBypassWithheld">политика Claude Code не оставляет этому члену экипажа ни обхода разрешений, ни автоматического режима, поэтому он не может выполнять команды и редактировать файлы</string>
     <string name="feedComputerControlOff">Компьютер %1$s больше не может управлять вашим старпомом.%2$s</string>
     <string name="feedComputerControlOn">Компьютер %1$s теперь может управлять вашим старпомом.%2$s</string>
     <string name="feedComputerLeft">%1$s больше нет среди ваших устройств.</string>
@@ -2403,6 +2409,22 @@
     <string name="integrationsSignInPageSignedIn">Вход в %1$s выполнен. Можно закрыть эту вкладку и вернуться в Infinitary.</string>
     <string name="integrationsSignInTimedOut">Время входа в %1$s истекло: за 15 мин со страницы входа ничего не пришло. Попробуйте снова.</string>
     <string name="integrationsSignInWaiting">Завершите вход в %1$s в браузере.</string>
+    <string name="integrationsSlackMcpOff">Slack отклонил подключение, потому что MCP для этого приложения выключен. Откройте приложение на странице приложений Slack, включите MCP в его настройках и подключитесь снова.</string>
+    <string name="integrationsSlackOfferBody">%1$s подключается через приложение, которое ваша команда создаёт на странице Slack, а Infinitary заполняет. Его инструменты спрашивают вас на карточке, пока вы не выберете «Разрешать всегда».</string>
+    <string name="integrationsSlackOfferOpen">Открыть Интеграции: откроется настройка Slack, и ничего не начнётся, пока вы не нажмёте «Подключить».</string>
+    <string name="integrationsSlackSetupClientId">Client ID</string>
+    <string name="integrationsSlackSetupClientSecret">Client Secret</string>
+    <string name="integrationsSlackSetupConnect">Подключить</string>
+    <string name="integrationsSlackSetupConnecting">Подключение…</string>
+    <string name="integrationsSlackSetupLead">Slack пускает приложение вроде Infinitary только через приложение, созданное в вашем рабочем пространстве. Страница Slack открывается заполненной, это займёт около двух минут.</string>
+    <string name="integrationsSlackSetupName">Название в Infinitary</string>
+    <string name="integrationsSlackSetupOpenPage">Открыть страницу Slack</string>
+    <string name="integrationsSlackSetupStays">Infinitary хранит Client Secret в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.</string>
+    <string name="integrationsSlackSetupStepAdmin">Если в вашем рабочем пространстве новые приложения одобряет администратор, Slack спросит его. Дождитесь одобрения, прежде чем подключаться.</string>
+    <string name="integrationsSlackSetupStepConnect">Нажмите «Подключить», затем войдите в Slack в браузере и нажмите Allow.</string>
+    <string name="integrationsSlackSetupStepCopy">На странице приложения Basic Information скопируйте сюда его Client ID и Client Secret.</string>
+    <string name="integrationsSlackSetupStepPage">Нажмите «Открыть страницу Slack», выберите рабочее пространство и нажмите Create. Оставьте заполненное Infinitary как есть.</string>
+    <string name="integrationsSlackSetupTitle">Подключить Slack через приложение вашей команды</string>
     <string name="keptCap">Пока нельзя слить: изменение ждёт вашего ответа о попытках исправления. Ваше слияние сохранено на потом.</string>
     <string name="keptChecks">Ваше слияние ждёт: не все проверки пройдены. Ваше одобрение сохранено. Если исправление изменит работу, член экипажа спросит вас снова, если только задача не сливается сама; иначе слияние выполнится, когда проверки будут пройдены.</string>
     <string name="keptChecksFailed">Ваше слияние ждёт исправления: проверки не пройдены. Исправление приносит новую версию с новыми проверками: если оно изменило работу, член экипажа снова спросит вас на новой карточке, если только задача не сливается сама; иначе ваше слияние выполнится, как только они будут пройдены.</string>
@@ -3077,6 +3099,7 @@
     <string name="panelChangeRunbookCopy">Сделать свою копию руководства</string>
     <string name="panelChangeShowInDock">Показывать в Dock</string>
     <string name="panelChangeShowWhatsNew">Показывать, что нового</string>
+    <string name="panelChangeSideBySideViews">Показывать виды рядом в широких окнах</string>
     <string name="panelChangeStartAtLogin">Запускать при входе в систему</string>
     <string name="panelChangeSummaryPoint">Когда длинные разговоры сжимаются в сводку</string>
     <string name="panelChangeTheme">Тема</string>
@@ -4084,6 +4107,7 @@
     <string name="planNeedTaskDone">%1$s «%2$s» готова</string>
     <string name="planNeedTaskMerged">%1$s «%2$s» слита</string>
     <string name="planNeedTaskMergedFor">%1$s «%2$s» слита — для: %3$s</string>
+    <string name="planPartAnswers">Находит ответ и ничего не меняет</string>
     <string name="planPartCareful">Сделать часть %1$s с тщательным ревью</string>
     <string name="planPartOnlyIf">Только если вы выберете «%1$s»</string>
     <string name="planPartPlansFirst">Сначала составляет план и спрашивает вас, прежде чем делать</string>
@@ -4344,9 +4368,13 @@
         <item quantity="many">Раунд ревью %3$s на версии %2$s нашёл %1$s пунктов для исправления; приложение отправило их члену экипажа.</item>
         <item quantity="other">Раунд ревью %3$s на версии %2$s нашёл %1$s пункта для исправления; приложение отправило их члену экипажа.</item>
     </plurals>
+    <string name="recordHandoffHeld">Приложение задержало передачу ревью на версии %1$s, пока член экипажа не смог её принять.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s строк</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s строк и +%3$s −%4$s в сгенерированных файлах</string>
     <string name="recordHandoffProof">Раунд ревью %2$s на версии %1$s принял код; приложение попросило члена экипажа о проверке вживую.</string>
     <string name="recordHandoffReread">Приложение вернуло версию %2$s изменения %1$s ревьюеру для раунда ревью %3$s.</string>
     <string name="recordHandoffShip">Раунд ревью %2$s на версии %1$s пройден; приложение сказало члену экипажа доставить изменение.</string>
+    <string name="recordHandoffSized">%1$s Изменение на %2$s: %3$s.</string>
     <string name="recordHelperAskFirstMate">Попросите старпома изменить их для этой задачи.</string>
     <string name="recordHelperClosed">Эта задача закрыта. Её правила сохранены как история.</string>
     <string name="recordHelperLocalCare">Локальное слияние идёт с тщательностью «Стандартно»; для пул-реквестов по-прежнему запрошено «Тщательно».</string>
@@ -4845,6 +4873,8 @@
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>
     <string name="settingsAppearanceOwnLook">Задано только для одного компьютера: %2$s. У компьютера %1$s своё оформление.</string>
+    <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
+    <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>
     <string name="settingsAppearanceSize">Размер</string>
     <string name="settingsAppearanceSizeDescription">Увеличивает текст и всё вокруг него.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Увеличивает текст и всё вокруг него. Сочетание %1$s меняет этот же размер.</string>
@@ -5067,6 +5097,15 @@
     <string name="settingsBudgetTitle">Бюджет расходов для аккаунта %1$s</string>
     <string name="settingsBudgetWeek">Неделя</string>
     <string name="settingsBudgetWindow">Бюджет</string>
+    <string name="settingsClaudePolicyAutoMode">Автоматический режим</string>
+    <string name="settingsClaudePolicyCrew">Члены экипажа на Claude</string>
+    <string name="settingsClaudePolicyCrewAuto">Они работают в автоматическом режиме Claude Code, потому что политика отключает обход разрешений. Собственный проверяющий Claude Code оценивает каждое действие, а действие, которое он задерживает до согласия, не выполняется.</string>
+    <string name="settingsClaudePolicyCrewStopped">Они не могут выполнять команды и редактировать файлы, потому что политика отключает и обход разрешений, и автоматический режим. Попросите её администратора разрешить одно из них или выберите модель, отличную от Claude.</string>
+    <string name="settingsClaudePolicyFirstMate">Старпом на Claude</string>
+    <string name="settingsClaudePolicyFirstMateStopped">Его инструменты отклоняются, потому что политика к тому же принимает только собственные правила разрешений. Попросите её администратора разрешить автоматический режим или выберите модель, отличную от Claude.</string>
+    <string name="settingsClaudePolicyHeading">Политика Claude Code</string>
+    <string name="settingsClaudePolicyIntro">Политика Claude Code вашей организации ограничивает работу Claude на этом компьютере. Infinitary работает в её рамках и никогда её не ослабляет.</string>
+    <string name="settingsClaudePolicyStopped">Остановлено</string>
     <string name="settingsCommandStartAtLogin">Запускать старпома и экипаж при входе в систему.</string>
     <string name="settingsCommandStop">Остановить</string>
     <string name="settingsCommandStopConfirm">Подтвердить остановку</string>
@@ -6797,6 +6836,7 @@
     <string name="settingsUsageConnectionAddHeader">Добавить заголовок</string>
     <string name="settingsUsageConnectionAddress">Адрес</string>
     <string name="settingsUsageConnectionAddressHint">Адрес OpenTelemetry этого инструмента по HTTP. Каждый вид записей уходит по своему пути под ним.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">Адрес OpenTelemetry gRPC этого инструмента, например https://collector.example.com:4317. Все виды записей уходят на него.</string>
     <string name="settingsUsageConnectionCancel">Отменить</string>
     <string name="settingsUsageConnectionClaudeCode">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены и оценку стоимости, но никогда не сообщения и ответы.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями и ответами.</string>
@@ -6821,6 +6861,7 @@
     <string name="settingsUsageConnectionProblemNotFound">Этот адрес не найден.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">Обычный http подходит только для инструмента на этом компьютере: укажите https-адрес инструмента.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Сейчас не удалось сохранить заголовок в Секретах. Откройте Настройки → Секреты, затем сохраните ещё раз.</string>
+    <string name="settingsUsageConnectionProtocol">Протокол</string>
     <string name="settingsUsageConnectionReads">Какой инструмент их читает</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Инструмент, который читает собственные отчёты Claude Code</string>
     <string name="settingsUsageConnectionReadsStandard">Стандартный инструмент OpenTelemetry, например Grafana, Datadog или Langfuse</string>
@@ -7312,6 +7353,12 @@
     <string name="starAskButton">Поставить звезду на GitHub</string>
     <string name="starAskLabel">Открытый код</string>
     <string name="starAskWords">Infinitary — проект с открытым кодом. Если он вам полезен, звезда на GitHub поможет большему числу людей узнать о нём.</string>
+    <string name="taskBacklogCrewStopped">Член экипажа остановил эту задачу и перенёс её в бэклог: %2$s. Она ждёт, пока %1$s. Её работа сохранена.</string>
+    <string name="taskBacklogReviewStopped">Ревью %1$s остановило эту задачу и перенесло её в бэклог: %3$s. Она ждёт, пока %2$s. Её работа сохранена.</string>
+    <string name="taskBacklogStartedOnReason">Ваш старпом снова запустил эту задачу из бэклога: %1$s. Член экипажа продолжает в том же разговоре.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Ваш старпом снова запустил эту задачу из бэклога: %1$s. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.</string>
+    <string name="taskBacklogStartedOnWords">Ваш старпом снова запустил эту задачу из бэклога по вашим словам: «%1$s». Член экипажа продолжает в том же разговоре.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Ваш старпом снова запустил эту задачу из бэклога по вашим словам: «%1$s». Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.</string>
     <string name="taskBrowserDriverCaptain">управляете вы</string>
     <string name="taskBrowserDriverCrewmate">управляет член экипажа</string>
     <string name="taskBrowserDriverNobody">никто не управляет</string>
@@ -7371,6 +7418,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.</string>
     <string name="taskMoveWithFirstmate">Задача у вашего старпома.</string>
+    <string name="taskNextMoveCrewStopped">Член экипажа остановил её %1$s назад и перенёс в бэклог: %3$s. Она ждёт, пока %2$s, и ничего не вернётся на ревью, пока её не запустят.</string>
+    <string name="taskNextMoveReviewStopped">Ревью %2$s остановило её %1$s назад и перенесло в бэклог: %4$s. Она ждёт, пока %3$s, и ничего не вернётся на ревью, пока её не запустят.</string>
     <string name="taskNoteReworkHeld">Карточка слияния «%1$s» придержана до конца проверок новой версии.</string>
     <string name="taskNoteSameFiles">В версии %1$s те же файлы, что и в %2$s, поэтому ревью и подтверждение той версии распространяются и на неё.</string>
     <string name="taskOverrideDirectionGone">Ваше указание d:%1$s больше не действует, поэтому оно перестаёт снимать задержки в этой задаче: %2$s.</string>
@@ -7405,6 +7454,8 @@
     <string name="taskStatusComputerRestarting">Компьютер %1$s перезапускается</string>
     <string name="taskStatusComputerUpdating">Компьютер %1$s обновляется</string>
     <string name="taskStatusFirstmateOnStart">Ваш старпом сделает это, когда вы нажмёте «Запустить»</string>
+    <string name="taskStatusStoppedByCrewmate">Остановлена членом экипажа · %1$s</string>
+    <string name="taskStatusStoppedByReview">Остановлена ревью %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">У вашего старпома</string>
     <string name="taskTabActivity">Активность</string>
     <string name="taskTabCards">Карточки</string>
