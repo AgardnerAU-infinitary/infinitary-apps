@@ -315,12 +315,11 @@ function pageTo(s: ShellState, dir: 1 | -1): Partial<ShellState> {
 }
 
 /**
- * Brings a card put aside back, then `then`: the shared owner accepts the
- * restore before this window shows it. The owner pushes the new stack before
- * it answers, so once it has answered, a stack that already holds the card
- * back needs no full-stack read; one that still has it aside, or has lost
- * it, is read again. Every caller starts from a card put aside, so a card
- * found back after the answer was brought back by the owner's push.
+ * Brings a card put aside back, then `then`: explicit focus waits for the
+ * shared owner's reply before this window shows the card. Once it has
+ * replied, a card this window already holds as back needs no full-stack
+ * read; one still aside, or missing, is read again. Every caller starts from
+ * a card put aside.
  */
 function restoreCard(get: ShellGet, set: ShellSet, cardId: string, then: () => void): void {
   void window.infinitary.cards
