@@ -4830,6 +4830,9 @@
     <string name="settingsDecisionsDisclosureChoice">Lựa chọn của bạn</string>
     <string name="settingsDecisionsDisclosureCost">Chi phí</string>
     <string name="settingsDecisionsDisclosureShared">Dữ liệu được chia sẻ</string>
+    <string name="settingsDecisionsGoogleChoice">Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ %1$s.</string>
+    <string name="settingsDecisionsGoogleCost">Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $%2$s cho mỗi triệu token đầu vào. Nếu %1$s không thể trả lời, các mô hình của bạn sẽ trả lời thay.</string>
+    <string name="settingsDecisionsGoogleShared">%1$s (%2$s) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.</string>
     <string name="settingsDecisionsHeading">Quyết định</string>
     <string name="settingsDecisionsKeyLabel">Khóa %1$s</string>
     <string name="settingsDecisionsKeyPlaceholder">Khóa %1$s của bạn</string>

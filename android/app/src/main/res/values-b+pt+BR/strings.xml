@@ -5190,6 +5190,9 @@
     <string name="settingsDecisionsDisclosureChoice">Sua escolha</string>
     <string name="settingsDecisionsDisclosureCost">Custo</string>
     <string name="settingsDecisionsDisclosureShared">Compartilhado</string>
+    <string name="settingsDecisionsGoogleChoice">Desative qualquer uso na lista de Decisões ou remova %1$s.</string>
+    <string name="settingsDecisionsGoogleCost">Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga $%2$s por milhão de tokens de entrada. Se %1$s não puder responder, seus próprios modelos respondem no lugar.</string>
+    <string name="settingsDecisionsGoogleShared">%1$s (%2$s) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.</string>
     <string name="settingsDecisionsHeading">Decisões</string>
     <string name="settingsDecisionsKeyLabel">Chave do %1$s</string>
     <string name="settingsDecisionsKeyPlaceholder">Sua chave do %1$s</string>

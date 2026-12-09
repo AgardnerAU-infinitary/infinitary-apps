@@ -62,7 +62,6 @@ Google's terms for a billed key differ.
 If the model cannot answer, your own models answer instead.
 Turn it off, or remove it, in the same place.
 
-
 ## Your company's usage reporting
 
 If your Claude Code settings file or your shell sets up usage reporting for your company, as Claude Code's guide describes, Infinitary sends the usage of all work done here to the same place.

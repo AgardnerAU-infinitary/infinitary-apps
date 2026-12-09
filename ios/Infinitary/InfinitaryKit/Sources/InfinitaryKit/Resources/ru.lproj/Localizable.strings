@@ -4288,6 +4288,9 @@
 "settingsDecisionsDisclosureChoice" = "Ваш выбор";
 "settingsDecisionsDisclosureCost" = "Стоимость";
 "settingsDecisionsDisclosureShared" = "Что передаётся";
+"settingsDecisionsGoogleChoice" = "Выключите любое применение в списке «Решения» или удалите %1$@.";
+"settingsDecisionsGoogleCost" = "Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $%2$@ за миллион входных токенов. Если %1$@ не может ответить, отвечают ваши собственные модели.";
+"settingsDecisionsGoogleShared" = "%1$@ (%2$@) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.";
 "settingsDecisionsHeading" = "Решения";
 "settingsDecisionsKeyLabel" = "Ключ для %1$@";
 "settingsDecisionsKeyPlaceholder" = "Ваш ключ %1$@";

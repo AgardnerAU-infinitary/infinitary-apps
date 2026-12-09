@@ -4467,6 +4467,9 @@ settingsDecisionsChosenHeld
 settingsDecisionsDisclosureChoice		
 settingsDecisionsDisclosureCost		
 settingsDecisionsDisclosureShared		
+settingsDecisionsGoogleChoice	model	
+settingsDecisionsGoogleCost	model,price	
+settingsDecisionsGoogleShared	model,vendor	
 settingsDecisionsHeading		
 settingsDecisionsKeyLabel	model	
 settingsDecisionsKeyPlaceholder	vendor	

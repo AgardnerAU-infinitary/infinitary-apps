@@ -4830,6 +4830,9 @@
     <string name="settingsDecisionsDisclosureChoice">你的选择</string>
     <string name="settingsDecisionsDisclosureCost">费用</string>
     <string name="settingsDecisionsDisclosureShared">共享内容</string>
+    <string name="settingsDecisionsGoogleChoice">在决定列表中关闭任一用途，或移除 %1$s。</string>
+    <string name="settingsDecisionsGoogleCost">免费层级的密钥不收费，Google 设有上限。计费密钥按每百万输入 token $%2$s 付费。如果 %1$s 无法回答，由你自己的模型回答。</string>
+    <string name="settingsDecisionsGoogleShared">%1$s（%2$s）像你的其他模型一样回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。使用免费层级的密钥时，Google 可能会用所发送的内容改进其产品，也可能有人阅读。</string>
     <string name="settingsDecisionsHeading">决定</string>
     <string name="settingsDecisionsKeyLabel">%1$s 密钥</string>
     <string name="settingsDecisionsKeyPlaceholder">你的 %1$s 密钥</string>
