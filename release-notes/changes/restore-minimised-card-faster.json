@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "cards",
       "title": "A card you put aside comes back faster",
-      "body": "Opening a card you minimised no longer waits for a second full read of every card. It appears as soon as Infinitary accepts the restore.",
+      "body": "When you bring back a minimised card by focusing it directly or from a conversation tile, it no longer waits for a second full read of every card once Infinitary has accepted the restore. Other ways of reopening a card are not changed yet.",
       "noPicture": "A speed change with no new view: the card looks the same once it is back.",
       "noDocsSite": "No docs site page describes how long a restored card takes; the words and steps a person reads are unchanged.",
       "provenance": { "origin": "change" }
