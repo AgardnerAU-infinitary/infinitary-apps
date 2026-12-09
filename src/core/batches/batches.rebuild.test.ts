@@ -494,7 +494,13 @@ describe("a change rebuilt while it waits", () => {
   });
 
   /** PARSER open in a batch, with `line` waiting behind it. */
-  function rebuildsOver(line: BatchChange[], clashing: string[] = []) {
+  function rebuildsOver(
+    line: BatchChange[],
+    clashing: string[] = [],
+    /** When the project's batches last took a generated commit. */
+    regenerated?: number,
+    practice = false,
+  ) {
     const pushed = combined(
       enqueue(EMPTY_BATCH_RECORD, PARSER),
       {
@@ -505,17 +511,23 @@ describe("a change rebuilt while it waits", () => {
       } satisfies Combined,
       { branch: "infinitary-batch/31", at: 5_000 },
     );
-    let record: BatchRecord = line.reduce(enqueue, pushed);
+    let record: BatchRecord = {
+      ...line.reduce(enqueue, pushed),
+      ...(regenerated !== undefined ? { regenerated } : {}),
+    };
     const told: { taskId: string; reason: string }[] = [];
     const tried: { head: string; batch: string; onBatch?: string }[] = [];
+    const regenerates: (boolean | undefined)[] = [];
     const rebuilds = new BatchRebuilds({
       options: {
         now: () => 9_000,
+        ...(practice ? { practice } : {}),
         settle: () => {},
         taskNote: () => {},
         rebuild: ({ change, reason }) => told.push({ taskId: change.taskId, reason }),
         clashes: async (input) => {
           tried.push({ head: input.head, batch: input.batch, onBatch: input.onBatch });
+          regenerates.push(input.regenerates);
           return clashing.includes(input.head);
         },
       },
@@ -526,7 +538,7 @@ describe("a change rebuilt while it waits", () => {
       },
       stillAt: () => true,
     });
-    return { told, tried, tryLine: () => rebuilds.tryLine({ id: REPO } as RepoView) };
+    return { told, tried, regenerates, tryLine: () => rebuilds.tryLine({ id: REPO } as RepoView) };
   }
   const PRACTICE = "8".repeat(40);
   const rebuiltOnPractice = {
@@ -557,6 +569,34 @@ describe("a change rebuilt while it waits", () => {
     ]);
   });
 
+  // Intent: INF-10344: while practice runs, a version rebuilt on a practice version that carries a
+  // change still waiting in line is practice's to judge behind that change, even once another
+  // change it carries left the open batch; the open batch's recheck alone would name a version
+  // without the change ahead, which the next practice rejects at once.
+  it("leaves a version rebuilt on a practice version to practice while a change it carries still waits in line, and tells it as before without practice or once none waits", async () => {
+    const behindAxis = {
+      ...rebuiltOnPractice,
+      onBatch: {
+        head: PRACTICE,
+        members: [...rebuiltOnPractice.onBatch.members, { taskId: AXIS.taskId, head: AXIS.head }],
+      },
+    };
+    const reason = LEFT_OUT_WORDS.batchChanged(PRACTICE);
+
+    const practiced = rebuildsOver([AXIS, behindAxis], [behindAxis.head], undefined, true);
+    await practiced.tryLine();
+    expect(practiced.tried.filter((t) => t.head === behindAxis.head)).toEqual([]);
+    expect(practiced.told).toEqual([]);
+
+    const unpracticed = rebuildsOver([AXIS, behindAxis], [behindAxis.head]);
+    await unpracticed.tryLine();
+    expect(unpracticed.told).toEqual([{ taskId: LEGEND.taskId, reason }]);
+
+    const noneWaits = rebuildsOver([behindAxis], [behindAxis.head], undefined, true);
+    await noneWaits.tryLine();
+    expect(noneWaits.told).toEqual([{ taskId: LEGEND.taskId, reason }]);
+  });
+
   // Intent: INF-10199's fix 1, which the captain picked: a rebuilt change is woken to rebuild
   // again only when its own difference clashes with the open batch's new version.
   it("tells a version rebuilt on a practice version nothing once the change it carries is gone while its own difference still combines with the open batch", async () => {
@@ -568,4 +608,23 @@ describe("a change rebuilt while it waits", () => {
     ]);
     expect(gone.told).toEqual([]);
   });
+
+  // Intent: INF-10669's approved plan, from the captain's pick "a clash only in files a project
+  // marks generated no longer leaves a change out": a version rebuilt on a batch is tried
+  // against the open batch as the combine reads it, settling a generated-only clash once the
+  // project's batches regenerate (combine.generated.test.ts owns what that settles).
+  it.each([
+    [9_000, true],
+    [undefined, undefined],
+  ] as const)(
+    "tries a rebuilt version's own difference against the open batch, with the batches last regenerating at %s, settling generated clashes: %s",
+    async (regenerated, settles) => {
+      const gone = rebuildsOver([rebuiltOnPractice], [], regenerated);
+      await gone.tryLine();
+      expect(gone.tried).toEqual([
+        { head: rebuiltOnPractice.head, batch: "1".repeat(40), onBatch: PRACTICE },
+      ]);
+      expect(gone.regenerates).toEqual([settles]);
+    },
+  );
 });

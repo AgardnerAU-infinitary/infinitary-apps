@@ -256,7 +256,8 @@ export class BatchPractice {
     const refsCurrent =
       lastStack < 0 ||
       (await stackRefsStand(repo.path, repo.origin ?? "origin", refs.slice(0, lastStack + 1)));
-    const key = () => JSON.stringify([main, onto, stackKey, refsCurrent]);
+    const regenerates = record.regenerated !== undefined;
+    const key = () => JSON.stringify([main, onto, stackKey, refsCurrent, regenerates]);
     if (this.practiced.get(repo.id) === key()) return;
     const inOpen = (taskId: string) =>
       open?.members.find((member) => member.taskId === taskId)?.head;
@@ -276,6 +277,7 @@ export class BatchPractice {
       at: this.host.options.now(),
       onto,
       ...(record.ways ? { mergeCommits: record.ways.merge } : {}),
+      ...(regenerates ? { regenerates } : {}),
       keep: PRACTICE_HEAD_REF,
       merged: mergedWith,
       ...(this.host.options.unmergedBase ? { unmergedBase: this.host.options.unmergedBase } : {}),
@@ -358,7 +360,7 @@ export class BatchPractice {
         !left.stackFrom &&
         !open &&
         !change.onBatch &&
-        (await versionsClash(repo.path, main, change.head, from));
+        (await versionsClash(repo.path, main, change.head, from, regenerates));
       const ahead = mainClash
         ? []
         : result.members.filter((member) =>
@@ -383,7 +385,7 @@ export class BatchPractice {
       // rebuild, so its crewmate rebuilds once, on a version that carries both.
       let waitsOnEarlier: BatchChange | undefined;
       for (const before of mainClash ? [] : earlier)
-        if (await versionsClash(repo.path, before.head, change.head, from)) {
+        if (await versionsClash(repo.path, before.head, change.head, from, regenerates)) {
           waitsOnEarlier = before;
           break;
         }
@@ -422,20 +424,29 @@ export class BatchPractice {
         reason = LEFT_OUT_WORDS.aheadInLine(
           ahead.find((m) => m.taskId === left.ahead)?.title ?? "",
         );
-      // A rebuilt version's batch reason names no change ahead: name the first one it clashes
-      // with, skipping each it carries at that change's version, whose copy is already in it, so
-      // git would read the two as clashing over lines the crewmate already resolved. With none,
-      // the batch reason stands.
-      else if (!mainClash)
+      // A rebuilt version's batch reason names no change ahead, and asks for a rebuild on the
+      // batch's version as it is now: told onto any other version, a crewmate that follows it
+      // leaves out the changes ahead, which the next practice tells it back onto (INF-10344).
+      // Name the first change ahead it clashes with, skipping each it carries at that change's
+      // version, whose copy is already in it, so git would read the two as clashing over lines
+      // the crewmate already resolved; with none, what it no longer combines with beneath them:
+      // the open batch's changes, or the branch work goes into.
+      else if (!mainClash) {
+        if (change.onBatch && on !== open?.head)
+          reason = open ? LEFT_OUT_WORDS.clashesBatch : LEFT_OUT_WORDS.conflict;
         for (const member of ahead) {
           const inVersion = change.onBatch?.members.some(
             (built) => built.taskId === member.taskId && built.head === member.head,
           );
-          if (!inVersion && (await versionsClash(repo.path, member.head, change.head, from))) {
+          if (
+            !inVersion &&
+            (await versionsClash(repo.path, member.head, change.head, from, regenerates))
+          ) {
             reason = LEFT_OUT_WORDS.aheadInLine(member.title);
             break;
           }
         }
+      }
       if (!stands()) return;
       let branch = defaultBranch;
       if (members.length) {

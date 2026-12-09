@@ -118,6 +118,12 @@ export const batchMemberSchema = batchChangeSchema.extend({
   appliedParent: z.string().optional(),
   commit: z.string(),
   credit: batchCreditSchema.optional(),
+  /**
+   * The files its merge with the batch clashed in, all marked generated on both sides, that
+   * kept the batch's copy for the batch's generated commit to write again (docs/forge.md, "A
+   * clash only in generated files"). Absent when there were none.
+   */
+  generatedKept: z.array(z.string()).optional(),
 });
 export type BatchMember = z.infer<typeof batchMemberSchema>;
 
@@ -496,7 +502,7 @@ export const batchRebuildSchema = z.object({
 });
 export type BatchRebuild = z.infer<typeof batchRebuildSchema>;
 
-export const batchRecordSchema = z.object({
+const batchRecordShape = z.object({
   line: z.array(batchChangeSchema),
   open: openBatchSchema.optional(),
   receipts: z.array(batchReceiptSchema),
@@ -543,13 +549,26 @@ export const batchRecordSchema = z.object({
    */
   rebuilds: z.array(batchRebuildSchema).optional(),
   /**
+   * When a batch of this project last took a generated commit (epoch ms; docs/forge.md, "A
+   * generated commit"): from then on its batches settle a clash only in files both sides mark
+   * generated ("A clash only in generated files"). An older app ignores it.
+   */
+  regenerated: z.number().optional(),
+  /**
    * The refs, outside the project's branches, where the app published a
    * practice version for a crewmate to rebuild on, until it deletes each
    * once no told rebuild names it.
    */
   practiced: z.array(z.string()).optional(),
 });
-export type BatchRecord = z.infer<typeof batchRecordSchema>;
+/**
+ * An interface, not an alias, with the schema typed by it, so the IPC contract that embeds a
+ * project's view prints `BatchRecord` by name: the checker expands an alias field by field, and
+ * expanded, invokeContract's inferred type in ipc.ts passes what the compiler will serialize
+ * (TS7056).
+ */
+export interface BatchRecord extends z.infer<typeof batchRecordShape> {}
+export const batchRecordSchema: z.ZodType<BatchRecord> = batchRecordShape;
 
 export const EMPTY_BATCH_RECORD: BatchRecord = { line: [], receipts: [], leftOut: [] };
 
@@ -1128,6 +1147,19 @@ export const batchesViewSchema = z.object({
           fixJoins: z.boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable(),
+          /**
+           * The early run with a declared fix (`repairSet.fixes[].trial`) while it stands, failed
+           * or passed included: the fix's task, when the run's commit was pushed (epoch ms) and
+           * how its checks last read. `failed` while a failed check stands, even with others
+           * still running; absent from an older home, which says only `checkingFix`.
+           */
+          fixRun: batchTaskSchema
+            .extend({
+              since: z.number(),
+              outcome: z.enum(["running", "failed", "passed"]),
+            })
+            .nullable()
+            .optional(),
         })
         .nullable(),
       leftOut: z.array(

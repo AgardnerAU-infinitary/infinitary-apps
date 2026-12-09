@@ -207,6 +207,17 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/tailscale/admissionEquivalence.test.ts",
     ],
   },
+  // The MCP binding's key and sign-in cases build the binding through
+  // tests/helpers/mcpIntegrationHome.ts, a hop further than
+  // mcpIntegration.test.ts, which imports it itself: without this row a change
+  // to signIn.ts selected none of the sign-in cases.
+  {
+    owns: (path, root) => path === MCP_BINDING || mcpBindingImports(root).has(path),
+    readers: [
+      "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+    ],
+  },
   // The started core broadcasts through the services' presentation and
   // notifications, three or more hops from core.projects.test.ts and the
   // beside window's test.
@@ -248,6 +259,17 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   {
     owns: (path) => path === "src/core/placed/placedCopies.ts",
     readers: ["src/core/placed/placedSignIns.test.ts"],
+  },
+  // An update over the connection runs under tests/helpers/computerUpdateWorld.ts,
+  // three hops from the tests that drive it through Computers.update.
+  {
+    owns: (path) => path === "src/core/devices/computerConnectionUpdates.ts",
+    readers: [
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
+    ],
   },
   // The crewmate wake words quote the override sentences the wakes take
   // from the shared holds module.
@@ -365,6 +387,40 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     readers: ["src/core/axi/secretTaskFolder.test.ts"],
   },
 ];
+
+const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
+const bindingImportsCache = new Map<string, ReadonlySet<string>>();
+
+/**
+ * The project files the MCP binding imports, type-only imports included as
+ * the selector counts them, read from its text so a new import needs no edit
+ * here.
+ */
+function mcpBindingImports(root: string): ReadonlySet<string> {
+  const known = bindingImportsCache.get(root);
+  if (known) return known;
+  const config = ts.readConfigFile(join(root, "tsconfig.node.json"), ts.sys.readFile);
+  const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, root).options;
+  const absolute = join(root, MCP_BINDING);
+  const files = new Set<string>();
+  const source = ts.createSourceFile(
+    MCP_BINDING,
+    readFileSync(absolute, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
+    const specifier = statement.moduleSpecifier;
+    if (!specifier || !ts.isStringLiteral(specifier)) continue;
+    const resolved = ts.resolveModuleName(specifier.text, absolute, options, ts.sys).resolvedModule
+      ?.resolvedFileName;
+    const file = resolved === undefined ? undefined : relative(root, resolved);
+    if (file && !file.startsWith("..") && !file.includes("node_modules/")) files.add(file);
+  }
+  bindingImportsCache.set(root, files);
+  return files;
+}
 
 const AXI_PROCESS_ENTRY = "src/core/axi/axiProcess.ts";
 const bundleCache = new Map<string, ReadonlySet<string>>();

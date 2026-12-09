@@ -444,6 +444,25 @@ describe("local direct unit reach", () => {
     }
   });
 
+  // docs/testing.md, "What a task branch requests": the tests that drive an update over the
+  // connection reach its owner only through tests/helpers/computerUpdateWorld.ts and Computers.
+  it("keeps the update tests selected for the update over the connection's owner", () => {
+    const readers = [
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
+    ];
+    const owner = "src/core/devices/computerConnectionUpdates.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    // Two of them are probes, which main's full check runs rather than the PR check's reader step.
+    const reach = selectLinuxReach([owner], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",
@@ -471,6 +490,25 @@ describe("local direct unit reach", () => {
     const owner = "src/core/orchestrator/modelReroutes.ts";
     expect(directUnitReach([owner], readers, root)).toEqual(readers);
     expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // The split of mcpIntegration.test.ts keeps its key and sign-in cases
+  // selected for every change that selected them in the one file: they reach
+  // the binding through tests/helpers/mcpIntegrationHome.ts.
+  it("keeps the MCP binding's key and sign-in readers selected for the binding and what it imports", () => {
+    const readers = [
+      "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+    ];
+    for (const owner of [
+      "src/core/integrations/providers/mcp/mcpIntegration.ts",
+      "src/core/integrations/providers/mcp/signIn.ts",
+      "src/core/secrets/programBroker.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    }
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 

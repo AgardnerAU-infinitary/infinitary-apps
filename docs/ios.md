@@ -192,7 +192,8 @@ The session records that address in the same step that turns the connection In r
 Leave is available in reach and asks for confirmation, sends the connection's Leave frame, waits for removal and forgets the computer shown.
 Out of reach, **Forget this computer** asks for confirmation and clears that computer and its pin locally without claiming it removed the phone; either way another kept computer shows next ("Several computers").
 Both choices live on Settings' Your computer page, opened from Settings, Command-I or the reach line; neither is an always-visible destructive toolbar action.
-Out of reach, Your computer also offers Take over with each computer that keeps a copy of the record, as the welcome lists them, which asks one to take over after Face ID or the passcode (`PhoneTakeOverSection.swift`, `PhoneTakeOver.swift`; `docs/devices.md`, "Taking over from a phone").
+Out of reach, Your computer also offers Take over with each computer that can run the first mate, whose Can run your first mate is on and so keeps a copy of the record, as the welcome lists them, which asks one to take over after Face ID or the passcode (`PhoneTakeOverSection.swift`, `PhoneTakeOver.swift`; `docs/devices.md`, "Taking over from a phone").
+The phone adds no switch of its own: it shows the same words as the computer's window ("Another computer that can run your first mate can take over while MacBook Pro is out of reach."), and Settings -> Devices on the computer keeps the four switches.
 The phone then follows the home to the computer that took over by its higher number, and refuses the old home's lower number and a second home with the same number; a refused home is never heard, so the words leave Live once the computer has been quiet for 20 seconds.
 A removal close, or the removal frame before it (`removal-notice`, `docs/connection.md` "Closing"), or repeated authenticated refusal clears cards and feed and forgets that computer; with no other computer kept it offers joining with a new link on a screen shaped like the first one, with one prominent Join again.
 A failed address with no HTTP response does not erase an earlier authenticated refusal; a welcome or a different HTTP response does.
@@ -513,6 +514,8 @@ Each row has its name, one current-state line and a chevron, with no icon, and o
 General holds Infinitary and its version, Appearance holds Theme, Text size, Language, Swipe to decide and, on a device that folds, Split at the fold, Integrations holds Google on the computer it controls (below), and Devices holds This phone (This iPad on a tablet), what it can do and the existing Approves secret uses switch while the computer offers it.
 Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below).
 Back goes one page back, from a page under a section to that section and from a section to the list, Command-[ presses Back, Done closes from any page, and Command-Comma opens the list.
+The sheet keeps its own Command-Comma, since the bar's behind it does not answer while the sheet shows.
+A request that reaches Settings while it shows or slides in, such as a held Command-Comma's repeat, moves the open sheet to the list, the asked page or Your computer in place (`PhoneSettingsRequest`), since a new sheet would slide the open one away first and a tap made during that slide is lost.
 The list starts focused on its first row, Your computer; arrow keys move among the rows and Return or Space opens the focused section, with native keyboard focus on its controls.
 The row a key moves to scrolls into view where the list is longer than the sheet.
 Sections with nothing to show stay off the list, so Integrations shows once the computer answers its connections and the five computer pages show together once the computer has answered them; Your computer, always the first row, keeps the computer's name, reach, address and Leave or Forget.
@@ -547,8 +550,9 @@ Leave, or Forget while out of reach, is a small button in the hairline outline a
 While the computer's Secrets are set up and open, Settings → Devices also shows Secrets approvals: the Approves secret uses switch, the code to compare with the computer's card, or that this device can allow uses, and Set up approvals again in place of the switch for a damaged record.
 The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer, from the connection itself rather than a view's restart, which SwiftUI skips when several changes arrive in one frame: each change starts a read of its own, and only the newest read's answer is shown.
 While the keyboard is open, Done takes Settings' place in the leading slot and the Hide keyboard command (Shift-Command-K) dismisses it without sending or clearing the draft.
-A keyboard-will-show notice brings a keyboard only when its keyboard frame has height and the view holding the keyboard's focus takes text, so neither Done nor the message box's keyboard flag follow any other (`phoneKeyboardArrives`, `phoneFocusTakesText`).
+A keyboard-will-show or did-show notice brings a keyboard only when its keyboard frame has height and the view holding the keyboard's focus takes text, so neither Done nor the message box's keyboard flag follow any other, and a will-hide takes it away (`onPhoneKeyboard`, `phoneKeyboardArrives`, `phoneFocusTakesText`).
 When an iPhone Duo turns or its window moves between its displays, iOS posts one with no height, or, once a keyboard has shown in the other pose, with that keyboard's frame while nothing takes text, and no will-hide follows it.
+The did-show counts as the will-show does because a key pressed on an attached hardware keyboard hides the software keyboard, and iOS can bring it back with a will-show of no height and only a did-show with its height (INF-10756).
 The dismissal command does not belong to the keyboard’s transient accessory view.
 Apple's iPhone keyboard has no hide key and no app may add one, so while the software keyboard is up for a card's reply or the message box, a keyboard-down button sits inside that field just before its send circle, on an iPhone and an iPad alike (INF-3106, `PhoneHideKeyboard.swift`).
 It is a neutral circle the size of send's, drawn on send itself so the two share one center line however many lines the field holds, and it leaves with the keyboard; it takes no room above the keyboard, so the layout around the field stays as it was.
@@ -1863,6 +1867,13 @@ Joining by link, several kept computers (`Stay on my choice`), and Shortcuts all
 The embedded Tailscale device runs while Infinitary is in front or a Shortcut runs, and stops with the connection when background time ends.
 When connected through the embedded Tailscale device, the reach line reads **Live over Tailscale** (`phoneReachLiveTailscale`).
 An expired key prompts **Sign in again** in the in-app sheet, and a person without an account sees that a free Tailscale account is needed with a link to `https://login.tailscale.com/start`.
+The phone tells the computer it shows whether it is on Tailscale, so that computer's Settings → Devices can mark it (`PhoneTailscaleReporter`; docs/devices.md, "Who is on Tailscale"): whether Tailscale in this app runs, and whether the phone holds an address in `100.64.0.0/10` on a VPN tunnel interface (`utun*`), which only the Tailscale app gives it, since Tailscale in this app runs in user space and adds none.
+A cellular or Wi-Fi address in that range is a carrier's carrier-grade NAT, not Tailscale, and does not count.
+It sends `inf:devices:phone-tailscale` once at each welcome and again whenever its reading changes, looking every 15 seconds, and only to a computer whose welcome lists `phone-tailscale`; a send that fails is tried again at the next look.
+While Tailscale in this app is turned on and still starting, as it is each time the app comes to the front, it sends nothing, so the computer never reads it as off in that moment.
+It adds nothing to the phone's own screens.
+`InfinitaryKit/Tests/InfinitaryKitTests/PhoneTailscaleReportTests.swift` holds the range and interfaces it reads and when it sends: at a welcome, again only on a change, again after a failed send, not while starting, never to a computer without the change, and no more once that computer is not shown.
+`testTailscaleInApp` (`PhoneJourney+Tailscale.swift`) shows the test home's device list holding the phone on Tailscale in this app after it joins through it.
 Simulator journeys exercise this surface through `PhoneTailscaleStandIn` (`INFINITARY_TEST_TAILSCALE`).
 
 App Review and export compliance notes:

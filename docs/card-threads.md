@@ -183,6 +183,19 @@ Its judgment's one home is the `about:` line of the turn the captain wrote under
 The host refuses it, writing nothing (`firstmateSignOffRefusal`): on anyone else's card, on an `asking` or `continues` card, on a card with a merge, settle, write or host action such as a required action's Confirm, or a browser hand-off, when it names a message other than the one the card waits on, and beside a body.
 Every message the card was shown for takes it as its answer, where `close_card` would withdraw it and leave them without one.
 
+## Why a card is off the stack
+
+An open card the stack does not show is not one the captain can find, so the agents' reads of it say so (INF-10798).
+The first mate's `open_work` index row, its overview and its card read carry `off_stack`, and the crew's card read (`tasks card`, `CardService.cardRead`) carries `offStack`, only while the stack holds the card back.
+Both read one typed fact, `stackHold` (`stackHold.ts`), from the card's saved wait and its `StageHold`, and say it in words (`stackHoldWords`):
+
+- `merge`: a story note held until its task's merge has a result (`StageHold.forMerge`; "When a card reaches the stage");
+- `close-out`: written on and waiting for its writer's close-out, named as the first mate's turn end or the crewmate on its task reporting or ending its turn (`StageHold.writer`, else the card's author);
+- `answer`: a card an older version sent away on a reply, waiting for its author's answer;
+- `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`).
+
+The reads change nothing: the stack, the phone's stack and the holds themselves stay as they are.
+
 ## A merge card behind its change
 
 The captain never reads an outdated merge card as if it were current (INF-4031).
@@ -427,7 +440,8 @@ For card and thread sizing, stage width is the window minus twice the larger exp
 Thread `clamp(0.4 × stage, 288, 360)`, card `min(W, stage − 32 − thread)`, where W is the card's own width - 560 for a regular card, more for a wide or full one or one the captain dragged (`docs/card-authoring.md` "Card width").
 
 When the pair would leave the card under 400px the docked panels FOLD (tweak 2): `html[data-rails-folded]` gives the rails' width back to the stage and a 4px edge tab at each folded side says the panels are one click away - the click collapses the thread, which returns them.
-Collapsed panel headers stay visible but reserve no card clearance.
+Collapsed panel headers stay visible but reserve no card clearance; a panel folded only because its rail ends above the input reserves it as an expanded one does (`docs/renderer.md`, "Docked rails and the input's room").
+A panel held on a header-only rail reserves it too (`docs/renderer.md`, "The header-only fallback").
 The create-your-own-panel slot reserves it as an expanded panel does, so a wide card never covers it.
 The rails keep their panels while folded, which is why `--rail-docked-*` (what they ask for) is a different variable from `--occupied-rail-*` (what they take): reading the effective one would make the ladder circular and the pair would oscillate.
 
@@ -650,6 +664,7 @@ Arrow keys move through the body parts, Enter opens an annotation popover, and E
 With Point at off, selecting text shows two small buttons under the words, Copy and then Annotate, drawn by the host outside the frame, and opens no popover, so the native selection and usual Copy are untouched.
 Copy shows the copy key (⌘C, or Ctrl+C on Windows and Linux) and copies the selected words whole, through the window's own copy command on the card's frame, the one the key runs (`inf:window:copy`); a press on it leaves the frame's focus and selection in place, never writes the note's shortened excerpt, and reads Copied for a moment.
 Words in a choice's label can be selected and annotated like any other words, and the note is a text note on the choice's question: dragging across them leaves the choice as it was, while a click on them, a double-click's first click included, still picks it.
+Words in a link, a task key the body links among them, a button or a section's summary are annotated the same way, as a text note on the part around them, while a press on them keeps its own action; only words inside a field the person types in offer no Annotate.
 Annotate shows ⏎ as its key: a click on it, or Enter or Tab in the frame while the words are selected, opens the popover with the caret in its comment.
 Words can be selected by keys alone with Select words in the card, v in Vim and tmux, and the buttons follow them as they grow (`docs/keyboard.md`, "Selecting words by keys"); ⇧V there points at the part holding them.
 The buttons leave when a press in the card or the window clears the selection, and on Escape.

@@ -43,7 +43,7 @@ import {
 } from "@shared/standbyPhone";
 import { isTailscaleOrderChannel, type TailscaleStatus, tailscaleOrders } from "@shared/tailscale";
 import { placedTaskFolders, worktreesDirOf } from "@shared/work";
-import { isBrowserOrderChannel } from "@shared/workBrowsers";
+import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
   downloadOrders,
   packageCopyCheck,
@@ -104,7 +104,7 @@ import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
 import { type StandbyLockHost, StandbyLockKeeper } from "../standby/lock";
 import { readCopyPeers, StandbyPeers } from "../standby/peers";
-import { askTakeOver, phoneOffer, TakeOverHere } from "../standby/takeOver";
+import { askTakeOver, phoneOffer, TakeOverHere, writeHomeReach } from "../standby/takeOver";
 import { readStandIns } from "../standIns";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import {
@@ -318,6 +318,7 @@ export type StartHelperOptions = {
     ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
     tell: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
     browser?: ComputerBrowserParts;
+    policy?: import("../policy/managedPolicy").ManagedPolicyOwner;
     accounts: () => Promise<ComputerAccounts>;
     /** This computer's own sign-ins when it keeps or is making any, never loaded for nothing. */
     signedIn: () => Promise<ComputerAccounts> | undefined;
@@ -768,13 +769,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const holding = (): Promise<Conversations> => {
     // As with the sign-ins: conversations loaded after a stop would never close.
     if (stopped && !conversations) return Promise.reject(new Error("This computer is stopping."));
-    conversations ??= leftSignedOut
-      .then(() =>
+    conversations ??= Promise.all([leftSignedOut, policyOwner])
+      .then(([, policy]) =>
         (
           options.conversations ??
           (async (start) => (await import("./conversations")).startConversations(start))
         )({
           dataDir,
+          policy,
           tasks: placedTasks,
           ...(placedClaudePolicy ? { placedClaudePolicy } : {}),
           load: loadLine,
@@ -1294,6 +1296,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (isFileOrderChannel(channel)) return files.answer(channel, args);
       if (isBrowserOrderChannel(channel)) {
         const held = await holding();
+        if (channel === "inf:task-browser:policy" && !held.browsers) {
+          browserOrders[channel].request.parse(args);
+          return { ok: true };
+        }
         if (!held.browsers) throw new Error("This computer keeps no task browsers.");
         return held.browsers.answer(channel, args);
       }
@@ -1362,6 +1368,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       if (state.contact === "in-reach") homeSlept = false;
       if (state.contact !== before?.contact) {
+        try {
+          writeHomeReach(dataDir, state.contact === "in-reach");
+        } catch (error) {
+          // i18n-exempt: a log line, never shown
+          log(`could not keep whether the home is in reach: ${String(error)}`);
+        }
         if (state.contact === "in-reach") say(helperWords.inReach(place, name));
         else if (state.contact === "lost") say(helperWords.outOfReach(place, name));
         else if (state.contact === "closed") say(helperWords.quit(place, name));
@@ -1390,6 +1402,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     },
     homeNumber: () => joinedHome.homeNumber(),
     inReach: () => link.state().contact === "in-reach",
+    firstMateHere: () => homeMove.firstMateRunning(),
     arrive: (order) => homeMove.takeOver(order),
     filesOf: (move) => homeMove.filesOf(move),
     recover: (move) => homeMove.recover(move),
