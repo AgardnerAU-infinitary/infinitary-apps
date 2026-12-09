@@ -599,11 +599,18 @@ test("the Cards view opens with Waiting on you in view, and Everything returns t
     .getByRole("heading");
   const atFoot = () =>
     scroller.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight < 2);
+  // The list draws only the rounds near the box, so its bottom alone does not
+  // show the newest round is drawn.
+  const newestRound = conversation(page).getByText(reviewAsk(ANSWERED + WAITING), { exact: true });
+  const atNewest = async () => {
+    await expect.poll(atFoot).toBe(true);
+    await expect(newestRound).toBeInViewport();
+  };
 
   await test.step("Cards pressed at Everything's foot opens at Waiting on you", async () => {
     await mateBubble(page).click();
     await expect(conversation(page)).toHaveAttribute("data-conversation", "everything");
-    await expect.poll(atFoot).toBe(true);
+    await atNewest();
     await conversationView(page, m.shellConversationCards()).click();
     await expect(conversation(page)).toHaveAttribute("data-conversation", "cards");
     expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
@@ -617,7 +624,7 @@ test("the Cards view opens with Waiting on you in view, and Everything returns t
   await test.step("Everything pressed from Cards opens at its newest round", async () => {
     await conversationView(page, m.shellConversationEverything()).click();
     await expect(conversation(page)).toHaveAttribute("data-conversation", "everything");
-    await expect.poll(atFoot).toBe(true);
+    await atNewest();
   });
 
   await test.step("Cards pressed after opening the conversation from command search opens at Waiting on you", async () => {
@@ -625,7 +632,7 @@ test("the Cards view opens with Waiting on you in view, and Everything returns t
     await expect(conversation(page)).toHaveCount(0);
     await runFromSearch(launched.app, page, "firstmate.reply");
     await expect(conversation(page)).toBeVisible();
-    await expect.poll(atFoot).toBe(true);
+    await atNewest();
     await conversationView(page, m.shellConversationCards()).click();
     await expect(conversation(page)).toHaveAttribute("data-conversation", "cards");
     await expect(waitingHeading).toBeInViewport();
