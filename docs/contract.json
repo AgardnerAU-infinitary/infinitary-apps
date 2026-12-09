@@ -107612,6 +107612,9 @@
                 },
                 "task": {
                   "type": "string"
+                },
+                "computer": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -108417,6 +108420,9 @@
                   }
                 },
                 "task": {
+                  "type": "string"
+                },
+                "computer": {
                   "type": "string"
                 }
               },
@@ -109705,6 +109711,9 @@
                   }
                 },
                 "task": {
+                  "type": "string"
+                },
+                "computer": {
                   "type": "string"
                 }
               },
@@ -131911,6 +131920,10 @@
                     "type": "null"
                   }
                 ]
+              },
+              "inPlace": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
