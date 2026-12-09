@@ -314,11 +314,22 @@ function pageTo(s: ShellState, dir: 1 | -1): Partial<ShellState> {
   return { cardIndex, unreadCardIds: withoutShown(s, cardIndex) };
 }
 
-/** Brings a card put aside back, then `then`: the shared owner accepts the restore before this window shows it. */
+/**
+ * Brings a card put aside back, then `then`: the shared owner accepts the
+ * restore before this window shows it. The owner pushes the new stack before
+ * it answers, so a push that landed since the request already holds the card
+ * back and the full-stack read is skipped; it is made only when no push
+ * landed, or when the pushed stack still has the card aside.
+ */
 function restoreCard(get: ShellGet, set: ShellSet, cardId: string, then: () => void): void {
+  const stackAtRequest = get().cards;
   void window.infinitary.cards
     .minimize(cardId, false)
-    .then(() => readCardsAgain(get))
+    .then(() => {
+      const back = get().cards.find((card) => card.id === cardId);
+      if (get().cards !== stackAtRequest && back && !back.minimized) return;
+      return readCardsAgain(get);
+    })
     .then(then)
     .catch((error: unknown) => {
       set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: String(error) } }));
