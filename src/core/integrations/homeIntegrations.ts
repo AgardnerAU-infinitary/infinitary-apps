@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { settingFrom } from "@shared/envSettings";
 import { SERVER_INTEGRATION_KINDS } from "@shared/forgeKinds";
 import type { CoreEventSink } from "../events";
 import type { ForgeSignIns } from "../forge";
@@ -79,6 +80,7 @@ export function startHomeIntegrations(options: {
   // Google signs in as the person's own client; a packaged run names none, so
   // a sign-in made with Infinitary's retired client cannot renew.
   const google = googleSetup({ packaged: host.app.packaged });
+  const slackReach = host.app.packaged ? undefined : settingFrom(process.env, "SLACK_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
@@ -129,6 +131,8 @@ export function startHomeIntegrations(options: {
       await (host.openSignInPage ? host.openSignInPage(url, to) : host.openExternal(url));
     },
     now,
+    // An unpackaged run may name a stand-in Slack, reached in Slack's place.
+    ...(slackReach ? { slackReach } : {}),
   });
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);
   // The inbox's switch is its connection's pause (INF-1567): off, its door refuses.

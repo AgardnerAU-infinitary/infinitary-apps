@@ -275,6 +275,7 @@ export class IntegrationsService {
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
+      ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
         return {
