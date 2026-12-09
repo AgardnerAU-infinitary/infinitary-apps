@@ -130,6 +130,8 @@ describe("bringing back a card that was put away", () => {
     expect(state().cards.find((c) => c.id === "card-b")?.minimized).toBe(true);
 
     state().applyCards([WELCOME, FIX]);
+    // A focus queued as a task, not only as a microtask, runs before the reply too.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await settle();
     expect(state().cardFocusTarget).not.toBe("card-b");
     expect(list).not.toHaveBeenCalled();
