@@ -82,13 +82,12 @@ test("a paired computer receives Google's code from home for its Antigravity fol
               clock: false,
               antigravity: {
                 program,
-                readUsage: () =>
+                readUsage: (account) =>
                   readUsageReport({
                     env: hostEnv({ HOME: worker.homeDir }),
-                    launch: () => ({
-                      ...program(),
-                      args: ["-p", "/usage", "--output-format", "json"],
-                    }),
+                    launch: program,
+                    ...(account?.geminiDir ? { geminiDir: account.geminiDir } : {}),
+                    ...(account?.readHome ? { readHome: account.readHome } : {}),
                   }),
               },
             }),

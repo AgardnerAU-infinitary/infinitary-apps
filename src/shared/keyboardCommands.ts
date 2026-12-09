@@ -1461,6 +1461,22 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandAllowanceReaderWords());
     },
   },
+  // The spending budget sheet on the first pay-per-use account of the first
+  // mate's computer that takes one, with focus on its amount
+  // (docs/quota.md, "A spending budget"). No default key.
+  "allowance.budget": {
+    get label() {
+      return m.commandAllowanceBudget();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandAllowanceBudgetWords());
+    },
+  },
   // Check for new models on every account of this Mac's that has a free read,
   // as each row's menu item does, opening Subscriptions so each row says how
   // its check ended (docs/model-lists.md, "Checking one account now"). No default key.

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "1400a986f2161dcd"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,9 @@ Một máy tính đã ghép nối được yêu cầu cập nhật trước khi 
 Để trống để dùng nhánh mặc định của dự án.
 Một tên không phải là nhánh tại nơi lưu trữ dự án sẽ bị từ chối, và công việc không bắt đầu từ một nhánh khác thay thế.
 Một pull request bạn nhắm vào một nhánh khác vẫn được nhắm vào nhánh đó.
+Khi bạn chỉ định một nhánh cho một phần việc, tác vụ đó bắt đầu từ nhánh ấy và thay đổi của nó đi vào nhánh ấy.
+Thay đổi đó mở pull request riêng và được gộp riêng khi bạn duyệt, kể cả khi dự án gộp theo lô.
+Phần chi tiết của tác vụ và thẻ gộp của nó ghi tên nhánh đó.
 **Nơi chuyển các thay đổi** có các lựa chọn:
 
 - **Pull request**: mỗi thay đổi được đề xuất dưới dạng một pull request trên GitHub, GitLab hoặc Bitbucket.
@@ -218,7 +221,7 @@ Một lô chờ các kiểm tra mà pull request của chính nó chạy, kể c
 Khi một lô chờ hai giờ mà không có kiểm tra nào bắt đầu, thuyền phó của bạn được báo một lần và đưa ra một lối ra, chẳng hạn tắt **Yêu cầu các kiểm tra pull request** cho một dự án mà pull request không chạy kiểm tra nào.
 Trong khi một tác vụ sửa chữa đang xử lý hoặc một bản sửa đang chờ bạn phê duyệt, bảng **Lô** chỉ hiển thị trạng thái (với **Xem bản sửa** hoặc **Mở thẻ** khi có một thẻ đang chờ bạn), và các thao tác can thiệp bằng tay vẫn nằm trong **Cài đặt → Dự án** dưới **Tự can thiệp**.
 Bảng cho biết điều đang diễn ra, như **đang sửa 14 phút** hoặc **đang chờ bạn 14 phút**, ai giữ bước tiếp theo và dòng báo cáo mới nhất của tác vụ sửa chữa, và chỉ hiện thanh kiểm tra trong khi các bước kiểm tra đang chạy.
-Thẻ chi tiết của bảng, mở từ nút trên đầu bảng, liệt kê từng bước kiểm tra thất bại, bản sửa và các thay đổi trong lô, cùng cách từng thay đổi đang chờ vừa với lô tiếp theo, kể cả khi được kiểm tra với ảnh chụp của một lô đang tạm giữ mà không trộn công việc đang chờ vào phần sửa chữa của lô đó.
+Thẻ chi tiết của bảng, mở từ nút trên đầu bảng hoặc từ hàng của một lô, mở ngay tại lô đó, liệt kê từng bước kiểm tra thất bại, bản sửa và các thay đổi trong lô, cùng cách từng thay đổi đang chờ vừa với lô tiếp theo, kể cả khi được kiểm tra với ảnh chụp của một lô đang tạm giữ mà không trộn công việc đang chờ vào phần sửa chữa của lô đó.
 
 **Hỏi trước khi gộp** quyết định ai gộp.
 Tùy chọn này bật với một dự án mới, nên công việc đã hoàn thành sẽ chờ lời của bạn.

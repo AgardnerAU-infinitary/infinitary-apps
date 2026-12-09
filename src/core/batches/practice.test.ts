@@ -459,7 +459,12 @@ describe("a practice combine of the changes waiting in line", () => {
       },
       stillAt: () => true,
     });
-    const repo = { id: "repo-meter", path: at.home, origin: null } as unknown as RepoView;
+    const repo = {
+      id: "repo-meter",
+      path: at.home,
+      origin: null,
+      workingBranch: "main",
+    } as unknown as RepoView;
     const marked = await rebuilds.markRebuilt(repo, home.record());
 
     expect(marked.line[0]?.onBatch).toEqual({

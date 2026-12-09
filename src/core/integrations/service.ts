@@ -44,6 +44,7 @@ import { eventShown, eventView } from "./eventViews";
 import { undeletableWords } from "./firstmateWithheld";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
 import {
   READER_INTEGRATION_ANSWER_MAX,
@@ -236,6 +237,7 @@ export class IntegrationsService {
       kind: view.kind,
       ...(view.renamed ? { renamed: view.renamed } : {}),
       ...(view.account ? { account: view.account } : {}),
+      ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
       actions: row.connection.actions.map((spec) =>
@@ -272,6 +274,7 @@ export class IntegrationsService {
       ...(view.account ? { account: view.account } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
+      ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
         return {
@@ -348,6 +351,8 @@ export class IntegrationsService {
     const checked = await this.checked(caller, name, action, input);
     if (!("spec" in checked)) return checked;
     const { row, view, spec, parsed } = checked;
+    const unexplained = reasonRefusal(row, view.name, spec.name, this.callerKind(caller), reason);
+    if (unexplained) return unexplained;
     const asks = () =>
       keepAsk(
         {
@@ -535,6 +540,10 @@ export class IntegrationsService {
     });
   }
 
+  private callerKind(caller: IntegrationCaller): "task" | "firstmate" | "reader" | "panel" {
+    return this.isReader(caller) ? "reader" : caller.kind;
+  }
+
   /** The caller is an unsafe data reader's task (docs/agents-reach.md, "An unsafe data reader"). */
   private isReader(caller: IntegrationCaller): boolean {
     return caller.kind === "task" && this.options.readers?.is(caller.taskId) === true;
@@ -543,12 +552,20 @@ export class IntegrationsService {
   /**
    * Whether an unsafe data reader's call runs without the captain's click:
    * only a read the captain set to Always allow, on a kind other than an MCP
-   * server, which receives what the call asks and may pass it on. Every
+   * server, which receives what the call asks and may pass it on, and other
+   * than a place that asks the person itself, whose question no reader's card
+   * would carry. Every
    * change or send waits, whatever its rule, and no allowance for the rest
    * of a task covers a reader.
    */
   private runsForReader(row: Row, spec: IntegrationActionSpec): boolean {
-    return spec.effect === "reads" && row.binding.kind !== "mcp" && this.allowed(row, spec);
+    return (
+      spec.effect === "reads" &&
+      row.binding.kind !== "mcp" &&
+      // A place that asks itself would put its question on no reader's card.
+      row.binding.asksItself === undefined &&
+      this.allowed(row, spec)
+    );
   }
 
   /**
@@ -1036,7 +1053,10 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   private allowed(row: Row, spec: IntegrationActionSpec): boolean {
-    return this.options.store.approvals()[row.ref]?.[spec.name] === actionSignature(spec);
+    return (
+      this.options.store.approvals()[row.ref]?.[spec.name] === actionSignature(spec) ||
+      placeAsks(this.options.store, row, spec)
+    );
   }
 
   private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): void {
@@ -1047,6 +1067,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (Object.keys(actions).length) all[row.ref] = actions;
     else delete all[row.ref];
     this.options.store.writeApprovals(all);
+    if (allowed) chooseAsks(this.options.store, row, spec, false);
     // Any change of the rule or the switch ends Allow for the rest of this task (INF-2993).
     const marks = this.options.store.ruleMarks();
     marks[row.ref] = { ...(marks[row.ref] ?? {}), [spec.name]: randomUUID() };
@@ -1071,6 +1092,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (allowed) checkGrant(row, expected);
     const spec = row.connection.actions.find((entry) => entry.name === action);
     if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
+    // Kept before the grant goes, so no reading between them finds the place asking.
+    if (!allowed) chooseAsks(this.options.store, row, spec, true);
     this.grant(row, spec, allowed);
     this.options.ruleChanged?.();
     return this.view();
@@ -1674,6 +1697,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.door ? { door: row.connection.door } : {}),
       ...(row.connection.signIn ? { signIn: true as const } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
+      ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
         const kept = this.keeps.keptFor(row.ref, spec.name);

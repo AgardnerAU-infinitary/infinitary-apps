@@ -3,7 +3,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,ExtraTranslation,PluralsCandidate,StringFormatCount">
     <string name="accountsAntigravityBusy">這個對話仍在處理目前這一輪。</string>
     <string name="accountsAntigravityEnded">這個 Antigravity 對話已結束。</string>
-    <string name="accountsAntigravityInstallFirst">請先安裝 Antigravity</string>
+    <string name="accountsAntigravityInstallFirst">請先安裝 Antigravity CLI</string>
+    <string name="accountsAntigravityInstallLink">安裝 Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Google 常見問題</string>
     <string name="accountsAntigravityLinkTerms">Google 條款</string>
     <string name="accountsAntigravityLoginChecking">正在檢查這台電腦上的 Antigravity 是否已登入...</string>
@@ -15,7 +16,8 @@
     <string name="accountsAntigravityLoginOpening">正在瀏覽器中開啟 Google 以登入 Antigravity...</string>
     <string name="accountsAntigravityLoginTimedOut">Antigravity 登入花了太久。請再試一次。</string>
     <string name="accountsAntigravityLoginUnfinished">Antigravity 登入未完成。請再試一次。</string>
-    <string name="accountsAntigravityMissing">%1$s 上尚未安裝 Antigravity。安裝後即可在這裡使用你的 Google AI 方案。</string>
+    <string name="accountsAntigravityMissing">%1$s 上尚未安裝 Antigravity CLI（agy）。安裝後即可在這裡使用你的 Google AI 方案。Google 的 Antigravity 應用程式和 IDE 不包含它。</string>
+    <string name="accountsAntigravityMissingApp">%1$s 上有 Google 的 Antigravity 應用程式或 IDE，但沒有 Infinitary 執行的 Antigravity CLI（agy）。安裝後即可在這裡使用你的 Google AI 方案。</string>
     <string name="accountsAntigravityModelNotOffered">此登入下 Antigravity 不提供模型 %1$s。</string>
     <string name="accountsAntigravityModelUnconfirmed">Antigravity 沒有確認 Gemini 模型，所以 Infinitary 沒有傳送任何工作給它。</string>
     <string name="accountsAntigravityNoGemini">此登入下 Antigravity 不提供任何 Gemini 模型。</string>
@@ -98,6 +100,8 @@
     <string name="accountsCustomApiApproveCertificates">我核准這些憑證只用於這個私人連線</string>
     <string name="accountsCustomApiApproveTitle">核准 %1$s</string>
     <string name="accountsCustomApiAuthKey">API 金鑰（或不用金鑰）</string>
+    <string name="accountsCustomApiBudget">預算</string>
+    <string name="accountsCustomApiBudgetHint">選填。依每台電腦上各模型的價格計算，把船員在這個連線上的工作節奏控制在你選擇的金額內。設定了額度讀取器時，以額度讀取器為準。</string>
     <string name="accountsCustomApiCache">快取保留</string>
     <string name="accountsCustomApiCacheFor">%1$s 的快取保留</string>
     <string name="accountsCustomApiCacheLong">長</string>
@@ -704,6 +708,7 @@
     <string name="cardBrowserReturnWordsTooLong">欄位中的文字太長，無法在交還控制時一起送出。請先縮短。</string>
     <string name="cardBrowserStop">停止瀏覽器</string>
     <string name="cardBrowserSurface">任務瀏覽器</string>
+    <string name="cardBrowserToldApp">%1$s 嘗試開啟另一個 App，而這個瀏覽器從不這麼做。請換一種方式登入，例如使用驗證碼。</string>
     <string name="cardBrowserUnansweredAsked">%1$s 沒有回應，已請船員重新啟動。它一回應，頁面就會顯示在這裡。</string>
     <string name="cardBrowserUnansweredStarting">%1$s 沒有回應，Infinitary 正在重新啟動它。它一回應，頁面就會顯示在這裡。</string>
     <string name="cardBrowserUnansweredWorking">%1$s 沒有回應，船員正在工作。它一回應，頁面就會顯示在這裡。</string>
@@ -1034,6 +1039,7 @@
     <string name="cardSpentStartAgain">有些停下的工作沒有列在這裡：選擇之後請重新開始，它會在那個模型上執行。</string>
     <string name="cardSpentStartBody">%3$s 上的 %2$s 已用完 %1$s 任務的額度，所以這些任務沒能開始：</string>
     <string name="cardSpentStartBodyNone">%3$s 上的 %2$s 已用完 %1$s 任務的額度，所以那裡的工作沒能開始。</string>
+    <string name="cardSpentStartBudget">%1$s 的支出預算已用完：%2$s。</string>
     <string name="cardSpentStartHere">這台電腦</string>
     <string name="cardSpentStartLeave">保持原樣</string>
     <string name="cardSpentStartMeta">船員的工作</string>
@@ -1107,6 +1113,8 @@
     <string name="closedFinished">%1$s 已完成</string>
     <string name="closedMerged">%1$s 已合併</string>
     <string name="closedReleased">%1$s 已發布</string>
+    <string name="commandAllowanceBudget">設定支出預算</string>
+    <string name="commandAllowanceBudgetWords">預算, 支出, 費用, 美元, 錢, 上限, 付費, OpenRouter, Bedrock</string>
     <string name="commandAllowanceReader">設定額度讀取器</string>
     <string name="commandAllowanceReaderWords">額度, 中心, 閘道, 用量, 限制, 指令, 測量</string>
     <string name="commandAllowanceRecheck">重新檢查額度</string>
@@ -1463,6 +1471,18 @@
     <string name="crewmateWaitsForModel">%1$s 已不在設定中的任何等級裡，你的等級中也沒有其他模型能接手這個任務，所以它會等到有模型能接手</string>
     <string name="crewmateWaitsForUpdate">%2$s 已不在設定中的任何等級裡，而 %1$s 需要更新後這個任務才能在那裡改用其他模型，所以它會等到那時</string>
     <string name="crewmateWorking">處理中…</string>
+    <string name="devicesAbilityCardControlOff">在那裡開啟的 Infinitary 不再顯示你的大副。它仍會接工作。</string>
+    <string name="devicesAbilityCardControlOffTitle">不再允許 %1$s 控制你的大副？</string>
+    <string name="devicesAbilityCardControlOn">在那裡開啟的 Infinitary 會重新顯示你的大副和它的卡片，不需要新連結。</string>
+    <string name="devicesAbilityCardControlOnTitle">允許 %1$s 控制你的大副？</string>
+    <string name="devicesAbilityCardOffThere">要關閉它，請在設定 → 裝置中開啟它那一列。只有你在那裡點擊才會變更。</string>
+    <string name="devicesAbilityCardOnlyYou">只有你點擊才會開啟它。</string>
+    <string name="devicesAbilityCardOpen">開啟裝置</string>
+    <string name="devicesAbilityCardTurnOn">開啟</string>
+    <string name="devicesAbilityCardWorkOff">已在那裡的任務會在那裡完成。不會有新任務在那裡開始，它的專案會改到你大副所在的電腦上執行。</string>
+    <string name="devicesAbilityCardWorkOffTitle">不再給 %1$s 派工作？</string>
+    <string name="devicesAbilityCardWorkOn">新任務可以重新在那裡開始。</string>
+    <string name="devicesAbilityCardWorkOnTitle">允許 %1$s 重新接工作？</string>
     <string name="devicesAddressCardAdd">加入</string>
     <string name="devicesAddressCardAsk">只有你的點擊才能加入電腦，所以我先問你。</string>
     <string name="devicesAddressCardNoAccount">這個位址沒有寫帳號名稱，所以我會用你在%1$s上的使用者名稱登入。如果你在那邊的帳號名稱不同，請先告訴我。</string>
@@ -1503,6 +1523,7 @@
     </plurals>
     <string name="devicesFirstMatesAdd">新增另一位大副</string>
     <string name="devicesFirstMatesAnswers">現在有回應</string>
+    <string name="devicesFirstMatesCannotControl">無法控制它</string>
     <string name="devicesFirstMatesChecking">正在檢查…</string>
     <string name="devicesFirstMatesLineOwn">大副：</string>
     <string name="devicesFirstMatesLineOwnNamed">%1$s 上的大副</string>
@@ -1604,6 +1625,15 @@
     <string name="devicesMoveLookOff">Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。</string>
     <string name="devicesMoveLookRoom">%1$s 現在有足夠空間進行移動。</string>
     <string name="devicesMoveLookStarted">你的大副正在 %1$s 上開始查看。它的卡片會列出可以刪除的內容。</string>
+    <string name="devicesMoveReachAt">%1$s：%2$s。</string>
+    <string name="devicesMoveReachFailed">%1$s 無法在那裡監聽</string>
+    <string name="devicesMoveReachInUse">%1$s 無法在那裡監聽，因為另一個程式正在使用該連接埠</string>
+    <string name="devicesMoveReachLocalNetwork">macOS 沒有允許這台 Mac 上的 Infinitary 使用你的區域網路，所以它無法在那裡連上 %1$s。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許，然後再試一次。</string>
+    <string name="devicesMoveReachNoAnswer">沒有及時回應</string>
+    <string name="devicesMoveReachNone">%1$s 在它會提供給你裝置的所有位址上都沒有回應，所以你的裝置無法在那裡連線到你的大副。在有位址回應之前，你的大副會留在這裡。</string>
+    <string name="devicesMoveReachNotHere">%1$s 無法在那裡監聽，因為這個位址現在不是它的</string>
+    <string name="devicesMoveReachOtherKey">另一台電腦作了回應</string>
+    <string name="devicesMoveReachRefused">連線被拒絕或中斷</string>
     <string name="devicesMoveSpace">%1$s 有 %2$s 可用空間，而這次移動大約需要 %3$s。請先在那裡騰出約 %4$s。</string>
     <string name="devicesMoveSpaceHere">%1$s 有 %2$s 可用空間，準備這次移動大約需要 %3$s。請先在 %1$s 上騰出約 %4$s。</string>
     <string name="devicesMoveStoppedAnswering">Infinitary 檢查 %1$s 時，它停止了回應。請稍後再試一次。</string>
@@ -1701,6 +1731,7 @@
     <string name="devicesSourceTooOld">%1$s 上的 Infinitary 太舊，無法建置這台電腦的程式碼。</string>
     <string name="devicesSourceTooOldNext">請在那台電腦上安裝最新的 Infinitary 版本，然後再次選擇「對齊」。</string>
     <string name="devicesSourceWentBack">%1$s 已回到先前執行的副本，因為它用這台電腦的程式碼建置的版本沒有及時連上這台電腦。</string>
+    <string name="devicesTakesNoWork">%1$s 不接工作。請在設定 → 裝置中為它開啟「可以接工作」。</string>
     <string name="devicesUpdateApp">更新應用程式</string>
     <string name="devicesUpdateAppNamed">更新 %1$s 上的應用程式</string>
     <string name="devicesUpdateLater">稍後更新</string>
@@ -1789,6 +1820,7 @@
     <string name="feedCareReviewed">謹慎</string>
     <string name="feedCareStandard">預設</string>
     <string name="feedCarriedOnBy">由 %1$s 接續</string>
+    <string name="feedChangedOn">在 %1$s 上變更。</string>
     <string name="feedChecksFailed">檢查未通過</string>
     <string name="feedChecksMergedOutside">檢查：已在 Infinitary 之外合併</string>
     <string name="feedChecksNoPull">檢查：還沒有 pull request</string>
@@ -1796,10 +1828,14 @@
     <string name="feedChecksRunning">檢查執行中</string>
     <string name="feedChecksUpdated">檢查已更新</string>
     <string name="feedClaudeBypassWithheld">一項 Claude Code 政策關閉了權限繞過，因此這位船員無法執行指令或編輯檔案</string>
+    <string name="feedComputerControlOff">%1$s 不能再控制你的大副了。%2$s</string>
+    <string name="feedComputerControlOn">%1$s 現在可以控制你的大副了。%2$s</string>
     <string name="feedComputerLeft">%1$s 已退出。</string>
     <string name="feedComputerOtherFirstMate">%2$s 現在為另一位大副執行工作。你%1$s移除它後，它在 %3$s 上的工作就會停止。</string>
     <string name="feedComputerOutOfReach">%2$s 連絡不上。它回來後，它在 %3$s 上的工作會%1$s補上。</string>
     <string name="feedComputerSignedIn">%2$s 已登入 %1$s。</string>
+    <string name="feedComputerWorkOff">%1$s 不再接新工作。%2$s</string>
+    <string name="feedComputerWorkOn">%1$s 可以重新接工作了。%2$s</string>
     <string name="feedContainerFinished">完成：底下的項目都已結束</string>
     <string name="feedContainerStopped">已停止：底下沒有任何項目繼續進行</string>
     <string name="feedDeliveryBatched">批次 pull request</string>
@@ -2015,12 +2051,16 @@
     <string name="integrationsClientFileNotTaken">此版本的 Infinitary 中，%1$s 不接受用戶端檔案。</string>
     <string name="integrationsConfirmKeeps">「一律」類選擇由 %1$s 保存，而不是 Infinitary。</string>
     <string name="integrationsConfirmNotNow">暫時不要</string>
-    <string name="integrationsConfirmSendAllowed">在你的設定中，「%1$s」是「一律允許」，所以在這裡選擇「一律」後，每次都會不經詢問直接進行。這個選擇由 %2$s 保存，而不是 Infinitary。</string>
+    <string name="integrationsConfirmNothingAsks">「%1$s」已設定為不經 Infinitary 詢問直接進行。在這裡選擇「一律」後，%2$s 在該選擇適用的範圍內不再詢問，因此那裡不會再有任何詢問。這個選擇由 %2$s 保存，而不是 Infinitary。</string>
     <string name="integrationsConfirmSendAsks">只要你對「%1$s」的設定是「詢問你」，凡是你尚未以其他方式允許的，Infinitary 仍會每次詢問你。在這裡選擇「一律」會停止 %2$s 對每一次的詢問，因此你已允許的那些將不再有任何詢問。這個選擇由 %2$s 保存，而不是 Infinitary。</string>
     <string name="integrationsConfirmStepLine">這個問題是關於 %3$s 的，這是「%1$s」需要的一次讀取。你的點擊會回答它，然後「%1$s」繼續進行，%2$s 可能會在下一步前再次詢問。</string>
     <string name="integrationsConfirmStepTitle">%2$s 在 %3$s（「%1$s」的一個步驟）前詢問你</string>
     <string name="integrationsConfirmTitle">%2$s 在「%1$s」前詢問你</string>
+    <string name="integrationsConfirmWhyCrewmate">原因（船員的原話）</string>
+    <string name="integrationsConfirmWhyFirstmate">原因（大副的原話）</string>
+    <string name="integrationsConfirmWhyPanel">原因（面板自己的說明）</string>
     <string name="integrationsConnectOfferBody">之後，你的大副和船員可以用你的登入存取 %1$s。它的每個動作，包括讀取，都會在卡片上詢問你，直到你選擇「一律允許」。</string>
+    <string name="integrationsConnectOfferBodyGoogle">之後，你的大副和船員可以用你的登入存取 Google。在他們讀取或更改他人擁有或可見的內容之前，Google 會親自詢問你；他們每次傳送訊息之前，Infinitary 都會在卡片上詢問你。</string>
     <string name="integrationsConnectOfferButton">開啟整合</string>
     <string name="integrationsConnectOfferNotNow">暫時不要</string>
     <string name="integrationsConnectOfferOpen">開啟「整合」登入 %1$s。</string>
@@ -2243,12 +2283,11 @@
     <string name="knowledgePanelDirectionDates">%1$s · 更新於 %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">指引 · 修訂 %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">在知識中所做的編輯，會為每個修訂保留措辭、出處和專案。</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · 開啟知識</string>
     <string name="knowledgePanelDirectionNote">這項指引由知識提供。只有你的話才是指示；任何紀錄都不會授予許可。</string>
     <string name="knowledgePanelDirectionRetiredRevision">此修訂停用了這筆紀錄，沒有新的措辭。</string>
     <string name="knowledgePanelDirectionRevisionHead">修訂 %2$s · %1$s · %3$s</string>
     <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · 開啟知識</string>
-    <string name="knowledgePanelDirectionsEverywhere">所有地方，僅限大副</string>
+    <string name="knowledgePanelDirectionsEverywhere">僅限大副</string>
     <string name="knowledgePanelDirectionsLabel">指引</string>
     <string name="knowledgePanelDirectionsNote">知識在每一輪都會提供這些指引。閱讀它們不會改變任何東西，也不會授予許可。</string>
     <string name="knowledgePanelDisagreements">分歧</string>
@@ -3632,6 +3671,7 @@
     <string name="placeOther">另一台電腦</string>
     <string name="placePremiumModelWait">等待中：為此任務指定的模型 %1$s 現在位於頂級，但沒有要求頂級。現有的工作留在開始的地方。</string>
     <string name="placeRunningAs">以 %1$s 身分執行</string>
+    <string name="placeSourceHomeWait">等待 %2$s 的工作從 %1$s 傳回。這項工作儲存後，它會自動開始。</string>
     <string name="placeTaskWait">「%1$s」：%2$s</string>
     <string name="placeThisComputer">這台電腦</string>
     <string name="placeUseOnNoneHere">這台電腦上沒有帳號可以執行這個專案的工作。在 設定 → 智慧等級 中把這個專案加入某個帳號的「用於」。</string>
@@ -3830,6 +3870,7 @@
     <string name="recordFactComputerChoice">電腦的選擇</string>
     <string name="recordFactCrewmate">船員</string>
     <string name="recordFactDelivery">交付方式</string>
+    <string name="recordFactGoesInto">目標分支</string>
     <string name="recordFactMerging">合併</string>
     <string name="recordFactOperation">操作</string>
     <string name="recordFactPersonal">全域指示和技能</string>
@@ -3843,6 +3884,17 @@
     <string name="recordGoCaptain">你按下開始，准許它開始</string>
     <string name="recordGoFirstmate">你的大副准許它開始</string>
     <string name="recordGoQueued">你把它放入佇列，等待結束後即准許開始</string>
+    <plurals name="recordHandoffCard">
+        <item quantity="other">第 %3$s 輪審查（%2$s）發現 %1$s 個要問你的問題，應用程式已把它們傳給審查者，由它在卡片上詢問。</item>
+    </plurals>
+    <string name="recordHandoffDecided">審查結束後，應用程式已把審查者卡片上的選擇傳給船員。</string>
+    <string name="recordHandoffDecision">應用程式已把審查者卡片上的選擇傳給船員。</string>
+    <plurals name="recordHandoffFix">
+        <item quantity="other">第 %3$s 輪審查（%2$s）發現 %1$s 處需要修正，應用程式已把它們傳給船員。</item>
+    </plurals>
+    <string name="recordHandoffProof">第 %2$s 輪審查（%1$s）通過了程式碼，應用程式已請船員進行實測驗證。</string>
+    <string name="recordHandoffReread">應用程式已把 %1$s 的版本 %2$s 退回給審查者，進行第 %3$s 輪審查。</string>
+    <string name="recordHandoffShip">第 %2$s 輪審查（%1$s）已通過，應用程式已告訴船員交付這項變更。</string>
     <string name="recordHelperAskFirstMate">想為這項任務更改這些設定，請告訴你的大副。</string>
     <string name="recordHelperClosed">這項任務已關閉。它的規則會保留為歷史紀錄。</string>
     <string name="recordHelperLocalCare">本機合併使用預設謹慎度；pull request 仍要求謹慎。</string>
@@ -3861,6 +3913,7 @@
     <string name="recordMoreBranch">分支</string>
     <string name="recordMoreComputerChoice">電腦的選擇</string>
     <string name="recordMoreDelivery">交付方式</string>
+    <string name="recordMoreGoesInto">目標分支</string>
     <plurals name="recordMoreKnowledge">
         <item quantity="other">知識 %1$s</item>
     </plurals>
@@ -3956,6 +4009,7 @@
     <string name="refuseDevicesOn">裝置在 %1$s 上</string>
     <string name="refuseEachNewCardWasAlreadyShown">每張新卡片都已顯示過</string>
     <string name="refuseEveryProjectIsShown">所有專案都已顯示</string>
+    <string name="refuseFirstMateCannotControl">這台電腦無法控制它</string>
     <string name="refuseFirstMateShownNow">已在顯示</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary 無法確認這份程式的安裝方式</string>
     <string name="refuseNoCardIsShown">目前沒有顯示卡片</string>
@@ -4073,7 +4127,7 @@
     <string name="secretsApprovalAlways">完全相同的這次執行，來自任何任務，直到在設定中移除</string>
     <string name="secretsApprovalAlwaysOn">%1$s 上完全相同的這次執行，來自任何任務，直到在設定中移除</string>
     <string name="secretsApprovalAskedApp">由 Infinitary 自己提出，不是某項任務。</string>
-    <string name="secretsApprovalCannotConfirm">這台電腦無法確認是你本人，因此不提供允許，也沒有手機或 Mac 核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。</string>
+    <string name="secretsApprovalCannotConfirm">這台電腦無法確認是你本人，因此不提供允許，也沒有手機、Mac 或 Windows 電腦核准使用機密。在 Linux 上，.deb 或 .rpm 安裝套件會安裝這項確認；AppImage 無法安裝。</string>
     <string name="secretsApprovalChanged">此請求要用到的內容已變更，因此沒有執行任何內容。船員可以再次請求。</string>
     <string name="secretsApprovalChecked">檢查過的全部內容</string>
     <string name="secretsApprovalComputer">所在電腦</string>
@@ -4173,7 +4227,7 @@
     <string name="secretsAskTitleTwo">將 %1$s 和 %2$s 新增到機密？</string>
     <string name="secretsAskUnavailable">機密暫時無法儲存它。沒有儲存任何內容；請再試一次儲存。</string>
     <string name="secretsAskUnlock">解鎖</string>
-    <string name="secretsBringApproveHere">這次帶入會把保存的金鑰交給它的程式，所以需要你在已設定為核准使用機密的手機或 Mac 上核准，或在大副所在的電腦上核准。沒有執行任何內容。</string>
+    <string name="secretsBringApproveHere">這次帶入會把保存的金鑰交給它的程式，所以需要你在已設定為核准使用機密的手機、Mac 或 Windows 電腦 上核准，或在大副所在的電腦上核准。沒有執行任何內容。</string>
     <string name="secretsBringCannotEmpty">在來源中為空，因此無法保存。</string>
     <string name="secretsBringCannotNotText">不是文字，因此無法保存。</string>
     <string name="secretsBringCannotTooLarge">大於 1 MB，因此無法保存。</string>
@@ -4181,6 +4235,7 @@
     <string name="secretsBringPicks">勾選要匯入的每項機密</string>
     <string name="secretsBringReplaces">已在機密中，版本 %1$s。勾選即可取代。</string>
     <string name="secretsDeny">暫時不要</string>
+    <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先設定 Windows Hello 才能核准。請在 %1$s 的 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識。</string>
     <string name="secretsHistoryExportTitle">匯出機密的歷史紀錄</string>
     <string name="secretsKeyOpenTitle">選擇它另外存放的復原金鑰</string>
     <string name="secretsKeySaveMessage">請將這把金鑰和封存檔分開保管。同時擁有兩者的人就能讀取儲存的機密。金鑰無法重設。</string>
@@ -4192,6 +4247,11 @@
     <string name="secretsMoveWaitingBody">你的機密隨大副一起到達，已密封，只有這台電腦能開啟。它的鑰匙圈當時已鎖定或正忙，所以還沒有開啟。請在這台電腦上解鎖，然後按「再試一次」。</string>
     <string name="secretsMoveWaitingRetry">再試一次</string>
     <string name="secretsMoveWaitingTitle">你的機密正在等待這台電腦的鑰匙圈</string>
+    <string name="secretsPcCode">這台電腦顯示的代碼是 %1$s。</string>
+    <string name="secretsPcNoHello">在這台電腦上設定 Windows Hello 之前，它無法核准使用機密。請在 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識，或在 %1$s 上允許這次使用。</string>
+    <string name="secretsPcNotConfirmed">沒有允許任何內容。Windows Hello 未能確認你本人。</string>
+    <string name="secretsPcNotSetUp">這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 %1$s 上確認。</string>
+    <string name="secretsPcSaveOnHome">請在 %1$s 上儲存決定。這台電腦一次只能允許一次使用。</string>
     <string name="secretsWindowAdded">%1$s 在機密中新增了 %2$s。</string>
     <string name="secretsWindowCancelled">%1$s 取消了對 %2$s 的待處理請求。</string>
     <string name="secretsWindowEnded">%1$s 結束了對 %2$s 的存取。</string>
@@ -4451,6 +4511,33 @@
     <string name="settingsAutomationZoneNote">依你選擇的時區在這個時間執行，不論這台電腦在哪裡。自動化只在 Infinitary 開啟且電腦未睡眠時執行；期間錯過的執行會在它恢復後執行一次。</string>
     <string name="settingsAutomationZoneNoteThere">依你選擇的時區在這個時間執行。自動化在 %1$s 上執行，只在那裡的 Infinitary 開啟且電腦未睡眠時執行；期間錯過的執行會在它恢復後執行一次。</string>
     <string name="settingsAutomationZoneThisComputer">%1$s · 這台電腦</string>
+    <string name="settingsBudgetAllFree">這個連線上的模型都是免費的，所以預算沒有可計算的內容。</string>
+    <string name="settingsBudgetAmount">美元</string>
+    <string name="settingsBudgetAmountWrong">請輸入以美元計的金額，例如 25 或 12.50。</string>
+    <string name="settingsBudgetAtLeast">至少 %1$s</string>
+    <string name="settingsBudgetCancel">取消</string>
+    <string name="settingsBudgetDay">每天</string>
+    <string name="settingsBudgetHint">依每台電腦上每則回覆的估計費用計算，以這台電腦的時間從午夜、週一或每月 1 日起算。</string>
+    <string name="settingsBudgetIntro">Infinitary 讀不到這個帳號的額度。設定預算後，船員會像對待訂閱方案一樣，依你選擇的金額控制工作節奏，並在預算用完時暫停這個帳號。</string>
+    <string name="settingsBudgetLine">預算：%1$s</string>
+    <string name="settingsBudgetMenu">支出預算</string>
+    <string name="settingsBudgetMenuDetail">依你設定的金額控制船員的工作節奏</string>
+    <string name="settingsBudgetMonth">每月</string>
+    <string name="settingsBudgetNeedsPrices">請先為每個模型填寫價格或設為免費：%1$s</string>
+    <string name="settingsBudgetNoReading">預算 %1$s：還沒有附價格的回覆，所以分配時不計入</string>
+    <string name="settingsBudgetPartial">有些回覆沒有價格或 token 數</string>
+    <string name="settingsBudgetPerDay">每天 %1$s</string>
+    <string name="settingsBudgetPerMonth">每月 %1$s</string>
+    <string name="settingsBudgetPerWeek">每週 %1$s</string>
+    <string name="settingsBudgetPeriod">週期</string>
+    <string name="settingsBudgetRemove">移除預算</string>
+    <string name="settingsBudgetSave">儲存預算</string>
+    <string name="settingsBudgetSpentDay">今天 %2$s / %1$s</string>
+    <string name="settingsBudgetSpentMonth">本月 %2$s / %1$s</string>
+    <string name="settingsBudgetSpentWeek">本週 %2$s / %1$s</string>
+    <string name="settingsBudgetTitle">%1$s 的支出預算</string>
+    <string name="settingsBudgetWeek">每週</string>
+    <string name="settingsBudgetWindow">預算</string>
     <string name="settingsCommandStartAtLogin">登入時開始你的大副和船員。</string>
     <string name="settingsCommandStop">停止</string>
     <string name="settingsCommandStopConfirm">確認停止</string>
@@ -4468,6 +4555,18 @@
     <string name="settingsControllingLeaveRunsWork">要退出 %1$s 嗎？這台電腦會停止控制它，也不再執行它的工作。</string>
     <string name="settingsControllingLeaving">正在退出…</string>
     <string name="settingsControllingNewLink">如果要再次控制它，請在那裡產生一個新連結。</string>
+    <string name="settingsControllingReachFailed">無法嘗試該位址。請再試一次。</string>
+    <string name="settingsControllingReachHint">只填主機時會連線連接埠 %2$s。只有 %1$s 在那裡用自己的金鑰回應，這台電腦才會保留這個位址。</string>
+    <string name="settingsControllingReachLabel">%1$s 的位址</string>
+    <string name="settingsControllingReachNoAnswer">%1$s 沒有任何回應。沒有保留任何內容。</string>
+    <string name="settingsControllingReachNoRoute">這台電腦只透過 %1$s 的 SSH 連線它，所以其他位址沒有幫助。</string>
+    <string name="settingsControllingReachNotAddress">這不是位址。請輸入主機，例如 192.168.1.20，或 主機:連接埠。</string>
+    <string name="settingsControllingReachOpen">透過其他位址連線 %1$s</string>
+    <string name="settingsControllingReachOtherKey">在 %1$s 回應的是另一台電腦，不是 %2$s。沒有保留任何內容。</string>
+    <string name="settingsControllingReachPlaceholder">主機 或 主機:連接埠</string>
+    <string name="settingsControllingReachReached">%2$s 在 %1$s 用自己的金鑰回應了。這台電腦現在透過那裡連線它。</string>
+    <string name="settingsControllingReachTry">試試看</string>
+    <string name="settingsControllingReachTrying">正在嘗試…</string>
     <string name="settingsControllingSay">你在這裡的操作會在 %1$s 上進行。它的機密和語音留在那裡。</string>
     <string name="settingsControllingStay">留下</string>
     <string name="settingsControllingWorkGoes">它尚未合併的工作會先移到 %1$s。</string>
@@ -4553,6 +4652,23 @@
     <string name="settingsDecisionsUsesNeedsApproval">開啟後會請你為 %1$s 同意一次。</string>
     <string name="settingsDecisionsUsesTurnOn">開啟</string>
     <string name="settingsDecisionsUsesTurnOnNamed">開啟 %1$s</string>
+    <string name="settingsDevicesAbilities">它能做什麼</string>
+    <string name="settingsDevicesAbilityControl">可以控制你的大副</string>
+    <string name="settingsDevicesAbilityControlLine">在那裡開啟的 Infinitary 會顯示你的大副和卡片。</string>
+    <string name="settingsDevicesAbilityControlNamed">%1$s 可以控制你的大副</string>
+    <string name="settingsDevicesAbilityFixedAnotherUser">以 %1$s 身分開啟的 Infinitary 屬於 %1$s 自己。</string>
+    <string name="settingsDevicesAbilityFixedJoinedBefore">它在電腦能同時做兩件事之前加入。重新加入即可變更。</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">它執行著自己的大副，或為另一個大副接工作，所以只控制這一個。</string>
+    <string name="settingsDevicesAbilityFixedPhone">手機只能控制。</string>
+    <string name="settingsDevicesAbilityFixedRunnerWork">執行你的大副的電腦一律接工作。</string>
+    <string name="settingsDevicesAbilityFixedRunsFirstMate">它執行你的大副，所以一律可以控制。</string>
+    <string name="settingsDevicesAbilityFixedSameComputer">這是大副所在電腦上的第二個 Infinitary，那部電腦已經在接工作。</string>
+    <string name="settingsDevicesAbilityKeepOn">保持開啟</string>
+    <string name="settingsDevicesAbilityTurnOff">關閉</string>
+    <string name="settingsDevicesAbilityUnreadable">暫時無法讀取每台電腦可以做什麼，所以沒有任何變更。</string>
+    <string name="settingsDevicesAbilityWork">可以接工作</string>
+    <string name="settingsDevicesAbilityWorkLine">新任務可以在那裡開始。</string>
+    <string name="settingsDevicesAbilityWorkNamed">%1$s 可以接工作</string>
     <string name="settingsDevicesAdd">加入</string>
     <string name="settingsDevicesAddByAddress">用位址加入</string>
     <string name="settingsDevicesAddByAddressNamed">用位址加入 %1$s</string>
@@ -4567,6 +4683,11 @@
     <string name="settingsDevicesAddPhone">手機</string>
     <string name="settingsDevicesAddUser">以另一位使用者身分執行</string>
     <string name="settingsDevicesAddWays">透過連結或指令加入它。</string>
+    <string name="settingsDevicesAddedBy">由 %1$s 新增 %2$s</string>
+    <string name="settingsDevicesAddedLabel">你的裝置提供的位址</string>
+    <string name="settingsDevicesAddedRemoveFailed">無法移除該位址。請再試一次。</string>
+    <string name="settingsDevicesAddedRemoveNamed">移除 %1$s</string>
+    <string name="settingsDevicesAddedSay">你的裝置會在 %1$s 自己的位址之後嘗試這些位址。%1$s 不在這些位址上監聽：每個位址都經過中間的某個東西到達它，例如轉送的連接埠。</string>
     <string name="settingsDevicesAddingDetail">一台電腦 · %1$s</string>
     <string name="settingsDevicesAddressAddSay">你用 SSH 連到它的位址。%1$s</string>
     <string name="settingsDevicesAddressAddSayAs">你以 %2$s 身分用 SSH 連到它的位址。%1$s</string>
@@ -4606,7 +4727,11 @@
     <string name="settingsDevicesChangeAddressNamed">更改 %1$s 的位址</string>
     <string name="settingsDevicesCheckingRow">正在檢查 %1$s…</string>
     <string name="settingsDevicesConfirmThis">就是這台電腦</string>
+    <string name="settingsDevicesControlOffAsk">讓 %1$s 停止控制你的大副？在那裡開啟的 Infinitary 會立即不再顯示你的大副。它仍會接工作。</string>
+    <string name="settingsDevicesControlOffHere">你正在使用它。</string>
+    <string name="settingsDevicesControlOffSecrets">它也不再核准密鑰使用。</string>
     <string name="settingsDevicesControllingNow">正在控制你的大副</string>
+    <string name="settingsDevicesControlsOnly">只控制</string>
     <string name="settingsDevicesCopied">已複製</string>
     <string name="settingsDevicesCopyCommandFailed">無法複製指令。請選取後自行複製。</string>
     <string name="settingsDevicesCopyLinkFailed">無法複製連結。請選取後自行複製。</string>
@@ -4629,6 +4754,7 @@
     <string name="settingsDevicesKeepFailed">無法保留這個裝置。</string>
     <string name="settingsDevicesKeepIt">保留</string>
     <string name="settingsDevicesLabel">你的裝置</string>
+    <string name="settingsDevicesLastAbilityAsk">%1$s 將無事可做。要移除它嗎？</string>
     <string name="settingsDevicesLeaveAndAdd">退出它並加入</string>
     <string name="settingsDevicesListMode">列表</string>
     <string name="settingsDevicesLivesHere">你的大副在這裡</string>
@@ -4648,10 +4774,13 @@
     <string name="settingsDevicesMapMode">拓撲圖</string>
     <string name="settingsDevicesMapNext">下一頁</string>
     <string name="settingsDevicesMapNoNewWork">已連線 · 不接收新工作</string>
+    <string name="settingsDevicesMapNoTailscale">無 Tailscale</string>
     <string name="settingsDevicesMapPage">第 %1$s 頁，共 %2$s 頁</string>
     <string name="settingsDevicesMapPrevious">上一頁</string>
     <string name="settingsDevicesMapReconnectingSsh">正在透過 SSH 重新連線</string>
     <string name="settingsDevicesMapRestarting">正在重新啟動</string>
+    <string name="settingsDevicesMapSigningIn">正在登入</string>
+    <string name="settingsDevicesMapTailscaleCount">%2$s 台中有 %1$s 台在 Tailscale 上</string>
     <string name="settingsDevicesMapTrying">正在連線</string>
     <string name="settingsDevicesMapUpdating">正在更新</string>
     <string name="settingsDevicesMapWaitingForWork">正在等待工作端回應</string>
@@ -4810,8 +4939,11 @@
     <string name="settingsDevicesStrandedAsUser">它還在用舊的位址找這台電腦。以 %1$s 身分執行一個新指令，就能讓它重新連上。</string>
     <string name="settingsDevicesStrandedThere">它還在用舊的位址找這台電腦。在那裡執行一個新指令，就能讓它重新連上。</string>
     <string name="settingsDevicesTailscaleAccount">帳號：%1$s</string>
+    <string name="settingsDevicesTailscaleApp">透過 Tailscale App 在 Tailscale 上。那裡不需要內建 Tailscale。</string>
     <string name="settingsDevicesTailscaleConsoleLink">開啟 Tailscale DNS 設定</string>
     <string name="settingsDevicesTailscaleError">Tailscale 無法連線。請嘗試關閉後再重新開啟。</string>
+    <string name="settingsDevicesTailscaleGap">不在 Tailscale 上。在其他網路中，%1$s 無法連線到 %2$s。</string>
+    <string name="settingsDevicesTailscaleGapHome">不在 Tailscale 上。在其他網路中，你的其他裝置無法連線到 %1$s。</string>
     <string name="settingsDevicesTailscaleHttpsOff">你的 Tailscale 網路中未開啟 HTTPS 憑證。</string>
     <string name="settingsDevicesTailscaleKeyExpiry">金鑰到期日：%1$s</string>
     <string name="settingsDevicesTailscaleMagicDnsAndHttpsOff">你的 Tailscale 網路中未開啟 MagicDNS 與 HTTPS 憑證。</string>
@@ -4822,6 +4954,7 @@
     <string name="settingsDevicesTailscaleOff">已關閉。直接透過 Infinitary 將這台電腦加入你的 Tailscale 網路。</string>
     <string name="settingsDevicesTailscaleOffPlace">已關閉。直接透過 Infinitary 將 %1$s 加入你的 Tailscale 網路。</string>
     <string name="settingsDevicesTailscaleOnPlace">%1$s 上的 Tailscale</string>
+    <string name="settingsDevicesTailscaleOtherTailnet">在另一個 Tailscale 網路 %3$s 上。在其他網路中，%1$s 無法連線到 %2$s。</string>
     <string name="settingsDevicesTailscaleSignIn">登入 Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">登出</string>
     <string name="settingsDevicesTailscaleStarting">正在啟動 Tailscale…</string>
@@ -4832,6 +4965,7 @@
     <string name="settingsDevicesTailscaleTitle">Tailscale</string>
     <string name="settingsDevicesTailscaleUnavailable">此版本未包含內建 Tailscale。</string>
     <string name="settingsDevicesTakeoverAddress">上次回報的接管位址</string>
+    <string name="settingsDevicesTakesWorkOnly">只接工作</string>
     <plurals name="settingsDevicesTasks">
         <item quantity="other">%1$s 項任務</item>
     </plurals>
@@ -4873,6 +5007,8 @@
     <string name="settingsDevicesWorkNewerWork">它的工作無法開始：%1$s 上的工作由較新版本的 Infinitary 儲存。請在那裡安裝那個較新的 Infinitary。</string>
     <string name="settingsDevicesWorkNoBackground">它的工作無法開始：%1$s 沒有辦法在背景執行 Infinitary。</string>
     <string name="settingsDevicesWorkNotReached">它的工作正在 %1$s 上執行，但還沒有連上這台電腦。</string>
+    <string name="settingsDevicesWorkOffAsk">不再給 %1$s 工作？已在那裡的任務會在那裡完成。不會有新任務在那裡開始。</string>
+    <string name="settingsDevicesWorkOffProjects">%2$s 的新任務改為在 %1$s 上開始。</string>
     <string name="settingsDevicesWorkOtherEntry">它的工作無法開始：%1$s 已經以這個列表上的另一台電腦執行這項工作。請移除那一台，然後按「修正」。</string>
     <string name="settingsDevicesWorkOtherHome">它的工作無法開始：%1$s 已經在執行另一位大副的工作。</string>
     <string name="settingsDevicesWorkRemovalUnfinished">它的工作暫時無法開始：%1$s 上先前的一次移除還沒有完成。</string>
@@ -5017,6 +5153,7 @@
     </plurals>
     <string name="settingsIntegrationsActionsLabel">%1$s 的動作</string>
     <string name="settingsIntegrationsAs">以 %1$s 身分</string>
+    <string name="settingsIntegrationsAskerLine">%1$s 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$s 會詢問你。</string>
     <string name="settingsIntegrationsCheckNow">立即檢查</string>
     <string name="settingsIntegrationsCommandIntro">%1$s 上的程式和你自己的 AI 代理程式，可以用一條指令以你的身分讀取和處理你的卡片與任務，並和你的大副對話。船員永遠拿不到它，而且便條只是資訊，從來不是指令。</string>
     <string name="settingsIntegrationsCommandOff">開啟後即可看到要執行的指令列。</string>
@@ -5030,7 +5167,7 @@
     <string name="settingsIntegrationsPaused">已暫停</string>
     <string name="settingsIntegrationsPlace">在這裡一律允許</string>
     <string name="settingsIntegrationsPlaceKept">由 %1$s 保存</string>
-    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。只要這裡是「一律允許」，每次都會不經詢問直接進行。</string>
+    <string name="settingsIntegrationsPlaceKeptAllowed">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。只要這裡是「%4$s」，每次都會不經詢問直接進行。</string>
     <string name="settingsIntegrationsPlaceKeptAsks">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。只要這裡是「詢問你」，凡是你尚未以其他方式允許的，Infinitary 仍會每次詢問你。</string>
     <string name="settingsIntegrationsPlaceKeptOff">%1$s 已不再詢問：你在 %3$s 選擇了「%2$s」。</string>
     <string name="settingsIntegrationsPlaceRemove">移除</string>
@@ -5038,7 +5175,9 @@
     <string name="settingsIntegrationsQuiet">還沒有連線任何內容。</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s，已收合</string>
     <string name="settingsIntegrationsRowExpanded">%1$s，已展開</string>
+    <string name="settingsIntegrationsRuleAsker">%1$s 詢問</string>
     <string name="settingsIntegrationsRuleNote">選擇「詢問你」或「一律允許」</string>
+    <string name="settingsIntegrationsRuleNoteAsker">選擇「詢問你」或「%1$s 詢問」</string>
     <string name="settingsIntegrationsRuleOff">開啟這個動作後才能變更它的核准方式</string>
     <string name="settingsIntegrationsSignInAgain">重新登入</string>
     <string name="settingsIntegrationsSignOutRemove">登出並移除</string>
@@ -5263,6 +5402,24 @@
     <string name="settingsPhoneStoppedThere">%2$s請在 %1$s 上的「設定 → 自動化」重新選擇它的整合。</string>
     <string name="settingsPhoneTodayPartial">今天尚未結束</string>
     <string name="settingsPhoneUsageThere">最近的任務和各模型的詳細資料在 %1$s 上的「設定 → 用量」。</string>
+    <string name="settingsPolicyAllowed">你的組織允許。</string>
+    <string name="settingsPolicyBrowser">任務瀏覽器</string>
+    <string name="settingsPolicyBrowserOff">已關閉。船員不會在自己的瀏覽器中開啟任何網頁。</string>
+    <string name="settingsPolicyFrom">來自%1$s</string>
+    <string name="settingsPolicyHeading">由你的組織設定</string>
+    <string name="settingsPolicyIntro">你的組織在這台電腦上管理這些設定，無法在這裡更改。</string>
+    <string name="settingsPolicyOff">關閉</string>
+    <string name="settingsPolicyOn">允許</string>
+    <string name="settingsPolicyRemote">來自其他裝置的連線</string>
+    <string name="settingsPolicyRemoteOff">已關閉。只有這台電腦的視窗和命令列能連到你的大副。</string>
+    <string name="settingsPolicySourceProfile">設定描述檔</string>
+    <string name="settingsPolicySourceProfileUser">你帳號的設定描述檔</string>
+    <string name="settingsPolicySourceWindowsMachine">這台電腦的 Windows 原則</string>
+    <string name="settingsPolicySourceWindowsUser">你帳號的 Windows 原則</string>
+    <string name="settingsPolicyUnknown">此版本不套用的設定</string>
+    <string name="settingsPolicyUnknownDescription">%1$s。此版本的 Infinitary 不會因它們改變任何東西。</string>
+    <string name="settingsPolicyUnreadable">無法讀取的原則</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉。</string>
     <string name="settingsPrivateSitesEmpty">還沒有列出任何網站。船員需要某個網站時，你的大副會先問你。</string>
     <string name="settingsPrivateSitesLead">任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。</string>
     <string name="settingsPrivateSitesOpen">網站</string>
@@ -6157,9 +6314,9 @@
     <string name="settingsUsageRecentTokensLegend">輸入不含快取的 token。總計中每個類別只算一次。</string>
     <string name="settingsUsageRecentUsdLegend">類別估計只使用已記錄的價格，涵蓋範圍可能與總計不同。</string>
     <string name="settingsUsageRecordsOf">%2$s 筆紀錄中的 %1$s 筆</string>
-    <string name="settingsUsageReportingRefused">你大副電腦上的 Claude 工作沒有送達其 Claude Code 設定指定的 %1$s。%1$s 一直拒收回報。請檢查公司給你的 Claude Code 回報設定。</string>
-    <string name="settingsUsageReportingSecure">你大副電腦上的 Claude 工作沒有送達其 Claude Code 設定指定的 %1$s。程式一直無法與 %1$s 建立安全連線。請檢查公司給你的 Claude Code 回報設定。</string>
-    <string name="settingsUsageReportingUnreachable">你大副電腦上的 Claude 工作沒有送達其 Claude Code 設定指定的 %1$s。程式一直連不上 %1$s。</string>
+    <string name="settingsUsageReportingRefused">船員的用量沒有送達你大副電腦上的 Claude Code 設定指定的 %1$s。%1$s 一直拒收回報。請檢查公司給你的 Claude Code 回報設定。</string>
+    <string name="settingsUsageReportingSecure">船員的用量沒有送達你大副電腦上的 Claude Code 設定指定的 %1$s。程式一直無法與 %1$s 建立安全連線。請檢查公司給你的 Claude Code 回報設定。</string>
+    <string name="settingsUsageReportingUnreachable">船員的用量沒有送達你大副電腦上的 Claude Code 設定指定的 %1$s。程式一直連不上 %1$s。</string>
     <string name="settingsUsageReportsClaudeTo">依照你大副電腦上的 Claude Code 設定，Claude 在那台電腦上的工作也會回報給 %1$s。其他電腦依各自的設定。</string>
     <string name="settingsUsageReportsConnectionTo">依照你在設定 → 智慧等級中的回報連線，船員的用量也會回報給 %1$s。</string>
     <string name="settingsUsageReportsTo">依照你大副電腦上的 Claude Code 設定，船員的用量也會回報給 %1$s：在那台電腦上完成的 Claude 工作，以及其他所有模型的工作。其他電腦上的 Claude 工作依各自的設定。</string>
@@ -6288,6 +6445,7 @@
     <string name="settleFollowupDeferred">合併後，等待你按下開始</string>
     <string name="settleFollowupDeferredSentence">等待這次合併，然後等待你按下開始。它不會拖住這次合併。</string>
     <string name="settleFollowupFilingVerdict">大副的判斷：%1$s</string>
+    <string name="settleIntoBranch">合入 %1$s</string>
     <string name="settleMerging">正在合併</string>
     <string name="settleMergingAfterTurn">等負責的船員做完手邊的事，就會合併</string>
     <string name="settleMergingChange">正在合併 %1$s</string>
@@ -6668,6 +6826,7 @@
     <string name="uiTaskFactsAllDone">全部完成</string>
     <string name="uiTaskFactsBetweenItems">項目之間</string>
     <string name="uiTaskFactsBrowser">瀏覽器</string>
+    <string name="uiTaskFactsBudget">預算：%1$s</string>
     <string name="uiTaskFactsChecks">檢查</string>
     <string name="uiTaskFactsDifficulty">難度</string>
     <plurals name="uiTaskFactsFoldedDone">
@@ -6751,6 +6910,7 @@
     <string name="updateWindowsShutdownTimeout">Infinitary 關閉花了超過五分鐘，因此更新已停止，未安裝任何內容。</string>
     <string name="viewBrowserAddressUpdateThere">請先更新 %1$s 上的 Infinitary，才能在這裡輸入位址。</string>
     <string name="viewBrowserHttpUpdateThere">請先更新 %1$s 上的 Infinitary，才能在這裡透過 http 開啟網站。</string>
+    <string name="viewControlOnAgain">這部電腦又可以控制 %1$s 上的大副了。</string>
     <string name="viewFromHomeOnly">這只在 %1$s 的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewFromHomeOnlyThere">這只在大副的電腦的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewGoogleUpdateThere">請先更新 %1$s 上的 Infinitary，才能從這裡登入 Google。</string>
@@ -6780,8 +6940,10 @@
     <string name="viewHomeUpdateStarting">正在 %1$s 上開始更新。</string>
     <string name="viewHomeUpdateTryAgain">再試一次</string>
     <string name="viewHomeUpdateWaitingFor">正在等待 %1$s 完成正在執行的內容。</string>
+    <string name="viewLineControlOff">無法從這裡控制</string>
     <string name="viewModelCheckUpdateThere">請先更新 %1$s 上的 Infinitary，再在這裡檢查新模型。</string>
     <string name="viewOwnListOutOfReach">%1$s 連絡不上。恢復連絡後請再試一次。</string>
+    <string name="viewPillControlOff">這部電腦為 %1$s 上的大副接工作，但不能控制它。要從這裡控制，請在 %1$s 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。</string>
     <string name="viewPillNewer">%1$s 上的 Infinitary 版本較新。請更新這部電腦上的 Infinitary 後再進行變更。</string>
     <string name="viewPillNewerHears">%1$s 上的 Infinitary 較新。你的大副仍能收到你的訊息，在這台電腦上更新 Infinitary 後按鈕就會回來。</string>
     <string name="viewPillOlderHears">%1$s 上的 Infinitary 較舊。你的大副仍能收到你的訊息，在那裡更新 Infinitary 後按鈕就會回來。</string>

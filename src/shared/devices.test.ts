@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  approvesSecretUses,
   buildPairingLink,
   deviceControls,
   deviceJoinedLine,
@@ -29,6 +30,20 @@ const link: PairingLink = {
   key: "k".repeat(43),
   code: "c".repeat(43),
 };
+
+// The device switches plan and Windows Hello approval require control on every eligible desktop.
+it.each(["macos", "windows"] as const)(
+  "allows %s Secrets approval only while it controls",
+  (system) => {
+    const work = { on: true };
+    expect(
+      approvesSecretUses({ kind: "mac", system, abilities: { control: { on: true }, work } }),
+    ).toBe(true);
+    expect(
+      approvesSecretUses({ kind: "mac", system, abilities: { control: { on: false }, work } }),
+    ).toBe(false);
+  },
+);
 
 describe("the pairing link", () => {
   it("reads back exactly what the home wrote, for any address a device can dial", () => {

@@ -35,7 +35,8 @@ An outside contributor's pull request runs only on GitHub's hosted machines, wha
 - the branch check and the docs site's check on hosted Ubuntu;
 - the tests the swept batch runs: the code checks, every Linux test group and journey and the Linux startup fixtures on hosted Ubuntu, and the three Mac lanes with every journey on hosted macOS;
 - each journey file the change edits three rounds and then by itself on hosted Ubuntu, and once on hosted macOS;
-- the Windows installer's build on hosted Windows, when the change reaches it.
+- the Windows installer's build on hosted Windows, when the change reaches it;
+- the Android app's build, JVM tests, pictures and emulator journeys on hosted Ubuntu, when the change reaches it.
 
 When a `contributors.yml` job fails or times out, `contributor-stop.yml` stops the remaining checks in that attempt, including queued Mac jobs.
 On each outside pull request attempt it reads the attempt and its jobs from hosted Ubuntu, without checking out code or taking write permission.

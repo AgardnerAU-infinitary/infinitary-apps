@@ -230,6 +230,73 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       needs: { build: { result: "success", outputs: { rounds } } },
     },
   })),
+  // The Android check on request: its build job, its chooser and two dealt emulator jobs.
+  {
+    file: "android.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { journeys: true },
+      needs: {
+        request: {
+          result: "success",
+          outputs: {
+            count: "2",
+            jobs: JSON.stringify([
+              {
+                number: 1,
+                parts: "words",
+                classes: "com.getinfinitary.app.journeys.WordsOnDeviceJourney",
+              },
+              {
+                number: 2,
+                parts: "join-read",
+                classes: "com.getinfinitary.app.journeys.JoinAndReadJourney",
+              },
+            ]),
+          },
+        },
+      },
+    },
+  },
+  // The Android app's Play release (android-release.yml, docs/android.md "Releases on Google Play"): an upload, whose
+  // call of android.yml runs every journey part, and a move.
+  {
+    file: "android-release.yml",
+    trigger: "Requested Play upload",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { version: "0.1.0", move: "none" },
+      needs: {
+        resolve: { result: "success", outputs: { mode: "upload" } },
+        lane: { result: "success" },
+        bundle: { result: "success" },
+        internal: { result: "success" },
+        request: {
+          result: "success",
+          outputs: {
+            count: "1",
+            jobs: JSON.stringify([
+              {
+                number: 1,
+                parts: "words",
+                classes: "com.getinfinitary.app.journeys.WordsOnDeviceJourney",
+              },
+            ]),
+          },
+        },
+      },
+    },
+  },
+  {
+    file: "android-release.yml",
+    trigger: "Requested Play move",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { version: "0.1.0", move: "closed", build: "3" },
+      needs: { resolve: { result: "success", outputs: { mode: "closed" } } },
+    },
+  },
   {
     file: "replay.yml",
     trigger: "Manual request",
@@ -821,7 +888,7 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
   });
 
   // The batch run's own job names, and the proof they give, are held in
-  // tests/batch-pull.test.ts.
+  // tests/batch-pull.alpha.test.ts.
   it("names a covered push so the alpha follows it to the batch run", () => {
     const covered = runJobNames("main.yml", SCENARIOS[3]!.scenario).map((name) => ({
       name,

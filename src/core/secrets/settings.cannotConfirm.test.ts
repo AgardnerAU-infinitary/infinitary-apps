@@ -7,6 +7,7 @@ import { placedSecretUseAnswerSchema } from "@shared/workSecrets";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { asAView } from "../askedFromAView";
 import { CONTRACT_CHANGES, listsChange } from "../connection/contractChanges";
 import { SecretUsesThere } from "../helper/secretUses";
 import { usesForComputer } from "../orchestrator/crewToolHooks";
@@ -44,12 +45,14 @@ function fixture() {
   const cards: Raised[] = [];
   let canConfirm = true;
   let confirms = 0;
+  const controlOff = new Set<string>();
   const settings = new SecretsSettings({
     open: (initialize) =>
       ProtectedSecrets.open({
         dir,
         custody,
         initialize,
+        approves: (paired) => !controlOff.has(paired),
         environment: () => ({}),
         authentication: {
           available: async () => canConfirm,
@@ -112,6 +115,9 @@ function fixture() {
     confirms: () => confirms,
     cannotConfirm: () => {
       canConfirm = false;
+    },
+    turnOffControl: (paired: string) => {
+      controlOff.add(paired);
     },
   };
 }
@@ -450,6 +456,35 @@ describe("Secrets on a computer that cannot confirm the person, with an approvin
       "Kun’s iPhone",
       "Studio Mac",
     ]);
+  });
+
+  // INF-9920's approved plan: "A computer approves secret uses only while it
+  // can control." A Mac whose Can control your first mate is off keeps its key,
+  // but its window is refused, so the card never sends the person there.
+  it("leaves out a Mac whose control is off, and reads nowhere when it was the only one", async () => {
+    const f = fixture();
+    await f.keepDeployment();
+    const STUDIO = "studio-mac-paired";
+    const key = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+      .publicKey.export({ format: "der", type: "spki" })
+      .toString("base64");
+    await asAView(
+      () =>
+        f.settings.enroll({
+          device: "8F2C6A14-3D5B-4E97-A1C0-7B9D2E4F6A83",
+          label: "Studio Mac",
+          key,
+        }),
+      { view: STUDIO },
+    );
+    await f.click(SECRET_DEVICE_WORDS.confirm);
+    f.cannotConfirm();
+    expect((await f.settings.view()).allows).toBe("elsewhere");
+    expect((await f.settings.approvals("unenrolled")).approvers).toEqual(["Studio Mac"]);
+
+    f.turnOffControl(STUDIO);
+    expect((await f.settings.view()).allows).toBe("nowhere");
+    expect((await f.settings.approvals("unenrolled")).approvers).toEqual([]);
   });
 
   it("reads elsewhere and keeps a new secret, the crew's check and its ask on", async () => {

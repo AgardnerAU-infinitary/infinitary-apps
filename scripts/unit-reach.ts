@@ -62,6 +62,17 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/taskMoves.computer.test.ts",
     ],
   },
+  // The tests that route a task again off a model that left every level reach
+  // its owner three hops away, through crewHarness or placedHome and CrewSupervisor.
+  {
+    owns: (path) => path === "src/core/orchestrator/modelReroutes.ts",
+    readers: [
+      "src/core/orchestrator/crewSessions.leftModel.test.ts",
+      "src/core/orchestrator/crewSessions.leftModelThere.test.ts",
+      "src/core/orchestrator/crewSessions.useOnWait.test.ts",
+      "src/core/placed/placedRestartRecovery.test.ts",
+    ],
+  },
   {
     owns: (path) => path.startsWith("src/shared/channels/"),
     readers: ["src/shared/actions.test.ts", "src/shared/ipc.test.ts"],
@@ -172,6 +183,30 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/tasks/taskService.graph.test.ts",
     ],
   },
+  // The answers to a device's link at /pair and to a request for the app at
+  // /firstmate sit behind startConnection's listener, a hub over
+  // TWO_HOP_IMPORTER_CAP, so the tests that post to them reach them only
+  // through it.
+  {
+    owns: (path) => path === "src/core/connection/pairRequest.ts",
+    readers: [
+      "src/core/connection/connection.test.ts",
+      "src/core/connection/localDoor.test.ts",
+      "src/core/tailscale/admissionEquivalence.test.ts",
+      "src/main/shell.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/connection/homeApp.ts",
+    readers: [
+      "src/core/devices/computerUpdate.test.ts",
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/joinCommand.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/tailscale/admissionEquivalence.test.ts",
+    ],
+  },
   // The started core broadcasts through the services' presentation and
   // notifications, three or more hops from core.projects.test.ts and the
   // beside window's test.
@@ -231,6 +266,9 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   {
     owns: (path) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path),
     readers: [
+      "tests/batch-pull.alpha.test.ts",
+      "tests/batch-pull.confirm.test.ts",
+      "tests/batch-pull.main.test.ts",
       "tests/batch-pull.test.ts",
       "tests/ci-job-names.test.ts",
       "tests/cut-stop.test.ts",

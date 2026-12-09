@@ -29,6 +29,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
+import { threadEndedCard } from "./captainWakes";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 
 fakeCrewTimersEachTest();
@@ -111,6 +112,34 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
     expect(pushed(h).some((entry) => entry.id === h.card.id)).toBe(false);
     expect(h.ledgerFacts.length).toBe(before);
     expect(h.supervisor.cards.past(h.card.id)?.ending.how).toBe("author-withdrawal");
+  });
+
+  // INF-10198 finding 3, which the captain chose to build: a crewmate told
+  // nothing about the end tried to answer on the card itself and was refused.
+  it("tells its crewmate the card has ended, and takes its answer to the captain's reply", async () => {
+    const h = await planUp();
+    h.supervisor.cards.seen(h.card.id, h.card.offerId as string);
+    await h.spec.onCloseCard?.({ cardId: h.card.id, reason: REASON });
+    const prompts = h.crewmate.promptCalls.length;
+
+    h.supervisor.cardActions.replyToCard(h.card.id, "who starts it, then?");
+    await vi.waitFor(() => expect(h.crewmate.promptCalls.length).toBeGreaterThan(prompts));
+    const asked = h.supervisor.cards
+      .thread(h.card.id)
+      .messages.filter((m) => m.who === "captain")
+      .at(-1);
+    if (!asked) throw new Error("the reply was not recorded");
+    expect(h.crewmate.promptCalls.at(-1)).toContain(threadEndedCard(asked.id));
+
+    h.spec.onReply?.({
+      cardId: h.card.id,
+      text: "Your first mate starts it; I passed your words on.",
+      answersMessage: asked.id,
+    });
+    expect(h.supervisor.cards.thread(h.card.id).messages.at(-1)).toMatchObject({
+      who: "crewmate",
+      answersMessage: asked.id,
+    });
   });
 
   // INF-4439's review: an ended card's Close is the note's own button, so the

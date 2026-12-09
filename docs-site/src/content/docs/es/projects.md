@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "1400a986f2161dcd"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,9 @@ Se pide a un ordenador emparejado que se actualice antes de que el trabajo nuevo
 Déjala vacía para usar la rama predeterminada del proyecto.
 Un nombre que no es una rama donde vive el proyecto se rechaza, y el trabajo no empieza desde otra rama.
 Una solicitud de incorporación que apuntes a otra rama sigue apuntando allí.
+Cuando nombras una rama para un solo trabajo, esa tarea empieza desde ella y su cambio va a ella.
+Ese cambio abre su propia solicitud de incorporación y se fusiona por separado cuando lo apruebas, aunque el proyecto fusione en lotes.
+Los detalles de la tarea y su tarjeta de fusión nombran esa rama.
 **Adónde van los cambios** ofrece:
 
 - **solicitudes de incorporación de cambios**: cada cambio se ofrece como una solicitud de incorporación de cambios en GitHub, GitLab o Bitbucket.
@@ -218,7 +221,7 @@ Un lote espera las comprobaciones que ejecuta su propia solicitud de incorporaci
 Cuando un lote espera dos horas sin que empiece ninguna comprobación, tu primer oficial se entera una vez y ofrece una salida, como desactivar **Exigir comprobaciones en las solicitudes de incorporación de cambios** en un proyecto cuyas solicitudes no ejecutan comprobaciones.
 Mientras una reparación está en marcha o una corrección espera tu aprobación, el panel **Lotes** muestra solo el estado (con **Revisar la corrección** o **Abrir su tarjeta** cuando una tarjeta te espera), y las acciones manuales quedan en **Configuración → Proyectos** bajo **Intervenir tú mismo**.
 El panel dice qué está pasando, como **reparando 14 min** o **te necesita 14 min**, quién tiene el siguiente paso y la última línea del informe de la reparación, y muestra su barra de comprobaciones solo mientras se ejecutan comprobaciones.
-Su tarjeta de detalles, desde el botón de la cabecera del panel, enumera cada comprobación fallida, la corrección y los cambios del lote, y cómo encaja cada cambio en espera en el siguiente lote, incluso cuando se comprueba contra la instantánea de un lote retenido sin mezclar el trabajo en espera con su reparación.
+Su tarjeta de detalles, desde el botón de la cabecera del panel o desde la fila de un lote, que la abre en ese lote, enumera cada comprobación fallida, la corrección y los cambios del lote, y cómo encaja cada cambio en espera en el siguiente lote, incluso cuando se comprueba contra la instantánea de un lote retenido sin mezclar el trabajo en espera con su reparación.
 
 **Preguntar antes de fusionar** decide quién fusiona.
 Está activado para un proyecto nuevo, así que el trabajo terminado espera tu palabra.

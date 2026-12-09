@@ -174,7 +174,7 @@ function FirstMateRowView({
         <span className="fm-devices-name">{row.name}</span>
         <span className="fm-devices-detail">{detail}</span>
       </span>
-      {!shown && (
+      {!shown && row.reach !== "cannot-control" && (
         <Button
           variant="secondary"
           size="sm"

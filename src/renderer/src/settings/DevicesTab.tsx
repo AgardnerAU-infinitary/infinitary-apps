@@ -1,3 +1,4 @@
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import { anotherUserHere, HERE } from "@shared/deviceNames";
 import {
   type DeviceAddresses,
@@ -33,6 +34,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
+import { DeviceAbilities, HOME_ABILITIES } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
@@ -51,6 +53,7 @@ import {
   WaysSection,
 } from "./DevicesLinks";
 import { DeviceTopology } from "./DeviceTopology";
+import { readTailnets } from "./deviceTailnet";
 import { FirstMatesSection } from "./FirstMatesSection";
 import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
 import { ThisComputerAlone } from "./LocalTailscaleRow";
@@ -58,6 +61,7 @@ import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
 import "./devices.css";
+import { AddedAddresses } from "./AddedAddresses";
 import {
   type Busy,
   type CarryAsk,
@@ -216,6 +220,10 @@ function HomeDevicesTab() {
   const deviceTailscalePushes = useRef(0);
   const tailscalePushes = useRef(0);
   const [removing, setRemoving] = useState<string | null>(null);
+  // A card's button that arrived to turn a switch off: its question opens on that row.
+  const [abilityAsk, setAbilityAsk] = useState<{ deviceId: string; ability: DeviceAbility } | null>(
+    null,
+  );
   const [carrying, setCarrying] = useState<CarryAsk | null>(null);
   const [changing, setChanging] = useState<string | null>(null);
   const [askingAddress, setAskingAddress] = useState(false);
@@ -923,6 +931,15 @@ function HomeDevicesTab() {
       if (takeArrival()) openAddressForm();
       return;
     }
+    if ("ability" in arrival) {
+      if (!takeArrival()) return;
+      const { deviceId, ability, on } = arrival.ability;
+      setSelected(deviceId);
+      // Turning on asks nothing; turning off opens the row's question, and only its click turns it.
+      if (on) void window.infinitary.devices.setAbility(deviceId, ability, true).catch(() => {});
+      else setAbilityAsk({ deviceId, ability });
+      return;
+    }
     if ("update" in arrival) {
       const now = arrival.now ? (true as const) : undefined;
       void window.infinitary.devices.list().then(
@@ -1017,6 +1034,8 @@ function HomeDevicesTab() {
       panel={shown}
       now={now}
       removing={removing}
+      abilityAsk={abilityAsk}
+      onAbilityAsked={() => setAbilityAsk(null)}
       carrying={carrying}
       changing={changing}
       moving={moving}
@@ -1240,12 +1259,20 @@ export function DevicesTabView(
   const followed = given.devices
     .filter((device) => device.updating && !given.updating.includes(device.id))
     .map((device) => device.id);
-  const props =
-    followed.length > 0 ? { ...given, updating: [...given.updating, ...followed] } : given;
-  const { devices, addresses, busy, problem } = props;
-  const firewall = homeFirewallOf(addresses);
   const here = useHereAs();
   const fromAView = useShellStore((s) => isView(s.thisMac));
+  const props: typeof given = {
+    ...given,
+    ...(followed.length > 0 ? { updating: [...given.updating, ...followed] } : {}),
+    tailnets: readTailnets(
+      given.tailscale,
+      given.addresses?.addresses.some((entry) => entry.network === "private") ?? false,
+      given.deviceTailscales,
+    ),
+    homePlace: fromAView ? here(HERE.this) : m.placeThisComputer(),
+  };
+  const { devices, addresses, busy, problem } = props;
+  const firewall = homeFirewallOf(addresses);
   const homeMove = useHomeMove(devices);
   const reveal = usePanelReveal(props);
   const standbyViews = useStandbyViews();
@@ -1359,6 +1386,7 @@ export function DevicesTabView(
         home={home}
         peers={peers}
         selected={selectedPeer?.id ?? null}
+        tailnets={props.tailnets ?? readTailnets(null, false, undefined)}
         progressFor={(device) => {
           const adding = props.adding.find((each) => each.deviceId === device.id);
           const download = (adding?.copy ?? props.updateCopy?.[device.id])?.download;
@@ -1450,10 +1478,14 @@ export function DevicesTabView(
                   )}
                 </div>
               )}
+              {renaming !== THIS_ROW && (
+                <DeviceAbilities abilities={HOME_ABILITIES} homeLabel={home} />
+              )}
               <WaysSection {...props} />
               {firewall && !panelForAnotherComputer(props.panel) && (
                 <FirewallLine firewall={firewall} under="address" />
               )}
+              <AddedAddresses addresses={addresses} />
               {localUsers.length > 0 && (
                 <div className="fm-devices-local-users">{m.settingsDevicesLocalUsers()}</div>
               )}
@@ -1489,6 +1521,12 @@ export function DevicesTabView(
                     onKeepCopy={fromAView ? undefined : keepCopy}
                     onAskStandbyReady={fromAView ? undefined : ask(setStandbyAsking)}
                     onAskRename={ownNames ? ask(setRenaming) : undefined}
+                    askAbility={
+                      props.abilityAsk?.deviceId === device.id
+                        ? props.abilityAsk.ability
+                        : undefined
+                    }
+                    onAbilityAsked={props.onAbilityAsked}
                   />
                   {props.packageUpdate?.id === device.id &&
                     (props.workerAskingAddress ||

@@ -13,7 +13,7 @@ import { SessionHost } from "./sessionHost";
 sessionHostHooks();
 
 /** The turn a run left running, as its saved state holds it, read by the next run's host. */
-function nextRun(lastRunEndedUnexpectedly: boolean) {
+async function nextRun(lastRunEndedUnexpectedly: boolean) {
   const tasks = new PlacedTasks(scratchDir("infinitary-placed-unexpected-end-"));
   tasks.writeState(TASK, {
     turn: 2,
@@ -30,12 +30,14 @@ function nextRun(lastRunEndedUnexpectedly: boolean) {
     log: () => {},
     ...(lastRunEndedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
   });
+  // The start's turn_ended goes to the outbox's writer thread: read it once written.
+  await tasks.outboxWritten(TASK);
   return { host, end: tasks.outbox(TASK, 1).map((record) => record.event) };
 }
 
 describe("a turn the last run of the work left running", () => {
   it("ends unexpected when that run ended without its stop", async () => {
-    const { host, end } = nextRun(true);
+    const { host, end } = await nextRun(true);
     try {
       expect(end).toEqual([
         {
@@ -53,7 +55,7 @@ describe("a turn the last run of the work left running", () => {
   });
 
   it("ends as a stop's cut when that run stopped", async () => {
-    const { host, end } = nextRun(false);
+    const { host, end } = await nextRun(false);
     try {
       expect(end).toEqual([
         {

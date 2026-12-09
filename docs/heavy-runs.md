@@ -10,9 +10,10 @@ The home owns its local line and each work computer owns its own line.
 ## Asking and running
 
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
-A bare invocation reads only that task's declared runs.
+A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
 `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
 The launcher runs `resources/axi-bin/infinitary-load-run` in `/bin/bash` where there is one and otherwise in the bash on the search path, as on NixOS, and answers `NO_BASH` without starting anything when there is none.
+The bare listing reads commands and folders through that wrapper in the same bash, and with no bash it answers with the app's listing alone, without commands and folders.
 The launcher starts its waiting child in a native process group before asking, and the app verifies that group's live process identity.
 The caller's program and arguments stay in that shell, never crossing the task channel.
 After fresh admission the group leader becomes a small native supervisor, which creates the payload once in the same group with inherited input, output, error, environment, arguments and working directory.
@@ -217,7 +218,7 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 ## A whole group's lifetime
 
 A reservation belongs to the whole process group, not the requesting HTTP connection, model turn or group leader.
-The app checks group existence without sending a terminating or scheduling signal.
+The line checks group existence without sending a terminating or scheduling signal; a run takes one from the app only through its task's own `cancel` ("Cancelling a run") or, once the task has closed, the sweep of programs that still hold its folders ([Leftover programs](leftover-programs.md)).
 A completed process-table reading also detects an ended group or a reused group identifier with a different birth stamp.
 The line releases a declaration only after the registered group ends.
 A descendant that survives its leader therefore keeps its hold and explicit task attribution, including after an app restart.
@@ -252,6 +253,28 @@ The caller includes that work's needs in its declaration and keeps the wrapped r
 This project's local virtual Macs borrow a virtual place through `borrow-virtual-mac` instead (`docs/testing.md`, "A virtual Mac as a runner").
 Their phone and journey gates reuse `BORROWED_PLACE` and do not ask this load line; the virtual Mac appears here only as measured load.
 Programs that never declare a run stay visible through measured resource use; the app does not pretend to contain them.
+
+## Cancelling a run
+
+`infinitary-load-axi cancel <id>` stops one of the task's own runs, waiting or running, by the id the bare command lists.
+The app finds the hold only among the asking task's runs: a hold of another task answers exactly as one that does not exist, so a task can never stop, or learn of, another task's run.
+It reads the process table first and never signals a group whose leader carries another birth stamp than the saved one, a reused process number; a group whose leader has ended but whose other processes live on still takes the signals, since its number cannot have been reused while the group exists, and a group that already ended just leaves the line.
+The whole group takes a termination signal, and a kill if it is still there after `CANCEL_GRACE_MS` (5 seconds).
+Windows has no signals: the termination ends every program in the run's job with status 143 except its leader, the wrapper, and the kill ends the whole job.
+A running run's wrapper then exits with its program's status 143 itself, and its outer wrapper prints the ended line.
+Git Bash starts that wrapper from a stand-in program outside the job, which reports a wrapper ended from outside as exiting 0, so ending the leader at once would leave the outer wrapper unable to say the run was cancelled.
+A waiting wrapper has no program: one the termination catches between requests asks the line again, prints the refusal saying its task cancelled the run and its program never started, and exits with that refusal's status, so its outer wrapper prints no ended line; one caught during a request exits with that request's status 143, and its outer wrapper prints the ended line for a run that waited.
+The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
+While its task is open this is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
+
+The bare command prints the app's view of the task's runs and then, for each run, its command and folder.
+Those two are read in the crewmate's own shell from the run's group leader (the waiting wrapper or the running supervisor), only for groups the app names as this task's, so the program and its arguments still never cross the task channel.
+They read as unknown where the leader cannot be read.
+
+A crewmate stopping a run by its command text (`pkill -f`) or by a process number read from a process list also stops other tasks' runs whose commands match, so the served load guidance names `cancel` as the only way to stop one.
+When a hangup, interrupt, quit, termination or kill signal ends a run, from `cancel` or any other program, the outer wrapper prints one `ended:` line on standard error naming the signal and whether the run's program had started or the run was still waiting in line.
+The admitted group sends its outer wrapper a USR1 signal just before its program starts, which is how the outer wrapper knows; it leaves nothing on disk, so a wrapper killed outright leaves nothing behind.
+A program's own crash or broken pipe is its own exit status and prints nothing.
 
 ## A task that moves
 
@@ -333,6 +356,9 @@ It exercises queue order, a fitting run passing a blocked first in line only dur
 `src/core/axi/channel.test.ts` checks the launcher's transport-timeout classification and that an interrupted non-load action remains terminal rather than gaining retry permission.
 `src/core/placed/loadLine.test.ts` covers how long a run has waited, read at the home as its owner counted it, and its join time across a restart, an update and a failed save, an exited program's reservation dropping to its leftovers' use, a waiter whose caller ended leaving the line, the journal's entries, passing rule and size, a run too big for its computer refused and released, the 5-minute passing window, its bound under a stream of small runs, a seeded property check of the ordering rule, and what "ahead" counts.
 `src/core/placed/uncollectedAdmissions.test.ts` covers an admission no claim collected: it lapses at two minutes and the run behind it starts, and it rejoins in its place on its wrapper's verified claim; it checks every order of five events (a reading, a timer pass, a verified claim, a claim on an unreadable table, two minutes passing and a restart) on the real line against three rules: a run its wrapper may have been told to start stays running, an uncollected admission stops counting at a pass two minutes after it, and a lapsed run waits until its wrapper's verified claim.
+`src/core/placed/loadCancel.test.ts` checks on the real line that only a run's own task can cancel or list it, every asking task against every hold, and that a cancelled waiting run keeps no place and its wrapper cannot join again, in every order of the sampler's pass and a held claim; it also covers the kill after the grace, a group that outlives the kill, a run that ends while its cancel reads the table and a reused process number, which is never signalled.
+`src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line.
+`tests/windows/powershellAxiCheck.ts`, from the installed Windows check, cancels a run in each PowerShell after listing it and expects exit status 143 with the ended line.
 `src/core/placed/processResources.test.ts` exercises declared-group attribution, PID reuse and explicit nested roots using recorded process metadata.
 `src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows: it reads the real process table, connection table and working folders, keeps a job's programs after its leader ends, and runs a heavy run through the real launcher under Git Bash to its exit status.
 This project's own local phone gate and journey runs declare their runs through this command (`docs/testing.md`, "A local heavy run's place").

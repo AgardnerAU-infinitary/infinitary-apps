@@ -48,6 +48,14 @@ export async function showPanelFile(
   return true;
 }
 
+/**
+ * Closes the shown file, if any. A window whose control goes off shows none
+ * of the first mate's files (docs/view.md, "A computer that cannot control").
+ */
+export function closePanelFile(): void {
+  if (showing) set(null);
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

@@ -17,7 +17,7 @@ import {
 } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import { type BrowserAnswer, refused } from "./crewmateCommands";
-import { blockedPageWords } from "./pageNotices";
+import { askedAppWords, blockedPageWords } from "./pageNotices";
 import { signInSite } from "./webSignIns";
 
 /** How the crewmate's first look after the captain returned its browser opens. */
@@ -132,6 +132,7 @@ export class BrowserControl {
       if (browser.control === "captain") return { ok: true };
       browser.control = "captain";
       browser.told = undefined;
+      browser.askedApp = undefined;
       // Until he returns it, a site his input reaches may write the clipboard (docs/task-browser.md, "Copy").
       for (const entry of browser.pages) entry.page.allowCopies();
       this.forget(browser);
@@ -190,6 +191,9 @@ export class BrowserControl {
       const warning = browser.kept
         ? await this.core.grants.keep(browser, shownSite, options.automatic === true)
         : undefined;
+      // The one fact of the captain's time the crewmate hears: a site asked for another app.
+      const askedApp = browser.askedApp;
+      browser.askedApp = undefined;
       // Whatever a site was let use while the captain held it goes back at the return.
       await this.core.asks.endAsks(browser);
       const heldHttp = onAllowedHttp(browser, addressOf(browser, browser.current));
@@ -208,7 +212,7 @@ export class BrowserControl {
       browser.request = undefined;
       browser.returns += 1;
       this.handBack(taskId, browser, {
-        notice: `${RETURNED_NOTICE}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${moved ? `\n${moved}` : ""}`,
+        notice: `${RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${moved ? `\n${moved}` : ""}`,
         note: "you returned control of its browser",
         returned: {
           site: siteOf(addressOf(browser, browser.current)),

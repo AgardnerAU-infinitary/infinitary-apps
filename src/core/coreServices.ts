@@ -1,3 +1,4 @@
+import type { AccountBudget } from "@shared/budget";
 import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -76,6 +77,8 @@ import type { PlacedWork } from "./placed/placedWork";
 import type { ShellGroups } from "./placed/shellGroups";
 import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
+import type { SaidPolicies } from "./policy/computerPolicies";
+import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
@@ -372,6 +375,10 @@ export type CoreServices = {
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
    */
   deviceSignIns: DeviceSignIns;
+  /** This computer's administrator policy (docs/managed-policy.md). */
+  policy: ManagedPolicyOwner;
+  /** What each computer that runs work last said of its own. */
+  saidPolicies: SaidPolicies;
   /**
    * The computer port (src/core/computers/): the home at null and each
    * computer that runs work by its id, read and changed the same way.
@@ -397,6 +404,12 @@ export type CoreServices = {
    * that computer that runs work's own, and its switch is saved there.
    */
   setKeepGoingOnCredits: (accountId: string, on: boolean, deviceId?: string) => Promise<void>;
+  /**
+   * A spending budget on one of this Mac's own pay-per-use accounts, or
+   * null to remove it (docs/quota.md, "A spending budget"): saved on its
+   * registry row and read at once.
+   */
+  setBudget: (accountId: string, budget: AccountBudget | null) => Promise<void>;
   /**
    * A row's sign-in ended, done or not: a Claude account it left on the
    * Terminal's login is asked for its one sign-in again (`ClaudeAccountCards.signInEnded`).

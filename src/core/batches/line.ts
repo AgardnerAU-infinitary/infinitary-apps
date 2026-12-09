@@ -1311,17 +1311,23 @@ export function standingRebuild(
   };
 }
 
-/** The open or previously told versions an ordinary change may have rebuilt on. */
-export function rebuildVersions(record: BatchRecord, taskId: string): string[] {
+function recordedRebuildVersions(
+  record: BatchRecord,
+  taskId: string,
+  include: (entry: Pick<BatchRebuild, "members">) => boolean = () => true,
+): string[] {
   const told = record.rebuilds?.find((entry) => entry.taskId === taskId);
   const open = record.open?.members.length && !record.open.hold ? record.open.head : undefined;
-  return [
-    ...new Set(
-      [told?.on, ...(told?.earlier ?? []).map((entry) => entry.on), open].filter(
-        (version) => version !== undefined,
-      ),
-    ),
-  ];
+  const versions = (told ? [told, ...(told.earlier ?? [])] : [])
+    .filter(include)
+    .map((entry) => entry.on);
+  if (open) versions.push(open);
+  return [...new Set(versions)];
+}
+
+/** A tell with no carried changes is an instruction to update from default, not a batch mark. */
+export function rebuildVersions(record: BatchRecord, taskId: string): string[] {
+  return recordedRebuildVersions(record, taskId, (entry) => entry.members.length > 0);
 }
 
 /**
@@ -1372,7 +1378,7 @@ export function changeLineBatchBases(
     return held ? [held] : heldVersions(record);
   }
   if (kept?.onBatch) return [kept.onBatch.head];
-  return rebuildVersions(record, taskId);
+  return recordedRebuildVersions(record, taskId);
 }
 
 /**
@@ -1392,7 +1398,7 @@ export function readingBatchBases(record: BatchRecord, taskId: string): string[]
   const fix = declaredFix ? (declaredFix.boundCommit ?? "") : undefined;
   return [
     ...new Set([
-      ...rebuildVersions(record, taskId),
+      ...recordedRebuildVersions(record, taskId),
       ...[...heads, ...(fix === undefined ? [] : [fix])].flatMap((head) =>
         changeLineBatchBases(record, taskId, head),
       ),

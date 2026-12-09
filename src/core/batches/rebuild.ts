@@ -125,6 +125,7 @@ export class BatchRebuilds {
     // version; only a waiting change explicitly told a provisional practice ref is marked onBatch.
     const tried = this.triedAt(repo.id, record.open?.head ?? "");
     let next = record;
+    let workBranch: Promise<string | undefined> | undefined;
     for (const change of record.line) {
       // A part built on another's version is marked too: the combine counts a batch version
       // that carried that part as built on it (INF-6854). A stacked pull request is not.
@@ -134,9 +135,17 @@ export class BatchRebuilds {
       if (versions.length === 0) continue;
       const key = `built:${change.taskId}:${change.head}:${versions.join(",")}`;
       if (tried.has(key)) continue;
+      workBranch ??= resolvedWorkBranch(repo.workingBranch, async () => {
+        const forge = this.host.options.forgeFor?.(repo);
+        if (!forge) throw new Error("Cannot read the branch work goes into");
+        return forge.defaultBranch();
+      }).catch(() => undefined);
+      const defaultBranch = await workBranch;
+      if (!defaultBranch) return record;
       const on = await (this.host.options.builtOnVersion ?? batchVersionIn)({
         repoDir: repo.path,
         ...(repo.origin ? { remote: repo.origin } : {}),
+        defaultBranch,
         branch: change.branch,
         head: change.head,
         versions,

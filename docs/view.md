@@ -177,6 +177,7 @@ A window opened beside a command keeps no links in the background, and neither d
 
 **Whether each answers.**
 Each kept first mate the window does not show reads Answers now while its link is in reach, Not answering from here once it is out of reach, and Checking while it dials (`Shell.reachOf`).
+One whose link it refused because this computer's Can control your first mate is off ("A computer that cannot control" below) reads Cannot control it with an idle dot until it lets the link in again, and the menu, its row in Settings → Devices and command search offer no way to show it.
 The list and the menu follow each link's changes (the `inf:devices:first-mates` push).
 
 **Its own cards.**
@@ -214,6 +215,19 @@ A Mac (`mac`, `docs/devices.md`) both controls that Mac's first mate from its wi
 - `thisMac`'s `runsWork` says it, so Leave says it stops that work too (below).
 - **Removed as the entry its window holds** while its work runs for the same home as another entry, the window takes the work's grant at once and carries on, with its windows open as they are (`Shell.removedThere`); `thisMac`'s `carriedOn` makes Settings -> Devices say so (`docs/devices.md`, "One computer, one entry").
 - **On the list twice**, the window asks the home to fold its own entry into the one its work keeps once it is in reach (`foldProof`, `ViewBackend`), then carries on as above.
+
+### A computer that cannot control
+
+The captain can turn off Can control your first mate for a Mac that runs work (`docs/devices.md`, "What a computer can do").
+The home then cuts its window at once with a `control-off` frame and `controlOff` (4403), and refuses each later window at its hello, while its work keeps running.
+The window's link (`HomeLink`) reads that close as not allowed rather than out of reach: it says so on `thisMac` (`controlOff`), the window shows none of the home's board, its cards kept from before included, leaves Settings and shows only the note (`App`, `applyThisMac`), and the link dials again only at its slowest wait, so the window opens again by itself once control is back on.
+Its work keeps the home's word in `own-abilities.json` beside its grant (`docs/helper.md`), so Infinitary clicked there opens as its own app rather than a view of that home while control is off (`windowFromWork`).
+A window that turned off its own control is cut before its answer comes back, so it says nothing failed (`DeviceAbilities`).
+That own window carries the same words in a strip under the input (`thisMac.workFor`, read by `controlSaidThere` and again as the window comes to the front; `ControlOffNotice`).
+Once the switch is back on while it runs, the strip reads "This computer can control your first mate on MacBook Pro again." with Control it from here (`inf:devices:control-from-here`), which follows that grant with no new link, even when this window kept its own first mate beside it, which a launch never adopts.
+Meanwhile the pill reads "This computer takes work for your first mate on MacBook Pro.
+It cannot control it.
+To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here" (`pillWords`, `topLine`).
 
 ### Setting its work up again
 
@@ -606,6 +620,28 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
   A view of a home whose welcome does not list it keeps its own list too, and Remove takes one off this Mac only.
   The window opened beside an older first mate a command started answers Remove itself, and the appearance save that follows carries the shorter list to that first mate's look (`BesideWindow.dispatch`).
   The phone keeps no own styles or themes and is unchanged.
+
+## Out of reach: another address
+
+While the first mate is out of reach (`lost` or `closed`), Settings -> Devices offers "Reach MacBook Pro at another address" under the Controlling row, a small secondary button (`ReachAnotherAddress`, `src/renderer/src/settings/ReachAnotherAddress.tsx`; design skill `components/devices/RemoteControl`).
+It opens a field for a host, or a host and port, with `CONNECTION_PORT` when no port is typed, and Try it; Enter tries it and Escape closes the field, giving focus back to the button.
+A window reached through the home's SSH has only that route and is not offered it (`reachesAnother`).
+A window whose **Can control your first mate** is off is not offered it either, because the home refuses its hello at every address.
+Try it (`inf:devices:reach-at`, this window's own) dials the address once, pinned to the home's key (`reachShown`, `reachAnother`, `src/core/devices/reachAnother.ts`):
+
+- **Reached**: "MacBook Pro answered at 10.0.0.5:47623 with its own key.
+  This computer reaches it there now."
+  The address becomes the grant's `at`, ahead of every address kept before, in this computer's window grant and in the grant its work keeps for the same home, and the window dials there at once: a dial still trying the old addresses, the local network or Tailscale is cut short (`HomeLink.reachAt`, the dial's `signal`).
+  A work already running reads it on its next try (`withWindowKept`, `src/core/helper/run.ts`).
+  A grant file that cannot be written is said in the app's log, and the others and the live link still take the address (`eachKept`).
+- **Another key**: "Another computer answered at 10.0.0.5:47623, not MacBook Pro.
+  Nothing was kept."
+- **No answer**: "Nothing answered at 10.0.0.5:47623.
+  Nothing was kept."
+- **Not an address**: "That is not an address.
+  Type a host, such as 192.168.1.20, or host:port."
+
+Once the connection dialed there is welcomed, the window gives the first mate that address, which offers it to its other devices after its own (`docs/devices.md`, "An address a window gave").
 
 ## Settings on a view
 

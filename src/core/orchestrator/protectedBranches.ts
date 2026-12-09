@@ -1,36 +1,52 @@
 import { forgeOf } from "@shared/forge";
 
 type NamedRepo = {
+  id?: string;
   origin?: string | null;
   workingBranch?: string | null;
   /** The registry's host, already resolved with the known hosts. */
   host?: { kind: string } | null;
 };
 
-/** Working branches of registered projects the route names, protected as the default branch is. */
+/** An open task as the guard reads it: its project and the branch its work goes into. */
+type IntoTask = { repoId: string | null; shape?: { into?: string } | null };
+
+/**
+ * Working branches of registered projects the route names, and the branches
+ * their open tasks go into (docs/forge.md, "A task's own branch"), protected
+ * as the default branch is.
+ */
 export function routeWorkingBranches(
   repos: { list(): readonly NamedRepo[] },
   path: string,
+  tasks?: { listLive(): readonly IntoTask[] },
 ): () => Promise<readonly string[]> {
   return async () => {
     const named = repoNamedIn(path);
+    const live = tasks?.listLive() ?? [];
     const names = repos.list().flatMap((repo) => {
-      const branch = repo.workingBranch?.trim();
-      if (!branch) return [];
+      const into = live
+        .filter((task) => repo.id !== undefined && task.repoId === repo.id)
+        .map((task) => task.shape?.into?.trim())
+        .filter((name): name is string => !!name);
+      const branches = [repo.workingBranch?.trim(), ...into].filter(
+        (name): name is string => !!name,
+      );
+      if (branches.length === 0) return [];
       const parsed = forgeOf(repo.origin);
       if (named) {
         if (!parsed.name || parsed.name.toLowerCase() !== named.name.toLowerCase()) return [];
         const owner = parsed.owner?.toLowerCase() ?? "";
         const askedOwner = named.owner.toLowerCase();
         const same = owner === askedOwner || owner.endsWith(`/${askedOwner}`);
-        return same ? [branch] : [];
+        return same ? branches : [];
       }
       // A GitLab route can name the project by number. That number is not the
       // origin path, and this guard does not read the project, so every
       // registered GitLab working branch is protected on that write. The kind
       // comes from the saved host: forgeOf without the known hosts reads
       // GitLab on a company's own server as plain Git.
-      return gitlabProjectNumber(path) && repo.host?.kind === "gitlab" ? [branch] : [];
+      return gitlabProjectNumber(path) && repo.host?.kind === "gitlab" ? branches : [];
     });
     return [...new Set(names)];
   };

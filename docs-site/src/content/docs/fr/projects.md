@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "1400a986f2161dcd"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,9 @@ Un ordinateur jumelé est invité à se mettre à jour avant que le nouveau trav
 Laissez-la vide pour utiliser la branche par défaut du projet.
 Un nom qui n'est pas une branche là où le projet vit est refusé, et le travail ne part pas d'une autre branche.
 Une demande de fusion que vous visez vers une autre branche y reste visée.
+Quand vous nommez une branche pour un seul travail, cette tâche part de cette branche et sa modification y va.
+Cette modification ouvre sa propre demande de fusion et est fusionnée seule quand vous l'approuvez, même quand le projet fusionne par lots.
+Les détails de la tâche et sa carte de fusion nomment cette branche.
 **Où vont les modifications** propose :
 
 - **demandes de tirage** : chaque changement est proposé en demande de tirage sur GitHub, GitLab ou Bitbucket.
@@ -218,7 +221,7 @@ Un lot attend les vérifications que lance sa propre demande de tirage, même qu
 Quand un lot attend deux heures sans qu’aucune vérification ne commence, votre second l’apprend une fois et propose une issue, comme désactiver **Exiger les vérifications des demandes de tirage** pour un projet dont les demandes de tirage ne lancent aucune vérification.
 Pendant qu’une réparation travaille ou qu’un correctif attend votre approbation, le panneau **Lots** affiche seulement l’état (avec **Examiner le correctif** ou **Ouvrir sa carte** quand une carte vous attend), et les actions manuelles restent dans **Réglages → Projets** sous **Intervenir vous-même**.
 Le panneau dit ce qui se passe, comme **en réparation depuis 14 min** ou **vous attend depuis 14 min**, qui a la prochaine étape et la dernière ligne du compte rendu de la réparation, et n’affiche sa barre de vérifications que pendant que des vérifications tournent.
-Sa carte de détails, depuis le bouton d’en-tête du panneau, liste chaque vérification échouée, le correctif et les modifications du lot, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
+Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, liste chaque vérification échouée, le correctif et les modifications du lot, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
 
 **Demander avant de fusionner** décide qui fusionne.
 Il est activé pour un nouveau projet, si bien que le travail terminé attend votre feu vert.

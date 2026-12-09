@@ -88,8 +88,11 @@ export type PlacedCopiesOptions = {
   folderMissing?: (repoId: string, taskId: string) => string;
   /** A project's saved address where it lives, cloned from while its folder here is missing. */
   projectOrigin?: (repoId: string) => string | null | undefined;
-  /** The project's working branch, when set; a local copy there starts on it. */
-  workingBranch?: (repoId: string) => string | null | undefined;
+  /**
+   * The branch a task's work goes into, by name (`branchWorkGoesInto`): its own when the
+   * task is named, else the project's working branch; a local copy there starts on it.
+   */
+  workingBranch?: (repoId: string, taskId?: string) => string | null | undefined;
   /** Every project's id, to find the one a leftover working copy there was cloned from. */
   projects: () => readonly string[];
   /** A paired computer's name, as Devices lists it. */
@@ -106,6 +109,8 @@ export type PlacedCopiesOptions = {
   closeThere: (deviceId: string, taskId: string, orderId?: string) => Promise<unknown>;
   /** A copy a task left on a computer it moved off while out of reach is kept now (`keepAwayCopy`). */
   awayCopyKept?: (taskId: string) => void;
+  /** A closed task's work is saved home and its copy there removed (`retire`). */
+  workHome?: (taskId: string) => void;
   /**
    * Brings home what the task's conversation record there holds past this
    * Mac's copy (`PlacedSessions.copyRecordThere`), before its folder there goes.
@@ -190,7 +195,7 @@ export class PlacedCopies {
     // computer from before names were sent makes `fm/task-<id>`, and the
     // answer's branch is saved (docs/architecture.md, "A task's branch").
     const branch = this.options.tasks.get(taskId)?.branch || named || undefined;
-    const from = repoId && !base ? this.options.workingBranch?.(repoId)?.trim() : undefined;
+    const from = repoId && !base ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined;
     if (from && !this.takesWorkingBranch(deviceId))
       throw new PreparationFailed(m.projectsWorkingBranchUpdate({ name, branch: from }));
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
@@ -291,7 +296,7 @@ export class PlacedCopies {
         FOLLOWS_PROJECT_ADDRESS,
       );
     const from = this.takesWorkingBranch(deviceId)
-      ? this.options.workingBranch?.(record.repoId)?.trim()
+      ? this.options.workingBranch?.(record.repoId, taskId)?.trim()
       : undefined;
     const answer = await this.ask(deviceId, "inf:working-copy:prepare", [
       {
@@ -325,7 +330,7 @@ export class PlacedCopies {
     freshReading?: boolean,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
-    const working = repoId ? this.options.workingBranch?.(repoId)?.trim() : undefined;
+    const working = repoId ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined;
     if (working && !this.takesWorkingBranch(deviceId))
       throw new ComputerBehindError(
         m.projectsWorkingBranchUpdate({ name: this.options.deviceName(deviceId), branch: working }),
@@ -716,6 +721,8 @@ export class PlacedCopies {
             closed.outcome === "kept" ? closed.reason : "its work could not be kept here first",
           );
         this.retiredThere.add(taskId);
+        // A task that waits to branch from this one starts now, not at the next tick.
+        this.options.workHome?.(taskId);
         // This Mac's copy of the branch goes with it, as a local task's does.
         if (repoDir && record.branch) await this.forgetBranch(repoDir, record.branch);
         if (repoDir)
@@ -999,7 +1006,7 @@ export class PlacedCopies {
                   base: await integrationBase(
                     repoDir,
                     input.head,
-                    this.options.workingBranch?.(input.repoId),
+                    this.options.workingBranch?.(input.repoId, taskId),
                   ),
                 },
               }

@@ -3,11 +3,10 @@
 // messages cost, on this Mac, with the stand-in model in a throwaway home.
 // It measures and prints; it grades nothing.
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
-import { openDatabase } from "../../src/core/storage/db";
 import type { Card } from "../../src/shared/cards";
 import { settingFrom } from "../../src/shared/envSettings";
 import { RUN_MARKER, RunMarkerSchema } from "../../src/main/runCommand";
@@ -16,7 +15,6 @@ import { launchClaudeSeat } from "../../tests/e2e/claudeSeat";
 import { waitForFirstmateIdle } from "../../tests/e2e/crew";
 import { type LaunchedApp, launchApp } from "../../tests/e2e/launch";
 import { type MockProviderServer, startMockProvider } from "../../tests/e2e/mockProvider";
-import { seedProject } from "../../tests/e2e/projectSeed";
 import { pushCards, SHOWN_ENTRY } from "../../tests/e2e/stack";
 import { promptInput, TASK_PROMPT_SELECTOR } from "../../tests/e2e/prompt";
 import {
@@ -32,6 +30,7 @@ import {
   totalOf,
   treeOf,
 } from "./processes";
+import { seedRepoProject } from "./project";
 import {
   READ_FILES,
   READ_PROJECT_ID,
@@ -41,6 +40,7 @@ import {
 } from "./readQuestion";
 import { HELLO, hello } from "./hello";
 import { type RequestReading, requestReading, requestsTotal } from "./requests";
+import { threads } from "./threads";
 
 /** Launches of each kind; the printed number is their median. */
 const LAUNCHES = 5;
@@ -473,22 +473,7 @@ async function launchAndRest() {
 
 /** The project the read question names, with its two files committed. */
 function seedReadProject(userDataDir: string): void {
-  const repoDir = join(userDataDir, READ_PROJECT_NAME);
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-C", repoDir, ...args], { stdio: "pipe" });
-  mkdirSync(join(repoDir, "src"), { recursive: true });
-  execFileSync("git", ["init", "--initial-branch=main", repoDir], { stdio: "pipe" });
-  git("config", "user.name", "Board");
-  git("config", "user.email", "board@localhost");
-  for (const [path, text] of Object.entries(READ_FILES)) writeFileSync(join(repoDir, path), text);
-  git("add", ".");
-  git("commit", "-m", "init");
-  const db = openDatabase(userDataDir);
-  try {
-    seedProject(db, { id: READ_PROJECT_ID, name: READ_PROJECT_NAME, path: repoDir, runsOn: null });
-  } finally {
-    db.close();
-  }
+  seedRepoProject(userDataDir, { id: READ_PROJECT_ID, name: READ_PROJECT_NAME, files: READ_FILES });
 }
 
 /** Waits until no request has arrived for QUIET_MS and the first mate is idle. */
@@ -602,14 +587,14 @@ function machine() {
 
 /**
  * The parts to read, all of them unless INFINITARY_BOARD_PARTS names some,
- * comma-separated: launch (with the readings at rest), claude, pi.
+ * comma-separated: launch (with the readings at rest), claude, pi, threads.
  */
 const PARTS = new Set(
-  (process.env.INFINITARY_BOARD_PARTS || "launch,claude,pi").split(",").map((part) => part.trim()),
+  (process.env.INFINITARY_BOARD_PARTS || "launch,claude,pi,threads").split(",").map((part) => part.trim()),
 );
 
 test("the scoreboard", async () => {
-  test.setTimeout(30 * 60_000);
+  test.setTimeout(50 * 60_000);
   const board: Record<string, unknown> = {
     commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     machine: machine(),
@@ -625,6 +610,17 @@ test("the scoreboard", async () => {
   for (const seat of ["claude", "pi"] as const)
     if (PARTS.has(seat)) requests[seat] = await read(seat, () => messages(seat));
   board.requests = requests;
+  if (PARTS.has("threads"))
+    board.threads = await read("threads", () =>
+      threads((launched) => {
+        // A launch whose window holds its run itself has no run of its own to read.
+        try {
+          return runPid(launched.userDataDir);
+        } catch {
+          return launched.app.process().pid ?? 0;
+        }
+      }),
+    );
   const text = `${JSON.stringify(board, null, 2)}\n`;
   writeFileSync(test.info().outputPath("board.json"), text);
   if (process.env.INFINITARY_BOARD_OUT) writeFileSync(process.env.INFINITARY_BOARD_OUT, text);

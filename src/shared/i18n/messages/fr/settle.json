@@ -27,6 +27,7 @@
   "settleFollowupDeferred": "après cette fusion, attend que vous appuyiez sur Démarrer",
   "settleFollowupDeferredSentence": "Elle attend cette fusion, puis que vous appuyiez sur Démarrer. Elle ne retarde pas cette fusion.",
   "settleFollowupFilingVerdict": "Avis de votre second : {verdict}",
+  "settleIntoBranch": "vers {branch}",
   "settleMerging": "Fusion en cours",
   "settleMergingAfterTurn": "Fusion dès que son équipier aura fini ce qu’il fait",
   "settleMergingChange": "Fusion de {change}",

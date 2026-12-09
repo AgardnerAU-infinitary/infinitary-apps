@@ -12,6 +12,8 @@ source:
     "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -21,7 +23,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "5f6f7c66559a76f4"
+    "449f9eb234535c11"
   "#keep-a-copy-on-another-computer":
     "f1c10ea3e6bea4e4"
   "#take-over":
@@ -29,9 +31,11 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
-    "7ceb89f8cb282db2"
+    "ef3ac1b2f938abd2"
 title: Vos autres ordinateurs
 description: Ajoutez vos autres ordinateurs pour piloter votre second depuis n’importe lequel d’entre eux, leur confier le travail de vos projets et garder une copie capable de prendre le relais.
 ---
@@ -128,6 +132,17 @@ Tapez le nom et appuyez sur Entrée : partout dans Infinitary, ce nom s’affich
 Laissez le nom vide pour revenir à son propre nom.
 Un nom qu’un autre de vos appareils affiche déjà est refusé.
 
+## Choisir ce qu'un ordinateur peut faire {#choose-what-a-computer-can-do}
+
+Chaque ordinateur de votre liste a deux interrupteurs sous **Ce qu’il peut faire**, sur sa ligne dans Réglages → Appareils.
+**Peut contrôler votre second** : Infinitary ouvert là-bas affiche votre second et ses cartes.
+Désactivez-le, et les fenêtres de cet ordinateur sont coupées aussitôt ; il reste dans votre liste et continue à exécuter du travail.
+**Peut prendre du travail** : de nouvelles tâches peuvent y démarrer.
+Désactivez-le, et les tâches déjà là-bas s'y terminent, aucune nouvelle tâche n'y démarre, et ses projets s'exécutent sur l'ordinateur où vit votre second.
+Désactiver un interrupteur demande d'abord, et désactiver le dernier d'un ordinateur demande plutôt de le retirer.
+Un interrupteur qu'un ordinateur ne peut pas utiliser reste désactivé et dit pourquoi : un téléphone ne fait que contrôler, par exemple.
+Chaque ordinateur que vous ajoutez peut faire les deux jusqu'à ce que vous changiez cela.
+
 ## Un ordinateur qui exécute le travail {#a-computer-that-runs-work}
 
 Tout ordinateur que vous ajoutez peut exécuter le travail d’un projet, sans fenêtre ouverte.
@@ -184,6 +199,9 @@ Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichie
 
 Dans le menu d’un ordinateur qui exécute le travail, les trois points sur sa ligne, **Déplacer votre second ici** y déplace votre second.
 Une liste montre d’abord tout ce qui fait obstacle.
+La liste vérifie aussi que vos autres appareils pourraient joindre votre second là-bas : cet ordinateur écoute un instant à chaque adresse qu’il leur donnerait, et celui-ci l’y appelle.
+Quand aucune ne répond, la liste nomme chaque adresse et la raison, et **Déplacer maintenant** reste désactivé ; si le pare-feu de cet ordinateur peut bloquer vos appareils, la liste montre la commande qui les laisse entrer.
+Sur un Mac où macOS n’a pas laissé Infinitary utiliser votre réseau local, la liste le dit et nomme où l’autoriser : Réglages Système › Confidentialité et sécurité › Réseau local.
 Vos [Secrets](/fr/secrets/#when-your-first-mate-moves) partent avec lui une fois que vous confirmez sur l’ordinateur qu’il quitte, et vous vous reconnectez là-bas à vos abonnements.
 Quand un ordinateur manque de l’espace disque dont le déplacement a besoin, **Chercher de l’espace à libérer** sous cette ligne demande à votre second d’y regarder ; sa carte liste ce qui peut partir, et rien n’est supprimé sans votre choix.
 
@@ -252,11 +270,21 @@ Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet 
 **Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
 Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le même réseau privé.
 
+### Joindre votre second à une autre adresse {#reach-your-first-mate-at-another-address}
+
+Un ordinateur peut transmettre l’un de ses ports à un autre, comme un PC Windows à un système Linux qu’il exécute.
+Votre second répond alors à une adresse que son propre ordinateur ne connaît pas.
+Sur un ordinateur qui le contrôle, pendant qu’il est hors de portée, ouvrez Réglages → **Appareils** et appuyez sur **Joindre … à une autre adresse** sous sa ligne.
+Saisissez l’adresse, ou l’adresse et le port, puis appuyez sur **Essayer**.
+Infinitary garde l’adresse seulement si votre second y répond avec sa propre clé, puis s’y connecte.
+Votre second propose ensuite cette adresse à vos autres appareils après les siennes, sous **Adresses données par vos appareils**, où **Retirer** la retire.
 
 ## Tailscale intégré {#built-in-tailscale}
 
 Vous pouvez aussi connecter directement à votre réseau Tailscale un ordinateur exécutant Infinitary sans installer l’application Tailscale séparée dessus. Ouvrez **Réglages → Appareils**, activez **Tailscale**, puis connectez-vous sur la page de Tailscale. Depuis l’ordinateur où vit votre second ou tout ordinateur de contrôle, vous pouvez aussi activer Tailscale intégré, le connecter et le déconnecter depuis la ligne de chaque ordinateur connecté dans **Réglages → Appareils**.
 Sur un ordinateur qui contrôle votre second, l’interrupteur de cet ordinateur se trouve sur sa propre ligne dans **Vos appareils**, sous le titre **Tailscale sur cet ordinateur**. Il y reste tant que l’ordinateur de votre second est hors de portée, sur la seule ligne de cet ordinateur.
+
+**Vos appareils** montre lesquels de vos appareils sont sur Tailscale. Chaque ligne entre deux appareils indique **Sans Tailscale** en orange quand l’un des deux bouts n’est pas sur Tailscale, et la barre compte combien de vos appareils y sont. Un ordinateur qui n’y est pas indique sur sa ligne que, depuis un autre réseau, il ne peut pas joindre l’ordinateur où vit votre second. Un ordinateur avec l’application Tailscale séparée compte comme connecté, et la ligne d’un téléphone n’avertit que tant que l’ordinateur où vit votre second n’est pas sur Tailscale.
 
 Lorsque Tailscale intégré est activé, cet ordinateur apparaît dans votre tailnet sous `infinitary-<computer>`, les nouveaux liens d’association incluent son adresse Tailscale et un ordinateur de contrôle ou de travail doté de Tailscale intégré s’y connecte directement via son propre appareil lorsque les adresses locales ne répondent pas. L’accès exige toujours l’association Infinitary et les clés épinglées ; le nom Tailscale n’est affiché qu’à titre indicatif.
 

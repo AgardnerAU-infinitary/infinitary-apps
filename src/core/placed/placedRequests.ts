@@ -212,7 +212,7 @@ export class PlacedRequests {
       });
     }
     try {
-      await placed.adopting;
+      await placed.adopting.then(() => host.settled(placed.task));
     } catch (caught) {
       this.reach.log(`could not open ${placed.task}'s conversation here: ${errorText(caught)}`);
       throw new NotHeldHere(

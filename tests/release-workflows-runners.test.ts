@@ -615,6 +615,13 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "ios-release.yml:external",
     // Its token alone may write, so it never reaches the fleet (INF-7716's plan, part 4).
     "ios-release.yml:tag",
+    // The Android app's Play release (docs/android.md, "Releases on Google Play"): the upload key and Play's
+    // service account never reach the fleet, and its tag job's token alone may write.
+    "android-release.yml:resolve",
+    "android-release.yml:bundle",
+    "android-release.yml:internal",
+    "android-release.yml:tag",
+    "android-release.yml:move",
     // The App Store step, its watch and its preflight hold the Apple key and the release settings, as the readiness job does.
     "app-store.yml:prepare",
     "app-store.yml:apple",
@@ -664,6 +671,13 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The batch's reading of its Windows-relevant files (INF-4243's pick:
     // "On each combined batch that touches Windows-relevant files").
     "batch-checks.yml:windows-paths",
+    // The Android check, on GitHub's free hosted Ubuntu by the approved Android
+    // plan (INF-10335): its emulator needs the hosted image's KVM, and the
+    // batch's reading of its Android files is plain Node, as the Windows one is.
+    "android.yml:checks",
+    "android.yml:request",
+    "android.yml:journeys",
+    "batch-checks.yml:android-paths",
     // The batch's release notes check and phone contract flag: plain Node
     // reading the batch's commits, as release.yml's notes job does.
     "batch-checks.yml:notes",
@@ -730,7 +744,11 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       // The measured test times' daily refresh rebuilds two JSON records with plain Node.
       "test-times.yml:refresh",
     ],
-    light_gate: ["journeys.yml:replace-older-request"],
+    light_gate: [
+      "journeys.yml:replace-older-request",
+      "journeys.yml:mark-the-change-proved",
+      "ci.yml:hold-for-journeys",
+    ],
     // The batch's watch polls its run for about 40 minutes, so the project's
     // home sends it off GitHub's Linux machines (the captain's pick in the
     // velocity review of 2026-11-30); only this project's own batch reaches it.

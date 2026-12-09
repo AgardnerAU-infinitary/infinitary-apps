@@ -9,7 +9,12 @@ import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
-import { resolvedWorkBranch } from "@shared/workingBranch";
+import {
+  branchWorkGoesInto,
+  type IntoTask,
+  taskWorkBranch,
+  type WorkingBranchProject,
+} from "@shared/workingBranch";
 import type { NamingRule } from "../../shared/runbooks";
 import type { Batches } from "../batches/batches";
 import { fixBase } from "../batches/combine";
@@ -213,12 +218,12 @@ export class ChangeContext {
     }
   }
 
-  /** The branch work goes into: the working branch when set, otherwise the host default. */
-  async workBranch(
-    repo: { workingBranch?: string | null } | undefined,
-    forge: Forge,
-  ): Promise<string> {
-    return resolvedWorkBranch(repo?.workingBranch, () => forge.defaultBranch());
+  /**
+   * The branch work goes into (`branchWorkGoesInto`): the task's own when it
+   * names one, else the project's working branch, otherwise the host default.
+   */
+  async workBranch(repo: WorkingBranchProject, forge: Forge, task?: IntoTask): Promise<string> {
+    return taskWorkBranch(task, repo, () => forge.defaultBranch());
   }
 
   now(): number {
@@ -265,7 +270,7 @@ export class ChangeContext {
     if (record.repoId && !repo) {
       return { said: `Task ${record.id}'s repository is no longer registered; cannot check CI.` };
     }
-    const delivery = deliveryForRecord(record, repo?.delivery);
+    const delivery = deliveryForRecord(record, repo?.delivery, repo);
     if (!opensPullRequest(delivery)) {
       return {
         said:
@@ -434,8 +439,10 @@ export class ChangeContext {
     forge: Forge,
     head = branch,
     fixOf?: string,
+    /** The branch the change goes onto when it names one, such as an open_change base. */
+    onto?: string,
   ): Promise<string> {
-    return (await this.checkRange(task, branch, forge, head, fixOf)).dir;
+    return (await this.checkRange(task, branch, forge, head, fixOf, onto)).dir;
   }
 
   /**
@@ -448,6 +455,8 @@ export class ChangeContext {
     forge: Forge,
     head = branch,
     fixOf?: string,
+    /** As `validateRange`'s: absent, the branch the task's work goes into. */
+    onto?: string,
   ): Promise<{ dir: string; heldBase?: string; rangeBase?: string }> {
     const repoId = task?.repoId;
     const dir = this.projectDir(repoId, task?.repoDir);
@@ -487,7 +496,7 @@ export class ChangeContext {
             : `its branch no longer builds on the batch's version ${found.lost} it was verified on`
         }, so its own commits cannot be told from the work it carries. This repair stays measured from that version: ${found.unread ? "once it can be read here again, publish or approve this version again" : "build the fix again on it"}, or leave the batch to a new repair built on its current version.`,
       );
-    const base = found?.held ?? (await this.defaultRangeBase(dir, task, forge, head));
+    const base = found?.held ?? (await this.defaultRangeBase(dir, task, forge, head, onto));
     await requireNamedRange(dir, base, head, this.options.namingRule?.() ?? null);
     return { dir, rangeBase: base, ...(found?.held ? { heldBase: found.held } : {}) };
   }
@@ -510,18 +519,24 @@ export class ChangeContext {
     return at?.branch === task.branch && at.dirty === false ? at.head : undefined;
   }
 
-  /** Read the name and tip together, and only reuse a cached ref at that exact tip. */
+  /**
+   * Where a change's commit range starts: its merge base with the branch it
+   * goes onto - the branch it names (`onto`), else the task's own, else the
+   * project's working branch, else the host default. Read the name and tip
+   * together, and only reuse a cached ref at that exact tip.
+   */
   private async defaultRangeBase(
     dir: string,
     task: TaskRecord | undefined,
     forge: Forge,
     head: string,
+    onto?: string,
   ): Promise<string> {
     const registry = task?.repoId ? this.options.repos.get(task.repoId) : undefined;
     const origin = task && registry ? publicationRepo(task, registry).origin : undefined;
     const trackedTip = (tracked: string) =>
       git(dir, ["rev-parse", "--verify", "--quiet", `${tracked}^{commit}`]).catch(() => "");
-    const work = registry?.workingBranch?.trim() || undefined;
+    const work = onto?.trim() || branchWorkGoesInto(task, registry);
     if (!origin || !task) {
       const name = work || (await forge.defaultBranch());
       const cached = await trackedTip(`refs/remotes/origin/${name}`);
@@ -554,7 +569,7 @@ export class ChangeContext {
         // Transport diagnostics may contain the configured URL and its sign-in.
         throw new Error(
           work
-            ? `Could not refresh ${work}, this project's working branch, from origin.`
+            ? `Could not refresh ${work}, the branch this change goes onto, from origin.`
             : "Could not refresh the approved project's default branch from origin.",
         );
       });
@@ -580,7 +595,7 @@ export class ChangeContext {
     if (!name || !tip)
       throw new Error(
         work
-          ? `Could not read ${work}, this project's working branch, from origin.`
+          ? `Could not read ${work}, the branch this change goes onto, from origin.`
           : "Could not read the approved project's default branch from origin.",
       );
     const tracked = pin ? `refs/infinitary/range/${pin}/${name}` : `refs/remotes/origin/${name}`;
@@ -592,7 +607,7 @@ export class ChangeContext {
       if ((await trackedTip(tracked)) !== tip)
         throw new Error(
           work
-            ? `${work}, this project's working branch, changed during the refresh. Try again.`
+            ? `${work}, the branch this change goes onto, changed during the refresh. Try again.`
             : "The approved project's default branch changed during the refresh. Try again.",
         );
     }

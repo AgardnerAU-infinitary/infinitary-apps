@@ -7,6 +7,7 @@ import { ambientLines } from "./ambientActions";
 import { appearanceLines } from "./appearanceActions";
 import { automationLines } from "./automationActions";
 import { batchLines } from "./batchActions";
+import { budgetLines } from "./budgetActions";
 import { shortCommit } from "./buildIdentity";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
@@ -240,6 +241,7 @@ export type HandoverOffer = {
     | { addressForm: true }
     | { update: string }
     | { tailscale: boolean }
+    | { ability: { deviceId: string; ability: "control" | "work"; on: boolean } }
     | { privateSite: string }
     | { signIn: string }
     | { signInOn: { deviceId: string; providerId: string } };
@@ -920,6 +922,16 @@ const actionLines = {
     "devices",
     `changed where devices find ${HERE.this}`,
   ),
+  "device-added-address": guidance(
+    "general",
+    "hands",
+    // i18n-exempt: served to the first mate, a model, never shown
+    `Settings → Devices lists each address a window gave ${HERE.this}, under ${HERE.this}'s own row, each with Remove.`,
+    ["inf:devices:added-address:remove"],
+    "devices",
+    // i18n-exempt: activity trail line matching sibling device-* actions
+    `removed an address a window gave ${HERE.this}`,
+  ),
   "device-tailscale": {
     area: "general",
     tier: "hands",
@@ -1091,7 +1103,7 @@ const actionLines = {
     change: "inf:knowledge:direction:set",
     current: "inf:knowledge:directions",
     value: directionValueSchema,
-    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope (captain: no crewmate reads it; or a project id); revise takes id and text; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes.",
+    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope (captain: First mate only, which no crewmate reads; or a project id); revise takes id and text; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes.",
     toRequest: (v, _current, _expandHome, evidence) => {
       const { from: _from, task: _task, ...change } = v as Record<string, unknown>;
       return [{ ...change, reason: evidence }];
@@ -1513,6 +1525,7 @@ const actionLines = {
     }),
     done: (v) => `account ${v.accountId} ${v.on ? "keeps going" : "stops"} on credits`,
   },
+  ...budgetLines,
   ...savedResetLines,
   ...allowanceReaderOfferLines,
   "account-disconnect": {

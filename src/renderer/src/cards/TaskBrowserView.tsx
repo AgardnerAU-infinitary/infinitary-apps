@@ -1199,9 +1199,16 @@ export function TaskBrowserView({
     );
   const question = captain && !fact.own;
   const sharingHeight = !question ? 0 : kept ? QUESTION_HEIGHT : CHROME_HEIGHT;
-  // What the page asks the captain now, and a passkey it told no to while its site shows.
+  // What the page asks the captain now, and a passkey or another app it told no to while its site shows.
   const ask = captain ? fact.ask : undefined;
   const told = captain && !ask && fact.told?.site === fact.site ? fact.told : undefined;
+  const toldApp =
+    captain && !ask && !told && fact.toldApp?.site === fact.site ? fact.toldApp : undefined;
+  const toldLine = told
+    ? toldWords(told)
+    : toldApp
+      ? m.cardBrowserToldApp({ site: toldApp.site })
+      : undefined;
   const answerAsk = async (answer: TaskBrowserAskAnswer) => {
     if (!handle || !ask) return;
     setAnswering(answer);
@@ -1215,7 +1222,7 @@ export function TaskBrowserView({
       setAnswering(null);
     }
   };
-  const asksHeight = (ask ? ASK_HEIGHT + 1 : 0) + (told ? NOTICE_HEIGHT + 1 : 0);
+  const asksHeight = (ask ? ASK_HEIGHT + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
   // Use passkey answers "show", which a computer without the ask-first change also takes.
   const askButtons =
     ask?.kind === "passkey"
@@ -1274,11 +1281,11 @@ export function TaskBrowserView({
           ))}
         </fieldset>
       )}
-      {told && (
+      {toldLine && (
         <div
           role="status"
-          data-browser-told={told.where}
-          title={toldWords(told)}
+          data-browser-told={told ? told.where : "app"}
+          title={toldLine}
           style={{
             ...LINE,
             height: NOTICE_HEIGHT,
@@ -1290,7 +1297,7 @@ export function TaskBrowserView({
             flexShrink: 0,
           }}
         >
-          {toldWords(told)}
+          {toldLine}
         </div>
       )}
     </>

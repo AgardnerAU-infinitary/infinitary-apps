@@ -1516,7 +1516,7 @@ describe("a phone's Secrets approvals", () => {
     expect(f.confirms()).toBe(0);
   });
 
-  it("offers nothing before Secrets are set up, or for a key that is not a P-256 approval key", async () => {
+  it("offers nothing before Secrets are set up, or for a key that is not an approval key", async () => {
     const f = fixture();
     const early = await f.settings.enroll({
       device: PHONE,
@@ -1527,7 +1527,8 @@ describe("a phone's Secrets approvals", () => {
     expect(f.cards).toHaveLength(0);
     await f.settings.put(INPUT);
     const raised = f.cards.length;
-    const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 })
+    // A Windows PC's RSA-2048 key is an approval key (INF-10078); a 1024-bit one is not.
+    const rsa = generateKeyPairSync("rsa", { modulusLength: 1024 })
       .publicKey.export({ format: "der", type: "spki" })
       .toString("base64");
     for (const key of [rsa, "bm90IGEga2V5"]) {

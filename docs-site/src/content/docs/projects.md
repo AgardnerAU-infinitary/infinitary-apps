@@ -168,6 +168,9 @@ A paired computer is asked to update before new work in that project starts ther
 Leave it empty to use the project's default branch.
 A name that is not a branch where the project lives is refused, and work does not start from another branch instead.
 A pull request you aim at a different branch stays aimed there.
+When you name a branch for one piece of work, that task starts from it and its change goes into it.
+That change opens its own pull request and merges alone when you approve it, even when the project merges in batches.
+The task's details and its merge card name that branch.
 **Where changes go** offers:
 
 - **pull requests**: each change is offered as a pull request on GitHub, GitLab or Bitbucket.
@@ -191,7 +194,7 @@ A batch waits for the checks its own pull request runs, even when each change's 
 When a batch waits two hours with no check started, your first mate hears about it once and offers a way out, such as turning off **Require pull request checks** for a project whose pull requests run no checks.
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
 The panel says what is happening, such as **repairing 14m** or **needs you 14m**, who has the next step and the repair's latest report, and shows its checks bar only while checks are running.
-Its details card, from the panel's header button, lists each failed check, the fix and the changes in the batch, and how each waiting change fits the next batch, including when checked against a held batch's snapshot without mixing waiting work into its repair.
+Its details card, from the panel's header button or a batch's row, which opens it on that batch, lists each failed check, the fix and the changes in the batch, and how each waiting change fits the next batch, including when checked against a held batch's snapshot without mixing waiting work into its repair.
 
 **Ask before merging** decides who merges.
 It is on for a new project, so finished work waits for your word.

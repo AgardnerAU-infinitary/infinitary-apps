@@ -40,6 +40,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `home.json` | The grant (`docs/devices.md`, "Joining"), with whether this computer runs on the home's own Mac once the home has said it (below, "In the background"), the home's name once it has said it, and when it joined, written by `JoinedHome` (`src/core/devices/joinedHome.ts`), the same writer the app as a view uses; for a Mac that joined at Infinitary's first launch, the window keeps its grant here too (below, "A Mac that also controls") |
 | `home-addresses.json` | The home's other addresses beside the grant's own, refreshed from each welcome, kept apart so a version that knows only the grant still reads `home.json` (`docs/devices.md`, "Finding the home again"); none on the home's own Mac or over the home's SSH |
 | `route.json`, `route.lock` | For a home that reaches this computer through its own SSH connection, the private socket that connection forwards to it now, written by `HomeRoute` (`src/core/helper/route.ts`), its one writer (below, "Through the home's SSH") |
+| `own-abilities.json` | What the home allows this computer, its two switches as the home's welcome and live push said them, keyed to the grant's device, written by `JoinedHome.ownAbilities` from the work's link (`src/core/helper/run.ts`); the window reads it to open as its own app with a note while control is off (`windowFromWork`, `controlSaidThere`) |
 | `left.json` | The home that removed it, which `status` says while the removal has not finished or unmerged work is kept; it goes once nothing is kept |
 | `running.lock` | The process that works from the folder now |
 | `run-note.json` | That the run working from the folder now has not stopped in order yet, written when it takes `running.lock` and removed when its stop begins; one left behind tells the next run that the last one ended unexpectedly (`RunNote`, `src/core/runNote.ts`; `docs/inbox.md`, "A turn the app stops under twice") |
@@ -131,6 +132,7 @@ This computer keeps trying.").
 A home on this Mac is dialed at loopback, where it listens too and which no network change moves: the command for another user here names it, and each run dials loopback at the same port whenever the grant names one of this Mac's own network addresses, and keeps the grant so (`homeDialAddress`, `src/core/helper/join.ts`, from `startHelper`).
 Such a grant keeps no other address and never listens for the announcement, since loopback is its one way there.
 Such a grant was kept before the command named loopback, or by a user here added at its address over Remote Login; a grant naming another Mac, a name, or loopback already dials where it did.
+Each run's dial also tries the addresses the window on this computer kept for the same home that the run's grant lacks, after the run's own first address and before its others, so an address that window reached at its Reach at another address reaches this work on its next try with no restart (`withWindowKept`, `src/core/helper/run.ts`; `docs/view.md`, "Out of reach: another address").
 A new command from the home, run once here as the same user, finds it where it is now, as the same computer (`docs/devices.md`, "Finding the home again"; design skill `components/devices/AddAMac`, "Finding this computer again").
 A computer added by its address needs nothing run here: the home reaches it over its own SSH connection wherever the home is, and Add it at its address reaches it over Remote Login and starts the join below with a new link on its input (below, "Started by the home").
 The join reads that the link names the home its grant does (the same key), and then (`findAgain`, `src/core/helper/join.ts`):
@@ -367,6 +369,7 @@ Where both read this folder and how the background starts are one module, `workC
   A folder that runs work for another device already is left as it is, and so is one whose removal has not finished: the window names why and its home's row says so (`docs/view.md`, "Setting its work up again").
 - **At every connection to its home**, the first of each launch included and never before a welcome, the window checks this half again and sets up what is missing: the grant here, and the background when no live run holds the folder.
 - **Added by a command or its address** (`windowFromWork`): Infinitary opened there with no grant of its own controls the home this folder's grant names, a `mac`'s alone, with no new link; a grant for another user here only runs work, and stays this folder's.
+  While the home says this Mac may not control it (`own-abilities.json`, below), Infinitary opened there opens as its own app instead, with a note that says so (`docs/view.md`, "A computer that cannot control").
   Its window dials where the work's grant dials now, and through the route the home's SSH keeps here when the home reaches it that way.
 - **Added again** by a command or its address while its window holds a grant for the same home and this folder holds none (`adoptWindowGrant`): the work takes the window's grant under this folder's lock, so the join finds the home again as that same entry (`docs/devices.md`, "One computer, one entry").
 - **Leaving it** from its window is a removal of the whole Mac: the home brings its work home first (`docs/devices.md`, "Leave"), then cuts it, and the work here removes what Infinitary set up as any removal does (below, "Removed").
@@ -667,7 +670,7 @@ Process identifiers, arguments, paths, usernames and environments never cross th
 Each process contributes once; a nested explicit root owns its subtree.
 A process outside those trees belongs to the open task whose working copy or temporary folder it, or the nearest process above it, works in (`src/core/placed/workingFolders.ts`), so a test program a task's shell left behind, reparented out of its tree, still counts as that task's.
 A registered root or group decides before any folder does.
-The working folders come from `lsof -d cwd` on a Mac and `/proc/<pid>/cwd` on Linux, are read only when a task here is open, and never cross the connection; an unreadable listing attributes nothing by folder.
+The working folders come from `lsof -d cwd` on a Mac, read only when a task here is open, and on Linux from `/proc/<pid>/cwd` in the process table's own pass (below); they never cross the connection, and an unreadable listing attributes nothing by folder.
 Every other process, including simulators started by launchd, remains in everything else.
 Processor use comes from cumulative process-time deltas across the sample, not macOS’s lifetime-average percentage.
 A process missing from the first reading, or reborn under the same number, counts all its processor time when its birth stamp is not earlier than the first reading's wall-clock time, since all that work happened inside the window; the comparison allows the whole second a Mac's `lstart` stamp truncates.
@@ -675,9 +678,17 @@ Wait loops start new processes in most two-second windows, so without this the w
 A process missing from the first reading that was born earlier, or whose birth cannot be read, leaves its task's processor use unknown for that sample, while its resident bytes still show.
 Processes that ended between the two readings are not counted.
 Resident bytes sum RSS, so shared pages can appear in more than one process; they are not unique physical memory or the placement memory figure.
-Linux reads cumulative processor ticks and the process birth tick from `/proc/<pid>/stat`, using the host’s `CLK_TCK`, rather than the whole-second TIME that Linux ps reports.
-Those asynchronous reads run serially so a large process table cannot exhaust open file descriptors; a process that exits between the listing and its stat read is left out of the reading, and an unparsable stat has unknown processor use.
-The birth tick reaches the wall clock through `/proc/uptime`.
+A Mac reads its table with `ps`, and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
+Linux starts no ps: one synchronous pass over `/proc` on a thread of its own reads each process's `stat`, `statm` and `cwd` link (`src/core/placed/linuxProcesses.ts`), so the pass takes as long as the files do, whatever the helper's main thread is doing; a read on the main thread would wait for a turn of that thread at every file, which on a busy helper stretches a listing of 800 processes to tens of seconds.
+It reads one file at a time, so a large process table cannot exhaust open file descriptors, and leaves out a process that exits during the pass or whose `stat` it cannot parse.
+Each row keeps ps's meanings: parent, group and state from `stat`, resident pages from `statm` (as ps reads them) at the host's `PAGESIZE`, and cumulative processor ticks and the birth tick from `stat`, using the host's `CLK_TCK`, rather than the whole-second TIME that Linux ps reports; without `CLK_TCK` processor use and birth time are unknown, and without `PAGESIZE` the reading is.
+The birth tick reaches the wall clock through `/proc/uptime`, read as the pass begins.
+A pass that has not ended within the 5-second read limit is an unreadable table, and the next pass starts on a new thread.
+
+Every reader of the table, on every platform, shares passes (`readProcessPass`, `src/core/placed/sharedPass.ts`): a reader that asks while no pass runs begins one, and every reader that asks while one runs shares the next, which begins as soon as that one ends.
+No reader receives a pass that began before it asked, because a crew shell's claim (`claimShellGroup`, `src/core/placed/shellGroups.ts`) must see the shell that just started; so a burst of shell starts costs two passes at most, not one each.
+Each reader receives its own copy of the rows, so none changes what another read.
+Each pass carries when it began and ended, and the sample's process window runs from its first pass's end to its last's, with births compared to the first pass's start, never to when the sample asked or heard back.
 The Mac adapter adds swap occupancy from `vm.swapusage`, independently of installed memory; Linux reads SwapTotal minus SwapFree from `/proc/meminfo`.
 None of these additions changes placement, its margins, sampling cadence or process priority.
 
@@ -745,6 +756,18 @@ A home opens one for a task whose record names this computer (`task_execution.de
   A refusal holds a task's events until the next welcome or order from the home.
   The home takes no event of a task it closed, so once it refuses the events of a conversation it closed here for good, this Mac lets them go, from memory and from the outbox, and no welcome or later start sends them again (INF-2080).
   An answer to events that arrives after this computer's conversations stopped changes nothing here: the run that starts next from the folder may already have gone on, and it sends again the events after the `kept` it reads, which the home skips where it has them.
+  The outbox is written on a thread of its own (`OutboxWriter`, `src/core/helper/outboxWriter.ts`), never on the main thread, where a crew's event stream is read and every resource reading and shell claim is answered: a Claude crewmate's every text, thinking and tool-input delta is one event, and with 30 crewmates streaming, one synced write per event on the main thread would take most of it and leave resource readings stale (#740).
+  - **In order per task.**
+    Each task's appends, syncs, trims and saves of `state.json` go in the order they were asked, and what is asked of a task while one of its writes runs goes into its next one, so a burst costs one sync per task, not one per event; `state.json` is saved after the events it numbers, and `PlacedTasks.state` reads a state asked and not yet saved.
+  - **Off the shared file pool.**
+    The thread calls the file system itself, so 30 tasks waiting on a sync hold up no other file read in the helper.
+  - **On disk before it is sent.**
+    `SessionHost` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
+    An order's answer goes once the events it recorded are synced and asked of the home, so the home reads the answer with what came before it.
+    A trim keeps the newest event's line even when the home keeps it, since `state.json` is saved unsynced and may come back older after a power loss; older helpers read past that line as kept.
+  - **A failed write** is taken back and tried again a second later, so no line is written twice, and nothing that waits for the outbox waits for its retry; a thread that stops on its own is started again with every write not yet done.
+  - **A stop** waits for every write asked, so each recorded event is on disk before the stop ends; a removal drops what waits to be written for its task, after any write already running, before its folder goes.
+  - The files are as before, so older and newer helpers read each other's folders.
 - **Lost contact.**
   The turn goes on while the home is out of reach, and a tool callback waits at most 24 days (`PLACED_REQUEST_WAIT_MS`), for either provider.
   One deadline starts with each callback, including its wait for earlier events and every picture, demo piece, font and final request it sends.
@@ -852,6 +875,8 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 - **Back in reach.**
   The home reads the computer's roster first: a closed record's conversation is closed there, a conversation that computer lost to a restart is opened there again from its record, a turn this Mac does not follow is followed, and the orders it could not ask go now under their own ids.
   A task is caught up once the home has every event its roster counted; its lane then goes on, with any row a restart here left in flight that no turn there took.
+  A task the home was adopting (`adoptPlaced`) or opening again (a reopen after a restart, an outside-data deletion or a turn's end) is not caught up until that open settles.
+  When an adoption opens it, or its reopen at a turn's end settles, its lane goes on, so a message sent meanwhile never waits for a later sweep; that sweep puts back no row in flight, because the sweep that asked for the open may still be delivering it.
 - **Whether a turn works there.**
   The computer answers it from the task's live session, never from notes of its own: its roster row says working while a prompt it took has not ended or its session streams, which covers a turn Claude carries on by itself (INF-2332).
   A conversation is busy while it works or an open is in flight (`SessionHost.busy`); while busy, a home's detach leaves its client running, a move to another computer is refused, and a reopen for moved instructions or another model keeps the conversation as it is and answers that it still streams.
@@ -915,7 +940,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   A let-go asked while a turn runs waits for that turn to end, and takes effect as it ends, before words that turn gave back start another on the same conversation; those words then go to the conversation the task opens next (`placedLetGo`, `CrewTurns.atTurnOver`).
   When the task's model left every level, the reopen asks for the model routing chooses there instead, at that model's effort, and the home records the move only when the computer answers the conversation opened on it; when no model there can take it, or the replacement runs on the other backend, the crewmate here lets the conversation go and the next message opens it through the ordinary resume (`PlacedHost.reopenModel`, `PlacedHost.letGo`).
   A conversation the computer answers open on another model, or bound to an account there that does not serve the model, is let go the same way, and prompts and steers sent meanwhile go back to the lane unspent (`NotOpenThere`).
-  Such a refused conversation may still be held there, so the task's next open on that computer opens anew instead of reattaching to it, until an open there takes words (`TaskMoves.refusedThere`).
+  Such a refused conversation may still be held there, so the task's next open on that computer opens anew instead of reattaching to it, until an open there takes words (`ModelReroutes.refusedThere`).
   A new conversation there is marked so before it is asked, so one opened when this Mac quit, or whose open or check failed, before it was accepted is never reattached to unchecked.
   The check asks that computer its sign-ins again and takes the conversation only when it answers, on an account there that lists the model with its own allowance there not spent.
   An open that fails after its conversation began lets that conversation go, and a home that asks (`notOpened`, `open-not-opened.md`) hears that it left nothing there only once that let-go is over, or when it failed before anything began; any other failure fails as before, and the home reads it as one that may have left a conversation there (`SessionHost.open`).
@@ -1079,7 +1104,8 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
 
 - **The setting.**
   `repos.runs_on` (migration 64) holds the computer's device id, or null for this Mac, written only by `RepoRegistry.setRunsOn`, and `RepoView.runsOn` carries it.
-  `inf:devices:runs-on` sets it to `automatic`, this computer (`null`), or a listed device that may run work (`mac` or `work`).
+  `inf:devices:runs-on` sets it to `automatic`, this computer (`null`), or a listed device that may run work (`mac` or `work`) whose Can take work is on (`resolveTakingWork`); a computer whose take work is off is refused with "Mac mini takes no work.
+  Turn on Can take work for it in Settings → Devices.", Runs on leaves it out of its choices, and Automatic never picks it (`docs/devices.md`, "What a computer can do").
   The personal workspace and a project with no origin run only here (`runsHereOnly`), since no other computer could clone them.
 - **In Settings and by talking.**
   Settings -> Projects draws Runs on in the Tasks group of the repository's settings on its project's page, for an eligible project or once a computer that runs work is on the list, with one select: Automatic, This computer, then "Your computers", then "As another user", each naming why it cannot take work now ("out of reach", "connecting" while its connection is being made, "no sign-ins yet").
@@ -1671,7 +1697,7 @@ A feature that touches what a computer holds, its sign-ins, allowance, models, c
    What differs between computers is a fact on the port, which the rule reads for every computer: the computer is out of reach, its report has an age, its contract is older and lacks a change, or nobody sits at it to answer a prompt or a browser, so the home draws the step.
    The rule handles each fact the same way wherever the work runs and never asks whether it runs at the home.
 
-Pieces already built once for every computer: an account owner (`createOwnAccounts`, above, "Its own sign-ins"), the receive of a task's evidence, source and handed files, a card's recording and a working copy's seed, artifact and bundle, with its gap, overrun and short-write guards (`writePiece`, `src/core/files/pieces.ts`), one queue of turns per key (`KeyedTurns`, `src/core/keyedTurns.ts`), the git hosts a sign-in answers (`forgeGitHosts`), a secret request's one operation (`oneOperation`), whether a run reaches the real fseventsd (`reachesNoFseventsd`) and a crewmate turn's retry count (`CREWMATE_RETRIES`).
+Pieces already built once for every computer: an account owner (`createOwnAccounts`, above, "Its own sign-ins"), the receive of a task's evidence, source and handed files, a card's recording and a working copy's seed, artifact and bundle, with its gap, overrun and short-write guards (`writePiece`, `src/core/files/pieces.ts`), one queue of turns per key (`KeyedTurns`, `src/core/keyedTurns.ts`), the administrator policy (`createManagedPolicy`, `docs/managed-policy.md`), the git hosts a sign-in answers (`forgeGitHosts`), a secret request's one operation (`oneOperation`), whether a run reaches the real fseventsd (`reachesNoFseventsd`) and a crewmate turn's retry count (`CREWMATE_RETRIES`).
 
 A difference between "this computer" and "a computer that runs work" stands only for one of the seven listed reasons (`docs/principles.md`): owns, one record, link, older, nobody there, platform or captain.
 The same reasons decide every other setup a feature may leave out, such as a Windows PC, a phone or a computer with no screen ("A new feature works in every setup", `docs/principles.md`).
@@ -1776,7 +1802,7 @@ A destination computer on a contract before 8.4 (`INFINITARY_NAMES_SINCE`) takes
 The new working copy is not preloaded: its brief names the imported ref to recover from.
 A task that branches from another (`branch_from`) whose work is kept on the home crosses the same way: its working copy there is made at the branch work goes into, the source's last commit crosses into its private ref, and its brief has the crewmate move its new branch onto that ref once, before anything else and only on a working copy with no edits or commits of its own, stopping to report otherwise (`renderBranchFromCarriedLine`).
 A branch whose name the transfer order does not take, such as `release/1.2`, crosses under a stand-in kept ref made here only for the bundle (`PlacedCopies.sourceRef`).
-A source whose working copy is on another computer is refused at filing, as on the home (`docs/task-record.md`).
+A source whose working copy is on another computer is refused at filing while it is open or running, as on the home; one that has closed there with its work not yet home is filed, and its start waits until `PlacedCopies.retire` has saved that work here, which then runs the ready sweep (`docs/task-record.md`, "A typed result and where a working copy starts").
 The work computer removes these private refs when it retires the destination working copy.
 Missing files and refused transfers fail dispatch rather than handing the crewmate paths or refs it cannot read; a computer that went out of reach meanwhile puts the start back in line (above, "Waiting").
 A computer that does not support the source-file and source-ref orders must be updated before taking work that needs them.

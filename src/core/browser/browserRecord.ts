@@ -16,7 +16,7 @@ import type {
 import { hideKeys } from "../keyFormats";
 import type { ConnectionGuardHandle, GuardRefusal } from "./connectionGuard";
 import type { CrewmateCommands } from "./crewmateCommands";
-import { originKey, type pageBlock } from "./destinations";
+import { opensAnotherApp, originKey, type pageBlock } from "./destinations";
 import type { PageDiagnostics } from "./diagnostics";
 import type { OutlineOptions, RefBook } from "./outline";
 import type { PageNotices } from "./pageNotices";
@@ -118,8 +118,17 @@ export type Browser = {
   here?: boolean;
   /** What a page asks the captain now, while the captain holds it: one ask at a time. */
   asking?: PageAsk;
-  /** The passkey request it last told a site no to while the captain held it. */
-  told?: TaskBrowserTold;
+  /**
+   * While the captain holds it, what it last told a site no to: a passkey
+   * request, or a move to another app (docs/task-browser.md, "A site's asks").
+   */
+  told?: TaskBrowserTold | AppTold;
+  /**
+   * The site whose page last asked for another app while the captain held
+   * it, which the crewmate's first look after the return names
+   * (docs/task-browser.md, "Taking control").
+   */
+  askedApp?: string;
   /** How many asks it put to the captain: the next one's number follows. */
   asks?: number;
   /** How many times the captain handed it back: the next return's wake is named by it. */
@@ -284,6 +293,25 @@ export function siteOf(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** A move to another app the browser refused while the captain held it, by the page's site. */
+export type AppTold = { kind: "app"; site: string };
+
+/**
+ * A page of the browser asked to go to `url`, which the core refused: while
+ * the captain holds the browser and it is an address only another app could
+ * open, the view says so under the row, by the page's site, and the
+ * crewmate's first look after the return names that site. True when the
+ * line changed.
+ */
+export function toldApp(browser: Browser, url: string): boolean {
+  if (browser.control !== "captain" || !opensAnotherApp(url)) return false;
+  const site = siteOf(addressOf(browser, browser.current));
+  browser.askedApp = site;
+  if (browser.told?.kind === "app" && browser.told.site === site) return false;
+  browser.told = { kind: "app", site };
+  return true;
 }
 
 /** The site a crewmate named, as `siteOf` would read it: its host and port, lower case. */

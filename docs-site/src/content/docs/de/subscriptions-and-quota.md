@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "67366a7a4a346aa1"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -34,6 +34,8 @@ source:
     "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "36b179f2be217c30"
   "#connections-from-a-file":
     "db93c0184ee2b71b"
   "#on-your-other-computers":
@@ -107,7 +109,10 @@ Die Bedingungen von Anthropic erlauben nicht, eine Anmeldung zu teilen, und sein
 
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
 
-Wenn Googles Antigravity auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
+Wenn Googles Antigravity CLI (`agy`) auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
+Infinitary führt Antigravity CLI aus, das Google getrennt von seiner Antigravity-App und -IDE installiert.
+Ohne es ist der Chip **Antigravity** ausgegraut mit **zuerst Antigravity CLI installieren**, und der Link **Antigravity CLI installieren** daneben öffnet [Googles Installationsseite](https://antigravity.google/docs/getting-started/?tab=cli).
+Auf einem Mac mit der Antigravity-App oder -IDE, aber ohne Antigravity CLI, sagt der Chip das, wenn du darauf verweilst.
 
 Ein gekoppelter Arbeitscomputer kann auch seine eigene Antigravity-Installation und Google-Anmeldung verwenden.
 Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen zum Hinzufügen eines Kontos für diesen Computer.
@@ -300,6 +305,20 @@ Infinitary führt ihn dann alle fünf Minuten aus, und die Verbindung zeigt, was
 Deine Crew gewichtet die Modelle dieser Verbindung dann nach dem übrigen Kontingent, wie bei einem Abo.
 Wenn der Server Arbeit wegen zu vieler Anfragen ablehnt, führt Infinitary den Leser sofort aus, und ein Kontingent, das er mit 0 % abliest, pausiert die Verbindung, bis dieses Kontingent zurückgesetzt wird.
 Ohne Leser bleibt das Kontingent der Verbindung unbekannt.
+
+### Ein Ausgabenbudget {#a-spending-budget}
+
+OpenRouter, Amazon Bedrock und eine eigene API ohne Kontingent-Leser können stattdessen ein Ausgabenbudget haben: einen Betrag in US-Dollar pro Tag, Woche oder Monat.
+Leg es im Menü des Kontos mit **Ausgabenbudget** fest, über die Schaltfläche **Budget** oder **Bearbeiten** einer eigenen API, oder mit **Ausgabenbudget festlegen** in der Befehlssuche.
+Ein Tag beginnt um Mitternacht, eine Woche am Montag und ein Monat am 1., in der Zeit dieses Computers.
+Infinitary zählt anhand des Preises jedes Modells, was das Konto in diesem Zeitraum ausgegeben hat, auf jedem deiner Computer, und deine Crew gewichtet das Konto so, wie sie das Kontingent eines Abos gewichtet.
+Solange die Ausgaben hinter einem gleichmäßigen Tempo bis zum Ende des Zeitraums liegen, nutzt die Crew das Konto mehr; sobald sie voraus sind, nutzt die Crew zuerst andere Konten.
+Ist das Budget aufgebraucht, pausiert das Konto, bis der nächste Tag, die nächste Woche oder der nächste Monat beginnt.
+Bei zwei oder mehr Konten von OpenRouter oder Amazon Bedrock gib jedem ein Budget: Bis jedes eines hat, werden alle gewichtet wie ohne Budget.
+Eine eigene API braucht zuerst bei jedem Modell einen Preis oder **Kostenlos**, und bei einer eigenen API, deren Modelle alle **Kostenlos** sind, gibt es nichts zu zählen.
+Hatten Antworten keinen Preis oder keine Token-Zahlen, sagt die Zeile, dass ihr Betrag mindestens das Gezeigte ist; gibt es noch keine Antwort mit Preis, wird das Konto gewichtet wie ohne Budget.
+Ein Kontingent-Leser, falls festgelegt, hat Vorrang vor einem Budget.
+**Why this model** und die Karte für ein aufgebrauchtes Kontingent nennen das Budget.
 
 ### Verbindungen aus einer Datei {#connections-from-a-file}
 

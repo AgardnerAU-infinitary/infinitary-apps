@@ -790,6 +790,13 @@ A card action's `request_write` effect may carry `pick`, the one Google choice i
 A Google question card left open from a build before `pick` keeps its old Send to Google button, which carries no pick: its click is refused as picking none of Google's choices, nothing runs, and the asker can call again to raise the new card.
 An older build drops `pick` as an unknown field and reads the choice from the card's form, which the new card has none of, so its click is refused the same way and the call stays unrun.
 
+## Google asks
+
+Google's reads and changes start at Always allowed with no saved grant: `placeAsks` computes it, and the person's own Asks you on such an action lives in its own file, `chosen-asks.json`, in the integrations folder (`docs/integrations.md`, "The rules"), so `action-approvals.json` keeps its shape and no migration runs.
+A file that cannot be read leaves every such action at Asks you.
+An older build never reads the file and finds no grant, so those actions ask there, as they did; back on this build they are at Google asks again, unless the person chose Asks you on this build or Always allowed on either.
+An Asks you chosen on an older build is not kept, since that build writes no record of it; an Asks you chosen on a build before this one is not kept either (the captain's answer on INF-10361's plan, "Reads and changes", starts those actions over, as INF-950 did).
+
 ## Always allow here
 
 Always allow here's places live in their own file, `place-approvals.json`, beside `action-approvals.json` in the integrations folder (`docs/integrations.md`, "The rules"), so the older strict files keep their shape and no migration runs.

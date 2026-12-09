@@ -17,6 +17,7 @@ import {
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
   FORGE_COMMIT_IDENTITY,
+  HOME_ADDED_ADDRESSES,
   MCP_COMMAND_EDIT,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
@@ -30,6 +31,7 @@ import {
   WORK_UPDATE_SAVING,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
+import { DEVICE_ABILITIES_CHANGE } from "./controlOff";
 
 /**
  * The additions major 16 folded in that a home and a view still check of
@@ -115,6 +117,8 @@ export function unreadLook(hello: ViewHello): string[] {
       : ["ambientOwnStyles"]),
     // Not the look, but read as strictly: where devices find a Windows home.
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
+    // The addresses a window gave a home, read as strictly.
+    ...(listsChange(hello.changes, HOME_ADDED_ADDRESSES) ? [] : ["added"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
     // A computer's update its save's limit let go, which an older view's strict device list cannot read.
@@ -127,6 +131,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_SAVED_NAMES) ? [] : ["ownName"]),
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),
     ...(listsChange(hello.changes, PACKAGE_KEPT_COPY) ? [] : ["keepsOwnCopy"]),
+    // A computer's switches, which an older view's strict device list cannot read; it reads the narrower kind instead.
+    ...(listsChange(hello.changes, DEVICE_ABILITIES_CHANGE) ? [] : ["abilities"]),
     // A computer on its system package, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
     // A computer's package install order and its line, which an older view's strict device list cannot read.

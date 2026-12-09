@@ -11,7 +11,7 @@ import { englishOf, type Said, type SaidPart, said } from "./i18n/said";
 import { placementRequirementsSchema } from "./placement";
 import { repoFileSettingsSchema } from "./projectFiles";
 import { rigorSchema } from "./rigor";
-import { workingBranchSchema } from "./workingBranch";
+import { goesIntoOwnBranch, type WorkingBranchProject, workingBranchSchema } from "./workingBranch";
 
 /**
  * Managed work repos (decision D-8, fleet-root revision). Every repo is set
@@ -136,19 +136,32 @@ export function deliveryFor(input: DeliveryInput): DeliveryDecision {
   };
 }
 
+/**
+ * The delivery a task ships at: its ask over its project's. A batched
+ * change going into a branch other than its project's working branch opens
+ * its own pull request instead, since a batch lands on one branch
+ * (`goesIntoOwnBranch`). Without the project's working branch, a task's own
+ * branch reads as differing.
+ */
 export function deliveryForRecord(
   record: {
-    shape?: { delivery_ask?: RepoDelivery; policies?: { delivery?: RepoDelivery | null } } | null;
+    shape?: {
+      delivery_ask?: RepoDelivery;
+      policies?: { delivery?: RepoDelivery | null };
+      into?: string;
+    } | null;
   },
   repo?: RepoDelivery,
+  project?: WorkingBranchProject,
 ): RepoDelivery {
-  return deliveryFor({
+  const delivery = deliveryFor({
     repo,
     ask:
       record.shape?.policies?.delivery === undefined
         ? record.shape?.delivery_ask
         : (record.shape.policies.delivery ?? undefined),
   }).delivery;
+  return delivery === "queue-pr" && goesIntoOwnBranch(record, project) ? "direct-pr" : delivery;
 }
 
 /**

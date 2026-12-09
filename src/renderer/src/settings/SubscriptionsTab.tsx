@@ -618,6 +618,8 @@ export function SubscriptionsTab() {
       window.infinitary.accounts
         .setAllowanceReader(account.id, command)
         .then(() => accountsSave.refresh()),
+    saveBudget: (account, budget) =>
+      window.infinitary.accounts.setBudget(account.id, budget).then(() => accountsSave.refresh()),
     enterprise: (flow) => {
       const provider = providerOf(flow.providerId);
       if (!provider || flow.ended || accountOf(flow.accountId)) return undefined;

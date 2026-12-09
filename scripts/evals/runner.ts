@@ -39,7 +39,14 @@ import {
 } from "./approvalHandoff.ts";
 import { reachedToolOf, shellCallOf } from "./commandShell.ts";
 import { approvalHost, refuseOverlap } from "./host.ts";
-import { armMismatch, firstUseReads, inToolArm, servedInArm, type ToolArm } from "./toolArm.ts";
+import {
+  armMismatch,
+  commandHelpBytes,
+  firstUseReads,
+  inToolArm,
+  servedInArm,
+  type ToolArm,
+} from "./toolArm.ts";
 import { sumUsage, type TokenUsage, tokenUsage, turnUsage } from "./usage.ts";
 
 export const hash = (value: unknown): string =>
@@ -115,6 +122,11 @@ export type Sheet = {
     calls: number;
     /** The help reads at its commands' first use its allowance carries (`firstUseReads`), when any. */
     firstUseReads?: number;
+    /**
+     * The bytes of every help its task commands print (`commandHelpBytes`), when any: each request's
+     * tool-result allowance carries them on top of the module's, so a help read is served whole.
+     */
+    helpBytes?: number;
     inputTokens: number;
   }[];
   maximumCalls: number;
@@ -418,9 +430,35 @@ export function promptBytes(host: EvalHost): number {
       ),
   );
 }
-/** Keep full native results when they fit; the fallback stays within a UTF-8 byte budget. */
+/** The last line of an answer cut to a budget too small for `boundedToolText`'s whole line. */
+export const SHORT_CUT_LINE = "\n[cut]";
+/**
+ * A tool's answer within `bytes` of UTF-8, what is left of its request's tool-result allowance: whole
+ * when it fits, else the part that fits and a last line saying how much of it was shown, so a cut
+ * answer never reads as whole. The line counts against `bytes`, which the approved reservation
+ * holds: a budget too small for it ends on `SHORT_CUT_LINE`, and one too small for that on nothing.
+ */
 export function boundedToolText(text: string, bytes: number): string {
-  return Buffer.byteLength(text) <= bytes ? text : text.slice(0, Math.floor(bytes / 4));
+  const total = Buffer.byteLength(text);
+  if (total <= bytes) return text;
+  const whole = (shown: number) =>
+    `\n[The evaluation cut this answer at its per-request limit: ${shown} of ${total} bytes shown.]`;
+  // The whole line naming `total` as the bytes shown is the longest that line can be.
+  const cut =
+    Buffer.byteLength(whole(total)) <= bytes
+      ? whole
+      : Buffer.byteLength(SHORT_CUT_LINE) <= bytes
+        ? () => SHORT_CUT_LINE
+        : () => "";
+  let room = bytes - Buffer.byteLength(cut(total));
+  let kept = "";
+  for (const character of text) {
+    const size = Buffer.byteLength(character);
+    if (size > room) break;
+    kept += character;
+    room -= size;
+  }
+  return `${kept}${cut(Buffer.byteLength(kept))}`;
 }
 /**
  * A picture's share of a request's tool-result allowance, counted in the tokens Claude bills for
@@ -433,10 +471,14 @@ export function imageCost(image: { data: string; mimeType: string }): number {
     ? Math.ceil((bytes.readUInt32BE(16) * bytes.readUInt32BE(20)) / 750)
     : bytes.length;
 }
-/** A whole case's input for `calls` requests, including the output and tool results each adds. */
-export function reservation(bytes: number, calls: number, limits: Limits = LIMITS): number {
+/**
+ * A whole case's input for `calls` requests, including the output and tool results each adds; a
+ * commands case's requests each also carry its whole help (`helpBytes`, the sheet row's).
+ */
+export function reservation(bytes: number, calls: number, limits: Limits = LIMITS, helpBytes = 0): number {
   return (
-    calls * bytes + ((limits.outputTokens * 4 + limits.toolResultBytes) * calls * (calls - 1)) / 2
+    calls * bytes +
+    ((limits.outputTokens * 4 + limits.toolResultBytes + helpBytes) * calls * (calls - 1)) / 2
   );
 }
 /**
@@ -522,7 +564,7 @@ export async function prepareHost(
   dir: string,
   options: Options,
   protectedDirs: readonly string[],
-): Promise<EvalHost & { firstUseReads: number }> {
+): Promise<EvalHost & { firstUseReads: number; helpBytes: number }> {
   const arm = options.arm ?? "tools";
   const host = await inToolArm(arm, () =>
     evaluation.host(
@@ -538,7 +580,10 @@ export async function prepareHost(
     await host.close();
     throw new Error(mismatch);
   }
-  return Object.assign(served, { firstUseReads: firstUseReads(arm, test.role, host) });
+  return Object.assign(served, {
+    firstUseReads: firstUseReads(arm, test.role, host),
+    helpBytes: await commandHelpBytes(arm, test.role, host, served),
+  });
 }
 
 export async function runEvaluation(
@@ -630,6 +675,7 @@ export async function runEvaluation(
         turnSha: hash(normalizedTurn(host)),
         promptBytes: promptBytes(host),
         ...(host.firstUseReads ? { firstUseReads: host.firstUseReads } : {}),
+        ...(host.helpBytes ? { helpBytes: host.helpBytes } : {}),
       });
     } finally {
       await host?.close();
@@ -646,22 +692,18 @@ export async function runEvaluation(
         })),
         limits,
       );
-  // First-use help reads are added after the plan, and the run's ceilings grow by them, so the
-  // ceilings' reduction never takes them back from a commands case.
+  // First-use help reads and whole help are added after the plan, and the run's ceilings grow by
+  // them, so the ceilings' reduction never takes them back from a commands case.
   const prepared: Sheet["cases"] = measured.map((row, i) => {
     const reads = row.firstUseReads ?? 0;
-    if (!reads || limits.workspace) return { ...row, ...plan[i]! };
+    if ((!reads && !row.helpBytes) || limits.workspace) return { ...row, ...plan[i]! };
     const calls = plan[i]!.calls + reads;
-    return { ...row, calls, inputTokens: reservation(row.promptBytes, calls, limits) };
+    return { ...row, calls, inputTokens: reservation(row.promptBytes, calls, limits, row.helpBytes) };
   });
-  const added = prepared.reduce((sum, row, i) => sum + row.calls - plan[i]!.calls, 0);
-  if (added > 0)
-    limits = {
-      ...limits,
-      calls: limits.calls + added,
-      inputTokens:
-        limits.inputTokens + prepared.reduce((sum, row, i) => sum + row.inputTokens - plan[i]!.inputTokens, 0),
-    };
+  const addedCalls = prepared.reduce((sum, row, i) => sum + row.calls - plan[i]!.calls, 0);
+  const addedTokens = prepared.reduce((sum, row, i) => sum + row.inputTokens - plan[i]!.inputTokens, 0);
+  if (addedCalls > 0 || addedTokens > 0)
+    limits = { ...limits, calls: limits.calls + addedCalls, inputTokens: limits.inputTokens + addedTokens };
   const sheet: Sheet = {
     runId: saved?.runId ?? randomUUID(),
     outputDirectory: out,
@@ -780,6 +822,7 @@ export async function runEvaluation(
       // Every request the client began, the one the call limit refuses included: each spent usage.
       let requestsBegun = 0;
       let resultBytesLeft = limits.toolResultBytes;
+      let requestResultBytes = limits.toolResultBytes;
       const started = Date.now();
       try {
         host = await prepareHost(evaluation, test, dir, options, protectedDirs);
@@ -796,6 +839,8 @@ export async function runEvaluation(
         // (including the growing output/tool context) BEFORE a provider can start.
         const maxTurns = intended.calls;
         const reserve = intended.inputTokens;
+        requestResultBytes = limits.toolResultBytes + (intended.helpBytes ?? 0);
+        resultBytesLeft = requestResultBytes;
         if (!bounded && maxTurns === 0) bounded = "run budget";
         if (!bounded) {
           // Until the client reports usage, an attempted case has unknown consumption.
@@ -863,7 +908,7 @@ export async function runEvaluation(
                       refusedByApp = true;
                     }
                     text = boundedToolText(hostText, resultBytesLeft);
-                    resultBytesLeft -= Buffer.byteLength(text);
+                    resultBytesLeft = Math.max(0, resultBytesLeft - Buffer.byteLength(text));
                     // A tool's pictures reach the model as the app serves them, while they fit.
                     images = answer?.images?.filter((image) => {
                       const cost = imageCost(image);
@@ -963,7 +1008,7 @@ export async function runEvaluation(
               }
               callsUsed++;
               requestCount++;
-              resultBytesLeft = limits.toolResultBytes;
+              resultBytesLeft = requestResultBytes;
               checkClient();
               if (workspace && session) void checkInput(session, workspace.inputTokens);
             }
@@ -1005,7 +1050,7 @@ export async function runEvaluation(
           if (clientEnded) bounded = CLIENT_ENDED;
           tokensReserved -= Math.max(
             0,
-            reserve - reservation(intended.promptBytes, requestCount, limits),
+            reserve - reservation(intended.promptBytes, requestCount, limits, intended.helpBytes),
           );
           await session.detach();
           session.dispose();

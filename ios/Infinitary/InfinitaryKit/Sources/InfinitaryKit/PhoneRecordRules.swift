@@ -475,6 +475,7 @@ public enum PhoneRecord {
                  task.modelLabel.map { PhoneMessages.phoneRecordFactCrewmateOn(crewmate: assignee, model: $0) } ?? assignee)
         }
         if let branch = task.repo?.branch, !branch.isEmpty { fact("branch", PhoneMessages.phoneRecordFactBranch(), branch) }
+        if let into = task.repo?.into, !into.isEmpty { fact("into", PhoneMessages.recordFactGoesInto(), into) }
         let lands = (task.delivery?.mode.map { [modeWords[$0] ?? $0] } ?? [])
             + (task.delivery?.landedMode != nil ? [PhoneMessages.phoneRecordLandsMerged()] : [])
             + (task.rigor.map { [PhoneMessages.phoneRecordLandsRigor(care: PhoneRecordWords.care[$0] ?? $0)] } ?? [])

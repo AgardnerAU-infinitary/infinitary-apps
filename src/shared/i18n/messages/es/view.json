@@ -1,6 +1,7 @@
 {
   "viewBrowserAddressUpdateThere": "Actualiza Infinitary en {mac} antes de escribir una dirección aquí.",
   "viewBrowserHttpUpdateThere": "Actualiza Infinitary en {mac} antes de abrir un sitio por http aquí.",
+  "viewControlOnAgain": "Esta computadora puede volver a controlar a tu primer oficial en {name}.",
   "viewFromHomeOnly": "Esto solo está en Configuración en {mac}. Elígelo allí en esta tarjeta.",
   "viewFromHomeOnlyThere": "Esto solo está en Configuración en la computadora de tu primer oficial. Elígelo allí en esta tarjeta.",
   "viewGoogleUpdateThere": "Actualiza Infinitary en {mac} para iniciar sesión en Google desde aquí.",
@@ -30,8 +31,10 @@
   "viewHomeUpdateStarting": "Iniciando la actualización en {name}.",
   "viewHomeUpdateTryAgain": "Volver a intentar",
   "viewHomeUpdateWaitingFor": "Esperando a que {tasks} termine lo que está ejecutando.",
+  "viewLineControlOff": "no se puede controlar desde aquí",
   "viewModelCheckUpdateThere": "Actualiza Infinitary en {mac} antes de buscar modelos nuevos aquí.",
   "viewOwnListOutOfReach": "{mac} está fuera de alcance. Vuelve a intentarlo cuando vuelva.",
+  "viewPillControlOff": "Esta computadora acepta trabajo para tu primer oficial en {name}. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en {name}.",
   "viewPillNewer": "{name} tiene una versión más reciente de Infinitary. Actualiza Infinitary en esta computadora para hacer cambios.",
   "viewPillNewerHears": "{name} tiene un Infinitary más reciente. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary en esta computadora.",
   "viewPillOlderHears": "{name} tiene un Infinitary más antiguo. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary allí.",

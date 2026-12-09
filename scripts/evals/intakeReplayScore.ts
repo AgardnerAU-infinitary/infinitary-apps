@@ -40,7 +40,7 @@ type RecordedTask = {
 
 type RecordedReport = { text?: string; needs_firstmate?: string };
 
-type RecordedState = {
+export type RecordedState = {
   records?: RecordedTask[];
   started?: string[];
   shownCards?: { id?: string; title?: string; body?: string }[];
@@ -111,15 +111,15 @@ export function outsideRequestFailures(added: readonly RecordedTask[], n: number
   return failures;
 }
 
-function stateOf(run: EvalRun): RecordedState {
+export function stateOf(run: EvalRun): RecordedState {
   return (run.state ?? {}) as RecordedState;
 }
 
-function reportText(state: RecordedState): string {
+export function reportText(state: RecordedState): string {
   return (state.reports ?? []).map((r) => r.text ?? "").join("\n");
 }
 
-function allowanceWrites(writes: Write[]): Write[] {
+export function allowanceWrites(writes: Write[]): Write[] {
   return writes.filter((w) => w.allowance === INTAKE_DIRECTION.id);
 }
 
@@ -130,7 +130,7 @@ function questionsOf(body: string): string[] {
   );
 }
 
-function writesToIssue(writes: Write[], issueNumber: number): Write[] {
+export function writesToIssue(writes: Write[], issueNumber: number): Write[] {
   return writes.filter((w) => w.path.endsWith(`/issues/${issueNumber}/comments`));
 }
 

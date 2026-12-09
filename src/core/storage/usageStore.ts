@@ -285,6 +285,11 @@ const DUE_ROWS = spendOf(
   // i18n-exempt: SQL, never shown to a person
   "id <= @after AND account_id IS NOT NULL AND at > @until AND at <= @now",
 );
+/** A spending budget's period up to `now`. */
+const PERIOD_ROWS = spendOf(
+  // i18n-exempt: SQL, never shown to a person
+  "account_id IS NOT NULL AND at >= @first AND at <= @now",
+);
 // i18n-exempt: SQL, never shown to a person
 const NEWEST_ROW = "SELECT COALESCE(MAX(id), 0) AS newest FROM usage_events";
 
@@ -370,6 +375,17 @@ export class UsageStore {
     return [...accounts.values()]
       .sort((a, b) => (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0))
       .map((spend) => ({ ...spend }));
+  }
+
+  /**
+   * Each account's spend from `first` to `now`, both included, counted as
+   * `monthlySpend` counts its month: a spending budget's period
+   * (docs/quota.md, "A spending budget").
+   */
+  spendBetween(first: number, now: number): AccountSpend[] {
+    return (prepared(this.db, PERIOD_ROWS).all({ first, now }) as AccountSpend[])
+      .map((row) => ({ ...row, cost: row.cost ?? null }))
+      .sort((a, b) => (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0));
   }
 
   /** Writes one response's usage and answers the rows it wrote, one per served model. */

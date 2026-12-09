@@ -2,7 +2,6 @@ import { stat } from "node:fs/promises";
 import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import type { BuildIdentity } from "@shared/buildIdentity";
-import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   type ComputerReach,
@@ -50,7 +49,7 @@ import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fse
 import { LoadLine } from "../placed/loadLine";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
-import { readProcesses } from "../placed/processResources";
+import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
@@ -80,7 +79,7 @@ import { thisDeviceUser } from "./deviceUser";
 import { runDnsSd, runDnsSdHeld, SYSTEM_DNS_SD } from "./dnsSd";
 import { type FarBuild, FarBuilds } from "./farBuilds";
 import { farSystemNamed } from "./farSystems";
-import { firewallKeepsOut, windowsFirewallKeepsOut } from "./firewall";
+import { ownFirewallLook } from "./firewall";
 import { appBundleOf, joinCommand } from "./joinCommand";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
@@ -199,6 +198,8 @@ export async function startHomeDevices(options: {
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
   protectedIds: DeviceSignInsOptions["protectedIds"];
+  /** What this Mac lays over what a computer said (`DeviceSignInsOptions.laid`). */
+  laid?: DeviceSignInsOptions["laid"];
   /** The board's presentation refresh, set up with the crew. */
   scheduleWorkPresentation: () => void;
   /** Times the heavy-run line's and resource feed's timers for the freeze recorder (`PassSteps.run`). */
@@ -233,7 +234,7 @@ export async function startHomeDevices(options: {
           : fseventsdSampler(
               withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
             ),
-      processes: readProcesses,
+      processes: readProcessPass,
       disk: {
         pauses: diskPausesAt(paths.userData),
         discovery: host.diskDiscovery,
@@ -304,6 +305,7 @@ export async function startHomeDevices(options: {
       },
     );
   const computer = (await physicalComputerId()) ?? (hostname() || null);
+  const firewall = ownFirewallLook();
   const devices = new DevicePairing({
     dir: paths.devicesDir,
     computer,
@@ -324,11 +326,7 @@ export async function startHomeDevices(options: {
     leaveWithWork: (device) => leaveWithWork(device),
     // A Linux or Windows home says when its own firewall may keep devices
     // out (docs/devices.md, "A home's firewall"); a Mac's asks its person.
-    ...(hostPlatform() === "linux"
-      ? { firewall: () => firewallKeepsOut({ port: CONNECTION_PORT }) }
-      : hostPlatform() === "win32"
-        ? { firewall: () => windowsFirewallKeepsOut(CONNECTION_PORT, process.execPath) }
-        : {}),
+    ...(firewall ? { firewall } : {}),
     // A Windows PC's own ssh keeps no control connection, which adding by an address needs.
     ...(hostPlatform() === "win32" ? { addsByAddress: false as const } : {}),
     // One feed line when a device joins, or finds this Mac again; it names
@@ -687,6 +685,7 @@ export async function startHomeDevices(options: {
     accountSignInEnded: (deviceId, accountId) => onAccountSignInEnded(deviceId, accountId),
     unanswered: (deviceId) => deviceSetup?.refresh(deviceId),
     protectedIds: options.protectedIds,
+    ...(options.laid ? { laid: options.laid } : {}),
     reachOf,
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,
@@ -925,12 +924,20 @@ export async function startHomeDevices(options: {
       // captain's choice, or this Mac's network while pairing follows it - so
       // Settings -> Devices says where this Mac is now with the tab open.
       let addressesSaid = JSON.stringify(devices.addresses());
+      let addedSaid = JSON.stringify(devices.addresses().added ?? []);
       devices.subscribe(() => {
         const addresses = devices.addresses();
         const said = JSON.stringify(addresses);
         if (said === addressesSaid) return;
         addressesSaid = said;
         emit("inf:devices:addresses", addresses);
+        // An address a window gave, or its Remove: every connected device
+        // keeps what a welcome would offer now (docs/devices.md, "An address
+        // a window gave").
+        const added = JSON.stringify(addresses.added ?? []);
+        if (added === addedSaid) return;
+        addedSaid = added;
+        void workDevices.tellRoutes();
       });
       return { computers: list, setup };
     },

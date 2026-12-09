@@ -721,6 +721,10 @@ struct PhoneTaskRecord: View {
                     .lineLimit(1...4).accessibilityLabel(PhoneRecordWords.crewField).accessibilityIdentifier("steer-box")
                     // The captain: steering from a record in the panel's place brings the panel above the fold.
                     .focused($steerFocused).phonePanelField(steerFocused)
+                    // A copied picture goes in as the Photos button's do, only where that button shows and works.
+                    .pastesPhotos(when: photosOffered && !steerLoading && !busy && session.canChange) { pictures in
+                        Task { await pasteSteerPhotos(pictures) }
+                    }
                 Button { steer(photosOffered: photosOffered) } label: {
                     Label(PhoneMessages.phoneRecordSteer(), systemImage: "arrow.up.circle.fill").labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
@@ -754,6 +758,12 @@ struct PhoneTaskRecord: View {
                                              failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
     }
 
+    private func pasteSteerPhotos(_ pictures: [Data]) async {
+        problem = nil
+        if let words = await addPastedPhotos(pictures, to: $steerPhotos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
+    }
+
     // MARK: Reading and changing
 
     private func refresh(crewmate: Bool) async {
@@ -763,10 +773,12 @@ struct PhoneTaskRecord: View {
             detail = next; readProblem = nil
             if crewmate && next.startedAt != nil {
                 do {
-                    let read = try await session.readCrew(initial.id)
+                    // Each second's read names the transcript the record draws, so an unmoved one comes back without lines.
+                    let read = try await session.readCrew(initial.id, holding: crew)
                     let running: PhoneCrewLive = try await session.request(.live, args: [initial.id])
                     guard !Task.isCancelled else { return }
-                    crew = read; live = running; crewUnreadable = false
+                    if let read { crew = read }
+                    live = running; crewUnreadable = false
                 } catch { if !Task.isCancelled && crew == nil { crewUnreadable = true } }
             }
         } catch { if !Task.isCancelled { readProblem = error.localizedDescription } }

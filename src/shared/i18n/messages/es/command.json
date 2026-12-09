@@ -1,4 +1,6 @@
 {
+  "commandAllowanceBudget": "Configurar un presupuesto de gasto",
+  "commandAllowanceBudgetWords": "presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock",
   "commandAllowanceReader": "Configurar un lector de asignación",
   "commandAllowanceReaderWords": "cuota, hub, gateway, uso, límite, comando, medir",
   "commandAllowanceRecheck": "Volver a consultar la asignación",

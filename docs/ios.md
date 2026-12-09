@@ -660,11 +660,11 @@ The phone reads the choice on reach (`inf:settings:crew-grouping:get`) from a ho
 The phone's Settings → Appearance shows the same switch while the home has two projects of the person's own or the switch is on, and turns it with `inf:settings:crew-grouping:set`, which saves through the home's own appearance write, so every window follows and Activity gets one line.
 
 The phone draws the desktop's orbits at `PhoneSceneRoster.ringScale`, derived so that eight crewmates on the first orbit stay inside the narrowest portrait iPhone (375 points), the captain's ask.
-Crew glyphs keep the desktop's size: home's crowded glyph (`PLANES_GLYPH_PX`), and in another computer's cluster the smaller glyph `CLUSTER_LAYOUT` names, smaller again once that cluster holds more than its `crowdedCrew` (INF-1854).
+Crew glyphs start at the desktop's size and shrink with a full galaxy arm: home's crowded glyph (`PLANES_GLYPH_PX`), and in another computer's cluster the smaller glyph `CLUSTER_LAYOUT` names, smaller again once that cluster holds more than its `crowdedCrew` (INF-1854).
 Crew sit on the desktop's growing two-orbit ring (`docs/crew-orbits.md`): the first orbit widens with each crewmate up to its seats, the next arrival opens the second orbit inside it, and no third orbit opens.
-`PhoneSceneRoster.SeatBook` remembers each crewmate's orbit and seat across board reads as the desktop's orbit does, logical membership counting every running part for allocation and growth, and each computer's area follows its first orbit's size.
+`PhoneSceneRoster.SeatBook` remembers each crewmate's orbit and seat across board reads as the desktop's orbit does, logical membership counting every running part for allocation and growth, and each computer's area follows its first orbit up to 48 crew and its galaxy's outer rim above 48.
 `PhoneSceneMotion` keeps separate drawing seat books: only visible main-orbit occupants take angular seats, including program rings but excluding program parts and circling crew (INF-1375, approved A).
-`PhoneSceneCompanions` reads published wait/review facts and reproduces the desktop's eligibility, three-companion limit, perpendicular 64-scene-pixel circles, 24°/second travel and the circle's full radius wherever its blocker sits, past the scene's edge or over another computer's column (`PhoneSceneCompanions.radius`, INF-5726), at the phone/computer scale.
+`PhoneSceneCompanions` reads published wait/review facts and reproduces the desktop's eligibility, three-companion limit, perpendicular 64-scene-pixel circles, 24°/second travel and the circle's base radius scaled with its blocker's arm in the galaxy, wherever that blocker sits, past the scene's edge or over another computer's column (`PhoneSceneCompanions.radius`, INF-5726), at the phone/computer scale.
 Returning crew open a seat among visible survivors on the same logical orbit; a fallback crew member takes part in main-orbit spacing.
 A re-spaced or resized orbit glides its crew around it, and neither orbits nor another computer's center are outlined.
 A crewmate the Tasks list shows under Pinned, a program's parts on their rings left out, hangs as a fixed star (INF-3634, `docs/crew-orbits.md`, "Fixed stars"): `PhoneFixedStars` places the desktop's constellation from the desktop's own numbers, each computer's group over its own orbits at its share, and the group's area grows to hold it.
@@ -685,7 +685,7 @@ The touch-down is the one the tap recognizer receives as the finger lands, never
 Where two squares overlap, each point belongs to the nearer center (`PhoneTouchCell`), so a tap on a crewmate's own center always reaches it.
 Selection has an accent outline and an accessibility value; Tab brings it into view without relying on SwiftUI's platform-focus reporting.
 Escape, editing, a preview, a task record, leaving Home or backgrounding stops browsing and releases that responder, so the unmodified commands do not take over other controls.
-Each crewmate retains the published tier, work posture, computer and review identity; programs draw only their live parts, circling each program's mark on the desktop's tilted moon rings, with the gem inside the mark wired by the whole program's share finished.
+Each crewmate retains the published tier, work posture, computer and review identity; programs draw only their live parts, circling each program's mark on the desktop's tilted moon rings, scaled with the first arm's glyphs in the galaxy, with the gem inside the mark wired by the whole program's share finished.
 A crewmate whose task is in the phone's Waiting on you group wears the desktop's beacon, the ring that breathes round it, from the same generated numbers (`captain`), and holds it whole at mid light on a still frame (`docs/crew-orbits.md`, INF-1543).
 A crewmate's summary opens in the system's standard sheet (INF-1926): it is the desktop's crew summary in its words, order and marks at 14 points, without the desktop's First mate row for a crew filing's verdict, the board row at once and then the task record's own read, polled each second while it is open.
 Like the desktop's, it stays short (INF-2528): the status keeps its short reason, Blocked by names keys only, and the footer is one row, the model with its intelligence badge, then the change with its checks as one state and its time (`#813 running for 11m`); a long model name gives way first, down to its label's width, then a long branch name, each ending in an ellipsis inside the row, and a review takes a second row.
@@ -780,6 +780,8 @@ A send carries the visible entry’s `visibleCardId`, `pastCardId` or `taskId` t
 The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model or microphone permission.
 Photos uses the system library picker, converts selected images to orientation-correct JPEG thumbnails up to 2,048 pixels, and bounds each attachment and turn by the published limits.
 A computer whose welcome lists `message-picture-sets` takes a whole set per message, so the message box, a card's field and a task's steer box let the picker hand over any number and keep each photo that still fits 25 MB together (`PhoneLimits.messagePictures`), saying so in the Mac's words when one does not; a computer without it takes four, as before (`PhonePictureBudget` in the kit, `addPickedPhotos`; `docs/composer.md`, "Paste and limits").
+A picture copied in another app, such as a screenshot, pastes into the message box, a card's field or a task's steer box through the field's own Paste or Command-V, and joins its photos as the picker's do (`pastesPhotos`, `addPastedPhotos`).
+SwiftUI's text field pastes only words, so its UITextView offers Paste for a picture only while it allows text attributes: the box allows them only while it takes photos and what was copied holds pictures and no words or link, read again at each touch on the field, on a copy in the app and on coming back to it, so copied words paste as plain words, as before; while it does, the field's menu also shows Format, whose styles show only in the box, since a message is plain words.
 A chip keeps a small copy of its photo, so a whole set waiting in a box holds little memory.
 Selected photos appear as removable chips; a send clears the box and its photos at the tap, and a refusal puts them back in front of anything typed since.
 The newest message may be taken back for its first minute by the Mac's rules (`docs/composer.md`, "Taking back"; INF-6763's plan), once the computer lists `take-back-message` and while changes are on (`ReadOnlySession.canTakeBack`, `PhoneTakeBack` in the kit).
@@ -864,6 +866,8 @@ With a computer whose welcome lists `crewmate-tab-files`, the box starts with Ph
 As on the Mac, the tab opens at its end and follows it while the captain reads there, keeping the newest line in sight as the keyboard shortens it, and stays where the captain scrolled otherwise.
 `PhoneRecord` in the shared package ports the record's rules, its words come from their Mac owners through the generated `PhoneRecordWords`, and `PhoneRecordRulesTests` replays the Mac record's own readings, recorded by `scripts/generate-phone-scene.ts`.
 The open record refreshes once a second, as the desktop transcript does, and no hidden record polls.
+With a computer whose welcome lists `crewmate-transcript-held`, the Crewmate tab's read names the revision the record draws, and a transcript that did not move comes back with no lines (`PhoneCrewRead`); that answer still settles what waits on the transcript, such as a steer lost to a dropped connection, against the transcript the record holds.
+The phone lists `crewmate-transcript-tails` in its hello, so a home answers a moved transcript with the lines from the first one that moved, which `PhoneCrewRead` applies to the transcript the record holds; a tail that does not fit it is read again whole.
 Start, Try again, Continue and Start again use the Mac's own moves; Stop and Steer use the existing captain-owned task channels, never a phone worker.
 Stop ends a running turn and keeps its task steerable; Continue is offered only when the Mac marks a task Interrupted, such as after recovery.
 Unlike the Mac's, the record stays open after Start, Start again, Drop task and Stop, since it already shows their result.
@@ -1135,7 +1139,7 @@ The phone and Mac need a network route to one another and a Mac build that accep
 A Mac that also lists `android-system` in its welcome accepts `system: "android"` the same way, for a phone app that is not this one.
 Open **A phone** in the Mac app's Devices settings, scan or paste its link in the phone app, and confirm that Mac.
 The phone should show Home, Tasks and Activity in its top bar, its cards on Home, and the Mac's name with In reach on Settings' Your computer page.
-Type a message or use keyboard dictation, attach a library photo, and confirm the last turn on the Mac.
+Type a message or use keyboard dictation, attach a library photo or paste a copied screenshot, and confirm the last turn on the Mac.
 Open a task’s record to start or continue it, and its Crewmate tab to steer or stop its running turn.
 A tester outside the team joins an external group instead, by the captain's email invitation or the group's public link; each build reaches that group once Beta App Review approves it ("External testing" below).
 TestFlight installation, camera scanning and the real Local Network prompt are the captain's checks on a physical phone.
@@ -1742,7 +1746,7 @@ A stopped or lost connection clears the busy reading; a home on major 12 or late
 Native keyboard dictation exposes no listening signal: the phone never infers listening from focus or typing, and the listening drawing is not a live conversation state.
 Native hero pictures use the same crop in both themes from the simulator's full-resolution attachments; the desktop-only `heroShot` cannot capture a SwiftUI view.
 
-`talk-compose` chooses a project-owned picture from the disposable photo library, types a message, and checks the real Mac’s captain actor, image bytes and last turn.
+`talk-compose` chooses a project-owned picture from the disposable photo library, types a message, pastes a copied screenshot from the box's menu (INF-10513), and checks the real Mac’s captain actor, both pictures' bytes and last turn.
 `talk-tasks` pulls the task search down, closes it, opens it again by Find a task's key, then searches and starts an on-request task, checks that the real Mac ran it, and interrupts its turn.
 Before that it pins the harbour task from its long press, checks that it lists under Pinned above every group and takes the `tasks-pinned` picture, then unpins it back under its state (INF-3127).
 It also presses the Start in the harbour task's long press, which sends the Mac's start with no ask, and pins and unpins a Done task from its long press, which keeps Open record.

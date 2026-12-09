@@ -9,6 +9,7 @@
   "refuseDevicesOn": "Devices is on {home}",
   "refuseEachNewCardWasAlreadyShown": "Each new card was already shown",
   "refuseEveryProjectIsShown": "Every project is shown",
+  "refuseFirstMateCannotControl": "This computer cannot control it",
   "refuseFirstMateShownNow": "It is shown now",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary could not confirm how this copy was installed",
   "refuseNoCardIsShown": "No card is shown",

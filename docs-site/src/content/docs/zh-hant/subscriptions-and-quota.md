@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "67366a7a4a346aa1"
+    "28abd3412a9a3a92"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -34,6 +34,8 @@ source:
     "84555c2cd7666ab4"
   "#a-custom-apis-allowance":
     "cb66cde74bd78cbc"
+  "#a-spending-budget":
+    "36b179f2be217c30"
   "#connections-from-a-file":
     "db93c0184ee2b71b"
   "#on-your-other-computers":
@@ -107,7 +109,10 @@ Anthropic 的條款不允許共用登入，其方案限額也以一般的個人�
 
 ## 透過 Antigravity 使用 Google AI 方案 {#your-google-ai-plan-through-antigravity}
 
-如果你的電腦上安裝了 Google 的 Antigravity，**新增帳號** 也會提供 **Antigravity**，讓你的船員使用你 Google AI 方案裡的 Gemini 模型工作。
+如果你的電腦上安裝了 Google 的 Antigravity CLI（`agy`），**新增帳號** 也會提供 **Antigravity**，讓你的船員使用你 Google AI 方案裡的 Gemini 模型工作。
+Infinitary 執行的是 Antigravity CLI，Google 將它與 Antigravity 應用程式和 IDE 分開安裝。
+沒有它時，**Antigravity** 按鈕會顯示為灰色並標示 **請先安裝 Antigravity CLI**，旁邊的 **安裝 Antigravity CLI** 連結會開啟 [Google 的安裝頁面](https://antigravity.google/docs/getting-started/?tab=cli)。
+在裝有 Antigravity 應用程式或 IDE 但沒有 Antigravity CLI 的 Mac 上，將指標停在按鈕上即可看到這項說明。
 
 配對的工作電腦也可以使用自己安裝的 Antigravity 和自己的 Google 登入。
 更新兩台電腦後，在該電腦的新增帳號選項中選擇 **Antigravity**。
@@ -300,6 +305,20 @@ Infinitary 會列出檔案中的每個 CA 憑證，並說明它排除的每個�
 你的船員接著會像對待訂閱方案一樣，依剩餘額度權衡這個連線的模型。
 當伺服器因請求過多而拒絕工作時，Infinitary 會立即執行讀取器；若讀到額度為 0%，就會暫停該連線，直到這份額度重設。
 沒有讀取器時，連線的額度仍為未知。
+
+### 支出預算 {#a-spending-budget}
+
+OpenRouter、Amazon Bedrock 以及沒有額度讀取器的自訂 API 可以改為設定支出預算：每天、每週或每月的美元金額。
+可以在帳號的選單中選擇 **支出預算**，在自訂 API 的 **預算** 按鈕或 **編輯** 中設定，或在指令搜尋中使用 **設定支出預算**。
+以這台電腦的時間計，一天從午夜開始，一週從週一開始，一個月從 1 日開始。
+Infinitary 會依各模型的價格計算該帳號在這段期間內的支出，無論在你的哪台電腦上，你的船員會像權衡訂閱方案的額度一樣權衡這個帳號。
+當支出慢於到週期結束為止的平均節奏時，船員會更多地使用這個帳號；一旦超前，船員會先使用其他帳號。
+預算用完後，帳號會暫停，直到下一天、下一週或下一個月開始。
+如果有兩個或更多 OpenRouter 或 Amazon Bedrock 帳號，請為每個帳號都設定預算：在每個帳號都有預算之前，它們都按沒有預算時的方式衡量。
+自訂 API 需要先為每個模型填寫價格或 **免費**，而模型全是 **免費** 的自訂 API 沒有可計算的內容。
+當有回覆沒有價格或 token 數時，該列會說明金額至少是顯示的數值；還沒有附價格的回覆時，這個帳號會像沒有預算一樣被權衡。
+設定了額度讀取器時，額度讀取器優先於預算。
+**Why this model** 和額度用盡的卡片會說明這個預算。
 
 ### 來自檔案的連線 {#connections-from-a-file}
 

@@ -60,6 +60,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",
     ),
   },
+  // One computer's policy report crosses the connection and the window whole
+  // (docs/managed-policy.md, "The strictest value wins"); the effective policy
+  // is worked out before any cut, so no cut loosens it.
+  "src/shared/managedPolicy.ts": {
+    POLICY_SOURCES_MAX: physical(
+      "the effective policy still counts every source; Settings lists the first 128, and an administrator who keeps more drop-in files merges them",
+    ),
+    POLICY_UNKNOWN_KEYS_MAX: physical(
+      "Settings lists a source's first 64 unknown keys; they do nothing either way, and the administrator reads the rest in the file",
+    ),
+    POLICY_KEY_LENGTH_MAX: physical(
+      "an unknown key is listed cut at 256 characters; it does nothing either way",
+    ),
+  },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(
       "lists above 12 enum values print the total count and the first 8 values so a tool refusal stays readable",
@@ -864,6 +878,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
+    // The approved plan's "at most two added addresses" (INF-10489, part reach-another-address).
+    ADDED_ADDRESSES_MAX: record(
+      "a third address a window gives pushes out the oldest; Remove in Settings → Devices frees one",
+    ),
+  },
+  // A window older or newer than its home checks each Ready list line and move step against this schema.
+  "src/shared/homeMove.ts": {
+    HOME_MOVE_TEXT_MAX: record(
+      "the home cuts a longer line to it with an ellipsis (`homeMoveText`), the firewall's command before the addresses so a cut loses addresses",
+    ),
   },
   "src/shared/emotes.ts": {
     EMOTE_WORDS_MAX: record("refused in words naming 40; nothing shows; resend fewer words"),

@@ -88,7 +88,7 @@ It never calls a hook installer and never writes provider settings.
 
 `infinitary-load-axi` reaches this computer's declared heavy-run line, through an optional `load` grant on the same task channel.
 The home grants it to local tasks with a command process and to every computer that runs work; the work computer owns the actual line.
-Its bare invocation reads the task's declarations.
+Its bare invocation goes to the native Bash wrapper too, which prints the task's declarations and then each run's command and folder, read in the shell from the groups its `groups` command names as this task's; `cancel <id>` stops one of the task's own runs ([Declared heavy runs](heavy-runs.md), "Cancelling a run").
 Its `run --processors <number> --memory-mib <number> -- <program> [arguments]` path dispatches to the native Bash wrapper before the generic request path, so the program retains the caller's streams and environment.
 The wrapper's `claim` requests carry only its process identity, demand and optional outer hold.
 A claim timeout does not end the wrapper's group or discard its queue position.
@@ -98,7 +98,7 @@ A separate `receipt` operation records the exact living payload identity after l
 The native supervisor keeps the payload in the same group, preserves its streams and signal behavior, and cancels receipt pursuit when it finishes.
 Claim and receipt polling clear the shell cap and shell ID and use separate stable operation identities, never another operation's kept answer.
 Processor reservations end only after verified launch and a complete following aggregate CPU interval; memory growth reservations continue.
-No command table can release a living group or bypass the recorded `load-line` hold.
+No command table can release another task's group or bypass the recorded `load-line` hold; `cancel` ends only a group of the asking task, and the hold leaves with it.
 The caller's demand, admission order, pressure behavior, nested runs and group lifetime are owned by [Declared heavy runs](heavy-runs.md).
 The project-neutral served instruction has one home in `CREWMATE_LOAD_LINE`; it says what to declare and never names this project's test gates.
 

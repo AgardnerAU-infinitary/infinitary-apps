@@ -327,6 +327,16 @@ export const CATCH_UP_SHOWN = "catch-up-shown";
  * the close arrives. A device that lists nothing hears only the close.
  */
 export const REMOVAL_NOTICE = "removal-notice";
+/** Per-computer switches, a window's control-off refusal and the work's own switches (`device-abilities.md`). */
+export const DEVICE_ABILITIES = "device-abilities";
+/**
+ * The live push that tells a computer's work its own switches again when
+ * either changes (`device-abilities`), as its welcome's `abilities` did.
+ */
+export const OWN_ABILITIES_LIVE = "inf:devices:own-abilities";
+/** A computer's own switches, as its work hears them: may it control, and may it be given work. */
+export const ownAbilitiesSchema = z.strictObject({ control: z.boolean(), work: z.boolean() });
+export type OwnAbilities = z.infer<typeof ownAbilitiesSchema>;
 
 /** A place in the numbered pushes: the journal's run and the last push seen. */
 export const connectionCursorSchema = z.strictObject({
@@ -609,6 +619,12 @@ export const homeFrameSchema = z.union([
      */
     onHomeMac: z.boolean().optional(),
     /**
+     * For a computer's work whose hello listed `device-abilities`: its own
+     * switches (docs/devices.md, "What a computer can do"), which it keeps
+     * beside its grant for its window to read. Absent otherwise.
+     */
+    abilities: ownAbilitiesSchema.optional(),
+    /**
      * Sent only to a view from before one rule for every view
      * (`every-view-asks`), which waits to hear it before it asks what every
      * view now may. No build on this major reads it; a major that breaks
@@ -652,6 +668,13 @@ export const homeFrameSchema = z.union([
    * device answered for this frame, if it has not.
    */
   z.object({ t: z.literal("unpaired") }),
+  /**
+   * To a window whose hello listed `device-abilities`, once its computer's
+   * Can control your first mate went off (docs/devices.md, "What a computer
+   * can do"): the last frame it is sent, before the `controlOff` close. It
+   * stays on the list and stops dialing as a window until told control is on.
+   */
+  z.object({ t: z.literal("control-off") }),
   ...resultFrameSchemas,
   invokeFrameSchema,
 ]);
@@ -666,6 +689,12 @@ export type HomeFrame = z.infer<typeof homeFrameSchema>;
 export const CONNECTION_CLOSE = {
   protocol: 4400,
   unpaired: 4401,
+  /**
+   * A window of a computer that may no longer control this first mate, to a
+   * window whose hello listed `device-abilities`; an older one gets
+   * `protocol`. Neither is `unpaired`, which makes a computer forget its key.
+   */
+  controlOff: 4403,
   behind: 4408,
   closing: 1001,
 } as const;

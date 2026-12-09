@@ -57,6 +57,15 @@ if [ "$tool" = infinitary-load-axi ] && [ "${1:-}" = run ]; then
   fi
   exec "$bash" "${0%/*}/infinitary-load-run" "$@"
 fi
+# The bare load command adds each run's command and folder, read here from
+# this task's own run groups, so no program or argument crosses the channel.
+# The wrapper sets INFINITARY_LOAD_LISTING for its own requests to the app.
+# Without any bash the app's own listing answers, without commands and folders.
+if [ "$tool" = infinitary-load-axi ] && [ "$#" -eq 0 ] && [ -z "${INFINITARY_LOAD_LISTING:-}" ]; then
+  bash=/bin/bash
+  [ -x "$bash" ] || bash=$(command -v bash) || bash=
+  [ -z "$bash" ] || exec "$bash" "${0%/*}/infinitary-load-run" _list
+fi
 
 address=${INFINITARY_AXI_ADDRESS:-${FM3000_AXI_ADDRESS:-}}
 key=${INFINITARY_AXI_KEY:-${FM3000_AXI_KEY:-}}

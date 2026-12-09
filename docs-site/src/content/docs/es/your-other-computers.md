@@ -12,6 +12,8 @@ source:
     "decff17a7e449bcd"
   "#rename-a-computer":
     "b1feef273d5da84f"
+  "#choose-what-a-computer-can-do":
+    "37e42fd77672a165"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -21,7 +23,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "5f6f7c66559a76f4"
+    "449f9eb234535c11"
   "#keep-a-copy-on-another-computer":
     "f1c10ea3e6bea4e4"
   "#take-over":
@@ -29,9 +31,11 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "cfb7966043b960cb"
+    "cab0d4fde406a671"
+  "#reach-your-first-mate-at-another-address":
+    "a353ca76b8c6dcc7"
   "#built-in-tailscale":
-    "7ceb89f8cb282db2"
+    "ef3ac1b2f938abd2"
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
@@ -128,6 +132,17 @@ Escribe el nombre y pulsa Intro: todos los lugares de Infinitary muestran ese no
 Deja el nombre vacío para volver a su propio nombre.
 Se rechaza un nombre que ya muestra otro de tus dispositivos.
 
+## Elige qué puede hacer una computadora {#choose-what-a-computer-can-do}
+
+Cada computadora de tu lista tiene dos interruptores en **Qué puede hacer**, en su fila de Configuración → Dispositivos.
+**Puede controlar a tu primer oficial**: Infinitary abierto allí muestra a tu primer oficial y sus tarjetas.
+Si lo desactivas, las ventanas de esa computadora se cortan al instante; sigue en tu lista y sigue ejecutando trabajo.
+**Puede aceptar trabajo**: allí pueden empezar tareas nuevas.
+Si lo desactivas, las tareas que ya están allí terminan allí, ninguna tarea nueva empieza allí, y sus proyectos se ejecutan en la computadora donde vive tu primer oficial.
+Desactivar un interruptor pregunta primero, y desactivar el último de una computadora pregunta si quieres quitarla.
+Un interruptor que una computadora no puede usar queda desactivado y dice por qué: un teléfono solo controla, por ejemplo.
+Cada computadora que agregas puede hacer ambas cosas hasta que lo cambies.
+
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 
 Cualquier computadora que agregues puede hacer el trabajo de un proyecto, sin ninguna ventana abierta ahí.
@@ -184,6 +199,9 @@ Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y
 
 En el menú de una computadora que hace trabajo, los tres puntos de su fila, **Mudar aquí a tu primer oficial** muda a tu primer oficial ahí.
 Primero una lista muestra cualquier cosa que lo impida.
+La lista también comprueba que tus otros dispositivos podrían llegar a tu primer oficial allí: esa computadora escucha un momento en cada dirección que les daría, y esta la llama ahí.
+Cuando ninguna responde, la lista nombra cada dirección y el motivo, y **Mudar ahora** queda desactivado; si el firewall de esa computadora puede impedir la entrada de tus dispositivos, la lista muestra el comando que los deja entrar.
+En un Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
 Tus [Secretos](/es/secrets/#when-your-first-mate-moves) se van con él una vez que confirmas en la computadora que deja, y vuelves a iniciar sesión ahí en tus suscripciones.
 Cuando a una computadora le falta el espacio en disco que necesita la mudanza, **Buscar espacio para liberar** bajo esa línea le pide a tu primer oficial que revise ahí; su tarjeta lista lo que se puede quitar, y no se borra nada que no elijas.
 
@@ -252,11 +270,21 @@ Configuración → **Dispositivos** muestra **Cómo encuentran esta computadora 
 **Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
 Para controlar a tu primer oficial desde otro lugar, pon las dos computadoras en la misma red privada.
 
+### Llegar a tu primer oficial en otra dirección {#reach-your-first-mate-at-another-address}
+
+Una computadora puede pasar uno de sus puertos a otro, como una PC con Windows a un sistema Linux que ejecuta.
+Tu primer oficial responde entonces en una dirección que su propia computadora no conoce.
+En una computadora que lo controla, mientras está fuera de alcance, abre Configuración → **Dispositivos** y pulsa **Llegar a … en otra dirección** bajo su fila.
+Escribe la dirección, o la dirección y el puerto, y pulsa **Probar**.
+Infinitary guarda la dirección solo si tu primer oficial responde allí con su propia clave, y entonces se conecta allí.
+Tu primer oficial ofrece entonces esa dirección a tus otros dispositivos después de las suyas, en **Direcciones que dieron tus dispositivos**, donde **Quitar** la quita.
 
 ## Tailscale integrado {#built-in-tailscale}
 
 También puedes unir directamente a tu red de Tailscale una computadora con Infinitary sin instalar la app independiente de Tailscale en ella. Abre **Ajustes → Dispositivos**, activa **Tailscale** e inicia sesión en la página de Tailscale. Desde la computadora donde vive tu primer oficial o cualquier computadora de control, también puedes activar Tailscale integrado, iniciar sesión y cerrar sesión en la fila de cada computadora conectada en **Ajustes → Dispositivos**.
 En una computadora que controla a tu primer oficial, el interruptor de esta misma computadora está en su propia fila de **Tus dispositivos**, con el título **Tailscale en esta computadora**. Sigue ahí mientras la computadora de tu primer oficial está fuera de alcance, en la fila de esta computadora sola.
+
+**Tus dispositivos** muestra cuáles de tus dispositivos están en Tailscale. Cada línea entre dos dispositivos dice **Sin Tailscale** en naranja cuando uno de los dos extremos no está en Tailscale, y la barra cuenta cuántos de tus dispositivos lo están. Una computadora que no está en Tailscale dice en su fila que, desde otra red, no puede llegar a la computadora donde vive tu primer oficial. Una computadora con la app independiente de Tailscale cuenta como conectada, y la línea de un teléfono solo avisa mientras la computadora donde vive tu primer oficial no está en Tailscale.
 
 Mientras Tailscale integrado está activo, esta computadora aparece en tu tailnet como `infinitary-<computer>`, los nuevos enlaces de vinculación incluyen su dirección de Tailscale y una computadora de control o de trabajo con Tailscale integrado activado se conecta directamente desde su propio dispositivo cuando las direcciones locales no responden. El acceso sigue exigiendo la vinculación de Infinitary y las claves fijadas; el nombre de Tailscale solo se muestra como referencia.
 

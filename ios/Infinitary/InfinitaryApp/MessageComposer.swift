@@ -117,6 +117,8 @@ struct MessageComposer: View {
                         .padding(.leading, 3)
                         .accessibilityIdentifier("message-box")
                         .simultaneousGesture(TapGesture().onEnded { messageContext.replyTucked = false })
+                        // A copied picture goes in as the Photos button's do, and not while only words can go.
+                        .pastesPhotos(when: !session.messagesWhileReading) { pictures in Task { await pastePhotos(pictures) } }
                     Button { send() } label: {
                         Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(PhoneTheme.onAccent)
@@ -419,6 +421,12 @@ struct MessageComposer: View {
         loading = true; problem = nil
         defer { loading = false; selection = [] }
         if let words = await addPickedPhotos(selection, to: $photos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
+    }
+
+    private func pastePhotos(_ pictures: [Data]) async {
+        problem = nil
+        if let words = await addPastedPhotos(pictures, to: $photos, sets: session.homeTakesPictureSets,
                                              failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
     }
 }

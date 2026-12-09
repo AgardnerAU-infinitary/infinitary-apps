@@ -192,7 +192,12 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let next: Next?
         public struct Next: Decodable, Sendable { public let kind: String; public let at: Double }
     }
-    public struct Repo: Decodable, Sendable { public let name: String; public let branch: String? }
+    public struct Repo: Decodable, Sendable {
+        public let name: String
+        public let branch: String?
+        /// The branch the task's work goes into when it is not the project's own; absent from an older Mac.
+        public let into: String?
+    }
     /// One card the task showed, newest first: open on the stage or put aside, or closed with how it ended.
     public struct CardRow: Decodable, Identifiable, Sendable {
         public let id: String
@@ -523,7 +528,7 @@ public struct PhoneBoard: Decodable, Sendable {
     }
 }
 
-/// What changed between two boards, as the Mac pushes it above its delta trigger (`taskBoardDeltaSchema`).
+/// What changed between two boards, as the Mac pushes it after its first board (`taskBoardDeltaSchema`).
 public struct PhoneBoardDelta: Decodable, Sendable {
     public let baseSeq: Int
     public let seq: Int
@@ -538,6 +543,8 @@ public struct PhoneCrew: Decodable, Sendable {
     public let taskId: String
     public let earlier: Int
     public let lines: [Line]
+    /// Moves whenever the lines do; a later read names it so an unmoved transcript comes back without lines.
+    public var revision: String? = nil
     public struct Line: Decodable, Identifiable, Sendable {
         public let id: String
         public let kind: String
@@ -568,6 +575,52 @@ public struct PhoneCrew: Decodable, Sendable {
             public let preview: String
             public let lines: Int
         }
+    }
+}
+
+/// The Crewmate tab's read: the whole transcript, or, to a read naming the revision it holds, that it still stands
+/// (`crewmate-transcript-held`) or the lines from the first one that moved (`crewmate-transcript-tails`).
+public enum PhoneCrewRead: Decodable, Sendable {
+    case crew(PhoneCrew)
+    case unchanged
+    case tail(PhoneCrewTail)
+
+    private enum CodingKeys: String, CodingKey { case unchanged, from }
+
+    public init(from decoder: Decoder) throws {
+        let keys = try decoder.container(keyedBy: CodingKeys.self)
+        if try keys.decodeIfPresent(Bool.self, forKey: .unchanged) == true { self = .unchanged; return }
+        if keys.contains(.from) { self = .tail(try PhoneCrewTail(from: decoder)); return }
+        self = .crew(try PhoneCrew(from: decoder))
+    }
+
+    /// The transcript this answer stands for: the one read, for an unchanged answer the one `holding`, so intents
+    /// that wait on the transcript, such as a steer lost to a dropped connection, still settle on every read, and for
+    /// a tail the held one with it applied; nil when a tail does not fit what the record holds.
+    public func standing(holding: PhoneCrew?) -> PhoneCrew? {
+        switch self {
+        case .crew(let crew): crew
+        case .unchanged: holding
+        case .tail(let tail): holding.flatMap(tail.applied(to:))
+        }
+    }
+}
+
+/// The lines from the first one that moved since `base`, the revision the record named: the transcript at `revision`
+/// is the held lines from `earlier` on, up to `from` of them, then `lines` (`crewmate-transcript-tails`).
+public struct PhoneCrewTail: Decodable, Sendable {
+    public let taskId: String
+    public let base: String
+    public let earlier: Int
+    public let from: Int
+    public let lines: [PhoneCrew.Line]
+    public let revision: String
+
+    /// The transcript `held` becomes; nil when this tail is not for it, so the record reads the whole one again.
+    public func applied(to held: PhoneCrew) -> PhoneCrew? {
+        let shift = earlier - held.earlier
+        guard taskId == held.taskId, base == held.revision, shift >= 0, shift + from <= held.lines.count else { return nil }
+        return PhoneCrew(taskId: taskId, earlier: earlier, lines: Array(held.lines[shift ..< shift + from]) + lines, revision: revision)
     }
 }
 

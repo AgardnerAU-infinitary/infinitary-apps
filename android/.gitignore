@@ -2,3 +2,5 @@
 .kotlin/
 build/
 local.properties
+# android-release.yml copies the listing here from packaging/play-store/, where it is kept.
+app/src/main/play/

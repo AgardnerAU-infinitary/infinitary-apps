@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { quotaBudgetSchema } from "./budget";
 import type {
   PanelQuotaProvider,
   PanelQuotaSnapshot,
@@ -248,6 +249,12 @@ export const quotaProviderViewSchema = z.object({
    * here has established.
    */
   detail: z.string().optional(),
+  /**
+   * The row is a spending budget's reading, not a reader's or a vendor's
+   * (docs/quota.md, "A spending budget"): the budget and what was counted
+   * against it this period. Absent on every other row and from an older home.
+   */
+  budget: quotaBudgetSchema.optional(),
 });
 export type QuotaProviderView = z.infer<typeof quotaProviderViewSchema>;
 

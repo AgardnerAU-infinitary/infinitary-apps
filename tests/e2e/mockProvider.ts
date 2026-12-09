@@ -457,7 +457,20 @@ export type ScenarioAnswer = (
     }
   | { held: true }
   | { threadHeld: ScriptedCall[] }
+  | { trickle: Trickle }
 ) & { afterMs?: number };
+
+/**
+ * Words written a piece at a time, one piece every `everyMs`, the way a
+ * model streams a long answer: on Pi's chat completions wire. The other
+ * wires get the pieces' words at once.
+ */
+export type Trickle = {
+  pieces: readonly string[];
+  everyMs: number;
+  /** Called as each piece is written, so a spec can see the stream is still running. */
+  onPiece?: () => void;
+};
 /**
  * A journey's own stand-in behavior, in its own file under
  * `tests/e2e/scenarios/` (`docs/testing.md`, "A journey's own scenarios").
@@ -831,6 +844,51 @@ export async function startMockProvider(
           });
         };
 
+        const streamTrickle = ({ pieces, everyMs, onPiece }: Trickle) => {
+          if (responsesDialect || anthropicMessages) {
+            streamText(pieces.join(""));
+            return;
+          }
+          res.writeHead(200, {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache",
+            Connection: "keep-alive",
+          });
+          const chunk = (payload: unknown) => res.write(`data: ${JSON.stringify(payload)}\n\n`);
+          const base = {
+            id: "chatcmpl-mock",
+            object: "chat.completion.chunk",
+            created: Math.floor(Date.now() / 1000),
+            model: MOCK_MODEL_ID,
+          };
+          chunk({
+            ...base,
+            choices: [{ index: 0, delta: { role: "assistant" }, finish_reason: null }],
+          });
+          let next = 0;
+          const timer = setInterval(() => {
+            const piece = pieces[next];
+            next += 1;
+            if (piece === undefined) {
+              clearInterval(timer);
+              chunk({
+                ...base,
+                choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
+                usage,
+              });
+              res.write("data: [DONE]\n\n");
+              res.end();
+              return;
+            }
+            chunk({
+              ...base,
+              choices: [{ index: 0, delta: { content: piece }, finish_reason: null }],
+            });
+            onPiece?.();
+          }, everyMs);
+          res.on("close", () => clearInterval(timer));
+        };
+
         // A crewmate's step left waiting on the model: the response starts
         // and never ends, until the spec releases it (`releaseHeldCrew`),
         // the client closes it, or the server does.
@@ -846,6 +904,7 @@ export async function startMockProvider(
             if ("calls" in answer) streamToolCalls(answer.calls);
             else if ("text" in answer) streamText(answer.text);
             else if ("held" in answer) holdOpen();
+            else if ("trickle" in answer) streamTrickle(answer.trickle);
             else if ("threadHeld" in answer) {
               const calls = answer.threadHeld;
               heldThreadAnswers.push(() => streamToolCalls(calls));

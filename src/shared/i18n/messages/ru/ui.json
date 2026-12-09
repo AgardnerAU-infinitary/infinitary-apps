@@ -109,6 +109,7 @@
   "uiTaskFactsAllDone": "Всё готово",
   "uiTaskFactsBetweenItems": "Между пунктами",
   "uiTaskFactsBrowser": "Браузер",
+  "uiTaskFactsBudget": "Бюджет: {spent}",
   "uiTaskFactsChecks": "Проверки",
   "uiTaskFactsDifficulty": "Сложность",
   "uiTaskFactsFoldedDone": {

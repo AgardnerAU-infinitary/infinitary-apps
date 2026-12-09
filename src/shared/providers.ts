@@ -22,6 +22,14 @@ import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WARNING } from "./antigrav
  * before any move; docs/architecture.md §16), not by the catalog.
  */
 
+export const unavailableSchema = z.object({
+  note: z.string(),
+  detail: z.string(),
+  link: z.object({ label: z.string(), url: z.string() }).optional(),
+  appFound: z.boolean().optional(),
+});
+export type ProviderUnavailable = z.infer<typeof unavailableSchema>;
+
 export const providerViewSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -38,8 +46,13 @@ export const providerViewSchema = z.object({
    * sentence for it and `authTypes` is empty: `note` is the short line on the
    * chip, `detail` the sentence behind it. A Claude account runs the Claude
    * Code the person installed (F14), so a Mac without it says so here.
+   * `link` is where the person installs what is missing, drawn beside the
+   * chip; `appFound` says the provider's own desktop app is there without
+   * the program Infinitary runs (Antigravity's app or IDE without `agy`), so
+   * the home can say so in its own words for another computer. A computer
+   * built before either (`unavailable-install-link.md`) sends neither.
    */
-  unavailable: z.object({ note: z.string(), detail: z.string() }).optional(),
+  unavailable: unavailableSchema.optional(),
   connected: z.boolean(),
   activeAuthType: z.enum(["oauth", "api_key"]).optional(),
   billedPerToken: z.boolean(),

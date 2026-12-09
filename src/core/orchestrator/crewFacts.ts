@@ -703,7 +703,7 @@ export class CrewFacts {
       // saying "local-only" here would be a posture the Firstmate could
       // act on. The brief omits the line for the same reason.
       const delivery =
-        repo?.kind === "personal" ? undefined : deliveryForRecord(record, repo?.delivery);
+        repo?.kind === "personal" ? undefined : deliveryForRecord(record, repo?.delivery, repo);
       // Where its proposed change goes, in the person's word for the host
       // (git integration PR 1.3) - only where one goes somewhere.
       const goesIn =
@@ -914,7 +914,7 @@ export class CrewFacts {
     const record = this.core.options.tasks.get(taskId);
     if (!record) return undefined;
     const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
-    return deliveryForRecord(record, repo?.delivery);
+    return deliveryForRecord(record, repo?.delivery, repo);
   }
 
   /**

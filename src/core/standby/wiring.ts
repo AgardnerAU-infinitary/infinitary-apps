@@ -191,9 +191,15 @@ export function standbyCopies(
   }
   // A computer no longer on the list keeps no copy: removed, or the
   // computer this first mate now runs on after a move.
+  // While what each computer may do cannot be read, a computer whose take
+  // work was off reads as one that only controls, so nothing listed is
+  // forgotten for its kind then (docs/devices.md, "What a computer can do").
   const sweep = () => {
-    for (const deviceId of stream.listed())
-      if (!computer(deviceId)?.runsWork) stream.forget(deviceId);
+    const kindsKnown = !services.devices.abilitiesUnreadable();
+    for (const deviceId of stream.listed()) {
+      const found = computer(deviceId);
+      if (!found || (kindsKnown && !found.runsWork)) stream.forget(deviceId);
+    }
     void secrets.sweep();
   };
   const views = (): StandbyViews => {

@@ -356,21 +356,25 @@ export function buildCrewmateSystemPrompt(
   stops?: boolean,
   /** The captain's language, which `CARD_AUTHORING`'s language rule reads. */
   language?: CrewmateLanguage,
-  /** The project's working branch, when set; absent, the sentences name the default branch. */
+  /** The branch work goes into, when named; absent, the sentences name the default branch. */
   workBranch?: string,
   /**
    * Its provider's web search, null for none (`ProviderCatalogEntry.crewSearch`);
    * undefined serves no search words, as for an unsafe data reader, which has no web.
    */
   search?: CrewSearch | null,
+  /** The branch is the task's own, set for this one piece of work, not the project's working branch. */
+  ownBranch?: boolean,
 ): string {
   // i18n-exempt: served to a model
+  const whose = ownBranch ? "the branch this task goes into" : "this project's working branch";
+  // i18n-exempt: served to a model
   const rebaseOnto = workBranch
-    ? `git rebase onto \`${workBranch}\`, this project's working branch`
+    ? `git rebase onto \`${workBranch}\`, ${whose}`
     : "git rebase onto the default branch";
   // i18n-exempt: served to a model
   const noPushTo = workBranch
-    ? `Never merge a pull request or push to \`${workBranch}\`, this project's working branch, or to a default branch from your shell`
+    ? `Never merge a pull request or push to \`${workBranch}\`, ${whose}, or to a default branch from your shell`
     : "Never merge a pull request or push to a default branch from your shell";
   const full = `You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.
 Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.
@@ -469,10 +473,11 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
  * facts. How a declared run waits and what stays reserved is the command's
  * own top-level help (`../axi/loadCommands.ts`), which this line names: the
  * launcher sends every `run` call, `run --help` included, to the native
- * wrapper, whose help prints only its usage.
+ * wrapper, whose help prints only its usage. Stopping a run goes only through
+ * `cancel`: stops by command text or process number ended other tasks' runs.
  */
 export const CREWMATE_LOAD_LINE =
-  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Run bare a command its project's documents say takes its own place in this line: wrapped, it rides your declaration instead of its own, usually smaller one, and waits longer. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained.";
+  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Run bare a command its project's documents say takes its own place in this line: wrapped, it rides your declaration instead of its own, usually smaller one, and waits longer. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained. Stop a run only with `infinitary-load-axi cancel <id>`, which stops only this task's own; the bare command lists each run's id, command and folder. Never stop one by its command text, such as pkill -f, or by a process number you guessed or read from a process list: either can stop other tasks' runs.";
 
 /**
  * The served words on what a task leaves running (docs/leftover-programs.md,

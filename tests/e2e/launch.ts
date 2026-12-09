@@ -277,6 +277,11 @@ export type LaunchOptions = {
    * it, once the shell takes the window's keys.
    */
   keys?: PresetId | "new-profile";
+  /**
+   * The window may start over while the launch picks its keys, as a computer
+   * that hears on opening that it was removed does (`pickKeyPreset`).
+   */
+  startsOver?: boolean;
 };
 
 /** Where the default Claude stub lives in a run's userData (its Keychain record too). */
@@ -513,6 +518,10 @@ export function hermeticEnv(input: {
     // file, so no test reads this computer's own (docs/run.md, "When the
     // command stops").
     INFINITARY_RUN_START_ENTRY: join(userDataDir, "no-start-entry"),
+    // An administrator's policy is read from a folder no source is in unless
+    // the spec names its own, so no test reads this computer's own profiles,
+    // policy folder or registry (docs/managed-policy.md, "In a journey").
+    INFINITARY_MANAGED_POLICY_DIR: join(userDataDir, "no-managed-policy"),
     // The app speaks English unless the spec names another language, so a
     // runner whose own computer asks for another one still reads the words
     // the journeys expect (docs/i18n.md, "The language choice").
@@ -678,7 +687,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     // commands: the launch is ready once the shell marks the keys as its own.
     if (options.shell !== false) await untilWindowCommands(page, SHELL_READY_MS);
     const keys = options.keys ?? "legacy";
-    if (options.shell !== false && keys !== "new-profile") await pickKeyPreset(page, keys);
+    if (options.shell !== false && keys !== "new-profile")
+      await pickKeyPreset(page, keys, { startsOver: options.startsOver === true });
   } catch (error) {
     diagnostics.threads(watch(app).child.pid, "before closing a launch that failed");
     diagnostics.snapshot();

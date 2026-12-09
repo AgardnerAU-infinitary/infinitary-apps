@@ -5,6 +5,7 @@ import { deviceLabel, deviceRunsWork } from "@shared/devices";
 import {
   HOME_MOVE_CHANGE,
   HOME_MOVE_PACKS_CHANGE,
+  HOME_MOVE_REACH_CHANGE,
   HOME_MOVE_RESUME_CHANGE,
   HOME_MOVE_SECRETS_CHANGE,
 } from "@shared/homeMove";
@@ -16,12 +17,16 @@ import { STANDBY_SECRETS_HYBRID_CHANGE } from "@shared/standby";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import type { CoreServices } from "../coreServices";
 import { ownComputerName } from "../devices/computerName";
+import { runDnsSd, SYSTEM_DNS_SD } from "../devices/dnsSd";
+import { localNetworkRefused } from "../devices/nearby";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
+import { pinnedReach } from "./reach";
 import { HOME_MOVING } from "./record";
 import { moveSecretsHost } from "./secrets";
 import { askSignInsAgain } from "./signInAgain";
@@ -102,7 +107,10 @@ export function outgoingHomeMove(
 ): OutgoingHomeMove {
   const userData = services.paths.userData;
   const ownName = () => ownComputerName({ packaged: host.app.packaged, env: process.env });
-  const { homeMoveOfferMs } = readStandIns(host.app.packaged, process.env);
+  const standIns = readStandIns(host.app.packaged, process.env);
+  const { homeMoveOfferMs } = standIns;
+  // Only macOS asks before an app dials the local network, and only its dns-sd says so.
+  const dnsSd = standIns.dnsSd || (hostPlatform() === "darwin" ? SYSTEM_DNS_SD : undefined);
   return new OutgoingHomeMove({
     userData,
     ...(homeMoveOfferMs !== undefined ? { offerMs: homeMoveOfferMs } : {}),
@@ -121,12 +129,16 @@ export function outgoingHomeMove(
     inReach: (deviceId) => services.workDevices.inReach(deviceId),
     speaksMove: (deviceId) =>
       services.workDevices.inReach(deviceId) &&
-      // The record crosses only in packs (`home-move-packs`), which an older computer cannot take.
-      [HOME_MOVE_CHANGE, HOME_MOVE_PACKS_CHANGE].every(
+      // The record crosses only in packs (`home-move-packs`), and only to a
+      // computer that listens for the reach check (`home-move-reach`).
+      [HOME_MOVE_CHANGE, HOME_MOVE_PACKS_CHANGE, HOME_MOVE_REACH_CHANGE].every(
         (change) => services.workDevices.version(deviceId)?.changes?.includes(change) ?? false,
       ),
     speaksResume: (deviceId) =>
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
+    pinOf: (deviceId) => services.devices.keyPinOf(deviceId),
+    dial: pinnedReach,
+    ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),
     homeKey: () => services.devices.identity().pin,

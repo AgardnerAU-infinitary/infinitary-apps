@@ -854,6 +854,14 @@ export class AxiChannel {
     if (!load) return { text: "This task has no load command.", refused: "refused" };
     try {
       if (message.op === "load.read") return { data: load.read() };
+      if (message.op === "load.groups") return { data: { groups: load.groups() } };
+      if (message.op === "load.cancel") {
+        const hold = (message.input as { hold?: unknown } | undefined)?.hold;
+        if (typeof hold !== "string" || !hold)
+          // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+          return { text: "Name the run to cancel by its id.", refused: "invalid" };
+        return { data: await load.cancel(hold) };
+      }
       if (message.op === "load.receipt") {
         await load.receipt(
           message.input as LoadReceipt,

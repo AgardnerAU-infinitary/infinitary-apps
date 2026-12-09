@@ -125,6 +125,11 @@ export type DeviceSignInsOptions = {
    * computer's Codex and Grok lists stay as Pi's catalog serves them.
    */
   protectedIds?: (providerId: string) => readonly string[];
+  /**
+   * What this Mac lays over what a computer said: the spending budget rows
+   * of the home's connections on their copies there (`withBudgetRows`).
+   */
+  laid?: (signIns: ComputerSignIns | null) => ComputerSignIns | null;
   /** The one reach value (`reachFrom`). Absent, out of reach. */
   reachOf?: (deviceId: string) => ComputerReach;
   /** Whether the home follows that computer's update now (`Computers.updatingOf`); absent, never. */
@@ -1209,7 +1214,10 @@ export class DeviceSignIns {
   /** What a computer said, its lists narrowed behind this Mac's rules. */
   private narrowed(signIns: ComputerSignIns | null): ComputerSignIns | null {
     if (this.projection?.has(signIns)) return this.projection.get(signIns) ?? null;
-    const narrowed = narrowServedThere(signIns, this.options.protectedIds);
+    const narrowed = narrowServedThere(
+      this.options.laid ? this.options.laid(signIns) : signIns,
+      this.options.protectedIds,
+    );
     this.projection?.set(signIns, narrowed);
     return narrowed;
   }

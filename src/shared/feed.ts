@@ -104,6 +104,7 @@ export const FEED_EVENT_TYPES = [
   "device_update",
   "device_connection",
   "device_left",
+  "device_ability",
   "device_reset_removal",
   "device_signed_in",
   "device_signed_out",
@@ -158,6 +159,21 @@ const CARE_SAID: Readonly<Record<string, SaidPart>> = {
 
 function line(kind: FeedLine["kind"], fact: Said): Omit<FeedLine, "at"> {
   return { kind, text: englishOf(fact), said: fact };
+}
+
+const ABILITY_SAID = {
+  control: { on: "feedComputerControlOn", off: "feedComputerControlOff" },
+  work: { on: "feedComputerWorkOn", off: "feedComputerWorkOff" },
+} as const;
+
+function deviceAbilityLine(
+  event: Extract<FmEvent, { type: "device_ability" }>,
+): Omit<FeedLine, "at"> {
+  const where = event.changedOn ? saidPart("feedChangedOn", { name: event.changedOn }) : "";
+  return line(
+    "info",
+    said(ABILITY_SAID[event.ability][event.on ? "on" : "off"], { name: event.name, where }),
+  );
 }
 
 export function feedLineFrom(event: FmEvent): Omit<FeedLine, "at"> | null {
@@ -263,6 +279,8 @@ export function feedLineFrom(event: FmEvent): Omit<FeedLine, "at"> | null {
       return { kind: event.tone, text: event.text };
     case "device_left":
       return line("info", said("feedComputerLeft", { name: event.name }));
+    case "device_ability":
+      return deviceAbilityLine(event);
     case "device_reset_removal":
       return event.outcome === "removed"
         ? line("info", said("feedResetRemovalRemoved", { name: event.name }))

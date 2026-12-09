@@ -1,3 +1,4 @@
+import { type AccountBudget, type BudgetPeriod, budgetCounts, SPEND_PERIODS } from "@shared/budget";
 import {
   CUSTOM_API_MAX_HEADERS,
   type CustomApiAddress,
@@ -30,6 +31,7 @@ import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customA
 import { HERE } from "@shared/deviceNames";
 import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { BUDGET_PERIOD_WORDS, typedBudgetUsd } from "../settings/BudgetSheet";
 import { FirstmateChoice } from "./CustomApiFirstmate";
 import { CustomCacheField } from "./CustomCacheField";
 import {
@@ -119,6 +121,7 @@ type Field =
   | "headers"
   | "certificates"
   | "models"
+  | "budget"
   | "save";
 type Errors = Partial<Record<Field, string>>;
 type RowError = { text: string; at: "id" | "sizes" | "model" | "price" | "reasoning" };
@@ -186,6 +189,7 @@ export function CustomApiForm({
   client,
   place,
   openPrice,
+  budget,
 }: {
   original?: CustomApiView;
   /** A command to review in place of the saved allowance reader; nothing saves it until Save and approval. */
@@ -216,6 +220,15 @@ export function CustomApiForm({
   place?: { who: string; on: string };
   /** A saved model's ID whose Name and price opens, in view and focused, when the form does (a row's Add prices). */
   openPrice?: string;
+  /**
+   * The connection's spending budget (docs/custom-api.md, "A spending
+   * budget"), offered on the first mate's computer's own saved connections:
+   * saved once the connection is, and asked for no more while a reader is set.
+   */
+  budget?: {
+    current: AccountBudget | undefined;
+    save: (budget: AccountBudget | null) => Promise<unknown>;
+  };
 }) {
   const api = client ?? hereClient;
   const apiRef = useRef(api);
@@ -263,6 +276,10 @@ export function CustomApiForm({
       : (original?.allowanceReader ?? ""),
   );
   useFocusReaderOnArrival(id, Boolean(original?.tokenCommand && readerDraft !== undefined));
+  const [budgetAmount, setBudgetAmount] = useState(
+    budget?.current ? String(budget.current.usd) : "",
+  );
+  const [budgetEvery, setBudgetEvery] = useState<BudgetPeriod>(budget?.current?.period ?? "month");
   const [headers, setHeaders] = useState<FormHeader[]>(
     (defined?.headers ?? original?.headers)?.map((header) => ({
       ...emptyHeader(),
@@ -442,7 +459,10 @@ export function CustomApiForm({
     // sent with every check, so every line's go.
     if (
       !fields.length ||
-      fields.some((field) => field !== "name" && field !== "models" && field !== "reader")
+      fields.some(
+        (field) =>
+          field !== "name" && field !== "models" && field !== "reader" && field !== "budget",
+      )
     )
       setModels((rows) =>
         rows.some((row) => row.reasonsOnItsOwn || row.state === "ok")
@@ -791,7 +811,17 @@ export function CustomApiForm({
           rows[model.uiId] = { text: m.accountsCustomApiPriceInvalid(), at: "price" };
         seen.add(modelId);
       }
+      // A reader, when set, wins over a budget, so a budget is asked for only without one.
+      const budgetAsked = budget && !(auth === "command" && reader.trim());
+      const wantedUsd = budgetAmount.trim() ? typedBudgetUsd(budgetAmount) : null;
+      if (budgetAsked && wantedUsd === undefined) found.budget = m.settingsBudgetAmountWrong();
       if (Object.keys(found).length || Object.keys(rows).length) return stop();
+      const wantedBudget: AccountBudget | null =
+        budgetAsked && wantedUsd ? { usd: wantedUsd, period: budgetEvery } : null;
+      const budgetChanged =
+        budgetAsked &&
+        (wantedBudget?.usd !== budget.current?.usd ||
+          wantedBudget?.period !== budget.current?.period);
       setBusy("save");
       setProgress(m.accountsCustomApiReaching());
       try {
@@ -838,6 +868,19 @@ export function CustomApiForm({
         if (!view?.draftId) {
           found.save = m.accountsCustomApiPrepareFailed();
           return stop();
+        }
+        // A budget counts only priced replies, so it asks for a price or Free on every model before anything saves.
+        if (wantedBudget && budgetChanged) {
+          const counts = budgetCounts(view.models);
+          if (counts === "unpriced")
+            found.budget = m.settingsBudgetNeedsPrices({
+              models: view.models
+                .filter((model) => model.unpriced)
+                .map((model) => model.name ?? model.id)
+                .join(", "),
+            });
+          else if (counts === "free") found.budget = m.settingsBudgetAllFree();
+          if (found.budget) return stop();
         }
         let current = asPrepared(filled(models, view), view);
         const mark = (uiId: string, state: RowState, checked?: CustomApiView["models"][number]) => {
@@ -917,7 +960,16 @@ export function CustomApiForm({
         if (Object.keys(found).length || Object.keys(rows).length) return stop();
         if (closed.current) return;
         setProgress(m.accountsCustomApiSaving());
-        finish(await api.save(view.draftId, false));
+        const saved = await api.save(view.draftId, false);
+        if (budget && budgetChanged) {
+          try {
+            await budget.save(wantedBudget);
+          } catch (caught) {
+            found.budget = caught instanceof Error ? caught.message : m.settingsSaveFailed();
+            return stop();
+          }
+        }
+        finish(saved);
       } catch (caught) {
         found.save = caught instanceof Error ? caught.message : m.accountsCustomApiSaveFailed();
         stop();
@@ -1604,6 +1656,45 @@ export function CustomApiForm({
           </div>
         </fieldset>
       </fieldset>
+      {budget && !(auth === "command" && reader.trim()) && (
+        <div className="fm-custom-field fm-custom-budget" data-custom-budget="">
+          <span className="fm-custom-budget-title">{m.settingsBudgetMenu()}</span>
+          <div className="fm-custom-budget-row">
+            <label htmlFor={`${id}-budget`}>{m.settingsBudgetAmount()}</label>
+            <FormInput
+              id={`${id}-budget`}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="$"
+              value={budgetAmount}
+              invalid={Boolean(errors.budget)}
+              disabled={busy === "save"}
+              onChange={(event) => {
+                edited("budget");
+                setBudgetAmount(event.target.value);
+              }}
+            />
+            <label htmlFor={`${id}-budget-period`}>{m.settingsBudgetPeriod()}</label>
+            <select
+              id={`${id}-budget-period`}
+              value={budgetEvery}
+              disabled={busy === "save"}
+              onChange={(event) => {
+                edited("budget");
+                setBudgetEvery(event.target.value as BudgetPeriod);
+              }}
+            >
+              {SPEND_PERIODS.map((each) => (
+                <option key={each} value={each}>
+                  {BUDGET_PERIOD_WORDS[each]()}
+                </option>
+              ))}
+            </select>
+          </div>
+          <span className="fm-custom-hint">{m.accountsCustomApiBudgetHint()}</span>
+          {fieldError("budget")}
+        </div>
+      )}
       {original && !sameAddress && (
         <p className="fm-custom-hint">{m.accountsCustomApiSeparate()}</p>
       )}

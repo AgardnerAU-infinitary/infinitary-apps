@@ -1402,6 +1402,43 @@ describe("the Crewmate tab's transcript", () => {
     expect(JSON.stringify(calls)).not.toContain("Sam Lee");
   });
 
+  // Intent: the captain's choice that the Crewmate tab re-reads its lines only when the
+  // transcript changed: a read naming the revision it holds carries no lines until one moves.
+  it("answers a read naming the revision it holds with no lines until the session moves", () => {
+    const { dir, transcripts } = setup();
+    const db = freshDatabase();
+    seedProject(db, { id: "r1", name: "theme", path: WORKTREE, delivery: "direct-pr", addedAt: 1 });
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => T0 });
+    tasks.create({ id: "t1", title: "Theme toggle", prompt: "p", repoId: "r1", status: "active" });
+    const file = join(dir, `${SESSION}.jsonl`);
+    writeFileSync(file, jsonl([claude.prompt(1, BRIEF)]));
+    const protocol = new TaskProtocol({
+      tasks,
+      repos: { get: () => undefined },
+      cards: { listOpen: () => [], snapshot: () => [] },
+      broadcastEvent: () => {},
+      emit: () => {},
+      now: () => T0,
+      coalesceMs: 0,
+      transcript: transcripts,
+    });
+    const whole = protocol.crewmateRead("t1");
+    expect("lines" in whole && kinds(whole.lines)).toEqual(["brief"]);
+    expect(protocol.crewmateRead("t1", whole.revision)).toEqual({
+      taskId: "t1",
+      revision: whole.revision,
+      unchanged: true,
+    });
+    appendFileSync(
+      file,
+      jsonl([claude.block(2, "m1", { type: "text", text: "I'll read the Settings code first." })]),
+    );
+    const moved = protocol.crewmateRead("t1", whole.revision);
+    expect("lines" in moved && kinds(moved.lines)).toEqual(["brief", "said"]);
+    expect(moved.revision).not.toBe(whole.revision);
+    protocol.dispose();
+  });
+
   it("names the app's own tools it draws as blocks by the names the tools give themselves", () => {
     expect(CREW_BLOCK_TOOLS).toEqual({
       plan: NOTE_PROGRESS_TOOL_NAME,

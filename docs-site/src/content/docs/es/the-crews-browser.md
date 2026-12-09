@@ -3,13 +3,13 @@ source:
   start:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
-    "61545bfb88717a0f"
+    "a69dcb7242a9f48c"
   "#how-it-finds-pages":
     "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "a748e98542207ac8"
+    "80e0d46038b47f19"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -44,6 +44,8 @@ Cuando Google Chrome o Microsoft Edge está instalado en esa computadora, el nav
 Su ventana sigue minimizada, y las fotos que el tripulante toma de la página nunca la traen a tu pantalla.
 Puede aparecer un instante cuando un sitio abre una segunda página, y en Linux también cuando se abre el navegador.
 Nada de lo que pide una página se abre en tu propio navegador ni en otra app.
+También se rechaza un inicio de sesión que intenta abrir una app de tu computadora, como un autenticador.
+Mientras tienes el control, la línea bajo la barra de direcciones lo dice: inicia sesión de otra forma, como con un código.
 
 El navegador de un tripulante puede abrir:
 
@@ -100,7 +102,7 @@ Nada más mueve el control: ni un clic en la página, ni un inicio de sesión, n
 
 Mientras tienes el control:
 
-- nada de lo que haces en la página se registra, y el tripulante nunca se entera de lo que dijo la página durante tu tiempo;
+- nada de lo que haces en la página se registra, y el tripulante nunca se entera de lo que dijo la página durante tu tiempo, salvo el nombre de un sitio que intentó abrir otra app;
 - puedes escribir o pegar una dirección web en el campo de dirección, al que llegas con un clic o con ⌥⌘L (Ctrl+Alt+L en Linux y Windows), y presionar Enter para abrirla; nada registra lo que escribes ahí, así que un enlace de inicio de sesión de tu correo nunca tiene que pasar por una tarjeta;
 - un sitio web que no responde por https, o un enlace que lleva a http sin cifrar, ofrece **Abrir por http** en la línea bajo el campo de dirección; tu clic abre ese sitio por http hasta que devuelvas el control, el campo dice **No seguro** mientras estás ahí, y el tripulante sigue abriendo sitios web solo por https;
 - una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones te pregunta en una línea sobre la página, con **Permitir una vez** y **Ahora no**, y Devolver el control retira lo que permitiste;

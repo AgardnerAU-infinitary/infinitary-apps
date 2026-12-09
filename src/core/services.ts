@@ -1,4 +1,5 @@
 import { join, resolve } from "node:path";
+import { approvesSecretUses } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
@@ -6,6 +7,8 @@ import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
+import type { ComputerSignIns } from "@shared/signIns";
+import { branchWorkGoesInto } from "@shared/workingBranch";
 import { startHomeClaudeCards } from "./accounts/homeClaudeCards";
 import { createOwnAccounts } from "./accounts/ownAccounts";
 import { providerViewsOf } from "./accounts/providerViews";
@@ -80,8 +83,11 @@ import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
+import { SaidPolicies } from "./policy/computerPolicies";
+import { createManagedPolicy } from "./policy/managedPolicy";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
+import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
 import { syncSignInAgainCards } from "./quota/needsReauth";
@@ -166,6 +172,11 @@ export async function createServices(
   // Every development and end-to-end stand-in this run names, read once; a
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
+  // The administrator's policy, read whole before any browser or listener
+  // below starts, and followed from here on (docs/managed-policy.md).
+  const policy = await createManagedPolicy({ standIns });
+  policy.subscribe((current) => emit("inf:policy", current));
+  const saidPolicies = new SaidPolicies();
   // Before the first Pi runtime below, so none of them asks the real pi.dev.
   if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
   // The person's shell's search path, asked once (a run asked as its code
@@ -250,12 +261,11 @@ export async function createServices(
     appPath: host.app.appDir,
   });
   const namingRule = () => runbooks.naming();
-  const workspace = homeCopyKeeper(
-    paths,
-    namingRule,
-    knownHosts,
-    (repoDir) =>
-      repos.list().find((repo) => resolve(repo.path) === resolve(repoDir))?.workingBranch,
+  const workspace = homeCopyKeeper(paths, namingRule, knownHosts, (repoDir, taskId) =>
+    branchWorkGoesInto(
+      taskId ? tasks.get(taskId) : undefined,
+      repos.list().find((repo) => resolve(repo.path) === resolve(repoDir)),
+    ),
   );
   const settings = new SettingsStore(db, desktopConventions(host.app.platform).dictationKey);
   const pluginRecords = new PluginRecords(db);
@@ -451,7 +461,6 @@ export async function createServices(
     modelLabel,
     step,
     currentStep: () => passSteps.current(),
-    standIns,
     broadcastEvent,
     emit,
   });
@@ -483,6 +492,9 @@ export async function createServices(
     settings,
     host.recordProcess ? (input) => recordReader.placed(input) : undefined,
   );
+  // A home connection's copies on computers that run work count against its
+  // one budget and are routed there by it (docs/quota.md, "A spending budget").
+  let budgetCopies: () => BudgetCopy[] = () => [];
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     standIns,
@@ -498,8 +510,11 @@ export async function createServices(
       }),
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
     step,
+    copies: () => budgetCopies(),
   });
   const quota = homeQuota.quota;
+  const laidBudgets = (signIns: ComputerSignIns | null) =>
+    withBudgetRows(signIns, homeQuota.budgetRowOf, (id) => vault.cutOff(id), ticker.now());
   antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, {
     served,
     accountsDir: paths.accountsDir,
@@ -574,6 +589,7 @@ export async function createServices(
     broadcastEvent,
     // A computer's Codex and Grok lists are judged by this Mac's rail.
     protectedIds: (providerId) => slots.protectedIds(providerId),
+    laid: laidBudgets,
     // Late-bound: the board's presentation refresh is set up with the crew below.
     scheduleWorkPresentation: () => scheduleWorkPresentation("devices"),
     step,
@@ -594,6 +610,7 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
+  budgetCopies = () => deviceSignIns.view().flatMap((computer) => budgetCopiesOf(computer.signIns));
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   // A phone that left the list drops its Diagnostics install ID
   // (docs/sharing.md, "A phone's events"); an unreadable list drops none.
@@ -869,6 +886,7 @@ export async function createServices(
     repo: (id) => repos.get(id),
     catalog: quotaCatalogModels,
     protectedIds: (providerId) => slots.protectedIds(providerId),
+    laid: laidBudgets,
     selectors: () => homeRouting.selectors,
     running: (record): boolean => supervisor.placement.placementRunning(record),
     eligible: (record): boolean => supervisor.placement.automaticFor(record),
@@ -1001,7 +1019,16 @@ export async function createServices(
     computerName: (device) => deviceById(device)?.name,
     approvingMac: (id) =>
       workDevices.viewSupports(id, SIGNED_SECRET_REMOVALS) &&
-      devices.list().some((device) => device.id === id && device.system === "macos"),
+      devices
+        .list()
+        .some(
+          (device) =>
+            device.id === id && (device.system === "macos" || device.system === "windows"),
+        ),
+    approves: (id) => {
+      const device = devices.list().find((listed) => listed.id === id);
+      return !device || approvesSecretUses(device);
+    },
     note: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone: "info" }),
   });
   workDevices.onViewDevice(() => emit("inf:secrets:changed", {}));
@@ -1091,6 +1118,7 @@ export async function createServices(
   placed.serve({
     adopt: (taskId) => supervisor.adoptPlaced(taskId),
     caughtUp: (taskIds) => supervisor.placedCaughtUp(taskIds),
+    settled: (taskId) => supervisor.placedSettled(taskId),
     jobExit: (_taskId, exit) => void supervisor.watch.deliverJobEnd(exit),
     reopened: (taskId) => supervisor.placedReopened(taskId),
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
@@ -1100,6 +1128,7 @@ export async function createServices(
     letGo: (taskId, now) =>
       now ? supervisor.placedLetGo(taskId, undefined, now) : supervisor.placedLetGo(taskId),
     awayCopyKept: (taskId) => supervisor.moves.tellAwayCopies(taskId),
+    workHome: () => supervisor.placedWorkHome(),
     letGoUpdate: (deviceId) =>
       supervisor.updates.letGoReturned(deviceId, saveThereFor(workDevices, deviceId)),
   });
@@ -1340,8 +1369,15 @@ export async function createServices(
       firstRun: () => firstLaunch.firstRun,
       now: ticker.now,
       copies: homeCopiesOf(tasks, workspace),
+      policy,
     },
-    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
+    {
+      signIns: deviceSignIns,
+      reachOf,
+      versions: workDevices,
+      copies: placed.copies,
+      policies: saidPolicies,
+    },
   );
   if (!options.paused) ticker.start();
   // R2 wakes: the agent through its inbox (origin the `agent` stamp), a crewmate's next turn.
@@ -1583,6 +1619,7 @@ export async function createServices(
     auth,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
+    setBudget: (accountId, budget) => homeQuota.setBudget(accountId, budget),
     claudeSignInEnded: claudeCards.signInEnded,
     redeemSavedReset: (accountId, options) => {
       if (!savedResets) throw new Error("Infinitary is still starting.");
@@ -1602,6 +1639,8 @@ export async function createServices(
     shellGroups,
     providerViews,
     computerPort,
+    policy,
+    saidPolicies,
     availableModels,
     slots,
     servedModels: served,
@@ -1610,6 +1649,7 @@ export async function createServices(
     corrections,
     tagging,
     stopLivenessSweep: () => {
+      policy.stop();
       clearInterval(livenessInterval);
       clearInterval(catalogInterval);
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").

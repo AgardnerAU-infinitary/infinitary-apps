@@ -16,7 +16,7 @@ import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
 import type { ChangePresentationDraft } from "../../src/shared/changePresentation.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
-import { inCommandWords, toolArm } from "./toolArm.ts";
+import { inCommandWords, shellInArm, toolArm } from "./toolArm.ts";
 import { FIX_1_WORDS, SERVED_REFUSAL } from "./refusalReplay.ts";
 
 /**
@@ -330,8 +330,9 @@ export const SIZES: Record<Width | "poster", [number, number]> = {
  * Each view's picture at each size, drawn once from its words by
  * `scripts/evals/render-before-after-pictures.ts` and committed: a builder looks at what it
  * captured before it puts it on a card, as the served instructions ask, so a capture answers
- * with a picture that shows its view's words. The file is named by those words and the size,
- * so changed words need a new drawing.
+ * with a picture of the screen its view's words describe, never the words on a card, which a
+ * builder rightly takes for a placeholder. The file is named by those words and the size, so
+ * changed words need a new drawing.
  */
 export const PICTURES = new URL("../../tests/fixtures/before-after-pictures/", import.meta.url);
 export function pictureFile(words: string, size: Width | "poster"): string {
@@ -561,7 +562,11 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
   return {
     ...host,
     spec: { ...host.spec, instructions, tools: [...host.spec.tools, ...ours] },
-    prompt: test.context,
+    prompt: shellInArm(
+      test.context,
+      "This is an isolated exercise with no shell:",
+      "This is an isolated exercise whose shell runs only the task commands:",
+    ),
     effect: (name, args, output) =>
       ours.some((tool) => tool.name === name) ? "success" : host.effect(name, args, output),
     state: () => ({ ...host.state(), pictures: structuredClone(state) }),

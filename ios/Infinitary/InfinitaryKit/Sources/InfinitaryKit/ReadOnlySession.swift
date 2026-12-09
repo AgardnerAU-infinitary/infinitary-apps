@@ -136,6 +136,8 @@ import Observation
     public private(set) var homeTakesPictureSets = false
     /// The home takes a Crewmate tab line of pictures alone (`crewmate-tab-files`), so the record's steer box offers Photos.
     public private(set) var homeTakesCrewmateFiles = false
+    /// Whether the home answers a Crewmate tab read that names the transcript it holds (`crewmate-transcript-held`).
+    public private(set) var homeHoldsTranscripts = false
     /// INF-5445 piece 2: each open card's unsent picks, the words in its field and its queued notes, which follow the
     /// captain between the phone and every other screen through a computer whose welcome lists `card-drafts`
     /// (docs/ios.md, "Unsent picks on the phone"); a computer without it leaves them on this phone, in memory, as before.
@@ -753,10 +755,19 @@ import Observation
         return task
     }
 
-    public func readCrew(_ id: String) async throws -> PhoneCrew {
-        let crew: PhoneCrew = try await request(.crew, args: [id])
-        saw(.crew(crew))
-        return crew
+    /// The Crewmate tab's transcript; nil when `holding`, the transcript the record already draws, still stands. Only a
+    /// home that lists `crewmate-transcript-held` is told its revision, since an older one refuses a second argument; a
+    /// home that lists `crewmate-transcript-tails` answers a moved one with the lines from the first that moved, applied
+    /// here to `holding`, and one that does not fit it is read again whole.
+    public func readCrew(_ id: String, holding: PhoneCrew? = nil) async throws -> PhoneCrew? {
+        let held = holding?.taskId == id ? holding : nil
+        let args: [Any] = if let revision = held?.revision, homeHoldsTranscripts { [id, revision] } else { [id] }
+        let read: PhoneCrewRead = try await request(.crew, args: args)
+        let standing = read.standing(holding: held)
+        if case .tail = read, standing == nil { return try await readCrew(id) }
+        if let standing { saw(.crew(standing)) }
+        if case .unchanged = read { return nil }
+        return standing
     }
 
     /// Takes back the newest message (INF-6763's plan, part 3): the strip reads it Reverted at the tap, and settles on
@@ -1244,7 +1255,7 @@ import Observation
                         PhoneContract.removalNotice,
                         PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
-                        PhoneContract.pastCardFiles]]
+                        PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }
@@ -1398,6 +1409,7 @@ import Observation
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)
             homeTakesCrewmateFiles = homeChanges.contains(PhoneContract.crewmateTabFiles)
+            homeHoldsTranscripts = homeChanges.contains(PhoneContract.crewmateTranscriptHeld)
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)

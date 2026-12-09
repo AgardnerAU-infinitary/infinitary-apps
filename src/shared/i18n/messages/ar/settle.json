@@ -27,6 +27,7 @@
   "settleFollowupDeferred": "بعد دمج هذا، تنتظر أن تضغط على بدء",
   "settleFollowupDeferredSentence": "تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.",
   "settleFollowupFilingVerdict": "حكم نائب القبطان: {verdict}",
+  "settleIntoBranch": "إلى الفرع {branch}",
   "settleMerging": "جارٍ الدمج",
   "settleMergingAfterTurn": "سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله",
   "settleMergingChange": "جارٍ دمج {change}",

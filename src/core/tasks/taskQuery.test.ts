@@ -96,6 +96,16 @@ describe("the tasks query's named choices", () => {
     tasks.updateFields("effort", { reasoning: null }, "firstmate");
     expect(query({ key: "effort" }).rows[0]).not.toHaveProperty("reasoning");
   });
+
+  // Review INF-10247, F4: the first mate reads the branch a task goes into before an update_task.
+  it("reads back the branch a task's work goes into, and nothing once it is cleared", () => {
+    const { tasks, query } = setup();
+    tasks.create({ id: "hotfix", title: "Patch the export", prompt: "p", repoId: null });
+    tasks.updateFields("hotfix", { into: "release-2" }, "firstmate");
+    expect(query({ key: "hotfix" }).rows[0]).toMatchObject({ into: "release-2" });
+    tasks.updateFields("hotfix", { into: "" }, "firstmate");
+    expect(query({ key: "hotfix" }).rows[0]).not.toHaveProperty("into");
+  });
 });
 
 describe("the tasks query by key (Task B)", () => {

@@ -21,11 +21,13 @@ import {
   HOME_MOVE_MANIFEST,
   HOME_MOVE_MANIFEST_LINES,
   HOME_PACK_ORDER,
+  HOME_REACH_ORDER,
   HOME_READY_ORDER,
   HOME_RECEIVE_ORDER,
   type HomeMoveFacts,
   type HomeMoveManifestHead,
   type HomeMoveOrderChannel,
+  type HomeReachAnswer,
   homeMoveIdSchema,
   homeMoveOrders,
   type RecordFile,
@@ -97,6 +99,11 @@ export type IncomingHomeMoveOptions = {
   addresses: () => string[];
   /** Whether this computer can start a first mate in the background. */
   background: boolean;
+  /**
+   * Listens at `addresses` for the old home's reach check
+   * (`home-move-reach`), and stops before an arrive places anything.
+   */
+  reach: { answer: () => Promise<HomeReachAnswer>; close: () => void };
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
@@ -158,6 +165,9 @@ export class IncomingHomeMove {
       case HOME_READY_ORDER:
         homeMoveOrders[HOME_READY_ORDER].request.parse(args);
         return this.facts();
+      case HOME_REACH_ORDER:
+        homeMoveOrders[HOME_REACH_ORDER].request.parse(args);
+        return this.options.reach.answer();
       case HOME_RECEIVE_ORDER:
         return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0]);
       case HOME_PACK_ORDER:
@@ -660,6 +670,8 @@ export class IncomingHomeMove {
   }): Promise<Arrived> {
     const running = this.arriving.get(order.move);
     if (running) return running;
+    // The first mate started here listens at the same addresses.
+    this.options.reach.close();
     // An arrive asked while its abandon runs waits for it, and then answers from what it left.
     const abandoning = this.abandoning.get(order.move);
     const arrived = (abandoning ? abandoning.catch(() => {}) : Promise.resolve())

@@ -27,6 +27,7 @@
   "settleFollowupDeferred": "depois desta mesclagem, aguarda você pressionar Iniciar",
   "settleFollowupDeferredSentence": "Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.",
   "settleFollowupFilingVerdict": "Parecer do seu imediato: {verdict}",
+  "settleIntoBranch": "para {branch}",
   "settleMerging": "Mesclando",
   "settleMergingAfterTurn": "Mesclando assim que o tripulante terminar o que está fazendo",
   "settleMergingChange": "Mesclando {change}",

@@ -13,7 +13,12 @@ import { TailscaleWayRow } from "./DevicesLinks";
  * mate it controls. It stands on this computer's row in the list that
  * computer answers, and on `ThisComputerAlone` while that list cannot be read.
  */
-export function LocalTailscaleRow() {
+export function LocalTailscaleRow({
+  standing,
+}: {
+  /** Where the first mate's computer reads this computer on Tailscale, when it is a gap or the Tailscale app. */
+  standing?: { text: string; warn: boolean } | undefined;
+} = {}) {
   const [status, setStatus] = useState<TailscaleStatus | null>(null);
   const [busy, setBusy] = useState(false);
   // Counts pushes, so an ask's answer that arrives after a newer push never covers it.
@@ -60,6 +65,7 @@ export function LocalTailscaleRow() {
         onToggle={(enabled) => settle(() => window.infinitary.devices.setLocalTailscale(enabled))}
         onLogout={() => settle(() => window.infinitary.devices.logoutLocalTailscale())}
         onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
+        standing={standing}
       />
     </div>
   );

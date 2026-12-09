@@ -100,6 +100,7 @@
   "uiTaskFactsAllDone": "全部完成",
   "uiTaskFactsBetweenItems": "两项之间",
   "uiTaskFactsBrowser": "浏览器",
+  "uiTaskFactsBudget": "预算：{spent}",
   "uiTaskFactsChecks": "检查",
   "uiTaskFactsDifficulty": "难度",
   "uiTaskFactsFoldedDone": {

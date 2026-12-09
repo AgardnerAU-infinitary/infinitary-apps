@@ -2951,8 +2951,8 @@ export async function startPhoneHome(
           break;
         case "POST heavy-away": {
           // INF-2669: what a phone misses while away from a long-running computer whose card list grows by about
-          // 80 KB, four cards of about 20 KB each: four card lists, each pushed whole, and the task board pushed whole
-          // with each. Each list waits for its own push, as `away-traffic`'s do, so none is coalesced; `away-cleanup`
+          // 80 KB, four cards of about 20 KB each: four card lists, each pushed whole, and the task board's change pushed
+          // with each (`inf:tasks:delta`; whole on `inf:tasks` only first and after rows vanish). Each list waits for its own push, as `away-traffic`'s do, so none is coalesced; `away-cleanup`
           // closes the cards. Both grow with what the journeys sharing this home left. The home sends the lighter of
           // a replay, `replayBytes` (INF-3750's option C: only the newest list and board go whole), and the phone's
           // re-read, `reloadBytes`, whose board leaves out closed rows (INF-6832): a check sizes its link by the lighter.

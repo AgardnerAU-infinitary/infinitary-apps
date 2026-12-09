@@ -125,6 +125,17 @@ export function blockedPageWords(
 }
 
 /**
+ * What the crewmate's first look after the captain returned its browser
+ * says when a page asked for another app while the captain held it, the
+ * one fact of the captain's time it hears (docs/task-browser.md, "Taking
+ * control"): the page's site and that it asked, never the address.
+ */
+export function askedAppWords(site: string): string {
+  // i18n-exempt: served only to the crewmate's model
+  return `While the captain held this page, ${site} asked to open another app, which this browser never opens. If the sign-in did not finish, look on the page for another way, such as a code or a password, or ask the captain on a card.`;
+}
+
+/**
  * A refusal as it is kept until the crewmate next reads the page: a tool it
  * names stays a placeholder, which `drain` renders in the words of the call
  * that reads it out, not of the page event that kept it.
