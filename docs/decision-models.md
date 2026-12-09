@@ -100,7 +100,8 @@ The approved TypeSafe input rate remains $0.042 per million as model configurati
 A shared bounded metadata observer retains served-model attribution and reported cost/count presence without parsing answers itself.
 Missing usage remains missing, not measured zero.
 **The Gemini model** (`GeminiDecisionModel`, `src/core/decisions/gemini/geminiClient.ts`) is the second native row: Google's Gemini Decision 1 on the person's own Gemini API key.
-Pi has no adapter for Google's Decisions API, so this client builds the request and reads the reply itself, under the same four rules as Jev's.
+Gemini Decision 1 is not integrated with Pi as a provider: Pi 1.8.0 lists no Google classifier and has no Google decisions call, so the key is not an account under Subscriptions, it serves no crew chat, and this client builds the request and reads the reply itself, under the same four rules as Jev's.
+The client is deleted the day Pi ships a Google decisions provider; a Gemini account would then answer decisions through the adapter.
 It posts `{ model, input, questions }` to `https://generativelanguage.googleapis.com/v1beta/decisions` with the key in `x-goog-api-key`; `input` is the question's non-empty facts serialized as one JSON string, because the API takes text rather than an object, and each question is a `choice` with the abstention withheld.
 Question ids must match `[A-Za-z0-9_-]{1,64}` and options are 1 to 128 characters, at most 255 a question; anything else fails the call as `invalid-question` or `too-many-options` before a request is made, and a question that is not a choice fails as `unsupported-question`.
 An answer is read only when it is a `choice` naming a served option with a `confidence` in [0, 1]; the abstention is returned below 0.6, and a reply that is anything else is `schema`.

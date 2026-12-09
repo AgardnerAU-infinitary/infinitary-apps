@@ -25,9 +25,9 @@ import {
 /**
  * Google's Gemini Decision 1, natively. The Decisions API takes one text
  * `input` and a map of typed questions, and answers each choice with its
- * option, a probability per option and a confidence. Pi has no adapter for
- * it, so the request and the reply are read here, with the rules `JevDecisionModel`
- * keeps: one bounded request, an unrecognised body is `schema` and never an
+ * option, a probability per option and a confidence. It is not a Pi provider:
+ * Pi 1.8.0 has no Google decisions call, so the request and the reply are
+ * read here, with the rules `JevDecisionModel` keeps: one bounded request, an unrecognised body is `schema` and never an
  * answer, certainty stays inside, and the abstention is withheld from the model.
  *
  * The key is the user's own, placed in `x-goog-api-key` and nowhere else.
