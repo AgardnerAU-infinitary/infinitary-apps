@@ -115477,6 +115477,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `결정 목록에서 원하는 용도를 끄거나 ${model}을 제거하세요.`;
       case "pt-BR":
         return `Desative qualquer uso na lista de Decisões ou remova ${model}.`;
+      case "ru":
+        return `Выключите любое применение в списке «Решения» или удалите ${model}.`;
       case "vi":
         return `Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ ${model}.`;
       case "zh-Hans":
@@ -115508,6 +115510,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `무료 등급 키는 비용이 없고 Google이 한도를 둬요. 결제가 설정된 키는 입력 토큰 100만 개당 $${price}를 내요. ${model}이 답하지 못하면 선장님의 모델이 대신 답해요.`;
       case "pt-BR":
         return `Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga $${price} por milhão de tokens de entrada. Se ${model} não puder responder, seus próprios modelos respondem no lugar.`;
+      case "ru":
+        return `Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $${price} за миллион входных токенов. Если ${model} не может ответить, отвечают ваши собственные модели.`;
       case "vi":
         return `Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $${price} cho mỗi triệu token đầu vào. Nếu ${model} không thể trả lời, các mô hình của bạn sẽ trả lời thay.`;
       case "zh-Hans":
@@ -115539,6 +115543,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model}(${vendor})은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.`;
       case "pt-BR":
         return `${model} (${vendor}) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.`;
+      case "ru":
+        return `${model} (${vendor}) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.`;
       case "vi":
         return `${model} (${vendor}) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.`;
       case "zh-Hans":

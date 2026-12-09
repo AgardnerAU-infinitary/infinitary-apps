@@ -115227,6 +115227,104 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Shared`;
   }
+  function settingsDecisionsGoogleChoice(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف أي استخدام في قائمة القرارات، أو أزل ${model}.`;
+      case "de":
+        return `Schalte jede Verwendung in der Liste unter Entscheidungen aus oder entferne ${model}.`;
+      case "es":
+        return `Desactiva cualquier uso en la lista de Decisiones o quita ${model}.`;
+      case "fr":
+        return `Désactivez n’importe quel usage dans la liste Décisions, ou retirez ${model}.`;
+      case "ja":
+        return `判断の一覧で用途をオフにするか、${model} を削除してください。`;
+      case "ko":
+        return `결정 목록에서 원하는 용도를 끄거나 ${model}을 제거하세요.`;
+      case "pt-BR":
+        return `Desative qualquer uso na lista de Decisões ou remova ${model}.`;
+      case "ru":
+        return `Выключите любое применение в списке «Решения» или удалите ${model}.`;
+      case "vi":
+        return `Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ ${model}.`;
+      case "zh-Hans":
+        return `在决定列表中关闭任一用途，或移除 ${model}。`;
+      case "zh-Hant":
+        return `在決定清單中關閉任一用途，或移除 ${model}。`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ áñý ûšé îñ ţĥé Ðéçîšîöñš ļîšţ, öŕ ŕéɱöṽé ${model}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off any use in the Decisions list, or remove ‬${model}‮.‬`;
+    }
+    return `Turn off any use in the Decisions list, or remove ${model}.`;
+  }
+  function settingsDecisionsGoogleCost(input2) {
+    const model = input2.model;
+    const price = input2.price;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفتاح المجاني لا يكلّف شيئًا وتضع Google حدًّا له. أما المفتاح المفوتر فيدفع $${price} لكل مليون رمز إدخال. إذا لم يستطع ${model} الإجابة، تجيب نماذجك بدلًا منه.`;
+      case "de":
+        return `Ein Schlüssel im kostenlosen Kontingent kostet nichts, und Google begrenzt ihn. Ein abgerechneter Schlüssel zahlt $${price} pro Million Eingabe-Tokens. Wenn ${model} nicht antworten kann, antworten stattdessen deine eigenen Modelle.`;
+      case "es":
+        return `Una clave del nivel gratuito no cuesta nada y Google la limita. Una clave con facturación paga $${price} por millón de tokens de entrada. Si ${model} no puede responder, responden tus propios modelos.`;
+      case "fr":
+        return `Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie $${price} par million de jetons en entrée. Si ${model} ne peut pas répondre, vos propres modèles répondent à sa place.`;
+      case "ja":
+        return `無料枠のキーは無料で、Google が上限を設けています。課金設定のあるキーは入力100万トークンあたり $${price} です。${model} が答えられないときは、自分のモデルが代わりに答えます。`;
+      case "ko":
+        return `무료 등급 키는 비용이 없고 Google이 한도를 둬요. 결제가 설정된 키는 입력 토큰 100만 개당 $${price}를 내요. ${model}이 답하지 못하면 선장님의 모델이 대신 답해요.`;
+      case "pt-BR":
+        return `Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga $${price} por milhão de tokens de entrada. Se ${model} não puder responder, seus próprios modelos respondem no lugar.`;
+      case "ru":
+        return `Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $${price} за миллион входных токенов. Если ${model} не может ответить, отвечают ваши собственные модели.`;
+      case "vi":
+        return `Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $${price} cho mỗi triệu token đầu vào. Nếu ${model} không thể trả lời, các mô hình của bạn sẽ trả lời thay.`;
+      case "zh-Hans":
+        return `免费层级的密钥不收费，Google 设有上限。计费密钥按每百万输入 token $${price} 付费。如果 ${model} 无法回答，由你自己的模型回答。`;
+      case "zh-Hant":
+        return `免費層級的金鑰不收費，Google 設有上限。計費金鑰按每百萬輸入 token $${price} 付費。如果 ${model} 無法回答，由你自己的模型回答。`;
+      case "en-XA":
+        return `[Å ƒŕéé-ţîéŕ ķéý çöšţš ñöţĥîñĝ áñð Ĝööĝļé çáþš îţ. Å ƀîļļéð ķéý þáýš $${price} þéŕ ɱîļļîöñ îñþûţ ţöķéñš. Îƒ ${model} çáññöţ áñšŵéŕ, ýöûŕ öŵñ ɱöðéļš áñšŵéŕ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A free-tier key costs nothing and Google caps it. A billed key pays $‬${price}‮ per million input tokens. If ‬${model}‮ cannot answer, your own models answer instead.‬`;
+    }
+    return `A free-tier key costs nothing and Google caps it. A billed key pays $${price} per million input tokens. If ${model} cannot answer, your own models answer instead.`;
+  }
+  function settingsDecisionsGoogleShared(input2) {
+    const model = input2.model;
+    const vendor = input2.vendor;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب ${model} (${vendor}) عن أسئلة القرارات في Infinitary، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة. مع مفتاح المستوى المجاني قد تستخدم Google ما يُرسل لتحسين منتجاتها، وقد يقرؤه أشخاص.`;
+      case "de":
+        return `${model} (${vendor}) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Bei einem Schlüssel im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.`;
+      case "es":
+        return `${model} (${vendor}) responde las preguntas de decisión de Infinitary, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código. Con una clave del nivel gratuito, Google puede usar lo que se envía para mejorar sus productos, y personas pueden leerlo.`;
+      case "fr":
+        return `${model} (${vendor}) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.`;
+      case "ja":
+        return `${model}（${vendor}）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。`;
+      case "ko":
+        return `${model}(${vendor})은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.`;
+      case "pt-BR":
+        return `${model} (${vendor}) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.`;
+      case "ru":
+        return `${model} (${vendor}) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.`;
+      case "vi":
+        return `${model} (${vendor}) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.`;
+      case "zh-Hans":
+        return `${model}（${vendor}）像你的其他模型一样回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。使用免费层级的密钥时，Google 可能会用所发送的内容改进其产品，也可能有人阅读。`;
+      case "zh-Hant":
+        return `${model}（${vendor}）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。`;
+      case "en-XA":
+        return `[${model} (${vendor}) áñšŵéŕš Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš, ļîķé ýöûŕ öţĥéŕ ɱöðéļš. Ǫûéšţîöñš çáñ îñçļûðé ţášķ ðéţáîļš, ýöûŕ ŕéþļîéš, ñéáŕƀý çöñṽéŕšáţîöñ áñð çöðé. Öñ á ƒŕéé-ţîéŕ ķéý, Ĝööĝļé ɱáý ûšé ŵĥáţ îš šéñţ ţö îɱþŕöṽé îţš þŕöðûçţš, áñð þéöþļé ɱáý ŕéáð îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ (‬${vendor}‮) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.‬`;
+    }
+    return `${model} (${vendor}) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.`;
+  }
   function settingsDecisionsHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -200287,6 +200385,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsDisclosureChoice,
     settingsDecisionsDisclosureCost,
     settingsDecisionsDisclosureShared,
+    settingsDecisionsGoogleChoice,
+    settingsDecisionsGoogleCost,
+    settingsDecisionsGoogleShared,
     settingsDecisionsHeading,
     settingsDecisionsKeyLabel,
     settingsDecisionsKeyPlaceholder,
@@ -205940,6 +206041,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsDisclosureChoice": [],
     "settingsDecisionsDisclosureCost": [],
     "settingsDecisionsDisclosureShared": [],
+    "settingsDecisionsGoogleChoice": ["model"],
+    "settingsDecisionsGoogleCost": ["model", "price"],
+    "settingsDecisionsGoogleShared": ["model", "vendor"],
     "settingsDecisionsHeading": [],
     "settingsDecisionsKeyLabel": ["model"],
     "settingsDecisionsKeyPlaceholder": ["vendor"],
