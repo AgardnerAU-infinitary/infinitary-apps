@@ -664,11 +664,13 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   applyEvent: (event) => {
     // The shared show-card door (inf:cards:show-past): Firstmate's pointing
     // and the shell's own gestures open the same held past-card entry.
-    if (event.type === "past_card_shown") get().openPastCard(event.cardId);
-    if (event.type === "open_card_shown") get().focusCard(event.cardId);
+    // The board is the main window's: the Settings window's store draws none of these.
+    const boardless = isSettingsWindowPage();
+    if (!boardless && event.type === "past_card_shown") get().openPastCard(event.cardId);
+    if (!boardless && event.type === "open_card_shown") get().focusCard(event.cardId);
     // The first mate's show-task and show-settings point as a panel's
     // `point.openRecord` and `point.openSettings` do (primitives/app-actions.md).
-    if (event.type === "task_record_shown") {
+    if (!boardless && event.type === "task_record_shown") {
       beginPointing();
       if (get().view !== "home") get().setView("home");
       get().openRecord(event.taskId);

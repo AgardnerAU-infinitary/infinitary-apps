@@ -233,6 +233,11 @@ describe("forge sign-in resume (#613)", () => {
           label: "Allow a site",
           effect: { kind: "open", target: "settings", privateSite: "wiki.corp.example" },
         },
+        {
+          id: "show-code",
+          label: "Show the code",
+          effect: { kind: "open", target: "devices", phone: true },
+        },
       ],
     } as never);
     core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
@@ -252,6 +257,20 @@ describe("forge sign-in resume (#613)", () => {
     // A change made on arrival is a choice: it is not pressed apart.
     expect(
       await core.dispatch("inf:cards:act", [cardId, "allow-site", "chrome", { navigate: true }]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    // A phone's invitation is made on arrival, so it is a choice too.
+    expect(
+      await core.dispatch("inf:cards:act", [cardId, "show-code", "chrome", { navigate: true }]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    // A press drawn from an earlier offer under the same action id opens nothing.
+    expect(
+      await core.dispatch("inf:cards:act", [
+        cardId,
+        "sign-in",
+        "chrome",
+        { navigate: true },
+        { id: "press-0000-stale", offerId: "an-earlier-offer" },
+      ]),
     ).toMatchObject({ refusal: expect.any(String) });
     expect((await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId)?.status).toBe(
       "ready",

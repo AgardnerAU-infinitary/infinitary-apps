@@ -199,9 +199,11 @@ export function followSettingsWindow(): () => void {
     })
     .catch(() => {});
   const stopState = api.onState((state) => useSettingsWindowState.setState({ open: state.open }));
+  // The place drawn here again after the open window could not take it, which is no new way in.
+  let fallingBack = false;
   const stopView = useShellStore.subscribe((state, previous) => {
     if (state.view !== "settings" || previous.view === "settings") return;
-    if (!useSettingsWindowState.getState().open) return;
+    if (fallingBack || !useSettingsWindowState.getState().open) return;
     const arrival: SettingsArrival = {};
     const cleared: Partial<ShellState> = { view: previous.view };
     for (const field of ARRIVAL_STORE_FIELDS) {
@@ -210,7 +212,13 @@ export function followSettingsWindow(): () => void {
       Object.assign(cleared, { [field]: null });
     }
     useShellStore.setState(cleared);
-    void api.open(arrival).catch(() => {});
+    // A window that cannot take the place (its page reloading, gone or closed) leaves the person
+    // at Settings here, at the place they asked for, never at the board with nothing shown.
+    void api.open(arrival).catch(() => {
+      fallingBack = true;
+      applyArrival(arrival, useShellStore.setState);
+      fallingBack = false;
+    });
   });
   return () => {
     live = false;

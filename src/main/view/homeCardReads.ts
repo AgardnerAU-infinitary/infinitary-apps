@@ -7,6 +7,8 @@ import type { ThisMac } from "@shared/devices";
 import { CREWMATE_TAB_FILES } from "./crewmateTabFiles";
 
 const CARD_DRAFTS_CHANGE = contractChange(CARD_DRAFTS);
+/** A Settings button pressed apart from its answer (`card-settings-press-apart.md`). */
+export const SETTINGS_PRESS_CHANGE = contractChange("card-settings-press-apart");
 
 /** What a view's cards ask of the first mate there, as `ThisMac` carries it (docs/view.md, "What the cards there read"). */
 export type HomeCardReads = Pick<
@@ -17,6 +19,7 @@ export type HomeCardReads = Pick<
   | "crewmateFiles"
   | "seenUpdates"
   | "cardDrafts"
+  | "settingsPress"
 >;
 
 /**
@@ -36,5 +39,6 @@ export function homeCardReads(
     ...(listsChange(changes, CREWMATE_TAB_FILES) ? { crewmateFiles: true } : {}),
     ...(readsSeenUpdate(version ?? undefined, changes ?? undefined) ? { seenUpdates: true } : {}),
     ...(listsChange(changes, CARD_DRAFTS_CHANGE) ? { cardDrafts: true } : {}),
+    ...(listsChange(changes, SETTINGS_PRESS_CHANGE) ? { settingsPress: true } : {}),
   };
 }

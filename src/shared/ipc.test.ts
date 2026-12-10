@@ -431,6 +431,7 @@ describe("ipc contract", () => {
       // The save sheet for Secrets history, metadata only, on the window the
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
+      "inf:settings-window:applied",
       "inf:settings-window:close",
       "inf:settings-window:open",
       "inf:settings-window:show-main",

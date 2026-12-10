@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "6d50ff4e3d8ed115"
+    "06f4997db1c42a66"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -38,7 +38,7 @@ Así la tarjeta sigue a la vista a su lado y puedes seguir respondiéndola.
 Pulsar **Configuración** en una tarjeta no la responde.
 **Abrir en su propia ventana** en la barra superior de Configuración, o **Abrir Ajustes en su propia ventana** en la búsqueda de comandos, lleva a esa ventana la sección que tienes abierta.
 Solo se abre una ventana de Configuración a la vez: el engranaje, ⌘, (Ctrl+, en Linux y Windows) y cualquier otra vía a Configuración la traen al frente.
-Escape, ⌘W (Ctrl+W en Linux y Windows) o el botón de cerrar la cierra.
+Escape (si ningún campo o control lo usa), ⌘W (Ctrl+W en Linux y Windows) o el botón de cerrar la cierra.
 Un botón de la ventana que lleva a Inicio o a una tarea muestra la ventana principal y deja Configuración abierta.
 
 ## Las secciones {#the-sections}

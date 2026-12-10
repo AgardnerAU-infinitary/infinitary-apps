@@ -515,6 +515,8 @@ export type FirstmateApi = {
     open: (
       arrival: import("./settingsWindow").SettingsArrival,
     ) => Promise<import("./settingsWindow").SettingsWindowState>;
+    /** The page has drawn the place it read: an open waiting on it answers. */
+    applied: () => Promise<{ ok: true }>;
     close: () => Promise<{ ok: true }>;
     /** The main window comes forward at a card or task, for a press in the Settings window. */
     showMain: (destination: import("./settingsWindow").HomeDestination) => Promise<{ ok: true }>;

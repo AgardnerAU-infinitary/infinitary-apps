@@ -14,6 +14,7 @@ const NAMED = {
   crewmateFiles: "crewmate-tab-files",
   seenUpdates: "card-current-update-seen",
   cardDrafts: "card-drafts",
+  settingsPress: "card-settings-press-apart",
 } as const;
 type Fact = keyof typeof NAMED;
 
@@ -39,7 +40,7 @@ describe("the card requests a view's home takes", () => {
     expect(Number(CARD_SEEN_UPDATE_SINCE.split(".")[0])).toBe(FOLDED.seenUpdates);
   });
 
-  // Bounded check: every subset of the six names, with an unrelated name or none, under each version.
+  // Bounded check: every subset of the seven names, with an unrelated name or none, under each version.
   it("holds a fact exactly when the welcome lists its change or a major that folded it in", () => {
     const names = Object.values(NAMED);
     let cases = 0;
@@ -55,6 +56,6 @@ describe("the card requests a view's home takes", () => {
         }
       }
     }
-    expect(cases).toBe(VERSIONS.length * 64 * 2);
+    expect(cases).toBe(VERSIONS.length * (1 << names.length) * 2);
   });
 });

@@ -195,7 +195,7 @@ export type OpenEffect = z.infer<typeof openEffectSchema>;
 /**
  * Whether an open effect only shows Settings at a place: no browser, no folder pick, and no
  * change made on arrival (a device made, removed, added, updated or switched, a site allowed,
- * Tailscale turned on). Only such an effect may be pressed without answering its card
+ * Tailscale turned on, or a phone's invitation made). Only such an effect may be pressed without answering its card
  * (`navigate` on `inf:cards:act`); every other open effect is a choice.
  */
 export function opensSettingsOnly(effect: OpenEffect): boolean {
@@ -210,7 +210,8 @@ export function opensSettingsOnly(effect: OpenEffect): boolean {
     effect.ability === undefined &&
     effect.updateNow === undefined &&
     effect.tailscale === undefined &&
-    effect.privateSite === undefined
+    effect.privateSite === undefined &&
+    effect.phone === undefined
   );
 }
 

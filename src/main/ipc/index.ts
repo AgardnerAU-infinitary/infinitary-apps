@@ -266,6 +266,10 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:settings-window:open", rendererSource, (_event, arrival) =>
     settingsWindow.open(arrival),
   );
+  handleInvoke("inf:settings-window:applied", rendererSource, (event) => {
+    settingsWindow.applied(event.sender);
+    return { ok: true as const };
+  });
   handleInvoke("inf:settings-window:close", rendererSource, (event) => {
     settingsWindow.close(event.sender);
     return { ok: true as const };

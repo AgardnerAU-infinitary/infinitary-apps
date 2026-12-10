@@ -73,6 +73,8 @@ export type SettingsWindowHost = {
    * checks make it, reads it again. A later arrival, a reload and the window's close drop it.
    */
   take(sender: WebContents): SettingsWindowState;
+  /** The page of the window `sender` belongs to has drawn its place: the opens waiting on it answer. */
+  applied(sender: WebContents): void;
 };
 
 export function startSettingsWindow(options: SettingsWindowOptions): SettingsWindowHost {
@@ -83,10 +85,24 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
   let pageTook = false;
   // Whether the first load ended: a navigation after it is a reload, which carries no arrival over.
   let loaded = false;
-  // The open window's first read by its page: every open that comes while it loads waits on this
-  // one result, and it fails if the page does not load or the window closes first.
-  let pageReady: { promise: Promise<void>; resolve(): void; reject(error: Error): void } | null =
-    null;
+  // The open window's current page having drawn its place, which it says once it has applied
+  // what it read: every open that comes while the page loads waits on this one result. Each page
+  // load makes its own, and it fails if that page does not load, its renderer dies, it is
+  // reloaded over or the window closes first, so no open reports a place that was never drawn.
+  type Readiness = { promise: Promise<void>; resolve(): void; reject(error: Error): void };
+  let pageReady: Readiness | null = null;
+  const nextReadiness = (): Readiness => {
+    const readiness = {} as Readiness;
+    readiness.promise = new Promise<void>((resolve, reject) => {
+      readiness.resolve = resolve;
+      readiness.reject = reject;
+    });
+    // The caller that made the window handles the failure; a waiter that came later handles its own.
+    readiness.promise.catch(() => {});
+    pageReady?.reject(new Error("The Settings page started over before it drew."));
+    pageReady = readiness;
+    return readiness;
+  };
 
   const state = (): SettingsWindowState => ({ open: slot.window() !== null });
   const tellState = () => broadcast("inf:settings-window:state", state());
@@ -170,25 +186,22 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (!details.isMainFrame || !loaded) return;
       pageTook = false;
       slot.take();
+      nextReadiness();
+    });
+    win.webContents.on("render-process-gone", () => {
+      pageReady?.reject(new Error("The Settings page stopped before it drew."));
     });
     win.once("ready-to-show", () => {
       if (!hideWindow) win.show();
     });
-    const readiness = {} as NonNullable<typeof pageReady>;
-    readiness.promise = new Promise<void>((resolve, reject) => {
-      readiness.resolve = resolve;
-      readiness.reject = reject;
-    });
-    // The caller that made the window handles the failure; a waiter that came later handles its own.
-    readiness.promise.catch(() => {});
-    pageReady = readiness;
+    nextReadiness();
     win.webContents.once("did-finish-load", () => {
       loaded = true;
       void assertSecurityBaseline(win, isDev);
     });
-    win.webContents.once("did-fail-load", (_event, code, text, _url, isMainFrame) => {
+    win.webContents.on("did-fail-load", (_event, code, text, _url, isMainFrame) => {
       if (isMainFrame)
-        readiness.reject(new Error(`The Settings window did not load: ${text} (${code})`));
+        pageReady?.reject(new Error(`The Settings window did not load: ${text} (${code})`));
     });
     // Each window says when it comes to the front and when it leaves it, as the main window does
     // (docs/phone-push.md), so a first mate in another program pushes to a phone while none is in front.
@@ -205,8 +218,8 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (!win.isMinimized() && !win.isFullScreen()) left = win.getBounds();
     });
     win.on("closed", () => {
-      readiness.reject(new Error("The Settings window closed before it drew."));
-      if (pageReady === readiness) pageReady = null;
+      pageReady?.reject(new Error("The Settings window closed before it drew."));
+      pageReady = null;
       slot.gone(win);
       shell.windowFront(
         BrowserWindow.getAllWindows().some((other) => !other.isDestroyed() && other.isFocused()),
@@ -260,11 +273,14 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (win && !win.isDestroyed() && win.webContents === sender) win.close();
     },
     state,
+    applied(sender) {
+      const win = slot.window();
+      if (win && !win.isDestroyed() && win.webContents === sender) pageReady?.resolve();
+    },
     take(sender) {
       const win = slot.window();
       if (!win || win.isDestroyed() || win.webContents !== sender) return state();
       pageTook = true;
-      pageReady?.resolve();
       const arrival = slot.peek();
       return { open: true, ...(arrival ? { arrival } : {}) };
     },

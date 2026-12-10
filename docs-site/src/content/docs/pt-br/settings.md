@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "6d50ff4e3d8ed115"
+    "06f4997db1c42a66"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -38,7 +38,7 @@ O cartão continua à vista ao lado, e você ainda pode respondê-lo.
 Tocar em **Ajustes** num cartão não responde a ele.
 **Abrir na própria janela** na barra superior dos Ajustes, ou **Abrir Configurações na própria janela** na busca de comandos, leva a seção aberta para essa janela.
 Só uma janela de Ajustes abre por vez: a engrenagem, ⌘, (Ctrl+, no Linux e no Windows) e qualquer outro caminho para os Ajustes a trazem para a frente.
-Escape, ⌘W (Ctrl+W no Linux e no Windows) ou o botão de fechar a fecha.
+Escape (quando nenhum campo ou controle o usa), ⌘W (Ctrl+W no Linux e no Windows) ou o botão de fechar a fecha.
 Um botão da janela que leva ao início ou a uma tarefa mostra a janela principal e deixa os Ajustes abertos.
 
 ## As seções {#the-sections}

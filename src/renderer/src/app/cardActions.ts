@@ -235,6 +235,15 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     const mac = get().thisMac;
     return !isView(mac) || mac.choiceAttachments === true;
   };
+  /**
+   * Whether this window's home takes a Settings press that answers nothing (`navigate`,
+   * `card-settings-press-apart.md`): an older home reads the value as an answer, so against one
+   * the press is refused with where to open Settings, and the card stays up.
+   */
+  const homePressesApart = (): boolean => {
+    const mac = get().thisMac;
+    return !isView(mac) || mac.settingsPress === true;
+  };
   const heldIn = (cardId: string): FieldHeld | undefined => {
     const s = get();
     const held = {
@@ -431,6 +440,13 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         chosen?.effect?.kind === "open" &&
         opensSettingsOnly(chosen.effect)
       ) {
+        if (!homePressesApart()) {
+          // An older home would answer the card with this value, so nothing is sent.
+          set((s) => ({
+            cardActionErrors: { ...s.cardActionErrors, [cardId]: m.viewFromHomeOnlyThere() },
+          }));
+          return;
+        }
         set((s) => ({
           pendingCardActions: { ...s.pendingCardActions, [cardId]: { actionId } },
           cardActionErrors: withoutKey(s.cardActionErrors, cardId),

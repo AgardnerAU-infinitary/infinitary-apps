@@ -77,6 +77,9 @@ export const homeDestinationSchema = z.union([
   z.strictObject({ record: z.string() }),
   // A window command only the main window can carry out, by its id.
   z.strictObject({ command: z.string() }),
+  // A message-box draft only the main window has a box for: Move from another tool in Secrets
+  // and the first mate's migration ask in Projects.
+  z.strictObject({ draft: z.enum(["secrets-move", "firstmate-move"]) }),
   z.strictObject({ door: z.literal(true) }),
   z.strictObject({}),
 ]);

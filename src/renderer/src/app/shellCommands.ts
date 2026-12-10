@@ -911,6 +911,17 @@ export function focusPanelCard(entryId: string): void {
 export function runWindowCommand(id: WindowCommandId | PanelCommandId, via: CommandVia): boolean {
   // The Settings window draws no board: a command that needs one runs on the main window.
   if (isSettingsWindowPage() && HOME_COMMANDS.has(id)) {
+    // What this window holds refuses the key before it is sent, as it would any key here: a
+    // dialog, a recorder or command search holding the keyboard keeps it, and nothing runs
+    // elsewhere. The main window then applies its own holds to the command.
+    const here = useShellStore.getState();
+    if (
+      here.pickingDictationKey ||
+      here.recordingKeys ||
+      (id !== "commands.search" && here.commandSearchOpen) ||
+      modalOpen()
+    )
+      return false;
     goHome({ command: id });
     return true;
   }

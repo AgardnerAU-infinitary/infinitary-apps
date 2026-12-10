@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "6d50ff4e3d8ed115"
+    "06f4997db1c42a66"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -38,7 +38,7 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 按下卡片上的 **設定** 不會回答這張卡片。
 設定頂端列的 **在獨立視窗中開啟**，或指令搜尋裡的 **在獨立視窗中開啟設定**，會把你正開著的部分移到那個視窗。
 同一時間只會開啟一個設定視窗：齒輪、⌘,（在 Linux 和 Windows 上是 Ctrl+,）以及其他進入設定的方式都會把它帶到前面。
-按 Escape、⌘W（在 Linux 和 Windows 上是 Ctrl+W）或關閉按鈕就能關閉它。
+按 Escape（沒有欄位或控制項占用時）、⌘W（在 Linux 和 Windows 上是 Ctrl+W）或關閉按鈕就能關閉它。
 視窗裡通往首頁或某個任務的按鈕會顯示主視窗，並讓設定保持開啟。
 
 ## 各個部分 {#the-sections}

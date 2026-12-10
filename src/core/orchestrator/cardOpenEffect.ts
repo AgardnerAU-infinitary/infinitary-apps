@@ -1,5 +1,6 @@
-import type { OpenEffect } from "@shared/cardEffects";
-import type { ShellEffect } from "@shared/cards";
+import { type OpenEffect, opensSettingsOnly } from "@shared/cardEffects";
+import type { Card, CardAction, ShellEffect } from "@shared/cards";
+import { gestureSchema } from "./cardSubmissionValue";
 
 /** Whether a click's value asks only to show Settings, answering nothing (`opensSettingsOnly`). */
 export function isNavigation(value: unknown): boolean {
@@ -31,5 +32,34 @@ export function shellOpenEffect(effect: OpenEffect): ShellEffect {
     ...(effect.item ? { item: effect.item } : {}),
     ...(effect.readerCommand ? { readerCommand: effect.readerCommand } : {}),
     ...(effect.phone ? { phone: effect.phone } : {}),
+  };
+}
+
+/**
+ * What a Settings press apart from its answer may do, after the checks every click clears:
+ * the open effect itself, or why it is refused. The press names the offer it was drawn from,
+ * so a replacement under the same action id opens nothing and the card is drawn again. The
+ * sign-in it names is kept for the first mate by the caller, as a choice's would be.
+ */
+export function pressApart(
+  card: Card,
+  chosen: CardAction,
+  submission: unknown,
+): { refused: "undeclared" | "action-changed" } | { effect: ShellEffect; signIn?: string } {
+  const effect = chosen.effect;
+  if (effect?.kind !== "open" || !opensSettingsOnly(effect)) return { refused: "undeclared" };
+  if (submission !== undefined) {
+    const gesture = gestureSchema.safeParse(submission);
+    if (
+      !gesture.success ||
+      gesture.data.remounted ||
+      gesture.data.offerId !== card.offerId ||
+      gesture.data.lifecycleId !== card.lifecycleId
+    )
+      return { refused: "action-changed" };
+  }
+  return {
+    effect: shellOpenEffect(effect),
+    ...(card.author === "firstmate" && effect.signIn ? { signIn: effect.signIn } : {}),
   };
 }

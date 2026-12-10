@@ -11,7 +11,10 @@ A phone draws no second window: its card buttons name the computer and send no a
   Only a chrome press of an open effect is a navigation; any other action refuses it, and a home that does not know the value answers the card as before.
   A press that starts something stays on the answering path: a folder pick, an `add`, `update`, `make`, `remove` or `privateSite` effect and a view's own page keep their ordinary `cards.act`, and their Settings then opens in the window too (`openPastCard` shows the answered card in the main window).
 - A phone sends no navigation; its card buttons name the computer.
-- On a page that has no window for it (the card overlay, a test's page), a press draws Settings in place as before (`showSettingsFromCard`), and so does a press whose window fails to open.
+- A paired desktop sends the press only to a home that lists the change `card-settings-press-apart` (`settingsPress` in `ThisMac`, `homeCardReads`); against an older home, which would answer the card with the value, nothing is sent and the card says where to open Settings there.
+- The card overlay floats over another app and opens nothing: a card choice that opens Settings, a browser or a folder picker there says where to make it (`cardOverlayOpensWindow`), as before.
+- On a page with no window of its own (a test's page), a press draws Settings in place (`showSettingsFromCard`), and so does a press whose window fails to open.
+- A button that makes a change on arrival (a device made, removed or switched, a site allowed, a folder picked) or a phone's invitation (`phone`) is an explicit choice, never a navigation, so it answers its card.
 - Settings in the main window, where the gear and ⌘, / Ctrl+, still open it, has an "Open in its own window" button in the top bar and the command `settings.window`: the open tab moves to the window and the main window goes home.
 - While the window is open, every other way into Settings (the gear, ⌘, / Ctrl+,, the first mate's show-settings, a panel's `point.openSettings`, a command) brings it forward at the asked place instead of showing Settings on the main window (`followSettingsWindow`).
   The main window never shows a second Settings.
@@ -37,10 +40,14 @@ The first arrival waits in the host until the page asks for it as it starts (`in
 - **The first mate.**
   A switch of the shown first mate starts the window over with the main window (`startWindowsOver`); a window that cannot control the first mate (`controlOff`) closes it; closing the last main window closes it (`closeSettingsWithMain`), and quitting does.
 - **Main-board places.**
-  A button in Settings that leads to a place only the main window has (Home, a task, a task's record, a conversation or a shell command in `HOME_COMMANDS`) shows the main window and sends it there (`goHome` in `homeDestination.ts`, `inf:settings-window:show-main` and `:destination`); the Settings window stays open.
+  A button in Settings that leads to a place only the main window has (Home, a task, a task's record, a conversation, a shell command in `HOME_COMMANDS` or a message-box draft such as Move from another tool, `draft`) shows the main window and sends it there (`goHome` in `homeDestination.ts`, `inf:settings-window:show-main` and `:destination`); the Settings window stays open.
+  A key the Settings window itself holds (an open dialog, a key recorder, command search) is refused there before anything is sent; the main window then applies its own holds to the command.
+  Point events for the board (`task_record_shown`, the card events) are drawn by the main window alone.
   Reads that belong to the main window alone (overlay lending, the notified card) do not run in the Settings page.
 - **A reload or close.**
-  An arrival not yet applied is dropped with the page, so a reopened window never replays an old one; an open resolves only once the page has read its state, and one that cannot load rejects, so its caller falls back to Settings in place.
+  An arrival not yet applied is dropped with the page, so a reopened window never replays an old one.
+  Each page load has its own readiness, which the page settles by saying it has drawn the place it read (`inf:settings-window:applied`); an open resolves then.
+  A page that does not load, whose renderer stops, that is reloaded over or whose window closes first rejects every open waiting on it, and each caller draws Settings in place at the place it was asked for (the gear and keys, a card's button, a command).
 - **Keys.**
   Cmd+W and Ctrl+W close it, like any window; an Escape nothing else used closes it; focus lands on the first tab; the tabs pattern and F6 regions work as in the main window (`docs/keyboard.md`).
   Its close control stands where Back does in the main window.

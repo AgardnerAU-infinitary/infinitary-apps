@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "6d50ff4e3d8ed115"
+    "06f4997db1c42a66"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -38,7 +38,7 @@ So bleibt die Karte daneben stehen, und du kannst sie weiter beantworten.
 Ein Druck auf **Einstellungen** in einer Karte beantwortet sie nicht.
 **In eigenem Fenster öffnen** in der oberen Leiste der Einstellungen oder **Einstellungen in einem eigenen Fenster öffnen** in der Befehlssuche verschiebt den geöffneten Bereich in dieses Fenster.
 Es öffnet sich immer nur ein Einstellungsfenster: Das Zahnrad, ⌘, (Strg+, unter Linux und Windows) und jeder andere Weg in die Einstellungen holen es nach vorn.
-Escape, ⌘W (Strg+W unter Linux und Windows) oder die Schließen-Schaltfläche schließt es.
+Escape (wenn kein Feld oder Steuerelement es nutzt), ⌘W (Strg+W unter Linux und Windows) oder die Schließen-Schaltfläche schließt es.
 Eine Schaltfläche im Fenster, die zur Startseite oder zu einer Aufgabe führt, zeigt das Hauptfenster und lässt die Einstellungen offen.
 
 ## Die Bereiche {#the-sections}

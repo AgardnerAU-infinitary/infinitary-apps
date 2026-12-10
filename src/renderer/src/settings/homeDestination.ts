@@ -2,6 +2,8 @@ import type { HomeDestination } from "@shared/settingsWindow";
 import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
 import { openTask, openTaskFromKey } from "../plugins/point/openTask";
+import { startFirstmateMove } from "./firstmateMove";
+import { startSecretsMove } from "./secretsMove";
 import { isSettingsWindowPage } from "./settingsWindowPage";
 
 /**
@@ -51,6 +53,9 @@ export function showHomeDestination(destination: HomeDestination): void {
     });
   } else if ("record" in destination) {
     void openTaskFromKey({ id: destination.record }).catch(() => {});
+  } else if ("draft" in destination) {
+    if (destination.draft === "secrets-move") startSecretsMove();
+    else void startFirstmateMove().catch(() => {});
   } else if ("command" in destination) {
     runHomeCommand?.(destination.command);
   } else if ("task" in destination) {

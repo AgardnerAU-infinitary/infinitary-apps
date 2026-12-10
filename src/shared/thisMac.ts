@@ -205,7 +205,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * (`card-annotations`), a note's place (`card-note-places`), a button
      * that carries the field (`choice-attachments`), the Crewmate tab's
      * files (`crewmate-tab-files`), the exact update seen
-     * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
+     * (`card-current-update-seen`) and shared card drafts (`card-drafts`) and a Settings button pressed apart from its answer
+     * (`card-settings-press-apart`).
      */
     cardAnnotations: z.literal(true).optional(),
     notePlaces: z.literal(true).optional(),
@@ -213,6 +214,7 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     crewmateFiles: z.literal(true).optional(),
     seenUpdates: z.literal(true).optional(),
     cardDrafts: z.literal(true).optional(),
+    settingsPress: z.literal(true).optional(),
     heardAt: z.number().int().nonnegative().nullable(),
     caughtUp: z.number().int().nonnegative(),
     /**

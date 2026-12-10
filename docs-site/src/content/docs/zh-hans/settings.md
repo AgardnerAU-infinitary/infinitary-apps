@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "6d50ff4e3d8ed115"
+    "06f4997db1c42a66"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -38,7 +38,7 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 点按卡片上的“**设置**”不会回答这张卡片。
 设置顶部栏中的“**在单独的窗口中打开**”，或命令搜索中的“**在单独的窗口中打开设置**”，会把你正打开的分区移到那个窗口。
 同一时间只会打开一个设置窗口：齿轮、⌘, （Linux 和 Windows 上用 Ctrl+,）以及其他进入设置的方式都会把它带到前面。
-按 Escape、⌘W（Linux 和 Windows 上用 Ctrl+W）或关闭按钮可以关闭它。
+按 Escape（没有输入框或控件占用时）、⌘W（Linux 和 Windows 上用 Ctrl+W）或关闭按钮可以关闭它。
 窗口里通向主页或某个任务的按钮会显示主窗口，并让设置保持打开。
 
 ## 各个分区 {#the-sections}

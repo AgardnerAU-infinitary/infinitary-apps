@@ -55,6 +55,8 @@ export function SettingsWindowApp() {
       .state()
       .then((read) => {
         if (live && read.arrival) applyArrival(read.arrival, useShellStore.setState);
+        // Said after the place is drawn, so an open waiting on this page answers only now.
+        if (live) void api.applied().catch(() => {});
       })
       .catch(() => {});
     const stop = api.onArrive((arrival) => applyArrival(arrival, useShellStore.setState));

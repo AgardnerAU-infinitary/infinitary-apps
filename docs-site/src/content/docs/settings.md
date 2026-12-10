@@ -18,7 +18,7 @@ On a Mac, a Windows PC and a Linux computer, the **Settings** button on a card o
 Pressing **Settings** on a card does not answer the card.
 **Open in its own window** in the top bar of Settings, or **Open Settings in its own window** in command search, moves the section you have open into that window.
 Only one Settings window opens at a time: the gear, ⌘, (Ctrl+, on Linux and Windows) and every other way into Settings bring it forward.
-Escape, ⌘W (Ctrl+W on Linux and Windows) or the close button closes it.
+Escape (when no field or control is using it), ⌘W (Ctrl+W on Linux and Windows) or the close button closes it.
 A button in the window that leads to Home or a task shows the main window and leaves Settings open.
 
 ## The sections

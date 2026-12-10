@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "6d50ff4e3d8ed115"
+    "06f4997db1c42a66"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -38,7 +38,7 @@ La carte reste ainsi visible à côté, et vous pouvez toujours y répondre.
 Appuyer sur **Réglages** dans une carte n’y répond pas.
 **Ouvrir dans sa propre fenêtre** dans la barre du haut des Réglages, ou **Ouvrir les réglages dans leur propre fenêtre** dans la recherche de commandes, déplace dans cette fenêtre la section ouverte.
 Une seule fenêtre de Réglages s’ouvre à la fois : la roue crantée, ⌘, (Ctrl+, sous Linux et Windows) et toute autre voie vers les Réglages la ramènent au premier plan.
-Escape, ⌘W (Ctrl+W sous Linux et Windows) ou le bouton de fermeture la ferme.
+Escape (quand aucun champ ni contrôle ne l’utilise), ⌘W (Ctrl+W sous Linux et Windows) ou le bouton de fermeture la ferme.
 Un bouton de la fenêtre qui mène à l’accueil ou à une tâche montre la fenêtre principale et laisse les Réglages ouverts.
 
 ## Les sections {#the-sections}

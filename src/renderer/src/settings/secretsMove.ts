@@ -2,6 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { SECRETS_CREW_OFF_WORDS } from "@shared/secrets";
 import { mainMessageRefusal } from "../app/composer";
 import { type ShellState, useShellStore } from "../app/store";
+import { isSettingsWindowPage } from "./settingsWindowPage";
 
 /**
  * Why Move from another tool cannot start, from Settings or its command:
@@ -23,7 +24,13 @@ export function secretsMoveRefusal(s: Pick<ShellState, "secretsCrewOff">): strin
  */
 export function startSecretsMove(): boolean {
   const shell = useShellStore.getState();
-  if (secretsMoveRefusal(shell) !== null || mainMessageRefusal(shell) !== null) return false;
+  if (secretsMoveRefusal(shell) !== null) return false;
+  // The message box is the main window's: it asks there, where its own holds apply.
+  if (isSettingsWindowPage()) {
+    void window.infinitary.settingsWindow.showMain({ draft: "secrets-move" }).catch(() => {});
+    return true;
+  }
+  if (mainMessageRefusal(shell) !== null) return false;
   shell.focusMainMessage();
   shell.beginDraft(m.settingsSecretsMoveDraft());
   return true;

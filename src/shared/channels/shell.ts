@@ -285,6 +285,14 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // The Settings window's page says it has drawn the place it read, so an open answers only
+  // once the requested place has arrived (not when the page was merely read from).
+  "inf:settings-window:applied": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // The Settings window sends a press whose place is on the main window there,
   // and the main window comes forward at it.
   "inf:settings-window:show-main": {

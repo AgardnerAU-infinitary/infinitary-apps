@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { attachmentWords } from "@shared/attachments";
 import { replyWithSettings } from "@shared/cardAnswerLines";
-import { opensSettingsOnly } from "@shared/cardEffects";
 import { type CardNote, cardNotesSchema, noteTexts } from "@shared/cardNotes";
 import {
   anythingElseOf,
@@ -64,7 +63,7 @@ import { CardBrowserClicks } from "./cardBrowserClicks";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import type { CardInteractionEvidence } from "./cardEvidence";
 import { CardForgeSignIns } from "./cardForgeSignIns";
-import { isNavigation, shellOpenEffect } from "./cardOpenEffect";
+import { isNavigation, pressApart, shellOpenEffect } from "./cardOpenEffect";
 import type { CardService } from "./cardService";
 import {
   chromeValue,
@@ -532,25 +531,23 @@ export class CardActions {
       !(chosen.effect.section === "secrets" && askingViewLists(SECRETS_FROM_A_VIEW))
     )
       throw new Error(m.viewFromHomeOnlyThere());
-    // A Settings button pressed apart from its answer (`navigate`, docs/settings-window.md): it
-    // clears every check above and the forge sign-in is kept for the first mate as a choice's
-    // would be, but the card is not chosen from, so it stays up and answerable. Only an open
-    // effect that makes no change on arrival goes this way; any other is a choice.
-    if (isNavigation(value)) {
-      if (
-        source !== "chrome" ||
-        chosen.effect?.kind !== "open" ||
-        !opensSettingsOnly(chosen.effect)
-      )
-        throw new CardChoiceUnavailableError("undeclared");
-      if (card.author === "firstmate" && chosen.effect.signIn) {
-        this.forgeSignIns.record(chosen.effect.signIn, {
+    // A Settings button pressed apart from its answer (`navigate`, docs/settings-window.md): the
+    // card is not chosen from, so it stays up and answerable. Only the chrome's own press carries
+    // the field; a body's reply holding the same one stays an ordinary answer.
+    if (source === "chrome" && isNavigation(value)) {
+      const apart = pressApart(card, chosen, submission);
+      if ("refused" in apart) {
+        if (apart.refused === "action-changed") this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError(apart.refused);
+      }
+      if (apart.signIn) {
+        this.forgeSignIns.record(apart.signIn, {
           cardId: card.id,
           cardTitle: card.title,
           actionLabel: chosen.label,
         });
       }
-      return { effect: shellOpenEffect(chosen.effect) };
+      return { effect: apart.effect };
     }
     if (
       chosen.effect?.kind === "host" &&

@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "6d50ff4e3d8ed115"
+    "06f4997db1c42a66"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -38,7 +38,7 @@ Mac, Windows PC, Linux 컴퓨터에서는 카드의 **설정** 버튼이 카드�
 카드의 **설정**을 눌러도 카드에 답한 것은 아니에요.
 설정 위쪽 막대의 **별도 창에서 열기**나 명령 검색의 **설정을 별도 창에서 열기**는 열려 있는 항목을 그 창으로 옮겨요.
 설정 창은 한 번에 하나만 열려요. 톱니바퀴, ⌘,(Linux와 Windows에서는 Ctrl+,), 그 밖에 설정으로 들어가는 모든 방법이 그 창을 앞으로 가져와요.
-Escape, ⌘W(Linux와 Windows에서는 Ctrl+W), 또는 닫기 버튼으로 닫아요.
+Escape(입력란이나 컨트롤이 쓰고 있지 않을 때), ⌘W(Linux와 Windows에서는 Ctrl+W), 또는 닫기 버튼으로 닫아요.
 창 안의 버튼이 홈이나 작업으로 이어질 때는 기본 창을 보여 주고 설정은 열어 둬요.
 
 ## 항목 {#the-sections}
