@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   addChecked,
   closeEach,
+  connectionCuts,
   home,
   otherUser,
   server,
@@ -183,7 +184,28 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
         [`${shellWord("sudo")} ${shellWord("-S")}`]: `${shellWord(there.sudo)} ${shellWord("-S")}`,
       },
     });
-    const at = await home({ ssh, bundle: null, builds });
+    // How many times the whole package was sent there, as this Mac's copy count says.
+    let wholeSent = 0;
+    // Whether the package had arrived and was installed, and the program started there, as this
+    // Mac's connection there ended.
+    const { connections, cuts } = connectionCuts(() =>
+      JSON.stringify({
+        wholeSent,
+        installed: readdirSync(record).includes("installed.deb"),
+        started: existsSync(join(record, "started"))
+          ? readFileSync(join(record, "started"), "utf8")
+          : "",
+      }),
+    );
+    const at = await home({
+      ssh,
+      bundle: null,
+      builds,
+      connections,
+      hears: (event) => {
+        if (event.copy?.sent === deb.length) wholeSent++;
+      },
+    });
     const { link } = at.pairing.invite({ kind: "work", at: `127.0.0.1:${at.port}` });
     await at.settled();
     const grant = await claimLink(link, {
@@ -214,6 +236,8 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
       at.said.slice(heard).filter((event) => event.stage === "refused");
     const named = at.pairing.list()[0] ?? { name: "Ubuntu worker" };
     return {
+      cuts,
+      wholeSent: () => wholeSent,
       sshd,
       them,
       record,
@@ -279,9 +303,9 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
 
   it("updates an already joined Ubuntu worker in place after checking its address and identity", async () => {
     const worker = await joinedWorker("update");
-    const { sshd, them, record, deb, at, grant, joined, installedWhenSaved, pause, options } =
+    const { sshd, them, record, deb, at, grant, joined, installedWhenSaved, pause, options, cuts } =
       worker;
-    const { confirm, caughtUp } = worker;
+    const { confirm, caughtUp, wholeSent } = worker;
     // One brought to this Mac's version meanwhile is asked nothing and refused nothing.
     const stillNeeded = () => {
       throw caughtUp;
@@ -310,8 +334,20 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     });
     expect(readdirSync(record)).not.toContain("installed.deb");
     writeInstalled(them.work, { app: null, service: null });
+    const sentBefore = wholeSent();
     expect(await at.remote.update(grant.deviceId, confirmed)).toMatchObject({ id: grant.deviceId });
     expect(installedWhenSaved).toEqual([false]);
+    // The save there is asked again over the connection while the package moves, so it ends only
+    // once the package arrived; the package replaces the program the controller there runs from,
+    // so it ends before the install.
+    const atCut = JSON.parse(cuts.at(-1) ?? "{}") as {
+      wholeSent?: number;
+      installed?: boolean;
+      started?: string;
+    };
+    expect(atCut.wholeSent).toBe(sentBefore + 1);
+    expect(atCut.installed).toBe(false);
+    expect(atCut.started ?? "").not.toContain("work update --from-home");
     expect(readFileSync(join(record, "installed.deb"))).toEqual(deb);
     expect(readFileSync(join(record, "started"), "utf8")).toContain("work update --from-home");
     expect(joined.read()?.grant).toEqual(grant);

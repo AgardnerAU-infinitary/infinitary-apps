@@ -530,7 +530,7 @@ Each count is one run of feed lines (`feedRunSchema`, `src/shared/events.ts`): i
 A copy that stops is refused as before, with its last count left in the feed above the two lines.
 Updating a Mac by its address counts a send the same way, or shows its own download count (below, "Downloading on a Mac reached by its address"), and so does updating any computer over the connection (below, "Updating over the connection" and "Downloading over the connection").
 After either transfer, the row says "Starting Infinitary on Mac mini…" while the update starts.
-A sent copy says Starting only after its last count: that Mac's tar stops at the archive's end, so its script can print that it starts before this Mac hears its own packing end, and a count after Starting would put the row back to sending while the update runs.
+A sent copy says Starting only after its last count, whenever that Mac prints that it starts: a count after Starting would put the row back to sending while the update runs.
 
 ### Infinitary for another system
 
@@ -717,10 +717,11 @@ The first mate reads the same versions in `computer_versions`.
 `inf:devices:update` updates Infinitary on a computer added by its address to this Mac's version, the same way: "Updating Infinitary on Mac mini.", Infinitary for the system that computer said in its hello - asked there when it never said one - sent in an SSH session of its own and started as `work update --fetched <app> --from-home --home <pin> --device <id> --on-home-mac <true|false>`, which checks the folder there runs work for this home as that computer, stops the run there, keeps the new copy in place of the old and starts it again, then "Mac mini runs this computer's version of Infinitary now.".
 An Ubuntu 24.04 or 26.04 computer is asked for that account's password again, in the same aside, and the new deb is installed the same way as the first one; the installed program is then told to start again, with no copy kept in the work folder.
 The copy for another system is got and checked first (above, "Infinitary for another system"), and that computer checks it again when it arrives.
-This Mac's own SSH connection to it waits while it is updated (`SshConnections.hold`), so its controller never runs from a copy being replaced, and is made again to the new copy after.
+This Mac's own SSH connection to it stays up while its crew's work is saved over it (below, "Saving work before an update") and while the copy moves into a folder of its own there, and this Mac asks that save again every minute meanwhile, so the computer starts nothing new however long the copy takes (`SshConnections.hold` with `keepUp`).
+The connection ends just before anything there is replaced - before the downloaded copy is told to install, before a sent copy's input ends (each sent form reads its copy whole before it goes on), before an Ubuntu package is installed, and before `work update` - so its controller never runs from a copy being replaced, and it is made again to the new copy after; an update refused before then still ends it and makes it again, so a computer that stopped answering reads so until it answers.
 So the update there cannot dial this Mac, and `--on-home-mac` carries this Mac's word on whether that computer runs on this Mac instead: its list's `onThisMac` (above, "Where a computer joins from"), left out while the list does not say, which the update keeps on its grant before it sets its agent up anew (`docs/helper.md`, "Started by the home").
 When the session there refused to start it in the background, the feed says "Mac mini has this computer's version of Infinitary now." then the two warning lines "Mac mini could not set itself to start in the background, so it runs no work for now." and "Ask again to update it.".
-A turn running there is cut off, as when that computer restarts (`docs/helper.md`, "That computer restarts").
+A turn running there is saved first and carries on after (below, "Saving work before an update"); Update now stops it from this Mac before the update (below, "Update now"), and on a computer that saves nothing itself it is cut off as when that computer restarts (`docs/helper.md`, "That computer restarts").
 For a joined Linux computer not added by its address, Match in the desktop Devices list can fall back to installing its Ubuntu package over Remote Login.
 For a package update, this Mac verifies the address, then checks that the Linux account has the named worker's grant for this Mac and an installed Ubuntu package before it asks for administrator approval or installs anything.
 The address stays bound to the worker for future package updates, but does not change how the computer connects or add it again.
@@ -1461,7 +1462,7 @@ Devices keeps saying it stopped while it is tried, the feed says why only once u
 Try again (`inf:devices:try-again`) tries one computer, or every stopped one when none is named, except a Mac that left for another first mate; it changes nothing saved.
 
 **One operation at a time.**
-Setting a computer up, updating it, finding it again and changing its address each hold its connection (`SshConnections.hold`): the connection ends first, nothing is tried while the operation runs, and it is made again after.
+Setting a computer up, updating it, finding it again and changing its address each hold its connection (`SshConnections.hold`): the connection ends first - an update's only just before anything there is replaced (above) - nothing is tried while the operation runs, and it is made again after.
 A computer a command added has no connection until finding it again gives it one, so a connection pairing asks for while its computer is held waits for that operation too, and the controller there never reads a grant the join has yet to move.
 A computer that joins during a setup is not tried until the setup is done, so the controller never finds a folder the join has yet to write.
 
