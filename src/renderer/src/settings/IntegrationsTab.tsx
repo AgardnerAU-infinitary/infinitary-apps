@@ -464,13 +464,36 @@ export function IntegrationsTab() {
   // the code is on screen when the tab opens; a card's Google sign-in opens
   // Google's notice, or its setup while no client of the person's is kept,
   // and the notice's accept opens Google's page.
+  const launching = useRef(false);
   useEffect(() => {
     if (!loaded || (pending !== "github.com" && pending !== "google")) return;
     if (pending === INTEGRATIONS_SIGN_IN_HOST) {
-      useShellStore.getState().clearPendingForgeSignIn();
       // A sign-in through GitHub CLI is signed in again in GitHub CLI; its row says so.
       const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
-      if (github?.way !== "cli") signIn();
+      if (github?.way === "cli") {
+        useShellStore.getState().clearPendingForgeSignIn();
+        return;
+      }
+      if (launching.current) return;
+      launching.current = true;
+      setError(null);
+      setStarting(true);
+      const run = window.infinitary.forges.signIn(INTEGRATIONS_SIGN_IN_HOST);
+      void run.catch(() => undefined).finally(() => setStarting(false));
+      // The arrival is the launch accepted: the sign-in itself ends only when the person finishes
+      // it, so a refusal within a second is the miss, and the field stays until then.
+      const refused = run.then(
+        () => false,
+        () => true,
+      );
+      const accepted = new Promise<boolean>((resolve) =>
+        window.setTimeout(() => resolve(false), 1000),
+      );
+      void Promise.race([refused, accepted]).then((failed) => {
+        useShellStore.getState().clearPendingForgeSignIn();
+        if (failed) arrivalMissed("pendingForgeSignIn");
+        launching.current = false;
+      });
       return;
     }
     useShellStore.getState().clearPendingForgeSignIn();
@@ -479,7 +502,7 @@ export function IntegrationsTab() {
       view.integrations.find((row) => row.kind === pending)?.kind;
     if (kind) beginSignIn(kind);
     else arrivalMissed("pendingForgeSignIn");
-  }, [pending, loaded, signIn, view, forges, beginSignIn]);
+  }, [pending, loaded, view, forges, beginSignIn]);
 
   // The inbox has nothing to wait for: it is on when the answer comes back.
   const turnOnInbox = () => {

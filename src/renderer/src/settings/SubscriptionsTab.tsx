@@ -31,6 +31,7 @@ import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
 import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
+import { arrivalMissed } from "./arrivalMissed";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
@@ -536,9 +537,17 @@ export function SubscriptionsTab() {
   );
   useEffect(() => {
     if (readerArrival === undefined) return;
+    // An account of this Mac that the list does not hold has no row to open the sheet under;
+    // the list is read first, and one still unread waits.
+    const here = !readerArrival.includes("@");
+    if (here && accounts.length === 0) return;
     useShellStore.getState().clearSettingsItem();
+    if (here && !accounts.some((row) => row.id === readerArrival)) {
+      arrivalMissed("settingsItem");
+      return;
+    }
     if (useReaderSheet.getState().open !== readerArrival) openReaderSheet(readerArrival);
-  }, [readerArrival]);
+  }, [readerArrival, accounts]);
 
   /**
    * One edit of an account, then the list as saved: the row shows what is

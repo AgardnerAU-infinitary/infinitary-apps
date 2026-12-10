@@ -252,7 +252,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
         return false;
       // A later pointing, or a frame gone meanwhile, leaves the window where it is now.
       if (!newest() || (frame && !frame.isConnected)) return false;
-      showSettings(settingsPlaceArrival(parsed.data));
+      showSettings(settingsPlaceArrival(parsed.data), newest);
       return true;
     },
   };

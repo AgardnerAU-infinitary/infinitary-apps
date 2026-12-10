@@ -190,15 +190,32 @@ export async function openSettingsFromLiveCard(
  * Settings at the arrival from a command or the top bar: handed whole to the
  * open Settings window, sheets and focus included, else drawn on this page.
  */
-export function showSettings(arrival: SettingsArrival): void {
+export function showSettings(
+  arrival: SettingsArrival,
+  stillNewest: () => boolean = () => true,
+): void {
   if (opensApart() && useSettingsWindowState.getState().open) {
-    // A window that cannot take the arrival leaves the person where the command put them.
-    void window.infinitary.settingsWindow
-      .open(arrival)
-      .catch(() => applyArrival(arrival, useShellStore.setState));
+    // A window that cannot take the arrival leaves the person where the command put them, unless
+    // a newer pointing has moved them since (`stillNewest`); drawn here, it is final, so the view
+    // watcher does not send it to the window a second time.
+    void window.infinitary.settingsWindow.open(arrival).catch(() => {
+      if (!stillNewest()) return;
+      drawHere(arrival);
+    });
     return;
   }
   applyArrival(arrival, useShellStore.setState);
+}
+
+/** The place drawn on this page after the open window could not take it, which is no new way in. */
+let fallingBack = false;
+function drawHere(arrival: SettingsArrival): void {
+  fallingBack = true;
+  try {
+    applyArrival(arrival, useShellStore.setState);
+  } finally {
+    fallingBack = false;
+  }
 }
 
 /** Whether Settings is open in its window of its own, as every app window learns it. */
@@ -221,8 +238,6 @@ export function followSettingsWindow(): () => void {
     })
     .catch(() => {});
   const stopState = api.onState((state) => useSettingsWindowState.setState({ open: state.open }));
-  // The place drawn here again after the open window could not take it, which is no new way in.
-  let fallingBack = false;
   const stopView = useShellStore.subscribe((state, previous) => {
     if (state.view !== "settings" || previous.view === "settings") return;
     if (fallingBack || !useSettingsWindowState.getState().open) return;
@@ -237,9 +252,7 @@ export function followSettingsWindow(): () => void {
     // A window that cannot take the place (its page reloading, gone or closed) leaves the person
     // at Settings here, at the place they asked for, never at the board with nothing shown.
     void api.open(arrival).catch(() => {
-      fallingBack = true;
-      applyArrival(arrival, useShellStore.setState);
-      fallingBack = false;
+      drawHere(arrival);
     });
   });
   return () => {

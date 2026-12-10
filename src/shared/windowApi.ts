@@ -529,6 +529,8 @@ export type FirstmateApi = {
     foreground: () => Promise<{ ok: true }>;
     /** The main window's page follows the destinations the Settings window sends; a draft sent before this is unreached. */
     listening: () => Promise<{ ok: true }>;
+    /** The main window took the draft of this receipt in hand. */
+    accepted: (reply: number) => Promise<{ ok: true }>;
     /** The main window says how the draft it was asked for came out (`reply` is the destination's). */
     done: (
       reply: number,
@@ -542,6 +544,8 @@ export type FirstmateApi = {
     onDestination: (
       listener: (destination: import("./settingsWindow").HomeDestination) => void,
     ) => () => void;
+    /** A delivery the host gave up on: the page drops the work of it that has not started. */
+    onCancel: (listener: (delivery: number) => void) => () => void;
     /** An arrival handed to the open window; only its page applies one. */
     onArrive: (
       listener: (arrival: import("./settingsWindow").SettingsArrival) => void,

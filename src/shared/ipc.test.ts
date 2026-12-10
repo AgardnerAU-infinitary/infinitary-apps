@@ -431,6 +431,7 @@ describe("ipc contract", () => {
       // The save sheet for Secrets history, metadata only, on the window the
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
+      "inf:settings-window:accepted",
       "inf:settings-window:applied",
       "inf:settings-window:close",
       "inf:settings-window:done",
@@ -483,6 +484,7 @@ describe("ipc contract", () => {
       "inf:overlay:settings",
       "inf:settings-window:state",
       "inf:settings-window:arrive",
+      "inf:settings-window:cancel",
       "inf:settings-window:destination",
       "inf:overlay:leave",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,

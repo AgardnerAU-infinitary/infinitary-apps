@@ -305,6 +305,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       applied: (delivery, how) => invoke("inf:settings-window:applied", delivery, how),
       foreground: () => invoke("inf:settings-window:foreground"),
       listening: () => invoke("inf:settings-window:listening"),
+      accepted: (reply) => invoke("inf:settings-window:accepted", reply),
       done: (reply, outcome) => invoke("inf:settings-window:done", reply, outcome),
       close: () => invoke("inf:settings-window:close"),
       showMain: (destination) => invoke("inf:settings-window:show-main", destination),
@@ -312,6 +313,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onDestination: (listener) => subscribe("inf:settings-window:destination", listener),
       onState: (listener) => subscribe("inf:settings-window:state", listener),
       onArrive: (listener) => subscribe("inf:settings-window:arrive", listener),
+      onCancel: (listener) => subscribe("inf:settings-window:cancel", listener),
     },
     cardOverlay: {
       settings: () => invoke("inf:overlay:settings"),

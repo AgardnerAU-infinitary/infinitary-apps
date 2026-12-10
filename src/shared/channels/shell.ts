@@ -320,6 +320,14 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // The main window's page took the draft of this receipt in hand; until it says so the host
+  // waits a short while, never on the picker that may follow.
+  "inf:settings-window:accepted": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.number().int().positive()]),
+    response: okSchema,
+  },
   // The main window tells the host how the draft a Settings window asked for came out.
   "inf:settings-window:done": {
     effect: "change",

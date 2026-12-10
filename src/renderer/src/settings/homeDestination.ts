@@ -55,6 +55,9 @@ export function showHomeDestination(destination: HomeDestination): void {
     bringMainForward();
   };
   if ("draft" in destination) {
+    // Said as the page takes it in hand, before any folder picker the draft may open.
+    if (destination.reply !== undefined)
+      void window.infinitary.settingsWindow.accepted(destination.reply).catch(() => {});
     void runDraft(destination.draft).then((outcome) => {
       if (outcome.kind === "drafted") bringMainForward();
       if (destination.reply !== undefined)

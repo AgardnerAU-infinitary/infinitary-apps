@@ -477,6 +477,9 @@ export const pushContract = {
   // (docs/settings-window.md). Only the Settings window applies an arrival.
   "inf:settings-window:state": { payload: settingsWindowStateSchema, surface: "host" },
   "inf:settings-window:arrive": { payload: settingsArrivalSchema, surface: "host" },
+  // An arrival the host gave up on (the page never answered it): the page drops whatever work of it
+  // it has not started, so the place cannot appear after the caller has shown its refusal.
+  "inf:settings-window:cancel": { payload: z.number().int().positive(), surface: "host" },
   // A press in the Settings window that belongs on the main window's board; only a main window applies it.
   "inf:settings-window:destination": { payload: homeDestinationSchema, surface: "host" },
   // The overlay's panel is going: its page settles its unsent words, then asks to hide.

@@ -684,7 +684,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       const place = { section: event.section, ...(event.item ? { item: event.item } : {}) };
       const newest = beginPointing();
       void offersSettingsSection(place.section, get().thisMac).then((offered) => {
-        if (offered && newest()) showSettings(settingsPlaceArrival(place));
+        if (offered && newest()) showSettings(settingsPlaceArrival(place), newest);
       });
     }
     // Fleet moments the character reacts to (captain-approved emote set),

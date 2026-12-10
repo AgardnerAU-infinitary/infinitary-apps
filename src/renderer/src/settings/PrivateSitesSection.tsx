@@ -3,6 +3,7 @@ import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
+import { arrivalMissed } from "./arrivalMissed";
 import { plusIcon } from "./ForgeSection";
 import "../accounts/connectChips.css";
 import "./forges.css";
@@ -231,10 +232,22 @@ export function PrivateSitesSection() {
   }, [load]);
   // The captain's Allow click on the app's card: the site it names is added once,
   // and the box comes into view with the focus on it.
+  // The field stays until the add has answered, so the window's receipt reads what happened.
+  const addingArrival = useRef(false);
   useEffect(() => {
-    if (!arriving) return;
-    useShellStore.setState({ pendingPrivateSite: null });
-    if (!disabled) void add(arriving).then(() => setArrived((count) => count + 1));
+    if (!arriving || addingArrival.current) return;
+    if (disabled) {
+      useShellStore.setState({ pendingPrivateSite: null });
+      arrivalMissed("pendingPrivateSite");
+      return;
+    }
+    addingArrival.current = true;
+    void add(arriving).then((added) => {
+      useShellStore.setState({ pendingPrivateSite: null });
+      if (added) setArrived((count) => count + 1);
+      else arrivalMissed("pendingPrivateSite");
+      addingArrival.current = false;
+    });
   }, [arriving, add, disabled]);
   const remove = async (site: string) => {
     setBusy(site);

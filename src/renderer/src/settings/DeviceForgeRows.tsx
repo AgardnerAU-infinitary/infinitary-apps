@@ -17,6 +17,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { arrivalMissed } from "./arrivalMissed";
 import { CommitIdentity } from "./CommitIdentity";
 import { SignInNeedsUpdate } from "./DeviceSignIns";
 import { deviceSignInWaitLine } from "./DeviceSignInWait";
@@ -163,6 +164,7 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
     const device = devices.find((entry) => entry.deviceId === pending.deviceId);
     if (device && device.reach !== "in-reach") {
       useShellStore.getState().clearPendingDeviceForgeSignIn();
+      arrivalMissed("pendingDeviceForgeSignIn");
       return;
     }
     if (!device?.flows) return;
@@ -172,6 +174,7 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
     if (row) {
       useShellStore.getState().clearPendingDeviceForgeSignIn();
       if ((!row.signIn || row.server) && row.inReach) signIn(row);
+      else arrivalMissed("pendingDeviceForgeSignIn");
       return;
     }
     const servers = deviceForgeServers(device);
@@ -185,6 +188,7 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
     const open = (kind: string | undefined) => {
       const server = servers.find((entry) => entry.kind === kind) ?? servers[0];
       if (server) setForm({ deviceId: device.deviceId, host, server });
+      else arrivalMissed("pendingDeviceForgeSignIn");
     };
     if (named) open(named);
     else

@@ -48,6 +48,14 @@ function retire(arrival: SettingsArrival): void {
   useShellStore.setState(cleared);
 }
 
+/** The host gave up on a delivery: whatever of it the page has not started is dropped, unanswered. */
+export function cancelArrival(delivery: number): void {
+  drawn.add(delivery);
+  if (waiting?.delivery !== delivery) return;
+  retire(waiting.arrival);
+  waiting = undefined;
+}
+
 /**
  * Draws an arrival the host delivered and answers for it once its place is up (`placeIsUp`): a
  * newer arrival drawn first makes this one `replaced`, and a place that never comes up is `stalled`,
@@ -60,7 +68,14 @@ export function drawArrival(
   answer: (delivery: number, how: PlaceReceipt) => void,
 ): void {
   const { delivery } = arrival;
-  if (delivery !== undefined && drawn.has(delivery)) return;
+  if (delivery !== undefined && drawn.has(delivery)) {
+    // The page started over (a language change) while this place was still coming up: its screen
+    // is on its default tab again, so the section is asked for once more; the row's work is not,
+    // for a tab that has begun it holds it in the store or has done it.
+    if (waiting?.delivery === delivery && arrival.settingsSection)
+      set({ settingsSection: arrival.settingsSection });
+    return;
+  }
   if (waiting !== undefined) {
     retire(waiting.arrival);
     answer(waiting.delivery, "replaced");

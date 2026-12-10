@@ -5,7 +5,7 @@ import { markShellPainted } from "../design/reveals";
 import { guardFrameActivation } from "../plugins/frames/frameActivation";
 import { guardFrameFocus } from "../plugins/frames/frameFocus";
 import { PeekSummary } from "../plugins/point/PeekSummary";
-import { drawArrival } from "../settings/arrivalReceipt";
+import { cancelArrival, drawArrival } from "../settings/arrivalReceipt";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
 import { followDictationKey } from "./dictationKey";
@@ -64,9 +64,11 @@ export function SettingsWindowApp() {
       })
       .catch(() => {});
     const stop = api.onArrive(draw);
+    const stopCancel = api.onCancel(cancelArrival);
     return () => {
       live = false;
       stop();
+      stopCancel();
     };
   }, []);
 

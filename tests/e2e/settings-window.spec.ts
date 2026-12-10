@@ -30,6 +30,8 @@ const ANSWER_LABEL = "Not now";
 const SECOND_TITLE = "Pair the spare laptop";
 const GHOST_TITLE = "Check the retired laptop";
 const OPEN_GHOST_LABEL = "Open the retired laptop";
+// The words a section opens with (its heading and first line): live lists below them differ between windows.
+const READ_PREFIX = 60;
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -157,6 +159,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
     let placed: Bounds | undefined;
     let firstPlace: Bounds | undefined;
     let windowTabs: string[] = [];
+    // What each page section read in the window, to be read again in the main window's Settings.
+    const windowReads = new Map<string, string>();
 
     await test.step("the card's button opens Settings at its place in a window of its own, and the offer stays answerable", async () => {
       await press.click();
@@ -275,6 +279,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
             name,
           ).toBeVisible();
           await expect(section).not.toHaveText("");
+          windowReads.set(name, (await section.innerText()).replace(/\s+/g, " ").trim());
         }
         await expect(settings.locator("[data-settings-error], [data-section-error]")).toHaveCount(
           0,
@@ -285,16 +290,57 @@ test("a card's Settings button opens one Settings window beside the card, which 
       expect(failures).toEqual([]);
     });
 
-    await test.step("the window shows the main window's theme, language and text size", async () => {
+    await test.step("the window shows the main window's non-default theme, size, fonts and language, and a language change during an arrival keeps its place", async () => {
       const settings = await settingsWindowOf(app);
+      const saved = await page.evaluate(() => window.infinitary.settings.getAppearance());
+      const setLook = (look: Record<string, unknown>) =>
+        page.evaluate((next) => window.infinitary.settings.setAppearance(next as never), {
+          ...saved,
+          ...look,
+        });
+      const zoomOf = (marked: boolean) =>
+        app.evaluate(async ({ BrowserWindow }, want) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const own = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (own === want) return win.webContents.getZoomFactor();
+          }
+          return null;
+        }, marked);
       const look = (target: Page) =>
         target.evaluate(() => ({
           theme: document.body.dataset.theme ?? "",
           lang: document.documentElement.lang,
-          fontSize: getComputedStyle(document.documentElement).fontSize,
+          dir: document.documentElement.dir,
           family: getComputedStyle(document.body).fontFamily,
         }));
-      expect(await look(settings)).toEqual(await look(page));
+      const other = saved.theme === "light" ? "dark" : "light";
+      await setLook({ theme: other, size: 125, language: "de", fonts: { app: "Georgia" } });
+      await expect.poll(() => look(settings)).toEqual(await look(page));
+      await expect.poll(async () => (await look(settings)).theme).toBe(other);
+      await expect.poll(async () => (await look(settings)).lang).toBe("de");
+      expect((await look(settings)).family).toContain("Georgia");
+      await expect.poll(() => zoomOf(true)).toBe(await zoomOf(false));
+      expect(await zoomOf(true)).toBeGreaterThan(1);
+      // A language change that lands as a place arrives leaves the window at the place asked for.
+      await settings.locator("[data-settings-section]").first().waitFor();
+      await showCard(page, SECOND_TITLE);
+      const press = shownCard(page, SECOND_TITLE).getByRole("button", {
+        name: OPEN_DEVICES_LABEL,
+        exact: true,
+      });
+      await Promise.all([
+        press.click(),
+        setLook({ theme: other, size: 125, language: "ar", fonts: { app: "Georgia" } }),
+      ]);
+      const again = await settingsWindowOf(app);
+      await expect(settingsSection(again, "devices")).toBeVisible({ timeout: 20_000 });
+      await expect.poll(async () => (await look(again)).dir).toBe("rtl");
+      // Back to the saved look for the steps that follow.
+      await page.evaluate((next) => window.infinitary.settings.setAppearance(next as never), saved);
+      await expect.poll(async () => (await look(page)).lang).toBe(saved.language ?? "en");
+      await expect.poll(() => look(again)).toEqual(await look(page));
     });
 
     await test.step("a card whose row is gone says so on its own line, and the window and card stay as they were", async () => {
@@ -353,14 +399,30 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(mainSettings).toBeVisible();
       expect(await settingsWindowCount(app)).toBe(0);
       const tab = await selectedTab(page);
+      // The window offers the sections the main window's Settings does, no more and no fewer, and
+      // each reads the same there as it did in the window.
+      expect(await page.getByRole("tab").allTextContents()).toEqual(windowTabs);
+      const startedOn = (await page.getByRole("tab", { selected: true }).textContent()) ?? "";
+      for (const [name, read] of windowReads) {
+        await page.getByRole("tab", { name, exact: true }).click();
+        await expect
+          .poll(
+            async () =>
+              (await page.getByRole("tabpanel").innerText())
+                .replace(/\s+/g, " ")
+                .trim()
+                .slice(0, READ_PREFIX),
+            { message: name },
+          )
+          .toBe(read.slice(0, READ_PREFIX));
+      }
+      await page.getByRole("tab", { name: startedOn, exact: true }).click();
       const detach = page.getByRole("button", { name: "Open in its own window", exact: true });
       await focusOn(detach);
       await pressKey(detach, "Enter");
       const settings = await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
       expect(await selectedTab(settings)).toBe(tab);
-      // The window offers the sections the main window's Settings does, no more and no fewer.
-      expect(await settings.getByRole("tab").allTextContents()).toEqual(windowTabs);
       // With no row to land on, focus starts on the tabs for a keyboard user.
       await expect(settings.getByRole("tab").first()).toBeFocused();
     });

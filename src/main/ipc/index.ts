@@ -282,12 +282,16 @@ export function registerIpc(options: IpcOptions): void {
     settingsWindow.foregroundMain();
     return { ok: true as const };
   });
+  handleInvoke("inf:settings-window:accepted", rendererSource, (event, reply) => {
+    settingsWindow.accepted(event.sender, event.senderFrame, reply);
+    return { ok: true as const };
+  });
   handleInvoke("inf:settings-window:listening", rendererSource, (event) => {
-    settingsWindow.listening(event.sender);
+    settingsWindow.listening(event.sender, event.senderFrame);
     return { ok: true as const };
   });
   handleInvoke("inf:settings-window:done", rendererSource, (event, reply, outcome) => {
-    settingsWindow.drafted(event.sender, reply, outcome);
+    settingsWindow.drafted(event.sender, event.senderFrame, reply, outcome);
     return { ok: true as const };
   });
   handleInvoke("inf:settings-window:state", rendererSource, (event) =>
