@@ -210,9 +210,36 @@ describe("a request kept as a visible wait", () => {
     );
     acknowledgeArrival("accountArrival", useShellStore.getState().accountArrival);
 
+    // Fake timers drive the page's frames here.
+    vi.advanceTimersByTime(50);
+    expect(answer).toHaveBeenCalledWith(311, "drawn");
+    expect(answer).not.toHaveBeenCalledWith(311, "stalled");
+
     vi.setSystemTime(3_000_000 + 5_001);
     vi.advanceTimersByTime(5_001);
     expect(useShellStore.getState().accountArrival).toEqual(request);
     set({ accountArrival: null });
+  });
+});
+
+describe("work taken for one request", () => {
+  it("clears its field when it finishes and marks a miss when the launch failed", () => {
+    beginDelivery(321, Date.now() + 60_000);
+    set({ pendingUseSavedReset: "acct-1" });
+    const work = beginArrivalWork("pendingUseSavedReset", "acct-1");
+    expect(work).not.toBeNull();
+    work?.finish(true);
+    expect(useShellStore.getState().pendingUseSavedReset).toBeNull();
+    expect(wasMissed("pendingUseSavedReset")).toBe(true);
+  });
+
+  it("leaves a different request in the field alone when an earlier one finishes", () => {
+    beginDelivery(322, Date.now() + 60_000);
+    set({ pendingUseSavedReset: "acct-1" });
+    const work = beginArrivalWork("pendingUseSavedReset", "acct-1");
+    set({ pendingUseSavedReset: "acct-2" });
+    work?.finish(false);
+    expect(useShellStore.getState().pendingUseSavedReset).toBe("acct-2");
+    set({ pendingUseSavedReset: null });
   });
 });

@@ -31,7 +31,7 @@ import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
 import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
-import { arrivalMissed, liveArrival } from "./arrivalMissed";
+import { arrivalMissed, beginArrivalWork, liveArrival } from "./arrivalMissed";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
@@ -465,9 +465,15 @@ export function SubscriptionsTab() {
       setSignInEnded(null);
       cancelled.current = false;
       forgetSignInNotice(account.providerId);
-      void window.infinitary.accounts
+      return window.infinitary.accounts
         .redeemSavedReset(account.id, { signIn: true })
-        .catch((caught) => ended(account.providerId, account.id, caught))
+        .then(
+          () => true,
+          (caught) => {
+            ended(account.providerId, account.id, caught);
+            return false;
+          },
+        )
         .finally(() => {
           setBusyAccount(null);
           clearAuthFlow(account.providerId);
@@ -485,19 +491,30 @@ export function SubscriptionsTab() {
   const toggleAutoResets = useCallback(
     (account: AccountView) => {
       if (account.useSavedResets) {
-        void window.infinitary.accounts
+        return window.infinitary.accounts
           .setUseSavedResets(account.id, false)
-          .catch((caught) => ended(account.providerId, account.id, caught))
+          .then(
+            () => true,
+            (caught) => {
+              ended(account.providerId, account.id, caught);
+              return false;
+            },
+          )
           .finally(() => void refresh());
-        return;
       }
       setBusyAccount(account.id);
       setSignInEnded(null);
       cancelled.current = false;
       forgetSignInNotice(account.providerId);
-      void window.infinitary.accounts
+      return window.infinitary.accounts
         .setUseSavedResets(account.id, true, { signIn: true })
-        .catch((caught) => ended(account.providerId, account.id, caught))
+        .then(
+          () => true,
+          (caught) => {
+            ended(account.providerId, account.id, caught);
+            return false;
+          },
+        )
         .finally(() => {
           setBusyAccount(null);
           clearAuthFlow(account.providerId);
@@ -513,10 +530,14 @@ export function SubscriptionsTab() {
     if (!pendingUseSavedResets || pendingUseSavedResets.includes("@")) return;
     const account = accounts.find((row) => row.id === pendingUseSavedResets);
     if (!account) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
-    useShellStore.getState().clearPendingUseSavedResets();
-    if (!account.useSavedResets) toggleAutoResets(account);
+    // The work ends with what the launch came to; a setting already on is already drawn.
+    const work = beginArrivalWork("pendingUseSavedResets", pendingUseSavedResets);
+    if (!work) return;
+    if (account.useSavedResets) {
+      work.finish(false);
+      return;
+    }
+    void toggleAutoResets(account).then((ok) => work.finish(!ok));
   }, [pendingUseSavedResets, accounts, toggleAutoResets]);
 
   // A card's Use a saved reset lands here with this Mac's account to use.
@@ -525,10 +546,9 @@ export function SubscriptionsTab() {
     if (!pendingUseSavedReset || pendingUseSavedReset.includes("@")) return;
     const account = accounts.find((row) => row.id === pendingUseSavedReset);
     if (!account) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
-    useShellStore.getState().clearPendingUseSavedReset();
-    applySavedReset(account);
+    const work = beginArrivalWork("pendingUseSavedReset", pendingUseSavedReset);
+    if (!work) return;
+    void applySavedReset(account).then((ok) => work.finish(!ok));
   }, [pendingUseSavedReset, accounts, applySavedReset]);
 
   // An account's reader sheet a card or the first mate named (`reader:<id>`):

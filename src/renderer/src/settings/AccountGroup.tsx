@@ -269,6 +269,7 @@ export function AccountGroup({
     who: place?.who ?? "",
     accounts: listed,
     providers,
+    scope: (target) => (target.account ? undefined : groupRef.current),
     start: (target) => {
       if (target.account) return signIn(target.account);
       if (target.provider) return connect(target.provider);
@@ -485,7 +486,10 @@ export function AccountGroup({
 }
 
 /** What a started sign-in draws next, in the row. */
-const NEXT_STEP = ".fm-sign-in-step, .fm-subs-flow, .fm-subs-menu";
+const NEXT_STEP = ".fm-sign-in-step, .fm-subs-flow, .fm-subs-menu, [data-connect-method]";
+
+/** Requests already launched: a list that changes never starts one a second time. */
+const launched = new WeakSet<AccountArrival>();
 
 interface Landing {
   at: string;
@@ -513,6 +517,7 @@ function useLanding({
   who,
   accounts,
   providers,
+  scope,
   start,
 }: {
   group: string;
@@ -521,6 +526,11 @@ function useLanding({
   who: string;
   accounts: readonly AccountView[];
   providers: readonly ProviderView[];
+  /** Where its next step may draw: the row for an account, the group for the foot (its choice and flows sit beside the chips). */
+  scope: (target: {
+    account?: AccountView;
+    provider?: ProviderView;
+  }) => HTMLElement | null | undefined;
   /** Starts the sign-in; its promise says whether it was accepted, and none means a choice is drawn first. */
   start: (target: {
     account?: AccountView;
@@ -545,14 +555,21 @@ function useLanding({
   const ref = useRef<HTMLDivElement | null>(null);
   const startRef = useRef(start);
   startRef.current = start;
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
   const serial = useArrivalSerial((state) => state.serial);
   const unwatch = useRef<(() => void) | null>(null);
   useEffect(() => () => unwatch.current?.(), []);
 
   useEffect(() => {
     if (!arrival || arrival.group !== group) return;
-    // The request this landing already holds is not landed again by a list that changed.
-    if (phaseNow.current.landing?.arrival === arrival) return;
+    // The request this landing already holds, or one already launched, is not landed again by a list that changed.
+    if (phaseNow.current.landing?.arrival === arrival || launched.has(arrival)) return;
+    // A different request for this group replaces the one still kept here before its own target is looked up.
+    if (phaseNow.current.phase === "kept" && phaseNow.current.landing) {
+      phaseNow.current.phase = "dropped";
+      setPhase("dropped");
+    }
     const target = targetOf(arrival, accounts, providers);
     if (!target) return;
     // A wait the page already drew (the computer had no list yet) keeps its request past the
@@ -577,7 +594,7 @@ function useLanding({
   useEffect(() => {
     const now = phaseNow.current;
     if (now.phase !== "kept" || !now.landing || serial === now.landing.serial) return;
-    if (useShellStore.getState().accountArrival?.group === group) return;
+    if (useShellStore.getState().accountArrival === now.landing.arrival) return;
     now.phase = "dropped";
     setPhase("dropped");
   }, [serial, group]);
@@ -593,25 +610,51 @@ function useLanding({
       if (next.phase === "kept") acknowledgeArrival("accountArrival", landed.arrival);
       return;
     }
+    // The exact request must still be the store's, and live or kept, at the moment of launch.
+    if (
+      useShellStore.getState().accountArrival !== landed.arrival ||
+      launched.has(landed.arrival) ||
+      !(landed.work?.live() || arrivalAcknowledged("accountArrival", landed.arrival))
+    ) {
+      now.phase = "dropped";
+      setPhase("dropped");
+      return;
+    }
+    launched.add(landed.arrival);
+    let done = false;
+    const stop = () => observer?.disconnect();
     const settle = (failed: boolean) => {
-      unwatch.current?.();
-      unwatch.current = null;
+      if (done) return;
+      done = true;
+      stop();
+      if (unwatch.current === stop) unwatch.current = null;
       landed.work?.finish(failed);
       // A request kept past its delivery's deadline is not cleared by its work.
       if (useShellStore.getState().accountArrival === landed.arrival)
         useShellStore.getState().clearAccountArrival();
     };
+    const element = scopeRef.current(landed) ?? ref.current;
+    // Steps already drawn there belong to earlier work; only a new one is this launch's result.
+    const before = new Set(element ? element.querySelectorAll(NEXT_STEP) : []);
+    const drawnNew = () =>
+      Boolean(element) &&
+      Array.from(element?.querySelectorAll(NEXT_STEP) ?? []).some((node) => !before.has(node));
     const accepted = startRef.current(landed);
     // The result is the sign-in accepted or refused, or the step it draws next (its flow or the
     // choice of how), never the person finishing it.
-    const element = ref.current;
-    const observer = new MutationObserver(() => {
-      if (element?.querySelector(NEXT_STEP)) settle(false);
+    let observer: MutationObserver | null = null;
+    if (element) {
+      observer = new MutationObserver(() => {
+        if (drawnNew()) settle(false);
+      });
+      observer.observe(element, { childList: true, subtree: true });
+    }
+    unwatch.current = stop;
+    void accepted?.then((ok) => {
+      if (!ok) settle(true);
+      else if (drawnNew() || !element) settle(false);
     });
-    if (element) observer.observe(element, { childList: true, subtree: true });
-    unwatch.current = () => observer.disconnect();
-    void accepted?.then((ok) => settle(!ok));
-    if (element?.querySelector(NEXT_STEP)) settle(false);
+    if (drawnNew()) settle(false);
     if (!accepted && !element) settle(false);
   }, [landed, reach]);
 

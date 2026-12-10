@@ -24,7 +24,7 @@ import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { type AccountActions, AccountGroup, ArrivalWait, LABEL_STYLE } from "./AccountGroup";
 import type { ArrivalReach } from "./accountArrival";
 import { awayNote, DEVICE_SIGN_INS_WORDS } from "./accountRows";
-import { acknowledgeArrival, liveArrival } from "./arrivalMissed";
+import { acknowledgeArrival, beginArrivalWork } from "./arrivalMissed";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP } from "./settingRows";
 import { useDeviceSignIns } from "./useDeviceSignIns";
@@ -153,11 +153,15 @@ export function ComputerAccountGroups({
     const deviceId = pendingUse.slice(at + 1);
     const device = groups.find((entry) => entry.deviceId === deviceId);
     if (!device) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
-    useShellStore.getState().clearPendingUseSavedReset();
-    // One that cannot start (an older or unreachable computer) ends under the row, saying why.
-    if (device.flows) applySavedReset(deviceId, pendingUse.slice(0, at));
+    // The work is this delivery's and is finished by what the launch came to: one that cannot
+    // start (an older or unreachable computer) is a miss, not a drawn result.
+    const work = beginArrivalWork("pendingUseSavedReset", pendingUse);
+    if (!work) return;
+    if (!device.flows) {
+      work.finish(true);
+      return;
+    }
+    void applySavedReset(deviceId, pendingUse.slice(0, at)).then((ok) => work.finish(!ok));
   }, [pendingUse, groups]);
 
   // A run-out card's Use saved resets on their own lands here with that computer's account.
@@ -168,11 +172,13 @@ export function ComputerAccountGroups({
     const deviceId = pendingAuto.slice(at + 1);
     const device = groups.find((entry) => entry.deviceId === deviceId);
     if (!device) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
-    useShellStore.getState().clearPendingUseSavedResets();
-    if (device.reach === "in-reach" && device.autoSavedResets && device.flows)
-      applyAutoResets(deviceId, pendingAuto.slice(0, at), true);
+    const work = beginArrivalWork("pendingUseSavedResets", pendingAuto);
+    if (!work) return;
+    if (device.reach !== "in-reach" || !device.autoSavedResets || !device.flows) {
+      work.finish(true);
+      return;
+    }
+    void applyAutoResets(deviceId, pendingAuto.slice(0, at), true).then((ok) => work.finish(!ok));
   }, [pendingAuto, groups]);
 
   // A card's sign-in for a computer that has not reported yet waits above its group, which takes it once it does.
@@ -360,10 +366,11 @@ export function SignInNeedsUpdate() {
  * must; a refusal stays under the row as the flow's end, and the feed says
  * what it came to.
  */
-function applySavedReset(deviceId: string, accountId: string): void {
-  void window.infinitary.accounts
-    .redeemSavedReset(accountId, { deviceId, signIn: true })
-    .catch(() => {});
+function applySavedReset(deviceId: string, accountId: string): Promise<boolean> {
+  return window.infinitary.accounts.redeemSavedReset(accountId, { deviceId, signIn: true }).then(
+    () => true,
+    () => false,
+  );
 }
 
 /**
@@ -371,8 +378,11 @@ function applySavedReset(deviceId: string, accountId: string): void {
  * off there (docs/quota.md). Turning it on lets Codex there sign in on the
  * row first when it must; a refusal stays under the row as the flow's end.
  */
-function applyAutoResets(deviceId: string, accountId: string, on: boolean): void {
-  void window.infinitary.accounts
+function applyAutoResets(deviceId: string, accountId: string, on: boolean): Promise<boolean> {
+  return window.infinitary.accounts
     .setUseSavedResets(accountId, on, { deviceId, ...(on ? { signIn: true } : {}) })
-    .catch(() => {});
+    .then(
+      () => true,
+      () => false,
+    );
 }
