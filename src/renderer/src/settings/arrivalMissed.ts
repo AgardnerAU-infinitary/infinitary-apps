@@ -1,4 +1,5 @@
 import type { ARRIVAL_STORE_FIELDS } from "@shared/settingsWindow";
+import { create } from "zustand";
 import { useShellStore } from "../app/store";
 
 type Field = (typeof ARRIVAL_STORE_FIELDS)[number];
@@ -11,9 +12,23 @@ const retired = new Set<number>();
 const missed = new Set<Field>();
 const claims = new Map<Field, ArrivalWork>();
 
-/** Which delivery the page is drawing now: the one an arrival's work and result belong to. */
+/**
+ * Counts the arrivals this page has taken up. A tab that acts on a one-shot field depends on it
+ * as well as on the field's value, so a second arrival naming the same place (same site, same
+ * host) runs its work again, even when it replaced the first in one commit.
+ */
+export const useArrivalSerial = create<{ serial: number }>(() => ({ serial: 0 }));
+let inPlace = 0;
+
+/**
+ * Which delivery the page is drawing now: the one an arrival's work and result belong to. An
+ * arrival with no host delivery (one drawn in the main window) is a delivery of its own too, so
+ * its work cannot be taken for a neighbour's.
+ */
 export function beginDelivery(delivery: number | undefined, expiresAt: number | undefined): void {
-  current = delivery ?? 0;
+  inPlace += 1;
+  current = delivery ?? -inPlace;
+  useArrivalSerial.setState((state) => ({ serial: state.serial + 1 }));
   missed.clear();
   if (delivery !== undefined && expiresAt !== undefined) expiries.set(delivery, expiresAt);
 }
@@ -31,7 +46,12 @@ export function deliveryRetired(delivery: number | undefined): boolean {
   if (delivery === undefined) return false;
   if (retired.has(delivery)) return true;
   const expiresAt = expiries.get(delivery);
-  return expiresAt !== undefined && Date.now() > expiresAt;
+  return expiresAt !== undefined && Date.now() >= expiresAt;
+}
+
+/** Whether the delivery being drawn may still start work: not past its deadline, cancelled or replaced. */
+export function liveArrival(): boolean {
+  return !deliveryRetired(current);
 }
 
 /**

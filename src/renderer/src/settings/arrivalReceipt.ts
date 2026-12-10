@@ -92,7 +92,7 @@ export function drawArrival(
   if (delivery !== undefined && drawn.has(delivery)) return;
   // The host stamped when it stops waiting for this arrival. A page that was too busy to read it
   // before then must not start the work for a caller that has already been refused.
-  if (arrival.expiresAt !== undefined && Date.now() > arrival.expiresAt) {
+  if (arrival.expiresAt !== undefined && Date.now() >= arrival.expiresAt) {
     if (delivery !== undefined) drawn.add(delivery);
     retireDelivery(delivery);
     return;
@@ -102,7 +102,6 @@ export function drawArrival(
     answer(waiting.delivery, "replaced");
   }
   waiting = undefined;
-  beginDelivery(delivery, arrival.expiresAt);
   applyArrival(arrival, set);
   if (delivery === undefined) return;
   drawn.add(delivery);
@@ -125,6 +124,14 @@ export function drawArrival(
   const check = () => {
     if (waiting?.delivery !== delivery) {
       clearTimeout(deadline);
+      return;
+    }
+    // Past its deadline the host has answered: nothing more is reported, and the deadline's own
+    // cleanup, which may not have run yet, is not waited for.
+    if (deliveryRetired(delivery)) {
+      waiting = undefined;
+      clearTimeout(deadline);
+      retire(arrival);
       return;
     }
     // A field a tab cleared without doing its work is no place drawn, and ends the wait at once.

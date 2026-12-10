@@ -42,7 +42,7 @@ import {
   RETURN_PASTE_WORDS,
   type ViewMac,
 } from "../devices/viewWords";
-import { arrivalMissed, beginArrivalWork } from "./arrivalMissed";
+import { arrivalMissed, beginArrivalWork, liveArrival, useArrivalSerial } from "./arrivalMissed";
 import { integrationEventLabel } from "./automationParts";
 import { CommitIdentity } from "./CommitIdentity";
 import "./integrations.css";
@@ -133,6 +133,7 @@ export function IntegrationsTab() {
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
   const [starting, setStarting] = useState(false);
+  const serial = useArrivalSerial((state) => state.serial);
   const [adding, setAdding] = useState(false);
   const addChip = useRef<HTMLButtonElement>(null);
   const slackChip = useRef<HTMLButtonElement>(null);
@@ -440,6 +441,8 @@ export function IntegrationsTab() {
   );
   useEffect(() => {
     if (!mcpArrival || !loaded) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     const asked = new URLSearchParams(mcpArrival.slice("mcp".length));
     openMcpForm({
@@ -455,6 +458,8 @@ export function IntegrationsTab() {
   );
   useEffect(() => {
     if (!slackArrival || !loaded) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     const name = new URLSearchParams(slackArrival.slice("slack".length)).get("name");
     openSlackSetup(name ? { name } : {});
@@ -464,12 +469,15 @@ export function IntegrationsTab() {
   // the code is on screen when the tab opens; a card's Google sign-in opens
   // Google's notice, or its setup while no client of the person's is kept,
   // and the notice's accept opens Google's page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `serial` reruns this for a second arrival naming the same value
   useEffect(() => {
     if (!loaded || (pending !== "github.com" && pending !== "google")) return;
     if (pending === INTEGRATIONS_SIGN_IN_HOST) {
       // A sign-in through GitHub CLI is signed in again in GitHub CLI; its row says so.
       const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
       if (github?.way === "cli") {
+        // A delivery past its deadline, cancelled or replaced starts nothing.
+        if (!liveArrival()) return;
         useShellStore.getState().clearPendingForgeSignIn();
         return;
       }
@@ -491,13 +499,15 @@ export function IntegrationsTab() {
         });
       return;
     }
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearPendingForgeSignIn();
     const kind =
       view.addable.find((entry) => entry.kind === pending)?.kind ??
       view.integrations.find((row) => row.kind === pending)?.kind;
     if (kind) beginSignIn(kind);
     else arrivalMissed("pendingForgeSignIn");
-  }, [pending, loaded, view, forges, beginSignIn]);
+  }, [pending, loaded, view, forges, beginSignIn, serial]);
 
   // The inbox has nothing to wait for: it is on when the answer comes back.
   const turnOnInbox = () => {
@@ -1428,6 +1438,8 @@ function InboxSection({
   );
   useEffect(() => {
     if (!arrival || !loaded) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     const toggle = box.current?.querySelector<HTMLElement>('[role="switch"]');
     if (!toggle) {

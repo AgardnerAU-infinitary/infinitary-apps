@@ -24,6 +24,7 @@ import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { type AccountActions, AccountGroup, ArrivalWait, LABEL_STYLE } from "./AccountGroup";
 import type { ArrivalReach } from "./accountArrival";
 import { awayNote, DEVICE_SIGN_INS_WORDS } from "./accountRows";
+import { liveArrival } from "./arrivalMissed";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP } from "./settingRows";
 import { useDeviceSignIns } from "./useDeviceSignIns";
@@ -152,6 +153,8 @@ export function ComputerAccountGroups({
     const deviceId = pendingUse.slice(at + 1);
     const device = groups.find((entry) => entry.deviceId === deviceId);
     if (!device) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearPendingUseSavedReset();
     // One that cannot start (an older or unreachable computer) ends under the row, saying why.
     if (device.flows) applySavedReset(deviceId, pendingUse.slice(0, at));
@@ -165,6 +168,8 @@ export function ComputerAccountGroups({
     const deviceId = pendingAuto.slice(at + 1);
     const device = groups.find((entry) => entry.deviceId === deviceId);
     if (!device) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearPendingUseSavedResets();
     if (device.reach === "in-reach" && device.autoSavedResets && device.flows)
       applyAutoResets(deviceId, pendingAuto.slice(0, at), true);

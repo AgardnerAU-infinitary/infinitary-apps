@@ -37,6 +37,7 @@ import {
   arrivalNext,
 } from "./accountArrival";
 import { offersKeepGoing } from "./accountRows";
+import { liveArrival } from "./arrivalMissed";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveConfirm } from "./OneActiveStop";
 import { oneActiveSeats, railUnder } from "./oneActiveGroup";
@@ -516,6 +517,8 @@ function useLanding({
     if (!arrival || arrival.group !== group) return;
     const target = targetOf(arrival, accounts, providers);
     if (!target) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearAccountArrival();
     phaseNow.current = "kept";
     setPhase("kept");

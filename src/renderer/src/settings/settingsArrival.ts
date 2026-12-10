@@ -14,7 +14,7 @@ import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
 import { openReaderSheet } from "./AllowanceReaderSheet";
 import { arrivalOf } from "./accountArrival";
-import { deliveryRetired } from "./arrivalMissed";
+import { beginDelivery, deliveryRetired } from "./arrivalMissed";
 import { openBudgetSheet } from "./BudgetSheet";
 import { isSettingsWindowPage } from "./settingsWindowPage";
 import { askWrapped } from "./wrappedAsk";
@@ -129,6 +129,7 @@ function focusSettingsPlace(
 export function applyArrival(arrival: SettingsArrival, set: SetShell): void {
   // Read where no page draws too, such as a card action's unit test.
   const from = typeof document === "undefined" ? null : document.activeElement;
+  beginDelivery(arrival.delivery, arrival.expiresAt);
   if (arrival.readerSheet) openReaderSheet(arrival.readerSheet.account, arrival.readerSheet.draft);
   if (arrival.budgetSheet) openBudgetSheet(arrival.budgetSheet.account);
   if (arrival.wrapped) askWrapped(arrival.wrapped);

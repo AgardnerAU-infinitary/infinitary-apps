@@ -35,7 +35,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalMissed, liveArrival } from "./arrivalMissed";
 import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
 import { SecretQuestion } from "./SecretQuestion";
@@ -304,6 +304,8 @@ function SecretsPage() {
     : null;
   useEffect(() => {
     if (arrival === null || rowArrival !== null) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     const area = SECRETS_AREAS.find((option) => option.value === arrival)?.value;
     if (!area) {
@@ -315,6 +317,8 @@ function SecretsPage() {
   }, [arrival, rowArrival]);
   useEffect(() => {
     if (rowArrival === null || !view) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     const named = rowArrival.toLocaleLowerCase();
     const entry =

@@ -34,6 +34,7 @@ import { forgeFlow } from "../accounts/signInFlow";
 import { useShellStore } from "../app/store";
 import { Button, Input, type InputProps, type StatusDotTone } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
+import { liveArrival } from "./arrivalMissed";
 import { ForgeBrowserAside } from "./ForgeBrowserAside";
 import { GitHubCliLine } from "./GitHubCliLine";
 import "../accounts/connectChips.css";
@@ -146,6 +147,8 @@ export function useForgeHostSignIn() {
   // on screen when the section opens.
   useEffect(() => {
     if (!pending || !loaded || pending === "github.com" || pending === "google") return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearPendingForgeSignIn();
     if (isServerIntegration(pending)) {
       const { kind } = serverIntegrationHost(pending);

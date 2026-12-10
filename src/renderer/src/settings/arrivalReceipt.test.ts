@@ -1,7 +1,14 @@
 import type { SettingsArrival } from "@shared/settingsWindow";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "../app/store";
-import { beginArrivalWork, deliveryRetired, wasMissed } from "./arrivalMissed";
+import {
+  beginArrivalWork,
+  beginDelivery,
+  deliveryRetired,
+  liveArrival,
+  useArrivalSerial,
+  wasMissed,
+} from "./arrivalMissed";
 import { cancelArrival, drawArrival, resumeArrival } from "./arrivalReceipt";
 
 // INA-122's review of the Settings window: an arrival's work and result belong to its own
@@ -120,5 +127,37 @@ describe("an arrival the host stopped waiting for", () => {
     expect(deliveryRetired(151)).toBe(true);
     expect(deliveryRetired(152)).toBe(false);
     cancelArrival(152);
+  });
+});
+
+describe("two arrivals naming the same value", () => {
+  it("gives each one a serial a mounted effect can see, in-place arrivals included", () => {
+    const seen: number[] = [];
+    const stop = useArrivalSerial.subscribe((state) => seen.push(state.serial));
+    beginDelivery(201, undefined);
+    beginDelivery(201 + 1, undefined);
+    beginDelivery(undefined, undefined);
+    beginDelivery(undefined, undefined);
+    stop();
+    expect(new Set(seen).size).toBe(4);
+    expect(liveArrival()).toBe(true);
+  });
+});
+
+describe("a deadline reached before its timer ran", () => {
+  it("starts nothing, whichever queued callback gets there first", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(2_000_000);
+    beginDelivery(211, 2_000_000 + 5_000);
+    drawArrival(
+      { delivery: 211, pendingPrivateSite: "queued.example", expiresAt: 2_000_000 + 5_000 },
+      set,
+      vi.fn(),
+    );
+    expect(liveArrival()).toBe(true);
+    // The clock passes the cutoff but no timer has fired: a callback queued earlier runs now.
+    vi.setSystemTime(2_000_000 + 5_000);
+    expect(liveArrival()).toBe(false);
+    expect(beginArrivalWork("pendingPrivateSite", "queued.example")).toBeNull();
   });
 });

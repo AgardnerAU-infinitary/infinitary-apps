@@ -40,7 +40,7 @@ import { RowMenu } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalMissed, liveArrival } from "./arrivalMissed";
 import { ControllingTab } from "./ControllingTab";
 import { DeviceAbilities, type FirstMateSwitches, HOME_ABILITIES } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
@@ -949,7 +949,12 @@ function HomeDevicesTab() {
     // Consume only this arrival, and only when its action can run.
     const takeArrival = () => {
       const shell = useShellStore.getState();
-      if (!active || packageUpdateOwner.current || shell.pendingDeviceArrival !== arrival)
+      if (
+        !active ||
+        !liveArrival() ||
+        packageUpdateOwner.current ||
+        shell.pendingDeviceArrival !== arrival
+      )
         return false;
       shell.clearPendingDeviceArrival();
       return true;
@@ -1060,7 +1065,7 @@ function HomeDevicesTab() {
     s.settingsItem?.section === "devices" ? s.settingsItem.item : null,
   );
   useEffect(() => {
-    if (itemArrival === null || devices.length === 0) return;
+    if (itemArrival === null || devices.length === 0 || !liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     if (devices.some((device) => device.id === itemArrival)) setSelected(itemArrival);
     else arrivalMissed("settingsItem");

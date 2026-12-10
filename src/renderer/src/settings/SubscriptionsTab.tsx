@@ -31,7 +31,7 @@ import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
 import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalMissed, liveArrival } from "./arrivalMissed";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
@@ -513,6 +513,8 @@ export function SubscriptionsTab() {
     if (!pendingUseSavedResets || pendingUseSavedResets.includes("@")) return;
     const account = accounts.find((row) => row.id === pendingUseSavedResets);
     if (!account) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearPendingUseSavedResets();
     if (!account.useSavedResets) toggleAutoResets(account);
   }, [pendingUseSavedResets, accounts, toggleAutoResets]);
@@ -523,6 +525,8 @@ export function SubscriptionsTab() {
     if (!pendingUseSavedReset || pendingUseSavedReset.includes("@")) return;
     const account = accounts.find((row) => row.id === pendingUseSavedReset);
     if (!account) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearPendingUseSavedReset();
     applySavedReset(account);
   }, [pendingUseSavedReset, accounts, applySavedReset]);
@@ -541,6 +545,8 @@ export function SubscriptionsTab() {
     // the list is read first, and one still unread waits.
     const here = !readerArrival.includes("@");
     if (here && accountsSave.value === undefined) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     if (here && !accounts.some((row) => row.id === readerArrival)) {
       arrivalMissed("settingsItem");

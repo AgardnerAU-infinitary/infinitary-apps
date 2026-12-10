@@ -9,7 +9,7 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { isView } from "../devices/viewWords";
 import { AddProject } from "./AddProject";
 import { FOLDER_THERE_WORDS } from "./addProjectWords";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalMissed, liveArrival } from "./arrivalMissed";
 import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
 import { type GroupProject, type ProjectEntry, projectEntries } from "./projectGroups";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
@@ -303,6 +303,8 @@ export function ProjectsTab() {
     const target = pageEntry(entries, { project: project?.id ?? null, repo: named });
     // The projects may still be unread: a project's id waits for them.
     if (!target && projects.length === 0) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     if (!target) {
       arrivalMissed("settingsItem");

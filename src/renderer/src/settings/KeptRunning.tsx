@@ -7,7 +7,7 @@ import { KeyedText } from "../cards/TaskKey";
 import { Button, StatusDot, type StatusDotTone } from "../design";
 import { focusWithRing } from "../design/focus";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalMissed, liveArrival } from "./arrivalMissed";
 import { LABEL_GAP, SettingError } from "./settingRows";
 
 /**
@@ -97,6 +97,8 @@ export function KeptRunning() {
   // A job a panel row opened: the keyboard lands on its Check.
   useEffect(() => {
     if (arrival === null || jobs === null) return;
+    // A delivery past its deadline, cancelled or replaced starts nothing.
+    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
     const button = listRef.current?.querySelector<HTMLElement>(
       `[data-kept-job="${CSS.escape(arrival)}"] [data-kept-check]`,
