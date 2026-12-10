@@ -158,6 +158,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     } else {
       settle(
         slot.peek()?.delivery,
+        // i18n-exempt: a failure the caller replaces with its own words, never shown
         new Superseded("A later place replaced this one before the page drew it."),
       );
       slot.hold(arrival);
@@ -239,9 +240,11 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (navigations === 1) return;
       pageTook = false;
       slot.take();
+      // i18n-exempt: a failure the caller replaces with its own words, never shown
       settleAll(new Error("The Settings page started over before it drew."));
     });
     win.webContents.on("render-process-gone", () => {
+      // i18n-exempt: a failure the caller replaces with its own words, never shown
       settleAll(new Error("The Settings page stopped before it drew."));
     });
     win.once("ready-to-show", () => {
@@ -269,6 +272,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (!win.isMinimized() && !win.isFullScreen()) left = win.getBounds();
     });
     win.on("closed", () => {
+      // i18n-exempt: a failure the caller replaces with its own words, never shown
       settleAll(new Error("The Settings window closed before it drew."));
       slot.gone(win);
       shell.windowFront(
@@ -366,7 +370,9 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (slot.peek()?.delivery === delivery) slot.take();
       if (how === "drawn") settle(delivery);
       else if (how === "replaced")
+        // i18n-exempt: a failure the caller replaces with its own words, never shown
         settle(delivery, new Superseded("A later place replaced this one in the page."));
+      // i18n-exempt: a failure the caller replaces with its own words, never shown
       else settle(delivery, new Stalled("The Settings page did not come up at the place asked."));
     },
     take(sender) {
