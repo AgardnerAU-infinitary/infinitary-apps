@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">先に Antigravity CLI をインストールしてください</string>
     <string name="accountsAntigravityInstallLink">Antigravity CLI をインストール</string>
     <string name="accountsAntigravityLinkFaq">Google の FAQ</string>
+    <string name="accountsAntigravityLinkReply">課題 2065 への Google の返答</string>
     <string name="accountsAntigravityLinkTerms">Google の規約</string>
     <string name="accountsAntigravityLoginChecking">このコンピューターの Antigravity がすでにサインインしているか確認しています...</string>
     <string name="accountsAntigravityLoginCode">サインイン後にページに表示されるコードを貼り付けてください。</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity が Gemini モデルを確認しなかったため、Infinitary は作業を送りませんでした。</string>
     <string name="accountsAntigravityNoGemini">このサインインでは、Antigravity は Gemini モデルを提供していません。</string>
     <string name="accountsAntigravityNoModel">Antigravity が選べるモデルを提示しませんでした。</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity は乗組員と一等航海士を動かしますが、アプリの単発の質問は扱いません。</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity は乗組員だけを動かします。一等航海士やアプリの単発の質問は扱いません。</string>
     <string name="accountsAntigravityNoReader">Antigravity では、外部のデータを読む乗組員は動かせません。そのツールを読み取りだけに制限できないためです。</string>
     <string name="accountsAntigravityNoTools">%1$s の Antigravity が Infinitary のツールにアクセスできません。Antigravity を更新してから、タスクをもう一度開始してください。</string>
     <string name="accountsAntigravityNotGemini">Infinitary は Antigravity を Gemini モデルでのみ使います。%1$s は Gemini モデルではありません。</string>
     <string name="accountsAntigravityNotNow">今はしない</string>
     <string name="accountsAntigravityOrchestrator">%1$s は Antigravity 内でのみ動作するため、Infinitary では実行できません。</string>
     <string name="accountsAntigravityRepositorySkillsOff">組織がプロジェクトのスキルをオフにしており、Antigravity はプロジェクトのスキルを自分で読み込むため、%1$s では乗組員を起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。</string>
-    <string name="accountsAntigravitySeatNotIsolated">%1$s の Antigravity が、Infinitary が渡していないツールを一等航海士に提供したため、Infinitary はこのターンを止めました。Antigravity を更新してから、もう一度お試しください。</string>
     <string name="accountsAntigravitySignInGo">Google でサインイン</string>
     <string name="accountsAntigravitySignedOut">%1$s で Antigravity にサインインしていません。Antigravity にサインインしてから、タスクをもう一度開始してください。</string>
     <string name="accountsAntigravitySpent">プランの Antigravity の利用枠を使い切ったため、Google がこのターンを終了しました。</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity が独自の上限でターンを止めました（%1$s）。</string>
     <string name="accountsAntigravityTurnLimitUnknown">理由なし</string>
     <string name="accountsAntigravityWarningAllowed">Google の規約では、ほかのアプリが Antigravity を改変せずに動かすこと（たとえばサブエージェントとして）が認められています。Infinitary はその方法で使います。</string>
+    <string name="accountsAntigravityWarningCrewOnly">Antigravity で動くのは乗組員だけで、それぞれにタスク全体を渡します。これは Google が課題トラッカーでの返答で認めている使い方です。一等航海士は別のサブスクリプションで動きます。</string>
     <string name="accountsAntigravityWarningFaq">Google の FAQ にも、規約と同じことが書かれています。</string>
     <string name="accountsAntigravityWarningRuns">乗組員は、%1$s の Antigravity とあなた自身の Google サインインを通じて、プランの Gemini モデルで動きます。</string>
     <string name="accountsAntigravityWarningSignIn">サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。</string>
@@ -550,6 +551,9 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s 件修復待ち</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="other">%1$s 件が %2$s を待機中</item>
+    </plurals>
     <string name="batchesPanelRepairing">修復中 %1$s</string>
     <string name="batchesPanelRerunPassed">再実行で合格</string>
     <string name="batchesPanelResume">再開</string>
@@ -559,6 +563,7 @@
     <string name="batchesPanelStateCombining">最新のメインブランチで変更をまとめ直しています</string>
     <string name="batchesPanelStateOpening">一括プルリクエストを作成しています</string>
     <string name="batchesPanelStateQueue">チェックに合格し、プロジェクトのマージキューで待機しています</string>
+    <string name="batchesPanelStateWaitsForWords">チェック合格。%2$s から %1$s の担当の乗組員があなたの新しい言葉に答えるのを待っています</string>
     <string name="batchesPanelStop">停止</string>
     <string name="batchesPanelStopAsk">一括プルリクエスト #%1$s を停止しますか？</string>
     <string name="batchesPanelStopConfirm">停止する</string>
@@ -578,11 +583,13 @@
         <item quantity="other">%1$s件待機中</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">待機中</string>
-    <string name="batchesPanelWaitsAfter">%1$s が先にマージされるのを待っています</string>
+    <string name="batchesPanelWaitsAfter">土台の %1$s のすぐ後ろに入ります</string>
+    <string name="batchesPanelWaitsBase">次の一括プルリクエスト向けに確認される前に %1$s を待っています</string>
     <string name="batchesPanelWaitsBatch">#%1$s の次の一括プルリクエストに入ります</string>
     <string name="batchesPanelWaitsFits">次のバッチに適合します</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s の直後で次のバッチに適合します</string>
     <string name="batchesPanelWaitsFix">保留中の一括プルリクエストに修正として入ります</string>
+    <string name="batchesPanelWaitsForWords">%2$s を待機中 %1$s</string>
     <string name="batchesPanelWaitsGap">%1$s に次の一括プルリクエストに入ります</string>
     <string name="batchesPanelWaitsNow">次の一括プルリクエストに入ります</string>
     <string name="batchesPanelWaitsPaused">新しい一括プルリクエストを開始または再開すると、次の一括プルリクエストに入ります</string>
@@ -871,6 +878,10 @@
     <string name="cardFilesSavedAll">「ダウンロード」のフォルダ %1$s に保存しました</string>
     <string name="cardFilesShowAll">すべて表示</string>
     <string name="cardFilesShowFewer">表示を減らす</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s は乗組員だけを動かすようになったため、Infinitary は一等航海士を別のサブスクリプションの %1$s に移しました。最近の会話の続きから再開します。</string>
+    <string name="cardFirstmateCrewOnlyChoose">一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。</string>
+    <string name="cardFirstmateCrewOnlyOpen">設定を開く</string>
+    <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">ほか%1$s件のプロジェクト</item>
@@ -1039,6 +1050,18 @@
     <string name="cardRevisedRevised">%1$s に改訂</string>
     <string name="cardRevisedRewritten">%1$s に書き直し</string>
     <string name="cardRevisionAreaGone">この箇所は現在のカードにはもうありません。</string>
+    <string name="cardRevisionLineCard">カード</string>
+    <string name="cardRevisionLineChanged">%1$sを変更</string>
+    <string name="cardRevisionLineChoices">選択肢</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="other">ほか%1$sセクション</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">「%1$s」</string>
+    <string name="cardRevisionLinePreview">プレビュー</string>
+    <string name="cardRevisionLineQuestion">質問</string>
+    <string name="cardRevisionLineQuiet">%1$sを変更。質問と選択肢は変わっていません</string>
+    <string name="cardRevisionLineText">本文</string>
+    <string name="cardRevisionLineTitle">タイトル</string>
     <string name="cardRevisionLinksUnavailable">変更箇所へのリンクは利用できません</string>
     <string name="cardRevisionMore">ほか%1$s件</string>
     <string name="cardRevisionShowFewer">表示を減らす</string>
@@ -1425,6 +1448,21 @@
     <string name="composerTooLargeForHome">このメッセージは長すぎて、別のコンピューターに一度に送れません。添える画像を減らすかファイルを短くするか、そちらの Infinitary を更新してください。</string>
     <string name="composerTooLongShorten">長すぎて送信できません。先に短くしてください。</string>
     <string name="composerWordsOnly">Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。</string>
+    <string name="correctionEndedNoProject">指定されたプロジェクトはもう利用できません。</string>
+    <string name="correctionEndedNotNeeded">この訂正には新しい常設の指示は必要ありません。</string>
+    <string name="correctionEndedNotSaved">選んだ指示を保存できませんでした。</string>
+    <string name="correctionKept">%1$s 用に保存しました: %2$s</string>
+    <string name="correctionKeptHere">このプロジェクト用に保存しました: %1$s</string>
+    <string name="correctionOfferCurrent">現在の文言</string>
+    <string name="correctionOfferDecline">今回だけ</string>
+    <string name="correctionOfferFromConversation">メインの会話でのあなたの訂正から。</string>
+    <string name="correctionOfferFromTask">%1$s でのあなたの訂正から。</string>
+    <string name="correctionOfferKeep">このプロジェクト用に保存</string>
+    <string name="correctionOfferProposed">提案する文言</string>
+    <string name="correctionOfferQuestion">この指示を %1$s 用に保存しますか？</string>
+    <string name="correctionOfferReword">保存する前に文言を変えるには、返信してください。</string>
+    <string name="correctionOfferTitle">今後の作業のために保存しますか？</string>
+    <string name="correctionOfferYourCorrection">あなたの訂正</string>
     <string name="crewAPart">パート</string>
     <string name="crewFirstmateLabel">一等航海士 - %1$s</string>
     <string name="crewModelNames">乗組員のモデル名</string>
@@ -1588,6 +1626,8 @@
     <string name="devicesFirstMatesManage">一等航海士を管理</string>
     <string name="devicesFirstMatesMenu">一等航海士の一覧</string>
     <string name="devicesFirstMatesNotAnswering">ここからは応答がありません</string>
+    <string name="devicesFirstMatesRefusedBusy">切り替えませんでした：別の切り替えか参加が進行中です。少ししてからもう一度お試しください。</string>
+    <string name="devicesFirstMatesRefusedNotKept">切り替えませんでした：このコンピュータはこの一等航海士をもう保持していません。</string>
     <string name="devicesFirstMatesShownNow">表示中</string>
     <string name="devicesFirstMatesSwitch">一等航海士を切り替える</string>
     <string name="devicesFirstMatesSwitchNamed">一等航海士を切り替える（表示中：%1$s）</string>
@@ -1866,6 +1906,7 @@
     <string name="feedBatchHeldUnanswered">%3$s：%2$s がマージを確認せず、プルリクエストはそこでまだ開いているため、%1$s は保留中です。何も再送信していません。再試行すると新しいマージを送ります。</string>
     <string name="feedBatchHeldUnansweredHost">%2$s：プロジェクトのホストがマージを確認せず、プルリクエストはそこでまだ開いているため、%1$s は保留中です。何も再送信していません。再試行すると新しいマージを送ります。</string>
     <string name="feedBatchHeldUnnamed">%2$s：チェックが失敗したため、%1$s は保留中です。その間に承認された変更は、これを待ちます。</string>
+    <string name="feedBatchLeftForWords">%2$s：チェックの合格から 30 分たっても担当の乗組員があなたの新しい言葉に答えなかったため、%3$s は %1$s から外れました。ほかの変更はそのまま進み、%3$s は担当の乗組員が答えると順番待ちに戻ります。</string>
     <string name="feedBatchMergeRunning">%3$s：%2$s が %1$s のマージを受け付け、まだ実行中と表示しているため、何も再送信せず、その間に承認された変更は待ちます。「設定 → プロジェクト」で再試行すると、そのプルリクエストを閉じて、変更を新しいプルリクエストにまとめます。</string>
     <string name="feedBatchMergeRunningHost">%2$s：プロジェクトのホストが %1$s のマージを受け付け、まだ実行中と表示しているため、何も再送信せず、その間に承認された変更は待ちます。「設定 → プロジェクト」で再試行すると、そのプルリクエストを閉じて、変更を新しいプルリクエストにまとめます。</string>
     <plurals name="feedBatchMergedMany">
@@ -1880,6 +1921,7 @@
     <string name="feedBatchTrial">%2$s：%1$s は、宣言された修正が承認される前に、その修正を含めてチェックを実行しています。修正がこのバージョンで承認され、これらのチェックが通れば、バッチはそのままマージされます。</string>
     <string name="feedBatchTrialFailed">%3$s：宣言された修正を含めて次のチェックが失敗したため、%2$s は保留のままです：%1$s。修正の乗組員が新しいバージョンで直します。</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s：宣言された修正を含めてチェックが失敗したため、%1$s は保留のままです。修正の乗組員が新しいバージョンで直します。</string>
+    <string name="feedBatchWaitsForWords">%2$s：%1$s はチェックに合格し、%3$s を待っています。その担当の乗組員はまだあなたの新しい言葉に答えていません。答えがあればマージされ、30 分たつと %3$s を外して進みます。</string>
     <string name="feedBranchPushed">ブランチをプッシュしました</string>
     <string name="feedBuildRowKept">「%2$s」を %1$s として後で行うために登録しました。</string>
     <string name="feedBuildRowNotFiled">「%1$s」は登録しませんでした。</string>
@@ -1906,6 +1948,9 @@
     <string name="feedClaudeBypassWithheld">Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません</string>
     <string name="feedComputerControlOff">%1$s は一等航海士を操作できなくなりました。%2$s</string>
     <string name="feedComputerControlOn">%1$s が一等航海士を操作できるようになりました。%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="other">%2$s: 閉じたタスク %1$s 件は、作業を先に保存できなかったため作業コピーを残しています: %3$s。</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。このネットワーク経由で%1$sに接続しました。</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。プライベートネットワーク経由で%1$sに接続しました。</string>
@@ -1940,6 +1985,7 @@
     <string name="feedFirstMateSet">一等航海士 · %1$s</string>
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">「%1$s」のマージは保たれ、その変更は順番を失いません。担当の乗組員があなたの新しい言葉で承認済みの作業は変わらないと答えると、マージされます。</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>
@@ -2615,6 +2661,9 @@
     <string name="mergeHeldUnpushed">このタスクのブランチに、プッシュされていない新しいコミットがあります。乗組員がそれをプッシュしてこのカードをもう一度表示すると、マージが戻ります。</string>
     <string name="mergeRefusedEarlier">以前のバージョンの Infinitary がこのカードを表示したため、マージしませんでした。カードがもう一度表示されると、マージが戻ります。</string>
     <string name="mergeRefusedUnpushed">このタスクのブランチに、プッシュされていない新しいコミットがあるため、マージしませんでした。乗組員がそれをプッシュして、カードをもう一度表示する必要があります。</string>
+    <string name="mergeRepairValidationEarlier">以前の検証結果：%1$s</string>
+    <string name="mergeRepairValidationLabel">修復の検証</string>
+    <string name="mergeRepairValidationLine">クルーは %2$s を確認しました。独立レビューの対象は %3$s、以前の検証記録の対象は %1$s です。</string>
     <string name="mergeReviewChangesRunbook">%1$s がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。</string>
     <string name="mergeReviewChangesRunbookUnnamed">レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。</string>
     <string name="mergeSentForReview">%1$s をレビューに送りました。%2$s が %3$s にレビューを依頼しました。</string>
@@ -3276,13 +3325,23 @@
     <string name="phonePushTurnOn">オンにする</string>
     <string name="phoneReachCatchingUp">見逃した変更を取り込み中</string>
     <string name="phoneReachChangesOff">%1$s が戻るまで変更はできません。</string>
+    <string name="phoneReachHeading">別のアドレスで %1$s に接続</string>
+    <string name="phoneReachHint">ホストだけの場合はポート %2$s に接続します。%1$s がそこで自身の鍵で応答した場合にのみ、このデバイスはアドレスを保存します。</string>
+    <string name="phoneReachLabel">%1$s のアドレス</string>
     <string name="phoneReachLineSince">%1$s、%2$s から</string>
     <string name="phoneReachLive">最新</string>
     <string name="phoneReachLiveTailscale">Tailscale経由で接続中</string>
+    <string name="phoneReachNoAnswer">%1$s では何も応答しませんでした。何も保存していません。</string>
+    <string name="phoneReachNotAddress">アドレスではありません。192.168.1.20 のようなホスト、または ホスト:ポート を入力してください。</string>
+    <string name="phoneReachOtherKey">%1$s で応答したのは %2$s ではなく別のコンピューターです。何も保存していません。</string>
     <string name="phoneReachOutOfReach">連絡がつきません</string>
+    <string name="phoneReachPlaceholder">ホスト または ホスト:ポート</string>
+    <string name="phoneReachReached">%2$s が %1$s で自身の鍵で応答しました。このデバイスは今後そこに接続します。</string>
     <string name="phoneReachReaching">コンピューターに連絡中…</string>
     <string name="phoneReachReadingAgain">追いつき中、すべてを読み直しています</string>
     <string name="phoneReachSince">%1$s から</string>
+    <string name="phoneReachTry">試す</string>
+    <string name="phoneReachTrying">試しています...</string>
     <string name="phoneRecordAttentionBlockedGuidance">このタスクはほかの作業を待っています。</string>
     <string name="phoneRecordAttentionDependencyDropped">待っていたタスクが取りやめになりました</string>
     <string name="phoneRecordAttentionDependencyDroppedGuidance">開始する前に、依存関係について一等航海士に尋ねてください。</string>
@@ -3577,6 +3636,7 @@
     <string name="phoneSettingsGoogleSignedOut">サインインしていません</string>
     <string name="phoneSettingsGoogleSummary">Google：%1$s</string>
     <string name="phoneSettingsIntegrations">連携</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary はこの電話の言語に従います。%1$s は独自の言語を保ち、乗組員はその言語で書きます。</string>
     <string name="phoneSettingsLanguageOpen">設定で変更</string>
     <string name="phoneSettingsLanguageScope">この %2$s の設定にある Infinitary のページで設定します。%1$s は独自の言語を保ち、乗組員はその言語で書きます。</string>
     <string name="phoneSettingsNotifications">通知</string>
@@ -3594,6 +3654,7 @@
     <string name="phoneSettingsSwipeToDecideScope">カードを主な選択肢の方向へスワイプすると選び、反対側へスワイプすると他の選択肢を開きます。この %1$s でのみ設定されます。</string>
     <string name="phoneSettingsTextSize">テキストサイズ</string>
     <string name="phoneSettingsTextSizeScope">Infinitary はこの %1$s のテキストサイズに従います。Infinitary だけを変えるには、コントロールセンターの「テキストサイズ」を使います。</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary はカードも含め、この電話のフォントサイズに従います。設定の「ディスプレイ」で変更できます。</string>
     <string name="phoneSettingsTheme">テーマ</string>
     <string name="phoneSettingsThemeScope">この %2$s でのみ設定されます。%1$s では独自の設定が保たれます。</string>
     <string name="phoneSettingsThemeSummary">テーマ：%1$s</string>
@@ -3808,6 +3869,7 @@
     <string name="placeOther">別のコンピューター</string>
     <string name="placePremiumModelWait">待機中: このタスクに指定されたモデル %1$s が今はプレミアムに置かれていますが、プレミアムは頼まれていません。既存の作業は始まった場所に残ります。</string>
     <string name="placeRunningAs">%1$s として実行</string>
+    <string name="placeSignInWait">このコンピューターの %1$s のサインインが使えなくなったため待機中です。再び使えるようになると自動で始まります。</string>
     <string name="placeSourceHomeWait">%1$s から %2$s の作業が戻るのを待っています。その作業が保存されると自動で始まります。</string>
     <string name="placeTaskWait">「%1$s」: %2$s</string>
     <string name="placeThisComputer">このコンピューター</string>
@@ -5639,6 +5701,9 @@
     <string name="settingsPhoneStoppedThere">%2$s連携は、%1$s の「設定 → 自動化」で選び直してください。</string>
     <string name="settingsPhoneTodayPartial">今日はまだ途中です</string>
     <string name="settingsPhoneUsageThere">最近のタスクと各モデルの詳細は、%1$s の「設定 → 使用量」にあります。</string>
+    <string name="settingsPlaceMissing">このコンピューターには「%1$s」の設定はありません。</string>
+    <string name="settingsPlacePath">設定 › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">設定 › %1$s</string>
     <string name="settingsPolicyAddress">ポリシーのアドレス</string>
     <string name="settingsPolicyAddressAnswered">最後の応答 %1$s。</string>
     <string name="settingsPolicyAddressApplied">適用中</string>
@@ -6987,6 +7052,7 @@
     <string name="taskBrowserStoppedIdle">30分間使われず停止しました</string>
     <string name="taskBrowserStoppedQuit">Infinitary の終了時に停止しました</string>
     <string name="taskBrowserStoppedTaskClosed">タスクの終了とともに停止しました</string>
+    <string name="taskChecksWaitingForBatch">一括プルリクエスト待ち</string>
     <string name="taskFilesListen">聴く</string>
     <string name="taskFilesNone">このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。</string>
     <string name="taskFilesOpenPicture">画像を開く: %1$s</string>
@@ -7273,6 +7339,8 @@
         <item quantity="other">%1$s にはまだ新しいコミットが %3$s 件あります（%2$s まで）。</item>
     </plurals>
     <string name="updateSourceUpToDate">%1$s と同じ状態です。</string>
+    <string name="updateStartReturned">キューに戻りました - 開始する前に %1$s の Infinitary をアップデートする必要があります。アップデートされると自動で開始します</string>
+    <string name="updateStartWaits">%1$s は %3$s の Infinitary がアップデートされるのを待っています。アップデートされると自動で開始し、代わりに %2$s で実行されることはありません。</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary は以前のアップデートチャンネルに戻せませんでした。設定 → 一般 でチャンネルを確認してください。</string>
     <string name="updateWindowsInstallFailed">インストーラーが途中で止まったため、このコピーをそのまま残しました。</string>
     <string name="updateWindowsNoCopy">Infinitary はアップデート後に再び開けませんでした。%1$s からインストーラーをダウンロードして実行してください。タスクと設定はそのまま残ります。</string>

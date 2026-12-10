@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
-    "426aecd18febc4fa"
+    "c785bee0ef72aedb"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "0ad2ae4274e9d1ad"
+    "c6e58ed8c011407d"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -149,6 +149,9 @@ Para abrir la tarjeta de una parte, haz clic en ella, o llega a ella con el tecl
 Una tarea de tus pendientes cuyas partes hacen el trabajo nunca te pide su propio **Iniciar**.
 En su lugar, lo alto de su pestaña **Info** dice qué esperan sus partes, como «Su última parte espera que presiones Iniciar», y la tarea se cierra sola cuando se cierran sus partes.
 
+Cuando apruebas un plan de dos o más partes que no está bajo ninguna otra tarea, sus partes se archivan bajo el propio plan.
+El plan sigue cerrado como respondido, y al fijarlo sus partes abiertas quedan juntas debajo de él en **Fijadas**.
+
 ## Etiquetas {#tags}
 
 Una tarea puede llevar cualquiera de las etiquetas de su proyecto, como error o función.
@@ -205,7 +208,9 @@ Un envío posterior conserva las dos cuando sus archivos son los mismos, como un
 El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versión».
 Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
 Un envío que reconstruye el cambio sobre otros cambios aprobados que se fusionan con él conserva la revisión del código de la misma forma: solo cuentan las líneas propias del cambio, y quedan fuera los archivos que el proyecto marca como generados.
-Un envío que cambia archivos recibe una revisión de lo que cambió, y el tripulante vuelve a ejecutar las comprobaciones a las que llega ese cambio.
+Antes de aprobar la fusión, un envío que cambie el trabajo puede necesitar una revisión de las diferencias y nuevas pruebas de los casos afectados.
+Después de que apruebes la fusión de ese cambio, el miembro de la tripulación comprueba las actualizaciones y reparaciones posteriores sin otra revisión rutinaria.
+Una reparación que modifica el trabajo aprobado termina esa aprobación; las comprobaciones obligatorias, las revisiones solicitadas y las reglas del proyecto siguen vigentes.
 Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la tarea como una línea, como «La ronda de revisión 2 en 7551832 encontró 8 cosas que corregir; la app se las envió al tripulante.», y las palabras que recibió el tripulante quedan en su pestaña **Tripulante**.
 Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
 Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.

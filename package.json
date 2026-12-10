@@ -17,7 +17,7 @@
     "build:tailscale": "node scripts/build-tailscale.ts",
     "start": "electron-vite preview",
     "typecheck": "node scripts/checks-mode.ts typecheck && node scripts/typecheck.ts --pretty",
-    "test": "vitest run",
+    "test": "node scripts/vitest-run.ts",
     "test:e2e": "pnpm build && playwright test",
     "test:phone": "node scripts/checks-mode.ts phone && node scripts/test-phone.ts",
     "test:probes": "node scripts/affected-probes.ts --run",
@@ -114,7 +114,7 @@
     "eslint-plugin-import": "2.32.0",
     "eslint-plugin-react": "7.37.5",
     "pdfjs-dist": "4.10.38",
-    "protobufjs": "7.6.5",
+    "protobufjs": "7.6.6",
     "tsrs": "0.18.0-ts7.1.0-dev.20260929",
     "vite": "7.3.7",
     "vitest": "4.1.12"

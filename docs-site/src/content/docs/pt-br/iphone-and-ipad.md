@@ -11,7 +11,7 @@ source:
   "#more-than-one-computer":
     "9d8c6a349f2d62d9"
   "#what-it-shows":
-    "d188846b2dd4392d"
+    "985a108f43d03e48"
   "#swipe-to-decide":
     "e09f1059c2e57852"
   "#open-a-cards-files":
@@ -31,7 +31,7 @@ source:
   "#settings-on-the-phone":
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
-    "a7f9c33d0dd52724"
+    "0e0f4206a38beb13"
   "#tailscale-in-this-app":
     "92123e0341046ac6"
   "#leave-or-remove":
@@ -102,6 +102,8 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 - **Atividade** mostra o que aconteceu, com o mais recente embaixo.
 
 Quando seus painéis estão ativados, uma quarta aba, **Painéis**, mostra todos eles, um embaixo do outro.
+Os botões de um painel também funcionam ali, como **Começar agora** e **Pausar** no painel **Lotes**, ou o botão de um painel que inicia ou coloca uma tarefa na fila: toque em um e isso acontece no seu computador.
+Pelo celular, um painel não pode mudar a aparência do próprio computador, como o tema.
 
 ## Deslizar para decidir {#swipe-to-decide}
 
@@ -204,6 +206,10 @@ Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/#your-other-com
 
 O celular precisa do seu computador acordado, com o Infinitary aberto.
 Se não conseguir alcançá-lo, ele diz “Seu computador está fora de alcance. Verifique se o Infinitary está aberto e se os dois dispositivos estão na mesma rede.”
+
+Se o seu computador agora responde em outro endereço, por exemplo depois que seu imediato se mudou, abra os Ajustes do celular, toque em **Seu computador** e use **Alcançar em outro endereço**: digite o endereço e toque em **Tentar**.
+O celular guarda o endereço só se o seu computador responder lá com a própria chave, e então se conecta lá.
+Antes que seu imediato se mude para outro computador, seu celular também verifica se consegue alcançar esse computador, como seus outros dispositivos.
 
 Com as notificações ativadas, seu celular mostra uma notificação para cada novo cartão, mesmo com o Infinitary fechado nele.
 Enquanto você está em um computador que mostra seu imediato, seu celular fica em silêncio; os cartões que chegaram nesse meio-tempo chegam a ele assim que você sai, depois de cinco minutos sem teclado ou mouse ou assim que a tela bloqueia, e um cartão que você já viu lá nunca chega.

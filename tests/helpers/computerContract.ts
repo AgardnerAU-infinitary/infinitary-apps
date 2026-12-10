@@ -1,13 +1,18 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/accountBackend";
+import { CUT_OFF_REFUSED } from "../../src/core/accounts/credentialHealth";
+import { heldBySignIn, withheldModelsOf } from "../../src/core/computers/accountChoice";
 import type { Computer } from "../../src/core/computers/computers";
 import { createAccountStore } from "../../src/core/models/accountStore";
 import type { AccountVault } from "../../src/core/pi/accountVault";
+import { accountLimits } from "../../src/core/placed/accountLimits";
+import { accountKey } from "../../src/core/placed/placedAccounts";
+import { git } from "../../src/core/workspace/git";
 import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "./scratchDirs";
 
@@ -31,8 +36,19 @@ export type LoginFlowControl = {
   };
 };
 
+/** The computer's own working copies, made over real git for a case. */
+export type CopyFixture = {
+  /** Makes the task's working copy on that computer, on its task branch, and answers its folder. */
+  prepare: (taskId: string) => Promise<string>;
+  /** The home's record of the task closes. */
+  close: (taskId: string) => void;
+  /** That computer starts again, finding what a removal cut short left. */
+  started?: () => Promise<void>;
+};
+
 export type ComputerWorld = {
   computer: Computer;
+  copyFixture: CopyFixture;
   /** The store the computer's own sign-ins live in. */
   vault: AccountVault;
   /** Controls the next Claude login so answer and cancel can be tested against a live flow. */
@@ -350,6 +366,41 @@ export function computerContract(
       expect(served.filter((row) => row.accountList)).toEqual([]);
     });
 
+    // INF-11370 (INF-11366's plan, part 1): what the account rules read of
+    // a computer is one shape on every computer, so each adapter says the
+    // same facts the rules decide by.
+    it("says a lost sign-in or a refusal alone holding it, and never a spent allowance, so a start waits only for a sign-in", async () => {
+      const { world: w, accounts } = await world();
+      const now = Date.now();
+      w.vault.noteCutOff(accounts.claude, { class: "signed_out" });
+      w.vault.noteCutOff(accounts.second, { class: "no_headroom", resetsAt: now + 3_600_000 });
+      expect(heldBySignIn((await w.computer.signIns.fresh())?.signIns, now)).toBeUndefined();
+
+      // A refusal outlives the spent allowance (`AccountVault.noteCutOff`).
+      w.vault.noteCutOff(accounts.second, { class: "refused" });
+      const held = (await w.computer.signIns.fresh())?.signIns;
+      expect(heldBySignIn(held, now)?.id).toBe(accounts.claude);
+      // The refused account's models give the downgrade words naming its refusal.
+      expect(
+        withheldModelsOf(held, now, () => [{ provider: CLAUDE_PROVIDER_ID, id: "claude-listed" }]),
+      ).toContainEqual({
+        provider: CLAUDE_PROVIDER_ID,
+        id: "claude-listed",
+        reason: CUT_OFF_REFUSED,
+      });
+    });
+
+    it("says no row for an account it no longer holds, so that account allows no project", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      await w.computer.signIns.set({ kind: "remove", accountId: accounts.second });
+      const rows = (await w.computer.signIns.said())?.signIns.accounts ?? [];
+      const limits = accountLimits({ home: () => rows, there: () => rows });
+      expect(limits.allows(accounts.claude, "acme-api")).toBe(true);
+      expect(limits.allows(accounts.second, "acme-api")).toBe(false);
+      expect(limits.allows(accountKey("mac-mini", accounts.second), "acme-api")).toBe(false);
+    });
+
     it("refuses a change to an account it does not hold, and says nothing new", async () => {
       const { world: w } = await world();
       const before = await w.computer.signIns.fresh();
@@ -489,6 +540,67 @@ export function computerContract(
       await cancelling.catch(() => {});
     });
 
+    // INF-11366's plan, part copy-shape: one typed shape of a task's working
+    // copy, built by one function on every computer and read through the
+    // port's copies side.
+    it("reads a working copy's shape: its folder, what it holds unmerged, and kept once its task closed", async () => {
+      const { world: w } = await world();
+      const folder = await w.copyFixture.prepare("t-shape");
+      writeFileSync(join(folder, "footer.html"), "<footer>blue</footer>\n");
+      await commitAll(folder, "feat: a blue footer");
+      writeFileSync(join(folder, "draft.txt"), "a draft\n");
+
+      expect(await w.computer.copies.shape("t-shape")).toEqual({
+        folder,
+        unmerged: { dirty: true, unlandedCommits: 1 },
+        kept: false,
+        leftoverBranches: [],
+      });
+      w.copyFixture.close("t-shape");
+      expect((await w.computer.copies.shape("t-shape")).kept).toBe(true);
+      expect(await w.computer.copies.shape("t-none")).toEqual({
+        folder: null,
+        unmerged: null,
+        kept: false,
+        leftoverBranches: [],
+      });
+    });
+
+    it("reads a task branch whose folder is gone as a copy with no folder and that branch left", async () => {
+      const { world: w } = await world();
+      const folder = await w.copyFixture.prepare("t-branch");
+      writeFileSync(join(folder, "footer.html"), "<footer>blue</footer>\n");
+      await commitAll(folder, "feat: a blue footer");
+      const branch = await git(folder, ["symbolic-ref", "--short", "HEAD"]);
+      const repo = await git(folder, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+      await git(repo, ["worktree", "remove", "--force", folder]);
+      await w.copyFixture.started?.();
+
+      expect(await w.computer.copies.shape("t-branch")).toEqual({
+        folder: null,
+        unmerged: { dirty: false, unlandedCommits: 1 },
+        kept: false,
+        leftoverBranches: [branch],
+      });
+    });
+
+    it("discards a closed task's copy with what it holds, its branch included", async () => {
+      const { world: w } = await world();
+      const folder = await w.copyFixture.prepare("t-discard");
+      writeFileSync(join(folder, "draft.txt"), "a draft\n");
+      const branch = await git(folder, ["symbolic-ref", "--short", "HEAD"]);
+      const repo = await git(folder, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+      w.copyFixture.close("t-discard");
+
+      await w.computer.copies.discard("t-discard");
+
+      expect(existsSync(folder)).toBe(false);
+      await expect(
+        git(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]),
+      ).rejects.toThrow();
+      expect((await w.computer.copies.shape("t-discard")).folder).toBeNull();
+    });
+
     it("cancels a forge sign-in on that computer through the port", async () => {
       const { world: w } = await world();
       await w.computer.signIns.fresh();
@@ -501,4 +613,12 @@ export function computerContract(
       }
     });
   });
+}
+
+async function commitAll(dir: string, message: string): Promise<void> {
+  await git(dir, ["add", "-A"]);
+  await git(dir, [
+    ...["-c", "user.name=Crewmate", "-c", "user.email=crew@localhost"],
+    ...["commit", "-q", "-m", message],
+  ]);
 }

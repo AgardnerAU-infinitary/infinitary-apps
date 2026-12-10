@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
-    "426aecd18febc4fa"
+    "c785bee0ef72aedb"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "0ad2ae4274e9d1ad"
+    "c6e58ed8c011407d"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -149,6 +149,9 @@ Khi có hơn tám phần, các phần đã đóng được gấp lại sau một
 Một tác vụ trong kho chờ của bạn có các phần làm công việc sẽ không bao giờ yêu cầu **Bắt đầu** của riêng nó.
 Thay vào đó, phần đầu thẻ mục **Thông tin** cho biết các phần của nó đang chờ gì, chẳng hạn “Phần cuối cùng của nó đang chờ bạn nhấn Bắt đầu”, và tác vụ tự đóng khi các phần của nó đóng.
 
+Khi bạn duyệt một kế hoạch có hai phần trở lên và không nằm dưới tác vụ nào khác, các phần của nó được tạo dưới chính kế hoạch đó.
+Kế hoạch vẫn đóng ở trạng thái đã trả lời, và việc ghim nó giữ các phần còn mở của nó cùng nhau bên dưới nó trong **Đã ghim**.
+
 ## Nhãn {#tags}
 
 Một tác vụ có thể mang bất kỳ nhãn nào của dự án, chẳng hạn bug hoặc feature.
@@ -205,7 +208,9 @@ Một lần đẩy lên sau đó giữ nguyên cả hai khi các tệp vẫn nh�
 Khi đó, thông tin **Rà soát** của tác vụ ghi “cùng tệp với phiên bản này”.
 Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của nó giữ nguyên lượt rà soát mã khi bản thân thay đổi đọc vẫn như cũ, và người rà soát đánh giá xem bằng chứng có còn đúng không.
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
-Một lần đẩy lên làm thay đổi tệp sẽ được rà soát phần đã thay đổi, và thủy thủ chạy lại các kiểm tra mà thay đổi đó chạm tới.
+Trước khi bạn duyệt gộp, một lần đẩy mã làm đổi phần việc có thể cần rà soát phần chênh lệch và kiểm chứng lại các tình huống bị ảnh hưởng.
+Sau khi bạn duyệt gộp thay đổi đó, thành viên phi hành đoàn kiểm tra các lần đổi nền và sửa lỗi sau đó mà không rà soát lại theo thông lệ.
+Bản sửa làm đổi phần việc đã duyệt sẽ chấm dứt phê duyệt gộp; các kiểm tra bắt buộc, lượt rà soát được yêu cầu và quy tắc dự án vẫn áp dụng.
 Mỗi bước giữa rà soát và thủy thủ hiện trong **Hoạt động** của tác vụ thành một dòng, chẳng hạn "Vòng rà soát 2 ở 7551832 tìm thấy 8 điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.", còn những lời đã gửi cho thủy thủ vẫn nằm trong thẻ **Thủy thủ**.
 Dòng của một vòng rà soát cũng cho biết thay đổi lớn đến đâu ở phiên bản đó, chẳng hạn "Thay đổi ở 7551832 gồm +4.621 −0 dòng.", các tệp mà dự án đánh dấu là được tạo tự động được đếm riêng, để bạn thấy một thay đổi lớn dần qua từng vòng.
 Khi một thay đổi lớn vượt xa kế hoạch đã duyệt qua các vòng rà soát, người rà soát, hoặc thủy thủ khi không có vòng rà soát nào đang mở, sẽ ngừng thêm vào cùng thiết kế đó và hỏi bạn trên một thẻ: một bước nhỏ hơn mà vẫn dùng được, một thiết kế đơn giản hơn giữ mọi bảo đảm, hoặc tiếp tục như đã xây. Câu trả lời của bạn giữ nguyên cho đến khi thay đổi vượt quá điều bạn đã chấp nhận.

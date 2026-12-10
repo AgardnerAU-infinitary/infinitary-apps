@@ -620,6 +620,7 @@ The captain's merge click on a merge card is an approval of that change, and a r
   The mark also carries the scope it was numbered under (`guidance.scope`, the approval whose click began the marks, carried on as a queued approval comes to the front), so a row of an older approval, including one saved before marks went on across approvals, never holds a newer one.
   The lane delivers marked rows in the order of their marks, whatever their row order: a marked row waits behind a lower mark the conversation has not taken (`CrewFacts.deliverableRows`, `markedBehind`), since a declaration clears through its mark.
   The crewmate declares the newest mark it read with `check_change captainGuidance` (`mark`, `impact`, `evidence`): `none` lifts the hold through that mark, and a later mark still holds; `changed-work` invalidates the approval with a hold, and the crewmate puts up a new merge card.
+  The hold leaves a change that merges in a batch where it is, in line or in the open batch, whose last look waits for the declaration; `changed-work` takes it out at once, and a member still unanswered 30 minutes after its batch was ready leaves the batch (`docs/forge.md`, "Words to a change's crewmate").
   A mark no message named is refused.
   Guidance the task's lane sets aside unread after its attempts (`docs/inbox.md`) leaves the approval standing: `KeptApproval.strandGuidance` saves each set-aside row with its mark as `guidance.stranded` on the task's record, in the transaction that sets the rows aside and queues the first mate's wake, so the row, its hold and the wake survive a restart together.
   Each such row holds the merge, and a declaration of any later mark leaves it in place; a declaration of a set-aside mark is refused, and the crewmate's next step and the kept-approval line name only marks it was sent.
@@ -1001,7 +1002,7 @@ The tree alone is not enough: a squash made with `git reset --soft` onto a moved
 The home stores a version's tree id where it reads the change reading: the builder's computer gives the reviewed version's with its review read (`inf:working-copy:revision`'s `filesTree`), and `carryPassedReview` reads the offered version's, the reviewed one's and the latest run's in the folder it compares them in, with the offered and latest-run versions' change readings, a differing one too, so every gate reads a mismatch.
 A version missing either fact, such as one only a computer on an older contract read, carries nothing by its files.
 The merge card's Review fact and the task's Review fact say when a pass covers the offered version because the files are the same.
-An update from the default branch has other files, so it keeps only the code review by its change reading, and the proof waits for a review at that commit as above.
+Before a captain merge approval, an update from the default branch with other files keeps only the code review by its change reading, and the proof waits for a review at that commit.
 The existing code-review carry still covers an unchanged change; an unavoidable update reviews only its code difference, not the whole change again.
 New evidence at the same commit also needs review, without a dummy commit.
 The host counts no findings rounds and keeps no allowance or reset for them: each typed review of a version-and-evidence pair is one more entry in the review history.
@@ -1009,6 +1010,19 @@ The current accepted pair is what Careful's guidance asks for before the push, t
 Raising care on open work serves the Careful section in the policy notice; lowering care removes nothing from the record.
 A reviewer's live-proof judgment stands beside its code verdict in the typed record, and the first mate relays what it says.
 Required checks, autonomy and separate merge consent are unchanged.
+
+### Repairs after approval
+
+The captain's exact merge decision records the reviewed version separately from any permission to merge.
+Plan approval, independent review and automatic approval do not establish this boundary.
+For a verified repair to that same change, the builder checks the affected scenarios and declares the repaired version without a routine Careful code or proof reread.
+The story distinguishes the builder's repaired version from the earlier independent review and proof.
+The repair does not create a reviewer verdict, a proof exception, an attestation or new merge permission.
+Only an unchanged repair can retain the kept permission, after lineage and current checks; changed work needs a replacement offer, and unknown impact requires a bounded independent assessment.
+Revocation, new scope and a different change do not inherit the exemption.
+A standing captain approval kept before the host recorded this decision counts only when its clicked offer's version is the one a passed review covered before the click, with proof accepted there; any less certain history keeps the ordinary review path (`adoptCarefulHistory`).
+A requested review, a current-version attestation a check asked this story for (its `pipelineRecord`), or exact validation effect clearance still needs its own review.
+An independently commissioned fix for a held batch is new work, not a repair of the original approved change.
 
 ### Visible validation effects
 

@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">installez d’abord Antigravity CLI</string>
     <string name="accountsAntigravityInstallLink">Installer Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">FAQ de Google</string>
+    <string name="accountsAntigravityLinkReply">La réponse de Google au ticket 2065</string>
     <string name="accountsAntigravityLinkTerms">Conditions de Google</string>
     <string name="accountsAntigravityLoginChecking">Vérification de la connexion d\'Antigravity sur cet ordinateur...</string>
     <string name="accountsAntigravityLoginCode">Collez le code que la page affiche une fois connecté.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity n’a pas confirmé le modèle Gemini, donc Infinitary ne lui a envoyé aucun travail.</string>
     <string name="accountsAntigravityNoGemini">Antigravity ne propose aucun modèle Gemini avec cette connexion.</string>
     <string name="accountsAntigravityNoModel">Antigravity n’a proposé aucun modèle à choisir.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity fait tourner les équipiers et le second, pas les questions ponctuelles de l’app.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity ne fait tourner que les équipiers, ni le second ni les questions ponctuelles de l’app.</string>
     <string name="accountsAntigravityNoReader">Antigravity ne peut pas exécuter un équipier qui lit des données extérieures, car ses outils ne peuvent pas être limités à la lecture.</string>
     <string name="accountsAntigravityNoTools">L’Antigravity de %1$s ne peut pas atteindre les outils d’Infinitary. Mettez à jour Antigravity, puis relancez la tâche.</string>
     <string name="accountsAntigravityNotGemini">Infinitary n’utilise Antigravity qu’avec des modèles Gemini, et %1$s n’en est pas un.</string>
     <string name="accountsAntigravityNotNow">Pas maintenant</string>
     <string name="accountsAntigravityOrchestrator">%1$s ne fonctionne que dans Antigravity, Infinitary ne peut donc pas l’exécuter.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Votre organisation a désactivé les compétences du projet, et Antigravity charge lui-même les compétences d’un projet : il ne lance donc aucun équipier sur %1$s. Les modèles Claude et ceux des autres fournisseurs fonctionnent toujours.</string>
-    <string name="accountsAntigravitySeatNotIsolated">L’Antigravity de %1$s a proposé à votre second des outils qu’Infinitary ne lui a pas donnés, alors Infinitary a arrêté le tour. Mettez à jour Antigravity, puis réessayez.</string>
     <string name="accountsAntigravitySignInGo">Se connecter avec Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity n’est pas connecté sur %1$s. Connectez-vous à Antigravity, puis relancez la tâche.</string>
     <string name="accountsAntigravitySpent">Google a mis fin au tour, car le quota de votre forfait pour Antigravity est épuisé.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity a arrêté le tour à sa propre limite (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">aucune raison donnée</string>
     <string name="accountsAntigravityWarningAllowed">Les conditions de Google autorisent d’autres apps à exécuter Antigravity sans le modifier, par exemple comme sous-agent, et c’est ainsi qu’Infinitary l’utilise.</string>
+    <string name="accountsAntigravityWarningCrewOnly">Seuls les équipiers tournent sur Antigravity, chacun avec une tâche entière, comme le permet la réponse de Google dans son suivi des tickets. Votre second tourne sur un autre abonnement.</string>
     <string name="accountsAntigravityWarningFaq">La FAQ de Google dit la même chose que ses conditions.</string>
     <string name="accountsAntigravityWarningRuns">Les équipiers utilisent les modèles Gemini de votre forfait, via Antigravity sur %1$s et votre propre connexion Google.</string>
     <string name="accountsAntigravityWarningSignIn">C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.</string>
@@ -590,6 +591,11 @@
         <item quantity="many">%1$s attendent une réparation</item>
         <item quantity="other">%1$s attendent une réparation</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="one">%1$s attend %2$s</item>
+        <item quantity="many">%1$s attendent %2$s</item>
+        <item quantity="other">%1$s attendent %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">en réparation depuis %1$s</string>
     <string name="batchesPanelRerunPassed">relance réussie</string>
     <string name="batchesPanelResume">Reprendre</string>
@@ -599,6 +605,7 @@
     <string name="batchesPanelStateCombining">Nouveau regroupement des modifications sur la branche principale la plus récente</string>
     <string name="batchesPanelStateOpening">Ouverture de la demande de tirage du lot</string>
     <string name="batchesPanelStateQueue">Vérifications réussies, en attente dans la file de fusion de votre projet</string>
+    <string name="batchesPanelStateWaitsForWords">Vérifications réussies ; attend depuis %2$s que l’équipier de %1$s réponde à tes nouveaux mots</string>
     <string name="batchesPanelStop">Arrêter</string>
     <string name="batchesPanelStopAsk">Arrêter le lot #%1$s ?</string>
     <string name="batchesPanelStopConfirm">Arrêter le lot</string>
@@ -624,11 +631,13 @@
         <item quantity="other">%1$s en attente</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">en attente</string>
-    <string name="batchesPanelWaitsAfter">Attend d’abord la fusion de %1$s</string>
+    <string name="batchesPanelWaitsAfter">Passe juste derrière %1$s, sur lequel il est construit</string>
+    <string name="batchesPanelWaitsBase">Attend %1$s avant d’être vérifié pour le prochain lot</string>
     <string name="batchesPanelWaitsBatch">Rejoint le lot après #%1$s</string>
     <string name="batchesPanelWaitsFits">Prêt pour le prochain lot</string>
     <string name="batchesPanelWaitsFitsAfter">Prêt pour le prochain lot juste derrière %1$s</string>
     <string name="batchesPanelWaitsFix">Rejoint le lot retenu comme correctif</string>
+    <string name="batchesPanelWaitsForWords">attend %2$s depuis %1$s</string>
     <string name="batchesPanelWaitsGap">Rejoint le prochain lot à %1$s</string>
     <string name="batchesPanelWaitsNow">Rejoint le prochain lot</string>
     <string name="batchesPanelWaitsPaused">Rejoint le prochain lot dès que vous démarrez ou reprenez les nouveaux lots</string>
@@ -953,6 +962,10 @@
     <string name="cardFilesSavedAll">enregistré dans Téléchargements, dans le dossier %1$s</string>
     <string name="cardFilesShowAll">Tout afficher</string>
     <string name="cardFilesShowFewer">Afficher moins</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s ne fait plus travailler que votre équipage, alors Infinitary a passé votre second à %1$s, sur un autre de vos abonnements. Il reprend là où votre conversation récente s’est arrêtée.</string>
+    <string name="cardFirstmateCrewOnlyChoose">Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Ouvrir les Réglages</string>
+    <string name="cardFirstmateCrewOnlyTitle">Votre second est passé à %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s autre projet</item>
@@ -1139,6 +1152,20 @@
     <string name="cardRevisedRevised">Révisée %1$s</string>
     <string name="cardRevisedRewritten">Réécrite %1$s</string>
     <string name="cardRevisionAreaGone">Cette zone n’est plus disponible dans la carte actuelle.</string>
+    <string name="cardRevisionLineCard">la carte</string>
+    <string name="cardRevisionLineChanged">Modifications : %1$s</string>
+    <string name="cardRevisionLineChoices">les choix</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="one">%1$s autre section</item>
+        <item quantity="many">%1$s autres sections</item>
+        <item quantity="other">%1$s autres sections</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">« %1$s »</string>
+    <string name="cardRevisionLinePreview">l’aperçu</string>
+    <string name="cardRevisionLineQuestion">la question</string>
+    <string name="cardRevisionLineQuiet">Modifications : %1$s ; la question et ses choix sont inchangés</string>
+    <string name="cardRevisionLineText">le texte</string>
+    <string name="cardRevisionLineTitle">le titre</string>
     <string name="cardRevisionLinksUnavailable">Liens de modification indisponibles</string>
     <string name="cardRevisionMore">%1$s de plus</string>
     <string name="cardRevisionShowFewer">Afficher moins</string>
@@ -1541,6 +1568,21 @@
     <string name="composerTooLargeForHome">Ce message est trop long pour partir d’un coup vers l’autre ordinateur. Joignez-y moins d’images ou des fichiers plus courts, ou mettez à jour Infinitary là-bas.</string>
     <string name="composerTooLongShorten">Trop long pour être envoyé. Raccourcissez-le d’abord.</string>
     <string name="composerWordsOnly">Seuls des mots peuvent partir tant qu’Infinitary n’est pas mis à jour. Retirez les images et les fichiers pour envoyer ceci.</string>
+    <string name="correctionEndedNoProject">Le projet indiqué n\'est plus disponible.</string>
+    <string name="correctionEndedNotNeeded">Cette correction ne demande pas de nouvelle consigne permanente.</string>
+    <string name="correctionEndedNotSaved">La consigne choisie n\'a pas pu être enregistrée.</string>
+    <string name="correctionKept">Gardée pour %1$s : %2$s</string>
+    <string name="correctionKeptHere">Gardée pour ce projet : %1$s</string>
+    <string name="correctionOfferCurrent">Formulation actuelle</string>
+    <string name="correctionOfferDecline">Juste cette fois</string>
+    <string name="correctionOfferFromConversation">D’après votre correction dans la conversation principale.</string>
+    <string name="correctionOfferFromTask">D’après votre correction sur %1$s.</string>
+    <string name="correctionOfferKeep">Garder pour ce projet</string>
+    <string name="correctionOfferProposed">Formulation proposée</string>
+    <string name="correctionOfferQuestion">Garder cette consigne pour %1$s ?</string>
+    <string name="correctionOfferReword">Répondez pour changer la formulation avant de la garder.</string>
+    <string name="correctionOfferTitle">Garder ceci pour le travail à venir ?</string>
+    <string name="correctionOfferYourCorrection">Votre correction</string>
     <string name="crewAPart">Une partie</string>
     <string name="crewFirstmateLabel">Second – %1$s</string>
     <string name="crewModelNames">Noms des modèles de l’équipage</string>
@@ -1714,6 +1756,8 @@
     <string name="devicesFirstMatesManage">Gérer les seconds</string>
     <string name="devicesFirstMatesMenu">Vos seconds</string>
     <string name="devicesFirstMatesNotAnswering">Ne répond pas d’ici</string>
+    <string name="devicesFirstMatesRefusedBusy">Pas de changement : un autre changement ou une connexion est en cours. Réessaie dans un instant.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Pas de changement : cet ordinateur ne garde plus ce second.</string>
     <string name="devicesFirstMatesShownNow">Affiché maintenant</string>
     <string name="devicesFirstMatesSwitch">Changer de second</string>
     <string name="devicesFirstMatesSwitchNamed">Changer de second, %1$s affiché</string>
@@ -1998,6 +2042,7 @@
     <string name="feedBatchHeldUnanswered">%3$s : %1$s est retenu, car %2$s n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s : %1$s est retenu, car l’hébergeur du projet n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.</string>
     <string name="feedBatchHeldUnnamed">%2$s : %1$s est retenu, car ses vérifications ont échoué. Les modifications approuvées entre-temps l’attendent.</string>
+    <string name="feedBatchLeftForWords">%2$s : %3$s a quitté %1$s, car son équipier n’avait pas répondu à tes nouveaux mots 30 minutes après la réussite des vérifications. Les autres modifications continuent sans elle, et %3$s reprend sa place dans la file dès que son équipier répond.</string>
     <string name="feedBatchMergeRunning">%3$s : %2$s a accepté la fusion de %1$s et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.</string>
     <string name="feedBatchMergeRunningHost">%2$s : l’hébergeur du projet a accepté la fusion de %1$s et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.</string>
     <plurals name="feedBatchMergedMany">
@@ -2014,6 +2059,7 @@
     <string name="feedBatchTrial">%2$s : %1$s exécute ses vérifications avec son correctif déclaré, avant l’approbation du correctif. Une fois le correctif approuvé à cette version et ces vérifications réussies, le lot est fusionné tel quel.</string>
     <string name="feedBatchTrialFailed">%3$s : %2$s reste retenu, car ces vérifications ont échoué avec son correctif déclaré : %1$s. L’équipier du correctif le répare dans une nouvelle version.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s : %1$s reste retenu, car ses vérifications ont échoué avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.</string>
+    <string name="feedBatchWaitsForWords">%2$s : %1$s a réussi ses vérifications et attend %3$s, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans %3$s après 30 minutes.</string>
     <string name="feedBranchPushed">Branche poussée</string>
     <string name="feedBuildRowKept">« %2$s » classée comme %1$s pour plus tard.</string>
     <string name="feedBuildRowNotFiled">« %1$s » n’a pas été classée.</string>
@@ -2040,6 +2086,11 @@
     <string name="feedClaudeBypassWithheld">une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers</string>
     <string name="feedComputerControlOff">%1$s ne peut plus contrôler votre second.%2$s</string>
     <string name="feedComputerControlOn">%1$s peut maintenant contrôler votre second.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="one">%2$s : %1$s tâche fermée garde sa copie de travail, car son travail n’a pas pu être enregistré d’abord : %3$s.</item>
+        <item quantity="many">%2$s : %1$s de tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : %3$s.</item>
+        <item quantity="other">%2$s : %1$s tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s. Il a joint %1$s sur ce réseau.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s. Il a joint %1$s sur votre réseau privé.</string>
@@ -2074,6 +2125,7 @@
     <string name="feedFirstMateSet">Second · %1$s</string>
     <string name="feedFirstmateStepFiled">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait</string>
     <string name="feedFirstmateStepFiledWhy">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait : %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Ta fusion de « %1$s » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.</string>
     <string name="feedHandedToFirstmate">Remise à votre second, qui la fait avec ses propres outils</string>
     <string name="feedMerged">Fusionnée</string>
     <string name="feedMergesOnItsOwn">fusionne seul</string>
@@ -2797,6 +2849,9 @@
     <string name="mergeHeldUnpushed">La branche de cette tâche a des commits plus récents qui n’ont pas été poussés. Fusionner revient quand l’équipier les pousse et affiche à nouveau cette carte.</string>
     <string name="mergeRefusedEarlier">Une version antérieure d’Infinitary a affiché cette carte, donc je n’ai pas fusionné. Fusionner revient quand la carte est affichée à nouveau.</string>
     <string name="mergeRefusedUnpushed">La branche de cette tâche a des commits plus récents qui n’ont pas été poussés, donc je n’ai pas fusionné. L’équipier doit les pousser et afficher à nouveau la carte.</string>
+    <string name="mergeRepairValidationEarlier">Preuve antérieure : %1$s</string>
+    <string name="mergeRepairValidationLabel">Validation de la réparation</string>
+    <string name="mergeRepairValidationLine">Le membre d’équipage a vérifié %2$s ; la revue indépendante a examiné %3$s et le relevé de validation précédent concerne %1$s.</string>
     <string name="mergeReviewChangesRunbook">%1$s a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Un relecteur a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.</string>
     <string name="mergeSentForReview">%1$s envoyée en revue ; %2$s a demandé une revue à %3$s.</string>
@@ -3496,13 +3551,23 @@
     <string name="phonePushTurnOn">Activer</string>
     <string name="phoneReachCatchingUp">Rattrapage de ce qui a été manqué</string>
     <string name="phoneReachChangesOff">Les modifications sont désactivées jusqu’au retour de %1$s.</string>
+    <string name="phoneReachHeading">Joindre %1$s à une autre adresse</string>
+    <string name="phoneReachHint">Un hôte seul est appelé sur le port %2$s. Cet appareil garde l’adresse seulement si %1$s y répond avec sa propre clé.</string>
+    <string name="phoneReachLabel">Adresse de %1$s</string>
     <string name="phoneReachLineSince">%1$s, depuis %2$s</string>
     <string name="phoneReachLive">En direct</string>
     <string name="phoneReachLiveTailscale">En direct via Tailscale</string>
+    <string name="phoneReachNoAnswer">Rien n’a répondu à %1$s. Rien n’a été gardé.</string>
+    <string name="phoneReachNotAddress">Ce n’est pas une adresse. Saisissez un hôte, comme 192.168.1.20, ou hôte:port.</string>
+    <string name="phoneReachOtherKey">Un autre ordinateur a répondu à %1$s, pas %2$s. Rien n’a été gardé.</string>
     <string name="phoneReachOutOfReach">Hors de portée</string>
+    <string name="phoneReachPlaceholder">hôte ou hôte:port</string>
+    <string name="phoneReachReached">%2$s a répondu à %1$s avec sa propre clé. Cet appareil le joint là désormais.</string>
     <string name="phoneReachReaching">Tentative de joindre votre ordinateur…</string>
     <string name="phoneReachReadingAgain">Rattrapage, tout est relu</string>
     <string name="phoneReachSince">depuis %1$s</string>
+    <string name="phoneReachTry">Essayer</string>
+    <string name="phoneReachTrying">Essai...</string>
     <string name="phoneRecordAttentionBlockedGuidance">Cette tâche est bloquée par d’autres travaux.</string>
     <string name="phoneRecordAttentionDependencyDropped">Une tâche qu’elle attend a été écartée</string>
     <string name="phoneRecordAttentionDependencyDroppedGuidance">Interrogez votre second sur ses dépendances avant de démarrer.</string>
@@ -3829,6 +3894,7 @@
     <string name="phoneSettingsGoogleSignedOut">Non connecté</string>
     <string name="phoneSettingsGoogleSummary">Google : %1$s</string>
     <string name="phoneSettingsIntegrations">Intégrations</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary suit la langue de ce téléphone. %1$s garde sa propre langue, dans laquelle l’équipage écrit.</string>
     <string name="phoneSettingsLanguageOpen">Modifier dans Réglages</string>
     <string name="phoneSettingsLanguageScope">Se règle sur la page d’Infinitary dans les Réglages de cet %2$s. %1$s garde sa propre langue, dans laquelle l’équipage écrit.</string>
     <string name="phoneSettingsNotifications">Notifications</string>
@@ -3846,6 +3912,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Balayez une carte vers son choix principal pour le sélectionner, et dans l’autre sens pour ses autres choix. Réglé sur cet %1$s uniquement.</string>
     <string name="phoneSettingsTextSize">Taille du texte</string>
     <string name="phoneSettingsTextSizeScope">Infinitary suit la taille du texte de cet %1$s. Pour Infinitary seulement, utilisez Taille du texte dans le centre de contrôle.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary, cartes comprises, suit la taille de police de ce téléphone, réglée dans ses Paramètres, sous Affichage.</string>
     <string name="phoneSettingsTheme">Thème</string>
     <string name="phoneSettingsThemeScope">Réglé sur cet %2$s uniquement. %1$s garde le sien.</string>
     <string name="phoneSettingsThemeSummary">Thème : %1$s</string>
@@ -4074,6 +4141,7 @@
     <string name="placeOther">L’autre ordinateur</string>
     <string name="placePremiumModelWait">En attente : %1$s, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.</string>
     <string name="placeRunningAs">Sous l’utilisateur %1$s</string>
+    <string name="placeSignInWait">En attente de la connexion %1$s sur cet ordinateur, qui ne fonctionne plus. Elle démarre d’elle-même dès que la connexion fonctionne à nouveau.</string>
     <string name="placeSourceHomeWait">En attente du retour du travail de %2$s depuis %1$s. Elle démarre d’elle-même dès que ce travail est enregistré.</string>
     <string name="placeTaskWait">« %1$s » : %2$s</string>
     <string name="placeThisComputer">cet ordinateur</string>
@@ -6031,6 +6099,9 @@
     <string name="settingsPhoneStoppedThere">%2$s Choisissez de nouveau son intégration dans Réglages → Automatisation sur %1$s.</string>
     <string name="settingsPhoneTodayPartial">Aujourd’hui est incomplet</string>
     <string name="settingsPhoneUsageThere">Les tâches récentes et le détail de chaque modèle se trouvent dans Réglages → Utilisation sur %1$s.</string>
+    <string name="settingsPlaceMissing">Cet ordinateur n’a pas le réglage « %1$s ».</string>
+    <string name="settingsPlacePath">Réglages › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">Réglages › %1$s</string>
     <string name="settingsPolicyAddress">Adresse de stratégie</string>
     <string name="settingsPolicyAddressAnswered">Dernière réponse %1$s.</string>
     <string name="settingsPolicyAddressApplied">Appliquée</string>
@@ -7435,6 +7506,7 @@
     <string name="taskBrowserStoppedIdle">arrêté après 30 min sans usage</string>
     <string name="taskBrowserStoppedQuit">arrêté quand Infinitary a quitté</string>
     <string name="taskBrowserStoppedTaskClosed">arrêté à la clôture de la tâche</string>
+    <string name="taskChecksWaitingForBatch">en attente de son lot</string>
     <string name="taskFilesListen">Écouter</string>
     <string name="taskFilesNone">Aucune carte de cette tâche ne contient encore de fichier, d\'image, d\'enregistrement ou d\'extrait sonore.</string>
     <string name="taskFilesOpenPicture">Ouvrir l\'image : %1$s</string>
@@ -7745,6 +7817,8 @@
         <item quantity="other">%1$s a encore %3$s commits plus récents, jusqu’à %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">À jour avec %1$s.</string>
+    <string name="updateStartReturned">remise dans la file - Infinitary sur %1$s doit être mis à jour avant qu’elle puisse démarrer ; elle démarre d’elle-même dès qu’il l’est</string>
+    <string name="updateStartWaits">%1$s attend que Infinitary sur %3$s soit mis à jour. Elle démarre d’elle-même dès qu’il l’est, et ne s’exécute jamais sur %2$s à la place.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary n’a pas pu rétablir le canal de mise à jour suivi auparavant ; vérifiez le canal dans Réglages → Général.</string>
     <string name="updateWindowsInstallFailed">Le programme d’installation s’est arrêté avant la fin ; cette copie a donc été conservée.</string>
     <string name="updateWindowsNoCopy">Infinitary n’a pas pu se rouvrir après sa mise à jour. Téléchargez le programme d’installation depuis %1$s et lancez-le ; vos tâches et réglages sont conservés.</string>

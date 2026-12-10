@@ -474,6 +474,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:work:download-artifact": WORK_REQUEST,
   "inf:work:record-knowledge": WORK_REQUEST,
   "inf:work:use-integration": WORK_REQUEST,
+  "inf:work:reader-use-integration": WORK_REQUEST,
   "inf:work:ask-integrations-ahead": WORK_REQUEST,
   "inf:work:copy-file": WORK_REQUEST,
   "inf:work:picture": WORK_REQUEST,
@@ -647,7 +648,7 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:devices:leave": [
     "destructive",
-    `${HERE.This} stops controlling the shown first mate and shows the one shown before it`,
+    `${HERE.This} stops controlling one kept first mate, the shown one or the one named; leaving the shown one shows the one shown before it`,
   ],
   "inf:devices:show-first-mate": [
     "window",

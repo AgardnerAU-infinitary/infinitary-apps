@@ -885,6 +885,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
   },
+  "src/shared/cardNoteWhere.ts": {
+    NOTE_WHERE_PHRASE_MAX: record(
+      "the approved plan bounds each place phrase near 120 characters; a longer one is cut with an ellipsis, around the picked words for a line",
+    ),
+    EXCERPT_MAX: physical(
+      "the frame keeps only a pick's first 240 characters as its excerpt, so only those are compared",
+    ),
+  },
   "src/shared/cardAnswers.ts": {
     CARD_MAX_ANSWERS: physical("none yet: the reading is dropped; a click sends an older one or none"),
     CARD_MAX_ANSWER_VALUES: physical("none yet: the reading is dropped; a click sends an older one or none"),
@@ -1146,6 +1154,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     SESSION_COPY_FROM_MAX: physical(
       "past it the home names staged skills only for sessions that computer still holds",
     ),
+    CHECKED_FILES_MAX_PER_ORDER: physical("batched: the rest go in the next order"),
   },
   "src/shared/workCopies.ts": {
     RENAMED_FROM_LIMIT: physical(
@@ -1168,6 +1177,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/writeAsk.ts": {
     WRITE_ASK_CAP: physical(
       "answered asks drop first; a waiting one that drops is refused at once; ask again",
+    ),
+  },  // The word comparison's table grows with both sides' lengths multiplied, and its
+  // 16-bit cells hold a common run of at most 65,535 pieces.
+  "src/shared/wordingMarks.ts": {
+    WORDING_MARKS_MAX_PIECES: physical(
+      "both wordings show whole and unmarked side by side; the captain reads them as written",
     ),
   },
 };
@@ -1289,6 +1304,9 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/shared/taskBrowser.ts": {
     TASK_BROWSER_PAGES_MAX: "refused and named; close a page, or open its address yourself",
     TASK_BROWSER_REQUEST_MAX: "the card is refused in words naming 200; resend it shorter",
+  },
+  "src/shared/wordingMarks.ts": {
+    WORDING_MARKS_MIN_SHARED: "both wordings show whole and unmarked side by side; the captain reads them as written",
   },
 };
 

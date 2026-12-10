@@ -3,6 +3,7 @@ accountsAntigravityEnded
 accountsAntigravityInstallFirst		
 accountsAntigravityInstallLink		
 accountsAntigravityLinkFaq		
+accountsAntigravityLinkReply		
 accountsAntigravityLinkTerms		
 accountsAntigravityLoginChecking		
 accountsAntigravityLoginCode		
@@ -26,7 +27,6 @@ accountsAntigravityNotGemini	model
 accountsAntigravityNotNow		
 accountsAntigravityOrchestrator	model	
 accountsAntigravityRepositorySkillsOff	here	
-accountsAntigravitySeatNotIsolated	here	
 accountsAntigravitySignInGo		
 accountsAntigravitySignedOut	here	
 accountsAntigravitySpent		
@@ -38,6 +38,7 @@ accountsAntigravityToolsOverBudget	tools
 accountsAntigravityTurnLimit	reason	
 accountsAntigravityTurnLimitUnknown		
 accountsAntigravityWarningAllowed		
+accountsAntigravityWarningCrewOnly		
 accountsAntigravityWarningFaq		
 accountsAntigravityWarningRuns	here	
 accountsAntigravityWarningSignIn		
@@ -507,6 +508,7 @@ batchesPanelPracticeOnHeld
 batchesPanelPracticeRebuilding	count	count
 batchesPanelPracticeUnchecked	count	count
 batchesPanelPracticeWaitingRepair	count	count
+batchesPanelPracticeWaitsFor	count,key	count
 batchesPanelRepairing	duration	
 batchesPanelRerunPassed		
 batchesPanelResume		
@@ -516,6 +518,7 @@ batchesPanelStateChecking	time
 batchesPanelStateCombining		
 batchesPanelStateOpening		
 batchesPanelStateQueue		
+batchesPanelStateWaitsForWords	key,time	
 batchesPanelStop		
 batchesPanelStopAsk	number	
 batchesPanelStopConfirm		
@@ -530,10 +533,12 @@ batchesPanelWaiting	count	count
 batchesPanelWaitingCount	count	count
 batchesPanelWaitingHeading		
 batchesPanelWaitsAfter	key	
+batchesPanelWaitsBase	key	
 batchesPanelWaitsBatch	number	
 batchesPanelWaitsFits		
 batchesPanelWaitsFitsAfter	key	
 batchesPanelWaitsFix		
+batchesPanelWaitsForWords	duration,key	
 batchesPanelWaitsGap	time	
 batchesPanelWaitsNow		
 batchesPanelWaitsPaused		
@@ -786,6 +791,10 @@ cardFilesSaveAll
 cardFilesSavedAll	folder	
 cardFilesShowAll		
 cardFilesShowFewer		
+cardFirstmateCrewOnlyBody	model,provider	
+cardFirstmateCrewOnlyChoose		
+cardFirstmateCrewOnlyOpen		
+cardFirstmateCrewOnlyTitle	model	
 cardHeadMoreProjects	count	
 cardHeadMoreProjectsLabel	count	count
 cardHeadProject	key	
@@ -936,6 +945,16 @@ cardRevisedRemoved	count
 cardRevisedRevised	time	
 cardRevisedRewritten	time	
 cardRevisionAreaGone		
+cardRevisionLineCard		
+cardRevisionLineChanged	parts	
+cardRevisionLineChoices		
+cardRevisionLineMoreSections	count	count
+cardRevisionLineNamed	name	
+cardRevisionLinePreview		
+cardRevisionLineQuestion		
+cardRevisionLineQuiet	parts	
+cardRevisionLineText		
+cardRevisionLineTitle		
 cardRevisionLinksUnavailable		
 cardRevisionMore	count	
 cardRevisionShowFewer		
@@ -1306,6 +1325,21 @@ composerTextTooBig	max
 composerTooLargeForHome		
 composerTooLongShorten		
 composerWordsOnly		
+correctionEndedNoProject		
+correctionEndedNotNeeded		
+correctionEndedNotSaved		
+correctionKept	project,text	
+correctionKeptHere	text	
+correctionOfferCurrent		
+correctionOfferDecline		
+correctionOfferFromConversation		
+correctionOfferFromTask	task	
+correctionOfferKeep		
+correctionOfferProposed		
+correctionOfferQuestion	project	
+correctionOfferReword		
+correctionOfferTitle		
+correctionOfferYourCorrection		
 crewAPart		
 crewFirstmateLabel	state	
 crewModelNames		
@@ -1459,6 +1493,8 @@ devicesFirstMatesLineOwnNamed	name
 devicesFirstMatesManage		
 devicesFirstMatesMenu		
 devicesFirstMatesNotAnswering		
+devicesFirstMatesRefusedBusy		
+devicesFirstMatesRefusedNotKept		
 devicesFirstMatesShownNow		
 devicesFirstMatesSwitch		
 devicesFirstMatesSwitchNamed	name	
@@ -1731,6 +1767,7 @@ feedBatchHeldRemovedHost	label,project
 feedBatchHeldUnanswered	label,place,project	
 feedBatchHeldUnansweredHost	label,project	
 feedBatchHeldUnnamed	label,project	
+feedBatchLeftForWords	label,project,task	
 feedBatchMergeRunning	label,place,project	
 feedBatchMergeRunningHost	label,project	
 feedBatchMergedMany	count,label,project	count
@@ -1743,6 +1780,7 @@ feedBatchSentBack	project,reason,title
 feedBatchTrial	label,project	
 feedBatchTrialFailed	checks,label,project	
 feedBatchTrialFailedUnnamed	label,project	
+feedBatchWaitsForWords	label,project,task	
 feedBranchPushed		
 feedBuildRowKept	task,title	
 feedBuildRowNotFiled	title	
@@ -1769,6 +1807,7 @@ feedChecksUpdated
 feedClaudeBypassWithheld		
 feedComputerControlOff	name,where	
 feedComputerControlOn	name,where	
+feedComputerCopiesKept	count,name,titles	count
 feedComputerJoinedControlOnly	computer,name	
 feedComputerJoinedControlOnlyLocal	computer,name	
 feedComputerJoinedControlOnlyPrivate	computer,name	
@@ -1803,6 +1842,7 @@ feedFirstMateSaid	text
 feedFirstMateSet	text	
 feedFirstmateStepFiled	change	
 feedFirstmateStepFiledWhy	change,why	
+feedGuidanceKeepsPlace	task	
 feedHandedToFirstmate		
 feedMerged		
 feedMergesOnItsOwn		
@@ -2430,6 +2470,9 @@ mergeHeldPushed
 mergeHeldUnpushed		
 mergeRefusedEarlier		
 mergeRefusedUnpushed		
+mergeRepairValidationEarlier	result	
+mergeRepairValidationLabel		
+mergeRepairValidationLine	proof,repair,review	
 mergeReviewChangesRunbook	who	
 mergeReviewChangesRunbookUnnamed		
 mergeSentForReview	change,place,who	
@@ -3053,13 +3096,23 @@ phonePushNotNow
 phonePushTurnOn		
 phoneReachCatchingUp		
 phoneReachChangesOff	computer	
+phoneReachHeading	name	
+phoneReachHint	name,port	
+phoneReachLabel	name	
 phoneReachLineSince	reach,time	
 phoneReachLive		
 phoneReachLiveTailscale		
+phoneReachNoAnswer	address	
+phoneReachNotAddress		
+phoneReachOtherKey	address,name	
 phoneReachOutOfReach		
+phoneReachPlaceholder		
+phoneReachReached	address,name	
 phoneReachReaching		
 phoneReachReadingAgain		
 phoneReachSince	time	
+phoneReachTry		
+phoneReachTrying		
 phoneRecordAttentionBlockedGuidance		
 phoneRecordAttentionDependencyDropped		
 phoneRecordAttentionDependencyDroppedGuidance		
@@ -3322,6 +3375,7 @@ phoneSettingsGoogleSignedIn
 phoneSettingsGoogleSignedOut		
 phoneSettingsGoogleSummary	account	
 phoneSettingsIntegrations		
+phoneSettingsLanguageFollowsAndroid	computer	
 phoneSettingsLanguageOpen		
 phoneSettingsLanguageScope	computer,device	
 phoneSettingsNotifications		
@@ -3339,6 +3393,7 @@ phoneSettingsSwipeToDecide
 phoneSettingsSwipeToDecideScope	device	
 phoneSettingsTextSize		
 phoneSettingsTextSizeScope	device	
+phoneSettingsTextSizeScopeAndroid		
 phoneSettingsTheme		
 phoneSettingsThemeScope	computer,device	
 phoneSettingsThemeSummary	theme	
@@ -3539,6 +3594,7 @@ placeOnOther
 placeOther		
 placePremiumModelWait	model	
 placeRunningAs	user	
+placeSignInWait	provider	
 placeSourceHomeWait	computer,task	
 placeTaskWait	title,wait	
 placeThisComputer		
@@ -5244,6 +5300,9 @@ settingsPhoneSignInAction
 settingsPhoneStoppedThere	home,reason	
 settingsPhoneTodayPartial		
 settingsPhoneUsageThere	home	
+settingsPlaceMissing	setting	
+settingsPlacePath	section,setting	
+settingsPlaceSection	section	
 settingsPolicyAddress		
 settingsPolicyAddressAnswered	when	
 settingsPolicyAddressApplied		
@@ -6536,6 +6595,7 @@ taskBrowserStoppedGone
 taskBrowserStoppedIdle		
 taskBrowserStoppedQuit		
 taskBrowserStoppedTaskClosed		
+taskChecksWaitingForBatch		
 taskFilesListen		
 taskFilesNone		
 taskFilesOpenPicture	alt	
@@ -6798,6 +6858,8 @@ updateSourceNotMoved	from,to
 updateSourceNothingToTake		
 updateSourceStillAvailable	branch,commit,count	count
 updateSourceUpToDate	branch	
+updateStartReturned	name	
+updateStartWaits	handle,here,name	
 updateWindowsChannelNotPutBack		
 updateWindowsInstallFailed		
 updateWindowsNoCopy	page	

@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">install Antigravity CLI first</string>
     <string name="accountsAntigravityInstallLink">Install Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Google\'s FAQ</string>
+    <string name="accountsAntigravityLinkReply">Google\'s reply on issue 2065</string>
     <string name="accountsAntigravityLinkTerms">Google\'s terms</string>
     <string name="accountsAntigravityLoginChecking">Checking whether Antigravity on this computer is already signed in...</string>
     <string name="accountsAntigravityLoginCode">Paste the code the page shows once you have signed in.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity did not confirm the Gemini model, so Infinitary sent it no work.</string>
     <string name="accountsAntigravityNoGemini">Antigravity offers no Gemini model on this sign-in.</string>
     <string name="accountsAntigravityNoModel">Antigravity offered no model to choose.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity runs crewmates and the first mate, not the app\'s one-off questions.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity runs crewmates only, not the first mate or the app\'s one-off questions.</string>
     <string name="accountsAntigravityNoReader">Antigravity cannot run a crewmate that reads outside data, because its tools cannot be limited to reading.</string>
     <string name="accountsAntigravityNoTools">The Antigravity on %1$s cannot reach Infinitary\'s tools. Update Antigravity, then start the task again.</string>
     <string name="accountsAntigravityNotGemini">Infinitary runs Antigravity on Gemini models only, and %1$s is not one.</string>
     <string name="accountsAntigravityNotNow">Not now</string>
     <string name="accountsAntigravityOrchestrator">%1$s works only inside Antigravity, so Infinitary cannot run it.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Your organization turned off project skills, and Antigravity loads a project\'s own skills itself, so it starts no crewmate on %1$s. Claude models and the other providers\' models still run.</string>
-    <string name="accountsAntigravitySeatNotIsolated">The Antigravity on %1$s offered your first mate tools Infinitary did not give it, so Infinitary stopped the turn. Update Antigravity, then try again.</string>
     <string name="accountsAntigravitySignInGo">Sign in with Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity is not signed in on %1$s. Sign in to Antigravity, then start the task again.</string>
     <string name="accountsAntigravitySpent">Google ended the turn because your plan\'s allowance for Antigravity is spent.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity stopped the turn at its own limit (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">no reason given</string>
     <string name="accountsAntigravityWarningAllowed">Google\'s terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.</string>
+    <string name="accountsAntigravityWarningCrewOnly">Only crewmates run on Antigravity, each handed a whole task, as Google\'s reply on its issue tracker allows. Your first mate runs on another subscription.</string>
     <string name="accountsAntigravityWarningFaq">Google\'s FAQ says the same as its terms.</string>
     <string name="accountsAntigravityWarningRuns">Crewmates run on the Gemini models in your plan, through Antigravity on %1$s and your own Google sign-in.</string>
     <string name="accountsAntigravityWarningSignIn">Google\'s own program signs you in, and Infinitary never sees your password or tokens.</string>
@@ -570,6 +571,10 @@
         <item quantity="one">%1$s waiting on repair</item>
         <item quantity="other">%1$s waiting on repair</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="one">%1$s waits for %2$s</item>
+        <item quantity="other">%1$s wait for %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">repairing %1$s</string>
     <string name="batchesPanelRerunPassed">rerun passed</string>
     <string name="batchesPanelResume">Resume</string>
@@ -579,6 +584,7 @@
     <string name="batchesPanelStateCombining">Combining the changes again on the newest main branch</string>
     <string name="batchesPanelStateOpening">Opening the batch\'s pull request</string>
     <string name="batchesPanelStateQueue">Passed its checks and waiting in your project\'s merge queue</string>
+    <string name="batchesPanelStateWaitsForWords">Checks passed; waiting since %2$s for %1$s’s crewmate to answer your newer words</string>
     <string name="batchesPanelStop">Stop</string>
     <string name="batchesPanelStopAsk">Stop batch #%1$s?</string>
     <string name="batchesPanelStopConfirm">Stop batch</string>
@@ -601,11 +607,13 @@
         <item quantity="other">%1$s waiting</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">waiting</string>
-    <string name="batchesPanelWaitsAfter">Waits for %1$s to merge first</string>
+    <string name="batchesPanelWaitsAfter">Goes right behind %1$s, which it is built on</string>
+    <string name="batchesPanelWaitsBase">Waits for %1$s before it is checked for the next batch</string>
     <string name="batchesPanelWaitsBatch">Joins the batch after #%1$s</string>
     <string name="batchesPanelWaitsFits">Fits for the next batch</string>
     <string name="batchesPanelWaitsFitsAfter">Fits for the next batch right behind %1$s</string>
     <string name="batchesPanelWaitsFix">Joins the held batch as its fix</string>
+    <string name="batchesPanelWaitsForWords">waits for %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">Joins the next batch at %1$s</string>
     <string name="batchesPanelWaitsNow">Joins the next batch</string>
     <string name="batchesPanelWaitsPaused">Goes in the next batch once you start or resume new batches</string>
@@ -912,6 +920,10 @@
     <string name="cardFilesSavedAll">saved in Downloads in the folder %1$s</string>
     <string name="cardFilesShowAll">Show all</string>
     <string name="cardFilesShowFewer">Show fewer</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s now runs only your crew, so Infinitary moved your first mate to %1$s, on another of your subscriptions. It carries on from your recent conversation.</string>
+    <string name="cardFirstmateCrewOnlyChoose">To choose another model for your first mate, open Settings → Intelligence.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Open settings</string>
+    <string name="cardFirstmateCrewOnlyTitle">Your first mate moved to %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s more project</item>
@@ -1089,6 +1101,19 @@
     <string name="cardRevisedRevised">Revised %1$s</string>
     <string name="cardRevisedRewritten">Rewritten %1$s</string>
     <string name="cardRevisionAreaGone">This area is no longer available in the current card.</string>
+    <string name="cardRevisionLineCard">the card</string>
+    <string name="cardRevisionLineChanged">Changed %1$s</string>
+    <string name="cardRevisionLineChoices">the choices</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="one">%1$s more section</item>
+        <item quantity="other">%1$s more sections</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">“%1$s”</string>
+    <string name="cardRevisionLinePreview">the preview</string>
+    <string name="cardRevisionLineQuestion">the question</string>
+    <string name="cardRevisionLineQuiet">Changed %1$s; the question and its choices are unchanged</string>
+    <string name="cardRevisionLineText">the text</string>
+    <string name="cardRevisionLineTitle">the title</string>
     <string name="cardRevisionLinksUnavailable">Change links unavailable</string>
     <string name="cardRevisionMore">%1$s more</string>
     <string name="cardRevisionShowFewer">Show fewer</string>
@@ -1483,6 +1508,21 @@
     <string name="composerTooLargeForHome">This message is too long to send to the other computer at once. Send fewer pictures or shorter files with it, or update Infinitary there.</string>
     <string name="composerTooLongShorten">Too long to send. Shorten it first.</string>
     <string name="composerWordsOnly">Only words can go until Infinitary is updated. Remove the pictures and files to send this.</string>
+    <string name="correctionEndedNoProject">The named project is no longer available.</string>
+    <string name="correctionEndedNotNeeded">This correction needs no new standing instruction.</string>
+    <string name="correctionEndedNotSaved">The chosen instruction could not be saved.</string>
+    <string name="correctionKept">Kept for %1$s: %2$s</string>
+    <string name="correctionKeptHere">Kept for this project: %1$s</string>
+    <string name="correctionOfferCurrent">Current wording</string>
+    <string name="correctionOfferDecline">Just this time</string>
+    <string name="correctionOfferFromConversation">From your correction in the main conversation.</string>
+    <string name="correctionOfferFromTask">From your correction on %1$s.</string>
+    <string name="correctionOfferKeep">Keep for this project</string>
+    <string name="correctionOfferProposed">Proposed wording</string>
+    <string name="correctionOfferQuestion">Keep this instruction for %1$s?</string>
+    <string name="correctionOfferReword">Reply to change the wording before keeping it.</string>
+    <string name="correctionOfferTitle">Keep this for future work?</string>
+    <string name="correctionOfferYourCorrection">Your correction</string>
     <string name="crewAPart">A part</string>
     <string name="crewFirstmateLabel">First mate - %1$s</string>
     <string name="crewModelNames">Crew model names</string>
@@ -1651,6 +1691,8 @@
     <string name="devicesFirstMatesManage">Manage first mates</string>
     <string name="devicesFirstMatesMenu">Your first mates</string>
     <string name="devicesFirstMatesNotAnswering">Not answering from here</string>
+    <string name="devicesFirstMatesRefusedBusy">Not switched: another switch or join is under way. Try again in a moment.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Not switched: this computer no longer keeps this first mate.</string>
     <string name="devicesFirstMatesShownNow">Shown now</string>
     <string name="devicesFirstMatesSwitch">Switch first mate</string>
     <string name="devicesFirstMatesSwitchNamed">Switch first mate, showing %1$s</string>
@@ -1932,6 +1974,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %1$s is held because %2$s did not confirm the merge and the pull request is still open there. Nothing was sent again: Try again sends a new merge.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: %1$s is held because the project\'s host did not confirm the merge and the pull request is still open there. Nothing was sent again: Try again sends a new merge.</string>
     <string name="feedBatchHeldUnnamed">%2$s: %1$s is held because its checks failed. Changes approved meanwhile wait for it.</string>
+    <string name="feedBatchLeftForWords">%2$s: %3$s left %1$s because its crewmate had not answered your newer words 30 minutes after the checks passed. The other changes go on without it, and %3$s goes back in line once its crewmate answers.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s took the merge of %1$s and still reads it as running, so nothing is sent again and changes approved meanwhile wait. Try again in Settings → Projects closes that pull request and combines the changes on a new one.</string>
     <string name="feedBatchMergeRunningHost">%2$s: the project\'s host took the merge of %1$s and still reads it as running, so nothing is sent again and changes approved meanwhile wait. Try again in Settings → Projects closes that pull request and combines the changes on a new one.</string>
     <plurals name="feedBatchMergedMany">
@@ -1947,6 +1990,7 @@
     <string name="feedBatchTrial">%2$s: %1$s runs its checks with its declared fix before the fix is approved. Once the fix is approved at this version and these checks pass, the batch merges as it is.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s stays held because %1$s failed with its declared fix. The fix\'s crewmate repairs it in a new version.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s stays held because its checks failed with its declared fix. The fix\'s crewmate repairs it in a new version.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s passed its checks and waits for %3$s, whose crewmate has not yet answered your newer words. It merges once they answer, or goes on without %3$s after 30 minutes.</string>
     <string name="feedBranchPushed">Pushed the branch</string>
     <string name="feedBuildRowKept">Filed “%2$s” as %1$s for later.</string>
     <string name="feedBuildRowNotFiled">Did not file “%1$s”.</string>
@@ -1973,6 +2017,10 @@
     <string name="feedClaudeBypassWithheld">a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files</string>
     <string name="feedComputerControlOff">%1$s can no longer control your first mate.%2$s</string>
     <string name="feedComputerControlOn">%1$s can control your first mate now.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="one">%2$s: %1$s closed task keeps its working copy because its work could not be saved first: %3$s.</item>
+        <item quantity="other">%2$s: %1$s closed tasks keep their working copies because their work could not be saved first: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s. It reached %1$s on this network.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s. It reached %1$s on your private network.</string>
@@ -2007,6 +2055,7 @@
     <string name="feedFirstMateSet">First mate · %1$s</string>
     <string name="feedFirstmateStepFiled">Filed for your first mate when %1$s merged, as its merge card listed</string>
     <string name="feedFirstmateStepFiledWhy">Filed for your first mate when %1$s merged, as its merge card listed: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Your merge of \"%1$s\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
@@ -2706,6 +2755,9 @@
     <string name="mergeHeldUnpushed">This task\'s branch has newer commits that were not pushed. Merge returns when the crewmate pushes them and shows this card again.</string>
     <string name="mergeRefusedEarlier">An earlier version of Infinitary showed this card, so I did not merge. Merge returns when the card is shown again.</string>
     <string name="mergeRefusedUnpushed">This task\'s branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.</string>
+    <string name="mergeRepairValidationEarlier">Earlier proof: %1$s</string>
+    <string name="mergeRepairValidationLabel">Repair validation</string>
+    <string name="mergeRepairValidationLine">The builder checked %2$s; independent review read %3$s, and the earlier validation record is for %1$s.</string>
     <string name="mergeReviewChangesRunbook">%1$s asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.</string>
     <string name="mergeReviewChangesRunbookUnnamed">A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.</string>
     <string name="mergeSentForReview">Sent %1$s for review; %2$s asked %3$s.</string>
@@ -3386,13 +3438,23 @@
     <string name="phonePushTurnOn">Turn on</string>
     <string name="phoneReachCatchingUp">Catching up on what was missed</string>
     <string name="phoneReachChangesOff">Changes are off until %1$s is back.</string>
+    <string name="phoneReachHeading">Reach %1$s at another address</string>
+    <string name="phoneReachHint">A host alone is dialed at port %2$s. This device keeps the address only if %1$s answers there with its own key.</string>
+    <string name="phoneReachLabel">Address of %1$s</string>
     <string name="phoneReachLineSince">%1$s, since %2$s</string>
     <string name="phoneReachLive">Live</string>
     <string name="phoneReachLiveTailscale">Live over Tailscale</string>
+    <string name="phoneReachNoAnswer">Nothing answered at %1$s. Nothing was kept.</string>
+    <string name="phoneReachNotAddress">That is not an address. Type a host, such as 192.168.1.20, or host:port.</string>
+    <string name="phoneReachOtherKey">Another computer answered at %1$s, not %2$s. Nothing was kept.</string>
     <string name="phoneReachOutOfReach">Out of reach</string>
+    <string name="phoneReachPlaceholder">host or host:port</string>
+    <string name="phoneReachReached">%2$s answered at %1$s with its own key. This device reaches it there now.</string>
     <string name="phoneReachReaching">Reaching your computer…</string>
     <string name="phoneReachReadingAgain">Catching up, reading everything again</string>
     <string name="phoneReachSince">since %1$s</string>
+    <string name="phoneReachTry">Try it</string>
+    <string name="phoneReachTrying">Trying...</string>
     <string name="phoneRecordAttentionBlockedGuidance">This task is blocked by other work.</string>
     <string name="phoneRecordAttentionDependencyDropped">A task it waits on was dropped</string>
     <string name="phoneRecordAttentionDependencyDroppedGuidance">Ask your first mate about its dependencies before starting.</string>
@@ -3703,6 +3765,7 @@
     <string name="phoneSettingsGoogleSignedOut">Not signed in</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Integrations</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary follows this phone\'s language. %1$s keeps its own language, and the crew writes in it.</string>
     <string name="phoneSettingsLanguageOpen">Change in Settings</string>
     <string name="phoneSettingsLanguageScope">Set on Infinitary\'s page in this %2$s\'s Settings. %1$s keeps its own language, and the crew writes in it.</string>
     <string name="phoneSettingsNotifications">Notifications</string>
@@ -3720,6 +3783,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Swipe a card toward its main choice to choose it, and the other way for its other choices. Set on this %1$s only.</string>
     <string name="phoneSettingsTextSize">Text size</string>
     <string name="phoneSettingsTextSizeScope">Infinitary follows this %1$s\'s Text Size. For Infinitary alone, use Text Size in Control Center.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary, cards included, follows this phone\'s font size, set in its Settings under Display.</string>
     <string name="phoneSettingsTheme">Theme</string>
     <string name="phoneSettingsThemeScope">Set on this %2$s only. %1$s keeps its own.</string>
     <string name="phoneSettingsThemeSummary">Theme: %1$s</string>
@@ -3941,6 +4005,7 @@
     <string name="placeOther">The other computer</string>
     <string name="placePremiumModelWait">Waiting: %1$s, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.</string>
     <string name="placeRunningAs">Running as %1$s</string>
+    <string name="placeSignInWait">Waiting for the %1$s sign-in on this computer, which no longer serves. It starts by itself once it serves again.</string>
     <string name="placeSourceHomeWait">Waiting for %2$s\'s work to come back from %1$s. It starts by itself once that work is saved.</string>
     <string name="placeTaskWait">\"%1$s\": %2$s</string>
     <string name="placeThisComputer">this computer</string>
@@ -5835,6 +5900,9 @@
     <string name="settingsPhoneStoppedThere">%2$s Pick its integration again in Settings → Automation on %1$s.</string>
     <string name="settingsPhoneTodayPartial">Today is partial</string>
     <string name="settingsPhoneUsageThere">Recent tasks and each model\'s detail are in Settings → Usage on %1$s.</string>
+    <string name="settingsPlaceMissing">This computer has no “%1$s” setting.</string>
+    <string name="settingsPlacePath">Settings › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">Settings › %1$s</string>
     <string name="settingsPolicyAddress">Policy address</string>
     <string name="settingsPolicyAddressAnswered">Last answered %1$s.</string>
     <string name="settingsPolicyAddressApplied">Applied</string>
@@ -7211,6 +7279,7 @@
     <string name="taskBrowserStoppedIdle">stopped after 30 minutes unused</string>
     <string name="taskBrowserStoppedQuit">stopped when Infinitary quit</string>
     <string name="taskBrowserStoppedTaskClosed">stopped when the task closed</string>
+    <string name="taskChecksWaitingForBatch">waiting for its batch</string>
     <string name="taskFilesListen">Listen</string>
     <string name="taskFilesNone">No card of this task holds a file, picture, recording or sound clip yet.</string>
     <string name="taskFilesOpenPicture">Open picture: %1$s</string>
@@ -7509,6 +7578,8 @@
         <item quantity="other">%1$s still has %3$s newer commits, up to %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">Up to date with %1$s.</string>
+    <string name="updateStartReturned">returned to the queue - Infinitary on %1$s must be updated before it can start; it starts by itself once it is</string>
+    <string name="updateStartWaits">%1$s waits for Infinitary on %3$s to be updated. It starts by itself once it is, and never runs on %2$s instead.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary could not put back the update channel it followed before, so check the channel in Settings → General.</string>
     <string name="updateWindowsInstallFailed">The installer stopped before it finished, so this copy was kept.</string>
     <string name="updateWindowsNoCopy">Infinitary could not open again after its update. Download the installer from %1$s and run it; your tasks and settings are kept.</string>

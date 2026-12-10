@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
-    "426aecd18febc4fa"
+    "c785bee0ef72aedb"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "0ad2ae4274e9d1ad"
+    "c6e58ed8c011407d"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -149,6 +149,9 @@ Para abrir o cartão de uma parte, clique nela, ou chegue até ela pelo teclado 
 Uma tarefa do seu backlog cujas partes fazem o trabalho nunca pede o próprio **Iniciar**.
 Em vez disso, o topo da aba **Info** dela diz o que as partes aguardam, como "A última parte dela aguarda você tocar em Iniciar", e a tarefa se encerra sozinha quando as partes dela se encerrarem.
 
+Quando você aprova um plano de duas ou mais partes que não está sob nenhuma outra tarefa, as partes dele são registradas sob o próprio plano.
+O plano continua encerrado como respondido, e fixá-lo mantém as partes abertas dele juntas sob ele em **Fixadas**.
+
 ## Etiquetas {#tags}
 
 Uma tarefa pode levar qualquer uma das etiquetas do projeto dela, como bug ou recurso.
@@ -205,7 +208,9 @@ Um envio posterior mantém as duas quando os arquivos são os mesmos, como um en
 O dado **Revisão** da tarefa mostra então “mesmos arquivos desta versão”.
 Um envio que atualiza a tarefa com o ramo principal mantém a revisão do código quando a mudança em si é lida da mesma forma, e quem revisa julga se a prova ainda vale.
 Um envio que refaz a mudança sobre outras mudanças aprovadas que entram junto com ela mantém a revisão do código do mesmo jeito: só contam as linhas da própria mudança, e ficam de fora os arquivos que o projeto marca como gerados.
-Um envio que muda arquivos recebe uma revisão do que mudou, e o tripulante roda de novo as verificações que essa mudança alcança.
+Antes de aprovar a mesclagem, um envio que muda o trabalho pode exigir uma revisão das diferenças e novas provas dos cenários afetados.
+Depois que você aprova a mesclagem daquela mudança, o tripulante verifica as atualizações e os reparos posteriores sem uma nova revisão de rotina.
+Um reparo que altera o trabalho aprovado encerra a aprovação da mesclagem; as verificações obrigatórias, revisões solicitadas e regras do projeto continuam valendo.
 Cada passo entre a revisão e o tripulante aparece na **Atividade** da tarefa como uma linha, como "A rodada de revisão 2 em 7551832 encontrou 8 pontos a corrigir; o app os enviou ao tripulante.", e as palavras enviadas ao tripulante ficam na aba **Tripulante**.
 Uma linha de uma rodada de revisão também diz o tamanho da mudança naquela versão, como "A mudança em 7551832 soma +4.621 −0 linhas.", contando à parte os arquivos que o projeto marca como gerados, para você ver uma mudança crescer de uma rodada para a outra.
 Quando uma mudança cresce muito além do plano aprovado ao longo das rodadas de revisão, o revisor, ou o tripulante quando não há revisão aberta, para de acrescentar ao mesmo desenho e pergunta a você em um cartão: um passo menor que já funcione, um desenho mais simples que mantenha cada garantia, ou seguir como está. Sua resposta vale até a mudança ultrapassar o que você aceitou.

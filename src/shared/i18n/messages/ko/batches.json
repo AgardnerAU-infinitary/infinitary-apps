@@ -117,6 +117,10 @@
     "plural": "count",
     "other": "{count}개 복구 대기"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "other": "{count}개 {key} 대기"
+  },
   "batchesPanelRepairing": "복구 중 {duration}",
   "batchesPanelRerunPassed": "다시 실행해서 통과",
   "batchesPanelResume": "재개",
@@ -126,6 +130,7 @@
   "batchesPanelStateCombining": "최신 기본 분기에서 변경을 다시 묶고 있어요",
   "batchesPanelStateOpening": "일괄 끌어오기 요청을 여는 중이에요",
   "batchesPanelStateQueue": "검사를 통과해 프로젝트의 병합 대기열에서 기다리고 있어요",
+  "batchesPanelStateWaitsForWords": "검사 통과, {time}부터 {key}의 선원이 선장님의 새 말에 답하기를 기다려요",
   "batchesPanelStop": "중지",
   "batchesPanelStopAsk": "일괄 끌어오기 요청 #{number}을(를) 중지할까요?",
   "batchesPanelStopConfirm": "중지하기",
@@ -148,11 +153,13 @@
     "other": "{count}개 대기 중"
   },
   "batchesPanelWaitingHeading": "대기 중",
-  "batchesPanelWaitsAfter": "{key}의 병합을 먼저 기다려요",
+  "batchesPanelWaitsAfter": "기반인 {key} 바로 뒤에 들어가요",
+  "batchesPanelWaitsBase": "다음 일괄 끌어오기 요청용으로 확인하기 전에 {key}을(를) 기다려요",
   "batchesPanelWaitsBatch": "#{number} 다음 일괄 끌어오기 요청에 들어가요",
   "batchesPanelWaitsFits": "다음 배치에 적합합니다",
   "batchesPanelWaitsFitsAfter": "{key} 바로 뒤에서 다음 배치에 적합합니다",
   "batchesPanelWaitsFix": "보류된 일괄 끌어오기 요청에 수정으로 들어가요",
+  "batchesPanelWaitsForWords": "{key} 기다리는 중 {duration}",
   "batchesPanelWaitsGap": "{time}에 다음 일괄 끌어오기 요청에 들어가요",
   "batchesPanelWaitsNow": "다음 일괄 끌어오기 요청에 들어가요",
   "batchesPanelWaitsPaused": "새 일괄 끌어오기 요청을 시작하거나 재개하면 다음 일괄 끌어오기 요청에 들어가요",

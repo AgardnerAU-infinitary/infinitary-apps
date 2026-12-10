@@ -1,5 +1,5 @@
 import type { AttachmentRef } from "@shared/attachments";
-import type { CutOff } from "@shared/authFailure";
+import type { CutOff, CutOffClass } from "@shared/authFailure";
 import type { Card, CardAnswer, CardThread, TurnImage } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
@@ -17,6 +17,7 @@ import type {
   TaskBrowserRequest,
 } from "@shared/taskBrowser";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import type { ComputerCopiesSide } from "../computers/copies";
 import type { TaskFiles } from "../files/taskFiles";
 import type {
   DownloadArtifactInput,
@@ -186,6 +187,14 @@ export type FirstmateHooks = {
   cardPlaced?: () => void;
 };
 
+/** What `AccountAttachment.signInHold` names: the account, its provider and the cut-off holding it. */
+export type SignInHold = {
+  account: string;
+  providerId: string;
+  class: CutOffClass;
+  resetsAt?: number;
+};
+
 /** The account-selection surface the supervisor consumes (AccountSelector). */
 export type AccountAttachment = {
   /**
@@ -242,6 +251,13 @@ export type AccountAttachment = {
    * - so a wait for a model tries again once one could serve.
    */
   servingState?(deviceId?: string | null): string;
+  /**
+   * The sign-in a lost sign-in or a refusal alone keeps from serving on the
+   * computer (absent or null, this Mac), when nothing else there serves: a
+   * start there waits for it (`heldBySignIn`), by one rule on every
+   * computer. Its account is named by its key (`accountKeyOn`).
+   */
+  signInHold?(deviceId?: string | null): SignInHold | undefined;
   /**
    * Whether the account serves the model for the task now - its Use on
    * allows the task's project, and it is on, connected, withheld by
@@ -345,6 +361,11 @@ export type CrewSupervisorOptions = {
    * reach or not yet caught up. Absent, every task runs on this Mac.
    */
   machines?: CrewMachines;
+  /**
+   * The working copies on a computer, the home's own for null, through the
+   * computer port (`../computers/copies.ts`).
+   */
+  copiesOf?: (deviceId: string | null) => ComputerCopiesSide;
   /**
    * Whether a computer is connected on an older Firstmate and takes no new
    * work until it is updated (`Computers.takesNoWorkUntilUpdated`): a task
@@ -472,6 +493,14 @@ export type CrewSupervisorOptions = {
     taskId: string,
   ) => ReturnType<import("../storage/usageStore").UsageStore["latestForTask"]>;
   /**
+   * The task's newest ledger rows, newest first, as the quiet look reads its
+   * cache (`UsageStore.cacheReadings`); absent, no look goes.
+   */
+  cacheReadings?: (
+    taskId: string,
+    limit: number,
+  ) => readonly import("../storage/usageStore").CacheReading[];
+  /**
    * Each task's cost limit below the app's, the holds it placed, and the
    * app's own limit (docs/usage.md, "The cost limit"); absent, no task is
    * held.
@@ -486,6 +515,10 @@ export type CrewSupervisorOptions = {
     wokenBy?: string;
     /** A request no accounting reader had a record for, kept for Observe alone (`FmEvent` `observed`). */
     observed?: true;
+    /** When this home heard the request begin (`TaskRuntime.lastRequestStartedAt`). */
+    requestStartedAt?: number;
+    /** The quiet look whose turn made it (`TaskRuntime.quietLook`). */
+    quietLook?: number;
   }) => void;
   paths: AppPaths;
   /**

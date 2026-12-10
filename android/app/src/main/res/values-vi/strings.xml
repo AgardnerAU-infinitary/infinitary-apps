@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">hãy cài đặt Antigravity CLI trước</string>
     <string name="accountsAntigravityInstallLink">Cài đặt Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Câu hỏi thường gặp của Google</string>
+    <string name="accountsAntigravityLinkReply">Câu trả lời của Google ở vấn đề 2065</string>
     <string name="accountsAntigravityLinkTerms">Điều khoản của Google</string>
     <string name="accountsAntigravityLoginChecking">Đang kiểm tra xem Antigravity trên máy tính này đã đăng nhập chưa...</string>
     <string name="accountsAntigravityLoginCode">Dán mã mà trang hiển thị sau khi bạn đăng nhập xong.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity không xác nhận mô hình Gemini, nên Infinitary đã không gửi công việc.</string>
     <string name="accountsAntigravityNoGemini">Antigravity không cung cấp mô hình Gemini nào trên tài khoản đăng nhập này.</string>
     <string name="accountsAntigravityNoModel">Antigravity không cung cấp mô hình nào để chọn.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity chạy các thủy thủ và thuyền phó, không chạy các câu hỏi đơn lẻ của ứng dụng.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity chỉ chạy các thủy thủ, không chạy thuyền phó hay các câu hỏi đơn lẻ của ứng dụng.</string>
     <string name="accountsAntigravityNoReader">Antigravity không thể chạy thủy thủ đọc dữ liệu bên ngoài, vì không thể giới hạn công cụ của nó ở chế độ chỉ đọc.</string>
     <string name="accountsAntigravityNoTools">Antigravity trên %1$s không thể truy cập các công cụ của Infinitary. Hãy cập nhật Antigravity, rồi khởi chạy lại tác vụ.</string>
     <string name="accountsAntigravityNotGemini">Infinitary chỉ chạy Antigravity trên các mô hình Gemini, và %1$s không thuộc nhóm này.</string>
     <string name="accountsAntigravityNotNow">Để sau</string>
     <string name="accountsAntigravityOrchestrator">%1$s chỉ hoạt động bên trong Antigravity, nên Infinitary không thể chạy mô hình này.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Tổ chức của bạn đã tắt kỹ năng của dự án, và Antigravity tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên %1$s. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.</string>
-    <string name="accountsAntigravitySeatNotIsolated">Antigravity trên %1$s đã cấp cho thuyền phó của bạn những công cụ mà Infinitary không cấp, nên Infinitary đã dừng lượt chạy. Hãy cập nhật Antigravity, rồi thử lại.</string>
     <string name="accountsAntigravitySignInGo">Đăng nhập bằng Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity chưa đăng nhập trên %1$s. Hãy đăng nhập vào Antigravity, rồi khởi chạy lại tác vụ.</string>
     <string name="accountsAntigravitySpent">Google đã kết thúc lượt chạy vì hạn mức gói của bạn cho Antigravity đã hết.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity đã dừng lượt chạy theo giới hạn riêng của nó (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">không có lý do cụ thể</string>
     <string name="accountsAntigravityWarningAllowed">Điều khoản của Google cho phép các ứng dụng khác chạy nguyên bản Antigravity, ví dụ như làm tác nhân phụ, đó là cách Infinitary sử dụng nó.</string>
+    <string name="accountsAntigravityWarningCrewOnly">Chỉ các thủy thủ chạy trên Antigravity, mỗi người nhận trọn một nhiệm vụ, đúng như câu trả lời của Google trên trình theo dõi vấn đề của họ cho phép. Thuyền phó của bạn chạy trên một gói đăng ký khác.</string>
     <string name="accountsAntigravityWarningFaq">Câu hỏi thường gặp của Google cũng nêu giống như điều khoản.</string>
     <string name="accountsAntigravityWarningRuns">Các thủy thủ chạy trên các mô hình Gemini trong gói của bạn, thông qua Antigravity trên %1$s và tài khoản đăng nhập Google của chính bạn.</string>
     <string name="accountsAntigravityWarningSignIn">Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.</string>
@@ -550,6 +551,9 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s đang chờ sửa chữa</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="other">%1$s đang chờ %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">đang sửa %1$s</string>
     <string name="batchesPanelRerunPassed">chạy lại đã đạt</string>
     <string name="batchesPanelResume">Tiếp tục</string>
@@ -559,6 +563,7 @@
     <string name="batchesPanelStateCombining">Đang kết hợp lại các thay đổi trên nhánh chính mới nhất</string>
     <string name="batchesPanelStateOpening">Đang mở pull request của lô</string>
     <string name="batchesPanelStateQueue">Đã qua các kiểm tra và đang chờ trong hàng chờ gộp của dự án</string>
+    <string name="batchesPanelStateWaitsForWords">Đã đạt kiểm tra; từ %2$s đang chờ thủy thủ của %1$s trả lời lời mới của bạn</string>
     <string name="batchesPanelStop">Dừng</string>
     <string name="batchesPanelStopAsk">Dừng lô #%1$s?</string>
     <string name="batchesPanelStopConfirm">Dừng lô</string>
@@ -578,11 +583,13 @@
         <item quantity="other">%1$s đang chờ</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">đang chờ</string>
-    <string name="batchesPanelWaitsAfter">Chờ %1$s gộp trước</string>
+    <string name="batchesPanelWaitsAfter">Đi ngay sau %1$s, thay đổi mà nó được xây dựng trên đó</string>
+    <string name="batchesPanelWaitsBase">Chờ %1$s trước khi được kiểm tra cho lô tiếp theo</string>
     <string name="batchesPanelWaitsBatch">Vào lô sau #%1$s</string>
     <string name="batchesPanelWaitsFits">Khớp với lô tiếp theo</string>
     <string name="batchesPanelWaitsFitsAfter">Khớp với lô tiếp theo ngay sau %1$s</string>
     <string name="batchesPanelWaitsFix">Vào lô đang tạm giữ làm bản sửa</string>
+    <string name="batchesPanelWaitsForWords">chờ %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">Vào lô tiếp theo lúc %1$s</string>
     <string name="batchesPanelWaitsNow">Vào lô tiếp theo</string>
     <string name="batchesPanelWaitsPaused">Vào lô tiếp theo sau khi bạn bắt đầu hoặc tiếp tục các lô mới</string>
@@ -871,6 +878,10 @@
     <string name="cardFilesSavedAll">đã lưu trong thư mục Downloads tại thư mục %1$s</string>
     <string name="cardFilesShowAll">Hiện tất cả</string>
     <string name="cardFilesShowFewer">Thu gọn</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s giờ chỉ chạy thủy thủ đoàn, nên Infinitary đã chuyển thuyền phó của bạn sang %1$s trên một gói đăng ký khác của bạn. Thuyền phó tiếp tục từ cuộc trò chuyện gần đây của bạn.</string>
+    <string name="cardFirstmateCrewOnlyChoose">Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Mở Cài đặt</string>
+    <string name="cardFirstmateCrewOnlyTitle">Thuyền phó của bạn đã chuyển sang %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">Thêm %1$s dự án</item>
@@ -1039,6 +1050,18 @@
     <string name="cardRevisedRevised">Đã sửa lại %1$s</string>
     <string name="cardRevisedRewritten">Đã viết lại %1$s</string>
     <string name="cardRevisionAreaGone">Khu vực này không còn trong thẻ hiện tại.</string>
+    <string name="cardRevisionLineCard">thẻ</string>
+    <string name="cardRevisionLineChanged">Đã sửa %1$s</string>
+    <string name="cardRevisionLineChoices">các lựa chọn</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="other">%1$s mục khác</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">“%1$s”</string>
+    <string name="cardRevisionLinePreview">bản xem trước</string>
+    <string name="cardRevisionLineQuestion">câu hỏi</string>
+    <string name="cardRevisionLineQuiet">Đã sửa %1$s; câu hỏi và các lựa chọn không đổi</string>
+    <string name="cardRevisionLineText">văn bản</string>
+    <string name="cardRevisionLineTitle">tiêu đề</string>
     <string name="cardRevisionLinksUnavailable">Không có liên kết thay đổi</string>
     <string name="cardRevisionMore">Thêm %1$s</string>
     <string name="cardRevisionShowFewer">Thu gọn</string>
@@ -1425,6 +1448,21 @@
     <string name="composerTooLargeForHome">Tin nhắn này quá dài để gửi cùng lúc đến máy tính kia. Hãy gửi ít ảnh hơn hoặc tệp ngắn hơn, hoặc cập nhật Infinitary trên máy tính đó.</string>
     <string name="composerTooLongShorten">Quá dài để gửi. Hãy rút ngắn trước.</string>
     <string name="composerWordsOnly">Chỉ có thể gửi chữ cho đến khi Infinitary được cập nhật. Hãy gỡ ảnh và tệp để gửi tin này.</string>
+    <string name="correctionEndedNoProject">Dự án được nêu không còn khả dụng.</string>
+    <string name="correctionEndedNotNeeded">Lần sửa này không cần chỉ thị thường trực mới.</string>
+    <string name="correctionEndedNotSaved">Không thể lưu chỉ thị đã chọn.</string>
+    <string name="correctionKept">Đã giữ cho %1$s: %2$s</string>
+    <string name="correctionKeptHere">Đã giữ cho dự án này: %1$s</string>
+    <string name="correctionOfferCurrent">Cách viết hiện tại</string>
+    <string name="correctionOfferDecline">Chỉ lần này</string>
+    <string name="correctionOfferFromConversation">Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.</string>
+    <string name="correctionOfferFromTask">Từ chỉnh sửa của bạn trên %1$s.</string>
+    <string name="correctionOfferKeep">Giữ cho dự án này</string>
+    <string name="correctionOfferProposed">Cách viết đề xuất</string>
+    <string name="correctionOfferQuestion">Giữ chỉ thị này cho %1$s?</string>
+    <string name="correctionOfferReword">Trả lời để đổi cách viết trước khi giữ.</string>
+    <string name="correctionOfferTitle">Giữ điều này cho công việc sau này?</string>
+    <string name="correctionOfferYourCorrection">Chỉnh sửa của bạn</string>
     <string name="crewAPart">Một phần</string>
     <string name="crewFirstmateLabel">Thuyền phó - %1$s</string>
     <string name="crewModelNames">Tên mô hình của thủy thủ đoàn</string>
@@ -1588,6 +1626,8 @@
     <string name="devicesFirstMatesManage">Quản lý thuyền phó</string>
     <string name="devicesFirstMatesMenu">Các thuyền phó của bạn</string>
     <string name="devicesFirstMatesNotAnswering">Không phản hồi từ đây</string>
+    <string name="devicesFirstMatesRefusedBusy">Chưa chuyển: một lần chuyển hoặc tham gia khác đang diễn ra. Hãy thử lại sau giây lát.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Chưa chuyển: máy tính này không còn giữ thuyền phó này nữa.</string>
     <string name="devicesFirstMatesShownNow">Đang hiện</string>
     <string name="devicesFirstMatesSwitch">Chuyển thuyền phó</string>
     <string name="devicesFirstMatesSwitchNamed">Chuyển thuyền phó, đang hiện %1$s</string>
@@ -1866,6 +1906,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %1$s đang tạm giữ vì %2$s không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: %1$s đang tạm giữ vì máy chủ dự án không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.</string>
     <string name="feedBatchHeldUnnamed">%2$s: %1$s đang tạm giữ vì các kiểm tra của nó thất bại. Các thay đổi được duyệt trong lúc này sẽ chờ lô này.</string>
+    <string name="feedBatchLeftForWords">%2$s: %3$s đã rời %1$s vì thủy thủ của nó chưa trả lời lời mới của bạn sau 30 phút kể từ khi các kiểm tra đạt. Các thay đổi khác tiếp tục mà không có nó, và %3$s quay lại hàng chờ khi thủy thủ trả lời.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s đã nhận lệnh gộp %1$s và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.</string>
     <string name="feedBatchMergeRunningHost">%2$s: máy chủ dự án đã nhận lệnh gộp %1$s và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.</string>
     <plurals name="feedBatchMergedMany">
@@ -1880,6 +1921,7 @@
     <string name="feedBatchTrial">%2$s: %1$s đang chạy các kiểm tra cùng bản sửa đã khai báo trước khi bản sửa được duyệt. Khi bản sửa được duyệt ở phiên bản này và các kiểm tra này đạt, lô sẽ được gộp nguyên trạng.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s vẫn đang tạm giữ vì %1$s thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s vẫn đang tạm giữ vì các kiểm tra thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s đã đạt các kiểm tra và đang chờ %3$s, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có %3$s sau 30 phút.</string>
     <string name="feedBranchPushed">Đã đẩy nhánh lên</string>
     <string name="feedBuildRowKept">Đã đưa “%2$s” vào kho chờ dưới tên %1$s để làm sau.</string>
     <string name="feedBuildRowNotFiled">Không đưa “%1$s” vào kho chờ.</string>
@@ -1906,6 +1948,9 @@
     <string name="feedClaudeBypassWithheld">một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp</string>
     <string name="feedComputerControlOff">%1$s không còn điều khiển được thuyền phó của bạn.%2$s</string>
     <string name="feedComputerControlOn">%1$s giờ có thể điều khiển thuyền phó của bạn.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="other">%2$s: %1$s tác vụ đã đóng giữ lại bản sao làm việc vì công việc của chúng chưa lưu được trước: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s. Máy đã liên lạc với %1$s qua mạng này.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s. Máy đã liên lạc với %1$s qua mạng riêng của bạn.</string>
@@ -1940,6 +1985,7 @@
     <string name="feedFirstMateSet">Thuyền phó · %1$s</string>
     <string name="feedFirstmateStepFiled">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê</string>
     <string name="feedFirstmateStepFiledWhy">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Lệnh gộp \"%1$s\" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.</string>
     <string name="feedHandedToFirstmate">Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình</string>
     <string name="feedMerged">Đã gộp</string>
     <string name="feedMergesOnItsOwn">tự động gộp</string>
@@ -2615,6 +2661,9 @@
     <string name="mergeHeldUnpushed">Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên. Nút Gộp sẽ trở lại khi thủy thủ đẩy chúng lên và hiển thị lại thẻ này.</string>
     <string name="mergeRefusedEarlier">Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này, nên tôi chưa gộp. Nút Gộp sẽ trở lại khi thẻ được hiển thị lại.</string>
     <string name="mergeRefusedUnpushed">Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên, nên tôi chưa gộp. Thủy thủ phải đẩy chúng lên và hiển thị lại thẻ.</string>
+    <string name="mergeRepairValidationEarlier">Kiểm chứng trước đó: %1$s</string>
+    <string name="mergeRepairValidationLabel">Xác thực bản sửa</string>
+    <string name="mergeRepairValidationLine">Thành viên phi hành đoàn đã kiểm tra %2$s; đánh giá độc lập xem xét %3$s và hồ sơ kiểm chứng trước đó thuộc về %1$s.</string>
     <string name="mergeReviewChangesRunbook">%1$s đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.</string>
     <string name="mergeSentForReview">Đã gửi %1$s đi rà soát; %2$s đã mời %3$s.</string>
@@ -3276,13 +3325,23 @@
     <string name="phonePushTurnOn">Bật</string>
     <string name="phoneReachCatchingUp">Đang cập nhật những gì đã bỏ lỡ</string>
     <string name="phoneReachChangesOff">Tạm tắt thay đổi cho đến khi %1$s quay lại.</string>
+    <string name="phoneReachHeading">Kết nối %1$s ở địa chỉ khác</string>
+    <string name="phoneReachHint">Chỉ có máy chủ thì sẽ gọi ở cổng %2$s. Thiết bị này chỉ giữ địa chỉ nếu %1$s trả lời ở đó bằng khóa của chính nó.</string>
+    <string name="phoneReachLabel">Địa chỉ của %1$s</string>
     <string name="phoneReachLineSince">%1$s, từ %2$s</string>
     <string name="phoneReachLive">Trực tiếp</string>
     <string name="phoneReachLiveTailscale">Trực tiếp qua Tailscale</string>
+    <string name="phoneReachNoAnswer">Không có gì trả lời ở %1$s. Không giữ lại gì.</string>
+    <string name="phoneReachNotAddress">Đó không phải là địa chỉ. Hãy nhập một máy chủ, chẳng hạn 192.168.1.20, hoặc máy chủ:cổng.</string>
+    <string name="phoneReachOtherKey">Một máy tính khác đã trả lời ở %1$s, không phải %2$s. Không giữ lại gì.</string>
     <string name="phoneReachOutOfReach">Ngoài tầm với</string>
+    <string name="phoneReachPlaceholder">máy chủ hoặc máy chủ:cổng</string>
+    <string name="phoneReachReached">%2$s đã trả lời ở %1$s bằng khóa của chính nó. Giờ thiết bị này kết nối với nó ở đó.</string>
     <string name="phoneReachReaching">Đang liên lạc với máy tính của bạn…</string>
     <string name="phoneReachReadingAgain">Đang cập nhật, đọc lại toàn bộ</string>
     <string name="phoneReachSince">từ %1$s</string>
+    <string name="phoneReachTry">Thử</string>
+    <string name="phoneReachTrying">Đang thử…</string>
     <string name="phoneRecordAttentionBlockedGuidance">Tác vụ này đang bị chặn bởi công việc khác.</string>
     <string name="phoneRecordAttentionDependencyDropped">Một tác vụ mà tác vụ này chờ đã bị bỏ qua</string>
     <string name="phoneRecordAttentionDependencyDroppedGuidance">Hãy hỏi thuyền phó của bạn về các phần phụ thuộc trước khi khởi chạy.</string>
@@ -3577,6 +3636,7 @@
     <string name="phoneSettingsGoogleSignedOut">Chưa đăng nhập</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Tích hợp</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary dùng theo ngôn ngữ của điện thoại này. %1$s giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.</string>
     <string name="phoneSettingsLanguageOpen">Thay đổi trong Cài đặt</string>
     <string name="phoneSettingsLanguageScope">Đặt trên trang của Infinitary trong Cài đặt của %2$s này. %1$s giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.</string>
     <string name="phoneSettingsNotifications">Thông báo</string>
@@ -3594,6 +3654,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Vuốt thẻ về phía lựa chọn chính để chọn, và vuốt ngược lại cho các lựa chọn khác. Chỉ áp dụng trên %1$s này.</string>
     <string name="phoneSettingsTextSize">Cỡ chữ</string>
     <string name="phoneSettingsTextSizeScope">Infinitary dùng theo Cỡ chữ của %1$s này. Để chỉnh riêng cho Infinitary, hãy dùng Cỡ chữ trong Trung tâm điều khiển.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary, kể cả các thẻ, dùng theo cỡ chữ của điện thoại này, đặt trong Cài đặt, mục Màn hình.</string>
     <string name="phoneSettingsTheme">Chủ đề</string>
     <string name="phoneSettingsThemeScope">Chỉ áp dụng trên %2$s này. %1$s giữ chủ đề riêng của máy.</string>
     <string name="phoneSettingsThemeSummary">Chủ đề: %1$s</string>
@@ -3808,6 +3869,7 @@
     <string name="placeOther">Máy tính kia</string>
     <string name="placePremiumModelWait">Đang chờ: %1$s, mô hình được chỉ định cho tác vụ này, hiện ở mức Cao cấp trong khi mức Cao cấp chưa được yêu cầu. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
     <string name="placeRunningAs">Đang chạy dưới tên người dùng %1$s</string>
+    <string name="placeSignInWait">Đang chờ: đăng nhập %1$s trên máy tính này không còn hoạt động. Việc sẽ tự bắt đầu khi đăng nhập hoạt động lại.</string>
     <string name="placeSourceHomeWait">Đang chờ công việc của %2$s được đưa về từ %1$s. Nó tự bắt đầu ngay khi công việc đó được lưu.</string>
     <string name="placeTaskWait">“%1$s”: %2$s</string>
     <string name="placeThisComputer">máy tính này</string>
@@ -5639,6 +5701,9 @@
     <string name="settingsPhoneStoppedThere">%2$s Hãy chọn lại tích hợp của nó trong Cài đặt → Tự động hóa trên %1$s.</string>
     <string name="settingsPhoneTodayPartial">Dữ liệu hôm nay chưa đầy đủ</string>
     <string name="settingsPhoneUsageThere">Các tác vụ gần đây và chi tiết từng mô hình nằm trong Cài đặt → Sử dụng trên %1$s.</string>
+    <string name="settingsPlaceMissing">Máy tính này không có cài đặt “%1$s”.</string>
+    <string name="settingsPlacePath">Cài đặt › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">Cài đặt › %1$s</string>
     <string name="settingsPolicyAddress">Địa chỉ chính sách</string>
     <string name="settingsPolicyAddressAnswered">Trả lời lần cuối %1$s.</string>
     <string name="settingsPolicyAddressApplied">Đã áp dụng</string>
@@ -6987,6 +7052,7 @@
     <string name="taskBrowserStoppedIdle">đã dừng sau 30 phút không dùng</string>
     <string name="taskBrowserStoppedQuit">đã dừng khi Infinitary thoát</string>
     <string name="taskBrowserStoppedTaskClosed">đã dừng khi tác vụ đóng</string>
+    <string name="taskChecksWaitingForBatch">đang chờ lô gộp</string>
     <string name="taskFilesListen">Nghe</string>
     <string name="taskFilesNone">Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.</string>
     <string name="taskFilesOpenPicture">Mở ảnh: %1$s</string>
@@ -7273,6 +7339,8 @@
         <item quantity="other">%1$s vẫn còn %3$s commit mới hơn, tới %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">Đã cập nhật mới nhất với %1$s.</string>
+    <string name="updateStartReturned">đã trở lại hàng đợi - cần cập nhật Infinitary trên %1$s trước khi tác vụ có thể bắt đầu; tác vụ tự bắt đầu khi đã cập nhật</string>
+    <string name="updateStartWaits">%1$s chờ Infinitary trên %3$s được cập nhật. Tác vụ tự bắt đầu khi đã cập nhật, và không bao giờ chạy trên %2$s thay vào đó.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary không thể khôi phục kênh cập nhật đã theo dõi trước đó, nên hãy kiểm tra kênh trong Cài đặt → Chung.</string>
     <string name="updateWindowsInstallFailed">Trình cài đặt đã dừng trước khi hoàn tất, nên bản sao này được giữ nguyên.</string>
     <string name="updateWindowsNoCopy">Infinitary không thể mở lại sau khi cập nhật. Hãy tải trình cài đặt từ %1$s và chạy nó; các tác vụ và cài đặt của bạn vẫn được giữ nguyên.</string>

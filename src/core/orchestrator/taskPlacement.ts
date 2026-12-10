@@ -24,6 +24,7 @@ import {
   AUTOMATIC_WORD,
   placementCandidateLines,
   placementReason,
+  placementSignInWait,
   UNCOMPARED_WAIT,
 } from "@shared/placement";
 import { backendForProvider } from "@shared/providers";
@@ -34,6 +35,8 @@ import { RUNS_ON_SOURCE_WORDS, type TaskRunsOn } from "@shared/taskPolicies";
 import type { TaskPlace } from "@shared/tasks";
 import { resolveWorkComputer, takesNoNewWorkWords } from "@shared/workComputer";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
+import { contractChange } from "../connection/contractChanges";
+import { providerWord } from "../placed/placedAccounts";
 import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
@@ -45,6 +48,9 @@ import type { PlacementRecord, TaskRuntime } from "./crewRuntime";
 import type { CrewmateComputers } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { decideHeld } from "./spentStarts";
+
+/** A computer that builds an unsafe data reader's fence (`fenced-reader.md`). */
+const FENCED_READER = contractChange("fenced-reader");
 
 /** How long a project's next task waits for its computer before the feed says so again. */
 export const PLACED_WAIT_DAY_MS = 24 * 60 * 60 * 1000;
@@ -121,6 +127,8 @@ export type TaskPlacementHost = {
   disposed(): boolean;
   /** The captain's model for a computer and level a spent allowance stopped, while it holds (`SpentStarts.held`). */
   heldModel(deviceId: string, bucket: Slot): string | undefined;
+  /** The task's computer refused an order for it until it is updated (`CrewUpdates.waitsForUpdateThere`). */
+  waitsForUpdate(taskId: string): boolean;
 };
 
 /**
@@ -393,6 +401,15 @@ export class TaskPlacement {
   private runsOnFor(record: PlacementRecord): string | null {
     const own = this.ownRunsOn(record);
     const target = own ? own.deviceId : this.runsOnOf(record);
+    // An unsafe data reader leaves this Mac only for a computer that builds
+    // its fence; Automatic never compares one (docs/agents-reach.md).
+    if (
+      isUnsafeDataReader(record) &&
+      target &&
+      (target === AUTOMATIC_COMPUTER ||
+        this.options.machines?.listsChange?.(target, FENCED_READER) !== true)
+    )
+      return null;
     // A computer whose Can take work is off starts no new task: it starts on
     // this Mac instead. This answer never decides a review's place, since
     // `placementOf` reads the computer recorded for it, its builder's, first.
@@ -405,22 +422,18 @@ export class TaskPlacement {
 
   /**
    * Whether a task only ever runs on this Mac: a repair assessment, an
-   * unsafe data reader, and one whose project can run only here (`runsHereOnly`), or any task where
-   * no computer can run work. A task with no project runs where the captain
-   * asks, and here without a word.
+   * unsafe data reader with no project, and one whose project can run only
+   * here (`runsHereOnly`), or any task where no computer can run work. Any
+   * other task with no project runs where the captain asks, and here
+   * without a word.
    */
   private runsOnlyHere(record: PlacementRecord): boolean {
-    // A folder repair runs where the folder is (INF-549). An unsafe data reader's
-    // fence is built by this computer's session factories, which another
-    // computer's host would not know to build (docs/agents-reach.md).
-    if (
-      !this.options.machines ||
-      isRepairAssessment(record.shape) ||
-      record.shape?.in_place ||
-      record.shape?.unsafe_data_reader
-    )
+    // A folder repair runs where the folder is (INF-549).
+    if (!this.options.machines || isRepairAssessment(record.shape) || record.shape?.in_place)
       return true;
-    if (!record.repoId) return false;
+    // A reader with no project reads an empty folder here; another computer
+    // would seed its copy from its default workspace (docs/agents-reach.md).
+    if (!record.repoId) return isUnsafeDataReader(record);
     const repo = this.options.repos.get(record.repoId);
     return !repo || runsHereOnly(repo) !== null;
   }
@@ -753,8 +766,9 @@ export class TaskPlacement {
   /**
    * A task that has not started takes where it would start now, and says
    * whether it must wait for that computer: out of reach, back and not yet
-   * caught up, or connected on a version that takes no new work until it is
-   * updated (`takesNoWorkUntilUpdated`). It never runs on this Mac instead.
+   * caught up, connected on a version that takes no new work until it is
+   * updated (`takesNoWorkUntilUpdated`), or one that refused this task's start
+   * until it is updated (`waitsForUpdate`). It never runs on this Mac instead.
    */
   placeForStart(taskId: string): boolean {
     const record = this.options.tasks.get(taskId);
@@ -763,18 +777,26 @@ export class TaskPlacement {
     if (target && !record.deviceId) this.options.tasks.placement.setDevice(taskId, target);
     if (!(target ? this.waitsForComputer(taskId, target) : this.host.outOfReach(taskId)))
       return false;
-    if (target) this.sayPlacedWait(this.waitSubject(record), target);
+    // A wait for its computer's update said so once, as it began (`CrewUpdates.waitForUpdate`).
+    if (target && !this.host.waitsForUpdate(taskId))
+      this.sayPlacedWait(this.waitSubject(record), target);
     return true;
   }
 
   /**
    * Whether a task that has not started must wait for the computer it runs
-   * on: out of reach, or connected on a version that takes no new work until
-   * it is updated (`takesNoWorkUntilUpdated`), which holds it even in reach.
-   * The start, its outcome words and its settling all read this one fact.
+   * on: out of reach, connected on a version that takes no new work until
+   * it is updated (`takesNoWorkUntilUpdated`), or one that refused this
+   * task's start until it is updated (`waitsForUpdate`); either of the last
+   * two holds it even in reach. The start, its outcome words and its
+   * settling all read this one fact.
    */
   waitsForComputer(taskId: string, device: string): boolean {
-    return this.options.takesNoWorkUntilUpdated?.(device) === true || this.host.outOfReach(taskId);
+    return (
+      this.options.takesNoWorkUntilUpdated?.(device) === true ||
+      this.host.waitsForUpdate(taskId) ||
+      this.host.outOfReach(taskId)
+    );
   }
 
   /**
@@ -790,6 +812,27 @@ export class TaskPlacement {
     if (!held || !record) return false;
     if (!record.deviceId) this.options.tasks.placement.setDevice(taskId, target);
     this.sayPlacedWait(this.waitSubject(record), target, { ...held, kind: "cut-off" });
+    return true;
+  }
+
+  /**
+   * The same wait on this computer: a task routing found nothing for, when
+   * only a sign-in a cut-off withholds here would serve it, waits for that
+   * sign-in as a placement wait and starts by itself once it serves again,
+   * the one rule every computer keeps (docs/quota.md, "Which account
+   * serves"). A spent allowance is no such wait: its start routes and stops
+   * with the run-out card. `before` is the record as it stood before this
+   * attempt, which says whether the wait was already said. Says whether it
+   * waits.
+   */
+  waitsForSignInHere(before: TaskRecord, ignoreAsk: boolean): boolean {
+    const held = this.options.accounts?.signInHold?.(null);
+    if (!held) return false;
+    const wait = placementSignInWait(providerWord(held.providerId));
+    this.options.tasks.placement.waitForPlacement(before.id, ignoreAsk, wait.words, wait.said);
+    if (before.shape?.placement_wait?.words === wait.words)
+      this.options.tasks.placement.setPlacementWait(before.id, before.shape.placement_wait);
+    else this.sayAutomaticWait(before, wait);
     return true;
   }
 
@@ -1116,4 +1159,9 @@ export class TaskPlacement {
       await this.host.dispatchQueuedTask(record.id);
     }
   }
+}
+
+/** An unsafe data reader: the first mate's mark on its shape (docs/agents-reach.md). */
+function isUnsafeDataReader(record: PlacementRecord): boolean {
+  return record.shape?.unsafe_data_reader === true;
 }

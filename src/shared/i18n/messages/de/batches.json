@@ -125,6 +125,11 @@
     "one": "{count} wartet auf Reparatur",
     "other": "{count} warten auf Reparatur"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "one": "{count} wartet auf {key}",
+    "other": "{count} warten auf {key}"
+  },
   "batchesPanelRepairing": "wird seit {duration} repariert",
   "batchesPanelRerunPassed": "Wiederholung bestanden",
   "batchesPanelResume": "Fortsetzen",
@@ -134,6 +139,7 @@
   "batchesPanelStateCombining": "Die Änderungen werden auf dem neuesten Hauptbranch neu zusammengestellt",
   "batchesPanelStateOpening": "Der Pull Request des Bündels wird geöffnet",
   "batchesPanelStateQueue": "Überprüfungen erfolgreich, wartet in der Merge-Warteschlange deines Projekts",
+  "batchesPanelStateWaitsForWords": "Überprüfungen bestanden; wartet seit {time} darauf, dass das Crewmitglied von {key} deine neueren Worte beantwortet",
   "batchesPanelStop": "Stoppen",
   "batchesPanelStopAsk": "Bündel #{number} stoppen?",
   "batchesPanelStopConfirm": "Bündel stoppen",
@@ -159,11 +165,13 @@
     "other": "{count} warten"
   },
   "batchesPanelWaitingHeading": "wartend",
-  "batchesPanelWaitsAfter": "Wartet, bis {key} zuerst zusammengeführt ist",
+  "batchesPanelWaitsAfter": "Kommt direkt hinter {key}, auf dem es aufbaut",
+  "batchesPanelWaitsBase": "Wartet auf {key}, bevor es für das nächste Bündel geprüft wird",
   "batchesPanelWaitsBatch": "Kommt ins Bündel nach #{number}",
   "batchesPanelWaitsFits": "Passt in den nächsten Batch",
   "batchesPanelWaitsFitsAfter": "Passt in den nächsten Batch direkt hinter {key}",
   "batchesPanelWaitsFix": "Kommt als Korrektur ins angehaltene Bündel",
+  "batchesPanelWaitsForWords": "wartet seit {duration} auf {key}",
   "batchesPanelWaitsGap": "Kommt um {time} ins nächste Bündel",
   "batchesPanelWaitsNow": "Kommt ins nächste Bündel",
   "batchesPanelWaitsPaused": "Kommt ins nächste Bündel, sobald du neue Bündel startest oder fortsetzt",

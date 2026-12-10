@@ -483,6 +483,30 @@
       <string>%1$ld بانتظار إصلاح</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeWaitsFor</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار %2$@</string>
+      <key>one</key>
+      <string>%1$ld ينتظر %2$@</string>
+      <key>two</key>
+      <string>%1$ld ينتظران %2$@</string>
+      <key>few</key>
+      <string>%1$ld تنتظر %2$@</string>
+      <key>many</key>
+      <string>%1$ld ينتظر %2$@</string>
+      <key>other</key>
+      <string>%1$ld تنتظر %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1203,6 +1227,30 @@
       <string>%1$ld جزء محذوف</string>
     </dict>
   </dict>
+  <key>cardRevisionLineMoreSections</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld قسم آخر</string>
+      <key>one</key>
+      <string>%1$ld قسم آخر</string>
+      <key>two</key>
+      <string>%1$ld قسمان آخران</string>
+      <key>few</key>
+      <string>%1$ld أقسام أخرى</string>
+      <key>many</key>
+      <string>%1$ld قسمًا آخر</string>
+      <key>other</key>
+      <string>%1$ld قسم آخر</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1609,6 +1657,30 @@
       <string>%3$@: دُمج %2$@ مع %1$ld تغييرًا، بإيداع واحد لكل تغيير.</string>
       <key>other</key>
       <string>%3$@: دُمج %2$@ مع %1$ld تغيير، بإيداع واحد لكل تغيير.</string>
+    </dict>
+  </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>one</key>
+      <string>%2$@: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>two</key>
+      <string>%2$@: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: %3$@.</string>
+      <key>few</key>
+      <string>%2$@: %1$ld مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>many</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>other</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
     </dict>
   </dict>
   <key>feedRepairsCapped</key>

@@ -382,6 +382,12 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path === "src/core/placed/placedCopies.ts",
     readers: ["src/core/placed/placedSignIns.test.ts"],
   },
+  // A batch's last look, which waits for a crewmate's answer to the captain's words, runs
+  // under tests/helpers/ownBatchesHome.ts, three hops from the tests of those words.
+  {
+    owns: (path) => path === "src/core/batches/merge.ts",
+    readers: ["src/core/orchestrator/ownBatchesWords.test.ts"],
+  },
   // An update over the connection runs under tests/helpers/computerUpdateWorld.ts,
   // three hops from the tests that drive it through Computers.update.
   {
@@ -812,6 +818,11 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/idleLadder.test.ts",
       "src/core/orchestrator/starts.queued.test.ts",
     ],
+  },
+  // The automatic decision tests reach the decision owner through the crew harness.
+  {
+    owns: (path) => path === "src/core/orchestrator/cardDecisionActions.ts",
+    readers: ["src/core/orchestrator/cardActions.automatic.test.ts"],
   },
   // INF-9437's audit, the captain's pick "1. Four reach rows" (the `*Tool.ts`
   // widening sits above): firstmateTools.ts reaches firstmateAgent.actions.test.ts

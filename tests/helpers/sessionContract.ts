@@ -155,6 +155,11 @@ export type SessionContractHarness = {
    * the turn instead.
    */
   stopsSafely?: boolean;
+  /**
+   * The crewmate's session puts the app's own input ahead of queued steers
+   * (`ModelSession.steerFirst`); Claude's client queues it as a steer.
+   */
+  steersFirst?: boolean;
   /** Whether this world can advance the clock that bounds its turns. */
   advancesSessionClock?: boolean;
   /** Called after every case. */
@@ -366,7 +371,7 @@ function crewPaths(world: ContractWorld): AppPaths {
  */
 function crewmateOn(
   world: ContractWorld,
-  options: { tools?: BoundTool[]; resumeToken?: string } = {},
+  options: { tools?: BoundTool[]; resumeToken?: string; fenced?: boolean } = {},
 ): SessionSpec {
   const spec = crewmateSessionSpec(
     crewPaths(world),
@@ -376,6 +381,7 @@ function crewmateOn(
       cwd: world.homeDir,
       model: world.model,
       ...(options.resumeToken ? { resumeToken: options.resumeToken } : {}),
+      ...(options.fenced ? { fenced: true } : {}),
     },
     world.binding,
   );
@@ -928,12 +934,17 @@ export function describeSessionContract(harness: SessionContractHarness): void {
       () => {
         it("answers on the crewmate's prompt, with its tools beside the coding set, as its task", async () => {
           world.answer({ text: "left" });
-          const session = await open(crewmateOn(world));
+          const spec = crewmateOn(world);
+          const session = await open(spec);
           const events = recorder(session);
           await session.prompt(QUESTION);
           const [request, ...more] = world.served();
           expect(more).toEqual([]);
-          expect(request?.system).toContain("You are a crewmate");
+          // The backend's own crewmate opening (Antigravity's hands over a
+          // task instead of naming an identity) reaches the model.
+          const opening = spec.instructions.base.split("\n", 1)[0] ?? "";
+          expect(opening).toMatch(/crewmate|first mate/);
+          expect(request?.system).toContain(opening);
           // ACP offers the program’s own built-ins, not a list on the wire.
           if (harness.backend !== "antigravity") expect(request?.coding).toBe(true);
           expect(request?.tools).toBeGreaterThanOrEqual(1);
@@ -1018,6 +1029,50 @@ export function describeSessionContract(harness: SessionContractHarness): void {
             const entries = reads.map((read) => read.entry);
             expect(entries.every((entry) => typeof entry === "string")).toBe(true);
             expect(new Set(entries).size).toBe(2);
+          },
+        );
+
+        // INF-11366's approved plan, part 3, gap 1: the fold's recovery line
+        // goes ahead of the steers already queued, here and on a computer
+        // that runs work (`steer-first.md`).
+        (harness.steersFirst ? it : it.skip)(
+          "reads a steer sent first ahead of the steers already queued",
+          async () => {
+            const gate = gated();
+            world.answer({ tool: CONTRACT_TOOL, answer: "left" });
+            const session = await open(crewmateOn(world, { tools: [gate.tool] }));
+            const events = recorder(session);
+            const prompting = session.prompt(QUESTION);
+            await gate.entered;
+            await session.steer("Then the right.");
+            await world.holds(session, "Then the right.");
+            await session.steerFirst?.("Recover the fold.");
+            await world.holds(session, "Recover the fold.");
+            gate.open();
+            await prompting;
+            const said = world.served().find((served) => served.said.includes("Then the right."));
+            expect(said?.said).toContain("Recover the fold.");
+            expect(said?.said.indexOf("Recover the fold.")).toBeLessThan(
+              said?.said.indexOf("Then the right.") ?? -1,
+            );
+            expect(failures(events)).toEqual([]);
+          },
+        );
+
+        // INF-11366's approved plan, part 3: an unsafe data reader's fence
+        // holds wherever its conversation runs (docs/agents-reach.md).
+        (harness.backend === "antigravity" ? it.skip : it)(
+          "serves a fenced crewmate its own tools and none of the coding set",
+          async () => {
+            world.answer({ text: "left" });
+            const session = await open(crewmateOn(world, { fenced: true }));
+            const events = recorder(session);
+            await session.prompt(QUESTION);
+            const [request] = world.served();
+            expect(request?.coding).toBe(false);
+            expect(request?.tools).toBeGreaterThanOrEqual(1);
+            expect(closingWords(events)).toBe("left");
+            expect(failures(events)).toEqual([]);
           },
         );
 

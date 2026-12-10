@@ -65,6 +65,8 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
 - **Activity** shows what happened, newest at the bottom.
 
 When your panels are on, a fourth tab, **Panels**, shows them one under another.
+A panel's buttons work there too, such as **Start now** and **Pause** in the **Batches** panel, or a panel's button that starts or queues a task: tap one and it happens on your computer.
+From your phone, a panel cannot change your computer's own look, such as its theme.
 
 ## Swipe to decide
 
@@ -167,6 +169,10 @@ See [Update and remove Infinitary](/update-and-remove/#your-other-computers-and-
 
 The phone needs your computer awake, with Infinitary open.
 If it cannot reach it, it says "Your computer is out of reach. Check that Infinitary is open and both devices share a network."
+
+If your computer now answers at another address, such as after your first mate moved, open the phone's Settings, tap **Your computer** and use **Reach it at another address**: type the address and tap **Try it**.
+The phone keeps the address only if your computer answers there with its own key, then connects there.
+Before your first mate moves to another computer, your phone also checks that it can reach that computer, as your other devices do.
 
 With notifications on, your phone shows a notification for each new card, even while Infinitary is closed there.
 While you are at a computer that shows your first mate, your phone stays quiet; the cards that came meanwhile reach it once you leave, after five minutes without the keyboard or mouse or as soon as the screen locks, and a card you already saw there never does.

@@ -2,7 +2,7 @@ import type { StripPage } from "@shared/conversation";
 import type { DeviceArrival } from "@shared/deviceArrival";
 import type { ThisMac } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import type { FirstMatesView } from "@shared/firstMates";
+import type { FirstMatesView, ShowFirstMateRefusal } from "@shared/firstMates";
 import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
@@ -131,6 +131,12 @@ type ShellCore = {
    */
   settingsItem: { section: string; item: string } | null;
   /**
+   * The row Settings lands on (`src/shared/settingsPlaces.ts`): scrolled into
+   * view, its control ringed and the row marked. Set beside `settingsItem`, so
+   * a section that reads its own item keeps it; consumed once by the screen.
+   */
+  settingsLanding: { section: string; item: string } | null;
+  /**
    * A card asking for a model account's sign-in: Settings -> Intelligence
    * lands on that account's row, or its provider's Add account chip, in the
    * group of the computer it names, and starts the sign-in there
@@ -208,6 +214,12 @@ type ShellCore = {
    */
   firstMateTakeOver: string | null;
   /**
+   * The first mate a switch to it was just refused for, with why, which its
+   * item in the switcher and its row in Settings -> Devices say until the
+   * next switch or the menu closes (`showFirstMate`).
+   */
+  firstMateRefused: { id: string; refused: ShowFirstMateRefusal } | null;
+  /**
    * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
    * docs/secrets.md): a build without protected storage has no tab and its
    * command is not listed. False until read, and on a Mac that controls another.
@@ -243,6 +255,7 @@ type ShellCore = {
   setCommandSearchOpen: (open: boolean, cardsOnly?: boolean) => void;
   clearSettingsSection: () => void;
   clearSettingsItem: () => void;
+  clearSettingsLanding: () => void;
   clearAccountArrival: () => void;
   clearPendingUseSavedReset: () => void;
   clearPendingUseSavedResets: () => void;
@@ -372,6 +385,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   bootCardId: null,
   settingsSection: null,
   settingsItem: null,
+  settingsLanding: null,
   accountArrival: null,
   pendingUseSavedReset: null,
   pendingUseSavedResets: null,
@@ -387,6 +401,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   firstMates: null,
   firstMatesOpen: false,
   firstMateTakeOver: null,
+  firstMateRefused: null,
   secretsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {
@@ -651,6 +666,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     }),
   clearSettingsSection: () => set({ settingsSection: null }),
   clearSettingsItem: () => set({ settingsItem: null }),
+  clearSettingsLanding: () => set({ settingsLanding: null }),
   clearAccountArrival: () => set({ accountArrival: null }),
   clearPendingUseSavedReset: () => set({ pendingUseSavedReset: null }),
   clearPendingUseSavedResets: () => set({ pendingUseSavedResets: null }),

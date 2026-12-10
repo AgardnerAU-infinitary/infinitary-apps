@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">ثبّت Antigravity CLI أولًا</string>
     <string name="accountsAntigravityInstallLink">ثبّت Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">الأسئلة الشائعة من Google</string>
+    <string name="accountsAntigravityLinkReply">ردّ Google على المشكلة 2065</string>
     <string name="accountsAntigravityLinkTerms">شروط Google</string>
     <string name="accountsAntigravityLoginChecking">جارٍ التحقق مما إذا كان Antigravity على هذا الحاسوب قد سجّل الدخول بالفعل...</string>
     <string name="accountsAntigravityLoginCode">الصق الرمز الذي تعرضه الصفحة بعد تسجيل الدخول.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">لم يؤكد Antigravity نموذج Gemini، لذلك لم يرسل إليه Infinitary أي عمل.</string>
     <string name="accountsAntigravityNoGemini">لا يقدّم Antigravity أي نموذج Gemini مع تسجيل الدخول هذا.</string>
     <string name="accountsAntigravityNoModel">لم يقدّم Antigravity أي نموذج للاختيار.</string>
-    <string name="accountsAntigravityNoOneShot">يشغّل Antigravity أفراد الطاقم ونائب القبطان، لا أسئلة التطبيق المنفردة.</string>
+    <string name="accountsAntigravityNoOneShot">يشغّل Antigravity أفراد الطاقم فقط، لا نائب القبطان ولا أسئلة التطبيق المنفردة.</string>
     <string name="accountsAntigravityNoReader">لا يستطيع Antigravity تشغيل فرد طاقم يقرأ بيانات من الخارج، لأن أدواته لا يمكن قصرها على القراءة.</string>
     <string name="accountsAntigravityNoTools">لا يستطيع Antigravity على %1$s الوصول إلى أدوات Infinitary. حدّث Antigravity، ثم ابدأ المهمة من جديد.</string>
     <string name="accountsAntigravityNotGemini">يشغّل Infinitary ‏Antigravity على نماذج Gemini فقط، و%1$s ليس منها.</string>
     <string name="accountsAntigravityNotNow">ليس الآن</string>
     <string name="accountsAntigravityOrchestrator">يعمل %1$s داخل Antigravity فقط، لذا لا يستطيع Infinitary تشغيله.</string>
     <string name="accountsAntigravityRepositorySkillsOff">أوقفت مؤسستك مهارات المشروع، وAntigravity يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على %1$s. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.</string>
-    <string name="accountsAntigravitySeatNotIsolated">قدّم Antigravity على %1$s لنائب القبطان أدوات لم يعطه إياها Infinitary، لذلك أوقف Infinitary الدور. حدّث Antigravity ثم حاول مرة أخرى.</string>
     <string name="accountsAntigravitySignInGo">سجّل الدخول باستخدام Google</string>
     <string name="accountsAntigravitySignedOut">لم يُسجَّل الدخول إلى Antigravity على %1$s. سجّل الدخول إلى Antigravity، ثم ابدأ المهمة من جديد.</string>
     <string name="accountsAntigravitySpent">أنهت Google الدور لأن حصة خطتك في Antigravity قد نفدت.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">أوقف Antigravity الدور عند حدّه الخاص (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">بلا سبب مذكور</string>
     <string name="accountsAntigravityWarningAllowed">تسمح شروط Google للتطبيقات الأخرى بتشغيل Antigravity دون تعديل، مثلًا كوكيل فرعي، وهكذا يستخدمه Infinitary.</string>
+    <string name="accountsAntigravityWarningCrewOnly">يعمل على Antigravity أفراد الطاقم فقط، ويُسلَّم كل منهم مهمة كاملة، كما يسمح ردّ Google على متتبّع المشكلات الخاص به. يعمل نائب القبطان على اشتراك آخر.</string>
     <string name="accountsAntigravityWarningFaq">تقول الأسئلة الشائعة من Google الشيء نفسه الذي تقوله شروطها.</string>
     <string name="accountsAntigravityWarningRuns">يعمل أفراد الطاقم على نماذج Gemini في خطتك، عبر Antigravity على %1$s وتسجيل دخولك إلى Google.</string>
     <string name="accountsAntigravityWarningSignIn">يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.</string>
@@ -650,6 +651,14 @@
         <item quantity="many">%1$s بانتظار إصلاح</item>
         <item quantity="other">%1$s بانتظار إصلاح</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="zero">%1$s بانتظار %2$s</item>
+        <item quantity="one">%1$s ينتظر %2$s</item>
+        <item quantity="two">%1$s ينتظران %2$s</item>
+        <item quantity="few">%1$s تنتظر %2$s</item>
+        <item quantity="many">%1$s ينتظر %2$s</item>
+        <item quantity="other">%1$s تنتظر %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">قيد الإصلاح منذ %1$s</string>
     <string name="batchesPanelRerunPassed">نجحت إعادة التشغيل</string>
     <string name="batchesPanelResume">استئناف</string>
@@ -659,6 +668,7 @@
     <string name="batchesPanelStateCombining">يُعاد جمع التغييرات على أحدث نسخة من الفرع الرئيسي</string>
     <string name="batchesPanelStateOpening">يُفتح طلب السحب الخاص بالدفعة</string>
     <string name="batchesPanelStateQueue">نجحت فحوصاتها وتنتظر في قائمة انتظار الدمج في مشروعك</string>
+    <string name="batchesPanelStateWaitsForWords">نجحت الفحوصات؛ تنتظر منذ %2$s أن يُجيب فرد طاقم %1$s عن كلماتك الأحدث</string>
     <string name="batchesPanelStop">إيقاف</string>
     <string name="batchesPanelStopAsk">إيقاف الدفعة #%1$s؟</string>
     <string name="batchesPanelStopConfirm">إيقاف الدفعة</string>
@@ -693,11 +703,13 @@
         <item quantity="other">المنتظرة: %1$s</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">منتظرة</string>
-    <string name="batchesPanelWaitsAfter">ينتظر دمج %1$s أولًا</string>
+    <string name="batchesPanelWaitsAfter">يأتي مباشرةً بعد %1$s الذي بُني عليه</string>
+    <string name="batchesPanelWaitsBase">ينتظر %1$s قبل أن يُفحص للدفعة التالية</string>
     <string name="batchesPanelWaitsBatch">ينضم إلى الدفعة التي بعد #%1$s</string>
     <string name="batchesPanelWaitsFits">جاهز للدفعة التالية</string>
     <string name="batchesPanelWaitsFitsAfter">جاهز للدفعة التالية مباشرة بعد %1$s</string>
     <string name="batchesPanelWaitsFix">ينضم إلى الدفعة المعلّقة كإصلاح لها</string>
+    <string name="batchesPanelWaitsForWords">ينتظر %2$s منذ %1$s</string>
     <string name="batchesPanelWaitsGap">ينضم إلى الدفعة التالية عند %1$s</string>
     <string name="batchesPanelWaitsNow">ينضم إلى الدفعة التالية</string>
     <string name="batchesPanelWaitsPaused">ينضم إلى الدفعة التالية حين تبدأ الدفعات الجديدة أو تستأنفها</string>
@@ -1076,6 +1088,10 @@
     <string name="cardFilesSavedAll">حُفظ في التنزيلات في المجلد %1$s</string>
     <string name="cardFilesShowAll">عرض الكل</string>
     <string name="cardFilesShowFewer">عرض أقل</string>
+    <string name="cardFirstmateCrewOnlyBody">صار %2$s يشغّل طاقمك فقط، لذلك نقل Infinitary نائب القبطان إلى %1$s على اشتراك آخر من اشتراكاتك. يكمل من محادثتك الأخيرة.</string>
+    <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
+    <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
+    <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="zero">%1$s مشروع آخر</item>
@@ -1289,6 +1305,23 @@
     <string name="cardRevisedRevised">عُدّلت %1$s</string>
     <string name="cardRevisedRewritten">أُعيدت كتابتها %1$s</string>
     <string name="cardRevisionAreaGone">لم تعد هذه المنطقة موجودة في البطاقة الحالية.</string>
+    <string name="cardRevisionLineCard">البطاقة</string>
+    <string name="cardRevisionLineChanged">عُدِّل: %1$s</string>
+    <string name="cardRevisionLineChoices">الخيارات</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="zero">%1$s قسم آخر</item>
+        <item quantity="one">%1$s قسم آخر</item>
+        <item quantity="two">%1$s قسمان آخران</item>
+        <item quantity="few">%1$s أقسام أخرى</item>
+        <item quantity="many">%1$s قسمًا آخر</item>
+        <item quantity="other">%1$s قسم آخر</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">«%1$s»</string>
+    <string name="cardRevisionLinePreview">المعاينة</string>
+    <string name="cardRevisionLineQuestion">السؤال</string>
+    <string name="cardRevisionLineQuiet">عُدِّل: %1$s؛ السؤال وخياراته لم تتغيّر</string>
+    <string name="cardRevisionLineText">النص</string>
+    <string name="cardRevisionLineTitle">العنوان</string>
     <string name="cardRevisionLinksUnavailable">روابط التغيير غير متاحة</string>
     <string name="cardRevisionMore">%1$s أخرى</string>
     <string name="cardRevisionShowFewer">عرض أقل</string>
@@ -1715,6 +1748,21 @@
     <string name="composerTooLargeForHome">هذه الرسالة أطول من أن تُرسل إلى الحاسوب الآخر دفعة واحدة. أرسل معها صورًا أقل أو ملفات أقصر، أو حدّث Infinitary هناك.</string>
     <string name="composerTooLongShorten">النص أطول من أن يُرسل. اختصره أولًا.</string>
     <string name="composerWordsOnly">يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.</string>
+    <string name="correctionEndedNoProject">المشروع المذكور لم يعد متاحًا.</string>
+    <string name="correctionEndedNotNeeded">هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.</string>
+    <string name="correctionEndedNotSaved">تعذّر حفظ التعليمة المختارة.</string>
+    <string name="correctionKept">حُفظ لـ %1$s: %2$s</string>
+    <string name="correctionKeptHere">حُفظ لهذا المشروع: %1$s</string>
+    <string name="correctionOfferCurrent">الصياغة الحالية</string>
+    <string name="correctionOfferDecline">هذه المرة فقط</string>
+    <string name="correctionOfferFromConversation">من تصحيحك في المحادثة الرئيسية.</string>
+    <string name="correctionOfferFromTask">من تصحيحك في %1$s.</string>
+    <string name="correctionOfferKeep">احفظه لهذا المشروع</string>
+    <string name="correctionOfferProposed">الصياغة المقترحة</string>
+    <string name="correctionOfferQuestion">هل تحفظ هذه التعليمة لـ %1$s؟</string>
+    <string name="correctionOfferReword">ردّ لتغيير الصياغة قبل حفظها.</string>
+    <string name="correctionOfferTitle">هل تحفظ هذا للعمل القادم؟</string>
+    <string name="correctionOfferYourCorrection">تصحيحك</string>
     <string name="crewAPart">جزء</string>
     <string name="crewFirstmateLabel">نائب القبطان - %1$s</string>
     <string name="crewModelNames">أسماء نماذج الطاقم</string>
@@ -1903,6 +1951,8 @@
     <string name="devicesFirstMatesManage">إدارة نواب القبطان</string>
     <string name="devicesFirstMatesMenu">نواب القبطان لديك</string>
     <string name="devicesFirstMatesNotAnswering">لا يستجيب من هنا</string>
+    <string name="devicesFirstMatesRefusedBusy">لم يتم التبديل: هناك تبديل أو انضمام آخر قيد التنفيذ. حاول مرة أخرى بعد قليل.</string>
+    <string name="devicesFirstMatesRefusedNotKept">لم يتم التبديل: لم يعد هذا الكمبيوتر يحتفظ بنائب القبطان هذا.</string>
     <string name="devicesFirstMatesShownNow">معروض الآن</string>
     <string name="devicesFirstMatesSwitch">تبديل نائب القبطان</string>
     <string name="devicesFirstMatesSwitchNamed">تبديل نائب القبطان، المعروض الآن %1$s</string>
@@ -2196,6 +2246,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: الدفعة %1$s معلّقة لأن %2$s لم يؤكد الدمج وطلب السحب ما زال مفتوحًا هناك. لم يُرسل شيء مرة أخرى: إعادة المحاولة ترسل دمجًا جديدًا.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: الدفعة %1$s معلّقة لأن مستضيف المشروع لم يؤكد الدمج وطلب السحب ما زال مفتوحًا هناك. لم يُرسل شيء مرة أخرى: إعادة المحاولة ترسل دمجًا جديدًا.</string>
     <string name="feedBatchHeldUnnamed">%2$s: الدفعة %1$s معلّقة لأن فحوصاتها فشلت. تنتظرها التغييرات الموافق عليها في الأثناء.</string>
+    <string name="feedBatchLeftForWords">%2$s: خرج %3$s من الدفعة %1$s لأن فرد طاقمه لم يُجب عن كلماتك الأحدث بعد 30 دقيقة من نجاح الفحوصات. تمضي التغييرات الأخرى من دونه، ويعود %3$s إلى الصف حالما يُجيب فرد طاقمه.</string>
     <string name="feedBatchMergeRunning">%3$s: قبِل %2$s دمج الدفعة %1$s وما زال يعرضه قيد التنفيذ، لذا لا يُرسل شيء مرة أخرى وتنتظر التغييرات الموافق عليها في الأثناء. إعادة المحاولة في الإعدادات ← المشاريع تغلق طلب السحب ذاك وتجمع التغييرات في طلب جديد.</string>
     <string name="feedBatchMergeRunningHost">%2$s: قبِل مستضيف المشروع دمج الدفعة %1$s وما زال يعرضه قيد التنفيذ، لذا لا يُرسل شيء مرة أخرى وتنتظر التغييرات الموافق عليها في الأثناء. إعادة المحاولة في الإعدادات ← المشاريع تغلق طلب السحب ذاك وتجمع التغييرات في طلب جديد.</string>
     <plurals name="feedBatchMergedMany">
@@ -2215,6 +2266,7 @@
     <string name="feedBatchTrial">%2$s: تشغّل الدفعة %1$s فحوصاتها مع التصحيح المعلَن قبل الموافقة على التصحيح. حين يُوافق على التصحيح بهذا الإصدار وتنجح هذه الفحوصات، تُدمج الدفعة كما هي.</string>
     <string name="feedBatchTrialFailed">%3$s: تبقى الدفعة %2$s معلّقة لأن هذه الفحوصات فشلت مع التصحيح المعلَن: %1$s. يصلحه فرد طاقم التصحيح في إصدار جديد.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: تبقى الدفعة %1$s معلّقة لأن فحوصاتها فشلت مع التصحيح المعلَن. يصلحه فرد طاقم التصحيح في إصدار جديد.</string>
+    <string name="feedBatchWaitsForWords">%2$s: نجحت فحوصات الدفعة %1$s، وهي تنتظر %3$s الذي لم يُجب فرد طاقمه بعد عن كلماتك الأحدث. تُدمج حالما يُجيب، أو تمضي من دون %3$s بعد 30 دقيقة.</string>
     <string name="feedBranchPushed">دُفع الفرع</string>
     <string name="feedBuildRowKept">أُدرجت «%2$s» باسم %1$s لوقت لاحق.</string>
     <string name="feedBuildRowNotFiled">لم تُدرج «%1$s».</string>
@@ -2241,6 +2293,14 @@
     <string name="feedClaudeBypassWithheld">سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات</string>
     <string name="feedComputerControlOff">لم يعد بإمكان %1$s التحكم في نائب القبطان.%2$s</string>
     <string name="feedComputerControlOn">يمكن لـ %1$s التحكم في نائب القبطان الآن.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="zero">%2$s: %1$s مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="one">%2$s: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="two">%2$s: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="few">%2$s: %1$s مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="many">%2$s: %1$s مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="other">%2$s: %1$s مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s. وصل إلى %1$s على هذه الشبكة.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s. وصل إلى %1$s على شبكتك الخاصة.</string>
@@ -2275,6 +2335,7 @@
     <string name="feedFirstMateSet">نائب القبطان · %1$s</string>
     <string name="feedFirstmateStepFiled">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج</string>
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">دمجك لـ\"%1$s\" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
@@ -3070,6 +3131,9 @@
     <string name="mergeHeldUnpushed">يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع. يعود الدمج عندما يدفعها فرد الطاقم ويعرض هذه البطاقة من جديد.</string>
     <string name="mergeRefusedEarlier">عرضت نسخة سابقة من Infinitary هذه البطاقة، لذلك لم أدمج. يعود الدمج عندما تُعرض البطاقة من جديد.</string>
     <string name="mergeRefusedUnpushed">يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع، لذلك لم أدمج. على فرد الطاقم أن يدفعها ويعرض البطاقة من جديد.</string>
+    <string name="mergeRepairValidationEarlier">الدليل السابق: %1$s</string>
+    <string name="mergeRepairValidationLabel">التحقق من الإصلاح</string>
+    <string name="mergeRepairValidationLine">تحقّق عضو الطاقم من %2$s؛ وراجعت جهة مستقلة %3$s، وسجل التحقق السابق يخص %1$s.</string>
     <string name="mergeReviewChangesRunbook">طلب %1$s تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.</string>
     <string name="mergeReviewChangesRunbookUnnamed">طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.</string>
     <string name="mergeSentForReview">أُرسل %1$s للمراجعة؛ وطلب %2$s المراجعة من %3$s.</string>
@@ -3826,13 +3890,23 @@
     <string name="phonePushTurnOn">تشغيل</string>
     <string name="phoneReachCatchingUp">يلحق بما فاته</string>
     <string name="phoneReachChangesOff">التغييرات متوقفة حتى يعود %1$s.</string>
+    <string name="phoneReachHeading">الوصول إلى %1$s على عنوان آخر</string>
+    <string name="phoneReachHint">يُتصل بالمضيف وحده على المنفذ %2$s. يحتفظ هذا الجهاز بالعنوان فقط إذا أجاب %1$s هناك بمفتاحه الخاص.</string>
+    <string name="phoneReachLabel">عنوان %1$s</string>
     <string name="phoneReachLineSince">%1$s، منذ %2$s</string>
     <string name="phoneReachLive">مباشر</string>
     <string name="phoneReachLiveTailscale">متصل عبر Tailscale</string>
+    <string name="phoneReachNoAnswer">لم يُجب شيء على %1$s. لم يُحتفظ بشيء.</string>
+    <string name="phoneReachNotAddress">هذا ليس عنوانًا. اكتب مضيفًا، مثل 192.168.1.20، أو المضيف:المنفذ.</string>
+    <string name="phoneReachOtherKey">أجاب حاسوب آخر على %1$s، وليس %2$s. لم يُحتفظ بشيء.</string>
     <string name="phoneReachOutOfReach">خارج المتناول</string>
+    <string name="phoneReachPlaceholder">المضيف أو المضيف:المنفذ</string>
+    <string name="phoneReachReached">أجاب %2$s على %1$s بمفتاحه الخاص. يصل إليه هذا الجهاز هناك الآن.</string>
     <string name="phoneReachReaching">جارٍ الوصول إلى حاسوبك…</string>
     <string name="phoneReachReadingAgain">يلحق، ويقرأ كل شيء من جديد</string>
     <string name="phoneReachSince">منذ %1$s</string>
+    <string name="phoneReachTry">جرّبه</string>
+    <string name="phoneReachTrying">جارٍ التجربة...</string>
     <string name="phoneRecordAttentionBlockedGuidance">أعمال أخرى تعيق هذه المهمة.</string>
     <string name="phoneRecordAttentionDependencyDropped">أُسقطت مهمة تنتظرها</string>
     <string name="phoneRecordAttentionDependencyDroppedGuidance">اسأل نائب القبطان عن المهام التي تعتمد عليها قبل البدء.</string>
@@ -4207,6 +4281,7 @@
     <string name="phoneSettingsGoogleSignedOut">لم يُسجَّل الدخول</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">التكاملات</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">يتبع Infinitary لغة هذا الهاتف. يحتفظ %1$s بلغته الخاصة، ويكتب بها الطاقم.</string>
     <string name="phoneSettingsLanguageOpen">التغيير في الإعدادات</string>
     <string name="phoneSettingsLanguageScope">تُضبط في صفحة Infinitary ضمن إعدادات جهاز %2$s هذا. يحتفظ %1$s بلغته الخاصة، ويكتب بها الطاقم.</string>
     <string name="phoneSettingsNotifications">الإشعارات</string>
@@ -4224,6 +4299,7 @@
     <string name="phoneSettingsSwipeToDecideScope">اسحب البطاقة نحو خيارها الرئيسي لاختياره، وبالاتجاه الآخر لخياراتها الأخرى. مضبوط على جهاز %1$s هذا فقط.</string>
     <string name="phoneSettingsTextSize">حجم النص</string>
     <string name="phoneSettingsTextSizeScope">يتبع Infinitary حجم النص في جهاز %1$s هذا. لتغييره في Infinitary وحده، استخدم حجم النص في مركز التحكم.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">يتبع Infinitary، ومعه البطاقات، حجم الخط في هذا الهاتف، ويُضبط في إعداداته ضمن العرض.</string>
     <string name="phoneSettingsTheme">السمة</string>
     <string name="phoneSettingsThemeScope">مضبوطة على جهاز %2$s هذا فقط. يحتفظ %1$s بسمته الخاصة.</string>
     <string name="phoneSettingsThemeSummary">السمة: %1$s</string>
@@ -4473,6 +4549,7 @@
     <string name="placeOther">الحاسوب الآخر</string>
     <string name="placePremiumModelWait">في الانتظار: %1$s، النموذج المسمّى لهذه المهمة، صار الآن في مستوى ممتاز، ولم يُطلب ممتاز. يبقى العمل الحالي حيث بدأ.</string>
     <string name="placeRunningAs">التشغيل باسم %1$s</string>
+    <string name="placeSignInWait">في الانتظار: تسجيل الدخول إلى %1$s على هذا الحاسوب لم يعد يعمل. تبدأ تلقائيًا عندما يعمل مجددًا.</string>
     <string name="placeSourceHomeWait">في الانتظار: يعود عمل %2$s من %1$s. تبدأ من تلقاء نفسها بعد حفظ ذلك العمل.</string>
     <string name="placeTaskWait">«%1$s»: %2$s</string>
     <string name="placeThisComputer">هذا الحاسوب</string>
@@ -6619,6 +6696,9 @@
     <string name="settingsPhoneStoppedThere">%2$s اختر تكاملها مجددًا في الإعدادات ← الأتمتة على %1$s.</string>
     <string name="settingsPhoneTodayPartial">اليوم غير مكتمل</string>
     <string name="settingsPhoneUsageThere">المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على %1$s.</string>
+    <string name="settingsPlaceMissing">لا يوجد في هذا الحاسوب إعداد «%1$s».</string>
+    <string name="settingsPlacePath">الإعدادات ‹ %1$s ‹ %2$s</string>
+    <string name="settingsPlaceSection">الإعدادات ‹ %1$s</string>
     <string name="settingsPolicyAddress">عنوان السياسة</string>
     <string name="settingsPolicyAddressAnswered">آخر رد %1$s.</string>
     <string name="settingsPolicyAddressApplied">مطبّقة</string>
@@ -8107,6 +8187,7 @@
     <string name="taskBrowserStoppedIdle">أُوقف بعد 30 دقيقة دون استخدام</string>
     <string name="taskBrowserStoppedQuit">توقف عند إغلاق Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">أُوقف عند إغلاق المهمة</string>
+    <string name="taskChecksWaitingForBatch">بانتظار دفعتها</string>
     <string name="taskFilesListen">استمع</string>
     <string name="taskFilesNone">لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.</string>
     <string name="taskFilesOpenPicture">فتح الصورة: %1$s</string>
@@ -8453,6 +8534,8 @@
         <item quantity="other">لا يزال في %1$s %3$s إيداع أحدث، حتى %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">محدّثة مع %1$s.</string>
+    <string name="updateStartReturned">عادت إلى قائمة الانتظار - يجب تحديث Infinitary على %1$s قبل أن تبدأ؛ وستبدأ من تلقاء نفسها حين يُحدَّث</string>
+    <string name="updateStartWaits">تنتظر %1$s تحديث Infinitary على %3$s. ستبدأ من تلقاء نفسها حين يُحدَّث، ولن تعمل على %2$s بدلًا من ذلك أبدًا.</string>
     <string name="updateWindowsChannelNotPutBack">تعذّر على Infinitary إعادة قناة التحديث التي كان يتبعها من قبل، لذا تحقّق من القناة في الإعدادات ← عام.</string>
     <string name="updateWindowsInstallFailed">توقّف المثبّت قبل أن يكتمل، لذا أُبقيت هذه النسخة.</string>
     <string name="updateWindowsNoCopy">تعذّر على Infinitary أن يفتح مجددًا بعد تحديثه. نزّل المثبّت من %1$s وشغّله؛ مهامك وإعداداتك محفوظة.</string>

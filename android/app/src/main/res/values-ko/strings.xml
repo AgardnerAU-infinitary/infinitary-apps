@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">먼저 Antigravity CLI 설치 필요</string>
     <string name="accountsAntigravityInstallLink">Antigravity CLI 설치</string>
     <string name="accountsAntigravityLinkFaq">Google FAQ</string>
+    <string name="accountsAntigravityLinkReply">이슈 2065에 대한 Google의 답변</string>
     <string name="accountsAntigravityLinkTerms">Google 약관</string>
     <string name="accountsAntigravityLoginChecking">이 컴퓨터의 Antigravity가 이미 로그인되어 있는지 확인하는 중...</string>
     <string name="accountsAntigravityLoginCode">로그인한 뒤 페이지에 나오는 코드를 붙여 넣으세요.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity가 Gemini 모델을 확인하지 않아서 Infinitary는 작업을 보내지 않았어요.</string>
     <string name="accountsAntigravityNoGemini">이 로그인에서는 Antigravity가 Gemini 모델을 제공하지 않아요.</string>
     <string name="accountsAntigravityNoModel">Antigravity가 고를 수 있는 모델을 내놓지 않았어요.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity는 선원과 일등항해사를 실행하지만, 앱의 단발성 질문은 실행하지 않아요.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity는 선원만 실행하고, 일등항해사나 앱의 단발성 질문은 실행하지 않아요.</string>
     <string name="accountsAntigravityNoReader">Antigravity는 외부 데이터를 읽는 선원을 실행할 수 없어요. 도구를 읽기 전용으로 제한할 수 없기 때문이에요.</string>
     <string name="accountsAntigravityNoTools">%1$s의 Antigravity가 Infinitary 도구에 접근할 수 없어요. Antigravity를 업데이트한 뒤 작업을 다시 시작하세요.</string>
     <string name="accountsAntigravityNotGemini">Infinitary는 Antigravity를 Gemini 모델로만 써요. %1$s은(는) Gemini 모델이 아니에요.</string>
     <string name="accountsAntigravityNotNow">나중에</string>
     <string name="accountsAntigravityOrchestrator">%1$s은(는) Antigravity 안에서만 작동해서 Infinitary에서 실행할 수 없어요.</string>
     <string name="accountsAntigravityRepositorySkillsOff">조직이 프로젝트 스킬을 껐는데 Antigravity는 프로젝트 스킬을 스스로 불러오기 때문에, %1$s에서는 선원을 시작하지 않아요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.</string>
-    <string name="accountsAntigravitySeatNotIsolated">%1$s의 Antigravity가 Infinitary가 주지 않은 도구를 일등항해사에게 제공해서 Infinitary가 이번 턴을 멈췄어요. Antigravity를 업데이트한 뒤 다시 시도하세요.</string>
     <string name="accountsAntigravitySignInGo">Google로 로그인</string>
     <string name="accountsAntigravitySignedOut">%1$s에서 Antigravity에 로그인하지 않았어요. Antigravity에 로그인한 뒤 작업을 다시 시작하세요.</string>
     <string name="accountsAntigravitySpent">요금제의 Antigravity 사용 한도를 다 써서 Google이 이번 차례를 끝냈어요.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity가 자체 한도에서 차례를 멈췄어요(%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">이유 없음</string>
     <string name="accountsAntigravityWarningAllowed">Google 약관은 다른 앱이 Antigravity를 수정하지 않고 실행하는 것을 허용해요. 예를 들어 하위 에이전트로 쓰는 방식이고, Infinitary가 이렇게 사용해요.</string>
+    <string name="accountsAntigravityWarningCrewOnly">Antigravity에서는 선원만 실행되고, 각 선원에게 작업 전체를 맡겨요. Google이 이슈 트래커 답변에서 허용한 방식이에요. 일등항해사는 다른 구독에서 실행돼요.</string>
     <string name="accountsAntigravityWarningFaq">Google FAQ에도 약관과 같은 내용이 적혀 있어요.</string>
     <string name="accountsAntigravityWarningRuns">선원들은 %1$s의 Antigravity와 본인의 Google 로그인을 통해 요금제의 Gemini 모델로 일해요.</string>
     <string name="accountsAntigravityWarningSignIn">로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.</string>
@@ -550,6 +551,9 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s개 복구 대기</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="other">%1$s개 %2$s 대기</item>
+    </plurals>
     <string name="batchesPanelRepairing">복구 중 %1$s</string>
     <string name="batchesPanelRerunPassed">다시 실행해서 통과</string>
     <string name="batchesPanelResume">재개</string>
@@ -559,6 +563,7 @@
     <string name="batchesPanelStateCombining">최신 기본 분기에서 변경을 다시 묶고 있어요</string>
     <string name="batchesPanelStateOpening">일괄 끌어오기 요청을 여는 중이에요</string>
     <string name="batchesPanelStateQueue">검사를 통과해 프로젝트의 병합 대기열에서 기다리고 있어요</string>
+    <string name="batchesPanelStateWaitsForWords">검사 통과, %2$s부터 %1$s의 선원이 선장님의 새 말에 답하기를 기다려요</string>
     <string name="batchesPanelStop">중지</string>
     <string name="batchesPanelStopAsk">일괄 끌어오기 요청 #%1$s을(를) 중지할까요?</string>
     <string name="batchesPanelStopConfirm">중지하기</string>
@@ -578,11 +583,13 @@
         <item quantity="other">%1$s개 대기 중</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">대기 중</string>
-    <string name="batchesPanelWaitsAfter">%1$s의 병합을 먼저 기다려요</string>
+    <string name="batchesPanelWaitsAfter">기반인 %1$s 바로 뒤에 들어가요</string>
+    <string name="batchesPanelWaitsBase">다음 일괄 끌어오기 요청용으로 확인하기 전에 %1$s을(를) 기다려요</string>
     <string name="batchesPanelWaitsBatch">#%1$s 다음 일괄 끌어오기 요청에 들어가요</string>
     <string name="batchesPanelWaitsFits">다음 배치에 적합합니다</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s 바로 뒤에서 다음 배치에 적합합니다</string>
     <string name="batchesPanelWaitsFix">보류된 일괄 끌어오기 요청에 수정으로 들어가요</string>
+    <string name="batchesPanelWaitsForWords">%2$s 기다리는 중 %1$s</string>
     <string name="batchesPanelWaitsGap">%1$s에 다음 일괄 끌어오기 요청에 들어가요</string>
     <string name="batchesPanelWaitsNow">다음 일괄 끌어오기 요청에 들어가요</string>
     <string name="batchesPanelWaitsPaused">새 일괄 끌어오기 요청을 시작하거나 재개하면 다음 일괄 끌어오기 요청에 들어가요</string>
@@ -871,6 +878,10 @@
     <string name="cardFilesSavedAll">다운로드의 %1$s 폴더에 저장됨</string>
     <string name="cardFilesShowAll">모두 보기</string>
     <string name="cardFilesShowFewer">적게 보기</string>
+    <string name="cardFirstmateCrewOnlyBody">이제 %2$s은(는) 선원만 실행해서, Infinitary가 일등항해사를 다른 구독의 %1$s(으)로 옮겼어요. 최근 대화에서 이어서 진행해요.</string>
+    <string name="cardFirstmateCrewOnlyChoose">일등항해사의 다른 모델을 고르려면 설정 → 지능을 여세요.</string>
+    <string name="cardFirstmateCrewOnlyOpen">설정 열기</string>
+    <string name="cardFirstmateCrewOnlyTitle">일등항해사가 %1$s(으)로 옮겼어요</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">프로젝트 %1$s개 더</item>
@@ -1039,6 +1050,18 @@
     <string name="cardRevisedRevised">%1$s에 수정함</string>
     <string name="cardRevisedRewritten">%1$s에 다시 씀</string>
     <string name="cardRevisionAreaGone">이 부분은 현재 카드에 더 이상 없어요.</string>
+    <string name="cardRevisionLineCard">카드</string>
+    <string name="cardRevisionLineChanged">변경: %1$s</string>
+    <string name="cardRevisionLineChoices">선택지</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="other">그 밖의 섹션 %1$s개</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">‘%1$s’</string>
+    <string name="cardRevisionLinePreview">미리 보기</string>
+    <string name="cardRevisionLineQuestion">질문</string>
+    <string name="cardRevisionLineQuiet">변경: %1$s; 질문과 선택지는 그대로임</string>
+    <string name="cardRevisionLineText">본문</string>
+    <string name="cardRevisionLineTitle">제목</string>
     <string name="cardRevisionLinksUnavailable">변경 링크를 쓸 수 없음</string>
     <string name="cardRevisionMore">%1$s개 더</string>
     <string name="cardRevisionShowFewer">적게 보기</string>
@@ -1425,6 +1448,21 @@
     <string name="composerTooLargeForHome">이 메시지는 너무 길어서 다른 컴퓨터에 한 번에 보낼 수 없어요. 함께 보내는 사진을 줄이거나 파일을 짧게 하거나, 그쪽의 Infinitary를 업데이트해 주세요.</string>
     <string name="composerTooLongShorten">너무 길어서 보낼 수 없어요. 먼저 줄여 주세요.</string>
     <string name="composerWordsOnly">Infinitary가 업데이트될 때까지는 글만 보낼 수 있어요. 보내려면 사진과 파일을 빼 주세요.</string>
+    <string name="correctionEndedNoProject">지정한 프로젝트를 더 이상 사용할 수 없습니다.</string>
+    <string name="correctionEndedNotNeeded">이 정정에는 새 상시 지시가 필요하지 않습니다.</string>
+    <string name="correctionEndedNotSaved">선택한 지시를 저장하지 못했습니다.</string>
+    <string name="correctionKept">%1$s에 보관했어요: %2$s</string>
+    <string name="correctionKeptHere">이 프로젝트에 보관했어요: %1$s</string>
+    <string name="correctionOfferCurrent">현재 문구</string>
+    <string name="correctionOfferDecline">이번만</string>
+    <string name="correctionOfferFromConversation">메인 대화에서 하신 수정에서 왔어요.</string>
+    <string name="correctionOfferFromTask">%1$s에서 하신 수정에서 왔어요.</string>
+    <string name="correctionOfferKeep">이 프로젝트에 보관</string>
+    <string name="correctionOfferProposed">제안하는 문구</string>
+    <string name="correctionOfferQuestion">이 지시를 %1$s에 보관할까요?</string>
+    <string name="correctionOfferReword">보관하기 전에 문구를 바꾸려면 답장하세요.</string>
+    <string name="correctionOfferTitle">앞으로의 작업을 위해 보관할까요?</string>
+    <string name="correctionOfferYourCorrection">내가 한 수정</string>
     <string name="crewAPart">부분</string>
     <string name="crewFirstmateLabel">일등항해사 - %1$s</string>
     <string name="crewModelNames">선원 모델 이름</string>
@@ -1588,6 +1626,8 @@
     <string name="devicesFirstMatesManage">일등항해사 관리</string>
     <string name="devicesFirstMatesMenu">일등항해사 목록</string>
     <string name="devicesFirstMatesNotAnswering">여기서는 응답하지 않아요</string>
+    <string name="devicesFirstMatesRefusedBusy">전환하지 않았어요: 다른 전환이나 참여가 진행 중이에요. 잠시 후 다시 시도하세요.</string>
+    <string name="devicesFirstMatesRefusedNotKept">전환하지 않았어요: 이 컴퓨터는 더 이상 이 일등항해사를 두고 있지 않아요.</string>
     <string name="devicesFirstMatesShownNow">지금 표시 중</string>
     <string name="devicesFirstMatesSwitch">일등항해사 전환</string>
     <string name="devicesFirstMatesSwitchNamed">일등항해사 전환, 지금 %1$s 표시 중</string>
@@ -1866,6 +1906,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %2$s이(가) 병합을 확인하지 않았고 끌어오기 요청이 그곳에서 아직 열려 있어서 %1$s이(가) 보류됐어요. 아무것도 다시 보내지 않았어요. 다시 시도하면 새 병합을 보내요.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: 프로젝트 호스트가 병합을 확인하지 않았고 끌어오기 요청이 그곳에서 아직 열려 있어서 %1$s이(가) 보류됐어요. 아무것도 다시 보내지 않았어요. 다시 시도하면 새 병합을 보내요.</string>
     <string name="feedBatchHeldUnnamed">%2$s: 검사가 실패해서 %1$s이(가) 보류됐어요. 그동안 승인된 변경은 이것을 기다려요.</string>
+    <string name="feedBatchLeftForWords">%2$s: 검사를 통과하고 30분이 지나도 선원이 선장님의 새 말에 답하지 않아 %3$s이(가) %1$s에서 빠졌어요. 다른 변경은 그대로 진행되고, %3$s은(는) 선원이 답하면 다시 줄에 들어가요.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s이(가) %1$s의 병합을 받았고 아직 진행 중으로 표시해서, 아무것도 다시 보내지 않고 그동안 승인된 변경은 기다려요. 설정 → 프로젝트에서 다시 시도하면 그 끌어오기 요청을 닫고 변경을 새 요청으로 묶어요.</string>
     <string name="feedBatchMergeRunningHost">%2$s: 프로젝트 호스트가 %1$s의 병합을 받았고 아직 진행 중으로 표시해서, 아무것도 다시 보내지 않고 그동안 승인된 변경은 기다려요. 설정 → 프로젝트에서 다시 시도하면 그 끌어오기 요청을 닫고 변경을 새 요청으로 묶어요.</string>
     <plurals name="feedBatchMergedMany">
@@ -1880,6 +1921,7 @@
     <string name="feedBatchTrial">%2$s: %1$s은(는) 선언된 수정이 승인되기 전에 그 수정을 포함해 검사를 실행해요. 수정이 이 버전으로 승인되고 이 검사가 통과하면 묶음은 그대로 병합돼요.</string>
     <string name="feedBatchTrialFailed">%3$s: 선언된 수정을 포함해 다음 검사가 실패해서 %2$s은(는) 계속 보류돼요: %1$s. 수정의 선원이 새 버전으로 고쳐요.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: 선언된 수정을 포함해 검사가 실패해서 %1$s은(는) 계속 보류돼요. 수정의 선원이 새 버전으로 고쳐요.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s은(는) 검사를 통과했고 %3$s을(를) 기다려요. 그 선원이 아직 선장님의 새 말에 답하지 않았어요. 답하면 병합되고, 30분이 지나면 %3$s 없이 진행돼요.</string>
     <string name="feedBranchPushed">분기를 푸시했어요</string>
     <string name="feedBuildRowKept">“%2$s” 작업을 나중에 하도록 %1$s(으)로 등록했습니다.</string>
     <string name="feedBuildRowNotFiled">“%1$s” 작업은 등록하지 않았습니다.</string>
@@ -1906,6 +1948,9 @@
     <string name="feedClaudeBypassWithheld">Claude Code 정책 때문에 이 선원은 권한 우회도 자동 모드도 쓸 수 없어 명령을 실행하거나 파일을 편집할 수 없습니다</string>
     <string name="feedComputerControlOff">%1$s 컴퓨터는 이제 일등항해사를 조작할 수 없어요.%2$s</string>
     <string name="feedComputerControlOn">%1$s 컴퓨터가 이제 일등항해사를 조작할 수 있어요.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="other">%2$s: 닫힌 작업 %1$s개는 작업을 먼저 저장할 수 없어서 작업 사본을 그대로 두고 있어요: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 %1$s에 그대로 있어요.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 %1$s에 그대로 있어요. 이 네트워크로 %1$s에 연결했어요.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 %1$s에 그대로 있어요. 개인 네트워크로 %1$s에 연결했어요.</string>
@@ -1940,6 +1985,7 @@
     <string name="feedFirstMateSet">일등항해사 · %1$s</string>
     <string name="feedFirstmateStepFiled">%1$s 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">\"%1$s\" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.</string>
     <string name="feedHandedToFirstmate">일등항해사에게 넘김. 일등항해사가 자기 도구로 해요</string>
     <string name="feedMerged">병합됨</string>
     <string name="feedMergesOnItsOwn">알아서 병합</string>
@@ -2615,6 +2661,9 @@
     <string name="mergeHeldUnpushed">이 작업의 브랜치에 푸시되지 않은 새 커밋이 있어요. 선원이 그 커밋을 푸시하고 이 카드를 다시 보여 주면 병합이 다시 생겨요.</string>
     <string name="mergeRefusedEarlier">이전 버전의 Infinitary가 이 카드를 보여 줘서 병합하지 않았어요. 카드가 다시 표시되면 병합이 다시 생겨요.</string>
     <string name="mergeRefusedUnpushed">이 작업의 브랜치에 푸시되지 않은 새 커밋이 있어서 병합하지 않았어요. 선원이 그 커밋을 푸시하고 카드를 다시 보여 줘야 해요.</string>
+    <string name="mergeRepairValidationEarlier">이전 검증: %1$s</string>
+    <string name="mergeRepairValidationLabel">수정 검증</string>
+    <string name="mergeRepairValidationLine">크루가 %2$s을(를) 확인했습니다. 독립 검토는 %3$s에, 이전 검증 기록은 %1$s에 해당합니다.</string>
     <string name="mergeReviewChangesRunbook">%1$s님이 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 \'끌어오기 요청 댓글\'을 켜세요.</string>
     <string name="mergeReviewChangesRunbookUnnamed">검토자가 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 \'끌어오기 요청 댓글\'을 켜세요.</string>
     <string name="mergeSentForReview">%1$s의 검토를 요청했어요. %2$s에서 %3$s님에게 요청했어요.</string>
@@ -3276,13 +3325,23 @@
     <string name="phonePushTurnOn">켜기</string>
     <string name="phoneReachCatchingUp">놓친 변경 사항을 따라잡는 중</string>
     <string name="phoneReachChangesOff">%1$s에 다시 연락이 닿을 때까지 변경할 수 없어요.</string>
+    <string name="phoneReachHeading">다른 주소로 %1$s에 연결</string>
+    <string name="phoneReachHint">호스트만 입력하면 포트 %2$s로 연결해요. %1$s이 그곳에서 자신의 키로 응답할 때만 이 기기가 주소를 저장해요.</string>
+    <string name="phoneReachLabel">%1$s의 주소</string>
     <string name="phoneReachLineSince">%1$s, %2$s부터</string>
     <string name="phoneReachLive">실시간</string>
     <string name="phoneReachLiveTailscale">Tailscale로 연결됨</string>
+    <string name="phoneReachNoAnswer">%1$s에서 아무것도 응답하지 않았어요. 아무것도 저장하지 않았어요.</string>
+    <string name="phoneReachNotAddress">주소가 아니에요. 192.168.1.20 같은 호스트나 호스트:포트를 입력하세요.</string>
+    <string name="phoneReachOtherKey">%1$s에서 %2$s이 아닌 다른 컴퓨터가 응답했어요. 아무것도 저장하지 않았어요.</string>
     <string name="phoneReachOutOfReach">연락 닿지 않음</string>
+    <string name="phoneReachPlaceholder">호스트 또는 호스트:포트</string>
+    <string name="phoneReachReached">%2$s이 %1$s에서 자신의 키로 응답했어요. 이제 이 기기는 그곳으로 연결해요.</string>
     <string name="phoneReachReaching">컴퓨터에 연락하는 중…</string>
     <string name="phoneReachReadingAgain">따라잡는 중, 모두 다시 읽는 중</string>
     <string name="phoneReachSince">%1$s부터</string>
+    <string name="phoneReachTry">시도</string>
+    <string name="phoneReachTrying">시도하는 중...</string>
     <string name="phoneRecordAttentionBlockedGuidance">이 작업은 다른 작업에 막혀 있어요.</string>
     <string name="phoneRecordAttentionDependencyDropped">기다리던 작업이 중단됐어요</string>
     <string name="phoneRecordAttentionDependencyDroppedGuidance">시작하기 전에 일등항해사에게 기다리는 작업에 대해 물어보세요.</string>
@@ -3577,6 +3636,7 @@
     <string name="phoneSettingsGoogleSignedOut">로그인 안 됨</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">연동</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary는 이 휴대전화의 언어를 따라요. %1$s은(는) 자체 언어를 유지하고, 선원들은 그 언어로 작성해요.</string>
     <string name="phoneSettingsLanguageOpen">설정에서 변경</string>
     <string name="phoneSettingsLanguageScope">이 %2$s의 설정에 있는 Infinitary 페이지에서 설정해요. %1$s은(는) 자체 언어를 유지하고, 선원들은 그 언어로 작성해요.</string>
     <string name="phoneSettingsNotifications">알림</string>
@@ -3594,6 +3654,7 @@
     <string name="phoneSettingsSwipeToDecideScope">카드를 주요 선택지 쪽으로 스와이프하면 선택하고, 반대쪽으로 스와이프하면 다른 선택지를 열어요. 이 %1$s에서만 설정돼요.</string>
     <string name="phoneSettingsTextSize">텍스트 크기</string>
     <string name="phoneSettingsTextSizeScope">Infinitary는 이 %1$s의 텍스트 크기를 따라요. Infinitary만 바꾸려면 제어 센터의 텍스트 크기를 사용하세요.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary는 카드를 포함해 이 휴대전화의 글꼴 크기를 따라요. 설정의 디스플레이에서 바꿀 수 있어요.</string>
     <string name="phoneSettingsTheme">테마</string>
     <string name="phoneSettingsThemeScope">이 %2$s에서만 설정돼요. %1$s은(는) 자체 설정을 유지해요.</string>
     <string name="phoneSettingsThemeSummary">테마: %1$s</string>
@@ -3808,6 +3869,7 @@
     <string name="placeOther">다른 컴퓨터</string>
     <string name="placePremiumModelWait">대기 중: 이 작업에 지정된 모델 %1$s이(가) 지금 프리미엄에 있지만, 프리미엄은 요청되지 않았어요. 기존 작업은 시작한 곳에 그대로 있어요.</string>
     <string name="placeRunningAs">%1$s(으)로 실행</string>
+    <string name="placeSignInWait">이 컴퓨터의 %1$s 로그인이 더 이상 작동하지 않아 대기 중입니다. 다시 작동하면 저절로 시작됩니다.</string>
     <string name="placeSourceHomeWait">%1$s에서 %2$s의 작업이 돌아오기를 기다리는 중입니다. 그 작업이 저장되면 저절로 시작합니다.</string>
     <string name="placeTaskWait">\"%1$s\": %2$s</string>
     <string name="placeThisComputer">이 컴퓨터</string>
@@ -5639,6 +5701,9 @@
     <string name="settingsPhoneStoppedThere">%2$s %1$s의 설정 → 자동화에서 연동을 다시 고르세요.</string>
     <string name="settingsPhoneTodayPartial">오늘은 아직 진행 중</string>
     <string name="settingsPhoneUsageThere">최근 작업과 모델별 세부 정보는 %1$s의 설정 → 사용량에 있어요.</string>
+    <string name="settingsPlaceMissing">이 컴퓨터에는 ‘%1$s’ 설정이 없습니다.</string>
+    <string name="settingsPlacePath">설정 › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">설정 › %1$s</string>
     <string name="settingsPolicyAddress">정책 주소</string>
     <string name="settingsPolicyAddressAnswered">마지막 응답 %1$s.</string>
     <string name="settingsPolicyAddressApplied">적용됨</string>
@@ -6987,6 +7052,7 @@
     <string name="taskBrowserStoppedIdle">30분간 쓰지 않아 중지됨</string>
     <string name="taskBrowserStoppedQuit">Infinitary가 종료될 때 중지됨</string>
     <string name="taskBrowserStoppedTaskClosed">작업이 닫히면서 중지됨</string>
+    <string name="taskChecksWaitingForBatch">일괄 끌어오기 요청 대기 중</string>
     <string name="taskFilesListen">듣기</string>
     <string name="taskFilesNone">이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.</string>
     <string name="taskFilesOpenPicture">사진 열기: %1$s</string>
@@ -7273,6 +7339,8 @@
         <item quantity="other">%1$s에 아직 새 커밋이 %3$s개 있어요(%2$s까지).</item>
     </plurals>
     <string name="updateSourceUpToDate">%1$s와(과) 같은 상태예요.</string>
+    <string name="updateStartReturned">대기열로 돌아갔어요 - 시작하기 전에 %1$s의 Infinitary를 업데이트해야 해요. 업데이트되면 알아서 시작해요</string>
+    <string name="updateStartWaits">%1$s은(는) %3$s의 Infinitary가 업데이트되기를 기다려요. 업데이트되면 알아서 시작하고, 대신 %2$s에서 실행되지는 않아요.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary가 이전에 따르던 업데이트 채널로 되돌릴 수 없습니다. 설정 → 일반에서 채널을 확인하세요.</string>
     <string name="updateWindowsInstallFailed">설치 프로그램이 완료되기 전에 멈춰 이 사본을 그대로 유지했습니다.</string>
     <string name="updateWindowsNoCopy">Infinitary가 업데이트 후 다시 열리지 않았습니다. %1$s에서 설치 프로그램을 다운로드해 실행하세요. 작업과 설정은 그대로 유지됩니다.</string>

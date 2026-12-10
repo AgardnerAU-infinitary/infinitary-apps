@@ -117,6 +117,10 @@
     "plural": "count",
     "other": "{count} đang chờ sửa chữa"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "other": "{count} đang chờ {key}"
+  },
   "batchesPanelRepairing": "đang sửa {duration}",
   "batchesPanelRerunPassed": "chạy lại đã đạt",
   "batchesPanelResume": "Tiếp tục",
@@ -126,6 +130,7 @@
   "batchesPanelStateCombining": "Đang kết hợp lại các thay đổi trên nhánh chính mới nhất",
   "batchesPanelStateOpening": "Đang mở pull request của lô",
   "batchesPanelStateQueue": "Đã qua các kiểm tra và đang chờ trong hàng chờ gộp của dự án",
+  "batchesPanelStateWaitsForWords": "Đã đạt kiểm tra; từ {time} đang chờ thủy thủ của {key} trả lời lời mới của bạn",
   "batchesPanelStop": "Dừng",
   "batchesPanelStopAsk": "Dừng lô #{number}?",
   "batchesPanelStopConfirm": "Dừng lô",
@@ -148,11 +153,13 @@
     "other": "{count} đang chờ"
   },
   "batchesPanelWaitingHeading": "đang chờ",
-  "batchesPanelWaitsAfter": "Chờ {key} gộp trước",
+  "batchesPanelWaitsAfter": "Đi ngay sau {key}, thay đổi mà nó được xây dựng trên đó",
+  "batchesPanelWaitsBase": "Chờ {key} trước khi được kiểm tra cho lô tiếp theo",
   "batchesPanelWaitsBatch": "Vào lô sau #{number}",
   "batchesPanelWaitsFits": "Khớp với lô tiếp theo",
   "batchesPanelWaitsFitsAfter": "Khớp với lô tiếp theo ngay sau {key}",
   "batchesPanelWaitsFix": "Vào lô đang tạm giữ làm bản sửa",
+  "batchesPanelWaitsForWords": "chờ {key} {duration}",
   "batchesPanelWaitsGap": "Vào lô tiếp theo lúc {time}",
   "batchesPanelWaitsNow": "Vào lô tiếp theo",
   "batchesPanelWaitsPaused": "Vào lô tiếp theo sau khi bạn bắt đầu hoặc tiếp tục các lô mới",

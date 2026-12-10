@@ -330,7 +330,7 @@ export class CrewSupervisor {
       policiesChanged: (taskId, edits, before) => this.policiesChanged(taskId, edits, before),
       refreshReview: (task, rows) => this.reviewReads.refreshReview(task, rows),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
-      reviewToReread: (builder) => this.reviewReads.reviewToReread(builder),
+      reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
     };
     const sessions = new CrewSessions(core);
@@ -472,6 +472,7 @@ export class CrewSupervisor {
       },
       disposed: () => this.disposed,
       heldModel: (deviceId, bucket) => this.starts.spent.held(deviceId, bucket),
+      waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),
     });
     this.moves = new TaskMoves(options, {
       now: this.now,
@@ -483,6 +484,7 @@ export class CrewSupervisor {
       deliverPendingToTask: (task) => this.turns.deliverPendingToTask(task),
       deliverLane: (taskId) => this.watch.deliverLane(taskId),
       machineOf: (taskId) => this.facts.machineOf(taskId),
+      waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),
       isPersonalTask: (taskId) => this.facts.isPersonalTask(taskId),
       queuedShape: (record) => this.starts.queuedShape(record),
       clientJobStart: (taskId) => this.starts.clientJobStart(taskId),
@@ -521,6 +523,7 @@ export class CrewSupervisor {
       ...(options.leftovers ? { leftovers: options.leftovers } : {}),
       ...(options.step ? { step: options.step } : {}),
       ...(options.machines ? { placed: options.machines } : {}),
+      ...(options.copiesOf ? { copiesOf: options.copiesOf } : {}),
       endLiveTask: (taskId) => options.personal?.endLiveTask(taskId),
       ...(options.mergePullRequest ? { mergePullRequest: options.mergePullRequest } : {}),
       ...(options.removeQueuedApproval

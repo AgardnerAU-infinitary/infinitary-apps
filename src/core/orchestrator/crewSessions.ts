@@ -13,7 +13,7 @@ import { catalogEntry, isComingSoonProvider, isProviderOff } from "@shared/provi
 import { isFolderRepair } from "@shared/routingPolicy";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
-import { contractChange } from "../connection/contractChanges";
+import { computerBehind, contractChange } from "../connection/contractChanges";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
@@ -61,6 +61,7 @@ import {
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
 import { crewWebSearch } from "./crewWebSearch";
+import { customConnectionGone } from "./customConnection";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { keptOn, reopenedOn } from "./reopenedOn";
@@ -858,11 +859,7 @@ export class CrewSessions {
     const previousProvider = this.core.options.router?.servedProvider(taskId);
     const custom = previousProvider && isCustomApiProvider(previousProvider);
     const machine = this.core.facts.machineOf(record.id);
-    if (
-      machine === LOCAL_MACHINE_ID &&
-      custom &&
-      (!record.accountId || !this.core.options.accounts?.labelOf(record.accountId))
-    )
+    if (custom && (await customConnectionGone(this.core, record)))
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",
       );
@@ -1061,6 +1058,11 @@ export class CrewSessions {
     } catch (caught) {
       if (this.core.tasks.get(record.id) === task) this.core.tasks.delete(record.id);
       if (caught instanceof ModelWaitError) throw caught;
+      // Its computer must be updated before it opens the conversation: the
+      // task waits for that, its lane held, as for a turn it refused.
+      const behind = computerBehind(caught);
+      if (behind?.deviceId === machine && !superseded())
+        this.core.updates.waitForUpdate(record.id, behind);
       // Nothing is held there: a new conversation opens, routed first.
       if (reattaching && caught instanceof NeedsNewConversation)
         return this.openResumed(taskId, move, restart, true);

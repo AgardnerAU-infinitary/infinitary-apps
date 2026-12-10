@@ -403,6 +403,26 @@
       <string>%1$ld ждут починки</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeWaitsFor</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ждёт %2$@</string>
+      <key>few</key>
+      <string>%1$ld ждут %2$@</string>
+      <key>many</key>
+      <string>%1$ld ждут %2$@</string>
+      <key>other</key>
+      <string>%1$ld ждут %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1003,6 +1023,26 @@
       <string>%1$ld части удалены</string>
     </dict>
   </dict>
+  <key>cardRevisionLineMoreSections</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>ещё %1$ld раздел</string>
+      <key>few</key>
+      <string>ещё %1$ld раздела</string>
+      <key>many</key>
+      <string>ещё %1$ld разделов</string>
+      <key>other</key>
+      <string>ещё %1$ld раздела</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1341,6 +1381,26 @@
       <string>%3$@: пакет %2$@ слит с %1$ld изменениями, по одному коммиту на каждое.</string>
       <key>other</key>
       <string>%3$@: пакет %2$@ слит с %1$ld изменениями, по одному коммиту на каждое.</string>
+    </dict>
+  </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@: %1$ld закрытая задача сохраняет рабочую копию, потому что её работу не удалось сначала сохранить: %3$@.</string>
+      <key>few</key>
+      <string>%2$@: %1$ld закрытые задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: %3$@.</string>
+      <key>many</key>
+      <string>%2$@: %1$ld закрытых задач сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: %3$@.</string>
+      <key>other</key>
+      <string>%2$@: %1$ld закрытой задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: %3$@.</string>
     </dict>
   </dict>
   <key>feedRepairsCapped</key>

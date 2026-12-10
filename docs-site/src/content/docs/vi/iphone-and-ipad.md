@@ -11,7 +11,7 @@ source:
   "#more-than-one-computer":
     "9d8c6a349f2d62d9"
   "#what-it-shows":
-    "d188846b2dd4392d"
+    "985a108f43d03e48"
   "#swipe-to-decide":
     "e09f1059c2e57852"
   "#open-a-cards-files":
@@ -31,7 +31,7 @@ source:
   "#settings-on-the-phone":
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
-    "a7f9c33d0dd52724"
+    "0e0f4206a38beb13"
   "#tailscale-in-this-app":
     "92123e0341046ac6"
   "#leave-or-remove":
@@ -102,6 +102,8 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
 - **Hoạt động** hiển thị những gì đã xảy ra, mới nhất ở dưới cùng.
 
 Khi các bảng của bạn đang bật, thẻ mục thứ tư, **Bảng**, hiển thị chúng lần lượt từ trên xuống.
+Các nút của bảng cũng hoạt động ở đó, chẳng hạn **Bắt đầu ngay** và **Tạm dừng** trong bảng **Lô**, hoặc nút của bảng để bắt đầu hay xếp hàng một tác vụ: chạm vào và việc đó diễn ra trên máy tính của bạn.
+Từ điện thoại, bảng không thể thay đổi giao diện riêng của máy tính, chẳng hạn chủ đề của nó.
 
 ## Vuốt để quyết định {#swipe-to-decide}
 
@@ -204,6 +206,10 @@ Xem [Cập nhật và gỡ bỏ Infinitary](/vi/update-and-remove/#your-other-co
 
 Điện thoại cần máy tính của bạn đang thức, với Infinitary đang mở.
 Nếu không liên lạc được với máy tính, điện thoại báo “Máy tính của bạn đang ngoài tầm với. Hãy kiểm tra xem Infinitary có đang mở và cả hai thiết bị có dùng chung mạng không.”
+
+Nếu máy tính của bạn giờ trả lời ở một địa chỉ khác, chẳng hạn sau khi thuyền phó của bạn chuyển đi, hãy mở Cài đặt của điện thoại, chạm **Máy tính của bạn** và dùng **Kết nối ở địa chỉ khác**: nhập địa chỉ rồi chạm **Thử**.
+Điện thoại chỉ giữ địa chỉ nếu máy tính của bạn trả lời ở đó bằng chính khóa của nó, rồi kết nối ở đó.
+Trước khi thuyền phó của bạn chuyển sang máy tính khác, điện thoại cũng kiểm tra xem nó có liên lạc được với máy tính đó không, như các thiết bị khác của bạn.
 
 Khi bật thông báo, điện thoại hiển thị một thông báo cho mỗi thẻ mới, ngay cả khi Infinitary đang đóng trên điện thoại.
 Khi bạn đang ở một máy tính hiển thị thuyền phó, điện thoại giữ im lặng; các thẻ đến trong lúc đó sẽ tới điện thoại khi bạn rời đi, sau năm phút không dùng bàn phím hay chuột hoặc ngay khi màn hình khóa, còn thẻ bạn đã xem ở đó sẽ không bao giờ tới.

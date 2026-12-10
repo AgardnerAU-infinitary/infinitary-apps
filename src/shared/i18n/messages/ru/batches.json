@@ -141,6 +141,13 @@
     "many": "{count} ждут починки",
     "other": "{count} ждут починки"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "one": "{count} ждёт {key}",
+    "few": "{count} ждут {key}",
+    "many": "{count} ждут {key}",
+    "other": "{count} ждут {key}"
+  },
   "batchesPanelRepairing": "чинится {duration}",
   "batchesPanelRerunPassed": "повторный запуск пройден",
   "batchesPanelResume": "Возобновить",
@@ -150,6 +157,7 @@
   "batchesPanelStateCombining": "Изменения заново объединяются на самой новой основной ветке",
   "batchesPanelStateOpening": "Открывается пул-реквест пакета",
   "batchesPanelStateQueue": "Проверки пройдены, пакет ждёт в очереди слияния вашего проекта",
+  "batchesPanelStateWaitsForWords": "Проверки пройдены; с {time} ждёт, пока член экипажа {key} ответит на ваши новые слова",
   "batchesPanelStop": "Остановить",
   "batchesPanelStopAsk": "Остановить пакет #{number}?",
   "batchesPanelStopConfirm": "Остановить пакет",
@@ -181,11 +189,13 @@
     "other": "{count} ждут"
   },
   "batchesPanelWaitingHeading": "ожидают",
-  "batchesPanelWaitsAfter": "Ждёт, пока сначала будет слита задача {key}",
+  "batchesPanelWaitsAfter": "Идёт сразу за {key}, на которой построена",
+  "batchesPanelWaitsBase": "Ждёт {key}, прежде чем пройти проверку для следующего пакета",
   "batchesPanelWaitsBatch": "Войдёт в пакет, следующий за #{number}",
   "batchesPanelWaitsFits": "Подходит для следующего пакета",
   "batchesPanelWaitsFitsAfter": "Подходит для следующего пакета сразу после {key}",
   "batchesPanelWaitsFix": "Войдёт в приостановленный пакет как его исправление",
+  "batchesPanelWaitsForWords": "ждёт {key} {duration}",
   "batchesPanelWaitsGap": "Войдёт в следующий пакет в {time}",
   "batchesPanelWaitsNow": "Войдёт в следующий пакет",
   "batchesPanelWaitsPaused": "Войдёт в следующий пакет, когда вы запустите или возобновите новые пакеты",

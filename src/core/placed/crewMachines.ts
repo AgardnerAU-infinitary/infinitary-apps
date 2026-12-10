@@ -128,6 +128,11 @@ export type PlacedHost = {
    */
   appToolWordsOf?(taskId: string): import("../axi/appToolWords").AppToolWordsMode;
   /**
+   * What a bare task command shows of its task (`task-command-facts.md`),
+   * read from the record as for a crewmate of this Mac (`CrewToolHooks.appCommandHome`).
+   */
+  taskCommandFacts?(taskId: string, command: string): Record<string, unknown>;
+  /**
    * The model a conversation that opens on `machine` again - after that
    * computer restarted, or a turn ended that an open found running there -
    * asks for, when the one it had left every level (docs/routing.md, "A
@@ -455,6 +460,14 @@ export type CrewMachines = {
    * callbacks answered - is set aside, so the new one's numbers start fresh.
    */
   forgetExecution?(taskId: string): void;
+  /**
+   * A closed task's working copy there retired now, for a close that waits
+   * on it (`PlacedSessions.retireClosedCopy`); `discard` is the person's own.
+   */
+  retireClosedCopy?(
+    taskId: string,
+    options?: { discard?: boolean },
+  ): Promise<"removed" | "kept" | "none">;
   /** What the task's working copy there holds unmerged; null while nobody can tell. */
   workStatus(taskId: string): Promise<{ dirty: boolean; unlandedCommits: number } | null>;
   /**

@@ -452,6 +452,14 @@ Null on every existing task and on every task whose builder never rested, which 
 Dropping the column reverses it: a task then reopens the conversation its record names at its newest routing row's level.
 An older build refuses the profile on its migration history ("Before services start").
 
+## A request's cache lifetime and start
+
+`usage_events.cache_lifetime`, `request_started_at` and `quiet_look` keep, per recorded request, the lifetime of the conversation's newest prompt cache write (`1h` or `5m`), when the home heard that request begin, and the lane row of the quiet look whose turn made it (`docs/report-sort.md`, "The quiet look").
+Null on every existing row, which never sends a look.
+`UsageStore.record` is their only writer; no published view reads them.
+Dropping the three columns reverses it: no look goes until a new row names its lifetime and start.
+An older build refuses the profile on its migration history ("Before services start").
+
 ## Grouping the crew animation by project
 
 Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.
@@ -744,16 +752,17 @@ A task that ran on it, refused a resume while the provider was retired, resumes 
 Allowance readings pushed before the removal stay in `pushed_quota` and are shown with their age until the next reading replaces them.
 A build that still retires the id skips the account again, as before.
 
-While Antigravity is turned off for now (`COMING_SOON_PROVIDER_IDS`, `docs/antigravity-client.md`, "Off for now"), every live read skips the same row again, as it did while the id was retired, and nothing deletes or rewrites it: the registry row, the pin, the account's own agy folder and its token stay as saved.
-The card asking the person to move is a host card row (`card-coming-soon-google-antigravity`) the card store keeps like every other, so it goes up once per profile.
-When Antigravity is on again the row loads as it was saved, with no migration, and an older build that runs Antigravity reads it whole.
+While a provider is turned off for now (`setComingSoonProviders`, `src/shared/providers.ts`), every live read skips its row, as it does a retired id's, and nothing deletes or rewrites it: the registry row, the pin, and for Antigravity the account's own agy folder and its token stay as saved.
+The card asking the person to move is a host card row (`card-coming-soon-<provider>`) the card store keeps like every other, so it goes up once per profile, and `syncComingSoonCards` withdraws it once the provider is on again.
+Antigravity is on again, for crewmates only, so a row saved while it was off loads as it was saved, with no migration, and a build that has it off skips the row again.
 
-The first mate can sit on an Antigravity account too (`docs/antigravity-client.md`, "The first mate's seat").
-Its conversation's id is a settings row of its own, `firstmate-antigravity-session`, beside the Claude seat's, and the program's agent file, tool server entry and conversation store live in the app's `firstmate/antigravity` folder.
-Forgetting the first mate clears both; nothing else writes them, and no migration or saved-data format revision is needed.
-An older build has no Antigravity seat, so it treats a first mate choice on that account as one it cannot seat, and it leaves the row and the folder untouched.
+The first mate never runs on Antigravity (`docs/antigravity-client.md`, "Crewmates only").
+A saved first mate model on an Antigravity model moves to the Auto pick at the next start: the new model is saved in place of the old, and one host card row (`card-fm-crew-only`) names it; with nothing else connected the connect screen asks for a subscription.
+An older build that still seats the first mate on Antigravity reads the new model as any other choice.
+Earlier builds kept the seat's conversation id in a settings row of its own, `firstmate-antigravity-session`, and the program's agent file, tool server entry and conversation store in the app's `firstmate/antigravity` folder (`firstmateAntigravityDir`).
+This build writes neither; it keeps both as saved data, so Forget removes them and the move leaves them in place, and an older build that still seats the first mate there finds them as it left them.
 
-Each Antigravity account signed in after per-account folders landed keeps its agy folder at `accounts/google-antigravity/<id>/home/.gemini` (mode `0700`) and writes `antigravity-folder.json` (`{ "version": 1 }`) in its vault directory; the first mate seat (`firstmate/antigravity/antigravity-cli`) and crewmates (`<task>/sessions/antigravity/antigravity-cli`) keep their own real `antigravity-cli` folders and conversations, linking only `antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) and running with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
+Each Antigravity account signed in after per-account folders landed keeps its agy folder at `accounts/google-antigravity/<id>/home/.gemini` (mode `0700`) and writes `antigravity-folder.json` (`{ "version": 1 }`) in its vault directory; crewmates (`<task>/sessions/antigravity/antigravity-cli`), and on an earlier build the first mate seat (`firstmate/antigravity/antigravity-cli`), keep their own real `antigravity-cli` folders and conversations, linking only `antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) and running with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
 Removing the account empties the shared token inode (clearing any Windows hard links left in task or seat folders even if ACP logout fails or unlinks the account's copy) and deletes its `home` folder without touching any task's or the seat's `antigravity-cli` conversations, and forgetting the first mate removes `firstmate/antigravity` (including its `agy` conversation copy) while leaving the account's token file intact.
 An account connected before this change has no `antigravity-folder.json` and keeps using the Terminal's Keychain sign-in until one sign-in asked on a card moves it into its own folder.
 On a downgrade to a build that predates per-account folders, the older build ignores `antigravity-folder.json` and spawns `agy` without `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`: its seat or crewmate can follow the leftover `antigravity-oauth-token` link without the file-token switch, which on `agy` falls back to the Terminal's Keychain sign-in or moves a refreshed file token into the shared Keychain item (the INF-8994 risk).
@@ -1016,6 +1025,14 @@ Each joined first mate's folder also keeps `own-list.json`, that first mate's li
 A project's `repos.batch_json` now keeps a held batch's state in one `repairSet` object (`BatchRepairSet`, `docs/forge.md`, "A held batch"): `held`, `members`, `sentBack`, `fixes` (each with `taskId`, `boundCommit`, `base`, `approved`, `trial` and `refusal`), `awaits` and `passed`.
 Records saved by earlier builds with the scattered fields (`fixes`, `fixHeads`, `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`) map into `repairSet` on read (`normalizeBatchRecord` in `src/shared/batches.ts`, called by `RepoRegistry` on read and write) and strip those legacy fields on the next save.
 An older build's schema strips `repairSet`, and this build no longer writes the legacy fields, so an older build that opens a held batch still reads its `hold` and `members` but drops its declared fixes, bound commits, verified bases, early run, awaited fix and declared pass on its next save; no database migration or format revision change is needed, so the format revision stays at 1.
+
+## Careful merge decisions
+
+A task's delivery evidence keeps `carefulApprovals`: the captain's merge decision on a Careful change, tied to the exact change, the reviewed version and the accepted initial proof, and each repair declared under it.
+It lives apart from the merge authorization and reads the same after a restart.
+A captain approval an older build kept with no such entry is read once at each app start (`adoptCarefulHistory` in `src/core/orchestrator/carefulRepair.ts`): it gets an entry only when its clicked offer's version is the one a passed review covered before the click, with proof accepted there.
+Any other task, including one whose approval came from the app or whose review was read after the click, follows the ordinary review path.
+No database migration or format revision change is needed.
 
 ## The home's saved browser engine key
 

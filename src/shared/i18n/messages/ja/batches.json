@@ -117,6 +117,10 @@
     "plural": "count",
     "other": "{count} 件修復待ち"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "other": "{count} 件が {key} を待機中"
+  },
   "batchesPanelRepairing": "修復中 {duration}",
   "batchesPanelRerunPassed": "再実行で合格",
   "batchesPanelResume": "再開",
@@ -126,6 +130,7 @@
   "batchesPanelStateCombining": "最新のメインブランチで変更をまとめ直しています",
   "batchesPanelStateOpening": "一括プルリクエストを作成しています",
   "batchesPanelStateQueue": "チェックに合格し、プロジェクトのマージキューで待機しています",
+  "batchesPanelStateWaitsForWords": "チェック合格。{time} から {key} の担当の乗組員があなたの新しい言葉に答えるのを待っています",
   "batchesPanelStop": "停止",
   "batchesPanelStopAsk": "一括プルリクエスト #{number} を停止しますか？",
   "batchesPanelStopConfirm": "停止する",
@@ -148,11 +153,13 @@
     "other": "{count}件待機中"
   },
   "batchesPanelWaitingHeading": "待機中",
-  "batchesPanelWaitsAfter": "{key} が先にマージされるのを待っています",
+  "batchesPanelWaitsAfter": "土台の {key} のすぐ後ろに入ります",
+  "batchesPanelWaitsBase": "次の一括プルリクエスト向けに確認される前に {key} を待っています",
   "batchesPanelWaitsBatch": "#{number} の次の一括プルリクエストに入ります",
   "batchesPanelWaitsFits": "次のバッチに適合します",
   "batchesPanelWaitsFitsAfter": "{key} の直後で次のバッチに適合します",
   "batchesPanelWaitsFix": "保留中の一括プルリクエストに修正として入ります",
+  "batchesPanelWaitsForWords": "{key} を待機中 {duration}",
   "batchesPanelWaitsGap": "{time} に次の一括プルリクエストに入ります",
   "batchesPanelWaitsNow": "次の一括プルリクエストに入ります",
   "batchesPanelWaitsPaused": "新しい一括プルリクエストを開始または再開すると、次の一括プルリクエストに入ります",
