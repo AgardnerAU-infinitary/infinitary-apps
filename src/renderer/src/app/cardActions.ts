@@ -1,4 +1,5 @@
 import type { AttachedFile } from "@shared/attachments";
+import { opensSettingsOnly } from "@shared/cardEffects";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
 import type {
@@ -51,8 +52,6 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import {
   arrivalForOpenEffect,
   arrivalForWrapped,
-  openSettingsApart,
-  opensApart,
   showSettingsFromCard,
 } from "../settings/settingsArrival";
 import { readCardsAgain } from "./cardsReadAgain";
@@ -423,23 +422,41 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         }));
         return;
       }
-      // A Settings button on a desktop's own window opens the Settings window and answers nothing:
-      // the offer stays on the stack, unchanged and answerable, beside it (docs/settings-window.md).
-      // A view, a folder pick and an add are choices of the core and take the path below.
+      // A Settings button that only shows Settings at a place answers nothing: the core runs its
+      // checks and keeps what a choice would keep, the offer stays on the stack answerable, and
+      // Settings opens in a window of its own or, where none can, here (docs/settings-window.md).
+      // A change made on arrival, a folder pick or a browser is a choice and goes on below.
       if (
-        !isView(thisMac) &&
+        source === "chrome" &&
         chosen?.effect?.kind === "open" &&
-        chosen.effect.target !== "browser" &&
-        chosen.effect.folder !== true &&
-        chosen.effect.add === undefined &&
-        opensApart() &&
-        (await openSettingsApart(
-          chosen.effect.target === "wrapped"
-            ? arrivalForWrapped()
-            : arrivalForOpenEffect(chosen.effect),
-        ))
-      )
+        opensSettingsOnly(chosen.effect)
+      ) {
+        set((s) => ({
+          pendingCardActions: { ...s.pendingCardActions, [cardId]: { actionId } },
+          cardActionErrors: withoutKey(s.cardActionErrors, cardId),
+        }));
+        try {
+          const { effect, refusal } = await window.infinitary.cards.act(
+            cardId,
+            actionId,
+            source,
+            { navigate: true },
+            submissionFor(mounted, input),
+          );
+          if (refusal) throw new Error(refusal);
+          if (effect?.kind === "open")
+            await showSettingsFromCard(
+              effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect),
+              set,
+            );
+        } catch (caught) {
+          const message = caught instanceof Error ? caught.message : String(caught);
+          set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: message } }));
+        } finally {
+          set((s) => ({ pendingCardActions: withoutKey(s.pendingCardActions, cardId) }));
+        }
         return;
+      }
       if (chosen?.effect?.kind === "host" && chosen.effect.op === "secrets-keep") {
         // An ask to keep a secret: the values go from its masked fields with
         // the button's pass, in their own request, never as a card answer
@@ -599,16 +616,16 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 },
               });
           }
-        } else if (effect?.kind === "open" && effect.target === "wrapped") {
-          // Open Wrapped: Usage's Wrapped view, in the Settings window (docs/usage.md, "The December door").
-          if ((await showSettingsFromCard(arrivalForWrapped(), set)) === "window")
-            get().openPastCard(cardId);
         } else if (effect?.kind === "open" && !folderButton) {
-          // A card's Settings button opens Settings in a window of its own, so this card stays
-          // on the stack (docs/settings-window.md); where none can open, in this window.
-          // The press answered the card, so it leaves the stack; its words, often what to change
-          // in Settings, stay in view as the card closed, beside the window.
-          if ((await showSettingsFromCard(arrivalForOpenEffect(effect), set)) === "window")
+          // A choice that answered the card and still lands in Settings (a sign-in restored, a
+          // device made): Settings opens in a window of its own, and the answered card stays in
+          // view as the card closed beside it (docs/settings-window.md).
+          if (
+            (await showSettingsFromCard(
+              effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect),
+              set,
+            )) === "window"
+          )
             get().openPastCard(cardId);
         }
       } catch (caught) {

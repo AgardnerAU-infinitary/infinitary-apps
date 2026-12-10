@@ -19,6 +19,9 @@ import { focusOn, pressKey, typeInto } from "./windowKeys";
  */
 const OPEN_SETTINGS_LABEL = "Open settings";
 const OPEN_DEVICES_LABEL = "Open devices";
+const ANSWERABLE_TITLE = "Look over the projects";
+const OPEN_PROJECTS_LABEL = "Open projects";
+const ANSWER_LABEL = "Not now";
 const SECOND_TITLE = "Pair the spare laptop";
 
 /** The tab Settings shows selected on a page. */
@@ -67,6 +70,25 @@ test("a card's Settings button opens one Settings window beside the card, which 
       status: "ready",
       createdAt: Date.now(),
     });
+    store.upsert({
+      id: "answerable",
+      author: "host",
+      priority: HOST_CARD_PRIORITY - 2,
+      title: ANSWERABLE_TITLE,
+      meta: "Projects",
+      body: "<p>Review your projects in Settings, then say when.</p>",
+      actions: [
+        {
+          id: "open-projects",
+          label: OPEN_PROJECTS_LABEL,
+          variant: "primary",
+          effect: { kind: "open", target: "projects" },
+        },
+        { id: "later", label: ANSWER_LABEL, variant: "ghost", declines: true },
+      ],
+      status: "ready",
+      createdAt: Date.now(),
+    });
   } finally {
     db.close();
   }
@@ -92,6 +114,28 @@ test("a card's Settings button opens one Settings window beside the card, which 
         region: settings.locator("[data-settings-column]"),
         name: "settings-in-its-own-window",
       });
+    });
+
+    await test.step("a card's own answer is separate: Settings stays open and the card leaves", async () => {
+      await showCard(page, ANSWERABLE_TITLE);
+      const answerable = shownCard(page, ANSWERABLE_TITLE);
+      await answerable.getByRole("button", { name: OPEN_PROJECTS_LABEL, exact: true }).click();
+      const settings = await settingsWindowOf(app);
+      await expect(settingsSection(settings, "projects")).toBeVisible();
+      await expect(settings.getByRole("tab", { name: "Projects", exact: true })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await expect(answerable).toBeVisible();
+      await answerable.getByRole("button", { name: ANSWER_LABEL, exact: true }).click();
+      await expect
+        .poll(async () =>
+          (await page.evaluate(() => window.infinitary.cards.list())).some(
+            (each) => each.id === "answerable" && each.status === "ready",
+          ),
+        )
+        .toBe(false);
+      expect(await settingsWindowCount(app)).toBe(1);
     });
 
     await test.step("a second card's press, and a command, reach the same window at their own place", async () => {
@@ -162,10 +206,14 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(mainSettings).toBeVisible();
       expect(await settingsWindowCount(app)).toBe(0);
       const tab = await selectedTab(page);
-      await page.getByRole("button", { name: "Open in its own window", exact: true }).click();
+      const detach = page.getByRole("button", { name: "Open in its own window", exact: true });
+      await focusOn(detach);
+      await pressKey(detach, "Enter");
       const settings = await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
       expect(await selectedTab(settings)).toBe(tab);
+      // With no row to land on, focus starts on the tabs for a keyboard user.
+      await expect(settings.getByRole("tab").first()).toBeFocused();
     });
 
     await test.step("closing the window natively leaves the main window as it was", async () => {

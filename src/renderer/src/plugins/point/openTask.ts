@@ -6,6 +6,7 @@ import { readCardsAgain } from "../../app/cardsReadAgain";
 import { pressesSoFar } from "../../app/presses";
 import { isHeldEntry, shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
+import { isSettingsWindowPage } from "../../settings/settingsWindowPage";
 import { boardOnScreen, searchedTask } from "../reads/appExecutor";
 
 /** A pointing gesture at a task: it opens its waiting decision, or its record. */
@@ -115,6 +116,11 @@ function newestTaskCard(
 
 /** Every task link opens its record; Hide returns to the originating live card. */
 export async function openTaskFromKey(task: Pick<TaskView, "id">): Promise<void> {
+  // The Settings window has no board: the main window comes forward and opens the record.
+  if (isSettingsWindowPage()) {
+    await window.infinitary.settingsWindow.showMain({ record: task.id });
+    return;
+  }
   const shell = useShellStore.getState();
   const from = shownEntry(shell);
   if (shell.view !== "home") shell.setView("home");

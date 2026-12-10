@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { keepReachable, placeBeside, SettingsWindowSlot } from "./settingsWindowRules";
+import {
+  keepReachable,
+  placeBeside,
+  SettingsWindowSlot,
+  settingsMinimum,
+} from "./settingsWindowRules";
 
 // The approved plan (INA-120, spec 8): first opens beside the main window on the
 // side with more screen room.
@@ -80,5 +85,23 @@ describe("the one Settings window", () => {
     slot.made("window-2", {});
     slot.gone("window-1");
     expect(slot.window()).toBe("window-2");
+  });
+});
+
+// The review's placement finding: on a work area smaller than the app's smallest window, the
+// native minimum must not exceed the display, or the window's controls fall off screen.
+describe("the Settings window's smallest size on a display", () => {
+  it("is the app's smallest window where it fits", () => {
+    expect(settingsMinimum({ x: 0, y: 0, width: 1440, height: 900 })).toEqual({
+      width: 960,
+      height: 640,
+    });
+  });
+
+  it("is the whole work area where that is smaller", () => {
+    expect(settingsMinimum({ x: 0, y: 25, width: 800, height: 600 })).toEqual({
+      width: 800,
+      height: 600,
+    });
   });
 });

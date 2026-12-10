@@ -2,6 +2,8 @@
 source:
   start:
     "7c080db9059e33bf"
+  "#settings-in-its-own-window":
+    "6d50ff4e3d8ed115"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -28,6 +30,16 @@ Bạn cũng có thể nhờ thuyền phó thay đổi một cài đặt cho bạ
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary." width="1100" height="764" />
+
+## Cài đặt trong cửa sổ riêng {#settings-in-its-own-window}
+
+Trên Mac, PC Windows và máy tính Linux, nút **Cài đặt** trên một thẻ mở Cài đặt trong cửa sổ thứ hai, ở đúng chỗ thẻ nêu.
+Thẻ vẫn hiện bên cạnh, và bạn vẫn trả lời được.
+Bấm **Cài đặt** trên thẻ không trả lời thẻ đó.
+**Mở trong cửa sổ riêng** trên thanh trên cùng của Cài đặt, hoặc **Mở Cài đặt trong cửa sổ riêng** trong tìm kiếm lệnh, chuyển mục đang mở sang cửa sổ đó.
+Mỗi lần chỉ mở một cửa sổ Cài đặt: biểu tượng bánh răng, ⌘, (Ctrl+, trên Linux và Windows) và mọi lối vào Cài đặt khác đều đưa nó lên phía trước.
+Escape, ⌘W (Ctrl+W trên Linux và Windows) hoặc nút đóng sẽ đóng nó.
+Một nút trong cửa sổ dẫn đến Trang chủ hoặc một tác vụ sẽ hiện cửa sổ chính và để Cài đặt mở.
 
 ## Các mục {#the-sections}
 

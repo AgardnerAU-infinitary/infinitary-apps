@@ -49,6 +49,7 @@ The original before/after measurements and pictures were local evidence and are 
 The window's first script holds what the home view draws, and the rest loads the first time it is opened, through a dynamic import the build splits into a chunk of its own.
 Those chunks are the stage's task record, crewmate view, task browser and panel card (`EntrySurface.tsx`), each drawn under a `Suspense` that shows nothing for the moment its chunk takes to load.
 Settings stays in the first script: a press of Settings or of one of its sections draws that view in the same frame, and the window's own tests read it there.
+Settings can also be a second renderer page of its own (`docs/settings-window.md`): it loads the same bundle, selected by the `--inf-settings-window` preload argument, and starts no board, crew scene, music or panel rails.
 Nothing loads them ahead: a window left at rest holds none of them.
 The message catalog loads only the window's own language (`docs/i18n.md`, "One language loaded at a time"), and the built scripts are Latin-1 only (`docs/architecture.md`, "Loading the main code").
 A module a surface on the home view imports statically stays in the first script whatever else imports it lazily, so a split holds only while nothing on the home view names the split module.

@@ -165,27 +165,15 @@ export async function showSettingsFromCard(
 }
 
 /**
- * Opens the Settings window at the arrival and says whether it did, for a
- * press that answers nothing: the card stays where it is. False where no
- * window of its own can open, so the caller goes on as before.
- */
-export async function openSettingsApart(arrival: SettingsArrival): Promise<boolean> {
-  if (!opensApart()) return false;
-  try {
-    await window.infinitary.settingsWindow.open(arrival);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Settings at the arrival from a command or the top bar: handed whole to the
  * open Settings window, sheets and focus included, else drawn on this page.
  */
 export function showSettings(arrival: SettingsArrival): void {
   if (opensApart() && useSettingsWindowState.getState().open) {
-    void window.infinitary.settingsWindow.open(arrival).catch(() => {});
+    // A window that cannot take the arrival leaves the person where the command put them.
+    void window.infinitary.settingsWindow
+      .open(arrival)
+      .catch(() => applyArrival(arrival, useShellStore.setState));
     return;
   }
   applyArrival(arrival, useShellStore.setState);

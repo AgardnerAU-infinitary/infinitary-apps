@@ -14,7 +14,7 @@
         "light": "settings-in-its-own-window-light.webp",
         "alt": "Settings in a window of its own, open on the Intelligence tab, which a card's Settings button opened"
       },
-      "noDocsSite": "No hand-written page covers Settings windows; the generated Keyboard page lists the new command."
+      "docsSite": ["settings"]
     }
   ],
   "exclusions": []

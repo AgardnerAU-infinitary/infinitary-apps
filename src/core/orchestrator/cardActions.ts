@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { attachmentWords } from "@shared/attachments";
 import { replyWithSettings } from "@shared/cardAnswerLines";
+import { opensSettingsOnly } from "@shared/cardEffects";
 import { type CardNote, cardNotesSchema, noteTexts } from "@shared/cardNotes";
 import {
   anythingElseOf,
@@ -63,6 +64,7 @@ import { CardBrowserClicks } from "./cardBrowserClicks";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import type { CardInteractionEvidence } from "./cardEvidence";
 import { CardForgeSignIns } from "./cardForgeSignIns";
+import { isNavigation, shellOpenEffect } from "./cardOpenEffect";
 import type { CardService } from "./cardService";
 import {
   chromeValue,
@@ -530,6 +532,26 @@ export class CardActions {
       !(chosen.effect.section === "secrets" && askingViewLists(SECRETS_FROM_A_VIEW))
     )
       throw new Error(m.viewFromHomeOnlyThere());
+    // A Settings button pressed apart from its answer (`navigate`, docs/settings-window.md): it
+    // clears every check above and the forge sign-in is kept for the first mate as a choice's
+    // would be, but the card is not chosen from, so it stays up and answerable. Only an open
+    // effect that makes no change on arrival goes this way; any other is a choice.
+    if (isNavigation(value)) {
+      if (
+        source !== "chrome" ||
+        chosen.effect?.kind !== "open" ||
+        !opensSettingsOnly(chosen.effect)
+      )
+        throw new CardChoiceUnavailableError("undeclared");
+      if (card.author === "firstmate" && chosen.effect.signIn) {
+        this.forgeSignIns.record(chosen.effect.signIn, {
+          cardId: card.id,
+          cardTitle: card.title,
+          actionLabel: chosen.label,
+        });
+      }
+      return { effect: shellOpenEffect(chosen.effect) };
+    }
     if (
       chosen.effect?.kind === "host" &&
       (chosen.effect.op === FSEVENTSD_RESTART_OP || chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP)
@@ -1185,30 +1207,7 @@ export class CardActions {
             actionLabel: chosen.label,
           });
         }
-        return {
-          effect: {
-            kind: "open",
-            target: effect.target,
-            ...(effect.signIn ? { signIn: effect.signIn } : {}),
-            ...(effect.make ? { make: effect.make } : {}),
-            ...(effect.remove ? { remove: effect.remove } : {}),
-            ...(effect.add ? { add: effect.add } : {}),
-            ...(effect.addressForm ? { addressForm: effect.addressForm } : {}),
-            ...(effect.addFormCan ? { addFormCan: effect.addFormCan } : {}),
-            ...(effect.update ? { update: effect.update } : {}),
-            ...(effect.ability ? { ability: effect.ability } : {}),
-            ...(effect.updateNow ? { updateNow: effect.updateNow } : {}),
-            ...(typeof effect.tailscale === "boolean" ? { tailscale: effect.tailscale } : {}),
-            ...(effect.privateSite ? { privateSite: effect.privateSite } : {}),
-            ...(effect.signInOn ? { signInOn: effect.signInOn } : {}),
-            ...(effect.forgeSignInOn ? { forgeSignInOn: effect.forgeSignInOn } : {}),
-            ...(effect.addAccount ? { addAccount: effect.addAccount } : {}),
-            ...(effect.section ? { section: effect.section } : {}),
-            ...(effect.item ? { item: effect.item } : {}),
-            ...(effect.readerCommand ? { readerCommand: effect.readerCommand } : {}),
-            ...(effect.phone ? { phone: effect.phone } : {}),
-          },
-        };
+        return { effect: shellOpenEffect(effect) };
       case "host":
         // A run card answers the rows the host kept for the clicked offer, so it takes that card.
         if (effect.op === "answer-run-card") {

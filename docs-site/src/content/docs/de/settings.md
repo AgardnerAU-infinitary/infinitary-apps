@@ -2,6 +2,8 @@
 source:
   start:
     "7c080db9059e33bf"
+  "#settings-in-its-own-window":
+    "6d50ff4e3d8ed115"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -28,6 +30,16 @@ Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu änd
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“." width="1100" height="764" />
+
+## Die Einstellungen in einem eigenen Fenster {#settings-in-its-own-window}
+
+Auf einem Mac, einem Windows-PC und einem Linux-Computer öffnet die Schaltfläche **Einstellungen** auf einer Karte die Einstellungen in einem zweiten Fenster an der Stelle, die die Karte nennt.
+So bleibt die Karte daneben stehen, und du kannst sie weiter beantworten.
+Ein Druck auf **Einstellungen** in einer Karte beantwortet sie nicht.
+**In eigenem Fenster öffnen** in der oberen Leiste der Einstellungen oder **Einstellungen in einem eigenen Fenster öffnen** in der Befehlssuche verschiebt den geöffneten Bereich in dieses Fenster.
+Es öffnet sich immer nur ein Einstellungsfenster: Das Zahnrad, ⌘, (Strg+, unter Linux und Windows) und jeder andere Weg in die Einstellungen holen es nach vorn.
+Escape, ⌘W (Strg+W unter Linux und Windows) oder die Schließen-Schaltfläche schließt es.
+Eine Schaltfläche im Fenster, die zur Startseite oder zu einer Aufgabe führt, zeigt das Hauptfenster und lässt die Einstellungen offen.
 
 ## Die Bereiche {#the-sections}
 

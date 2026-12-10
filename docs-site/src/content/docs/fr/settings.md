@@ -2,6 +2,8 @@
 source:
   start:
     "7c080db9059e33bf"
+  "#settings-in-its-own-window":
+    "6d50ff4e3d8ed115"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -28,6 +30,16 @@ Vous pouvez aussi demander à votre second de changer un réglage pour vous, par
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary." width="1100" height="764" />
+
+## Les Réglages dans leur propre fenêtre {#settings-in-its-own-window}
+
+Sur un Mac, un PC Windows et un ordinateur Linux, le bouton **Réglages** d’une carte ouvre les Réglages dans une seconde fenêtre, à l’endroit que la carte nomme.
+La carte reste ainsi visible à côté, et vous pouvez toujours y répondre.
+Appuyer sur **Réglages** dans une carte n’y répond pas.
+**Ouvrir dans sa propre fenêtre** dans la barre du haut des Réglages, ou **Ouvrir les réglages dans leur propre fenêtre** dans la recherche de commandes, déplace dans cette fenêtre la section ouverte.
+Une seule fenêtre de Réglages s’ouvre à la fois : la roue crantée, ⌘, (Ctrl+, sous Linux et Windows) et toute autre voie vers les Réglages la ramènent au premier plan.
+Escape, ⌘W (Ctrl+W sous Linux et Windows) ou le bouton de fermeture la ferme.
+Un bouton de la fenêtre qui mène à l’accueil ou à une tâche montre la fenêtre principale et laisse les Réglages ouverts.
 
 ## Les sections {#the-sections}
 

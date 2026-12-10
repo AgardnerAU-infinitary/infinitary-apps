@@ -212,6 +212,62 @@ describe("forge sign-in resume (#613)", () => {
     ]);
   }, 60_000);
 
+  // The review of the Settings window: a Settings button pressed apart from its answer keeps the
+  // card up for the captain's own choice, and still tells the first mate when the sign-in ends.
+  it("keeps the card up and still wakes the first mate when its Settings button is pressed apart", async () => {
+    core.services.forges.signOut("github.com");
+    const cardId = core.services.supervisor.cards.addFirstmateCard({
+      id: "apart-sign-in",
+      title: "Sign in to GitHub to read a pull request",
+      body: "<p>Sign in to GitHub so I can read the pull request.</p>",
+      actions: [
+        { id: "not-now", label: "Not now", declines: true },
+        {
+          id: "sign-in",
+          label: "Sign in to GitHub",
+          default: true,
+          effect: { kind: "open", target: "projects", signIn: "github.com" },
+        },
+        {
+          id: "allow-site",
+          label: "Allow a site",
+          effect: { kind: "open", target: "settings", privateSite: "wiki.corp.example" },
+        },
+      ],
+    } as never);
+    core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    const heardBeforeClick = fmRows.length;
+
+    const pressed = await core.dispatch("inf:cards:act", [
+      cardId,
+      "sign-in",
+      "chrome",
+      { navigate: true },
+    ]);
+    expect(pressed).toMatchObject({
+      effect: { kind: "open", target: "projects", signIn: "github.com" },
+    });
+    const cards = await core.dispatch("inf:cards:list", []);
+    expect(cards.find((card) => card.id === cardId)?.status).toBe("ready");
+    // A change made on arrival is a choice: it is not pressed apart.
+    expect(
+      await core.dispatch("inf:cards:act", [cardId, "allow-site", "chrome", { navigate: true }]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    expect((await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId)?.status).toBe(
+      "ready",
+    );
+
+    await core.dispatch("inf:forges:sign-in", ["github.com"]);
+    github.device.approve();
+    await waitFor(
+      () =>
+        fmRows
+          .slice(heardBeforeClick)
+          .some((r) => r.text.includes("the captain finished signing in to GitHub (github.com)")),
+      20_000,
+    );
+  }, 60_000);
+
   it("wakes the first mate and records Activity when a GitLab kind-name sign-in card completes sign-in", async () => {
     const feed: string[] = [];
     const unsubscribe = core.events.subscribe((channel, event) => {

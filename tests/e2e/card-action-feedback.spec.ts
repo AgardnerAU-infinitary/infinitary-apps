@@ -418,6 +418,7 @@ test("an undeclared choice leaves its card and answer task open, then a declared
         default: true,
         effect: { kind: "open", target: "settings" },
       },
+      { id: "answer", label: "Answer it" },
     ],
   });
   db.close();
@@ -505,8 +506,8 @@ test("an undeclared choice leaves its card and answer task open, then a declared
     expect(await page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer"))).toEqual(
       before.task,
     );
-    await open.click();
-    await expect(page.getByRole("tab", { name: "General", exact: true })).toBeVisible();
+    // A Settings button answers nothing; the card's own answer does.
+    await page.getByRole("button", { name: "Answer it", exact: true }).click();
     await expect
       .poll(() => page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer")))
       .toMatchObject({ status: "done", closedReason: "answered", waitingCardId: null });

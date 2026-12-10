@@ -3,6 +3,7 @@ import {
   isPanelCommandId,
   isShellCommand,
   type PanelCommandId,
+  SHELL_COMMAND_IDS,
   type ShellCommandId,
   type WindowCommandId,
 } from "@shared/keyboard";
@@ -39,9 +40,11 @@ import { offersReader } from "../settings/AllowanceReaderSheet";
 import { budgetSheetField, offersBudget } from "../settings/BudgetSheet";
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
+import { goHome, HOME_COMMANDS, onHomeCommand } from "../settings/homeDestination";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { moveSettingsToOwnWindow, showSettings, whenReady } from "../settings/settingsArrival";
+import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
@@ -906,6 +909,11 @@ export function focusPanelCard(entryId: string): void {
  * ran. Command search closes itself before it runs what was chosen in it.
  */
 export function runWindowCommand(id: WindowCommandId | PanelCommandId, via: CommandVia): boolean {
+  // The Settings window draws no board: a command that needs one runs on the main window.
+  if (isSettingsWindowPage() && HOME_COMMANDS.has(id)) {
+    goHome({ command: id });
+    return true;
+  }
   if (windowCommandRefusal(id) !== null) return false;
   if (isPanelCommandId(id)) runPanelCommand(pluginHost, id, focusPanelCard);
   else if (isShellCommand(id)) SHELL_COMMANDS[id](via);
@@ -949,3 +957,9 @@ export function followShellCommands(): () => void {
     markWindowKeys(null);
   };
 }
+
+// A command the Settings window sent here to carry out on the board.
+onHomeCommand((id) => {
+  const known = SHELL_COMMAND_IDS.find((command) => command === id);
+  if (known && HOME_COMMANDS.has(known)) runWindowCommand(known, "key");
+});

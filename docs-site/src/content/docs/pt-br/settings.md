@@ -2,6 +2,8 @@
 source:
   start:
     "7c080db9059e33bf"
+  "#settings-in-its-own-window":
+    "6d50ff4e3d8ed115"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -28,6 +30,16 @@ Você também pode pedir ao seu imediato para mudar um ajuste por você, como �
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />
+
+## Ajustes na própria janela {#settings-in-its-own-window}
+
+No Mac, no PC com Windows e no computador com Linux, o botão **Ajustes** de um cartão abre os Ajustes numa segunda janela, no lugar que o cartão indica.
+O cartão continua à vista ao lado, e você ainda pode respondê-lo.
+Tocar em **Ajustes** num cartão não responde a ele.
+**Abrir na própria janela** na barra superior dos Ajustes, ou **Abrir Configurações na própria janela** na busca de comandos, leva a seção aberta para essa janela.
+Só uma janela de Ajustes abre por vez: a engrenagem, ⌘, (Ctrl+, no Linux e no Windows) e qualquer outro caminho para os Ajustes a trazem para a frente.
+Escape, ⌘W (Ctrl+W no Linux e no Windows) ou o botão de fechar a fecha.
+Um botão da janela que leva ao início ou a uma tarefa mostra a janela principal e deixa os Ajustes abertos.
 
 ## As seções {#the-sections}
 

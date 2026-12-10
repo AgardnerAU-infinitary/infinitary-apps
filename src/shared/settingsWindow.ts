@@ -73,6 +73,10 @@ export type SettingsArrival = z.infer<typeof settingsArrivalSchema>;
 export const homeDestinationSchema = z.union([
   z.strictObject({ card: z.string(), past: z.boolean().optional() }),
   z.strictObject({ task: z.string() }),
+  // A task's record opened from its key, the way a task link opens it.
+  z.strictObject({ record: z.string() }),
+  // A window command only the main window can carry out, by its id.
+  z.strictObject({ command: z.string() }),
   z.strictObject({ door: z.literal(true) }),
   z.strictObject({}),
 ]);

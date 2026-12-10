@@ -2,6 +2,8 @@
 source:
   start:
     "7c080db9059e33bf"
+  "#settings-in-its-own-window":
+    "6d50ff4e3d8ed115"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -28,6 +30,16 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1100" height="764" />
+
+## 설정을 별도 창에서 열기 {#settings-in-its-own-window}
+
+Mac, Windows PC, Linux 컴퓨터에서는 카드의 **설정** 버튼이 카드가 가리키는 곳에서 설정을 두 번째 창으로 열어요.
+카드는 그 옆에 그대로 보이니 계속 답할 수 있어요.
+카드의 **설정**을 눌러도 카드에 답한 것은 아니에요.
+설정 위쪽 막대의 **별도 창에서 열기**나 명령 검색의 **설정을 별도 창에서 열기**는 열려 있는 항목을 그 창으로 옮겨요.
+설정 창은 한 번에 하나만 열려요. 톱니바퀴, ⌘,(Linux와 Windows에서는 Ctrl+,), 그 밖에 설정으로 들어가는 모든 방법이 그 창을 앞으로 가져와요.
+Escape, ⌘W(Linux와 Windows에서는 Ctrl+W), 또는 닫기 버튼으로 닫아요.
+창 안의 버튼이 홈이나 작업으로 이어질 때는 기본 창을 보여 주고 설정은 열어 둬요.
 
 ## 항목 {#the-sections}
 

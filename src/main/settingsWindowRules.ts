@@ -36,6 +36,17 @@ export function placeBeside(main: Box, workArea: Box): Box {
 }
 
 /**
+ * The smallest the Settings window may be made on this display: the app's smallest window, or
+ * the whole work area where that is smaller, so its close control can never lie off screen.
+ */
+export function settingsMinimum(workArea: Box): { width: number; height: number } {
+  return {
+    width: Math.min(SMALLEST_WINDOW.width, workArea.width),
+    height: Math.min(SMALLEST_WINDOW.height, workArea.height),
+  };
+}
+
+/**
  * Where a window left on a display that has changed since stays reachable:
  * inside the display's work area, no larger than it.
  */

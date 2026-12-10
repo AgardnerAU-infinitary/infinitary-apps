@@ -1,8 +1,29 @@
 import type { HomeDestination } from "@shared/settingsWindow";
 import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
-import { openTask } from "../plugins/point/openTask";
+import { openTask, openTaskFromKey } from "../plugins/point/openTask";
 import { isSettingsWindowPage } from "./settingsWindowPage";
+
+/**
+ * The window commands that need the board, which the Settings window cannot draw: a press of
+ * their key there runs them on the main window instead (`runWindowCommand`).
+ */
+export const HOME_COMMANDS: ReadonlySet<string> = new Set([
+  "firstmate.reply",
+  "feedback.start",
+  "focus.main-message",
+  "focus.card-reply",
+  "focus.card-body",
+  "focus.card-actions",
+  "views.left",
+  "views.right",
+]);
+
+/** Runs a window command by id on the main window; set by the shell commands that own them. */
+let runHomeCommand: ((id: string) => void) | undefined;
+export function onHomeCommand(run: (id: string) => void): void {
+  runHomeCommand = run;
+}
 
 /**
  * Leaves Settings for a place on the main window's board: a card, a task or
@@ -28,6 +49,10 @@ export function showHomeDestination(destination: HomeDestination): void {
       const door = document.querySelector<HTMLElement>("[data-wrapped-door]");
       if (door) focusWithRing(door);
     });
+  } else if ("record" in destination) {
+    void openTaskFromKey({ id: destination.record }).catch(() => {});
+  } else if ("command" in destination) {
+    runHomeCommand?.(destination.command);
   } else if ("task" in destination) {
     void openTask({ taskId: destination.task }).catch(() => {});
   } else if ("card" in destination) {
