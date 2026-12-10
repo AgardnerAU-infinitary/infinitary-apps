@@ -283,8 +283,10 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
   handleInvoke("inf:settings-window:accepted", rendererSource, (event, reply) => {
-    settingsWindow.accepted(event.sender, event.senderFrame, reply);
-    return { ok: true as const };
+    return {
+      ok: true as const,
+      claimed: settingsWindow.accepted(event.sender, event.senderFrame, reply),
+    };
   });
   handleInvoke("inf:settings-window:listening", rendererSource, (event) => {
     settingsWindow.listening(event.sender, event.senderFrame);

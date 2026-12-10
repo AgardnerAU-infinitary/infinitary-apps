@@ -14,6 +14,7 @@ import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
 import { openReaderSheet } from "./AllowanceReaderSheet";
 import { arrivalOf } from "./accountArrival";
+import { deliveryRetired } from "./arrivalMissed";
 import { openBudgetSheet } from "./BudgetSheet";
 import { isSettingsWindowPage } from "./settingsWindowPage";
 import { askWrapped } from "./wrappedAsk";
@@ -101,10 +102,14 @@ function focusSettingsPlace(
   section: string,
   focus: NonNullable<SettingsArrival["focus"]>,
   from: Element | null,
+  delivery: number | undefined,
 ): void {
   whenReady(
     () => document.querySelector(focus.place) !== null,
     () => {
+      // An arrival the host gave up on or a newer one replaced does not act late (a click would
+      // run, such as Runbooks' folder pick).
+      if (deliveryRetired(delivery)) return;
       const now = document.activeElement;
       if (now !== from && now?.closest(`[data-settings-section="${CSS.escape(section)}"]`)) return;
       const found = document.querySelector<HTMLElement>(focus.place);
@@ -133,7 +138,7 @@ export function applyArrival(arrival: SettingsArrival, set: SetShell): void {
   }
   set(fields);
   if (arrival.focus && arrival.settingsSection)
-    focusSettingsPlace(arrival.settingsSection, arrival.focus, from);
+    focusSettingsPlace(arrival.settingsSection, arrival.focus, from, arrival.delivery);
 }
 
 /** Whether this page's windows open Settings apart: a desktop's main window, never the Settings window itself or the card overlay. */

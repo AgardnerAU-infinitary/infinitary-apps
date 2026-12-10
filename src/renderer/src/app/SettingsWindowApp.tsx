@@ -5,7 +5,7 @@ import { markShellPainted } from "../design/reveals";
 import { guardFrameActivation } from "../plugins/frames/frameActivation";
 import { guardFrameFocus } from "../plugins/frames/frameFocus";
 import { PeekSummary } from "../plugins/point/PeekSummary";
-import { cancelArrival, drawArrival } from "../settings/arrivalReceipt";
+import { cancelArrival, drawArrival, resumeArrival } from "../settings/arrivalReceipt";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
 import { followDictationKey } from "./dictationKey";
@@ -57,6 +57,7 @@ export function SettingsWindowApp() {
     const answer = (delivery: number, how: PlaceReceipt) =>
       void api.applied(delivery, how).catch(() => {});
     const draw = (arrival: SettingsArrival) => drawArrival(arrival, useShellStore.setState, answer);
+    resumeArrival(useShellStore.setState);
     void api
       .state()
       .then((read) => {

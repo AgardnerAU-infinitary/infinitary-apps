@@ -23,7 +23,7 @@ A phone draws no second window: its card buttons name the computer and send no a
 - A button that makes a change on arrival (a device made, removed or switched, a site allowed, a folder picked) or a phone's invitation (`phone`) is an explicit choice, never a navigation, so it answers its card.
 - Settings in the main window, where the gear and ⌘, / Ctrl+, still open it, has an "Open in its own window" button in the top bar and the command `settings.window`: the open tab moves to the window and the main window goes home.
 - While the window is open, every other way into Settings (the gear, ⌘, / Ctrl+,, the first mate's show-settings, a panel's `point.openSettings`, a command) brings it forward at the asked place instead of showing Settings on the main window (`followSettingsWindow`).
-  The main window never shows a second Settings.
+  Only a way in whose open failed draws Settings in the main window as well, and an open window is brought forward by every later way in.
 
 ## How it is made
 
@@ -57,19 +57,22 @@ The first arrival waits in the host until the page asks for it as it starts (`in
 - **A reload or close.**
   An arrival not yet applied is dropped with the page, so a reopened window never replays an old one.
   Each delivery carries a number, which the page returns in `inf:settings-window:applied` as one of three answers, and the open that stamped it ends accordingly:
-  - `drawn`: the section is up, the row is there and the one-shot work is done or accepted (a sign-in launch that no refusal met within a second, a sheet opened under its account, a site added).
+  - `drawn`: the section is up, the row is there and the one-shot work is done or accepted (a sign-in launch that answered with its code, before the person signs in; a reader sheet drawn under its account; a site added).
     The open resolves, and only then is the arrival spent, so a language change that remounts the page replays no sign-in, invitation or site action.
   - `replaced`: a newer place came first.
     The open ends without a failure and the newer open carries the window.
-  - `stalled`: the place never came up, or a tab took up its field and could not do the work (`arrivalMissed`: a row, account, computer, rule or section the list does not hold, a refused launch, a disabled or failed site add).
+  - `stalled`: the place never came up, or a tab took up its field and could not do the work (`arrivalMissed`: a row, account, computer, rule or section the list does not hold, a refused launch, an account whose reader is absent or switched off, a disabled or failed site add).
     The open is rejected; the page retires the work it had not started, so it cannot appear after the refusal.
     Each tab says what happened from its real row, sheet or launch, never from its field having been cleared.
-    A language change that remounts the page while a place is still coming up asks again for its section only (`drawArrival`); work already started is not replayed.
+    The work and its result belong to the delivery that set the field (`claimArrival`, `arrivalGeneration`): a remounted tab does not start it twice, and an older completion marks or clears only its own delivery.
+    A language change that remounts the page while a place is still coming up asks again for its section only (`resumeArrival`), whatever the host's slot holds; work already started is not replayed.
     A page that does not load, whose renderer stops, that is reloaded over or whose window closes first rejects every open waiting on it, and each caller reports it: a live card's button on its error line, the gear, keys, commands and pointings by drawing Settings in place at the place they were asked for (a pointing only while it is still the newest, and then once, without a second send).
     A first mate's start-over of a page still loading settles only the opens made to the page it replaced; the window stays, and only a load that really fails (not one a newer load cut short) closes a window that never loaded.
-    The host bounds every open: a page that loads but neither reads nor answers its place within twenty seconds is told to drop the delivery (`inf:settings-window:cancel`), and the open is rejected, so the card's button is usable again and a slow page cannot draw the place afterwards.
+    The host bounds every open: a page that loads but neither reads nor answers its place within twenty seconds is told to drop the delivery (`inf:settings-window:cancel`), and the open is rejected, so the card's button is usable again.
+    Each arrival carries the time the host stops waiting (`expiresAt`); a page that reads it later ignores it, and the focus or click an arrival deferred stops when its delivery is cancelled or replaced.
+    Work a page had already started when the cancel reached it, such as a sign-in launch, is not undone.
     Only a window no other delivery waits on goes with it.
-    A draft sent to the main window is bounded the same way: the page that registered (`:listening`, by its document) must take it in hand (`:accepted`) within five seconds, else the press answers `unreached`; once accepted, a folder picker it opens has no limit.
+    A draft sent to the main window is bounded the same way: the page that registered (`:listening`, by its document) must claim it (`:accepted` answers whether the host still waits) within five seconds, else the press answers `unreached`; the page starts nothing without that claim, and once it is granted a folder picker has no limit.
 - **Keys.**
   Cmd+W and Ctrl+W close it, like any window; an Escape nothing else used closes it, except where a field or control is using it (a text field, a recorder, a dictation key pick); focus lands on the first tab; the tabs pattern and F6 regions work as in the main window (`docs/keyboard.md`).
   Its close control stands where Back does in the main window.

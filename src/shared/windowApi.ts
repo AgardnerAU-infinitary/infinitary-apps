@@ -530,7 +530,7 @@ export type FirstmateApi = {
     /** The main window's page follows the destinations the Settings window sends; a draft sent before this is unreached. */
     listening: () => Promise<{ ok: true }>;
     /** The main window took the draft of this receipt in hand. */
-    accepted: (reply: number) => Promise<{ ok: true }>;
+    accepted: (reply: number) => Promise<{ ok: true; claimed: boolean }>;
     /** The main window says how the draft it was asked for came out (`reply` is the destination's). */
     done: (
       reply: number,

@@ -1,10 +1,11 @@
+import { readerSheetAccount } from "@shared/allowanceReader";
 import {
   ARRIVAL_STORE_FIELDS,
   type PlaceReceipt,
   type SettingsArrival,
 } from "@shared/settingsWindow";
 import { type ShellState, useShellStore } from "../app/store";
-import { forgetMissed, wasMissed } from "./arrivalMissed";
+import { forgetMissed, retireDelivery, wasMissed } from "./arrivalMissed";
 import { applyArrival } from "./settingsArrival";
 
 /** How long a place may take to come up before the page says it never did. */
@@ -30,6 +31,13 @@ function placeIsUp(arrival: SettingsArrival, state: ShellState): boolean {
       null
   )
     return false;
+  // An account's reader sheet is up only once its sheet is drawn, which a row without a reader never does.
+  const sheet = readerSheetAccount(arrival.settingsItem?.item);
+  if (
+    sheet !== undefined &&
+    document.querySelector(`[data-reader-sheet="${CSS.escape(sheet)}"]`) === null
+  )
+    return false;
   return !arrival.focus || document.querySelector(arrival.focus.place) !== null;
 }
 
@@ -39,6 +47,7 @@ function placeIsUp(arrival: SettingsArrival, state: ShellState): boolean {
  * holds the value it set is cleared.
  */
 function retire(arrival: SettingsArrival): void {
+  retireDelivery(arrival.delivery);
   const cleared: Partial<ShellState> = {};
   const state = useShellStore.getState();
   for (const field of ARRIVAL_STORE_FIELDS) {
@@ -51,16 +60,27 @@ function retire(arrival: SettingsArrival): void {
 /** The host gave up on a delivery: whatever of it the page has not started is dropped, unanswered. */
 export function cancelArrival(delivery: number): void {
   drawn.add(delivery);
+  retireDelivery(delivery);
   if (waiting?.delivery !== delivery) return;
   retire(waiting.arrival);
   waiting = undefined;
 }
 
 /**
+ * The page started over (a language change) while a place was still coming up: its screen is on
+ * its default tab again, so the section is asked for once more. The row's work is not, for a tab
+ * that has begun it holds it in the store or has done it. The host's slot is not read for this:
+ * a warm delivery emptied it long before.
+ */
+export function resumeArrival(set: Parameters<typeof applyArrival>[1]): void {
+  const section = waiting?.arrival.settingsSection;
+  if (section) set({ settingsSection: section });
+}
+
+/**
  * Draws an arrival the host delivered and answers for it once its place is up (`placeIsUp`): a
  * newer arrival drawn first makes this one `replaced`, and a place that never comes up is `stalled`,
- * so an open reports only what the person can see. An arrival already drawn (the page started over
- * and read it again) is not drawn twice.
+ * so an open reports only what the person can see.
  */
 export function drawArrival(
   arrival: SettingsArrival,
@@ -68,12 +88,13 @@ export function drawArrival(
   answer: (delivery: number, how: PlaceReceipt) => void,
 ): void {
   const { delivery } = arrival;
-  if (delivery !== undefined && drawn.has(delivery)) {
-    // The page started over (a language change) while this place was still coming up: its screen
-    // is on its default tab again, so the section is asked for once more; the row's work is not,
-    // for a tab that has begun it holds it in the store or has done it.
-    if (waiting?.delivery === delivery && arrival.settingsSection)
-      set({ settingsSection: arrival.settingsSection });
+  // An arrival already drawn (the page started over and read it again) is not drawn twice.
+  if (delivery !== undefined && drawn.has(delivery)) return;
+  // The host stamped when it stops waiting for this arrival. A page that was too busy to read it
+  // before then must not start the work for a caller that has already been refused.
+  if (arrival.expiresAt !== undefined && Date.now() > arrival.expiresAt) {
+    if (delivery !== undefined) drawn.add(delivery);
+    retireDelivery(delivery);
     return;
   }
   if (waiting !== undefined) {

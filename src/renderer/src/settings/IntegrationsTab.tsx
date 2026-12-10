@@ -42,7 +42,7 @@ import {
   RETURN_PASTE_WORDS,
   type ViewMac,
 } from "../devices/viewWords";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalGeneration, arrivalMissed, claimArrival, releaseArrival } from "./arrivalMissed";
 import { integrationEventLabel } from "./automationParts";
 import { CommitIdentity } from "./CommitIdentity";
 import "./integrations.css";
@@ -464,7 +464,6 @@ export function IntegrationsTab() {
   // the code is on screen when the tab opens; a card's Google sign-in opens
   // Google's notice, or its setup while no client of the person's is kept,
   // and the notice's accept opens Google's page.
-  const launching = useRef(false);
   useEffect(() => {
     if (!loaded || (pending !== "github.com" && pending !== "google")) return;
     if (pending === INTEGRATIONS_SIGN_IN_HOST) {
@@ -474,26 +473,25 @@ export function IntegrationsTab() {
         useShellStore.getState().clearPendingForgeSignIn();
         return;
       }
-      if (launching.current) return;
-      launching.current = true;
+      if (!claimArrival("pendingForgeSignIn", pending)) return;
       setError(null);
       setStarting(true);
-      const run = window.infinitary.forges.signIn(INTEGRATIONS_SIGN_IN_HOST);
-      void run.catch(() => undefined).finally(() => setStarting(false));
-      // The arrival is the launch accepted: the sign-in itself ends only when the person finishes
-      // it, so a refusal within a second is the miss, and the field stays until then.
-      const refused = run.then(
-        () => false,
-        () => true,
-      );
-      const accepted = new Promise<boolean>((resolve) =>
-        window.setTimeout(() => resolve(false), 1000),
-      );
-      void Promise.race([refused, accepted]).then((failed) => {
-        useShellStore.getState().clearPendingForgeSignIn();
-        if (failed) arrivalMissed("pendingForgeSignIn");
-        launching.current = false;
-      });
+      const began = arrivalGeneration();
+      // The launch resolves once GitHub has given the code, before the person signs in, so its
+      // answer is the arrival: a refusal is the miss, and the field stays until it is known.
+      void window.infinitary.forges
+        .signIn(INTEGRATIONS_SIGN_IN_HOST)
+        .then(
+          () => false,
+          () => true,
+        )
+        .then((failed) => {
+          releaseArrival("pendingForgeSignIn", pending);
+          setStarting(false);
+          if (useShellStore.getState().pendingForgeSignIn === pending)
+            useShellStore.getState().clearPendingForgeSignIn();
+          if (failed) arrivalMissed("pendingForgeSignIn", began);
+        });
       return;
     }
     useShellStore.getState().clearPendingForgeSignIn();

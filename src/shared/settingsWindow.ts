@@ -29,6 +29,8 @@ export function isSettingsWindowArgv(argv: readonly string[]): boolean {
 export const settingsArrivalSchema = z.strictObject({
   /** The number the host gives an arrival it hands the window, which the page says back once drawn (`inf:settings-window:applied`). */
   delivery: z.number().int().positive().optional(),
+  /** When the host stops waiting for the receipt (milliseconds since the epoch): a page that reads the arrival later does not carry it out. */
+  expiresAt: z.number().int().positive().optional(),
   settingsSection: z.string().nullable().optional(),
   settingsItem: z.strictObject({ section: z.string(), item: z.string() }).nullable().optional(),
   accountArrival: z

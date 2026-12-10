@@ -17,7 +17,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalGeneration, arrivalMissed, claimArrival, releaseArrival } from "./arrivalMissed";
 import { CommitIdentity } from "./CommitIdentity";
 import { SignInNeedsUpdate } from "./DeviceSignIns";
 import { deviceSignInWaitLine } from "./DeviceSignInWait";
@@ -142,14 +142,19 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
 
   const signIn = useCallback(
     (row: DeviceForgeRow) => {
-      if (!devices.find((device) => device.deviceId === row.deviceId)?.flows) return;
+      if (!devices.find((device) => device.deviceId === row.deviceId)?.flows)
+        return Promise.resolve(false);
       // A host signed in to by its address signs in again the same way.
       if (row.server) {
         setForm({ deviceId: row.deviceId, host: row.host, server: row.server });
-        return;
+        return Promise.resolve(true);
       }
       setForm(null);
-      void window.infinitary.forges.signIn(row.host, row.deviceId).catch(() => {});
+      // Resolves once the code is known, which is the launch; true when it started.
+      return window.infinitary.forges.signIn(row.host, row.deviceId).then(
+        () => true,
+        () => false,
+      );
     },
     [devices],
   );
@@ -172,9 +177,20 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
       (entry) => entry.deviceId === pending.deviceId && entry.host === pending.host,
     );
     if (row) {
-      useShellStore.getState().clearPendingDeviceForgeSignIn();
-      if ((!row.signIn || row.server) && row.inReach) signIn(row);
-      else arrivalMissed("pendingDeviceForgeSignIn");
+      if (!((!row.signIn || row.server) && row.inReach)) {
+        useShellStore.getState().clearPendingDeviceForgeSignIn();
+        arrivalMissed("pendingDeviceForgeSignIn");
+        return;
+      }
+      // The field stays until the launch answers, so the window's receipt reads what happened.
+      if (!claimArrival("pendingDeviceForgeSignIn", pending)) return;
+      const began = arrivalGeneration();
+      void signIn(row).then((launched) => {
+        releaseArrival("pendingDeviceForgeSignIn", pending);
+        if (useShellStore.getState().pendingDeviceForgeSignIn === pending)
+          useShellStore.getState().clearPendingDeviceForgeSignIn();
+        if (!launched) arrivalMissed("pendingDeviceForgeSignIn", began);
+      });
       return;
     }
     const servers = deviceForgeServers(device);

@@ -540,14 +540,14 @@ export function SubscriptionsTab() {
     // An account of this Mac that the list does not hold has no row to open the sheet under;
     // the list is read first, and one still unread waits.
     const here = !readerArrival.includes("@");
-    if (here && accounts.length === 0) return;
+    if (here && accountsSave.value === undefined) return;
     useShellStore.getState().clearSettingsItem();
     if (here && !accounts.some((row) => row.id === readerArrival)) {
       arrivalMissed("settingsItem");
       return;
     }
     if (useReaderSheet.getState().open !== readerArrival) openReaderSheet(readerArrival);
-  }, [readerArrival, accounts]);
+  }, [readerArrival, accounts, accountsSave.value]);
 
   /**
    * One edit of an account, then the list as saved: the row shows what is

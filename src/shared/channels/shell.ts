@@ -326,7 +326,9 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([z.number().int().positive()]),
-    response: okSchema,
+    // Whether the host still waits on this document for that draft: false once it answered
+    // unreached, or for a page it never sent the draft to, and the page then does nothing.
+    response: z.object({ ok: z.literal(true), claimed: z.boolean() }),
   },
   // The main window tells the host how the draft a Settings window asked for came out.
   "inf:settings-window:done": {

@@ -89,7 +89,7 @@ export type SettingsWindowHost = {
   /** The main window's page `sender` follows the Settings window's destinations from now on. */
   listening(sender: WebContents, frame: WebFrameMain | null): void;
   /** The main page the draft of this receipt went to took it in hand. */
-  accepted(sender: WebContents, frame: WebFrameMain | null, reply: number): void;
+  accepted(sender: WebContents, frame: WebFrameMain | null, reply: number): boolean;
   /** The main page the draft of this receipt went to says how it came out; the press waiting on it answers. Any other page answers nothing. */
   drafted(
     sender: WebContents,
@@ -174,7 +174,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     // The caller awaits it; a failure nobody awaits any more is not an unhandled one.
     receipt.promise.catch(() => {});
     receipts.set(delivery, receipt);
-    return { stamped: { ...arrival, delivery }, receipt };
+    return { stamped: { ...arrival, delivery, expiresAt: Date.now() + RECEIPT_MS }, receipt };
   };
 
   // A place a newer one replaced is not a failure of the window: the open answers, and the newer
@@ -441,8 +441,9 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     },
     accepted(sender, frame, reply) {
       const pending = pendingDrafts.get(reply);
-      if (pending && pending.page === sender && pending.frame === frameKey(frame))
-        pending.accepted = true;
+      if (!pending || pending.page !== sender || pending.frame !== frameKey(frame)) return false;
+      pending.accepted = true;
+      return true;
     },
     drafted(sender, frame, reply, outcome) {
       settleDraft(reply, outcome, { page: sender, frame });

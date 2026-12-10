@@ -3,7 +3,7 @@ import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
-import { arrivalMissed } from "./arrivalMissed";
+import { arrivalGeneration, arrivalMissed, claimArrival, releaseArrival } from "./arrivalMissed";
 import { plusIcon } from "./ForgeSection";
 import "../accounts/connectChips.css";
 import "./forges.css";
@@ -232,21 +232,24 @@ export function PrivateSitesSection() {
   }, [load]);
   // The captain's Allow click on the app's card: the site it names is added once,
   // and the box comes into view with the focus on it.
-  // The field stays until the add has answered, so the window's receipt reads what happened.
-  const addingArrival = useRef(false);
+  // The field stays until the add has answered, so the window's receipt reads what happened. The
+  // claim and the result belong to the delivery that set the site: a completion after a newer
+  // site arrived (or after a remount) clears and marks only its own.
   useEffect(() => {
-    if (!arriving || addingArrival.current) return;
+    if (!arriving) return;
     if (disabled) {
       useShellStore.setState({ pendingPrivateSite: null });
       arrivalMissed("pendingPrivateSite");
       return;
     }
-    addingArrival.current = true;
+    if (!claimArrival("pendingPrivateSite", arriving)) return;
+    const began = arrivalGeneration();
     void add(arriving).then((added) => {
-      useShellStore.setState({ pendingPrivateSite: null });
+      releaseArrival("pendingPrivateSite", arriving);
+      if (useShellStore.getState().pendingPrivateSite === arriving)
+        useShellStore.setState({ pendingPrivateSite: null });
       if (added) setArrived((count) => count + 1);
-      else arrivalMissed("pendingPrivateSite");
-      addingArrival.current = false;
+      else arrivalMissed("pendingPrivateSite", began);
     });
   }, [arriving, add, disabled]);
   const remove = async (site: string) => {
