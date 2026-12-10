@@ -435,6 +435,7 @@ describe("ipc contract", () => {
       "inf:settings-window:close",
       "inf:settings-window:done",
       "inf:settings-window:foreground",
+      "inf:settings-window:listening",
       "inf:settings-window:open",
       "inf:settings-window:show-main",
       "inf:settings-window:state",

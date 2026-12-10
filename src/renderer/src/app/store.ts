@@ -21,11 +21,12 @@ import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import {
   beginPointing,
   offersSettingsSection,
-  settingsPlaceState,
+  settingsPlaceArrival,
 } from "../plugins/point/settingsPlace";
 import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExecutor";
 import { resyncReads } from "../plugins/reads/resync";
 import type { AccountArrival } from "../settings/accountArrival";
+import { showSettings } from "../settings/settingsArrival";
 import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
@@ -683,7 +684,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       const place = { section: event.section, ...(event.item ? { item: event.item } : {}) };
       const newest = beginPointing();
       void offersSettingsSection(place.section, get().thisMac).then((offered) => {
-        if (offered && newest()) set(settingsPlaceState(place));
+        if (offered && newest()) showSettings(settingsPlaceArrival(place));
       });
     }
     // Fleet moments the character reacts to (captain-approved emote set),

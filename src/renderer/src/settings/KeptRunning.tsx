@@ -7,6 +7,7 @@ import { KeyedText } from "../cards/TaskKey";
 import { Button, StatusDot, type StatusDotTone } from "../design";
 import { focusWithRing } from "../design/focus";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { arrivalMissed } from "./arrivalMissed";
 import { LABEL_GAP, SettingError } from "./settingRows";
 
 /**
@@ -101,6 +102,7 @@ export function KeptRunning() {
       `[data-kept-job="${CSS.escape(arrival)}"] [data-kept-check]`,
     );
     if (button) focusWithRing(button);
+    else arrivalMissed("settingsItem");
   }, [arrival, jobs]);
 
   // Remove asks once: Remove for good takes the keyboard.

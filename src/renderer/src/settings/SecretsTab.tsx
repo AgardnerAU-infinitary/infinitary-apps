@@ -35,6 +35,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { arrivalMissed } from "./arrivalMissed";
 import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
 import { SecretQuestion } from "./SecretQuestion";
@@ -296,27 +297,33 @@ function SecretsPage() {
   // A secret's row the first mate's offer named (`secret:` and its name or
   // reference) opens once the list is read; a name that matches nothing
   // leaves Secrets as it is.
-  const [rowArrival, setRowArrival] = useState<string | null>(null);
+  // The row's name waits in the store, not here, until the list is read: the arrival is spent
+  // only once its row is found or known to be missing, and a window that gives up on it retires it.
+  const rowArrival = arrival?.startsWith(SECRET_ROW_ITEM)
+    ? arrival.slice(SECRET_ROW_ITEM.length).trim()
+    : null;
   useEffect(() => {
-    if (arrival === null) return;
+    if (arrival === null || rowArrival !== null) return;
     useShellStore.getState().clearSettingsItem();
-    if (arrival.startsWith(SECRET_ROW_ITEM)) {
-      setRowArrival(arrival.slice(SECRET_ROW_ITEM.length).trim());
+    const area = SECRETS_AREAS.find((option) => option.value === arrival)?.value;
+    if (!area) {
+      arrivalMissed("settingsItem");
       return;
     }
-    const area = SECRETS_AREAS.find((option) => option.value === arrival)?.value;
-    if (!area) return;
     setOpened(new Set([area]));
     setManaging(true);
-  }, [arrival]);
+  }, [arrival, rowArrival]);
   useEffect(() => {
     if (rowArrival === null || !view) return;
-    setRowArrival(null);
+    useShellStore.getState().clearSettingsItem();
     const named = rowArrival.toLocaleLowerCase();
     const entry =
       view.entries.find((candidate) => candidate.ref === rowArrival) ??
       view.entries.find((candidate) => candidate.label.toLocaleLowerCase() === named);
-    if (!entry) return;
+    if (!entry) {
+      arrivalMissed("settingsItem");
+      return;
+    }
     setSearch("");
     setManaging(false);
     // The row exists once Manage has closed and the search no longer hides it.

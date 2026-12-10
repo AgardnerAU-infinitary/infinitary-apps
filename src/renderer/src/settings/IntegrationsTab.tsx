@@ -42,6 +42,7 @@ import {
   RETURN_PASTE_WORDS,
   type ViewMac,
 } from "../devices/viewWords";
+import { arrivalMissed } from "./arrivalMissed";
 import { integrationEventLabel } from "./automationParts";
 import { CommitIdentity } from "./CommitIdentity";
 import "./integrations.css";
@@ -477,6 +478,7 @@ export function IntegrationsTab() {
       view.addable.find((entry) => entry.kind === pending)?.kind ??
       view.integrations.find((row) => row.kind === pending)?.kind;
     if (kind) beginSignIn(kind);
+    else arrivalMissed("pendingForgeSignIn");
   }, [pending, loaded, signIn, view, forges, beginSignIn]);
 
   // The inbox has nothing to wait for: it is on when the answer comes back.
@@ -1410,7 +1412,10 @@ function InboxSection({
     if (!arrival || !loaded) return;
     useShellStore.getState().clearSettingsItem();
     const toggle = box.current?.querySelector<HTMLElement>('[role="switch"]');
-    if (!toggle) return;
+    if (!toggle) {
+      arrivalMissed("settingsItem");
+      return;
+    }
     toggle.scrollIntoView?.({ block: "nearest" });
     focusWithRing(toggle);
   }, [arrival, loaded]);

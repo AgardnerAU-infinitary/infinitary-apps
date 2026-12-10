@@ -1,8 +1,9 @@
 import { realpathSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import { HOST_CARD_PRIORITY, PROVIDER_SIGN_IN_TITLE } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { SETTINGS_WINDOW_WIDTH } from "../../src/main/settingsWindowRules";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, frameIn } from "./frames";
@@ -27,6 +28,38 @@ const ANSWERABLE_TITLE = "Look over the projects";
 const OPEN_PROJECTS_LABEL = "Open projects";
 const ANSWER_LABEL = "Not now";
 const SECOND_TITLE = "Pair the spare laptop";
+const GHOST_TITLE = "Check the retired laptop";
+const OPEN_GHOST_LABEL = "Open the retired laptop";
+const BOX_KEYS = ["x", "y", "width", "height"] as const;
+type Bounds = { x: number; y: number; width: number; height: number };
+
+/** The main window's and the Settings window's bounds, and the work area of the display they are on. */
+async function windowBoxes(app: ElectronApplication): Promise<{
+  main: Bounds;
+  settings: Bounds;
+  area: Bounds;
+}> {
+  const read = await app.evaluate(async ({ BrowserWindow, screen }) => {
+    const all = BrowserWindow.getAllWindows();
+    const marks = await Promise.all(
+      all.map((win) =>
+        win.webContents.executeJavaScript(
+          'document.documentElement.hasAttribute("data-settings-window")',
+        ),
+      ),
+    );
+    const main = all[marks.indexOf(false)]?.getBounds();
+    const settings = all[marks.indexOf(true)]?.getBounds();
+    return {
+      main,
+      settings,
+      area: screen.getDisplayMatching(main ?? screen.getPrimaryDisplay().bounds).workArea,
+    };
+  });
+  if (!read.main || !read.settings)
+    throw new Error("the main window and the Settings window are both open");
+  return { main: read.main, settings: read.settings, area: read.area };
+}
 
 /** The tab Settings shows selected on a page. */
 async function selectedTab(page: Page): Promise<string | null> {
@@ -75,6 +108,24 @@ test("a card's Settings button opens one Settings window beside the card, which 
       createdAt: Date.now(),
     });
     store.upsert({
+      id: "retired-laptop",
+      author: "host",
+      priority: HOST_CARD_PRIORITY - 3,
+      title: GHOST_TITLE,
+      meta: "Devices",
+      body: "<p>This computer is no longer in the list.</p>",
+      actions: [
+        {
+          id: "open-ghost",
+          label: OPEN_GHOST_LABEL,
+          variant: "primary",
+          effect: { kind: "open", target: "devices", item: "no-such-computer" },
+        },
+      ],
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    store.upsert({
       id: "answerable",
       author: "host",
       priority: HOST_CARD_PRIORITY - 2,
@@ -103,7 +154,9 @@ test("a card's Settings button opens one Settings window beside the card, which 
     await showCard(page, PROVIDER_SIGN_IN_TITLE);
     const card = shownCard(page, PROVIDER_SIGN_IN_TITLE);
     const press = card.getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true });
-    let placed: { x: number; y: number; width: number; height: number } | undefined;
+    let placed: Bounds | undefined;
+    let firstPlace: Bounds | undefined;
+    let windowTabs: string[] = [];
 
     await test.step("the card's button opens Settings at its place in a window of its own, and the offer stays answerable", async () => {
       await press.click();
@@ -189,10 +242,10 @@ test("a card's Settings button opens one Settings window beside the card, which 
       const failures: string[] = [];
       settings.on("pageerror", (error) => failures.push(error.message));
       const tabs = settings.getByRole("tab");
-      const names = await tabs.allTextContents();
-      // The window offers the same sections as Settings in the main window, none fewer.
-      expect(names.length).toBeGreaterThanOrEqual(8);
-      for (const name of names) {
+      windowTabs = await tabs.allTextContents();
+      expect(windowTabs.length).toBeGreaterThanOrEqual(8);
+      let framed = 0;
+      for (const name of windowTabs) {
         await settings.getByRole("tab", { name, exact: true }).click();
         const section = settings.getByRole("tabpanel");
         await expect(section).toBeVisible();
@@ -200,23 +253,61 @@ test("a card's Settings button opens one Settings window beside the card, which 
           "aria-selected",
           "true",
         );
-        // Its reads came back: the section holds words, in the page or, for a panel's section, in
-        // its frame, never an empty frame or an error line.
+        // Its reads came back: nothing still loads, and the section shows a control or words of
+        // its own, in the page or, for a panel's section, in its frame.
+        await expect(section.locator('[aria-busy="true"]')).toHaveCount(0);
         await expect
           .poll(
             async () =>
-              ((await section.textContent()) ?? "").trim() !== "" ||
-              (await frameIn(section).count()) > 0,
+              (await frameIn(section).count()) > 0 ||
+              (await section
+                .locator("h1, h2, h3, button, input, select, [role=switch], a")
+                .count()) > 0,
             { message: name },
           )
           .toBe(true);
-        if ((await frameIn(section).count()) > 0)
+        if ((await frameIn(section).count()) > 0) {
+          framed += 1;
           await expect(bodyIn(section).locator("body")).not.toBeEmpty();
+        } else {
+          await expect(
+            section.locator("h1, h2, h3, button, input, select, [role=switch], a").first(),
+            name,
+          ).toBeVisible();
+          await expect(section).not.toHaveText("");
+        }
         await expect(settings.locator("[data-settings-error], [data-section-error]")).toHaveCount(
           0,
         );
       }
+      // A panel's section is among them, so its frame was read too.
+      expect(framed).toBeGreaterThanOrEqual(1);
       expect(failures).toEqual([]);
+    });
+
+    await test.step("the window shows the main window's theme, language and text size", async () => {
+      const settings = await settingsWindowOf(app);
+      const look = (target: Page) =>
+        target.evaluate(() => ({
+          theme: document.body.dataset.theme ?? "",
+          lang: document.documentElement.lang,
+          fontSize: getComputedStyle(document.documentElement).fontSize,
+          family: getComputedStyle(document.body).fontFamily,
+        }));
+      expect(await look(settings)).toEqual(await look(page));
+    });
+
+    await test.step("a card whose row is gone says so on its own line, and the window and card stay as they were", async () => {
+      await showCard(page, GHOST_TITLE);
+      const ghost = shownCard(page, GHOST_TITLE);
+      const ghostPress = ghost.getByRole("button", { name: OPEN_GHOST_LABEL, exact: true });
+      await ghostPress.click();
+      await expect(ghost.getByText(m.cardSettingsWindowFailed())).toBeVisible({ timeout: 20_000 });
+      // The press is usable again, nothing answered the card, and still one window.
+      await expect(ghostPress).toBeEnabled();
+      await expect(ghost).toBeVisible();
+      expect(await settingsWindowCount(app)).toBe(1);
+      await expect(mainSettings).toHaveCount(0);
     });
 
     await test.step("the gear brings the same window forward, never a second Settings", async () => {
@@ -225,38 +316,11 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(mainSettings).toHaveCount(0);
     });
 
-    await test.step("the window opens beside the main window and large enough to use", async () => {
-      const { boxes, area } = await app.evaluate(({ BrowserWindow, screen }) => ({
-        boxes: BrowserWindow.getAllWindows().map((win) => win.getBounds()),
-        area: screen.getPrimaryDisplay().workArea,
-      }));
-      expect(boxes).toHaveLength(2);
-      const [mainBox, settingsBox] = await app.evaluate(async ({ BrowserWindow }) => {
-        const out: Array<{ x: number; y: number; width: number; height: number } | undefined> = [];
-        const all = BrowserWindow.getAllWindows();
-        const marks = await Promise.all(
-          all.map((win) =>
-            win.webContents.executeJavaScript(
-              'document.documentElement.hasAttribute("data-settings-window")',
-            ),
-          ),
-        );
-        out.push(all[marks.indexOf(false)]?.getBounds(), all[marks.indexOf(true)]?.getBounds());
-        return out;
-      });
-      if (!mainBox || !settingsBox)
-        throw new Error("the main window and the Settings window are both open");
-      // Beside, never over, the main window wherever the display leaves room for it.
-      const roomRight = area.x + area.width - (mainBox.x + mainBox.width);
-      const roomLeft = mainBox.x - area.x;
-      if (Math.max(roomLeft, roomRight) >= settingsBox.width) {
-        const apart =
-          settingsBox.x >= mainBox.x + mainBox.width ||
-          settingsBox.x + settingsBox.width <= mainBox.x;
-        expect(apart).toBe(true);
-      }
-      placed = settingsBox;
-      for (const box of boxes) {
+    await test.step("the window is on the display, with its controls reachable", async () => {
+      const { main, settings, area } = await windowBoxes(app);
+      firstPlace = settings;
+      placed = settings;
+      for (const box of [main, settings]) {
         expect(box.x).toBeGreaterThanOrEqual(area.x);
         expect(box.y).toBeGreaterThanOrEqual(area.y);
         expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width);
@@ -295,11 +359,37 @@ test("a card's Settings button opens one Settings window beside the card, which 
       const settings = await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
       expect(await selectedTab(settings)).toBe(tab);
+      // The window offers the sections the main window's Settings does, no more and no fewer.
+      expect(await settings.getByRole("tab").allTextContents()).toEqual(windowTabs);
       // With no row to land on, focus starts on the tabs for a keyboard user.
       await expect(settings.getByRole("tab").first()).toBeFocused();
     });
 
     await test.step("closing the window natively leaves the main window as it was", async () => {
+      // Moved and resized first: it reopens where it was left, not where it first opened.
+      const left = await app.evaluate(async ({ BrowserWindow, screen }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents.executeJavaScript(
+            'document.documentElement.hasAttribute("data-settings-window")',
+          );
+          if (!own) continue;
+          const here = win.getBounds();
+          const area = screen.getDisplayMatching(here).workArea;
+          const [, minHeight] = win.getMinimumSize();
+          const shift = here.x + here.width + 24 <= area.x + area.width ? 24 : -24;
+          win.setBounds({
+            x: here.x + shift,
+            y: here.y,
+            width: here.width,
+            height: Math.max(minHeight ?? 0, here.height - 24),
+          });
+          return win.getBounds();
+        }
+        return null;
+      });
+      expect(left).not.toBeNull();
+      placed = left ?? undefined;
+      expect(placed).not.toEqual(firstPlace);
       await app.evaluate(async ({ BrowserWindow }) => {
         for (const win of BrowserWindow.getAllWindows()) {
           const own = await win.webContents.executeJavaScript(
@@ -327,6 +417,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
         return null;
       });
       expect(reopened).toEqual(placed);
+      expect(reopened).not.toEqual(firstPlace);
       // Only the main window is closed: the Settings window goes with it.
       await app
         .evaluate(async ({ BrowserWindow }) => {
@@ -351,3 +442,88 @@ test("a card's Settings button opens one Settings window beside the card, which 
     await launched.close();
   }
 });
+
+/**
+ * Where Settings first opens (docs/settings-window.md, "Where it opens"): on the side of the main
+ * window that has room, and over its corner, inside the display, where neither side does.
+ */
+for (const side of ["left", "right", "none"] as const) {
+  test(`Settings first opens ${side === "none" ? "over the main window, on the display, when neither side has room" : `to the ${side === "left" ? "right" : "left"} of a main window held at the ${side} edge`}`, async () => {
+    const userDataDir = scratchDir("infinitary-settings-place-");
+    const db = openDatabase(userDataDir);
+    try {
+      new CardStore(db).upsert({
+        id: "auth-provider",
+        author: "host",
+        priority: HOST_CARD_PRIORITY,
+        title: PROVIDER_SIGN_IN_TITLE,
+        meta: "Codex",
+        body: "<p>Sign in on the Intelligence tab.</p>",
+        actions: [
+          {
+            id: "open-settings",
+            label: OPEN_SETTINGS_LABEL,
+            variant: "primary",
+            effect: { kind: "open", target: "subscriptions" },
+          },
+        ],
+        status: "ready",
+        createdAt: Date.now(),
+      });
+    } finally {
+      db.close();
+    }
+    const launched = await launchApp({ userDataDir, withMockProvider: true });
+    try {
+      const { app, page } = launched;
+      const area = await app.evaluate(({ BrowserWindow, screen }, side) => {
+        const win = BrowserWindow.getAllWindows()[0];
+        if (!win) throw new Error("the main window is open");
+        const work = screen.getDisplayMatching(win.getBounds()).workArea;
+        const here = win.getBounds();
+        const width = Math.min(here.width, work.width);
+        const box =
+          side === "none"
+            ? { x: work.x, y: work.y, width: work.width, height: work.height }
+            : {
+                x: side === "left" ? work.x : work.x + work.width - width,
+                y: work.y,
+                width,
+                height: Math.min(here.height, work.height),
+              };
+        win.setBounds(box);
+        return work;
+      }, side);
+      const room = await app.evaluate(({ BrowserWindow }) => {
+        const main = BrowserWindow.getAllWindows()[0]?.getBounds();
+        if (!main) throw new Error("the main window is open");
+        return { x: main.x, width: main.width };
+      });
+      const roomRight = area.x + area.width - (room.x + room.width);
+      const roomLeft = room.x - area.x;
+      // The check needs a display with room for the window beside the main one: a smaller display
+      // cannot show the side it names, so the case is not run rather than passed.
+      test.skip(
+        side !== "none" && Math.max(roomLeft, roomRight) < SETTINGS_WINDOW_WIDTH,
+        "this display has no room for Settings beside the main window",
+      );
+      await showCard(page, PROVIDER_SIGN_IN_TITLE);
+      await shownCard(page, PROVIDER_SIGN_IN_TITLE)
+        .getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true })
+        .click();
+      await settingsWindowOf(app);
+      const { main, settings } = await windowBoxes(app);
+      for (const key of BOX_KEYS) expect(Number.isFinite(settings[key])).toBe(true);
+      expect(settings.x).toBeGreaterThanOrEqual(area.x);
+      expect(settings.y).toBeGreaterThanOrEqual(area.y);
+      expect(settings.x + settings.width).toBeLessThanOrEqual(area.x + area.width);
+      expect(settings.y + settings.height).toBeLessThanOrEqual(area.y + area.height);
+      const overlaps = settings.x < main.x + main.width && settings.x + settings.width > main.x;
+      if (side === "left") expect(settings.x).toBeGreaterThanOrEqual(main.x + main.width);
+      else if (side === "right") expect(settings.x + settings.width).toBeLessThanOrEqual(main.x);
+      else expect(overlaps).toBe(true);
+    } finally {
+      await launched.close();
+    }
+  });
+}

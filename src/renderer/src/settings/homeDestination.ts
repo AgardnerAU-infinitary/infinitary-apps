@@ -98,5 +98,8 @@ async function runDraft(draft: "secrets-move" | "firstmate-move"): Promise<Draft
 /** Follows the Settings window's destinations while this main window lives. */
 export function followHomeDestinations(): () => void {
   if (isSettingsWindowPage() || window.infinitary?.settingsWindow === undefined) return () => {};
-  return window.infinitary.settingsWindow.onDestination(showHomeDestination);
+  const stop = window.infinitary.settingsWindow.onDestination(showHomeDestination);
+  // Said once the listener stands: the host sends a draft to a page only after this.
+  void window.infinitary.settingsWindow.listening().catch(() => {});
+  return stop;
 }

@@ -14,11 +14,12 @@ import { pressesSoFar } from "../app/presses";
 import { projectFocus, useProjectFocus } from "../app/projectFocus";
 import { isHeldEntry, shownEntry } from "../app/stack";
 import { type ShellState, useShellStore } from "../app/store";
+import { showSettings } from "../settings/settingsArrival";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
 import { useLitTaskId } from "./point/litTask";
 import { openTask } from "./point/openTask";
-import { beginPointing, offersSettingsSection, settingsPlaceState } from "./point/settingsPlace";
+import { beginPointing, offersSettingsSection, settingsPlaceArrival } from "./point/settingsPlace";
 import { taskPeek } from "./point/taskPeek";
 import { boardOnScreen, feedOnScreen, searchedTask, searchedTaskByKey } from "./reads/appExecutor";
 
@@ -251,7 +252,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
         return false;
       // A later pointing, or a frame gone meanwhile, leaves the window where it is now.
       if (!newest() || (frame && !frame.isConnected)) return false;
-      useShellStore.setState(settingsPlaceState(parsed.data));
+      showSettings(settingsPlaceArrival(parsed.data));
       return true;
     },
   };

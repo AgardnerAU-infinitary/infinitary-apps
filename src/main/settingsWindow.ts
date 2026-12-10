@@ -48,6 +48,12 @@ class Superseded extends Error {}
 /** A place the page took but never brought up: the window is fine, the caller reports it. */
 class Stalled extends Error {}
 
+/** How long an open may wait for its page to say it drew the place, loading included. */
+const RECEIPT_MS = 20_000;
+
+/** Chromium's code for a load a newer navigation cut short: the page that replaced it answers. */
+const NAVIGATION_ABORTED = -3;
+
 export type SettingsWindowOptions = {
   mainDir: string;
   rendererSource: RendererSourceOptions;
@@ -73,8 +79,10 @@ export type SettingsWindowHost = {
   showMain(destination: HomeDestination): Promise<DraftOutcome | undefined>;
   /** The main window comes to the front; it asks once the destination it was sent passed its own gates. */
   foregroundMain(): void;
-  /** The main window says how the draft of this receipt came out; the press waiting on it answers. */
-  drafted(reply: number, outcome: DraftOutcome): void;
+  /** The main window's page `sender` follows the Settings window's destinations from now on. */
+  listening(sender: WebContents): void;
+  /** The main page the draft of this receipt went to says how it came out; the press waiting on it answers. Any other page answers nothing. */
+  drafted(sender: WebContents, reply: number, outcome: DraftOutcome): void;
   /** The window `sender` is the page of, closed; any other sender closes nothing. */
   close(sender: WebContents): void;
   /** Whether Settings is open in its window now. */
@@ -105,11 +113,16 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
   const receipts = new Map<number, Receipt>();
   // A draft sent to the main window waits for its outcome, so the press that asked for it draws
   // what happened there, not a success it never saw.
-  const pendingDrafts = new Map<number, { resolve(outcome: DraftOutcome): void; clean(): void }>();
+  const pendingDrafts = new Map<
+    number,
+    { page: WebContents; resolve(outcome: DraftOutcome): void; clean(): void }
+  >();
+  // Main pages that said they follow destinations; a page that starts over is not one until it says so again.
+  const listeners = new WeakSet<WebContents>();
   let drafts = 0;
-  const settleDraft = (reply: number, outcome: DraftOutcome) => {
+  const settleDraft = (reply: number, outcome: DraftOutcome, from?: WebContents) => {
     const pending = pendingDrafts.get(reply);
-    if (!pending) return;
+    if (!pending || (from !== undefined && from !== pending.page)) return;
     pendingDrafts.delete(reply);
     pending.clean();
     pending.resolve(outcome);
@@ -163,6 +176,24 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       );
       slot.hold(arrival);
     }
+  };
+
+  // A page that loads but never reads or answers its place leaves an open waiting for ever. The
+  // delivery is cancelled, not replayed: its one-shot work is dropped from the slot, a window that
+  // never loaded goes with it, and the caller shows its own refusal.
+  const bound = (win: BrowserWindow, delivery: number | undefined) => {
+    if (delivery === undefined) return;
+    const timer = setTimeout(() => {
+      if (!receipts.has(delivery)) return;
+      if (slot.peek()?.delivery === delivery) slot.take();
+      // i18n-exempt: a failure the caller replaces with its own words, never shown
+      settle(delivery, new Stalled("The Settings page did not answer for the place asked."));
+      if (!loaded && !win.isDestroyed()) win.destroy();
+    }, RECEIPT_MS);
+    receipts.get(delivery)?.promise.then(
+      () => clearTimeout(timer),
+      () => clearTimeout(timer),
+    );
   };
 
   const bring = (win: BrowserWindow) => {
@@ -254,8 +285,12 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       loaded = true;
       void assertSecurityBaseline(win, isDev);
     });
+    // The window is lost with the load that failed, not with whichever open was waiting on it: a
+    // first mate's start-over replaces the page of a window still loading and keeps it.
     win.webContents.on("did-fail-load", (_event, code, text, _url, isMainFrame) => {
-      if (isMainFrame) settleAll(new Error(`The Settings window did not load: ${text} (${code})`));
+      if (!isMainFrame || code === NAVIGATION_ABORTED) return;
+      settleAll(new Error(`The Settings window did not load: ${text} (${code})`));
+      if (!loaded && !win.isDestroyed()) win.destroy();
     });
     // Each window says when it comes to the front and when it leaves it, as the main window does
     // (docs/phone-push.md), so a first mate in another program pushes to a phone while none is in front.
@@ -295,20 +330,15 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       const existing = slot.window();
       if (existing && !existing.isDestroyed()) {
         arrive(existing, stamped);
+        bound(existing, stamped.delivery);
         bring(existing);
         await settledPlace(receipt);
         return state();
       }
       const win = create(stamped);
+      bound(win, stamped.delivery);
       tellState();
-      try {
-        await settledPlace(receipt);
-      } catch (error) {
-        // A window that never drew leaves the person where they were: the caller shows Settings in
-        // place. A page that loaded but did not bring the place up stays for the person to see.
-        if (!(error instanceof Stalled) && !win.isDestroyed()) win.destroy();
-        throw error;
-      }
+      await settledPlace(receipt);
       return state();
     },
     async showMain(destination) {
@@ -317,6 +347,8 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
         return "draft" in destination ? { kind: "unreached" } : undefined;
       let outcome: Promise<DraftOutcome> | undefined;
       if ("draft" in destination) {
+        // A page that has not yet said it follows destinations never heard this one.
+        if (!listeners.has(main.webContents)) return { kind: "unreached" };
         const reply = ++drafts;
         destination = { draft: destination.draft, reply };
         const contents = main.webContents;
@@ -332,6 +364,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
           contents.once("render-process-gone", gone);
           contents.on("did-start-navigation", left);
           pendingDrafts.set(reply, {
+            page: contents,
             resolve,
             clean: () => {
               main.removeListener("closed", gone);
@@ -353,8 +386,16 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (hostPlatform() === "darwin") app.focus({ steal: true });
       main.focus();
     },
-    drafted(reply, outcome) {
-      settleDraft(reply, outcome);
+    listening(sender) {
+      listeners.add(sender);
+      // A page that starts over no longer follows until it says so again.
+      sender.once("did-start-navigation", function forget(details) {
+        if (details.isMainFrame && !details.isSameDocument) listeners.delete(sender);
+        else sender.once("did-start-navigation", forget);
+      });
+    },
+    drafted(sender, reply, outcome) {
+      settleDraft(reply, outcome, sender);
     },
     close(sender) {
       const win = slot.window();

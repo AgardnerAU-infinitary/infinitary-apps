@@ -25,6 +25,7 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { AutomationHistory } from "./AutomationHistory";
 import { AutomationNotes } from "./AutomationNotes";
 import { AutomationSetup } from "./AutomationSetup";
+import { arrivalMissed } from "./arrivalMissed";
 import { messageOf } from "./automationParts";
 import { AUTOMATION_SHEET_WORDS, blankForm, formOf } from "./automationWords";
 import { KEPT_ITEM_PREFIX, KeptRunning } from "./KeptRunning";
@@ -101,7 +102,10 @@ export function AutomationTab() {
     // A kept job's row is Kept running's to open.
     if (arrival === null || rules === null || arrival.startsWith(KEPT_ITEM_PREFIX)) return;
     useShellStore.getState().clearSettingsItem();
-    if (!rules.some((rule) => rule.id === arrival)) return;
+    if (!rules.some((rule) => rule.id === arrival)) {
+      arrivalMissed("settingsItem");
+      return;
+    }
     setSearch("");
     setError(null);
     setPart("setup");

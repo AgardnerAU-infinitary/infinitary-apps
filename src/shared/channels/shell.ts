@@ -312,6 +312,14 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // The main window's page follows the Settings window's destinations from now on, so a draft
+  // sent before it says so is reported unreached instead of waiting on a page that never heard it.
+  "inf:settings-window:listening": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // The main window tells the host how the draft a Settings window asked for came out.
   "inf:settings-window:done": {
     effect: "change",

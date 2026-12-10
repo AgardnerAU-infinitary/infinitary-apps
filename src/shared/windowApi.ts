@@ -527,6 +527,8 @@ export type FirstmateApi = {
     ) => Promise<{ ok: true; outcome?: import("./settingsWindow").DraftOutcome }>;
     /** The main window comes to the front, once the destination it was sent passed its own gates. */
     foreground: () => Promise<{ ok: true }>;
+    /** The main window's page follows the destinations the Settings window sends; a draft sent before this is unreached. */
+    listening: () => Promise<{ ok: true }>;
     /** The main window says how the draft it was asked for came out (`reply` is the destination's). */
     done: (
       reply: number,

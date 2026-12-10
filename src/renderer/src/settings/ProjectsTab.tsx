@@ -9,6 +9,7 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { isView } from "../devices/viewWords";
 import { AddProject } from "./AddProject";
 import { FOLDER_THERE_WORDS } from "./addProjectWords";
+import { arrivalMissed } from "./arrivalMissed";
 import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
 import { type GroupProject, type ProjectEntry, projectEntries } from "./projectGroups";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
@@ -303,7 +304,10 @@ export function ProjectsTab() {
     // The projects may still be unread: a project's id waits for them.
     if (!target && projects.length === 0) return;
     useShellStore.getState().clearSettingsItem();
-    if (!target) return;
+    if (!target) {
+      arrivalMissed("settingsItem");
+      return;
+    }
     open({ project: target.entry.project?.id ?? null, repo: target.chosen.id }, heldBatch);
   });
   // A held-batch arrival takes precedence over the page's default Back target.

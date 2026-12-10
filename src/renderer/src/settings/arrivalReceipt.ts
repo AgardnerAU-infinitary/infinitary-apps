@@ -4,6 +4,7 @@ import {
   type SettingsArrival,
 } from "@shared/settingsWindow";
 import { type ShellState, useShellStore } from "../app/store";
+import { forgetMissed, wasMissed } from "./arrivalMissed";
 import { applyArrival } from "./settingsArrival";
 
 /** How long a place may take to come up before the page says it never did. */
@@ -12,7 +13,7 @@ const STALL_MS = 8_000;
 // Module state on purpose: a language change remounts the window's page tree, which must neither
 // replay an arrival it already drew nor lose the answer one is waiting on.
 const drawn = new Set<number>();
-let waiting: number | undefined;
+let waiting: { delivery: number; arrival: SettingsArrival } | undefined;
 
 /**
  * Whether the page now shows the place an arrival named and has run its work: its section is up,
@@ -33,6 +34,21 @@ function placeIsUp(arrival: SettingsArrival, state: ShellState): boolean {
 }
 
 /**
+ * Takes back the one-shot work of an arrival that will not be drawn (replaced, or a place that
+ * never came up), so a list that resolves later cannot act on it: each field it set that still
+ * holds the value it set is cleared.
+ */
+function retire(arrival: SettingsArrival): void {
+  const cleared: Partial<ShellState> = {};
+  const state = useShellStore.getState();
+  for (const field of ARRIVAL_STORE_FIELDS) {
+    if (arrival[field] !== undefined && state[field] === arrival[field])
+      Object.assign(cleared, { [field]: null });
+  }
+  useShellStore.setState(cleared);
+}
+
+/**
  * Draws an arrival the host delivered and answers for it once its place is up (`placeIsUp`): a
  * newer arrival drawn first makes this one `replaced`, and a place that never comes up is `stalled`,
  * so an open reports only what the person can see. An arrival already drawn (the page started over
@@ -45,18 +61,27 @@ export function drawArrival(
 ): void {
   const { delivery } = arrival;
   if (delivery !== undefined && drawn.has(delivery)) return;
-  if (waiting !== undefined) answer(waiting, "replaced");
+  if (waiting !== undefined) {
+    retire(waiting.arrival);
+    answer(waiting.delivery, "replaced");
+  }
   waiting = undefined;
+  forgetMissed();
   applyArrival(arrival, set);
   if (delivery === undefined) return;
   drawn.add(delivery);
-  waiting = delivery;
+  waiting = { delivery, arrival };
   const started = performance.now();
   const check = () => {
-    if (waiting !== delivery) return;
-    const up = placeIsUp(arrival, useShellStore.getState());
-    if (up || performance.now() - started > STALL_MS) {
+    if (waiting?.delivery !== delivery) return;
+    // A field a tab cleared without doing its work is no place drawn, and ends the wait at once.
+    const missed = ARRIVAL_STORE_FIELDS.some(
+      (field) => arrival[field] !== undefined && wasMissed(field),
+    );
+    const up = !missed && placeIsUp(arrival, useShellStore.getState());
+    if (up || missed || performance.now() - started > STALL_MS) {
       waiting = undefined;
+      if (!up) retire(arrival);
       answer(delivery, up ? "drawn" : "stalled");
       return;
     }

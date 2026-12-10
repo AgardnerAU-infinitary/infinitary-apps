@@ -9,7 +9,7 @@ A phone draws no second window: its card buttons name the computer and send no a
   The press goes through the core as a navigation: `cards.act` carries `{ navigate: true }`, and `act` in `src/core/orchestrator/cardActions.ts` returns the open effect without resolving the card (`opensSettingsOnly` in `src/shared/cardEffects.ts` says which effects qualify).
   The card stays up and answerable beside the window, its own choice buttons still answer it, and a forge sign-in still wakes the first mate.
   Only a chrome press of an open effect is a navigation; any other action refuses it, and a home that does not know the value answers the card as before.
-  The core refuses a navigation unless it names the card's mounted offer and opening (`pressApart` in `src/core/orchestrator/cardOpenEffect.ts`), and the paired dispatch refuses one against a home that does not list the change.
+  The core refuses a navigation unless it names the card's mounted offer and opening (`pressApart` in `src/core/orchestrator/cardOpenEffect.ts`), and both sends refuse one against a home that does not list the change: the paired dispatch (`ViewBackend`) and the local window's dispatch to a first mate an older version started (`LocalWindow`), each only for a chrome press, so an ordinary body reply is never refused.
   A reply typed in the card's own message box is an ordinary body reply: it answers the card whatever Settings does.
   A button whose effect answers the card (a device made, removed or switched, a site allowed) answers it too, and its Settings then opens in the window as a host effect after the answer; `openPastCard` shows the answered card in the main window.
   A local folder pick is an answer that opens no Settings: the picked folder is the effect, and the main window goes on from the card.
@@ -31,7 +31,7 @@ A phone draws no second window: its card buttons name the computer and send no a
 | --- | --- |
 | The window: one at most, made like the main window with the preload argument `--inf-settings-window` | `src/main/settingsWindow.ts` (`startSettingsWindow`) |
 | Where it first opens (beside the main window, on the side with more room) and the one-window slot | `src/main/settingsWindowRules.ts` |
-| The channels: `inf:settings-window:open`, `:applied` (the page has drawn a delivery), `:done` (the main window's answer to a draft), `:show-main`, `:close`, `:state`, and the pushes `inf:settings-window:state` (open or not, to every window) and `inf:settings-window:arrive` (to the window alone) | `src/shared/channels/shell.ts`, `src/shared/ipc.ts` |
+| The channels: `inf:settings-window:open`, `:applied` (the page has drawn a delivery), `:done` (the main window's answer to a draft), `:listening` (the main window follows destinations), `:foreground`, `:show-main`, `:close`, `:state`, and the pushes `inf:settings-window:state` (open or not, to every window) and `inf:settings-window:arrive` (to the window alone) | `src/shared/channels/shell.ts`, `src/shared/ipc.ts` |
 | The arrival: the store fields a place sets, as one typed value | `src/shared/settingsWindow.ts` (`SettingsArrival`) |
 | The arrival a card's open effect names, applied in place or handed to the window | `src/renderer/src/settings/settingsArrival.ts` |
 | The page: Settings alone, with the main window's reads, theme, keys and command search | `src/renderer/src/app/SettingsWindowApp.tsx` |
@@ -50,14 +50,17 @@ The first arrival waits in the host until the page asks for it as it starts (`in
   A draft's press waits for the main window's outcome (`inf:settings-window:done`): a held message box or a refused Move from another tool comes back to the button that asked, and a main window that closes, stops or reloads first answers `unreached`, which the button shows apart from a cancelled folder picker.
   The main window comes to the front (`inf:settings-window:foreground`) and changes its view only once the destination passes its own gates, so a key it refuses takes no focus from Settings.
   A key the Settings window itself holds (an open dialog, a key recorder, command search) is refused there before anything is sent; the main window then applies its own holds to the command.
+  The main page says it follows destinations (`inf:settings-window:listening`) once its listener stands; a draft sent before that answers `unreached`, and only the page the draft went to can answer it (`inf:settings-window:done`).
+  The first mate's and a panel's pointing at Settings go through the same arrival path as every other way in (`showSettings`), so an open window comes forward at the place, even after a fallback in place.
   Point events for the board (`task_record_shown`, the card events) are drawn by the main window alone.
   Reads that belong to the main window alone (overlay lending, the notified card) do not run in the Settings page.
 - **A reload or close.**
   An arrival not yet applied is dropped with the page, so a reopened window never replays an old one.
-  Each delivery carries a number, which the page returns in `inf:settings-window:applied` after the section has drawn its row; the open that stamped it resolves then, and only then is the arrival spent, so a language change that remounts the page replays no sign-in, invitation or site action.
-  A later place that replaces an arrival before the page took it rejects the earlier open.
+  Each delivery carries a number, which the page returns in `inf:settings-window:applied` after the section has drawn its row and its one-shot work is done; a tab that takes up its one-shot field and cannot do the work (a row or section the list does not hold) says so (`arrivalMissed`), and the delivery is answered `stalled`; the open that stamped it resolves then, and only then is the arrival spent, so a language change that remounts the page replays no sign-in, invitation or site action.
+  A later place that replaces an arrival before the page took it ends the earlier open without a failure, and the newer open carries the window.
   A page that does not load, whose renderer stops, that is reloaded over or whose window closes first rejects every open waiting on it, and each caller reports it: a live card's button on its error line, the gear, keys, commands and pointings by drawing Settings in place at the place they were asked for.
-  A place that a newer one replaces is not a failure: its open answers, and the newer open carries the window.
+  A first mate's start-over of a page still loading settles only the opens made to the page it replaced; the window stays, and only a load that really fails (not one a newer load cut short) closes a window that never loaded.
+  The host bounds every open: a page that loads but neither reads nor answers its place within twenty seconds has its delivery cancelled (never replayed), so the card's button is usable again.
   A page answers each delivery as `drawn`, `replaced` or `stalled` (`inf:settings-window:applied`) once its section, row and one-shot work (a sign-in, a sheet, a named device row) have come up, so an open never reports a place the person cannot see.
 - **Keys.**
   Cmd+W and Ctrl+W close it, like any window; an Escape nothing else used closes it, except where a field or control is using it (a text field, a recorder, a dictation key pick); focus lands on the first tab; the tabs pattern and F6 regions work as in the main window (`docs/keyboard.md`).
