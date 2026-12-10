@@ -29,6 +29,7 @@ import {
 } from "./scenarios/askedWithoutEvidence";
 import { launchSecrets } from "./secretsHarness";
 import { settingsSection } from "./settings";
+import { settingsWindowOf } from "./settingsWindow";
 import { expectNoCard } from "./stack";
 import { pressKey, pressKeyTakingFrame } from "./windowKeys";
 
@@ -112,7 +113,10 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       );
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const integrations = settingsSection(page, "integrations");
+      // The card's Settings button opens the Settings window and leaves the card where it is.
+      const settings = await settingsWindowOf(launched.app);
+      await expect(card).toBeVisible();
+      const integrations = settingsSection(settings, "integrations");
       const toggle = integrations
         .locator("[data-inbox-section]")
         .getByRole("switch", { name: INBOX_WORDS.toggle });
@@ -120,14 +124,14 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       // Turning it on stays the captain's own switch.
       await expect(toggle).not.toBeChecked();
       await expect(
-        page.locator("[data-forge-key-form], [data-code-step], [data-sign-in-there]"),
+        settings.locator("[data-forge-key-form], [data-code-step], [data-sign-in-there]"),
       ).toHaveCount(0);
-      await leaveSettings(page);
+      await leaveSettings(settings);
     });
 
     const pageName = SECRETS_AREAS[2].value;
-    const onlyOpen = async (open: string) => {
-      const secrets = settingsSection(page, "secrets");
+    const onlyOpen = async (open: string, on: Page = page) => {
+      const secrets = settingsSection(on, "secrets");
       await expect(secrets.locator(`details[data-secrets-area="${open}"]`)).toHaveAttribute(
         "open",
         "",
@@ -143,8 +147,9 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       const offer = offeredCard("secrets-page", { page: pageName }, null);
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      await onlyOpen(pageName);
-      await leaveSettings(page);
+      const settings = await settingsWindowOf(launched.app);
+      await onlyOpen(pageName, settings);
+      await leaveSettings(settings);
     });
 
     await test.step("a panel's point.openSettings opens another Secrets page by name", async () => {
@@ -218,9 +223,10 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
         await ask(page, "device-invite", { how: "phone" });
         card = await handoverCard(page, offer);
         await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
+        const settingsPage = await settingsWindowOf(launched.app);
         // The card follows + A phone's rule, so a first phone gets the app
         // before any link exists.
-        const getApp = page.locator('[data-panel-state="app"]');
+        const getApp = settingsPage.locator('[data-panel-state="app"]');
         await expect(
           getApp.getByRole("img", { name: m.settingsDevicesPhoneAppCodeLabel(), exact: true }),
         ).toBeVisible();
@@ -229,14 +235,16 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
           getApp.getByRole("button", { name: m.settingsDevicesPanelPhoneHaveApp(), exact: true }),
           "Enter",
         );
-        const panel = page.locator('[data-panel-state="open"]');
+        const panel = settingsPage.locator('[data-panel-state="open"]');
         await expect(panel.locator("[data-phone-code]")).toBeVisible();
         // The one link the first mate's own computer made is the captain's click's.
         expect(await linksMade()).toBe(1);
         const link = await panel.locator("[data-device-link]").innerText();
         const joined = await claimLink(link, { kind: "mac", name: "Test iPhone", system: "ios" });
-        await expect(page.locator('[data-panel-state="joined"]')).toContainText("Test iPhone");
-        await leaveSettings(page);
+        await expect(settingsPage.locator('[data-panel-state="joined"]')).toContainText(
+          "Test iPhone",
+        );
+        await leaveSettings(settingsPage);
         return joined;
       });
 
@@ -247,7 +255,8 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await ask(page, "kept-job-forget", { id });
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const row = settingsSection(page, "automation").locator(`[data-kept-job="${id}"]`);
+      const settingsPage = await settingsWindowOf(launched.app);
+      const row = settingsSection(settingsPage, "automation").locator(`[data-kept-job="${id}"]`);
       // It arrives on the row's Check, the first of its own buttons, with Forget beside it.
       await expect(row.locator("[data-kept-check]")).toBeFocused();
       await expect(row.locator("[data-kept-forget]")).toBeVisible();
@@ -255,7 +264,7 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       // what the app wrote, since a `KeptJobs` answers from memory once read.
       expect(new KeptJobs(keptFile).list().map((job) => job.label)).toEqual(["Weekly photo sync"]);
       expect(offer.arrival).toEqual({ section: "automation", item: `${KEPT_ITEM_PREFIX}${id}` });
-      await leaveSettings(page);
+      await leaveSettings(settingsPage);
     });
 
     const { repo } = await page.evaluate(() =>
@@ -353,13 +362,14 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await ask(page, "keep-home", {});
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const question = settingsSection(page, "devices").locator("[data-keep-home]");
+      const settingsPage = await settingsWindowOf(launched.app);
+      const question = settingsSection(settingsPage, "devices").locator("[data-keep-home]");
       await expect(question).toBeVisible();
       // Keeping one stays the captain's own button: both still answer.
       expect(
         (await page.evaluate(() => window.infinitary.devices.standby.list())).twoHomes,
       ).toEqual(current.twoHomes);
-      await leaveSettings(page);
+      await leaveSettings(settingsPage);
     });
   } finally {
     await launched.close();

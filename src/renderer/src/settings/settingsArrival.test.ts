@@ -44,7 +44,7 @@ describe("the arrival a card's open effect names", () => {
   });
 
   it("opens Usage's Wrapped view for the Wrapped door", () => {
-    expect(arrivalForWrapped()).toEqual({ settingsSection: "usage", wrapped: true });
+    expect(arrivalForWrapped()).toEqual({ settingsSection: "usage", wrapped: "elsewhere" });
   });
 
   it("is always something the host's channel accepts", () => {

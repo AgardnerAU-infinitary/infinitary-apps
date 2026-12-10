@@ -6,11 +6,12 @@ A phone draws no second window: its card buttons name the computer and send no a
 ## What opens it
 
 - A card's Settings button (any card whose action has an `open` effect, and the Wrapped door's card) opens the window at the section and row the card names, doing the arrival work the card asks for: a sign-in started, a reader's sheet, a device's link, a private site, a saved reset, a forge sign-in.
-  The press answers the card, which leaves the stack as any answered card does, so the main window shows it as the card closed (`openPastCard`): its words, often what to change in Settings, stay in view beside the window.
+  The press is a typed route that does not answer the card (`openSettingsApart` in `cardActions.ts`, from the card's own `effect`): the card stays up and answerable beside the window, and its own choice buttons still answer it.
+  A press that starts something stays on the answering path: a folder pick, an `add` effect and a view's own page keep `cards.act`, and their Settings then opens in the window too (`openPastCard` shows the answered card in the main window).
+- On a page that has no window for it (the card overlay, a test's page, a phone), a press draws Settings in place as before (`showSettingsFromCard`).
 - Settings in the main window, where the gear and ⌘, / Ctrl+, still open it, has an "Open in its own window" button in the top bar and the command `settings.window`: the open tab moves to the window and the main window goes home.
 - While the window is open, every other way into Settings (the gear, ⌘, / Ctrl+,, the first mate's show-settings, a panel's `point.openSettings`, a command) brings it forward at the asked place instead of showing Settings on the main window (`followSettingsWindow`).
   The main window never shows a second Settings.
-- A page without the window's channel, such as the card overlay or a test's page, draws Settings in place as before (`showSettingsFromCard`).
 
 ## How it is made
 
@@ -32,6 +33,11 @@ The first arrival waits in the host until the page asks for it as it starts (`in
   A second open brings the first forward and sends it the new arrival.
 - **The first mate.**
   A switch of the shown first mate starts the window over with the main window (`startWindowsOver`); a window that cannot control the first mate (`controlOff`) closes it; closing the last main window closes it (`closeSettingsWithMain`), and quitting does.
+- **Main-board places.**
+  A button in Settings that leads to a place only the main window has (Home, a task, the overlay) shows the main window and sends it there (`goHome` in `homeDestination.ts`, `inf:settings-window:show-main` and `:destination`); the Settings window stays open.
+  Reads that belong to the main window alone (overlay lending, the notified card) do not run in the Settings page.
+- **A reload or close.**
+  An arrival not yet applied is dropped with the page, so a reopened window never replays an old one; an open that cannot load rejects, and its caller falls back to Settings in place.
 - **Keys.**
   Cmd+W and Ctrl+W close it, like any window; an Escape nothing else used closes it; focus lands on the first tab; the tabs pattern and F6 regions work as in the main window (`docs/keyboard.md`).
   Its close control stands where Back does in the main window.

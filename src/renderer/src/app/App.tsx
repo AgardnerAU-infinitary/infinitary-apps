@@ -13,6 +13,7 @@ import { PanelRemoveBar } from "../plugins/PanelRemoveBar";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
+import { followHomeDestinations } from "../settings/homeDestination";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { followSettingsWindow } from "../settings/settingsArrival";
 import { CommandSearch } from "./CommandSearch";
@@ -66,6 +67,7 @@ export function App() {
   useEffect(() => followShellCommands(), []);
   // While Settings is open in a window of its own, a way into Settings goes there (docs/settings-window.md).
   useEffect(() => followSettingsWindow(), []);
+  useEffect(() => followHomeDestinations(), []);
   useEffect(() => followNotTypingKeys(), []);
   const theme = useShellStore((s) => s.theme);
   const view = useShellStore((s) => s.view);

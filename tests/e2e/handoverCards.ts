@@ -42,8 +42,20 @@ export async function handoverCard(
   return card;
 }
 
-/** Escape until the window is home again, each press closing what it holds. */
+/**
+ * Leaves Settings. The Settings window's own page is closed by its close
+ * control's channel; the main window presses Escape until it is home again,
+ * each press closing what it holds.
+ */
 export async function leaveSettings(page: Page): Promise<void> {
+  const own = await page
+    .evaluate(() => document.documentElement.hasAttribute("data-settings-window"))
+    .catch(() => false);
+  if (own) {
+    await page.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
+    await expect.poll(() => page.isClosed()).toBe(true);
+    return;
+  }
   const settings = page.locator("[data-settings-column]");
   await expect
     .poll(async () => {

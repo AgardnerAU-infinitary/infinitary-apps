@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import {
+  type HomeDestination,
   type SettingsArrival,
   type SettingsWindowState,
   settingsWindowArgument,
@@ -16,6 +17,7 @@ import { lockdownNavigation } from "./security/navigation";
 import type { RendererSourceOptions } from "./security/rendererSource";
 import {
   type Box,
+  keepReachable,
   placeBeside,
   SETTINGS_WINDOW_HEIGHT,
   SETTINGS_WINDOW_WIDTH,
@@ -25,7 +27,7 @@ import type { Shell } from "./shell";
 import { followWindowState } from "./windowControls";
 import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
 import { followWindowSize } from "./windowSize";
-import { markSettingsWindow, openMainWindows } from "./windows";
+import { appWindows, markSettingsWindow, openMainWindows } from "./windows";
 
 /**
  * Settings in a window of its own (docs/settings-window.md): one window at
@@ -53,13 +55,23 @@ export type SettingsWindowOptions = {
 };
 
 export type SettingsWindowHost = {
-  /** Opens the window at the arrival's place, or brings the open one forward there. */
-  open(arrival: SettingsArrival): SettingsWindowState;
+  /**
+   * Opens the window at the arrival's place, or brings the open one forward there.
+   * Answers once the page has loaded, and refuses where it could not, so the caller
+   * draws Settings where it was.
+   */
+  open(arrival: SettingsArrival): Promise<SettingsWindowState>;
+  /** The main window, brought forward at the card or task a press in the Settings window named. */
+  showMain(destination: HomeDestination): void;
   /** The window `sender` is the page of, closed; any other sender closes nothing. */
   close(sender: WebContents): void;
   /** Whether Settings is open in its window now. */
   state(): SettingsWindowState;
-  /** The state the Settings window's own page reads as it starts, with the arrival that opened it, handed over once. */
+  /**
+   * The state the Settings window's own page reads as it starts, with the arrival that opened it.
+   * A read does not use the arrival up: a page that starts twice, as React's development
+   * checks make it, reads it again. A later arrival, a reload and the window's close drop it.
+   */
   take(sender: WebContents): SettingsWindowState;
 };
 
@@ -67,14 +79,17 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
   const slot = new SettingsWindowSlot<BrowserWindow>();
   // Where the window was left, for the rest of this run only.
   let left: Box | null = null;
-  // Whether the page has taken its first arrival, so a later one is pushed to it.
+  // Whether the page has read its first arrival, so a later one is pushed to it.
   let pageTook = false;
+  // Whether the first load ended: a navigation after it is a reload, which carries no arrival over.
+  let loaded = false;
 
   const state = (): SettingsWindowState => ({ open: slot.window() !== null });
   const tellState = () => broadcast("inf:settings-window:state", state());
 
   const arrive = (win: BrowserWindow, arrival: SettingsArrival) => {
     if (pageTook && !win.webContents.isDestroyed()) {
+      slot.take();
       win.webContents.send("inf:settings-window:arrive", arrival);
     } else {
       slot.hold(arrival);
@@ -90,7 +105,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     win.focus();
   };
 
-  const create = (arrival: SettingsArrival): BrowserWindow => {
+  const create = (arrival: SettingsArrival): { win: BrowserWindow; ready: Promise<void> } => {
     const { mainDir, shell, hideWindow, isDev, isRelease, rendererSource } = options;
     const material = windowMaterialOptions(
       mainWindowMaterial({ platform: hostPlatform(), hidden: hideWindow }),
@@ -98,7 +113,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     const { additionalArguments, ...materialOptions } = material;
     const main = openMainWindows()[0];
     const place: Partial<Box> =
-      left ??
+      (left ? keepReachable(left, screen.getDisplayMatching(left).workArea) : null) ??
       (main
         ? placeBeside(main.getBounds(), screen.getDisplayMatching(main.getBounds()).workArea)
         : { width: SETTINGS_WINDOW_WIDTH, height: SETTINGS_WINDOW_HEIGHT });
@@ -125,6 +140,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     markSettingsWindow(win);
     slot.made(win, arrival);
     pageTook = false;
+    loaded = false;
     followRendererRecovery(win.webContents);
     followWindowSize(win, shell.preferences);
     if (desktop.windowControls === "app") followWindowState(win);
@@ -143,17 +159,33 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     );
     // A reload (a first mate switch) starts the page over, so its next read takes no arrival.
     win.webContents.on("did-start-navigation", (details) => {
-      if (details.isMainFrame) pageTook = false;
+      if (!details.isMainFrame || !loaded) return;
+      pageTook = false;
+      slot.take();
     });
     win.once("ready-to-show", () => {
       if (!hideWindow) win.show();
     });
-    win.webContents.once("did-finish-load", () => {
-      void assertSecurityBaseline(win, isDev);
+    const ready = new Promise<void>((resolve, reject) => {
+      win.webContents.once("did-finish-load", () => {
+        loaded = true;
+        void assertSecurityBaseline(win, isDev);
+        resolve();
+      });
+      win.webContents.once("did-fail-load", (_event, code, text, _url, isMainFrame) => {
+        if (isMainFrame) reject(new Error(`The Settings window did not load: ${text} (${code})`));
+      });
     });
+    // Each window says when it comes to the front and when it leaves it, as the main window does
+    // (docs/phone-push.md), so a first mate in another program pushes to a phone while none is in front.
     win.on("focus", () => {
       shell.windowFocused();
       shell.windowFront(true);
+    });
+    win.on("blur", () => {
+      shell.windowFront(
+        appWindows().some((other) => other !== win && !other.isDestroyed() && other.isFocused()),
+      );
     });
     win.on("close", () => {
       if (!win.isMinimized() && !win.isFullScreen()) left = win.getBounds();
@@ -166,23 +198,43 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       tellState();
     });
     lockdownNavigation(win, rendererSource);
-    if (isDev && rendererSource.devServerUrl) void win.loadURL(rendererSource.devServerUrl);
-    else void win.loadFile(join(mainDir, "../renderer/index.html"));
-    return win;
+    const started =
+      isDev && rendererSource.devServerUrl
+        ? win.loadURL(rendererSource.devServerUrl)
+        : win.loadFile(join(mainDir, "../renderer/index.html"));
+    started.catch(() => {});
+    return { win, ready };
   };
 
   return {
-    open(arrival) {
+    async open(arrival) {
       const existing = slot.window();
       if (existing && !existing.isDestroyed()) {
         arrive(existing, arrival);
         bring(existing);
         return state();
       }
-      const win = create(arrival);
+      const { win, ready } = create(arrival);
       tellState();
-      void win;
+      try {
+        await ready;
+      } catch (error) {
+        // A window that never drew leaves the person where they were: the caller shows Settings in place.
+        if (!win.isDestroyed()) win.destroy();
+        throw error;
+      }
       return state();
+    },
+    showMain(destination) {
+      const main = openMainWindows()[0];
+      if (!main || main.webContents.isDestroyed()) return;
+      if (main.isMinimized()) main.restore();
+      if (!options.hideWindow) {
+        main.show();
+        if (hostPlatform() === "darwin") app.focus({ steal: true });
+        main.focus();
+      }
+      main.webContents.send("inf:settings-window:destination", destination);
     },
     close(sender) {
       const win = slot.window();
@@ -193,7 +245,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       const win = slot.window();
       if (!win || win.isDestroyed() || win.webContents !== sender) return state();
       pageTook = true;
-      const arrival = slot.take();
+      const arrival = slot.peek();
       return { open: true, ...(arrival ? { arrival } : {}) };
     },
   };

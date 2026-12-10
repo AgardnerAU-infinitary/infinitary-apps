@@ -433,6 +433,7 @@ describe("ipc contract", () => {
       "inf:secrets:export",
       "inf:settings-window:close",
       "inf:settings-window:open",
+      "inf:settings-window:show-main",
       "inf:settings-window:state",
       "inf:update:unsent",
       "inf:voice:mic-access",
@@ -478,6 +479,7 @@ describe("ipc contract", () => {
       "inf:overlay:settings",
       "inf:settings-window:state",
       "inf:settings-window:arrive",
+      "inf:settings-window:destination",
       "inf:overlay:leave",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,
       // and told words are kept (docs/card-overlay.md, "The message box").

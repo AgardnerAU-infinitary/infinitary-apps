@@ -1,4 +1,3 @@
-import { readerSheetAccount } from "@shared/allowanceReader";
 import type { AttachedFile } from "@shared/attachments";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
@@ -28,9 +27,7 @@ import {
   type PastedText,
   pasteRefusal,
 } from "@shared/composer";
-import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
-import { integrationSignIn, openedSection } from "@shared/integrations";
 import {
   messagePicturesGo,
   picturesBytes,
@@ -54,6 +51,8 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import {
   arrivalForOpenEffect,
   arrivalForWrapped,
+  openSettingsApart,
+  opensApart,
   showSettingsFromCard,
 } from "../settings/settingsArrival";
 import { readCardsAgain } from "./cardsReadAgain";
@@ -424,6 +423,23 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         }));
         return;
       }
+      // A Settings button on a desktop's own window opens the Settings window and answers nothing:
+      // the offer stays on the stack, unchanged and answerable, beside it (docs/settings-window.md).
+      // A view, a folder pick and an add are choices of the core and take the path below.
+      if (
+        !isView(thisMac) &&
+        chosen?.effect?.kind === "open" &&
+        chosen.effect.target !== "browser" &&
+        chosen.effect.folder !== true &&
+        chosen.effect.add === undefined &&
+        opensApart() &&
+        (await openSettingsApart(
+          chosen.effect.target === "wrapped"
+            ? arrivalForWrapped()
+            : arrivalForOpenEffect(chosen.effect),
+        ))
+      )
+        return;
       if (chosen?.effect?.kind === "host" && chosen.effect.op === "secrets-keep") {
         // An ask to keep a secret: the values go from its masked fields with
         // the button's pass, in their own request, never as a card answer

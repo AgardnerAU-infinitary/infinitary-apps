@@ -5,10 +5,18 @@
       "kind": "feature",
       "area": "settings",
       "title": "A card's Settings button opens Settings in a window of its own",
-      "body": "On a Mac, a Windows PC and a Linux computer, the Settings button on a card now opens Settings in a second window at the place the card names, so the card, which often says what to change, stays in view beside it. Settings in the main window has an Open in its own window button and a command of the same name for Keyboard settings and command search. One Settings window opens at a time: Escape or the close button closes it, and every other way into Settings brings it forward.",
-      "noPicture": "The change is a second native window beside the main one, which the single-window release picture cannot draw.",
-      "docsSite": ["keyboard"],
-      "provenance": { "origin": "change" }
+      "body": "On a Mac, a Windows PC and a Linux computer, the Settings button on a card now opens Settings in a second window at the place the card names. The card, which often says what to change, stays up and answerable beside it. Settings in the main window has an Open in its own window button and a command of the same name for Keyboard settings and command search. One Settings window opens at a time: Escape or the close button closes it, and every other way into Settings brings it forward.",
+      "docsSite": [
+        "keyboard"
+      ],
+      "provenance": {
+        "origin": "change"
+      },
+      "picture": {
+        "dark": "settings-in-its-own-window-dark.webp",
+        "light": "settings-in-its-own-window-light.webp",
+        "alt": "Settings in a window of its own, open on the Intelligence tab, which a card's Settings button opened"
+      }
     }
   ],
   "exclusions": []

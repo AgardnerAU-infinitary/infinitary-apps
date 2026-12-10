@@ -21,6 +21,7 @@ import {
   relayedSetting,
 } from "./scenarios/relayedSetting";
 import { boxLoginItems, settingRow } from "./settings";
+import { settingsWindowOf } from "./settingsWindow";
 import { showCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressKey } from "./windowKeys";
@@ -322,11 +323,11 @@ test("presence requests reach Settings while sharing and purge stay yours and a 
     ).toBe(true);
     await page.screenshot({ path: test.info().outputPath("decision-key-hand-over.png") });
     await page.getByRole("button", { name: "Open Settings", exact: true }).click();
-    await expect(page.getByRole("tab", { name: "Intelligence", exact: true })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await page.screenshot({ path: test.info().outputPath("decision-key-settings.png") });
+    const settingsPage = await settingsWindowOf(app.app);
+    await expect(
+      settingsPage.getByRole("tab", { name: "Intelligence", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
+    await settingsPage.screenshot({ path: test.info().outputPath("decision-key-settings.png") });
     await test.info().attach("piece3-records", {
       body: JSON.stringify(after, null, 2),
       contentType: "application/json",

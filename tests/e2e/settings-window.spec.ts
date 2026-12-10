@@ -1,12 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { HOST_CARD_PRIORITY, PROVIDER_SIGN_IN_TITLE } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
+import { heroShot } from "./pictures";
 import { settingsSection } from "./settings";
 import { settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
+import { focusOn, pressKey, typeInto } from "./windowKeys";
 
 /**
  * Settings in a window of its own (docs/settings-window.md; the approved plan
@@ -16,12 +18,20 @@ import { showCard, shownCard } from "./stack";
  * Settings opens at the place the card names, once, and goes away on Escape.
  */
 const OPEN_SETTINGS_LABEL = "Open settings";
+const OPEN_DEVICES_LABEL = "Open devices";
+const SECOND_TITLE = "Add a computer";
 
-test("a card's Settings button opens one Settings window beside the card, which Escape closes", async () => {
+/** The tab Settings shows selected on a page. */
+async function selectedTab(page: Page): Promise<string | null> {
+  return page.locator("[data-settings-section]").first().getAttribute("data-settings-section");
+}
+
+test("a card's Settings button opens one Settings window beside the card, which stays answerable; the window follows every way in and closes by its own rules", async () => {
   const userDataDir = scratchDir("infinitary-settings-window-");
   const db = openDatabase(userDataDir);
   try {
-    new CardStore(db).upsert({
+    const store = new CardStore(db);
+    store.upsert({
       id: "auth-provider",
       author: "host",
       priority: HOST_CARD_PRIORITY,
@@ -39,6 +49,24 @@ test("a card's Settings button opens one Settings window beside the card, which 
       status: "ready",
       createdAt: Date.now(),
     });
+    store.upsert({
+      id: "add-computer",
+      author: "host",
+      priority: HOST_CARD_PRIORITY - 1,
+      title: SECOND_TITLE,
+      meta: "Devices",
+      body: "<p>Make a link in Settings, on the Devices tab.</p>",
+      actions: [
+        {
+          id: "open-devices",
+          label: OPEN_DEVICES_LABEL,
+          variant: "primary",
+          effect: { kind: "open", target: "devices" },
+        },
+      ],
+      status: "ready",
+      createdAt: Date.now(),
+    });
   } finally {
     db.close();
   }
@@ -48,41 +76,134 @@ test("a card's Settings button opens one Settings window beside the card, which 
     const mainSettings = page.locator('[data-screen-label="Settings"]');
     await showCard(page, PROVIDER_SIGN_IN_TITLE);
     const card = shownCard(page, PROVIDER_SIGN_IN_TITLE);
-    await page.screenshot({ path: test.info().outputPath("before-the-press.png") });
+    const press = card.getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true });
 
-    await test.step("the card's button opens Settings at its place in a window of its own", async () => {
-      await card.getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true }).click();
+    await test.step("the card's button opens Settings at its place in a window of its own, and the offer stays answerable", async () => {
+      await press.click();
       const settings = await settingsWindowOf(app);
       await expect(settingsSection(settings, "subscriptions")).toBeVisible();
-      await expect(settings.locator('[data-screen-label="Settings"]')).toBeVisible();
-      // The press answered the card, which stays in view as it closed, and the main window never shows Settings.
+      // The press answered nothing: the same offer is still on the stack with its button, and in the core.
       await expect(card).toBeVisible();
+      await expect(press).toBeEnabled();
+      const cards = await page.evaluate(() => window.infinitary.cards.list());
+      expect(cards.find((each) => each.id === "auth-provider")?.status).toBe("ready");
       await expect(mainSettings).toHaveCount(0);
-      await page.screenshot({ path: test.info().outputPath("main-window-card-stays.png") });
-      await settings.screenshot({ path: test.info().outputPath("settings-window.png") });
+      await heroShot(app, settings, {
+        region: settings.locator("[data-settings-column]"),
+        name: "settings-in-its-own-window",
+      });
+    });
+
+    await test.step("a second card's press, and a command, reach the same window at their own place", async () => {
+      await showCard(page, SECOND_TITLE);
+      await shownCard(page, SECOND_TITLE)
+        .getByRole("button", { name: OPEN_DEVICES_LABEL, exact: true })
+        .click();
+      const settings = await settingsWindowOf(app);
+      await expect(settingsSection(settings, "devices")).toBeVisible();
+      expect(await settingsWindowCount(app)).toBe(1);
+      // A command that opens Settings while the window is open takes its place there, focus included.
+      // The key's own path: the main process names the command to the main window's page.
+      await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents.executeJavaScript(
+            'document.documentElement.hasAttribute("data-settings-window")',
+          );
+          if (!own) win.webContents.send("inf:keyboard:command", { command: "settings.usage" });
+        }
+      });
+      await expect(settingsSection(settings, "usage")).toBeVisible();
+      await expect(mainSettings).toHaveCount(0);
+      await expect(page.locator("[data-prompt-input], textarea").first()).toBeVisible();
     });
 
     await test.step("the gear brings the same window forward, never a second Settings", async () => {
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
       await expect(mainSettings).toHaveCount(0);
-      await expect(card).toBeVisible();
     });
 
-    await test.step("focus lands on the first tab, and Escape closes the window", async () => {
+    await test.step("the window opens beside the main window and large enough to use", async () => {
+      const { boxes, area } = await app.evaluate(({ BrowserWindow, screen }) => ({
+        boxes: BrowserWindow.getAllWindows().map((win) => win.getBounds()),
+        area: screen.getPrimaryDisplay().workArea,
+      }));
+      expect(boxes).toHaveLength(2);
+      for (const box of boxes) {
+        expect(box.x).toBeGreaterThanOrEqual(area.x);
+        expect(box.y).toBeGreaterThanOrEqual(area.y);
+        expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width);
+        expect(box.y + box.height).toBeLessThanOrEqual(area.y + area.height);
+      }
+    });
+
+    await test.step("Escape in a field leaves the window open; on the page it closes it", async () => {
       const settings = await settingsWindowOf(app);
-      await expect(settings.getByRole("tab").first()).toBeFocused();
+      await settings.getByRole("tab", { name: "Keyboard", exact: true }).click();
+      const search = settings.locator("[data-keyboard-search] input");
+      await expect(search).toBeVisible();
+      await focusOn(search);
+      await typeInto(search, "close");
+      await pressKey(search, "Escape");
+      expect(await settingsWindowCount(app)).toBe(1);
+      // Focus on the first tab, as a keyboard user lands, then Escape closes it.
+      await focusOn(settings.getByRole("tab").first());
       // The key closes the page it is pressed in, so Playwright's release finds it gone.
       await settings.keyboard.press("Escape").catch((error: Error) => {
         if (!error.message.includes("has been closed")) throw error;
       });
       await expect.poll(() => settingsWindowCount(app)).toBe(0);
+      await showCard(page, PROVIDER_SIGN_IN_TITLE);
+      await expect(card).toBeVisible();
     });
 
-    await test.step("with no window open the gear opens Settings in the main window, as before", async () => {
+    await test.step("with no window open the gear opens Settings in the main window, whose button moves it to a window", async () => {
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect(mainSettings).toBeVisible();
       expect(await settingsWindowCount(app)).toBe(0);
+      const tab = await selectedTab(page);
+      await page.getByRole("button", { name: "Open in its own window", exact: true }).click();
+      const settings = await settingsWindowOf(app);
+      await expect(mainSettings).toHaveCount(0);
+      expect(await selectedTab(settings)).toBe(tab);
+    });
+
+    await test.step("closing the window natively leaves the main window as it was", async () => {
+      await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents.executeJavaScript(
+            'document.documentElement.hasAttribute("data-settings-window")',
+          );
+          if (own) win.close();
+        }
+      });
+      await expect.poll(() => settingsWindowCount(app)).toBe(0);
+      await showCard(page, PROVIDER_SIGN_IN_TITLE);
+      await expect(card).toBeVisible();
+    });
+
+    await test.step("closing the main window closes an open Settings window with it", async () => {
+      await press.click();
+      await settingsWindowOf(app);
+      // Only the main window is closed: the Settings window goes with it.
+      await app
+        .evaluate(async ({ BrowserWindow }) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const own = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (!own) win.close();
+          }
+        })
+        .catch(() => undefined);
+      await expect
+        .poll(() =>
+          app
+            .evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)
+            // The app ended with its last window, as it does where closing the last window quits.
+            .catch(() => 0),
+        )
+        .toBe(0);
     });
   } finally {
     await launched.close();

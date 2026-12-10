@@ -56,6 +56,7 @@ import {
 } from "./scenarios/mcpNotes";
 import { launchSecrets } from "./secretsHarness";
 import { settingsSection } from "./settings";
+import { settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import { pressKey, runFromSearch, typeInto, untilFocused } from "./windowKeys";
 
@@ -912,11 +913,14 @@ test("Slack connects through the team's own app from its setup by keys, and the 
       const card = await handoverCard(page, offer);
       const before = (await opened()).length;
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      await expect(setup.getByLabel(m.integrationsSlackSetupName(), { exact: true })).toHaveValue(
-        "Slack Harbour",
-      );
-      await expect(tab.locator("[data-integration-mcp-form]")).toHaveCount(0);
-      await expect(tab.locator("[data-integration-mcp-signing-in]")).toHaveCount(0);
+      const settings = await settingsWindowOf(app);
+      const harbourTab = settingsSection(settings, "integrations");
+      const harbourSetup = harbourTab.locator("[data-integration-slack-setup]");
+      await expect(
+        harbourSetup.getByLabel(m.integrationsSlackSetupName(), { exact: true }),
+      ).toHaveValue("Slack Harbour");
+      await expect(harbourTab.locator("[data-integration-mcp-form]")).toHaveCount(0);
+      await expect(harbourTab.locator("[data-integration-mcp-signing-in]")).toHaveCount(0);
       expect((await opened()).length).toBe(before);
     });
   } finally {

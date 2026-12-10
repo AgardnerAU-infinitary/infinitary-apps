@@ -7,8 +7,8 @@ import { useEffect, useState } from "react";
 import { IconButton } from "../design";
 import { waitsForUpdate } from "../devices/viewWords";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { showSettings } from "../settings/settingsArrival";
 import { WrappedMark } from "../settings/WrappedMark";
-import { askWrapped } from "../settings/wrappedAsk";
 import { useShellStore } from "./store";
 import "./wrappedDoor.css";
 
@@ -63,8 +63,7 @@ export function WrappedDoor({ style, hidden }: { style?: React.CSSProperties; hi
   const door = tooOld ? null : wrappedDoor(now, finishedEver, openedOn);
   if (door === null || hidden) return null;
   const open = () => {
-    askWrapped("door");
-    useShellStore.setState({ view: "settings", settingsSection: "usage" });
+    showSettings({ settingsSection: "usage", wrapped: "door" });
   };
   if (door === "icon")
     return (

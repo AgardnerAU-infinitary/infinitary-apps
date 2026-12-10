@@ -812,6 +812,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Settings opening in a window of its own on the computer the person is at, or the open one coming forward",
   ],
+  "inf:settings-window:show-main": [
+    "window",
+    "The main window coming forward at a card or task a press in the Settings window named, on the computer the person is at",
+  ],
   "inf:settings-window:close": [
     "window",
     "The Settings window closing on the computer the person is at",

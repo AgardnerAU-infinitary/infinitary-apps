@@ -303,7 +303,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     settingsWindow: {
       open: (arrival) => invoke("inf:settings-window:open", arrival),
       close: () => invoke("inf:settings-window:close"),
+      showMain: (destination) => invoke("inf:settings-window:show-main", destination),
       state: () => invoke("inf:settings-window:state"),
+      onDestination: (listener) => subscribe("inf:settings-window:destination", listener),
       onState: (listener) => subscribe("inf:settings-window:state", listener),
       onArrive: (listener) => subscribe("inf:settings-window:arrive", listener),
     },

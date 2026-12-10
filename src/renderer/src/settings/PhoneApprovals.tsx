@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { isView } from "../devices/viewWords";
+import { goHome } from "./homeDestination";
 import { SecretQuestion } from "./SecretQuestion";
 
 /**
@@ -44,9 +45,7 @@ export function phoneApprovalOf(view: SecretsView, paired: string): PhoneApprova
 }
 
 function showCard(card: string): void {
-  const shell = useShellStore.getState();
-  shell.setView("home");
-  shell.focusCard(card);
+  goHome({ card });
 }
 
 /** The Secrets view while storage is open, read again whenever Secrets change; null otherwise. */

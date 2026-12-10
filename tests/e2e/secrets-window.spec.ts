@@ -13,6 +13,7 @@ import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { feedLine } from "./rails";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingsSection } from "./settings";
+import { settingsWindowOf } from "./settingsWindow";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -193,7 +194,11 @@ test("Secrets opens in a window on another computer: add, forget and the row car
       const offer = offeredCard("secrets-page", { secret: ADDED }, null);
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      await expect(rowOf(ADDED).locator(":scope > details")).toHaveAttribute("open", "");
+      if (!air) throw new Error("The other computer's window is not open");
+      const own = settingsSection(await settingsWindowOf(air.app), "secrets");
+      await expect(
+        own.locator("li[data-secret-row]", { hasText: ADDED }).locator(":scope > details"),
+      ).toHaveAttribute("open", "");
       await expect(pro.page.locator("[data-settings-column]")).toHaveCount(0);
     });
   } finally {

@@ -6,6 +6,7 @@ import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { savedText } from "./savedText";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingsSection } from "./settings";
+import { settingsWindowOf } from "./settingsWindow";
 import { pressKey } from "./windowKeys";
 
 // Intent: INF-6315's approved plan, with the captain's answers - copy, not
@@ -54,7 +55,7 @@ test("Copy value puts a secret on this computer's clipboard after confirmation a
     const card = await handoverCard(page, offer);
     await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
 
-    const section = settingsSection(page, "secrets");
+    const section = settingsSection(await settingsWindowOf(app), "secrets");
     const row = section.locator("li[data-secret-row]", { hasText: LABEL });
     await expect(row.locator(":scope > details")).toHaveAttribute("open", "");
     await expect(row.locator(":scope > details > summary")).toBeFocused();

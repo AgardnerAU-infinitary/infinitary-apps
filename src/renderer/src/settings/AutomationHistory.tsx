@@ -2,7 +2,6 @@ import type { AutomationRun } from "@shared/automation";
 import { automationDateWords } from "@shared/automationWords";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
-import { useShellStore } from "../app/store";
 import { KeyedText } from "../cards/TaskKey";
 import { Button, StatusDot } from "../design";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -15,6 +14,7 @@ import {
   runStateWords,
   runWords,
 } from "./automationWords";
+import { goHome } from "./homeDestination";
 
 /**
  * A rule's runs, newest first (docs/automation.md, "Deliveries"): each leads
@@ -162,8 +162,5 @@ function HistoryRow({
 
 /** A card a delivery led to, on the main view: forward while it is up, else as it closed. */
 function openCard(card: AutomationRun["cards"][number]): void {
-  const shell = useShellStore.getState();
-  shell.setView("home");
-  if (card.open && shell.focusCard(card.id)) return;
-  shell.openPastCard(card.id);
+  goHome({ card: card.id, past: true });
 }

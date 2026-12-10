@@ -1,18 +1,19 @@
 import type { SettingsArrival } from "@shared/settingsWindow";
+import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 
 export type Box = { x: number; y: number; width: number; height: number };
 
-/** How wide the Settings window opens, and the least width worth placing beside the main window. */
-export const SETTINGS_WINDOW_WIDTH = 960;
+/** How wide the Settings window opens: no less than the smallest window the app makes. */
+export const SETTINGS_WINDOW_WIDTH = SMALLEST_WINDOW.width;
 export const SETTINGS_WINDOW_HEIGHT = 760;
-const LEAST_BESIDE = 560;
 /** How far over the main window the Settings window sits when neither side has room. */
 const OVERLAP_STEP = 40;
 
 /**
  * Where Settings first opens (docs/settings-window.md, "Where it opens"):
  * beside the main window, on the side of it with more room on its display,
- * the window's height. Where neither side has `LEAST_BESIDE`, it sits over
+ * the window's height. Where neither side has room for its width, which is never
+ * less than the window's own minimum (`SMALLEST_WINDOW`), it sits over
  * the main window's corner, inside the display, so nothing opens off screen.
  */
 export function placeBeside(main: Box, workArea: Box): Box {
@@ -21,8 +22,8 @@ export function placeBeside(main: Box, workArea: Box): Box {
   const left = main.x - workArea.x;
   const right = workArea.x + workArea.width - (main.x + main.width);
   const room = Math.max(left, right);
-  if (room >= LEAST_BESIDE) {
-    const width = Math.min(SETTINGS_WINDOW_WIDTH, room);
+  if (room >= SETTINGS_WINDOW_WIDTH) {
+    const width = SETTINGS_WINDOW_WIDTH;
     const x = right >= left ? main.x + main.width : main.x - width;
     return { x, y, width, height };
   }
@@ -32,6 +33,21 @@ export function placeBeside(main: Box, workArea: Box): Box {
     workArea.x + workArea.width - width,
   );
   return { x, y, width, height };
+}
+
+/**
+ * Where a window left on a display that has changed since stays reachable:
+ * inside the display's work area, no larger than it.
+ */
+export function keepReachable(box: Box, workArea: Box): Box {
+  const width = Math.min(box.width, workArea.width);
+  const height = Math.min(box.height, workArea.height);
+  return {
+    x: Math.min(Math.max(box.x, workArea.x), workArea.x + workArea.width - width),
+    y: Math.min(Math.max(box.y, workArea.y), workArea.y + workArea.height - height),
+    width,
+    height,
+  };
 }
 
 /**
@@ -51,7 +67,12 @@ export class SettingsWindowSlot<W> {
     this.waiting = arrival;
   }
 
-  /** The arrival the page has not taken yet, handed over once. */
+  /** The arrival waiting for the page, left in place for a page that starts twice. */
+  peek(): SettingsArrival | undefined {
+    return this.waiting ?? undefined;
+  }
+
+  /** The arrival waiting for the page, dropped: a later one, a reload or the close replaces it. */
   take(): SettingsArrival | undefined {
     const arrival = this.waiting ?? undefined;
     this.waiting = null;

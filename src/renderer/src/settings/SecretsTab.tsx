@@ -35,6 +35,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
 import { SecretQuestion } from "./SecretQuestion";
 import { startSecretsMove } from "./secretsMove";
@@ -222,9 +223,7 @@ function SecretsPage() {
       setView(next);
       setReadError(null);
       if (next.offeredCard) {
-        const shell = useShellStore.getState();
-        shell.setView("home");
-        shell.focusCard(next.offeredCard);
+        goHome({ card: next.offeredCard });
       }
     } catch {
       setActError(SECRETS_WORDS.unavailable);

@@ -10,8 +10,10 @@ import {
 import { create } from "zustand";
 import type { ShellState } from "../app/store";
 import { useShellStore } from "../app/store";
+import { focusWithRing } from "../design/focus";
 import { openReaderSheet } from "./AllowanceReaderSheet";
 import { arrivalOf } from "./accountArrival";
+import { openBudgetSheet } from "./BudgetSheet";
 import { isSettingsWindowPage } from "./settingsWindowPage";
 import { askWrapped } from "./wrappedAsk";
 
@@ -23,7 +25,7 @@ import { askWrapped } from "./wrappedAsk";
 
 /** Usage's Wrapped view, which the Wrapped card's open effect asks for. */
 export function arrivalForWrapped(): SettingsArrival {
-  return { settingsSection: "usage", wrapped: true };
+  return { settingsSection: "usage", wrapped: "elsewhere" };
 }
 
 /**
@@ -77,19 +79,64 @@ export function arrivalForOpenEffect(effect: ShellEffect): SettingsArrival {
 
 type SetShell = (partial: Partial<ShellState>) => void;
 
+/**
+ * Runs `then` once `ready` holds, checking each frame for about half a
+ * second: a view just opened draws on the next frames.
+ */
+export function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
+  if (ready()) {
+    then();
+    return;
+  }
+  if (frames > 0) requestAnimationFrame(() => whenReady(ready, then, frames - 1));
+}
+
+/**
+ * Puts focus on the first `place` the section draws. A window that paints
+ * late draws it many frames on, after a person may already have pressed into
+ * the section: focus they moved there since stays where they put it (INF-963).
+ */
+function focusSettingsPlace(
+  section: string,
+  focus: NonNullable<SettingsArrival["focus"]>,
+  from: Element | null,
+): void {
+  whenReady(
+    () => document.querySelector(focus.place) !== null,
+    () => {
+      const now = document.activeElement;
+      if (now !== from && now?.closest(`[data-settings-section="${CSS.escape(section)}"]`)) return;
+      const found = document.querySelector<HTMLElement>(focus.place);
+      if (!found) return;
+      if (focus.mode === "focus") found.focus({ preventScroll: true });
+      else if (focus.mode === "click") found.click();
+      else if (focus.mode === "checked") found.querySelector<HTMLElement>("input:checked")?.focus();
+      else if (focus.mode === "section") {
+        found.scrollIntoView({ block: "start" });
+        found.focus({ preventScroll: true });
+      } else focusWithRing(found);
+    },
+  );
+}
+
 /** Draws the arrival where this page is: Settings open at the place it names. */
 export function applyArrival(arrival: SettingsArrival, set: SetShell): void {
+  // Read where no page draws too, such as a card action's unit test.
+  const from = typeof document === "undefined" ? null : document.activeElement;
   if (arrival.readerSheet) openReaderSheet(arrival.readerSheet.account, arrival.readerSheet.draft);
-  if (arrival.wrapped) askWrapped();
+  if (arrival.budgetSheet) openBudgetSheet(arrival.budgetSheet.account);
+  if (arrival.wrapped) askWrapped(arrival.wrapped);
   const fields: Partial<ShellState> = { view: "settings" };
   for (const field of ARRIVAL_STORE_FIELDS) {
     if (arrival[field] !== undefined) Object.assign(fields, { [field]: arrival[field] });
   }
   set(fields);
+  if (arrival.focus && arrival.settingsSection)
+    focusSettingsPlace(arrival.settingsSection, arrival.focus, from);
 }
 
 /** Whether this page's windows open Settings apart: a desktop's main window, never the Settings window itself or the card overlay. */
-function opensApart(): boolean {
+export function opensApart(): boolean {
   return (
     !isSettingsWindowPage() &&
     typeof window !== "undefined" &&
@@ -115,6 +162,33 @@ export async function showSettingsFromCard(
   }
   applyArrival(arrival, set);
   return "here";
+}
+
+/**
+ * Opens the Settings window at the arrival and says whether it did, for a
+ * press that answers nothing: the card stays where it is. False where no
+ * window of its own can open, so the caller goes on as before.
+ */
+export async function openSettingsApart(arrival: SettingsArrival): Promise<boolean> {
+  if (!opensApart()) return false;
+  try {
+    await window.infinitary.settingsWindow.open(arrival);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Settings at the arrival from a command or the top bar: handed whole to the
+ * open Settings window, sheets and focus included, else drawn on this page.
+ */
+export function showSettings(arrival: SettingsArrival): void {
+  if (opensApart() && useSettingsWindowState.getState().open) {
+    void window.infinitary.settingsWindow.open(arrival).catch(() => {});
+    return;
+  }
+  applyArrival(arrival, useShellStore.setState);
 }
 
 /** Whether Settings is open in its window of its own, as every app window learns it. */

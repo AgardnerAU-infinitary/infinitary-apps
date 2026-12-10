@@ -270,6 +270,10 @@ export function registerIpc(options: IpcOptions): void {
     settingsWindow.close(event.sender);
     return { ok: true as const };
   });
+  handleInvoke("inf:settings-window:show-main", rendererSource, (_event, destination) => {
+    settingsWindow.showMain(destination);
+    return { ok: true as const };
+  });
   handleInvoke("inf:settings-window:state", rendererSource, (event) =>
     settingsWindow.take(event.sender),
   );

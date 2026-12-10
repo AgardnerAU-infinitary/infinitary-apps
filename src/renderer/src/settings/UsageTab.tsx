@@ -24,9 +24,9 @@ import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { KeyedText } from "../cards/TaskKey";
 import { Button, GroupedPills } from "../design";
-import { focusWithRing } from "../design/focus";
 import { isView } from "../devices/viewWords";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { goHome } from "./homeDestination";
 import { SectionLabel, SettingError } from "./settingRows";
 import { CostPerTask } from "./UsageCostPerTask";
 import { UsageWrapped } from "./UsageWrapped";
@@ -284,11 +284,7 @@ export function UsageTab() {
  * The door stays mounted through Settings, so it draws with the next frame.
  */
 function leaveForDoor(): void {
-  useShellStore.setState({ view: "home" });
-  requestAnimationFrame(() => {
-    const door = document.querySelector<HTMLElement>("[data-wrapped-door]");
-    if (door) focusWithRing(door);
-  });
+  goHome({ door: true });
 }
 
 function UsageBody({

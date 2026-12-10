@@ -55,7 +55,11 @@ import { authNoticeSchema, authPromptSchema } from "./providers";
 import { quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
 import { computerResourcesSchema } from "./resources";
-import { settingsArrivalSchema, settingsWindowStateSchema } from "./settingsWindow";
+import {
+  homeDestinationSchema,
+  settingsArrivalSchema,
+  settingsWindowStateSchema,
+} from "./settingsWindow";
 import { sharingViewSchema } from "./sharing";
 import { deviceSignInEventSchema, deviceSignInsSchema } from "./signIns";
 import { standbyViewsSchema } from "./standby";
@@ -473,6 +477,8 @@ export const pushContract = {
   // (docs/settings-window.md). Only the Settings window applies an arrival.
   "inf:settings-window:state": { payload: settingsWindowStateSchema, surface: "host" },
   "inf:settings-window:arrive": { payload: settingsArrivalSchema, surface: "host" },
+  // A press in the Settings window that belongs on the main window's board; only a main window applies it.
+  "inf:settings-window:destination": { payload: homeDestinationSchema, surface: "host" },
   // The overlay's panel is going: its page settles its unsent words, then asks to hide.
   "inf:overlay:leave": { payload: z.object({}), surface: "host" },
   // The overlay is opening: the window lends its unsent message by answering `inf:composer:lent`.

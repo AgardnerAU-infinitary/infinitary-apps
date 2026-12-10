@@ -5,6 +5,7 @@ import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { settingsSection } from "./settings";
+import { settingsWindowOf } from "./settingsWindow";
 import { shownCard } from "./stack";
 import { pressKey, typeInto } from "./windowKeys";
 
@@ -32,6 +33,7 @@ test("an Allow card adds a private site, and Settings adds, refuses and removes 
   try {
     const { page } = launched;
     const saved = () => page.evaluate(() => window.infinitary.browser.privateSites());
+    let settings = page;
 
     await test.step("the Allow card's key adds the site and lands on Integrations", async () => {
       await askFirstmate(
@@ -49,7 +51,8 @@ test("an Allow card adds a private site, and Settings adds, refuses and removes 
       await expect(card).toBeVisible();
       expect((await saved()).sites).toEqual([]);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const section = settingsSection(page, "integrations").locator("[data-private-sites]");
+      settings = await settingsWindowOf(launched.app);
+      const section = settingsSection(settings, "integrations").locator("[data-private-sites]");
       await expect(section.locator(`[data-private-site="${SITE}"]`)).toBeVisible();
       await expect(section).toBeFocused();
       await expect.poll(async () => (await saved()).sites).toEqual([SITE]);
@@ -64,7 +67,7 @@ test("an Allow card adds a private site, and Settings adds, refuses and removes 
         .toContain(done);
     });
 
-    const section = settingsSection(page, "integrations").locator("[data-private-sites]");
+    const section = settingsSection(settings, "integrations").locator("[data-private-sites]");
     const chip = section.getByRole("button", { name: PRIVATE_SITES_WORDS.openLabel, exact: true });
     const field = section.getByRole("textbox", { name: PRIVATE_SITES_WORDS.field, exact: true });
 

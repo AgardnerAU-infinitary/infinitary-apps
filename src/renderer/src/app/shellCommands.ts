@@ -6,6 +6,7 @@ import {
   type ShellCommandId,
   type WindowCommandId,
 } from "@shared/keyboard";
+import type { SettingsArrival } from "@shared/settingsWindow";
 import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
@@ -34,15 +35,14 @@ import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
-import { offersReader, openReaderSheet } from "../settings/AllowanceReaderSheet";
-import { budgetSheetField, offersBudget, openBudgetSheet } from "../settings/BudgetSheet";
+import { offersReader } from "../settings/AllowanceReaderSheet";
+import { budgetSheetField, offersBudget } from "../settings/BudgetSheet";
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
-import { moveSettingsToOwnWindow } from "../settings/settingsArrival";
+import { moveSettingsToOwnWindow, showSettings, whenReady } from "../settings/settingsArrival";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
-import { askWrapped } from "../settings/wrappedAsk";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { mainMessageRefusal } from "./composer";
@@ -147,18 +147,6 @@ function toTab(command: TabCommand): void {
   const handle = taskId && kind ? shownTaskTabs(taskId, kind) : undefined;
   const to = handle ? tabTargetOf(command, handle) : null;
   if (handle && to !== null) handle.go(to);
-}
-
-/**
- * Runs `then` once `ready` holds, checking each frame for about half a
- * second: a view the command just went home to draws on the next frames.
- */
-function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
-  if (ready()) {
-    then();
-    return;
-  }
-  if (frames > 0) requestAnimationFrame(() => whenReady(ready, then, frames - 1));
 }
 
 function shownPart(entryId: string, selector: string): HTMLElement | null {
@@ -560,8 +548,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "settings.window": () => {
     void moveSettingsToOwnWindow();
   },
-  "settings.keyboard": () =>
-    openSettingsAt("keyboard", KEYBOARD_SEARCH, (search) => search.focus({ preventScroll: true })),
+  "settings.keyboard": () => openSettingsAt("keyboard", KEYBOARD_SEARCH, "focus"),
   "settings.panels": () => openSettingsAt("panels", PANELS_ROW),
   "updates.show": () => setUpdateNoticeOpen(true),
   "updates.later": () => {
@@ -594,8 +581,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
-  "runbooks.open-folder": () =>
-    openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click()),
+  "runbooks.open-folder": () => openSettingsAt("runbooks", "[data-runbooks-open-folder]", "click"),
   "settings.usage": openUsage,
   "settings.automation": openAutomation,
   "settings.integrations": openIntegrations,
@@ -626,8 +612,12 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
           openSettingsAt("subscriptions", "[data-account-row]");
           return;
         }
-        openReaderSheet(access.id);
-        openSettingsAt("subscriptions", `[data-reader-command="${CSS.escape(access.id)}"]`);
+        openSettingsAt(
+          "subscriptions",
+          `[data-reader-command="${CSS.escape(access.id)}"]`,
+          "ring",
+          { readerSheet: { account: access.id } },
+        );
       },
       () => openSettingsAt("subscriptions", "[data-account-row]"),
     );
@@ -651,8 +641,9 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
           openSettingsAt("subscriptions", "[data-account-row]");
           return;
         }
-        openBudgetSheet(account.id);
-        openSettingsAt("subscriptions", budgetSheetField(account.id));
+        openSettingsAt("subscriptions", budgetSheetField(account.id), "ring", {
+          budgetSheet: { account: account.id },
+        });
       },
       () => openSettingsAt("subscriptions", "[data-account-row]"),
     );
@@ -708,10 +699,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   // Usage's Wrapped view, asked before the tab draws so it never waits on
   // the usage summary; focus lands on its first option.
   "usage.wrapped": () => {
-    askWrapped();
-    openSettingsAt("usage", "[data-wrapped-view]", (found) =>
-      found.querySelector<HTMLElement>("input:checked")?.focus(),
-    );
+    openSettingsAt("usage", "[data-wrapped-view]", "checked", { wrapped: "elsewhere" });
   },
 };
 
@@ -725,19 +713,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
 function openSettingsAt(
   section: string,
   place: string,
-  enter: (found: HTMLElement) => void = focusWithRing,
+  mode: NonNullable<SettingsArrival["focus"]>["mode"] = "ring",
+  also: SettingsArrival = {},
 ): void {
-  const from = document.activeElement;
-  useShellStore.setState({ view: "settings", settingsSection: section });
-  whenReady(
-    () => document.querySelector(place) !== null,
-    () => {
-      const now = document.activeElement;
-      if (now !== from && now?.closest(`[data-settings-section="${CSS.escape(section)}"]`)) return;
-      const found = document.querySelector<HTMLElement>(place);
-      if (found) enter(found);
-    },
-  );
+  showSettings({ ...also, settingsSection: section, focus: { place, mode } });
 }
 
 /**
@@ -750,10 +729,7 @@ export function openSavedSignIns(): void {
   openSettingsAt(
     signInsInSecrets(secretsShown, thisMac) ? "secrets" : "general",
     "[data-website-sign-ins]",
-    (found) => {
-      found.scrollIntoView({ block: "start" });
-      found.focus({ preventScroll: true });
-    },
+    "section",
   );
 }
 

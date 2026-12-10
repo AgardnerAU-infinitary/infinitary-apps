@@ -11,7 +11,7 @@ import { followDictationKey } from "./dictationKey";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
 import { NextKeysHint } from "./NextKeysHint";
-import { followNotTypingKeys } from "./notTypingKeys";
+import { followNotTypingKeys, typingTarget } from "./notTypingKeys";
 import { applyTheme } from "./preferences";
 import { followShellCommands } from "./shellCommands";
 import { useShellStore } from "./store";
@@ -64,6 +64,18 @@ export function SettingsWindowApp() {
     };
   }, []);
 
+  // Nothing in this window draws the board: a press that would go home sends its place to the main
+  // window, which comes forward, and Settings stays as it was (`goHome`).
+  useEffect(
+    () =>
+      useShellStore.subscribe((state, before) => {
+        if (before.view !== "settings" || state.view === "settings") return;
+        useShellStore.setState({ view: "settings" });
+        void window.infinitary.settingsWindow.showMain({}).catch(() => {});
+      }),
+    [],
+  );
+
   useEffect(() => {
     if (controlOff) void window.infinitary.settingsWindow.close();
   }, [controlOff]);
@@ -74,6 +86,8 @@ export function SettingsWindowApp() {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
       const store = useShellStore.getState();
       if (store.pickingDictationKey || store.recording || store.recordingKeys) return;
+      // Escape in a field is the field's own: it leaves the window open.
+      if (event.composedPath().some(typingTarget)) return;
       void window.infinitary.settingsWindow.close();
     };
     window.addEventListener("keydown", down);
@@ -88,7 +102,9 @@ export function SettingsWindowApp() {
       const tab = document.querySelector<HTMLElement>("[data-settings-tabs] [role=tab]");
       if (tab || tries > 40) {
         window.clearInterval(land);
-        tab?.focus();
+        // Only where nothing took focus first: an arrival's row, its field or the language picker keeps it.
+        const focused = document.activeElement;
+        if (!focused || focused === document.body) tab?.focus();
       }
     }, 50);
     return () => window.clearInterval(land);

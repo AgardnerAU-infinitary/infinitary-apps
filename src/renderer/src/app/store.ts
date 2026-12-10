@@ -26,6 +26,7 @@ import {
 import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExecutor";
 import { resyncReads } from "../plugins/reads/resync";
 import type { AccountArrival } from "../settings/accountArrival";
+import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
@@ -501,17 +502,20 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // The message box's words stay with the first mate they were typed for (./firstMateWords.ts).
     keepWordsByFirstMate(get, set, useShellStore.subscribe);
     // The card overlay's message box borrows the main message and gives it back (./lendDraft.ts).
-    followOverlayLending(get, set);
+    // The Settings window has no message box or stack to hand these to: only a main window takes them.
+    const mainPage = !isSettingsWindowPage();
+    if (mainPage) followOverlayLending(get, set);
     // A click on a card's notification brings that card to the front, here or
     // in the window the click opened (src/main/notifiedCard.ts).
-    window.infinitary.cards.onNotified(() => void openNotifiedCard(get).catch(() => {}));
+    if (mainPage)
+      window.infinitary.cards.onNotified(() => void openNotifiedCard(get).catch(() => {}));
     window.infinitary.events.on((event) => get().applyEvent(event));
     // Unanswered (a Mac this one controls is out of reach): the stage stays
     // as it is, and reads again when that Mac is back (resync).
     void readCardsAgain(get, () =>
       set({ cardsSnapshotLoaded: true, bootCardId: shownEntry(get())?.id ?? null }),
     )
-      .then(() => openNotifiedCard(get))
+      .then(() => (mainPage ? openNotifiedCard(get) : undefined))
       .catch(() => {});
     // The crew orbit's roster at boot (a side channel, never shell state).
     void readBoard();

@@ -29,6 +29,7 @@ import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER, startMockProvider } from "./mockProvider";
 import { feedLine } from "./rails";
+import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { pressKey, runFromSearch, typeInto } from "./windowKeys";
 
 /**
@@ -106,10 +107,17 @@ test("a Mac added by its address is reached over this Mac's own SSH: it comes ba
     );
     const card = await handoverCard(app.page, offer);
     await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-    await expect(row()).toHaveAttribute("data-device-acts", /\baddress\b/);
+    const settings = await settingsWindowOf(app.app);
+    await expect(settings.locator(`[data-device-row="${device.id}"]`)).toHaveAttribute(
+      "data-device-acts",
+      /\baddress\b/,
+    );
     expect((await app.page.evaluate(() => window.infinitary.devices.list()))[0]?.remoteLogin).toBe(
       sshd.address,
     );
+    await closeSettingsWindow(app.app, settings);
+    await openDevices(app.page);
+    await selectDevice(app.page, device.id);
 
     const change = await rowAction(app.page, device.id, "address");
     await expect(change).toHaveText(m.settingsDevicesChangeAddress());

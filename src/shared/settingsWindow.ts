@@ -51,10 +51,32 @@ export const settingsArrivalSchema = z.strictObject({
     .optional(),
   /** A crewmate's reader opens its sheet filled in for review. */
   readerSheet: z.strictObject({ account: z.string(), draft: z.string().optional() }).optional(),
-  /** Usage's Wrapped view, asked before the tab draws. */
-  wrapped: z.boolean().optional(),
+  /** A crewmate's budget sheet opens on this account. */
+  budgetSheet: z.strictObject({ account: z.string() }).optional(),
+  /** Usage's Wrapped view, asked before the tab draws; "door" when the top bar's door asked. */
+  wrapped: z.enum(["elsewhere", "door"]).optional(),
+  /** What takes focus once the section draws `place`, and how (`focusSettingsPlace`). */
+  focus: z
+    .strictObject({
+      place: z.string(),
+      mode: z.enum(["ring", "focus", "click", "checked", "section"]),
+    })
+    .optional(),
 });
 export type SettingsArrival = z.infer<typeof settingsArrivalSchema>;
+
+/**
+ * Where a press in the Settings window goes on the main window, which comes
+ * forward there: a card on the stack, or as it closed, a task's decision or
+ * record, or the top bar's Wrapped door.
+ */
+export const homeDestinationSchema = z.union([
+  z.strictObject({ card: z.string(), past: z.boolean().optional() }),
+  z.strictObject({ task: z.string() }),
+  z.strictObject({ door: z.literal(true) }),
+  z.strictObject({}),
+]);
+export type HomeDestination = z.infer<typeof homeDestinationSchema>;
 
 /** The store fields an arrival sets, which the window that hands one over also clears. */
 export const ARRIVAL_STORE_FIELDS = [

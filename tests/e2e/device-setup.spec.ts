@@ -26,6 +26,7 @@ import { type HelperRun, startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
 import { openProject } from "./projects";
 import { feedLine } from "./rails";
+import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { expectNoCard, shownCard } from "./stack";
 
 /**
@@ -120,7 +121,7 @@ async function homeAndComputer() {
       .toBe("in-reach");
     return started.run;
   };
-  return { page, deviceId: joined.grant.deviceId, work: await startWork(), startWork };
+  return { app, page, deviceId: joined.grant.deviceId, work: await startWork(), startWork };
 }
 
 /** Playwright's words for a read whose page was replaced before it answered. */
@@ -191,7 +192,7 @@ async function runProjectThere(page: Page, deviceId: string): Promise<void> {
 }
 
 test("a computer that joins gets its setup card, whose buttons open each step, revised as each need is met until it comes down done", async () => {
-  const { page, deviceId } = await homeAndComputer();
+  const { app, page, deviceId } = await homeAndComputer();
 
   await test.step("the card is up at join, every row open", async () => {
     await expect(shownCard(page, CARD)).toBeVisible();
@@ -201,18 +202,19 @@ test("a computer that joins gets its setup card, whose buttons open each step, r
   await test.step("Add a subscription opens Intelligence; a sign-in there marks the row done", async () => {
     const { label } = await setupAction(page, deviceId, DEVICE_SETUP_ACTIONS.subscription);
     await page.getByRole("button", { name: label, exact: true }).click();
-    await expect(page.getByRole("tab", { name: "Intelligence", exact: true })).toHaveAttribute(
+    const settings = await settingsWindowOf(app.app);
+    await expect(settings.getByRole("tab", { name: "Intelligence", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
+    const group = settings.locator(`[data-device-sign-ins="${deviceId}"]`);
     await group.locator('[data-connect-provider="openrouter"]').click();
     await group.getByRole("button", { name: "API key", exact: true }).click();
     const aside = group.locator('[data-sign-in-step="openrouter"]');
     await aside.getByLabel(`The key for ${PLACE.who}`).fill(KEY);
     await aside.getByRole("button", { name: `Send to ${PLACE.who}`, exact: true }).click();
     await expect(group.locator("[data-account-row]")).toHaveCount(1);
-    await page.keyboard.press("Escape");
+    await closeSettingsWindow(app.app, settings);
     await expect(shownCard(page, CARD)).toBeVisible();
     await expectRows(page, ["subscription:true", "github:false", "project:false"]);
     expect((await setupCard(page, deviceId)).actions.map((action) => action.id)).not.toContain(
@@ -226,15 +228,16 @@ test("a computer that joins gets its setup card, whose buttons open each step, r
       .getByRole("button", { name: `Sign in to GitHub ${PLACE.where}`, exact: true })
       .click();
     // The computer's own GitHub sign-in is only in Integrations (the captain's word).
+    const settings = await settingsWindowOf(app.app);
     await expect(
-      page.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
+      settings.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
     ).toHaveAttribute("aria-selected", "true");
-    const forgeRow = page.locator(`[data-device-forge-row="${deviceId}"]`);
-    const aside = page.locator('[data-sign-in-step="github.com"]');
+    const forgeRow = settings.locator(`[data-device-forge-row="${deviceId}"]`);
+    const aside = settings.locator('[data-sign-in-step="github.com"]');
     await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
     github?.device.approve("gho_e2e_computer_1350");
     await expect(forgeRow).toHaveAttribute("data-forge-state", "ok");
-    await page.keyboard.press("Escape");
+    await closeSettingsWindow(app.app, settings);
     await expect(shownCard(page, CARD)).toBeVisible();
     await expectRows(page, ["subscription:true", "github:true", "project:false"]);
   });
@@ -265,12 +268,15 @@ test("an answered setup card stays closed across reconnect until a setup need ch
     );
 
   await expectRows(page, ["subscription:false", "github:false", "project:false"]);
-  const { label } = await setupAction(page, deviceId, DEVICE_SETUP_ACTIONS.subscription);
   const before = await signIns();
   if (before?.asOf === undefined) throw new Error("The computer has not reported its sign-ins");
-  await shownCard(page, CARD).getByRole("button", { name: label, exact: true }).click();
+  // A button in the card's own window opens Settings and leaves the card up; the host's answer
+  // to the same action, as another surface sends it, is what closes the card.
+  await page.evaluate(([id, action]) => window.infinitary.cards.act(id, action, "chrome"), [
+    cardId,
+    DEVICE_SETUP_ACTIONS.subscription,
+  ] as const);
   await expectNoCard(page, CARD);
-  await page.keyboard.press("Escape");
 
   await work.stop();
   await expect.poll(async () => (await signIns())?.reach).toBe("out-of-reach");
@@ -285,7 +291,7 @@ test("an answered setup card stays closed across reconnect until a setup need ch
 });
 
 test("Not now takes the setup card down for good, and a GitHub project set to run there then raises the GitHub card until the computer signs in", async () => {
-  const { page, deviceId } = await homeAndComputer();
+  const { app, page, deviceId } = await homeAndComputer();
   await expect(shownCard(page, CARD)).toBeVisible();
   await page.getByRole("button", { name: "Not now", exact: true }).click();
   await expectNoCard(page, CARD);
@@ -297,17 +303,18 @@ test("Not now takes the setup card down for good, and a GitHub project set to ru
   await expectNoCard(page, CARD);
 
   await page.getByRole("button", { name: forgeCard, exact: true }).click();
+  const settings = await settingsWindowOf(app.app);
   await expect(
-    page.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
+    settings.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
   ).toHaveAttribute("aria-selected", "true");
-  const aside = page.locator('[data-sign-in-step="github.com"]');
+  const aside = settings.locator('[data-sign-in-step="github.com"]');
   await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
   github?.device.approve("gho_e2e_computer_1350");
-  await expect(page.locator(`[data-device-forge-row="${deviceId}"]`)).toHaveAttribute(
+  await expect(settings.locator(`[data-device-forge-row="${deviceId}"]`)).toHaveAttribute(
     "data-forge-state",
     "ok",
   );
-  await page.keyboard.press("Escape");
+  await closeSettingsWindow(app.app, settings);
   await expectNoCard(page, forgeCard);
   await expectNoCard(page, CARD);
 });

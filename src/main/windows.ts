@@ -136,6 +136,15 @@ export function markSettingsWindow(win: BrowserWindow): void {
   settingsWindows.add(win);
 }
 
+/**
+ * The app windows that show the board, for what must land where a card and
+ * the message box are: a notification's click, a docked panel's capture. The
+ * Settings window of its own is none of them.
+ */
+export function frontMainWindows(): BrowserWindow[] {
+  return frontWindows().filter((win) => !settingsWindows.has(win));
+}
+
 /** Closes the Settings window when no main window is left: it never outlives the window it belongs to. */
 export function closeSettingsWithMain(): void {
   if (openMainWindows().length > 0) return;

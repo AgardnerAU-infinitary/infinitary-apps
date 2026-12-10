@@ -66,6 +66,7 @@ import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
+import { settingsWindowOf } from "./settingsWindow";
 import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
 import { focusOn, pressKey, typeInto, untilFocused } from "./windowKeys";
 
@@ -548,22 +549,24 @@ test("a computer signs in to its own subscriptions from Settings here, and nothi
   const signIn = page.getByRole("button", { name: "Sign in", exact: true });
   await expect(signIn).toBeVisible();
   await signIn.click();
-  await expect(page.getByRole("tab", { name: "Intelligence", exact: true })).toHaveAttribute(
+  const settings = await settingsWindowOf(app.app);
+  await expect(settings.getByRole("tab", { name: "Intelligence", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
+  const grokGroup = settings.locator(`[data-device-sign-ins="${deviceId}"]`);
   // Grok signs in either way, so it asks which first, as it does for this Mac.
-  await group.getByRole("button", { name: "Sign in with your browser", exact: true }).click();
-  const grok = group.locator('[data-sign-in-step="xai"]');
+  await grokGroup.getByRole("button", { name: "Sign in with your browser", exact: true }).click();
+  const grok = grokGroup.locator('[data-sign-in-step="xai"]');
   await expect(grok.locator("[data-code-step-code]")).toHaveText("WXYZ-7731");
-  await expect(group.locator("[data-account-row]")).toHaveCount(2);
+  await expect(grokGroup.locator("[data-account-row]")).toHaveCount(2);
 
   // Codex's page sends the browser back to this Mac, where the computer's
   // sign-in does not wait: the address the browser ends on is pasted back
   // here, and the allowance it reads there shows in its row.
   await recordOpens(app);
-  await group.locator('[data-connect-provider="openai-codex"]').click();
-  const codex = group.locator('[data-sign-in-step="openai-codex"]');
+  await grokGroup.locator('[data-connect-provider="openai-codex"]').click();
+  const codex = grokGroup.locator('[data-sign-in-step="openai-codex"]');
   await codex.getByRole("button", { name: /^Browser login/ }).click();
   await codex.getByRole("button", { name: "Open the link", exact: true }).click();
   await expect.poll(() => opened(app)).toHaveLength(1);
@@ -572,8 +575,8 @@ test("a computer signs in to its own subscriptions from Settings here, and nothi
   expect(new URL(endsOn).hostname).toBe("localhost");
   await codex.getByLabel(`The address for ${PLACE.who}`).fill(endsOn);
   await codex.getByRole("button", { name: `Send to ${PLACE.who}`, exact: true }).click();
-  await expect(group.locator("[data-account-row]")).toHaveCount(3);
-  const codexRow = group.locator('[data-account-row]:has-text("Codex")');
+  await expect(grokGroup.locator("[data-account-row]")).toHaveCount(3);
+  const codexRow = grokGroup.locator('[data-account-row]:has-text("Codex")');
   await expect(codexRow).toContainText(`${100 - CODEX_USED}%`);
 
   // Nothing the home keeps holds what was typed; the computer's own store does.
@@ -715,7 +718,7 @@ test("a computer already signed in to Claude signs a new account in with a code 
 test("a computer's Claude account still on its Terminal login is asked once, naming its organization, asked again after a sign-in there that left it, and not after one that moved it", async () => {
   const claude = scriptedClaude(true, ORGANIZATION);
   const saved = savedPasswords(true, claude.holds);
-  const { page, deviceId } = await homeAndComputer({
+  const { app, page, deviceId } = await homeAndComputer({
     claude: claude.options,
     keychain: saved.keychain,
     // Connected there before each account kept its own folder: no folder of its own.
@@ -747,22 +750,37 @@ test("a computer's Claude account still on its Terminal login is asked once, nam
 
   await test.step("its Sign in starts that computer's own sign-in, and one left on the Terminal login asks again", async () => {
     await card.getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true }).click();
-    const aside = page
+    const settings = await settingsWindowOf(app.app);
+    const aside = settings
       .locator(`[data-device-sign-ins="${deviceId}"]`)
       .locator('[data-sign-in-step="anthropic-claude"]');
     await expect(aside.getByLabel(`The code for ${PLACE.who}`)).toBeVisible();
-    await expectNoCard(page, title);
+    // The card stays up beside Settings until its need is met.
+    await expect(card).toBeVisible();
     await aside.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(aside).toHaveCount(0);
-    await leaveSettings(page);
+    await leaveSettings(settings);
     await showCard(page, title);
     expect(claude.seen.pasted).toEqual([]);
     expect(claude.ownLogins()).toBe(0);
   });
 
   await test.step("a sign-in there that gives it a folder of its own takes the card down, and it stays down", async () => {
-    await card.getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true }).click();
-    const aside = page
+    // The press before this one is kept as a past card of the same title, beside the live one.
+    const signInAgain = card.getByRole("button", {
+      name: m.cardClaudeOwnFolderSignIn(),
+      exact: true,
+    });
+    await expect
+      .poll(async () => {
+        if (await signInAgain.isVisible()) return true;
+        await page.getByRole("button", { name: "Next card", exact: true }).click();
+        return false;
+      })
+      .toBe(true);
+    await signInAgain.click();
+    const settings = await settingsWindowOf(app.app);
+    const aside = settings
       .locator(`[data-device-sign-ins="${deviceId}"]`)
       .locator('[data-sign-in-step="anthropic-claude"]');
     await aside.getByLabel(`The code for ${PLACE.who}`).fill(CLAUDE_CODE);
@@ -770,8 +788,16 @@ test("a computer's Claude account still on its Terminal login is asked once, nam
     await expect(aside).toHaveCount(0);
     expect(claude.seen.pasted).toEqual([CLAUDE_CODE]);
     expect(claude.ownLogins()).toBe(1);
-    await leaveSettings(page);
-    await expectNoCard(page, title);
+    await leaveSettings(settings);
+    // The past card of the earlier press may still show; no live card of this title is left.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async (words) => (await window.infinitary.cards.list()).some((c) => c.title === words),
+          title,
+        ),
+      )
+      .toBe(false);
   });
 });
 
@@ -928,7 +954,7 @@ test("a computer signs in to GitHub for its own clones and pushes from Settings 
 // chosen row with its control, nothing started, the computer's code, and no card for a refusal.
 test("the first mate's cards for a computer open its row or its GitHub sign-in, and none goes up where its row has no such control", async () => {
   github = await startGitHubStub();
-  const { page, deviceId } = await homeAndComputer({ github, sameVersion: true });
+  const { app, page, deviceId } = await homeAndComputer({ github, sameVersion: true });
   const askFor = (action: keyof typeof ACTIONS, value: unknown) =>
     askFirstmate(page, APP_CATALOG_PROMPT_MARKER + JSON.stringify({ action, value }));
   const devices = await page.evaluate(() => window.infinitary.devices.list());
@@ -951,7 +977,8 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
       await askFor(action, { deviceId });
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const row = page.locator(`[data-device-row="${deviceId}"]`);
+      const settings = await settingsWindowOf(app.app);
+      const row = settings.locator(`[data-device-row="${deviceId}"]`);
       // The captain's own choice is that row's switch: Runs your first mate for a move, Can run your first mate for a copy.
       await expect(
         row
@@ -959,13 +986,13 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
           .getByRole("switch"),
       ).toHaveAttribute("aria-checked", "false");
       // Nothing started: no move's Ready list, and no copy kept.
-      await expect(page.locator(`[data-home-move="${deviceId}"]`)).toHaveCount(0);
+      await expect(settings.locator(`[data-home-move="${deviceId}"]`)).toHaveCount(0);
       expect(
         (await page.evaluate(() => window.infinitary.devices.standby.list())).standbys.map(
           (view) => view.deviceId,
         ),
       ).toEqual([]);
-      await leaveSettings(page);
+      await leaveSettings(settings);
     });
 
   await test.step("the GitHub card opens Integrations with that computer's code started", async () => {
@@ -985,7 +1012,8 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
     await askFor("device-forge-sign-in", { deviceId });
     const card = await handoverCard(page, offer);
     await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-    const aside = page.locator('[data-sign-in-step="github.com"]');
+    const settings = await settingsWindowOf(app.app);
+    const aside = settings.locator('[data-sign-in-step="github.com"]');
     await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
   });
 });

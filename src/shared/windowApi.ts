@@ -516,9 +516,15 @@ export type FirstmateApi = {
       arrival: import("./settingsWindow").SettingsArrival,
     ) => Promise<import("./settingsWindow").SettingsWindowState>;
     close: () => Promise<{ ok: true }>;
+    /** The main window comes forward at a card or task, for a press in the Settings window. */
+    showMain: (destination: import("./settingsWindow").HomeDestination) => Promise<{ ok: true }>;
     state: () => Promise<import("./settingsWindow").SettingsWindowState>;
     onState: (
       listener: (state: import("./settingsWindow").SettingsWindowState) => void,
+    ) => () => void;
+    /** A destination handed to the main window; only a main window applies one. */
+    onDestination: (
+      listener: (destination: import("./settingsWindow").HomeDestination) => void,
     ) => () => void;
     /** An arrival handed to the open window; only its page applies one. */
     onArrive: (

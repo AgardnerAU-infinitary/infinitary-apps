@@ -16,6 +16,7 @@ import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
+import { goHome } from "../settings/homeDestination";
 import {
   type CardSearchRow,
   cardSearchRefusal,
@@ -175,7 +176,7 @@ function SearchPanel({
       const card = now.cards.find((candidate) => candidate.id === row.cardId);
       if (!card || !searchableCard(card) || cardSearchRefusal(card, now.thisMac) !== null) return;
       closeCommandSearch();
-      if (now.focusCard(card.id) && now.view !== "home") now.setView("home");
+      goHome({ card: card.id });
     } else {
       if (row.refusal !== null) return;
       closeCommandSearch();

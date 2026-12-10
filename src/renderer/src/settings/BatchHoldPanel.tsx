@@ -19,6 +19,7 @@ import { useBoardRows } from "../character/crew/useCrewBoard";
 import { Button, Input } from "../design";
 import { openTask } from "../plugins/point/openTask";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { goHome } from "./homeDestination";
 import { BATCH_HOLD_WORDS, BATCH_WAIT_WORDS, type BatchFixRunPhase } from "./projectsWords";
 import { SettingError } from "./settingRows";
 
@@ -276,9 +277,7 @@ export function BatchHoldPanel({
             size="sm"
             data-batch-hold-card={repairCardId}
             onClick={() => {
-              const shell = useShellStore.getState();
-              shell.setView("home");
-              shell.focusCard(repairCardId);
+              goHome({ card: repairCardId });
             }}
           >
             {state === "approve" ? BATCH_HOLD_WORDS.reviewFix : BATCH_HOLD_WORDS.openCard}
@@ -292,9 +291,7 @@ export function BatchHoldPanel({
             size="sm"
             data-batch-hold-task={row.id}
             onClick={() => {
-              const shell = useShellStore.getState();
-              if (shell.view !== "home") shell.setView("home");
-              void openTask({ taskId: row.id }).catch(() => {});
+              goHome({ task: row.id });
             }}
           >
             {BATCH_HOLD_WORDS.openTask(key)}

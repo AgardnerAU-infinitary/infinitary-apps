@@ -13,7 +13,11 @@ import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "..
 import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
-import { settingsArrivalSchema, settingsWindowStateSchema } from "../settingsWindow";
+import {
+  homeDestinationSchema,
+  settingsArrivalSchema,
+  settingsWindowStateSchema,
+} from "../settingsWindow";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
   micAccessSchema,
@@ -279,6 +283,14 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
+    response: okSchema,
+  },
+  // The Settings window sends a press whose place is on the main window there,
+  // and the main window comes forward at it.
+  "inf:settings-window:show-main": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([homeDestinationSchema]),
     response: okSchema,
   },
   // Whether the Settings window is open now, for a window that reads it as it starts.
