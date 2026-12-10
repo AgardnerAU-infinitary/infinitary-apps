@@ -464,6 +464,7 @@
     "other": "{account} có {count} lượt đặt lại đã lưu mà bạn có thể dùng ngay để nạp lại hạn mức."
   },
   "cardSavedResetsOpenPage": "Mở trang sử dụng trên {site}",
+  "cardSettingsWindowFailed": "Cài đặt không mở được trong cửa sổ riêng. Hãy bấm nút lại.",
   "cardSinceSeenApproved": "Bạn đã duyệt một phiên bản trước · {when}",
   "cardSinceSeenChose": "Bạn đã chọn “{button}” · {when}",
   "cardSinceSeenSaw": "Kể từ thẻ bạn đã xem · {when}",

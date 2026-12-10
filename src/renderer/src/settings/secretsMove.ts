@@ -19,19 +19,27 @@ export function secretsMoveRefusal(s: Pick<ShellState, "secretsCrewOff">): strin
  * another tool"): home, with the message box starting the ask to the first
  * mate and the caret after it, for the captain to name the tool. The first
  * mate starts the crewmate that moves them; nothing is sent from here.
- * Refused, as Go to the main message is, while the box is held. Returns
- * whether it started.
+ * Refused, as Go to the main message is, while the box is held. Returns the
+ * words of the refusal, or null once it started.
  */
-export function startSecretsMove(): boolean {
+export async function moveSecrets(): Promise<string | null> {
   const shell = useShellStore.getState();
-  if (secretsMoveRefusal(shell) !== null) return false;
+  const crewOff = secretsMoveRefusal(shell);
+  if (crewOff !== null) return crewOff;
   // The message box is the main window's: it asks there, where its own holds apply.
   if (isSettingsWindowPage()) {
-    void window.infinitary.settingsWindow.showMain({ draft: "secrets-move" }).catch(() => {});
-    return true;
+    try {
+      const { outcome } = await window.infinitary.settingsWindow.showMain({
+        draft: "secrets-move",
+      });
+      return outcome?.kind === "refused" ? outcome.text : null;
+    } catch {
+      return null;
+    }
   }
-  if (mainMessageRefusal(shell) !== null) return false;
+  const held = mainMessageRefusal(shell);
+  if (held !== null) return held;
   shell.focusMainMessage();
   shell.beginDraft(m.settingsSecretsMoveDraft());
-  return true;
+  return null;
 }

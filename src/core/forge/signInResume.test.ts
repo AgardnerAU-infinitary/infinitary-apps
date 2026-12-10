@@ -243,11 +243,17 @@ describe("forge sign-in resume (#613)", () => {
     core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
     const heardBeforeClick = fmRows.length;
 
+    // A press with no offer or opening named opens nothing; the card is drawn again.
+    expect(
+      await core.dispatch("inf:cards:act", [cardId, "sign-in", "chrome", { navigate: true }]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    const live = (await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId);
     const pressed = await core.dispatch("inf:cards:act", [
       cardId,
       "sign-in",
       "chrome",
       { navigate: true },
+      { id: "press-0000-live", offerId: live?.offerId, lifecycleId: live?.lifecycleId },
     ]);
     expect(pressed).toMatchObject({
       effect: { kind: "open", target: "projects", signIn: "github.com" },

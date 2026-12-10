@@ -1,9 +1,9 @@
-import type { HomeDestination } from "@shared/settingsWindow";
+import type { DraftOutcome, HomeDestination } from "@shared/settingsWindow";
 import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
 import { openTask, openTaskFromKey } from "../plugins/point/openTask";
 import { startFirstmateMove } from "./firstmateMove";
-import { startSecretsMove } from "./secretsMove";
+import { moveSecrets } from "./secretsMove";
 import { isSettingsWindowPage } from "./settingsWindowPage";
 
 /**
@@ -41,29 +41,49 @@ export function goHome(destination: HomeDestination): void {
   showHomeDestination(destination);
 }
 
-/** The main window's half: draws the destination, here or as a Settings window sent it. */
+/**
+ * The main window's half: draws the destination, here or as a Settings window sent it.
+ * A command and a draft change the view only once their own gates let them run, so a refused
+ * key or a held message box leaves the main window where it was.
+ */
 export function showHomeDestination(destination: HomeDestination): void {
   const shell = useShellStore.getState();
-  if (shell.view !== "home") shell.setView("home");
-  if ("door" in destination) {
+  const toHome = () => {
+    if (shell.view !== "home") shell.setView("home");
+  };
+  if ("draft" in destination) {
+    void runDraft(destination.draft).then((outcome) => {
+      if (destination.reply !== undefined)
+        void window.infinitary.settingsWindow.done(destination.reply, outcome).catch(() => {});
+    });
+  } else if ("command" in destination) {
+    runHomeCommand?.(destination.command);
+  } else if ("door" in destination) {
+    toHome();
     // The door stays mounted through Settings, so it draws with the next frame.
     requestAnimationFrame(() => {
       const door = document.querySelector<HTMLElement>("[data-wrapped-door]");
       if (door) focusWithRing(door);
     });
   } else if ("record" in destination) {
+    toHome();
     void openTaskFromKey({ id: destination.record }).catch(() => {});
-  } else if ("draft" in destination) {
-    if (destination.draft === "secrets-move") startSecretsMove();
-    else void startFirstmateMove().catch(() => {});
-  } else if ("command" in destination) {
-    runHomeCommand?.(destination.command);
   } else if ("task" in destination) {
+    toHome();
     void openTask({ taskId: destination.task }).catch(() => {});
   } else if ("card" in destination) {
+    toHome();
     if (!shell.focusCard(destination.card) && destination.past)
       shell.openPastCard(destination.card);
+  } else {
+    toHome();
   }
+}
+
+async function runDraft(draft: "secrets-move" | "firstmate-move"): Promise<DraftOutcome> {
+  if (draft === "firstmate-move") return startFirstmateMove();
+  const refusal = await moveSecrets();
+  return refusal === null ? { kind: "drafted" } : { kind: "refused", text: refusal };
 }
 
 /** Follows the Settings window's destinations while this main window lives. */

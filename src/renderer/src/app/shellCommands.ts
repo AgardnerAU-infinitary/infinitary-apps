@@ -42,7 +42,7 @@ import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { goHome, HOME_COMMANDS, onHomeCommand } from "../settings/homeDestination";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
-import { startSecretsMove } from "../settings/secretsMove";
+import { moveSecrets } from "../settings/secretsMove";
 import { moveSettingsToOwnWindow, showSettings, whenReady } from "../settings/settingsArrival";
 import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
@@ -590,7 +590,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "settings.integrations": openIntegrations,
   "settings.secrets": () => openSettingsAt("secrets", "[data-secrets-heading]"),
   "secrets.move": () => {
-    startSecretsMove();
+    void moveSecrets();
   },
   "projects.move-from-firstmate": () => {
     void startFirstmateMove({ goHome: true });
@@ -972,5 +972,11 @@ export function followShellCommands(): () => void {
 // A command the Settings window sent here to carry out on the board.
 onHomeCommand((id) => {
   const known = SHELL_COMMAND_IDS.find((command) => command === id);
-  if (known && HOME_COMMANDS.has(known)) runWindowCommand(known, "key");
+  if (!known || !HOME_COMMANDS.has(known)) return;
+  // The command runs on the board, so it is judged as the window would stand there; the main
+  // window leaves its view only once the command passes that, and a refused key moves nothing.
+  const shell = useShellStore.getState();
+  if (windowCommandRefusal(known, { ...shell, view: "home" }) !== null) return;
+  if (shell.view !== "home") shell.setView("home");
+  runWindowCommand(known, "key");
 });

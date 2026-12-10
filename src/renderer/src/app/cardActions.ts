@@ -52,6 +52,7 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import {
   arrivalForOpenEffect,
   arrivalForWrapped,
+  openSettingsFromLiveCard,
   showSettingsFromCard,
 } from "../settings/settingsArrival";
 import { readCardsAgain } from "./cardsReadAgain";
@@ -461,7 +462,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           );
           if (refusal) throw new Error(refusal);
           if (effect?.kind === "open")
-            await showSettingsFromCard(
+            await openSettingsFromLiveCard(
               effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect),
               set,
             );

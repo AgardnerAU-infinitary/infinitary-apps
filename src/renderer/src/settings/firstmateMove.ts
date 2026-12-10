@@ -30,11 +30,13 @@ export async function startFirstmateMove(
   // The message box is the main window's: the ask, its folder picker and its holds run there.
   if (isSettingsWindowPage()) {
     try {
-      await window.infinitary.settingsWindow.showMain({ draft: "firstmate-move" });
+      const { outcome } = await window.infinitary.settingsWindow.showMain({
+        draft: "firstmate-move",
+      });
+      return outcome ?? { kind: "cancelled" };
     } catch {
       return { kind: "cancelled" };
     }
-    return { kind: "drafted" };
   }
   const shell = useShellStore.getState();
   const held = mainMessageRefusal(shell);

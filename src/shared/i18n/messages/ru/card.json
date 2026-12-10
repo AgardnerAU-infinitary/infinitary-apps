@@ -554,6 +554,7 @@
     "other": "У аккаунта {account} есть {count} сохранённых сброса, которыми можно сейчас восполнить лимит."
   },
   "cardSavedResetsOpenPage": "Открыть страницу использования на {site}",
+  "cardSettingsWindowFailed": "Настройки не открылись в отдельном окне. Нажмите кнопку ещё раз.",
   "cardSinceSeenApproved": "Вы одобрили более раннюю версию · {when}",
   "cardSinceSeenChose": "Вы выбрали «{button}» · {when}",
   "cardSinceSeenSaw": "После карточки, которую вы видели · {when}",

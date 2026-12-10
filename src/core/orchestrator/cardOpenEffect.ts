@@ -38,7 +38,7 @@ export function shellOpenEffect(effect: OpenEffect): ShellEffect {
 /**
  * What a Settings press apart from its answer may do, after the checks every click clears:
  * the open effect itself, or why it is refused. The press names the offer it was drawn from,
- * so a replacement under the same action id opens nothing and the card is drawn again. The
+ * so a replacement under the same action id, or a press that names none, opens nothing and the card is drawn again. The
  * sign-in it names is kept for the first mate by the caller, as a choice's would be.
  */
 export function pressApart(
@@ -48,16 +48,16 @@ export function pressApart(
 ): { refused: "undeclared" | "action-changed" } | { effect: ShellEffect; signIn?: string } {
   const effect = chosen.effect;
   if (effect?.kind !== "open" || !opensSettingsOnly(effect)) return { refused: "undeclared" };
-  if (submission !== undefined) {
-    const gesture = gestureSchema.safeParse(submission);
-    if (
-      !gesture.success ||
-      gesture.data.remounted ||
-      gesture.data.offerId !== card.offerId ||
-      gesture.data.lifecycleId !== card.lifecycleId
-    )
-      return { refused: "action-changed" };
-  }
+  // The press always names the offer and opening it was drawn from; one that names none, or
+  // another, was not drawn from this card.
+  const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
+  if (
+    !gesture?.success ||
+    gesture.data.remounted ||
+    gesture.data.offerId !== card.offerId ||
+    gesture.data.lifecycleId !== card.lifecycleId
+  )
+    return { refused: "action-changed" };
   return {
     effect: shellOpenEffect(effect),
     ...(card.author === "firstmate" && effect.signIn ? { signIn: effect.signIn } : {}),

@@ -38,7 +38,7 @@ import { isView } from "../devices/viewWords";
 import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
 import { SecretQuestion } from "./SecretQuestion";
-import { startSecretsMove } from "./secretsMove";
+import { moveSecrets } from "./secretsMove";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
 import { WebsiteSignInsSection } from "./WebsiteSignInsSection";
 import "./secrets.css";
@@ -574,7 +574,12 @@ function SecretsPage() {
                 data-secrets-move=""
                 off={!canWrite || crewOff}
                 note={!canWrite ? entryNote : crewOff ? SECRETS_CREW_OFF_WORDS.note : undefined}
-                onClick={() => startSecretsMove()}
+                onClick={() => {
+                  setActError(null);
+                  void moveSecrets().then((refusal) => {
+                    if (refusal !== null) setActError(refusal);
+                  });
+                }}
               >
                 {m.settingsSecretsMove()}
               </Button>

@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "06f4997db1c42a66"
+    "b2f744e3a77a5577"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -36,6 +36,7 @@ Bạn cũng có thể nhờ thuyền phó thay đổi một cài đặt cho bạ
 Trên Mac, PC Windows và máy tính Linux, nút **Cài đặt** trên một thẻ mở Cài đặt trong cửa sổ thứ hai, ở đúng chỗ thẻ nêu.
 Thẻ vẫn hiện bên cạnh, và bạn vẫn trả lời được.
 Bấm **Cài đặt** trên thẻ không trả lời thẻ đó.
+Còn câu trả lời bạn gõ trong thẻ và nút thực hiện một thay đổi trên thẻ, như cho phép một trang web, vẫn trả lời thẻ đó.
 **Mở trong cửa sổ riêng** trên thanh trên cùng của Cài đặt, hoặc **Mở Cài đặt trong cửa sổ riêng** trong tìm kiếm lệnh, chuyển mục đang mở sang cửa sổ đó.
 Mỗi lần chỉ mở một cửa sổ Cài đặt: biểu tượng bánh răng, ⌘, (Ctrl+, trên Linux và Windows) và mọi lối vào Cài đặt khác đều đưa nó lên phía trước.
 Escape (khi không có ô nhập hay điều khiển nào dùng), ⌘W (Ctrl+W trên Linux và Windows) hoặc nút đóng sẽ đóng nó.

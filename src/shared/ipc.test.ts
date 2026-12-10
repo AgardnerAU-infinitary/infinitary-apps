@@ -433,6 +433,7 @@ describe("ipc contract", () => {
       "inf:secrets:export",
       "inf:settings-window:applied",
       "inf:settings-window:close",
+      "inf:settings-window:done",
       "inf:settings-window:open",
       "inf:settings-window:show-main",
       "inf:settings-window:state",

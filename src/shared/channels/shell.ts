@@ -14,6 +14,7 @@ import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
 import {
+  draftOutcomeSchema,
   homeDestinationSchema,
   settingsArrivalSchema,
   settingsWindowStateSchema,
@@ -290,7 +291,7 @@ export const shellChannels = {
   "inf:settings-window:applied": {
     effect: "change",
     surface: "host",
-    request: z.tuple([]),
+    request: z.tuple([z.number().int().positive()]),
     response: okSchema,
   },
   // The Settings window sends a press whose place is on the main window there,
@@ -299,6 +300,14 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([homeDestinationSchema]),
+    // A draft's answer is its outcome on the main window; no other destination has one.
+    response: z.object({ ok: z.literal(true), outcome: draftOutcomeSchema.optional() }),
+  },
+  // The main window tells the host how the draft a Settings window asked for came out.
+  "inf:settings-window:done": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.number().int().positive(), draftOutcomeSchema]),
     response: okSchema,
   },
   // Whether the Settings window is open now, for a window that reads it as it starts.

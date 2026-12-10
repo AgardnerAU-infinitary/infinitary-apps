@@ -1,3 +1,4 @@
+import type { SettingsArrival } from "@shared/settingsWindow";
 import { useEffect, useRef } from "react";
 import { guardStrayFileDrops } from "../attachments/strayDrops";
 import { markShellPainted } from "../design/reveals";
@@ -47,19 +48,27 @@ export function SettingsWindowApp() {
     applyTheme(theme);
   }, [theme]);
 
-  // The place that opened the window, then every later one while it stays open.
+  // The place that opened the window, then every later one while it stays open. Each is said
+  // back once the page has drawn it (two frames after its store writes), which is what an open
+  // waiting on it answers to.
   useEffect(() => {
     const api = window.infinitary.settingsWindow;
     let live = true;
+    const draw = (arrival: SettingsArrival) => {
+      applyArrival(arrival, useShellStore.setState);
+      const { delivery } = arrival;
+      if (delivery === undefined) return;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => void api.applied(delivery).catch(() => {})),
+      );
+    };
     void api
       .state()
       .then((read) => {
-        if (live && read.arrival) applyArrival(read.arrival, useShellStore.setState);
-        // Said after the place is drawn, so an open waiting on this page answers only now.
-        if (live) void api.applied().catch(() => {});
+        if (live && read.arrival) draw(read.arrival);
       })
       .catch(() => {});
-    const stop = api.onArrive((arrival) => applyArrival(arrival, useShellStore.setState));
+    const stop = api.onArrive(draw);
     return () => {
       live = false;
       stop();

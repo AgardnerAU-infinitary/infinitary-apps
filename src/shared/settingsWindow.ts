@@ -27,6 +27,8 @@ export function isSettingsWindowArgv(argv: readonly string[]): boolean {
  * Every field is optional; a field left out changes nothing there.
  */
 export const settingsArrivalSchema = z.strictObject({
+  /** The number the host gives an arrival it hands the window, which the page says back once drawn (`inf:settings-window:applied`). */
+  delivery: z.number().int().positive().optional(),
   settingsSection: z.string().nullable().optional(),
   settingsItem: z.strictObject({ section: z.string(), item: z.string() }).nullable().optional(),
   accountArrival: z
@@ -79,11 +81,23 @@ export const homeDestinationSchema = z.union([
   z.strictObject({ command: z.string() }),
   // A message-box draft only the main window has a box for: Move from another tool in Secrets
   // and the first mate's migration ask in Projects.
-  z.strictObject({ draft: z.enum(["secrets-move", "firstmate-move"]) }),
+  // `reply` is the host's receipt number: the main window answers it with the draft's outcome.
+  z.strictObject({
+    draft: z.enum(["secrets-move", "firstmate-move"]),
+    reply: z.number().int().positive().optional(),
+  }),
   z.strictObject({ door: z.literal(true) }),
   z.strictObject({}),
 ]);
 export type HomeDestination = z.infer<typeof homeDestinationSchema>;
+
+/** What a draft the main window was asked for came to: the Settings window that asked draws it. */
+export const draftOutcomeSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("drafted") }),
+  z.strictObject({ kind: z.literal("cancelled") }),
+  z.strictObject({ kind: z.literal("refused"), text: z.string() }),
+]);
+export type DraftOutcome = z.infer<typeof draftOutcomeSchema>;
 
 /** The store fields an arrival sets, which the window that hands one over also clears. */
 export const ARRIVAL_STORE_FIELDS = [

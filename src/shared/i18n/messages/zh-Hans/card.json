@@ -464,6 +464,7 @@
     "other": "{account} 有 {count} 次已保存的重置可以立即使用，用来恢复额度。"
   },
   "cardSavedResetsOpenPage": "在 {site} 打开用量页面",
+  "cardSettingsWindowFailed": "设置没能在单独的窗口中打开。请再点一次按钮。",
   "cardSinceSeenApproved": "你批准了较早的版本 · {when}",
   "cardSinceSeenChose": "你选择了“{button}” · {when}",
   "cardSinceSeenSaw": "自你看过的卡片以来 · {when}",

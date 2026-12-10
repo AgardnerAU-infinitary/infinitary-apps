@@ -1,6 +1,7 @@
 import { readerSheetAccount } from "@shared/allowanceReader";
 import type { ShellEffect } from "@shared/cards";
 import { deviceArrival } from "@shared/deviceArrival";
+import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
 import {
   ARRIVAL_STORE_FIELDS,
@@ -162,6 +163,27 @@ export async function showSettingsFromCard(
   }
   applyArrival(arrival, set);
   return "here";
+}
+
+/**
+ * A live card's Settings button: Settings in a window of its own, with the card left on the
+ * main window's stack. A window that cannot take the place refuses, and the card says so on
+ * its own error line: drawing Settings here instead would cover the card the person is
+ * answering from. Where no window of its own can open (a test's page), Settings draws here.
+ */
+export async function openSettingsFromLiveCard(
+  arrival: SettingsArrival,
+  set: SetShell,
+): Promise<void> {
+  if (!opensApart()) {
+    applyArrival(arrival, set);
+    return;
+  }
+  try {
+    await window.infinitary.settingsWindow.open(arrival);
+  } catch {
+    throw new Error(m.cardSettingsWindowFailed());
+  }
 }
 
 /**

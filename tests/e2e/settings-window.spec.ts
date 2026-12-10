@@ -1,10 +1,13 @@
+import { realpathSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { HOST_CARD_PRIORITY, PROVIDER_SIGN_IN_TITLE } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
+import { promptInput } from "./prompt";
 import { settingsSection } from "./settings";
 import { settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
@@ -92,7 +95,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
   } finally {
     db.close();
   }
-  const launched = await launchApp({ userDataDir });
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
     const { app, page } = launched;
     const mainSettings = page.locator('[data-screen-label="Settings"]');
@@ -135,6 +138,24 @@ test("a card's Settings button opens one Settings window beside the card, which 
           ),
         )
         .toBe(false);
+      expect(await settingsWindowCount(app)).toBe(1);
+    });
+
+    await test.step("Move from the first mate in the Settings window drafts its ask in the main window's message box and reports how it came out", async () => {
+      const folder = realpathSync(scratchDir("infinitary-settings-window-migrate-"));
+      await app.evaluate(({ dialog }, path) => {
+        dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] });
+      }, folder);
+      const settings = await settingsWindowOf(app);
+      const move = settings.locator("[data-add-project-firstmate]");
+      await move.click();
+      // The draft is the main window's: its box holds the ask with the chosen folder, unsent.
+      await expect(promptInput(page)).toHaveValue(
+        m.welcomeStarterFirstmateDraftPath({ path: folder }),
+      );
+      // The press waited for that outcome, so the button is free again and the window stays where it was.
+      await expect(move).toBeEnabled();
+      await expect(settingsSection(settings, "projects")).toBeVisible();
       expect(await settingsWindowCount(app)).toBe(1);
     });
 
