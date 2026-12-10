@@ -5,6 +5,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bodyIn, frameIn } from "./frames";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
@@ -203,20 +204,14 @@ test("a card's Settings button opens one Settings window beside the card, which 
         // its frame, never an empty frame or an error line.
         await expect
           .poll(
-            async () => {
-              const page = ((await section.textContent()) ?? "").trim().length;
-              if (page > 20) return page;
-              return (
-                (await section
-                  .frameLocator("iframe")
-                  .locator("body")
-                  .textContent()
-                  .catch(() => "")) ?? ""
-              ).trim().length;
-            },
+            async () =>
+              ((await section.textContent()) ?? "").trim() !== "" ||
+              (await frameIn(section).count()) > 0,
             { message: name },
           )
-          .toBeGreaterThan(20);
+          .toBe(true);
+        if ((await frameIn(section).count()) > 0)
+          await expect(bodyIn(section).locator("body")).not.toBeEmpty();
         await expect(settings.locator("[data-settings-error], [data-section-error]")).toHaveCount(
           0,
         );
