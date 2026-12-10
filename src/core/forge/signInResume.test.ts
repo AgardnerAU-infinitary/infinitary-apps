@@ -262,14 +262,16 @@ describe("forge sign-in resume (#613)", () => {
     expect(
       await core.dispatch("inf:cards:act", [cardId, "show-code", "chrome", { navigate: true }]),
     ).toMatchObject({ refusal: expect.any(String) });
-    // A press drawn from an earlier offer under the same action id opens nothing.
+    // A press drawn from an earlier offer under the same action id opens nothing, even in the
+    // same opening of the card.
+    const shown = (await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId);
     expect(
       await core.dispatch("inf:cards:act", [
         cardId,
         "sign-in",
         "chrome",
         { navigate: true },
-        { id: "press-0000-stale", offerId: "an-earlier-offer" },
+        { id: "press-0000-stale", offerId: "an-earlier-offer", lifecycleId: shown?.lifecycleId },
       ]),
     ).toMatchObject({ refusal: expect.any(String) });
     expect((await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId)?.status).toBe(
