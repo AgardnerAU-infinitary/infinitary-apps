@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "b2f744e3a77a5577"
+    "c01752fe1540eeb0"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,9 +33,9 @@ Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu änd
 
 ## Die Einstellungen in einem eigenen Fenster {#settings-in-its-own-window}
 
-Auf einem Mac, einem Windows-PC und einem Linux-Computer öffnet die Schaltfläche **Einstellungen** auf einer Karte die Einstellungen in einem zweiten Fenster an der Stelle, die die Karte nennt.
+Auf einem Mac, einem Windows-PC und einem Linux-Computer öffnet eine Schaltfläche auf einer Karte, die dir nur einen Ort in den Einstellungen zeigt, die Einstellungen in einem zweiten Fenster an der Stelle, die die Karte nennt.
 So bleibt die Karte daneben stehen, und du kannst sie weiter beantworten.
-Ein Druck auf **Einstellungen** in einer Karte beantwortet sie nicht.
+Ein Druck auf eine solche Schaltfläche beantwortet die Karte nicht.
 Eine Antwort, die du in die Karte tippst, und eine Schaltfläche, die auf ihr etwas ändert, etwa eine Website erlaubt, beantworten sie dagegen weiterhin.
 **In eigenem Fenster öffnen** in der oberen Leiste der Einstellungen oder **Einstellungen in einem eigenen Fenster öffnen** in der Befehlssuche verschiebt den geöffneten Bereich in dieses Fenster.
 Es öffnet sich immer nur ein Einstellungsfenster: Das Zahnrad, ⌘, (Strg+, unter Linux und Windows) und jeder andere Weg in die Einstellungen holen es nach vorn.

@@ -302,7 +302,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     settingsWindow: {
       open: (arrival) => invoke("inf:settings-window:open", arrival),
-      applied: (delivery) => invoke("inf:settings-window:applied", delivery),
+      applied: (delivery, how) => invoke("inf:settings-window:applied", delivery, how),
+      foreground: () => invoke("inf:settings-window:foreground"),
       done: (reply, outcome) => invoke("inf:settings-window:done", reply, outcome),
       close: () => invoke("inf:settings-window:close"),
       showMain: (destination) => invoke("inf:settings-window:show-main", destination),

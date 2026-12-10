@@ -816,6 +816,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The main window coming forward at a card or task a press in the Settings window named, on the computer the person is at",
   ],
+  "inf:settings-window:foreground": [
+    "window",
+    "The main window coming to the front at a card, task or command a press in the Settings window named, on the computer the person is at",
+  ],
   "inf:settings-window:done": [
     "window",
     "The main window telling the host how a draft a Settings window asked for came out, on the computer the person is at",

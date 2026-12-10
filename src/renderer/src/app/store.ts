@@ -675,7 +675,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       if (get().view !== "home") get().setView("home");
       get().openRecord(event.taskId);
     }
-    if (event.type === "settings_shown") {
+    // The main renderer alone routes it: both renderers share one event feed, and each keeps its
+    // own newest-pointing count, so the Settings window's copy could apply after a later panel's.
+    if (!boardless && event.type === "settings_shown") {
       // The check a panel's point.openSettings meets: a section this window
       // does not offer opens nothing, never another tab.
       const place = { section: event.section, ...(event.item ? { item: event.item } : {}) };

@@ -261,12 +261,30 @@ describe("forge sign-in resume (#613)", () => {
     const cards = await core.dispatch("inf:cards:list", []);
     expect(cards.find((card) => card.id === cardId)?.status).toBe("ready");
     // A change made on arrival is a choice: it is not pressed apart.
+    // These two carry the card's current offer and opening, so only their classification refuses.
+    const gesture = async (tag: string) => {
+      const now = (await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId);
+      expect(now?.offerId).toEqual(expect.any(String));
+      return { id: `press-0000-${tag}`, offerId: now?.offerId, lifecycleId: now?.lifecycleId };
+    };
     expect(
-      await core.dispatch("inf:cards:act", [cardId, "allow-site", "chrome", { navigate: true }]),
+      await core.dispatch("inf:cards:act", [
+        cardId,
+        "allow-site",
+        "chrome",
+        { navigate: true },
+        await gesture("site"),
+      ]),
     ).toMatchObject({ refusal: expect.any(String) });
     // A phone's invitation is made on arrival, so it is a choice too.
     expect(
-      await core.dispatch("inf:cards:act", [cardId, "show-code", "chrome", { navigate: true }]),
+      await core.dispatch("inf:cards:act", [
+        cardId,
+        "show-code",
+        "chrome",
+        { navigate: true },
+        await gesture("phone"),
+      ]),
     ).toMatchObject({ refusal: expect.any(String) });
     // A press drawn from an earlier offer under the same action id opens nothing, even in the
     // same opening of the card.

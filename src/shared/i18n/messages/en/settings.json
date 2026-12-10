@@ -1160,6 +1160,7 @@
   "settingsLocalSeatModelLabel": "Local model",
   "settingsLocalSeatRun": "Run your first mate on a local model",
   "settingsLocalSeatSaveFailed": "The local model setting could not be saved. Try again.",
+  "settingsMainNotReached": "The main window did not answer. Try again.",
   "settingsMenuPaused": "Paused",
   "settingsModelsAutomaticChoice": "Infinitary chooses a model for each task. Name one for a task, or pin models to try first.",
   "settingsModelsDormantPins": "These pins were off before the upgrade. Infinitary won’t try them unless you restore them. To let Infinitary choose where a project runs again, choose Automatic in Projects → Runs on.",

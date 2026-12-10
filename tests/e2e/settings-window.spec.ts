@@ -102,6 +102,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
     await showCard(page, PROVIDER_SIGN_IN_TITLE);
     const card = shownCard(page, PROVIDER_SIGN_IN_TITLE);
     const press = card.getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true });
+    let placed: { x: number; y: number; width: number; height: number } | undefined;
 
     await test.step("the card's button opens Settings at its place in a window of its own, and the offer stays answerable", async () => {
       await press.click();
@@ -182,6 +183,47 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(page.locator("[data-prompt-input], textarea").first()).toBeVisible();
     });
 
+    await test.step("every section the window offers draws with its reads and no page error", async () => {
+      const settings = await settingsWindowOf(app);
+      const failures: string[] = [];
+      settings.on("pageerror", (error) => failures.push(error.message));
+      const tabs = settings.getByRole("tab");
+      const names = await tabs.allTextContents();
+      // The window offers the same sections as Settings in the main window, none fewer.
+      expect(names.length).toBeGreaterThanOrEqual(8);
+      for (const name of names) {
+        await settings.getByRole("tab", { name, exact: true }).click();
+        const section = settings.getByRole("tabpanel");
+        await expect(section).toBeVisible();
+        await expect(settings.getByRole("tab", { name, exact: true })).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        // Its reads came back: the section holds words, in the page or, for a panel's section, in
+        // its frame, never an empty frame or an error line.
+        await expect
+          .poll(
+            async () => {
+              const page = ((await section.textContent()) ?? "").trim().length;
+              if (page > 20) return page;
+              return (
+                (await section
+                  .frameLocator("iframe")
+                  .locator("body")
+                  .textContent()
+                  .catch(() => "")) ?? ""
+              ).trim().length;
+            },
+            { message: name },
+          )
+          .toBeGreaterThan(20);
+        await expect(settings.locator("[data-settings-error], [data-section-error]")).toHaveCount(
+          0,
+        );
+      }
+      expect(failures).toEqual([]);
+    });
+
     await test.step("the gear brings the same window forward, never a second Settings", async () => {
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
@@ -194,6 +236,31 @@ test("a card's Settings button opens one Settings window beside the card, which 
         area: screen.getPrimaryDisplay().workArea,
       }));
       expect(boxes).toHaveLength(2);
+      const [mainBox, settingsBox] = await app.evaluate(async ({ BrowserWindow }) => {
+        const out: Array<{ x: number; y: number; width: number; height: number } | undefined> = [];
+        const all = BrowserWindow.getAllWindows();
+        const marks = await Promise.all(
+          all.map((win) =>
+            win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            ),
+          ),
+        );
+        out.push(all[marks.indexOf(false)]?.getBounds(), all[marks.indexOf(true)]?.getBounds());
+        return out;
+      });
+      if (!mainBox || !settingsBox)
+        throw new Error("the main window and the Settings window are both open");
+      // Beside, never over, the main window wherever the display leaves room for it.
+      const roomRight = area.x + area.width - (mainBox.x + mainBox.width);
+      const roomLeft = mainBox.x - area.x;
+      if (Math.max(roomLeft, roomRight) >= settingsBox.width) {
+        const apart =
+          settingsBox.x >= mainBox.x + mainBox.width ||
+          settingsBox.x + settingsBox.width <= mainBox.x;
+        expect(apart).toBe(true);
+      }
+      placed = settingsBox;
       for (const box of boxes) {
         expect(box.x).toBeGreaterThanOrEqual(area.x);
         expect(box.y).toBeGreaterThanOrEqual(area.y);
@@ -254,6 +321,17 @@ test("a card's Settings button opens one Settings window beside the card, which 
     await test.step("closing the main window closes an open Settings window with it", async () => {
       await press.click();
       await settingsWindowOf(app);
+      // Reopened, it is where it was left, not at a default place.
+      const reopened = await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const marked = await win.webContents.executeJavaScript(
+            'document.documentElement.hasAttribute("data-settings-window")',
+          );
+          if (marked) return win.getBounds();
+        }
+        return null;
+      });
+      expect(reopened).toEqual(placed);
       // Only the main window is closed: the Settings window goes with it.
       await app
         .evaluate(async ({ BrowserWindow }) => {

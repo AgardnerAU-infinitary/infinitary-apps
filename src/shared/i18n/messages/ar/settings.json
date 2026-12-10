@@ -1240,6 +1240,7 @@
   "settingsLocalSeatModelLabel": "النموذج المحلي",
   "settingsLocalSeatRun": "تشغيل نائب القبطان على نموذج محلي",
   "settingsLocalSeatSaveFailed": "تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.",
+  "settingsMainNotReached": "لم تردّ النافذة الرئيسية. حاول مرة أخرى.",
   "settingsMenuPaused": "متوقف مؤقتًا",
   "settingsModelsAutomaticChoice": "يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.",
   "settingsModelsDormantPins": "لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.",

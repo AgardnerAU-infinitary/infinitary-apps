@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "b2f744e3a77a5577"
+    "c01752fe1540eeb0"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,9 +33,9 @@ Vous pouvez aussi demander à votre second de changer un réglage pour vous, par
 
 ## Les Réglages dans leur propre fenêtre {#settings-in-its-own-window}
 
-Sur un Mac, un PC Windows et un ordinateur Linux, le bouton **Réglages** d’une carte ouvre les Réglages dans une seconde fenêtre, à l’endroit que la carte nomme.
+Sur un Mac, un PC Windows et un ordinateur Linux, un bouton de carte qui vous montre seulement un endroit des Réglages ouvre les Réglages dans une seconde fenêtre, à l’endroit que la carte nomme.
 La carte reste ainsi visible à côté, et vous pouvez toujours y répondre.
-Appuyer sur **Réglages** dans une carte n’y répond pas.
+Appuyer sur un tel bouton ne répond pas à la carte.
 En revanche, une réponse que vous tapez dans la carte et un bouton qui y fait un changement, comme autoriser un site, y répondent toujours.
 **Ouvrir dans sa propre fenêtre** dans la barre du haut des Réglages, ou **Ouvrir les réglages dans leur propre fenêtre** dans la recherche de commandes, déplace dans cette fenêtre la section ouverte.
 Une seule fenêtre de Réglages s’ouvre à la fois : la roue crantée, ⌘, (Ctrl+, sous Linux et Windows) et toute autre voie vers les Réglages la ramènent au premier plan.

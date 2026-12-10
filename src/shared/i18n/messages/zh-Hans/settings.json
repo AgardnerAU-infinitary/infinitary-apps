@@ -1140,6 +1140,7 @@
   "settingsLocalSeatModelLabel": "本地模型",
   "settingsLocalSeatRun": "让你的大副在本地模型上运行",
   "settingsLocalSeatSaveFailed": "无法保存本地模型设置。请重试。",
+  "settingsMainNotReached": "主窗口没有响应。请再试一次。",
   "settingsMenuPaused": "已暂停",
   "settingsModelsAutomaticChoice": "Infinitary 会为每项任务选择模型。你也可以指定模型，或固定想优先尝试的模型。",
   "settingsModelsDormantPins": "这些固定的模型在更新前未启用。恢复之前，Infinitary 不会尝试它们。要让 Infinitary 再次选择项目在哪台电脑上运行，请在“项目” → “运行于”中选择“自动”。",

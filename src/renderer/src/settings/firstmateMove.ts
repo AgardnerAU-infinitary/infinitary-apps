@@ -33,9 +33,11 @@ export async function startFirstmateMove(
       const { outcome } = await window.infinitary.settingsWindow.showMain({
         draft: "firstmate-move",
       });
-      return outcome ?? { kind: "cancelled" };
+      if (outcome === undefined || outcome.kind === "unreached")
+        return { kind: "refused", text: m.settingsMainNotReached() };
+      return outcome;
     } catch {
-      return { kind: "cancelled" };
+      return { kind: "refused", text: m.settingsMainNotReached() };
     }
   }
   const shell = useShellStore.getState();

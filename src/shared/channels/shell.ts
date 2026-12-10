@@ -16,6 +16,7 @@ import { resetAnswerSchema } from "../reset";
 import {
   draftOutcomeSchema,
   homeDestinationSchema,
+  placeReceiptSchema,
   settingsArrivalSchema,
   settingsWindowStateSchema,
 } from "../settingsWindow";
@@ -291,7 +292,7 @@ export const shellChannels = {
   "inf:settings-window:applied": {
     effect: "change",
     surface: "host",
-    request: z.tuple([z.number().int().positive()]),
+    request: z.tuple([z.number().int().positive(), placeReceiptSchema]),
     response: okSchema,
   },
   // The Settings window sends a press whose place is on the main window there,
@@ -302,6 +303,14 @@ export const shellChannels = {
     request: z.tuple([homeDestinationSchema]),
     // A draft's answer is its outcome on the main window; no other destination has one.
     response: z.object({ ok: z.literal(true), outcome: draftOutcomeSchema.optional() }),
+  },
+  // The main window comes to the front once the destination it was sent passed its own gates, so
+  // a key it refuses takes no focus from Settings.
+  "inf:settings-window:foreground": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
   },
   // The main window tells the host how the draft a Settings window asked for came out.
   "inf:settings-window:done": {

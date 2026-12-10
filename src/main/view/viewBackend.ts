@@ -25,7 +25,6 @@ import {
   type ReachDial,
 } from "@core/homeMove/reach";
 import type { HostNotifications } from "@core/host";
-import { isNavigation } from "@core/orchestrator/cardOpenEffect";
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
 import { SIGN_IN_RETURN } from "@core/signInReturns";
@@ -93,7 +92,7 @@ import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { noteWordsUnheard, pressInputFor } from "./cardPressInput";
 import { crewmateFilesUnheard, crewmateLineTooLong } from "./crewmateTabFiles";
 import { crewTranscriptArgsFor } from "./crewTranscriptHeld";
-import { homeCardReads, SETTINGS_PRESS_CHANGE } from "./homeCardReads";
+import { homeCardReads, settingsPressUnsupported } from "./homeCardReads";
 import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover } from "./macApprover";
 import { namedCards, namedHere, namedHereError } from "./namedHere";
@@ -931,8 +930,7 @@ export class ViewBackend {
     // as an answer: the link's current welcome decides, so the card stays and says where to go.
     if (
       channel === "inf:cards:act" &&
-      isNavigation(rawArgs[3]) &&
-      !listsChange(this.link.state().homeChanges, SETTINGS_PRESS_CHANGE)
+      settingsPressUnsupported(rawArgs, this.link.state().homeChanges, { requireWelcome: true })
     )
       throw new Error(m.viewFromHomeOnlyThere());
     // An Allow on a Secrets use is this Mac's own signed answer, never a press there.

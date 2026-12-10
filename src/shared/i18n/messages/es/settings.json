@@ -1180,6 +1180,7 @@
   "settingsLocalSeatModelLabel": "Modelo local",
   "settingsLocalSeatRun": "Ejecutar tu primer oficial en un modelo local",
   "settingsLocalSeatSaveFailed": "No se pudo guardar el ajuste del modelo local. Inténtalo de nuevo.",
+  "settingsMainNotReached": "La ventana principal no respondió. Inténtalo de nuevo.",
   "settingsMenuPaused": "En pausa",
   "settingsModelsAutomaticChoice": "Infinitary elige un modelo para cada tarea. Indica uno para la tarea o fija los modelos que quieras probar primero.",
   "settingsModelsDormantPins": "Estos modelos fijados estaban inactivos antes de actualizar. Infinitary no los probará hasta que los restaures. Para que Infinitary vuelva a elegir dónde se ejecuta un proyecto, selecciona Automático en Proyectos → Se ejecuta en.",

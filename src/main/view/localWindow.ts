@@ -8,10 +8,12 @@ import {
   type HomeLinkState,
 } from "@core/devices/homeLink";
 import type { DeviceGrant } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel, InvokeResponse, PushChannel } from "@shared/ipc";
 import { answerKeyReminders, answerWindowAsk, type WindowKeyReminders } from "@shared/windowAnswer";
 import { WINDOW_ASK_LIVE, WINDOW_ASK_WORDS, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
+import { settingsPressUnsupported } from "./homeCardReads";
 
 /**
  * The window on the first mate's own computer as a view of it
@@ -198,6 +200,13 @@ export class LocalWindow {
   ): Promise<InvokeResponse<C>> {
     if (viewer && isBrowserWatchChannel(channel))
       return (await this.browsers.view(channel, rawArgs, viewer)) as InvokeResponse<C>;
+    // A first mate started by command may be older than this window: its welcome says whether it
+    // reads a Settings press as an answer, and the card stays up with where to open Settings.
+    if (
+      channel === "inf:cards:act" &&
+      settingsPressUnsupported(rawArgs, this.link.state().homeChanges, { requireWelcome: false })
+    )
+      throw new Error(m.viewFromHomeOnlyThere());
     // The window's preload reads the answer against the contract, as before.
     return (await this.link.invoke(channel, rawArgs)) as InvokeResponse<C>;
   }

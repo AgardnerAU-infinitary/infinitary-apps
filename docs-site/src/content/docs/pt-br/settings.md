@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "b2f744e3a77a5577"
+    "c01752fe1540eeb0"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,9 +33,9 @@ Você também pode pedir ao seu imediato para mudar um ajuste por você, como �
 
 ## Ajustes na própria janela {#settings-in-its-own-window}
 
-No Mac, no PC com Windows e no computador com Linux, o botão **Ajustes** de um cartão abre os Ajustes numa segunda janela, no lugar que o cartão indica.
+No Mac, no PC com Windows e no computador com Linux, um botão de cartão que só mostra um lugar nos Ajustes abre os Ajustes numa segunda janela, no lugar que o cartão indica.
 O cartão continua à vista ao lado, e você ainda pode respondê-lo.
-Tocar em **Ajustes** num cartão não responde a ele.
+Tocar num botão assim não responde ao cartão.
 Já uma resposta que você digita no cartão e um botão que faz uma mudança nele, como permitir um site, continuam respondendo a ele.
 **Abrir na própria janela** na barra superior dos Ajustes, ou **Abrir Configurações na própria janela** na busca de comandos, leva a seção aberta para essa janela.
 Só uma janela de Ajustes abre por vez: a engrenagem, ⌘, (Ctrl+, no Linux e no Windows) e qualquer outro caminho para os Ajustes a trazem para a frente.

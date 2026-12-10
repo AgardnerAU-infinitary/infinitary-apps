@@ -516,12 +516,17 @@ export type FirstmateApi = {
       arrival: import("./settingsWindow").SettingsArrival,
     ) => Promise<import("./settingsWindow").SettingsWindowState>;
     /** The page has drawn the place it read: an open waiting on it answers. */
-    applied: (delivery: number) => Promise<{ ok: true }>;
+    applied: (
+      delivery: number,
+      how: import("./settingsWindow").PlaceReceipt,
+    ) => Promise<{ ok: true }>;
     close: () => Promise<{ ok: true }>;
     /** The main window comes forward at a card or task, for a press in the Settings window. */
     showMain: (
       destination: import("./settingsWindow").HomeDestination,
     ) => Promise<{ ok: true; outcome?: import("./settingsWindow").DraftOutcome }>;
+    /** The main window comes to the front, once the destination it was sent passed its own gates. */
+    foreground: () => Promise<{ ok: true }>;
     /** The main window says how the draft it was asked for came out (`reply` is the destination's). */
     done: (
       reply: number,

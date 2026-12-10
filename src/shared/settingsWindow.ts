@@ -91,10 +91,20 @@ export const homeDestinationSchema = z.union([
 ]);
 export type HomeDestination = z.infer<typeof homeDestinationSchema>;
 
+/**
+ * How the page answers for a delivery: it drew the place and ran the work the arrival named,
+ * a newer arrival replaced it first, or its place never came up (a section not offered, a row
+ * that did not appear).
+ */
+export const placeReceiptSchema = z.enum(["drawn", "replaced", "stalled"]);
+export type PlaceReceipt = z.infer<typeof placeReceiptSchema>;
+
 /** What a draft the main window was asked for came to: the Settings window that asked draws it. */
 export const draftOutcomeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("drafted") }),
   z.strictObject({ kind: z.literal("cancelled") }),
+  // The main window's page went (closed, stopped or reloaded) before it answered.
+  z.strictObject({ kind: z.literal("unreached") }),
   z.strictObject({ kind: z.literal("refused"), text: z.string() }),
 ]);
 export type DraftOutcome = z.infer<typeof draftOutcomeSchema>;

@@ -48,11 +48,15 @@ export function goHome(destination: HomeDestination): void {
  */
 export function showHomeDestination(destination: HomeDestination): void {
   const shell = useShellStore.getState();
+  // The window comes forward only for a destination that applies: one its gates refuse leaves
+  // the person in Settings.
   const toHome = () => {
     if (shell.view !== "home") shell.setView("home");
+    bringMainForward();
   };
   if ("draft" in destination) {
     void runDraft(destination.draft).then((outcome) => {
+      if (outcome.kind === "drafted") bringMainForward();
       if (destination.reply !== undefined)
         void window.infinitary.settingsWindow.done(destination.reply, outcome).catch(() => {});
     });
@@ -78,6 +82,11 @@ export function showHomeDestination(destination: HomeDestination): void {
   } else {
     toHome();
   }
+}
+
+/** The host brings this window to the front: only a destination that applied asks for it. */
+export function bringMainForward(): void {
+  void window.infinitary.settingsWindow.foreground().catch(() => {});
 }
 
 async function runDraft(draft: "secrets-move" | "firstmate-move"): Promise<DraftOutcome> {

@@ -1180,6 +1180,7 @@
   "settingsLocalSeatModelLabel": "Modèle local",
   "settingsLocalSeatRun": "Faire tourner votre second sur un modèle local",
   "settingsLocalSeatSaveFailed": "Le réglage du modèle local n’a pas pu être enregistré. Réessayez.",
+  "settingsMainNotReached": "La fenêtre principale n’a pas répondu. Réessayez.",
   "settingsMenuPaused": "En pause",
   "settingsModelsAutomaticChoice": "Infinitary choisit un modèle pour chaque tâche. Indiquez-en un pour la tâche ou épinglez des modèles à essayer en priorité.",
   "settingsModelsDormantPins": "Ces modèles épinglés étaient inactifs avant la mise à jour. Infinitary ne les essaie que si vous les rétablissez. Pour lui laisser de nouveau le choix de l’ordinateur, choisissez Automatique dans Projets → S’exécute sur.",

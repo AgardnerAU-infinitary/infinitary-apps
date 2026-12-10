@@ -2,6 +2,7 @@ import { join } from "node:path";
 import {
   type DraftOutcome,
   type HomeDestination,
+  type PlaceReceipt,
   type SettingsArrival,
   type SettingsWindowState,
   settingsWindowArgument,
@@ -41,8 +42,11 @@ import { appWindows, markSettingsWindow, openMainWindows } from "./windows";
 
 const desktop = hostDesktop();
 
-/** How long a draft waits for the main window's answer: a folder picker may stay open that long. */
-const DRAFT_ANSWER_MS = 10 * 60_000;
+/** A place a later one replaced before the page drew it: the window itself is fine. */
+class Superseded extends Error {}
+
+/** A place the page took but never brought up: the window is fine, the caller reports it. */
+class Stalled extends Error {}
 
 export type SettingsWindowOptions = {
   mainDir: string;
@@ -67,6 +71,8 @@ export type SettingsWindowHost = {
   open(arrival: SettingsArrival): Promise<SettingsWindowState>;
   /** The main window, brought forward at the card or task a press in the Settings window named. */
   showMain(destination: HomeDestination): Promise<DraftOutcome | undefined>;
+  /** The main window comes to the front; it asks once the destination it was sent passed its own gates. */
+  foregroundMain(): void;
   /** The main window says how the draft of this receipt came out; the press waiting on it answers. */
   drafted(reply: number, outcome: DraftOutcome): void;
   /** The window `sender` is the page of, closed; any other sender closes nothing. */
@@ -80,7 +86,7 @@ export type SettingsWindowHost = {
    */
   take(sender: WebContents): SettingsWindowState;
   /** The page of the window `sender` belongs to has drawn the arrival of this delivery: the open waiting on it answers, and the arrival is spent. */
-  applied(sender: WebContents, delivery: number): void;
+  applied(sender: WebContents, delivery: number, how: PlaceReceipt): void;
 };
 
 export function startSettingsWindow(options: SettingsWindowOptions): SettingsWindowHost {
@@ -99,11 +105,14 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
   const receipts = new Map<number, Receipt>();
   // A draft sent to the main window waits for its outcome, so the press that asked for it draws
   // what happened there, not a success it never saw.
-  const pendingDrafts = new Map<number, (outcome: DraftOutcome) => void>();
+  const pendingDrafts = new Map<number, { resolve(outcome: DraftOutcome): void; clean(): void }>();
   let drafts = 0;
   const settleDraft = (reply: number, outcome: DraftOutcome) => {
-    pendingDrafts.get(reply)?.(outcome);
+    const pending = pendingDrafts.get(reply);
+    if (!pending) return;
     pendingDrafts.delete(reply);
+    pending.clean();
+    pending.resolve(outcome);
   };
   let deliveries = 0;
   const settle = (delivery: number | undefined, error?: Error) => {
@@ -129,6 +138,16 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     return { stamped: { ...arrival, delivery }, receipt };
   };
 
+  // A place a newer one replaced is not a failure of the window: the open answers, and the newer
+  // open carries the window.
+  const settledPlace = async (receipt: Receipt) => {
+    try {
+      await receipt.promise;
+    } catch (error) {
+      if (!(error instanceof Superseded)) throw error;
+    }
+  };
+
   const state = (): SettingsWindowState => ({ open: slot.window() !== null });
   const tellState = () => broadcast("inf:settings-window:state", state());
 
@@ -139,7 +158,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     } else {
       settle(
         slot.peek()?.delivery,
-        new Error("A later place replaced this one before the page drew it."),
+        new Superseded("A later place replaced this one before the page drew it."),
       );
       slot.hold(arrival);
     }
@@ -211,8 +230,13 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       () => options.keyReminders?.letterCommandRan(),
     );
     // A reload (a first mate switch) starts the page over, so its next read takes no arrival.
+    // The first main-frame navigation is the page's own load; every later one, before or after it
+    // finished, starts a page that must not take an arrival made for the one it replaced.
+    let navigations = 0;
     win.webContents.on("did-start-navigation", (details) => {
-      if (!details.isMainFrame || !loaded) return;
+      if (!details.isMainFrame || details.isSameDocument) return;
+      navigations += 1;
+      if (navigations === 1) return;
       pageTook = false;
       slot.take();
       settleAll(new Error("The Settings page started over before it drew."));
@@ -268,42 +292,62 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (existing && !existing.isDestroyed()) {
         arrive(existing, stamped);
         bring(existing);
-        await receipt.promise;
+        await settledPlace(receipt);
         return state();
       }
       const win = create(stamped);
       tellState();
       try {
-        await receipt.promise;
+        await settledPlace(receipt);
       } catch (error) {
-        // A window that never drew leaves the person where they were: the caller shows Settings in place.
-        if (!win.isDestroyed()) win.destroy();
+        // A window that never drew leaves the person where they were: the caller shows Settings in
+        // place. A page that loaded but did not bring the place up stays for the person to see.
+        if (!(error instanceof Stalled) && !win.isDestroyed()) win.destroy();
         throw error;
       }
       return state();
     },
     async showMain(destination) {
       const main = openMainWindows()[0];
-      if (!main || main.webContents.isDestroyed()) return undefined;
+      if (!main || main.webContents.isDestroyed())
+        return "draft" in destination ? { kind: "unreached" } : undefined;
       let outcome: Promise<DraftOutcome> | undefined;
       if ("draft" in destination) {
         const reply = ++drafts;
         destination = { draft: destination.draft, reply };
+        const contents = main.webContents;
         outcome = new Promise<DraftOutcome>((resolve) => {
-          pendingDrafts.set(reply, resolve);
-          // A main window that closes, or never answers, leaves the press undone rather than waiting.
-          main.once("closed", () => settleDraft(reply, { kind: "cancelled" }));
-          setTimeout(() => settleDraft(reply, { kind: "cancelled" }), DRAFT_ANSWER_MS).unref();
+          // The reply belongs to this page of the main window: it may take as long as a folder
+          // picker stays open, and ends unreached only when that page goes (closed, gone or
+          // reloaded), never on a clock, so a draft that can still happen is never reported undone.
+          const gone = () => settleDraft(reply, { kind: "unreached" });
+          const left = (details: { isMainFrame: boolean; isSameDocument: boolean }) => {
+            if (details.isMainFrame && !details.isSameDocument) gone();
+          };
+          main.once("closed", gone);
+          contents.once("render-process-gone", gone);
+          contents.on("did-start-navigation", left);
+          pendingDrafts.set(reply, {
+            resolve,
+            clean: () => {
+              main.removeListener("closed", gone);
+              contents.removeListener("render-process-gone", gone);
+              contents.removeListener("did-start-navigation", left);
+            },
+          });
         });
-      }
-      if (main.isMinimized()) main.restore();
-      if (!options.hideWindow) {
-        main.show();
-        if (hostPlatform() === "darwin") app.focus({ steal: true });
-        main.focus();
       }
       main.webContents.send("inf:settings-window:destination", destination);
       return outcome;
+    },
+    foregroundMain() {
+      const main = openMainWindows()[0];
+      if (!main || main.isDestroyed()) return;
+      if (main.isMinimized()) main.restore();
+      if (options.hideWindow) return;
+      main.show();
+      if (hostPlatform() === "darwin") app.focus({ steal: true });
+      main.focus();
     },
     drafted(reply, outcome) {
       settleDraft(reply, outcome);
@@ -313,13 +357,17 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       if (win && !win.isDestroyed() && win.webContents === sender) win.close();
     },
     state,
-    applied(sender, delivery) {
+    applied(sender, delivery, how) {
       const win = slot.window();
       if (!win || win.isDestroyed() || win.webContents !== sender) return;
-      // A drawn arrival is spent: a page that starts again in this window, as a language change
-      // does, reads none to replay a sign-in, an invitation or a site that was already acted on.
+      // An arrival the page has answered for is spent, drawn or not: a page that starts again in
+      // this window, as a language change does, reads none to replay a sign-in, an invitation or
+      // a site that was already acted on.
       if (slot.peek()?.delivery === delivery) slot.take();
-      settle(delivery);
+      if (how === "drawn") settle(delivery);
+      else if (how === "replaced")
+        settle(delivery, new Superseded("A later place replaced this one in the page."));
+      else settle(delivery, new Stalled("The Settings page did not come up at the place asked."));
     },
     take(sender) {
       const win = slot.window();

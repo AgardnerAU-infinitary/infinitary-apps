@@ -40,7 +40,12 @@ import { offersReader } from "../settings/AllowanceReaderSheet";
 import { budgetSheetField, offersBudget } from "../settings/BudgetSheet";
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
-import { goHome, HOME_COMMANDS, onHomeCommand } from "../settings/homeDestination";
+import {
+  bringMainForward,
+  goHome,
+  HOME_COMMANDS,
+  onHomeCommand,
+} from "../settings/homeDestination";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { moveSecrets } from "../settings/secretsMove";
 import { moveSettingsToOwnWindow, showSettings, whenReady } from "../settings/settingsArrival";
@@ -978,5 +983,6 @@ onHomeCommand((id) => {
   const shell = useShellStore.getState();
   if (windowCommandRefusal(known, { ...shell, view: "home" }) !== null) return;
   if (shell.view !== "home") shell.setView("home");
+  bringMainForward();
   runWindowCommand(known, "key");
 });

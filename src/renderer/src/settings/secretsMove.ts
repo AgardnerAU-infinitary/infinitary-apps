@@ -32,9 +32,10 @@ export async function moveSecrets(): Promise<string | null> {
       const { outcome } = await window.infinitary.settingsWindow.showMain({
         draft: "secrets-move",
       });
-      return outcome?.kind === "refused" ? outcome.text : null;
+      if (outcome === undefined || outcome.kind === "unreached") return m.settingsMainNotReached();
+      return outcome.kind === "refused" ? outcome.text : null;
     } catch {
-      return null;
+      return m.settingsMainNotReached();
     }
   }
   const held = mainMessageRefusal(shell);

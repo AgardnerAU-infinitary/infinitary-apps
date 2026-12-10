@@ -14,8 +14,8 @@ You can also ask your first mate to change a setting for you, such as "switch to
 
 ## Settings in its own window
 
-On a Mac, a Windows PC and a Linux computer, the **Settings** button on a card opens Settings in a second window at the place the card names, so the card stays up beside it and you can still answer it.
-Pressing **Settings** on a card does not answer the card.
+On a Mac, a Windows PC and a Linux computer, a card button that only shows you a place in Settings opens Settings in a second window at the place the card names, so the card stays up beside it and you can still answer it.
+Pressing such a button does not answer the card.
 A reply you type in the card, and a button that makes a change on it, such as allowing a site, still answer it.
 **Open in its own window** in the top bar of Settings, or **Open Settings in its own window** in command search, moves the section you have open into that window.
 Only one Settings window opens at a time: the gear, ⌘, (Ctrl+, on Linux and Windows) and every other way into Settings bring it forward.

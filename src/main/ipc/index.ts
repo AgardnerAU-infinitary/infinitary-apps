@@ -266,8 +266,8 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:settings-window:open", rendererSource, (_event, arrival) =>
     settingsWindow.open(arrival),
   );
-  handleInvoke("inf:settings-window:applied", rendererSource, (event, delivery) => {
-    settingsWindow.applied(event.sender, delivery);
+  handleInvoke("inf:settings-window:applied", rendererSource, (event, delivery, how) => {
+    settingsWindow.applied(event.sender, delivery, how);
     return { ok: true as const };
   });
   handleInvoke("inf:settings-window:close", rendererSource, (event) => {
@@ -277,6 +277,10 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:settings-window:show-main", rendererSource, async (_event, destination) => {
     const outcome = await settingsWindow.showMain(destination);
     return { ok: true as const, ...(outcome ? { outcome } : {}) };
+  });
+  handleInvoke("inf:settings-window:foreground", rendererSource, () => {
+    settingsWindow.foregroundMain();
+    return { ok: true as const };
   });
   handleInvoke("inf:settings-window:done", rendererSource, (_event, reply, outcome) => {
     settingsWindow.drafted(reply, outcome);
