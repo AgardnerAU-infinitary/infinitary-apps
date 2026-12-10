@@ -6547,6 +6547,7 @@
     <string name="settingsLocalSeatModelLabel">النموذج المحلي</string>
     <string name="settingsLocalSeatRun">تشغيل نائب القبطان على نموذج محلي</string>
     <string name="settingsLocalSeatSaveFailed">تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.</string>
+    <string name="settingsMainNotReached">لم تردّ النافذة الرئيسية. حاول مرة أخرى.</string>
     <string name="settingsMenuPaused">متوقف مؤقتًا</string>
     <string name="settingsModelsAutomaticChoice">يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.</string>
     <string name="settingsModelsDormantPins">لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.</string>

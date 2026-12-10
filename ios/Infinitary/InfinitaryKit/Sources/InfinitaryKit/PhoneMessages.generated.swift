@@ -5185,6 +5185,7 @@ public enum PhoneMessages {
     public static func `settingsLocalSeatModelLabel`() -> String { PhoneWords.format("settingsLocalSeatModelLabel", []) }
     public static func `settingsLocalSeatRun`() -> String { PhoneWords.format("settingsLocalSeatRun", []) }
     public static func `settingsLocalSeatSaveFailed`() -> String { PhoneWords.format("settingsLocalSeatSaveFailed", []) }
+    public static func `settingsMainNotReached`() -> String { PhoneWords.format("settingsMainNotReached", []) }
     public static func `settingsMenuPaused`() -> String { PhoneWords.format("settingsMenuPaused", []) }
     public static func `settingsModelsAutomaticChoice`() -> String { PhoneWords.format("settingsModelsAutomaticChoice", []) }
     public static func `settingsModelsDormantPins`() -> String { PhoneWords.format("settingsModelsDormantPins", []) }
@@ -12131,6 +12132,7 @@ extension PhoneWords {
         "settingsLocalSeatModelLabel": [],
         "settingsLocalSeatRun": [],
         "settingsLocalSeatSaveFailed": [],
+        "settingsMainNotReached": [],
         "settingsMenuPaused": [],
         "settingsModelsAutomaticChoice": [],
         "settingsModelsDormantPins": [],

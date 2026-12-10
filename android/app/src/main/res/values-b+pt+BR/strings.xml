@@ -5962,6 +5962,7 @@
     <string name="settingsLocalSeatModelLabel">Modelo local</string>
     <string name="settingsLocalSeatRun">Rodar seu imediato em um modelo local</string>
     <string name="settingsLocalSeatSaveFailed">Não foi possível salvar o ajuste do modelo local. Tente de novo.</string>
+    <string name="settingsMainNotReached">A janela principal não respondeu. Tente de novo.</string>
     <string name="settingsMenuPaused">Pausada</string>
     <string name="settingsModelsAutomaticChoice">O Infinitary escolhe um modelo para cada tarefa. Indique um modelo ou fixe os modelos que quer tentar primeiro.</string>
     <string name="settingsModelsDormantPins">Estes modelos fixados estavam inativos antes da atualização. O Infinitary só os tenta se você os restaurar. Para voltar a deixar o Infinitary escolher o computador do projeto, selecione Automático em Projetos → Roda em.</string>

@@ -5185,6 +5185,7 @@ object PhoneMessages {
     fun `settingsLocalSeatModelLabel`(): String = PhoneWords.format("settingsLocalSeatModelLabel", listOf())
     fun `settingsLocalSeatRun`(): String = PhoneWords.format("settingsLocalSeatRun", listOf())
     fun `settingsLocalSeatSaveFailed`(): String = PhoneWords.format("settingsLocalSeatSaveFailed", listOf())
+    fun `settingsMainNotReached`(): String = PhoneWords.format("settingsMainNotReached", listOf())
     fun `settingsMenuPaused`(): String = PhoneWords.format("settingsMenuPaused", listOf())
     fun `settingsModelsAutomaticChoice`(): String = PhoneWords.format("settingsModelsAutomaticChoice", listOf())
     fun `settingsModelsDormantPins`(): String = PhoneWords.format("settingsModelsDormantPins", listOf())

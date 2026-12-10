@@ -4985,6 +4985,7 @@
 "settingsLocalSeatModelLabel" = "Lokales Modell";
 "settingsLocalSeatRun" = "Deinen ersten Offizier mit einem lokalen Modell laufen lassen";
 "settingsLocalSeatSaveFailed" = "Die Einstellung für das lokale Modell konnte nicht gespeichert werden. Versuch es noch einmal.";
+"settingsMainNotReached" = "Das Hauptfenster hat nicht geantwortet. Versuche es noch einmal.";
 "settingsMenuPaused" = "Pausiert";
 "settingsModelsAutomaticChoice" = "Infinitary wählt für jede Aufgabe ein Modell. Nenne eines für die Aufgabe oder hefte Modelle an, die zuerst versucht werden.";
 "settingsModelsDormantPins" = "Diese angehefteten Modelle waren vor dem Update inaktiv. Infinitary versucht sie erst, wenn du sie wiederherstellst. Wähle unter Projekte → Läuft auf wieder „Automatisch“, damit Infinitary den Computer auswählt.";

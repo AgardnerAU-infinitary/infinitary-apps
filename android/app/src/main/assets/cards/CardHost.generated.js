@@ -138802,6 +138802,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The local model setting could not be saved. Try again.`;
   }
+  function settingsMainNotReached() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تردّ النافذة الرئيسية. حاول مرة أخرى.`;
+      case "de":
+        return `Das Hauptfenster hat nicht geantwortet. Versuche es noch einmal.`;
+      case "es":
+        return `La ventana principal no respondió. Inténtalo de nuevo.`;
+      case "fr":
+        return `La fenêtre principale n’a pas répondu. Réessayez.`;
+      case "ja":
+        return `メインウインドウが応答しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `메인 창이 응답하지 않았어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `A janela principal não respondeu. Tente de novo.`;
+      case "ru":
+        return `Главное окно не ответило. Попробуйте ещё раз.`;
+      case "vi":
+        return `Cửa sổ chính không phản hồi. Hãy thử lại.`;
+      case "zh-Hans":
+        return `主窗口没有响应。请再试一次。`;
+      case "zh-Hant":
+        return `主視窗沒有回應。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ɱáîñ ŵîñðöŵ ðîð ñöţ áñšŵéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The main window did not answer. Try again.‬`;
+    }
+    return `The main window did not answer. Try again.`;
+  }
   function settingsMenuPaused() {
     switch (currentLanguage()) {
       case "ar":
@@ -201154,6 +201185,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLocalSeatModelLabel,
     settingsLocalSeatRun,
     settingsLocalSeatSaveFailed,
+    settingsMainNotReached,
     settingsMenuPaused,
     settingsModelsAutomaticChoice,
     settingsModelsDormantPins,
@@ -206812,6 +206844,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLocalSeatModelLabel": [],
     "settingsLocalSeatRun": [],
     "settingsLocalSeatSaveFailed": [],
+    "settingsMainNotReached": [],
     "settingsMenuPaused": [],
     "settingsModelsAutomaticChoice": [],
     "settingsModelsDormantPins": [],

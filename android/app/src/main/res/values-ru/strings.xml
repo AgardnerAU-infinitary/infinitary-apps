@@ -6157,6 +6157,7 @@
     <string name="settingsLocalSeatModelLabel">Локальная модель</string>
     <string name="settingsLocalSeatRun">Запускать старпома на локальной модели</string>
     <string name="settingsLocalSeatSaveFailed">Не удалось сохранить настройку локальной модели. Попробуйте снова.</string>
+    <string name="settingsMainNotReached">Главное окно не ответило. Попробуйте ещё раз.</string>
     <string name="settingsMenuPaused">На паузе</string>
     <string name="settingsModelsAutomaticChoice">Infinitary выбирает модель для каждой задачи. Укажите модель для задачи или закрепите модели, которые нужно пробовать первыми.</string>
     <string name="settingsModelsDormantPins">Эти закрепления были выключены до обновления. Infinitary не будет их пробовать, пока вы их не восстановите. Чтобы Infinitary снова сам выбирал, где работает проект, выберите «Автоматически» в разделе «Проекты → Работает на».</string>
