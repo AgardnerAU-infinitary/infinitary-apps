@@ -1548,7 +1548,6 @@ test("when GitHub stops accepting the sign-in: one card, gone once signed in aga
   await refuse();
   await expect(card).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Sign in again", exact: true }).click();
-  // The card's button opens Settings in its own window and leaves the card up beside it.
   const settings = await settingsWindowOf(launched.app);
   await expect(codeOf(settings)).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
   github.acceptSignIn();

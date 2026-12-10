@@ -19,7 +19,7 @@ import { focusOn, pressKey, typeInto } from "./windowKeys";
  */
 const OPEN_SETTINGS_LABEL = "Open settings";
 const OPEN_DEVICES_LABEL = "Open devices";
-const SECOND_TITLE = "Add a computer";
+const SECOND_TITLE = "Pair the spare laptop";
 
 /** The tab Settings shows selected on a page. */
 async function selectedTab(page: Page): Promise<string | null> {
