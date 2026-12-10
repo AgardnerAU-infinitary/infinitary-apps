@@ -1345,6 +1345,8 @@ test.describe("Gemini Decision 1", () => {
 
   test("removing the key stops the requests", async () => {
     const { page, userDataDir } = launched;
+    await turnOnGemini();
+    expect(existsSync(join(userDataDir, "decisions", "gemini"))).toBe(true);
     await page.evaluate(() => window.infinitary.models.removeDecisionKey("gemini"));
     await expect
       .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
