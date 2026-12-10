@@ -34,7 +34,7 @@ import {
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
-import { compareSemver } from "@shared/semver";
+import { compareSemver, isStableVersion } from "@shared/semver";
 import { devicePlace } from "@shared/signIns";
 import {
   type DeviceWorkSetup,
@@ -61,6 +61,7 @@ import {
 import { ComputerWorkSaves, UpdateLetGo } from "./computerWorkSaves";
 import { installPackageOverConnection, PackageLines } from "./packageOverConnection";
 import { RemoteLoginRefusedError, type SaveBeforeUpdate } from "./remoteLogin";
+import { askSaveAgain } from "./saveThere";
 import {
   mayKeepNoCopy,
   packageRouteFact,
@@ -405,6 +406,9 @@ export class Computers {
     if (this.removing.has(deviceId)) throw new Error(`${deviceLabel(device)} is being removed.`);
     // No home sends a Windows PC a build: a newer Infinitary is installed there.
     if (installedThere(device)) throw new Error(installItThereWords(deviceLabel(device)));
+    const homeApp = this.options.home?.app;
+    if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
+      throw new Error(remoteLoginWords.policyStable(deviceLabel(device), homeApp).join(" "));
     if (this.failedHere(deviceId))
       throw new Error(
         sourceCommitOf(this.options.home?.build)
@@ -456,12 +460,21 @@ export class Computers {
         if (saved !== "saved") throw new UpdateLetGo(saved);
         needed();
       };
+      // A save that cut its turns from here holds nothing there to ask again.
+      const stillSaving = () => {
+        if (!this.workSaves.cutTurns(deviceId)) askSaveAgain(this.options.work, deviceId);
+      };
       const back = oneTime ? this.updates.backOnThisVersion(device, true) : null;
       this.updating.add(deviceId);
       try {
         let updated: Awaited<ReturnType<typeof update>>;
         try {
-          updated = await update(deviceId, { ...options, pause, stillNeeded });
+          updated = await update(deviceId, {
+            ...options,
+            pause,
+            stillNeeded,
+            stillSaving,
+          });
         } catch (caught) {
           // What an install there said stays said; its address and password need no retry now.
           if (caught instanceof RemoteLoginRefusedError && caughtUp())

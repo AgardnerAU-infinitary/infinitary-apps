@@ -71,23 +71,37 @@ import { typedWordsBlocks } from "./typedWordsBlocks";
 export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
+import {
+  eventType,
+  holdingRecoverableAttempt,
+  isFailedTurnEnd,
+  rewriteTimedOutTurn,
+  roomCutTurn,
+  stripFailedThinking,
+} from "./failedTurns";
 import { fencedPiReadTools } from "./fencedTools";
 import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import {
-  measuredCounts,
   type ObservedRequest,
   type PiRequestClock,
   type PiSessionShared,
   piSessionEvents,
   REQUEST_END_ENTRY,
-  usageFromMessage,
 } from "./piEvents";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
+import { summaryCrowded } from "./summaryRoom";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
 import { answerUnansweredCalls } from "./unansweredCalls";
-import { rememberReportedCounts, reportedCountsOf } from "./usagePresence";
+
+export {
+  holdingRecoverableAttempt,
+  ROOM_CUT_TEXT,
+  rewriteTimedOutTurn,
+  roomCutTurn,
+  stripFailedThinking,
+} from "./failedTurns";
 
 /**
  * Pi's implementation of the one session contract (`src/core/session/`):
@@ -220,98 +234,6 @@ export function refuseUnreadablePictures(
   throw new Error(
     `${model.name ?? model.id ?? "This model"} cannot read pictures. Choose a model that can, or send the words without the picture.`,
   );
-}
-
-/**
- * Drop thinking blocks from assistant messages that ended in error or
- * abort. Pi's transformMessages skips those messages when building the
- * next provider request, but convertToLlm (compaction) does not, and a
- * resumed JSONL still has the blob. Stripping the live session state (and
- * the same walk on resume) is what stops a 280k thinking runaway from
- * becoming the next turn's 174k input.
- */
-export function stripFailedThinking(messages: unknown): void {
-  if (!Array.isArray(messages)) return;
-  for (const message of messages) {
-    if (!message || typeof message !== "object") continue;
-    const typed = message as { role?: unknown; stopReason?: unknown; content?: unknown };
-    if (typed.role !== "assistant") continue;
-    if (typed.stopReason !== "error" && typed.stopReason !== "aborted") continue;
-    if (!Array.isArray(typed.content)) continue;
-    typed.content = typed.content.filter((block) => {
-      if (!block || typeof block !== "object") return true;
-      return (block as { type?: unknown }).type !== "thinking";
-    });
-  }
-}
-
-/**
- * Rewrite the turn_end of a turn an `abort(failure)` cut as a provider error
- * carrying that failure, so the feed and card fire with the cut's words. A
- * cut mid-reply ends the turn aborted; one that lands between turns (after a
- * tool ran, or at the model-turn cap) ends the next request in Pi's own
- * error ("This operation was aborted") - either way the cut is why.
- */
-export function rewriteTimedOutTurn(event: unknown, cut: boolean, errorMessage: string): unknown {
-  if (!cut || !event || typeof event !== "object") return event;
-  const typed = event as { type?: unknown; message?: unknown };
-  if (typed.type !== "turn_end") return event;
-  if (!typed.message || typeof typed.message !== "object") {
-    return {
-      ...typed,
-      message: { stopReason: "error", errorMessage },
-    };
-  }
-  const message = typed.message as { stopReason?: unknown; errorMessage?: unknown };
-  const stopped =
-    message.stopReason === "aborted" ||
-    message.stopReason === "error" ||
-    message.stopReason === undefined;
-  if (!stopped) return event;
-  const rewritten = { ...message, stopReason: "error", errorMessage };
-  // The copy keeps what the provider reported, so a count it left out stays unmeasured.
-  const reported = reportedCountsOf(message);
-  if (reported) rememberReportedCounts(rewritten, reported);
-  return { ...typed, message: rewritten };
-}
-
-/**
- * The failure a reply cut for lack of room becomes. Pi's `isContextOverflow`
- * reads it as the context limit, so the turn is held while Pi summarizes and
- * retries, as a provider's own overflow error is.
- */
-// i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line or the first mate's recovery note for it
-export const ROOM_CUT_TEXT =
-  "The reply was cut short because this request exceeds the context window.";
-
-/**
- * A turn whose reply stopped for length on a request Pi's clamp trimmed for
- * lack of room (`ObservedRequest.trimmed`) ends as the context limit: a copy
- * of its turn_end carrying `ROOM_CUT_TEXT` and none of the cut words. A
- * custom connection raises the same limit itself (`readCustomApiWithPi`).
- * Pi's own message is not touched, so its summary and retry run as before.
- * The turn's request is the one whose final message is this turn's, found
- * by its timestamp; any other event passes as it came.
- */
-export function roomCutTurn(event: unknown, requests: readonly ObservedRequest[]): unknown {
-  if (!event || typeof event !== "object") return event;
-  const typed = event as { type?: unknown; message?: unknown };
-  if (typed.type !== "turn_end" || !typed.message || typeof typed.message !== "object") {
-    return event;
-  }
-  const message = typed.message as { stopReason?: unknown; timestamp?: unknown };
-  if (message.stopReason !== "length") return event;
-  const request = requests.findLast(
-    (sent) =>
-      sent.summary !== true &&
-      (sent.message as { timestamp?: unknown } | undefined)?.timestamp === message.timestamp,
-  );
-  if (!request?.trimmed) return event;
-  const rewritten = { ...message, stopReason: "error", errorMessage: ROOM_CUT_TEXT, content: [] };
-  // The copy keeps what the provider reported, so the attempt's usage is still measured.
-  const reported = reportedCountsOf(message);
-  if (reported) rememberReportedCounts(rewritten, reported);
-  return { ...typed, message: rewritten };
 }
 
 /** The requests each session's runtime sent (`observeRequests`), for marking them. */
@@ -536,8 +458,6 @@ class PiRollingSession implements ModelSession {
       local: boolean;
       perTurn: boolean;
       compaction: SessionSpec["compaction"];
-      /** Measure each prompt against the model's context window before it is sent (`fitsWindow`). */
-      measured?: true;
       /** Drop a failed turn's thinking from the live state (the runaway hardening). */
       stripFailed: boolean;
       stamp: ContractStamp | undefined;
@@ -690,7 +610,7 @@ class PiRollingSession implements ModelSession {
     });
     this.promptFinishes.add(promptFinished);
     try {
-      budgetCustomCompaction(
+      const reserve = budgetCustomCompaction(
         this.session,
         compactionNow(this.options.compaction),
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
@@ -715,8 +635,9 @@ class PiRollingSession implements ModelSession {
             );
         }
       }
-      const fits =
-        !this.options.measured || this.options.local ? true : await this.fitsWindow(text, parts);
+      // Every Pi conversation is measured whole before sending (`fitsWindow`); a local
+      // model keeps its own measure above.
+      const fits = this.options.local ? true : await this.fitsWindow(text, parts, reserve);
       if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
       if (this.failure !== undefined) throw new Error(this.failure);
       // A safe stop came while the prompt was prepared: Pi never takes it,
@@ -777,21 +698,29 @@ class PiRollingSession implements ModelSession {
 
   /**
    * Whether the conversation and this prompt fit the model's context window
+   * less the smaller of Pi's 16,384 and `reserve`, the session's compaction
+   * reserve: a custom connection's small window reserves less
+   * (`budgetCustomCompaction`), and a reserve a connection file states above
+   * Pi's own leaves the room as it is
    * (docs/inbox.md, "The honest retry"), shortened first by Pi's own
    * compactor when they do not. A conversation that alone already passes the
    * window is never compacted: the summary request would carry all of it,
    * as large as the request it replaces. A model with no known window is
-   * not measured. True when it fits; otherwise the turn's failure: the
-   * context limit, or the summary request's own error when the provider
-   * failed it, which says nothing about the window.
+   * not measured. A prompt that fits is still preceded by a summary when
+   * Pi's next summary would no longer have `reserve` tokens to be
+   * written in (`summaryCrowded`); that summary failing fails nothing, since
+   * the prompt fits without it. True when it fits; otherwise the turn's
+   * failure: the context limit, or the summary request's own error when the
+   * provider failed it, which says nothing about the window.
    */
   private async fitsWindow(
     text: string,
     parts: PromptParts,
+    reserve: number,
   ): Promise<true | { error: string; contextOverflow?: true }> {
     const window = this.session.model?.contextWindow ?? 0;
     if (window <= 0) return true;
-    const room = window - DEFAULT_COMPACTION_SETTINGS.reserveTokens;
+    const room = window - Math.min(reserve, DEFAULT_COMPACTION_SETTINGS.reserveTokens);
     const measure = async () => {
       const input = await this.nextInput(text, parts);
       const total = inputTokens(input);
@@ -800,7 +729,17 @@ class PiRollingSession implements ModelSession {
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
     const first = await measure();
-    if (first.total <= room) return true;
+    if (first.total <= room) {
+      if (await summaryCrowded(this.session, reserve)) {
+        try {
+          await this.session.compact();
+        } catch {
+          // The prompt fits as it is. A summary that could not be written is met
+          // again at the window, where a cut one is the context limit.
+        }
+      }
+      return true;
+    }
     if (first.conversation > window) return pastWindow;
     const sentBefore = sentRequests.get(this.session)?.at(-1)?.seq ?? -1;
     try {
@@ -1181,118 +1120,6 @@ function userText(content: unknown): string {
     .join("");
 }
 
-function eventType(event: unknown): string | undefined {
-  if (!event || typeof event !== "object") return undefined;
-  const type = (event as { type?: unknown }).type;
-  return typeof type === "string" ? type : undefined;
-}
-
-/**
- * An attempt Pi retries inside the same prompt is not a failed turn.
- *
- * Overflow: Pi compacts and retries once. A custom connection raises that
- * overflow when the server says the request does not fit, or when Pi trimmed
- * the reply and the cut answer cannot stand; on every other Pi connection,
- * `roomCutTurn` raises it for a reply Pi trimmed for room that stopped for
- * length. The failed turn_end waits until
- * compaction ends. It is dropped when that compaction will retry, and
- * delivered when Pi moves on without one (nothing to compact, a failed or
- * cancelled compaction, or a second overflow after the one retry).
- *
- * Any other provider error: Pi emits the failed turn_end, then agent_end
- * with willRetry, and retries inside the same prompt. The turn_end waits.
- * It is dropped when that retry succeeds, delivered when Pi will not retry
- * or the retry is cancelled, and delivered if the prompt settles while it
- * is still held. A later attempt supersedes the one being held.
- * Dropping keeps the attempt's measured usage and suppresses only its
- * failure and closing text.
- */
-export function holdingRecoverableAttempt(
-  deliver: (event: unknown) => void,
-): (event: unknown) => void {
-  let heldOverflow: unknown;
-  let heldRetry: unknown;
-  return (event) => {
-    const type = eventType(event);
-    if (heldOverflow !== undefined && type === "compaction_end") {
-      const end = event as { willRetry?: unknown; errorMessage?: unknown };
-      if (end.willRetry !== true || end.errorMessage) deliver(heldOverflow);
-      else preserveMeasuredUsage(deliver, heldOverflow);
-      heldOverflow = undefined;
-    } else if (
-      heldOverflow !== undefined &&
-      (type === "message_start" || type === "turn_end" || type === "agent_settled")
-    ) {
-      deliver(heldOverflow);
-      heldOverflow = undefined;
-    }
-    if (heldRetry !== undefined && type === "agent_end") {
-      if ((event as { willRetry?: unknown }).willRetry !== true) {
-        deliver(heldRetry);
-        heldRetry = undefined;
-      }
-    } else if (heldRetry !== undefined && type === "auto_retry_end") {
-      if ((event as { success?: unknown }).success !== true) deliver(heldRetry);
-      else preserveMeasuredUsage(deliver, heldRetry);
-      heldRetry = undefined;
-    } else if (heldRetry !== undefined && (type === "turn_end" || type === "agent_settled")) {
-      // A later attempt replaces the one held. The prompt ending still
-      // delivers it: a failure must not vanish because its decision never came.
-      if (type === "agent_settled") deliver(heldRetry);
-      else preserveMeasuredUsage(deliver, heldRetry);
-      heldRetry = undefined;
-    }
-    if (isOverflowTurnEnd(event)) {
-      heldOverflow = event;
-      return;
-    }
-    if (isRetriedErrorTurnEnd(event)) {
-      heldRetry = event;
-      return;
-    }
-    deliver(event);
-  };
-}
-
-/**
- * The dropped attempt's measured usage, and nothing else. The usage is the
- * one already read from the attempt, provider included, so a custom request
- * with unknown counts keeps its empty record. The translator does not read
- * it again. No failure, no closing text.
- */
-function preserveMeasuredUsage(deliver: (event: unknown) => void, event: unknown): void {
-  const message = (event as { message?: unknown }).message;
-  const usage = usageFromMessage(message);
-  if (!usage) return;
-  const measured = measuredCounts(message);
-  deliver({ type: "turn_end", usageOnly: true, usage, ...(measured ? { measured } : {}) });
-}
-
-/** A provider-error turn_end that is not an overflow Pi recovers by compacting. */
-function isRetriedErrorTurnEnd(event: unknown): boolean {
-  if (!isFailedTurnEnd(event) || isOverflowTurnEnd(event)) return false;
-  return (event as { message: { stopReason?: unknown } }).message.stopReason === "error";
-}
-
-function isOverflowTurnEnd(event: unknown): boolean {
-  if (!isFailedTurnEnd(event)) return false;
-  const message = (event as { message: AssistantMessage }).message;
-  return (
-    message.stopReason === "error" &&
-    typeof message.errorMessage === "string" &&
-    isContextOverflow(message)
-  );
-}
-
-function isFailedTurnEnd(event: unknown): boolean {
-  if (!event || typeof event !== "object") return false;
-  const typed = event as { type?: unknown; message?: { stopReason?: unknown } };
-  if (typed.type !== "turn_end" || !typed.message || typeof typed.message !== "object") {
-    return false;
-  }
-  return typed.message.stopReason === "error" || typed.message.stopReason === "aborted";
-}
-
 /**
  * Record the contract that serves this session in the session file itself
  * (contract v1.1 provenance): a custom entry, which never reaches the
@@ -1417,11 +1244,11 @@ function budgetCustomCompaction(
   session: AgentSession,
   compaction: SessionCompaction | undefined,
   defaultReserve = DEFAULT_COMPACTION_SETTINGS.reserveTokens,
-): void {
+): number {
   const model = session.model;
-  if (!model) return;
+  if (!model) return defaultReserve;
   const custom = isCustomApiProvider(model.provider);
-  if (!custom && !compaction) return;
+  if (!custom && !compaction) return defaultReserve;
   const historyRoom = custom
     ? Math.max(0, model.contextWindow - model.maxTokens - piPrefixTokens(session))
     : 0;
@@ -1454,6 +1281,7 @@ function budgetCustomCompaction(
       reserveTokens,
     },
   });
+  return reserve;
 }
 
 /**
@@ -1718,9 +1546,6 @@ async function openCoding(
     local: false,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
-    // A crewmate's conversation (the coding session's only owner) is never
-    // sent past its model's window; the first mate's seat keeps Pi's own.
-    measured: true,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },
