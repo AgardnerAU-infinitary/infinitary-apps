@@ -35457,6 +35457,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open the usage page on ${site}`;
   }
+  function cardSettingsWindowFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُفتح الإعدادات في نافذة مستقلة. اضغط الزر مرة أخرى.`;
+      case "de":
+        return `Die Einstellungen haben sich nicht in einem eigenen Fenster geöffnet. Drücke die Schaltfläche noch einmal.`;
+      case "es":
+        return `Ajustes no se abrió en su propia ventana. Pulsa el botón de nuevo.`;
+      case "fr":
+        return `Les réglages ne se sont pas ouverts dans leur propre fenêtre. Appuyez de nouveau sur le bouton.`;
+      case "ja":
+        return `設定を専用のウインドウで開けませんでした。もう一度ボタンを押してください。`;
+      case "ko":
+        return `설정을 별도 창에서 열지 못했어요. 버튼을 다시 눌러 주세요.`;
+      case "pt-BR":
+        return `As Configurações não abriram na própria janela. Toque no botão de novo.`;
+      case "ru":
+        return `Настройки не открылись в отдельном окне. Нажмите кнопку ещё раз.`;
+      case "vi":
+        return `Cài đặt không mở được trong cửa sổ riêng. Hãy bấm nút lại.`;
+      case "zh-Hans":
+        return `设置没能在单独的窗口中打开。请再点一次按钮。`;
+      case "zh-Hant":
+        return `設定沒能在獨立視窗中開啟。請再按一次按鈕。`;
+      case "en-XA":
+        return `[Šéţţîñĝš ðîð ñöţ öþéñ îñ îţš öŵñ ŵîñðöŵ. Þŕéšš ţĥé ƀûţţöñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings did not open in its own window. Press the button again.‬`;
+    }
+    return `Settings did not open in its own window. Press the button again.`;
+  }
   function cardSinceSeenApproved(input2) {
     const when = input2.when;
     switch (currentLanguage()) {
@@ -198276,6 +198307,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSavedResetCrewWaitsThere,
     cardSavedResetsNow,
     cardSavedResetsOpenPage,
+    cardSettingsWindowFailed,
     cardSinceSeenApproved,
     cardSinceSeenChose,
     cardSinceSeenSaw,
@@ -203933,6 +203965,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSavedResetCrewWaitsThere": ["where"],
     "cardSavedResetsNow": ["account", "count"],
     "cardSavedResetsOpenPage": ["site"],
+    "cardSettingsWindowFailed": [],
     "cardSinceSeenApproved": ["when"],
     "cardSinceSeenChose": ["button", "when"],
     "cardSinceSeenSaw": ["when"],
