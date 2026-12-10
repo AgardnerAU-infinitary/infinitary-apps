@@ -28,13 +28,13 @@ import {
 } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
 import { INTEGRATIONS_SIGN_IN_HOST, integrationHostArrival } from "@shared/integrations";
-import { type FormEvent, useCallback, useEffect, useId, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { SignInStep } from "../accounts/SignInStep";
 import { forgeFlow } from "../accounts/signInFlow";
 import { useShellStore } from "../app/store";
 import { Button, Input, type InputProps, type StatusDotTone } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
-import { liveArrival } from "./arrivalMissed";
+import { type ArrivalWork, beginArrivalWork, liveArrival } from "./arrivalMissed";
 import { ForgeBrowserAside } from "./ForgeBrowserAside";
 import { GitHubCliLine } from "./GitHubCliLine";
 import "../accounts/connectChips.css";
@@ -130,9 +130,12 @@ export function useForgeHostSignIn() {
   const signIn = useCallback((host: string) => {
     setKeyForm(null);
     setStarting(host);
-    void window.infinitary.forges
+    return window.infinitary.forges
       .signIn(host)
-      .catch(() => undefined)
+      .then(
+        () => true,
+        () => false,
+      )
       .finally(() => setStarting((current) => (current === host ? null : current)));
   }, []);
 
@@ -145,27 +148,46 @@ export function useForgeHostSignIn() {
   // A card's "Sign in to GitHub" lands here with the sign-in to start, so
   // the code - or, for a host on the person's own server, its key form - is
   // on screen when the section opens.
+  const formWork = useRef<{ work: ArrivalWork; host: string } | null>(null);
+  useEffect(() => {
+    const held = formWork.current;
+    if (held && keyForm?.host === held.host) {
+      formWork.current = null;
+      held.work.finish(false);
+    }
+  }, [keyForm]);
+
   useEffect(() => {
     if (!pending || !loaded || pending === "github.com" || pending === "google") return;
     // A delivery past its deadline, cancelled or replaced starts nothing.
     if (!liveArrival()) return;
-    useShellStore.getState().clearPendingForgeSignIn();
+    const work = beginArrivalWork("pendingForgeSignIn", pending);
+    if (!work) return;
+    // The field stays until the form is drawn or the launch has answered.
+    const showForm = (form: KeyForm) => {
+      formWork.current = { work, host: form.host };
+      openKeyForm(form);
+    };
     if (isServerIntegration(pending)) {
       const { kind } = serverIntegrationHost(pending);
-      openKeyForm({ host: keyFormStartHost(kind), server: SERVER_VIEWS[kind] });
+      showForm({ host: keyFormStartHost(kind), server: SERVER_VIEWS[kind] });
       return;
     }
     const arrival = integrationHostArrival(pending);
     if (arrival) {
-      openKeyForm({ host: arrival.host, server: SERVER_VIEWS[arrival.kind] });
+      showForm({ host: arrival.host, server: SERVER_VIEWS[arrival.kind] });
       return;
     }
     const known = [...view.hosts, ...view.signIns].find((entry) => entry.host === pending);
     // A sign-in through GitHub CLI is signed in again in GitHub CLI; its row says so.
-    if (view.signIns.some((entry) => entry.host === pending && entry.way === "cli")) return;
-    if (view.hosts.some((entry) => entry.host === pending && !entry.server)) signIn(pending);
+    if (view.signIns.some((entry) => entry.host === pending && entry.way === "cli")) {
+      work.finish(false);
+      return;
+    }
+    if (view.hosts.some((entry) => entry.host === pending && !entry.server))
+      void signIn(pending).then((started) => work.finish(!started));
     else
-      openKeyForm({
+      showForm({
         host: pending,
         server: known?.server ?? view.servers?.[0] ?? GITHUB_ENTERPRISE,
       });

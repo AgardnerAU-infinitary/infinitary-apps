@@ -134,8 +134,12 @@ export function applyArrival(arrival: SettingsArrival, set: SetShell): void {
   if (arrival.budgetSheet) openBudgetSheet(arrival.budgetSheet.account);
   if (arrival.wrapped) askWrapped(arrival.wrapped);
   const fields: Partial<ShellState> = { view: "settings" };
+  const idle = useShellStore.getInitialState();
   for (const field of ARRIVAL_STORE_FIELDS) {
     if (arrival[field] !== undefined) Object.assign(fields, { [field]: arrival[field] });
+    // A one-shot value an older arrival left unfinished is not this one's: it is dropped, never
+    // adopted, so a section-only entry cannot start the old sign-in again.
+    else if (field !== "settingsSection") Object.assign(fields, { [field]: idle[field] });
   }
   set(fields);
   if (arrival.focus && arrival.settingsSection)

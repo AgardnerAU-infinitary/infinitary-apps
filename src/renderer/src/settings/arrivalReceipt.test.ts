@@ -10,6 +10,7 @@ import {
   wasMissed,
 } from "./arrivalMissed";
 import { cancelArrival, drawArrival, resumeArrival } from "./arrivalReceipt";
+import { applyArrival } from "./settingsArrival";
 
 // INA-122's review of the Settings window: an arrival's work and result belong to its own
 // delivery, a place still coming up survives a language change, and a page too slow to start an
@@ -159,5 +160,16 @@ describe("a deadline reached before its timer ran", () => {
     vi.setSystemTime(2_000_000 + 5_000);
     expect(liveArrival()).toBe(false);
     expect(beginArrivalWork("pendingPrivateSite", "queued.example")).toBeNull();
+  });
+});
+
+describe("an arrival that names less than the one before it", () => {
+  it("drops the one-shot sign-in the earlier arrival left unfinished instead of adopting it", () => {
+    applyArrival({ settingsSection: "integrations", pendingForgeSignIn: "github.com" }, set);
+    expect(useShellStore.getState().pendingForgeSignIn).toBe("github.com");
+
+    applyArrival({ settingsSection: "integrations" }, set);
+    expect(useShellStore.getState().pendingForgeSignIn).toBeNull();
+    expect(useShellStore.getState().settingsSection).toBe("integrations");
   });
 });

@@ -8,6 +8,7 @@ import { Button } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { sinceWhen } from "../devices/viewWords";
 import { LookForSpace, ReachTried } from "./HomeMove";
+import { applyArrival } from "./settingsArrival";
 
 /**
  * Keeping a copy of the first mate on other computers (design skill
@@ -118,18 +119,17 @@ export function StandbyQuestion({
   };
   // Its own sign-ins are made from this window, where Settings starts them on that computer.
   const signInThere = (to: { providerId: string } | { host: string }) =>
-    useShellStore.setState(
+    applyArrival(
       "providerId" in to
         ? {
-            view: "settings",
             settingsSection: "subscriptions",
             accountArrival: { group: device.id, providerId: to.providerId },
           }
         : {
-            view: "settings",
             settingsSection: "integrations",
             pendingDeviceForgeSignIn: { deviceId: device.id, host: to.host },
           },
+      useShellStore.setState,
     );
   const stop = () => {
     setProblem(null);

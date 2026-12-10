@@ -37,7 +37,7 @@ import {
   arrivalNext,
 } from "./accountArrival";
 import { offersKeepGoing } from "./accountRows";
-import { liveArrival } from "./arrivalMissed";
+import { type ArrivalWork, beginArrivalWork, liveArrival, useArrivalSerial } from "./arrivalMissed";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveConfirm } from "./OneActiveStop";
 import { oneActiveSeats, railUnder } from "./oneActiveGroup";
@@ -513,25 +513,55 @@ function useLanding({
   const startRef = useRef(start);
   startRef.current = start;
 
+  // The delivery's work for the request this landing holds. The field stays until the sign-in
+  // starts (or the kept line is drawn), so a delivery that stops being current starts nothing.
+  const work = useRef<ArrivalWork | null>(null);
+  const serial = useArrivalSerial((state) => state.serial);
+  const landedAt = useRef(0);
+
   useEffect(() => {
     if (!arrival || arrival.group !== group) return;
     const target = targetOf(arrival, accounts, providers);
     if (!target) return;
     // A delivery past its deadline, cancelled or replaced starts nothing.
     if (!liveArrival()) return;
-    useShellStore.getState().clearAccountArrival();
+    const taken = beginArrivalWork("accountArrival", arrival);
+    if (!taken) return;
+    work.current = taken;
+    landedAt.current = useArrivalSerial.getState().serial;
     phaseNow.current = "kept";
     setPhase("kept");
     setLanded(target);
     setMarked(true);
   }, [arrival, group, accounts, providers]);
 
+  // A newer arrival that does not name this group replaces the request kept here.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `serial` is the trigger
+  useEffect(() => {
+    if (phaseNow.current !== "kept" || serial === landedAt.current) return;
+    if (useShellStore.getState().accountArrival?.group === group) return;
+    phaseNow.current = "dropped";
+    setPhase("dropped");
+    work.current = null;
+  }, [serial, group]);
+
   useEffect(() => {
     if (!landed) return;
+    const held = work.current;
     const next = arrivalNext(phaseNow.current, reach);
+    if (next.start && !held?.live()) {
+      phaseNow.current = "dropped";
+      setPhase("dropped");
+      return;
+    }
     phaseNow.current = next.phase;
     setPhase(next.phase);
     if (next.start) startRef.current(landed);
+    // The result is the sign-in started, or the kept line drawn for a computer that is away.
+    if (held && next.phase !== "dropped") {
+      held.finish(false);
+      if (next.start) work.current = null;
+    }
   }, [landed, reach]);
 
   // The landing ends once the mark is gone and nothing is kept to start.

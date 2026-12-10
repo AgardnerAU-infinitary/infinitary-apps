@@ -22,6 +22,7 @@ import {
 import { startFirstmateMove } from "./firstmateMove";
 import { type ProjectAccountChoice, ProjectAccountChoices } from "./ProjectAccountChoices";
 import type { GroupProject } from "./projectGroups";
+import { applyArrival } from "./settingsArrival";
 
 /** The add row's mode that takes a folder's path on the first mate's computer. */
 const FOLDER_MODE = "folder";
@@ -459,10 +460,10 @@ export function AddProject({
                     variant="secondary"
                     size="sm"
                     onClick={() =>
-                      useShellStore.setState({
-                        settingsSection: "integrations",
-                        pendingForgeSignIn: host.host,
-                      })
+                      applyArrival(
+                        { settingsSection: "integrations", pendingForgeSignIn: host.host },
+                        useShellStore.setState,
+                      )
                     }
                   >
                     {projectSignInWords(host.name)}

@@ -268,7 +268,8 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
   // reported for the id it was given.
   const launch = useDeviceArrival((state) => state.launch);
   useEffect(() => {
-    if (!launch) return;
+    // A render older than the slot's launch settles nothing: the newer request is not its own.
+    if (!launch || useDeviceArrival.getState().launch !== launch) return;
     if (launch.formRequest) {
       const wanted = launch.formRequest;
       if (form?.deviceId === wanted.deviceId && form.host === wanted.host) {
