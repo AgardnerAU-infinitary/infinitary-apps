@@ -42,7 +42,7 @@ import {
   RETURN_PASTE_WORDS,
   type ViewMac,
 } from "../devices/viewWords";
-import { arrivalGeneration, arrivalMissed, claimArrival, releaseArrival } from "./arrivalMissed";
+import { arrivalMissed, beginArrivalWork } from "./arrivalMissed";
 import { integrationEventLabel } from "./automationParts";
 import { CommitIdentity } from "./CommitIdentity";
 import "./integrations.css";
@@ -473,10 +473,10 @@ export function IntegrationsTab() {
         useShellStore.getState().clearPendingForgeSignIn();
         return;
       }
-      if (!claimArrival("pendingForgeSignIn", pending)) return;
+      const work = beginArrivalWork("pendingForgeSignIn", pending);
+      if (!work) return;
       setError(null);
       setStarting(true);
-      const began = arrivalGeneration();
       // The launch resolves once GitHub has given the code, before the person signs in, so its
       // answer is the arrival: a refusal is the miss, and the field stays until it is known.
       void window.infinitary.forges
@@ -486,11 +486,8 @@ export function IntegrationsTab() {
           () => true,
         )
         .then((failed) => {
-          releaseArrival("pendingForgeSignIn", pending);
-          setStarting(false);
-          if (useShellStore.getState().pendingForgeSignIn === pending)
-            useShellStore.getState().clearPendingForgeSignIn();
-          if (failed) arrivalMissed("pendingForgeSignIn", began);
+          if (work.owns()) setStarting(false);
+          work.finish(failed);
         });
       return;
     }

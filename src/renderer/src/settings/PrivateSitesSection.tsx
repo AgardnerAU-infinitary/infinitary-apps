@@ -3,7 +3,7 @@ import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
-import { arrivalGeneration, arrivalMissed, claimArrival, releaseArrival } from "./arrivalMissed";
+import { type ArrivalWork, beginArrivalWork } from "./arrivalMissed";
 import { plusIcon } from "./ForgeSection";
 import "../accounts/connectChips.css";
 import "./forges.css";
@@ -206,23 +206,26 @@ export function PrivateSitesSection() {
   const load = useCallback(async () => {
     setView(await window.infinitary.browser.privateSites().catch(() => null));
   }, []);
+  // A site a delivery adds reports only to that delivery's work: a result that arrives after a
+  // newer place came shows nothing of its own, so another site's busy, error and list stay.
   const add = useCallback(
-    async (site: string): Promise<boolean> => {
+    async (site: string, work?: ArrivalWork): Promise<boolean> => {
+      const shown = () => work === undefined || work.live();
       setBusy(site);
       setError(null);
       try {
         const result = await window.infinitary.browser.addPrivateSite(site);
         if (!result.ok) {
-          setError(result.text);
+          if (shown()) setError(result.text);
           return false;
         }
-        setView({ available: true, sites: result.sites });
+        if (shown()) setView({ available: true, sites: result.sites });
         return true;
       } catch {
-        setError(`${place.This} could not add that site right now. Try again.`);
+        if (shown()) setError(`${place.This} could not add that site right now. Try again.`);
         return false;
       } finally {
-        setBusy(null);
+        setBusy((now) => (now === site ? null : now));
       }
     },
     [place.This],
@@ -233,23 +236,21 @@ export function PrivateSitesSection() {
   // The captain's Allow click on the app's card: the site it names is added once,
   // and the box comes into view with the focus on it.
   // The field stays until the add has answered, so the window's receipt reads what happened. The
-  // claim and the result belong to the delivery that set the site: a completion after a newer
-  // site arrived (or after a remount) clears and marks only its own.
+  // work, its result and its screen belong to the delivery that set the site, even when a newer
+  // delivery names the same one (`beginArrivalWork`).
   useEffect(() => {
     if (!arriving) return;
     if (disabled) {
-      useShellStore.setState({ pendingPrivateSite: null });
-      arrivalMissed("pendingPrivateSite");
+      const work = beginArrivalWork("pendingPrivateSite", arriving);
+      work?.finish(true);
       return;
     }
-    if (!claimArrival("pendingPrivateSite", arriving)) return;
-    const began = arrivalGeneration();
-    void add(arriving).then((added) => {
-      releaseArrival("pendingPrivateSite", arriving);
-      if (useShellStore.getState().pendingPrivateSite === arriving)
-        useShellStore.setState({ pendingPrivateSite: null });
-      if (added) setArrived((count) => count + 1);
-      else arrivalMissed("pendingPrivateSite", began);
+    const work = beginArrivalWork("pendingPrivateSite", arriving);
+    if (!work) return;
+    void add(arriving, work).then((added) => {
+      const shown = work.live();
+      work.finish(!added);
+      if (added && shown) setArrived((count) => count + 1);
     });
   }, [arriving, add, disabled]);
   const remove = async (site: string) => {

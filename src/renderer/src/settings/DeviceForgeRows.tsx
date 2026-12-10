@@ -17,7 +17,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
-import { arrivalGeneration, arrivalMissed, claimArrival, releaseArrival } from "./arrivalMissed";
+import { type ArrivalWork, beginArrivalWork } from "./arrivalMissed";
 import { CommitIdentity } from "./CommitIdentity";
 import { SignInNeedsUpdate } from "./DeviceSignIns";
 import { deviceSignInWaitLine } from "./DeviceSignInWait";
@@ -121,6 +121,21 @@ export function deviceForgeServers(device: DeviceSignIns): ForgeServerView[] {
   return device.signIns?.forges?.servers ?? [];
 }
 
+/**
+ * What the arrival of a computer's sign-in waits to see. Module state like the arrival's own: a
+ * language change remounts the rows, and the sign-in the remote computer answers for goes on.
+ */
+interface DeviceArrivalLaunch {
+  work: ArrivalWork;
+  deviceId: string;
+  host: string;
+  /** The sign-in asks for a form, which counts once it is drawn. */
+  form?: boolean;
+  /** The flow the dispatch started, whose code or failure the computer reports later. */
+  signInId?: string;
+}
+let arrivalLaunch: DeviceArrivalLaunch | undefined;
+
 /** A server sign-in open for one computer: which, and the form on screen. */
 type DeviceKeyForm = KeyForm & { deviceId: string };
 
@@ -142,19 +157,14 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
 
   const signIn = useCallback(
     (row: DeviceForgeRow) => {
-      if (!devices.find((device) => device.deviceId === row.deviceId)?.flows)
-        return Promise.resolve(false);
+      if (!devices.find((device) => device.deviceId === row.deviceId)?.flows) return;
       // A host signed in to by its address signs in again the same way.
       if (row.server) {
         setForm({ deviceId: row.deviceId, host: row.host, server: row.server });
-        return Promise.resolve(true);
+        return;
       }
       setForm(null);
-      // Resolves once the code is known, which is the launch; true when it started.
-      return window.infinitary.forges.signIn(row.host, row.deviceId).then(
-        () => true,
-        () => false,
-      );
+      void window.infinitary.forges.signIn(row.host, row.deviceId).catch(() => {});
     },
     [devices],
   );
@@ -168,8 +178,7 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
     if (!pending) return;
     const device = devices.find((entry) => entry.deviceId === pending.deviceId);
     if (device && device.reach !== "in-reach") {
-      useShellStore.getState().clearPendingDeviceForgeSignIn();
-      arrivalMissed("pendingDeviceForgeSignIn");
+      beginArrivalWork("pendingDeviceForgeSignIn", pending)?.finish(true);
       return;
     }
     if (!device?.flows) return;
@@ -177,25 +186,39 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
       (entry) => entry.deviceId === pending.deviceId && entry.host === pending.host,
     );
     if (row) {
+      const work = beginArrivalWork("pendingDeviceForgeSignIn", pending);
+      if (!work) return;
       if (!((!row.signIn || row.server) && row.inReach)) {
-        useShellStore.getState().clearPendingDeviceForgeSignIn();
-        arrivalMissed("pendingDeviceForgeSignIn");
+        work.finish(true);
         return;
       }
-      // The field stays until the launch answers, so the window's receipt reads what happened.
-      if (!claimArrival("pendingDeviceForgeSignIn", pending)) return;
-      const began = arrivalGeneration();
-      void signIn(row).then((launched) => {
-        releaseArrival("pendingDeviceForgeSignIn", pending);
-        if (useShellStore.getState().pendingDeviceForgeSignIn === pending)
-          useShellStore.getState().clearPendingDeviceForgeSignIn();
-        if (!launched) arrivalMissed("pendingDeviceForgeSignIn", began);
-      });
+      // The arrival is what the person sees: the form drawn, or the code (or the refusal) the
+      // computer sends back for the sign-in this dispatch started. It is not the dispatch's reply,
+      // which comes before either.
+      if (row.server) {
+        arrivalLaunch = { work, deviceId: row.deviceId, host: row.host, form: true };
+        setForm({ deviceId: row.deviceId, host: row.host, server: row.server });
+        return;
+      }
+      const launch: DeviceArrivalLaunch = { work, deviceId: row.deviceId, host: row.host };
+      arrivalLaunch = launch;
+      setForm(null);
+      void window.infinitary.forges.signIn(row.host, row.deviceId).then(
+        (started) => {
+          if (arrivalLaunch === launch && "signInId" in started) launch.signInId = started.signInId;
+          setSeen((count) => count + 1);
+        },
+        () => {
+          if (arrivalLaunch === launch) arrivalLaunch = undefined;
+          work.finish(true);
+        },
+      );
       return;
     }
     const servers = deviceForgeServers(device);
     if (servers.length === 0) return;
-    useShellStore.getState().clearPendingDeviceForgeSignIn();
+    const work = beginArrivalWork("pendingDeviceForgeSignIn", pending);
+    if (!work) return;
     // A host it has no row for yet is one of the kinds it signs in to by an
     // address: gitlab.com by its name, another host by the kind this
     // computer's own projects there are stamped with.
@@ -203,8 +226,12 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
     const named = kindByName(host);
     const open = (kind: string | undefined) => {
       const server = servers.find((entry) => entry.kind === kind) ?? servers[0];
-      if (server) setForm({ deviceId: device.deviceId, host, server });
-      else arrivalMissed("pendingDeviceForgeSignIn");
+      if (!server || !work.live()) {
+        work.finish(true);
+        return;
+      }
+      arrivalLaunch = { work, deviceId: device.deviceId, host, form: true };
+      setForm({ deviceId: device.deviceId, host, server });
     };
     if (named) open(named);
     else
@@ -214,7 +241,35 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
           open([...view.hosts, ...view.signIns].find((entry) => entry.host === host)?.server?.kind),
         )
         .catch(() => open(undefined));
-  }, [pending, rows, devices, signIn]);
+  }, [pending, rows, devices]);
+
+  // The arrival's answer, read from what is on screen once it commits: the form its sign-in asks
+  // for, or the code (or failure) of the flow the computer reported for the id it was given.
+  const [seen, setSeen] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `seen` wakes this after the launch reply names its flow
+  useEffect(() => {
+    const launch = arrivalLaunch;
+    if (!launch) return;
+    if (launch.form) {
+      if (form?.deviceId === launch.deviceId && form.host === launch.host) {
+        arrivalLaunch = undefined;
+        launch.work.finish(false);
+      }
+      return;
+    }
+    if (!launch.signInId) return;
+    const flow = devices
+      .find((entry) => entry.deviceId === launch.deviceId)
+      ?.flows?.find((entry) => entry.signInId === launch.signInId);
+    if (!flow) return;
+    if (flow.phase === "ended") {
+      arrivalLaunch = undefined;
+      launch.work.finish(flow.ended.outcome !== "signed-in");
+    } else if (flow.prompt || flow.notice) {
+      arrivalLaunch = undefined;
+      launch.work.finish(false);
+    }
+  }, [devices, form, seen]);
 
   const stop = (flow: DeviceSignInFlow) => {
     void window.infinitary.auth.cancel(flow.signInId).catch(() => {});

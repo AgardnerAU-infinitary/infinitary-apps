@@ -48,7 +48,12 @@ import {
 } from "../settings/homeDestination";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { moveSecrets } from "../settings/secretsMove";
-import { moveSettingsToOwnWindow, showSettings, whenReady } from "../settings/settingsArrival";
+import {
+  moveSettingsToOwnWindow,
+  settingsGoesToWindow,
+  showSettings,
+  whenReady,
+} from "../settings/settingsArrival";
 import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { cardReadyForCommands, cardStage } from "./cardStage";
@@ -552,7 +557,12 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.show-browser": () => toTab("cards.show-browser"),
   "cards.next-tab": () => toTab("cards.next-tab"),
   "cards.previous-tab": () => toTab("cards.previous-tab"),
-  "settings.open": () => useShellStore.getState().setView("settings"),
+  // While the window of its own is open the command brings it forward, even when a failed open
+  // left this window's view on Settings, where setting the view again would do nothing.
+  "settings.open": () => {
+    if (settingsGoesToWindow()) showSettings({});
+    else useShellStore.getState().setView("settings");
+  },
   "settings.window": () => {
     void moveSettingsToOwnWindow();
   },
@@ -674,19 +684,20 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
       (devices) => {
         const letGo = devices.find((device) => device.updateLetGo);
         if (!letGo) {
-          useShellStore.setState({ view: "settings", settingsSection: "devices" });
+          showSettings({ settingsSection: "devices" });
           return;
         }
-        useShellStore.setState({ settingsItem: { section: "devices", item: letGo.id } });
-        openSettingsAt("devices", `[data-device-update-now="${CSS.escape(letGo.id)}"]`);
+        openSettingsAt("devices", `[data-device-update-now="${CSS.escape(letGo.id)}"]`, "ring", {
+          settingsItem: { section: "devices", item: letGo.id },
+        });
       },
-      () => useShellStore.setState({ view: "settings", settingsSection: "devices" }),
+      () => showSettings({ settingsSection: "devices" }),
     );
   },
   // Settings → Devices, where each Mac this Mac stopped trying over its own
   // SSH is tried once more and says how it went.
   "devices.try-again": () => {
-    useShellStore.setState({ view: "settings", settingsSection: "devices" });
+    showSettings({ settingsSection: "devices" });
     void window.infinitary.devices.tryAgain().catch(() => {});
   },
   "ambient.toggle": () => {

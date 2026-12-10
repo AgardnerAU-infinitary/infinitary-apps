@@ -5,7 +5,7 @@ import {
   type SettingsArrival,
 } from "@shared/settingsWindow";
 import { type ShellState, useShellStore } from "../app/store";
-import { forgetMissed, retireDelivery, wasMissed } from "./arrivalMissed";
+import { beginDelivery, deliveryRetired, retireDelivery, wasMissed } from "./arrivalMissed";
 import { applyArrival } from "./settingsArrival";
 
 /** How long a place may take to come up before the page says it never did. */
@@ -74,7 +74,7 @@ export function cancelArrival(delivery: number): void {
  */
 export function resumeArrival(set: Parameters<typeof applyArrival>[1]): void {
   const section = waiting?.arrival.settingsSection;
-  if (section) set({ settingsSection: section });
+  if (section && !deliveryRetired(waiting?.delivery)) set({ settingsSection: section });
 }
 
 /**
@@ -102,14 +102,31 @@ export function drawArrival(
     answer(waiting.delivery, "replaced");
   }
   waiting = undefined;
-  forgetMissed();
+  beginDelivery(delivery, arrival.expiresAt);
   applyArrival(arrival, set);
   if (delivery === undefined) return;
   drawn.add(delivery);
   waiting = { delivery, arrival };
   const started = performance.now();
+  // At the deadline the host has already answered: what this arrival left in the store, for a tab
+  // that has not got to it yet, is taken back, so no delayed effect or remount starts it.
+  const deadline =
+    arrival.expiresAt === undefined
+      ? undefined
+      : setTimeout(
+          () => {
+            if (waiting?.delivery !== delivery) return;
+            waiting = undefined;
+            retireDelivery(delivery);
+            retire(arrival);
+          },
+          Math.max(0, arrival.expiresAt - Date.now()),
+        );
   const check = () => {
-    if (waiting?.delivery !== delivery) return;
+    if (waiting?.delivery !== delivery) {
+      clearTimeout(deadline);
+      return;
+    }
     // A field a tab cleared without doing its work is no place drawn, and ends the wait at once.
     const missed = ARRIVAL_STORE_FIELDS.some(
       (field) => arrival[field] !== undefined && wasMissed(field),
@@ -117,6 +134,7 @@ export function drawArrival(
     const up = !missed && placeIsUp(arrival, useShellStore.getState());
     if (up || missed || performance.now() - started > STALL_MS) {
       waiting = undefined;
+      clearTimeout(deadline);
       if (!up) retire(arrival);
       answer(delivery, up ? "drawn" : "stalled");
       return;

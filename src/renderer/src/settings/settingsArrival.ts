@@ -212,6 +212,11 @@ export function showSettings(
   applyArrival(arrival, useShellStore.setState);
 }
 
+/** Whether a way into Settings from this page goes to the open window of its own, not to this page's view. */
+export function settingsGoesToWindow(): boolean {
+  return opensApart() && useSettingsWindowState.getState().open;
+}
+
 /** The place drawn on this page after the open window could not take it, which is no new way in. */
 let fallingBack = false;
 function drawHere(arrival: SettingsArrival): void {

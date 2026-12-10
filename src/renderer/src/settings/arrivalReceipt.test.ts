@@ -1,20 +1,15 @@
 import type { SettingsArrival } from "@shared/settingsWindow";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  arrivalGeneration,
-  arrivalMissed,
-  claimArrival,
-  deliveryRetired,
-  releaseArrival,
-  wasMissed,
-} from "./arrivalMissed";
+import { useShellStore } from "../app/store";
+import { beginArrivalWork, deliveryRetired, wasMissed } from "./arrivalMissed";
 import { cancelArrival, drawArrival, resumeArrival } from "./arrivalReceipt";
 
 // INA-122's review of the Settings window: an arrival's work and result belong to its own
-// delivery, a place still coming up survives a language change, and a page too slow to read an
+// delivery, a place still coming up survives a language change, and a page too slow to start an
 // arrival before the host gave up on it does not carry it out.
 
 let frames: Array<() => void> = [];
+const set = useShellStore.setState;
 
 beforeEach(() => {
   frames = [];
@@ -25,91 +20,105 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
+  set({ pendingPrivateSite: null });
 });
 
-const tick = () => {
-  const run = frames;
-  frames = [];
-  for (const frame of run) frame();
-};
+describe("work a tab started for a delivery", () => {
+  it("lets a newer delivery naming the same site take over, and the older completion change nothing", () => {
+    drawArrival({ delivery: 101, pendingPrivateSite: "a.example" }, set, vi.fn());
+    const older = beginArrivalWork("pendingPrivateSite", "a.example");
+    expect(older).not.toBeNull();
+    // A remounted tab sees the same delivery's field again and does not start it twice.
+    expect(beginArrivalWork("pendingPrivateSite", "a.example")).toBeNull();
 
-describe("work an arrival's tab started", () => {
-  it("lets the delivery that began it, and only that one, mark a miss", () => {
-    drawArrival({ delivery: 101, settingsSection: "devices" }, vi.fn(), vi.fn());
-    const began = arrivalGeneration();
-    drawArrival({ delivery: 102, settingsSection: "devices" }, vi.fn(), vi.fn());
+    drawArrival({ delivery: 102, pendingPrivateSite: "a.example" }, set, vi.fn());
+    const newer = beginArrivalWork("pendingPrivateSite", "a.example");
+    expect(newer).not.toBeNull();
+    expect(older?.live()).toBe(false);
+    expect(older?.owns()).toBe(false);
 
-    arrivalMissed("pendingPrivateSite", began);
+    // The older one answers last: the newer delivery's field and outcome stand.
+    older?.finish(true);
+    expect(useShellStore.getState().pendingPrivateSite).toBe("a.example");
     expect(wasMissed("pendingPrivateSite")).toBe(false);
+    expect(newer?.owns()).toBe(true);
 
-    arrivalMissed("pendingPrivateSite", arrivalGeneration());
+    newer?.finish(true);
+    expect(useShellStore.getState().pendingPrivateSite).toBeNull();
     expect(wasMissed("pendingPrivateSite")).toBe(true);
     cancelArrival(102);
-  });
-
-  it("is taken once per value, and only its owner gives it back", () => {
-    expect(claimArrival("pendingForgeSignIn", "github.com")).toBe(true);
-    expect(claimArrival("pendingForgeSignIn", "github.com")).toBe(false);
-    expect(claimArrival("pendingForgeSignIn", "google")).toBe(true);
-    releaseArrival("pendingForgeSignIn", "github.com");
-    expect(claimArrival("pendingForgeSignIn", "google")).toBe(false);
-    releaseArrival("pendingForgeSignIn", "google");
-    expect(claimArrival("pendingForgeSignIn", "google")).toBe(true);
-    releaseArrival("pendingForgeSignIn", "google");
   });
 });
 
 describe("a place still coming up", () => {
   it("asks for its section again when the page starts over, without drawing it twice", () => {
     const arrival: SettingsArrival = { delivery: 111, settingsSection: "devices" };
-    const set = vi.fn();
+    const spy = vi.fn();
     const answer = vi.fn();
-    drawArrival(arrival, set, answer);
-    set.mockClear();
+    drawArrival(arrival, spy, answer);
+    spy.mockClear();
 
     // The page remounted: the host's slot is empty, so only the page's own memory knows the place.
-    resumeArrival(set);
-    expect(set).toHaveBeenCalledWith({ settingsSection: "devices" });
+    resumeArrival(spy);
+    expect(spy).toHaveBeenCalledWith({ settingsSection: "devices" });
 
-    drawArrival(arrival, set, answer);
-    expect(set).toHaveBeenCalledTimes(1);
+    drawArrival(arrival, spy, answer);
+    expect(spy).toHaveBeenCalledTimes(1);
     expect(answer).not.toHaveBeenCalledWith(111, expect.anything());
     cancelArrival(111);
   });
 
   it("is not resumed once the host gave up on it", () => {
-    const set = vi.fn();
+    const spy = vi.fn();
     drawArrival({ delivery: 121, settingsSection: "devices" }, vi.fn(), vi.fn());
     cancelArrival(121);
-    resumeArrival(set);
-    expect(set).not.toHaveBeenCalled();
+    resumeArrival(spy);
+    expect(spy).not.toHaveBeenCalled();
     expect(deliveryRetired(121)).toBe(true);
   });
 });
 
 describe("an arrival the host stopped waiting for", () => {
-  it("is neither drawn nor answered, and its deferred work is retired", () => {
-    const set = vi.fn();
+  it("is neither drawn nor answered when read late, and its deferred work is retired", () => {
+    const spy = vi.fn();
     const answer = vi.fn();
     drawArrival(
       { delivery: 131, settingsSection: "devices", expiresAt: Date.now() - 1 },
-      set,
+      spy,
       answer,
     );
-    tick();
-    expect(set).not.toHaveBeenCalled();
+    expect(spy).not.toHaveBeenCalled();
     expect(answer).not.toHaveBeenCalled();
     expect(deliveryRetired(131)).toBe(true);
   });
 
+  it("is taken back at its deadline when it was read in time, so a delayed tab starts nothing", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    const answer = vi.fn();
+    drawArrival(
+      { delivery: 141, pendingPrivateSite: "late.example", expiresAt: 1_000_000 + 5_000 },
+      set,
+      answer,
+    );
+    expect(useShellStore.getState().pendingPrivateSite).toBe("late.example");
+
+    vi.setSystemTime(1_000_000 + 5_001);
+    vi.advanceTimersByTime(5_001);
+    expect(useShellStore.getState().pendingPrivateSite).toBeNull();
+    expect(beginArrivalWork("pendingPrivateSite", "late.example")).toBeNull();
+    expect(answer).not.toHaveBeenCalled();
+  });
+
   it("retires the deferred work of one a newer place replaced", () => {
     const answer = vi.fn();
-    drawArrival({ delivery: 141, settingsSection: "devices" }, vi.fn(), answer);
-    drawArrival({ delivery: 142, settingsSection: "projects" }, vi.fn(), answer);
-    expect(answer).toHaveBeenCalledWith(141, "replaced");
-    expect(deliveryRetired(141)).toBe(true);
-    expect(deliveryRetired(142)).toBe(false);
-    cancelArrival(142);
+    drawArrival({ delivery: 151, settingsSection: "devices" }, vi.fn(), answer);
+    drawArrival({ delivery: 152, settingsSection: "projects" }, vi.fn(), answer);
+    expect(answer).toHaveBeenCalledWith(151, "replaced");
+    expect(deliveryRetired(151)).toBe(true);
+    expect(deliveryRetired(152)).toBe(false);
+    cancelArrival(152);
   });
 });

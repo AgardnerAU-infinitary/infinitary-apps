@@ -1,63 +1,88 @@
 import type { ARRIVAL_STORE_FIELDS } from "@shared/settingsWindow";
+import { useShellStore } from "../app/store";
 
 type Field = (typeof ARRIVAL_STORE_FIELDS)[number];
 
-/**
- * The one-shot fields a tab took up and could not carry out (a row or section the list does not
- * hold). A tab that clears its field has not drawn the place: it says so here, so the window's
- * receipt for that arrival reads `stalled` rather than `drawn` (`drawArrival`).
- */
-const missed = new Set<Field>();
-// Module state on purpose, like the receipt's: a language change remounts the tabs, and a
-// completion that started before it still has to land on the delivery it began under.
-let generation = 0;
-const claims = new Map<Field, unknown>();
-
-/**
- * Which arrival is current. A tab asks for it when it starts work and gives it back with the
- * result, so work that outlives its arrival (replaced by a newer one) cannot mark the newer one.
- */
-export function arrivalGeneration(): number {
-  return generation;
-}
-
-export function arrivalMissed(field: Field, began: number = generation): void {
-  if (began === generation) missed.add(field);
-}
-
-/** Whether a field the arrival set was missed since it began; each arrival starts with none (`forgetMissed`). */
-export function wasMissed(field: Field): boolean {
-  return missed.has(field);
-}
-
-export function forgetMissed(): void {
-  missed.clear();
-  generation += 1;
-}
-
-/**
- * Takes the work a one-shot field names, once: false while the same value is already being carried
- * out (a remounted tab sees the field still set). A different value takes the claim over, so each
- * delivery's work runs and only its own completion releases it (`releaseArrival`).
- */
-export function claimArrival(field: Field, value: unknown): boolean {
-  if (claims.has(field) && claims.get(field) === value) return false;
-  claims.set(field, value);
-  return true;
-}
-
-export function releaseArrival(field: Field, value: unknown): void {
-  if (claims.get(field) === value) claims.delete(field);
-}
-
+// Module state on purpose: a language change remounts the tabs, and work that began before it
+// still has to land on the delivery it began under, and on no other.
+let current = 0;
+const expiries = new Map<number, number>();
 const retired = new Set<number>();
+const missed = new Set<Field>();
+const claims = new Map<Field, ArrivalWork>();
+
+/** Which delivery the page is drawing now: the one an arrival's work and result belong to. */
+export function beginDelivery(delivery: number | undefined, expiresAt: number | undefined): void {
+  current = delivery ?? 0;
+  missed.clear();
+  if (delivery !== undefined && expiresAt !== undefined) expiries.set(delivery, expiresAt);
+}
 
 /** A delivery the page will not carry out any further: replaced, cancelled by the host or out of time. */
 export function retireDelivery(delivery: number | undefined): void {
   if (delivery !== undefined) retired.add(delivery);
 }
 
-/** Whether work an arrival deferred (a focus once its place draws) may still run. */
+/**
+ * Whether work a delivery owns may not start or report any more: the host gave up on it, a newer
+ * place replaced it or its deadline passed, which the host stamped on it.
+ */
 export function deliveryRetired(delivery: number | undefined): boolean {
-  return delivery !== undefined && retired.has(delivery);
+  if (delivery === undefined) return false;
+  if (retired.has(delivery)) return true;
+  const expiresAt = expiries.get(delivery);
+  return expiresAt !== undefined && Date.now() > expiresAt;
+}
+
+/**
+ * The one-shot fields a tab took up and could not carry out (a row or section the list does not
+ * hold). A tab that clears its field has not drawn the place: it says so here, so the window's
+ * receipt for that arrival reads `stalled` rather than `drawn` (`drawArrival`).
+ */
+export function arrivalMissed(field: Field): void {
+  if (!deliveryRetired(current)) missed.add(field);
+}
+
+/** Whether a field the arrival set was missed since it began; each arrival starts with none (`beginDelivery`). */
+export function wasMissed(field: Field): boolean {
+  return missed.has(field);
+}
+
+/**
+ * The work a one-shot field names, owned by the delivery that set it. Every start, result, field
+ * clear and screen update of that work asks it first, so an older delivery (even one naming the
+ * same site or host), a retired one or one past its deadline changes nothing a newer one shows.
+ */
+export interface ArrivalWork {
+  readonly delivery: number;
+  /** Whether this delivery is still the one being drawn and has not been retired. */
+  live(): boolean;
+  /** Whether this work still holds the field's claim, which a newer delivery's work takes over. */
+  owns(): boolean;
+  /** The work is over: the claim goes back, and a live delivery's field is cleared and its miss marked. */
+  finish(failed: boolean): void;
+}
+
+/**
+ * Takes the work a field names for the delivery being drawn. Null where this delivery already
+ * holds it (a remounted tab sees the field still set) or where the delivery is retired.
+ */
+export function beginArrivalWork(field: Field, value: unknown): ArrivalWork | null {
+  const delivery = current;
+  if (deliveryRetired(delivery)) return null;
+  const held = claims.get(field);
+  if (held && held.delivery === delivery) return null;
+  const work: ArrivalWork = {
+    delivery,
+    live: () => current === delivery && !deliveryRetired(delivery),
+    owns: () => claims.get(field) === work,
+    finish(failed) {
+      if (claims.get(field) === work) claims.delete(field);
+      if (!work.live()) return;
+      if (useShellStore.getState()[field] === value) useShellStore.setState({ [field]: null });
+      if (failed) missed.add(field);
+    },
+  };
+  claims.set(field, work);
+  return work;
 }
