@@ -317,7 +317,10 @@ test("a card's Settings button opens one Settings window beside the card, which 
         }));
       const other = saved.theme === "light" ? "dark" : "light";
       await setLook({ theme: other, size: 125, language: "de", fonts: { app: "Georgia" } });
-      await expect.poll(() => look(settings)).toEqual(await look(page));
+      // Both windows are read on every poll: the main window's own change lands after setLook returns.
+      await expect
+        .poll(async () => JSON.stringify(await look(settings)) === JSON.stringify(await look(page)))
+        .toBe(true);
       await expect.poll(async () => (await look(settings)).theme).toBe(other);
       await expect.poll(async () => (await look(settings)).lang).toBe("de");
       expect((await look(settings)).family).toContain("Georgia");
@@ -340,7 +343,9 @@ test("a card's Settings button opens one Settings window beside the card, which 
       // Back to the saved look for the steps that follow.
       await page.evaluate((next) => window.infinitary.settings.setAppearance(next as never), saved);
       await expect.poll(async () => (await look(page)).lang).toBe(saved.language ?? "en");
-      await expect.poll(() => look(again)).toEqual(await look(page));
+      await expect
+        .poll(async () => JSON.stringify(await look(again)) === JSON.stringify(await look(page)))
+        .toBe(true);
     });
 
     await test.step("a card whose row is gone says so on its own line, and the window and card stay as they were", async () => {

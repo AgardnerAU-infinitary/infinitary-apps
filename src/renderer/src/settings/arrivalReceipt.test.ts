@@ -2,6 +2,7 @@ import type { SettingsArrival } from "@shared/settingsWindow";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "../app/store";
 import {
+  acknowledgeArrival,
   beginArrivalWork,
   beginDelivery,
   deliveryRetired,
@@ -171,5 +172,47 @@ describe("an arrival that names less than the one before it", () => {
     applyArrival({ settingsSection: "integrations" }, set);
     expect(useShellStore.getState().pendingForgeSignIn).toBeNull();
     expect(useShellStore.getState().settingsSection).toBe("integrations");
+  });
+});
+
+describe("a place another request took over locally", () => {
+  it("answers the waiting open as replaced and no longer restores its section", () => {
+    const spy = vi.fn();
+    const answer = vi.fn();
+    drawArrival(
+      { delivery: 301, settingsSection: "integrations", pendingForgeSignIn: "github.com" },
+      spy,
+      answer,
+    );
+    spy.mockClear();
+
+    // Open Integrations inside the window: a delivery of its own, which names no sign-in.
+    applyArrival({ settingsSection: "integrations" }, set);
+    resumeArrival(spy);
+    expect(spy).not.toHaveBeenCalled();
+
+    for (const frame of frames.splice(0)) frame();
+    expect(answer).toHaveBeenCalledWith(301, "replaced");
+    expect(answer).not.toHaveBeenCalledWith(301, "drawn");
+  });
+});
+
+describe("a request kept as a visible wait", () => {
+  it("counts as the arrival's result and stays in the store past the deadline", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(3_000_000);
+    const answer = vi.fn();
+    const request = { group: "mini", providerId: "openai-codex" };
+    drawArrival(
+      { delivery: 311, accountArrival: request, expiresAt: 3_000_000 + 5_000 },
+      set,
+      answer,
+    );
+    acknowledgeArrival("accountArrival", useShellStore.getState().accountArrival);
+
+    vi.setSystemTime(3_000_000 + 5_001);
+    vi.advanceTimersByTime(5_001);
+    expect(useShellStore.getState().accountArrival).toEqual(request);
+    set({ accountArrival: null });
   });
 });

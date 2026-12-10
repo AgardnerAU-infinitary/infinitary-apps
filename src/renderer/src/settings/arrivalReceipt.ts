@@ -5,7 +5,13 @@ import {
   type SettingsArrival,
 } from "@shared/settingsWindow";
 import { type ShellState, useShellStore } from "../app/store";
-import { beginDelivery, deliveryRetired, retireDelivery, wasMissed } from "./arrivalMissed";
+import {
+  arrivalAcknowledged,
+  currentDelivery,
+  deliveryRetired,
+  retireDelivery,
+  wasMissed,
+} from "./arrivalMissed";
 import { applyArrival } from "./settingsArrival";
 
 /** How long a place may take to come up before the page says it never did. */
@@ -23,7 +29,8 @@ let waiting: { delivery: number; arrival: SettingsArrival } | undefined;
  */
 function placeIsUp(arrival: SettingsArrival, state: ShellState): boolean {
   for (const field of ARRIVAL_STORE_FIELDS) {
-    if (arrival[field] !== undefined && state[field] != null) return false;
+    if (arrival[field] !== undefined && state[field] != null && !arrivalAcknowledged(field))
+      return false;
   }
   if (
     arrival.settingsSection &&
@@ -51,7 +58,11 @@ function retire(arrival: SettingsArrival): void {
   const cleared: Partial<ShellState> = {};
   const state = useShellStore.getState();
   for (const field of ARRIVAL_STORE_FIELDS) {
-    if (arrival[field] !== undefined && state[field] === arrival[field])
+    if (
+      arrival[field] !== undefined &&
+      state[field] === arrival[field] &&
+      !arrivalAcknowledged(field, arrival[field])
+    )
       Object.assign(cleared, { [field]: null });
   }
   useShellStore.setState(cleared);
@@ -74,7 +85,8 @@ export function cancelArrival(delivery: number): void {
  */
 export function resumeArrival(set: Parameters<typeof applyArrival>[1]): void {
   const section = waiting?.arrival.settingsSection;
-  if (section && !deliveryRetired(waiting?.delivery)) set({ settingsSection: section });
+  if (section && !deliveryRetired(waiting?.delivery) && currentDelivery() === waiting?.delivery)
+    set({ settingsSection: section });
 }
 
 /**
@@ -132,6 +144,8 @@ export function drawArrival(
       waiting = undefined;
       clearTimeout(deadline);
       retire(arrival);
+      // A local command or the page's own control took over the place: the open is told so.
+      if (currentDelivery() !== delivery) answer(delivery, "replaced");
       return;
     }
     // A field a tab cleared without doing its work is no place drawn, and ends the wait at once.

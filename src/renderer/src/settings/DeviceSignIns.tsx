@@ -24,7 +24,7 @@ import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { type AccountActions, AccountGroup, ArrivalWait, LABEL_STYLE } from "./AccountGroup";
 import type { ArrivalReach } from "./accountArrival";
 import { awayNote, DEVICE_SIGN_INS_WORDS } from "./accountRows";
-import { liveArrival } from "./arrivalMissed";
+import { acknowledgeArrival, liveArrival } from "./arrivalMissed";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP } from "./settingRows";
 import { useDeviceSignIns } from "./useDeviceSignIns";
@@ -177,6 +177,13 @@ export function ComputerAccountGroups({
 
   // A card's sign-in for a computer that has not reported yet waits above its group, which takes it once it does.
   const arrival = useShellStore((s) => s.accountArrival);
+
+  // The wait drawn above a computer that has not reported yet is this arrival's result; the
+  // request stays until that computer's list takes it, the person cancels or a newer arrival replaces it.
+  useEffect(() => {
+    if (arrival && groups.some((device) => device.deviceId === arrival.group && !device.signIns))
+      acknowledgeArrival("accountArrival", arrival);
+  }, [arrival, groups]);
 
   if (groups.length === 0) return null;
   const now = Date.now();

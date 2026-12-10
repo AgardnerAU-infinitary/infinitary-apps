@@ -153,7 +153,12 @@ export function useForgeHostSignIn() {
     const held = formWork.current;
     if (held && keyForm?.host === held.host) {
       formWork.current = null;
-      held.work.finish(false);
+      // Drawn means the form is on screen, under its row or the addable footer; a form state no
+      // row or footer shows is a place that never came up.
+      const shown = document.querySelector(
+        `[data-forge-key-form="${CSS.escape(keyForm.host || keyForm.server.kind)}"]`,
+      );
+      held.work.finish(shown === null);
     }
   }, [keyForm]);
 

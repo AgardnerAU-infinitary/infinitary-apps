@@ -24,7 +24,8 @@ export function isSettingsWindowArgv(argv: readonly string[]): boolean {
  * Where a person lands in Settings and what the section does on arrival: the
  * store fields a card's open effect, the first mate's show-settings or a
  * panel's point.openSettings sets in place, carried to the window instead.
- * Every field is optional; a field left out changes nothing there.
+ * Every field is optional. A section or place left out stays as it is; a one-shot action field
+ * left out clears any such action an earlier arrival left unfinished (`applyArrival`).
  */
 export const settingsArrivalSchema = z.strictObject({
   /** The number the host gives an arrival it hands the window, which the page says back once drawn (`inf:settings-window:applied`). */

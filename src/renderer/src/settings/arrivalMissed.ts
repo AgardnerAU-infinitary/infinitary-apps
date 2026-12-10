@@ -11,6 +11,7 @@ const expiries = new Map<number, number>();
 const retired = new Set<number>();
 const missed = new Set<Field>();
 const claims = new Map<Field, ArrivalWork>();
+const acknowledged = new Map<Field, unknown>();
 
 /**
  * Counts the arrivals this page has taken up. A tab that acts on a one-shot field depends on it
@@ -27,9 +28,13 @@ let inPlace = 0;
  */
 export function beginDelivery(delivery: number | undefined, expiresAt: number | undefined): void {
   inPlace += 1;
+  // The request that was being drawn is replaced, whoever replaces it: a host delivery, a local
+  // command or a control of the Settings page itself.
+  if (current > 0 && current !== delivery) retired.add(current);
   current = delivery ?? -inPlace;
   useArrivalSerial.setState((state) => ({ serial: state.serial + 1 }));
   missed.clear();
+  acknowledged.clear();
   if (delivery !== undefined && expiresAt !== undefined) expiries.set(delivery, expiresAt);
 }
 
@@ -47,6 +52,11 @@ export function deliveryRetired(delivery: number | undefined): boolean {
   if (retired.has(delivery)) return true;
   const expiresAt = expiries.get(delivery);
   return expiresAt !== undefined && Date.now() >= expiresAt;
+}
+
+/** The delivery the page is drawing now (negative for one drawn in place). */
+export function currentDelivery(): number {
+  return current;
 }
 
 /** Whether the delivery being drawn may still start work: not past its deadline, cancelled or replaced. */
@@ -105,4 +115,19 @@ export function beginArrivalWork(field: Field, value: unknown): ArrivalWork | nu
   };
   claims.set(field, work);
   return work;
+}
+
+/**
+ * A one-shot request the page has drawn as a visible wait (an account sign-in kept for a computer
+ * that is away): it counts as the arrival's result, and it stays in the store, owned by whoever
+ * keeps it, until it starts, is cancelled or a newer arrival replaces it, whatever the delivery's
+ * deadline.
+ */
+export function acknowledgeArrival(field: Field, value: unknown): void {
+  if (liveArrival() && useShellStore.getState()[field] === value) acknowledged.set(field, value);
+}
+
+/** Whether the request a field holds is a drawn wait (`acknowledgeArrival`). */
+export function arrivalAcknowledged(field: Field, value?: unknown): boolean {
+  return acknowledged.has(field) && (value === undefined || acknowledged.get(field) === value);
 }
