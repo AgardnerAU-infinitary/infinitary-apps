@@ -1318,6 +1318,7 @@ test.describe("Gemini Decision 1", () => {
 
   test("a 403 is a passing state: your own models answer and the row keeps saying ready", async () => {
     const { page, userDataDir } = launched;
+    await turnOnGemini();
     gemini.status = 403;
     const before = gemini.seen.length;
     const task = await spawn("Verify the project");
@@ -1332,6 +1333,7 @@ test.describe("Gemini Decision 1", () => {
 
   test("Google's 401 is the one rejection: one feed line and a row that says so", async () => {
     const { page } = launched;
+    await turnOnGemini();
     gemini.status = 401;
     await spawn("Read the trailer");
     await expect(
