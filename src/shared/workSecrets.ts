@@ -51,7 +51,7 @@ export const secretRecipientFactsSchema = z.strictObject({
 });
 
 /** A use's receipt as the home answers it there: its request and state, never a value. */
-const placedSecretReceiptSchema = z.strictObject({
+export const placedSecretReceiptSchema = z.strictObject({
   request: z.string().min(1),
   state: secretStateSchema,
   exitCode: z.number().int().optional(),
@@ -244,6 +244,12 @@ export const placedSecretBringInputSchema = z.discriminatedUnion("op", [
       trim: z.literal("newline").optional(),
     }),
     source: placedBringSourceSchema,
+    /**
+     * A program that gets kept keys (`uses`): the recipient that computer
+     * bound for its run, whose `env` maps each variable to a kept reference;
+     * sent only to a home listing `secret-bring-uses-elsewhere`.
+     */
+    unlock: secretRecipientFactsSchema.optional(),
   }),
   z.strictObject({ op: z.literal("status"), id: z.string().min(1) }),
   z.strictObject({ op: z.literal("cancel"), id: z.string().min(1) }),
@@ -339,6 +345,11 @@ export const placedSecretBringAnswerSchema = z.union([
       reads: placedBringReadsSchema,
       trim: z.literal("newline").optional(),
       names: z.array(z.string()).nullable(),
+      /**
+       * A run whose program gets kept keys: each by variable, in base64, to
+       * this one call (`secret-bring-uses-elsewhere.md`).
+       */
+      keys: z.record(z.string(), z.string()).optional(),
     }),
   }),
   z.strictObject({ wait: z.literal(true) }),

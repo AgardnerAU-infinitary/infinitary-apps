@@ -30,6 +30,7 @@ import {
   type WorkOrderResponse,
   workOrders,
 } from "@shared/work";
+import { placedSecretReceiptSchema } from "@shared/workSecrets";
 import { z } from "zod";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
@@ -144,6 +145,9 @@ const PLACED_KEPT_PARTS: ReadonlySet<string> = new Set([
   "outbox.jsonl",
   "work",
 ]);
+
+/** One Secrets receipt as a task here keeps it: the route's closed receipt shape, so no value fits. */
+export type KeptSecretReceipt = z.infer<typeof placedSecretReceiptSchema>;
 
 export class PlacedTasks {
   readonly tasksDir: string;
@@ -669,6 +673,37 @@ export class PlacedTasks {
     } catch {
       // As the rows say: the next start says less.
     }
+  }
+
+  /**
+   * The task's Secrets receipts here (docs/secrets.md, "On a computer that
+   * runs work"): each use's request, state, exit code and why it was
+   * unavailable, never a value, so its command lists and answers them after
+   * this computer starts again. Rows that do not parse are left out.
+   */
+  secretReceipts(task: string): KeptSecretReceipt[] {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(readFileSync(join(this.folders(task).root, "secret-receipts.json"), "utf8"));
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(raw)) return [];
+    return raw.flatMap((row) => {
+      const receipt = placedSecretReceiptSchema.safeParse(row);
+      return receipt.success ? [receipt.data] : [];
+    });
+  }
+
+  /** Written whole, then moved into place, and never into a folder that is gone. */
+  keepSecretReceipts(task: string, receipts: readonly KeptSecretReceipt[]): void {
+    const { root } = this.folders(task);
+    if (!existsSync(root)) return;
+    const file = join(root, "secret-receipts.json");
+    const rows = receipts.map((receipt) => placedSecretReceiptSchema.parse(receipt));
+    const temporary = `${file}.next`;
+    writeFileSync(temporary, `${JSON.stringify(rows)}\n`, { mode: 0o600 });
+    renameSync(temporary, file);
   }
 
   /** A task id names a folder: anything but a minted one is refused before a path is built. */
