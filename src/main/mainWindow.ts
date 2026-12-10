@@ -22,6 +22,7 @@ import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
 import { followWindowSize } from "./windowSize";
 import {
   appWindows,
+  closeSettingsWithMain,
   frontWindows,
   isOverlayWindow,
   markMainWindow,
@@ -153,6 +154,7 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
   }
 
   markMainWindow(win);
+  win.on("closed", closeSettingsWithMain);
   return win;
 }
 

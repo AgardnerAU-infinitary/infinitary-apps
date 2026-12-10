@@ -40,6 +40,7 @@ import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
+import { moveSettingsToOwnWindow } from "../settings/settingsArrival";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { askWrapped } from "../settings/wrappedAsk";
 import { cardReadyForCommands, cardStage } from "./cardStage";
@@ -556,6 +557,9 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.next-tab": () => toTab("cards.next-tab"),
   "cards.previous-tab": () => toTab("cards.previous-tab"),
   "settings.open": () => useShellStore.getState().setView("settings"),
+  "settings.window": () => {
+    void moveSettingsToOwnWindow();
+  },
   "settings.keyboard": () =>
     openSettingsAt("keyboard", KEYBOARD_SEARCH, (search) => search.focus({ preventScroll: true })),
   "settings.panels": () => openSettingsAt("panels", PANELS_ROW),

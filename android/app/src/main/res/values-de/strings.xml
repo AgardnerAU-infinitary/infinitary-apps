@@ -1435,6 +1435,8 @@
     <string name="commandSettingsSecretsWords">Geheimnis, Schlüssel, Freigabe, Wiederherstellung</string>
     <string name="commandSettingsUsage">Nutzung öffnen</string>
     <string name="commandSettingsUsageWords">Token, Modelle, Kosten, Dollar</string>
+    <string name="commandSettingsWindow">Einstellungen in einem eigenen Fenster öffnen</string>
+    <string name="commandSettingsWindowWords">getrennt, neues Fenster, daneben, lösen, zweites</string>
     <string name="commandSizeLarger">Alles größer machen</string>
     <string name="commandSizeReset">Zur üblichen Größe zurückkehren</string>
     <string name="commandSizeSmaller">Alles kleiner machen</string>
@@ -4335,6 +4337,7 @@
     <string name="refuseSecretsIsNotInThisBuild">Geheimnisse ist in diesem Build nicht enthalten</string>
     <string name="refuseSecretsTab">Geheimnisse</string>
     <string name="refuseSettingsIsAlreadyOpen">Die Einstellungen sind schon offen</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Die Einstellungen sind schon in einem eigenen Fenster</string>
     <string name="refuseSettingsIsOpen">Die Einstellungen sind offen</string>
     <string name="refuseSettingsIsRecordingAKey">Die Einstellungen nehmen gerade eine Taste auf</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Die Einstellungen warten auf eine Diktiertaste</string>
@@ -7152,6 +7155,7 @@
     <string name="shellTopBarCloseWindow">Fenster schließen</string>
     <string name="shellTopBarMaximize">Maximieren</string>
     <string name="shellTopBarMinimize">Minimieren</string>
+    <string name="shellTopBarOpenSettingsWindow">In eigenem Fenster öffnen</string>
     <string name="shellTopBarRestore">Wiederherstellen</string>
     <string name="shellTopBarSettings">Einstellungen</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

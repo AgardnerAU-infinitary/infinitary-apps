@@ -18,6 +18,7 @@ import { registerBuiltinPlugin, startGatedPanels } from "./plugins/builtin";
 import { pluginHost } from "./plugins/host";
 import { startPanelCommands } from "./plugins/panelCommands";
 import { startPanelMounts } from "./plugins/panelMounts";
+import { isSettingsWindowPage } from "./settings/settingsWindowPage";
 import "./design/styles.css";
 
 const container = document.getElementById("root");
@@ -35,6 +36,7 @@ registerBuiltinPlugin(pluginHost);
 // The card overlay's page draws the stack and the first mate's message box
 // (docs/card-overlay.md): no panel, no music, nothing else of the window's own.
 const overlay = isCardOverlayPage();
+const settingsWindow = isSettingsWindowPage();
 if (!overlay) startWindow();
 
 function startWindow(): void {
@@ -44,6 +46,9 @@ function startWindow(): void {
   // development build with knowledge to show (docs/knowledge.md) - take a
   // rail's place after the captain's own panels have theirs.
   startPersonalPlugins(pluginHost, undefined, () => startGatedPanels(pluginHost));
+  // The Settings window draws Settings alone (docs/settings-window.md): the panels' keys, their
+  // mounts on a rail and the design gallery belong to the main window.
+  if (settingsWindow) return;
   // Every panel's commands join the window's keys and command search
   // (docs/keyboard.md, "A panel's commands"), as the panels come and go.
   startPanelCommands(pluginHost);
@@ -105,10 +110,14 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, comp
     );
     return;
   }
-  // The ambient music, while its switch is on (docs/ambient-music.md).
-  followAmbientMusic();
-  // Words not yet sent hold an app's restart onto its home's version (docs/view.md).
-  followUnsentWords();
+  if (settingsWindow) {
+    useShellStore.setState({ view: "settings" });
+  } else {
+    // The ambient music, while its switch is on (docs/ambient-music.md).
+    followAmbientMusic();
+    // Words not yet sent hold an app's restart onto its home's version (docs/view.md).
+    followUnsentWords();
+  }
   createRoot(container).render(
     <React.StrictMode>
       <LanguageRoot />

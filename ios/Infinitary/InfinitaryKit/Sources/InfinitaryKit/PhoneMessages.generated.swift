@@ -1267,6 +1267,8 @@ public enum PhoneMessages {
     public static func `commandSettingsSecretsWords`() -> String { PhoneWords.format("commandSettingsSecretsWords", []) }
     public static func `commandSettingsUsage`() -> String { PhoneWords.format("commandSettingsUsage", []) }
     public static func `commandSettingsUsageWords`() -> String { PhoneWords.format("commandSettingsUsageWords", []) }
+    public static func `commandSettingsWindow`() -> String { PhoneWords.format("commandSettingsWindow", []) }
+    public static func `commandSettingsWindowWords`() -> String { PhoneWords.format("commandSettingsWindowWords", []) }
     public static func `commandSizeLarger`() -> String { PhoneWords.format("commandSizeLarger", []) }
     public static func `commandSizeReset`() -> String { PhoneWords.format("commandSizeReset", []) }
     public static func `commandSizeSmaller`() -> String { PhoneWords.format("commandSizeSmaller", []) }
@@ -3849,6 +3851,7 @@ public enum PhoneMessages {
     public static func `refuseSecretsIsNotInThisBuild`() -> String { PhoneWords.format("refuseSecretsIsNotInThisBuild", []) }
     public static func `refuseSecretsTab`() -> String { PhoneWords.format("refuseSecretsTab", []) }
     public static func `refuseSettingsIsAlreadyOpen`() -> String { PhoneWords.format("refuseSettingsIsAlreadyOpen", []) }
+    public static func `refuseSettingsIsInItsOwnWindow`() -> String { PhoneWords.format("refuseSettingsIsInItsOwnWindow", []) }
     public static func `refuseSettingsIsOpen`() -> String { PhoneWords.format("refuseSettingsIsOpen", []) }
     public static func `refuseSettingsIsRecordingAKey`() -> String { PhoneWords.format("refuseSettingsIsRecordingAKey", []) }
     public static func `refuseSettingsIsWaitingForADictationKey`() -> String { PhoneWords.format("refuseSettingsIsWaitingForADictationKey", []) }
@@ -6483,6 +6486,7 @@ public enum PhoneMessages {
     public static func `shellTopBarCloseWindow`() -> String { PhoneWords.format("shellTopBarCloseWindow", []) }
     public static func `shellTopBarMaximize`() -> String { PhoneWords.format("shellTopBarMaximize", []) }
     public static func `shellTopBarMinimize`() -> String { PhoneWords.format("shellTopBarMinimize", []) }
+    public static func `shellTopBarOpenSettingsWindow`() -> String { PhoneWords.format("shellTopBarOpenSettingsWindow", []) }
     public static func `shellTopBarRestore`() -> String { PhoneWords.format("shellTopBarRestore", []) }
     public static func `shellTopBarSettings`() -> String { PhoneWords.format("shellTopBarSettings", []) }
     public static func `shellTopBarWrapped`(`year`: String) -> String { PhoneWords.format("shellTopBarWrapped", [`year`]) }
@@ -8208,6 +8212,8 @@ extension PhoneWords {
         "commandSettingsSecretsWords": [],
         "commandSettingsUsage": [],
         "commandSettingsUsageWords": [],
+        "commandSettingsWindow": [],
+        "commandSettingsWindowWords": [],
         "commandSizeLarger": [],
         "commandSizeReset": [],
         "commandSizeSmaller": [],
@@ -10790,6 +10796,7 @@ extension PhoneWords {
         "refuseSecretsIsNotInThisBuild": [],
         "refuseSecretsTab": [],
         "refuseSettingsIsAlreadyOpen": [],
+        "refuseSettingsIsInItsOwnWindow": [],
         "refuseSettingsIsOpen": [],
         "refuseSettingsIsRecordingAKey": [],
         "refuseSettingsIsWaitingForADictationKey": [],
@@ -13424,6 +13431,7 @@ extension PhoneWords {
         "shellTopBarCloseWindow": [],
         "shellTopBarMaximize": [],
         "shellTopBarMinimize": [],
+        "shellTopBarOpenSettingsWindow": [],
         "shellTopBarRestore": [],
         "shellTopBarSettings": [],
         "shellTopBarWrapped": ["year"],

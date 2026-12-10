@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "秘密, キー, 承認, 復元",
   "commandSettingsUsage": "使用量を開く",
   "commandSettingsUsageWords": "トークン, モデル, 費用, ドル",
+  "commandSettingsWindow": "設定を専用のウインドウで開く",
+  "commandSettingsWindowWords": "別, 新しいウインドウ, 横, 分離, 2つ目",
   "commandSizeLarger": "すべてを大きく表示",
   "commandSizeReset": "通常のサイズに戻す",
   "commandSizeSmaller": "すべてを小さく表示",

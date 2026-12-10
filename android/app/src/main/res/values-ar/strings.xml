@@ -1663,6 +1663,8 @@
     <string name="commandSettingsSecretsWords">سر, مفتاح, موافقة, استرداد</string>
     <string name="commandSettingsUsage">فتح الاستخدام</string>
     <string name="commandSettingsUsageWords">رموز, نماذج, تكلفة, دولارات</string>
+    <string name="commandSettingsWindow">فتح الإعدادات في نافذة مستقلة</string>
+    <string name="commandSettingsWindowWords">منفصلة, نافذة جديدة, بجانب, فصل, ثانية</string>
     <string name="commandSizeLarger">تكبير كل شيء</string>
     <string name="commandSizeReset">العودة إلى الحجم المعتاد</string>
     <string name="commandSizeSmaller">تصغير كل شيء</string>
@@ -4987,6 +4989,7 @@
     <string name="refuseSecretsIsNotInThisBuild">الأسرار غير موجودة في هذا الإصدار</string>
     <string name="refuseSecretsTab">الأسرار</string>
     <string name="refuseSettingsIsAlreadyOpen">الإعدادات مفتوحة بالفعل</string>
+    <string name="refuseSettingsIsInItsOwnWindow">الإعدادات مفتوحة بالفعل في نافذة مستقلة</string>
     <string name="refuseSettingsIsOpen">الإعدادات مفتوحة</string>
     <string name="refuseSettingsIsRecordingAKey">الإعدادات تسجّل مفتاحًا</string>
     <string name="refuseSettingsIsWaitingForADictationKey">الإعدادات بانتظار مفتاح الإملاء</string>
@@ -8048,6 +8051,7 @@
     <string name="shellTopBarCloseWindow">إغلاق النافذة</string>
     <string name="shellTopBarMaximize">تكبير</string>
     <string name="shellTopBarMinimize">تصغير</string>
+    <string name="shellTopBarOpenSettingsWindow">فتح في نافذة مستقلة</string>
     <string name="shellTopBarRestore">استعادة</string>
     <string name="shellTopBarSettings">الإعدادات</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

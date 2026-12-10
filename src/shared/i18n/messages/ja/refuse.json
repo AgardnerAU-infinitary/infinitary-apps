@@ -30,6 +30,7 @@
   "refuseSecretsIsNotInThisBuild": "このビルドにはシークレットがありません",
   "refuseSecretsTab": "シークレット",
   "refuseSettingsIsAlreadyOpen": "設定はすでに開いています",
+  "refuseSettingsIsInItsOwnWindow": "設定はすでに専用のウインドウで開いています",
   "refuseSettingsIsOpen": "設定が開いています",
   "refuseSettingsIsRecordingAKey": "設定がキーを記録中です",
   "refuseSettingsIsWaitingForADictationKey": "設定が音声入力のキーを待っています",

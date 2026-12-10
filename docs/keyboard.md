@@ -128,6 +128,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `task.close-done`, Close the task as done | window, run by the shell page | none: chosen by name (done, finish, complete, close and record find it too); presses the shown record's Close as done, which opens its one confirm with focus on Cancel |
 | `task.edit-tags`, Edit the task's tags | window, run by the shell page | none: chosen by name (tags, label, category and record find it too); on the shown card or any of a task's tabs, opens its record's Info tab and presses Edit tags there, which opens the menu of its project's tags with focus on the first |
 | `settings.open`, Open Settings | window, run by the shell page | ⌘, |
+| `settings.window`, Open Settings in its own window | window, run by the shell page | none: chosen by name, or the button in Settings' top bar |
 | `settings.keyboard`, Open Keyboard settings | window, run by the shell page | none: chosen by name, or Keyboard Settings… in the app menu |
 | `updates.later`, Update later | window, run by the shell page | none: chosen by name (update, later, cancel, saving and work find it too) |
 | `updates.now`, Update now | window, run by the shell page | none: chosen by name (update, now, restart, install and let go find it too) |
@@ -372,6 +373,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses on a card that takes no reply or has no thread yet, and while a recording runs; a focused reply field keeps the focus, and otherwise focus lands, ringed, on what undoes it.
 - `cards.thread-new`, Go to the thread's new messages, presses the shown card's jump down in its thread (`docs/card-threads.md`, "Keeping your place"); it is refused while the thread shows its foot.
 - `cards.sound`, Play or pause the card's sound, presses the shown card's sound strip's Play, Pause or Replay; it is refused until a clip's Listen draws the strip ("This card is not playing a sound").
+- `settings.window`, Open Settings in its own window, moves the open Settings tab to the Settings window and takes the main window home (`docs/settings-window.md`); it refuses in the Settings window itself.
 - `settings.open`, Open Settings, is the gear's own step; it refuses in Settings.
   The app menu's Settings… item shows its key and tells the page the same command when clicked.
 - `settings.keyboard`, Open Keyboard settings, opens Settings at its Keyboard tab, with the caret in the tab's search; it works from Settings too.

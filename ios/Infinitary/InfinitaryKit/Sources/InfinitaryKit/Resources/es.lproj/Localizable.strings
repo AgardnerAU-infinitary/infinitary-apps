@@ -1205,6 +1205,8 @@
 "commandSettingsSecretsWords" = "secreto, clave, aprobación, recuperación";
 "commandSettingsUsage" = "Abrir Uso";
 "commandSettingsUsageWords" = "consumo, modelos, costo, dólares";
+"commandSettingsWindow" = "Abrir Ajustes en su propia ventana";
+"commandSettingsWindowWords" = "aparte, ventana nueva, al lado, separar, segunda";
 "commandSizeLarger" = "Agrandar todo";
 "commandSizeReset" = "Volver al tamaño habitual";
 "commandSizeSmaller" = "Achicar todo";
@@ -3681,6 +3683,7 @@
 "refuseSecretsIsNotInThisBuild" = "Secretos no está en esta compilación";
 "refuseSecretsTab" = "Secretos";
 "refuseSettingsIsAlreadyOpen" = "Configuración ya está abierta";
+"refuseSettingsIsInItsOwnWindow" = "Ajustes ya está en su propia ventana";
 "refuseSettingsIsOpen" = "Configuración está abierta";
 "refuseSettingsIsRecordingAKey" = "Configuración está grabando una tecla";
 "refuseSettingsIsWaitingForADictationKey" = "Configuración está esperando una tecla de dictado";
@@ -6254,6 +6257,7 @@
 "shellTopBarCloseWindow" = "Cerrar la ventana";
 "shellTopBarMaximize" = "Maximizar";
 "shellTopBarMinimize" = "Minimizar";
+"shellTopBarOpenSettingsWindow" = "Abrir en su propia ventana";
 "shellTopBarRestore" = "Restaurar";
 "shellTopBarSettings" = "Configuración";
 "shellTopBarWrapped" = "Wrapped %1$@";

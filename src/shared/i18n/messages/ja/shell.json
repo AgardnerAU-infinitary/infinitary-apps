@@ -128,6 +128,7 @@
   "shellTopBarCloseWindow": "ウインドウを閉じる",
   "shellTopBarMaximize": "最大化",
   "shellTopBarMinimize": "最小化",
+  "shellTopBarOpenSettingsWindow": "専用のウインドウで開く",
   "shellTopBarRestore": "元に戻す",
   "shellTopBarSettings": "設定",
   "shellTopBarWrapped": "Wrapped {year}",

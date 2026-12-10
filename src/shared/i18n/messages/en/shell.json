@@ -130,6 +130,7 @@
   "shellTopBarCloseWindow": "Close window",
   "shellTopBarMaximize": "Maximize",
   "shellTopBarMinimize": "Minimize",
+  "shellTopBarOpenSettingsWindow": "Open in its own window",
   "shellTopBarRestore": "Restore",
   "shellTopBarSettings": "Settings",
   "shellTopBarWrapped": "Wrapped {year}",

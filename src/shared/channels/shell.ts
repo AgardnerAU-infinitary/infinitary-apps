@@ -13,6 +13,7 @@ import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "..
 import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
+import { settingsArrivalSchema, settingsWindowStateSchema } from "../settingsWindow";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
   micAccessSchema,
@@ -264,6 +265,28 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([z.array(overlayBoxSchema)]),
     response: okSchema,
+  },
+  // Settings in a window of its own (docs/settings-window.md): open it at the
+  // place an arrival names, or bring the open one forward there. Answers the window's state.
+  "inf:settings-window:open": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([settingsArrivalSchema]),
+    response: settingsWindowStateSchema,
+  },
+  // The Settings window's own page closes it (its close button, Escape, Cmd/Ctrl+W).
+  "inf:settings-window:close": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
+  // Whether the Settings window is open now, for a window that reads it as it starts.
+  "inf:settings-window:state": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: settingsWindowStateSchema,
   },
   // The panels' commands the window has now (docs/keyboard.md, "A panel's
   // commands"): installed with the catalog's, each suggested key given only

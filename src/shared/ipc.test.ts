@@ -431,6 +431,9 @@ describe("ipc contract", () => {
       // The save sheet for Secrets history, metadata only, on the window the
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
+      "inf:settings-window:close",
+      "inf:settings-window:open",
+      "inf:settings-window:state",
       "inf:update:unsent",
       "inf:voice:mic-access",
       "inf:voice:open-mic-settings",
@@ -473,6 +476,8 @@ describe("ipc contract", () => {
       "inf:keyboard:next",
       // INF-7063's approved plan: the card overlay's switch, and its panel told to let go.
       "inf:overlay:settings",
+      "inf:settings-window:state",
+      "inf:settings-window:arrive",
       "inf:overlay:leave",
       // INF-7222's accepted plan: the window asked for its unsent message, given it back,
       // and told words are kept (docs/card-overlay.md, "The message box").

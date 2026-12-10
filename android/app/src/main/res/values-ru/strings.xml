@@ -1549,6 +1549,8 @@
     <string name="commandSettingsSecretsWords">секрет, ключ, одобрение, восстановление</string>
     <string name="commandSettingsUsage">Открыть раздел «Использование»</string>
     <string name="commandSettingsUsageWords">токены, модели, стоимость, доллары</string>
+    <string name="commandSettingsWindow">Открыть настройки в отдельном окне</string>
+    <string name="commandSettingsWindowWords">отдельное, новое окно, рядом, открепить, второе</string>
     <string name="commandSizeLarger">Увеличить всё</string>
     <string name="commandSizeReset">Вернуть обычный размер</string>
     <string name="commandSizeSmaller">Уменьшить всё</string>
@@ -4661,6 +4663,7 @@
     <string name="refuseSecretsIsNotInThisBuild">Раздела «Секреты» нет в этой сборке</string>
     <string name="refuseSecretsTab">Секреты</string>
     <string name="refuseSettingsIsAlreadyOpen">Настройки уже открыты</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Настройки уже открыты в отдельном окне</string>
     <string name="refuseSettingsIsOpen">Настройки открыты</string>
     <string name="refuseSettingsIsRecordingAKey">Настройки записывают сочетание клавиш</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Настройки ждут нажатия клавиши для диктовки</string>
@@ -7600,6 +7603,7 @@
     <string name="shellTopBarCloseWindow">Закрыть окно</string>
     <string name="shellTopBarMaximize">Развернуть</string>
     <string name="shellTopBarMinimize">Свернуть</string>
+    <string name="shellTopBarOpenSettingsWindow">Открыть в отдельном окне</string>
     <string name="shellTopBarRestore">Восстановить</string>
     <string name="shellTopBarSettings">Настройки</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

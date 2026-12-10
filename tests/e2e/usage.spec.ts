@@ -25,6 +25,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
+import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { shownCard } from "./stack";
 import {
   focusOnModel,
@@ -712,8 +713,11 @@ test("the top bar's Wrapped door opens Wrapped in December and quiets once used,
         card.getByRole("button", { name: m.commandUsageWrapped(), exact: true }),
         "Enter",
       );
-      await expect(wrapped.picture).toBeVisible();
-      await page.keyboard.press("Escape");
+      // The view opens in the Settings window, and the card stays on this window.
+      const settings = await settingsWindowOf(app);
+      await expect(wrappedView(settings).picture).toBeVisible();
+      await expect(card).toBeVisible();
+      await closeSettingsWindow(app, settings);
     });
 
     await test.step("in November the top bar shows no door", async () => {

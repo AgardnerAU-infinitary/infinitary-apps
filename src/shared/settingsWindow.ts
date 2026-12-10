@@ -1,0 +1,81 @@
+import { z } from "zod";
+import type { DeviceArrival } from "./deviceArrival";
+
+/**
+ * Settings in a window of its own (docs/settings-window.md): the arguments
+ * and marks that make a window's page the Settings page, and the arrival a
+ * card's Settings button hands to it.
+ */
+
+/** The preload's argument that makes a window's page the Settings window's. */
+const SETTINGS_WINDOW_ARG = "--inf-settings-window";
+/** The `<html data-settings-window>` mark the preload sets on that page before its first paint. */
+export const SETTINGS_WINDOW_ATTRIBUTE = "data-settings-window";
+
+export function settingsWindowArgument(): string {
+  return SETTINGS_WINDOW_ARG;
+}
+
+export function isSettingsWindowArgv(argv: readonly string[]): boolean {
+  return argv.includes(SETTINGS_WINDOW_ARG);
+}
+
+/**
+ * Where a person lands in Settings and what the section does on arrival: the
+ * store fields a card's open effect, the first mate's show-settings or a
+ * panel's point.openSettings sets in place, carried to the window instead.
+ * Every field is optional; a field left out changes nothing there.
+ */
+export const settingsArrivalSchema = z.strictObject({
+  settingsSection: z.string().nullable().optional(),
+  settingsItem: z.strictObject({ section: z.string(), item: z.string() }).nullable().optional(),
+  accountArrival: z
+    .strictObject({
+      group: z.string(),
+      accountId: z.string().optional(),
+      providerId: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
+  pendingUseSavedReset: z.string().nullable().optional(),
+  pendingUseSavedResets: z.string().nullable().optional(),
+  pendingForgeSignIn: z.string().nullable().optional(),
+  pendingDeviceArrival: z
+    .custom<DeviceArrival>((value) => typeof value === "object" && value !== null)
+    .nullable()
+    .optional(),
+  pendingPrivateSite: z.string().nullable().optional(),
+  pendingDeviceForgeSignIn: z
+    .strictObject({ deviceId: z.string(), host: z.string() })
+    .nullable()
+    .optional(),
+  /** A crewmate's reader opens its sheet filled in for review. */
+  readerSheet: z.strictObject({ account: z.string(), draft: z.string().optional() }).optional(),
+  /** Usage's Wrapped view, asked before the tab draws. */
+  wrapped: z.boolean().optional(),
+});
+export type SettingsArrival = z.infer<typeof settingsArrivalSchema>;
+
+/** The store fields an arrival sets, which the window that hands one over also clears. */
+export const ARRIVAL_STORE_FIELDS = [
+  "settingsSection",
+  "settingsItem",
+  "accountArrival",
+  "pendingUseSavedReset",
+  "pendingUseSavedResets",
+  "pendingForgeSignIn",
+  "pendingDeviceArrival",
+  "pendingPrivateSite",
+  "pendingDeviceForgeSignIn",
+] as const satisfies readonly (keyof SettingsArrival)[];
+
+/**
+ * Whether Settings is open in its window of its own now, pushed to every app
+ * window. The Settings window's own page, as it starts, also reads the
+ * arrival that opened it (`arrival`), which the host hands over once.
+ */
+export const settingsWindowStateSchema = z.strictObject({
+  open: z.boolean(),
+  arrival: settingsArrivalSchema.optional(),
+});
+export type SettingsWindowState = z.infer<typeof settingsWindowStateSchema>;

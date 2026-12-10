@@ -1205,6 +1205,8 @@
 "commandSettingsSecretsWords" = "机密, 密钥, 批准, 恢复";
 "commandSettingsUsage" = "打开用量";
 "commandSettingsUsageWords" = "令牌, 模型, 费用, 美元";
+"commandSettingsWindow" = "在单独的窗口中打开设置";
+"commandSettingsWindowWords" = "单独, 新窗口, 旁边, 分离, 第二个";
 "commandSizeLarger" = "放大所有内容";
 "commandSizeReset" = "恢复为默认大小";
 "commandSizeSmaller" = "缩小所有内容";
@@ -3681,6 +3683,7 @@
 "refuseSecretsIsNotInThisBuild" = "此版本不包含机密功能";
 "refuseSecretsTab" = "机密";
 "refuseSettingsIsAlreadyOpen" = "设置已经打开";
+"refuseSettingsIsInItsOwnWindow" = "设置已在单独的窗口中";
 "refuseSettingsIsOpen" = "设置已打开";
 "refuseSettingsIsRecordingAKey" = "设置正在录制按键";
 "refuseSettingsIsWaitingForADictationKey" = "设置正在等待听写按键";
@@ -6254,6 +6257,7 @@
 "shellTopBarCloseWindow" = "关闭窗口";
 "shellTopBarMaximize" = "最大化";
 "shellTopBarMinimize" = "最小化";
+"shellTopBarOpenSettingsWindow" = "在单独的窗口中打开";
 "shellTopBarRestore" = "还原";
 "shellTopBarSettings" = "设置";
 "shellTopBarWrapped" = "Wrapped %1$@";

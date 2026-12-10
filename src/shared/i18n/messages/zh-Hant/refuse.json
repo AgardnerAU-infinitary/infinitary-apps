@@ -30,6 +30,7 @@
   "refuseSecretsIsNotInThisBuild": "這個版本沒有機密功能",
   "refuseSecretsTab": "機密",
   "refuseSettingsIsAlreadyOpen": "設定已經開啟",
+  "refuseSettingsIsInItsOwnWindow": "設定已在獨立視窗中",
   "refuseSettingsIsOpen": "設定已開啟",
   "refuseSettingsIsRecordingAKey": "設定正在記錄按鍵",
   "refuseSettingsIsWaitingForADictationKey": "設定正在等待聽寫按鍵",

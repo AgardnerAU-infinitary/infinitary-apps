@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "secreto, clave, aprobación, recuperación",
   "commandSettingsUsage": "Abrir Uso",
   "commandSettingsUsageWords": "consumo, modelos, costo, dólares",
+  "commandSettingsWindow": "Abrir Ajustes en su propia ventana",
+  "commandSettingsWindowWords": "aparte, ventana nueva, al lado, separar, segunda",
   "commandSizeLarger": "Agrandar todo",
   "commandSizeReset": "Volver al tamaño habitual",
   "commandSizeSmaller": "Achicar todo",

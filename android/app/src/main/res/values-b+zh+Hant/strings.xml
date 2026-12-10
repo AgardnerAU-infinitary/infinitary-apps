@@ -1378,6 +1378,8 @@
     <string name="commandSettingsSecretsWords">機密, 金鑰, 核准, 復原</string>
     <string name="commandSettingsUsage">開啟用量</string>
     <string name="commandSettingsUsageWords">用量, 模型, 費用, 美元</string>
+    <string name="commandSettingsWindow">在獨立視窗中開啟設定</string>
+    <string name="commandSettingsWindowWords">獨立, 新視窗, 旁邊, 分離, 第二個</string>
     <string name="commandSizeLarger">全部放大</string>
     <string name="commandSizeReset">回到一般大小</string>
     <string name="commandSizeSmaller">全部縮小</string>
@@ -4172,6 +4174,7 @@
     <string name="refuseSecretsIsNotInThisBuild">這個版本沒有機密功能</string>
     <string name="refuseSecretsTab">機密</string>
     <string name="refuseSettingsIsAlreadyOpen">設定已經開啟</string>
+    <string name="refuseSettingsIsInItsOwnWindow">設定已在獨立視窗中</string>
     <string name="refuseSettingsIsOpen">設定已開啟</string>
     <string name="refuseSettingsIsRecordingAKey">設定正在記錄按鍵</string>
     <string name="refuseSettingsIsWaitingForADictationKey">設定正在等待聽寫按鍵</string>
@@ -6928,6 +6931,7 @@
     <string name="shellTopBarCloseWindow">關閉視窗</string>
     <string name="shellTopBarMaximize">最大化</string>
     <string name="shellTopBarMinimize">最小化</string>
+    <string name="shellTopBarOpenSettingsWindow">在獨立視窗中開啟</string>
     <string name="shellTopBarRestore">還原</string>
     <string name="shellTopBarSettings">設定</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

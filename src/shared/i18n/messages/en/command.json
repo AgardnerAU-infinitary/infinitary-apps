@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "secret, key, approval, recovery",
   "commandSettingsUsage": "Open Usage",
   "commandSettingsUsageWords": "tokens, models, cost, dollars",
+  "commandSettingsWindow": "Open Settings in its own window",
+  "commandSettingsWindowWords": "separate, new window, beside, detach, second",
   "commandSizeLarger": "Make everything larger",
   "commandSizeReset": "Return to the usual size",
   "commandSizeSmaller": "Make everything smaller",

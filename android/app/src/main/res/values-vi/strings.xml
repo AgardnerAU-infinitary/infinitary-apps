@@ -1378,6 +1378,8 @@
     <string name="commandSettingsSecretsWords">bí mật, khóa, duyệt, khôi phục</string>
     <string name="commandSettingsUsage">Mở Sử dụng</string>
     <string name="commandSettingsUsageWords">token, mô hình, chi phí, đô la</string>
+    <string name="commandSettingsWindow">Mở Cài đặt trong cửa sổ riêng</string>
+    <string name="commandSettingsWindowWords">riêng, cửa sổ mới, bên cạnh, tách, thứ hai</string>
     <string name="commandSizeLarger">Phóng to mọi thứ</string>
     <string name="commandSizeReset">Trở về kích cỡ bình thường</string>
     <string name="commandSizeSmaller">Thu nhỏ mọi thứ</string>
@@ -4172,6 +4174,7 @@
     <string name="refuseSecretsIsNotInThisBuild">Bí mật không có trong bản dựng này</string>
     <string name="refuseSecretsTab">Bí mật</string>
     <string name="refuseSettingsIsAlreadyOpen">Cài đặt đã mở rồi</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Cài đặt đã ở trong cửa sổ riêng</string>
     <string name="refuseSettingsIsOpen">Cài đặt đang mở</string>
     <string name="refuseSettingsIsRecordingAKey">Cài đặt đang ghi nhận một phím</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Cài đặt đang chờ phím đọc chính tả</string>
@@ -6928,6 +6931,7 @@
     <string name="shellTopBarCloseWindow">Đóng cửa sổ</string>
     <string name="shellTopBarMaximize">Phóng to</string>
     <string name="shellTopBarMinimize">Thu nhỏ</string>
+    <string name="shellTopBarOpenSettingsWindow">Mở trong cửa sổ riêng</string>
     <string name="shellTopBarRestore">Khôi phục</string>
     <string name="shellTopBarSettings">Cài đặt</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

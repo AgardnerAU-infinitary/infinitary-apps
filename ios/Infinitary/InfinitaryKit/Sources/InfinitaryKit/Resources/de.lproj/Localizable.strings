@@ -1205,6 +1205,8 @@
 "commandSettingsSecretsWords" = "Geheimnis, Schlüssel, Freigabe, Wiederherstellung";
 "commandSettingsUsage" = "Nutzung öffnen";
 "commandSettingsUsageWords" = "Token, Modelle, Kosten, Dollar";
+"commandSettingsWindow" = "Einstellungen in einem eigenen Fenster öffnen";
+"commandSettingsWindowWords" = "getrennt, neues Fenster, daneben, lösen, zweites";
 "commandSizeLarger" = "Alles größer machen";
 "commandSizeReset" = "Zur üblichen Größe zurückkehren";
 "commandSizeSmaller" = "Alles kleiner machen";
@@ -3681,6 +3683,7 @@
 "refuseSecretsIsNotInThisBuild" = "Geheimnisse ist in diesem Build nicht enthalten";
 "refuseSecretsTab" = "Geheimnisse";
 "refuseSettingsIsAlreadyOpen" = "Die Einstellungen sind schon offen";
+"refuseSettingsIsInItsOwnWindow" = "Die Einstellungen sind schon in einem eigenen Fenster";
 "refuseSettingsIsOpen" = "Die Einstellungen sind offen";
 "refuseSettingsIsRecordingAKey" = "Die Einstellungen nehmen gerade eine Taste auf";
 "refuseSettingsIsWaitingForADictationKey" = "Die Einstellungen warten auf eine Diktiertaste";
@@ -6254,6 +6257,7 @@
 "shellTopBarCloseWindow" = "Fenster schließen";
 "shellTopBarMaximize" = "Maximieren";
 "shellTopBarMinimize" = "Minimieren";
+"shellTopBarOpenSettingsWindow" = "In eigenem Fenster öffnen";
 "shellTopBarRestore" = "Wiederherstellen";
 "shellTopBarSettings" = "Einstellungen";
 "shellTopBarWrapped" = "Wrapped %1$@";

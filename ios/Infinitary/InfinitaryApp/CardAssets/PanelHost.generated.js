@@ -45137,6 +45137,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `tokens, models, cost, dollars`;
   }
+  function commandSettingsWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الإعدادات في نافذة مستقلة`;
+      case "de":
+        return `Einstellungen in einem eigenen Fenster öffnen`;
+      case "es":
+        return `Abrir Ajustes en su propia ventana`;
+      case "fr":
+        return `Ouvrir les réglages dans leur propre fenêtre`;
+      case "ja":
+        return `設定を専用のウインドウで開く`;
+      case "ko":
+        return `설정을 별도 창에서 열기`;
+      case "pt-BR":
+        return `Abrir Configurações na própria janela`;
+      case "ru":
+        return `Открыть настройки в отдельном окне`;
+      case "vi":
+        return `Mở Cài đặt trong cửa sổ riêng`;
+      case "zh-Hans":
+        return `在单独的窗口中打开设置`;
+      case "zh-Hant":
+        return `在獨立視窗中開啟設定`;
+      case "en-XA":
+        return `[Öþéñ Šéţţîñĝš îñ îţš öŵñ ŵîñðöŵ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Settings in its own window‬`;
+    }
+    return `Open Settings in its own window`;
+  }
+  function commandSettingsWindowWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منفصلة, نافذة جديدة, بجانب, فصل, ثانية`;
+      case "de":
+        return `getrennt, neues Fenster, daneben, lösen, zweites`;
+      case "es":
+        return `aparte, ventana nueva, al lado, separar, segunda`;
+      case "fr":
+        return `séparée, nouvelle fenêtre, à côté, détacher, seconde`;
+      case "ja":
+        return `別, 新しいウインドウ, 横, 分離, 2つ目`;
+      case "ko":
+        return `별도, 새 창, 옆, 분리, 두 번째`;
+      case "pt-BR":
+        return `separada, nova janela, ao lado, destacar, segunda`;
+      case "ru":
+        return `отдельное, новое окно, рядом, открепить, второе`;
+      case "vi":
+        return `riêng, cửa sổ mới, bên cạnh, tách, thứ hai`;
+      case "zh-Hans":
+        return `单独, 新窗口, 旁边, 分离, 第二个`;
+      case "zh-Hant":
+        return `獨立, 新視窗, 旁邊, 分離, 第二個`;
+      case "en-XA":
+        return `[šéþáŕáţé, ñéŵ ŵîñðöŵ, ƀéšîðé, ðéţáçĥ, šéçöñð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮separate, new window, beside, detach, second‬`;
+    }
+    return `separate, new window, beside, detach, second`;
+  }
   function commandSizeLarger() {
     switch (currentLanguage()) {
       case "ar":
@@ -94579,6 +94641,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Settings is already open‬`;
     }
     return `Settings is already open`;
+  }
+  function refuseSettingsIsInItsOwnWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات مفتوحة بالفعل في نافذة مستقلة`;
+      case "de":
+        return `Die Einstellungen sind schon in einem eigenen Fenster`;
+      case "es":
+        return `Ajustes ya está en su propia ventana`;
+      case "fr":
+        return `Les réglages sont déjà dans leur propre fenêtre`;
+      case "ja":
+        return `設定はすでに専用のウインドウで開いています`;
+      case "ko":
+        return `설정이 이미 별도 창에서 열려 있습니다`;
+      case "pt-BR":
+        return `As Configurações já estão na própria janela`;
+      case "ru":
+        return `Настройки уже открыты в отдельном окне`;
+      case "vi":
+        return `Cài đặt đã ở trong cửa sổ riêng`;
+      case "zh-Hans":
+        return `设置已在单独的窗口中`;
+      case "zh-Hant":
+        return `設定已在獨立視窗中`;
+      case "en-XA":
+        return `[Šéţţîñĝš îš áļŕéáðý îñ îţš öŵñ ŵîñðöŵ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings is already in its own window‬`;
+    }
+    return `Settings is already in its own window`;
   }
   function refuseSettingsIsOpen() {
     switch (currentLanguage()) {
@@ -181930,6 +182023,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Minimize`;
   }
+  function shellTopBarOpenSettingsWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح في نافذة مستقلة`;
+      case "de":
+        return `In eigenem Fenster öffnen`;
+      case "es":
+        return `Abrir en su propia ventana`;
+      case "fr":
+        return `Ouvrir dans sa propre fenêtre`;
+      case "ja":
+        return `専用のウインドウで開く`;
+      case "ko":
+        return `별도 창에서 열기`;
+      case "pt-BR":
+        return `Abrir na própria janela`;
+      case "ru":
+        return `Открыть в отдельном окне`;
+      case "vi":
+        return `Mở trong cửa sổ riêng`;
+      case "zh-Hans":
+        return `在单独的窗口中打开`;
+      case "zh-Hant":
+        return `在獨立視窗中開啟`;
+      case "en-XA":
+        return `[Öþéñ îñ îţš öŵñ ŵîñðöŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open in its own window‬`;
+    }
+    return `Open in its own window`;
+  }
   function shellTopBarRestore() {
     switch (currentLanguage()) {
       case "ar":
@@ -198455,6 +198579,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSettingsSecretsWords,
     commandSettingsUsage,
     commandSettingsUsageWords,
+    commandSettingsWindow,
+    commandSettingsWindowWords,
     commandSizeLarger,
     commandSizeReset,
     commandSizeSmaller,
@@ -199896,6 +200022,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
     refuseSettingsIsAlreadyOpen,
+    refuseSettingsIsInItsOwnWindow,
     refuseSettingsIsOpen,
     refuseSettingsIsRecordingAKey,
     refuseSettingsIsWaitingForADictationKey,
@@ -202530,6 +202657,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellTopBarCloseWindow,
     shellTopBarMaximize,
     shellTopBarMinimize,
+    shellTopBarOpenSettingsWindow,
     shellTopBarRestore,
     shellTopBarSettings,
     shellTopBarWrapped,
@@ -204108,6 +204236,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSettingsSecretsWords": [],
     "commandSettingsUsage": [],
     "commandSettingsUsageWords": [],
+    "commandSettingsWindow": [],
+    "commandSettingsWindowWords": [],
     "commandSizeLarger": [],
     "commandSizeReset": [],
     "commandSizeSmaller": [],
@@ -205549,6 +205679,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
     "refuseSettingsIsAlreadyOpen": [],
+    "refuseSettingsIsInItsOwnWindow": [],
     "refuseSettingsIsOpen": [],
     "refuseSettingsIsRecordingAKey": [],
     "refuseSettingsIsWaitingForADictationKey": [],
@@ -208183,6 +208314,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellTopBarCloseWindow": [],
     "shellTopBarMaximize": [],
     "shellTopBarMinimize": [],
+    "shellTopBarOpenSettingsWindow": [],
     "shellTopBarRestore": [],
     "shellTopBarSettings": [],
     "shellTopBarWrapped": ["year"],
@@ -209629,6 +209761,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       repeat: false,
       risk: "navigate",
       keys: [{ key: ",", meta: true }]
+    },
+    // Settings in a window of its own (docs/settings-window.md), chosen by name: no default key.
+    "settings.window": {
+      get label() {
+        return commandSettingsWindow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsWindowWords());
+      }
     },
     // Chosen by name, and from the app menu's Keyboard Settings…, which no
     // change of keys can take away.

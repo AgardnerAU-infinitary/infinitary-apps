@@ -138,6 +138,7 @@
   "shellTopBarCloseWindow": "إغلاق النافذة",
   "shellTopBarMaximize": "تكبير",
   "shellTopBarMinimize": "تصغير",
+  "shellTopBarOpenSettingsWindow": "فتح في نافذة مستقلة",
   "shellTopBarRestore": "استعادة",
   "shellTopBarSettings": "الإعدادات",
   "shellTopBarWrapped": "Wrapped {year}",

@@ -1,6 +1,8 @@
 import { currentLanguage, onLanguageChange } from "@shared/i18n/current";
 import { useSyncExternalStore } from "react";
+import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { App } from "./App";
+import { SettingsWindowApp } from "./SettingsWindowApp";
 
 /**
  * The window, drawn in the language the page speaks (docs/i18n.md, "The
@@ -12,5 +14,5 @@ import { App } from "./App";
  */
 export function LanguageRoot() {
   const language = useSyncExternalStore(onLanguageChange, currentLanguage);
-  return <App key={language} />;
+  return isSettingsWindowPage() ? <SettingsWindowApp key={language} /> : <App key={language} />;
 }

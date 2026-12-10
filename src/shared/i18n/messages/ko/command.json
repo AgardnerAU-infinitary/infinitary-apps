@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "비밀, 키, 승인, 복구",
   "commandSettingsUsage": "사용량 열기",
   "commandSettingsUsageWords": "토큰, 모델, 비용, 달러",
+  "commandSettingsWindow": "설정을 별도 창에서 열기",
+  "commandSettingsWindowWords": "별도, 새 창, 옆, 분리, 두 번째",
   "commandSizeLarger": "모두 크게",
   "commandSizeReset": "원래 크기로",
   "commandSizeSmaller": "모두 작게",

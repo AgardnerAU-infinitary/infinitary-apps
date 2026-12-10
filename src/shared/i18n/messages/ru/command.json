@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "секрет, ключ, одобрение, восстановление",
   "commandSettingsUsage": "Открыть раздел «Использование»",
   "commandSettingsUsageWords": "токены, модели, стоимость, доллары",
+  "commandSettingsWindow": "Открыть настройки в отдельном окне",
+  "commandSettingsWindowWords": "отдельное, новое окно, рядом, открепить, второе",
   "commandSizeLarger": "Увеличить всё",
   "commandSizeReset": "Вернуть обычный размер",
   "commandSizeSmaller": "Уменьшить всё",

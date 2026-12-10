@@ -128,6 +128,7 @@
   "shellTopBarCloseWindow": "關閉視窗",
   "shellTopBarMaximize": "最大化",
   "shellTopBarMinimize": "最小化",
+  "shellTopBarOpenSettingsWindow": "在獨立視窗中開啟",
   "shellTopBarRestore": "還原",
   "shellTopBarSettings": "設定",
   "shellTopBarWrapped": "Wrapped {year}",

@@ -1492,6 +1492,8 @@
     <string name="commandSettingsSecretsWords">secret, clé, approbation, récupération</string>
     <string name="commandSettingsUsage">Ouvrir Utilisation</string>
     <string name="commandSettingsUsageWords">jetons, modèles, coût, dollars</string>
+    <string name="commandSettingsWindow">Ouvrir les réglages dans leur propre fenêtre</string>
+    <string name="commandSettingsWindowWords">séparée, nouvelle fenêtre, à côté, détacher, seconde</string>
     <string name="commandSizeLarger">Tout agrandir</string>
     <string name="commandSizeReset">Revenir à la taille habituelle</string>
     <string name="commandSizeSmaller">Tout réduire</string>
@@ -4498,6 +4500,7 @@
     <string name="refuseSecretsIsNotInThisBuild">Secrets n’est pas inclus dans cette version</string>
     <string name="refuseSecretsTab">Secrets</string>
     <string name="refuseSettingsIsAlreadyOpen">Les Réglages sont déjà ouverts</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Les réglages sont déjà dans leur propre fenêtre</string>
     <string name="refuseSettingsIsOpen">Les Réglages sont ouverts</string>
     <string name="refuseSettingsIsRecordingAKey">Les Réglages enregistrent une touche</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Les Réglages attendent une touche de dictée</string>
@@ -7376,6 +7379,7 @@
     <string name="shellTopBarCloseWindow">Fermer la fenêtre</string>
     <string name="shellTopBarMaximize">Agrandir</string>
     <string name="shellTopBarMinimize">Réduire</string>
+    <string name="shellTopBarOpenSettingsWindow">Ouvrir dans sa propre fenêtre</string>
     <string name="shellTopBarRestore">Restaurer</string>
     <string name="shellTopBarSettings">Réglages</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

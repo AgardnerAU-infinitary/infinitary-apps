@@ -1378,6 +1378,8 @@
     <string name="commandSettingsSecretsWords">秘密, キー, 承認, 復元</string>
     <string name="commandSettingsUsage">使用量を開く</string>
     <string name="commandSettingsUsageWords">トークン, モデル, 費用, ドル</string>
+    <string name="commandSettingsWindow">設定を専用のウインドウで開く</string>
+    <string name="commandSettingsWindowWords">別, 新しいウインドウ, 横, 分離, 2つ目</string>
     <string name="commandSizeLarger">すべてを大きく表示</string>
     <string name="commandSizeReset">通常のサイズに戻す</string>
     <string name="commandSizeSmaller">すべてを小さく表示</string>
@@ -4172,6 +4174,7 @@
     <string name="refuseSecretsIsNotInThisBuild">このビルドにはシークレットがありません</string>
     <string name="refuseSecretsTab">シークレット</string>
     <string name="refuseSettingsIsAlreadyOpen">設定はすでに開いています</string>
+    <string name="refuseSettingsIsInItsOwnWindow">設定はすでに専用のウインドウで開いています</string>
     <string name="refuseSettingsIsOpen">設定が開いています</string>
     <string name="refuseSettingsIsRecordingAKey">設定がキーを記録中です</string>
     <string name="refuseSettingsIsWaitingForADictationKey">設定が音声入力のキーを待っています</string>
@@ -6928,6 +6931,7 @@
     <string name="shellTopBarCloseWindow">ウインドウを閉じる</string>
     <string name="shellTopBarMaximize">最大化</string>
     <string name="shellTopBarMinimize">最小化</string>
+    <string name="shellTopBarOpenSettingsWindow">専用のウインドウで開く</string>
     <string name="shellTopBarRestore">元に戻す</string>
     <string name="shellTopBarSettings">設定</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

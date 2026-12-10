@@ -1378,6 +1378,8 @@
     <string name="commandSettingsSecretsWords">비밀, 키, 승인, 복구</string>
     <string name="commandSettingsUsage">사용량 열기</string>
     <string name="commandSettingsUsageWords">토큰, 모델, 비용, 달러</string>
+    <string name="commandSettingsWindow">설정을 별도 창에서 열기</string>
+    <string name="commandSettingsWindowWords">별도, 새 창, 옆, 분리, 두 번째</string>
     <string name="commandSizeLarger">모두 크게</string>
     <string name="commandSizeReset">원래 크기로</string>
     <string name="commandSizeSmaller">모두 작게</string>
@@ -4172,6 +4174,7 @@
     <string name="refuseSecretsIsNotInThisBuild">이 빌드에는 비밀 정보가 없어요</string>
     <string name="refuseSecretsTab">비밀 정보</string>
     <string name="refuseSettingsIsAlreadyOpen">설정이 이미 열려 있어요</string>
+    <string name="refuseSettingsIsInItsOwnWindow">설정이 이미 별도 창에서 열려 있습니다</string>
     <string name="refuseSettingsIsOpen">설정이 열려 있어요</string>
     <string name="refuseSettingsIsRecordingAKey">설정에서 키를 입력받는 중이에요</string>
     <string name="refuseSettingsIsWaitingForADictationKey">설정에서 받아쓰기 키를 기다리는 중이에요</string>
@@ -6928,6 +6931,7 @@
     <string name="shellTopBarCloseWindow">창 닫기</string>
     <string name="shellTopBarMaximize">최대화</string>
     <string name="shellTopBarMinimize">최소화</string>
+    <string name="shellTopBarOpenSettingsWindow">별도 창에서 열기</string>
     <string name="shellTopBarRestore">복원</string>
     <string name="shellTopBarSettings">설정</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

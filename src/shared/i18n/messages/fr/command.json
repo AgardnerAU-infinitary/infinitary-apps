@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "secret, clé, approbation, récupération",
   "commandSettingsUsage": "Ouvrir Utilisation",
   "commandSettingsUsageWords": "jetons, modèles, coût, dollars",
+  "commandSettingsWindow": "Ouvrir les réglages dans leur propre fenêtre",
+  "commandSettingsWindowWords": "séparée, nouvelle fenêtre, à côté, détacher, seconde",
   "commandSizeLarger": "Tout agrandir",
   "commandSizeReset": "Revenir à la taille habituelle",
   "commandSizeSmaller": "Tout réduire",

@@ -29,6 +29,7 @@ import {
   waitsForUpdate,
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
+import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { mainMessageRefusal } from "./composer";
@@ -510,6 +511,8 @@ const REFUSALS: Readonly<
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
   "settings.open": (s) => (s.view === "settings" ? m.refuseSettingsIsAlreadyOpen() : null),
+  // From the main window only: the Settings window already is its own.
+  "settings.window": () => (isSettingsWindowPage() ? m.refuseSettingsIsInItsOwnWindow() : null),
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,
   // On a Mac that controls another, its own arrangement (docs/view.md).

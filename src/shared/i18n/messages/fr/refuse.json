@@ -30,6 +30,7 @@
   "refuseSecretsIsNotInThisBuild": "Secrets n’est pas inclus dans cette version",
   "refuseSecretsTab": "Secrets",
   "refuseSettingsIsAlreadyOpen": "Les Réglages sont déjà ouverts",
+  "refuseSettingsIsInItsOwnWindow": "Les réglages sont déjà dans leur propre fenêtre",
   "refuseSettingsIsOpen": "Les Réglages sont ouverts",
   "refuseSettingsIsRecordingAKey": "Les Réglages enregistrent une touche",
   "refuseSettingsIsWaitingForADictationKey": "Les Réglages attendent une touche de dictée",

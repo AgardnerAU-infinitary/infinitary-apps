@@ -66,6 +66,7 @@ import {
   TASK_BROWSER_CARD_MARKER,
   taskBrowserJourneys,
 } from "./scenarios/taskBrowserJourneys";
+import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { cardReply, expectNoCard, SHOWN_ENTRY, showCard, shownCard } from "./stack";
 import {
   browserView,
@@ -418,11 +419,14 @@ test("a second Mac joins at its first launch, controls this Firstmate, rides out
       await showCard(page, INVITE_CARD);
       const card = shownCard(page, INVITE_CARD);
       await card.getByRole("button", { name: "Make a link", exact: true }).click();
-      await expect(page.locator("[data-devices]")).toBeVisible();
-      await expect(page.locator('[data-panel-state="open"] [data-device-link]')).toContainText(
+      // Devices opens in the Settings window, and the card stays on this window.
+      const settings = await settingsWindowOf((air as LaunchedApp).app);
+      await expect(settings.locator("[data-devices]")).toBeVisible();
+      await expect(settings.locator('[data-panel-state="open"] [data-device-link]')).toContainText(
         PAIRING_LINK_PREFIX,
       );
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(card).toBeVisible();
+      await closeSettingsWindow((air as LaunchedApp).app, settings);
       await expect(page.locator('[data-screen-label="Settings"]')).toHaveCount(0);
     });
 

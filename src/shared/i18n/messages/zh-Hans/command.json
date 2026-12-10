@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "机密, 密钥, 批准, 恢复",
   "commandSettingsUsage": "打开用量",
   "commandSettingsUsageWords": "令牌, 模型, 费用, 美元",
+  "commandSettingsWindow": "在单独的窗口中打开设置",
+  "commandSettingsWindowWords": "单独, 新窗口, 旁边, 分离, 第二个",
   "commandSizeLarger": "放大所有内容",
   "commandSizeReset": "恢复为默认大小",
   "commandSizeSmaller": "缩小所有内容",

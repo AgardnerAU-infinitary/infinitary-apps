@@ -14,6 +14,7 @@ import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
+import { followSettingsWindow } from "../settings/settingsArrival";
 import { CommandSearch } from "./CommandSearch";
 import { ControlOffTakeOver } from "./ControlOffTakeOver";
 import { cardReadyForCommands, cardStage } from "./cardStage";
@@ -63,6 +64,8 @@ export function App() {
   useEffect(() => guardFrameActivation(), []);
   useEffect(() => guardHeldPresses(), []);
   useEffect(() => followShellCommands(), []);
+  // While Settings is open in a window of its own, a way into Settings goes there (docs/settings-window.md).
+  useEffect(() => followSettingsWindow(), []);
   useEffect(() => followNotTypingKeys(), []);
   const theme = useShellStore((s) => s.theme);
   const view = useShellStore((s) => s.view);

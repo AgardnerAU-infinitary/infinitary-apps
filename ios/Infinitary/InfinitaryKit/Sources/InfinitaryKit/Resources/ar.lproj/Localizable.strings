@@ -1205,6 +1205,8 @@
 "commandSettingsSecretsWords" = "سر, مفتاح, موافقة, استرداد";
 "commandSettingsUsage" = "فتح الاستخدام";
 "commandSettingsUsageWords" = "رموز, نماذج, تكلفة, دولارات";
+"commandSettingsWindow" = "فتح الإعدادات في نافذة مستقلة";
+"commandSettingsWindowWords" = "منفصلة, نافذة جديدة, بجانب, فصل, ثانية";
 "commandSizeLarger" = "تكبير كل شيء";
 "commandSizeReset" = "العودة إلى الحجم المعتاد";
 "commandSizeSmaller" = "تصغير كل شيء";
@@ -3681,6 +3683,7 @@
 "refuseSecretsIsNotInThisBuild" = "الأسرار غير موجودة في هذا الإصدار";
 "refuseSecretsTab" = "الأسرار";
 "refuseSettingsIsAlreadyOpen" = "الإعدادات مفتوحة بالفعل";
+"refuseSettingsIsInItsOwnWindow" = "الإعدادات مفتوحة بالفعل في نافذة مستقلة";
 "refuseSettingsIsOpen" = "الإعدادات مفتوحة";
 "refuseSettingsIsRecordingAKey" = "الإعدادات تسجّل مفتاحًا";
 "refuseSettingsIsWaitingForADictationKey" = "الإعدادات بانتظار مفتاح الإملاء";
@@ -6254,6 +6257,7 @@
 "shellTopBarCloseWindow" = "إغلاق النافذة";
 "shellTopBarMaximize" = "تكبير";
 "shellTopBarMinimize" = "تصغير";
+"shellTopBarOpenSettingsWindow" = "فتح في نافذة مستقلة";
 "shellTopBarRestore" = "استعادة";
 "shellTopBarSettings" = "الإعدادات";
 "shellTopBarWrapped" = "Wrapped %1$@";

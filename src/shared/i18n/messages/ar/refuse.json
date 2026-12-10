@@ -30,6 +30,7 @@
   "refuseSecretsIsNotInThisBuild": "الأسرار غير موجودة في هذا الإصدار",
   "refuseSecretsTab": "الأسرار",
   "refuseSettingsIsAlreadyOpen": "الإعدادات مفتوحة بالفعل",
+  "refuseSettingsIsInItsOwnWindow": "الإعدادات مفتوحة بالفعل في نافذة مستقلة",
   "refuseSettingsIsOpen": "الإعدادات مفتوحة",
   "refuseSettingsIsRecordingAKey": "الإعدادات تسجّل مفتاحًا",
   "refuseSettingsIsWaitingForADictationKey": "الإعدادات بانتظار مفتاح الإملاء",

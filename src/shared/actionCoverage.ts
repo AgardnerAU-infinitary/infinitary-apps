@@ -808,6 +808,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The window lending its unsent message to the card overlay as it opens",
   ],
+  "inf:settings-window:open": [
+    "window",
+    "Settings opening in a window of its own on the computer the person is at, or the open one coming forward",
+  ],
+  "inf:settings-window:close": [
+    "window",
+    "The Settings window closing on the computer the person is at",
+  ],
   "inf:overlay:wide": [
     "window",
     "The card overlay's panel widening to the display while its card is made large, and back",

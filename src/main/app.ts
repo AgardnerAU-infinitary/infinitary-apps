@@ -125,6 +125,7 @@ import { registerPrivilegedSchemes } from "./schemes";
 import { installCsp } from "./security/baseline";
 import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
+import { startSettingsWindow } from "./settingsWindow";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
 import { showTrayIcon } from "./trayIcon";
@@ -1341,12 +1342,23 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
+      const settingsWindow = startSettingsWindow({
+        mainDir,
+        rendererSource,
+        shell,
+        hideWindow,
+        isDev,
+        isRelease,
+        pageArguments,
+        keyReminders: reminders,
+      });
       registerIpc({
         rendererSource,
         dataDir,
         shell,
         keyReminders: reminders,
         cardOverlay,
+        settingsWindow,
         host,
         frameMounts,
         fileViews,

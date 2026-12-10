@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "سر, مفتاح, موافقة, استرداد",
   "commandSettingsUsage": "فتح الاستخدام",
   "commandSettingsUsageWords": "رموز, نماذج, تكلفة, دولارات",
+  "commandSettingsWindow": "فتح الإعدادات في نافذة مستقلة",
+  "commandSettingsWindowWords": "منفصلة, نافذة جديدة, بجانب, فصل, ثانية",
   "commandSizeLarger": "تكبير كل شيء",
   "commandSizeReset": "العودة إلى الحجم المعتاد",
   "commandSizeSmaller": "تصغير كل شيء",

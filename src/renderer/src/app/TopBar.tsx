@@ -7,6 +7,7 @@ import { IconButton } from "../design";
 import { thisDesktop, WINDOW_CONTROLS, WINDOW_CONTROLS_CLEARANCE } from "../design/core/desktop";
 import { fixedKeys } from "../design/core/fixedKeys";
 import { FirstMateLine } from "../devices/FirstMateSwitcher";
+import { moveSettingsToOwnWindow } from "../settings/settingsArrival";
 import { useCommandKeys } from "./keyHints";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
 import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
@@ -53,6 +54,11 @@ const Ico = {
       <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
     </svg>
   ),
+  window: (
+    <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
+      <path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+    </svg>
+  ),
   close: (
     <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
       <path d="M18 6 6 18M6 6l12 12" />
@@ -61,6 +67,8 @@ const Ico = {
 };
 
 export type TopBarProps = {
+  /** The Settings window's bar: its back control closes the window, and Settings has no window to open. */
+  ownWindow?: boolean;
   view: ShellView;
   onSettings: () => void;
   onBack: () => void;
@@ -140,9 +148,10 @@ function WindowControls() {
   );
 }
 
-export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps) {
+export function TopBar({ ownWindow, view, onSettings, onBack, backButtonRef }: TopBarProps) {
   const noDrag = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
   const settingsKeys = useCommandKeys("settings.open");
+  const windowKeys = useCommandKeys("settings.window");
   // A Mac's own buttons sit inset at the left; where the app draws them,
   // they take the right (design skill readme, "Linux desktop conventions").
   const appControls = thisDesktop().windowControls === "app";
@@ -182,13 +191,13 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
       <div ref={startRef} style={{ display: "flex", alignItems: "center", gap: 10 }}>
         {view === "settings" && (
           <IconButton
-            label={m.shellTopBarBack()}
+            label={ownWindow ? m.shellTopBarCloseWindow() : m.shellTopBarBack()}
             {...fixedKeys("Escape")}
             onClick={onBack}
             ref={backButtonRef}
             style={noDrag}
           >
-            {Ico.back}
+            {ownWindow ? Ico.close : Ico.back}
           </IconButton>
         )}
         {view === "settings" && (
@@ -211,6 +220,17 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
         <WrappedDoor style={noDrag} hidden={view === "settings"} />
         <UpdateIndicator />
+        {/* Settings here moves to a window of its own, which keeps the cards in view (docs/settings-window.md). */}
+        {view === "settings" && !ownWindow && (
+          <IconButton
+            label={m.shellTopBarOpenSettingsWindow()}
+            onClick={() => void moveSettingsToOwnWindow()}
+            style={noDrag}
+            {...windowKeys}
+          >
+            {Ico.window}
+          </IconButton>
+        )}
         {view !== "settings" && <ReducedMotionIndicator />}
         {view !== "settings" && <AmbientSoundControl />}
         {view !== "settings" && (

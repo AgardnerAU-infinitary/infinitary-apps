@@ -220,6 +220,8 @@
   "commandSettingsSecretsWords": "Geheimnis, Schlüssel, Freigabe, Wiederherstellung",
   "commandSettingsUsage": "Nutzung öffnen",
   "commandSettingsUsageWords": "Token, Modelle, Kosten, Dollar",
+  "commandSettingsWindow": "Einstellungen in einem eigenen Fenster öffnen",
+  "commandSettingsWindowWords": "getrennt, neues Fenster, daneben, lösen, zweites",
   "commandSizeLarger": "Alles größer machen",
   "commandSizeReset": "Zur üblichen Größe zurückkehren",
   "commandSizeSmaller": "Alles kleiner machen",

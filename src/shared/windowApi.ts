@@ -509,6 +509,22 @@ export type FirstmateApi = {
       listener: (next: readonly import("./keyboard").NextKey[] | null) => void,
     ) => () => void;
   };
+  /** Settings in a window of its own (docs/settings-window.md). */
+  settingsWindow: {
+    /** Opens the window at the arrival's place, or brings the open one forward there. */
+    open: (
+      arrival: import("./settingsWindow").SettingsArrival,
+    ) => Promise<import("./settingsWindow").SettingsWindowState>;
+    close: () => Promise<{ ok: true }>;
+    state: () => Promise<import("./settingsWindow").SettingsWindowState>;
+    onState: (
+      listener: (state: import("./settingsWindow").SettingsWindowState) => void,
+    ) => () => void;
+    /** An arrival handed to the open window; only its page applies one. */
+    onArrive: (
+      listener: (arrival: import("./settingsWindow").SettingsArrival) => void,
+    ) => () => void;
+  };
   /**
    * The card overlay (docs/card-overlay.md): its switch and key, this
    * computer's own, and the calls only the overlay's own page makes.

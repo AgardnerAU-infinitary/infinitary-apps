@@ -1205,6 +1205,8 @@
 "commandSettingsSecretsWords" = "bí mật, khóa, duyệt, khôi phục";
 "commandSettingsUsage" = "Mở Sử dụng";
 "commandSettingsUsageWords" = "token, mô hình, chi phí, đô la";
+"commandSettingsWindow" = "Mở Cài đặt trong cửa sổ riêng";
+"commandSettingsWindowWords" = "riêng, cửa sổ mới, bên cạnh, tách, thứ hai";
 "commandSizeLarger" = "Phóng to mọi thứ";
 "commandSizeReset" = "Trở về kích cỡ bình thường";
 "commandSizeSmaller" = "Thu nhỏ mọi thứ";
@@ -3681,6 +3683,7 @@
 "refuseSecretsIsNotInThisBuild" = "Bí mật không có trong bản dựng này";
 "refuseSecretsTab" = "Bí mật";
 "refuseSettingsIsAlreadyOpen" = "Cài đặt đã mở rồi";
+"refuseSettingsIsInItsOwnWindow" = "Cài đặt đã ở trong cửa sổ riêng";
 "refuseSettingsIsOpen" = "Cài đặt đang mở";
 "refuseSettingsIsRecordingAKey" = "Cài đặt đang ghi nhận một phím";
 "refuseSettingsIsWaitingForADictationKey" = "Cài đặt đang chờ phím đọc chính tả";
@@ -6254,6 +6257,7 @@
 "shellTopBarCloseWindow" = "Đóng cửa sổ";
 "shellTopBarMaximize" = "Phóng to";
 "shellTopBarMinimize" = "Thu nhỏ";
+"shellTopBarOpenSettingsWindow" = "Mở trong cửa sổ riêng";
 "shellTopBarRestore" = "Khôi phục";
 "shellTopBarSettings" = "Cài đặt";
 "shellTopBarWrapped" = "Wrapped %1$@";

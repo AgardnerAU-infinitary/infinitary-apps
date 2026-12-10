@@ -1261,6 +1261,8 @@ commandSettingsSecrets
 commandSettingsSecretsWords		
 commandSettingsUsage		
 commandSettingsUsageWords		
+commandSettingsWindow		
+commandSettingsWindowWords		
 commandSizeLarger		
 commandSizeReset		
 commandSizeSmaller		
@@ -3843,6 +3845,7 @@ refuseRunbooksFolderOn	computer
 refuseSecretsIsNotInThisBuild		
 refuseSecretsTab		
 refuseSettingsIsAlreadyOpen		
+refuseSettingsIsInItsOwnWindow		
 refuseSettingsIsOpen		
 refuseSettingsIsRecordingAKey		
 refuseSettingsIsWaitingForADictationKey		
@@ -6477,6 +6480,7 @@ shellTopBarBack
 shellTopBarCloseWindow		
 shellTopBarMaximize		
 shellTopBarMinimize		
+shellTopBarOpenSettingsWindow		
 shellTopBarRestore		
 shellTopBarSettings		
 shellTopBarWrapped	year	

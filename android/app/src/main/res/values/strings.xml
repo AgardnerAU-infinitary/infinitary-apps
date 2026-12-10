@@ -1435,6 +1435,8 @@
     <string name="commandSettingsSecretsWords">secret, key, approval, recovery</string>
     <string name="commandSettingsUsage">Open Usage</string>
     <string name="commandSettingsUsageWords">tokens, models, cost, dollars</string>
+    <string name="commandSettingsWindow">Open Settings in its own window</string>
+    <string name="commandSettingsWindowWords">separate, new window, beside, detach, second</string>
     <string name="commandSizeLarger">Make everything larger</string>
     <string name="commandSizeReset">Return to the usual size</string>
     <string name="commandSizeSmaller">Make everything smaller</string>
@@ -4335,6 +4337,7 @@
     <string name="refuseSecretsIsNotInThisBuild">Secrets is not in this build</string>
     <string name="refuseSecretsTab">Secrets</string>
     <string name="refuseSettingsIsAlreadyOpen">Settings is already open</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Settings is already in its own window</string>
     <string name="refuseSettingsIsOpen">Settings is open</string>
     <string name="refuseSettingsIsRecordingAKey">Settings is recording a key</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Settings is waiting for a dictation key</string>
@@ -7152,6 +7155,7 @@
     <string name="shellTopBarCloseWindow">Close window</string>
     <string name="shellTopBarMaximize">Maximize</string>
     <string name="shellTopBarMinimize">Minimize</string>
+    <string name="shellTopBarOpenSettingsWindow">Open in its own window</string>
     <string name="shellTopBarRestore">Restore</string>
     <string name="shellTopBarSettings">Settings</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

@@ -1205,6 +1205,8 @@
 "commandSettingsSecretsWords" = "секрет, ключ, одобрение, восстановление";
 "commandSettingsUsage" = "Открыть раздел «Использование»";
 "commandSettingsUsageWords" = "токены, модели, стоимость, доллары";
+"commandSettingsWindow" = "Открыть настройки в отдельном окне";
+"commandSettingsWindowWords" = "отдельное, новое окно, рядом, открепить, второе";
 "commandSizeLarger" = "Увеличить всё";
 "commandSizeReset" = "Вернуть обычный размер";
 "commandSizeSmaller" = "Уменьшить всё";
@@ -3681,6 +3683,7 @@
 "refuseSecretsIsNotInThisBuild" = "Раздела «Секреты» нет в этой сборке";
 "refuseSecretsTab" = "Секреты";
 "refuseSettingsIsAlreadyOpen" = "Настройки уже открыты";
+"refuseSettingsIsInItsOwnWindow" = "Настройки уже открыты в отдельном окне";
 "refuseSettingsIsOpen" = "Настройки открыты";
 "refuseSettingsIsRecordingAKey" = "Настройки записывают сочетание клавиш";
 "refuseSettingsIsWaitingForADictationKey" = "Настройки ждут нажатия клавиши для диктовки";
@@ -6254,6 +6257,7 @@
 "shellTopBarCloseWindow" = "Закрыть окно";
 "shellTopBarMaximize" = "Развернуть";
 "shellTopBarMinimize" = "Свернуть";
+"shellTopBarOpenSettingsWindow" = "Открыть в отдельном окне";
 "shellTopBarRestore" = "Восстановить";
 "shellTopBarSettings" = "Настройки";
 "shellTopBarWrapped" = "Wrapped %1$@";

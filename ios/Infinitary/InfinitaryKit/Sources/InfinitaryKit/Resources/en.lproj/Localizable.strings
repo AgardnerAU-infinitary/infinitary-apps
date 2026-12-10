@@ -1205,6 +1205,8 @@
 "commandSettingsSecretsWords" = "secret, key, approval, recovery";
 "commandSettingsUsage" = "Open Usage";
 "commandSettingsUsageWords" = "tokens, models, cost, dollars";
+"commandSettingsWindow" = "Open Settings in its own window";
+"commandSettingsWindowWords" = "separate, new window, beside, detach, second";
 "commandSizeLarger" = "Make everything larger";
 "commandSizeReset" = "Return to the usual size";
 "commandSizeSmaller" = "Make everything smaller";
@@ -3681,6 +3683,7 @@
 "refuseSecretsIsNotInThisBuild" = "Secrets is not in this build";
 "refuseSecretsTab" = "Secrets";
 "refuseSettingsIsAlreadyOpen" = "Settings is already open";
+"refuseSettingsIsInItsOwnWindow" = "Settings is already in its own window";
 "refuseSettingsIsOpen" = "Settings is open";
 "refuseSettingsIsRecordingAKey" = "Settings is recording a key";
 "refuseSettingsIsWaitingForADictationKey" = "Settings is waiting for a dictation key";
@@ -6254,6 +6257,7 @@
 "shellTopBarCloseWindow" = "Close window";
 "shellTopBarMaximize" = "Maximize";
 "shellTopBarMinimize" = "Minimize";
+"shellTopBarOpenSettingsWindow" = "Open in its own window";
 "shellTopBarRestore" = "Restore";
 "shellTopBarSettings" = "Settings";
 "shellTopBarWrapped" = "Wrapped %1$@";

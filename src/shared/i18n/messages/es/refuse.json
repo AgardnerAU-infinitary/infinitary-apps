@@ -30,6 +30,7 @@
   "refuseSecretsIsNotInThisBuild": "Secretos no está en esta compilación",
   "refuseSecretsTab": "Secretos",
   "refuseSettingsIsAlreadyOpen": "Configuración ya está abierta",
+  "refuseSettingsIsInItsOwnWindow": "Ajustes ya está en su propia ventana",
   "refuseSettingsIsOpen": "Configuración está abierta",
   "refuseSettingsIsRecordingAKey": "Configuración está grabando una tecla",
   "refuseSettingsIsWaitingForADictationKey": "Configuración está esperando una tecla de dictado",

@@ -128,3 +128,17 @@ export function isOverlayWindow(win: BrowserWindow): boolean {
 export function frontWindows(): BrowserWindow[] {
   return appWindows().filter((win) => !overlayWindows.has(win));
 }
+
+const settingsWindows = new WeakSet<BrowserWindow>();
+
+/** Marks Settings' window of its own (./settingsWindow.ts, docs/settings-window.md). */
+export function markSettingsWindow(win: BrowserWindow): void {
+  settingsWindows.add(win);
+}
+
+/** Closes the Settings window when no main window is left: it never outlives the window it belongs to. */
+export function closeSettingsWithMain(): void {
+  if (openMainWindows().length > 0) return;
+  for (const win of BrowserWindow.getAllWindows())
+    if (settingsWindows.has(win) && !win.isDestroyed()) win.close();
+}

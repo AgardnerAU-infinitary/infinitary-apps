@@ -30,6 +30,7 @@
   "refuseSecretsIsNotInThisBuild": "Bí mật không có trong bản dựng này",
   "refuseSecretsTab": "Bí mật",
   "refuseSettingsIsAlreadyOpen": "Cài đặt đã mở rồi",
+  "refuseSettingsIsInItsOwnWindow": "Cài đặt đã ở trong cửa sổ riêng",
   "refuseSettingsIsOpen": "Cài đặt đang mở",
   "refuseSettingsIsRecordingAKey": "Cài đặt đang ghi nhận một phím",
   "refuseSettingsIsWaitingForADictationKey": "Cài đặt đang chờ phím đọc chính tả",

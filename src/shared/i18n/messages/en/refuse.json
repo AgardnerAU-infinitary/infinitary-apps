@@ -30,6 +30,7 @@
   "refuseSecretsIsNotInThisBuild": "Secrets is not in this build",
   "refuseSecretsTab": "Secrets",
   "refuseSettingsIsAlreadyOpen": "Settings is already open",
+  "refuseSettingsIsInItsOwnWindow": "Settings is already in its own window",
   "refuseSettingsIsOpen": "Settings is open",
   "refuseSettingsIsRecordingAKey": "Settings is recording a key",
   "refuseSettingsIsWaitingForADictationKey": "Settings is waiting for a dictation key",

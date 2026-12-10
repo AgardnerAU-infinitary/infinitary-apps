@@ -134,6 +134,7 @@
   "shellTopBarCloseWindow": "Закрыть окно",
   "shellTopBarMaximize": "Развернуть",
   "shellTopBarMinimize": "Свернуть",
+  "shellTopBarOpenSettingsWindow": "Открыть в отдельном окне",
   "shellTopBarRestore": "Восстановить",
   "shellTopBarSettings": "Настройки",
   "shellTopBarWrapped": "Wrapped {year}",

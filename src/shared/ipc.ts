@@ -55,6 +55,7 @@ import { authNoticeSchema, authPromptSchema } from "./providers";
 import { quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
 import { computerResourcesSchema } from "./resources";
+import { settingsArrivalSchema, settingsWindowStateSchema } from "./settingsWindow";
 import { sharingViewSchema } from "./sharing";
 import { deviceSignInEventSchema, deviceSignInsSchema } from "./signIns";
 import { standbyViewsSchema } from "./standby";
@@ -468,6 +469,10 @@ export const pushContract = {
   "inf:keyboard:next": { payload: nextKeysSchema, surface: "host" },
   // The card overlay's switch and key changed (docs/card-overlay.md).
   "inf:overlay:settings": { payload: cardOverlaySchema, surface: "host" },
+  // Settings in a window of its own: whether it is open now, and where the open one is sent
+  // (docs/settings-window.md). Only the Settings window applies an arrival.
+  "inf:settings-window:state": { payload: settingsWindowStateSchema, surface: "host" },
+  "inf:settings-window:arrive": { payload: settingsArrivalSchema, surface: "host" },
   // The overlay's panel is going: its page settles its unsent words, then asks to hide.
   "inf:overlay:leave": { payload: z.object({}), surface: "host" },
   // The overlay is opening: the window lends its unsent message by answering `inf:composer:lent`.

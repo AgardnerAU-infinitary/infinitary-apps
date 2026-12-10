@@ -42,6 +42,7 @@ import { type MockProviderServer, startMockProvider } from "./mockProvider";
 import { readSavedData } from "./savedData";
 import { launchSecrets, secretsEntry } from "./secretsHarness";
 import { settingRow, settingsSection } from "./settings";
+import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 
@@ -193,15 +194,19 @@ async function joinWith(page: Page, link: string): Promise<void> {
   );
 }
 
-async function cardOpensSettingsHere(page: Page): Promise<void> {
-  await test.step("a card's Open settings button opens Intelligence here", async () => {
+async function cardOpensSettingsHere(app: LaunchedApp["app"], page: Page): Promise<void> {
+  await test.step("a card's Open settings button opens Intelligence in a window of its own, beside the card", async () => {
     await showCard(page, PROVIDER_SIGN_IN_TITLE);
     const card = shownCard(page, PROVIDER_SIGN_IN_TITLE);
     await pressKey(card.getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true }), "Enter");
-    await expect(settingsSection(page, "subscriptions")).toBeVisible();
+    const settings = await settingsWindowOf(app);
+    await expect(settingsSection(settings, "subscriptions")).toBeVisible();
     await expect(
-      page.getByRole("tab", { name: tabLabel("subscriptions"), exact: true }),
+      settings.getByRole("tab", { name: tabLabel("subscriptions"), exact: true }),
     ).toHaveAttribute("aria-selected", "true");
+    await expect(card).toBeVisible();
+    // The steps after it open Settings in this window: the window of its own is closed.
+    await closeSettingsWindow(app, settings);
   });
 }
 
@@ -309,7 +314,7 @@ test("another computer controls a first mate started by a command: its Settings,
   const opened = await recordOpened(app);
   await joinWith(page, link);
 
-  await cardOpensSettingsHere(page);
+  await cardOpensSettingsHere(app, page);
 
   await test.step("its Settings sections open by keys, beside this computer's own look and keys", async () => {
     await runFromSearch(app, page, "settings.usage");
@@ -399,7 +404,7 @@ test("another computer controls a first mate with its window: a card's Settings 
     const opened = await recordOpened(view.app);
     await joinWith(view.page, invite.link);
 
-    await cardOpensSettingsHere(view.page);
+    await cardOpensSettingsHere(view.app, view.page);
     await googleSignInFromHere(view, opened, "pasted");
     expect(await openedThere()).toEqual([]);
     // The Google sign-in is kept in the first mate's own folder, never here.

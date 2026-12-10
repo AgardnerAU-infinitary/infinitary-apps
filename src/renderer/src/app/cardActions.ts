@@ -51,9 +51,11 @@ import {
   isView,
 } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
-import { openReaderSheet } from "../settings/AllowanceReaderSheet";
-import { arrivalOf } from "../settings/accountArrival";
-import { askWrapped } from "../settings/wrappedAsk";
+import {
+  arrivalForOpenEffect,
+  arrivalForWrapped,
+  showSettingsFromCard,
+} from "../settings/settingsArrival";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
@@ -582,40 +584,16 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
               });
           }
         } else if (effect?.kind === "open" && effect.target === "wrapped") {
-          // Open Wrapped: Usage's Wrapped view in this window (docs/usage.md, "The December door").
-          askWrapped();
-          set({ view: "settings", settingsSection: "usage" });
+          // Open Wrapped: Usage's Wrapped view, in the Settings window (docs/usage.md, "The December door").
+          if ((await showSettingsFromCard(arrivalForWrapped(), set)) === "window")
+            get().openPastCard(cardId);
         } else if (effect?.kind === "open" && !folderButton) {
-          // A crewmate's reader opens its sheet filled in for review; nothing saves it but Save.
-          const readerAccount =
-            effect.target === "subscriptions" ? readerSheetAccount(effect.item) : undefined;
-          if (readerAccount) openReaderSheet(readerAccount, effect.readerCommand);
-          set({
-            view: "settings",
-            ...(effect.target !== "settings" ? { settingsSection: openedSection(effect) } : {}),
-            ...(arrivalOf(effect) ? { accountArrival: arrivalOf(effect) } : {}),
-            ...(effect.useSavedReset ? { pendingUseSavedReset: effect.useSavedReset } : {}),
-            ...(effect.useSavedResets ? { pendingUseSavedResets: effect.useSavedResets } : {}),
-            ...(effect.signIn ? { pendingForgeSignIn: integrationSignIn(effect.signIn) } : {}),
-            ...(effect.target === "devices" ? deviceArrival(effect) : {}),
-            ...(effect.target === "settings" && effect.privateSite
-              ? { settingsSection: "integrations", pendingPrivateSite: effect.privateSite }
-              : {}),
-            ...(effect.target === "projects" && effect.forgeSignInOn
-              ? { pendingDeviceForgeSignIn: effect.forgeSignInOn }
-              : {}),
-            // The exact place a host card names: its section, and what that
-            // section shows on arrival, as a panel's point.openSettings names it.
-            ...(effect.section ? { settingsSection: effect.section } : {}),
-            ...(effect.item
-              ? {
-                  settingsItem: {
-                    section: effect.section ?? openedSection(effect),
-                    item: effect.item,
-                  },
-                }
-              : {}),
-          });
+          // A card's Settings button opens Settings in a window of its own, so this card stays
+          // on the stack (docs/settings-window.md); where none can open, in this window.
+          // The press answered the card, so it leaves the stack; its words, often what to change
+          // in Settings, stay in view as the card closed, beside the window.
+          if ((await showSettingsFromCard(arrivalForOpenEffect(effect), set)) === "window")
+            get().openPastCard(cardId);
         }
       } catch (caught) {
         if (held && !sentHeld) restoreHeld(cardId, held);
