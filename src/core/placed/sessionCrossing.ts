@@ -45,6 +45,10 @@ export const PLACED_SESSION_MEMBERS = {
   // The steer order's `first` (`steer-first.md`); an older computer is sent a steer.
   steerFirst: "serves",
   letGoIdle: "serves",
+  cutSummary: {
+    stays: "one-record",
+    why: "only the watched time bounds' watcher calls it (`BoundsWatcher`), and only the first mate's seat, which the home alone holds, opens with watched bounds; a crewmate's conversation there carries none (`bounds` carries only `retries`)",
+  },
   shellCommands: {
     stays: "owns",
     why: "each computer hears the shell commands of its own sessions for the audit stream (`OrgTelemetry`), and a computer that runs work sends them to the home with its browsers' audit events (docs/helper.md, `inf:work:browser-event`)",

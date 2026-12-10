@@ -36,6 +36,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "policy-address",
   "policy-reporting",
   "policy-unknown",
+  "policy-unknown-choices",
   "policy-unknown-values",
   "policy-unreadable",
   "project-accounts",
