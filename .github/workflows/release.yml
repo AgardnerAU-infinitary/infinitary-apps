@@ -766,7 +766,7 @@ jobs:
       hosted: true
       profile: ${{ needs.resolve.outputs.channel }}
       # The Mac lanes, a dry run's too, run in the groups a merge batch's do:
-      # on GitHub's Macs, and the sixth desktop group on the project's, in the
+      # on GitHub's Macs, and the last desktop group on the project's, in the
       # release_split queue for a publishing run (docs/testing.md, "Each Mac
       # job's kind and size").
       mac_runner: &cut-mac macos-15
@@ -805,6 +805,8 @@ jobs:
             scripts/batch-mac-retry.mjs
             scripts/batch-pull.mjs
             scripts/batch-stop.mjs
+            scripts/check-lanes.mjs
+            scripts/github-patience.mjs
             scripts/unplaced-jobs.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until GitHub takes the job's token
@@ -816,6 +818,9 @@ jobs:
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: *mac-retry-checkout
+      # Each read waits out a server error or a lost connection, as the
+      # batch's reading does: a read that fails plans no retry, and the cut
+      # holds on a lane the retry would have answered.
       - id: read
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -823,6 +828,8 @@ jobs:
         with:
           script: |
             const {pathToFileURL} = require('node:url');
+            const {waitOutGitHub} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/github-patience.mjs`).href);
+            waitOutGitHub(github, {log: core.info});
             const {planCutMacRetry} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-mac-retry.mjs`).href);
             await planCutMacRetry({github, context, core, attempt: Number(process.env.GITHUB_RUN_ATTEMPT), trigger: process.env.TRIGGER});
 
@@ -882,6 +889,10 @@ jobs:
       trigger: ${{ needs.resolve.outputs.trigger }}
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
+      # A publishing release's fresh Windows 11 jobs start ahead of every
+      # other waiting Windows 11 job; a rehearsal waits in the ordinary
+      # queue, as its Mac jobs do.
+      queue: ${{ needs.resolve.outputs.dry_run == 'false' && 'release' || '' }}
 
   # The phone goes first (INF-1649; docs/alpha.md, "The phone goes first"): an
   # alpha waits for a phone build on TestFlight that keeps changing things on
@@ -1211,11 +1222,13 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: *release-tooling
 
+      # No Actions cache for Go on the Mac mini: restoring it took about 3 minutes and saving it
+      # about 4 more at the job's end, ahead of the upload (mac-installer.yml does the same).
       - name: Set up Go for built-in Tailscale helper
         uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
         with:
           go-version-file: tailscale-helper/go.mod
-          cache-dependency-path: tailscale-helper/go.sum
+          cache: false
 
       - name: Build built-in Tailscale helper
         run: node scripts/build-tailscale.ts
@@ -1775,23 +1788,30 @@ jobs:
         job:
           - verify-lane-linux-checks
           - verify-lane-mac
+          - verify-lane-mac-unit
           - verify-lane-parallel-1
           - verify-lane-parallel-2
           - verify-lane-parallel-3
           - verify-lane-parallel-4
           - verify-lane-parallel-5
           - verify-lane-parallel-6
+          - verify-lane-parallel-7
           - verify-lane-desktop-1
           - verify-lane-desktop-2
           - verify-lane-desktop-3
           - verify-lane-desktop-4
           - verify-lane-desktop-5
           - verify-lane-desktop-6
+          - verify-lane-desktop-7
+          - verify-lane-desktop-8
+          - verify-lane-desktop-9
+          - verify-lane-desktop-10
           - verify-tests-Unit tests-1
           - verify-tests-Unit tests-2
           - verify-tests-Unit tests-3
           - verify-tests-Integration tests-1
           - verify-tests-Integration tests-2
+          - verify-tests-Integration tests-3
           - verify-tests-Environment checks-1
           - verify-tests-Environment checks-2
           - verify-tests-Browser tests-1
@@ -1807,6 +1827,10 @@ jobs:
           - journeys-full-source-desktop-4
           - journeys-full-source-desktop-5
           - journeys-full-source-desktop-6
+          - journeys-full-source-desktop-7
+          - journeys-full-source-desktop-8
+          - journeys-full-source-desktop-9
+          - journeys-full-source-desktop-10
           - sign
           - linux-packages-build
           - linux-packages-build-arm64
@@ -1830,6 +1854,7 @@ jobs:
           - linux-packages-check-arm64-nix-ubuntu-24.04-arm
           - windows-build
           - windows-check
+          - windows-check-card-overlay-windows
           - mac-installer-build
           - zip
           - mac-update

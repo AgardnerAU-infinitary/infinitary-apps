@@ -8,6 +8,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,6 +20,7 @@ import {
   STANDBY_LACKS_ORDER,
   STANDBY_PACK_ORDER,
   STANDBY_PIECE_ORDER,
+  type StandbyChange,
   type StandbyOrderChannel,
   type StandbyView,
 } from "@shared/standby";
@@ -754,6 +756,65 @@ describe("a full copy's files in packs", () => {
   });
 });
 
+describe("a file that only grew", () => {
+  // docs/devices.md, "One numbered stream": the home keeps what each copy
+  // holds of a file as its size and hash alone, so a file that grew after
+  // its full copy is told from its start read once more, then from its end.
+  it("sends each copy only what a file added, again and again, and nothing for one touched but unchanged", async () => {
+    const at = home();
+    const transcript = join(at.userData, "crewmates", "t1", "transcript.jsonl");
+    const one = computer("one");
+    const two = computer("two");
+    unwatched();
+    const { s, state } = stream(at, [one, two]);
+    s.start();
+    s.name("one", true);
+    s.name("two", true);
+    const looked = async () => {
+      await s.rescan();
+      s.flush();
+      await until(
+        () => state("one")?.state === "in-sync" && state("two")?.state === "in-sync",
+        "in sync",
+      );
+    };
+    await looked();
+    const changesOf = (there: Computer) =>
+      ordersOf(there, STANDBY_APPLY_ORDER)
+        .flatMap((order) => order.changes as StandbyChange[])
+        .filter((change) => change.path === "crewmates/t1/transcript.jsonl");
+
+    for (const line of ['{"line":2}\n', '{"line":3}\n']) {
+      const offset = statSync(transcript).size;
+      appendFileSync(transcript, line);
+      await looked();
+      for (const there of [one, two])
+        expect(changesOf(there).at(-1)).toMatchObject({
+          kind: "append",
+          offset,
+          data: Buffer.from(line).toString("base64"),
+        });
+    }
+    expect(changesOf(one)).toHaveLength(2);
+
+    // Touched with its bytes the same: each copy's hash of it is still known.
+    const applied = ordersOf(one, STANDBY_APPLY_ORDER).length;
+    const later = new Date(Date.now() + 5_000);
+    utimesSync(transcript, later, later);
+    await looked();
+    expect(ordersOf(one, STANDBY_APPLY_ORDER).length).toBeGreaterThan(applied);
+    expect(changesOf(one)).toHaveLength(2);
+    expect(changesOf(two)).toHaveLength(2);
+
+    writeFileSync(transcript, '{"line":"written anew"}\n'.repeat(3));
+    await looked();
+    for (const there of [one, two]) expect(changesOf(there).at(-1)?.kind).toBe("file");
+    const expected = recordDigest(at.userData);
+    expect(recordDigest(copyOf(one))).toEqual(expected);
+    expect(recordDigest(copyOf(two))).toEqual(expected);
+  });
+});
+
 describe("taking over from a copy", () => {
   // Intent: the plan's "The home tells standbys in reach before a merge, a push or a secret use".
   it("the home's wait before an act ends once each copy in reach holds the record so far, and a copy out of reach holds nothing up", async () => {
@@ -816,6 +877,7 @@ describe("taking over from a copy", () => {
     await until(() => existsSync(join(copyOf(one), "devices", "names.json")), "the names kept");
 
     let homeAnswers = true;
+    let firstMateHere = false;
     const arrived: { move: string; homeNumber: number; manifestSha256: string }[] = [];
     const started: number[] = [];
     const filesDir = scratchDir("infinitary-standby-take-over-");
@@ -824,6 +886,7 @@ describe("taking over from a copy", () => {
       own: async () => ({ deviceId: "one", name: "Mac mini" }),
       homeNumber: () => 1,
       inReach: () => homeAnswers,
+      firstMateHere: async () => firstMateHere,
       filesOf: (move) => join(filesDir, move, "files"),
       arrive: async (order) => {
         arrived.push(order);
@@ -841,8 +904,26 @@ describe("taking over from a copy", () => {
     await until(() => readTakeOverAnswer(one.workDir)?.state === "refused", "refused");
     expect(arrived).toEqual([]);
 
-    // The home went quiet; the captain asks again.
+    // The home went quiet, but a first mate of its own answers here: taking
+    // over would start a second one (docs/devices.md, "Runs your first mate"
+    // is on for exactly one computer).
     homeAnswers = false;
+    firstMateHere = true;
+    const second = "3c2b1a0f-9e8d-4c7b-a6f5-e4d3c2b1a0f9";
+    writeTakeOverAsk(one.workDir, { version: 1, id: second, at: Date.now() });
+    await until(
+      () =>
+        readTakeOverAnswer(one.workDir)?.id === second &&
+        readTakeOverAnswer(one.workDir)?.state === "refused",
+      "refused for the first mate here",
+    );
+    expect(readTakeOverAnswer(one.workDir)?.text).toBe(
+      "A first mate of its own already runs on this computer, so nothing is taken over. Quit Infinitary here first, then take over again.",
+    );
+    expect(arrived).toEqual([]);
+
+    // That first mate quit; the captain asks again.
+    firstMateHere = false;
     const taking = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
     writeTakeOverAsk(one.workDir, { version: 1, id: taking, at: Date.now() });
     await until(() => readTakeOverAnswer(one.workDir)?.state === "started", "started");
@@ -900,6 +981,7 @@ describe("taking over from a copy", () => {
       own: async () => ({ deviceId: "one", name: "Mac mini" }),
       homeNumber: () => 1,
       inReach: () => homeAnswers,
+      firstMateHere: async () => false,
       filesOf: (move) => join(filesDir, move, "files"),
       arrive: async (order) => {
         arrived.push(order.move);
@@ -1012,6 +1094,7 @@ describe("taking over from a copy", () => {
       own: async () => ({ deviceId: "one", name: "Mac mini" }),
       homeNumber: () => 1,
       inReach: () => false,
+      firstMateHere: async () => false,
       filesOf: (move) => join(filesDir, move, "files"),
       arrive: async () => ({ addresses: ["192.168.1.20:7443"] }),
       started: () => {},
@@ -1071,6 +1154,7 @@ describe("taking over from a copy", () => {
         homeNumber: () => 1,
         // The home is out of reach, and this computer keeps no copy: a fresh ask is refused.
         inReach: () => false,
+        firstMateHere: async () => false,
         filesOf: (move) => join(filesDir, move, "files"),
         arrive: async () => ({ addresses: [] }),
         recover: async (move) => {

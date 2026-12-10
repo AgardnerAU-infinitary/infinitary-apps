@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "5592cc76c28986e2"
+    "08ea8336b0fb6240"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -213,6 +213,7 @@ Laufen die Überprüfungen noch, steht auf der Schaltfläche **Zusammenführen, 
 Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel** seine Bündel von Hand steuern, und dein erster Offizier tut dasselbe, wenn du ihn darum bittest.
 **Jetzt starten** startet das wartende Bündel, bevor die Wartezeit zwischen Bündeln endet.
 **Pausieren** hält neue Bündel zurück, auch über diese Wartezeit hinaus und nach einem Neustart, bis du **Fortsetzen** drückst.
+Diese Knöpfe funktionieren genauso im Infinitary-Fenster auf einem anderen Computer, der deinen ersten Offizier steuert.
 **Stoppen** schließt nach einer Rückfrage das Bündel, das gerade überprüft wird: Seine Änderungen kommen zurück an den Anfang der Reihe, behalten ihre Genehmigung und warten pausiert, bis du sie startest.
 Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebrochen, außer bei Bitbucket Data Center, dessen Überprüfungen ein anderer Dienst ausführt.
 **Erneut versuchen** steht bei einem angehaltenen Bündel an erster Stelle, wenn eine Einstellung das Zusammenführen blockiert, keine Reparatur daran arbeitet oder nichts es voranbringt (seine Reparatur hat angehalten, keine Überprüfung läuft und keine Korrektur ist unterwegs); es setzt das Bündel neu zusammen und führt alle Überprüfungen noch einmal aus.
@@ -221,7 +222,11 @@ Ein Bündel wartet auf die Überprüfungen, die sein eigener Pull Request ausfü
 Wartet ein Bündel zwei Stunden, ohne dass eine Überprüfung beginnt, erfährt dein erster Offizier es einmal und bietet einen Ausweg an, etwa **Überprüfungen für Pull Requests verlangen** auszuschalten, wenn die Pull Requests des Projekts keine Überprüfungen ausführen.
 Während eine Reparatur läuft oder eine Korrektur auf deine Bestätigung wartet, zeigt das Panel **Bündel** nur den Status (mit **Korrektur prüfen** oder **Karte öffnen**, wenn eine Karte auf dich wartet), und manuelle Eingriffe bleiben in **Einstellungen → Projekte** unter **Selbst eingreifen**.
 Das Panel sagt, was gerade geschieht, etwa **wird seit 14 Min. repariert** oder **braucht dich seit 14 Min.**, wer den nächsten Schritt hat und die letzte Berichtszeile der Reparatur, und zeigt seinen Überprüfungsbalken nur, während Überprüfungen laufen.
-Seine Detailkarte, über die Schaltfläche im Kopf des Panels, listet jede fehlgeschlagene Überprüfung, die Korrektur und die Änderungen im Bündel auf und wie jede wartende Änderung ins nächste Bündel passt, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
+Unter den wartenden Änderungen zählt eine Zeile, wie viele ins nächste Bündel passen, neu bauen, auf eine Reparatur warten oder noch nicht geprüft sind, und nennt die dort wartende Korrektur eines angehaltenen Bündels, sodass die Zahlen zusammen die wartenden Änderungen ergeben.
+Seine Detailkarte, über die Schaltfläche im Kopf des Panels oder die Zeile eines Bündels, die sie bei diesem Bündel öffnet, listet jede fehlgeschlagene Überprüfung, die Korrektur und die Änderungen im Bündel auf und wie jede wartende Änderung ins nächste Bündel passt, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
+
+Wenn die Überprüfungen deines Projekts seine generierten Dateien in einem Bündel neu schreiben (die Dateien, die seine `.gitattributes` als `linguist-generated` markiert), kommt eine Änderung, die nur in solchen Dateien mit dem Bündel kollidiert, trotzdem hinein.
+Diese Dateien behalten die Fassung des Bündels, das Bündel schreibt sie neu, und die Beschreibung des Pull Requests des Bündels nennt sie.
 
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.
 Bei einem neuen Projekt ist es an, damit fertige Arbeit auf dein Wort wartet.

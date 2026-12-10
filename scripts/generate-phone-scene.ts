@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ForgeCheckState } from "../src/shared/checkSnapshot.ts";
 import type { TaskFactsInput } from "../src/shared/taskFacts.ts";
+import { taskPriorityMarkOf } from "../src/shared/taskPriority.ts";
 import type { TaskPlanItem } from "../src/shared/taskPlan.ts";
 import type { TaskDetail, TaskView } from "../src/shared/tasks.ts";
 import { BATCH_GATE } from "../src/shared/batchGate.ts";
@@ -54,8 +55,9 @@ try {
   const { FM_STATES } = await runner.import<typeof import("../src/renderer/src/character/targets.ts")>(join(character, "targets.ts"));
   const { EMOTE_DURATION_MS, FIDGET_DURATION_MS } = await runner.import<typeof import("../src/renderer/src/character/machine.ts")>(join(character, "machine.ts"));
   const { CAPTAIN_LIGHT, GEM_WIRES, TIER_SOLIDS, WAIT_LIGHT } = await runner.import<typeof import("../src/renderer/src/character/crew/crewmate.ts")>(join(character, "crew/crewmate.ts"));
-  const { CROWDED_PLANES, GROWING_RING, outerPlaneRadius, planeRadius } = await runner.import<typeof import("../src/renderer/src/character/crew/orbitalPlanes.ts")>(join(character, "crew/orbitalPlanes.ts"));
-  const { CLUSTER_LAYOUT } = await runner.import<typeof import("../src/renderer/src/character/crew/computers.ts")>(join(character, "crew/computers.ts"));
+  const { CROWDED_PLANES, GALAXY_ARM, GALAXY_DUST, GROWING_RING, LARGE_FLEET, formationRadius, planeRadius } = await runner.import<typeof import("../src/renderer/src/character/crew/orbitalPlanes.ts")>(join(character, "crew/orbitalPlanes.ts"));
+  const { FleetLook } = await runner.import<typeof import("../src/renderer/src/character/crew/largeFleet.ts")>(join(character, "crew/largeFleet.ts"));
+  const { CLUSTER_LAYOUT, ComputerOrbits } = await runner.import<typeof import("../src/renderer/src/character/crew/computers.ts")>(join(character, "crew/computers.ts"));
   const { OUT_OF_FOCUS_LIGHT, lightFrame, restedLight } = await runner.import<typeof import("../src/renderer/src/character/crew/focusLight.ts")>(join(character, "crew/focusLight.ts"));
   const { groupOf, groupPlanOf } = await runner.import<typeof import("../src/renderer/src/character/crew/crewGroups.ts")>(join(character, "crew/crewGroups.ts"));
   const { ORION, BIG_DIPPER } = await runner.import<typeof import("../src/renderer/src/character/constellations.ts")>(join(character, "constellations.ts"));
@@ -134,6 +136,7 @@ try {
       wait: { ...WAIT_LIGHT, arcRate: WAIT_ARC_RATE },
       batch: BATCH_GATE,
       focus: { outOfFocusLight: OUT_OF_FOCUS_LIGHT },
+      largeFleet: LARGE_FLEET,
       fixedStars: { ...FIXED_STARS, corners: CORNERS, rho: RHO, jitter: JITTER, stepDeg: STEP_DEG, narrowStepDeg: NARROW_STEP_DEG, roomPx: ROOM_PX, reachDeg: REACH_DEG },
     },
     "ios/Infinitary/InfinitaryTests/PhoneSceneTraces.generated.json": REPLY_EMOTES.flatMap((emote) =>
@@ -145,6 +148,7 @@ try {
     "ios/Infinitary/InfinitaryTests/PhoneMeteorsTraces.generated.json": meteorsTraces(),
     "ios/Infinitary/InfinitaryTests/PhoneOrbitSeats.generated.json": orbitSeats(),
     "ios/Infinitary/InfinitaryTests/PhoneFixedStars.generated.json": fixedStarReadings(),
+    "ios/Infinitary/InfinitaryTests/PhoneLargeFleet.generated.json": largeFleetReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskFacts.generated.json": taskFactReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskList.generated.json": taskListReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskRecord.generated.json": taskRecordReadings(),
@@ -687,7 +691,7 @@ try {
       row(2924, "Lay the deck", { ...started(15), ...running, parentId: "t-2923" }),
       row(2925, "Order the deck planks", { startPolicy: "on-request", parentId: "t-2922", priority: 1 }),
       row(2926, "Measure the old pier", { ...done(90), parentId: "t-2922" }),
-      row(2912, "Log the tides", done(10)),
+      row(2912, "Log the tides", { ...done(10), priority: 0 }),
       row(2919, "Check the moorings", { ...done(30), parentId: "t-2912" }),
       row(2913, "Mark the old wreck", { status: "dropped", closedReason: "dropped", closedAt: now - 5 * min }),
     ];
@@ -735,6 +739,7 @@ try {
             failedWords: section === "backlog" && failed > 0 ? failedCountWords(failed) : undefined,
             rows: rows.map(({ task, depth, home, rest }) => ({ key: task.key, depth, rest, word: wordOf(task), trailing: rowTrailing(task),
               mark: taskStatusOf(task, now).mark, reason: taskStatusOf(task, now).reason,
+              priority: taskPriorityMarkOf(task) ?? undefined,
               // The group it lists under by its state, where a pinned row would list unpinned: its Start and wait line follow it.
               home: section === "pinned" ? (home ?? undefined) : section === "earlier" ? undefined : section,
               wait: (section === "queued" || home === "queued") && task.queueWait && task.status === "open" ? task.queueWait.line : undefined })) };
@@ -1111,6 +1116,46 @@ try {
     });
     return { places, stages };
   }
+  /**
+   * INF-10492's pick C, the large fleet's galaxy: the desktop's arm table, star dust, glyph sizes and switch,
+   * for the phone's twin (PhoneLargeFleet.swift) to read back.
+   */
+  function largeFleetReadings() {
+    const round = (n: number) => Math.round(n * 1e6) / 1e6;
+    const drawn = (c: { size: number; depth: number }) => round(c.size / (0.84 + 0.32 * c.depth));
+    const counts = [48, 49, 72, 96, 144];
+    const home = Object.fromEntries(counts.map((n) => {
+      const orbit = new CrewOrbit(0, undefined, () => 0.5, "adaptive");
+      for (let i = 0; i < n; i++) orbit.spawn(`crew-${i}`, "working", 0, true);
+      orbit.settleBootRoster(0);
+      const crew = orbit.update(0, true).crew;
+      return [n, CROWDED_PLANES.map((_, plane) => drawn(crew.find((c) => c.plane === plane) ?? { size: 0, depth: 0 }))];
+    }));
+    const cluster = Object.fromEntries(counts.map((n) => {
+      const model = new ComputerOrbits(0, () => 0.5);
+      model.configure([{ id: "studio", kind: "work", name: "Studio", pairedAt: 1, inReach: true }]);
+      for (let i = 0; i < n; i++) { model.setPlacement(`crew-${i}`, "studio"); model.spawn(`crew-${i}`, "working", 0, true); }
+      model.settleBootRoster(0);
+      const crew = model.update(0, true).crew.filter((c) => c.computerId === "studio");
+      return [n, CROWDED_PLANES.map((_, plane) => drawn(crew.find((c) => c.plane === plane) ?? { size: 0, depth: 0 }))];
+    }));
+    // The switch over a crossing: the glide in from the moment it may start, then back.
+    const look = new FleetLook({ px: PLANES_GLYPH_PX, share: 1 });
+    look.step(48, false, 0, true);
+    const switching: number[][] = [];
+    for (const [count, landing, at] of [[49, true, 0], [49, false, 100], [49, false, 475], [49, false, 850], [49, false, 1225], [49, false, 1600],
+      [48, false, 2000], [48, false, 2150], [48, false, 2300], [48, false, 2600], [48, false, 2700]] as const) {
+      look.step(count, landing, at, false);
+      switching.push([count, landing ? 1 : 0, at, round(look.blend), round(look.shimmer)]);
+    }
+    return {
+      arm: { length: round(GALAXY_ARM.length), turnAt: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1].map((along) => [along, round(GALAXY_ARM.turnAt(along))]) },
+      dust: GALAXY_DUST.slice(0, 8).map((m) => [m.arm, round(m.u), round(m.turn), round(m.offsetPx), round(m.sizePx), round(m.alpha), round(m.twinkle), round(m.tint)]),
+      home,
+      cluster,
+      switching,
+    };
+  }
   /** INF-1325: the desktop's own seat choices through arrivals and departures, for the phone to replay. */
   function orbitSeats() {
     type Step = { arrive?: string[]; leave?: string[]; program?: { id: string; parts: string[] }; read?: boolean };
@@ -1148,7 +1193,9 @@ try {
         if (read === false) return change;
         const crew = Object.fromEntries(frame.crew.filter((c) => !parts.includes(c.id)).map((c) => [c.id, [c.plane, round(c.x), round(c.y)]]));
         const marks = Object.fromEntries(frame.programs.filter((p) => p.alpha > 0).map((p) => [p.id, [round(p.x), round(p.y)]]));
-        return { ...change, crew, marks, outer: round(outerPlaneRadius(present.size)) };
+        // Past 48 crew the formation's edge is the galaxy's outer rim.
+        const outer = formationRadius(present.size);
+        return { ...change, crew, marks, outer: round(outer) };
       })];
     }));
   }

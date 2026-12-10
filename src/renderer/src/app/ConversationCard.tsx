@@ -10,7 +10,15 @@ import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { LastTurn } from "@shared/lastTurn";
 import { CAPTAIN_COMMAND } from "@shared/through";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useCardFind } from "../cards/cardFind";
 import { useCardReadingPlace } from "../cards/cardReadingPlace";
 import { SentRows } from "../cards/SentRows";
@@ -18,6 +26,7 @@ import { ResponseCard } from "../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
 import { useWindowedRows } from "../design/core/windowedRows";
+import { focusWithRing } from "../design/focus";
 import {
   type ConversationLoaded,
   conversationReadingPlaceId,
@@ -118,6 +127,24 @@ const CHIP: Record<RoundCard["presentation"], { tone: BadgeTone; label: () => st
 
 const openCard = (cardId: string) => useShellStore.getState().openCardFromConversation(cardId);
 
+/**
+ * ↓ and ↑ on a card tile go to the next or the previous tile, as they light
+ * the list's rows (docs/keyboard.md, "The conversation"); Enter opens the
+ * tile, a button. At either end they stay, as the conversation does not go round.
+ */
+function stepTiles(event: KeyboardEvent<HTMLButtonElement>): void {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  if (event.nativeEvent.isComposing) return;
+  const from = event.currentTarget;
+  const view = from.closest("[data-conversation]");
+  if (!view) return;
+  event.preventDefault();
+  const tiles = [...view.querySelectorAll<HTMLElement>("[data-conversation-card]")];
+  const to = tiles[tiles.indexOf(from) + (event.key === "ArrowDown" ? 1 : -1)];
+  if (to) focusWithRing(to);
+}
+
 /** A card the captain acted on, drawn small: its kind's chip, its title and its task's key. */
 function CardTile({
   card,
@@ -133,6 +160,7 @@ function CardTile({
       className="conversation-tile"
       data-conversation-card={card.id}
       onClick={() => onOpen(card.id)}
+      onKeyDown={stepTiles}
     >
       <Badge tone={chip.tone} dot style={{ flexShrink: 0 }}>
         {chip.label()}
@@ -448,12 +476,19 @@ export function ConversationCard({
   width,
   onDrawn,
   shown = true,
+  corner = true,
 }: {
   entry: ConversationEntry;
   width: number | string;
   onDrawn?: () => void;
   /** Whether this copy is the one the captain reads, not an unseen one, such as a drawing on its way out. */
   shown?: boolean;
+  /**
+   * Whether its head draws the corner's buttons: in its own column where it
+   * always stands (docs/renderer.md, "Side-by-side views") there is nothing
+   * to hide it to.
+   */
+  corner?: boolean;
 }) {
   // Coming back from a card opened from it, the visit so far stands: the
   // rounds read, and the place by `useCardReadingPlace`.
@@ -716,7 +751,7 @@ export function ConversationCard({
 
   return (
     <ResponseCard
-      kind="note"
+      kindChip={false}
       headExtra={
         <span className="conversation-head">
           <h3 className="conversation-heading">{conversationHeading()}</h3>
@@ -738,6 +773,7 @@ export function ConversationCard({
       width={width}
       minHeight={160}
       bodyRef={bodyRef}
+      corner={corner}
     >
       <div className="conversation" data-conversation={view}>
         {loaded?.fallback && <p className="conversation-notice">{m.shellConversationPartial()}</p>}

@@ -526,6 +526,31 @@ export function deliverableFor(
     : "change";
 }
 
+/**
+ * Why the first mate's declared kind contradicts what the task delivers, or
+ * undefined: an answer kind with neither the read-only nor the operation
+ * constraint, nor work in the project's folder (`folder`, an operation as
+ * `assertDeliverableConstraints` reads it), would start as a change, told to deliver what its kind says it
+ * never ships (#401, INF-10746). Only create_task and spawn_crewmate ask it,
+ * at the tool boundary: `deliverableFor` reads saved rows again at start,
+ * and a row saved with an answer kind and no constraint keeps starting as
+ * it did.
+ */
+export function answerKindRefusal(
+  intent: SpawnIntent,
+  kind: WorkKind | undefined,
+  folder = false,
+): string | undefined {
+  if (!isAnswerKind(kind) || folder) return undefined;
+  const declared = (intent.constraints ?? []).some(
+    (constraint) => constraint.kind === "read-only" || constraint.kind === "operation",
+  );
+  return declared
+    ? undefined
+    : // i18n-exempt: served only to the first mate's model at create_task and spawn_crewmate
+      `kind ${kind} is an answer, but no read-only constraint says so, so the task would start as a change that opens a pull request. Add the read-only constraint for work that finds something out and ships nothing, or give a change kind (implement, fix or chore) for work that ships a change.`;
+}
+
 /** Contradictory typed declarations are refused before any task starts (INF-1430). */
 export function assertDeliverableConstraints(
   intent: SpawnIntent | undefined,
@@ -858,6 +883,50 @@ export function renderProgramPartSection(program: { key: string; title: string }
  */
 export function renderBranchFromLine(source: { key: string; title: string; ref: string }): string {
   return `Your working copy starts at ${source.key} "${source.title}"'s last commit (${source.ref}), not at the default branch: its commits are already on your branch, so continue from them.`;
+}
+
+/**
+ * The line a task that combines several tasks' work reads (`merge_from`,
+ * docs/programs.md, "Parts that combine"): its working copy began at the
+ * branch work goes into, and it brings in each listed task's saved commit,
+ * in order, as one commit of its own, so each commit holds only that
+ * task's change whichever default-branch version the task began at. On a
+ * computer that runs work, `carried` names where the home copied each
+ * commit into this repository. Skipping one already in makes the line safe
+ * to read again after a restart. `noun` is "part" for a program's part,
+ * whose listed tasks are its program's parts, and "task" for the first
+ * mate's own.
+ */
+export function renderMergeFromLine(
+  sources: readonly { key: string; title: string; ref: string; carried?: string }[],
+  leftOut: readonly { key: string; title: string; why: "dropped" | "nothing-saved" }[],
+  noun: "part" | "task",
+): string {
+  // i18n-exempt: served to the combining task's crewmate in its brief, stays English
+  const named = sources.map(
+    (source, at) => `${at + 1}. ${source.key} "${source.title}": ${source.carried ?? source.ref}`,
+  );
+  // i18n-exempt: served to the combining task's crewmate in its brief, stays English
+  const skipped = leftOut.map(
+    (part) =>
+      `${part.key} "${part.title}" ${part.why === "dropped" ? "was dropped" : "closed with no saved work"}`,
+  );
+  // i18n-exempt: served to the combining task's crewmate in its brief, stays English
+  const lines = [
+    `Combining ${noun}s: your task brings together the work of ${sources.length === 1 ? `one earlier ${noun}` : `${sources.length} earlier ${noun}s`}. Your working copy starts at the branch work goes into, not at any ${noun}'s commit.`,
+  ];
+  // i18n-exempt: served to the combining task's crewmate in its brief, stays English
+  if (sources.length > 0)
+    lines.push(
+      `Bring in each ${noun}'s work in this order, each as one commit of its own that names the ${noun}, for example git merge --squash <commit> and then git commit: ${named.join("; ")}.${sources.some((source) => source.carried) ? ` Each ${noun}'s work was kept on the computer the first mate lives on and has been copied into this repository at the ref named.` : ""}`,
+      `Skip a ${noun} whose changes are already on your branch. Resolve every clash so each ${noun}'s change still does what it did, then make the whole project build and pass its checks before you report.`,
+    );
+  // i18n-exempt: served to the combining task's crewmate in its brief, stays English
+  else lines.push(`No listed ${noun} left work to bring in.`);
+  // i18n-exempt: served to the combining task's crewmate in its brief, stays English
+  if (skipped.length > 0)
+    lines.push(`Left out, with nothing to bring in: ${skipped.join("; ")}. Say so in your report.`);
+  return lines.join(" ");
 }
 
 /**

@@ -3,15 +3,17 @@ source:
   start:
     "9d7e569be61670c2"
   "#the-stack":
-    "708592d99e378612"
+    "825662c3f206eb1f"
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "849a894a786ac0a8"
+    "67cce1561ba5ecb6"
+  "#side-by-side-on-a-wide-window":
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "1a7c11089dffd9a4"
+    "bcfa5ef78ceec0be"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -20,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -29,7 +33,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "57e2669030332ef6"
+    "3394ebb4aa65ec32"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -44,6 +48,7 @@ Karten erscheinen in der Mitte des Fensters, über deinem ersten Offizier.
 
 Wenn mehr als eine Karte wartet, bilden sie einen Stapel, und du siehst jeweils eine.
 Eine neue Karte kommt an, ohne die zur Seite zu schieben, die du gerade liest.
+Unter Karten derselben Art kommen die zu dringenderen Aufgaben zuerst, danach die ältesten; ändert sich die Priorität einer Aufgabe, ordnen sich die Karten neu, ohne die zu verschieben, die du gerade liest.
 
 - **Nächste Karte anzeigen**: ⇧⌘] (Ctrl+Shift+] unter Linux und Windows).
 - **Vorherige Karte anzeigen**: ⇧⌘[ (Ctrl+Shift+[ unter Linux und Windows).
@@ -68,14 +73,26 @@ Zeig auf ein Projekt oder geh mit Tab zu ihm, um seine Zusammenfassung zu sehen;
 
 ## Die Liste {#the-list}
 
-Um alle wartenden Karten auf einmal zu sehen, drücke **Liste** links neben den Kartennummern oder ⇧⌘U (Ctrl+Shift+U unter Linux und Windows).
+Um alle wartenden Karten auf einmal zu sehen, drücke **Liste** im Ansichten-Umschalter links neben den Kartennummern oder ⇧⌘U (Ctrl+Shift+U unter Linux und Windows).
+Der Umschalter hat drei Teile, **Liste**, **Stapel** und **Unterhaltung**, und hebt die Ansicht hervor, die du siehst; ⌥⌘← und ⌥⌘→ zeigen die Ansicht links oder rechts davon.
+In Ruhe zeigt er nur die Ansicht, in der du bist; die anderen beiden erscheinen, sobald der Zeiger oder die Tastatur ihn erreicht.
 Jede Karte wird zu einer Zeile, in derselben Reihenfolge wie der Stapel, mit ihrer Art, ihrem Aufgabenschlüssel, ihrem Titel und wann sie ankam; ein blauer Punkt markiert eine Karte, die du noch nicht gelesen hast, und ein orangefarbener Punkt eine, an der gerade ein Crewmitglied arbeitet (er ersetzt den blauen Punkt, während der Titel hell und fett bleibt).
 Drücke eine Zeile oder geh mit ↑ und ↓ zu ihr und drücke Enter, um ihre Karte zu öffnen.
-Sobald du die Karte beantwortest oder beiseitelegst, kommt die Liste zurück, mit der nächsten Karte ausgewählt; Esc oder **Zurück zur Liste** kehrt zurück, ohne zu antworten.
+Sobald du die Karte beantwortest oder beiseitelegst, kommt die Liste zurück, mit der nächsten Karte ausgewählt; Esc oder **Liste** im Umschalter kehrt zurück, ohne zu antworten.
 Unter dem Mauszeiger bietet eine Zeile **Beiseitelegen** an, und eine Notiz zusätzlich ihr eigenes Häkchen, sodass du sie erledigen kannst, ohne sie zu öffnen.
 Das Minus oben rechts in der Titelleiste der Liste legt alle Karten auf einmal beiseite, wie ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows), und macht die Fenstermitte frei.
 Karten, die du beiseitegelegt hast, liegen zusammengeklappt am Ende der Liste.
 Drücke **Stapel**, um wieder eine Karte nach der anderen zu sehen; die App merkt sich deine Wahl.
+
+## Nebeneinander in einem breiten Fenster {#side-by-side-on-a-wide-window}
+
+In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung nebeneinander als Spalten, überall dort, wo die Mitte des Fensters neben einer Karte sonst leer bliebe.
+Ist Platz für zwei, steht die Liste neben der Karte, und wenn du die Unterhaltung öffnest, erscheint sie an der Stelle der Liste; ist Platz für drei, stehen alle drei.
+Immer nur eine Spalte nimmt ↑, ↓ und Enter an, und ihr Teil des Umschalters ist unterstrichen: ⌥⌘← und ⌥⌘→ wechseln zwischen den Spalten, und ⇧⌘U (Ctrl+Shift+U unter Linux und Windows) wechselt zwischen der Liste und der Karte.
+In der Liste zeigen ↑ und ↓ jede Karte gleich daneben, und Enter wechselt zur Karte.
+Esc kehrt zu der Spalte zurück, aus der du kamst; bei zwei Spalten schließt Esc in der Unterhaltung diese und bringt die Liste zurück.
+Eine maximierte Karte überdeckt weiterhin die Spalten, und Esc bringt sie zurück.
+Um immer nur eine Ansicht zu sehen, schalte **Ansichten in breiten Fenstern nebeneinander zeigen** unter Einstellungen, Erscheinungsbild aus.
 
 ## Notizen und Entscheidungen {#notes-and-decisions}
 
@@ -99,6 +116,7 @@ Drück eine Schaltfläche, um zu wählen.
 Manche Karten stellen in ihrem Text mehr als eine Frage, jeweils neben dem Teil, auf den sich die Frage bezieht.
 Wähl für jede eine Antwort und drück dann eine Schaltfläche, um alle zusammen zu senden.
 Ein Klick in die Karte sendet nie von selbst etwas.
+Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (Ctrl+Enter unter Linux und Windows): Sie gehen als Antwort mit allem, was im Antwortfeld steht, und die Karte bleibt.
 
 - Nichts wird für dich vorgewählt.
   Die Möglichkeit, die ihr Verfasser empfiehlt, trägt das Etikett **Empfohlen**.
@@ -179,6 +197,13 @@ Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, ang
 
 Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
 
+## Eine Karte maximieren {#maximizing-a-card}
+
+**Karte maximieren**, die Pfeile direkt vor dem Minus in der Ecke einer Karte, gibt der Karte die volle Höhe des Fensters für einen langen Text; **Karte wiederherstellen** oder Esc gibt ihr die gewohnte Größe zurück.
+Das Nachrichtenfeld tritt zur Seite, solange eine Karte maximiert ist.
+Deine geöffneten Seitenpanels bleiben neben der Karte, solange der Platz zwischen ihnen noch für eine Karte in der Größe Voll reicht, und F6 erreicht sie weiterhin.
+In einem schmaleren Fenster treten sie zur Seite, und die Karte füllt das Fenster; klapp deine Panels ein, um ihr auch in einem breiten Fenster das ganze Fenster zu geben.
+
 ## Wenn eine Karte nicht mehr passt {#when-a-card-no-longer-fits}
 
 Für jeden Grund, aus dem eine Karte weg soll, gibt es einen Weg:
@@ -255,7 +280,7 @@ Seine Karte listet ihn unter „Schritte, die nur du erledigen kannst“ auf, un
 Ein Plan in Teilen zeigt „Wann jeder Teil und Schritt startet“ als Diagramm nach seinem eigenen Text und seinen Fragen, mit diesen Schritten direkt danach; jeder andere Plan listet seine Schritte ganz oben auf.
 Im Diagramm ist jeder Teil und Schritt ein Balken dort, wo er startet, etwa sobald du den Plan freigibst oder sobald ein früherer Teil zusammengeführt ist, mit einer gestrichelten Linie von allem, worauf er wartet.
 Jeder Balken ist gleich lang: Die App kennt die Reihenfolge, in der Teile starten, nicht wie lange einer dauert.
-Eine Legende unter dem Diagramm nennt jede Markierung, die es zeichnet, und das Häkchen für ein sorgfältiges Review eines Teils steht in seiner Zeile.
+Eine Legende unter dem Diagramm nennt jede Markierung, die es zeichnet, und ein Teil, der eine Änderung liefert, hat sein Häkchen für ein sorgfältiges Review in seiner Zeile; ein Teil, der nur eine Antwort findet, sagt, dass er nichts ändert, und hat kein Häkchen.
 Wenn jeder Teil und Schritt startet, sobald du den Plan freigibst, listet die Karte sie ohne Diagramm auf, jeweils mit seinem Start, seiner Bedingung und seinem Häkchen für ein sorgfältiges Review.
 Die Karte eines Schritts kommt erst, wenn die Crew die Arbeit erledigt hat, die der Schritt braucht.
 
@@ -263,6 +288,7 @@ Die Karte, die den Schritt ankündigt, und die Karte des Schritts selbst erklär
 Nachdem du die Änderung zusammengeführt oder den Plan genehmigt hast, kommt jedes davon als eigene Karte zurück.
 Tu, was sie sagt, und drück dann ihre Schaltfläche zur Bestätigung.
 Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl **Es ist fehlgeschlagen**, und dein erster Offizier sorgt für eine Lösung.
+Ein Schritt auf einer Website kann außerdem **Im Browser der Crew erledigen** anbieten: Dein erster Offizier startet eine Aufgabe, die den Schritt im Browser der Crew erledigt, und du meldest dich dort nur an, gibst einen Code ein, bezahlst oder wählst.
 **Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen.
 **Ablehnen** heißt, dass du es nicht tust: Die Karte schließt sich, der Schritt wird verworfen, und dein erster Offizier erfährt dein Nein mit allem, was du geschrieben hast.
 

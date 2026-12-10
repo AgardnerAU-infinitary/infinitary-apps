@@ -254,6 +254,8 @@ export function startHome(
     | "programProcess"
     | "secrets"
     | "runbooks"
+    | "policyOf"
+    | "crewApproval"
     | "personal"
     | "build"
   > & {
@@ -292,6 +294,8 @@ export function startHome(
     ...(extra.programProcess ? { programProcess: extra.programProcess } : {}),
     ...(extra.secrets ? { secrets: extra.secrets } : {}),
     ...(extra.runbooks ? { runbooks: extra.runbooks } : {}),
+    ...(extra.policyOf ? { policyOf: extra.policyOf } : {}),
+    ...(extra.crewApproval ? { crewApproval: extra.crewApproval } : {}),
     ...(extra.personal ? { personal: extra.personal } : {}),
     ...(extra.build ? { build: extra.build } : {}),
     ...(extra.runsHere
@@ -411,10 +415,16 @@ export async function world(
     github?: Parameters<typeof startPlacedHome>[0]["github"];
     secrets?: Parameters<typeof startPlacedHome>[0]["secrets"];
     runbooks?: Parameters<typeof startPlacedHome>[0]["runbooks"];
+    /** The administrator's policy each task's crew reads for its computer (`CrewSupervisorOptions.policyOf`). */
+    policyOf?: Parameters<typeof startPlacedHome>[0]["policyOf"];
+    /** The crew's approval where a task runs; absent, Full access. */
+    crewApproval?: Parameters<typeof startPlacedHome>[0]["crewApproval"];
     /** Google's stand-in, which the home's integrations reach. */
     google?: Parameters<typeof startPlacedHome>[0]["google"];
     /** The home's knowledge, whose standing directions its crew is told. */
     knowledge?: boolean;
+    /** The computer's errors and audit events for its administrator's collector, as the work mode builds them. */
+    orgTelemetry?: Parameters<typeof startHelper>[0]["orgTelemetry"];
     /** A task that moves home runs its conversation here on real Pi. */
     runsHere?: boolean;
     /** Where the computer's task browsers report on the home. */
@@ -429,6 +439,8 @@ export async function world(
      * otherwise it keeps none, and its roster says so.
      */
     taskChannel?: string;
+    /** Expose the command channel’s browser orders for legacy policy transition checks. */
+    taskBrowserOrders?: true;
     /**
      * The computer's own folder for a Secrets use's private copies, as
      * `startConversations` gives it, so its Secrets command takes uses and
@@ -517,6 +529,8 @@ export async function world(
   const bound: PlacedSpec["binding"][] = [];
   /** Every order the computer was sent, oldest first, by its channel. */
   const ordered: string[] = [];
+  /** Each spec the home asked the computer to open, oldest first. */
+  const openedSpecs: PlacedSpec[] = [];
   const startComputer = (
     tools: readonly CrewmateTool[] | undefined = options.tools,
     version = protocolVersion,
@@ -529,6 +543,7 @@ export async function world(
       retryMs: [20],
       ...(version ? { protocolVersion: version } : {}),
       ...(changes ? { changes } : {}),
+      ...(options.orgTelemetry ? { orgTelemetry: options.orgTelemetry } : {}),
       ...(ubuntu
         ? {
             appVersion,
@@ -674,6 +689,8 @@ export async function world(
         const answer = held.answer.bind(held);
         held.answer = (channel, args) => {
           ordered.push(channel);
+          if (channel === "inf:session:open")
+            openedSpecs.push((args as [{ spec: PlacedSpec }])[0].spec);
           if (workOrderRefusal) return Promise.reject(workOrderRefusal);
           const answered = answer(channel, args);
           answering.add(answered);
@@ -683,6 +700,7 @@ export async function world(
         };
         return {
           host: held,
+          ...(options.taskBrowserOrders && channel ? { browsers: channel } : {}),
           close: async () => {
             await held.close();
             await Promise.allSettled(answering);
@@ -794,6 +812,7 @@ export async function world(
     /** Every binding the home asked the computer to resolve, oldest first. */
     bound,
     ordered,
+    openedSpecs,
     refuseOpens: (on: boolean) => {
       refusing = on;
     },

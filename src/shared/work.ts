@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { crewApprovalSchema } from "./approvalMode";
+import { auditComputerSchema, auditEventSchema } from "./auditEvents";
 import {
   CARD_MEDIA_KINDS,
   CARD_MEDIA_PIECE_BYTES,
@@ -6,7 +8,7 @@ import {
   CARD_TYPEFACE_KINDS,
 } from "./cardPictures";
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
-import { cutOffSchema, fmEventSchema, turnFailedSchema } from "./events";
+import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
@@ -28,8 +30,18 @@ import { runbookSkillFilesSchema } from "./runbooks";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
 import { placedCompactionSchema } from "./summaryPoint";
-import { heldSignInSchema, taskBrowserFactSchema, taskBrowserFrameSchema } from "./taskBrowser";
+import {
+  heldSignInSchema,
+  taskBrowserFactSchema,
+  taskBrowserFrameSchema,
+  taskBrowserHandleSchema,
+} from "./taskBrowser";
 import { toolObservationSchema } from "./toolCompletion";
+import {
+  searchServiceSchema,
+  serviceSearchOutcomeSchema,
+  webSearchChoiceSchema,
+} from "./webSearch";
 import { cardRefusalReasonSchema } from "./workCards";
 import {
   bundledRefSchema,
@@ -241,13 +253,40 @@ export const placedSpecSchema = z.object({
   instructions: z.string(),
   /** Only the opt-in travels; each computer reads its own user files. */
   personalResources: z.boolean().optional(),
+  /**
+   * The home's reading of the task's administrator policy
+   * (`policy-skill-switches.md`): no skills of the person's Claude Code
+   * plugins, and none of the working copy's own. The computer adds its own
+   * policy to what the home sends. The home sends `noClaudePluginSkills`
+   * only to a computer that lists the change; `noRepositorySkills` goes to
+   * every one, and a computer without the change gets no turn under it.
+   */
+  noClaudePluginSkills: z.literal(true).optional(),
+  noRepositorySkills: z.literal(true).optional(),
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
+  /**
+   * The task's key, which that computer's own audit events and errors carry
+   * to its administrator's collector (docs/audit-stream.md); the record of
+   * the task stays the home's. An older home sends none, and an older
+   * computer drops it.
+   */
+  taskKey: z.string().min(1).max(64).optional(),
+  /**
+   * The session's own provider search is taken away: Claude's WebSearch, or
+   * the Codex `web_search` this computer's Pi factory adds, since the home's
+   * Web search list has it off or serves the routed `web_search` among
+   * `tools` instead (docs/web-search.md). The home sends it only to a
+   * computer that lists `web-search-list`. "ask" keeps it and asks the home
+   * with `inf:work:web-search-choice` before each of Claude's searches, so
+   * a switch turned off reaches a session already open there.
+   */
+  providerSearch: z.union([z.literal(false), z.literal("ask")]).optional(),
   /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
    * (docs/axi-commands.md, "The switch"). The home sends it only to a
-   * computer that lists `app-tool-commands` and keeps task browsers.
+   * computer that lists `app-tool-commands` and supports a task channel.
    */
   appCommands: z.boolean().optional(),
   /** The conversation to reopen, as the computer named it in an earlier state. */
@@ -256,6 +295,13 @@ export const placedSpecSchema = z.object({
   retries: z.number().int().nonnegative().max(16).optional(),
   /** Where it summarizes, the home's Settings choice (`summary-point.md`); absent keeps the app's rule. */
   compaction: placedCompactionSchema.optional(),
+  /**
+   * The crew's approval mode and the administrator's review rules for this
+   * crewmate, worked out at the home from its Crew actions pick and the
+   * strictest of both computers' policies (`crew-approval.md`); absent is
+   * Full access with no rules.
+   */
+  approval: crewApprovalSchema.optional(),
   /**
    * The task has its own browser on that computer (docs/task-browser.md,
    * "On another computer"): its crewmate's shell is given `infinitary-browser-axi`
@@ -268,16 +314,16 @@ export const placedSpecSchema = z.object({
    * `infinitary-integrations-axi` in its shell there, each list, show and
    * call asked of the home (`inf:work:integrations`,
    * `inf:work:use-integration`; docs/integrations.md, "On a computer that
-   * runs work"). The home sends it only to a computer that keeps task
-   * browsers, whose task channel the command rides.
+   * runs work"). The home sends it only to a computer on the current work
+   * major with a task channel.
    */
   integrations: z.boolean().optional(),
   /**
    * The task's crewmate reads files on the captain's other computers through
    * `infinitary-files-axi` in its shell there, each list and copy asked of
    * the home (`inf:work:files`, `inf:work:copy-file`; docs/files.md). The
-   * home sends it only to a computer on the current work major that keeps
-   * task browsers.
+   * home sends it only to a computer on the current work major with a task
+   * channel.
    */
   files: z.boolean().optional(),
   /** The home grants this computer's load command (docs/heavy-runs.md). */
@@ -297,7 +343,7 @@ export const placedSpecSchema = z.object({
    * `infinitary-secrets-axi` in its shell there, each list asked of the home
    * (`inf:work:secrets`; docs/secrets.md, "Current command seam"): metadata
    * only, with no use, receipt or value. The home sends it only to a
-   * computer that keeps task browsers, whose task channel the command rides.
+   * computer on the current work major with a task channel.
    */
   secrets: z.boolean().optional(),
   /** With `secrets`, uses decided on the home and run there (`secret-uses-elsewhere.md`). */
@@ -462,6 +508,46 @@ export const workRequests = {
     effect: "read",
     request: asked({ model: modelRefSchema }),
     response: crewSpeedSchema,
+  },
+  /**
+   * The home's Web search list as it stands, and the model each plan row
+   * searches with where the crewmate does not own it, asked before each
+   * search the computer runs beside the crewmate, before each row it asks,
+   * and before each of a Claude crewmate's own searches (`web-search-list.md`).
+   */
+  "inf:work:web-search-choice": {
+    effect: "read",
+    request: asked({}),
+    response: z.object({
+      choice: webSearchChoiceSchema,
+      models: z.object({ codex: modelRefSchema.optional(), claude: modelRefSchema.optional() }),
+    }),
+  },
+  /**
+   * One search with a service the person added with their own key, sent by
+   * the home, which alone keeps the key, while that service is added and on
+   * (`web-search-services.md`). The answer holds the pages, or whether the
+   * service was limited, refused the key or failed, in fixed words; never
+   * the key or its reference.
+   */
+  "inf:work:web-search-service": {
+    effect: "read",
+    request: asked({ service: searchServiceSchema, query: z.string().min(1).max(2_000) }),
+    response: serviceSearchOutcomeSchema,
+  },
+  /**
+   * What a search the computer ran beside the crewmate spent, booked at the
+   * home under the task on the account and model it ran on there. A cut-off
+   * is not asked again, so a search is never counted twice.
+   */
+  "inf:work:web-search-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256).optional(),
+      model: modelRefSchema.optional(),
+      usage: usageSchema,
+    }),
+    response: doneSchema,
   },
   /**
    * The integrations command's list, with no name, and its show: the home
@@ -687,6 +773,18 @@ export const workRequests = {
     request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
     response: z.object({ sites: z.array(privateSiteSchema) }),
   },
+  /**
+   * Whether the home's administrator turned off the built-in browser engine
+   * (the managed policy key `disableBuiltInBrowserEngine`), read live as a
+   * task's browser there opens (docs/managed-policy.md, "On every computer";
+   * `managed-browser-engine.md`): that computer combines it with its own
+   * policy, true winning.
+   */
+  "inf:work:browser-policy": {
+    effect: "read",
+    request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
+    response: z.object({ installedOnly: z.boolean() }),
+  },
   /** One picture of a task's page while the captain watches it there; asked once, like the fact. */
   "inf:work:browser-frame": {
     effect: "change",
@@ -701,8 +799,9 @@ export const workRequests = {
   /**
    * What a task's browser there has the home do, each once under its
    * `callId`: one line on its timeline, its crewmate's wake once the
-   * captain handed it back, or its saved sign-in copied back into the save
-   * the home lent it or made from it as it stops.
+   * captain handed it back, its saved sign-in copied back into the save
+   * the home lent it or made from it as it stops, or an audit event for the
+   * home's own managed collector.
    */
   "inf:work:browser-event": {
     effect: "change",
@@ -711,9 +810,12 @@ export const workRequests = {
         z.object({ kind: z.literal("note"), text: z.string().min(1).max(2_000) }),
         z.object({
           kind: z.literal("returned"),
+          cancelled: taskBrowserHandleSchema.optional(),
           site: z.string(),
           after: z.string().optional(),
           saved: z.literal(true).optional(),
+          // The kept sign-in chosen when it is not the page's site (`saved-sign-in-kept-site.md`).
+          kept: z.string().min(1).optional(),
           once: z.string().min(1).max(512),
         }),
         // Nothing answers at a task's page there (`page-unanswered.md`).
@@ -739,6 +841,14 @@ export const workRequests = {
           site: z.string().min(1),
           id: z.string().min(1).max(128),
           held: heldSignInSchema,
+        }),
+        // An audit event a task's browser or session there heard, for the home's own managed
+        // setup (`audit-events.md`, `audit-shell-commands.md`).
+        z.object({
+          kind: z.literal("audit"),
+          event: auditEventSchema,
+          computer: auditComputerSchema,
+          sentTo: z.string().max(4_096).optional(),
         }),
       ]),
     }),
@@ -883,6 +993,8 @@ export const workOrders = {
        * keeps none, or speaks a contract older than `TASK_BROWSERS_THERE_SINCE`.
        */
       browsers: z.boolean().optional(),
+      /** Shell task channel support. Only when absent does the home fall back to `browsers`. */
+      taskCommands: z.boolean().optional(),
       /** The home's personal set kept here (`inf:session:personal`); absent before one arrives. */
       personal: personalVersionSchema.optional(),
     }),
@@ -928,13 +1040,18 @@ export const workOrders = {
       leftOut: z.literal(true).optional(),
     }),
   },
-  /** Starts a turn, with the home's summary rule now (`summary-point.md`); answers once it has started. */
+  /**
+   * Starts a turn, with the home's summary rule now (`summary-point.md`) and
+   * the crew's approval now (`crew-approval.md`); answers once it has started.
+   */
   "inf:session:prompt": {
     effect: "change",
     request: ordered({
       text: z.string(),
       images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
       compaction: placedCompactionSchema.optional(),
+      /** The crew's approval now, for a computer that lists `crew-approval.md`; its client takes it at its next start. */
+      approval: crewApprovalSchema.optional(),
     }),
     response: z.object({ turn: z.number().int().positive() }),
   },
@@ -1268,6 +1385,13 @@ export const workOrders = {
           base: commitSchema,
           added: z.number().int().nonnegative(),
           deleted: z.number().int().nonnegative(),
+          /** Lines in files marked generated, apart from the counts above; absent from an older computer. */
+          generated: z
+            .object({
+              added: z.number().int().nonnegative(),
+              deleted: z.number().int().nonnegative(),
+            })
+            .optional(),
           /** What the change does under `.infinitary/`; absent from an older computer. */
           projectFiles: z.array(projectFileChangeSchema).max(PROJECT_FILE_CHANGES_KEPT).optional(),
           /** What it does to each setting `settings.json` sets; absent from an older computer. */

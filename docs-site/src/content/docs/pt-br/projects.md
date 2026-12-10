@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "5592cc76c28986e2"
+    "08ea8336b0fb6240"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -213,6 +213,7 @@ Se as verificações ainda estiverem em execução, o botão diz **Mesclar quand
 Em um projeto com solicitações de pull em lote, o painel **Lotes** deixa você conduzir os lotes à mão, e seu imediato faz o mesmo quando você pede.
 **Começar agora** começa o lote em espera antes de acabar a espera entre lotes.
 **Pausar** segura os novos lotes, mesmo depois dessa espera e de um reinício, até você apertar **Retomar**.
+Esses botões funcionam do mesmo jeito na janela do Infinitary em outro computador que controla seu imediato.
 **Parar** fecha o lote em verificação depois de perguntar: as mudanças dele voltam para o começo da fila, mantêm a aprovação e esperam pausadas até você começá-las.
 As verificações dele ainda em andamento onde o projeto fica são canceladas, exceto no Bitbucket Data Center, cujas verificações outro serviço executa.
 **Tentar de novo** aparece em destaque em um lote retido quando uma configuração bloqueia a mesclagem, nenhum reparo está trabalhando nele ou nada está movendo ele (o reparo parou, nenhuma verificação está rodando e nenhuma correção está a caminho), combinando o lote novamente e rodando todas as verificações outra vez.
@@ -221,7 +222,11 @@ Um lote espera as verificações que a própria solicitação de pull dele execu
 Quando um lote espera duas horas sem nenhuma verificação começar, seu imediato fica sabendo uma vez e oferece uma saída, como desligar **Exigir verificações nas solicitações de pull** em um projeto cujas solicitações de pull não executam verificações.
 Enquanto um reparo está trabalhando ou uma correção aguarda sua aprovação, o painel **Lotes** mostra apenas o estado (com **Revisar a correção** ou **Abrir cartão** quando um cartão espera por você), e as ações manuais ficam em **Configurações → Projetos** em **Intervir você mesmo**.
 O painel diz o que está acontecendo, como **em reparo há 14 min** ou **precisa de você há 14 min**, quem tem o próximo passo e a última linha do relatório do reparo, e mostra sua barra de verificações só enquanto verificações estão rodando.
-Seu cartão de detalhes, pelo botão do cabeçalho do painel, lista cada verificação que falhou, a correção e as mudanças do lote, e como cada mudança em espera se encaixa no próximo lote, inclusive quando verificada contra o instantâneo de um lote retido sem misturar o trabalho em espera no reparo dele.
+Abaixo das mudanças em espera, uma linha conta quantas se encaixam no próximo lote, estão sendo reconstruídas, aguardam um reparo ou ainda não foram verificadas, e nomeia a correção de um lote retido que espera ali, então os números somam as mudanças em espera.
+Seu cartão de detalhes, pelo botão do cabeçalho do painel ou pela linha de um lote, que o abre nesse lote, lista cada verificação que falhou, a correção e as mudanças do lote, e como cada mudança em espera se encaixa no próximo lote, inclusive quando verificada contra o instantâneo de um lote retido sem misturar o trabalho em espera no reparo dele.
+
+Quando as verificações do seu projeto reescrevem os arquivos gerados dele em um lote (os arquivos que o `.gitattributes` dele marca como `linguist-generated`), uma mudança que entra em conflito com o lote só nesses arquivos entra mesmo assim.
+Esses arquivos mantêm a cópia do lote, o lote os reescreve, e a descrição da solicitação de pull em lote cita esses arquivos.
 
 **Perguntar antes de mesclar** decide quem mescla.
 Ele vem ligado em um projeto novo, então o trabalho terminado espera a sua palavra.

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Assinaturas e franquia
@@ -108,6 +110,13 @@ Cada conta do Claude precisa ser uma assinatura sua.
 Os termos da Anthropic não permitem compartilhar um login, e os limites dos planos dela pressupõem um uso comum e individual.
 
 ## Seu plano do Google AI pelo Antigravity {#your-google-ai-plan-through-antigravity}
+
+O Infinitary desativou o Antigravity por enquanto; ele volta em breve.
+Até lá, o chip **Antigravity** em **Adicionar conta** e na primeira tela fica esmaecido com **em breve**, e nada roda no seu plano do Google AI.
+Se você conectou o Antigravity, um cartão pede que você conecte outra assinatura, e o botão **Abrir Ajustes** dele abre **Inteligência** nos Ajustes.
+Seu imediato e sua tripulação passam para suas outras assinaturas; uma tarefa que rodava no Antigravity não consegue continuar de onde parou, então o imediato inicia um novo tripulante para ela.
+Sua entrada no Antigravity continua salva, então quando o Antigravity voltar ele funciona como você deixou.
+O resto desta seção descreve o Antigravity como ele funciona quando está ativado.
 
 Se o Antigravity CLI (`agy`) do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos Gemini do seu plano do Google AI.
 O Infinitary executa o Antigravity CLI, que o Google instala separado do app e do IDE Antigravity.
@@ -368,6 +377,30 @@ Ela é desenhada no seu computador, e nada é enviado.
 
 Em **Inteligência**, **Perguntar antes que uma tarefa gaste mais de** define um valor.
 Uma tarefa que passa dele para em um ponto seguro e pergunta a você em um cartão antes de gastar mais.
+
+## Pesquisa na web {#web-search}
+
+Em **Inteligência**, depois de **Modelos**, **Pesquisa na web** lista com o que sua tripulação pode pesquisar na web, cada um com um botão.
+
+- **Codex** pesquisa com seu plano do Codex e conta na franquia dele; as pesquisas da sua tripulação vão para a OpenAI. Ele aparece enquanto uma assinatura do Codex está conectada.
+- **Claude** pesquisa com seu plano do Claude e conta na franquia dele; as pesquisas vão para a Anthropic. Ele aparece enquanto uma assinatura do Claude está conectada.
+- **Brave Search** e **Exa** aparecem quando você os adiciona com sua própria chave de API, depois dos seus planos; as pesquisas vão para esse serviço, cobradas na sua chave.
+- **Exa Free** é a pesquisa pública gratuita da Exa, sem conta; a Exa pode guardar as pesquisas que recebe. Ela está sempre lá, por último.
+
+Toda fonte começa permitida.
+Um tripulante pesquisa com a pesquisa do próprio plano quando essa fonte está permitida e, caso contrário, com a primeira fonte permitida da lista.
+Um tripulante que trabalha em outro dos seus computadores pesquisa a partir desse computador, com as assinaturas conectadas lá, e pula um plano que esse computador não tem.
+Só as palavras que ele pesquisa são enviadas, nunca o seu projeto.
+Quando a Exa Free está ocupada, o tripulante fica sabendo que ela está limitada por enquanto e tenta de novo mais tarde ou usa endereços que já conhece.
+Desligue todas as fontes e sua tripulação fica sem ferramenta de pesquisa.
+Tab chega a cada botão, e Espaço liga ou desliga.
+
+Abaixo da lista, **Adicionar serviço de pesquisa** oferece **Brave Search** e **Exa com sua chave**, para um serviço de pesquisa que você paga com sua própria chave de API.
+Escolha um, cole a chave de API e escolha **Adicionar**; o campo nunca mostra a chave, e Esc cancela.
+O Infinitary guarda a chave em [Segredos](/pt-br/secrets/) e a envia só para esse serviço, com cada pesquisa.
+O serviço aparece então na lista depois dos seus planos e antes da Exa Free, com seu próprio botão.
+Se o serviço recusar sua chave, a linha dele avisa: remova o serviço e adicione-o de novo com uma chave que funcione.
+Para remover um serviço, escolha **Remover** na linha dele e depois **Remover serviço**; o Infinitary esquece a chave.
 
 ## Conversas longas {#long-conversations}
 

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: 구독과 사용 한도
@@ -108,6 +110,13 @@ Claude 계정의 할당량이 떨어지면, 그 계정의 작업은 턴 사이�
 Anthropic 약관은 로그인 공유를 허용하지 않고, 요금제 한도는 일반적인 개인 사용을 전제로 해요.
 
 ## Antigravity를 통한 Google AI 요금제 {#your-google-ai-plan-through-antigravity}
+
+Infinitary가 Antigravity를 당분간 꺼 두었어요. 곧 다시 돌아와요.
+그때까지 **계정 추가**와 첫 화면의 **Antigravity** 칩은 **곧 제공**과 함께 흐리게 표시되고, Google AI 요금제로는 아무것도 실행되지 않아요.
+Antigravity를 연결했다면 다른 구독을 연결하라는 카드가 나타나고, 카드의 **설정 열기** 버튼이 설정의 **지능**을 열어요.
+일등항해사와 선원들은 다른 구독으로 옮겨 가요. Antigravity에서 실행되던 작업은 멈춘 곳에서 이어 갈 수 없어서, 일등항해사가 그 작업에 새 선원을 시작해요.
+Antigravity 로그인은 저장된 채로 남아 있어서, Antigravity가 돌아오면 두고 간 그대로 작동해요.
+이 섹션의 나머지는 Antigravity가 켜져 있을 때 작동하는 방식을 설명해요.
 
 컴퓨터에 Google의 Antigravity CLI(`agy`)가 설치되어 있으면 **계정 추가**에 **Antigravity**도 나타나서, 선원이 Google AI 요금제의 Gemini 모델로 일할 수 있어요.
 Infinitary는 Antigravity CLI를 실행하고, Google은 이를 Antigravity 앱이나 IDE와 따로 설치해요.
@@ -369,6 +378,30 @@ Wrapped는 다음을 위해 선택한 내용을 기억해요.
 
 **지능** 아래의 **작업이 이 금액보다 더 쓰기 전에 묻기**는 금액을 정해요.
 그 금액을 넘는 작업은 안전한 지점에서 멈추고, 더 쓰기 전에 카드로 물어봐요.
+
+## 웹 검색 {#web-search}
+
+**지능**에서 **모델** 다음에 있는 **웹 검색**은 선원들이 웹 검색에 쓸 수 있는 소스를 각각 스위치와 함께 보여 줘요.
+
+- **Codex**는 내 Codex 요금제로 검색하고 그 한도에 포함돼요. 선원들의 검색어는 OpenAI로 가요. Codex 구독이 연결되어 있는 동안 보여요.
+- **Claude**는 내 Claude 요금제로 검색하고 그 한도에 포함돼요. 검색어는 Anthropic으로 가요. Claude 구독이 연결되어 있는 동안 보여요.
+- **Brave Search**와 **Exa**는 내 API 키로 추가하면 요금제 다음에 나타나요. 검색어는 그 서비스로 가고, 내 키로 청구돼요.
+- **Exa Free**는 계정 없이 쓰는 Exa의 무료 공개 검색이에요. Exa가 받은 검색어를 보관할 수 있어요. 항상 마지막에 있어요.
+
+모든 소스는 처음에 허용되어 있어요.
+선원은 자기 요금제의 검색이 허용되어 있으면 그것으로, 아니면 목록에서 처음 허용된 소스로 검색해요.
+다른 컴퓨터에서 일하는 선원은 그 컴퓨터에서, 거기 연결된 구독으로 검색하고, 그 컴퓨터에 없는 요금제는 건너뛰어요.
+검색하는 단어만 보내고, 프로젝트는 절대 보내지 않아요.
+Exa Free가 바쁘면 선원은 지금은 제한되어 있다는 말을 듣고, 나중에 다시 시도하거나 이미 아는 주소를 써요.
+모든 소스를 끄면 선원들에게 검색 도구가 없어요.
+Tab으로 각 스위치에 닿고, Space로 켜거나 꺼요.
+
+목록 아래 **검색 서비스 추가**에서 내 API 키로 비용을 내는 검색 서비스인 **Brave Search**와 **내 키로 Exa**를 고를 수 있어요.
+하나를 고르고 API 키를 붙여넣은 다음 **추가**를 고르세요. 입력란은 키를 보여 주지 않으며, Escape를 누르면 취소돼요.
+Infinitary는 키를 [비밀 정보](/ko/secrets/)에 보관하고, 검색할 때마다 그 서비스에만 보내요.
+그러면 서비스가 목록에서 요금제 다음, Exa Free 앞에 자체 스위치와 함께 나타나요.
+서비스가 키를 거부하면 그 행에 표시돼요. 서비스를 제거한 다음 작동하는 키로 다시 추가하세요.
+서비스를 제거하려면 그 행에서 **제거**를 고른 다음 **서비스 제거**를 고르세요. Infinitary는 그 키를 잊어요.
 
 ## 긴 대화 {#long-conversations}
 

@@ -10,6 +10,7 @@ import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
 import type { CommittedPlacement } from "@shared/placement";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
+import type { RoundLines } from "@shared/provenance";
 import type { CaptainAction, RequiredActionOffer } from "@shared/requiredActions";
 import type { ReviewRisk, ReviewVerdict } from "@shared/rigor";
 import type { RiskAssessment } from "@shared/risk";
@@ -366,11 +367,12 @@ export type MergeAuthorization = {
   retryAt?: number;
   retries?: number;
   /**
-   * Persisted right before the merge request is sent; its answer clears it.
+   * Persisted before dispatch so a missing answer can be read back after restart.
    * `task` is the host's own reference to a merge it took and has not
    * confirmed, which a later read asks how it ended.
+   * `unbound` keeps identity failures read-only even on a host naming a merge version.
    */
-  attempt?: { token: string; head: string; at: number; task?: string };
+  attempt?: { token: string; head: string; at: number; task?: string; unbound?: true };
   /**
    * Merges sent under earlier approvals of the task's other pull requests,
    * or of this one, whose outcome was never read back, kept by pull request
@@ -520,8 +522,15 @@ export type TaskDelivery = {
   changeLines?: {
     base: string;
     head: string;
+    /** Lines in files the project does not mark generated. */
     added: number;
     deleted: number;
+    /**
+     * Lines in files its `.gitattributes` marks `linguist-generated`, counted
+     * apart and named beside the others; absent when none changed, or read
+     * by an older build, whose `added` and `deleted` hold every file.
+     */
+    generated?: { added: number; deleted: number };
     at: number;
     /** What the change does under `.infinitary/`, read with the lines (docs/project-files.md). */
     projectFiles?: ProjectFileChange[];
@@ -583,6 +592,15 @@ export type TaskDelivery = {
    * be read, including a computer on an older app.
    */
   reviewChange?: string;
+  /**
+   * The change's lines at the version a review read (#411's plan, part
+   * size-each-round): on a REVIEW task, read with its assignment at
+   * `headSha`; on the BUILDER, carried with the verdict at `reviewSha`.
+   * Absent when that version could not be read: an unread change shows no
+   * count, never a zero. Nothing holds, caps, wakes or routes by it. Not a
+   * published field.
+   */
+  reviewLines?: RoundLines;
   /**
    * On a REVIEW task: the version an earlier review of its builder passed,
    * when this review was commissioned for a later one (INF-401). Every

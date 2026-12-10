@@ -8,6 +8,7 @@ import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/a
 import type { Computer } from "../../src/core/computers/computers";
 import { createAccountStore } from "../../src/core/models/accountStore";
 import type { AccountVault } from "../../src/core/pi/accountVault";
+import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -191,7 +192,9 @@ export function computerContract(
       const { world: opened } = await world();
       expect(opened.computer.policy()).toEqual({
         sources: [],
-        effective: { disableBrowser: false, disableRemoteAccess: false },
+        effective: {
+          ...NO_POLICY,
+        },
       });
       const file = join(opened.policyFolder, "managed-policy.json");
       writeFileSync(file, JSON.stringify({ disableBrowser: true, extra: 1 }));
@@ -204,15 +207,18 @@ export function computerContract(
             state: "read",
             values: { disableBrowser: true },
             unknownKeys: ["extra"],
+            unknownValues: [],
           },
         ],
-        effective: { disableBrowser: true, disableRemoteAccess: false },
+        effective: {
+          ...NO_POLICY,
+          disableBrowser: true,
+        },
       });
       writeFileSync(file, JSON.stringify({ disableBrowser: false }));
       await opened.policyRead();
       expect(opened.computer.policy()?.effective).toEqual({
-        disableBrowser: false,
-        disableRemoteAccess: false,
+        ...NO_POLICY,
       });
     });
 

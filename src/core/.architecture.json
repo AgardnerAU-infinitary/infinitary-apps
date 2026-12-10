@@ -321,7 +321,7 @@
     {
       "name": "policy",
       "path": "src/core/policy",
-      "about": "Reads the administrator's policy on each computer, keeps it current and says it to the home",
+      "about": "Reads the administrator's policy on each computer and at the address it names, keeps it current and says it to the home",
       "group": "The app's upkeep"
     },
     {
@@ -345,7 +345,7 @@
     {
       "name": "usageReport",
       "path": "src/core/usageReport",
-      "about": "Infinitary's own usage report, one format per destination",
+      "about": "Infinitary's own usage report, one format per destination, and the errors and heartbeat an administrator's managed setup gets",
       "group": "The app's upkeep"
     }
   ],
@@ -426,6 +426,10 @@
     {
       "name": "usage collectors",
       "about": "The OpenTelemetry collectors a company or a person points the usage report at"
+    },
+    {
+      "name": "policy addresses",
+      "about": "The HTTPS address an organization's administrator serves its signed policy from"
     }
   ],
   "links": [
@@ -558,6 +562,11 @@
       "from": "browser",
       "to": "placed",
       "why": "drives browsers on a computer that runs work and hands the task channel its shell groups"
+    },
+    {
+      "from": "browser",
+      "to": "usageReport",
+      "why": "sends the home's pages and downloads, and those a computer that runs work crosses, on the audit stream"
     },
     {
       "from": "browser",
@@ -877,7 +886,7 @@
     {
       "from": "integrations",
       "to": "storage",
-      "why": "scrubs saved outside data"
+      "why": "scrubs saved outside data and names the first mate's calls as the usage ledger does"
     },
     {
       "from": "integrations",
@@ -1017,7 +1026,7 @@
     {
       "from": "orchestrator",
       "to": "prompts",
-      "why": "reads the card contract and the time zone"
+      "why": "reads the card contract and formats local times in served wakes"
     },
     {
       "from": "orchestrator",
@@ -1637,7 +1646,12 @@
     {
       "from": "prompts",
       "to": "shared",
-      "why": "reads the risk dimensions"
+      "why": "reads risk dimensions and formats served English dates"
+    },
+    {
+      "from": "quota",
+      "to": "prompts",
+      "why": "formats local reset times in the first mate’s quota digest"
     },
     {
       "from": "quota",
@@ -1957,7 +1971,7 @@
     {
       "from": "homeMove",
       "to": "devices",
-      "why": "keeps the home number, dials the new computer pinned to its key before the move, and adds the old home's window"
+      "why": "keeps the home number, checks the new computer’s key, adds the old home’s window, and installs its checked address"
     },
     {
       "from": "homeMove",
@@ -2122,7 +2136,17 @@
     {
       "from": "usageReport",
       "to": "usage collectors",
-      "why": "sends usage in each one's format, and the person's words to their own when they turn them on"
+      "why": "sends usage in each one's format, the person's words to their own when they turn them on, and errors, a heartbeat and the audit stream, kept on disk until taken, to an administrator's managed one"
+    },
+    {
+      "from": "usageReport",
+      "to": "session",
+      "why": "hears each failed turn and each shell command of the sessions this computer's own factories open"
+    },
+    {
+      "from": "helper",
+      "to": "usageReport",
+      "why": "sends that computer's own errors, heartbeat, and its browsers' and sessions' audit events to its managed collector"
     },
     {
       "from": "antigravity",
@@ -2203,6 +2227,11 @@
       "from": "routing",
       "to": "antigravity",
       "why": "reads the thinking levels the program offers"
+    },
+    {
+      "from": "policy",
+      "to": "policy addresses",
+      "why": "reads the signed policy a policy names, keeps its last good copy and reads it again on its refresh"
     },
     {
       "from": "policy",
@@ -2688,7 +2717,15 @@
       "name": "a batch of your own",
       "in": "batches",
       "about": "One project's approved changes, combined into one pull request",
-      "states": ["in line", "checking", "waiting for its merge", "held", "merged", "withdrawn"],
+      "states": [
+        "in line",
+        "checking",
+        "waiting for its merge",
+        "verifying delivered version",
+        "held",
+        "merged",
+        "withdrawn"
+      ],
       "moves": [
         {
           "from": "in line",
@@ -2699,7 +2736,7 @@
         {
           "from": "checking",
           "to": "merged",
-          "why": "the pull request's checks pass, and where its branch has a merge queue the host merges it from there",
+          "why": "the checks pass and the host confirms delivery of the approved batch version, directly or through its merge queue",
           "by": "batches"
         },
         {
@@ -2715,9 +2752,39 @@
           "by": "batches"
         },
         {
+          "from": "checking",
+          "to": "verifying delivered version",
+          "why": "a successful write retains its source, endpoint and sent members read-only until confirmation and receipt preparation succeed",
+          "by": "batches"
+        },
+        {
+          "from": "held",
+          "to": "verifying delivered version",
+          "why": "a matching delivery is saved before receipt reads, retiring the former hold and rejecting stale repair actions",
+          "by": "batches"
+        },
+        {
+          "from": "waiting for its merge",
+          "to": "verifying delivered version",
+          "why": "a matching delivery is saved before receipt reads, retiring the running timer and rejecting stale replacement actions",
+          "by": "batches"
+        },
+        {
+          "from": "verifying delivered version",
+          "to": "merged",
+          "why": "the requested pull request confirms the approved source with a consistent endpoint saved before receipt and credit reads, preserving foreign endpoint exclusions and sent members",
+          "by": "batches"
+        },
+        {
+          "from": "verifying delivered version",
+          "to": "verifying delivered version",
+          "why": "readback is missing, unmerged or conflicts with the saved source and endpoint, so no merge or recovery write is sent",
+          "by": "batches"
+        },
+        {
           "from": "waiting for its merge",
           "to": "merged",
-          "why": "the host finishes the merge, or its merge queue takes it and merges it from there",
+          "why": "the host confirms the approved source version merged, directly or through its merge queue",
           "by": "batches"
         },
         {

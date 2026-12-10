@@ -54,7 +54,13 @@ export type CommandRisk = "view" | "edit" | "navigate" | "close";
 
 /** A Settings section a build may not offer, and whether this one does; one unread is not offered. */
 export type CommandSection = "devices" | "secrets";
-export type CommandSections = Partial<Record<CommandSection, boolean>>;
+export type CommandSections = Partial<Record<CommandSection, boolean>> & {
+  browserDisabled?: boolean;
+};
+
+export function isBrowserCommand(id: string): boolean {
+  return id === "cards.show-browser" || id.startsWith("browser.");
+}
 
 export type KeyboardCommand = {
   /** What the command does, in the words a person reads in a list of commands. */
@@ -555,6 +561,35 @@ export const KEYBOARD_COMMANDS = {
     repeat: false,
     risk: "view",
     keys: [{ key: "u", meta: true, shift: true }],
+  },
+  // The stage's views in their row, list, stack and conversation
+  // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
+  // an arrow is the desktop's (`systemChord`), so there they have no key.
+  "views.left": {
+    get label() {
+      return m.commandViewsLeft();
+    },
+    get searchWords() {
+      return searchWords(m.commandViewsLeftWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "ArrowLeft", meta: true, alt: true }],
+  },
+  "views.right": {
+    get label() {
+      return m.commandViewsRight();
+    },
+    get searchWords() {
+      return searchWords(m.commandViewsRightWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "ArrowRight", meta: true, alt: true }],
   },
   "cards.minimize": {
     get label() {

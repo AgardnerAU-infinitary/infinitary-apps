@@ -105,7 +105,7 @@ import {
 import { BatchMerges } from "./merge";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
-import { BatchRebuilds, stacked } from "./rebuild";
+import { BatchRebuilds, untoldStack } from "./rebuild";
 import { type StackDisposition, stackReady } from "./stackPractice";
 import { BatchStories, batchTitle, trialMark } from "./stories";
 import {
@@ -118,6 +118,7 @@ import {
   trialStartTarget,
 } from "./trial";
 import { BATCH_WORDS } from "./words";
+import { awaitingWorkflows, workflowsRan } from "./workflows";
 
 export { BATCH_WORDS, type BatchPassedRefusal, batchTitle, NO_DECLARED_FIX_REFUSAL };
 
@@ -922,7 +923,10 @@ export class Batches {
     if (
       ((record.open?.members.length && !record.open.hold) || record.rebuilds?.length) &&
       record.line.some(
-        (entry) => !entry.onBatch && declarationsOf(record, entry).length === 0 && !stacked(entry),
+        (entry) =>
+          !entry.onBatch &&
+          declarationsOf(record, entry).length === 0 &&
+          !untoldStack(record, entry),
       )
     )
       record = await this.rebuilds.markRebuilt(repo, record);
@@ -1053,11 +1057,18 @@ export class Batches {
     if (pull.merged) {
       // Merged by hand where the project lives at the early run's commit: it carried the fix.
       const ran = mergedAtTrial(record, pull.headSha);
-      if (ran) return this.merges.finish(repo, this.save(repo.id, ran), forge, pull.mergedSha);
-      return pull.headSha === open.head
-        ? this.merges.finish(repo, record, forge, pull.mergedSha)
-        : record;
+      if (ran)
+        return this.merges.finish(
+          repo,
+          this.save(repo.id, ran),
+          forge,
+          pull.mergedSha,
+          pull.headSha,
+        );
+      return this.merges.finish(repo, record, forge, pull.mergedSha, pull.headSha);
     }
+    // A sent write under delivery verification cannot be undone by a lagging readback.
+    if (sent && open.unconfirmed?.result) return record;
     if (pull.state === "closed") {
       // Closed where the project lives without a merge: the changes go back in line.
       await forge.deleteBranch?.(open.branch).catch(() => {});
@@ -1119,7 +1130,7 @@ export class Batches {
         return after.number === open.number &&
           after.headSha === open.head &&
           (!after.branch || after.branch === open.branch)
-          ? this.merges.finish(repo, record, forge, after.mergedSha)
+          ? this.merges.finish(repo, record, forge, after.mergedSha, after.headSha)
           : record;
       if (after.state !== "open") return record;
       // Removed without a merge: held with the host's verdict until a person answers.
@@ -1163,11 +1174,21 @@ export class Batches {
     // counts.
     const answered =
       record.repairSet?.passed?.head === open.head ? record.repairSet.passed.checks : [];
-    const items = checks.items.map((item) =>
-      isRedCheckState(item.state) && answered.includes(item.name)
-        ? { ...item, state: "success" as const }
-        : item,
+    // A workflow the project's last finished batch ran, missing from this version's reading,
+    // holds it pending for a while after its push (docs/forge.md, "A batch's own workflows").
+    const items = awaitingWorkflows(
+      checks.items.map((item) =>
+        isRedCheckState(item.state) && answered.includes(item.name)
+          ? { ...item, state: "success" as const }
+          : item,
+      ),
+      record.workflows,
+      open.pushed ?? open.since,
+      this.options.now(),
     );
+    const workflows = workflowsRan(checks, items);
+    if (workflows && JSON.stringify(workflows) !== JSON.stringify(record.workflows))
+      record = this.save(repo.id, { ...record, workflows });
     const summary = checkSnapshotSummary({
       headSha: open.head,
       items,
@@ -1431,6 +1452,7 @@ export class Batches {
       ...record,
       ...(nextRs ? { repairSet: nextRs } : {}),
       open: { ...open, head: written, generated: written, pushed: this.options.now() },
+      regenerated: this.options.now(),
     });
   }
 

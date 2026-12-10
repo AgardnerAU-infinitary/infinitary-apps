@@ -26,7 +26,9 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Always use | 一律使用 | The setting that sends all crew work to one model; quoted as「一律使用」in sentences. |
 | Appearance | 外觀 | Standard. |
 | Approves secret uses (switch) | 核准使用機密 | The computer's Settings → Devices should show the same words. |
+| Ask first | 先問過你 | a Crew actions mode |
 | Asks first | 先問過你 | Warmer than 先詢問 and still short. |
+| Automatic review | 自動審查 | a Crew actions mode |
 | Automation | 自動化 | Standard. |
 | backlog | 待辦清單 | Standard. |
 | batch (your approved changes, combined) | 批次 | As in 批次檢查 and 批次 pull request. |
@@ -39,9 +41,11 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | built in place | 就地建置 | Taiwan writes 建置 for build, not 構建. |
 | Calendar, Drive, Docs, Sheets (Google's products) | 日曆、雲端硬碟、文件、試算表 | Google's own Taiwan names; Gmail stays Gmail. |
 | call (one request an integration action sends) | 呼叫 | 「停止了這次呼叫」. |
+| Can run your first mate, Runs your first mate (a computer's switches) | 可以執行你的大副; 執行你的大副 | Same verb as the runner's fixed reason. |
 | captain | 船長 | The usual title a crew uses for a ship's captain; also the welcome's form of address. |
 | card | 卡片 | Counter 張. |
 | certificate | 憑證 | Taiwan's word; 證書 reads as mainland in this sense. |
+| Chat (card button) | 聊天 | Pages name it as the button shows. |
 | check (of a finding) | 查證 | Kept apart from 檢查, which is a pull request's checks. |
 | clipboard | 剪貼簿 | Where Copy value puts a secret's value. |
 | clone | 複製 | Microsoft Taiwan's word for git clone (複製存放庫); 克隆 reads as mainland. |
@@ -55,6 +59,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | conversation | 對話 | Also used for a crewmate's session; 工作階段 is avoided. |
 | credits (a provider's, paid past the allowance) | 點數 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 船員 | Chinese needs no plural; the orbit label reads 船員 and counts take 位. |
+| Crew actions | 船員操作 | Settings → General's setting |
 | crewmate | 船員 | Same word as crew; context and the 位 counter carry the singular. |
 | custom API (a connection the person adds) | 自訂 API | Taiwan writes 自訂, not 自定義; a saved one is a 連線, and Disconnect is 中斷連線. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 決定卡片 / 問我 / 推薦預設 / 自動決定 | |
@@ -82,6 +87,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | folder picker (the computer's own) | 資料夾選擇器 | What Work in a folder on my computer opens; as the file picker is 檔案選擇器. |
 | font (Settings → Appearance) | 字體 | |
 | forget (a computer, on the phone) | 忘記 | As Apple's 忘記此網路; Leave stays 退出. |
+| Full access | 完整存取 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把關 | As in 不經過把關; 閘門 and 關卡 are avoided. |
 | header (an extra request header) | 標頭 | Microsoft Taiwan's word. |
 | held (a batch that stopped) | 暫緩 | 暫停 stays for what a person pauses. |
@@ -138,6 +144,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | PR #N | PR #N | Never translated, stays in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | 頂級 / 困難 / 普通 / 簡單, 難度 | How hard the task is, never a reasoning word. |
 | preset (keyboard) | 配置 | Avoids 預設, which already means Default. |
+| priority: urgent / high / normal / low (a task's) | 緊急 / 高 / 普通 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | 私人網路 | A network that joins computers wherever they are. |
 | program (a set of task parts) | 程序 | Kept apart from 程式, which means the app. |
 | project | 專案 | Taiwan's word; 項目 is the mainland form and is avoided. |
@@ -217,6 +224,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 使用者 | "as {user}" is 以 {user} 身分, as in 以另一位使用者身分執行. |
 | waiting on others (sub-line under Working) | 等待他人 | |
+| web search (Settings > Intelligence list) | 網頁搜尋 | Exa Free keeps its own name. |
 | where the project lives | 專案所在處 | Used for the host in general; a named host follows 在, as in 在 GitHub 合併. |
 | working copy | 工作副本 | Not 工作樹 (worktree). |
 | workspace (the personal workspace) | 工作區 | Taiwan's software word; 工作空間 is avoided. |

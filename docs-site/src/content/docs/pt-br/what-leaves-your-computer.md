@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "656d04118487165f"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -11,15 +13,17 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "7e3bbdd67c387beb"
+    "d7ded540f0390558"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -41,6 +45,15 @@ Com um provedor personalizado, tudo vai para o endereço que você digitou.
 Com o Amazon Bedrock enviado pelo endereço da sua organização, tudo vai para esse endereço em vez da AWS.
 
 Seus logins ficam no seu computador.
+
+## Pesquisas na web que sua tripulação faz {#web-searches-your-crew-makes}
+
+Quando um tripulante pesquisa na web, as palavras que ele pesquisa saem para uma fonte que você permite em **Pesquisa na web**, em Ajustes → **Inteligência**, e com elas a sua chave de API quando essa fonte é um serviço que você adicionou.
+Uma pesquisa com o Codex ou o Claude vai para a OpenAI ou a Anthropic pelo seu plano.
+Uma pesquisa com a **Exa Free** vai para a Exa, sem conta e sem nada seu além das palavras; a Exa pode guardá-las.
+Uma pesquisa com um serviço que você adicionou, **Brave Search** ou **Exa**, vai para esse serviço com a chave de API que você deu a ele e é cobrada nessa chave.
+Desligue uma fonte e nenhuma pesquisa vai para ela.
+Veja [Pesquisa na web](/pt-br/subscriptions-and-quota/#web-search).
 
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 
@@ -72,9 +85,17 @@ Se o seu arquivo de ajustes do Claude Code ou o seu shell configura relatórios 
 O trabalho do Claude vai como os registros que o próprio Claude Code enviaria para lá.
 O trabalho de qualquer outro modelo vai com os mesmos nomes, com o modelo, o provedor, os tokens, o custo estimado, se o seu imediato ou um tripulante o fez, o tipo de trabalho e o e-mail do seu login do Claude Code, nunca as suas palavras, os títulos das tarefas nem os nomes dos projetos.
 Ajustes → **Uso** diz para onde ele vai.
-Se esse lugar continuar recusando o trabalho do Claude, ou não puder ser alcançado, essa linha diz isso no lugar.
+Se esse lugar continuar recusando o uso da sua tripulação, ou não puder ser alcançado, essa linha diz isso no lugar.
 Uma configuração que o administrador da sua empresa gerencia para o computador inteiro chega ao Claude Code diretamente, como sempre, e o Infinitary também envia para lá o trabalho de qualquer outro modelo, do mesmo jeito.
-Qualquer um dos dois tipos de configuração recebe só o trabalho do Claude se enviar seu uso por gRPC, e Ajustes → **Uso** então diz isso.
+Isso vale seja qual for o jeito como a configuração envia seu uso: por HTTP, como JSON ou protobuf, ou por gRPC.
+O Infinitary também envia para essa configuração cada etapa com falha do trabalho do seu imediato e da sua tripulação, cada tarefa que termina com falha e cada vez que uma parte do app para inesperadamente, com a tarefa, o modelo, o tipo de falha e o nome e a conta do computador.
+As próprias palavras do erro só vão quando essa configuração envia detalhes de ferramentas, com as chaves ocultas.
+Ele também envia para essa configuração cada página que o navegador da sua tripulação abre ou que lhe é recusada, cada arquivo que ele baixa com o tamanho e o hash SHA-256 do arquivo, e cada chamada de integração com o que a permitiu, nunca enquanto você mesmo está no controle do navegador.
+O endereço completo de uma página, o nome de um arquivo baixado e os detalhes de uma chamada só vão quando essa configuração envia detalhes de ferramentas, com as chaves ocultas; caso contrário, vão só o site e os nomes.
+Ele também envia cada comando de shell que seu imediato ou sua tripulação pede, com o modo como terminou, como o Claude Code envia os seus; o comando completo e a pasta onde ele rodou só vão quando essa configuração envia detalhes de ferramentas, com as chaves ocultas, e caso contrário vai só o nome do programa.
+A cada poucos minutos, ele também envia que o app está rodando, com o nome e a conta do computador, a versão e o que a política da sua organização desliga.
+Se esse lugar não puder ser alcançado, o Infinitary guarda no computador o que enviaria por até 7 dias, e Ajustes → **Uso** diz isso.
+Ajustes → **Geral** mostra esse lugar em **Definido pela sua organização**, e cada um dos seus outros computadores envia os próprios erros para a configuração gerenciada nele.
 
 ## Seus próprios relatórios de uso {#your-own-usage-reporting}
 
@@ -84,8 +105,18 @@ Cada registro leva também o e-mail do seu login no Claude Code, quando este com
 Suas palavras só vão junto se você ligar **Enviar também prompts e respostas**: os prompts que sua tripulação recebe, as respostas dela e o que ela passa às ferramentas, com as chaves e senhas que o Infinitary reconhece ocultadas antes.
 A configuração de relatórios de uma empresa nunca recebe suas palavras.
 Ela envia a cada dez minutos, e mais uma vez ao sair.
+Ela envia por OTLP/HTTP, ou por OTLP/gRPC quando você o escolhe em **Protocolo**.
 Os cabeçalhos que a ferramenta pede, como um token, ficam em Segredos e só vão para esse endereço.
 Ajustes → **Uso** diz para onde ele vai, e Remover o interrompe.
+Em um computador que a sua organização gerencia, o administrador dela pode desativar isso: a linha passa a mostrar **Desativado** e de onde vem a política, uma conexão salva não envia nada, e só **Remover** continua disponível.
+
+## O endereço da política da sua organização {#your-organizations-policy-address}
+
+Em um computador que sua organização gerencia, o administrador pode servir a política de um endereço próprio.
+O Infinitary então pede a política a esse endereço ao iniciar e de novo com a frequência que o administrador definiu, a cada hora se ele não escolheu outra.
+O pedido leva a versão do app e nada sobre você, este computador ou seu trabalho.
+O Infinitary só aplica uma política assinada com uma chave que o administrador definiu neste computador, e guarda a última que aplicou para que ela continue valendo enquanto o endereço não puder ser alcançado.
+Ajustes → **Geral** mostra o endereço em **Definido pela sua organização**, com quando ele respondeu pela última vez.
 
 ## Verificações de atualização {#update-checks}
 
@@ -118,6 +149,7 @@ O Diagnóstico envia eventos de uso anônimos:
 - até onde chegou a configuração da primeira vez,
 - e, de um iPhone, iPad ou celular Android que você adicionou, o app sendo aberto, sendo configurado, uma mensagem enviada e um cartão respondido.
 
+Um celular Android também envia o nível de qualidade em que a cena da tripulação se estabilizou: completo, leve ou econômico.
 Cada evento leva a versão do app e um ID de instalação aleatório.
 O ID não está ligado a nada sobre você nem sobre seu computador, e é trocado sempre que o Diagnóstico é desligado e ligado de novo.
 Nenhum texto que você escreveu, nenhum nome e nenhum caminho são enviados: nunca uma conversa, código ou cartão.
@@ -126,6 +158,7 @@ Seu celular não envia nada por conta própria; seu computador envia os eventos 
 Para ver exatamente o que sairia, abra **O que sairia deste computador** em **Compartilhamento**.
 Ele mostra o ID de instalação, o que aguarda envio, o que foi enviado e todos os eventos que o Diagnóstico pode enviar.
 Desligue o **Diagnóstico**, e nada mais é registrado nem enviado.
+Em um computador que a sua organização gerencia, o administrador dela pode desativar o **Diagnóstico**: a linha passa a mostrar **Desativado** e de onde vem a política no lugar do botão, e nada é registrado nem enviado.
 
 ## O feedback que você envia {#feedback-you-send}
 

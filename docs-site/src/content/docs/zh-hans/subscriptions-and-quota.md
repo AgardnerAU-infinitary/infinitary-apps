@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: 订阅和额度
@@ -108,6 +110,13 @@ Claude 账户有所不同。
 Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人使用为前提。
 
 ## 通过 Antigravity 使用 Google AI 套餐 {#your-google-ai-plan-through-antigravity}
+
+Infinitary 暂时关闭了 Antigravity，它很快会回来。
+在此之前，**添加账户** 下和首屏上的 **Antigravity** 按钮显示为灰色并标有 **即将推出**，你的 Google AI 套餐上不会运行任何工作。
+如果你连接过 Antigravity，会有一张卡片请你连接另一个订阅，卡片上的 **打开设置** 按钮会打开设置里的 **智能**。
+你的大副和船员们会转到你的其他订阅；在 Antigravity 上运行的任务无法从中断处继续，所以大副会为它启动一个新的船员。
+你的 Antigravity 登录会一直保存，Antigravity 回来后会照你离开时的样子工作。
+本节其余部分介绍 Antigravity 开启时的工作方式。
 
 如果你的电脑上安装了 Google 的 Antigravity CLI（`agy`），**添加账户** 也会提供 **Antigravity**，让你的船员使用你 Google AI 套餐里的 Gemini 模型工作。
 Infinitary 运行的是 Antigravity CLI，Google 将它与 Antigravity 应用和 IDE 分开安装。
@@ -368,6 +377,30 @@ Wrapped 会记住你的选择，供下次使用。
 
 在 **智能** 下，**任务花费超过此金额前先询问** 设置一个金额。
 超过这个金额的任务会在一个安全的节点停下，并在花费更多之前用卡片询问你。
+
+## 网页搜索 {#web-search}
+
+在 **智能** 下，**模型** 之后的 **网页搜索** 列出你的船员们可以用来搜索网页的来源，每个都有一个开关。
+
+- **Codex** 用你的 Codex 套餐搜索，计入其额度；你的船员们的搜索词发送给 OpenAI。连接了 Codex 订阅时才会显示。
+- **Claude** 用你的 Claude 套餐搜索，计入其额度；搜索词发送给 Anthropic。连接了 Claude 订阅时才会显示。
+- **Brave Search** 和 **Exa** 在你用自己的 API 密钥添加后显示，排在你的套餐之后；它们的搜索词发送给该服务，按你的密钥计费。
+- **Exa Free** 是 Exa 的免费公开搜索，无需账户；Exa 可能保留它收到的搜索词。它始终在列表最后。
+
+每个来源一开始都是允许的。
+船员在自己套餐的搜索被允许时用它搜索，否则用列表中第一个允许的来源。
+在你另一台电脑上工作的船员从那台电脑搜索，使用那里连接的订阅，并跳过那台电脑没有的套餐。
+只发送它搜索的词，从不发送你的项目。
+Exa Free 繁忙时，船员会得知它暂时受限，然后稍后再试，或使用它已经知道的地址。
+关闭所有来源，你的船员们就没有搜索工具。
+按 Tab 可以到达每个开关，按空格键打开或关闭它。
+
+列表下方的 **添加搜索服务** 提供 **Brave Search** 和 **使用你的密钥的 Exa**，用于你用自己的 API 密钥付费的搜索服务。
+选择一个，粘贴它的 API 密钥，然后选择 **添加**；输入框从不显示密钥，按 Escape 取消。
+Infinitary 将密钥保存在 [机密](/zh-hans/secrets/) 中，每次搜索时只发送给该服务。
+该服务随后出现在列表中你的套餐之后、Exa Free 之前，带有自己的开关。
+如果服务拒绝了你的密钥，它的行会说明：请移除该服务，然后用可用的密钥重新添加。
+要移除服务，在它的行上选择 **移除**，再选择 **移除服务**；Infinitary 会忘记它的密钥。
 
 ## 长对话 {#long-conversations}
 

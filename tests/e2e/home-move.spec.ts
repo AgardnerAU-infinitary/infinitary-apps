@@ -8,9 +8,13 @@ import {
   sign,
 } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
+import { createServer as createTlsServer } from "node:tls";
 import { expect, type Page, test } from "@playwright/test";
+import { HomeLink } from "../../src/core/devices/homeLink";
 import { readHomeNumber } from "../../src/core/devices/homeNumber";
+import { createKeyIdentity } from "../../src/core/devices/identity";
 import { JoinedHome } from "../../src/core/devices/joinedHome";
 import { joinHome } from "../../src/core/helper/join";
 import { SESSION_AGENT_FILE } from "../../src/core/helper/runAgent";
@@ -18,6 +22,8 @@ import { HOME_MOVE_WORDS } from "../../src/core/homeMove/words";
 import { MOVE_SPACE_ASKED_OPENING } from "../../src/core/orchestrator/noticeWakes";
 import { decisionMessage, type FreshAuthentication } from "../../src/core/secrets/approvals";
 import { readSealedSecrets, readStandbyLocks } from "../../src/core/standby/sealedSecrets";
+import { createClientTailscaleDialer } from "../../src/core/tailscale/clientDialer";
+import { writeTailscaleEnabledFile } from "../../src/core/tailscale/tailscaleService";
 import {
   RUN_LAST_STOP,
   RUN_UPDATED_EXIT,
@@ -25,6 +31,9 @@ import {
   RunStopSchema,
 } from "../../src/main/runCommand";
 import { COMMAND_NOTICE_WORDS } from "../../src/shared/commandNotice";
+import { CONNECTION_PORT } from "../../src/shared/connection";
+import { buildPairingLink, parsePairingLink, splitDialAddress } from "../../src/shared/devices";
+import type { HomeMoved } from "../../src/shared/homeMove";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { secretName } from "../../src/shared/secretNames";
 import {
@@ -36,13 +45,15 @@ import {
 import { claimedPort } from "../helpers/claimedPort";
 import { disposableCustody } from "../helpers/disposableCustody";
 import { scratchDir } from "../helpers/scratchDirs";
+import { writeTailscaleStandIn } from "../helpers/tailscaleStandIn";
 import { endCommands, run, runEnv } from "./commandRun";
-import { BUILDER, openDevices, rowAction, selectDevice } from "./deviceFixtures";
+import { abilitySwitch, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { cardBody } from "./frames";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { builtAppDir, type LaunchedApp, launchApp } from "./launch";
 import { heroShot, regionShot } from "./pictures";
+import { readyAddressRoutes } from "./scenarios/readyAddressRoutes";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { shownCard } from "./stack";
@@ -55,7 +66,7 @@ import { writeWorkServiceManager } from "./workFixtures";
  * docs/devices.md, "Moving the first mate"). The home is the built app on
  * a scratch data folder; the computer that runs work is the work mode in
  * this process, joined to it as another Mac, whose data folder's parent is
- * that computer's app's own. The captain presses Move your first mate here
+ * that computer's app's own. The captain turns on Runs your first mate
  * on its row in Settings, Devices, reads the Ready list and presses Move
  * now, by keys. The old home stops and its process ends; the work mode puts
  * the record in place and starts the first mate there, which this journey
@@ -170,9 +181,10 @@ test("the captain moves the live first mate to a computer that runs work: the ol
   await test.step("the Ready list names what differs on the computer before the click", async () => {
     await openDevices(pro.page);
     await selectDevice(pro.page, joined.grant.deviceId);
-    const ask = await rowAction(pro.page, joined.grant.deviceId, "home-move");
-    await expect(ask).toHaveText(m.settingsDevicesMoveHere());
-    await pressKey(ask, "Enter");
+    const ask = abilitySwitch(pro.page, joined.grant.deviceId, "runs");
+    // Runs your first mate is off there until the move ends.
+    await expect(ask).toHaveAttribute("aria-checked", "false");
+    await pressKey(ask, "Space");
     await expect(ready).toBeVisible();
     await expect(ready.getByRole("button", { name: m.settingsDevicesMoveNow() })).toBeEnabled();
     // Nothing blocks: every line is a note.
@@ -207,6 +219,21 @@ test("the captain moves the live first mate to a computer that runs work: the ol
       encoding: "utf8",
     });
     expect(branches.split("\n")).toContain("footer");
+  });
+
+  // #341, part 3: "The computer the first mate left keeps Can run on", and Runs turned on
+  // elsewhere leaves Can control on there too.
+  await test.step("the new home lists the old one with Can run and Can control on", async () => {
+    if (!mini) throw new Error("The work mode never started the first mate.");
+    const home = await mini;
+    const left = (await home.page.evaluate(() => window.infinitary.devices.list())).find(
+      (device) => device.name === MACBOOK.INFINITARY_DEVICE_NAME,
+    );
+    expect(left?.abilities?.control).toMatchObject({ on: true });
+    const named = JSON.parse(readFileSync(join(miniRoot, "devices", "standbys.json"), "utf8")) as {
+      standbys: { deviceId: string }[];
+    };
+    expect(named.standbys.map((each) => each.deviceId)).toContain(left?.id);
   });
 
   await test.step("the old home opens as a window of the new home, and the work computer follows it", async () => {
@@ -247,8 +274,7 @@ test("the captain moves the live first mate to a computer that runs work: the ol
  * Platform prerequisites: none; it runs on Linux and the Mac.
  * Shared resources: one loopback port this journey claims.
  */
-test("a computer that answers at none of the addresses it would give your devices: the Ready list says so and Move now stays off, and a move goes to the address that answered", async () => {
-  test.setTimeout(300_000);
+async function reachMoveFixture() {
   const proDir = scratchDir("infinitary-home-move-reach-pro-");
   const pro = await launchApp({ userDataDir: proDir, env: MACBOOK });
   apps.push(pro);
@@ -259,6 +285,7 @@ test("a computer that answers at none of the addresses it would give your device
   const unreachable = `172.31.254.77:${miniPort}`;
   const loopback = `127.0.0.1:${miniPort}`;
   let offered = [unreachable];
+  let destination: Promise<LaunchedApp> | undefined;
   const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
   const joined = await joinHome({
     text: invite.link,
@@ -280,13 +307,16 @@ test("a computer that answers at none of the addresses it would give your device
     // No firewall to report, whatever the runner's own reads.
     homeFirewall: async () => null,
     startHome: async () => {
-      void launchApp({
+      destination = launchApp({
         userDataDir: dirname(dataDir),
         env: {
           INFINITARY_DEVICE_NAME: "Mac mini",
           INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
         },
-      }).then((app) => apps.push(app));
+      }).then((app) => {
+        apps.push(app);
+        return app;
+      });
       return true;
     },
   });
@@ -299,14 +329,46 @@ test("a computer that answers at none of the addresses it would give your device
   const ready = pro.page.locator(`[data-home-move="${joined.grant.deviceId}"]`);
   const moveNow = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
   const openReady = async () => {
-    const ask = await rowAction(pro.page, joined.grant.deviceId, "home-move");
-    await pressKey(ask, "Enter");
+    await pressKey(abilitySwitch(pro.page, joined.grant.deviceId, "runs"), "Space");
     await expect(ready).toBeVisible();
   };
 
+  return {
+    pro,
+    proDir,
+    miniRoot,
+    miniPort,
+    unreachable,
+    loopback,
+    ready,
+    moveNow,
+    openReady,
+    offerLoopback: (available = true) => {
+      offered = available ? [unreachable, loopback] : [unreachable];
+    },
+    destination: () => destination,
+    deviceId: joined.grant.deviceId,
+  };
+}
+
+test("a computer that answers at none of the addresses it would give your devices: the Ready list says so and Move now stays off, and a move goes to the address that answered", async () => {
+  test.setTimeout(300_000);
+  const {
+    pro,
+    proDir,
+    miniRoot,
+    unreachable,
+    loopback,
+    ready,
+    moveNow,
+    openReady,
+    offerLoopback,
+    deviceId,
+  } = await reachMoveFixture();
+
   await test.step("Mac mini answers at none of its addresses: the Ready list blocks, naming each", async () => {
     await openDevices(pro.page);
-    await selectDevice(pro.page, joined.grant.deviceId);
+    await selectDevice(pro.page, deviceId);
     await openReady();
     const reach = ready.locator('[data-gap="reach"]');
     await expect(reach).toHaveAttribute("data-level", "blocks", { timeout: 30_000 });
@@ -328,7 +390,7 @@ test("a computer that answers at none of the addresses it would give your device
 
   const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
   await test.step("once Mac mini answers at one, the move goes ahead, and the window keeps that address first", async () => {
-    offered = [unreachable, loopback];
+    offerLoopback();
     await openReady();
     await expect(moveNow).toBeEnabled({ timeout: 30_000 });
     await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
@@ -352,6 +414,472 @@ test("a computer that answers at none of the addresses it would give your device
     await expect(window.page.locator('[data-device-row="this-mac"]')).toContainText(
       m.settingsDevicesLivesThere(),
     );
+  });
+});
+
+/** The approved Ready list recovery (#386): the old home checks a forwarded
+ * port end to end before moving, then opens at that port as a window again. */
+test("the Ready list checks another address and the move gives it to devices first", async () => {
+  test.setTimeout(300_000);
+  const {
+    pro,
+    proDir,
+    miniPort,
+    unreachable: fixtureUnreachable,
+    ready,
+    moveNow,
+    openReady,
+    offerLoopback,
+    destination,
+    deviceId,
+  } = await reachMoveFixture();
+  const viewerDir = scratchDir("infinitary-home-move-witness-");
+  const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+  const joined = await joinHome({
+    text: invite.link,
+    dataDir: viewerDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: "MacBook Air", user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  const notices: HomeMoved[] = [];
+  const witness = new HomeLink({
+    grant: joined.grant,
+    as: "view",
+    onPush: () => {},
+    onMoved: (notice) => {
+      notices.push(notice);
+    },
+  });
+
+  const { given, otherAt, closed, setForwarding, close } = await readyAddressRoutes(miniPort);
+  try {
+    witness.start();
+    await expect
+      .poll(() => witness.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+      .toBe("in-reach");
+    await openDevices(pro.page);
+    await selectDevice(pro.page, deviceId);
+    await openReady();
+    const open = ready.getByRole("button", { name: m.devicesMoveGiveAddress() });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-blocked.png"));
+    await pressKey(open, "Enter");
+    const field = ready.getByLabel(m.settingsDevicesAddressTitle());
+    await expect(field).toBeFocused();
+    await field.press("Escape");
+    await expect(open).toBeFocused();
+    await pressKey(open, "Enter");
+    await field.fill(closed);
+    await field.press("Enter");
+    const alert = ready.getByRole("alert");
+    await expect(alert).toHaveText(m.settingsControllingReachNoAnswer({ address: closed }), {
+      timeout: 30_000,
+    });
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-no-answer.png"));
+    await field.fill(otherAt);
+    await field.press("Enter");
+    await expect(alert).toHaveText(
+      m.settingsControllingReachOtherKey({ name: "Mac mini", address: otherAt }),
+      { timeout: 30_000 },
+    );
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-other-key.png"));
+    // The temporary reach listener now has a loopback interface to listen on;
+    // the typed port forwards to it rather than being one of its own addresses.
+    offerLoopback();
+    await field.fill(given);
+    await regionShot(ready, test.info().outputPath("ready-address-field.png"));
+    await field.press("Enter");
+    await expect(ready.getByRole("status")).toHaveText(
+      m.devicesMoveGivenAddressReached({ name: "Mac mini", address: given }),
+      { timeout: 30_000 },
+    );
+    await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
+    await expect(moveNow).toBeEnabled();
+    await regionShot(ready, test.info().outputPath("ready-address-checked.png"));
+
+    setForwarding(false);
+    offerLoopback(false);
+    await pressKey(moveNow, "Enter");
+    await expect(alert).toHaveText(m.settingsControllingReachNoAnswer({ address: given }), {
+      timeout: 30_000,
+    });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-expired.png"));
+
+    setForwarding(true);
+    offerLoopback();
+    await pressKey(open, "Enter");
+    await field.fill(given);
+    await field.press("Enter");
+    await expect(moveNow).toBeEnabled({ timeout: 30_000 });
+    await expect(alert).toHaveCount(0);
+    const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
+    await pressKey(moveNow, "Enter");
+    await exited;
+    expect(new JoinedHome(join(proDir, "joined"), () => {}).read()?.grant.at).toBe(given);
+    await expect
+      .poll(() => notices.map(({ addresses }) => addresses))
+      .toEqual([[given, `127.0.0.1:${miniPort}`, fixtureUnreachable]]);
+    const home = await destination();
+    if (!home) throw new Error("The work mode never started the first mate.");
+    const oldWindow = await launchApp({ userDataDir: proDir, env: MACBOOK });
+    apps.push(oldWindow);
+    await expect(oldWindow.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+      { timeout: 90_000 },
+    );
+    const { added } = await home.page.evaluate(() => window.infinitary.devices.addresses());
+    expect(added?.map(({ address }) => address)).toEqual([given]);
+  } finally {
+    witness.close();
+    close();
+  }
+});
+
+/**
+ * A window stranded by a move reaches the new first mate at an address it is
+ * given (outside request #386: the first mate moved from a Mac to a Linux
+ * guest of a Windows PC, whose only offered address the Mac could not reach;
+ * INF-10489's approved plan, part reach-another-address; docs/view.md, "Out
+ * of reach: another address"). The destination answers the move check at a
+ * temporary port, but serves the moved first mate at another loopback port.
+ * After the move the old home opens as a window of
+ * the new one, out of reach; the captain opens Settings, Devices, presses
+ * Reach Mac mini at another address, types the address by name and presses
+ * Enter, all by keys.
+ *
+ * Promised result: the window says Mac mini answered there with its own
+ * key, reads in reach, keeps the address in its grant, and the new home
+ * offers it to its other devices under Addresses your devices gave.
+ * Data: a scratch home with one project repository.
+ * Completion signal: the new home's addresses list the given one.
+ * Platform prerequisites: none beyond git; it runs on Linux and the Mac.
+ * Shared resources: one loopback port this journey claims.
+ */
+test("a window a move left out of reach reaches the new first mate at an address the captain types", async () => {
+  test.setTimeout(300_000);
+  const proDir = scratchDir("infinitary-home-move-reach-pro-");
+  const pro = await launchApp({ userDataDir: proDir, env: MACBOOK });
+  apps.push(pro);
+  const project = projectRepository();
+  await pro.page.evaluate(
+    (path) => window.infinitary.repos.setup({ kind: "adopt", path, name: "website" }),
+    project,
+  );
+  const miniRoot = scratchDir("infinitary-home-move-reach-mini-");
+  const dataDir = join(miniRoot, "work");
+  const miniPort = await claimedPort();
+  const staleAddress = `127.0.0.1:${await claimedPort()}`;
+  const given = `localhost:${miniPort}`;
+  const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
+  const joined = await joinHome({
+    text: invite.link,
+    dataDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: "Mac mini", user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  const destination: { mini?: Promise<LaunchedApp> } = {};
+  const started = startHelper({
+    dataDir,
+    say: () => {},
+    retryMs: [50],
+    log: () => {},
+    appVersion: appVersion(),
+    homeAddresses: () => [staleAddress],
+    homeFolder: join(miniRoot, "home"),
+    homeMoveFree: () => 1024 ** 4,
+    homeFirewall: async () => null,
+    startHome: async () => {
+      destination.mini = launchApp({
+        userDataDir: dirname(dataDir),
+        env: {
+          INFINITARY_DEVICE_NAME: "Mac mini",
+          INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
+        },
+      });
+      void destination.mini.then((app) => apps.push(app));
+      return true;
+    },
+  });
+  if (!started.ok) throw new Error(started.reason);
+  runs.push(started.run);
+  await expect
+    .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+    .toBe("in-reach");
+
+  const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
+  await moveNow(pro.page, joined.grant.deviceId);
+  await exited;
+  const kept = new JoinedHome(join(proDir, "joined"), () => {});
+  expect(kept.read()?.grant.at).toBe(staleAddress);
+  if (!destination.mini) throw new Error("The work mode never started the first mate.");
+  const home = await destination.mini;
+
+  const stranded = await launchApp({ userDataDir: proDir, env: MACBOOK });
+  apps.push(stranded);
+  const remote = stranded.page.locator("[data-remote-control]");
+  await test.step("the old home opens as a window of Mac mini, out of reach", async () => {
+    await expect(remote).toHaveAttribute("data-remote-control", /lost|closed/, {
+      timeout: 60_000,
+    });
+  });
+
+  const reach = stranded.page.locator("[data-reach-another]");
+  await test.step("Reach Mac mini at another address takes the address by keys", async () => {
+    await stranded.page.getByRole("button", { name: "Settings", exact: true }).click();
+    await stranded.page.getByRole("tab", { name: "Devices", exact: true }).click();
+    const open = reach.getByRole("button", {
+      name: m.settingsControllingReachOpen({ name: "Mac mini" }),
+    });
+    await pressKey(open, "Enter");
+    const field = stranded.page.getByLabel(m.settingsControllingReachLabel({ name: "Mac mini" }));
+    await expect(field).toBeFocused();
+    // Escape closes the field and gives the button its focus back.
+    await field.press("Escape");
+    await expect(open).toBeFocused();
+    await pressKey(open, "Enter");
+    // Another address nothing answers at keeps nothing and says so.
+    await field.fill(`127.0.0.1:${await claimedPort()}`);
+    await field.press("Enter");
+    await expect(reach.locator('[data-reach-answer="no-answer"]')).toBeVisible({ timeout: 30_000 });
+    await regionShot(reach, test.info().outputPath("reach-another-no-answer.png"));
+    // Another computer's key answering there keeps nothing either.
+    const stranger = createKeyIdentity("Another computer");
+    const other = createTlsServer({
+      key: stranger.key,
+      cert: stranger.cert,
+      minVersion: "TLSv1.3",
+    });
+    await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
+    const otherAt = `127.0.0.1:${(other.address() as AddressInfo).port}`;
+    try {
+      await field.fill(otherAt);
+      await field.press("Enter");
+      await expect(reach.locator('[data-reach-answer="other-key"]')).toHaveText(
+        m.settingsControllingReachOtherKey({ name: "Mac mini", address: otherAt }),
+        { timeout: 30_000 },
+      );
+      await regionShot(reach, test.info().outputPath("reach-another-other-key.png"));
+    } finally {
+      other.close();
+    }
+    expect(new JoinedHome(join(proDir, "joined"), () => {}).read()?.grant.at).toBe(staleAddress);
+    await field.fill(given);
+    await regionShot(reach, test.info().outputPath("reach-another-open.png"));
+    await field.press("Enter");
+    await expect(reach.locator('[data-reach-answer="reached"]')).toHaveText(
+      m.settingsControllingReachReached({ name: "Mac mini", address: given }),
+      { timeout: 30_000 },
+    );
+    await regionShot(reach, test.info().outputPath("reach-another-reached.png"));
+  });
+
+  await test.step("the window reaches Mac mini there and keeps the address", async () => {
+    // Settings covers the top line, so the window's own reading says it.
+    await expect
+      .poll(
+        () =>
+          stranded.page.evaluate(() =>
+            window.infinitary.devices
+              .thisMac()
+              .then((mac) => (mac?.role === "view" ? mac.contact : null)),
+          ),
+        { timeout: 60_000 },
+      )
+      .toBe("in-reach");
+    expect(new JoinedHome(join(proDir, "joined"), () => {}).read()?.grant).toMatchObject({
+      at: given,
+    });
+  });
+
+  await test.step("Mac mini offers the address to its other devices, after its own", async () => {
+    await expect
+      .poll(
+        () =>
+          home.page.evaluate(() =>
+            window.infinitary.devices.addresses().then((said) => said.added?.map((a) => a.address)),
+          ),
+        { timeout: 30_000 },
+      )
+      .toEqual([given]);
+    await openDevices(home.page);
+    const listed = home.page.locator(`[data-added-address="${given}"]`);
+    await expect(listed).toBeVisible();
+    // Who gave it, by the name the home shows for that window.
+    await expect(listed).toContainText(MACBOOK.INFINITARY_DEVICE_NAME);
+    await regionShot(
+      home.page.locator("[data-added-addresses]"),
+      test.info().outputPath("added-addresses.png"),
+    );
+    const link = await home.page.evaluate(() =>
+      window.infinitary.devices.invite({ kind: "work" }).then((made) => made.link),
+    );
+    expect(parsePairingLink(link).at).toBe(`127.0.0.1:${miniPort}`);
+    expect(parsePairingLink(link).also).toEqual([given]);
+    await pressKey(
+      listed.getByRole("button", { name: m.settingsDevicesAddedRemoveNamed({ address: given }) }),
+      "Enter",
+    );
+    await expect(listed).toHaveCount(0);
+    const after = await home.page.evaluate(() =>
+      window.infinitary.devices.invite({ kind: "work" }).then((made) => made.link),
+    );
+    expect(parsePairingLink(after).also ?? []).toEqual([]);
+  });
+});
+
+/**
+ * A computer the old home reaches only over built-in Tailscale (outside
+ * request #386; docs/devices.md, "Built-in Tailscale" and "The Ready list").
+ * The home is the built app with built-in Tailscale on; Mac mini is the work
+ * mode in this process, offering as its own only 172.31.254.77, an address no
+ * computer here holds, with built-in Tailscale on as 100.64.0.42. Both
+ * Tailscale helpers are stand-ins speaking the helper's protocol: Mac mini's
+ * hears its tailnet listen on a loopback port, and the home's dials Mac
+ * mini's Tailscale address there.
+ *
+ * Promised result: the Ready list says Mac mini answered over Tailscale at
+ * its Tailscale address and Move now is on; the move goes, and the old home's
+ * grant keeps that address first, with Mac mini's own after it.
+ * Data: a scratch home with no project.
+ * Completion signal: the old home's kept grant names Mac mini's Tailscale address first.
+ * Platform prerequisites: none; it runs on Linux and the Mac.
+ * Shared resources: two loopback ports this journey claims.
+ */
+test("a computer reached only over its built-in Tailscale: the Ready list says it answered over Tailscale, and the move carries that address", async () => {
+  test.setTimeout(300_000);
+  const proDir = scratchDir("infinitary-home-move-tailnet-pro-");
+  const miniRoot = scratchDir("infinitary-home-move-tailnet-mini-");
+  const dataDir = join(miniRoot, "work");
+  const miniPort = await claimedPort();
+  const tailnetPort = await claimedPort();
+  const unreachable = `172.31.254.77:${miniPort}`;
+  const tailscaleAt = `100.64.0.42:${CONNECTION_PORT}`;
+  const miniDnsName = "infinitary-mac-mini.tail1234.ts.net";
+  writeTailscaleEnabledFile(proDir, true);
+  const proTailscale = writeTailscaleStandIn(scratchDir("infinitary-home-move-tailnet-pro-ts-"), {
+    tailscaleIPs: ["100.64.0.77"],
+    dnsName: "infinitary-macbook-pro.tail1234.ts.net",
+    dialMap: { [tailscaleAt]: `127.0.0.1:${tailnetPort}` },
+  });
+  const pro = await launchApp({
+    userDataDir: proDir,
+    env: { ...MACBOOK, INFINITARY_TAILSCALE_BIN: proTailscale },
+  });
+  apps.push(pro);
+
+  const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
+  // With built-in Tailscale on, the link names only the home's Tailscale addresses; Mac mini joins at loopback.
+  const link = parsePairingLink(invite.link);
+  const homePort = splitDialAddress(link.at)?.port;
+  const joined = await joinHome({
+    text: buildPairingLink({ ...link, at: `127.0.0.1:${homePort}`, also: [] }),
+    dataDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: "Mac mini", user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  const miniTailscale = createClientTailscaleDialer({
+    userDataDir: miniRoot,
+    binaryPath: writeTailscaleStandIn(scratchDir("infinitary-home-move-tailnet-mini-ts-"), {
+      tailscaleIPs: ["100.64.0.42"],
+      dnsName: miniDnsName,
+      listenMap: { [String(CONNECTION_PORT)]: `127.0.0.1:${tailnetPort}` },
+      dialMap: { [link.at]: `127.0.0.1:${homePort}` },
+    }),
+    computerName: () => "Mac mini",
+    isEnabled: () => true,
+    preferExistingProxy: true,
+  });
+  await miniTailscale.startIfEnabled();
+  let miniHome: Promise<LaunchedApp> | undefined;
+  const started = startHelper({
+    dataDir,
+    say: () => {},
+    retryMs: [50],
+    log: () => {},
+    appVersion: appVersion(),
+    homeAddresses: () => [unreachable],
+    tailscale: miniTailscale,
+    dialTailscale: miniTailscale.dial,
+    homeFolder: join(miniRoot, "home"),
+    homeMoveFree: () => 1024 ** 4,
+    // No firewall to report, whatever the runner's own reads.
+    homeFirewall: async () => null,
+    startHome: async () => {
+      miniHome = launchApp({
+        userDataDir: dirname(dataDir),
+        env: {
+          INFINITARY_DEVICE_NAME: "Mac mini",
+          INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
+        },
+      });
+      void miniHome.then((app) => apps.push(app));
+      return true;
+    },
+  });
+  if (!started.ok) {
+    await miniTailscale.close();
+    throw new Error(started.reason);
+  }
+  runs.push({
+    ...started.run,
+    stop: async () => {
+      await started.run.stop();
+      await miniTailscale.close();
+    },
+  });
+  await expect
+    .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+    .toBe("in-reach");
+
+  const ready = pro.page.locator(`[data-home-move="${joined.grant.deviceId}"]`);
+  const moveNow = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
+  await test.step("the Ready list says Mac mini answered over Tailscale, and Move now is on", async () => {
+    await openDevices(pro.page);
+    await selectDevice(pro.page, joined.grant.deviceId);
+    await pressKey(abilitySwitch(pro.page, joined.grant.deviceId, "runs"), "Space");
+    await expect(ready).toBeVisible();
+    await expect(ready.locator('[data-gap="reach"], [data-gap="reached"]')).toBeVisible({
+      timeout: 30_000,
+    });
+    await pro.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await regionShot(ready, test.info().outputPath("home-move-tailnet-ready.png"));
+    if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR)
+      await heroShot(pro.app, pro.page, { region: ready, name: "move-reaches-over-tailscale" });
+    const reached = ready.locator('[data-gap="reached"]');
+    await expect(reached).toHaveAttribute("data-level", "notes");
+    await expect(reached).toHaveText(
+      m.devicesMoveReachedTailscale({ computer: "Mac mini", address: tailscaleAt }),
+    );
+    await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
+    await expect(moveNow).toBeEnabled();
+  });
+
+  const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
+  await test.step("the move goes, and the old home's grant keeps the Tailscale address first", async () => {
+    await pressKey(moveNow, "Enter");
+    await exited;
+    expect(readHomeNumber(join(miniRoot, "devices"))).toBe(2);
+    const kept = new JoinedHome(join(proDir, "joined"), () => {});
+    expect(kept.read()?.grant).toMatchObject({
+      at: tailscaleAt,
+      also: [unreachable, `${miniDnsName}:${CONNECTION_PORT}`],
+    });
+    // The test ends only once Mac mini's app is up: a launch still under way
+    // when the apps close fails outside any test and fails the run.
+    if (!miniHome) throw new Error("The work mode never started the first mate.");
+    await miniHome;
   });
 });
 
@@ -399,6 +927,7 @@ test("a destination that drops out part way through the copy: the move waits for
     timeoutMs: 5_000,
   });
   if (!joined.ok) throw new Error(joined.reason);
+  let miniHome: Promise<LaunchedApp> | undefined;
   const startMini = () => {
     const started = startHelper({
       dataDir,
@@ -411,13 +940,14 @@ test("a destination that drops out part way through the copy: the move waits for
       // The destination reads a disk with a terabyte free, so its room never depends on the runner's own disk.
       homeMoveFree: () => 1024 ** 4,
       startHome: async () => {
-        void launchApp({
+        miniHome = launchApp({
           userDataDir: dirname(dataDir),
           env: {
             INFINITARY_DEVICE_NAME: "Mac mini",
             INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
           },
-        }).then((app) => apps.push(app));
+        });
+        void miniHome.then((app) => apps.push(app));
         return true;
       },
     });
@@ -460,6 +990,10 @@ test("a destination that drops out part way through the copy: the move waits for
           .digest("hex"),
         file,
       ).toBe(sha256);
+    // The test ends only once Mac mini's app is up: a launch still under way
+    // when the apps close fails outside any test and fails the run.
+    if (!miniHome) throw new Error("The work mode never started the first mate.");
+    await miniHome;
   });
 });
 
@@ -535,7 +1069,7 @@ async function commandHome(options: {
 async function moveNow(page: Page, deviceId: string) {
   await openDevices(page);
   await selectDevice(page, deviceId);
-  await pressKey(await rowAction(page, deviceId, "home-move"), "Enter");
+  await pressKey(abilitySwitch(page, deviceId, "runs"), "Space");
   const ready = page.locator(`[data-home-move="${deviceId}"]`);
   const now = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
   await expect(now).toBeEnabled({ timeout: 30_000 });
@@ -608,7 +1142,7 @@ test("a computer short of space for the move offers Look for space to free, whic
   const look = space.getByRole("button", { name: m.settingsDevicesMoveLookForSpace() });
   const openReady = async () => {
     await selectDevice(pro.page, deviceId);
-    await pressKey(await rowAction(pro.page, deviceId, "home-move"), "Enter");
+    await pressKey(abilitySwitch(pro.page, deviceId, "runs"), "Space");
     await expect(space).toHaveAttribute("data-level", "blocks", { timeout: 30_000 });
   };
 
@@ -1052,7 +1586,7 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
   await test.step("the Ready list says the Secrets go along once the captain confirms here", async () => {
     await openDevices(pro.page);
     const row = await selectDevice(pro.page, deviceId);
-    await pressKey(await rowAction(pro.page, deviceId, "home-move"), "Enter");
+    await pressKey(abilitySwitch(pro.page, deviceId, "runs"), "Space");
     await expect(ready.locator('[data-gap="secrets"]')).toHaveText(
       HOME_MOVE_WORDS.secretsMove("Mac mini", false, "here"),
       { timeout: 30_000 },

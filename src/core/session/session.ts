@@ -1,3 +1,5 @@
+import type { CrewApproval } from "@shared/approvalMode";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmEvent } from "@shared/events";
@@ -252,6 +254,22 @@ export type SessionSpec = {
    * build it; a computer that runs work refuses it.
    */
   fenced?: true;
+  /**
+   * The provider's own web search with the coding set (Claude's client
+   * WebSearch, the Pi factory's Codex `web_search`): false takes it away, as
+   * when its row of the Web search list is off or the app's routed
+   * `web_search` serves the session instead (docs/web-search.md). A function
+   * is asked before each of Claude's searches, so a switch turned off reaches
+   * a session already open; on a computer that runs work it asks the home.
+   * Absent keeps it.
+   */
+  providerSearch?: false | (() => boolean | Promise<boolean>);
+  /**
+   * A one-shot Claude session that searches for the app (docs/web-search.md,
+   * "Claude for other crewmates"): its only tool is the client's WebSearch,
+   * and each search's output is handed to `onResult`.
+   */
+  clientSearch?: { onResult(output: unknown): void };
   /** Opt-in to personal instructions and skills: this user's own, or `personalRoot`'s. */
   personalResources?: boolean;
   /**
@@ -260,6 +278,18 @@ export type SessionSpec = {
    * each computer").
    */
   personalRoot?: string;
+  /**
+   * An administrator's policy turned off the skills of the person's Claude
+   * Code plugins (`disableClaudePluginSkills`, docs/managed-policy.md): the
+   * personal reader serves none, from the home's setting or a kept set.
+   */
+  noClaudePluginSkills?: true;
+  /**
+   * An administrator's policy turned off the working copy's own skills
+   * (`disableRepositorySkills`): its AGENTS.md or CLAUDE.md still loads, and
+   * no provider lists or stages a skill from it.
+   */
+  noRepositorySkills?: true;
   runbookSkills?: RunbookSkillFiles[];
   tools: readonly BoundTool[];
   /**
@@ -276,6 +306,14 @@ export type SessionSpec = {
    * (`compactionNow`); smaller model budgets still win.
    */
   compaction?: SessionCompaction | (() => SessionCompaction);
+  /**
+   * How much a crewmate does without a person's yes, read at each client
+   * start (docs/managed-policy.md, "Approval modes"): the person's Crew
+   * actions pick within the task's policy, and the administrator's review
+   * rules. Absent, Full access. Only Claude's client carries a mode other
+   * than Full access today; routing leaves every other runtime out of it.
+   */
+  approval?: () => CrewApproval;
   needs?: Partial<Pick<ControlProfile, "steer">>;
   /**
    * What the session's shell carries beyond the host's environment: a
@@ -284,6 +322,8 @@ export type SessionSpec = {
    * Pi's own shell, the Claude client and whatever it runs - gets it.
    */
   shell?: TaskShell;
+  /** Eligible for a placed browser route even while policy refuses its commands. */
+  browserEligible?: true;
   /** The role has declared heavy runs on its execution computer. */
   load?: boolean;
   /** The role's shell keeps its task's stops on its execution computer (docs/leftover-programs.md). */
@@ -399,6 +439,13 @@ export type ModelSession = {
   modelLabel(): string | undefined;
   isStreaming(): boolean;
   subscribe(listener: (event: SessionEvent) => void): () => void;
+  /**
+   * The shell commands its agent asks for, read from the harness's own view
+   * of each call, for the audit stream alone (`ShellCalls`): in-process
+   * only, never on `subscribe`'s events, which reach windows and phones.
+   * Absent where the harness's own client reports its commands (Claude).
+   */
+  shellCommands?(listener: (body: ShellAuditBody) => void): () => void;
   /**
    * `order` is the durable id of what this prompt delivers - its owner's
    * lane rows - so a conversation held on another computer starts it once

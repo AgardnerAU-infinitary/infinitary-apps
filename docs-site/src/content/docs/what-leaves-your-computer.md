@@ -17,6 +17,15 @@ With Amazon Bedrock sent through your organization's address, it goes to that ad
 
 Your sign-ins stay on your computer.
 
+## Web searches your crew makes
+
+When a crewmate searches the web, the words it searches for leave, to a source you allow under **Web search** in Settings → **Intelligence**, and with them your API key when that source is a service you added.
+A search with Codex or Claude goes to OpenAI or Anthropic through your plan.
+A search with **Exa Free** goes to Exa, with no account and nothing of yours but the words; Exa may keep them.
+A search with a service you added, **Brave Search** or **Exa**, goes to that service with the API key you gave it, and is billed to that key.
+Turn a source off and no search goes to it.
+See [Web search](/subscriptions-and-quota/#web-search).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.
@@ -47,9 +56,17 @@ If your Claude Code settings file or your shell sets up usage reporting for your
 Claude's work goes as the records Claude Code itself would send there.
 Every other model's work goes under the same names, with its model, provider, tokens, estimated cost, whether your first mate or a crewmate did it, the kind of work and your Claude Code sign-in's email, never your words, task titles or project names.
 Settings → **Usage** names where it goes.
-If that place keeps turning Claude's work away, or cannot be reached, that line says so instead.
+If that place keeps turning your crew's usage away, or cannot be reached, that line says so instead.
 A setup your company's administrator manages for the whole computer reaches Claude Code directly, as it always did, and Infinitary sends every other model's work there too, the same way.
-Either kind of setup gets only Claude's work when it sends its usage over gRPC, and Settings → **Usage** then says so.
+This holds whichever way the setup sends its usage: over HTTP, as JSON or protobuf, or over gRPC.
+Infinitary also sends that setup each failed step of your first mate's and your crew's work, each task that ends failed and each time part of the app stops unexpectedly, with the task, the model, the kind of failure, and the computer's name and account.
+The error's own words go only when that setup sends tool details, with keys hidden.
+It also sends that setup each page your crew's browser opens or is refused, each file it downloads with its size and SHA-256 hash, and each integration call with what allowed it, never while you hold the browser yourself.
+A page's whole address, a downloaded file's name and a call's details go only when that setup sends tool details, with keys hidden; otherwise only the site and names go.
+It also sends each shell command your first mate or crew asks for, with how it ended, as Claude Code sends its own; the whole command and the folder it ran in go only when that setup sends tool details, with keys hidden, and otherwise only the program's name.
+Every few minutes it also sends that the app is running, with the computer's name and account, its version and what your organization's policy turns off.
+If that place cannot be reached, Infinitary keeps what it would send on the computer for up to 7 days, and Settings → **Usage** says so.
+Settings → **General** names that place under **Set by your organization**, and each of your other computers sends its own errors to the setup managed there.
 
 ## Your own usage reporting
 
@@ -59,8 +76,18 @@ Each record also carries your Claude Code sign-in email, when this computer has 
 Your words go too only if you turn on **Send prompts and replies too**: the prompts your crew gets, its replies and what it gives its tools, with keys and passwords Infinitary recognizes hidden first.
 A company's reporting setup never gets your words.
 It sends every ten minutes, and once more when you quit.
+It sends over OTLP/HTTP, or over OTLP/gRPC when you choose it under **Protocol**.
 Headers the tool asks for, such as a token, are kept in Secrets and sent only to that address.
 Settings → **Usage** names where it goes, and Remove stops it.
+On a computer your organization manages, its administrator can turn this off: the row then reads **Off** with where the policy comes from, a saved connection sends nothing, and only **Remove** is offered.
+
+## Your organization's policy address
+
+On a computer your organization manages, its administrator can serve the policy from an address of their own.
+Infinitary then asks that address for the policy when it starts and again as often as the administrator set, every hour unless they chose otherwise.
+The request carries the app's version and nothing about you, this computer or your work.
+Infinitary applies only a policy signed with a key the administrator set on this computer, and keeps the last one it applied so it still holds while the address cannot be reached.
+Settings → **General** names the address under **Set by your organization**, with when it last answered.
 
 ## Update checks
 
@@ -93,6 +120,7 @@ Diagnostics sends anonymous usage events:
 - how far first-time setup has come,
 - and, from an iPhone, iPad or Android phone you added, the app opening, being set up, a message sent and a card answered.
 
+An Android phone also sends the quality level its crew scene settled at: full, light or lean.
 Each event carries the app version and a random install ID.
 The ID is tied to nothing about you or your computer, and is replaced whenever Diagnostics is turned off and back on.
 No text you wrote, no names and no paths are sent: never a conversation, code or a card.
@@ -101,6 +129,7 @@ Your phone sends nothing itself; your computer sends its events under the same s
 To see exactly what would go, open **What would leave this computer** under **Sharing**.
 It shows the install ID, what waits to be sent, what was sent, and every event Diagnostics can send.
 Turn **Diagnostics** off, and nothing more is recorded or sent.
+On a computer your organization manages, its administrator can turn Diagnostics off: the row then reads **Off** with where the policy comes from in place of the switch, and nothing is recorded or sent.
 
 ## Feedback you send
 

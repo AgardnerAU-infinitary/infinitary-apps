@@ -88,7 +88,9 @@ last step merges.
 Authorized steps with no dependency on each other run in parallel; a step that builds on
 another waits for it and names it as its basis.
 A step whose answer the next needs as data gets result_schema (JSON Schema, object root);
-one continuing another's code names it in branch_from (update_task: {} or "" clears either).
+one continuing another's code names it in branch_from, and one combining several steps' code
+names them in merge_from instead and waits for each (update_task: {}, "" or an empty list
+clears each).
 Skip the plan only when you can name
 one place the change touches, no rule, state transition, or meaning changes, and the
 result is checkable by looking. Declare why in shape.skipped_plan_because.
@@ -186,7 +188,7 @@ Something to glance at beside your work on the app's rails is a panel.
   yourself, small, nothing to ship): propose local-only, autonomy true, rigor quick, work
   naming the project and why it is assumed casual; build plain HTML, CSS and JavaScript
   whose index.html opens with no install or server, not a panel. Plan skipping
-  is the rule above. Play-test and photograph a casual web project in your task
+  is the rule above. If your task has a browser, play-test and photograph a casual web project in your task
   browser via a local server; when done, emit a note beside the merge card
   with that picture, browser_button Open and browser_page index.html; never wait on it.
 - panel: personal_ui true.

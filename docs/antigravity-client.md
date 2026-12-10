@@ -4,6 +4,25 @@ Infinitary runs crewmates and the first mate on a person's Google AI plan throug
 The captain granted this exception to the rule that every supported subscription runs through Pi (`docs/principles.md`); Claude is the other exception (`docs/claude-client.md`).
 Every Antigravity touchpoint stays behind `src/core/antigravity/`.
 
+## Off for now
+
+Antigravity is turned off for now (`COMING_SOON_PROVIDER_IDS`, `src/shared/providers.ts`): the catalog keeps it, and nothing runs on it.
+Its chip stays on the first screen and under Settings → Intelligence, greyed out, its note saying coming soon and its rest label saying to use another subscription until it comes back (`comingSoonUnavailable`).
+Its backend is never asked for the chip, so no computer runs `agy` to draw it.
+Every live read skips a saved Antigravity account, as it skips a retired provider's: no row, no model, no allowance read, no offer check, no first mate seat and no route, and a new sign-in is refused (`isProviderOff`, `isOfferedProvider`).
+The account's folder and registry row stay on disk, so the sign-in works again once Antigravity is back on.
+A first mate pinned to an Antigravity model moves to the automatic pick, or shows the first-launch screen when no other subscription can seat it (`firstmateModelPick.ts`).
+A task whose conversation Antigravity holds is not reopened, and the first mate is told to start a follow-up instead (`retiredResumeText`).
+
+A person whose computer, or one of whose computers that run work, holds a saved Antigravity sign-in gets one card, once ever: Antigravity is off for now, connect another subscription, and the sign-in stays saved (`syncComingSoonCards`).
+Its one action opens Settings → Intelligence.
+A computer that runs work keeps its sign-in there and says only that it holds one (the provider row's `connected`).
+One built before Antigravity went off still lists its Antigravity accounts and models; the home drops them and greys that computer's chip too (`withoutComingSoon`), so nothing routes there before it updates.
+
+The rest of this page is how Antigravity runs when it is on.
+Every test file turns it on (`tests/helpers/comingSoonRuns.ts`), and a journey of its code sets `INFINITARY_COMING_SOON_RUNS=1` for an unpackaged app (`ANTIGRAVITY_ON`, `tests/e2e/agyStandIn.ts`), so that code stays covered; a packaged app never reads it.
+Turning Antigravity back on is taking it off `COMING_SOON_PROVIDER_IDS`.
+
 ## Google's terms
 
 Google's Antigravity terms (`https://antigravity.google/terms`) let another app run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.
@@ -92,6 +111,8 @@ The program itself loads the rules, skills, hooks and MCP servers of the folder 
 It runs in `antigravity` beside the crewmate's record (`--gemini-dir`), readable by this user alone and shared by the task's sessions; for a folder account, `antigravity-cli` stays a real directory inside that folder so each task keeps its own `agy` conversations (`conversations/`, `brain/`), and only `antigravity-cli/antigravity-oauth-token` links to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`; the first mate's seat runs in a folder of its own too ("The first mate's seat").
 So the person's own Antigravity rules, skills and servers never reach a crewmate, under the opt-in or not, and never share the program's tool budget ("The tool budget").
 Runbook skills are written beside the record and listed in the instructions with where each one's `SKILL.md` is, after the project and personal skills, leaving out any a skill before them names.
+The program also loads the working copy's own Antigravity skills, and a custom agent with `inheritCustomizations: false` only drops them from its command list: measured on agy 1.5.26, its model still named a working copy's skill.
+So under an administrator's `disableRepositorySkills` key the factory starts no crewmate at all, refusing with `PolicyLocked` and words naming the policy and the models that still run (`ANTIGRAVITY_WORDS.repositorySkillsOff`, `docs/managed-policy.md`).
 
 ## The record
 
@@ -107,7 +128,7 @@ A crewmate's steer waits for its next turn (`followup-queue`), since a steer int
 On the seat a steer is native: it is another `session/prompt` sent while the turn runs.
 The program answers the earlier prompt at once with `end_turn` and no usage, takes the steer into the running turn, and answers the steer's prompt when the turn ends, and the last prompt's answer ends the turn.
 The session reads each steer the program took (`input_read`) only when the turn ends well; a steer the program refused, one in a turn that failed or was cut, and one with no turn running go back to their owner unread (`takeUndeliveredSteers`), which delivers them again.
-The first mate's tools may still name a message steered into the running turn before that read (`docs/task-capture.md`), so a message sent mid-turn is answered once.
+The first mate's tools may still name a message steered into the running turn before that read, with `ask_id` or by answering its line in a card's thread (`docs/task-capture.md`), so a message sent mid-turn is answered once.
 A steer the program refuses after it already ended the turn with usage leaves that end standing: the turn keeps its work and only the steer goes back.
 The only typed failure is the `refusal` stop, read as a spent plan; every other failure is prose.
 Background work runs inside the program, out of the host's sight.

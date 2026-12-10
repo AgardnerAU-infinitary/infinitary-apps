@@ -14,6 +14,7 @@ import {
 } from "./taskBrowser";
 import type { TaskPlan } from "./taskPlan";
 import { type TaskStatusInput, type TaskStatusReading, taskStatusOf } from "./taskPresentation";
+import { taskPriorityLevel, taskPriorityLevelWords } from "./taskPriority";
 import type {
   RunChecks,
   TaskActionLine,
@@ -56,6 +57,7 @@ export const TASK_FACTS = [
   "reasoning",
   "change",
   "checks",
+  "priority",
   "review",
   "reason",
   "why",
@@ -169,6 +171,8 @@ export type TaskFacts = {
   pullRequests?: TaskPullRequestLine[];
   /** Only the record's read carries it: null while the task has no browser here. */
   browser: TaskBrowserLine | null;
+  /** Its priority in words (`taskPriorityWords`), null at normal. */
+  priority: string | null;
 };
 
 /** One line of the record's Pull requests row: its name, its page, its state and whether merging it closes the task. */
@@ -182,7 +186,7 @@ export type TaskPullRequestLine = {
 /** The board row, plus what only the record read carries (absent until it answers). */
 export type TaskFactsInput = TaskStatusInput & { waits?: readonly TaskWait[] } & Pick<
     TaskView,
-    "key" | "title" | "model" | "tier" | "delivery"
+    "key" | "title" | "model" | "tier" | "delivery" | "priority"
   > & {
     activityLog?: readonly TaskActivityRow[];
     said?: TaskActionLine | null;
@@ -238,6 +242,7 @@ export function taskFactsOf(task: TaskFactsInput, modelName: (model: string) => 
     delivery: deliveryOf(task),
     ...pullRequestLinesOf(task.delivery),
     browser: task.browser ? browserLineOf(task.browser, task) : null,
+    priority: taskPriorityWords(task.priority) ?? null,
   };
 }
 
@@ -402,4 +407,13 @@ function deliveryOf(task: Pick<TaskView, "status" | "delivery">): TaskDelivery |
       }
     : null;
   return change || checks || review ? { change, checks, review } : null;
+}
+
+/**
+ * A task's priority for the record's facts row, in words; none for normal (2),
+ * the default most tasks keep. Nothing in the window sets it (INF-10591).
+ */
+export function taskPriorityWords(priority: number): string | undefined {
+  const level = taskPriorityLevel(priority);
+  return level ? taskPriorityLevelWords(level) : undefined;
 }

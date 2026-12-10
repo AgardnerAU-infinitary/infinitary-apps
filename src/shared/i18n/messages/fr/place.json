@@ -1,11 +1,13 @@
 {
   "placeAs": "sous l’utilisateur {user}",
+  "placeCrewActionsWait": "En attente : seul Claude peut faire tourner un équipier tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet », et aucun modèle Claude ne peut prendre cette tâche. Connectez-vous à Claude dans Réglages → Intelligence, ou choisissez « Accès complet » pour « Actions de l’équipage » dans Réglages → Général si votre organisation le permet.",
   "placeHere": "ici",
   "placeOn": "sur {computer}",
   "placeOnOther": "sur l’autre ordinateur",
   "placeOther": "L’autre ordinateur",
   "placePremiumModelWait": "En attente : {model}, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.",
   "placeRunningAs": "Sous l’utilisateur {user}",
+  "placeSourceHomeWait": "En attente du retour du travail de {task} depuis {computer}. Elle démarre d’elle-même dès que ce travail est enregistré.",
   "placeTaskWait": "« {title} » : {wait}",
   "placeThisComputer": "cet ordinateur",
   "placeUseOnNoneHere": "Aucun compte de cet ordinateur ne peut faire tourner le travail de ce projet. Ajoutez le projet au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.",

@@ -28,7 +28,9 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Approve and build / Save and defer (a plan card's buttons) | «الموافقة والبناء» / «الحفظ والتأجيل» | |
 | Approves secret uses (switch) | «يوافق على استخدام الأسرار» | The computer's Settings → Devices should show the same words. |
 | Ask before merging (a project's switch) | «السؤال قبل الدمج» | |
+| Ask first | السؤال أولًا | a Crew actions mode |
 | Asks first | يسأل أولًا | |
+| Automatic review | مراجعة تلقائية | a Crew actions mode |
 | Automation | الأتمتة | |
 | backlog | قائمة المهام المؤجلة | |
 | batch (your approved changes, combined) | الدفعة | As in "فحص الدفعة"; feminine, so a held batch is "معلّقة". |
@@ -40,10 +42,12 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | builder (the crewmate whose change a review reads) | من بنى التغيير | The crewmate whose change a review reads; "مزوّد من بنى التغيير". |
 | Calendar, Drive, Docs, Sheets (Google's products) | التقويم، Drive، المستندات، جداول البيانات | Google's own Arabic names, short in a list; Gmail stays Gmail. |
 | call (one request an integration action sends) | استدعاء | Plural "استدعاءات"; "أوقف {place} الاستدعاء". |
+| Can run your first mate, Runs your first mate (a computer's switches) | يمكنه تشغيل نائب القبطان؛ يشغّل نائب القبطان | Same verb as the runner's fixed reason. |
 | captain | القبطان | The word a ship's crew uses; masculine default, addressed as "أيها القبطان". |
 | card | بطاقة | Feminine. |
 | Careful | متأنٍّ | Chosen over "حذر", which reads as wary rather than thorough. |
 | certificate | شهادة | "شهادة CA" for an organization certificate. |
+| Chat (card button) | محادثة | The button that sends a card's field as a reply without a choice; pages name it as the button shows. |
 | claim (recorded claim) | ادعاء | "ادعاء مسجّل". |
 | clipboard | الحافظة | Where Copy value puts a secret's value. |
 | clone | استنساخ | "استُنسخ" for "cloned", never "نُسخ" (copied). |
@@ -56,6 +60,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | conversation | المحادثة | Also said for a crewmate's session ("محادثة فرد الطاقم"), never "جلسة". |
 | credits (a provider's, paid past the allowance) | الاعتمادات | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | الطاقم | |
+| Crew actions | إجراءات الطاقم | Settings → General's setting |
 | crew's browser | متصفح الطاقم | |
 | crewmate | فرد الطاقم | Plural "أفراد الطاقم"; masculine default. |
 | custom API | API مخصصة | A connection to a model server the person adds; "اتصال API مخصص" for the connection itself. |
@@ -86,6 +91,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | folder picker (the computer's own) | نافذة اختيار المجلد | What Work in a folder on my computer opens; plainer than a word for picker. |
 | font (Settings → Appearance) | خط | |
 | form (a dialog to fill in) | استمارة | Never "نموذج", which names a model. |
+| Full access | وصول كامل | a Crew actions mode |
 | gate (the checks work passes before it merges) | بوابة | As in "بوابة الجودة", the usual Arabic for a quality gate. |
 | Got it (a note's button) | «فهمت» | |
 | graph | المخطط | |
@@ -147,6 +153,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | PR #N | PR #N | Kept as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | ممتاز / صعبة / عادية / بسيطة, الصعوبة | How hard the task is, never a reasoning word. |
 | preset (keyboard) | الإعداد المسبق | |
+| priority: urgent / high / normal / low (a task's) | عاجلة / عالية / عادية / منخفضة | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | مشروع | Plural "مشاريع". |
 | prompt (an automation's words) | الرسالة | What the first mate gets. |
 | prototype | تجربة أولية | "نموذج" names a model. |
@@ -219,6 +226,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | version | نسخة | Said in place of SHA or head. |
 | waiting on others (sub-line under Working) | بانتظار الآخرين | |
 | Waiting on you (board lane) | بانتظارك | |
+| web search (Settings > Intelligence list) | البحث على الويب | Exa Free keeps its own name. |
 | where the project lives | حيث يُستضاف المشروع | "مستضيف المشروع" for "the project's host". |
 | working copy | نسخة العمل | |
 | workspace (the personal workspace) | مساحة العمل | The usual Arabic interface word; it builds in place ("بناء في المكان"). |

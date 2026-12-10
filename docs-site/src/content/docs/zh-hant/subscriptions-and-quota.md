@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: 訂閱方案與額度
@@ -108,6 +110,13 @@ Claude 帳號不太一樣。
 Anthropic 的條款不允許共用登入，其方案限額也以一般的個人使用為前提。
 
 ## 透過 Antigravity 使用 Google AI 方案 {#your-google-ai-plan-through-antigravity}
+
+Infinitary 暫時關閉了 Antigravity，它很快會回來。
+在此之前，**新增帳號** 下和首頁畫面上的 **Antigravity** 按鈕會顯示為灰色並標示 **即將推出**，你的 Google AI 方案上不會執行任何工作。
+如果你連接過 Antigravity，會有一張卡片請你連接另一個訂閱方案，卡片上的 **打開設定** 按鈕會開啟設定裡的 **智慧等級**。
+你的大副和船員會轉到你的其他訂閱方案；在 Antigravity 上執行的任務無法從中斷處繼續，所以大副會為它啟動一位新的船員。
+你的 Antigravity 登入會一直保存，Antigravity 回來後會照你離開時的樣子運作。
+本節其餘部分介紹 Antigravity 開啟時的運作方式。
 
 如果你的電腦上安裝了 Google 的 Antigravity CLI（`agy`），**新增帳號** 也會提供 **Antigravity**，讓你的船員使用你 Google AI 方案裡的 Gemini 模型工作。
 Infinitary 執行的是 Antigravity CLI，Google 將它與 Antigravity 應用程式和 IDE 分開安裝。
@@ -368,6 +377,30 @@ Wrapped 會記住你的選擇，供下次使用。
 
 在 **智慧等級** 底下，**任務花費超過此金額前先問過你** 可以設定一個金額。
 超過這個金額的任務，會在一個安全的時間點停下來，先用卡片問過你，才會再花用。
+
+## 網頁搜尋 {#web-search}
+
+在 **智慧等級** 底下，**模型** 之後的 **網頁搜尋** 列出你的船員可以用來搜尋網頁的來源，每個都有一個開關。
+
+- **Codex** 用你的 Codex 方案搜尋，計入其額度；你的船員的搜尋詞會傳送給 OpenAI。連接 Codex 訂閱時才會顯示。
+- **Claude** 用你的 Claude 方案搜尋，計入其額度；搜尋詞會傳送給 Anthropic。連接 Claude 訂閱時才會顯示。
+- **Brave Search** 和 **Exa** 在你用自己的 API 金鑰新增後顯示，排在你的方案之後；它們的搜尋詞傳送給該服務，依你的金鑰計費。
+- **Exa Free** 是 Exa 的免費公開搜尋，無需帳號；Exa 可能保留它收到的搜尋詞。它一律排在最後。
+
+每個來源一開始都是允許的。
+船員在自己方案的搜尋被允許時用它搜尋，否則用清單中第一個允許的來源。
+在你另一台電腦上工作的船員會從那台電腦搜尋，使用那裡連接的訂閱，並跳過那台電腦沒有的方案。
+只會傳送它搜尋的詞，絕不會傳送你的專案。
+Exa Free 忙碌時，船員會得知它暫時受限，然後稍後再試，或使用它已經知道的網址。
+關閉所有來源，你的船員就沒有搜尋工具。
+按 Tab 可以到達每個開關，按空白鍵開啟或關閉它。
+
+清單下方的 **新增搜尋服務** 提供 **Brave Search** 和 **使用你的金鑰的 Exa**，用於你以自己的 API 金鑰付費的搜尋服務。
+選擇一個，貼上它的 API 金鑰，然後選擇 **新增**；輸入欄從不顯示金鑰，按 Escape 取消。
+Infinitary 將金鑰保存在 [機密](/zh-hant/secrets/) 中，每次搜尋時只傳送給該服務。
+該服務隨後出現在清單中你的方案之後、Exa Free 之前，並有自己的開關。
+如果服務拒絕了你的金鑰，它的列會說明：請移除該服務，然後用可用的金鑰重新新增。
+要移除服務，在它的列上選擇 **移除**，再選擇 **移除服務**；Infinitary 會忘記它的金鑰。
 
 ## 長對話 {#long-conversations}
 

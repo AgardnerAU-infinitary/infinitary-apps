@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AbilityChoice } from "@shared/deviceAbilities";
 import { COMPUTER } from "@shared/deviceNames";
 import { type DeviceChip, type DeviceView, deviceLabel, KEY_TEXT_PATTERN } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -386,6 +387,7 @@ export class RemoteLogin {
           ...(found ? { deviceId: found.id } : {}),
           ...(packageRelease ? { package: look } : {}),
           ...(options.password ? { password: options.password } : {}),
+          ...(options.abilities ? { abilities: options.abilities } : {}),
         });
       const { connections } = this.options;
       // Its connection, if this Mac keeps one, waits while it is set up again.
@@ -566,12 +568,14 @@ export class RemoteLogin {
         // Infinitary began to go there: its download answered, or SSH read
         // more of the copy than a pipe holds, which it does only once signed in.
         let sending = false;
-        const start = () => {
-          starting = true;
+        const sayStarting = () =>
           step.say("updating", remoteLoginWords.starting(name), {
             deviceId,
             copy: { state: "starting" },
           });
+        const start = () => {
+          starting = true;
+          sayStarting();
         };
         const backstopMs = this.options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
         if (download) {
@@ -642,6 +646,12 @@ export class RemoteLogin {
                 run,
               });
           }, this.options.copyEveryMs ?? COPY_EVERY_MS);
+          // That computer's tar stops at the archive's end, so it can start
+          // the update before this Mac hears its own packing end, most often
+          // on a loaded Mac. Starting waits for the copy's last count: a
+          // count said after it put the row back to sending while the
+          // update ran there (INF-11233).
+          let counted = false;
           ran = await runSsh({
             ...this.sshFor(address),
             command: [
@@ -655,19 +665,25 @@ export class RemoteLogin {
             ],
             stdin: async (sink, activity) => {
               let sent = 0;
-              await sendCopy(build, sink, (bytes) => {
-                activity();
-                copy.add(bytes);
-                sent += bytes;
-                if (sent > PIPE_HOLDS) sending = true;
-              });
-              copy.end();
+              try {
+                await sendCopy(build, sink, (bytes) => {
+                  activity();
+                  copy.add(bytes);
+                  sent += bytes;
+                  if (sent > PIPE_HOLDS) sending = true;
+                });
+              } finally {
+                copy.end();
+                counted = true;
+                if (starting) sayStarting();
+              }
               activity.end();
             },
             onLine: (line, activity) => {
               if (line === UPDATE_STARTING && !starting) {
                 activity.end();
-                start();
+                starting = true;
+                if (counted) sayStarting();
               }
               return false;
             },
@@ -839,6 +855,8 @@ export class RemoteLogin {
     package?: Look;
     /** That account's password, typed once on this call. Zeroed before this returns. */
     password?: string;
+    /** What the add form allowed it; absent, both (docs/devices.md, "Choosing what it can do"). */
+    abilities?: AbilityChoice;
   }): Promise<RemoteLoginAddAnswer> {
     const { pairing } = this.options;
     const { address, name, step } = at;
@@ -884,7 +902,7 @@ export class RemoteLogin {
       if (!at.package && !download && !unpack) return step.refuse("failed", { name });
       // A Mac, unless the look found this Mac itself: then another user here.
       const invite = pairing.invite(
-        { kind: "mac" },
+        { kind: "mac", ...(at.abilities ? { abilities: at.abilities } : {}) },
         { remoteLogin: address, via: "ssh", locality: at.locality },
       );
       let master: SshMaster | null = null;

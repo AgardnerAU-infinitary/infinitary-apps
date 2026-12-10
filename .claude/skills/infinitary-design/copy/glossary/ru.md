@@ -30,7 +30,9 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Always use | Всегда использовать | Quoted «Всегда использовать» mid-sentence. |
 | Appearance | Оформление | As macOS Russian names it. |
 | Approves secret uses (switch) | Одобряет использование секретов | The computer's Settings → Devices should show the same words. |
+| Ask first | Сначала спрашивать | a Crew actions mode |
 | Asks first | Сначала спрашивает | |
+| Automatic review | Автоматическое ревью | a Crew actions mode |
 | Automation | Автоматизация | The Settings section; one of them is "автоматизация", feminine. |
 | background job (a panel's) | фоновое задание | |
 | backlog | бэклог | Masculine: "в бэклоге". |
@@ -48,10 +50,12 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail stays Gmail. |
 | call (one request an integration action sends) | вызов | Masculine; "{place} остановил вызов". |
 | Can control your first mate (a computer's switch in Settings → Devices) | Может управлять вашим старпомом | Quoted «Может управлять вашим старпомом» mid-sentence; a computer it is off for "не может управлять". |
+| Can run your first mate, Runs your first mate (a computer's switches) | Может запускать вашего старпома; Запускает вашего старпома | "Запустить" for the capability and the switch; "на нём работает ваш старпом" in a sentence, as the runner's fixed reason says. |
 | Can take work (a computer's switch in Settings → Devices) | Может брать задачи | Quoted «Может брать задачи» mid-sentence; "берёт задачи" for a computer that takes work. |
 | captain | капитан | The word a ship's crew uses; masculine default, see the register. |
 | card | карточка | |
 | certificate | сертификат | "Сертификат ЦС" for an organization certificate. |
+| Chat (card button) | Чат | Pages name it as the button shows. |
 | claim (recorded claim) | утверждение | "Записанное утверждение" |
 | clipboard | буфер обмена | Where Copy value puts a secret's value. |
 | clone | клонировать | "Клонирован", never "скопирован". |
@@ -66,6 +70,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | could not start (the Tasks count) | сбой запуска | "1 сбой запуска": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Не удалось запустить". |
 | credits (a provider's, paid past the allowance) | кредиты | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | экипаж | A ship's crew; kept apart from "команда", which names a keyboard command. |
+| Crew actions | Действия экипажа | Settings → General's setting |
 | crewmate | член экипажа | Masculine, plural "члены экипажа"; "его член экипажа". |
 | custom API | свой API | A connection to a model server the person adds; "Добавить свой API". |
 | decision / note (card kinds) | решение / заметка | |
@@ -98,6 +103,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | folder picker (the computer's own) | окно выбора папки | What Work in a folder on my computer opens. |
 | font (Settings → Appearance) | шрифт | |
 | forget (a computer, on the phone) | забыть | Pairs with "Покинуть" for Leave. |
+| Full access | Полный доступ | a Crew actions mode |
 | gate (what work passes before it merges) | контроль | Kept apart from "проверки" and "ревью". |
 | General (Settings section) | Основные | As macOS Russian names its General settings. |
 | header (a request header) | заголовок | Only in the custom API form and the usage reporting form. |
@@ -161,6 +167,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | PR #N | PR #N | Stays as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Премиум / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word. |
 | preset (keyboard) | набор | "Набор сочетаний клавиш" where the sentence needs it. |
+| priority: urgent / high / normal / low (a task's) | Срочно / Высокий / Обычный / Низкий | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | проект | |
 | Projects (Settings section) | Проекты | |
 | prompt (an automation's words) | сообщение | What the first mate gets; the plain word over "промпт". |
@@ -237,6 +244,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | version (replaces SHA, hash) | версия | |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |
+| web search (Settings > Intelligence list) | веб-поиск | Exa Free keeps its own name. |
 | Website sign-ins | Входы на сайты | |
 | where the project lives | где размещён проект | "там, где размещён проект". |
 | working copy | рабочая копия | Replaces worktree. |

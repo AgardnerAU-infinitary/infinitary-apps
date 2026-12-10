@@ -7,6 +7,7 @@ import type { CrewSendResult } from "@shared/crewTranscript";
 import { said, saidLine } from "@shared/i18n/said";
 import { isTurnReferencedFile, ridingAndMore, type TurnFile } from "@shared/pictureSets";
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
+import type { CrewStop } from "@shared/tasks";
 import { keepFiles, keepImages } from "../attachments";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
@@ -48,6 +49,8 @@ import {
   handoverHost,
   type PictureHandoverHost,
 } from "./pictureHandover";
+import { noteSend } from "./repairConversations";
+import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import {
@@ -420,7 +423,8 @@ export class CrewSteer {
       return `Task ${taskId} is ${describeStatus(record)} and no longer steerable. ${record.status === "dropped" ? "On the captain’s request, use update_task start_again to create a replacement." : "Spawn a follow-up crewmate instead."}`;
     if (!record.sessionFile)
       return `Task ${taskId} has no session to resume. Spawn a follow-up instead.`;
-    if (this.core.sessions.retiredProviderOf(taskId)) return retiredResumeText(taskId);
+    const retired = this.core.sessions.retiredProviderOf(taskId);
+    if (retired) return retiredResumeText(taskId, retired);
     return undefined;
   }
 
@@ -738,9 +742,11 @@ export class CrewSteer {
       (body.facts.kind === "crewmate-tab-line" || body.facts.kind === "thread-reply")
         ? body.facts.files
         : undefined;
+    const handoff = typeof body !== "string" ? reviewHandoffOf(body.facts) : undefined;
     const source: SteerSource = {
       ...given,
       ...(words ? { words } : {}),
+      ...(handoff ? { handoff } : {}),
       ...(captainText !== undefined ? { captainText } : {}),
       ...(attachments?.length ? { pictures: attachments } : {}),
       ...(filesBlock ? { filesBlock } : {}),
@@ -788,6 +794,11 @@ export class CrewSteer {
     // The host's own steer - a timed wait's end, a closed dependency, a
     // check's result - waits on a started task's lane in the backlog.
     const sentByHost = given.actor === "supervisor";
+    // A change its crew stopped hears no review handoff until a recorded start, the captain's
+    // choice on its reviewer's card among them (#357): such a send waits as the host's does.
+    const waits =
+      sentByHost ||
+      this.core.facts.stopHolds(taskId, typeof body === "string" ? undefined : body.facts);
     let recovered = false;
     const enqueue = (): number => {
       if (this.core.restarts.observing(taskId)) {
@@ -875,7 +886,7 @@ export class CrewSteer {
       });
       if (guidance) this.captainRows.add(id);
       // A host steer to a task in the backlog waits there; any other send takes its turn.
-      if (!(sentByHost && this.core.facts.inBacklog(taskId))) this.core.facts.admit(taskId, id);
+      if (!(waits && this.core.facts.inBacklog(taskId))) this.core.facts.admit(taskId, id);
       onRecorded?.(id, durable);
       return id;
     };
@@ -923,16 +934,29 @@ export class CrewSteer {
       return requested.inboxId;
     };
     const task = this.core.tasks.get(taskId);
+    // With no conversation open on a task whose approved builder rested, the captain's words ask
+    // for the builder and the first mate's for the one that worked last (`repairLane.ts`), on
+    // every path that keeps them for its next open.
+    const sender = given.actor === "supervisor" ? "host" : given.actor;
     if (held) {
       if (!task?.session || task.turn.closing) {
         const refused = this.steerRefusal(taskId, given.actor);
         if (refused) throw new Error(refused);
       }
+      noteSend(this.core, taskId, sender);
       const id = enqueue();
       this.recordSteer(taskId, message, source, "recorded-held", id);
       return "recorded-held";
     }
     if (task?.session && !task.turn.closing) {
+      // A crew's own stop leaves its turn running in the backlog (#357): the
+      // host's news and every review handoff wait for the recorded start.
+      if (task.turn.busy && waits && this.core.facts.inBacklog(taskId)) {
+        const kept = enqueue();
+        this.recordSteer(taskId, message, source, "recorded-held", kept);
+        if (sentByHost) this.tellBacklogNews(taskId, message);
+        return "recorded-held";
+      }
       if (task.turn.busy && !task.turn.running) {
         const id = enqueue();
         task.queuedSteers.push({ inboxId: id, since: this.core.now() });
@@ -995,7 +1019,7 @@ export class CrewSteer {
         return "recorded-sending";
       }
       const pending = enqueue();
-      if (this.core.facts.laneHeld(taskId) || (sentByHost && this.core.facts.inBacklog(taskId))) {
+      if (this.core.facts.laneHeld(taskId) || (waits && this.core.facts.inBacklog(taskId))) {
         // Kept on the lane until the account serves again, or the task leaves the backlog.
         this.recordSteer(taskId, message, source, "recorded-held", pending);
         if (sentByHost) this.tellBacklogNews(taskId, message);
@@ -1008,17 +1032,21 @@ export class CrewSteer {
     const refused = this.steerRefusal(taskId, given.actor);
     const record = this.core.options.tasks.get(taskId);
     if (refused || !record) throw new Error(refused);
+    noteSend(this.core, taskId, sender);
     if (given.actor !== "supervisor" && (this.waitsToStart(record) || this.opensNow(record))) {
       const queued = enqueue();
       this.recordSteer(taskId, message, source, "recorded-queued", queued);
       return "recorded-queued";
     }
     const resumeId = enqueue();
-    if (this.core.facts.laneHeld(taskId) || (sentByHost && this.core.facts.inBacklog(taskId))) {
+    if (this.core.facts.laneHeld(taskId) || (waits && this.core.facts.inBacklog(taskId))) {
       this.recordSteer(taskId, message, source, "recorded-held", resumeId);
       if (sentByHost) this.tellBacklogNews(taskId, message);
       return "recorded-held";
     }
+    // A host notice that asks nothing of a resting builder is one timeline line, and opens nothing
+    // (`CrewFacts.keepRestingQuiet`); the captain's and the first mate's words always open it.
+    if (sentByHost && this.core.facts.keptToTimeline(taskId, resumeId)) return "recorded-held";
     const resumed = this.core.sessions
       .resumeTask(record.id)
       .then((runtime): SteerDelivery => {
@@ -1116,6 +1144,7 @@ export class CrewSteer {
           // Words from outside stay in the crewmate's steer, never in this
           // copy or the overflow file a long one spills into.
           news: capWithOverflow(withoutOutsideWords(news, this.core.now()), "backlog-news"),
+          ...stopOf(this.core.options.tasks.starts.crewStopOf(record)),
         },
       },
       "agent",
@@ -1322,6 +1351,7 @@ export class CrewSteer {
         ...(source.captainText !== undefined ? { captainText: source.captainText } : {}),
         ...(source.pictures?.length ? { pictures: [...source.pictures] } : {}),
         ...(source.files?.length ? { files: [...source.files] } : {}),
+        ...(source.handoff ? { handoff: source.handoff } : {}),
       });
     } catch (caught) {
       console.warn("[crew] steer capture failed:", caught);
@@ -1584,4 +1614,8 @@ function handedInput(
     turn,
     ...(order ? { order } : {}),
   };
+}
+
+function stopOf(stop: CrewStop | undefined): { stop?: CrewStop } {
+  return stop ? { stop } : {};
 }

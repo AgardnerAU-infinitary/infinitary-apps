@@ -73,6 +73,49 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     POLICY_KEY_LENGTH_MAX: physical(
       "an unknown key is listed cut at 256 characters; it does nothing either way",
     ),
+    POLICY_UNKNOWN_VALUES_MAX: physical(
+      "Settings lists a source's first 64 unknown list items; they allow and block nothing either way, and the administrator reads the rest in the source",
+    ),
+    POLICY_LIST_ITEMS_MAX: physical(
+      "a source's list over 256 items is unreadable rather than cut, which fails closed; a block list that needs more splits across drop-in files, whose lists add up",
+    ),
+    POLICY_LIST_ITEM_LENGTH_MAX: physical(
+      "a list item over 2,048 characters, the longest address browsers keep, makes its source unreadable rather than cut, which fails closed",
+    ),
+    // The approved policy address plan sets the pins at 1 to 4 keys and the
+    // refresh at 15 to 1,440 minutes (docs/managed-policy.md, "A policy address").
+    POLICY_SIGNING_KEYS_MAX: {
+      rests: "consent",
+      way: "more than 4 pinned keys make the source unreadable, which fails closed; an administrator rotating keys pins the old and the new and drops the old once every computer has it",
+    },
+    POLICY_REFRESH_MINUTES_MIN: {
+      rests: "consent",
+      way: "a refresh under 15 minutes makes the source unreadable, which fails closed; an administrator who needs a change sooner names the address anew, which reads it at once",
+    },
+    POLICY_REFRESH_MINUTES_MAX: {
+      rests: "consent",
+      way: "a refresh over 1,440 minutes makes the source unreadable, which fails closed; a copy meant to hold longer sets no expiry and is read daily",
+    },
+    POLICY_ADDRESS_LENGTH_MAX: physical(
+      "an address over 2,048 characters, the longest address browsers keep, makes its source unreadable rather than cut, which fails closed",
+    ),
+    POLICY_ADDRESSES_MAX: physical(
+      "the effective policy still counts every address; Settings lists the first 16, and an administrator who names more serves them from one",
+    ),
+  },
+  // A policy is a few kilobytes; the cap keeps a wrong address from filling the core's memory.
+  "src/core/policy/policyAddress.ts": {
+    POLICY_ANSWER_BYTES_MAX: physical(
+      "an answer over 1 MiB is refused and the address is named unreadable, which fails closed; a longer block list splits across drop-in files on the computer",
+    ),
+  },
+  "src/shared/approvalMode.ts": {
+    AUTO_REVIEW_RULES_MAX: physical(
+      "Claude's client takes the review rules on its command line, which Windows caps at 32,767 characters; merged rules past 64 in a list are never cut, which would loosen the review: Automatic review is not allowed instead, and the administrator trims their rules",
+    ),
+    AUTO_REVIEW_CHARACTERS_MAX: physical(
+      "the same command-line cap, shared with the rest of what the session passes; merged rules past 16,000 characters leave Automatic review not allowed rather than cut, and the administrator trims their rules",
+    ),
   },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(
@@ -185,14 +228,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/core/axi/appToolAnswers.ts": {
-    TASK_KEY_FIELD_LIMIT: physical(
-      "longer fields are named in omitted with their character size and read whole via tasks --key <KEY> --field <name>",
-    ),
-    TASK_KEY_GOAL_LIMIT: physical(
-      "a longer goal is named in omitted with its character size and read whole via tasks --key <KEY> --field goal",
-    ),
-    TASK_CARD_BODY_LIMIT: physical(
-      "card bodies past it are omitted with their size and read whole via tasks --card <id>, --field card_words, --field card, or --field resolution",
+    SHELL_WHOLE_MAX_CHARACTERS: physical(
+      "a task key overview past it names its longest fields in omitted with their character size, each read whole via tasks --key <KEY> --field <name>",
     ),
     RATE_LIMIT_LOW_WATERMARK: physical(
       "only hides plentiful rateLimit metadata on command output; remaining below it is always shown and direct tools keep the full header",
@@ -419,6 +456,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/hostEnv.ts": {
     SHELL_CAP_ENV: record("the operation goes on; the command prints running: and how to read it"),
+  },
+  // The approved enterprise controls plan's part "mcp-loopback-ports", applied only under an administrator's
+  // restrictLoopbackMcp: an MCP address on this computer names a port from 1024 to 65535.
+  "src/core/integrations/providers/mcp/guardedFetch.ts": {
+    MCP_LOOPBACK_PORT_MIN: {
+      rests: "consent",
+      way: "the address is refused in words naming 1024 to 65535; serve it on a higher port, or the administrator lifts restrictLoopbackMcp",
+    },
+    MCP_LOOPBACK_PORT_MAX: physical("no port is higher; the refusal names 1024 to 65535"),
   },
   "src/core/integrations/insideJob.ts": {
     JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),
@@ -731,6 +777,45 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     WORDS_ARGUMENTS_MAX: physical("the call's arguments go as their cut JSON text; the session records keep them whole"),
     CURSORS_MAX: physical("the least recently read file is let go and read back from its end at its next turn"),
   },
+  // The captain's approved plan for the organization's collector (org-telemetry):
+  // kept batches up to 7 days or 100 MB, an error's message cut at 1,000 characters.
+  "src/core/usageReport/managedSpool.ts": {
+    SPOOL_MAX_AGE_MS: {
+      rests: "consent",
+      way: "the oldest batches are dropped and the collector gets their count once a send gets through; raise the number in a change that says why",
+    },
+    SPOOL_MAX_BYTES: {
+      rests: "consent",
+      way: "the oldest batches are dropped and the collector gets their count once a send gets through; raise the number in a change that says why",
+    },
+  },
+  "src/core/usageReport/orgTelemetry.ts": {
+    ERROR_MESSAGE_MAX: {
+      rests: "consent",
+      way: "the message goes cut; the task's record and the app's log keep the whole error",
+    },
+  },
+  // The approved plan's audit stream part (audit-browser-integrations): an
+  // integration call's input cut at 2,000 characters, as the usage report cuts
+  // a call's arguments; an address and a file name each kept to a bound the
+  // work request's schema holds. Its shell command part (audit-shell-commands)
+  // cuts a command's text the same way, and an event keeps the command to the
+  // address's bound.
+  "src/core/usageReport/auditFormats.ts": {
+    AUDIT_INPUT_MAX: {
+      rests: "consent",
+      way: "the input goes as its first 2,000 characters of JSON; the call itself runs with the whole input",
+    },
+    AUDIT_COMMAND_LEAVES_MAX: {
+      rests: "consent",
+      way: "the command goes as its first 2,000 characters, keys hidden; the command itself runs whole",
+    },
+  },
+  "src/shared/auditEvents.ts": {
+    AUDIT_URL_MAX: physical("the address goes cut; the page itself is unchanged"),
+    AUDIT_FILE_MAX: physical("the file name goes cut; the saved file keeps its own name"),
+    AUDIT_COMMAND_MAX: physical("the command goes cut; the command itself runs whole"),
+  },
   "src/core/usageReport/usageReportFormats.ts": {
     WORDS_ATTRIBUTE_MAX: physical(
       "the prompts keep their first messages and the replies their last; the session records keep every message",
@@ -785,6 +870,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/main/keyboard.ts": {
     WITNESSES_MAX: physical("the oldest key's witness drops; its late offer runs nothing, as typed text"),
+    SENDS_MAX: physical(
+      "the oldest send key's witness drops; its late offer sends nothing, and the next press sends",
+    ),
   },
   "src/shared/attachments.ts": {
     ATTACHMENT_MAX_BYTES: physical("a notice says it is too big; nothing attaches, not even its path"),
@@ -797,8 +885,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
   },
-  "src/shared/cards.ts": {
-    CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
+  "src/shared/cardAnswers.ts": {
     CARD_MAX_ANSWERS: physical("none yet: the reading is dropped; a click sends an older one or none"),
     CARD_MAX_ANSWER_VALUES: physical("none yet: the reading is dropped; a click sends an older one or none"),
     CARD_ANSWER_NAME_MAX: physical("none yet: the reading is dropped; a click sends an older one or none"),
@@ -807,6 +894,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ANYTHING_ELSE_MAX_CHARS: record("the box stops at 4,000 with a count from 80 percent"),
     CARD_QUESTION_LABEL_MAX: physical("clipped; the definition records the gap label-truncated"),
     CARD_QUESTIONS_MAX_BYTES: physical("definitions not sent, gap too-large; the answers still go"),
+  },
+  "src/shared/cards.ts": {
+    CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
     REVISION_TARGETS_MAX: physical("past it the revision offers one Whole card target"),
     TURN_IMAGES_MAX: physical(
       "the first 4 ride with the words; a crewmate gets the rest in its hand-over folder, named by path, and the first mate a line saying how many more came",
@@ -876,8 +966,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the model is tried once more after a minute; a second refusal shows beside its row and Save can run again later",
     },
   },
+  "src/core/homeMove/reach.ts": {
+    OFFERED_MAX: outside(
+      "as many as a link carries, since installed readers refuse more; the computer's own last addresses drop first and every Tailscale one stays",
+    ),
+  },
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
+  },
+  "src/shared/homeAddresses.ts": {
+    // The approved plan's "at most two added addresses" (INF-10489, part reach-another-address).
+    ADDED_ADDRESSES_MAX: record(
+      "a third address a window gives pushes out the oldest; Remove in Settings → Devices frees one",
+    ),
   },
   // A window older or newer than its home checks each Ready list line and move step against this schema.
   "src/shared/homeMove.ts": {
@@ -1141,12 +1242,14 @@ export const BASELINE: Record<string, Record<string, string>> = {
     CARD_SECTIONS_MAX: "story refused naming the bound; fold the rest into checked facts",
     SECTION_DATA_MAX: "story refused in words naming 20,000; give less data or split it",
   },
+  "src/shared/cardAnswers.ts": {
+    CARD_WRITTEN_MAX: "the field stops typing at 500 (maxlength); a reading is clipped",
+    CARD_REPLY_MAX_CHARS: "refused naming the bound; say it shorter, or paste it as a file",
+  },
   "src/shared/cards.ts": {
     LIVE_ATTACHMENT_LABEL_MAX: "card refused in words naming the bound; emit a shorter label",
     PROJECT_PAGE_PATH_MAX: "card refused with the path rule, which does not name the length",
     RISK_WHY_MAX: "card refused in words naming the bound; emit a shorter line",
-    CARD_WRITTEN_MAX: "the field stops typing at 500 (maxlength); a reading is clipped",
-    CARD_REPLY_MAX_CHARS: "refused naming the bound; say it shorter, or paste it as a file",
     CONVERSE_TEXT_MAX_CHARS: "send refused in words: trim it, or paste the long part as a file",
   },
   "src/shared/composer.ts": {

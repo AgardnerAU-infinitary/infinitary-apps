@@ -604,6 +604,11 @@ export type PanelBatchRepo = {
     /** A declared fix joins it at the next pass; absent from an older home. */
     fixJoins?: boolean;
     checkingFix: PanelBatchTask | null; // the declared fix its checks run with before approval
+    /**
+     * The early run with a declared fix while it stands, failed or passed included: when its
+     * commit was pushed and how its checks last read; absent from an older home.
+     */
+    fixRun?: (PanelBatchTask & { since: number; outcome: "running" | "failed" | "passed" }) | null;
   } | null;
   /** The changes left out: why, the change ahead each clashes with, and what says its next step. */
   leftOut: (PanelBatchTask & {
@@ -1199,6 +1204,7 @@ export type PanelChangeSetting =
   | "runbook-copy"
   | "show-in-dock"
   | "show-whats-new"
+  | "side-by-side-views"
   | "start-at-login"
   | "summary-point"
   | "theme"

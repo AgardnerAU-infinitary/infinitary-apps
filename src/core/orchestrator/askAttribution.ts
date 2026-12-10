@@ -33,7 +33,7 @@ const ASK_ID = Type.Optional(Type.String());
 const ANSWER_ASK_IDS = Type.Optional(
   Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
     description:
-      "The open_asks id this card or line answers, or a list of every one it answers, such as a question and its correction.",
+      "Every open_asks id this card or line answers, such as a question and its correction.",
   }),
 );
 
@@ -49,7 +49,15 @@ const ANSWERING_TOOL = "emit_card";
 const WORK_ASK_IDS = Type.Optional(
   Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
     description:
-      "The open_asks id this work answers, or a list of every one it answers, such as a question and its correction. The work carries every named message's pictures.",
+      "Every open_asks id this work answers, such as a question and its correction; the work carries their pictures.",
+  }),
+);
+
+// The other work tools take the same list, said once on spawn_crewmate's.
+// i18n-exempt: a tool description served to the first mate
+const WORK_ASK_IDS_AS_SPAWN = Type.Optional(
+  Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
+    description: "As spawn_crewmate's ask_id.",
   }),
 );
 
@@ -182,9 +190,11 @@ export function withAskAttribution<Tool extends BoundTool>(
       ask_id:
         tool.name === ANSWERING_TOOL
           ? ANSWER_ASK_IDS
-          : WORK_TOOLS.has(tool.name)
+          : tool.name === "spawn_crewmate"
             ? WORK_ASK_IDS
-            : ASK_ID,
+            : WORK_TOOLS.has(tool.name)
+              ? WORK_ASK_IDS_AS_SPAWN
+              : ASK_ID,
       ...(FILING_TOOLS.has(tool.name)
         ? { origin: tool.name === "create_task" ? ORIGIN : ORIGIN_AS_CREATE_TASK }
         : {}),

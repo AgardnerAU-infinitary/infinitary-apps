@@ -39,7 +39,13 @@ import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
-import { focusedFrameName, offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
+import {
+  focusedFrameName,
+  offerWindowKey,
+  pressMoveKey,
+  recordWindowKeys,
+  sendQuestionKey,
+} from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
@@ -173,7 +179,11 @@ export function registerIpc(options: IpcOptions): void {
     await shell.leave();
     return { ok: true as const };
   });
-  handleInvoke("inf:devices:take-over", rendererSource, () => shell.takeOver());
+  handleInvoke("inf:devices:take-over", rendererSource, (_event, firstMate) =>
+    shell.takeOver(firstMate),
+  );
+  // Try it under the Controlling row (docs/view.md, "Out of reach: another address").
+  handleInvoke("inf:devices:reach-at", rendererSource, (_event, address) => shell.reachAt(address));
   // Set up from your first mate's computer, at the first launch (docs/view.md, "Joining").
   // A development or end-to-end run reads its own stand-ins; an installed app reads none.
   const setUpRead = setUpStandIns(readStandIns(host.app.packaged, process.env));
@@ -279,6 +289,9 @@ export function registerIpc(options: IpcOptions): void {
     offerWindowKey(event.sender, press, frame);
     return { ok: true as const };
   });
+  handleInvoke("inf:keyboard:send", rendererSource, (event, press, frame, asked) => ({
+    sent: sendQuestionKey(event.sender, press, frame, asked),
+  }));
   handleInvoke("inf:keyboard:letter-ran", rendererSource, () => {
     keyReminders.letterCommandRan();
     return { ok: true as const };

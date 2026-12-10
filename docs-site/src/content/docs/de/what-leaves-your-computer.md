@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "656d04118487165f"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -11,15 +13,17 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "7e3bbdd67c387beb"
+    "d7ded540f0390558"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -41,6 +45,15 @@ Bei einem eigenen Anbieter geht es an die Adresse, die du eingegeben hast.
 Bei Amazon Bedrock über die Adresse deiner Organisation geht es an diese Adresse statt an AWS.
 
 Deine Anmeldungen bleiben auf deinem Computer.
+
+## Websuchen deiner Crew {#web-searches-your-crew-makes}
+
+Wenn ein Crewmitglied im Web sucht, gehen die Wörter hinaus, nach denen es sucht, an eine Quelle, die du unter **Websuche** in Einstellungen → **Intelligenz** erlaubst, und mit ihnen dein API-Schlüssel, wenn diese Quelle ein Dienst ist, den du hinzugefügt hast.
+Eine Suche mit Codex oder Claude geht über deinen Tarif an OpenAI oder Anthropic.
+Eine Suche mit **Exa Free** geht an Exa, ohne Konto und mit nichts von dir außer den Wörtern; Exa kann sie speichern.
+Eine Suche mit einem Dienst, den du hinzugefügt hast, **Brave Search** oder **Exa**, geht mit dem API-Schlüssel, den du ihm gegeben hast, an diesen Dienst und wird über diesen Schlüssel abgerechnet.
+Schalte eine Quelle aus, und keine Suche geht an sie.
+Siehe [Websuche](/de/subscriptions-and-quota/#web-search).
 
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
@@ -72,9 +85,17 @@ Wenn deine Claude-Code-Einstellungsdatei oder deine Shell Nutzungsberichte für 
 Claudes Arbeit geht als die Einträge, die Claude Code selbst dorthin schicken würde.
 Die Arbeit jedes anderen Modells geht unter denselben Namen, mit Modell, Anbieter, Tokens, geschätzten Kosten, ob dein erster Offizier oder ein Crewmitglied sie getan hat, der Art der Arbeit und der E-Mail-Adresse deiner Claude-Code-Anmeldung, nie mit deinen Worten, Aufgabentiteln oder Projektnamen.
 Einstellungen → **Nutzung** nennt, wohin sie geht.
-Weist diese Stelle Claudes Arbeit immer wieder ab oder ist sie nicht erreichbar, sagt diese Zeile das stattdessen.
+Weist diese Stelle die Nutzung deiner Crew immer wieder ab oder ist sie nicht erreichbar, sagt diese Zeile das stattdessen.
 Eine Einrichtung, die der Administrator deiner Firma für den ganzen Computer verwaltet, erreicht Claude Code direkt, wie bisher, und Infinitary schickt die Arbeit jedes anderen Modells ebenfalls dorthin, auf dieselbe Weise.
-Beide Arten von Einrichtung bekommen nur Claudes Arbeit, wenn sie ihre Nutzung über gRPC schicken, und Einstellungen → **Nutzung** sagt das dann.
+Das gilt, wie auch immer die Einrichtung ihre Nutzung schickt: über HTTP, als JSON oder Protobuf, oder über gRPC.
+Infinitary schickt dieser Einrichtung außerdem jeden fehlgeschlagenen Schritt der Arbeit deines ersten Offiziers und deiner Crew, jede Aufgabe, die fehlgeschlagen endet, und jedes Mal, wenn ein Teil der App unerwartet stoppt, mit der Aufgabe, dem Modell, der Art des Fehlers sowie dem Namen und Konto des Computers.
+Die eigenen Worte des Fehlers gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln.
+Außerdem schickt es dieser Einrichtung jede Seite, die der Browser deiner Crew öffnet oder die ihm verweigert wird, jede Datei, die er herunterlädt, mit Größe und SHA-256-Hash der Datei, und jeden Aufruf einer Integration mit dem, was ihn erlaubt hat, aber nie, solange du den Browser selbst übernommen hast.
+Die ganze Adresse einer Seite, der Name einer heruntergeladenen Datei und die Angaben eines Aufrufs gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln; sonst gehen nur die Website und die Namen.
+Außerdem schickt es jeden Shell-Befehl, den dein erster Offizier oder deine Crew ausführen lässt, mit dem, wie er endete, so wie Claude Code seine eigenen schickt; der ganze Befehl und der Ordner, in dem er lief, gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln, sonst nur der Name des Programms.
+Alle paar Minuten schickt es außerdem, dass die App läuft, mit dem Namen und Konto des Computers, ihrer Version und dem, was die Richtlinie deiner Organisation ausschaltet.
+Ist dieser Ort nicht erreichbar, bewahrt Infinitary auf dem Computer bis zu 7 Tage auf, was es schicken würde, und Einstellungen → **Nutzung** sagt das.
+Einstellungen → **Allgemein** nennt diesen Ort unter **Von deiner Organisation festgelegt**, und jeder deiner anderen Computer schickt seine eigenen Fehler an die dort verwaltete Einrichtung.
 
 ## Deine eigenen Nutzungsberichte {#your-own-usage-reporting}
 
@@ -84,8 +105,18 @@ Jeder Eintrag trägt außerdem die E-Mail-Adresse deiner Claude-Code-Anmeldung, 
 Deine Worte gehen nur mit, wenn du **Auch Prompts und Antworten senden** einschaltest: die Prompts deiner Crew, ihre Antworten und das, was sie ihren Werkzeugen gibt, wobei Schlüssel und Passwörter, die Infinitary erkennt, vorher verborgen werden.
 Die Berichtseinrichtung einer Firma bekommt deine Worte nie.
 Sie schickt alle zehn Minuten und noch einmal, wenn du die App beendest.
+Sie schickt über OTLP/HTTP oder, wenn du es unter **Protokoll** wählst, über OTLP/gRPC.
 Header, die das Werkzeug verlangt, etwa ein Token, bleiben in Geheimnisse und gehen nur an diese Adresse.
 Einstellungen → **Nutzung** nennt, wohin sie geht, und Entfernen beendet sie.
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator das ausschalten: Die Zeile zeigt dann **Aus** und woher die Richtlinie kommt, eine gespeicherte Verbindung sendet nichts, und nur **Entfernen** bleibt.
+
+## Die Richtlinienadresse deiner Organisation {#your-organizations-policy-address}
+
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator die Richtlinie von einer eigenen Adresse bereitstellen.
+Infinitary fragt diese Adresse dann beim Start nach der Richtlinie und danach so oft, wie der Administrator es festgelegt hat, standardmäßig stündlich.
+Die Anfrage enthält die Version der App und nichts über dich, diesen Computer oder deine Arbeit.
+Infinitary wendet nur eine Richtlinie an, die mit einem Schlüssel signiert ist, den der Administrator auf diesem Computer festgelegt hat, und behält die zuletzt angewendete, damit sie auch gilt, solange die Adresse nicht erreichbar ist.
+Einstellungen → **Allgemein** nennt die Adresse unter **Von deiner Organisation festgelegt**, mit dem Zeitpunkt ihrer letzten Antwort.
 
 ## Suche nach Updates {#update-checks}
 
@@ -118,6 +149,7 @@ Die Diagnose sendet anonyme Nutzungsereignisse:
 - wie weit die Ersteinrichtung gekommen ist,
 - und von einem iPhone, iPad oder Android-Telefon, das du hinzugefügt hast, dass die App geöffnet wurde, dass sie eingerichtet wurde, dass eine Nachricht gesendet und eine Karte beantwortet wurde.
 
+Ein Android-Telefon sendet außerdem die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat: voll, leicht oder sparsam.
 Jedes Ereignis trägt die App-Version und eine zufällige Installations-ID.
 Die ID ist mit nichts über dich oder deinen Computer verbunden und wird ersetzt, sobald die Diagnose aus- und wieder eingeschaltet wird.
 Es werden keine Texte von dir, keine Namen und keine Pfade gesendet: nie eine Unterhaltung, Code oder eine Karte.
@@ -126,6 +158,7 @@ Dein Telefon sendet selbst nichts; dein Computer sendet seine Ereignisse unter d
 Um genau zu sehen, was gehen würde, öffne unter **Teilen** den Eintrag **Was dieser Computer verlassen würde**.
 Er zeigt die Installations-ID, was auf das Senden wartet, was gesendet wurde und jedes Ereignis, das die Diagnose senden kann.
 Schalte **Diagnose** aus, und nichts wird mehr aufgezeichnet oder gesendet.
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator **Diagnose** ausschalten: Die Zeile zeigt dann statt des Schalters **Aus** und woher die Richtlinie kommt, und nichts wird aufgezeichnet oder gesendet.
 
 ## Feedback, das du sendest {#feedback-you-send}
 

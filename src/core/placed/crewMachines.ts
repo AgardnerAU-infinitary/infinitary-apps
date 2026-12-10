@@ -188,6 +188,11 @@ export type PlacedHost = {
    */
   awayCopyKept?(taskId: string): void;
   /**
+   * A closed task's work there is saved home and its working copy there is
+   * gone (`PlacedCopies.retire`): a task waiting to branch from it can start.
+   */
+  workHome?(taskId: string): void;
+  /**
    * That computer is back in reach: a save there for an update this Mac no
    * longer follows - it restarted, or lost that computer or its release - is
    * let go before anything waiting goes to it (`CrewUpdates.letGoReturned`).
@@ -209,6 +214,7 @@ export type CrewMachines = {
    * (docs/task-browser.md, "On another computer"); false until it is read.
    */
   keepsBrowsers?(machine: string): boolean;
+  keepsTaskCommands?(machine: string): boolean;
   /** The task's computer is in reach and caught up, so its lane may go on. */
   ready(machine: string, taskId: string): boolean;
   /**
@@ -574,8 +580,29 @@ export type CrewMachines = {
 
 /** What a task's browser on a computer tells this Mac, by the computer that asked. */
 export type PlacedBrowserSink = {
+  /** A managed home waits for the worker to apply its policy before opening or prompting a conversation. */
+  beforeWork?: (
+    deviceId: string,
+    taskId?: string,
+    freshWithoutBrowser?: boolean,
+    browserOpen?: boolean,
+  ) => Promise<void>;
+  openingBrowser?: (taskId: string) => void;
+  revocationToken?: (deviceId: string, taskId: string) => string | undefined;
+  /** False retries the fresh open; a token identifies the close its new shell supersedes. */
+  afterOpen?: (
+    deviceId: string,
+    taskId: string,
+    freshWithoutBrowser?: boolean,
+    beforeOpen?: string,
+  ) => Promise<false | string | undefined>;
+  disabledFor?: (task: string) => boolean;
+  legacyRefreshRequired?: (deviceId: string, taskId: string) => string | undefined;
+  legacyRefreshed?: (deviceId: string, taskId: string, token: string) => void;
   /** The captain's private sites list, lent to a task's browser there as it opens a page. */
-  privateSiteList?: () => string[];
+  privateSiteList?: (taskId: string) => string[];
+  /** Whether this Mac's own managed policy turned off the built-in engine, read as a browser there opens. */
+  installedOnly?: () => boolean;
   automaticSignIn?: (
     task: string,
     site: string,

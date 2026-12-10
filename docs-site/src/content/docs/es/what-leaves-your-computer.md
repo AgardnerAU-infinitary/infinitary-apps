@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "656d04118487165f"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -11,15 +13,17 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "7e3bbdd67c387beb"
+    "d7ded540f0390558"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -41,6 +45,15 @@ Con un proveedor personalizado, va a la dirección que escribiste.
 Con Amazon Bedrock enviado a través de la dirección de tu organización, va a esa dirección en lugar de a AWS.
 
 Tus inicios de sesión se quedan en tu computadora.
+
+## Búsquedas web de tu tripulación {#web-searches-your-crew-makes}
+
+Cuando un tripulante busca en la web, salen las palabras que busca, hacia una fuente que permites en **Búsqueda web** en Configuración → **Inteligencia**, y con ellas tu clave de API cuando esa fuente es un servicio que agregaste.
+Una búsqueda con Codex o Claude va a OpenAI o Anthropic a través de tu plan.
+Una búsqueda con **Exa Free** va a Exa, sin cuenta y sin nada tuyo más que las palabras; Exa puede guardarlas.
+Una búsqueda con un servicio que agregaste, **Brave Search** o **Exa**, va a ese servicio con la clave de API que le diste y se cobra a esa clave.
+Desactiva una fuente y ninguna búsqueda irá a ella.
+Consulta [Búsqueda web](/es/subscriptions-and-quota/#web-search).
 
 ## Tus proyectos van donde se alojan {#your-projects-go-where-they-live}
 
@@ -72,9 +85,17 @@ Si tu archivo de ajustes de Claude Code o tu shell configura informes de uso par
 El trabajo de Claude va como los registros que el propio Claude Code enviaría allí.
 El trabajo de cualquier otro modelo va con los mismos nombres, con su modelo, proveedor, tokens, costo estimado, si lo hizo tu primer oficial o un tripulante, el tipo de trabajo y el correo de tu inicio de sesión de Claude Code, nunca tus palabras, títulos de tareas ni nombres de proyectos.
 Configuración → **Uso** dice a dónde va.
-Si ese lugar sigue rechazando el trabajo de Claude, o no se puede llegar a él, esa línea lo dice en su lugar.
+Si ese lugar sigue rechazando el uso de tu tripulación, o no se puede llegar a él, esa línea lo dice en su lugar.
 Una configuración que el administrador de tu empresa gestiona para toda la computadora llega a Claude Code directamente, como siempre, e Infinitary también envía allí el trabajo de cualquier otro modelo, del mismo modo.
-Cualquiera de las dos configuraciones recibe solo el trabajo de Claude si envía su uso por gRPC, y Configuración → **Uso** lo indica entonces.
+Esto vale sea cual sea la forma en que la configuración envía su uso: por HTTP, como JSON o protobuf, o por gRPC.
+Infinitary también envía a esa configuración cada paso fallido del trabajo de tu primer oficial y tu tripulación, cada tarea que termina con error y cada vez que una parte de la app se detiene de forma inesperada, con la tarea, el modelo, el tipo de fallo y el nombre y la cuenta del ordenador.
+Las propias palabras del error solo van cuando esa configuración envía detalles de herramientas, con las claves ocultas.
+También envía a esa configuración cada página que el navegador de tu tripulación abre o que se le rechaza, cada archivo que descarga con su tamaño y hash SHA-256, y cada llamada a una integración con lo que la permitió, nunca mientras tú mismo tienes el control del navegador.
+La dirección completa de una página, el nombre de un archivo descargado y los detalles de una llamada solo van cuando esa configuración envía detalles de herramientas, con las claves ocultas; si no, solo van el sitio y los nombres.
+También envía cada comando de shell que pide tu primer oficial o tu tripulación, con cómo terminó, como Claude Code envía los suyos; el comando completo y la carpeta donde se ejecutó solo van cuando esa configuración envía detalles de herramientas, con las claves ocultas, y si no, solo va el nombre del programa.
+Cada pocos minutos también envía que la app está en marcha, con el nombre y la cuenta del ordenador, su versión y lo que desactiva la política de tu organización.
+Si no se puede llegar a ese lugar, Infinitary guarda en la computadora lo que enviaría hasta 7 días, y Configuración → **Uso** lo indica.
+Configuración → **General** nombra ese lugar en **Establecido por tu organización**, y cada una de tus otras computadoras envía sus propios errores a la configuración gestionada en ella.
 
 ## Tus propios informes de uso {#your-own-usage-reporting}
 
@@ -84,8 +105,18 @@ Cada registro lleva además el correo de tu inicio de sesión en Claude Code, si
 Tus palabras solo se envían si activas **Enviar también prompts y respuestas**: los prompts que recibe tu tripulación, sus respuestas y lo que da a sus herramientas, con las claves y contraseñas que Infinitary reconoce ocultas antes.
 La configuración de informes de una empresa nunca recibe tus palabras.
 Envía cada diez minutos, y una vez más al salir.
+Envía por OTLP/HTTP, o por OTLP/gRPC si lo eliges en **Protocolo**.
 Los encabezados que pide la herramienta, como un token, se guardan en Secretos y solo se envían a esa dirección.
 Configuración → **Uso** dice a dónde va, y Quitar lo detiene.
+En un ordenador que gestiona tu organización, su administrador puede desactivarlo: la fila muestra entonces **Desactivado** y de dónde viene la política, una conexión guardada no envía nada y solo queda **Quitar**.
+
+## La dirección de directiva de tu organización {#your-organizations-policy-address}
+
+En un ordenador que gestiona tu organización, su administrador puede servir la directiva desde una dirección propia.
+Infinitary pide entonces la directiva a esa dirección al iniciarse y de nuevo con la frecuencia que fijó el administrador, cada hora salvo que eligiera otra.
+La petición lleva la versión de la app y nada sobre ti, este ordenador o tu trabajo.
+Infinitary solo aplica una directiva firmada con una clave que el administrador fijó en este ordenador, y guarda la última que aplicó para que siga vigente mientras no se pueda llegar a la dirección.
+Configuración → **General** muestra la dirección en **Establecido por tu organización**, con cuándo respondió por última vez.
 
 ## Búsqueda de actualizaciones {#update-checks}
 
@@ -118,6 +149,7 @@ Diagnósticos envía eventos de uso anónimos:
 - hasta dónde ha avanzado la configuración inicial,
 - y, desde un iPhone, iPad o teléfono Android que agregaste, que se abrió la app, que se configuró, que se envió un mensaje y que se respondió una tarjeta.
 
+Un teléfono Android también envía el nivel de calidad en el que se asentó la escena de la tripulación: completo, ligero o austero.
 Cada evento lleva la versión de la app y un identificador de instalación aleatorio.
 El identificador no está ligado a nada sobre ti ni sobre tu computadora, y se reemplaza cada vez que Diagnósticos se desactiva y se vuelve a activar.
 No se envía ningún texto que hayas escrito, ningún nombre ni ninguna ruta: nunca una conversación, código ni una tarjeta.
@@ -126,6 +158,7 @@ Tu teléfono no envía nada por sí mismo; tu computadora envía sus eventos baj
 Para ver exactamente lo que se enviaría, abre **Lo que saldría de esta computadora** en **Compartir**.
 Muestra el identificador de instalación, lo que espera para enviarse, lo que se envió y cada evento que Diagnósticos puede enviar.
 Desactiva **Diagnósticos**, y no se registra ni se envía nada más.
+En un ordenador que gestiona tu organización, su administrador puede desactivar **Diagnósticos**: la fila muestra entonces **Desactivado** y de dónde viene la política en lugar del interruptor, y no se registra ni se envía nada.
 
 ## Los comentarios que envías {#feedback-you-send}
 

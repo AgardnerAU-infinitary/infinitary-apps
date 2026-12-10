@@ -860,8 +860,8 @@ export const CLAUDE_BYPASS_CARD_ID = "card-claude-bypass-withheld";
 const CLAUDE_BYPASS_RULE = `mcp__${CLAUDE_SEAT_TOOL_SERVER}`;
 
 /**
- * The notice that a Claude Code policy turned permission bypass off
- * (docs/claude-client.md, "A policy that turns bypass off"): what still
+ * The notice that a Claude Code policy left the client in neither permission
+ * bypass nor auto mode (docs/claude-client.md, "A policy that turns bypass off"): what still
  * works, what stops, and the two ways out. A note: nothing in the app can
  * answer for the policy, so it asks for no choice.
  */
@@ -1005,6 +1005,39 @@ export function antigravityOwnFolderCard(input: {
         variant: "primary",
         default: true,
         effect: restoreAccountEffect(input.accountId),
+      },
+    ],
+  });
+}
+
+/** The card asking whoever holds a sign-in of a provider turned off for now to move (`comingSoonCard`). */
+export function comingSoonCardId(providerId: string): string {
+  return `card-coming-soon-${providerId}`;
+}
+
+/**
+ * The one card a saved sign-in of a provider turned off for now gets
+ * (docs/antigravity-client.md, "Off for now"): the provider no longer runs
+ * the first mate or crew, so it asks for another subscription and lands on
+ * the Intelligence tab, where the provider's chip reads coming soon.
+ */
+export function comingSoonCard(input: { providerId: string; provider: string }): HostCard {
+  const provider = input.provider;
+  return hostCard({
+    id: comingSoonCardId(input.providerId),
+    title: m.cardComingSoonTitle({ provider }),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(m.cardComingSoonBody({ provider }))}</p>`,
+      `<p>${escapeHtml(m.cardComingSoonMove({ provider }))}</p>`,
+    ].join(""),
+    actions: [
+      {
+        id: "open-settings",
+        label: m.cardComingSoonOpen(),
+        variant: "primary",
+        default: true,
+        effect: { kind: "open", target: "subscriptions" },
       },
     ],
   });

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { antigravityMissingText } from "@shared/antigravity";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import { HERE } from "@shared/deviceNames";
 import type { FmUsage } from "@shared/events";
@@ -29,6 +30,7 @@ import type {
   SessionSpec,
   ThinkingLevel,
 } from "../session/session";
+import { ShellCalls } from "../session/shellCalls";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, AcpTimeout, isRecord } from "./acpConnection";
@@ -226,6 +228,9 @@ export const ANTIGRAVITY_WORDS = {
   get noOneShot() {
     return m.accountsAntigravityNoOneShot();
   },
+  get repositorySkillsOff() {
+    return m.accountsAntigravityRepositorySkillsOff({ here: HERE.this });
+  },
   get stopped() {
     return m.accountsAntigravityStopped();
   },
@@ -310,7 +315,7 @@ export type AntigravitySessionDeps = {
  */
 // i18n-exempt: served to the crewmate's model, never shown
 export const ANTIGRAVITY_WINDOWS_SHELL =
-  "On Windows, your shell commands run in PowerShell (PowerShell 7 when installed, otherwise Windows PowerShell 5.1), not bash. Infinitary's task commands (such as infinitary-load-axi, infinitary-stops-axi, infinitary-browser-axi, infinitary-secrets-axi, infinitary-files-axi and infinitary-integrations-axi) run there by name. When calling a task command from PowerShell, pass compact JSON (no spaces outside JSON strings, using \\u0022 for a quote inside a JSON string), use single quotes inside plain words, wrap a spaceless word holding & | < > in double quotes inside single quotes (as '\"R&D\"'), and pass untrusted text through a file where the command takes one (such as infinitary-feedback-axi draft --body-file). Quote browser refs such as '@g1:e5' or write them without @ (g1:e5), because PowerShell reads a bare @ref as splatting.";
+  "On Windows, your shell commands run in PowerShell (PowerShell 7 when installed, otherwise Windows PowerShell 5.1), not bash. Infinitary's task commands (such as infinitary-load-axi, infinitary-stops-axi, infinitary-secrets-axi, infinitary-files-axi and infinitary-integrations-axi) run there by name. When calling a task command from PowerShell, pass compact JSON (no spaces outside JSON strings, using \\u0022 for a quote inside a JSON string), use single quotes inside plain words, wrap a spaceless word holding & | < > in double quotes inside single quotes (as '\"R&D\"'), and pass untrusted text through a file where the command takes one (such as infinitary-feedback-axi draft --body-file). If your task has a browser, quote its refs such as '@g1:e5' or write them without @ (g1:e5), because PowerShell reads a bare @ref as splatting.";
 /** A refusal that carries the class it was typed with, when the program typed it. */
 class AntigravityRefusal extends Error {
   constructor(
@@ -442,6 +447,8 @@ export class AntigravitySession implements ModelSession {
   /** The field descriptions the served schemas leave out, carried by the instructions. */
   private readonly fieldGuide: string;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
+  /** The shell commands the program runs for the agent, for the audit stream alone. */
+  private readonly shells: ShellCalls;
 
   private constructor(
     private readonly spec: SessionSpec,
@@ -455,6 +462,7 @@ export class AntigravitySession implements ModelSession {
         : spec.tools,
     );
     this.own = new Set(spec.tools.map((tool) => tool.name));
+    this.shells = new ShellCalls({ workingCopy: spec.cwd });
     this.fieldGuide = agyFieldGuide(spec.tools);
     this.instructions = spec.instructions.served;
     let resolve!: () => void;
@@ -540,6 +548,10 @@ export class AntigravitySession implements ModelSession {
   subscribe(listener: (event: SessionEvent) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  shellCommands(listener: (body: ShellAuditBody) => void): () => void {
+    return this.shells.listen(listener);
   }
 
   prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
@@ -647,6 +659,7 @@ export class AntigravitySession implements ModelSession {
     const live = this.live;
     this.live = undefined;
     this.staging?.release();
+    this.shells.close();
     void (async () => {
       await this.attaching?.catch(() => undefined);
       await Promise.all([live?.acp.close(), this.live?.acp.close(), this.toolServer.stop()]);
@@ -1090,6 +1103,9 @@ export class AntigravitySession implements ModelSession {
           ? { outcome: { outcome: "selected", optionId: no.optionId } }
           : { outcome: { outcome: "cancelled" } };
       }
+      // A command the program asks leave for is one the agent asked for,
+      // whether or not it later reports the call.
+      if (isRecord(params.toolCall)) this.noteShell(params.toolCall);
       // Once before always: a remembered grant could leave rules behind in
       // the person's Antigravity settings or the working copy.
       const pick =
@@ -1100,6 +1116,28 @@ export class AntigravitySession implements ModelSession {
         : { outcome: { outcome: "cancelled" } };
     }
     throw new AcpError(-32601, `Infinitary does not answer ${method}.`);
+  }
+
+  /**
+   * A command the program runs for the agent, read from its own `execute` call, so a shell prefix
+   * of the person's own cannot hide it: `run_command`'s `CommandLine`, `Cwd` and `toolSummary`,
+   * or an ACP agent's plain `command` and `cwd`.
+   */
+  private noteShell(call: Record<string, unknown>): void {
+    const callId = typeof call.toolCallId === "string" ? call.toolCallId : "";
+    if (!callId || call.kind !== "execute") return;
+    const args = toolArgsOf(call);
+    const text = (...keys: string[]) =>
+      keys.map((key) => args[key]).find((value): value is string => typeof value === "string");
+    const command = text("CommandLine", "command");
+    if (command === undefined) return;
+    const cwd = text("Cwd", "cwd"); // i18n-exempt: the program's own input key, never shown
+    const description = text("toolSummary", "description");
+    this.shells.started(callId, {
+      command,
+      ...(cwd ? { cwd } : {}),
+      ...(description ? { description } : {}),
+    });
   }
 
   /**
@@ -1217,6 +1255,7 @@ export class AntigravitySession implements ModelSession {
           turn.started.add(callId);
           const toolName = toolNameOf(update, this.own);
           this.record.toolCall(callId, toolName, toolArgsOf(update));
+          this.noteShell(update);
           this.emit({ type: "tool_start", taskId, callId, toolName });
         }
         if (
@@ -1228,6 +1267,7 @@ export class AntigravitySession implements ModelSession {
           const toolName = this.record.toolNameOf(callId);
           const result = toolResultText(update);
           this.record.toolResult(callId, result, isError);
+          this.shells.ended(callId, isError);
           this.emit({ type: "tool_end", taskId, callId, toolName, isError });
           // The program cut one of the app's tools to fit its budget: the turn
           // stops naming it, never goes on without it (issue #324).
@@ -1565,11 +1605,14 @@ export class AntigravitySession implements ModelSession {
         `The working copy's own instructions, from ${project.path}:\n<project_instructions>\n${project.content}\n</project_instructions>`,
       );
     }
-    const projectSkills = projectSkillFolders(this.spec.cwd);
+    const projectSkills = projectSkillFolders(this.spec);
     const personal = this.spec.personalResources
       ? personalResources(
           this.spec.personalRoot ?? this.deps.home,
           new Set(projectSkills.map((skill) => skill.name)),
+          // The program is given no plugin's files, so its skills stay out
+          // under the policy as they always have here.
+          this.spec.noClaudePluginSkills ? { none: true } : undefined,
         )
       : undefined;
     if (personal) {

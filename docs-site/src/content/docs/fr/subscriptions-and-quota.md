@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abonnements et allocation
@@ -108,6 +110,13 @@ Chaque compte Claude doit être votre propre abonnement.
 Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et les limites de ses forfaits supposent un usage ordinaire et individuel.
 
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
+
+Infinitary a désactivé Antigravity pour l’instant ; il reviendra bientôt.
+D’ici là, la puce **Antigravity** sous **Ajouter un compte** et sur le premier écran est grisée avec **bientôt disponible**, et rien ne tourne sur votre forfait Google AI.
+Si vous avez connecté Antigravity, une carte vous demande de connecter un autre abonnement, et son bouton **Ouvrir les Réglages** ouvre **Intelligence** dans les Réglages.
+Votre second et votre équipage passent à vos autres abonnements ; une tâche qui tournait sur Antigravity ne peut pas reprendre là où elle s’était arrêtée, donc votre second lance un nouvel équipier pour elle.
+Votre connexion Antigravity reste enregistrée, si bien qu’à son retour Antigravity fonctionnera comme vous l’avez laissé.
+La suite de cette section décrit Antigravity tel qu’il fonctionne quand il est activé.
 
 Si Antigravity CLI (`agy`) de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
 Infinitary lance Antigravity CLI, que Google installe à part de son app et de son IDE Antigravity.
@@ -368,6 +377,30 @@ Elle est dessinée sur votre ordinateur, et rien n’est envoyé.
 
 Sous **Intelligence**, **Demander avant qu’une tâche dépense plus de** fixe un montant.
 Une tâche qui le dépasse s’arrête à un point sûr et vous demande sur une carte avant de dépenser davantage.
+
+## Recherche web {#web-search}
+
+Sous **Intelligence**, après **Modèles**, **Recherche web** liste ce avec quoi votre équipage peut chercher sur le web, chacun avec un interrupteur.
+
+- **Codex** cherche avec votre forfait Codex et compte sur son allocation ; les requêtes de votre équipage vont à OpenAI. Il s’affiche tant qu’un abonnement Codex est connecté.
+- **Claude** cherche avec votre forfait Claude et compte sur son allocation ; les requêtes vont à Anthropic. Il s’affiche tant qu’un abonnement Claude est connecté.
+- **Brave Search** et **Exa** apparaissent une fois ajoutés avec votre propre clé d’API, après vos forfaits ; leurs requêtes vont à ce service, facturées sur votre clé.
+- **Exa Free** est la recherche publique gratuite d’Exa, sans compte ; Exa peut conserver les requêtes qu’il reçoit. Il est toujours là, en dernier.
+
+Chaque source est autorisée au départ.
+Un équipier cherche avec la recherche de son propre forfait quand cette source est autorisée, et sinon avec la première source autorisée de la liste.
+Un équipier qui travaille sur un autre de vos ordinateurs cherche depuis cet ordinateur, avec les abonnements qui y sont connectés, et passe un forfait dont cet ordinateur n’a aucun abonnement.
+Seuls les mots qu’il cherche sont envoyés, jamais votre projet.
+Quand Exa Free est saturé, l’équipier apprend qu’il est limité pour l’instant et réessaie plus tard ou utilise des adresses qu’il connaît.
+Désactivez toutes les sources et votre équipage n’a plus d’outil de recherche.
+Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
+
+Sous la liste, **Ajouter un service de recherche** propose **Brave Search** et **Exa avec votre clé**, pour un service de recherche que vous payez avec votre propre clé d’API.
+Choisissez-en un, collez sa clé d’API et choisissez **Ajouter** ; le champ n’affiche jamais la clé, et Échap annule.
+Infinitary garde la clé dans [Secrets](/fr/secrets/) et ne l’envoie qu’à ce service, avec chaque recherche.
+Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, avec son propre interrupteur.
+Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
+Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.
 
 ## Longues conversations {#long-conversations}
 

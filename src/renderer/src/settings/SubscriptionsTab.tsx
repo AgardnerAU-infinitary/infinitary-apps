@@ -36,11 +36,13 @@ import { ComputerAccountGroups } from "./DeviceSignIns";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
 import { ModelsSection } from "./ModelsSection";
 import { checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
+import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { SummaryPointRow } from "./SummaryPointRow";
 import { ROW_GAP, SECTION_GAP, SettingError } from "./settingRows";
 import { PERSONAL_RESOURCES_WORDS } from "./subscriptionsWords";
 import { UsageConnectionRow } from "./UsageConnectionRow";
 import { useSettingSave } from "./useSettingSave";
+import { WebSearchSection } from "./WebSearchSection";
 import "./subscriptions.css";
 import { AccountSpendContext } from "../accounts/AccountSpend";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
@@ -76,15 +78,17 @@ export { LABEL_STYLE };
 /**
  * Intelligence tab board below the account list: Firstmate's own model (and
  * its account, beside it in the same row), then the
- * models disclosure.
+ * models disclosure, then the Web search list.
  */
 export function IntelligenceBoard({
   firstmateModel,
   models,
+  webSearch,
   additionalSettings,
 }: {
   firstmateModel: React.ReactNode;
   models: React.ReactNode;
+  webSearch?: React.ReactNode;
   additionalSettings?: React.ReactNode;
 }) {
   return (
@@ -99,6 +103,7 @@ export function IntelligenceBoard({
     >
       <div data-intelligence-block="firstmate-model">{firstmateModel}</div>
       {models ? <div data-intelligence-block="models">{models}</div> : null}
+      {webSearch ? <div data-intelligence-block="web-search">{webSearch}</div> : null}
       {additionalSettings ? (
         <div
           data-intelligence-block="additional-settings"
@@ -205,6 +210,13 @@ function askSensorNow(apply: (snapshot: QuotaSnapshotView | null) => void): void
 /** No accounts read yet, as one value so the list's readers keep their identity. */
 const NO_ACCOUNTS: AccountView[] = [];
 
+/** Which plan accounts are on: the Web search list reads its rows again when this changes. */
+function webSearchAccountsKey(accounts: readonly AccountView[]): string {
+  return accounts
+    .map((account) => `${account.providerId}:${account.id}:${account.enabled ? 1 : 0}`)
+    .join(",");
+}
+
 export function SubscriptionsTab() {
   const place = useFirstMatePlace();
   const [providers, setProviders] = useState<ProviderView[]>([]);
@@ -212,9 +224,21 @@ export function SubscriptionsTab() {
   const accountsSave = useSettingSave(() => window.infinitary.accounts.list());
   const accounts = accountsSave.value ?? NO_ACCOUNTS;
   const [snapshot, setSnapshot] = useState<QuotaSnapshotView | null>(null);
+  // A snapshot read applies only when no snapshot was pushed while it was out: that push is newer.
+  const snapshotPushes = useRef(0);
   const slotSave = useSettingSave(() => window.infinitary.models.slots());
   const decisionSave = useSettingSave(() => window.infinitary.models.decisions());
   const personalSave = useSettingSave(() => window.infinitary.settings.getPersonalResources());
+  // The organization's policy turns the switch off, read-only (docs/managed-policy.md).
+  const policy = useManagedPolicy();
+  const personalOff = policy?.effective.disablePersonalResources === true;
+  // The channel reads the switch off under the policy, so its saved value is
+  // read again once the policy changes either way.
+  const refreshPersonal = personalSave.refresh;
+  useEffect(() => {
+    void personalOff;
+    void refreshPersonal();
+  }, [personalOff, refreshPersonal]);
   const routingSave = useSettingSave(() => window.infinitary.settings.getRouting());
   const slots = slotSave.value;
   const decisions = decisionSave.value;
@@ -273,7 +297,10 @@ export function SubscriptionsTab() {
 
   useEffect(() => {
     refresh();
-    void window.infinitary.quota.snapshot().then(setSnapshot);
+    const pushes = snapshotPushes.current;
+    void window.infinitary.quota.snapshot().then((read) => {
+      if (snapshotPushes.current === pushes) setSnapshot(read);
+    });
     // Opening the tab is the press that reads an allowance read only on a
     // press (Antigravity's usage report, docs/antigravity-client.md); an
     // older home has no such request, and the tab keeps its snapshot.
@@ -288,6 +315,7 @@ export function SubscriptionsTab() {
     // Status dots poll while the tab is open.
     const interval = setInterval(refresh, 10_000);
     const offSnapshot = window.infinitary.quota.onSnapshot((incoming) => {
+      snapshotPushes.current += 1;
       setSnapshot(incoming);
       // The same reading can discover a changed Claude login and row label.
       void accountsSave.refresh();
@@ -811,6 +839,7 @@ export function SubscriptionsTab() {
               />
             ) : null
           }
+          webSearch={<WebSearchSection accountsKey={webSearchAccountsKey(accounts)} />}
           additionalSettings={
             <>
               <CostLimitRow />
@@ -821,17 +850,22 @@ export function SubscriptionsTab() {
                 error={personalSave.error}
                 title={PERSONAL_RESOURCES_WORDS.title}
                 description={PERSONAL_RESOURCES_WORDS.description}
+                detail={<PolicyLockedLine policy={policy} policyKey="disablePersonalResources" />}
                 control={
-                  <Switch
-                    aria-label={PERSONAL_RESOURCES_WORDS.title}
-                    checked={personalSave.value ?? false}
-                    disabled={personalSave.value === null || personalSave.saving}
-                    onChange={(enabled) =>
-                      void personalSave.save(() =>
-                        window.infinitary.settings.setPersonalResources(enabled),
-                      )
-                    }
-                  />
+                  personalOff ? (
+                    <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
+                  ) : (
+                    <Switch
+                      aria-label={PERSONAL_RESOURCES_WORDS.title}
+                      checked={personalSave.value ?? false}
+                      disabled={personalSave.value === null || personalSave.saving}
+                      onChange={(enabled) =>
+                        void personalSave.save(() =>
+                          window.infinitary.settings.setPersonalResources(enabled),
+                        )
+                      }
+                    />
+                  )
                 }
               />
             </>

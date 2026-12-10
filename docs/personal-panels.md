@@ -41,6 +41,22 @@ FI3-1014 piece 6 added what a panel that draws tasks draws them with, so its row
 | `DROP_TASK_LABEL`, `dropConfirmLead`, `dropPartsRefusal`, `dropReviewKeys`, `dropUnderwayLine`, `dropWaitingLine` | Drop task's question, in the task record's own sentences |
 | `PanelExpandChevron` | The chevron a group or a strip opens with |
 
+### Fields that send
+
+A panel's frame is sandboxed with scripts alone (`FRAME_SANDBOX`), so a form's submit never fires there, and a raw `<textarea>` has no send key.
+The library's fields send from the keyboard instead (the outside request #429): the panel passes what it sends as `onSend`.
+
+| Field | Sends on | Enter |
+|---|---|---|
+| `Input` | Enter, ⌘Enter or Ctrl+Enter | Sends |
+| `TextArea` | ⌘Enter or Ctrl+Enter | Adds a line |
+
+⌘Enter and Ctrl+Enter send on every system, as they do from the message box.
+Neither field sends on an input method's Enter, which confirms its candidate, or on a held key's repeats, which the field keeps (`sendKeyAction`, `src/renderer/src/design/core/fieldKeys.ts`).
+A key the field's own `onKeyDown` prevented sends nothing, and a field with no `onSend` keeps every key as before.
+`TextArea` is `Input`'s look in many lines; a card a panel opens uses the same fields.
+`fieldKeys.test.ts` checks Enter and two other keys under every combination of the four modifiers, composition and repeat in both fields, and `tests/browser/library-field-send.test.tsx` presses them in Chromium.
+
 The app's own Tasks and Activity panels are folders built on exactly this library and API (`src/panels/now/`, `src/panels/activity/`; `docs/ui-plugins.md`, "The app's own panels are ordinary folders"), so either is a working example of a panel that lists tasks or lines.
 
 A panel may bring a stylesheet of its own: `import styles from "./board.css"` reads the file as text (the compiler's `board.css.mjs`), which the panel puts in a `<style>`; the lint reads it like any panel file, so a raw color in it is named with its token.
@@ -126,6 +142,7 @@ It **rewrites nothing**: it returns findings the author reads and fixes, which i
 | `two-accents` | warn | One accent per panel; names both families it found |
 | `undeclared-integration` | refuse | A literal `integrations.call`, `.on` or `.show` names a connection, action or event the manifest does not name under `integrations`, in the words the app refuses the call with (`undeclaredIntegrationMessage`) |
 | `list-without-empty` | note | A list that renders nothing when empty reads as broken (`.tsx` only: a `.ts` helper renders nothing) |
+| `raw-send-field` | note | A raw `<textarea>` has no send key, and a form's submit handler never runs in a panel's frame; both point at `Input` and `TextArea` with the panel's send as `onSend` ("Fields that send") |
 
 Naming the nearest token needs the scale as data, which a stylesheet cannot give Node: `src/shared/designTokens.ts` mirrors it, and its test parses `src/renderer/src/design/tokens/*.css` and fails the moment the two drift.
 There is one fixture directory per rule (`tests/fixtures/personal-lint/`) plus `clean/`, which must produce nothing, and a test that the fixtures cover every rule the lint can raise.
@@ -203,7 +220,7 @@ That window answers for every panel it knows (`startPanelMounts`, `src/renderer/
 Its states are `drawn`, `collapsed`, `folded`, `gathered`, `loading`, `stopped`, `off`, `hidden` and `refused`, each with its version, its rail and the reason (`src/shared/personal/mounts.ts`).
 `folded` is a panel the rail folded to its header because it is too short for its body, and `gathered` one it gathered into its More row because it is too short even for its header; a gathered panel reads gathered whatever its collapse choice, since nothing of it is on the rail.
 A body that stopped reads stopped wherever it sits, and a panel out of sight reads by where it went even before its frame drew, since a frame out of sight may not draw until it is shown again; only a panel in sight whose body has not spoken for its version reads `loading`.
-A row whose state puts something on a rail also says when the rails themselves are out of sight (`away`, `RAILS_AWAY`): `folded` while they are folded away for a card that needs their room, a maximized card or the main message (`foldRails`, `src/renderer/src/app/shellLayout.ts`), and `settings` while Settings is open, where the window draws no rails at all.
+A row whose state puts something on a rail also says when the rails themselves are out of sight (`away`, `RAILS_AWAY`): `folded` while they are folded away for a card that needs their room, a maximized card short of a Full card's width between them or with no panel expanded, or the main message (`foldRails`, `src/renderer/src/app/shellLayout.ts`), and `settings` while Settings is open, where the window draws no rails at all.
 A folded rail keeps its panels at their size, so a docked panel is still photographed; with Settings open there is nothing to photograph, and the refusal says so.
 A frame on a folded rail is out of sight and throttled, so its height report never comes and a version placed there keeps the earlier one's height; the capture sizes each auto-height frame from its own document instead (`readFrames` in `src/main/host/panelCapture.ts`), so the picture is the panel as it draws once the rails come back, and the live window is never touched.
 Each panel is named by its kind - the app's own, the captain's own, or one the captain added - as well as its id, since a refused panel of the captain's and the app's panel holding its id share the id, and every reader matches both (`mountOf`).

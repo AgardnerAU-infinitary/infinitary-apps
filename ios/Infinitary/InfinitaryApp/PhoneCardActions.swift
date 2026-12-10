@@ -152,7 +152,10 @@ extension PhoneCardPane {
 
     /// Plays deck fly-off while the tapped card is still on stage, clears its draft (when carried), and sends through `session.change`.
     private func dispatchPrepared(_ prepared: PhoneSwipePreparedSend, flyOff: PhoneSwipeTapDirection) async -> Bool {
-        await deckBridge?.tapFlyOff?(flyOff)
+        // INF-11143: a fly-off that Undo, a chevron, the count's menu, the switch or a close took over sends nothing.
+        if let fly = deckBridge?.tapFlyOff, !(await fly(card.id, flyOff)) { return false }
+        let id = card.id
+        defer { deckBridge?.tapSettled?(id) }
         let held = PhoneCardHeld(photos: prepared.photos, notes: prepared.notes)
         // INF-2553: the card leaves at the tap with its words; a refusal brings it back to its place with them.
         if prepared.clearsDraft {
@@ -379,12 +382,14 @@ extension PhoneCardPane {
 
     /// Runs a popover menu row whose button has special handling (`onMac` or Secrets approval/save/bring).
     func runMenuDirectAction(_ action: PhoneJSON) {
-        if !card.isPast, let secrets, let use = secrets.use(card: card.id) {
+        if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
             let choice = secrets.choice(action["id"].text, for: use)
             if let words = choice.notice(computer: session.mac.name) {
                 host.notice = words
+            } else if choice == .deny && secrets.shares(card: card.id) {
+                choose(action)
             } else {
-                decide { try await secrets.decide(choice, use) }
+                decide { try await secrets.decide(choice, use, card: card.id, pass: action["id"].text, answers: host.reading["answers"].list) }
             }
             return
         }

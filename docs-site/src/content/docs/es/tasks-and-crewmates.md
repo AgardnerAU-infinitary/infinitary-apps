@@ -5,21 +5,21 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "b439081ad954bb46"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "808a9743d8084b73"
+    "0ad2ae4274e9d1ad"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -88,6 +88,12 @@ Una tarea dividida en partes enumera sus partes debajo.
 Cuando una de sus partes empieza, la tarea aparece en Trabajando, con sus partes abiertas debajo.
 Una tarea en cola conserva ahí la marca de En cola, mientras que una tarea de Pendientes cuyas partes hacen el trabajo toma la marca de su parte abierta más urgente, como Esperándote mientras la tarjeta de una parte espera.
 
+Mientras una tarea está abierta o en curso, una prioridad urgente, alta o baja añade una marca junto a su marca de estado: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Alta**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Baja**.
+Una tarea con prioridad normal no muestra ninguna.
+Su ficha en el tablero y sus tarjetas muestran la misma marca, su registro nombra su prioridad, y al dejar el puntero sobre la marca se ve su palabra.
+En cada grupo de Tareas, las tareas más urgentes aparecen primero.
+**Agrupar tareas**, en la cabecera de Tareas, también puede enumerar tus tareas **Por prioridad**: un grupo por cada prioridad, con Urgente y Alta abiertos y Normal y Baja contraídos hasta que los abras.
+
 Para leer en palabras el estado de una tarea y su motivo, deja el puntero sobre su fila, o ve a la fila con el teclado.
 
 ## El tablero de tareas {#the-task-board}
@@ -112,6 +118,11 @@ Para mover una tarea, arrastra su ficha a otra columna, o usa su menú ⋯:
 
 Un movimiento que iniciaría trabajo o lo abandonaría pregunta primero una vez.
 El tablero nunca fusiona nada: una fusión solo ocurre en la tarjeta de fusión de la tarea.
+
+Un tripulante puede detener su propia tarea cuando las instrucciones del proyecto, una comprobación o tus palabras dicen que se pause antes de que siga su revisión.
+La tarea vuelve a Pendientes, y su estado dice quién la detuvo y por qué.
+Nada vuelve a revisión hasta que presiones **Iniciar**, o tu primer oficial la inicie por tus palabras o cuando se haya resuelto lo que esperaba.
+Su **Actividad** dice quién la volvió a iniciar y por qué.
 
 ## La tarjeta de una tarea {#a-tasks-card}
 
@@ -154,7 +165,7 @@ Puedes encontrar tareas por etiqueta en tres lugares:
   Presiona una etiqueta para ver solo las tareas que la llevan, **Sin etiqueta** para las tareas que no llevan ninguna, o **Todas las etiquetas** para volver a ver todas las tareas.
 - **Agrupar tareas**, a su lado, enumera tus tareas **Por etiqueta** en lugar de **Por estado**.
   Cada etiqueta es un grupo, contraído hasta que lo abres.
-  Una tarea **Esperándote** aparece primero en el grupo de cada etiqueta que lleva, y sigue a la vista aunque ese grupo esté contraído.
+  En cada grupo, las tareas más urgentes aparecen primero; una tarea **Esperándote** sigue a la vista aunque su grupo esté contraído.
 - El tablero de tareas tiene su propia fila de etiquetas, y su vista **Por etiqueta** cuenta las tareas de cada etiqueta según en qué punto están.
 
 Las etiquetas se muestran para un proyecto a la vez: el proyecto que está en el centro, o tu único proyecto con etiquetas.
@@ -195,6 +206,9 @@ El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versi
 Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
 Un envío que reconstruye el cambio sobre otros cambios aprobados que se fusionan con él conserva la revisión del código de la misma forma: solo cuentan las líneas propias del cambio, y quedan fuera los archivos que el proyecto marca como generados.
 Un envío que cambia archivos recibe una revisión de lo que cambió, y el tripulante vuelve a ejecutar las comprobaciones a las que llega ese cambio.
+Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la tarea como una línea, como «La ronda de revisión 2 en 7551832 encontró 8 cosas que corregir; la app se las envió al tripulante.», y las palabras que recibió el tripulante quedan en su pestaña **Tripulante**.
+Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
+Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
 
 ### Qué modelo revisa {#which-model-reviews}
 

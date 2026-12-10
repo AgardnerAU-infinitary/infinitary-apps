@@ -94,6 +94,8 @@ export type ForgeCheck = {
   finishedAt?: number;
   run?: number;
   workflow?: number;
+  /** The name of the workflow `workflow` identifies, as the host keeps it. */
+  workflowName?: string;
   event?: string;
   status?: string;
   conclusion?: string | null;
@@ -254,9 +256,9 @@ export type MergeAnswer = {
   sha?: string;
   queued?: true;
   /**
-   * The full version the host says it merged, where its merge takes no
-   * version to hold it to (`Forge.mergeNamesNoVersion`): when it is not the
-   * one asked for, a push landed between the app's read and the merge.
+   * The full source version the host says it merged. A fallback reading or
+   * a merge that takes no version can name a different one from the request;
+   * batch completion must not credit the requested version in its place.
    */
   mergedHead?: string;
 };

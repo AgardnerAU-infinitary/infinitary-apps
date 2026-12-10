@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { approvalModeSchema, crewActionsViewSchema } from "../approvalMode";
+import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { managedPolicySchema } from "../managedPolicy";
@@ -37,6 +39,12 @@ import {
   usageConnectionSaveSchema,
   usageConnectionViewSchema,
 } from "../usageConnection";
+import {
+  searchServiceSchema,
+  webSearchAddedSchema,
+  webSearchRowSchema,
+  webSearchViewSchema,
+} from "../webSearch";
 import { type ChannelDeclaration, okSchema } from "./common";
 
 /** Projects and the window's settings: look, layout, panels, sharing, dictation, runbooks and notifications. */
@@ -49,6 +57,16 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: managedPolicySchema,
+  },
+  // How a Claude Code policy on the first mate's computer sets the mode
+  // Claude runs in, read when Settings opens (docs/harness-policies.md);
+  // null when that computer's Claude settings cannot be read.
+  "inf:claude-policy:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: claudeCrewModeSchema.nullable(),
   },
   "inf:projects:list": {
     effect: "read",
@@ -319,6 +337,21 @@ export const settingsChannels = {
     request: z.tuple([z.string(), z.boolean()]),
     response: z.array(runbookViewSchema),
   },
+  /** Settings, General's Crew actions row (docs/managed-policy.md, "Approval modes"). */
+  "inf:settings:crew-actions:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: crewActionsViewSchema,
+  },
+  "inf:settings:crew-actions:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([approvalModeSchema]),
+    response: crewActionsViewSchema,
+  },
   "inf:settings:summary-point:get": {
     effect: "read",
     surface: "core",
@@ -332,6 +365,40 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([summaryPointSchema]),
     response: summaryPointViewSchema,
+  },
+  /** The Web search list (docs/web-search.md): its rows and their switches. */
+  "inf:settings:web-search:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: webSearchViewSchema,
+  },
+  "inf:settings:web-search:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([webSearchRowSchema, z.boolean()]),
+    response: webSearchViewSchema,
+  },
+  /**
+   * Adds a search service with the person's key, kept in Secrets and never
+   * answered back (`web-search-services.md`).
+   */
+  "inf:settings:web-search:add": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([searchServiceSchema, z.string().max(4096)]),
+    response: webSearchAddedSchema,
+  },
+  /** Removes an added search service and forgets its key. */
+  "inf:settings:web-search:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([searchServiceSchema]),
+    response: webSearchViewSchema,
   },
   "inf:settings:personal-resources:get": {
     effect: "read",

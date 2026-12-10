@@ -313,6 +313,8 @@ export type SetupExtras = {
   hasRunningJobs?: (taskId: string) => boolean;
   /** The task's run waiting in its computer's heavy-run line; absent, none. */
   lineRun?: CrewSupervisorOptions["lineRun"];
+  /** A task's administrator policy (docs/managed-policy.md); absent, nothing is turned off. */
+  policyOf?: CrewSupervisorOptions["policyOf"];
   moveChangedLine?: CrewSupervisorOptions["moveChangedLine"];
   /** The computers whose followed update is a restart (`Computers.restartingOf`); absent, none. */
   restartingOf?: CrewSupervisorOptions["restartingOf"];
@@ -398,6 +400,8 @@ export type SetupExtras = {
   savedCards?: Card[];
   /** The computers that run work for this one, as the crew reads them. */
   machines?: CrewMachines;
+  /** The crew's approval where a task runs (docs/managed-policy.md, "Approval modes"). */
+  crewApproval?: CrewSupervisorOptions["crewApproval"];
   /** Whether a computer takes no new work until it is updated (`Computers.takesNoWorkUntilUpdated`). */
   takesNoWorkUntilUpdated?: CrewSupervisorOptions["takesNoWorkUntilUpdated"];
   /** A task began waiting for a computer's update: its Update card returns. */
@@ -683,6 +687,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.takesNoWorkUntilUpdated
       ? { takesNoWorkUntilUpdated: extras.takesNoWorkUntilUpdated }
       : {}),
+    ...(extras.crewApproval ? { crewApproval: extras.crewApproval } : {}),
     ...(extras.commitName ? { commitName: extras.commitName } : {}),
     ...(extras.recallUpdateCard ? { recallUpdateCard: extras.recallUpdateCard } : {}),
     ...(extras.programProcess ? { programProcess: extras.programProcess } : {}),
@@ -721,6 +726,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.panelAskAnswered ? { panelAskAnswered: extras.panelAskAnswered } : {}),
     ...(extras.checkCi ? { checkCi: extras.checkCi } : {}),
     ...(extras.runbooks ? { runbooks: extras.runbooks } : {}),
+    ...(extras.policyOf ? { policyOf: extras.policyOf } : {}),
     ...(extras.openChange ? { openChange: extras.openChange } : {}),
     ...(extras.completionPresentation
       ? { completionPresentation: extras.completionPresentation }

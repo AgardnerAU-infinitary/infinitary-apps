@@ -26,6 +26,8 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Always use | 始终使用 | The setting that sends all crew work to one model; quoted as “始终使用” in sentences. |
 | Appearance | 外观 | |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
+| Ask first | 先询问 | a Crew actions mode |
+| Automatic review | 自动审查 | a Crew actions mode |
 | Automation / an automation | 自动化 | The Settings section and one scheduled prompt alike, counted with 项. |
 | backlog | 待办列表 | |
 | batch (your approved changes, combined) | 这批改动 | 批量 stays the adjective in 批量检查 and 批量拉取请求. |
@@ -38,9 +40,11 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | built in place | 就地构建 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 日历、云端硬盘、文档、表格 | Google's own Simplified Chinese names; Gmail stays Gmail. |
 | call (one request an integration action sends) | 调用 | “停止了这次调用”. |
+| Can run your first mate, Runs your first mate (a computer's switches) | 可以运行你的大副; 运行你的大副 | Same verb as the runner's fixed reason. |
 | captain | 船长 | The ship's captain, the word a crew uses. |
 | card | 卡片 | Measure word 张. |
 | certificate | 证书 | Only where the person chooses an organization's CA certificate. |
+| Chat (card button) | 聊天 | Pages name it as the button shows. |
 | check (of a finding) | 核实 | Kept apart from 检查, which is a pull request's checks. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
 | clone | 克隆 | Never 复制. |
@@ -54,6 +58,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | conversation | 对话 | Used instead of session or transcript. |
 | credits (a provider's, paid past the allowance) | 点数 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 船员 / 船员们 | 船员们 where the sentence needs the group. |
+| Crew actions | 船员操作 | Settings → General's setting |
 | crewmate | 船员 | One helper of the first mate. |
 | custom API (a connection the person adds) | 自定义 API | The Accounts form and its chip; a saved one is a 连接 (connection), and Disconnect is 断开连接. |
 | decision (a card kind) | 决定 | |
@@ -83,6 +88,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | folder picker (the computer's own) | 文件夹选择器 | What Work in a folder on my computer opens; as the file picker is 文件选择器. |
 | font (Settings → Appearance) | 字体 | |
 | forget (a computer, on the phone) | 忘记 | Leave stays 离开. |
+| Full access | 完全访问 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把关 | The same word as the Rigor setting: 不经过任何把关. |
 | header (an extra request header) | 请求头 | Short form of 请求标头, as Chinese developer docs say it. |
 | held (a batch that stopped) | 暂缓 | The same word as a merge a rule holds (暂缓了它); 暂停 stays for what a person pauses. |
@@ -139,6 +145,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | PR #N | PR #N | Kept as is in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | 顶级 / 困难 / 普通 / 简单, 难度 | How hard the task is, never a reasoning word. |
 | press (a button) / press (a key) | 点击 / 按 | |
+| priority: urgent / high / normal / low (a task's) | 紧急 / 高 / 普通 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | 私有网络 | A network that joins computers wherever they are. |
 | program (a script filing parts) | 程序 | |
 | project | 项目 | Mainland term. |
@@ -208,6 +215,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | user (another user account on this computer) | 用户 | "as {user}" is 以 {user} 身份, as in 以另一个用户身份运行. |
 | version | 版本 | Used instead of SHA, hash or head. |
 | waiting on others (sub-line under Working) | 等待他人 | |
+| web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |
 | working copy | 工作副本 | Used instead of worktree. |
 | workspace (the personal workspace) | 工作区 | |

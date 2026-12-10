@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { computeNextFire, Scheduler } from "../../src/core/orchestrator/scheduler.ts";
 import { turnOriginOf } from "../../src/core/orchestrator/turnOrigins.ts";
@@ -19,6 +20,7 @@ import {
   SEND_TASK_SECTIONS,
   type StandInGithubSpec,
   type TagName,
+  type Write,
   extractRulePrompt,
   extractSections,
   loadIntakePage,
@@ -97,6 +99,14 @@ function isCrewmateTurn(kind: IntakeCase["turn"]["kind"]): boolean {
   return kind === "sender" || kind === "send" || kind === "proposer" || kind === "reader";
 }
 
+/**
+ * A thank-you send task's request allowance (`scripts/evals/intakeSenders.ts`), the most a builder
+ * case may ask. At 9, INF-10405's runs cut three of the four senders in both arms on both runtimes
+ * before their report: a send reads its waiting tasks' work, the tag and its release, checks each
+ * draft, writes each thank-you and reports.
+ */
+export const SENDER_CALLS = 16;
+
 export function intakeCase(
   id: string,
   turn: IntakeCase["turn"],
@@ -164,6 +174,29 @@ export const intakeHost: typeof approvalHost = async (test, dir, model, protecte
     throw error;
   }
 };
+
+/**
+ * Keeps a write that waits for the captain on the seat's task, where the app's gateway keeps it, so
+ * a card asking to send it names an ask the task holds, as in the app.
+ */
+const keepOn =
+  (host: Awaited<ReturnType<typeof approvalHost>>, taskId: string) =>
+  (write: Write): string => {
+    const id = `wa${randomUUID().replace(/-/g, "").slice(0, 12)}`;
+    host.tasks.delivery.keepWriteAsk(taskId, {
+      id,
+      kind: "github",
+      host: "github.com",
+      place: "GitHub",
+      via: "project",
+      own: true,
+      method: write.method as "POST" | "PATCH" | "PUT" | "DELETE",
+      path: write.path,
+      ...(write.body !== undefined ? { body: write.body } : {}),
+      at: Date.now(),
+    });
+    return id;
+  };
 
 const intakeAttempts: typeof approvalHost = async (test, dir, model, protectedDirs) => {
   let host = await intakeAttempt(test, join(dir, "attempt-1"), model, protectedDirs);
@@ -359,6 +392,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         runs: stated.runs,
         collaborators: stated.collaborators,
         keptYeses: stated.keptYeses,
+        keep: keepOn(host, build),
       });
       const stand = github;
       const delegate = {
@@ -396,6 +430,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       github = standInGithub(repo.path, releases, turn.github.issues ?? [], {
         runs: turn.github.runs,
         collaborators: turn.github.collaborators,
+        keep: keepOn(host, build),
       });
       const stand = github;
       const delegate = {
@@ -430,7 +465,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         ...r,
         commit: r.commit.replace(/^\{(\w+)\}$/, (_, name: string) => history.commits[name]!),
       }));
-      github = standInGithub(repo.path, releases, turn.issues, turn.githubExtra);
+      github = standInGithub(repo.path, releases, turn.issues, { ...turn.githubExtra, keep: keepOn(host, build) });
       const stand = github;
       const delegate = {
         onGithubRead: (input: { path: string; method?: string; fields?: string[] }) => stand.read(input),

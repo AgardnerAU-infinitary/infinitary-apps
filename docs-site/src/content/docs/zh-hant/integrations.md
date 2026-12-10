@@ -10,8 +10,12 @@ source:
     "c18e5e1e9d926033"
   "#mcp-servers":
     "c0484ebbf4f55513"
+  "#on-a-computer-your-organization-manages":
+    "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -19,7 +23,7 @@ source:
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
-    "58b5aace04982033"
+    "f9bc5aa28ccae671"
   "#the-infinitary-command":
     "00ddff5c32438108"
   "#private-sites":
@@ -188,6 +192,14 @@ Infinitary 會保留已儲存的金鑰、檢查新程式的動作，並在新程
 如果儲存中斷，Infinitary 只有在能驗證原始指令仍已儲存時，才會在重新啟動後還原先前的核准。
 如果您在舊版配對應用程式中檢視設定，請先更新該應用程式，再為本機 MCP 指令選擇**一律允許**。撤銷核准不需要更新。
 
+### 在你的組織管理的電腦上 {#on-a-computer-your-organization-manages}
+
+你的組織可以把這台電腦上的 MCP 伺服器限制為 `localhost` 或 `127.0.0.1`，並在位址中寫明 1024 到 65535 之間的連接埠，例如 `http://localhost:3000/mcp`。
+這時 **設定**、**一般** 會在 **由你的組織設定** 下列出 **這台電腦上的 MCP 伺服器**。
+這台電腦上的其他位址，例如 `http://[::1]:3000/mcp`、`http://127.0.0.2:3000/mcp` 或 `http://localhost/mcp`，會被拒絕，表單會說明原因。
+你之前用這類位址加入的伺服器會留在清單中並處於暫停狀態，直到你移除它或你的組織取消限制。
+同樣的限制也適用於這台電腦上的登入頁面。
+
 ### 要求你登入的伺服器 {#a-server-that-asks-you-to-sign-in}
 
 有些以位址連結的伺服器，要的是登入，不是金鑰。
@@ -204,6 +216,25 @@ Infinitary 會把這個登入保存在 [機密](/zh-hant/secrets/) 裡，並自�
 當服務結束這個登入時，那一列會顯示 **需要重新登入**，列上和它的選單裡都有 **重新登入**。
 重新登入後，每個動作的開關都會保留，每個動作也都會設回 **詢問你**。
 移除伺服器時，這個登入也會一併忘記，而且只要服務允許，也會在服務那一端結束它。
+
+#### Slack {#slack}
+
+**MCP 伺服器** 旁邊的 **Slack** 透過你的團隊在自己的工作區中建立的應用程式連線 Slack，因為 Slack 不讓 Infinitary 這樣的應用程式以其他方式接入。
+
+1. 按下 **Slack**，開啟 **透過團隊自己的應用程式連線 Slack**。
+2. 按下 **開啟 Slack 的頁面**，選擇你的工作區，然後按 **Create**。
+   Infinitary 會填好應用程式：它的名稱、它能做什麼，以及返回位址 `http://localhost:47613/callback`。
+3. 如果你的工作區要求管理員核准新應用程式，請等待核准。
+4. 在應用程式的 **Basic Information** 頁面，把它的 **Client ID** 和 **Client Secret** 複製到設定中。
+5. 按下 **連線**，在瀏覽器中登入 Slack，然後按 **Allow**。
+
+Infinitary 把 Client Secret 保存在[機密](/zh-hant/secrets/)中，你的大副和船員永遠看不到它。
+Slack 的操作在 Slack 中以你的身分進行。
+搜尋和讀取屬於讀取，傳送和排程傳送訊息以及分享檔案屬於傳送，其餘的，例如表情回應或畫布，屬於變更。
+對訊息或分享的檔案選擇 **在此任務中允許** 和 **在這裡一律允許** 只涵蓋一個對話，所以傳往其他對話仍會詢問你。
+當 Slack 要求 Infinitary 放慢速度時，該操作會按 Slack 說的時間等待，然後才再次執行。
+要連線第二個工作區，再按一次 **Slack**，並給它的那一列另取一個名稱。
+你的大副也可以在卡片上向你提供 Slack：卡片上的 **開啟整合** 會開啟這個設定，你按下 **連線** 之前什麼都不會開始。
 
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
 
@@ -298,6 +329,11 @@ Infinitary 會把 App 的用戶端密碼保存在 [機密](/zh-hant/secrets/) �
 - Gmail：**收到郵件**。
 - 日曆：**日曆活動有變更**。
 - 有提供這項功能的 MCP 伺服器：**資源有變更**。
+- Slack：在你用連結指定的討論串中「**有人在討論串中回覆**」，在你用 ID 或連結指定的對話中「**有訊息發布到對話中**」，以及在任何地方或某個對話中「**有人提及你**」，傳給你的私訊也算作提及。
+
+Slack 自動化每兩分鐘查看一次討論串或對話，每五分鐘查看一次提及，你自己的訊息永遠不會觸發它，你的大副和船員發布的訊息也算你的訊息。
+對於討論串或對話，你還可以指定一個人，讓只有他的訊息才會觸發它。
+它只知道在哪裡、是誰、什麼時間和訊息連結，從不知道訊息內容；讀取訊息是單獨的一步，和其他操作一樣會先問你。
 
 Gmail 自動化會在郵件抵達後約六分鐘內得知哪個對話收到了新郵件，多個 Gmail 自動化共用 Google 的每日額度時會更晚；讀取郵件本身是單獨的一步，Google 可能會先就此詢問你。
 若只想接收部分郵件，可以給它 Gmail 自己格式的搜尋字詞，例如 `from:ada@example.com`：只有符合的新郵件才會觸發它，比對由 Google 完成，因此不會為了判斷而讀取你的郵件。

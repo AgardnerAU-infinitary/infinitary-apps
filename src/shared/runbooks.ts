@@ -96,6 +96,12 @@ export const runbookManifestSchema = z.strictObject({
   version: z.string().min(1).optional(),
   panels: z.array(z.string()).optional(),
   firstmate: z.string().optional(),
+  /**
+   * The moment the first mate reads its first-mate guide, as the one line
+   * the guide index serves in its place (docs/runbooks.md, "Serving and
+   * switches"); absent, the description stands in.
+   */
+  firstmateWhen: z.string().min(1).optional(),
   crew: z.union([runbookSectionSchema, z.array(runbookSectionSchema)]).optional(),
   skills: z.string().optional(),
   parts: z.string().optional(),
@@ -128,6 +134,12 @@ export const runbookViewSchema = z.strictObject({
   path: z.string().optional(),
   source: z.enum(["builtin", "installed", "personal"]).optional(),
   error: z.string().optional(),
+  /**
+   * The organization's policy keeps the person's own runbooks from being
+   * served (`disablePersonalResources`, docs/managed-policy.md): a personal
+   * one shows why, quietly, with no switch.
+   */
+  policyOff: z.literal(true).optional(),
   /**
    * The panels it shows on the rail while it is on (docs/runbooks.md,
    * "Panels"), each by its panel id and title; absent when it lists none.

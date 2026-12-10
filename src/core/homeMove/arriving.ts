@@ -13,9 +13,11 @@ import { mkdir, open, rm, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { LOCAL_DOOR_FOLDER } from "@shared/connection";
+import { PAIRING_LINK_ALSO_MAX } from "@shared/devices";
 import {
   HOME_ABANDON_ORDER,
   HOME_ARRIVE_ORDER,
+  HOME_DIAL_ORDER,
   HOME_HOLDS_ORDER,
   HOME_LOCK_ORDER,
   HOME_MOVE_MANIFEST,
@@ -24,6 +26,8 @@ import {
   HOME_REACH_ORDER,
   HOME_READY_ORDER,
   HOME_RECEIVE_ORDER,
+  type HomeDialAnswer,
+  type HomeDialAsk,
   type HomeMoveFacts,
   type HomeMoveManifestHead,
   type HomeMoveOrderChannel,
@@ -35,6 +39,8 @@ import {
 import { readLocalDoor } from "../connection/localDoor";
 import { HOME_NUMBER_FILE, readHomeNumber, writeHomeNumber } from "../devices/homeNumber";
 import { writePrivate } from "../devices/identity";
+import { PairingAdded } from "../devices/pairingAdded";
+import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import type { SecretCustody } from "../secrets/custody";
 import { keepHalf, readStandbyLock } from "../standby/lock";
@@ -70,6 +76,7 @@ const WRITES_AT_ONCE = 16;
 const RECEIVED_FILE = "received.db";
 /** What the destination's data folder holds of its own beside the record, set aside with it. */
 const ALSO_ASIDE = ["joined", "default-workspace"] as const;
+const ADDED_ADDRESS_PATH = `devices/${ADDED_ADDRESSES_FILE}`;
 
 /** How far an arrive went, kept so an arrive cut short, even by a restart, is undone. */
 type Arriving = {
@@ -79,6 +86,7 @@ type Arriving = {
   /** Set before the first mate is started here: from then on it may run on the placed record. */
   starting?: boolean;
   addresses?: string[];
+  addingAddress?: true;
 };
 
 export type IncomingHomeMoveOptions = {
@@ -104,6 +112,11 @@ export type IncomingHomeMoveOptions = {
    * (`home-move-reach`), and stops before an arrive places anything.
    */
   reach: { answer: () => Promise<HomeReachAnswer>; close: () => void };
+  /**
+   * This computer's side of your devices' check of another computer a first
+   * mate moves to (`inf:home:dial`, `answerDial`); absent where it cannot dial.
+   */
+  dial?: (ask: HomeDialAsk) => Promise<HomeDialAnswer>;
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
@@ -168,6 +181,12 @@ export class IncomingHomeMove {
       case HOME_REACH_ORDER:
         homeMoveOrders[HOME_REACH_ORDER].request.parse(args);
         return this.options.reach.answer();
+      case HOME_DIAL_ORDER: {
+        const [ask] = homeMoveOrders[HOME_DIAL_ORDER].request.parse(args);
+        if (!this.options.dial)
+          return Promise.reject(new Error("This computer cannot dial for a move's check."));
+        return this.options.dial(ask);
+      }
       case HOME_RECEIVE_ORDER:
         return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0]);
       case HOME_PACK_ORDER:
@@ -250,6 +269,11 @@ export class IncomingHomeMove {
       this.fromCopy.delete(order.move);
       this.layingOut.delete(order.move);
     });
+  }
+
+  /** Whether a first mate answers at this computer's local door now. */
+  firstMateRunning(): Promise<boolean> {
+    return firstMateAnswers(join(this.options.homeData, LOCAL_DOOR_FOLDER));
   }
 
   /**
@@ -506,7 +530,7 @@ export class IncomingHomeMove {
     const { homeData, homeDir, claudeDir } = this.options;
     const state = JSON.parse(readFileSync(arrivingFile, "utf8")) as Arriving;
     if (state.aside) {
-      removePlaced(homeData);
+      removePlaced(homeData, state.addingAddress ? [ADDED_ADDRESS_PATH] : []);
       const manifest = this.manifestOf(move);
       if (manifest) {
         for (const file of manifest.files()) {
@@ -520,7 +544,7 @@ export class IncomingHomeMove {
       if (state.homeNumber === null) rmSync(numberFile, { force: true });
       else writeHomeNumber(join(homeData, "devices"), state.homeNumber);
     }
-    restoreAside(homeData, move, ALSO_ASIDE);
+    restoreAside(homeData, move, [...ALSO_ASIDE, ADDED_ADDRESS_PATH]);
     rmSync(arrivingFile, { force: true });
     this.options.log(`undid a move that did not finish: ${move}`);
   }
@@ -628,7 +652,7 @@ export class IncomingHomeMove {
       ...(oneDisk(arrivingDir, homeData) ? {} : { holdingFreeBytes: freeAt(arrivingDir, free) }),
       addresses: this.options.addresses().slice(0, 9),
       ownRecord: existsSync(join(homeData, "firstmate.db")),
-      firstMateRunning: await firstMateAnswers(join(homeData, LOCAL_DOOR_FOLDER)),
+      firstMateRunning: await this.firstMateRunning(),
       background: this.options.background,
       secrets: { lock: this.options.lock !== undefined, own: keepsSecrets(homeData) },
       leftBytes: this.leftBytes(),
@@ -717,7 +741,12 @@ export class IncomingHomeMove {
       await turn();
     }
     const { homeData, homeDir, claudeDir } = this.options;
-    const addresses = this.options.addresses().slice(0, 9);
+    const ownAddresses = this.options.addresses();
+    const checked = manifest.checkedAddress;
+    const addresses = [...new Set(checked ? [checked.at, ...ownAddresses] : ownAddresses)].slice(
+      0,
+      PAIRING_LINK_ALSO_MAX + 1,
+    );
     if (!addresses.length) throw new Error("This computer has no address its devices could reach.");
     const state: Arriving = {
       aside: false,
@@ -734,7 +763,11 @@ export class IncomingHomeMove {
       // What this data folder held of a first mate of its own, the window's
       // own grant to another home and its local-only repository go aside:
       // nothing here is deleted.
-      setAsideRecord(homeData, order.move, ALSO_ASIDE);
+      setAsideRecord(
+        homeData,
+        order.move,
+        checked ? [...ALSO_ASIDE, ADDED_ADDRESS_PATH] : ALSO_ASIDE,
+      );
       state.aside = true;
       keep();
       for (const file of reader.files()) {
@@ -759,7 +792,20 @@ export class IncomingHomeMove {
         );
         if (to !== project.path) rewriteDatabases(homeData, [project.path], to);
       }
-      writeHomeNumber(join(homeData, "devices"), order.homeNumber);
+      const devices = join(homeData, "devices");
+      writeHomeNumber(devices, order.homeNumber);
+      if (checked && !ownAddresses.includes(checked.at)) {
+        state.addingAddress = true;
+        keep();
+        // Install the route before the new first mate reads its pairing records. The old home
+        // checked it with our joined key before handing over its first mate key.
+        const added = new PairingAdded(
+          devices,
+          (file, value) => writePrivate(join(devices, file), `${JSON.stringify(value, null, 2)}\n`),
+          this.options.log,
+        );
+        added.add(checked.at, checked.by, Date.now(), ownAddresses);
+      }
       state.starting = true;
       keep();
       try {

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Gói đăng ký và hạn mức
@@ -108,6 +110,13 @@ Mỗi tài khoản Claude phải là gói đăng ký của chính bạn.
 Điều khoản của Anthropic không cho phép dùng chung một đăng nhập, và giới hạn gói của Anthropic được tính cho mức sử dụng thông thường của một cá nhân.
 
 ## Gói Google AI của bạn qua Antigravity {#your-google-ai-plan-through-antigravity}
+
+Infinitary đã tạm tắt Antigravity; Antigravity sẽ sớm quay lại.
+Cho đến lúc đó, nút **Antigravity** trong **Thêm tài khoản** và trên màn hình đầu tiên sẽ mờ đi với **sắp có**, và không có gì chạy trên gói Google AI của bạn.
+Nếu bạn đã kết nối Antigravity, một thẻ sẽ đề nghị bạn kết nối một gói đăng ký khác, và nút **Mở Cài đặt** trên thẻ mở **Trí tuệ** trong Cài đặt.
+Thuyền phó và thủy thủ đoàn của bạn chuyển sang các gói đăng ký khác; một tác vụ đang chạy trên Antigravity không thể tiếp tục từ chỗ đã dừng, nên thuyền phó bắt đầu một thủy thủ mới cho tác vụ đó.
+Đăng nhập Antigravity của bạn vẫn được lưu, nên khi Antigravity quay lại, nó hoạt động như lúc bạn để lại.
+Phần còn lại của mục này mô tả Antigravity khi được bật.
 
 Nếu Antigravity CLI (`agy`) của Google đã được cài trên máy tính của bạn, **Thêm tài khoản** cũng có **Antigravity**, để các thủy thủ có thể làm việc trên các mô hình Gemini trong gói Google AI của bạn.
 Infinitary chạy Antigravity CLI, thứ Google cài riêng với ứng dụng và IDE Antigravity.
@@ -368,6 +377,30 @@ Wrapped ghi nhớ các lựa chọn của bạn cho lần sau.
 
 Dưới **Trí tuệ**, **Hỏi trước khi tác vụ chi nhiều hơn** đặt một số tiền.
 Một tác vụ vượt quá số tiền đó sẽ dừng ở một điểm an toàn và hỏi bạn trên một thẻ trước khi chi thêm.
+
+## Tìm kiếm trên web {#web-search}
+
+Dưới **Trí tuệ**, sau **Mô hình**, **Tìm kiếm trên web** liệt kê những gì thủy thủ đoàn của bạn có thể dùng để tìm kiếm trên web, mỗi mục có một công tắc.
+
+- **Codex** tìm kiếm bằng gói Codex của bạn và tính vào hạn mức của gói; truy vấn của thủy thủ đoàn được gửi tới OpenAI. Mục này hiện khi có một gói đăng ký Codex được kết nối.
+- **Claude** tìm kiếm bằng gói Claude của bạn và tính vào hạn mức của gói; truy vấn được gửi tới Anthropic. Mục này hiện khi có một gói đăng ký Claude được kết nối.
+- **Brave Search** và **Exa** xuất hiện khi bạn thêm chúng bằng khóa API của riêng bạn, sau các gói của bạn; truy vấn của chúng được gửi tới dịch vụ đó, tính phí vào khóa của bạn.
+- **Exa Free** là tìm kiếm công khai miễn phí của Exa, không cần tài khoản; Exa có thể lưu các truy vấn nhận được. Mục này luôn có, ở cuối.
+
+Mọi nguồn đều bắt đầu ở trạng thái được cho phép.
+Thủy thủ tìm kiếm bằng tìm kiếm của gói riêng khi nguồn đó được cho phép, nếu không thì bằng nguồn được cho phép đầu tiên trong danh sách.
+Thủy thủ làm việc trên một máy tính khác của bạn sẽ tìm kiếm từ máy đó, bằng các gói đăng ký được kết nối ở đó, và bỏ qua gói mà máy đó không có.
+Chỉ những từ thủy thủ tìm kiếm được gửi đi, không bao giờ là dự án của bạn.
+Khi Exa Free đang bận, thủy thủ được báo rằng nguồn này tạm thời bị giới hạn và thử lại sau hoặc dùng những địa chỉ đã biết.
+Tắt mọi nguồn thì thủy thủ đoàn của bạn không có công cụ tìm kiếm.
+Phím Tab đi tới từng công tắc, và Space bật hoặc tắt công tắc đó.
+
+Dưới danh sách, **Thêm dịch vụ tìm kiếm** có **Brave Search** và **Exa bằng khóa của bạn**, cho một dịch vụ tìm kiếm bạn trả tiền bằng khóa API của riêng bạn.
+Chọn một dịch vụ, dán khóa API của nó rồi chọn **Thêm**; ô nhập không bao giờ hiện khóa, và Escape để hủy.
+Infinitary giữ khóa trong [Bí mật](/vi/secrets/) và chỉ gửi nó tới dịch vụ đó, kèm mỗi lần tìm kiếm.
+Dịch vụ khi đó hiện trong danh sách sau các gói của bạn và trước Exa Free, với công tắc riêng.
+Nếu dịch vụ từ chối khóa của bạn, hàng của nó sẽ báo: gỡ bỏ dịch vụ, rồi thêm lại với một khóa dùng được.
+Để gỡ bỏ một dịch vụ, chọn **Gỡ bỏ** trên hàng của nó, rồi **Gỡ bỏ dịch vụ**; Infinitary quên khóa của nó.
 
 ## Cuộc trò chuyện dài {#long-conversations}
 

@@ -64,6 +64,13 @@ Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordi
 
 ## Your Google AI plan through Antigravity
 
+Infinitary has turned Antigravity off for now; it is coming back soon.
+Until then, the **Antigravity** chip under **Add account** and on the first screen is greyed out with **coming soon**, and nothing runs on your Google AI plan.
+If you connected Antigravity, a card asks you to connect another subscription, and its **Open settings** button opens **Intelligence** in Settings.
+Your first mate and crew move to your other subscriptions; a task that was running on Antigravity cannot pick up where it left off, so the first mate starts a new crewmate for it.
+Your Antigravity sign-in stays saved, so when Antigravity comes back it works as you left it.
+The rest of this section describes Antigravity as it works when it is on.
+
 If Google's Antigravity CLI (`agy`) is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
 Infinitary runs Antigravity CLI, which Google installs separately from its Antigravity app and IDE.
 Without it, the **Antigravity** chip is greyed out with **install Antigravity CLI first**, and the **Install Antigravity CLI** link beside it opens [Google's install page](https://antigravity.google/docs/getting-started/?tab=cli).
@@ -323,6 +330,30 @@ It is drawn on your computer, and nothing is uploaded.
 
 Under **Intelligence**, **Ask before a task spends more than** sets an amount.
 A task that passes it stops at a safe point and asks you on a card before it spends more.
+
+## Web search
+
+Under **Intelligence**, after **Models**, **Web search** lists what your crew may search the web with, each with a switch.
+
+- **Codex** searches with your Codex plan and counts on its allowance; your crew's queries go to OpenAI. It shows while a Codex subscription is connected.
+- **Claude** searches with your Claude plan and counts on its allowance; queries go to Anthropic. It shows while a Claude subscription is connected.
+- **Brave Search** and **Exa** show once you add them with your own API key, after your plans; their queries go to that service, billed to your key.
+- **Exa Free** is Exa's free public search, with no account; Exa may keep the queries it gets. It is always there, last.
+
+Every source starts allowed.
+A crewmate searches with its own plan's search when that source is allowed, and otherwise with the first allowed source in the list.
+A crewmate working on another of your computers searches from that computer, with the subscriptions connected there, and skips a plan that computer has none of.
+Only the words it searches for are sent, never your project.
+When Exa Free is busy, the crewmate hears that it is limited for now and tries again later or uses addresses it knows.
+Turn every source off and your crew has no search tool.
+Tab reaches each switch, and Space turns it on or off.
+
+Under the list, **Add search service** offers **Brave Search** and **Exa with your key**, for a search service you pay for with your own API key.
+Choose one, paste its API key and choose **Add**; the field never shows the key, and Escape cancels.
+Infinitary keeps the key in [Secrets](/secrets/) and sends it only to that service, with each search.
+The service then shows in the list after your plans and before Exa Free, with its own switch.
+If the service refuses your key, its row says so: remove the service, then add it again with a working key.
+To remove a service, choose **Remove** on its row, then **Remove service**; Infinitary forgets its key.
 
 ## Long conversations
 

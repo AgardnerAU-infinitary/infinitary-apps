@@ -5,21 +5,21 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "b439081ad954bb46"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "808a9743d8084b73"
+    "0ad2ae4274e9d1ad"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -88,6 +88,12 @@ Une tâche découpée en parties liste ses parties en dessous.
 Dès que l’une de ses parties démarre, la tâche se range sous En cours, avec ses parties ouvertes en dessous.
 Une tâche en attente y garde la marque En attente, tandis qu’une tâche de la réserve dont les parties font le travail prend la marque de sa partie ouverte la plus urgente, comme En attente de vous pendant que la carte d’une partie attend.
 
+Tant qu'une tâche est ouverte ou en cours, une priorité urgente, haute ou basse ajoute une marque à côté de sa marque d'état : <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Haute**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Basse**.
+Une tâche de priorité normale n'en montre aucune.
+Sa tuile sur le tableau et ses cartes montrent la même marque, sa fiche nomme sa priorité, et laisser le pointeur sur la marque montre son mot.
+Dans chaque groupe de Tâches, les tâches les plus urgentes apparaissent en tête.
+**Grouper les tâches**, dans l’en-tête de Tâches, peut aussi lister vos tâches **Par priorité** : un groupe par priorité, Urgente et Haute ouverts, Normale et Basse repliés jusqu’à ce que vous les ouvriez.
+
 Pour lire en toutes lettres l’état d’une tâche et sa raison, laissez le pointeur sur sa ligne, ou placez-vous sur la ligne avec le clavier.
 
 ## Le tableau des tâches {#the-task-board}
@@ -112,6 +118,11 @@ Pour déplacer une tâche, faites glisser sa vignette vers une autre colonne, ou
 
 Un déplacement qui lancerait le travail ou l’écarterait demande d’abord une fois.
 Le tableau ne fusionne jamais rien : une fusion n’a lieu que sur la carte de fusion de la tâche.
+
+Un équipier peut arrêter sa propre tâche quand les instructions du projet, une vérification ou vos mots disent de faire une pause avant que sa revue continue.
+La tâche retourne dans Réserve, et son statut indique qui l’a arrêtée et pourquoi.
+Rien ne retourne en revue tant que vous n’appuyez pas sur **Démarrer**, ou que votre second ne la démarre pas sur vos mots ou une fois réglé ce qu’elle attendait.
+Son **Activité** indique qui l’a redémarrée et sur quoi.
 
 ## La carte d’une tâche {#a-tasks-card}
 
@@ -154,7 +165,7 @@ Vous pouvez retrouver des tâches par étiquette à trois endroits :
   Appuyez sur une étiquette pour ne lister que les tâches qui la portent, sur **Sans étiquette** pour celles qui n’en portent aucune, ou sur **Toutes les étiquettes** pour revoir toutes les tâches.
 - **Grouper les tâches**, juste à côté, liste vos tâches **Par étiquette** au lieu de **Par état**.
   Chaque étiquette forme un groupe, replié jusqu’à ce que vous l’ouvriez.
-  Une tâche **En attente de vous** apparaît en tête du groupe de chacune de ses étiquettes, et reste visible même quand ce groupe est replié.
+  Dans chaque groupe, les tâches les plus urgentes apparaissent en tête ; une tâche **En attente de vous** reste visible même quand son groupe est replié.
 - Le tableau des tâches a sa propre rangée d’étiquettes, et sa vue **Par étiquette** compte les tâches de chaque étiquette selon leur état.
 
 Les étiquettes s’affichent pour un seul projet à la fois : le projet qui a le focus, ou votre seul projet à avoir des étiquettes.
@@ -195,6 +206,9 @@ L'information **Revue** de la tâche indique alors « mêmes fichiers que cette 
 Un envoi qui met la tâche à jour avec sa branche principale garde la revue du code quand le changement lui-même se lit de la même façon, et le relecteur juge si la preuve tient toujours.
 Un envoi qui reconstruit le changement sur d'autres changements approuvés fusionnés avec lui garde la revue du code de la même façon : seules comptent les lignes propres au changement, et les fichiers que le projet marque comme générés sont laissés de côté.
 Un envoi qui modifie des fichiers reçoit une revue de ce qui a changé, et le membre d'équipage relance les vérifications que ce changement touche.
+Chaque étape entre la revue et l’équipier se lit dans l’**Activité** de la tâche en une ligne, comme « Le tour de revue 2 sur 7551832 a trouvé 8 points à corriger ; l’app les a envoyés à l’équipier. », et les mots envoyés à l’équipier restent dans son onglet **Équipier**.
+Une ligne issue d’un tour de revue dit aussi la taille de la modification à cette version, comme « La modification à 7551832 compte +4 621 −0 lignes. », les fichiers que le projet marque comme générés étant comptés à part, pour que vous voyiez une modification grandir d’un tour à l’autre.
+Quand une modification dépasse largement son plan approuvé au fil des tours de revue, le relecteur, ou l’équipier si aucune revue n’est ouverte, cesse d’ajouter à la même conception et vous pose la question sur une carte : une étape plus petite qui fonctionne déjà, une conception plus simple qui garde chaque garantie, ou continuer tel quel. Votre réponse vaut jusqu’à ce que la modification dépasse ce que vous avez accepté.
 
 ### Quel modèle fait la revue {#which-model-reviews}
 

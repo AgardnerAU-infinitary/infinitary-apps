@@ -68,6 +68,7 @@ A collapsed panel keeps its whole header height when a sibling overflows; expand
 The bottom group docks together: only its first shown panel consumes spare height above it, and later panels keep only the rail's normal gap.
 Hidden bottom panels do not consume the group's leading margin.
 The focused browser stylesheet contracts are `tests/renderer/railDocking.spec.ts` for docking and `tests/renderer/collapsedRailPanel.spec.ts` for collapsed headers beside overflowing content, and `tests/renderer/railExpandedPanels.spec.ts` for two expanded panels sharing an overflowing rail.
+A rail may also be drawn as headers only, whatever each panel's own state (`docs/renderer.md`, "The header-only fallback").
 A personal or added panel that names no placement lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`).
 Above the left rail's top group, `Rail` draws the create-your-own-panel slot while it shows (`docs/first-launch.md`): it docks the rail as a panel does and counts toward no cap.
 
@@ -319,7 +320,7 @@ A started task that only someone outside the captain and crew can move, or that 
 A tree rests only when every live row in it rests the same way (`restingLast` in `rows.ts`), and a wait on a clock keeps its place and its count.
 Dropped rows and closed question/operation rows are deliberately outside the panel: an answered question is not landed work, and every plain captain turn files one (P1).
 
-Minimal by default: a counts line, a Search tasks button in its header (a key/title search with project chips and, while one project's tags apply, tag chips, the document's own state, so the header is never rebuilt), Group tasks while it is open (By status or By tag, `docs/task-tags.md`), rows for the two open groups, the other three collapsed to a count.
+Minimal by default: a counts line, a Search tasks button in its header (a key/title search with project chips and, while one project's tags apply, tag chips, the document's own state, so the header is never rebuilt), Group tasks while it is open (By status, By tag or By priority, `docs/task-tags.md`), rows for the two open groups, the other three collapsed to a count.
 Typed text opens every group that holds a match, so a key or title the search finds is always a row in view.
 Close search beside the field, Esc once its words are empty, and Search tasks close the search, and closing lets go of its words, project and tag, so every task is listed again.
 A row is a status dot, the task key in dim mono at the start of the title, and the project name in dim mono (ellipsized so the title is not crushed), with at most one dim word (`blocked`, `held`, `checks`, `waiting`); a child indents under its parent when both are in the same group.
@@ -657,7 +658,14 @@ Focus is the gate rather than a count of presses, because a frame's own script c
 The core reads the grant again on every change (`inf:plugins:settings:change`, `src/core/personal/panelChange.ts`), builds the request with the first mate's own builder (`actionRequest`), and runs the line's channel as the captain, so Settings, the first mate and a panel change a setting the same way.
 Where a project's code lives and where it is pushed never change from a panel: its folder (`path`), its git address (`origin`) and whether new work goes to the original project or a fork (`contributionDestination`) stay on the app's exact-change card.
 The feed names the panel: "Captain, in the Look panel · Theme set to light" (`feedCaptainSetInPanel`), and a settled run from a panel never merges with one from Settings.
-The request reaches only this computer's own window (`reach: "home"`), so a panel drawn in a view of another computer, or on the phone, gets no `settings`.
+The request has `reach` `views` (the `panel-settings-from-a-view` contract change), so a panel pressed in another computer's window changes settings too, and where each setting lives decides what happens (`panelChangePlace`, `src/shared/panelChangePlace.ts`, read from the line's own change request).
+A setting that lives with the first mate, whose request has `reach` `views`, such as the Batches panel's Start now and Pause, runs as the captain on the first mate's computer, and the feed names the panel.
+A window's own setting (`WINDOW_CHANNELS`, `src/shared/windowAsks.ts`), such as the theme, the layout or the update, changes the window of the computer the press came from, asked over its connection as the first mate's `app_change` with `computer` asks it (`ViewWindows`; `docs/view.md`, "What the first mate asks of a window"), and the feed names that computer.
+Pressed on a phone, a window's own setting is refused in words saying it belongs to each computer's own window (`panelChangeOwnWindow`).
+A setting that stays with the first mate's computer, whose request has `reach` `home`, such as start at login, the Dock or dictation, is refused from every other device before anything is read or written, in words naming where to change it (`panelChangeHomeOnly`).
+A window of another computer hands a panel the settings it may change there only once the first mate's computer lists `panel-settings-from-a-view` in its welcome (`ThisMac.panelSettings`) and the window may do more than read (`readOnly`), and leaves out those that stay with the first mate's computer (`viewPanelChanges`, `src/renderer/src/plugins/panelSettings.ts`); against an older first mate the panel draws with no `settings`, as before.
+The grant stays while the first mate's computer is out of reach, since it is part of the frame's config and dropping it would rebuild every granted panel on each drop and return; a press meanwhile answers at once in the words a card's button says while that computer is away, and is never sent later (`changeFrom`).
+The app panel list a phone reads (`appPanelViewSchema`) carries each app panel's `actions`, so a view with no copy of this build knows the grant.
 
 ### A collapsed panel speaks for itself (piece 5)
 
@@ -685,6 +693,7 @@ In a frame the three calls are actions (`PANEL_RAIL_ACTIONS`) and `collapsed` ri
 
 `@infinitary/ui` exports what a panel that draws tasks draws them with: `TaskStatusMark`, the status words (`taskStatusOf`, `taskStatusLabel`, `waitRecordedTime`), the shared grouping (`NOW_GROUPS`, `NOW_GROUP_LABELS`, `nowGroupOf`, `nowGroupsOf`), Working's rests (`workingRestOf`, `WORKING_RESTS`, `WORKING_REST_TITLES`, `countsAsWorking`), Working's counts by each row's mark (`workingLightOf`, `workingCountsOf`), `focusWithRing` and `useInPlaceReveal` (docs/personal-panels.md, "The library is the panel library").
 Piece 7 added the app's own words for what such a panel says: a task's search folded the app's way (`foldForSearch`), a feed line's age (`feedRelativeAge`), Drop task's question in the task record's own sentences (`DROP_TASK_LABEL`, `dropConfirmLead` and the rest of `src/shared/recordDrop.ts`), and the panel's expand chevron (`PanelExpandChevron`).
+The outside request #429 added the fields a panel sends from with the keyboard: `Input` takes the panel's send as `onSend` on Enter, ⌘Enter or Ctrl+Enter, and `TextArea`, in the same look, sends on ⌘Enter or Ctrl+Enter while Enter adds a line (docs/personal-panels.md, "Fields that send"); the lint's `raw-send-field` note names a raw `<textarea>` and a form's submit handler, which a panel's frame never fires.
 The compiler admits a panel's own stylesheet as text: `import styles from "./board.css"` makes `board.css.mjs`, whose default export is the file's contents, which the panel puts in a `<style>` of its own; a stylesheet imported without a name, or from server code, is refused, and the lint reads it like any panel file.
 
 ### The app's own panels are ordinary folders (piece 7)

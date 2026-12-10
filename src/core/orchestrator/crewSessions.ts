@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import { isCustomApiProvider } from "@shared/customApi";
-import { COMPUTER, HERE, HOME } from "@shared/deviceNames";
-import { parseOfferingKey } from "@shared/modelSlots";
-import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/personalSet";
+import { COMPUTER, HOME } from "@shared/deviceNames";
+import { NO_POLICY } from "@shared/managedPolicy";
+import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { InterruptEventData } from "@shared/provenance";
-import { isRetiredProvider } from "@shared/providers";
+import { catalogEntry, isComingSoonProvider, isProviderOff } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
@@ -60,12 +60,16 @@ import {
 } from "./crewSession";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
+import { crewWebSearch } from "./crewWebSearch";
+import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
-import { reopenedOn } from "./reopenedOn";
+import { keptOn, reopenedOn } from "./reopenedOn";
+import { noteOpenedAt, openOnLane } from "./repairConversations";
+import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
-import { accountLeftOut, boundLeftOutWait, sayLeftOutOnce } from "./useOnHold";
+import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } from "./useOnHold";
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
@@ -163,6 +167,7 @@ export class CrewSessions {
     if (!factory) {
       throw new Error(`No backend is registered to serve account "${accountId ?? ""}".`);
     }
+    noteOpenedAt(task, crewmate, accountId);
     return openInWords(this.core.options, task, binding.backend, crewmate, (served) =>
       this.openBound(task, served, binding, factory, movedTo, beforeOpen),
     );
@@ -195,12 +200,17 @@ export class CrewSessions {
       this.core.options.machines?.listsChange?.(crewmate.machineId, CODEX_WEB_SEARCH)
         ? {}
         : { noAppSearch: true as const }),
+      ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
+    const policy = this.core.options.policyOf?.(task.id) ?? NO_POLICY;
+    if (policy.disableRepositorySkills && !this.core.facts.isPersonalTask(task.id))
+      Object.assign(briefed, { noRepositorySkills: true as const });
     task.backend = binding.backend;
     let runbookSkills: SessionSpec["runbookSkills"];
     if (this.core.options.runbooks) {
       const served = this.core.options.runbooks.crew(
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
+        { personal: !policy.disablePersonalResources },
       );
       Object.assign(briefed, {
         runbookText: crewRunbookText(served),
@@ -226,9 +236,11 @@ export class CrewSessions {
           servedSectionAsks: sectionAsks,
         });
     }
+    const approvalMode = openUnderApproval(this.core, task, crewmate.machineId)?.mode;
+    const served = approvalMode ? { ...briefed, approvalMode } : briefed;
     const spec = this.core.options.sessionSpec
-      ? this.core.options.sessionSpec(briefed, binding)
-      : crewmateSessionSpec(this.core.options.paths, briefed, binding);
+      ? this.core.options.sessionSpec(served, binding)
+      : crewmateSessionSpec(this.core.options.paths, served, binding);
     if (
       spec.speed &&
       (binding.backend === "claude" || (spec.model && spec.model.provider !== "openai-codex"))
@@ -245,10 +257,13 @@ export class CrewSessions {
     }
     // A fenced session's reads stop at its working copy, so skills staged
     // outside it would be offered and then refused.
-    spec.personalResources =
-      !spec.fenced && this.core.options.personalResourcesEnabled?.() === true;
+    const optedIn = this.core.options.personalResourcesEnabled?.() === true;
+    spec.personalResources = !spec.fenced && !policy.disablePersonalResources && optedIn;
+    if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) spec.compaction = () => summaryCompaction(summaryPoint());
+    const crewApproval = this.core.options.crewApproval;
+    if (crewApproval) spec.approval = () => crewApproval(crewmate.machineId);
     if (runbookSkills && !spec.fenced) spec.runbookSkills = runbookSkills;
     // A computer that runs work resolves its own (`SessionHost`); a fenced
     // session has no shell to commit from.
@@ -258,7 +273,8 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
-    if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId);
+    if (spec.personalResources)
+      await notePersonalRead(this.core, task.id, crewmate.machineId, !spec.noClaudePluginSkills);
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
     // no transcript for it, an Antigravity program that could not reopen it.
@@ -283,31 +299,6 @@ export class CrewSessions {
     if (crewmate.resumeToken) this.carries.set(session, carry);
     else carry();
     return session;
-  }
-
-  /**
-   * Names on the timeline the version of the home's personal instructions
-   * and skills a conversation read as it opened, and where, once each time
-   * it moves: the record's Info tab shows the newest (docs/personal-resources.md).
-   */
-  private async notePersonal(taskId: string, machine: string): Promise<void> {
-    const local = machine === LOCAL_MACHINE_ID;
-    const version = local
-      ? await this.core.options.personalVersion?.()
-      : this.core.options.machines?.personalOf?.(taskId);
-    if (!version) return;
-    const computer = local
-      ? undefined
-      : (this.core.options.machines?.nameOf(machine) ?? `another ${COMPUTER.one}`);
-    const last = personalReadOf(this.core.options.tasks.timeline(taskId));
-    const where = last && ("home" in last ? undefined : last.computer);
-    if (last?.version === version.version && where === computer) return;
-    const read: PersonalRead = computer ? { ...version, computer } : { ...version, home: true };
-    this.core.options.tasks.note(
-      taskId,
-      `Read the personal instructions and skills, version ${version.version.slice(0, 12)}, on ${computer ?? HERE.this}.`,
-      { news: false, data: { [PERSONAL_READ_FIELD]: read } },
-    );
   }
 
   /** One association writer for starts, replacements, moves and completed turns. */
@@ -563,7 +554,8 @@ export class CrewSessions {
       if (
         (restart.changed === "context" ||
           restart.changed === "refused" ||
-          restart.changed === "crashed") &&
+          restart.changed === "crashed" ||
+          restart.changed === "repair") &&
         restart.from === record.sessionFile
       )
         return restart;
@@ -761,12 +753,13 @@ export class CrewSessions {
 
   /**
    * The provider a task was last routed to, when this build no longer
-   * offers it (Cursor). Its resume token belongs to that
-   * provider's own client, so no backend here can reopen the session.
+   * offers it (Cursor) or has it off for now (Antigravity). Its resume
+   * token belongs to that provider's own client, so no backend here can
+   * reopen the session.
    */
   retiredProviderOf(taskId: string): string | undefined {
     const provider = this.core.options.router?.servedProvider(taskId);
-    return provider && isRetiredProvider(provider) ? provider : undefined;
+    return provider && isProviderOff(provider) ? provider : undefined;
   }
 
   /**
@@ -791,12 +784,9 @@ export class CrewSessions {
     if (opening && !replaces) return opening;
     const live = this.core.tasks.get(taskId);
     if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
-    const resuming = opening
-      ? opening.then(
-          () => this.openResumed(taskId, move, restart),
-          () => this.openResumed(taskId, move, restart),
-        )
-      : this.openResumed(taskId, move, restart);
+    const open = () =>
+      openOnLane(this.core, taskId, { move, restart }, (m, r) => this.openResumed(taskId, m, r));
+    const resuming = opening ? opening.then(open, open) : open();
     this.resuming.set(taskId, resuming);
     const opened = () => {
       if (this.resuming.get(taskId) === resuming) this.resuming.delete(taskId);
@@ -861,7 +851,8 @@ export class CrewSessions {
         this.core.facts.machineOf(record.id),
         fresh,
       );
-    if (this.retiredProviderOf(taskId)) throw new Error(retiredResumeText(taskId));
+    const retired = this.retiredProviderOf(taskId);
+    if (retired) throw new Error(retiredResumeText(taskId, retired));
     // A resume is an attachment point: re-check the recorded account and
     // move to a sibling (transcript intact) if it died or was removed.
     const previousProvider = this.core.options.router?.servedProvider(taskId);
@@ -875,11 +866,10 @@ export class CrewSessions {
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",
       );
-    // A model that left every level routes again before a new conversation
-    // opens, wherever it opens (docs/routing.md, "A model that left every
-    // level"); a move names its model. An open that may reattach to a
-    // conversation open on its computer waits for no model, and its move
-    // is recorded only if that computer opens a new conversation on it.
+    // A model that left every level routes again before a new conversation opens, wherever
+    // it opens (docs/routing.md, "A model that left every level"); judged on a kept level's
+    // model (`keptOn`); a move names its model. One that may reattach to a conversation open on its
+    // computer waits for no model; its move is recorded only if that computer opens one anew.
     const moving = fresh?.changed === "computer";
     // A computer that opens only what it holds is asked that first, on the
     // model and backend it holds, and this routes only once it answers that
@@ -936,11 +926,12 @@ export class CrewSessions {
     // A resume keeps the account it last ran on while that one is healthy
     // and serves its model, by the one rule for every computer: here this
     // Mac's own, there that computer's own, which its binding names
-    // (`AccountSelector.reselectForResume`); no account of this Mac's is
-    // chosen for a task there.
+    // (`AccountSelector.reselectForResume`), for a kept level's own model
+    // (`keptOn`); no account of this Mac's is chosen for a task there.
     const local = machine === LOCAL_MACHINE_ID;
     const ranOn = local ? record.accountId : this.accountThere(machine, record.id);
-    const resumedOn = chosen ?? record.model ?? undefined;
+    const kept = keptOn(this.core, record)?.model;
+    const resumedOn = kept ? offeringKey(kept) : (chosen ?? record.model ?? undefined);
     // That computer is asked what it holds when it has said nothing since
     // this Mac started; until it says, the account it ran on stands, since
     // nothing there is known to have changed.
@@ -1320,7 +1311,9 @@ export class CrewSessions {
       if (TaskService.isResumable(record)) {
         if (mode === "cancel") {
           note("cancelled-record");
-          this.core.settling.closing.closeRecord(record.id, "cancelled", undefined, source.actor);
+          // A crewmate never cancels: its one interrupt is a review's stop.
+          const actor = source.actor === "crewmate" ? "host" : source.actor;
+          this.core.settling.closing.closeRecord(record.id, "cancelled", undefined, actor);
           this.core.options.broadcastEvent({
             type: "task_finished",
             taskId,
@@ -1682,6 +1675,11 @@ export class CrewSessions {
     return true;
   }
 
+  /** An approved change's builder rests while its approval waits (`restBuilder`, restingBuilder.ts). */
+  restBuilder(taskId: string): Promise<boolean> {
+    return restBuilder(this.core, taskId);
+  }
+
   /** The computer's own account a task last ran on there, by its id there. */
   private accountThere(machine: string, taskId: string): string | undefined {
     const key = this.core.options.machines?.accountOf(machine, taskId);
@@ -1785,6 +1783,9 @@ export class CrewSessions {
   }
 }
 
-export function retiredResumeText(taskId: string): string {
+export function retiredResumeText(taskId: string, provider: string): string {
+  if (isComingSoonProvider(provider))
+    // i18n-exempt: served to the first mate, a model
+    return `Task ${taskId} ran on ${catalogEntry(provider)?.name ?? provider}, which Infinitary has turned off for now, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
   return `Task ${taskId} ran on a subscription Infinitary no longer offers, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
 }

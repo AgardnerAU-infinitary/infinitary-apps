@@ -10,8 +10,12 @@ source:
     "c18e5e1e9d926033"
   "#mcp-servers":
     "c0484ebbf4f55513"
+  "#on-a-computer-your-organization-manages":
+    "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -19,7 +23,7 @@ source:
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
-    "58b5aace04982033"
+    "f9bc5aa28ccae671"
   "#the-infinitary-command":
     "00ddff5c32438108"
   "#private-sites":
@@ -188,6 +192,14 @@ Vous pouvez aussi demander à votre second de la modifier en lui donnant la nouv
 Si l’enregistrement est interrompu, Infinitary ne rétablit les autorisations précédentes au redémarrage que s’il peut vérifier que la commande d’origine est toujours enregistrée.
 Si vous consultez les réglages depuis une ancienne application jumelée, mettez-la à jour avant de choisir **Toujours autoriser** pour une commande MCP locale. Vous pouvez retirer des autorisations sans la mettre à jour.
 
+### Sur un ordinateur géré par votre organisation {#on-a-computer-your-organization-manages}
+
+Votre organisation peut limiter les serveurs MCP de cet ordinateur à `localhost` ou `127.0.0.1`, avec un port de 1024 à 65535 écrit dans l’adresse, comme `http://localhost:3000/mcp`.
+**Réglages**, **Général** affiche alors **Serveurs MCP sur cet ordinateur** sous **Défini par votre organisation**.
+Une autre adresse sur cet ordinateur, comme `http://[::1]:3000/mcp`, `http://127.0.0.2:3000/mcp` ou `http://localhost/mcp`, est refusée, et le formulaire dit pourquoi.
+Un serveur ajouté plus tôt à une telle adresse reste dans la liste, suspendu, jusqu’à ce que vous le retiriez ou que votre organisation lève la limite.
+La même limite s’applique à une page de connexion sur cet ordinateur.
+
 ### Un serveur qui vous demande de vous connecter {#a-server-that-asks-you-to-sign-in}
 
 Certains serveurs situés à une adresse demandent une connexion, pas une clé.
@@ -204,6 +216,25 @@ Infinitary garde la connexion dans [Secrets](/fr/secrets/) et la renouvelle de l
 Quand le service y met fin, la ligne indique **doit se reconnecter**, avec **Se reconnecter** sur la ligne et dans son menu.
 Se reconnecter garde l’interrupteur de chaque action, et remet chaque action sur **Vous demande**.
 Retirer le serveur oublie la connexion, et y met fin auprès du service quand celui-ci le permet.
+
+#### Slack {#slack}
+
+**Slack**, à côté de **Serveur MCP**, connecte Slack par une app que votre équipe crée dans son propre espace de travail, car Slack ne laisse entrer une app comme Infinitary d'aucune autre façon.
+
+1. Appuyez sur **Slack**, qui ouvre **Connecter Slack par l'app de votre équipe**.
+2. Appuyez sur **Ouvrir la page de Slack**, choisissez votre espace de travail et appuyez sur **Create**.
+   Infinitary remplit l'app : son nom, ce qu'elle peut faire et l'adresse de retour `http://localhost:47613/callback`.
+3. Si votre espace de travail exige qu'un administrateur approuve les nouvelles apps, attendez son accord.
+4. Sur la page **Basic Information** de l'app, copiez son **Client ID** et son **Client Secret** dans la configuration.
+5. Appuyez sur **Connecter**, connectez-vous à Slack dans votre navigateur et appuyez sur **Allow**.
+
+Infinitary garde le Client Secret dans [Secrets](/fr/secrets/), et votre second et votre équipage ne le voient jamais.
+Les actions de Slack agissent dans Slack en votre nom.
+Chercher et lire lisent, envoyer ou programmer un message et partager un fichier envoient, et tout le reste, comme une réaction ou un canevas, modifie.
+**Autoriser pour cette tâche** et **Toujours autoriser ici** sur un message ou un fichier partagé couvrent une conversation : un envoi vers une autre conversation vous demande encore.
+Quand Slack demande à Infinitary de ralentir, cette action attend le temps que Slack indique avant de repartir.
+Pour connecter un deuxième espace de travail, appuyez de nouveau sur **Slack** et donnez un autre nom à sa ligne.
+Votre second peut aussi vous proposer Slack sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 
@@ -298,6 +329,11 @@ Une ligne ouverte les liste avec la mention **signale**.
 - Gmail : **Un message arrive**.
 - Agenda : **Un événement d’agenda change**.
 - Un serveur MCP qui le propose : **Une ressource a changé**.
+- Slack : **Quelqu’un répond dans un fil**, dans un fil que vous désignez par son lien ; **Un message est publié dans une conversation**, dans une conversation que vous désignez par son identifiant ou son lien ; et **Quelqu’un vous mentionne**, partout ou dans une conversation, un message direct qui vous est adressé comptant comme une mention.
+
+Une automatisation Slack regarde toutes les deux minutes pour un fil ou une conversation et toutes les cinq pour les mentions, et vos propres messages ne la déclenchent jamais, pas plus que ceux de votre second et de votre équipage.
+Pour un fil ou une conversation, vous pouvez aussi désigner une personne, pour que seuls ses messages la déclenchent.
+Elle apprend où, qui, quand et le lien du message, jamais ses mots ; lire le message est une étape à part, qui vous demande d’abord comme toute autre.
 
 Une automatisation Gmail apprend quelle conversation a reçu du nouveau courrier dans les six minutes environ après son arrivée, et plus tard quand plusieurs automatisations Gmail se partagent le quota quotidien de Google ; lire le courrier est une étape à part, sur laquelle Google peut d’abord vous interroger.
 Pour qu’elle n’écoute qu’une partie du courrier, donnez-lui des mots de recherche au format de Gmail, comme `from:ada@example.com` : seul le nouveau courrier qui correspond la déclenche, et Google fait la comparaison, donc rien ne lit votre courrier pour décider.

@@ -7,11 +7,16 @@ import {
   abilityChange,
   type DeviceAbilities,
   type DeviceAbility,
+  GRANT_BOTH,
+  joinedChoice,
+  kindHasControl,
+  kindHasWork,
   kindWithin,
   narrowedKind,
   readChoice,
 } from "@shared/deviceAbilities";
 import type { DeviceKind } from "@shared/devices";
+import { namedToKeepCopy } from "../standby/named";
 import { ABILITIES_FILE, type AbilityRecord, abilitiesFileSchema } from "./pairingRecords";
 
 /**
@@ -139,7 +144,7 @@ export class PairingAbilities {
     on: boolean,
   ): "changed" | "unchanged" | AbilityRefusal {
     const choice = this.choice(id, kind);
-    const refused = abilityChange(kind, choice, ability, on);
+    const refused = abilityChange(kind, choice, ability, on, namedToKeepCopy(this.dir, id));
     if (refused) return refused;
     if (choice[ability] === on) return "unchanged";
     this.keep(id, kind, { ...choice, [ability]: on });
@@ -161,6 +166,24 @@ export class PairingAbilities {
       ...(ownFirstMate || kept?.ownFirstMate ? { ownFirstMate: true } : {}),
     });
     this.save(next);
+  }
+
+  /**
+   * What a join through a link with the add form's `grant` lists, and the
+   * switches to keep before the list; undefined when the form turned off every
+   * part of the kind, which is not what the link was made for. A join never
+   * grants more than its form allowed: with this file unreadable the narrower
+   * kind is listed as the true one, and adding it again widens it.
+   */
+  joining(
+    kind: DeviceKind,
+    grant: AbilityChoice | undefined,
+  ): { kind: DeviceKind; keep?: AbilityChoice } | undefined {
+    const choice = joinedChoice(kind, grant ?? GRANT_BOTH);
+    if (!choice) return undefined;
+    if (choice.control === kindHasControl(kind) && choice.work === kindHasWork(kind))
+      return { kind };
+    return this.unreadableFile ? { kind: narrowedKind(kind, choice) } : { kind, keep: choice };
   }
 
   /** Drops a removed device's record. */

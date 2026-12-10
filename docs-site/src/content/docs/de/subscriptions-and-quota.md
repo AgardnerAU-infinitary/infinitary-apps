@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abos und Kontingent
@@ -108,6 +110,13 @@ Jedes Claude-Konto muss dein eigenes Abo sein.
 Die Bedingungen von Anthropic erlauben nicht, eine Anmeldung zu teilen, und seine Tariflimits setzen eine gewöhnliche, persönliche Nutzung voraus.
 
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
+
+Infinitary hat Antigravity vorerst ausgeschaltet; es kommt bald zurück.
+Bis dahin ist der Chip **Antigravity** unter **Konto hinzufügen** und auf dem ersten Bildschirm ausgegraut mit **bald verfügbar**, und auf deinem Google-AI-Tarif läuft nichts.
+Wenn du Antigravity verbunden hast, bittet dich eine Karte, ein anderes Abo zu verbinden, und ihr Knopf **Einstellungen öffnen** öffnet **Intelligenz** in den Einstellungen.
+Dein erster Offizier und deine Crew wechseln zu deinen anderen Abos; eine Aufgabe, die auf Antigravity lief, kann nicht dort weitermachen, wo sie aufgehört hat, deshalb startet der erste Offizier ein neues Crewmitglied für sie.
+Deine Antigravity-Anmeldung bleibt gespeichert, sodass Antigravity nach seiner Rückkehr so funktioniert, wie du es verlassen hast.
+Der Rest dieses Abschnitts beschreibt Antigravity so, wie es funktioniert, wenn es eingeschaltet ist.
 
 Wenn Googles Antigravity CLI (`agy`) auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
 Infinitary führt Antigravity CLI aus, das Google getrennt von seiner Antigravity-App und -IDE installiert.
@@ -368,6 +377,30 @@ Es wird auf deinem Computer gezeichnet, und nichts wird hochgeladen.
 
 Unter **Intelligenz** legt **Fragen, bevor eine Aufgabe mehr ausgibt als** einen Betrag fest.
 Eine Aufgabe, die ihn überschreitet, hält an einem sicheren Punkt an und fragt dich auf einer Karte, bevor sie mehr ausgibt.
+
+## Websuche {#web-search}
+
+Unter **Intelligenz** listet **Websuche** nach **Modelle** auf, womit deine Crew im Web suchen darf, jeweils mit einem Schalter.
+
+- **Codex** sucht mit deinem Codex-Tarif und zählt auf dessen Kontingent; die Suchanfragen deiner Crew gehen an OpenAI. Es erscheint, solange ein Codex-Abo verbunden ist.
+- **Claude** sucht mit deinem Claude-Tarif und zählt auf dessen Kontingent; Suchanfragen gehen an Anthropic. Es erscheint, solange ein Claude-Abo verbunden ist.
+- **Brave Search** und **Exa** erscheinen, sobald du sie mit deinem eigenen API-Schlüssel hinzufügst, nach deinen Abos; ihre Suchanfragen gehen an diesen Dienst und werden über deinen Schlüssel abgerechnet.
+- **Exa Free** ist die kostenlose öffentliche Suche von Exa, ohne Konto; Exa kann die Suchanfragen speichern, die es erhält. Es ist immer da, als Letztes.
+
+Jede Quelle ist zu Beginn erlaubt.
+Ein Crewmitglied sucht mit der Suche seines eigenen Tarifs, wenn diese Quelle erlaubt ist, und sonst mit der ersten erlaubten Quelle der Liste.
+Ein Crewmitglied, das auf einem anderen deiner Computer arbeitet, sucht von diesem Computer aus, mit den dort verbundenen Abos, und überspringt einen Tarif, für den dieser Computer keines hat.
+Gesendet werden nur die Wörter, nach denen es sucht, nie dein Projekt.
+Ist Exa Free ausgelastet, erfährt das Crewmitglied, dass es vorerst begrenzt ist, und versucht es später noch einmal oder nutzt Adressen, die es kennt.
+Schalte jede Quelle aus, und deine Crew hat kein Suchwerkzeug.
+Mit Tab erreichst du jeden Schalter, und die Leertaste schaltet ihn ein oder aus.
+
+Unter der Liste bietet **Suchdienst hinzufügen** **Brave Search** und **Exa mit deinem Schlüssel** an, für einen Suchdienst, den du mit deinem eigenen API-Schlüssel bezahlst.
+Wähle einen, füge seinen API-Schlüssel ein und wähle **Hinzufügen**; das Feld zeigt den Schlüssel nie, und Escape bricht ab.
+Infinitary bewahrt den Schlüssel in [Geheimnisse](/de/secrets/) auf und sendet ihn nur an diesen Dienst, mit jeder Suche.
+Der Dienst erscheint dann in der Liste nach deinen Abos und vor Exa Free, mit einem eigenen Schalter.
+Lehnt der Dienst deinen Schlüssel ab, sagt seine Zeile das: Entferne den Dienst und füge ihn dann mit einem funktionierenden Schlüssel erneut hinzu.
+Um einen Dienst zu entfernen, wähle **Entfernen** in seiner Zeile und dann **Dienst entfernen**; Infinitary vergisst seinen Schlüssel.
 
 ## Lange Unterhaltungen {#long-conversations}
 

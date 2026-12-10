@@ -8,6 +8,7 @@ import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import { appToolCommandsOn } from "../axi/appToolSwitch";
+import { withoutBrowserAttachment } from "../browser/browserPolicy";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
 import { quotaGateWhere } from "../computers/quotaGateWhere";
@@ -32,6 +33,7 @@ import type { PiAuthService } from "../pi/piAuth";
 import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import type { PlacedSessions } from "../placed/placedSessions";
+import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
 import type { HomeQuota } from "../quota/homeQuota";
 import type { QuotaService } from "../quota/quotaService";
@@ -82,6 +84,7 @@ import type { WorkflowEvidenceService } from "./workflowEvidence";
  * late-binds what the crew's own presence lets it build afterwards.
  */
 export function startHomeCrew({
+  webSearch,
   captainPlaces,
   decisions,
   tasks,
@@ -133,7 +136,9 @@ export function startHomeCrew({
   leftoverPrograms,
   step,
   homePersonal,
-  browsers,
+  readBrowsers,
+  browserDisabled,
+  crewApproval,
   taskCommands,
   feedback,
   leftBehind,
@@ -151,6 +156,8 @@ export function startHomeCrew({
   onCardPlaced,
   later,
 }: {
+  /** The app's routed web search (docs/web-search.md). */
+  webSearch?: import("../search/webSearchService").HomeWebSearch;
   captainPlaces: CaptainPlaces;
   decisions: DecisionModels;
   tasks: TaskService;
@@ -203,7 +210,10 @@ export function startHomeCrew({
   leftoverPrograms: LeftoverPrograms;
   step: <T>(name: string, run: () => T) => T;
   homePersonal: Pick<HomePersonal, "live">;
-  browsers: ReturnType<typeof startTaskBrowsers>;
+  readBrowsers: () => ReturnType<typeof startTaskBrowsers>;
+  browserDisabled: (taskId: string) => boolean;
+  /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
+  crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
   taskCommands: Awaited<ReturnType<typeof openTaskChannel>>;
   /** What a /feedback report's command reaches (docs/feedback.md); absent, no crewmate has it. */
   feedback?: FeedbackHost;
@@ -280,8 +290,11 @@ export function startHomeCrew({
     crewSpeed: (model) => slots.speed(model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
+    policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
     summaryPoint: () => settings.getSummaryPoint(),
-    personalVersion: async () => (await homePersonalSet.current()).version,
+    crewApproval,
+    ...(webSearch ? { webSearch } : {}),
+    personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,
     build: host.app.version,
     // Each runtime's switch, read at each crewmate's open (docs/axi-commands.md, "The switch").
@@ -444,7 +457,10 @@ export function startHomeCrew({
     personal: homePersonal.live,
     ...(host.mediaProbe ? { mediaProbe: host.mediaProbe } : {}),
     ...(host.typefaceProbe ? { typefaceProbe: host.typefaceProbe } : {}),
-    ...(browsers ? { browsers } : {}),
+    get browsers() {
+      return readBrowsers();
+    },
+    browserDisabled,
     ...(taskCommands
       ? {
           taskCommands,
@@ -460,7 +476,7 @@ export function startHomeCrew({
             forTask: (taskId: string) => loadLine.forTask(taskId),
             available: (machine: string) =>
               machine === LOCAL_MACHINE_ID ||
-              (placed.keepsBrowsers(machine) && computerLoads.supports(machine)),
+              (placed.keepsTaskCommands(machine) && computerLoads.supports(machine)),
           },
         }
       : {}),
@@ -502,7 +518,12 @@ export function startHomeCrew({
     broadcastCards: (cards) => {
       scheduleWorkPresentation();
       notifier.observe(cards);
-      emit("inf:cards", cards);
+      emit(
+        "inf:cards",
+        cards.map((card) =>
+          card.taskId && browserDisabled(card.taskId) ? withoutBrowserAttachment(card) : card,
+        ),
+      );
       onCardsChanged();
     },
     onCardPlaced,

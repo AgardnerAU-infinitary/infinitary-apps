@@ -208,6 +208,11 @@ export type PlacedSessionsOptions = {
    * the switch is on (`PersonalSync`); absent, none is sent.
    */
   personal?: HomePersonal;
+  /**
+   * The administrator's policy for work on a computer, the strictest of the
+   * home's and its own (docs/managed-policy.md); absent, nothing is off.
+   */
+  policyOf?: (deviceId: string) => import("@shared/managedPolicy").EffectivePolicy;
 } & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "selectors">;
 
 const rosterSchema = workOrders["inf:session:roster"].response;
@@ -274,6 +279,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       log: this.log,
       closeThere: (deviceId, task, orderId) => this.closes.closeThere(deviceId, task, orderId),
       awayCopyKept: (taskId) => this.host?.awayCopyKept?.(taskId),
+      workHome: (taskId) => this.host?.workHome?.(taskId),
       copyRecordThere: (deviceId, task) => this.copyRecordThere(deviceId, task),
       heldThere: async (deviceId) =>
         (await this.readRoster(deviceId)).tasks.map((entry) => entry.task),
@@ -283,7 +289,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       placeOf: (deviceId) => this.placeOf(deviceId),
     });
     this.personal = options.personal
-      ? new PersonalSync({ devices: options.devices, personal: options.personal, log: this.log })
+      ? new PersonalSync({
+          devices: options.devices,
+          personal: options.personal,
+          log: this.log,
+          ...(options.policyOf ? { policy: options.policyOf } : {}),
+        })
       : undefined;
     options.personal?.onChange(() => void this.bringPersonal());
     this.callbackReach = {
@@ -380,8 +391,22 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return roster ? placedTaskFolders(roster.tasksDir, taskId, roster.worktreesDir) : undefined;
   }
 
+  /**
+   * A task's working copy there, only where that computer's roster names a
+   * folder for its working copies, which it makes each one in by the task's
+   * id (`WorkingCopies`); a computer that keeps none has no such folder.
+   */
+  copyFolder(machine: string, taskId: string): string | undefined {
+    const roster = this.devices.get(machine)?.roster;
+    return roster?.worktreesDir ? this.folders(machine, taskId)?.work : undefined;
+  }
+
   keepsBrowsers(machine: string): boolean {
-    return this.devices.get(machine)?.roster?.browsers === true;
+    return this.browserCapability(machine) === true;
+  }
+
+  browserCapability(machine: string): boolean | undefined {
+    return this.devices.get(machine)?.roster?.browsers;
   }
 
   takesRepoless(machine: string): boolean {
@@ -431,13 +456,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return version ? speaksKnowledge(version.contract) : false;
   }
 
-  /**
-   * The integrations command rides the computer's task channel, which it has
-   * where its roster says it keeps task browsers, and its calls ride the
-   * work requests included on this contract major.
-   */
+  /** A work computer can keep its task channel without a browser engine. */
+  keepsTaskCommands(machine: string): boolean {
+    return this.devices.get(machine)?.roster?.taskCommands === true;
+  }
+
   takesIntegrations(machine: string): boolean {
-    return this.keepsBrowsers(machine) && this.options.devices.takesCurrentWork(machine);
+    return this.keepsTaskCommands(machine) && this.options.devices.takesCurrentWork(machine);
   }
 
   /**
@@ -453,7 +478,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    * order there runs the stops and answers what it did (docs/leftover-programs.md).
    */
   takesStops(machine: string): boolean {
-    return this.keepsBrowsers(machine) && this.listsStops(machine);
+    return this.keepsTaskCommands(machine) && this.listsStops(machine);
   }
 
   /**
@@ -496,7 +521,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    * metadata-only work request included in this major; no request there asks for a use.
    */
   takesSecrets(machine: string): boolean {
-    return this.keepsBrowsers(machine) && this.options.devices.takesCurrentWork(machine);
+    return this.takesIntegrations(machine);
   }
 
   /**
@@ -683,6 +708,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   refusedHeld(taskId: string): boolean {
     return this.ledgerOf(taskId).refused();
+  }
+
+  legacyBrowserGrant(taskId: string): PlacedLedger {
+    return this.ledgerOf(taskId);
   }
 
   private ledgerOf(taskId: string): PlacedLedger {
@@ -901,6 +930,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       ...(roster.worktreesDir ? { worktreesDir: roster.worktreesDir } : {}),
       tasks: new Map(roster.tasks.map((entry) => [entry.task, entry])),
       browsers: roster.browsers === true,
+      taskCommands: roster.taskCommands ?? roster.browsers === true,
     };
     this.personal?.heard(device.id, roster.personal);
     device.rosterRead();

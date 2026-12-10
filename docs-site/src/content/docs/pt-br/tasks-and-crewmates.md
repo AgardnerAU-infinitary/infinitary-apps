@@ -5,21 +5,21 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "b439081ad954bb46"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "808a9743d8084b73"
+    "0ad2ae4274e9d1ad"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -88,6 +88,12 @@ Uma tarefa dividida em partes lista as partes embaixo dela.
 Assim que uma das partes começa, a tarefa passa a aparecer em Trabalhando, com as partes abertas embaixo dela.
 Uma tarefa na fila mantém ali a marca de Na fila, enquanto uma tarefa do Backlog cujas partes fazem o trabalho mostra a marca da parte aberta mais urgente, como Aguardando você enquanto o cartão de uma parte espera.
 
+Enquanto uma tarefa está aberta ou em andamento, uma prioridade urgente, alta ou baixa acrescenta uma marca ao lado da marca de status: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Alta**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Baixa**.
+Uma tarefa com prioridade normal não mostra nenhuma.
+O bloco dela no quadro e os cartões dela mostram a mesma marca, o registro dela diz a prioridade, e deixar o ponteiro sobre a marca mostra a palavra.
+Em cada grupo de Tarefas, as tarefas mais urgentes aparecem primeiro.
+**Agrupar tarefas**, no cabeçalho de Tarefas, também pode listar suas tarefas **Por prioridade**: um grupo para cada prioridade, com Urgente e Alta abertos e Normal e Baixa recolhidos até você abri-los.
+
 Para ler em palavras o status de uma tarefa e o motivo dele, deixe o ponteiro sobre a linha dela ou vá até a linha com o teclado.
 
 ## O quadro de tarefas {#the-task-board}
@@ -112,6 +118,11 @@ Para mover uma tarefa, arraste o bloco dela para outra coluna ou use o menu ⋯ 
 
 Um movimento que iniciaria ou abandonaria um trabalho pergunta uma vez antes.
 O quadro nunca mescla nada: uma mesclagem só acontece no cartão de mesclagem da tarefa.
+
+Um tripulante pode parar a própria tarefa quando as instruções do projeto, uma verificação ou as suas palavras dizem para pausar antes que a revisão continue.
+A tarefa volta para o Backlog, e o status dela diz quem a parou e por quê.
+Nada volta para revisão até você pressionar **Iniciar**, ou seu imediato iniciá-la com base nas suas palavras ou quando o que ela aguardava se resolver.
+A **Atividade** dela diz quem a iniciou de novo e com base em quê.
 
 ## O cartão da tarefa {#a-tasks-card}
 
@@ -154,7 +165,7 @@ Você pode encontrar tarefas por etiqueta em três lugares:
   Pressione uma etiqueta para listar só as tarefas que a levam, **Sem etiqueta** para as tarefas que não levam nenhuma ou **Todas as etiquetas** para ver todas as tarefas de novo.
 - **Agrupar tarefas**, logo ao lado, lista suas tarefas **Por etiqueta** em vez de **Por status**.
   Cada etiqueta é um grupo, que fica recolhido até você abri-lo.
-  Uma tarefa **Aguardando você** aparece primeiro no grupo de cada etiqueta que ela tem, e continua visível mesmo com esse grupo recolhido.
+  Em cada grupo, as tarefas mais urgentes aparecem primeiro; uma tarefa **Aguardando você** continua visível mesmo com o grupo dela recolhido.
 - O quadro de tarefas tem a própria fileira de etiquetas, e a visualização **Por etiqueta** dele conta as tarefas de cada etiqueta conforme onde cada uma está.
 
 As etiquetas aparecem para um projeto de cada vez: o projeto em foco ou seu único projeto com etiquetas.
@@ -195,6 +206,9 @@ O dado **Revisão** da tarefa mostra então “mesmos arquivos desta versão”.
 Um envio que atualiza a tarefa com o ramo principal mantém a revisão do código quando a mudança em si é lida da mesma forma, e quem revisa julga se a prova ainda vale.
 Um envio que refaz a mudança sobre outras mudanças aprovadas que entram junto com ela mantém a revisão do código do mesmo jeito: só contam as linhas da própria mudança, e ficam de fora os arquivos que o projeto marca como gerados.
 Um envio que muda arquivos recebe uma revisão do que mudou, e o tripulante roda de novo as verificações que essa mudança alcança.
+Cada passo entre a revisão e o tripulante aparece na **Atividade** da tarefa como uma linha, como "A rodada de revisão 2 em 7551832 encontrou 8 pontos a corrigir; o app os enviou ao tripulante.", e as palavras enviadas ao tripulante ficam na aba **Tripulante**.
+Uma linha de uma rodada de revisão também diz o tamanho da mudança naquela versão, como "A mudança em 7551832 soma +4.621 −0 linhas.", contando à parte os arquivos que o projeto marca como gerados, para você ver uma mudança crescer de uma rodada para a outra.
+Quando uma mudança cresce muito além do plano aprovado ao longo das rodadas de revisão, o revisor, ou o tripulante quando não há revisão aberta, para de acrescentar ao mesmo desenho e pergunta a você em um cartão: um passo menor que já funcione, um desenho mais simples que mantenha cada garantia, ou seguir como está. Sua resposta vale até a mudança ultrapassar o que você aceitou.
 
 ### Qual modelo revisa {#which-model-reviews}
 

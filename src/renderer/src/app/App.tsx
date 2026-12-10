@@ -15,6 +15,7 @@ import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
+import { ControlOffTakeOver } from "./ControlOffTakeOver";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { followDictationKey } from "./dictationKey";
 import { focusLanding } from "./focusLanding";
@@ -34,7 +35,17 @@ import {
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
-import { isHeldEntry, LIST_LEAST, listRests, shownEntry, stackOf } from "./stack";
+import {
+  conversationShown,
+  isHeldEntry,
+  LIST_LEAST,
+  listRests,
+  shownEntry,
+  sideBySide,
+  stackOf,
+} from "./stack";
+import { cameFrom, focusedColumn } from "./stage/columnFocus";
+import { columnEscape } from "./stage/viewColumns";
 import { useShellStore } from "./store";
 import { TopBar } from "./TopBar";
 
@@ -126,14 +137,65 @@ export function App() {
           stage.toggleSize();
           return;
         }
-        // A held view lit on the resting list is a row, not shown: Escape
-        // there means only going back from an entry open in front of the list.
-        if (store.view === "home" && isHeldEntry(shown) && !listRests(store)) {
+        const untaken =
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          !store.recording &&
+          !event.composedPath().some(typingTarget);
+        // Side by side Escape goes back across the columns (docs/keyboard.md,
+        // "Side-by-side views"): to the column focus came from, closing the
+        // conversation where it stands in place of the list. On the card a
+        // held view still hides and a card a tile opened still gives way.
+        const column = store.view === "home" && sideBySide(store) ? focusedColumn() : null;
+        const facts = {
+          band: store.viewBand,
+          count: stackOf(store).length,
+          conversation: store.conversation != null,
+        };
+        if (column && column !== "stack" && untaken) {
+          const back = columnEscape(facts, column, cameFrom(column));
+          if (back.close) store.closeConversation();
+          if (back.to) store.focusColumn(back.to);
+          return;
+        }
+        if (column === "stack" && untaken && !isHeldEntry(shown)) {
+          if (shown && store.conversation?.opened === shown.id) {
+            store.returnToConversation();
+            store.focusColumn("conversation");
+            return;
+          }
+          const back = columnEscape(facts, "stack", cameFrom("stack"));
+          if (back.to) {
+            store.focusColumn(back.to);
+            return;
+          }
+        }
+        // The conversation closes on Escape, as a held view hides; the view it
+        // stood over shows again (docs/renderer.md, "The center views").
+        if (store.view === "home" && conversationShown(store)) {
+          if (!cardReadyForCommands(store, shown?.id)) return;
+          store.closeConversation();
+        } else if (
+          // A live card a conversation tile opened goes back to it; a field
+          // keeps its own Escape.
+          store.view === "home" &&
+          shown !== undefined &&
+          !isHeldEntry(shown) &&
+          store.conversation?.opened === shown.id &&
+          untaken
+        ) {
+          store.returnToConversation();
+        } else if (store.view === "home" && isHeldEntry(shown) && !listRests(store)) {
+          // A held view lit on the resting list is a row, not shown: Escape
+          // there means only going back from an entry open in front of the list.
           if (!cardReadyForCommands(store, shown?.id)) return;
           // A panel's card hides on an Escape nothing in it used
           // (docs/ui-plugins.md, "A panel's cards"); one its own field took stays.
           if (shown?.panelCard && event.defaultPrevented) return;
           store.closeRecord();
+          // Side by side the keyboard goes back to the column it came from.
+          const back = column === "stack" ? columnEscape(facts, "stack", cameFrom("stack")) : null;
+          if (back?.to) store.focusColumn(back.to);
         } else if (
           // A card opened in front of the list goes back to it (docs/renderer.md,
           // "The list view"); a field keeps its own Escape.
@@ -142,10 +204,7 @@ export function App() {
           store.cardView === "list" &&
           store.listOpen &&
           stackOf(store).length >= LIST_LEAST &&
-          !event.defaultPrevented &&
-          !event.isComposing &&
-          !store.recording &&
-          !event.composedPath().some(typingTarget)
+          untaken
         ) {
           store.showList();
         } else if (store.recording) {
@@ -246,6 +305,7 @@ export function App() {
       <PeekSummary />
       {/* Why changes are off on the Mac this one controls (docs/view.md). */}
       {home && <ViewPill />}
+      {home && controlOff && <ControlOffTakeOver />}
       <TopBar
         view={view}
         onSettings={() => setView("settings")}

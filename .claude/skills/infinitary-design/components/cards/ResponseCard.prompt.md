@@ -282,7 +282,8 @@ The prompt remains 560 px.
 The captain drags either edge, 480 to full, and the card grows from its centre by twice the pointer's travel; the drag holds while the card is up and through its revisions, and a double click returns the decided width.
 Each edge is a 12 px `role="separator"` strip ("Resize card", arrow keys move 16 px, Home and End to the ends, Enter returns the decided width) whose grip - a 4 x 32 `--accent` pill, `--radius-pill` - shows only while the edge is hovered, held or focused.
 A lone card stays centred on the window, reserving equal clearance on both sides from the larger expanded rail.
-Collapsed panel headers reserve no card width; one the input would stand on steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").
+Collapsed panel headers reserve no card width, except a panel folded only because its rail ends above the input, which reserves it as an expanded one does; one the input would stand on steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").
+A header-only rail's held panels reserve it the same way (`docs/renderer.md`, "The header-only fallback").
 When the docked stage cannot give a content-required or dragged card wider than regular 720 px (or what it asks, if less) and a dock is occupied, the docks fold as they do for a thread and unfold when the card leaves.
 A lone card offers the Show panels edge tabs only when returning the card to regular would unfold the docks; otherwise it keeps its width without offering a dead action.
 A tab click returns the lone card to regular.
@@ -319,16 +320,17 @@ One Escape, or Close, closes the field back into the magnifying glass, clears th
 **Maximize.**
 Every card on the stage - a decision, a note, an attention card, a task's record, a past card, a panel's card such as the task board, and a task's browser where the build offers it - carries one size control immediately before its minimize minus, after the magnifying glass where there is one: an `IconButton` with outward diagonal arrows (Lucide `maximize-2`), labelled `Maximize card`.
 While the card is maximized the same control reads `Restore card`, with inward arrows (Lucide `minimize-2`); the minus keeps its presentation-only meaning.
-Maximized, the card nearly fills the app's window: the window's width less 16 px at each side, with no width of its own and no drag, from 16 px under the top bar to 16 px above the window's bottom, less a 40 px lane for the pager when there is one.
+Maximized, the card takes the window's height and the room between the open side panels: the window's width less the docked panels' room and 16 px at each side, with no width of its own and no drag, from 16 px under the top bar to 16 px above the window's bottom, less a 40 px lane for the pager when there is one.
+The panels stay beside it while that room keeps a Full card's 1,040 px; under it they fold, as for a wide card on the stage, and the card takes the window's width less 16 px at each side, as it does with no panel open.
 Its surface fills that room however short its body; the window and its top bar do not change.
-The side panels and the main message step aside, hidden and out of the keyboard's reach, with their panels running and their words kept; the stack's peeks and the edge grips go too, and the pager stays in its lane.
+The main message steps aside, hidden and out of the keyboard's reach, with its words kept; the stack's peeks and the edge grips go too, the pager stays in its lane, and with no panel expanded the rails fold away with their collapsed headers.
 The head, title, body, attachment, facts strip, action row and reply keep their places, and the body scrolls inside as ever; nothing scales, and in a window wider than the card the body reads in a centered column of the 66-character measure, drawings in the reading flow centered at their own width and tables, code and pictures there centered up to 2,400 px, while each in a folded section, panel or other box keeps to that box; a preview stays at the Full card's 1,040 px, centered.
 A thread already open beside the card stays its right column at its own width and the card takes the rest (`CardThread.prompt.md`); maximizing opens no thread.
 It is the same card, never a copy: its page, answers, open details, script and reply stay as they were through any number of changes of size, and the reading place in its body holds.
-Restore, or an Escape nothing in the card used, gives it back its usual width, or the width the captain dragged, and the panels as they were; the card's own controls, the picture viewer and command search use their Escape first, and a record or a panel's card restores on Escape before a later Escape hides it.
+Restore, or an Escape nothing in the card used, gives it back its usual width, or the width the captain dragged, and any folded panels as they were; the card's own controls, the picture viewer and command search use their Escape first, and a record or a panel's card restores on Escape before a later Escape hides it.
 Under a key preset with plain keys, such as Vim, Escape on a maximized card goes to the card and stops there instead; Restore or Maximize or restore card's key gives the size back (`docs/keyboard.md`, "Cards and frames").
 A click outside the card does nothing.
-The keyboard's focus lands on the size control after each change; while maximized, Tab and ⇧Tab go round the card, its thread and its pager, and the window's parts are the card alone.
+The keyboard's focus lands on the size control after each change; while maximized, Tab and ⇧Tab go round the card, its thread and its pager, and the window's parts are the card and the side panels open beside it.
 Command search lists "Maximize or restore card", with no key of its own (`docs/keyboard.md`).
 With Keep cards maximized off, a manual maximize or restore belongs to the shown card alone and is never saved: a revision keeps it, a lone card's reply keeps it and opens its thread as usual, and an arrival waits on the pager as ever.
 Paging, closing, a withdrawal, a reply that sends the card back, another card brought forward, Settings and a restart end that override, and the next shown card follows Default card size, unless Keep cards maximized is on.

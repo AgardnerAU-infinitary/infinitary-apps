@@ -20,7 +20,9 @@ import {
 import {
   mergedTree,
   rebased,
+  type Settled,
   type StackReplay,
+  settledTree,
   stackRefsStand,
   unread,
   verifiedStackReplay,
@@ -122,6 +124,12 @@ export type CombineInput = {
    * kind, so a practice combine never replaces the batch's own.
    */
   keep?: string;
+  /**
+   * The project's batches took a generated commit before (`BatchRecord.regenerated`): a change
+   * whose merge clashes only in files both sides mark generated goes in with the batch's copy
+   * of them (`settledTree`; docs/forge.md, "A clash only in generated files").
+   */
+  regenerates?: boolean;
   /** Probe one excluded candidate without changing the published batch or its kept Git ref. */
   probe?: { head: string; members: readonly BatchMember[] };
 };
@@ -152,6 +160,13 @@ export type Combined = {
     clash?: true;
     stackFrom?: string;
     stackMain?: { branch: string; head: string };
+    /**
+     * A stacked pull request (`base` without `after`) whose stacked branch's
+     * version the default branch already holds: its base merged, so practice
+     * tries it as an ordinary change (docs/forge.md, "A change rebuilt while
+     * it waits").
+     */
+    stackLanded?: true;
     /** An outside pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
     alone?: true;
   }[];
@@ -246,6 +261,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
   const leftOut: Combined["leftOut"] = [];
   const waiting: BatchChange[] = [];
   const defaultTip = input.defaultTip ?? (input.onto === undefined ? base : undefined);
+  const regenerates = input.regenerates;
   for (let change of input.changes) {
     if (
       change.onBatch &&
@@ -332,6 +348,24 @@ export async function combine(input: CombineInput): Promise<Combined> {
         based = "own";
       }
     }
+    // The stacked branch's version it was verified against, whose commits are not this change's own.
+    // Read before a rebuilt version's own path too: a stacked change goes only while the batch so
+    // far holds its stacked branch, whatever version it was rebuilt on.
+    let stackedOn: string | undefined;
+    let stackLanded = false;
+    if (!change.after && change.base) {
+      stackedOn = await carries(input.repoDir, head, change.base, fetch);
+      if (!stackedOn) {
+        leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base) });
+        continue;
+      }
+      // Read against the default branch, not the batch: a stacked branch carried only by a
+      // change ahead in line or in the open batch has not merged.
+      stackLanded = !!defaultTip && (await holds(input.repoDir, defaultTip, stackedOn));
+    }
+    // Every clash entry of a stacked change whose base merged says so, rebuilt or not, so practice
+    // tells it as an ordinary change.
+    const landed = stackLanded ? { stackLanded: true as const } : {};
     // Rebuilt on an open batch's version: it goes right behind the changes that version
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
@@ -356,7 +390,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
       const departed = !onBatch.members.every(standsAhead);
       if (input.probe) await git(input.repoDir, ["cat-file", "-e", `${onBatch.head}^{commit}`]);
       if (!(await contains(input.repoDir, change.head, onBatch.head, !!input.probe))) {
-        leftOut.push({ change, reason: LEFT_OUT_WORDS.batchLost(onBatch.head), clash: true });
+        leftOut.push({
+          change,
+          ...landed,
+          reason: LEFT_OUT_WORDS.batchLost(onBatch.head),
+          clash: true,
+        });
         continue;
       }
       // Mixed-base child: when the branch descends from an older batch and then its verified
@@ -371,16 +410,29 @@ export async function combine(input: CombineInput): Promise<Combined> {
           ? candidateParent
           : undefined;
       const from = authoredFrom ?? onBatch.head;
-      const own = await mergedTree(
+      const own = await settledTree(
         input.repoDir,
         await rebased(input.repoDir, head, from),
         change.head,
+        regenerates,
       );
       if (own === null) {
         if (departed) {
-          leftOut.push({ change, reason: LEFT_OUT_WORDS.batchChanged(onBatch.head), clash: true });
+          leftOut.push({
+            change,
+            ...landed,
+            reason: LEFT_OUT_WORDS.batchChanged(onBatch.head),
+            clash: true,
+          });
         } else if (authoredFrom) {
-          const clash = await clashAhead(input.repoDir, base, members, change.head, authoredFrom);
+          const clash = await clashAhead(
+            input.repoDir,
+            base,
+            members,
+            change.head,
+            authoredFrom,
+            regenerates,
+          );
           leftOut.push(
             clash
               ? {
@@ -398,11 +450,16 @@ export async function combine(input: CombineInput): Promise<Combined> {
                 },
           );
         } else {
-          leftOut.push({ change, reason: LEFT_OUT_WORDS.batchClash(onBatch.head), clash: true });
+          leftOut.push({
+            change,
+            ...landed,
+            reason: LEFT_OUT_WORDS.batchClash(onBatch.head),
+            clash: true,
+          });
         }
         continue;
       }
-      if (own === (await git(input.repoDir, ["rev-parse", `${head}^{tree}`]))) {
+      if (own.tree === (await git(input.repoDir, ["rev-parse", `${head}^{tree}`]))) {
         leftOut.push({ change, reason: LEFT_OUT_WORDS.nothing });
         continue;
       }
@@ -410,11 +467,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
         onBatch.head,
         authoredFrom,
       ]);
-      head = await commit(input.repoDir, own, head, change, input.at, credit);
+      head = await commit(input.repoDir, own.tree, head, change, input.at, credit);
       members.push({
-        ...change,
+        ...withoutKept(change),
         commit: head,
         ...(credit ? { credit } : {}),
+        ...keptOf(own),
       });
       continue;
     }
@@ -436,15 +494,6 @@ export async function combine(input: CombineInput): Promise<Combined> {
       } else leftOut.push({ change, reason: behindWords(based, builtOn as string) });
       continue;
     }
-    // The stacked branch's version it was verified against, whose commits are not this change's own.
-    let stackedOn: string | undefined;
-    if (!change.after && change.base) {
-      stackedOn = await carries(input.repoDir, head, change.base, fetch);
-      if (!stackedOn) {
-        leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base) });
-        continue;
-      }
-    }
     // A fix built on a version of the held batch carries only its own difference from it,
     // and once verified that version goes with it: a branch that lost it, or a version that
     // can no longer be read, is never carried whole.
@@ -462,17 +511,20 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // fix, left out or joined, so its repair keeps it (`repairSet.fixes[].base`).
     if (heldOn) change = { ...change, heldBase: heldOn };
     const from = heldOn ?? stackFrom ?? (based === "own" ? builtOn : undefined);
-    const tree = from
-      ? await mergedTree(input.repoDir, await rebased(input.repoDir, head, from), change.head)
-      : await mergedTree(input.repoDir, head, change.head);
-    if (tree === null && heldOn) {
+    const settled = await settledTree(
+      input.repoDir,
+      from ? await rebased(input.repoDir, head, from) : head,
+      change.head,
+      regenerates,
+    );
+    if (settled === null && heldOn) {
       leftOut.push({ change, reason: LEFT_OUT_WORDS.fixClash(heldOn) });
       continue;
     }
-    if (tree === null) {
-      const clash = await clashAhead(input.repoDir, base, members, change.head, from);
+    if (settled === null) {
+      const clash = await clashAhead(input.repoDir, base, members, change.head, from, regenerates);
       const ownFrom = stackFrom ?? (based === "own" && ahead && builtOn ? builtOn : undefined);
-      const own = ownFrom ? { stackFrom: ownFrom } : {};
+      const own = { ...(ownFrom ? { stackFrom: ownFrom } : {}), ...landed };
       leftOut.push(
         clash
           ? {
@@ -486,7 +538,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       );
       continue;
     }
-    if (tree === (await git(input.repoDir, ["rev-parse", `${head}^{tree}`]))) {
+    if (settled.tree === (await git(input.repoDir, ["rev-parse", `${head}^{tree}`]))) {
       leftOut.push({ change, reason: LEFT_OUT_WORDS.nothing });
       continue;
     }
@@ -495,12 +547,13 @@ export async function combine(input: CombineInput): Promise<Combined> {
       heldOn,
       stackedOn,
     ]);
-    head = await commit(input.repoDir, tree, head, change, input.at, credit);
+    head = await commit(input.repoDir, settled.tree, head, change, input.at, credit);
     members.push({
-      ...change,
+      ...withoutKept(change),
       commit: head,
       ...(stackFrom ? { appliedParent: builtOn } : {}),
       ...(credit ? { credit } : {}),
+      ...keptOf(settled),
     });
   }
   const last = members.at(-1);
@@ -524,6 +577,16 @@ export async function combine(input: CombineInput): Promise<Combined> {
   if (!input.probe) await git(input.repoDir, ["update-ref", input.keep ?? HEAD_REF, head]);
   return { base, head, members, leftOut, ...(waiting.length ? { waiting } : {}) };
 }
+
+/** A change as this combine carries it: the generated files an earlier combine kept are read again. */
+function withoutKept<T extends BatchChange & { generatedKept?: string[] }>(
+  change: T,
+): Omit<T, "generatedKept"> {
+  const { generatedKept: _kept, ...rest } = change;
+  return rest;
+}
+
+const keptOf = (settled: Settled) => (settled.kept.length ? { generatedKept: settled.kept } : {});
 
 /** A single advertisement keeps a probe from mixing branch versions from different reads. */
 export async function readBatchBranches(input: {
@@ -592,6 +655,8 @@ export async function clashesWithBatch(input: {
    * tried, as the combine carries it, and a branch that no longer holds it clashes.
    */
   onBatch?: string;
+  /** As `CombineInput.regenerates`: a clash only in files both sides mark generated is none. */
+  regenerates?: boolean;
   remote?: string;
   timeoutMs?: number;
 }): Promise<boolean | undefined> {
@@ -614,10 +679,10 @@ export async function clashesWithBatch(input: {
   if (input.onBatch) {
     if (!(await readable(input.repoDir, input.onBatch))) return undefined;
     if (!(await contains(input.repoDir, input.head, input.onBatch))) return true;
-    return ownClash(input.repoDir, input.batch, input.head, input.onBatch);
+    return ownClash(input.repoDir, input.batch, input.head, input.onBatch, input.regenerates);
   }
   const from = await mergedBaseIn(input.repoDir, input.head, input.merged);
-  return ownClash(input.repoDir, input.batch, input.head, from);
+  return ownClash(input.repoDir, input.batch, input.head, from, input.regenerates);
 }
 
 /**
@@ -625,8 +690,14 @@ export async function clashesWithBatch(input: {
  * read with `merge-tree` from their own merge base, or `theirs` as its own
  * difference from `from` (`ownClash`).
  */
-export async function versionsClash(repoDir: string, ours: string, theirs: string, from?: string) {
-  return ownClash(repoDir, ours, theirs, from);
+export async function versionsClash(
+  repoDir: string,
+  ours: string,
+  theirs: string,
+  from?: string,
+  regenerates?: boolean,
+) {
+  return ownClash(repoDir, ours, theirs, from, regenerates);
 }
 
 /** The default branch's version where the project lives, fetched into `ref`. */
@@ -807,11 +878,18 @@ async function carries(
   const base = await fetch(branch, STACK_REF)
     .then(() => git(repoDir, ["rev-parse", "--verify", `${STACK_REF}^{commit}`]))
     .catch(unread);
-  if (base === null || !(await sharesHistory(repoDir, head, base))) return undefined;
-  const tree = await mergedTree(repoDir, head, base);
-  return tree !== null && tree === (await git(repoDir, ["rev-parse", `${head}^{tree}`]))
-    ? base
-    : undefined;
+  if (base === null) return undefined;
+  return (await holds(repoDir, head, base)) ? base : undefined;
+}
+
+/**
+ * Whether `head` already holds `version`'s work: merging it in changes
+ * nothing, so a rewritten (squashed) copy of that work counts too.
+ */
+async function holds(repoDir: string, head: string, version: string): Promise<boolean> {
+  if (!(await sharesHistory(repoDir, head, version))) return false;
+  const tree = await mergedTree(repoDir, head, version);
+  return tree !== null && tree === (await git(repoDir, ["rev-parse", `${head}^{tree}`]));
 }
 
 /**
@@ -828,10 +906,12 @@ async function clashAhead(
   theirs: string,
   /** The version its own difference is carried from, as the combine carried it. */
   from?: string,
+  regenerates?: boolean,
 ): Promise<BatchMember | undefined> {
-  if (members.length === 0 || (await ownClash(repoDir, base, theirs, from))) return undefined;
+  if (members.length === 0 || (await ownClash(repoDir, base, theirs, from, regenerates)))
+    return undefined;
   for (const member of members)
-    if (await ownClash(repoDir, member.commit, theirs, from)) return member;
+    if (await ownClash(repoDir, member.commit, theirs, from, regenerates)) return member;
   return undefined;
 }
 
@@ -840,9 +920,16 @@ async function clashAhead(
  * `from` when given, as the combine carries a change built on another task's
  * merged version, so that task's rewritten commits are not read as a clash.
  */
-async function ownClash(repoDir: string, ours: string, theirs: string, from?: string) {
+async function ownClash(
+  repoDir: string,
+  ours: string,
+  theirs: string,
+  from?: string,
+  /** As `CombineInput.regenerates`. */
+  regenerates?: boolean,
+) {
   const onto = from ? await rebased(repoDir, ours, from) : ours;
-  return (await mergedTree(repoDir, onto, theirs)) === null;
+  return (await settledTree(repoDir, onto, theirs, regenerates)) === null;
 }
 
 /**
@@ -1090,7 +1177,8 @@ export async function missingCredit(input: {
   if (credited.length === 0 || shas.length === 0) return missing;
   try {
     const all = await Promise.all(shas.map((sha) => readable(input.repoDir, sha)));
-    if (!all.every(Boolean))
+    // Readable alone does not establish that the fallback endpoint reached the target branch.
+    if (squash || !all.every(Boolean))
       await git(
         input.repoDir,
         [
@@ -1102,6 +1190,7 @@ export async function missingCredit(input: {
         ],
         network(input.timeoutMs),
       );
+    if (squash) await git(input.repoDir, ["merge-base", "--is-ancestor", squash, BASE_REF]);
     // A merge commit has a second parent, and a rebase's last commit keeps its change's title,
     // even when the merged commits could not be read to match it.
     const read =
@@ -1378,9 +1467,11 @@ export async function landedCommits(input: {
       network(input.timeoutMs),
     );
     const tip = await git(input.repoDir, ["rev-parse", "--verify", `${BASE_REF}^{commit}`]);
+    const end = input.merged ?? tip;
+    if (input.merged) await git(input.repoDir, ["merge-base", "--is-ancestor", end, tip]);
     const kept = await Promise.all(
       input.members.map((member) =>
-        git(input.repoDir, ["merge-base", "--is-ancestor", member.commit, tip]).then(
+        git(input.repoDir, ["merge-base", "--is-ancestor", member.commit, end]).then(
           () => true,
           () => false,
         ),
@@ -1390,7 +1481,8 @@ export async function landedCommits(input: {
       for (const member of input.members) landed.set(member.taskId, member.commit);
       return landed;
     }
-    const end = input.merged ?? tip;
+    // A later same-title commit is not a receipt for this delivery.
+    if (!input.merged) return landed;
     // Its subject, from the commit the app wrote; one that cannot be read is passed over unread.
     const generated = input.generated
       ? await git(input.repoDir, ["log", "-1", "--format=%s", input.generated]).catch(

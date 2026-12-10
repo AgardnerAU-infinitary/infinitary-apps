@@ -256,7 +256,13 @@ describe("each Mac job's kind", () => {
       "mini-mac-any",
     ],
     ["verify.yml", "lane", { matrix: { lane: "desktop-1" }, inputs: {} }, "split", "mini-mac-any"],
-    ["journeys.yml", "affected-journeys", { inputs: {} }, "journeys", "mini-mac-any"],
+    [
+      "journeys.yml",
+      "affected-journeys",
+      { inputs: {}, needs: { "choose-journeys": { outputs: { "project-mac": "true" } } } },
+      "journeys",
+      "mini-mac-any",
+    ],
     ["phone.yml", "scene-evidence", {}, "light", "mini-mac-any"],
     ["ios-release.yml", "testflight", {}, "testflight", "mini-mac-real"],
     ["mac-installer.yml", "build", { inputs: {} }, "build", "mini-mac-virtual"],
@@ -315,6 +321,7 @@ describe("each Mac job's kind", () => {
     const split = (runner: string, desktop: string) => ({
       "linux-checks": "ubuntu-24.04",
       mac: runner,
+      "mac-unit": runner,
       ...Object.fromEntries(PARALLEL_GROUPS.map((group) => [group, runner])),
       "desktop-1": desktop,
       "desktop-2": desktop,
@@ -328,6 +335,7 @@ describe("each Mac job's kind", () => {
     expect(placed(batch, before)).toEqual({
       "linux-checks": "ubuntu-24.04",
       mac: "q-release-split",
+      "mac-unit": "q-release-split",
       parallel: "q-release-split",
       "desktop-1": "q-release-split",
       "desktop-2": "q-release-split",
@@ -392,7 +400,7 @@ describe("each Mac job's kind", () => {
   };
 
   it.each(["batch-checks.yml", "release.yml"] as const)(
-    "runs the Mac lanes of %s on GitHub's Macs in twelve groups and the last desktop group on the project's",
+    "runs the Mac lanes of %s on GitHub's Macs in the catalog's groups and the last desktop group on the project's",
     (file) => {
       const compute = {
         native: "macos-15",
@@ -407,19 +415,15 @@ describe("each Mac job's kind", () => {
         expect(lanes).toEqual([
           "linux-checks",
           "mac",
-          "parallel-1",
-          "parallel-2",
-          "parallel-3",
-          "parallel-4",
-          "parallel-5",
-          "parallel-6",
-          "desktop-1",
-          "desktop-2",
-          "desktop-3",
-          "desktop-4",
-          "desktop-5",
-          "desktop-6",
+          "mac-unit",
+          ...PARALLEL_GROUPS,
+          ...DESKTOP_GROUPS,
         ]);
+        // At most 18 of GitHub's Macs at once (INF-10880): the organization's
+        // 50 also hold an alpha's run, journey requests and contributors'.
+        expect(
+          Object.values(placed).filter((runner) => runner === "macos-15").length,
+        ).toBeLessThanOrEqual(named === compute ? 18 : 19);
         const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
         expect(projectMac).toBe(project);
@@ -437,9 +441,9 @@ describe("each Mac job's kind", () => {
         placeCall(
           file,
           { native: "macos-15", release_split: "mini-mac-release-split" },
-          "parallel-6",
+          "parallel-7",
         ).placed,
-      ).toEqual({ "parallel-6": "macos-15" });
+      ).toEqual({ "parallel-7": "macos-15" });
     },
   );
 
@@ -501,7 +505,12 @@ describe("each Mac job's kind", () => {
               vars,
               matrix,
               inputs: {},
-              needs: publishing(true),
+              // A journey request's part bound for the project's Mac; any
+              // other part runs on GitHub's macos-15, which needs no kind.
+              needs: {
+                ...publishing(true),
+                "choose-journeys": { outputs: { "project-mac": "true" } },
+              },
             });
           const before = runner({ ...today, MAC_QUEUES: "{}" });
           const configured = runner({ ...today, MAC_QUEUES: JSON.stringify(queues) });
@@ -630,6 +639,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "app-store-watch.yml:submitted-version",
     "app-store-preflight.yml:tool",
     "app-store-preflight.yml:contact",
+    // It writes the computer's own Chrome policy as root, so it runs only on a
+    // throwaway machine GitHub hosts (docs/testing.md, "The installed browser policy check on request").
+    "installed-browser-policy.yml:policy",
     // Its callers (INF-2441): main.yml, the swept batch and a Linux-only request.
     "linux-startup.yml:runtime-facts",
     // INF-2465: main's wait for the alpha cut, which main.yml alone calls;
@@ -678,6 +690,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android.yml:request",
     "android.yml:journeys",
     "batch-checks.yml:android-paths",
+    // The deletion of the Gradle cache a failed Android cache fill saved, which holds an Actions write token
+    // (docs/testing.md, "The Android check on request").
+    "android-cache.yml:discard",
     // The batch's release notes check and phone contract flag: plain Node
     // reading the batch's commits, as release.yml's notes job does.
     "batch-checks.yml:notes",
@@ -1252,11 +1267,21 @@ describe("a release's hosted machines", () => {
  * project's own machine.
  */
 describe("windows.yml's runners", () => {
-  type Job = { "runs-on"?: string };
-  const jobs = (loadYamlFile(".github/workflows/windows.yml") as { jobs: Record<string, Job> })
-    .jobs;
-  const runner = (id: string, vars: Record<string, string>, hosted = false) =>
-    workflowValue(jobs[id]?.["runs-on"] ?? "", { vars, inputs: { hosted } });
+  type Job = { "runs-on"?: string; with?: Record<string, string> };
+  const jobsOf = (file: string) =>
+    (loadYamlFile(`.github/workflows/${file}`) as { jobs: Record<string, Job> }).jobs;
+  const jobs = jobsOf("windows.yml");
+  const runner = (
+    id: string,
+    vars: Record<string, string>,
+    hosted = false,
+    inputs: Record<string, unknown> = {},
+  ) => workflowValue(jobs[id]?.["runs-on"] ?? "", { vars, inputs: { hosted, ...inputs } });
+  /** The queue a caller's `windows` job passes, read from its own file. */
+  const queue = (file: string, contexts: Record<string, unknown>) =>
+    workflowString(jobsOf(file).windows?.with?.queue ?? "", contexts);
+  const publishing = { needs: { resolve: { outputs: { dry_run: "false" } } } };
+  const rehearsal = { needs: { resolve: { outputs: { dry_run: "true" } } } };
 
   it("builds on hosted Windows unless a place is named, and always when hosted", () => {
     expect(runner("build", {})).toBe("windows-2025");
@@ -1264,8 +1289,37 @@ describe("windows.yml's runners", () => {
     expect(runner("build", { WINDOWS_RUNNER: "shell-pc-windows" }, true)).toBe("windows-2025");
   });
 
-  it("checks the installer on the clean Windows 11 machine whatever else is set", () => {
-    expect(runner("check", {})).toBe("shell-pc-win11");
-    expect(runner("check", { WINDOWS_CLEAN_RUNNER: "clean" })).toBe("clean");
-  });
+  it.each(["check", "update"])(
+    "runs %s on the clean Windows 11 machine whatever else is set",
+    (id) => {
+      expect(runner(id, {})).toBe("shell-pc-win11");
+      expect(runner(id, { WINDOWS_CLEAN_RUNNER: "clean" })).toBe("clean");
+    },
+  );
+
+  /**
+   * The PC's placement service starts a release's fresh Windows 11 jobs first,
+   * then a merge batch's, then every other run's, and each needs a label of its
+   * own, since GitHub gives a new runner the oldest job of its label.
+   */
+  it.each(["check", "update"])(
+    "asks for %s's own label for a publishing release and a merge batch",
+    (id) => {
+      const at = (passed: string) => runner(id, {}, false, { queue: passed });
+      expect(at(queue("release.yml", publishing))).toBe("shell-pc-win11-release");
+      expect(at(queue("batch-checks.yml", { inputs: { trigger: "Merge batch" } }))).toBe(
+        "shell-pc-win11-batch",
+      );
+      // A rehearsal waits in the ordinary queue, as its Mac jobs do.
+      expect(at(queue("release.yml", rehearsal))).toBe("shell-pc-win11");
+      // A request names no queue, and a contributor's call passes none.
+      expect(jobsOf("contributors.yml").windows?.with).not.toHaveProperty("queue");
+      expect(runner(id, {})).toBe("shell-pc-win11");
+      // The variable still names the one place every queue's job goes.
+      for (const passed of ["release", "batch"])
+        expect(runner(id, { WINDOWS_CLEAN_RUNNER: "clean" }, false, { queue: passed })).toBe(
+          "clean",
+        );
+    },
+  );
 });

@@ -111,6 +111,7 @@ export type Reasons = Map<string, string[]>;
 const REQUESTED_FALLBACK = "targeted fallback a request runs";
 // The host's own cards: what it raises, threads and releases, whatever task wrote them.
 const HOST_CARD_PATHS = [
+  "src/shared/cardAnswers.ts",
   "src/shared/cardLeave.ts",
   "src/shared/cards.ts",
   "src/core/orchestrator/cardService.ts",
@@ -118,6 +119,9 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardStackTypes.ts",
   "src/core/orchestrator/cardEmit.ts",
   "src/core/orchestrator/cardEvidence.ts",
+  "src/core/orchestrator/cardFactsRefresh.ts",
+  "src/core/orchestrator/cardRequiredActions.ts",
+  "src/core/orchestrator/cardResolutions.ts",
   "src/core/orchestrator/cardRelease.ts",
   "src/core/orchestrator/cardThreads.ts",
   "src/core/orchestrator/hostCards.ts",
@@ -185,6 +189,8 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "devices-work-setup.spec.ts",
       // The move of the first mate to a computer that runs work.
       "home-move.spec.ts",
+      // Your other devices' check of the computer the first mate moves to.
+      "home-move-devices.spec.ts",
       // A computer that controls the first mate adds and removes one from its own Devices.
       "run-control.spec.ts",
       // The copy each computer keeps, named from Devices and drawn on its row.
@@ -200,7 +206,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // The move journey drives the move's two ends, even when no word it reads changes.
     paths: ["src/core/homeMove/"],
-    specs: ["home-move.spec.ts"],
+    specs: ["home-move.spec.ts", "home-move-devices.spec.ts"],
   },
   {
     // The copy journeys drive the stream on the home, the keeper and the lock on each computer and the link between copies;
@@ -306,6 +312,8 @@ export const FREEZE_JOURNEY = {
     "src/core/freeze/",
     "src/main/index.ts",
     "src/main/app.ts",
+    "src/main/mainWindow.ts",
+    "src/main/runLife.ts",
     "src/core/orchestrator/ticker.ts",
   ],
   spec: `${E2E}/main-thread-freeze.spec.ts`,

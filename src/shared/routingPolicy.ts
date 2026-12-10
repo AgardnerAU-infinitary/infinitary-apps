@@ -300,6 +300,15 @@ export const workShapeSchema = z.object({
    */
   branch_from: z.string().optional(),
   /**
+   * The tasks, by key in the order listed, whose saved work this task
+   * brings in, each as one commit of its own (docs/programs.md, "Parts that
+   * combine"): written by the program runner when a task() call's `from`
+   * lists two or more parts, or declared by the first mate. Never beside
+   * `branch_from`: the task starts at the branch work goes into, and its
+   * brief names each listed task's saved commit.
+   */
+  merge_from: z.array(z.string()).optional(),
+  /**
    * The earlier part of a plan, by key, whose approved merge starts this
    * task (docs/task-graph.md, "A part that starts at approval"): one of its
    * `blocks` prerequisites, declared by the first mate to name which wait
@@ -540,6 +549,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "skipped_plan_because",
   "result_schema",
   "branch_from",
+  "merge_from",
   "start_at_approval",
   "needs_merge",
   "side_effect",
@@ -632,6 +642,7 @@ export const workShapeAskSchema = workShapeSchema
     skipped_plan_because: true,
     result_schema: true,
     branch_from: true,
+    merge_from: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,

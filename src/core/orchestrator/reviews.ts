@@ -13,6 +13,7 @@ import {
   validationStateRevision,
 } from "@shared/liveValidation";
 import type { Slot } from "@shared/modelSlots";
+import type { RoundLines } from "@shared/provenance";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
@@ -61,6 +62,15 @@ import type { SettleOwners } from "./settleOwners";
 import { decideHeld } from "./spentStarts";
 import type { TypedWake } from "./wakes";
 import { withBasisVerdict } from "./workShape";
+
+/** A change's line count as a review round keeps it: its lines alone, without its base or project files. */
+function roundLinesOf(count: RoundLines): RoundLines {
+  return {
+    added: count.added,
+    deleted: count.deleted,
+    ...(count.generated ? { generated: { ...count.generated } } : {}),
+  };
+}
 
 /** The once name prefix of a builder's answer returned to its reviewer at an unchanged version. */
 const ANSWER_ONCE = "review-answer:";
@@ -126,6 +136,7 @@ export class Reviews {
     let changedFiles: string[] | null;
     let changeReading: string | undefined;
     let filesTree: string | undefined;
+    let lines: RoundLines | null | undefined;
     let evidenceDir: string;
     // The approved version the builder started on, named only where the read used it.
     let builtOn = this.options.tasks.graph.startedOn(builder);
@@ -150,6 +161,7 @@ export class Reviews {
         true,
       );
       ({ headSha, changedFiles, changeReading, filesTree } = read);
+      lines = read.changeLines;
       // Named only where that computer read from it: an older one reads from the default branch.
       builtOnHead = read.builtOn;
       base = read.base;
@@ -197,6 +209,16 @@ export class Reviews {
         : undefined;
       filesTree = headSha
         ? ((await this.options.workspace.filesTree(builder.repoDir, headSha)) ?? undefined)
+        : undefined;
+      // Counted as the merge card counts the offered version (`SettleFacts.readChangeLines`).
+      lines = headSha
+        ? await this.options.workspace.changeLines(
+            builder.repoDir,
+            headSha,
+            builtOnHead,
+            ownBase,
+            readingBases,
+          )
         : undefined;
       evidenceDir = crewmateEvidenceDir(this.options.paths, builder.id);
       // The reading above measured from the branch work goes into; the brief names the same ref.
@@ -258,6 +280,7 @@ export class Reviews {
       evidenceDir,
       changedFiles,
       ...(changeReading ? { changeReading } : {}),
+      ...(lines ? { changeLines: roundLinesOf(lines) } : {}),
       ...(filesTree ? { filesTree } : {}),
       ...(captainCard ? { captainCard } : {}),
       ...(requiredActions?.length ? { requiredActions } : {}),
@@ -837,12 +860,15 @@ export class Reviews {
     const risk = typed.risk?.level;
     const riskNote = typed.risk?.why;
     const shortSha = sha.slice(0, 7);
+    const lines = review.delivery?.reviewLines;
     const at = this.host.now();
     const riskText = risk ? `risk ${risk}${riskNote ? `: ${riskNote}` : ""}` : "risk unstated";
     const facts = {
       reviewVerdict: verdict,
       reviewSha: sha,
       reviewChange: review.delivery?.reviewChange,
+      // Read with the assignment at this very commit; absent when unread.
+      reviewLines: lines,
       reviewCarrySha: undefined,
       // This task's own verdict replaces a pass a takeover carried.
       reviewFrom: undefined,
@@ -898,7 +924,15 @@ export class Reviews {
       ) {
         this.options.tasks.delivery.recordChangeEvidence(task.id, { passedHead: sha });
         await this.deliverToBuilder(builder, {
-          facts: { kind: "review-handoff", from: task.key, head: sha, stage: "proof", excerpt },
+          facts: {
+            kind: "review-handoff",
+            from: task.key,
+            head: sha,
+            stage: "proof",
+            ...(lines ? { lines } : {}),
+            excerpt,
+            round: this.roundsOf(builder),
+          },
           once: `review-proof:${task.id}:${sha}:${typed.revision}`,
         });
         return;
@@ -924,7 +958,15 @@ export class Reviews {
         }
       }
       await this.deliverToBuilder(builder, {
-        facts: { kind: "review-handoff", from: task.key, head: sha, stage: "ship", excerpt },
+        facts: {
+          kind: "review-handoff",
+          from: task.key,
+          head: sha,
+          stage: "ship",
+          ...(lines ? { lines } : {}),
+          excerpt,
+          round: this.roundsOf(builder),
+        },
         once: `review-pass:${task.id}:${sha}:${typed.revision}`,
       });
       return;
@@ -960,9 +1002,11 @@ export class Reviews {
           from: task.key,
           head: sha,
           stage: "fix",
+          ...(lines ? { lines } : {}),
           excerpt,
           findings: fixes,
           history,
+          round: this.roundsOf(builder),
         },
         once: `review-fix:${task.id}:${sha}:${typed.revision}`,
       });
@@ -982,10 +1026,12 @@ export class Reviews {
           from: builder.key || builder.id,
           head: sha,
           stage: "card",
+          ...(lines ? { lines } : {}),
           // i18n-exempt: served to the reviewer crewmate in its card handoff, stays English
           excerpt: `Your review of "${builder.title}" holds ${asks.length === 1 ? "a finding" : `${asks.length} findings`} for the captain.${goal ? ` The builder's goal: ${JSON.stringify(goal)}` : ""}`,
           findings: asks,
           history,
+          round: this.roundsOf(builder),
         },
         once: `review-card:${task.id}:${sha}:${typed.revision}`,
       });
@@ -1040,6 +1086,18 @@ export class Reviews {
       revision: kept ? kept.revision : (assigned?.revision ?? 0),
       stateRevision: kept ? (kept.stateRevision ?? 0) : (assigned?.stateRevision ?? 0),
     };
+  }
+
+  /**
+   * How many review verdicts the change's record holds (`reviewHistory`'s
+   * rounds): the round a handoff's record line names, for reading only.
+   * Nothing holds, caps or routes by it, and it is not the retired
+   * `reviewRounds` count.
+   */
+  private roundsOf(builder: TaskRecord): number {
+    return reviewHistory(this.options.tasks, this.options.tasks.get(builder.id) ?? builder).filter(
+      (entry) => entry.kind === "round",
+    ).length;
   }
 
   /** A failed delivery is a decision for the first mate, never a lost verdict. */
@@ -1097,9 +1155,14 @@ export class Reviews {
    * captain's answer or click decides, and a reread then would re-review
    * a version the captain holds.
    */
-  answerReturn(builder: TaskRecord, answer: boolean): "due" | "spent" | "captain" | undefined {
+  answerReturn(
+    builder: TaskRecord,
+    answer: boolean,
+  ): "due" | "spent" | "captain" | "backlog" | undefined {
     const review = this.openReviewOf(builder.id);
     if (!review || !answer) return undefined;
+    // A change waiting in the backlog returns no version to review until a recorded start (#357).
+    if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     const once = this.answerOnce(review, builder);
     if (!once) return undefined;
     if (this.captainDecides(review, builder)) return "captain";
@@ -1147,6 +1210,7 @@ export class Reviews {
   async returnToReview(builder: TaskRecord, excerpt: string, answer = true): Promise<ReviewReturn> {
     const review = this.openReviewOf(builder.id);
     if (!review || !builder.delivery?.reviewedAt) return "none";
+    if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     const facts = await this.reviewFacts(builder);
     this.lostReturns.delete(builder.id);
     const validation = builder.delivery?.liveValidation;
@@ -1177,7 +1241,10 @@ export class Reviews {
         from: builder.key || builder.id,
         head: facts.headSha,
         stage: "reread",
+        ...(facts.changeLines ? { lines: facts.changeLines } : {}),
         excerpt,
+        // The round this read makes: one past the verdicts already recorded.
+        round: this.roundsOf(builder) + 1,
       },
       once,
     });

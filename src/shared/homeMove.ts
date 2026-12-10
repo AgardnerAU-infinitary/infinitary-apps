@@ -100,6 +100,7 @@ export const homeMoveManifestSchema = z.object({
   from: z.object({ userData: z.string().min(1).max(4096), homeDir: z.string().min(1).max(4096) }),
   /** The old home's own name, which the new one says it came from. */
   name: z.string().min(1).max(160),
+  checkedAddress: z.object({ at: dialAddressSchema, by: z.string().min(1).max(64) }).optional(),
   /**
    * The old home's sign-ins, by name only: nothing of them crosses, and the
    * new home asks the captain for each (docs/devices.md, "What stays").
@@ -176,6 +177,7 @@ export const HOME_LOCK_ORDER = "inf:home:lock";
 export const HOME_PACK_ORDER = "inf:home:pack";
 export const HOME_HOLDS_ORDER = "inf:home:holds";
 export const HOME_REACH_ORDER = "inf:home:reach";
+export const HOME_DIAL_ORDER = "inf:home:dial";
 
 /**
  * Small files crossing many to an order, and a large file's pieces with
@@ -201,6 +203,7 @@ export const HOME_MOVE_RESUME_CHANGE = "home-move-resume";
  * computer whose hello lists it.
  */
 export const HOME_MOVE_REACH_CHANGE = "home-move-reach";
+export const HOME_MOVE_ADDED_ADDRESS_CHANGE = "home-move-added-address";
 
 /** How long the destination listens after `inf:home:reach`, in milliseconds. */
 export const HOME_REACH_LISTEN_MS = 60_000;
@@ -225,6 +228,40 @@ export const homeReachAnswerSchema = z.object({
   firewall: z.union([deviceFirewallSchema, windowsFirewallSchema]).optional(),
 });
 export type HomeReachAnswer = z.infer<typeof homeReachAnswerSchema>;
+
+/**
+ * Your other devices checking the destination too (docs/devices.md, "The
+ * Ready list"): the contract change's name
+ * (`src/shared/contract-changes/home-move-reach-devices.md`). A home asks a
+ * computer that runs work `inf:home:dial`, and a window `inf:devices:reach`,
+ * only when its hello lists it.
+ */
+export const HOME_MOVE_REACH_DEVICES_CHANGE = "home-move-reach-devices";
+
+/** What a device is asked to dial: the destination's addresses, and the pin of the key it must answer with. */
+export const homeDialAskSchema = z.strictObject({
+  addresses: z
+    .array(dialAddressSchema)
+    .min(1)
+    .max(PAIRING_LINK_ALSO_MAX + 1),
+  pin: z.string().min(1).max(128),
+});
+export type HomeDialAsk = z.infer<typeof homeDialAskSchema>;
+
+/**
+ * Why a device did not reach an address: `no-answer` in time, `refused` or
+ * dropped, or `other-key`, another computer answered there.
+ */
+export const homeDialWhySchema = z.enum(["no-answer", "refused", "other-key"]);
+export type HomeDialWhy = z.infer<typeof homeDialWhySchema>;
+
+/** A device's answer: each address it was asked, with why where its key did not answer. */
+export const homeDialAnswerSchema = z.object({
+  addresses: z
+    .array(z.object({ address: dialAddressSchema, why: homeDialWhySchema.optional() }))
+    .max(PAIRING_LINK_ALSO_MAX + 1),
+});
+export type HomeDialAnswer = z.infer<typeof homeDialAnswerSchema>;
 
 /** How many orders of a move's copy are on their way at once, unanswered. */
 export const HOME_MOVE_ORDERS_IN_FLIGHT = 8;
@@ -362,6 +399,17 @@ export const homeMoveOrders = {
     response: homeReachAnswerSchema,
   },
   /**
+   * Dials each address at once, pinned to `pin`, for `REACH_DIAL_MS` each,
+   * and answers each with why where that key did not answer: the old home
+   * asks each computer that runs work this while the destination listens
+   * for its reach check (`home-move-reach-devices`).
+   */
+  [HOME_DIAL_ORDER]: {
+    effect: "read",
+    request: z.tuple([homeDialAskSchema]),
+    response: homeDialAnswerSchema,
+  },
+  /**
    * The lock the Secrets cross sealed to, for this move: the destination
    * reads its own lock, or makes one when it keeps none, and answers its
    * public half (X25519, SPKI DER as base64); null when it cannot keep one
@@ -438,6 +486,12 @@ export const homeMoveGapSchema = z.object({
     .max(PAIRING_LINK_ALSO_MAX + 1)
     .optional(),
   way: z.string().min(1).max(2000).optional(),
+  /**
+   * A note shown in `--warn` that still lets the move start: a device that
+   * reached none of the destination's addresses (`home-move-reach-devices`),
+   * with `tried`. An older view shows it as any note.
+   */
+  tone: z.literal("warn").optional(),
   /** The disk's free space and what the move needs there, in bytes, beside `offer`. */
   space: z
     .object({
@@ -452,6 +506,8 @@ export const homeMoveReadySchema = z.object({
   deviceId: z.string().min(1).max(64),
   name: z.string().min(1).max(160),
   gaps: z.array(homeMoveGapSchema).max(64),
+  canGiveAddress: z.literal(true).optional(),
+  addressCheck: z.enum(["reached", "other-key", "no-answer"]).optional(),
 });
 export type HomeMoveReady = z.infer<typeof homeMoveReadySchema>;
 

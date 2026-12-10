@@ -1,6 +1,10 @@
 import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { withAppToolWords } from "../axi/appToolWords";
+import { type CrewmateSpec, crewmateSessionSpec } from "../orchestrator/crewSession";
 import { renderAnswerShapeSection } from "../orchestrator/intentBrief";
+import { appPathsFor } from "../paths";
 import {
   CLAUDE_TOOL_DESCRIPTION_CAP,
   CREWMATE_EMIT_CARD_DESCRIPTION,
@@ -16,6 +20,7 @@ import {
   CAPTAIN_PLACE_RULE,
   CREWMATE_TEST_DEFAULT,
   type CrewmateProcedureFacts,
+  crewApprovalNote,
   crewmateBackendNote,
   RIGOR_SAFETY,
 } from "./piResources";
@@ -705,6 +710,18 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     expect(crewmateBackendNote("claude")).not.toContain("after a pause");
   });
 
+  // INF-11200: two Claude crewmate copies of one `until ! pgrep -f` loop kept
+  // matching each other while the background build they waited on had already
+  // ended; 142 such loops ran in 78 tasks over 14 days. Pi's note already says
+  // a background job's result arrives as the next message.
+  it("tells a Claude crewmate, in either tool form, that its background command wakes it", () => {
+    const wakeRule =
+      "A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.";
+    for (const mode of ["tools", "commands"] as const) {
+      expect(withAppToolWords(mode, () => crewmateBackendNote("claude"))).toContain(wakeRule);
+    }
+  });
+
   // INF-3060: ten Claude crewmates in a day called report, emit_card,
   // note_progress or tasks by the short name the note listed, and the client
   // answered "No such tool available".
@@ -755,6 +772,37 @@ describe("validation resource consent on every tier", () => {
           expect(prompt).toContain("report needs_firstmate asking the first mate to coordinate");
         }
       }
+    }
+  });
+});
+
+// The approval-modes-policy part of the approved enterprise controls plan
+// (docs/managed-policy.md, "Approval modes"): a crewmate's instructions name
+// the crew's approval mode outside Full access, so a reviewer's block or an
+// Ask first stop reads as the setting's answer, not a fault.
+describe("the crew's approval mode in a crewmate's instructions", () => {
+  const paths = appPathsFor(scratchDir("approval-instructions-"));
+  const binding = { backend: "claude" as const, accountId: "test-account" };
+  const served = (input: Partial<CrewmateSpec>) =>
+    crewmateSessionSpec(
+      paths,
+      { taskId: "approval-task", machineId: "local", cwd: paths.userData, ...input },
+      binding,
+    ).instructions.base;
+
+  it.each(["auto", "ask"] as const)("names %s", (mode) => {
+    const instructions = served({ approvalMode: mode });
+    expect(instructions).toContain(crewApprovalNote(mode));
+    const other = mode === "auto" ? "ask" : "auto";
+    expect(instructions).not.toContain(crewApprovalNote(other));
+  });
+
+  it("adds nothing at Full access, nor to an unsafe data reader, which only reads", () => {
+    const plain = served({});
+    expect(served({ approvalMode: "full" })).toBe(plain);
+    for (const mode of ["auto", "ask"] as const) {
+      expect(plain).not.toContain(crewApprovalNote(mode));
+      expect(served({ approvalMode: mode, fenced: true })).not.toContain(crewApprovalNote(mode));
     }
   });
 });

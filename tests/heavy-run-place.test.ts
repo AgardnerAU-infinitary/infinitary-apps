@@ -7,6 +7,7 @@ import {
   checkChangedLanes,
   checkChangedNeeds,
   ciJourneyWorkers,
+  FEW_LINT_FILES,
   HEAVY_RUN_NEEDS,
   heavyRunWords,
   journeyRunNeeds,
@@ -386,6 +387,8 @@ function checkChangedRepo() {
   git("config", "user.name", "Test");
   git("config", "user.email", "test@example.com");
   write("package.json", JSON.stringify({ scripts: { check: "" } }));
+  // check:changed sizes its place from the files this configuration has Biome read.
+  write("biome.json", readFileSync("biome.json", "utf8"));
   write("src/other.ts", "export const a = 1;\n");
   write("src/branch.ts", "export const b = 1;\n");
   const start = commit("chore: start");
@@ -397,14 +400,20 @@ function checkChangedRepo() {
 }
 
 // INF-9271 part 1 (captain choice `run_size = up-to-four`): repo check and test commands
-// ask the load line themselves within 4 processors, ride an outer hold without asking,
+// ask the load line themselves within 4 processors, Vitest runs within 2 (INF-10863,
+// captain choice `vitest-two`), ride an outer hold without asking,
 // and leave CI, BORROWED_PLACE and no-line shells unchanged.
 describe("repo checks and local Vitest runs in this computer's load line", () => {
-  it("sizes check:changed scopes and Vitest workers within 4 processors", () => {
+  it("sizes check:changed scopes within 4 processors and Vitest workers within 2", () => {
     expect(LOCAL_RUN_MAX_PROCESSORS).toBe(4);
-    expect(checkChangedNeeds("none")).toBeUndefined();
-    expect(checkChangedNeeds("typecheck")).toEqual({ processors: 2, memoryMib: 2048 });
-    expect(checkChangedNeeds("full")).toEqual({ processors: 4, memoryMib: 4096 });
+    expect(checkChangedNeeds("none", 0)).toBeUndefined();
+    expect(checkChangedNeeds("typecheck", 0)).toEqual({ processors: 2, memoryMib: 2048 });
+    // INF-10790 (INF-10719 fix 1): a full check linting few files asks one lane's place, so it
+    // fits beside the runs a batch merge starts; a wide change keeps the 2-lane place.
+    expect(FEW_LINT_FILES).toBe(40);
+    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 2048 });
+    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 2048 });
+    expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 4096 });
     expect(checkChangedLanes({ processors: 2, memoryMib: 2048 })).toBe(1);
     expect(checkChangedLanes({ processors: 4, memoryMib: 4096 })).toBe(2);
     expect(vitestRunNeeds(1)).toEqual({
@@ -415,11 +424,19 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
       workers: 2,
       needs: { processors: 2, memoryMib: 3072 },
     });
-    expect(vitestRunNeeds(12)).toEqual({
-      workers: 4,
-      needs: { processors: 4, memoryMib: 5120 },
+    expect(vitestRunNeeds(3)).toEqual({
+      workers: 2,
+      needs: { processors: 2, memoryMib: 3072 },
     });
-    expect(vitestRunNeeds(12, 2)).toEqual({
+    expect(vitestRunNeeds(12)).toEqual({
+      workers: 2,
+      needs: { processors: 2, memoryMib: 3072 },
+    });
+    expect(vitestRunNeeds(12, 1)).toEqual({
+      workers: 1,
+      needs: { processors: 1, memoryMib: 2048 },
+    });
+    expect(vitestRunNeeds(12, 8)).toEqual({
       workers: 2,
       needs: { processors: 2, memoryMib: 3072 },
     });
@@ -449,9 +466,7 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     repo.commit("chore: main moves");
     repo.git("checkout", "-q", "work");
     repo.git("rebase", "-q", "main");
-    const needs = checkChangedNeeds("typecheck");
-    expect(needs).toBeDefined();
-    if (!needs) return;
+    const needs = { processors: 2, memoryMib: 2048 };
     const run = start(
       process.execPath,
       [join(repoRoot, "scripts", "check-changed.ts")],
@@ -475,33 +490,73 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     }
   });
 
-  it("check:changed --full asks its full place (up to 4 processors) and leaves the line when stopped", async () => {
-    const { shell, runs } = await computerLine();
-    const repo = checkChangedRepo();
-    const needs = checkChangedNeeds("full");
-    expect(needs).toBeDefined();
-    if (!needs) return;
-    const run = start(
-      process.execPath,
-      [join(repoRoot, "scripts", "check-changed.ts"), "--full"],
-      shell("check-full"),
-      false,
-      repo.dir,
-    );
-    try {
-      await expect
-        .poll(runs)
-        .toEqual([
-          { taskId: "check-full", state: "waiting", demand: declared("check-changed", needs) },
+  // INF-11058 fix 4 (captain: "wrapping never delays a command placing itself"): build and
+  // typecheck take their own place, so a wrapper around either adds no wait of its own.
+  it.each([
+    { kind: "typecheck" as const, script: "typecheck.ts", args: ["--pretty"] },
+    { kind: "build" as const, script: "build.ts", args: [] },
+  ])(
+    "$script asks the line for its own size before any work and leaves the line when stopped",
+    async ({ kind, script, args }) => {
+      const { shell, runs } = await computerLine();
+      const run = start(
+        process.execPath,
+        [join(repoRoot, "scripts", script), ...args],
+        shell(`own-${kind}`),
+      );
+      try {
+        await expect.poll(runs).toEqual([
+          {
+            taskId: `own-${kind}`,
+            state: "waiting",
+            demand: declared(kind, HEAVY_RUN_NEEDS[kind]),
+          },
         ]);
-      expect(run.output()).toContain(heavyRunWords.asking("check-changed", needs));
-      run.child.kill("SIGKILL");
-      await run.exited;
-      await expect.poll(runs).toEqual([]);
-    } finally {
-      run.child.kill("SIGKILL");
-    }
-  });
+        expect(run.output()).toContain(heavyRunWords.asking(kind));
+        run.child.kill("SIGKILL");
+        await run.exited;
+        await expect.poll(runs).toEqual([]);
+      } finally {
+        run.child.kill("SIGKILL");
+      }
+    },
+  );
+
+  // INF-10790 (INF-10719 fix 1): the place follows the files the check lints, counted by the script.
+  it.each([
+    { branchFiles: 1, needs: { processors: 2, memoryMib: 2048 } },
+    { branchFiles: 41, needs: { processors: 4, memoryMib: 4096 } },
+  ])(
+    "check:changed --full linting $branchFiles file(s) asks $needs.processors processors and leaves the line when stopped",
+    async ({ branchFiles, needs }) => {
+      const { shell, runs } = await computerLine();
+      const repo = checkChangedRepo();
+      for (let file = 1; file < branchFiles; file++)
+        repo.write(`src/wide${file}.ts`, `export const w = ${file};\n`);
+      if (branchFiles > 1) repo.commit("feat: wide change");
+      const run = start(
+        process.execPath,
+        [join(repoRoot, "scripts", "check-changed.ts"), "--full"],
+        shell("check-full"),
+        false,
+        repo.dir,
+      );
+      try {
+        await expect
+          .poll(runs)
+          .toEqual([
+            { taskId: "check-full", state: "waiting", demand: declared("check-changed", needs) },
+          ]);
+        expect(run.output()).toContain(`check:changed: ${branchFiles} changed file(s)`);
+        expect(run.output()).toContain(heavyRunWords.asking("check-changed", needs));
+        run.child.kill("SIGKILL");
+        await run.exited;
+        await expect.poll(runs).toEqual([]);
+      } finally {
+        run.child.kill("SIGKILL");
+      }
+    },
+  );
 
   it("a local vitest run asks the line sized to its files before workers start and releases on exit", {
     timeout: COLD_VITEST_BUDGET_MS,
@@ -573,7 +628,13 @@ vitest.close();
     );
     try {
       expect(await outer.exited).toBe(0);
-      const answer = JSON.parse(outer.output().trim().split("\n").at(-1) as string);
+      // The wrapper's peak line follows the program's answer on standard error.
+      const answer = JSON.parse(
+        outer
+          .output()
+          .split("\n")
+          .findLast((line) => line.startsWith("{")) as string,
+      );
       expect(answer.hold).toBeTruthy();
       expect(answer.holds).toEqual([answer.hold, answer.hold, answer.hold]);
       expect(answer.needs).toEqual([null, null, null]);

@@ -60,7 +60,12 @@ import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { oldestBoundJob } from "./jobWakes";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
-import { type PlanStartHost, remindUnfiledPlans, startApprovedPlan } from "./planStarts";
+import {
+  type PlanStartHost,
+  refuseStepWhen,
+  remindUnfiledPlans,
+  startApprovedPlan,
+} from "./planStarts";
 import { premiumWaitServed } from "./premiumHold";
 import { publicationRepo } from "./publicationRepo";
 import { ReportIntake } from "./reportIntake";
@@ -524,6 +529,13 @@ export class CrewSupervisor {
       ...(runbooks ? { namingRule: () => runbooks.naming() } : {}),
       ...(options.validateLocalStory ? { validateLocalStory: options.validateLocalStory } : {}),
       ...(options.mergeReview ? { mergeReview: options.mergeReview } : {}),
+      keptStopped: (taskId, wake) => {
+        const still = this.options.tasks.get(taskId);
+        if (!still || TaskService.isClosed(still)) return;
+        void this.steer.steerInternal(taskId, wake, SUPERVISOR_STEER).catch((caught: unknown) => {
+          console.warn("[crew] kept merge stop not delivered:", caught);
+        });
+      },
       mergeContinued: (taskId, review, outcome, named) => {
         if (outcome.ok) void this.watch.sweepGates(this.now());
         const still = this.options.tasks.get(taskId);
@@ -703,6 +715,7 @@ export class CrewSupervisor {
       isPersonalTask: (taskId) => this.facts.isPersonalTask(taskId),
       personalFacts: () => this.facts.personalFacts(),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
+      crewStop: (taskId, stop) => this.hostOps.crewStop(taskId, stop),
       noteTaskActivity: (task) => this.watch.noteTaskActivity(task),
       pokeInbox: () => this.hooks.pokeInbox?.(),
       clientJobStart: (taskId) => this.starts.clientJobStart(taskId),
@@ -805,6 +818,7 @@ export class CrewSupervisor {
       outOfReach: (taskId) => this.facts.outOfReach(taskId),
       waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),
       deliverLane: (taskId) => this.watch.deliverLane(taskId),
+      restBuilder: (taskId) => this.sessions.restBuilder(taskId),
       accountBack: (taskId) => this.cards.hostCards.clearAuthDecisionCard(crewSignInCardId(taskId)),
       ...(options.quotaGateCleared ? { quotaGateCleared: options.quotaGateCleared } : {}),
       heldOnItsLevel: (record) => this.starts.reasoning.heldOnItsLevel(record),
@@ -825,9 +839,7 @@ export class CrewSupervisor {
               waitingForMaintainers(record.delivery),
           }
         : {}),
-      ...(options.browsers
-        ? { browserWithCaptain: (taskId: string) => options.browsers?.withCaptain(taskId) === true }
-        : {}),
+      browserWithCaptain: (taskId) => options.browsers?.withCaptain(taskId) === true,
     });
     this.postures = new WorkPostures(options, {
       now: this.now,
@@ -934,6 +946,7 @@ export class CrewSupervisor {
   }
 
   addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite): string {
+    refuseStepWhen(input.requiredActions);
     if (input.requiredActions !== undefined) {
       const priorSource = input.id
         ? this.options.tasks.capture.taskForCard(resolveFirstmateCardId(input.id))
@@ -1355,7 +1368,7 @@ export class CrewSupervisor {
     if (task?.session) {
       // The conversation there may have started over, or folded while that
       // computer could not say so, under the session held here: its next
-      // turn is told the project's directions again (`crewDirections.ts`).
+      // turn is told its directions again (`crewDirections.ts`).
       task.directions = undefined;
       task.heldAssignment = undefined;
       task.heldPending = undefined;
@@ -1451,6 +1464,15 @@ export class CrewSupervisor {
     return bindTools(crewmateToolsFor(), this.toolHooks.crewmateHooks(task, personal)).map(
       (tool) => tool.name,
     );
+  }
+
+  /**
+   * A closed task's work came home from the computer that ran it
+   * (`PlacedCopies.retire`): the ready sweep starts any task that waited to
+   * branch from it (`heldForSourceHome`).
+   */
+  placedWorkHome(): void {
+    void this.watch.sweepGates(this.now());
   }
 
   /**

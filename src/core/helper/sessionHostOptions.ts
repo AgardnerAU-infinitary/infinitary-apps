@@ -9,6 +9,7 @@ import type { SelfSourceReader } from "../selfSource/resolve";
 import type { SessionBinding, SessionFactories, TaskShell } from "../session/session";
 import type { BoundTool, CrewmateTool } from "../session/tools";
 import type { CommitName } from "../workspace/commitName";
+import type { BesideWebSearchOptions } from "./besideWebSearch";
 import type { OwnAccounts } from "./ownAccounts";
 import type { PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
@@ -38,6 +39,12 @@ export type SessionHostOptions = {
    * names no account of its own.
    */
   accounts?: OwnAccounts;
+  /**
+   * The routed `web_search` run here beside a crewmate, on this computer's
+   * own accounts (`besideWebSearch`). Absent, a crewmate here is bound no
+   * `web_search`.
+   */
+  webSearch?: Pick<BesideWebSearchOptions, "accounts" | "claudeLoginHere" | "exaUrl">;
   /** This computer's own Pi shell jobs; Claude reports its own background work. */
   runningJobCount?: (task: string) => number;
   /** The task's longest-running Pi shell job, which the count names to the home. */
@@ -79,6 +86,12 @@ export type SessionHostOptions = {
   /** The home's personal set as it last sent it (docs/personal-resources.md); absent, this user's own is read. */
   personal?: PersonalCopy;
   /**
+   * This computer's own administrator policy as it stands
+   * (docs/managed-policy.md): added to what the home sends at each open, so
+   * a key turned on here holds for every conversation here.
+   */
+  policy?: () => import("@shared/managedPolicy").EffectivePolicy | undefined;
+  /**
    * This computer's working copies, which a conversation runs in. Absent,
    * a conversation runs in an empty folder of its task's own.
    */
@@ -102,6 +115,7 @@ export type SessionHostOptions = {
    * browsers, and its roster says so.
    */
   commands?: {
+    keepsBrowserEngine?: boolean;
     grant: (
       task: string,
       tools: {

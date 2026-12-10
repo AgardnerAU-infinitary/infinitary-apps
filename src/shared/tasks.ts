@@ -396,7 +396,23 @@ export const moveOptionsSchema = z.discriminatedUnion("ok", [
 ]);
 export type MoveOptions = z.infer<typeof moveOptionsSchema>;
 
-export const taskViewSchema = z.object({
+/**
+ * A stop the crew declared (INF-10347's plan, part crew-stop): the task's
+ * own crewmate, or the review of its change (by that review's key), moved
+ * it to the backlog with why it stopped and what it waits until. The host
+ * keeps the words as written and acts on neither: only a recorded start
+ * ends the stop.
+ */
+export const crewStopSchema = z.strictObject({
+  by: z.enum(["crewmate", "review"]),
+  /** The review's key, when the review stopped the change it reads. */
+  review: z.string().optional(),
+  why: z.string(),
+  until: z.string(),
+});
+export type CrewStop = z.infer<typeof crewStopSchema>;
+
+const taskViewShape = {
   id: z.string(),
   /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
   key: z.string(),
@@ -580,6 +596,13 @@ export const taskViewSchema = z.object({
    */
   backlogSince: z.number().optional(),
   /**
+   * Who stopped it, when the crew did (INF-10347's plan, part crew-stop):
+   * its crewmate, or the review of its change, with why and what it waits
+   * until, as they wrote them. Absent when the captain or the first mate
+   * moved it, and on an older home.
+   */
+  backlogStop: crewStopSchema.optional(),
+  /**
    * When the captain pinned it to the top of Tasks (INF-3127): it lists in
    * Pinned whatever its state. Absent while it is not pinned, and on an older home.
    */
@@ -593,7 +616,13 @@ export const taskViewSchema = z.object({
   updatedAt: z.number(),
   startedAt: z.number().nullable(),
   closedAt: z.number().nullable(),
-});
+};
+// An interface, unlike a type alias, makes the IPC contracts' inferred types
+// print this shape by name; inlined, they pass the compiler's serialization
+// limit (TS7056).
+type TaskViewFields = typeof taskViewShape;
+export interface TaskViewShape extends TaskViewFields {}
+export const taskViewSchema: z.ZodObject<TaskViewShape> = z.object(taskViewShape);
 export type TaskView = z.infer<typeof taskViewSchema>;
 
 /**
@@ -855,7 +884,7 @@ export const taskCardRowSchema = z.strictObject({
 export type TaskCardRow = z.infer<typeof taskCardRowSchema>;
 
 /** One record in full: the view plus what the board leaves out. */
-export const taskDetailSchema = taskViewSchema.extend({
+const taskDetailObject = taskViewSchema.extend({
   cost: taskCostViewSchema.optional(),
   /**
    * Its parts, each as its Tasks row reads it, in the order they were filed
@@ -996,8 +1025,15 @@ export const taskDetailSchema = taskViewSchema.extend({
    * on another computer.
    */
   browser: taskBrowserFactSchema.optional(),
+  browserDisabled: z.literal(true).optional(),
 });
-export type TaskDetail = z.infer<typeof taskDetailSchema>;
+/**
+ * An interface, so declarations name it instead of writing out the record:
+ * the IPC contract's inferred type would otherwise pass the length
+ * TypeScript will serialize (TS7056).
+ */
+export interface TaskDetail extends z.infer<typeof taskDetailObject> {}
+export const taskDetailSchema: z.ZodType<TaskDetail> = taskDetailObject;
 
 /**
  * What changed between two boards: every board push after the first, at any

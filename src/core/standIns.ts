@@ -49,6 +49,18 @@ export type StandIns = {
   policyDir?: string;
   /** Disposable server-managed settings used to exercise placed Claude admission. */
   placedClaudePolicy?: string;
+  /**
+   * Disposable server-managed Claude Code settings the first mate's
+   * computer's Claude sessions and Settings read as its Claude Code policy
+   * (docs/harness-policies.md, "In a journey").
+   */
+  claudePolicy?: string;
+  /**
+   * A file read as an administrator's managed Claude Code settings, for the
+   * usage report's managed setup and the organization's errors and
+   * heartbeat (docs/usage-report.md, "In a journey").
+   */
+  managedClaudeSettings?: string;
   /** The served starter list's address (docs/model-lists.md). */
   startersUrl?: string;
   /** The pi.dev catalog every Pi runtime asks instead of pi.dev (docs/model-lists.md). */
@@ -59,6 +71,11 @@ export type StandIns = {
   addresses?: string[];
   /** Every device that joins stands in for another Mac, so two apps on one Mac read as two Macs. */
   joinsFromAnotherMac: boolean;
+  /**
+   * Runs the providers turned off for now as though they were on
+   * (`runComingSoonProviders`), for a journey of their dormant code.
+   */
+  comingSoonRuns?: boolean;
   /** This Mac's network name, instead of asking the network. */
   networkName?: string;
   /** The account set up from your first mate's computer names here, instead of this run's own. */
@@ -129,6 +146,8 @@ export function readStandIns(
     bedrockUrl: text(env, "BEDROCK_TEST_URL"),
     awsCli: text(env, "AWS_CLI"),
     placedClaudePolicy: text(env, "PLACED_CLAUDE_POLICY_FIXTURE"),
+    claudePolicy: text(env, "CLAUDE_POLICY_FIXTURE"),
+    managedClaudeSettings: text(env, "MANAGED_CLAUDE_SETTINGS_FIXTURE"),
     policyDir: text(env, "MANAGED_POLICY_DIR"),
     ...(isolatedResources ? { isolatedResources } : {}),
     ...(fseventsdFixture ? { fseventsdFixture } : {}),
@@ -140,6 +159,7 @@ export function readStandIns(
     ...(loopbackPort > 0 && loopbackPort < 65_536 ? { loopbackPort } : {}),
     ...(addresses.length > 0 ? { addresses } : {}),
     joinsFromAnotherMac: settingFrom(env, "JOINS_FROM_ANOTHER_MAC") === "1",
+    ...(settingFrom(env, "COMING_SOON_RUNS") === "1" ? { comingSoonRuns: true } : {}),
     networkName: text(env, "STAND_IN_NETWORK_NAME"),
     user: text(env, "STAND_IN_USER"),
     ...(ownSshPort > 0 && ownSshPort < 65_536 ? { ownSshPort } : {}),

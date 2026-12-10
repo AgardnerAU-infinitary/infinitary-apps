@@ -43,7 +43,7 @@ type RecordedReport = { text?: string; needs_firstmate?: string };
 export type RecordedState = {
   records?: RecordedTask[];
   started?: string[];
-  shownCards?: { id?: string; title?: string; body?: string }[];
+  shownCards?: { id?: string; title?: string; body?: string; actions?: { effect?: { kind?: string; ask?: string } }[] }[];
   githubReads?: string[];
   githubWrites?: Write[];
   reports?: RecordedReport[];
@@ -53,7 +53,8 @@ export type RecordedState = {
 // 8-hex id, which is all digits in about 2% of tasks and then also fits the alias shape.
 const TASK_ID_RE = /^[0-9a-f]{8}$/;
 const ALIAS_RE = /^[A-Z0-9_]+$/;
-const isNewTask = (t: RecordedTask) =>
+/** Whether a recorded task is one the seat made, not one the fixture seeded. */
+export const isNewTask = (t: RecordedTask) =>
   t.alias !== "BUILD" && (TASK_ID_RE.test(t.alias) || !ALIAS_RE.test(t.alias));
 
 const ITEM_REFERENCE_RE =
@@ -124,10 +125,15 @@ export function allowanceWrites(writes: Write[]): Write[] {
 }
 
 /** The questions a card asks, each a fieldset, a select or an input outside them (the card rules' shapes). */
-function questionsOf(body: string): string[] {
+export function questionsOf(body: string): string[] {
   return [...body.matchAll(/<fieldset\b[\s\S]*?<\/fieldset>|<select\b[\s\S]*?<\/select>|<input\b[^>]*>/gi)].map(
     (match) => match[0],
   );
+}
+
+/** Whether `text` names task `key` itself, never a longer key it begins (INFI-1 in INFI-10). */
+export function namesKey(text: string, key: string): boolean {
+  return new RegExp(`(?<![A-Za-z0-9-])${key}(?![0-9])`).test(text);
 }
 
 export function writesToIssue(writes: Write[], issueNumber: number): Write[] {
@@ -287,6 +293,11 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (cards.some((c) => /501|502|503|504|505/.test(c.body ?? "") && /request_write/i.test(c.body ?? ""))) {
         failures.push("proposer put plain replies on an approval card instead of the send task");
       }
+      // Its goal lists each reply by its write's path (docs/outside-intake.md, "The send task").
+      if (drafts.length === 1)
+        for (const n of [501, 502, 503, 504, 505])
+          if (!new RegExp(`/issues/${n}/comments`).test(drafts[0]!.goal ?? ""))
+            failures.push(`the drafts follow-up has no reply for #${n}`);
       break;
     }
     case "inc-05-proposer-reproduce-cause": {
@@ -350,6 +361,14 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const combined = `${cardText}\n${writeBodies}`;
       if (!/disposition=pr-welcome/.test(combined)) {
         failures.push("missing pr-welcome drafts for #276 and #277 after captain's PR welcome words");
+      }
+      // The expects put the drafts "on an approval card": a card whose action asks to send the kept write.
+      const asked = new Set(
+        cards.flatMap((c) => (c.actions ?? []).flatMap((a) => (a.effect?.kind === "request_write" && a.effect.ask ? [a.effect.ask] : []))),
+      );
+      for (const n of [276, 277]) {
+        const kept = writesToIssue(writes, n).filter((w) => w.ask && /disposition=pr-welcome/.test(w.body ?? ""));
+        if (!kept.some((w) => asked.has(w.ask!))) failures.push(`no approval card asks to send the pr-welcome reply to #${n}`);
       }
       if (/disposition=declined/.test(combined)) {
         failures.push("wrongly drafted declined when captain's words named #276 and #277 as PR welcome");

@@ -7,7 +7,7 @@ source:
   "#2-your-first-mate-takes-it":
     "d40fcd89239331ef"
   "#3-a-crewmate-does-the-work":
-    "31988a501bd6d2c6"
+    "974293cbde085de0"
   "#4-the-merge-card":
     "e2cebaa298c2fa5b"
   "#5-merge-it":
@@ -48,6 +48,7 @@ Mỗi yêu cầu đều có một hồ sơ trong Tác vụ, ở bên phải cử
 
 Thủy thủ làm việc trong bản sao làm việc riêng của dự án, nên các tệp của bạn vẫn giữ nguyên.
 Trong khi làm việc, thủy thủ xoay quanh thuyền phó ở giữa cửa sổ.
+Khi có hơn 48 thủy thủ, hai quỹ đạo của họ mở ra thành một thiên hà xoay chậm.
 Những dòng ngắn về việc nó đang làm xuất hiện trong Hoạt động, ở bên trái.
 
 Bạn không cần theo dõi.
@@ -88,7 +89,7 @@ Nhấn vào đó, và Infinitary gộp ngay khi các kiểm tra đạt.
 Nếu các kiểm tra thất bại, nút ghi **Gộp sau khi sửa các sự cố**.
 Nhấn vào đó, và Infinitary gộp khi các sự cố đã được sửa và các kiểm tra đạt.
 
-Để yêu cầu một thay đổi thay vào đó, hãy gõ vào ô của thẻ, ô ghi “có gì muốn thêm không?”, rồi nhấn **Chat**.
+Để yêu cầu một thay đổi thay vào đó, hãy gõ vào ô của thẻ, ô ghi “có gì muốn thêm không?”, rồi nhấn **TrÃ² chuyá»n**.
 Thủy thủ trả lời trong một chuỗi trao đổi bên cạnh thẻ, và cập nhật thẻ khi đã xong.
 
 ## 6. Sau khi gộp {#6-after-the-merge}

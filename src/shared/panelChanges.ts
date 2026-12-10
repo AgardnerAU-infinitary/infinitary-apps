@@ -55,6 +55,7 @@ export const PANEL_CHANGES = {
   "device-update": ["other-computer", "Installs a new version on another computer"],
   "device-sign-in": ["credential", "Signs another computer in to a subscription"],
   "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
+  "device-added-address": ["other-computer", "Changes where other computers look for this one"],
   "device-tailscale": [
     "consent",
     // i18n-exempt: inventory reason read by panel-changes check, never shown
@@ -128,12 +129,20 @@ export const PANEL_CHANGES = {
     "not-a-setting",
     "The first mate's own record of its offer to have a crewmate write a reader, not a setting",
   ],
+  "spent-start": [
+    "consent",
+    "Answering the app's spent-start card stays the captain's, by its buttons or their words",
+  ],
   "projects-folder": true,
   "custom-connection-file": true,
   "project-batch-answer": true,
   "project-batch-control": true,
   "cost-limit": true,
   "summary-point": true,
+  "crew-actions": [
+    "consent",
+    "Crew actions is the captain's choice of how much the crew does without a yes",
+  ],
   notifications: true,
   runbook: true,
   "runbook-copy": true,
@@ -142,6 +151,7 @@ export const PANEL_CHANGES = {
   "window-size": true,
   "crew-model-names": true,
   "crew-grouping": true,
+  "side-by-side-views": true,
   "ambient-music": true,
   // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
   "ambient-own-style": true,

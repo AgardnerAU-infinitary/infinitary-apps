@@ -160,7 +160,7 @@ const appInfoSchema = z.object({
 });
 export type AppInfo = z.infer<typeof appInfoSchema>;
 
-export const invokeContract = {
+const healthcheckChannels = {
   "inf:app:healthcheck": {
     effect: "read",
     surface: "core",
@@ -168,6 +168,28 @@ export const invokeContract = {
     request: z.tuple([]),
     response: appInfoSchema,
   },
+} as const satisfies Record<string, ChannelDeclaration>;
+
+// Name the groups in the public type so declaration emit need not flatten every schema.
+type InvokeContract = typeof healthcheckChannels &
+  typeof talkChannels &
+  typeof deviceChannels &
+  typeof cardChannels &
+  typeof signInChannels &
+  typeof modelChannels &
+  typeof upkeepChannels &
+  typeof knowledgeChannels &
+  typeof taskChannels &
+  typeof settingsChannels &
+  typeof secretsChannels &
+  typeof shellChannels &
+  typeof activityChannels &
+  typeof panelChannels &
+  typeof ownWindowChannels &
+  typeof workChannels;
+
+export const invokeContract: InvokeContract = {
+  ...healthcheckChannels,
   ...talkChannels,
   ...deviceChannels,
   ...cardChannels,
@@ -241,7 +263,8 @@ export const WORK_INVOKE_CHANNELS = CORE_INVOKE_CHANNELS.filter(isWorkInvokeChan
  * captain's command: Join by its address's link, which stays in the main
  * process (docs/view.md, "Joining by its address"), and a reset's undoing
  * and a reset asked by a computer that controls this one, which each only
- * follow the system's own confirmation (docs/reset.md). The desktop adapter
+ * follow the system's own confirmation (docs/reset.md), and setting up an
+ * approving device confirmed on such a computer (docs/secrets.md). The desktop adapter
  * serves the page none of them (`src/main/ipc/index.ts`), and
  * `infinitary-axi` reaches none (`commandReaches`).
  */
@@ -250,6 +273,7 @@ export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Cor
   "inf:app:reset-prepare",
   "inf:secrets:paired-copy",
   "inf:home-reset:start",
+  "inf:secrets:enroll-confirm",
 ]);
 
 /**
@@ -407,6 +431,7 @@ export const pushContract = {
   "inf:devices:tailscale": { payload: tailscaleStatusSchema, surface: "core" },
   // The first mate's computer's administrator policy changed (docs/managed-policy.md).
   "inf:policy": { payload: managedPolicySchema, surface: "core" },
+  "inf:policy:worker": { payload: z.null(), surface: "core" },
   "inf:devices:tailscale:devices": { payload: z.array(deviceTailscaleSchema), surface: "core" },
   // Where moving the first mate to another computer stands, whole, at each
   // change (docs/devices.md, "Moving the first mate").

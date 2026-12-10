@@ -35,6 +35,8 @@ const pairedSecretsChannels = [
   "inf:secrets:bring",
   "inf:secrets:decide",
   "inf:secrets:enroll",
+  // A controlling computer's program confirms an approver's setup on a home that cannot confirm (#372).
+  "inf:secrets:enroll-confirm",
   "inf:secrets:entry",
   "inf:secrets:history",
   "inf:secrets:keep",
@@ -321,6 +323,8 @@ describe("ipc contract", () => {
    * (docs/run.md, "When the command stops"), and whether the window holds
    * words not yet sent, which an app following its home's version waits on
    * before it starts again (docs/view.md, "Following the home's version").
+   * A window's dial for its home's check before a move is its own too, made
+   * from the network of the Mac it runs on (docs/devices.md, "The Ready list").
    * Everything else is the core's, so a channel added without a deliberate
    * classification lands on the protocol - and fails here if that was wrong.
    */
@@ -382,6 +386,9 @@ describe("ipc contract", () => {
       // Sharing settings and what this computer reads of itself for Set up from your first
       // mate's computer (docs/view.md, "Set up from your first mate's computer").
       "inf:devices:open-sharing",
+      "inf:devices:reach",
+      // Try it under the Controlling row while out of reach (docs/view.md, "Out of reach: another address").
+      "inf:devices:reach-at",
       "inf:devices:set-up-here",
       // Try again on a Mac whose work could not be set up (docs/view.md, "A Mac that runs work").
       "inf:devices:set-up-work",
@@ -405,6 +412,7 @@ describe("ipc contract", () => {
       "inf:keyboard:reminders:set",
       "inf:keyboard:run",
       "inf:keyboard:save",
+      "inf:keyboard:send",
       // INF-7063's approved plan: the card overlay's switch and key, this computer's own,
       // and its panel's page; INF-7222's accepted plan adds its message box's hand-back.
       "inf:overlay:hand-back",
@@ -577,6 +585,7 @@ describe("ipc contract", () => {
       "inf:cards:show-past",
       "inf:cards:thread",
       "inf:cards:typeface",
+      "inf:claude-policy:get",
       "inf:computers:presence",
       "inf:computers:resources",
       "inf:conversation:last-turn",
@@ -589,6 +598,8 @@ describe("ipc contract", () => {
       "inf:decisions:key:set",
       "inf:decisions:use:set",
       "inf:devices:add",
+      "inf:devices:added-address:add",
+      "inf:devices:added-address:remove",
       "inf:devices:address:set",
       "inf:devices:addresses",
       "inf:devices:app-follow",
@@ -616,6 +627,7 @@ describe("ipc contract", () => {
       "inf:devices:list",
       "inf:devices:nearby",
       "inf:devices:own-name",
+      "inf:devices:phone-tailscale",
       "inf:devices:push",
       "inf:devices:remove",
       "inf:devices:rename",
@@ -714,6 +726,9 @@ describe("ipc contract", () => {
       "inf:plugins:personal:mounts",
       "inf:plugins:remove",
       "inf:plugins:retry",
+      // The captain asked why the Batches panel on another device shows no Start or Pause:
+      // a panel's granted setting change from any window (panel-settings-from-a-view).
+      "inf:plugins:settings:change",
       "inf:plugins:update",
       "inf:policy:get",
       "inf:projects:list",
@@ -748,6 +763,8 @@ describe("ipc contract", () => {
       "inf:settings:appearance:get",
       "inf:settings:cost-limit:get",
       "inf:settings:cost-limit:set",
+      "inf:settings:crew-actions:get",
+      "inf:settings:crew-actions:set",
       "inf:settings:crew-grouping:get",
       "inf:settings:crew-grouping:set",
       "inf:settings:current",
@@ -784,6 +801,10 @@ describe("ipc contract", () => {
       "inf:settings:usage-connection:get",
       "inf:settings:usage-connection:remove",
       "inf:settings:usage-connection:save",
+      "inf:settings:web-search:add",
+      "inf:settings:web-search:get",
+      "inf:settings:web-search:remove",
+      "inf:settings:web-search:set",
       "inf:shell:preferences",
       "inf:sql:query",
       "inf:standby:keep-home",
@@ -835,7 +856,7 @@ describe("ipc contract", () => {
    * words (INF-2214, docs/card-threads.md "Shared cards"), the start of a
    * program its crewmate needs (INF-3022, docs/programs.md) - a card picture, a
    * job's end, the numbered events, what a task's browser there tells the
-   * home and the private sites list it reads, and nothing a view or the window asks.
+   * home, the private sites list and the home's browser engine key it reads, and nothing a view or the window asks.
    */
   it("lets a computer that runs work ask only the work requests", () => {
     expect([...WORK_INVOKE_CHANNELS].sort()).toEqual([
@@ -843,6 +864,7 @@ describe("ipc contract", () => {
       "inf:work:browser",
       "inf:work:browser-event",
       "inf:work:browser-frame",
+      "inf:work:browser-policy",
       "inf:work:browser-sign-in",
       "inf:work:card",
       "inf:work:card-refused",
@@ -887,6 +909,9 @@ describe("ipc contract", () => {
       "inf:work:tasks",
       "inf:work:typeface",
       "inf:work:use-integration",
+      "inf:work:web-search-choice",
+      "inf:work:web-search-service",
+      "inf:work:web-search-usage",
     ]);
     for (const channel of WORK_INVOKE_CHANNELS)
       expect(VIEW_INVOKE_CHANNELS as readonly string[]).not.toContain(channel);

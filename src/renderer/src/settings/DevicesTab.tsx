@@ -1,4 +1,10 @@
-import type { DeviceAbility } from "@shared/deviceAbilities";
+import {
+  type AbilityChoice,
+  type DeviceAbility,
+  GRANT_BOTH,
+  grantOf,
+  grantOnly,
+} from "@shared/deviceAbilities";
 import { anotherUserHere, HERE } from "@shared/deviceNames";
 import {
   type DeviceAddresses,
@@ -10,6 +16,7 @@ import {
   type OwnComputerNames,
   ownNameOf,
 } from "@shared/devices";
+import { type MoveLeave, moveCandidates, runFixedFor } from "@shared/firstMateRoles";
 import { switches } from "@shared/firstMates";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -34,7 +41,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
-import { DeviceAbilities, HOME_ABILITIES } from "./DeviceAbilities";
+import { DeviceAbilities, type FirstMateSwitches, HOME_ABILITIES } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
@@ -45,6 +52,7 @@ import {
   PasswordQuestion,
 } from "./DevicesAdd";
 import {
+  canOf,
   FirewallLine,
   homeFirewallOf,
   LinkPanelView,
@@ -61,6 +69,7 @@ import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
 import "./devices.css";
+import { AddedAddresses } from "./AddedAddresses";
 import {
   type Busy,
   type CarryAsk,
@@ -177,8 +186,23 @@ export function DevicesTab() {
   );
 }
 
-/** What an add by its address carries beyond the address: each the captain's own answer. */
-type AddWith = { leave?: boolean; confirm?: string; password?: string };
+/**
+ * What an add by its address carries beyond the address: each the captain's own answer.
+ * `abilities` is + A computer's form's choice, given only by the form's own Add it and the
+ * questions that add asks after; every other add grants both.
+ */
+type AddWith = { leave?: boolean; confirm?: string; password?: string; abilities?: AbilityChoice };
+
+/** What an add sends of a choice: only one that turned a switch off, so an older home still adds. */
+function abilitiesToSend(choice: AbilityChoice | undefined): { abilities?: AbilityChoice } {
+  return choice && grantOnly(choice) ? { abilities: choice } : {};
+}
+
+/** An expired link's one part left on, which its Make a new one makes again. */
+function linkCan(link: string): { can?: DeviceAbility } {
+  const can = canOf(link);
+  return can ? { can } : {};
+}
 
 function canEditAddress(device: DeviceView): boolean {
   return Boolean(device.remoteLogin || device.heldOnLocalNetwork);
@@ -217,6 +241,8 @@ function HomeDevicesTab() {
   const [deviceTailscales, setDeviceTailscales] = useState<Record<string, DeviceTailscale>>({});
   const [deviceTailscaleBusy, setDeviceTailscaleBusy] = useState<Record<string, boolean>>({});
   const deviceTailscalePushes = useRef(0);
+  // A list read applies only when no device list was pushed while it was out: that push is newer.
+  const devicesPushes = useRef(0);
   const tailscalePushes = useRef(0);
   const [removing, setRemoving] = useState<string | null>(null);
   // A card's button that arrived to turn a switch off: its question opens on that row.
@@ -343,10 +369,11 @@ function HomeDevicesTab() {
   // A refused read leaves this computer's row out of the list, so it stands alone until one answers.
   const [listUnread, setListUnread] = useState(false);
   const refresh = useCallback(() => {
+    const pushes = devicesPushes.current;
     void window.infinitary.devices.list().then(
       (listed) => {
         setListUnread(false);
-        updateDevices(listed);
+        if (devicesPushes.current === pushes) updateDevices(listed);
       },
       () => setListUnread(true),
     );
@@ -372,7 +399,10 @@ function HomeDevicesTab() {
       () => undefined,
     );
     void window.infinitary.devices.signIns().then(setSignIns, () => undefined);
-    const offDevices = window.infinitary.devices.onDevices(updateDevices);
+    const offDevices = window.infinitary.devices.onDevices((next) => {
+      devicesPushes.current += 1;
+      updateDevices(next);
+    });
     // This Mac's network moves while the tab is open, and the row follows.
     const offAddresses = window.infinitary.devices.onAddresses(setAddresses);
     const offTailscale = window.infinitary.devices.onTailscale((status) => {
@@ -433,8 +463,16 @@ function HomeDevicesTab() {
     return () => clearInterval(tick);
   }, [panel]);
 
+  // What the add form allows the computer it adds (docs/devices.md, "Choosing what it can do").
+  // Only the form's own buttons pass it, so a card's or a row's link or add never takes up a
+  // choice left from an earlier form; an add by its address keeps it for the questions it asks.
+  const [addAbilities, setAddAbilities] = useState<AbilityChoice>(GRANT_BOTH);
+  const addAbilitiesNow = useRef(addAbilities);
+  addAbilitiesNow.current = addAbilities;
+  const addGrants = useRef(new Map<string, AbilityChoice | undefined>());
+
   const make = useCallback(
-    async (what: DevicePanelMake, copy = false) => {
+    async (what: DevicePanelMake, copy = false, abilities?: AbilityChoice) => {
       setProblem(null);
       setBusy("link");
       try {
@@ -442,11 +480,13 @@ function HomeDevicesTab() {
         const open = usePanel.getState().panel;
         if (open?.state === "open") await window.infinitary.devices.stop(open.invite.id);
         const invite = await window.infinitary.devices.invite(
-          what === "link" || what === "phone"
-            ? { kind: "mac", ...(what === "phone" ? { phone: true } : {}) }
-            : what === "command"
-              ? { kind: "mac", command: "another-mac" }
-              : { kind: "work", command: "another-user" },
+          what === "phone"
+            ? { kind: "mac", phone: true }
+            : what === "link"
+              ? { kind: "mac", ...abilitiesToSend(abilities) }
+              : what === "command"
+                ? { kind: "mac", command: "another-mac", ...abilitiesToSend(abilities) }
+                : { kind: "work", command: "another-user" },
         );
         if (copy) {
           try {
@@ -524,8 +564,9 @@ function HomeDevicesTab() {
   // on this one call and is kept nowhere here. The answer is kept with the
   // try (`useAddTry`), so it lands in this tab even when it opened again.
   const addAt = useCallback(async (typed: string, with_: AddWith = {}) => {
-    const { leave, confirm, password } = with_;
+    const { leave, confirm, password, abilities } = with_;
     const address = parseRemoteLoginAddress(typed) ?? typed;
+    addGrants.current.set(address, abilities);
     setProblem(null);
     setChanging(null);
     setLeaving(null);
@@ -547,6 +588,7 @@ function HomeDevicesTab() {
         ...(leave ? { leave: true as const } : {}),
         ...(confirm ? { confirm } : {}),
         ...(password ? { password } : {}),
+        ...abilitiesToSend(abilities),
       });
       useAddTry.getState().settle(mine, { address, answer });
     } catch (caught) {
@@ -560,6 +602,14 @@ function HomeDevicesTab() {
       useSetups.getState().addDone(address);
     }
   }, []);
+
+  // A question an add by its address asks carries that add's own choice on.
+  const sameAdd = useCallback(
+    (typed: string): AddWith => ({
+      abilities: addGrants.current.get(parseRemoteLoginAddress(typed) ?? typed),
+    }),
+    [],
+  );
 
   // An add's answer, shown where it was pressed: before the next paint, so
   // the aside never shows the add ended with nothing in its place.
@@ -766,6 +816,7 @@ function HomeDevicesTab() {
     else {
       setAddressDraft("");
       setPortDraft("");
+      setAddAbilities(GRANT_BOTH);
     }
     setAskingAddress(true);
   }, [cancelWorkerUpdate, keepTyped]);
@@ -927,7 +978,10 @@ function HomeDevicesTab() {
       return;
     }
     if ("addressForm" in arrival) {
-      if (takeArrival()) openAddressForm();
+      if (!takeArrival()) return;
+      openAddressForm();
+      // The first mate's card asked for a computer that only takes work or only controls.
+      if (arrival.can) setAddAbilities(grantOf(arrival.can));
       return;
     }
     if ("ability" in arrival) {
@@ -968,10 +1022,11 @@ function HomeDevicesTab() {
       );
     } else {
       const gone = arrival.remove;
+      const pushes = devicesPushes.current;
       void window.infinitary.devices.list().then(
         (listed) => {
           if (!takeArrival()) return;
-          updateDevices(listed);
+          if (devicesPushes.current === pushes) updateDevices(listed);
           const device = listed.find((entry) => entry.id === gone);
           setSelected(device?.id ?? null);
           if (device && deviceRunsWork(device.kind) && !device.inReach) setRemoving(device.id);
@@ -1020,7 +1075,7 @@ function HomeDevicesTab() {
   // was open when it ran out.
   const shown: LinkPanel | null =
     panel?.state === "open" && panel.invite.expiresAt <= now
-      ? { state: "expired", make: panel.make }
+      ? { state: "expired", make: panel.make, ...linkCan(panel.invite.link) }
       : panel;
 
   return (
@@ -1066,15 +1121,17 @@ function HomeDevicesTab() {
       onAddressDraft={setAddressDraft}
       onPortDraft={setPortDraft}
       onCancelAddress={cancelAddress}
+      addAbilities={addAbilities}
+      onAddAbilities={setAddAbilities}
       onAddAt={(address) => {
         if (packageUpdate) void update(packageUpdate.id, { address });
-        else void addAt(address);
+        else void addAt(address, { abilities: addAbilitiesNow.current });
       }}
       onConfirm={(question) => {
         // Each reply goes to the flow that asked it.
         if (packageUpdate && question === workerConfirming)
           void update(packageUpdate.id, { address: question.address, confirm: question.line });
-        else void addAt(question.address, { confirm: question.line });
+        else void addAt(question.address, { confirm: question.line, ...sameAdd(question.address) });
       }}
       onCancelConfirm={() => {
         useAddTry.getState().ignore();
@@ -1097,7 +1154,7 @@ function HomeDevicesTab() {
           void update(packageUpdate.id, { password, address: question.address });
         else if (question.for === "update" && question.deviceId)
           void update(question.deviceId, { password });
-        else void addAt(question.address, { password });
+        else void addAt(question.address, { password, ...sameAdd(question.address) });
       }}
       onCancelPassword={() => {
         useAddTry.getState().ignore();
@@ -1105,9 +1162,9 @@ function HomeDevicesTab() {
         setPasswording(null);
         if (!updating && !packageUpdate) setAskingAddress(true);
       }}
-      onLeaveAndAdd={(address) => void addAt(address, { leave: true })}
+      onLeaveAndAdd={(address) => void addAt(address, { leave: true, ...sameAdd(address) })}
       onCancelLeave={() => setLeaving(null)}
-      onMake={(what) => void make(what)}
+      onMake={(what, abilities) => void make(what, false, abilities)}
       onPhoneStep={(step) => void phoneStep(step)}
       onStop={() => void stop()}
       onDone={clear}
@@ -1280,7 +1337,6 @@ export function DevicesTabView(
   useEffect(() => {
     setStandbyAsking((id) => (devices.some((device) => device.id === id) ? id : null));
   }, [devices]);
-  const [standbyProblem, setStandbyProblem] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   useEffect(() => {
     setRenaming((id) =>
@@ -1359,21 +1415,39 @@ export function DevicesTabView(
       }
       open(id);
     };
-  const keepCopy = (deviceId: string) => {
-    setStandbyProblem(null);
-    void window.infinitary.devices.standby
-      .name(deviceId, true)
-      .then((answer) => {
-        if (!answer.ok) setStandbyProblem(answer.text);
-      })
-      .catch(() => {});
+  // Can run and Runs your first mate (docs/devices.md, "What a computer can do"):
+  // only this computer's own window moves the first mate or names a copy.
+  const moveTo = (deviceId: string, leave: MoveLeave) =>
+    ask((id: string | null) => homeMove.ask(id, leave))(deviceId);
+  const firstMateOf = (device: DeviceView): FirstMateSwitches | undefined => {
+    if (fromAView) return undefined;
+    const standby = standbys.get(device.id);
+    const fixed = standby ? undefined : runFixedFor(device);
+    return {
+      run: { on: standby !== undefined, ...(fixed ? { fixed } : {}) },
+      runs: false,
+      standby,
+      now: props.now,
+      onRun: (on) => window.infinitary.devices.standby.name(device.id, on),
+      onMove: moveTo,
+      onReady: () => ask(setStandbyAsking)(device.id),
+    };
   };
+  const homeFirstMate: FirstMateSwitches | undefined = fromAView
+    ? undefined
+    : {
+        run: { on: true },
+        runs: true,
+        now: props.now,
+        candidates: moveCandidates(devices),
+        onMove: moveTo,
+      };
   return (
     <div data-devices="" ref={reveal.tab}>
       <LinkPanelView {...props} />
-      {(problem ?? standbyProblem) && (
+      {problem && (
         <div style={{ marginBottom: 16 }}>
-          <SettingError error={here(problem ?? standbyProblem ?? "")} surface="devices" />
+          <SettingError error={here(problem)} surface="devices" />
         </div>
       )}
       {!fromAView && standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} />}
@@ -1478,12 +1552,17 @@ export function DevicesTabView(
                 </div>
               )}
               {renaming !== THIS_ROW && (
-                <DeviceAbilities abilities={HOME_ABILITIES} homeLabel={home} />
+                <DeviceAbilities
+                  abilities={HOME_ABILITIES}
+                  firstMate={homeFirstMate}
+                  homeLabel={home}
+                />
               )}
               <WaysSection {...props} />
               {firewall && !panelForAnotherComputer(props.panel) && (
                 <FirewallLine firewall={firewall} under="address" />
               )}
+              <AddedAddresses addresses={addresses} />
               {localUsers.length > 0 && (
                 <div className="fm-devices-local-users">{m.settingsDevicesLocalUsers()}</div>
               )}
@@ -1514,10 +1593,8 @@ export function DevicesTabView(
                     onAskRemove={ask(props.onAskRemove)}
                     onAskCarry={props.onAskCarry ? ask(props.onAskCarry) : undefined}
                     onAskChangeAddress={ask(props.onAskChangeAddress)}
-                    onAskMoveHome={fromAView ? undefined : ask(homeMove.ask)}
                     standby={standbys.get(device.id)}
-                    onKeepCopy={fromAView ? undefined : keepCopy}
-                    onAskStandbyReady={fromAView ? undefined : ask(setStandbyAsking)}
+                    firstMate={firstMateOf(device)}
                     onAskRename={ownNames ? ask(setRenaming) : undefined}
                     askAbility={
                       props.abilityAsk?.deviceId === device.id
@@ -1568,6 +1645,7 @@ export function DevicesTabView(
                   {homeMove.asking === device.id && (
                     <HomeMoveQuestion
                       device={device}
+                      leave={homeMove.leave}
                       progress={homeMove.progress}
                       onClose={() => homeMove.ask(null)}
                     />

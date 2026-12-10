@@ -62,7 +62,7 @@ export const SECRETS_CHECK_WORDS = {
   decision: {
     ask: "This run passed every check. Inject it with its reason to raise the captain's approval card; nothing has been asked yet.",
     allow:
-      "This run passed every check, and a saved decision already allows it: inject runs it without a card.",
+      "This run passed every check, and a saved decision or this task's Allow for this task already allows it: inject runs it without a card.",
     never:
       "This run passed every check, but a saved decision never gives a secret it names: inject is refused. When the work needs it, say so in your report.",
   } satisfies Record<Exclude<UseCheck, { problem: UseCheckProblem }>["decision"], string>,
@@ -104,6 +104,21 @@ export const SECRET_ASK_WORDS = {
   noSuchSecret: "That reference names no secret the captain added. List them, then ask again.",
   cancelled: "The asker withdrew it.",
   closed: "The task that asked has closed.",
+} as const;
+
+/**
+ * What `status <id>` answers when it finds no use, ask or bring by that id
+ * (docs/secrets.md, "Current command seam"): host words, so an unknown id
+ * never reads as Secrets being down.
+ */
+export const SECRETS_STATUS_WORDS = {
+  // i18n-exempt: served to the asking agent, which reads English
+  unknown:
+    "This task made no use, ask or bring with that id, so there is nothing to read. Check the id it was made with. An ask or bring that ended before the app last restarted is not remembered: its outcome reached this task's inbox once.",
+  /** A computer whose home answers asks but no status read of one (no `secret-ask-status`). */
+  // i18n-exempt: served to the asking agent, which reads English
+  askNotRead:
+    "This task made no use or bring with that id. An ask's state cannot be read from this computer: the computer that keeps Secrets is on an older version. If it is an ask, whether it was kept, and its reference, reach this task's inbox once.",
 } as const;
 
 /**

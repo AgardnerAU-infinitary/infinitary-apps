@@ -28,8 +28,15 @@ import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import { asAView, askedFromAView, askingView, askingViewLists } from "./askedFromAView";
+import {
+  asAView,
+  askedFromAView,
+  askingView,
+  askingViewActor,
+  askingViewLists,
+} from "./askedFromAView";
 import { batchesViewOf } from "./batches/viewSources";
+import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
@@ -64,7 +71,7 @@ import {
   appPanelsFor,
   appPanelVersion,
 } from "./personal/appPanelsServed";
-import { panelChange } from "./personal/panelChange";
+import { panelChange, windowOfDevice } from "./personal/panelChange";
 import { readPanelGraph } from "./personal/panelGraph";
 import {
   type PanelLibraryFile,
@@ -87,7 +94,7 @@ import { recentFeed } from "./tasks/taskFeed";
 import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
-import { ViewWindows } from "./viewWindows";
+import { homeViewWindows, type ViewWindows } from "./viewWindows";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
@@ -206,18 +213,20 @@ export type CoreDispatcherOptions = {
 
 export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispatch {
   const { services, host, emit, ownWindow } = options;
+  const readBrowserData = () => services.browserData ?? services.browsers;
+  const withoutDisabledBrowser = <
+    T extends Parameters<typeof withoutBrowserAttachment>[0] & { taskId?: string | undefined },
+  >(
+    card: T,
+  ): T =>
+    card.taskId && services.browserDisabled?.(card.taskId) ? withoutBrowserAttachment(card) : card;
   const browserViews = new BrowserViews(() => services.browsers);
   const customApiFile = () => {
     if (!options.customApiFile) throw new Error("This computer reads no connection file.");
     return options.customApiFile;
   };
   /** The windows the first mate asks their own Settings (`./viewWindows.ts`). */
-  const viewWindows =
-    options.viewWindows ??
-    new ViewWindows({
-      liveToView: (deviceId, channel, payload, change) =>
-        services.workDevices.liveToView(deviceId, channel, payload, change, true),
-    });
+  const viewWindows = options.viewWindows ?? homeViewWindows(services.workDevices);
   /** Built-in Tailscale controls across the home and every connected desktop computer. */
   const deviceTailscale = new DeviceTailscaleHub({
     devices: () => services.devices.list(),
@@ -585,6 +594,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:restart": (deviceId) => services.computers.restart(deviceId),
     "inf:devices:carry-on": (from, to) => services.computers.carryOn(from, to),
     "inf:devices:push": phoneOnly("inf:devices:push"),
+    "inf:devices:phone-tailscale": phoneOnly("inf:devices:phone-tailscale"),
     // This Mac's own SSH connection to a computer it added by its address
     // (docs/devices.md, "Through the home's SSH"): the captain's Try again,
     // and his Change address.
@@ -646,6 +656,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // its firewall again first (docs/devices.md, "A home's firewall").
     "inf:devices:addresses": () => services.devices.addressesAfterLook(),
     "inf:devices:address:set": (address) => services.devices.setAddress(address),
+    "inf:devices:added-address:remove": (address) => services.devices.removeAddedAddress(address),
+    // Answered below, where the window that gave it is known.
+    "inf:devices:added-address:add": () => {
+      throw new Error("Only a paired window gives an address.");
+    },
     "inf:devices:tailscale:get": () => services.tailscale.status(),
     "inf:devices:tailscale:devices": () => deviceTailscale.list(),
     "inf:devices:tailscale:set": ({ enabled, deviceId }) =>
@@ -717,7 +732,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:custom:recheck": (deviceId, accountId) =>
       signInActions["inf:accounts:custom:recheck"](accountId, deviceId),
 
-    "inf:cards:list": () => services.supervisor.cards.ended.stack(),
+    "inf:cards:list": () => services.supervisor.cards.ended.stack().map(withoutDisabledBrowser),
 
     // INF-2553: a captain's choice or close goes out to every view before its
     // result does, so a view settling its prediction on the next snapshot
@@ -805,6 +820,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       if (!repo) return { refusal: "This page's project is no longer in Settings → Projects." };
       const found = projectPageFile(repo.path, page.path);
       if ("refusal" in found) return { refusal: found.refusal };
+      if (services.browserDisabled?.(page.taskId)) return { refusal: browserPolicyResult().text };
       if (!services.browsers) return { refusal: NO_TASK_BROWSERS };
       const opened = await services.browsers.openPage(page.taskId, {
         folder: repo.path,
@@ -983,6 +999,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Settings' rows Set by your organization (docs/managed-policy.md).
     "inf:policy:get": () => services.policy.current(),
 
+    // Settings' rows on a Claude Code policy (docs/harness-policies.md).
+    "inf:claude-policy:get": () => services.claudePolicy(),
+
     "inf:retention:scope": () => ({
       knowledge: services.knowledge !== undefined,
       kept: services.integrations.kept(),
@@ -1102,7 +1121,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // The signed-in sites each computer keeps (docs/task-browser.md, "Signed-in sites").
     "inf:browser:sign-ins": async () =>
-      services.browsers ? services.browsers.signInsView() : { available: false, signIns: [] },
+      readBrowserData()?.signInsView() ?? { available: false, signIns: [] },
 
     "inf:browser:sign-ins:automatic": async (site, id, automatic, deviceId) =>
       services.browsers
@@ -1110,15 +1129,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         : { ok: false, text: NO_TASK_BROWSERS },
 
     "inf:browser:sign-ins:remove": async (site, deviceId) =>
-      services.browsers
-        ? services.browsers.removeSavedSignIn(site, deviceId)
-        : { ok: false, text: NO_TASK_BROWSERS },
+      readBrowserData()?.removeSavedSignIn(site, deviceId) ?? { ok: false, text: NO_TASK_BROWSERS },
 
     "inf:browser:sign-ins:remove-all": async (deviceId) =>
-      services.browsers
-        ? services.browsers.removeAllSavedSignIns(deviceId)
-        : { ok: false, text: NO_TASK_BROWSERS },
-    ...privateSiteChannels(() => services.browsers?.privateSites, NO_TASK_BROWSERS),
+      readBrowserData()?.removeAllSavedSignIns(deviceId) ?? { ok: false, text: NO_TASK_BROWSERS },
+    ...privateSiteChannels(() => readBrowserData()?.privateSites, NO_TASK_BROWSERS),
+    "inf:browser:private-sites:add": (site) =>
+      services.policy.current().effective.disableBrowser
+        ? browserPolicyResult()
+        : (services.browsers?.privateSites.add(site) ?? { ok: false, text: NO_TASK_BROWSERS }),
 
     ...projectHandlers(services),
 
@@ -1523,7 +1542,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.personal.integrationsRequest(extensionId, request, options),
     "inf:plugins:ask-again": (extensionId, integration, action) =>
       services.personal.askAgain(extensionId, integration, action),
-    // A panel's change of a setting it was granted, run as the captain (`personal/panelChange.ts`).
+    // A panel's change of a setting it was granted, run as the captain
+    // (`personal/panelChange.ts`), from whichever window or phone asked it.
     "inf:plugins:settings:change": (extensionId, action, value) =>
       panelChange(
         outer,
@@ -1533,6 +1553,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         extensionId,
         action,
         value,
+        askingViewActor(),
+        windowOfDevice(outer),
       ),
   };
 
@@ -1656,6 +1678,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       const [id, answer] = parseInvokeRequest("inf:view:answer", rawArgs);
       return Promise.resolve(viewWindows.answered(id, answer, actor) as InvokeResponse<C>);
     }
+    // An address a paired window reached this home at with its key
+    // (docs/devices.md, "An address a window gave"): kept as that window's.
+    if (channel === "inf:devices:added-address:add") {
+      const [address] = parseInvokeRequest("inf:devices:added-address:add", rawArgs);
+      if (actor?.kind !== "captain" || !actor.view)
+        return Promise.reject(new Error("Only a paired window gives an address."));
+      return Promise.resolve(services.devices.addAddress(address, actor.view) as InvokeResponse<C>);
+    }
     if (channel === "inf:view:tailscale") {
       const [status, network] = parseInvokeRequest("inf:view:tailscale", rawArgs);
       if (actor?.kind === "captain" && actor.view) {
@@ -1732,9 +1762,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       );
       return result;
     }
-    // A change asked of a paired Mac's window waits on that connection, so
+    // A change asked of a paired Mac's window, by the first mate or a panel
+    // pressed there, waits on that connection, so
     // it holds only that window's other changes, never this computer's.
-    const window = actor?.kind === "firstmate" ? actor.window : undefined;
+    const window =
+      actor?.kind === "firstmate" || actor?.kind === "captain" ? actor.window : undefined;
     if (window) {
       const result = (windowTails.get(window.deviceId) ?? Promise.resolve()).then(() =>
         dispatch(channel, rawArgs, actor),

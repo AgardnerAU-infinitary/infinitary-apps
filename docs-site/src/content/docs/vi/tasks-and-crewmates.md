@@ -5,21 +5,21 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "b439081ad954bb46"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "808a9743d8084b73"
+    "0ad2ae4274e9d1ad"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -88,6 +88,12 @@ Một tác vụ được chia thành nhiều phần liệt kê các phần của
 Khi một trong các phần bắt đầu, tác vụ được liệt kê dưới Đang làm, với các phần đang mở bên dưới.
 Một tác vụ đang xếp hàng giữ dấu Đang xếp hàng ở đó, còn một tác vụ trong kho chờ của bạn có các phần làm công việc sẽ mang dấu của phần đang mở cấp thiết nhất, chẳng hạn Đang chờ bạn khi thẻ của một phần đang chờ.
 
+Khi một việc còn mở hoặc đang làm, mức ưu tiên khẩn cấp, cao hoặc thấp thêm một dấu bên cạnh dấu trạng thái: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Khẩn cấp**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Cao**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Thấp**.
+Việc có mức ưu tiên bình thường không có dấu nào.
+Ô của nó trên bảng và các thẻ của nó hiện cùng dấu đó, hồ sơ của nó ghi mức ưu tiên, và để con trỏ trên dấu sẽ hiện chữ của dấu.
+Trong mỗi nhóm của Tác vụ, tác vụ khẩn hơn được liệt kê trước.
+**Nhóm tác vụ**, ở đầu Tác vụ, cũng có thể liệt kê các tác vụ của bạn **Theo mức ưu tiên**: mỗi mức ưu tiên một nhóm, Khẩn cấp và Cao mở sẵn, Bình thường và Thấp được gấp lại cho đến khi bạn mở.
+
 Để đọc trạng thái của tác vụ và lý do bằng lời, hãy đặt con trỏ lên hàng của nó, hoặc di chuyển tới hàng đó bằng bàn phím.
 
 ## Bảng tác vụ {#the-task-board}
@@ -112,6 +118,11 @@ Khi dự án của bạn có nhãn, bảng hiển thị một hàng nhãn, và n
 
 Một thao tác di chuyển sẽ khởi chạy hoặc bỏ qua công việc sẽ hỏi lại một lần trước.
 Bảng không bao giờ gộp gì cả: việc gộp chỉ diễn ra trên thẻ gộp của tác vụ.
+
+Một thủy thủ có thể tự dừng tác vụ của mình khi hướng dẫn của dự án, một lượt kiểm tra hoặc lời của bạn bảo tạm dừng trước khi lượt rà soát tiếp tục.
+Tác vụ trở lại Kho chờ, và trạng thái của nó cho biết ai đã dừng nó và vì sao.
+Không có gì quay lại rà soát cho đến khi bạn nhấn **Bắt đầu**, hoặc thuyền phó của bạn bắt đầu nó theo lời bạn hoặc khi điều nó chờ đã được giải quyết.
+Mục **Hoạt động** của nó cho biết ai đã bắt đầu lại và dựa trên điều gì.
 
 ## Thẻ của một tác vụ {#a-tasks-card}
 
@@ -154,7 +165,7 @@ Bạn có thể tìm tác vụ theo nhãn ở ba nơi:
   Nhấn một nhãn để chỉ liệt kê các tác vụ mang nhãn đó, **Chưa gắn nhãn** cho các tác vụ không mang nhãn nào, hoặc **Tất cả nhãn** để thấy lại mọi tác vụ.
 - **Nhóm tác vụ**, bên cạnh, liệt kê các tác vụ của bạn **Theo nhãn** thay vì **Theo trạng thái**.
   Mỗi nhãn là một nhóm, được gấp lại cho đến khi bạn mở.
-  Một tác vụ đang chờ bạn được liệt kê đầu tiên trong nhóm của mỗi nhãn mà nó mang, và vẫn được liệt kê ngay cả khi nhóm đó đang gấp.
+  Trong mỗi nhóm, tác vụ khẩn hơn được liệt kê trước; một tác vụ đang chờ bạn vẫn được liệt kê ngay cả khi nhóm của nó đang gấp.
 - Bảng tác vụ có hàng nhãn riêng, và chế độ xem **Theo nhãn** của nó đếm các tác vụ của mỗi nhãn theo chỗ chúng đang đứng.
 
 Nhãn hiển thị cho từng dự án một: dự án đang được tập trung, hoặc dự án duy nhất của bạn có nhãn.
@@ -164,7 +175,7 @@ Nhãn hiển thị cho từng dự án một: dự án đang được tập trun
 
 Bạn có thể nói với một thủy thủ theo ba cách:
 
-1. Gõ dưới một trong các thẻ của nó, và nhấn **Chat**.
+1. Gõ dưới một trong các thẻ của nó, và nhấn **TrÃ² chuyá»n**.
 2. Gõ vào ô ở cuối thẻ mục **Thủy thủ** của nó.
    Bạn cũng có thể dán, thả hoặc thêm ảnh và tệp ở đó, và gửi chúng mà không cần gõ gì.
    Một thủy thủ đang làm việc tiếp nhận lời của bạn trong khi làm; một thủy thủ đang nghỉ sẽ bắt đầu lại từ đó.
@@ -195,6 +206,9 @@ Khi đó, thông tin **Rà soát** của tác vụ ghi “cùng tệp với phi�
 Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của nó giữ nguyên lượt rà soát mã khi bản thân thay đổi đọc vẫn như cũ, và người rà soát đánh giá xem bằng chứng có còn đúng không.
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
 Một lần đẩy lên làm thay đổi tệp sẽ được rà soát phần đã thay đổi, và thủy thủ chạy lại các kiểm tra mà thay đổi đó chạm tới.
+Mỗi bước giữa rà soát và thủy thủ hiện trong **Hoạt động** của tác vụ thành một dòng, chẳng hạn "Vòng rà soát 2 ở 7551832 tìm thấy 8 điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.", còn những lời đã gửi cho thủy thủ vẫn nằm trong thẻ **Thủy thủ**.
+Dòng của một vòng rà soát cũng cho biết thay đổi lớn đến đâu ở phiên bản đó, chẳng hạn "Thay đổi ở 7551832 gồm +4.621 −0 dòng.", các tệp mà dự án đánh dấu là được tạo tự động được đếm riêng, để bạn thấy một thay đổi lớn dần qua từng vòng.
+Khi một thay đổi lớn vượt xa kế hoạch đã duyệt qua các vòng rà soát, người rà soát, hoặc thủy thủ khi không có vòng rà soát nào đang mở, sẽ ngừng thêm vào cùng thiết kế đó và hỏi bạn trên một thẻ: một bước nhỏ hơn mà vẫn dùng được, một thiết kế đơn giản hơn giữ mọi bảo đảm, hoặc tiếp tục như đã xây. Câu trả lời của bạn giữ nguyên cho đến khi thay đổi vượt quá điều bạn đã chấp nhận.
 
 ### Mô hình nào rà soát {#which-model-reviews}
 

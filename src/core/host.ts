@@ -342,7 +342,34 @@ export type HostBrowserOpen = HostPageEvents & {
    * profile's own guard, the same for every browser in it.
    */
   kept?: true;
+  /**
+   * This computer's administrator turned off the built-in engine (the
+   * managed policy key `disableBuiltInBrowserEngine`, docs/managed-policy.md):
+   * the browser opens only in an installed Chrome or Edge, outside the kept
+   * profile in a fresh profile of its own that goes when it closes, so the
+   * organization's own policy for that browser applies to it. The host never
+   * opens it in the built-in engine; it throws `HostEngineRefused` instead.
+   */
+  installedOnly?: true;
 };
+
+/**
+ * No installed browser could open a browser the core asked for with
+ * `installedOnly`: the last installed browser's typed reason, which browser
+ * that was, and for `extension-missing` the force-listed extension that
+ * never started.
+ */
+export class HostEngineRefused extends Error {
+  constructor(
+    readonly reason: HostChromeFallback,
+    readonly browser?: InstalledBrowser,
+    readonly extension?: string,
+  ) {
+    // i18n-exempt: a log line; the person reads the catalog words for its reason
+    super(`No installed browser could open a task browser (${reason})`);
+    this.name = "HostEngineRefused";
+  }
+}
 
 /**
  * A computer's kept profiles, one per engine it has (docs/task-browser.md,
@@ -506,8 +533,18 @@ export type HostBrowserPage = {
   engine?: HostBrowserEngine;
 };
 
-/** Why an installed engine could not be used for a task browser. */
-export type HostChromeFallback = "not-installed" | "too-old" | "would-not-start";
+/**
+ * Why an installed engine could not be used for a task browser:
+ * `debugging-off` when that browser's own managed policy sets
+ * RemoteDebuggingAllowed to false, `extension-missing` when an extension its
+ * policy force-installs did not start in time.
+ */
+export type HostChromeFallback =
+  | "not-installed"
+  | "too-old"
+  | "would-not-start"
+  | "debugging-off"
+  | "extension-missing";
 export type InstalledBrowser = "chrome" | "edge";
 
 /** The selected engine, or the built-in engine with the last typed refusal if any. */
@@ -605,8 +642,25 @@ export type HostSecretsRecovery = {
   chooseRestore: () => Promise<import("./secrets/recoveryArchive").RecoveryFiles | undefined>;
 };
 
+/** A process of the app's own that ended, as the host reports it. */
+export type ProcessGone = {
+  /** The host's kind of process, such as `renderer`, `Utility` or `GPU`. */
+  type: string;
+  /** Why it ended, in the host's words, such as `clean-exit`, `crashed`, `oom` or `abnormal-exit`. */
+  reason: string;
+  /** The utility process's own name, when it has one. */
+  name?: string;
+  exitCode?: number;
+};
+
 export type HostCapabilities = {
   readonly app: HostAppInfo;
+  /**
+   * Hands the listener each process of the app's own that ends: every
+   * window's and task browser's renderer and every utility or GPU process
+   * (docs/usage-report.md, "Errors"). Absent on a host that cannot tell.
+   */
+  processesGone?: (hear: (gone: ProcessGone) => void) => void;
   /** Opens an already-vetted url in the user's default browser. */
   openExternal: (url: string) => Promise<void>;
   /**

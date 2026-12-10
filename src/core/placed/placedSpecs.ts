@@ -1,15 +1,69 @@
 /** What the home asks a computer that runs work to open, how a conversation there opens again, and what it confirmed it opened against what the home asked. */
+import type { CrewApproval } from "@shared/approvalMode";
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider } from "@shared/providers";
-import { type PlacedSpec, placedSpecSchema } from "@shared/work";
-import { type ContractChangeName, contractChange } from "../connection/contractChanges";
+import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
+import {
+  ComputerBehindError,
+  type ContractChangeName,
+  contractChange,
+} from "../connection/contractChanges";
 import { compactionNow } from "../session/compaction";
 import type { SessionBackend, SessionShape, SessionSpec } from "../session/session";
 import { sameNames } from "../session/workRecovery";
-import { FRESH_OPEN, OPEN_NOT_OPENED, REATTACH_ONLY_OPEN } from "./crewMachines";
+import {
+  FRESH_OPEN,
+  NotOpenThere,
+  OPEN_NOT_OPENED,
+  type PlacedBrowserSink,
+  REATTACH_ONLY_OPEN,
+} from "./crewMachines";
+
+/** A computer that applies the skill switches of a task's policy (`policy-skill-switches.md`). */
+export const POLICY_SKILL_SWITCHES = contractChange("policy-skill-switches");
 
 /** A computer that opens a session at the Max reasoning level (`reasoning-max.md`). */
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
+/** A computer that serves the routed `web_search` and takes `providerSearch` (`web-search-list.md`). */
+const WEB_SEARCH_LIST = contractChange("web-search-list");
+
+const BROWSER_POLICY = contractChange("task-browser-policy");
+/** A computer that opens a crewmate under the crew's approval mode (`crew-approval.md`). */
+export const CREW_APPROVAL = contractChange("crew-approval");
+
+/**
+ * The crew's approval a computer is sent now: nothing at Full access with no
+ * review rules, which is how every computer runs without the field.
+ */
+export function approvalNow(spec: Pick<SessionSpec, "approval">): CrewApproval | undefined {
+  const approval = spec.approval?.();
+  if (!approval || (approval.mode === "full" && !approval.autoReview)) return undefined;
+  return approval;
+}
+
+/**
+ * The refusal for a computer without `crew-approval.md` while the crew's
+ * approval has to be sent: it would run its crewmate with full access and no
+ * review rules, looser than the crew's mode, so no message is sent
+ * there until it updates. The refusal holds only while that is still so,
+ * read again each time (`ComputerBehindError.stillRequired`), so a return to
+ * Full access ends the wait without the update.
+ */
+export function approvalRefusal(
+  spec: Pick<SessionSpec, "approval">,
+  deviceId: string,
+  listed: () => boolean,
+): ComputerBehindError | undefined {
+  const required = () => approvalNow(spec) !== undefined && !listed();
+  if (!required()) return undefined;
+  return new ComputerBehindError(
+    // i18n-exempt: served to the first mate, which words it for the captain.
+    "This computer must be updated before a crewmate can work on it under your organization's approval rules or a Crew actions setting other than Full access.",
+    deviceId,
+    CREW_APPROVAL,
+    required,
+  );
+}
 
 /** A session spec for a rolling session, the only shape a conversation held on another computer serves. */
 export type HeldSpec = SessionSpec & { shape: Extract<SessionShape, { turns: "rolling" }> };
@@ -47,8 +101,21 @@ export type OpenThere = {
   readonly roster: { readonly browsers: boolean };
   /** The task's project, which that computer's own accounts' Use on reads; null for none. */
   readonly project: string | null;
+  /** The task's key, which that computer's audit events and errors carry; none where the task has none. */
+  readonly taskKey?: string | undefined;
   readonly takes: OpenTakes;
 };
+
+/**
+ * A session's own provider search as a computer that runs work takes it: a
+ * gate the home holds becomes "ask", so that computer asks the home before
+ * each search (`inf:work:web-search-choice`).
+ */
+export function placedProviderSearch(
+  providerSearch: NonNullable<SessionSpec["providerSearch"]>,
+): PlacedSpec["providerSearch"] {
+  return providerSearch === false ? false : "ask";
+}
 
 /**
  * The spec the home asks a computer to open for a crewmate's session: each
@@ -56,8 +123,12 @@ export type OpenThere = {
  * asked for what it cannot serve.
  */
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
-  const { deviceId, resume, speed: supportsSpeed, roster, takes, project } = there;
+  const { deviceId, resume, speed: supportsSpeed, roster, takes, project, taskKey } = there;
   const compaction = compactionNow(spec.compaction);
+  // An older computer opens with no approval and is refused every message
+  // until it may run one (`placedOpens`' order for inf:session:prompt): a
+  // refusal here would fail the task's start, which waits only for a turn.
+  const approval = takes.listsChange(deviceId, CREW_APPROVAL) ? approvalNow(spec) : undefined;
   return placedSpecSchema.parse({
     binding: {
       backend,
@@ -78,10 +149,26 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     instructions: spec.instructions.base,
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
-    ...(spec.personalResources !== undefined ? { personalResources: spec.personalResources } : {}),
+    ...(spec.personalResources !== undefined
+      ? {
+          // A computer that cannot leave plugin skills out reads no personal
+          // resources at all rather than serve them.
+          personalResources:
+            spec.personalResources &&
+            !(spec.noClaudePluginSkills && !takes.listsChange(deviceId, POLICY_SKILL_SWITCHES)),
+        }
+      : {}),
+    ...(spec.noClaudePluginSkills && takes.listsChange(deviceId, POLICY_SKILL_SWITCHES)
+      ? { noClaudePluginSkills: true }
+      : {}),
+    ...(spec.noRepositorySkills ? { noRepositorySkills: true } : {}),
+    ...(taskKey ? { taskKey } : {}),
     // Served commands, it binds the bridged tools there too, for its shell alone.
     tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
     ...(spec.appCommands ? { appCommands: true } : {}),
+    ...(spec.providerSearch !== undefined && takes.listsChange(deviceId, WEB_SEARCH_LIST)
+      ? { providerSearch: placedProviderSearch(spec.providerSearch) }
+      : {}),
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops && takes.takesStops(deviceId) ? { stops: true } : {}),
     // Its keeps there, or a refusal naming another user (docs/leftover-programs.md).
@@ -89,7 +176,11 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       ? { keeps: takes.takesKeeps(deviceId) }
       : {}),
     // Its own browser, there beside its shell (docs/task-browser.md, "On another computer").
-    ...(spec.callbacks?.browser && roster.browsers ? { browser: true } : {}),
+    ...(roster.browsers &&
+    (spec.callbacks?.browser ||
+      (spec.browserEligible && takes.listsChange(deviceId, BROWSER_POLICY)))
+      ? { browser: true }
+      : {}),
     // Its integrations, asked of this Mac (docs/integrations.md, "On a computer that runs work").
     ...(spec.callbacks?.integrations && takes.takesIntegrations(deviceId)
       ? { integrations: true }
@@ -120,6 +211,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       : {}),
     // The rule as it stands when the conversation opens there (`summary-point.md`).
     ...(compaction ? { compaction } : {}),
+    ...(approval ? { approval } : {}),
   });
 }
 
@@ -130,6 +222,13 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
  */
 export function withToolsNow(spec: PlacedSpec, names: readonly string[] | undefined): PlacedSpec {
   return names && !sameNames(names, spec.tools) ? { ...spec, tools: [...names] } : spec;
+}
+
+export function withReplacementBrowser(
+  spec: PlacedSpec | undefined,
+  refresh?: { browser: boolean },
+): PlacedSpec | undefined {
+  return spec && refresh ? { ...spec, browser: refresh.browser ? true : undefined } : spec;
 }
 
 /**
@@ -155,7 +254,7 @@ export function sameModel(
 }
 
 export type OpenOutcome<S> =
-  | { state: S }
+  | { state: S; browserlessReplacement?: string }
   | { needsOpen: true }
   | { notOpened: string; leftOut?: true };
 
@@ -185,6 +284,84 @@ export function openOutcome<S>(
   }
   // i18n-exempt: an internal failure the home catches; no person reads it.
   throw new Error("The computer's answer to an open said nothing sure about what opened there.");
+}
+
+export async function openWithBrowserPolicy(
+  device: string,
+  task: string,
+  spec: PlacedSpec,
+  browser: PlacedBrowserSink | undefined,
+  dispatch: () => Promise<unknown>,
+) {
+  const browserless = spec.fresh === true && !spec.reattach && !spec.browser;
+  const issuesBrowser = spec.browser === true && !spec.reattach;
+  const requestsShell = Boolean(
+    spec.integrations || spec.load || spec.files || spec.secrets || spec.stops,
+  );
+  for (;;) {
+    await browser?.beforeWork?.(device, task, browserless, issuesBrowser);
+    if (issuesBrowser) browser?.openingBrowser?.(task);
+    const token = browser?.revocationToken?.(device, task);
+    let result: OpenOutcome<PlacedState>;
+    try {
+      result = openOutcome(workOrders["inf:session:open"].response.parse(await dispatch()), spec);
+    } catch (error) {
+      await browser?.afterOpen?.(device, task);
+      throw error;
+    }
+    const accepted = await browser?.afterOpen?.(
+      device,
+      task,
+      "state" in result && browserless && requestsShell,
+      token,
+    );
+    if (accepted === false) continue;
+    return accepted && "state" in result ? { ...result, browserlessReplacement: accepted } : result;
+  }
+}
+
+export function requireGrantRefresh(device: string, name: string, supportsFresh: boolean): void {
+  if (!supportsFresh)
+    throw new ComputerBehindError(
+      `${name} must be updated before it can refresh this task’s commands.`,
+      device,
+      FRESH_OPEN,
+    );
+}
+
+export function placedGrantRefresh(
+  browser: PlacedBrowserSink | undefined,
+  device: string,
+  task: string,
+  placed: PlacedSpec | undefined,
+  eligible: boolean,
+): { browser: boolean; revocation?: string } | undefined {
+  const allowed = eligible && !browser?.disabledFor?.(task);
+  const revocation = browser?.legacyRefreshRequired?.(device, task);
+  if (revocation || (allowed && placed && !placed.browser))
+    return { browser: allowed, ...(revocation ? { revocation } : {}) };
+  return undefined;
+}
+
+export async function readyPlacedPrompt(options: {
+  browser: PlacedBrowserSink | undefined;
+  device: string;
+  task: string;
+  placed: () => PlacedSpec | undefined;
+  eligible: boolean;
+  accepted?: string;
+  replace: (
+    refresh: NonNullable<ReturnType<typeof placedGrantRefresh>>,
+  ) => Promise<boolean | undefined>;
+}): Promise<void> {
+  const { browser, device, task, placed, eligible, accepted, replace } = options;
+  await browser?.beforeWork?.(device, task);
+  if (accepted) browser?.legacyRefreshed?.(device, task, accepted);
+  const refresh = placedGrantRefresh(browser, device, task, placed(), eligible);
+  if (!refresh) return;
+  if ((await replace(refresh)) === false) throw new NotOpenThere(task);
+  await browser?.beforeWork?.(device, task);
+  if (browser?.legacyRefreshRequired?.(device, task)) throw new NotOpenThere(task);
 }
 
 export function routedSpec(
@@ -283,6 +460,7 @@ export async function askReopen<S>(
     reattachOnly: boolean;
     held: boolean;
     refused: boolean;
+    replace?: boolean;
     ours(): boolean;
     ask(spec: PlacedSpec): Promise<OpenOutcome<S>>;
     route(attach: boolean): Promise<ReopenRoute | "wait" | "stale" | undefined> | undefined;
@@ -295,7 +473,8 @@ export async function askReopen<S>(
     if (progress.anew) o.creating();
     return o.ask(spec);
   };
-  if (o.reattachOnly) {
+  if (o.replace) progress.anew = true;
+  else if (o.reattachOnly) {
     if (!o.refused) {
       const kept = await o.ask({ ...opened, reattach: true });
       if (!("needsOpen" in kept) || !o.ours()) return kept;
@@ -303,7 +482,7 @@ export async function askReopen<S>(
     progress.anew = true;
   } else progress.anew = true; // An older computer may open anew anywhere.
   if (!o.ours()) return undefined;
-  const routed = await o.route(!o.reattachOnly && o.held);
+  const routed = await o.route(!o.replace && !o.reattachOnly && o.held);
   if (routed === "stale" || !o.ours()) return undefined;
   if (
     routed === "wait" ||

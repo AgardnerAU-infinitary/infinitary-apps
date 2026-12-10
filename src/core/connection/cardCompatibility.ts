@@ -17,6 +17,7 @@ import {
 } from "@shared/hostOps";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import { secretKeepFields } from "@shared/secrets";
+import { PHONE_TAILSCALE_CHANGE } from "@shared/tailscale";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
 import { contractChange, listsChange } from "./contractChanges";
 import { type JournalEntry, pushFrameIn } from "./journal";
@@ -31,6 +32,16 @@ export const AMBIENT_AWAY = contractChange("ambient-away");
 export const CREW_GROUPING = contractChange("crew-grouping");
 /** The list view of the main stage in the look (`card-view.md`). */
 export const CARD_VIEW = contractChange("card-view");
+/** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
+export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
+/** Sizes below 100 in the look (`smaller-sizes.md`). */
+export const SMALLER_SIZES = contractChange("smaller-sizes");
+/**
+ * What `unreadLook` names for a view without `smaller-sizes`: values of a
+ * field rather than a field, so `lookFor` sends it 100 for a size below 100
+ * and keeps every other size.
+ */
+export const SIZES_BELOW_100 = "sizesBelow100";
 /** A built-in color theme over Dark or Light in the look (`color-theme.md`). */
 export const COLOR_THEME = contractChange("color-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */
@@ -62,6 +73,10 @@ export const COMPUTER_RESTARTING = contractChange("computer-restarting");
 export const DEVICE_SAVED_NAMES = contractChange("device-saved-names");
 /** Built-in Tailscale device support (`computer-tailnet.md`). */
 export const COMPUTER_TAILNET = contractChange("computer-tailnet");
+/** Addresses a window gave its home, and Remove on one (`home-added-addresses.md`). */
+export const HOME_ADDED_ADDRESSES = contractChange("home-added-addresses");
+/** A phone's own Tailscale on its device entry (`phone-tailscale.md`). */
+export const PHONE_TAILSCALE = contractChange(PHONE_TAILSCALE_CHANGE);
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */
 const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:set"]);
 
@@ -107,6 +122,7 @@ const DEVICE_FIELDS = [
   "ownName",
   "tailscaleCaller",
   "abilities",
+  "phoneTailscale",
 ];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
@@ -301,7 +317,8 @@ export function threadLinesFor(
  * `addsByAddress` (`device-adds-by-address`) is left out the same way, and
  * so are a device's `updateWork` (`work-update-saving`), `updating`
  * (`computer-updating`), `restarting` (`computer-restarting`) and
- * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `packageOrder`, `packageLine`
+ * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `phoneTailscale`
+ * (`phone-tailscale`), `packageOrder`, `packageLine`
  * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
  * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),
  * whose answer then saves as Update does.
@@ -320,8 +337,8 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
       ...value,
       signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
     };
-  if (channel === "inf:settings:appearance:get" || ADDRESS_CHANNELS.has(channel))
-    return without(value, unread);
+  if (channel === "inf:settings:appearance:get") return appearanceFor(value, unread);
+  if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
     // An update's question for the address carries the line by hand, and a
@@ -365,7 +382,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
-  return { ...look, appearance: without(look.appearance, unread) };
+  return { ...look, appearance: appearanceFor(look.appearance, unread) };
 }
 
 function panelsWithoutSettingsRead(value: object): unknown {
@@ -424,6 +441,14 @@ function without(appearance: unknown, unread: readonly string[]): unknown {
   return Object.fromEntries(
     Object.entries(appearance as Record<string, unknown>).filter(([key]) => !unread.includes(key)),
   );
+}
+
+/** The look a view reads: without the choices it cannot read, and 100 for a size below 100 it does not know. */
+function appearanceFor(appearance: unknown, unread: readonly string[]): unknown {
+  const kept = without(appearance, unread);
+  if (!unread.includes(SIZES_BELOW_100) || !kept || typeof kept !== "object") return kept;
+  const { size } = kept as { size?: unknown };
+  return typeof size === "number" && size < 100 ? { ...kept, size: 100 } : kept;
 }
 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");

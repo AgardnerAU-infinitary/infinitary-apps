@@ -10,6 +10,7 @@ import type {
 import type {
   HostBrowserPage,
   HostBrowserViewport,
+  HostEngineRefused,
   HostFileChooser,
   HostLoadOutcome,
 } from "../host";
@@ -208,8 +209,18 @@ export type BrowsersCore = {
     taskId: string,
     url: string,
     opened: string,
-    options?: { captains?: boolean; kept?: boolean },
+    options?: {
+      captains?: boolean;
+      kept?: boolean;
+      cancelled?: () => boolean;
+      stillOpening?: () => boolean;
+    },
   ): Promise<Browser | undefined>;
+  /**
+   * Why the task's last open failed under the managed key, once: the
+   * installed browser's typed refusal, or nothing when it failed otherwise.
+   */
+  engineRefusal(taskId: string): HostEngineRefused | undefined;
   /** The browser's pages reopen at `url` in the kept profile, or out of it; false when they could not. */
   moveProfile(
     taskId: string,

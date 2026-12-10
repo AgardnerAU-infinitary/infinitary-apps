@@ -141,6 +141,35 @@ async function answerInWords(
       const { model } = request as InvokeRequest<"inf:work:speed">[0];
       return (await callbacks?.requestedSpeed?.(model)) ?? "standard";
     }
+    // The list as it stands; a session served no search here hears every row off.
+    case "inf:work:web-search-choice":
+      return (
+        callbacks?.webSearchChoice?.() ?? {
+          choice: { codex: false, claude: false, exa: false },
+          models: {},
+        }
+      );
+    // The home sends it, since only the home keeps the service's key.
+    case "inf:work:web-search-service": {
+      const { service, query } = request as InvokeRequest<"inf:work:web-search-service">[0];
+      return (
+        (await callbacks?.onWebSearchService?.(service, query)) ?? {
+          searched: false,
+          sources: [],
+          // i18n-exempt: served to a crewmate model
+          failure: "it is off in Settings",
+        }
+      );
+    }
+    case "inf:work:web-search-usage": {
+      const { accountId, model, usage } = request as InvokeRequest<"inf:work:web-search-usage">[0];
+      callbacks?.onWebSearchUsage?.({
+        ...(accountId ? { accountId } : {}),
+        ...(model ? { model } : {}),
+        usage,
+      });
+      return { ok: true };
+    }
     case "inf:work:check-change": {
       if (!reach.takesCheckDeclarations(placed.deviceId))
         return {

@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.play.publisher)
+    alias(libs.plugins.baselineprofile)
 }
 
 // android-release.yml hands the release build its version and Play's upload key (docs/android.md, "Releases on
@@ -48,7 +49,7 @@ android {
     buildTypes {
         release {
             // R8 runs in full mode, AGP's default since 8.0. The bundle also carries the Baseline Profiles the
-            // libraries ship, such as Compose's, and src/main/baseline-prof.txt once the app writes its own.
+            // libraries ship, such as Compose's, and the app's own under src/main/generated/baselineProfiles.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -64,8 +65,23 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         // The words tests read the catalog itself, the source every language's strings.xml is written from.
-        unitTests.all { it.systemProperty("infinitary.catalog", rootDir.resolve("../src/shared/i18n/messages").absolutePath) }
+        unitTests.all {
+            it.systemProperty("infinitary.catalog", rootDir.resolve("../src/shared/i18n/messages").absolutePath)
+            // The screen tests' stand-in computer holds the iPhone kit's own Home fixture, as the kit's tests do.
+            it.systemProperty("infinitary.iosFixtures", rootDir.resolve("../ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures").absolutePath)
+        }
     }
+}
+
+// The emulator journeys' connectedDebugAndroidTest reads more than the build and JVM tests fetch: the instrumented test
+// APK's libraries, and the test platform AGP runs it with, a configuration AGP adds only while it configures that task.
+// This task takes every file that one reads, so it builds and downloads all of them with no device; android.yml runs it
+// on main, whose Gradle cache every emulator job restores (docs/testing.md, "The Android check on request").
+tasks.register("fetchJourneyInputs") {
+    description = "Builds and downloads every file connectedDebugAndroidTest reads, with no device."
+    val journeyInputs = tasks.named("connectedDebugAndroidTest").get().inputs.files
+    inputs.files(journeyInputs)
+    doLast { logger.lifecycle("Fetched ${journeyInputs.files.size} files the emulator journeys read") }
 }
 
 // Credentials come from ANDROID_PUBLISHER_CREDENTIALS, which only android-release.yml's Play jobs set.
@@ -74,14 +90,35 @@ play {
     defaultToAppBundles.set(true)
 }
 
+// One profile for every build type, kept under src/main where git tracks it: the repository ignores every release/ folder.
+baselineProfile {
+    mergeIntoMain = true
+}
+
 dependencies {
     implementation(project(":kit"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.webkit)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.core)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+    // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
+    implementation(libs.profileinstaller)
+    baselineProfile(project(":benchmark"))
+    testImplementation(testFixtures(project(":kit")))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)

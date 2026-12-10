@@ -11,6 +11,7 @@ import { Badge, type BadgeTone } from "../../design/core/Badge";
 import { IconButton } from "../../design/core/IconButton";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
+import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import type { CommandKeys } from "../keyHints";
 import { isHeldEntry, pagedIndex, type StackEntry } from "../stack";
@@ -33,6 +34,12 @@ export type CardListProps = {
   width: number;
   /** The list itself is in front, no entry open over it: it takes the keyboard and the pointer. */
   resting: boolean;
+  /**
+   * The list stands in a column of its own beside the card (docs/renderer.md,
+   * "Side-by-side views"): always in reach, it takes the keyboard only when
+   * the column is asked to, and the column, not the list, is the window's part.
+   */
+  column?: boolean;
   minimizeAllKeys?: CommandKeys;
   onLight: (index: number) => void;
   onOpen: (index: number) => void;
@@ -60,17 +67,17 @@ function arrived(at: number, now = Date.now()): string {
 }
 
 /** A held view's row: its own heading as the title, and the task it shows, if any. */
-function heldHeading(entry: StackEntry): { key: string; title: string; task: string } {
+function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "projects"> {
   const task = (id: string | undefined) => (id ? taskKeyIndex.byId(id) : undefined);
   const of = (heading: string, id: string | undefined) => ({
     key: task(id)?.key ?? "",
     title: heading,
     task: task(id)?.title ?? "",
+    about: task(id),
   });
   if (entry.recordTaskId) return of(m.uiCardTaskRecord(), entry.recordTaskId);
   if (entry.browserTaskId) return of(m.cardBrowserWord(), entry.browserTaskId);
   if (entry.crewmateTaskId) return of(m.taskTabCrewmate(), entry.crewmateTaskId);
-  if (entry.conversation) return of(m.shellConversationHeading(), undefined);
   if (entry.panelCard) return of(entry.panelCard.title, undefined);
   return of(entry.title || m.cardPastMeta(), undefined);
 }
@@ -131,6 +138,7 @@ export function CardList({
   workingIds = [],
   width,
   resting,
+  column = false,
   minimizeAllKeys,
   onLight,
   onOpen,
@@ -149,7 +157,7 @@ export function CardList({
   // outside the stage holds it (the message box, a panel).
   const wasResting = useRef(false);
   useLayoutEffect(() => {
-    const came = resting && !wasResting.current;
+    const came = resting && !column && !wasResting.current;
     wasResting.current = resting;
     if (!came) return;
     const focused = document.activeElement;
@@ -159,7 +167,7 @@ export function CardList({
       focused.closest("[data-card-layer]") !== null ||
       focused.closest("[inert]") !== null;
     if (free) listRef.current?.focus({ preventScroll: true });
-  }, [resting]);
+  }, [resting, column]);
 
   useLayoutEffect(() => {
     const row = listRef.current?.querySelector<HTMLElement>(`[data-list-index="${litIndex}"]`);
@@ -197,8 +205,8 @@ export function CardList({
     <div
       data-card-list=""
       data-card-list-resting={resting ? "" : undefined}
-      inert={!resting}
-      aria-hidden={resting ? undefined : true}
+      inert={!resting && !column}
+      aria-hidden={resting || column ? undefined : true}
       // The stage's depth wrapper moves the list (`CardLayer`); this only
       // keeps the keyboard and readers off it while an entry is open.
       style={
@@ -227,7 +235,8 @@ export function CardList({
           aria-activedescendant={entries.length > 0 ? optionId(litIndex) : undefined}
           onKeyDown={onKeyDown}
           // The resting list is the window's card part: F6 lands on it, at its lit row.
-          data-window-region={resting ? "card" : undefined}
+          data-window-region={resting && !column ? "card" : undefined}
+          data-column-start={column ? "" : undefined}
           data-card-list-rows=""
           style={{
             maxHeight: `calc(min(60vh, 528px) - ${HEAD_HEIGHT}px)`,
@@ -311,6 +320,8 @@ type RowFacts = {
   projects?: readonly string[];
   title: string;
   task: string;
+  /** The task it shows, for its priority mark; none for a card about no task. */
+  about?: { priority: number; status: string } | undefined;
 };
 
 /**
@@ -328,6 +339,7 @@ function useCardRow(card: Card): RowFacts {
       : {}),
     title: card.title,
     task: task?.title ?? "",
+    about: firstmate ? undefined : (task ?? undefined),
   };
 }
 
@@ -353,6 +365,18 @@ function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
       {projectsLead(facts.projects).slice(projectsLead(shown).length)}
       {` · ${facts.key}`}
     </span>
+  );
+}
+
+/**
+ * The slot at the head of a row's key cell holding the priority mark of the
+ * task it is about (design skill TaskPriorityMark). Every row draws the slot
+ * and `cardList.css` gives it room only while some row holds a mark, so keys
+ * and titles stay in line down the list.
+ */
+function RowPriority({ facts }: { facts: Pick<RowFacts, "about"> }) {
+  return (
+    <span data-list-row-mark="">{facts.about && <TaskPriorityMark task={facts.about} />}</span>
   );
 }
 
@@ -395,7 +419,7 @@ const CHIP_WIDTH = 104;
 
 const rowGrid: React.CSSProperties = {
   display: "grid",
-  gridTemplateColumns: `6px ${CHIP_WIDTH}px var(--card-list-key, ${KEY_WIDTH}px) minmax(0, 1fr) ${QUICK_WIDTH}px`,
+  gridTemplateColumns: `6px ${CHIP_WIDTH}px calc(var(--card-list-key, ${KEY_WIDTH}px) + var(--card-list-mark, 0px)) minmax(0, 1fr) ${QUICK_WIDTH}px`,
   alignItems: "center",
   columnGap: "var(--space-3)",
   height: ROW_HEIGHT,
@@ -555,6 +579,7 @@ function ListRow({
           color: "var(--fg-3)",
         }}
       >
+        <RowPriority facts={facts} />
         <RowKey facts={facts} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)" }}>
@@ -681,6 +706,7 @@ function AsideRow({
           color: "var(--fg-3)",
         }}
       >
+        <RowPriority facts={row} />
         <RowKey facts={row} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>

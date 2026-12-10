@@ -51,7 +51,17 @@ import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
-import { isHeldEntry, shownEntry } from "./stack";
+import {
+  centerView,
+  isHeldEntry,
+  offeredViews,
+  shownEntry,
+  sideBySide,
+  stackOf,
+  viewBeside,
+} from "./stack";
+import { focusedColumn } from "./stage/columnFocus";
+import { columnBeside } from "./stage/viewColumns";
 import { type ShellState, useShellStore } from "./store";
 import {
   checkForUpdates,
@@ -93,6 +103,26 @@ function onShownCard(
     (allowArrival || cardReadyForCommands(s, stage.shownId))
   )
     act(stage);
+}
+
+/**
+ * The view beside the one on the stage, `dir` of it in the row (list,
+ * stack, conversation), shown as its segment of the switch shows it; past
+ * either end nothing moves. Off the home screen it goes home first.
+ */
+function stepView(dir: 1 | -1): void {
+  const s = useShellStore.getState();
+  // Side by side the keys move the keyboard to the column on that side,
+  // opening one not on screen (docs/keyboard.md, "Side-by-side views").
+  if (s.view === "home" && sideBySide(s)) {
+    const to = columnBeside(stackOf(s).length, focusedColumn() ?? "stack", dir);
+    if (to) s.focusColumn(to);
+    return;
+  }
+  const to = viewBeside(offeredViews(s), centerView(s), dir);
+  if (!to) return;
+  if (s.view !== "home") s.setView("home");
+  s.showView(to);
 }
 
 /** A tab command on the shown task card's strip, while the store still shows that card. */
@@ -440,8 +470,16 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.next-new": () => onShownCard((stage) => stage.showNew(), true),
   "cards.view": () => {
     const s = useShellStore.getState();
+    // Side by side it moves the keyboard between the list and the card,
+    // and the saved look stays as it is.
+    if (s.view === "home" && sideBySide(s)) {
+      s.focusColumn(focusedColumn() === "list" ? "stack" : "list");
+      return;
+    }
     s.setCardView(s.cardView === "list" ? "stack" : "list");
   },
+  "views.left": () => stepView(-1),
+  "views.right": () => stepView(1),
   "cards.minimize": () => onShownCard((stage) => stage.minimize?.()),
   // INF-4002: every entry aside, or on an empty stage every card put aside back.
   "cards.minimize-all": () => {
@@ -548,7 +586,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "firstmate.reply": () => {
     const s = useShellStore.getState();
     if (s.view !== "home") s.setView("home");
-    s.openConversation();
+    s.showView("conversation");
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
@@ -729,7 +767,16 @@ export function openIntegrations(): void {
 
 /** Settings → Intelligence at the reporting connection's row; Secrets' rows for its headers open it. */
 export function openUsageConnection(): void {
-  openSettingsAt("subscriptions", "[data-usage-connection-edit], [data-usage-connection-add]");
+  // Remove is the row's one button while the administrator's policy turns the connection off.
+  openSettingsAt(
+    "subscriptions",
+    "[data-usage-connection-edit], [data-usage-connection-add], [data-usage-connection-remove]",
+  );
+}
+
+/** Settings → Intelligence at the Web search list's first added service, from a kept key on Secrets. */
+export function openWebSearchServices(): void {
+  openSettingsAt("subscriptions", "[data-web-search-remove], [data-web-search-add]");
 }
 
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */

@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
+import { type CrewApproval, FULL_ACCESS } from "@shared/approvalMode";
 import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
+import { ROUTED_SEARCH } from "@shared/webSearch";
 import {
   isWorkOrderChannel,
   type PlacedEvent,
@@ -88,6 +90,7 @@ import { bindTools, OutcomeUnknownError } from "../session/tools";
 import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
+import { conversationWebSearch } from "./besideWebSearch";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
 import type { PlacedTaskState } from "./placedTasks";
@@ -147,6 +150,8 @@ const FORWARDED_TOOLS = new Set<string>(Object.keys(APP_TOOL_REQUESTS));
 const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
+/** A home that answers a status read of an ask (`secret-ask-status.md`). */
+const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 
 type Flush = { seq: number; resolve: () => void; reject: (error: Error) => void };
 
@@ -162,6 +167,8 @@ type Held = {
    * message (`summary-point.md`); unset keeps the app's own rule.
    */
   compaction?: SessionCompaction | undefined;
+  /** The crew's approval mode and review rules the home sent with the open (`crew-approval.md`). */
+  approval?: CrewApproval | undefined;
   backend: SessionBackend | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
@@ -338,6 +345,11 @@ export class SessionHost {
       held.through = Math.min(held.through, held.state.kept);
       this.pump(held);
     }
+  }
+
+  /** A task's key as its home last opened its conversation here; null before that. */
+  taskKeyOf(task: string): string | null {
+    return this.held.get(task)?.spec?.taskKey ?? null;
   }
 
   jobsChanged(): void {
@@ -541,6 +553,9 @@ export class SessionHost {
       case "inf:session:prompt": {
         const [prompt] = request as WorkOrderRequest<"inf:session:prompt">;
         if (prompt.compaction) held.compaction = prompt.compaction;
+        // Every prompt carries the approval as it is now; none means Full
+        // access with no review rules, as from a home before the change.
+        held.approval = prompt.approval;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
         break;
@@ -663,7 +678,9 @@ export class SessionHost {
     return {
       tasksDir: this.options.tasks.tasksDir,
       ...(copies ? { worktreesDir: copies.worktreesDir } : {}),
-      ...(this.options.commands ? { browsers: true } : {}),
+      ...(this.options.commands
+        ? { taskCommands: true, browsers: this.options.commands.keepsBrowserEngine !== false }
+        : {}),
       ...(personal ? { personal } : {}),
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
@@ -718,6 +735,7 @@ export class SessionHost {
     if (this.stopped) throw new Error("This computer is stopping.");
     held.speed = spec.speed === true;
     held.compaction = spec.compaction;
+    held.approval = spec.approval;
     if (held.opening) await held.opening;
     held.project = spec.binding.project;
     const excluded = await heldAccountLeavesOut(this.options.accounts, held);
@@ -762,7 +780,17 @@ export class SessionHost {
       // copy's reader.
       const commitName = await this.options.commitName?.(folders.work, held.task);
       const instructions = `${spec.instructions}\n${sourceFacts}`;
-      const personal = spec.personalResources
+      // This computer's own policy adds to what the home read for the task:
+      // with personal resources off here, neither the kept copy nor this
+      // user's own home folder is read (docs/managed-policy.md).
+      const own = this.options.policy?.();
+      const personalResources =
+        spec.personalResources === undefined
+          ? undefined
+          : spec.personalResources && !own?.disablePersonalResources;
+      const noClaudePluginSkills = spec.noClaudePluginSkills || own?.disableClaudePluginSkills;
+      const noRepositorySkills = spec.noRepositorySkills || own?.disableRepositorySkills;
+      const personal = personalResources
         ? this.options.personal?.forHome(this.options.homeChanges?.() ?? null)
         : undefined;
       // Pi records belong to this task's sessions folder, never a path a
@@ -798,17 +826,34 @@ export class SessionHost {
       const commands =
         spec.appCommands === true && this.options.commands?.grantAppTools !== undefined;
       const words = appToolWordsFor(commands);
+      const search = conversationWebSearch({
+        here: this.options.webSearch,
+        sessions: this.options.factories,
+        bind: (asked, model) => this.options.bind(asked, model),
+        ask: (channel, args) => this.call(held, channel, { callId: randomUUID(), ...args }),
+        log: (line) => this.log(line),
+        taskId: held.task,
+        binding,
+        model: spec.model,
+        project: spec.binding.project,
+        providerSearch: spec.providerSearch,
+      });
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
         held.openReads.serve(
           bindTools(
             (
               this.options.tools ??
-              crewmateToolsFor(words).filter((tool) => FORWARDED_TOOLS.has(tool.name))
+              crewmateToolsFor(words).filter(
+                (tool) =>
+                  FORWARDED_TOOLS.has(tool.name) ||
+                  (search.onWebSearch !== undefined && tool.name === ROUTED_SEARCH.tool),
+              )
             ).filter((tool) => spec.tools.includes(tool.name)),
             {
               ...toolCallbacks(this.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
+              ...(search.onWebSearch ? { onWebSearch: search.onWebSearch } : {}),
             },
           ),
         ),
@@ -859,12 +904,13 @@ export class SessionHost {
         },
         instructions: { base: instructions },
         ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
-        ...(spec.personalResources !== undefined
-          ? { personalResources: spec.personalResources }
-          : {}),
+        ...(personalResources !== undefined ? { personalResources } : {}),
         ...(personal ? { personalRoot: personal.root } : {}),
+        ...(noClaudePluginSkills ? { noClaudePluginSkills: true as const } : {}),
+        ...(noRepositorySkills ? { noRepositorySkills: true as const } : {}),
         builtins: "coding",
         tools,
+        ...(search.providerSearch !== undefined ? { providerSearch: search.providerSearch } : {}),
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }
           : baseShell
@@ -881,6 +927,7 @@ export class SessionHost {
         },
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
+        approval: () => held.approval ?? FULL_ACCESS,
       };
       let session: ModelSession;
       try {
@@ -1341,6 +1388,7 @@ export class SessionHost {
             )
         : undefined,
       listsChange(this.options.homeChanges?.() ?? null, SECRET_ASK_HOW),
+      listsChange(this.options.homeChanges?.() ?? null, SECRET_ASK_STATUS),
     );
     // Its brings from another tool here, kept by the home's Secrets, while the home takes them.
     uses.offerBrings(

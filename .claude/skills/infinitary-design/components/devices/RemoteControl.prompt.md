@@ -54,6 +54,21 @@ This computer stops controlling it and running its work." over "Its unmerged wor
 While MacBook Pro is out of reach the second line reads "MacBook Pro is out of reach, so it lists this computer until you remove it there."
 Leaving returns this app to its own first launch (`JoinAnotherMac.prompt.md`), and MacBook Pro's feed says "MacBook Air left." when it can.
 
+**Reach at another address.**
+While MacBook Pro is out of reach, a small secondary "Reach MacBook Pro at another address" sits 12 px under the `CONTROLLING` row; a window that reaches it only through its SSH has no such button.
+A window whose **Can control your first mate** is off has no such button either, because MacBook Pro refuses its hello at every address.
+It opens a box in the row's shape below the row: the label "Address of MacBook Pro" at `--text-sm`, the line "A host alone is dialed at port 47623.
+This computer keeps the address only if MacBook Pro answers there with its own key." at `--text-sm --fg-2`, then one row of a mono `Input` (placeholder "host or host:port", focused), a primary small "Try it" (pending "Trying...") and a ghost small "Cancel".
+Enter tries it; Escape and Cancel close the box and give the button its focus back.
+A refusal shows as one `--text-sm` line in `--warn` (`role="alert"`) above the field, and the field stays open: "Another computer answered at 10.0.0.5:47623, not MacBook Pro.
+Nothing was kept.", "Nothing answered at 10.0.0.5:47623.
+Nothing was kept." or "That is not an address.
+Type a host, such as 192.168.1.20, or host:port."
+A Try it that fails before anything could answer shows the settings error line (`SettingError`, `--danger`) under that line, and the field stays open: "Could not try that address.
+Please try again."
+An answer closes the box and leaves one `--text-sm --fg-2` line (`role="status"`) under the row in place of the button: "MacBook Pro answered at 10.0.0.5:47623 with its own key.
+This computer reaches it there now."
+
 **Several first mates** (the captain's ask: "let's plan a similar functionality on desktop app", after the phone's).
 A desktop keeps several first mates and shows one at a time; every first mate shows with this computer's own look.
 With one kept, the top line is the one above.
@@ -61,7 +76,7 @@ With more than one, the line is a button, the switcher: the line it would show, 
 For this computer's own first mate the line reads an `ok` dot, "Your first mate on" at `--text-sm --fg-2` and this computer's name at `--text-base --fg-1` weight 500; for another, the Controlling line with its contact.
 Its name for a screen reader is "Switch first mate, showing MacBook Pro", and its tooltip "Switch first mate ⌘I".
 A press or ⌘I opens a `MenuPanel` in place, 4 px under the line and at least 240 px wide, named "Your first mates":
-- each first mate by its computer's name, the shown one checked, with a `--text-sm --fg-2` line under it: "Shown now", "On this computer" for this computer's own, "Answers now", "Not answering from here", "Cannot control it" for one whose Can control your first mate is off for this computer, which stays in the list but cannot be picked, or "Checking…" while its link dials;
+- each first mate by its computer's name, the shown one checked, with a `--text-sm --fg-2` line under it: "Shown now", "On this computer" for this computer's own, "Answers now", "Not answering from here", "Cannot control it" for one whose Can control your first mate is off for this computer, which stays in the list but cannot be picked, followed, while its computer is out of reach and its work runs here, by an item "Take over from MacBook Pro" with the line "MacBook Pro is out of reach." that opens its row in Settings → Devices with Take over's question asked (until MacBook Pro said what taking over needs, the item carries the never-told line instead and cannot be picked), or "Checking…" while its link dials;
 - a separator, then "Add another first mate" and "Manage first mates", which open Settings → Devices at its first mates, Add another first mate's chips focused for the first.
 
 Focus lands on the shown one; the arrows walk the items, Return or Space picks, and Escape closes the menu and returns focus to the line.

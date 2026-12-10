@@ -31,13 +31,14 @@ import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
 import { type CardSlice, cardSlice } from "./cardActions";
 import { startCardDrafts } from "./cardDrafts";
+import { readCardsAgain } from "./cardsReadAgain";
 import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { shownEntry, withoutKey } from "./stack";
-import { openNotifiedCard, readCardsAgain, type StackSlice, stackSlice } from "./stackActions";
+import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
 
@@ -101,6 +102,12 @@ type ShellCore = {
   lastTurnSeq: number;
   /** Replies this window saw, so a repeated line still starts a fresh fade. */
   lastTurnReplySeq: number;
+  /**
+   * The Firstmate's words so far beside the message `askId` names, while the
+   * turn that read it runs (`firstmate_writing`); the reply line replaces
+   * them, and the busy signal falling or a new message clears them.
+   */
+  firstmateWriting: { askId: string; text: string } | null;
   /**
    * The conversation's newest rounds for the strip (./strip, docs/composer.md
    * "The last turn"), with the `lastTurnSeq` it was read at; null until read
@@ -185,6 +192,7 @@ type ShellCore = {
    * a computer that controls the first mate reads it from that computer.
    */
   devicesShown: boolean;
+  browserDisabled: boolean;
   /**
    * The first mates this computer keeps and which one the window shows
    * (docs/view.md, "Several first mates"); null until read. The top line is
@@ -193,6 +201,12 @@ type ShellCore = {
   firstMates: FirstMatesView | null;
   /** The switcher's menu is open, from a press on the top line or its key. */
   firstMatesOpen: boolean;
+  /**
+   * The kept first mate whose row in Settings -> Devices opens with its Take
+   * over question asked, picked in the switcher (`FirstMateRow.takeOver`);
+   * the row clears it as it asks.
+   */
+  firstMateTakeOver: string | null;
   /**
    * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
    * docs/secrets.md): a build without protected storage has no tab and its
@@ -283,10 +297,22 @@ function readSecretsShown(): void {
  * refused while the link was down is asked again when it comes back
  * (applyThisMac), so the Version row never waits on a lost answer.
  */
+function setBrowserPolicy(policy: import("@shared/managedPolicy").ManagedPolicy): void {
+  useShellStore.setState({ browserDisabled: policy.effective.disableBrowser });
+}
+
+function readBrowserPolicy(): void {
+  void window.infinitary.policy
+    ?.get()
+    .then(setBrowserPolicy)
+    .catch(() => {});
+}
+
 function readOnceAgain(): void {
   void readReleaseNotes();
   readDevicesShown();
   readSecretsShown();
+  readBrowserPolicy();
 }
 
 function readBoard(): Promise<void> {
@@ -339,6 +365,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   lastTurn: null,
   lastTurnSeq: 0,
   lastTurnReplySeq: 0,
+  firstmateWriting: null,
   stripPage: null,
   initialized: false,
   cardsSnapshotLoaded: false,
@@ -356,8 +383,10 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   rereadThrough: -1,
   linkReturns: 0,
   devicesShown: false,
+  browserDisabled: false,
   firstMates: null,
   firstMatesOpen: false,
+  firstMateTakeOver: null,
   secretsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {
@@ -428,7 +457,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       );
     reads.push(readReleaseNotes());
     // A turn that ended while this Mac was away said so to nobody here.
-    set({ firstmateBusy: false, firstmateFolding: false });
+    set({ firstmateBusy: false, firstmateFolding: false, firstmateWriting: null });
     reads.push(readBoard(), get().loadFirstRun(), get().loadLastTurn());
     resyncReads();
     await Promise.allSettled(reads);
@@ -461,6 +490,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     readDevicesShown();
     // Asked once too: a build keeps protected storage or not for as long as it runs.
     readSecretsShown();
+    window.infinitary.policy?.onChange(setBrowserPolicy);
+    readBrowserPolicy();
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
     // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
     projectFocus.subscribe(() => get().applyHold());
@@ -703,8 +734,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           previous: s.lastTurn ? olderRound(s.lastTurn) : null,
         },
         lastTurnSeq: s.lastTurnSeq + 1,
+        firstmateWriting: null,
       }));
     }
+    if (event.type === "firstmate_writing")
+      set({ firstmateWriting: { askId: event.askId, text: event.text } });
     if (event.type === "firstmate_reply") {
       const reply = {
         text: event.text,
@@ -724,7 +758,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           return turn.previous?.askId === event.askId
             ? { lastTurn: { ...turn, previous: { ...turn.previous, reply } } }
             : {};
-        return { lastTurn: { ...turn, reply }, lastTurnReplySeq: s.lastTurnReplySeq + 1 };
+        return {
+          lastTurn: { ...turn, reply },
+          lastTurnReplySeq: s.lastTurnReplySeq + 1,
+          firstmateWriting: null,
+        };
       });
     }
     // The crew orbit follows the same stream: spawns, activity, packets,
@@ -742,6 +780,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       const folding = event.folding === true;
       set((s) => ({
         firstmateBusy: event.busy,
+        ...(event.busy ? {} : { firstmateWriting: null }),
         firstmateFolding: folding,
         firstmateFoldStarts: s.firstmateFoldStarts + (folding && !s.firstmateFolding ? 1 : 0),
       }));

@@ -90,6 +90,7 @@ What the first mate did is recorded where the call succeeds (a typed result, nev
 Never recorded: a refused or thrown call, a lookup (`crew_status`, `tasks`, `locate_project`, `app_state`, `supervision_log`, `knowledge`, `integrations`, a `use_integration` read), a `record_knowledge` call repeating an earlier request, and a graph refusal returned as text.
 A refused `emit_card` is saved as an attempt with its typed reason, `crewmate-owns` or `card-refused`, and voids a later reaction.
 A message that arrives mid-turn is judged only by actions after it; a steer the session never read goes back on the lane carrying its message id, with none of this turn's facts, and the turn that serves it judges it.
+A line in a card's thread that ends a captain's question (`answers_message`, `CardMutation.answered` or `OwnCardWrite`'s line) is also recorded for the open message typed as that line under that card (`AskRecord.typedUnder`) once the running turn holds its words, read or accepted as a steer (`FirstmateAgent.holdsWords`), with no `ask_id` needed: a session that tells a steer's read only when the turn ends, as Antigravity's does, otherwise left a message answered in its thread with no fact, and its retry raised the notice (INF-11151).
 
 The state is saved on `captain_asks` (migration 62): `delivery` (`pending`, `held`, `covered`, `retrying`, `unresolved`, `legacy`), `delivery_facts` and `notice_card_id`.
 Every row from before migration 62 is `legacy` and never checked; every row from before piece 2's migration is unfollowed and keeps the older rule.
@@ -170,7 +171,7 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   A click on a card and words a report passed on continue the thread of the card's task, or the reporting task: the task joins the thread once that task is in it, and a click on a card the record never raised on a task continues none.
   The host's own delivery child, a review or a repair assessment, has no origin: it is always part of the work it checks, whatever turn filed it.
   Starting queued work (`update_task` `start_now`) is never an origin: the task stays in the thread that filed it.
-  The You asked line reads the same origin, so the line and the thread agree, apart from the report and follow-up routes, which the line follows and a thread never does.
+  The You asked line reads the same origin, so the line and the thread agree, apart from the report and follow-up routes, which the line follows and a thread never does; past a follow-up a crewmate found, the line names the task it was found on and quotes no message (`docs/card-authoring.md`, "The You asked line").
 - **Its own thread.**
   Two messages about the same work each keep their own thread and each end on their own; they can end on the same card.
   An answer once recorded never moves: work linked afterwards belongs to the newer message.

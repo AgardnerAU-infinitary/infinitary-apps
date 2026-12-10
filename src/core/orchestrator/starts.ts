@@ -55,6 +55,7 @@ import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHol
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
+import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { StartsBehind } from "./startsBehind";
@@ -65,6 +66,7 @@ import {
   branchFromSource,
   classifyShape,
   deliverableOf,
+  mergeFromSources,
   withBasisVerdict,
   withDeliverable,
   workShape,
@@ -261,14 +263,39 @@ export class CrewStarts {
       });
       return { base, fromSource: false };
     }
+    // A part that combines others starts at the branch work goes into once
+    // each listed part's work is home; its brief names what to bring in.
+    if (record.shape?.merge_from?.length) {
+      this.checkMergeSources(record);
+      return { fromSource: false };
+    }
     const ref = record.shape?.branch_from;
     if (!ref) return { fromSource: false };
+    // A source closed with its work still on another computer waits for it, never fails.
+    stopForSourceHome(this.core, record);
     const source = branchFromSource(this.core.options.tasks, ref, record.repoId, record.id);
     if ("refused" in source) throw new Error(source.refused);
     return {
       base: await this.core.options.workspace.baseAt(await repo(), source.ref),
       fromSource: true,
     };
+  }
+
+  /**
+   * Stops the start of a part that combines others (`merge_from`) until
+   * each listed part's work is home, waiting for the first that is not
+   * (`stopForSourceHome`), and refuses it in words when a listed part is
+   * still open or cannot be combined (`mergeFromSources`).
+   */
+  private checkMergeSources(record: TaskRecord): void {
+    stopForSourceHome(this.core, record);
+    const read = mergeFromSources(
+      this.core.options.tasks,
+      record.shape?.merge_from ?? [],
+      record.repoId,
+      record.id,
+    );
+    if ("refused" in read) throw new Error(read.refused);
   }
 
   /**
@@ -476,6 +503,7 @@ export class CrewStarts {
         // review's version or an approved base wins, as it does here.
         fromSource = !!record?.shape?.branch_from && !(builder && headSha) && !approved;
         if (fromSource && record?.shape?.branch_from) {
+          stopForSourceHome(this.core, record);
           const source = branchFromSource(
             this.core.options.tasks,
             record.shape.branch_from,
@@ -486,6 +514,15 @@ export class CrewStarts {
           if (!machines.sourceRef)
             throw new Error(
               `${machines.placeOf(machine).who ?? "That computer"} must be updated before it starts a task that branches from another.`,
+            );
+        }
+        // A part that combines others starts there at the branch work goes
+        // into, and its brief carries each listed part's work across.
+        if (record?.shape?.merge_from?.length && !(builder && headSha) && !approved) {
+          this.checkMergeSources(record);
+          if (!machines.sourceRef)
+            throw new Error(
+              `${machines.placeOf(machine).who ?? "That computer"} must be updated before it starts a task that combines others.`,
             );
         }
         // Named before anything is reserved, so a name the project cannot
@@ -822,7 +859,7 @@ export class CrewStarts {
       const forge = caught instanceof ForgeAuthRequiredError;
       // Its answer named the task, or the captain started it from the
       // backlog: the working copy stays for the start that tries again.
-      const held = caught instanceof PremiumUnasked;
+      const held = caught instanceof PremiumUnasked || caught instanceof SourceNotHome;
       const keep = !forge && !held && (spec.asked || spec.backlog);
       if (spec.fresh && !forge && !keep && !backInLine && !held) {
         await this.core.sessions.cleanupFailedSpawn(task);
@@ -840,12 +877,16 @@ export class CrewStarts {
         this.core.options.tasks.starts.returnStart(taskId, {
           kind: "retry",
           text: message,
-          ...(caught instanceof PremiumUnasked && caught.wait.said
+          ...((caught instanceof PremiumUnasked || caught instanceof SourceNotHome) &&
+          caught.wait.said
             ? { said: caught.wait.said }
             : {}),
         });
         const now = this.core.options.tasks.get(taskId);
-        if (now) heldForPremium(this.core, taskId, now, false, caught.wait);
+        if (now && caught instanceof SourceNotHome)
+          heldForSourceHome(this.core, taskId, now, false, caught.wait);
+        else if (now && caught instanceof PremiumUnasked)
+          heldForPremium(this.core, taskId, now, false, caught.wait);
         return { taskId, crewmate: "queued" };
       }
       if (backInLine) {
@@ -873,6 +914,7 @@ export class CrewStarts {
       throw new StartFailure(reason ?? message, { cause: caught });
     }
     this.lostAt.delete(taskId);
+    this.spent.started(taskId);
     this.core.options.broadcastEvent({
       type: "task_started",
       taskId,
@@ -1129,6 +1171,8 @@ export class CrewStarts {
         record.shape?.placement_fallback_accepted === true;
       // Before Automatic reserves a computer for a part that cannot start.
       if (heldForPremium(this.core, taskId, record, ignoreAsk)) return;
+      // Nor for one whose source's work is still on its way home.
+      if (heldForSourceHome(this.core, taskId, record, ignoreAsk)) return;
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
       // The captain's pictures its brief will carry: a model that takes text only is skipped.
       const images = briefCarriesPictures(
@@ -1460,6 +1504,7 @@ export class CrewStarts {
           blocker: { id: dead.id, key: dead.key || dead.id, title: dead.title },
           edgeGeneration: generation,
           closed: dead.closedReason ?? "dropped",
+          ...(record.shape?.side_effect ? { sideEffect: true } : {}),
         },
       },
       "agent",

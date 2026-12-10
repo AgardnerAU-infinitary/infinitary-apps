@@ -1,11 +1,13 @@
 {
   "placeAs": "como {user}",
+  "placeCrewActionsWait": "Aguardando: só o Claude pode rodar um tripulante enquanto “Ações da tripulação” não estiver em “Acesso total”, e nenhum modelo do Claude pode assumir esta tarefa. Faça login no Claude em Ajustes → Inteligência, ou escolha “Acesso total” em “Ações da tripulação” em Ajustes → Geral se a sua organização permitir.",
   "placeHere": "aqui",
   "placeOn": "em {computer}",
   "placeOnOther": "no outro computador",
   "placeOther": "O outro computador",
   "placePremiumModelWait": "Aguardando: {model}, o modelo indicado para esta tarefa, agora está em Premium, e Premium não foi pedido. O trabalho existente fica onde começou.",
   "placeRunningAs": "Rodando como {user}",
+  "placeSourceHomeWait": "Aguardando o trabalho de {task} voltar de {computer}. Ela começa sozinha assim que esse trabalho for salvo.",
   "placeTaskWait": "“{title}”: {wait}",
   "placeThisComputer": "este computador",
   "placeUseOnNoneHere": "Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.",

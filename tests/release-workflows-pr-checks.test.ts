@@ -372,8 +372,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       ).toBe(true);
     }
     // INF-2915's plan: the critical path is a step of the build check, so
-    // ci.yml calls no other workflow.
-    expect(Object.keys(ci.calls)).toEqual([]);
+    // ci.yml calls one other workflow: journeys.yml, for the journeys the
+    // change's chooser lists, beside the branch check.
+    expect(Object.keys(ci.calls)).toEqual(["journeys"]);
     // Every machine installs from the lockfile before it runs anything but a
     // change's base, notes, size headroom and paths steps, git and plain Node that need no
     // install and read the commits its checkout fetched: a pull request's
@@ -479,7 +480,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
             ["build", "Manual request · Build (Linux)"],
           ],
     );
-    // INF-8593: parts 2 to 4 start beside the others on every change, each
+    // INF-8593 and INF-10719: parts 2 to 8 start beside the others on every change, each
     // finding the change's base, installing and counting the parts; a change
     // of one part ends each there. A request starts none.
     const counting = (part: number) => partCount?.run?.replace('"$PART"', String(part));
@@ -855,8 +856,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         "Manual request · Unit tests (Linux; group 1/3)",
         "Manual request · Unit tests (Linux; group 2/3)",
         "Manual request · Unit tests (Linux; group 3/3)",
-        "Manual request · Integration tests (Linux; group 1/2)",
-        "Manual request · Integration tests (Linux; group 2/2)",
+        "Manual request · Integration tests (Linux; group 1/3)",
+        "Manual request · Integration tests (Linux; group 2/3)",
+        "Manual request · Integration tests (Linux; group 3/3)",
         "Manual request · Environment checks (Linux; group 1/2)",
         "Manual request · Environment checks (Linux; group 2/2)",
         "Manual request · Browser tests (Linux)",
@@ -1060,9 +1062,10 @@ describe("public CI admission", () => {
     // The batch's Mac lanes reached GitHub's Mac, its Linux test groups and
     // journeys hosted Ubuntu, and the Windows build GitHub's Windows; the
     // PC's fresh Windows 11 check and the signed installer checks took none.
-    // On GitHub's Macs the parallel journeys are four jobs.
+    // On GitHub's Macs the native work is two jobs and the parallel journeys several.
     for (const lane of [
       "mac",
+      "mac-unit",
       "parallel-1",
       "parallel-2",
       "parallel-3",
@@ -1076,7 +1079,7 @@ describe("public CI admission", () => {
       reached.some((line) => /verify\.yml:linux-tests Unit tests .* ubuntu-24\.04$/.test(line)),
     ).toBe(true);
     expect(reached).toContain(
-      ".github/workflows/source-journeys.yml:source-desktop desktop 6 6 ubuntu-24.04",
+      ".github/workflows/source-journeys.yml:source-desktop desktop 10 10 ubuntu-24.04",
     );
     // The edited journeys' rounds reached hosted Ubuntu and GitHub's Mac, and
     // the request-replacing job, which only a request needs, took none.
@@ -1436,6 +1439,36 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     expect(runs("workflow_dispatch", false, "")).toBe(false);
   });
 
+  it("requests the listed journeys beside the branch check, not after it", () => {
+    const ci = loadYamlFile(".github/workflows/ci.yml") as {
+      jobs: Record<string, Job & { uses?: string; with?: Record<string, string> }>;
+    };
+    const call = ci.jobs.journeys;
+    expect(call?.uses).toBe("./.github/workflows/journeys.yml");
+    // Only the code checks, which read the list, come first: the branch check's other jobs run beside it.
+    expect(call?.needs).toBe("code-checks");
+    const runs = (journeys: string, result = "success") =>
+      workflowValue(
+        call?.if ?? "",
+        { needs: { "code-checks": { result, outputs: { journeys } } } },
+        { success: false, failure: false, always: true, cancelled: false },
+      );
+    expect(runs("3")).toBe(true);
+    // An empty list, or a proof that already holds, requests nothing.
+    expect(runs("")).toBe(false);
+    expect(runs("3", "failure")).toBe(false);
+    expect(call?.with?.files).toBe("${{ needs.code-checks.outputs.journeys-files }}");
+    expect(call?.with?.platforms).toBe("${{ needs.code-checks.outputs.journeys-platforms }}");
+    // The covering run's status is read on the push the call runs under.
+    const covers = journeys.jobs["choose-journeys"]?.steps?.find((step) => step.id === "covers");
+    const reads = (event_name: string, ref: string) =>
+      workflowValue(covers?.if ?? "", { github: { event_name, ref } });
+    expect(reads("push", "refs/heads/inf/x")).toBe(true);
+    expect(reads("workflow_dispatch", "refs/heads/inf/x")).toBe(true);
+    expect(reads("push", "refs/heads/main")).toBe(false);
+    expect(reads("pull_request", "refs/pull/1/merge")).toBe(false);
+  });
+
   it("lets only the jobs that post the status write statuses", () => {
     const ci = loadYamlFile(".github/workflows/ci.yml") as {
       permissions: Record<string, string>;
@@ -1446,7 +1479,7 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
       Object.entries(jobs).flatMap(([id, job]) =>
         job.permissions?.statuses === "write" ? [id] : [],
       );
-    expect(writers(ci.jobs)).toEqual(["code-checks", "hold-for-journeys"]);
+    expect(writers(ci.jobs)).toEqual(["code-checks", "journeys", "hold-for-journeys"]);
     expect(ci.jobs["hold-for-journeys"]?.permissions).toEqual({ statuses: "write" });
     expect(ci.jobs["code-checks"]?.permissions).toEqual({
       contents: "read",
@@ -1467,6 +1500,7 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
       "reached-tests-wide-parts",
       "browser-tests",
       "build",
+      "journeys",
     ];
     expect([...(hold?.needs ?? [])].sort()).toEqual([...branchCheck].sort());
     expect(hold?.steps?.[0]?.with?.script).toContain(`context: status`);

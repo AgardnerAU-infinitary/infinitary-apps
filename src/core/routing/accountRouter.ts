@@ -241,9 +241,14 @@ export class AccountSelector {
       this.readFacts(() => this.servesProject(provider, taskId, model))
         ? {}
         : { leftOut: true as const };
-    const routed = this.options.decisions.latestRouting(taskId);
-    if (!routed?.provider)
+    const latest = this.options.decisions.latestRouting(taskId);
+    if (!latest?.provider)
       return { changed: Boolean(accountId), ...(ran.providerId ? leftOut(ran.providerId) : {}) };
+    // A sibling serves the model the resume asks for: a conversation that kept
+    // its level resumes on that, not on a later routing row's.
+    const routed = model
+      ? { provider: model.provider, model: model.id }
+      : { provider: latest.provider, model: latest.model };
     const pick = await this.pickForSpawn(
       taskId,
       routed.provider,
@@ -535,6 +540,24 @@ export class AccountSelector {
    * its reading misses (`AccountPool.heldSpent`).
    */
   serving(accountId: string): boolean {
+    return this.servingButSpent(accountId) && this.options.pool.heldSpent?.(accountId) !== true;
+  }
+
+  /**
+   * Whether a standing spent allowance alone keeps the account from serving
+   * the task's work (`AccountPool.heldSpent`): its provider's models stay
+   * offered where it runs, read as spent until the hold's reset, so a start
+   * there names the spent allowance and never asks for a sign-in it has.
+   */
+  heldOnlySpent(accountId: string, taskId?: string): boolean {
+    return (
+      this.options.pool.heldSpent?.(accountId) === true &&
+      this.servingButSpent(accountId) &&
+      this.allows(accountId, this.projectOf(taskId))
+    );
+  }
+
+  private servingButSpent(accountId: string): boolean {
     const pool = this.options.pool;
     const account = pool.list().find((row) => row.id === accountId);
     if (!account?.enabled || pool.connectedSync(accountId) === false) return false;
@@ -543,7 +566,7 @@ export class AccountSelector {
       pool.pinnedAccount(account.providerId) !== accountId
     )
       return false;
-    return pool.withheldReason(accountId) === undefined && pool.heldSpent?.(accountId) !== true;
+    return pool.withheldReason(accountId) === undefined;
   }
 
   labelOf(accountId: string): string | undefined {

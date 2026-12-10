@@ -2,7 +2,11 @@ import { createServer, type Server } from "node:http";
 import type { Socket } from "node:net";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
-import { MCP_OWN_APPS, SIGN_IN_ATTEMPTS } from "@core/connection/cardCompatibility";
+import {
+  HOME_ADDED_ADDRESSES,
+  MCP_OWN_APPS,
+  SIGN_IN_ATTEMPTS,
+} from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import {
   BROWSER_FROM_ANY_VIEW,
@@ -14,6 +18,12 @@ import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "@core/devices/homeLink";
 import type { Joined, JoinedHome } from "@core/devices/joinedHome";
+import {
+  answerReachAsk,
+  pinnedReach,
+  pinnedReachThrough,
+  type ReachDial,
+} from "@core/homeMove/reach";
 import type { HostNotifications } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
@@ -98,6 +108,8 @@ const HOME_RESET = contractChange("home-reset");
 const PICTURE_SETS = contractChange("message-picture-sets");
 /** The first mate takes any attached file up to 25 MB together in one message (docs/composer.md, "Files"). */
 const ANY_FILES = contractChange("message-any-files");
+/** A panel's setting change from a view (`panel-settings-from-a-view.md`). */
+const PANEL_SETTINGS = contractChange("panel-settings-from-a-view");
 /** The first mate takes >25 MB file references up to 1 GB (`message-file-references.md`). */
 const FILE_REFERENCES = contractChange("message-file-references");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
@@ -110,6 +122,7 @@ const COMPUTER_SIGN_IN_ANOTHER = contractChange("computer-sign-in-another");
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
+const SECRET_APPROVER_FROM_CONTROLLER = contractChange("secret-approver-from-controller");
 /** One list of own styles and themes, kept there (docs/view.md, "Your own styles and themes"). */
 const SHARED_OWN_LIST = contractChange("shared-own-list");
 /** Settings -> Secrets' requests, which a first mate there answers from here only with `secrets-from-a-view`. */
@@ -239,7 +252,8 @@ const PICTURE_CACHE_BYTES = 64 * 1024 * 1024;
 const DEVICES_FOLD = contractChange("devices-fold");
 const USAGE_TASK_SORT = contractChange("usage-task-sort");
 
-type Link = Pick<HomeLink, "start" | "invoke" | "state" | "leave" | "close">;
+type Link = Pick<HomeLink, "start" | "invoke" | "state" | "leave" | "close"> &
+  Partial<Pick<HomeLink, "reachAt" | "reachedAddress">>;
 
 export type ViewBackendOptions = {
   joined: JoinedHome;
@@ -300,11 +314,15 @@ export type ViewBackendOptions = {
   approver?: () => MacApproverHost | undefined;
   secretClipboard?: SecretClipboard;
   /**
-   * What this computer confirms Take over with, where it is not the
-   * approver's (docs/devices.md, "Taking over"): a Windows PC's Windows
-   * Hello or Windows password. The approver's Touch ID or password when absent.
+   * This computer's own system confirmation on every system - Touch ID or a
+   * Mac's password, Windows Hello or a Windows password, polkit - with which
+   * it confirms setting up an approving device on a home that cannot confirm
+   * the person (docs/secrets.md, "Setting up from a computer that controls it").
+   * A Windows PC also confirms Take over with it, since a copy there approves no
+   * other computer's uses (docs/devices.md, "Taking over"); elsewhere Take over
+   * asks the approver's Touch ID or password.
    */
-  takeOverAuthentication?: () => FreshAuthentication | undefined;
+  ownAuthentication?: () => FreshAuthentication | undefined;
   /** The system this computer runs, whose words Take over says; this process's own by default. */
   platform?: NodeJS.Platform;
   /** This Mac's own name, as it joined the other computer (`ownComputerName`); macOS's name for it by default. */
@@ -322,6 +340,12 @@ export type ViewBackendOptions = {
   find?: () => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
+  /**
+   * How this window dials directly for your devices' check before a move
+   * (`inf:devices:reach`); `pinnedReach` unless a test stands in a network
+   * that does not route there.
+   */
+  reachDial?: ReachDial;
   /** This computer's built-in Tailscale controller, answered remotely when another controlling app toggles it. */
   localTailscale?: Pick<ClientTailscaleDialer, "status" | "setEnabled" | "logout" | "subscribe">;
   /**
@@ -388,6 +412,14 @@ const WORK_SETUP = contractChange("work-setup");
 const WORK_SETUP_NEWER = contractChange("work-setup-newer-work");
 /** An address the captain typed in a task's browser (`browser-typed-address.md`). */
 const TYPED_ADDRESS = contractChange("browser-typed-address");
+/** What a computer can do, chosen as it is added (`device-add-abilities.md`). */
+const ADD_ABILITIES = contractChange("device-add-abilities");
+
+/** Whether an add asks for what its form chose, which only a home with the change reads. */
+function formChoseAbilities(channel: string, rawArgs: readonly unknown[]): boolean {
+  const options = rawArgs[channel === "inf:devices:invite" ? 0 : 1];
+  return typeof options === "object" && options !== null && "abilities" in options;
+}
 /** The captain's Open over http in a task's browser (`browser-open-over-http.md`). */
 const OVER_HTTP = contractChange("browser-open-over-http");
 
@@ -429,6 +461,13 @@ export class ViewBackend {
   private cardsHeard: unknown;
   private readonly joined: JoinedHome;
   private readonly record: Joined;
+  /**
+   * The address Try it reached the first mate at with its key, until this
+   * window's next welcome: the window gives it to the home when that
+   * connection reached the home there (docs/view.md, "Out of reach: another
+   * address").
+   */
+  private giving: string | null = null;
   private caughtUp = 0;
   /** The times the link came back after a drop, replayed or not (`ThisMac`'s `linkBack`). */
   private linkBack = 0;
@@ -495,6 +534,8 @@ export class ViewBackend {
       label: () => (options.name ? options.name() : computerName()),
       home: () => this.homeName(),
       invoke: (channel, args) => this.link.invoke(channel, args),
+      authentication: () =>
+        options.ownAuthentication?.() ?? macAuthentication(options.approver?.()),
       // The window's cards follow whether this Mac approves and which waiting brings hand kept keys.
       changed: () => {
         if (this.cardsHeard !== undefined)
@@ -517,12 +558,15 @@ export class ViewBackend {
             workDir: options.workDir,
             deviceId: options.record.grant.deviceId,
             authentication: () =>
-              options.takeOverAuthentication?.() ?? macAuthentication(options.approver?.()),
+              ((options.platform ?? hostPlatform()) === "win32"
+                ? options.ownAuthentication?.()
+                : undefined) ?? macAuthentication(options.approver?.()),
             words: viewTakeOverWords(options.platform ?? hostPlatform()),
             started: () => options.onMovedHere?.(),
             changed: () => this.changed(),
           })
         : null;
+    this.taking?.watchReach();
     this.follows = new AppFollowsHome({
       updates: options.updates,
       homeVersion: () => this.homeAppVersion(),
@@ -545,9 +589,10 @@ export class ViewBackend {
       ...(options.appVersion ? { appVersion: options.appVersion } : {}),
       dial:
         options.dial ??
-        ((grant, reached) =>
+        ((grant, reached, signal) =>
           dialHome(grant, {
             reached,
+            signal,
             ...(options.find ? { find: options.find } : {}),
             ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
           })),
@@ -629,9 +674,15 @@ export class ViewBackend {
             (asked, args) =>
               isLocalTailscaleWindowChannel(asked)
                 ? answerLocalTailscale(options.localTailscale, asked, args)
-                : WINDOW_ONLY_CHANNELS.has(asked)
-                  ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
-                  : this.dispatch(asked as CoreInvokeChannel, [...args]),
+                : asked === "inf:devices:reach"
+                  ? answerReachAsk(
+                      args,
+                      options.reachDial ?? pinnedReach,
+                      options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+                    )
+                  : WINDOW_ONLY_CHANNELS.has(asked)
+                    ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
+                    : this.dispatch(asked as CoreInvokeChannel, [...args]),
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
           );
         // A streamed reply piece or a tool's start or end, outside the numbering.
@@ -659,6 +710,7 @@ export class ViewBackend {
       onCaughtUp: (catchUp) => {
         // A return within the link's grace changes no state, so it is said here.
         if (this.linkBackUntold) this.changed();
+        this.giveAddress();
         this.taking?.heardAgain();
         // The first mate there forgot it with the last connection.
         if (this.inFront) this.sayFront(true);
@@ -714,6 +766,34 @@ export class ViewBackend {
       .catch(() => undefined);
   }
 
+  /**
+   * Try it answered at `at` with the first mate's key, which this computer
+   * kept: the link dials there now, and the home is given it once the
+   * connection there is welcomed (docs/view.md, "Out of reach: another
+   * address").
+   */
+  reachAt(at: string): void {
+    if (this.disposed || !this.link.reachAt) return;
+    this.giving = at;
+    this.link.reachAt(at);
+  }
+
+  /**
+   * Gives the home the address Try it kept, once: only when this welcomed
+   * connection was dialed there, which the dial pinned to the home's key,
+   * and only to a home that keeps one (`home-added-addresses`).
+   */
+  private giveAddress(): void {
+    const at = this.giving;
+    if (!at) return;
+    this.giving = null;
+    if (this.link.reachedAddress?.() !== at) return;
+    if (!listsChange(this.link.state().homeChanges, HOME_ADDED_ADDRESSES)) return;
+    void this.link.invoke("inf:devices:added-address:add", [at]).catch((error: unknown) => {
+      console.warn(`[view] the first mate did not keep the address it was given: ${String(error)}`);
+    });
+  }
+
   private homeAddress(): string {
     const at = this.joined.read()?.grant.at ?? this.record.grant.at;
     return splitDialAddress(at)?.host ?? at;
@@ -747,6 +827,7 @@ export class ViewBackend {
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
       ...(listsChange(state.homeChanges, ANY_FILES) ? { anyFiles: true as const } : {}),
+      ...(listsChange(state.homeChanges, PANEL_SETTINGS) ? { panelSettings: true as const } : {}),
       ...(listsChange(state.homeChanges, FILE_REFERENCES) ? { fileReferences: true as const } : {}),
       ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
         ? { signInAttempts: true as const }
@@ -761,6 +842,9 @@ export class ViewBackend {
       ...(this.linkBack > 0 ? { linkBack: this.linkBack } : {}),
       ...(this.replaying ? { replaying: true as const } : {}),
       ...(this.record.grant.kind === "mac" ? { runsWork: true } : {}),
+      ...(state.controlOff || this.record.grant.via === "ssh"
+        ? {}
+        : { reachesAnother: true as const }),
       ...(this.options.carriedOn !== undefined
         ? { carriedOn: { at: this.options.carriedOn } }
         : {}),
@@ -779,7 +863,7 @@ export class ViewBackend {
         ? { signInReturn: { id: this.signInReturn.id, caught: this.signInReturn.caught } }
         : {}),
       ...(() => {
-        const takeOver = this.taking?.offer(state.contact);
+        const takeOver = this.taking?.offer(state.contact, state.controlOff === true);
         return takeOver ? { takeOver } : {};
       })(),
       ...(state.twoHomes ? { twoHomes: { name: state.twoHomes.name } } : {}),
@@ -800,7 +884,8 @@ export class ViewBackend {
         ok: false,
         text: viewTakeOverWords(this.options.platform ?? hostPlatform()).noOffer,
       };
-    return this.taking.takeOver(this.link.state().contact, this.homeName());
+    const state = this.link.state();
+    return this.taking.takeOver(state.contact, this.homeName(), state.controlOff === true);
   }
 
   async dispatch<C extends CoreInvokeChannel>(
@@ -845,7 +930,7 @@ export class ViewBackend {
       typeof rawArgs[0] === "string" &&
       typeof rawArgs[1] === "string"
     ) {
-      const answered = await this.approver.act(rawArgs[0], rawArgs[1]);
+      const answered = await this.approver.act(rawArgs[0], rawArgs[1], rawArgs[3]);
       if (answered) return answered as InvokeResponse<C>;
     }
     // A bring that gives kept keys to its program goes with this Mac's own signed Allow.
@@ -908,6 +993,13 @@ export class ViewBackend {
         ok: false,
         text: m.viewBrowserHttpUpdateThere({ mac: this.homeName() }),
       } as InvokeResponse<C>;
+    // An older home reads an add strictly, and would refuse what its form chose unnamed.
+    if (
+      (channel === "inf:devices:invite" || channel === "inf:devices:add") &&
+      formChoseAbilities(channel, rawArgs) &&
+      !listsChange(this.link.state().homeChanges, ADD_ABILITIES)
+    )
+      throw new Error(m.viewDevicesAddAbilitiesUpdateThere({ mac: this.homeName() }));
     // An older home has no such request, and would refuse it unnamed.
     if (channel === "inf:models:check" && !listsChange(this.link.state().homeChanges, MODEL_CHECK))
       throw new Error(m.viewModelCheckUpdateThere({ mac: this.homeName() }));
@@ -964,6 +1056,7 @@ export class ViewBackend {
       const pairedCopy = listsChange(homeChanges, PAIRED_SECRET_COPY)
         ? this.pairedClipboard
         : undefined;
+      const setUp = listsChange(homeChanges, SECRET_APPROVER_FROM_CONTROLLER);
       const paired = this.record.grant.deviceId;
       let answer: unknown;
       if ((signedRemovals || pairedCopy) && channel === "inf:secrets:action") {
@@ -995,7 +1088,7 @@ export class ViewBackend {
         answer = await this.link.invoke(sent.channel, sent.args);
       }
       if (
-        (signedRemovals || pairedCopy) &&
+        (signedRemovals || pairedCopy || setUp) &&
         (channel === "inf:secrets:action" ||
           channel === "inf:secrets:view" ||
           channel === "inf:secrets:entry")
@@ -1003,8 +1096,12 @@ export class ViewBackend {
         const view = answer as SecretsView;
         const here = pairedCopy && (await this.approver.canCopy(view, paired));
         const copied = pairedCopy?.copied;
+        // A home that cannot confirm the person lets this computer confirm setting up an approver there.
+        const setUpHere =
+          setUp && !!view.allows && view.allows !== "here" && (await this.approver.canSetUp());
         answer = {
           ...view,
+          ...(setUpHere ? { setUpHere: true } : {}),
           ...(signedRemovals
             ? { signedRemovalsHere: await this.approver.canSignRemoval(view, paired) }
             : {}),

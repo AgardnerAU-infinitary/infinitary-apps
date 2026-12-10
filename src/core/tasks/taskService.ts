@@ -57,6 +57,7 @@ import {
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
+import { ListedTasks } from "./listedTasks";
 import {
   joinWithRepositories,
   moveIntoProject,
@@ -171,6 +172,8 @@ export type UpdateTaskPatch = {
   resultSchema?: Record<string, unknown> | null;
   /** The task, by key, unstarted work starts from (INF-799), already checked; empty clears it. */
   branchFrom?: string;
+  /** The tasks, by key in order, whose work unstarted work combines, already checked; empty clears it. */
+  mergeFrom?: string[];
   /** The branch name unstarted work's branch starts with, already checked; empty clears it. */
   branch?: string;
   into?: string; // The branch its work goes into, already checked; empty clears it.
@@ -322,6 +325,8 @@ export class TaskService {
   readonly turns: TaskTurns;
   /** Recorded sessions and specifications, import, discards and the purge (taskArchive.ts). */
   readonly archive: TaskArchive;
+  /** The tasks each shared host card with no task of its own asks about (listedTasks.ts). */
+  readonly listedTasks = new ListedTasks();
   /** The record's close and the drop with its open parts (recordCloses.ts). */
   private readonly closes: RecordCloses;
   /** A crewmate's own progress lines and follow-ups (crewFilings.ts). */
@@ -491,6 +496,11 @@ export class TaskService {
   /** Every row's id and status, without composing a record. */
   statuses(): Map<string, TaskStatus> {
     return this.writer.store.statuses();
+  }
+
+  /** A row's priority and parent, without composing a record. */
+  rankRow(id: string): { priority: number; parentId: string | null } | undefined {
+    return this.writer.store.rankRow(id);
   }
 
   /** Every row whose working copy the record still counts as present, live or closed, oldest first. */
@@ -663,6 +673,16 @@ export class TaskService {
 
   timeline(id: string): TaskEvent[] {
     return this.writer.events.listFor(id);
+  }
+
+  /** The task's oldest event of `kind` holding an object under `key` (and text under `textKey`), decoding no other. */
+  firstWithObject(
+    id: string,
+    kind: TaskEvent["kind"],
+    key: string,
+    textKey?: string,
+  ): TaskEvent | undefined {
+    return this.writer.events.firstWithObject(id, kind, key, textKey);
   }
 
   /** Whether one of the task's notes holds `value` under `key` in its data, decoding none of its history. */

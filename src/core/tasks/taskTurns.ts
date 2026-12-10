@@ -8,6 +8,7 @@ import type { IntelligenceBucket } from "@shared/quota";
 import { type KeptRecoveryWay, recoveryWay, type WorkWait } from "@shared/recovery";
 import type { HandoverFile } from "@shared/work";
 import { redactObserveText } from "../observe/redact";
+import type { ConversationLane } from "../orchestrator/repairLane";
 import { capWithOverflow, MESSAGE_EXCERPT_LIMIT } from "../overflow";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskEventActor } from "../storage/taskEventStore";
@@ -89,6 +90,14 @@ export type ReportDeclaration = {
    * from it, a recorded wait that holds its start and merge (`TaskService.graph.linkWaits`).
    */
   waitsOn?: string[];
+  /**
+   * A stop its crewmate declares (INF-10347's plan, part crew-stop): the
+   * project's instructions, a check asking for a person or the captain's
+   * words said to pause or ask, named in `why`, with what it waits until.
+   * The task - for a review, the change it reads - goes to the backlog
+   * until a recorded start (`HostOps.crewStop`).
+   */
+  stop?: { why: string; until: string };
 };
 
 /**
@@ -290,6 +299,21 @@ export class TaskTurns {
     if (inboxIds.length === 0) return [];
     const queued = new Set(this.writer.events.queuedSteerRows(id));
     return inboxIds.filter((row) => queued.has(row));
+  }
+
+  /** The task's builder and repair conversations once its approved builder rested (`repairLane.ts`). */
+  conversations(id: string): ConversationLane | undefined {
+    const store = this.writer.store.execution;
+    return (store.exists() ? store.get(id).conversations : null) ?? undefined;
+  }
+
+  /** Writes the task's conversations (`repairLane.ts`); null forgets them. */
+  setConversations(id: string, lane: ConversationLane | null): void {
+    const run = this.writer.write(() => {
+      this.writer.mustGet(id);
+      this.writer.store.execution.update(id, { conversations: lane });
+    });
+    run();
   }
 
   /** The resume pointer and its conversation association commit together. */
@@ -599,6 +623,7 @@ export class TaskTurns {
           ...(typed?.access ? { access: typed.access } : {}),
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
+          ...(typed?.askFirst ? { askFirst: true } : {}),
           ...(retry ? { retry, feedOnce: providerOutageFold(retry.since) } : {}),
         },
       });
@@ -769,6 +794,7 @@ export class TaskTurns {
           ? { pictures: input.pictures }
           : {}),
         ...(head !== undefined ? { filesAt: head.length } : {}),
+        ...(input.handoff ? { handoff: input.handoff } : {}),
         ...(typeof input.inboxId === "number" ? { prompts: [] } : {}),
         ...(input.actor === "captain" && input.files?.length
           ? {

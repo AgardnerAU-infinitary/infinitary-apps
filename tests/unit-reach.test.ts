@@ -1,7 +1,7 @@
 import { relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONTRACTS_PATH } from "../scripts/generate-personal-env.ts";
-import { directUnitReach, TWO_HOP_IMPORTER_CAP } from "../scripts/unit-reach.ts";
+import { directUnitReach, TWO_HOP_IMPORTER_CAP, unitFiles } from "../scripts/unit-reach.ts";
 import { selectLinuxReach } from "../scripts/unit-repeats.ts";
 
 // INF-2394 measure 3: exercise the actual consumers that motivated local
@@ -416,6 +416,158 @@ describe("local direct unit reach", () => {
     }
   });
 
+  // docs/testing.md, "What a task branch requests": the answers at /pair and /firstmate, split
+  // out of the connection, select the tests that post to them through startConnection.
+  it("keeps the connection's readers selected for the answers behind its listener", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/connection/pairRequest.ts": [
+        "src/core/connection/connection.test.ts",
+        "src/core/connection/localDoor.test.ts",
+        "src/core/tailscale/admissionEquivalence.test.ts",
+        "src/main/shell.test.ts",
+      ],
+      "src/core/connection/homeApp.ts": [
+        "src/core/devices/computerUpdate.test.ts",
+        "src/core/devices/computerUpdateLimit.test.ts",
+        "src/core/devices/joinCommand.test.ts",
+        "src/core/devices/packageConnectionUpdate.test.ts",
+        "src/core/devices/packageKeptCopy.test.ts",
+        "src/core/tailscale/admissionEquivalence.test.ts",
+      ],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      // The update and join probes go to the probe step; the rest run in the PR check.
+      const { run, elsewhere } = selectLinuxReach([owner], root);
+      expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(read));
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+  });
+
+  // docs/testing.md, "What a task branch requests": the tests that drive an update over the
+  // connection reach its owner only through tests/helpers/computerUpdateWorld.ts and Computers.
+  it("keeps the update tests selected for the update over the connection's owner", () => {
+    const readers = [
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
+    ];
+    const owner = "src/core/devices/computerConnectionUpdates.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    // Two of them are probes, which main's full check runs rather than the PR check's reader step.
+    const reach = selectLinuxReach([owner], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": the record owners device pairing keeps behind
+  // its own methods select the tests that drive them. These are readers the Linux reach step runs;
+  // Mac-listed and probe readers such as sshConnections.test.ts run elsewhere by design.
+  it("keeps the device pairing's readers selected for the record owners behind its methods", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/devices/pairingSshRecords.ts": [
+        "src/core/devices/computerRestart.test.ts",
+        "src/core/devices/pairing.test.ts",
+        "src/core/placed/placedUpdateSave.test.ts",
+      ],
+      "src/core/devices/pairingSystems.ts": [
+        "src/core/devices/pairing.test.ts",
+        "src/core/devices/pairingAndroid.test.ts",
+      ],
+      "src/core/devices/pairingFarewells.ts": [
+        "src/core/devices/pairing.test.ts",
+        "src/core/helper/helper.test.ts",
+      ],
+      "src/core/devices/pairingWayBack.ts": [
+        "src/core/devices/homeLink.test.ts",
+        "src/core/devices/pairingNames.test.ts",
+        "src/core/homeMove/homeMove.test.ts",
+      ],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(read));
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+  });
+
+  // docs/testing.md, "What a task branch requests": src/shared/devices.ts re-exports both owners
+  // and is a hub over TWO_HOP_IMPORTER_CAP, so a test naming an export through it, one parsing
+  // it as it runs and a browser test whose window parses it reach the owner only by its row.
+  it.each([
+    {
+      owner: "src/shared/homeAddresses.ts",
+      readers: [
+        "src/core/connection/addressCompatibility.test.ts",
+        "src/core/devices/pairingAdded.test.ts",
+        "tests/browser/devices-tab-links.test.tsx",
+      ],
+    },
+    {
+      owner: "src/shared/thisMac.ts",
+      readers: [
+        "src/core/placed/placedComputers.test.ts",
+        "src/core/standby/stepDown.test.ts",
+        "tests/browser/card-overlay-arm.test.tsx",
+      ],
+    },
+  ])("keeps the readers of $owner selected through devices.ts", ({ owner, readers }) => {
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const reach = selectLinuxReach([owner], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": src/shared/cards.ts re-exports what a card's
+  // footer click carries from its owner and is a hub over TWO_HOP_IMPORTER_CAP, so a test naming
+  // an answer export through it, one parsing answers as it runs and a browser test whose window
+  // reads them reach the owner only by its row.
+  it("keeps the readers of a card's answers selected through cards.ts", () => {
+    const readers = [
+      "src/core/orchestrator/answeredQuestion.test.ts",
+      "src/core/orchestrator/cardEmit.test.ts",
+      "tests/browser/card-drafts.test.tsx",
+    ];
+    expect(directUnitReach(["src/shared/cardAnswers.ts"], readers, root)).toEqual(readers);
+    const reach = selectLinuxReach(["src/shared/cardAnswers.ts"], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": most shell tests reach the shell's owners
+  // only through tests/helpers/viewShell.ts or besideShell.ts and Shell, three hops away.
+  it("keeps the shell tests selected for the shell's owners", () => {
+    const readers = [
+      "src/main/shell.beside.restart.test.ts",
+      "src/main/shell.beside.test.ts",
+      "src/main/shell.besideKick.test.ts",
+      "src/main/shell.besideStartHere.test.ts",
+      "src/main/shell.besideStarting.test.ts",
+      "src/main/shell.signIn.test.ts",
+      "src/main/shell.test.ts",
+    ];
+    for (const owner of [
+      "src/main/shellHome.ts",
+      "src/main/shellJoin.ts",
+      "src/main/shellOptions.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      // The sign-in case is a probe, which main's full check runs rather than the PR check's reader step.
+      const { run, elsewhere } = selectLinuxReach([owner], root);
+      expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(
+        expect.arrayContaining(readers),
+      );
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",
@@ -428,6 +580,29 @@ describe("local direct unit reach", () => {
       expect(directUnitReach([owner], readers, root)).toEqual(readers);
       expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
     }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": an owner split out of services.ts selects every
+  // test a change to services.ts selects, though only services.ts imports it.
+  it("keeps the core-boot tests selected for the owners split out of services.ts", () => {
+    // This file names every path below, which makes it a literal-path reader of each.
+    const readers = directUnitReach(["src/core/services.ts"], unitFiles(root), root).filter(
+      (file) => file !== "tests/unit-reach.test.ts",
+    );
+    expect(readers).toContain("src/core/core.boot.test.ts");
+    const owners = [
+      "src/core/accounts/homeAccountCards.ts",
+      "src/core/browser/homeBrowsers.ts",
+      "src/core/decisions/homeQuestions.ts",
+      "src/core/personal/homeLaunchWatch.ts",
+      "src/core/placed/homePlacedCrew.ts",
+      "src/core/secrets/homeSecrets.ts",
+      "src/core/sharing/homeSharing.ts",
+    ];
+    for (const owner of owners) expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const { run, elsewhere } = selectLinuxReach(owners, root);
+    expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(readers));
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
@@ -444,6 +619,66 @@ describe("local direct unit reach", () => {
     expect(directUnitReach([owner], readers, root)).toEqual(readers);
     expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // The split of mcpIntegration.test.ts keeps its key and sign-in cases
+  // selected for every change that selected them in the one file: they reach
+  // the binding through tests/helpers/mcpIntegrationHome.ts.
+  it("keeps the MCP binding's key and sign-in readers selected for the binding and what it imports", () => {
+    const readers = [
+      "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+    ];
+    for (const owner of [
+      "src/core/integrations/providers/mcp/mcpIntegration.ts",
+      "src/core/integrations/providers/mcp/signIn.ts",
+      "src/core/secrets/programBroker.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": the owners the protected Secrets owner keeps
+  // behind its own methods select the tests that drive them, which reach them only through that hub.
+  it("keeps the protected Secrets owner's readers selected for the owners behind its methods", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/secrets/brokeredUses.ts": [
+        "src/core/homeMove/secrets.test.ts",
+        "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+        "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+        "src/core/integrations/providers/mcp/ownApp.test.ts",
+        "src/core/integrations/providers/signInEnded.test.ts",
+        "src/core/integrations/savedOutsideData.test.ts",
+        "src/core/secrets/brokered.test.ts",
+        "src/core/secrets/legacyLinks.test.ts",
+        "src/core/secrets/recoveryRestore.test.ts",
+        "src/core/secrets/settings.fromAWindow.test.ts",
+        "src/core/secrets/settings.test.ts",
+        "src/core/secrets/startOver.test.ts",
+        "src/core/standby/secrets.test.ts",
+        "src/core/usageReport/usageConnection.integration.test.ts",
+        "src/core/usageReport/usageConnection.test.ts",
+        "src/main/view/macApprover.test.ts",
+      ],
+      "src/core/secrets/recoverySealing.ts": [
+        "src/core/homeMove/secrets.test.ts",
+        "src/core/secrets/legacyLinks.test.ts",
+        "src/core/secrets/protected.test.ts",
+        "src/core/secrets/recoveryOwner.test.ts",
+        "src/core/secrets/recoveryRestore.test.ts",
+        "src/core/secrets/settings.forTask.test.ts",
+        "src/core/secrets/settings.test.ts",
+        "src/core/standby/secrets.test.ts",
+      ],
+      "src/core/secrets/vault.ts": ["src/core/secrets/settings.test.ts"],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(read));
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
   });
 
   it("does not broaden inventory coverage to unrelated files or the whole shared folder", () => {

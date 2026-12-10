@@ -303,6 +303,7 @@ export type CaptainFacts =
        * "Taking control"): its crewmate's one steer, to take a fresh look.
        */
       kind: "browser-returned";
+      cancelled?: true;
       /** The page's host and port, as the captain read it. */
       site: string;
       /** What the crewmate said it would do once control came back, when it asked. */
@@ -312,6 +313,11 @@ export type CaptainFacts =
        * than signing in (docs/task-browser.md, "Signed-in sites").
        */
       saved?: true;
+      /**
+       * With `saved`, the kept sign-in the captain chose when it is not the
+       * page's own site, such as one offered on a shared sign-in page.
+       */
+      kept?: string;
       /**
        * What the captain left in the reply field of the request docked
        * beside the page as he returned control, verbatim
@@ -516,6 +522,9 @@ export const BROWSER_RETURNED_OPENING = "The captain returned control of this ta
  * returning does not grant.
  */
 function renderBrowserReturned(facts: Extract<WakeFacts, { kind: "browser-returned" }>): string {
+  if (facts.cancelled)
+    // i18n-exempt: a wake spoken only to the model.
+    return "The disableBrowser policy closed the task browser and cancelled its handoff. The captain did not act on its request.";
   const after = facts.after
     ? ` You said that next you would: ${facts.after.replace(/\.$/, "")}.`
     : "";
@@ -530,7 +539,11 @@ function renderBrowserReturnedLead(
   after: string,
 ): string {
   if (facts.saved) {
-    return `The captain let this task use the sign-in kept on ${HERE.this} for ${facts.site}, and your browser is yours again: its page opened with that sign-in. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, and check that it is signed in before you carry on.${after} ${SAVED_SIGN_IN_FAILED_WORDS} A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.`;
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    const kept = facts.kept
+      ? `${facts.kept}, and your browser is yours again: its page at ${facts.site} opened with that sign-in`
+      : `${facts.site}, and your browser is yours again: its page opened with that sign-in`;
+    return `The captain let this task use the sign-in kept on ${HERE.this} for ${kept}. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, and check that it is signed in before you carry on.${after} ${SAVED_SIGN_IN_FAILED_WORDS} A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.`;
   }
   return `${BROWSER_RETURNED_OPENING}, on ${facts.site}. Your earlier refs are gone: run ${browserCommand()} for a fresh look at the page as it is now, including anything the captain signed in to, and check what changed before you carry on.${after} If you asked the captain to pay or submit something, read what the page says happened and keep only the result, such as a reference. If the page does not confirm it - an error, a page still processing, no answer, or a browser that is gone - the outcome is unknown: never submit, reload or resend it; check where the site lists it, such as its bookings, and ask the captain on a card to check in the browser. ${UNKNOWN_OUTCOME_WORDS} Returning control gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first. A browser outside the kept profile keeps nothing past its stop: what the captain signed in to there is gone once this browser stops. Tell the captain a sign-in stays only when your browser said it opened the site in the kept profile.`;
 }
@@ -888,7 +901,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
           tool: "tasks",
           arguments: { key: facts.handoff.task.key || facts.handoff.task.id },
         },
-        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
+        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
       })}${carriedText(facts.carried, "firstmate")}`,
     );
   },
