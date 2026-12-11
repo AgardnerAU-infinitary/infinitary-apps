@@ -78,7 +78,7 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         _offer.value = null; _problem.value = null
         val session = PhoneSession.sample(scope)
         _screen.value = Screen.Joined(session)
-        if (foreground) session.start()
+        if (onScreen.shown) session.start()
     }
 
     /** Leaving returns to the first screen; the sample's answers and messages go with it. */

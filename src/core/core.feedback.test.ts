@@ -114,6 +114,11 @@ describe("a /feedback message reaches the first mate from every message box", ()
 
   afterAll(async () => {
     await connection?.close();
+    // A start the first mate asked for runs behind its answer and can still be making the task's
+    // working copy here; the core's stop does not wait for it, so it would make the worktrees
+    // folder again after the user data folder is removed.
+    for (const task of core?.services.tasks.list() ?? [])
+      await core.services.supervisor.starts.startingBehind(task.id);
     await core?.dispose();
     await catalogRefreshesSettled();
     await mock?.close();
