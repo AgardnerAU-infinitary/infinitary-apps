@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "cards",
       "title": "The New badge opens unread cards from Conversation",
-      "body": "When another card is unread, press the New badge below Conversation to open it.",
+      "body": "Press the New badge below Conversation to open the next unread card, even if it is the only one.",
       "picture": {
         "dark": "conversation-new-card-dark.webp",
         "light": "conversation-new-card-light.webp",

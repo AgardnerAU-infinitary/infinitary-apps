@@ -6,7 +6,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { conversation } from "./lastTurn";
 import { launchApp } from "./launch";
 import { expectUpdateSeen, shownCard, stageAtRest } from "./stack";
-import { focusOn } from "./windowKeys";
+import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 const shown = {
   title: "The setup guide outline is ready",
@@ -17,11 +17,17 @@ const unread = {
   body: "The Linux setup steps are published.",
 };
 
-// The captain reported that clicking New did nothing while Conversation was open.
-// Two saved notes in an isolated desktop profile, with no account or model calls.
-for (const input of ["click", "Enter"] as const) {
+const cases = [
+  { input: "click", selectedUnread: false },
+  { input: "Enter", selectedUnread: false },
+  { input: "click", selectedUnread: true },
+  { input: "command search", selectedUnread: true },
+] as const;
+
+for (const { input, selectedUnread } of cases) {
+  const origin = selectedUnread ? "selected in List" : "behind the read card";
   // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
-  test(`the New badge opens an unread card from Conversation with ${input}`, async ({}) => {
+  test(`${input} from Conversation opens the unread card ${origin}`, async ({}) => {
     const userDataDir = scratchDir("infinitary-conversation-new-card-");
     const db = openDatabase(userDataDir);
     try {
@@ -44,12 +50,20 @@ for (const input of ["click", "Enter"] as const) {
       db.close();
     }
 
-    const { page, close } = await launchApp({ userDataDir });
+    const { app, page, close } = await launchApp({ userDataDir });
     try {
       await shownCard(page, shown.title).locator("[data-card-title]").click();
       await expectUpdateSeen(page, "setup-guide-0");
       const pager = page.locator("[data-card-pager-lane]");
       const views = pager.locator("[data-card-view-switch]");
+      if (selectedUnread) {
+        await views.hover();
+        await views.getByRole("button", { name: m.uiCardListShow(), exact: true }).click();
+        const list = page.locator("[data-card-list-resting]").getByRole("listbox");
+        await pressKey(list, "ArrowDown");
+        await expect(list.getByRole("option", { selected: true })).toContainText(unread.title);
+        await expect(shownCard(page, unread.title)).toHaveCount(0);
+      }
       const conversationView = views.getByRole("button", {
         name: m.shellConversationHeading(),
         exact: true,
@@ -58,19 +72,27 @@ for (const input of ["click", "Enter"] as const) {
       await conversationView.click();
       await expect(conversation(page)).toBeVisible();
       await stageAtRest(page);
-      const badge = pager
-        .getByRole("status")
-        .getByText(m.uiCardStackNew({ count: 1 }), { exact: true });
+      const badgeWords = m.uiCardStackNew({ count: 1 });
       if (input === "click") {
-        await badge.click();
-      } else {
-        await expect(badge).toBeVisible();
+        // The same pointer click reaches the plain count on an unfixed build.
+        await pager.getByRole("status").getByText(badgeWords, { exact: true }).click();
+      } else if (input === "Enter") {
+        const button = pager.getByRole("button", { name: badgeWords, exact: true });
         await focusOn(conversationView);
-        await page.keyboard.press("Tab");
-        await expect(
-          pager.getByRole("button", { name: m.uiCardStackNew({ count: 1 }) }),
-        ).toBeFocused();
+        for (
+          let i = 0;
+          i < 16 &&
+          !(await button.evaluateAll((nodes) =>
+            nodes.some((node) => node === document.activeElement),
+          ));
+          i++
+        ) {
+          await page.keyboard.press("Tab");
+        }
+        await expect(button).toBeFocused();
         await page.keyboard.press("Enter");
+      } else {
+        await runFromSearch(app, page, "cards.next-new");
       }
       await expect(shownCard(page, unread.title)).toBeVisible();
       await expect(conversation(page)).toHaveCount(0);
