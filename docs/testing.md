@@ -178,6 +178,7 @@ A test that scrolls a list back after a smooth scroll first waits for that scrol
 
 A browser test's limit and its waits count only the time the page and the Node process that answers its commands both got to run, and end by their wall cap, as every project's do (`tests/browser/loadClock.ts`, `docs/test-cohorts.md` "Budgets").
 So a runner whose disk stalls that process, such as during a seeded home's boot, does not fail a test.
+A trace that builds a test's world in that process, where `expect.poll` and `vi` do not reach, waits through `untilHolds` (`tests/helpers/traceWait.ts`) or `budgetTimer`, which count on the same load clock.
 A seeded home's wait in line behind other pages' boots does not count either, and each click, fill or hover has the load time its test has left, which Playwright counts on the command process's own load clock.
 
 Browser commands (`tests/helpers/browserCommands.ts`) reach the page itself, such as the media a person's Mac sets, and `evaluateInFrame` reads inside a sandboxed frame, found by its name or its title, such as a card body, that the page cannot script; `cdp()` from `vitest/browser` reads the browser's own counters.

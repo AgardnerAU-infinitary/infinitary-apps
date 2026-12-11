@@ -16,6 +16,7 @@ import { HOME_APP, stops as releaseStops, world } from "./computerUpdateWorld";
 import { fakeCrewmate, setup } from "./crewHarness";
 import { removeScratchDirs } from "./scratchDirs";
 import { takeLine } from "./traceLine";
+import { untilHolds } from "./traceWait";
 
 /**
  * A computer's update by itself let go at its save's limit, and its card, in
@@ -60,12 +61,8 @@ const OTHER_COMMIT = "b".repeat(40);
 /** The running trace and the page it answers, one at a time in this process. */
 let current: { page: string; trace: Trace } | undefined;
 
-async function until(holds: () => boolean, what: string, ms = 8_000): Promise<void> {
-  const by = Date.now() + ms;
-  while (!holds()) {
-    if (Date.now() > by) throw new Error(`Timed out waiting for ${what}`);
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
+function until(holds: () => boolean, what: string): Promise<void> {
+  return untilHolds(holds, what, 8_000, 10);
 }
 
 /** The save there: the first waits on running work until cut; Update now cuts at once. */

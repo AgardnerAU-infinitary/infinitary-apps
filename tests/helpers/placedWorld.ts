@@ -50,6 +50,7 @@ import { type PlacedHome, startPlacedHome } from "./placedHome";
 import { stopPlacedWorld, stops } from "./placedWorldStops";
 import { scratchDir } from "./scratchDirs";
 import type { ContractWorld } from "./sessionContract";
+import { untilHolds } from "./traceWait";
 import { moveWorkFolder, olderWorkFolder } from "./workFolderMove";
 
 /**
@@ -120,16 +121,9 @@ export async function stopPlacedModel(): Promise<void> {
   await api.close();
 }
 
-/**
- * Waits until `holds`, with no vitest wait, so a browser test's trace can
- * build this world in its Node process; as long as `expect.poll` waits.
- */
-async function until(holds: () => boolean, what: string, ms = 1_000): Promise<void> {
-  const by = Date.now() + ms;
-  while (!holds()) {
-    if (Date.now() > by) throw new Error(`Timed out waiting for ${what}`);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+/** As long as `expect.poll` waits, so a browser test's trace can build this world in its Node process. */
+function until(holds: () => boolean, what: string): Promise<void> {
+  return untilHolds(holds, what, 1_000, 50);
 }
 
 /** What the model does on one request: call tools, answer, or answer once a test lets it. */

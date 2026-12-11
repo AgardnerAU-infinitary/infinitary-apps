@@ -27,6 +27,7 @@ import { WorkDevices } from "../../src/core/placed/workDevices";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
+import { budgetTimer } from "./budgets";
 import { claimedPort } from "./claimedPort";
 import { scratchDir } from "./scratchDirs";
 
@@ -311,15 +312,17 @@ export async function world(
   const deviceId = joined.grant.deviceId;
   // The join dialed once to hear the home's name; that connection goes. Waited
   // for on the list's own pushes, with no vitest wait, so a browser test's
-  // command can build this world in its Node process (./letGoCardTrace.ts).
+  // command can build this world in its Node process (./letGoCardTrace.ts),
+  // and on that process's load clock, which other pages' boots there do not
+  // run down (./traceWait.ts).
   await new Promise<void>((resolve, reject) => {
     const gone = () => {
       if (computers.list().find((device) => device.id === deviceId)?.inReach !== false) return;
       listed.delete(gone);
-      clearTimeout(timer);
+      timer.cancel();
       resolve();
     };
-    const timer = setTimeout(() => {
+    const timer = budgetTimer(() => {
       listed.delete(gone);
       reject(new Error("The join's own connection to the home did not close within 8 s"));
     }, 8_000);
