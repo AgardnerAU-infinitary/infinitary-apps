@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
 import { isCustomApiProvider } from "@shared/customApi";
-import { HERE } from "@shared/deviceNames";
 import { computerPresenceOf } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { isFeedbackRequest } from "@shared/feedback";
@@ -19,7 +18,6 @@ import {
   parseInvokeRequest,
   type WorkInvokeChannel,
 } from "@shared/ipc";
-import { KNOWLEDGE_OFF } from "@shared/knowledge";
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import { panelSettingsNow } from "@shared/panelSettings";
@@ -40,7 +38,6 @@ import {
 import { batchesViewOf } from "./batches/viewSources";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
-import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
 import { CONTRACT_CHANGES, contractChange } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
@@ -51,9 +48,12 @@ import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
 import { automationHandlers } from "./dispatcher/automationHandlers";
+import { browserHandlers, NO_TASK_BROWSERS } from "./dispatcher/browserHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { integrationHandlers } from "./dispatcher/integrationHandlers";
+import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
@@ -65,7 +65,6 @@ import type { OutgoingHomeMove } from "./homeMove/outgoing";
 import type { HostCapabilities } from "./host";
 import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
-import { resolveDirectionUntil } from "./orchestrator/directionsUntilTask";
 import { projectFilterOf } from "./orchestrator/projectFilter";
 import type { OwnWindow } from "./ownWindow";
 import {
@@ -87,7 +86,7 @@ import type { AuthInteractionBridge } from "./pi/piAuth";
 import { releaseNotesView } from "./releaseNotes/shown";
 import { secretsHandlers } from "./secrets/handlers";
 import { plainSettingsChannels } from "./settingsChannels";
-import { SIGN_IN_RETURN_WORDS, type SignInReturns } from "./signInReturns";
+import type { SignInReturns } from "./signInReturns";
 import { standbyHandlers } from "./standby/handlers";
 import type { Standbys } from "./standby/wiring";
 import { readStartAtLogin, recordStartAtLogin } from "./storage/startAtLoginRecord";
@@ -111,9 +110,6 @@ export type CoreActor = ActionActor | { kind: "device"; deviceId: string };
 /** A Crewmate tab read answered with the lines from the first one that moved (`crewmate-transcript-tails.md`). */
 const CREWMATE_TRANSCRIPT_TAILS = contractChange("crewmate-transcript-tails");
 
-/** What a task browser command answers on a core that keeps none (an installed build). */
-const NO_TASK_BROWSERS = `${HERE.This} keeps no task browsers.`;
-
 /**
  * Remote Login refusals always carry their typed kind and lines; other failures reject.
  * `uncertain` goes only to a caller that sent a field of the same contract change
@@ -134,12 +130,6 @@ async function refusalAsAnswer<T>(
       };
     throw caught;
   }
-}
-
-/** The knowledge owner, where this build keeps knowledge; any other build refuses the read. */
-function knowledgeOf(services: CoreServices): NonNullable<CoreServices["knowledge"]> {
-  if (!services.knowledge) throw new Error(KNOWLEDGE_OFF);
-  return services.knowledge;
 }
 
 /**
@@ -217,7 +207,6 @@ export type CoreDispatcherOptions = {
 export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispatch {
   const { services, host, emit, ownWindow } = options;
   const remoteOff = () => services.policy.current().effective.disableRemoteAccess;
-  const readBrowserData = () => services.browserData ?? services.browsers;
   const withoutDisabledBrowser = <
     T extends Parameters<typeof withoutBrowserAttachment>[0] & { taskId?: string | undefined },
   >(
@@ -1029,25 +1018,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:retention:kept-files:remove": () => services.keptFiles.removeAll(),
     "inf:retention:kept-files:computers": () => services.keptFiles.computers(),
 
-    // The Knowledge browser (docs/knowledge.md, "The browser") is available
-    // in every build. Isolated callers without a service refuse each read
-    // here, before anything opens the collection.
-    "inf:knowledge:enabled": () => ({
-      enabled: services.knowledge !== undefined,
-      held: services.knowledge?.held() ?? false,
-    }),
-    "inf:knowledge:collections": () => knowledgeOf(services).window.collections(),
-    "inf:knowledge:graph": (args) => knowledgeOf(services).window.graph(args),
-    "inf:knowledge:concepts": (args) => knowledgeOf(services).window.concepts(args),
-    "inf:knowledge:findings": (args) => knowledgeOf(services).window.findings(args),
-    "inf:knowledge:entry": (args) => knowledgeOf(services).window.entry(args),
-    "inf:knowledge:directions": (args = { scope: "all" }) =>
-      knowledgeOf(services).directions.page(args),
-    "inf:knowledge:direction": (args) => knowledgeOf(services).directions.read(args),
-    "inf:knowledge:direction:set": (change) =>
-      knowledgeOf(services).directions.change(resolveDirectionUntil(services.tasks, change)),
-    "inf:knowledge:refs": (args) => knowledgeOf(services).window.refs(args),
-    "inf:knowledge:uses": (args) => knowledgeOf(services).window.uses(args),
+    ...knowledgeHandlers(services),
 
     // The feed is a view (task-system P3): the record's own feed-worthy
     // timeline events merged with the few task-less activity lines.
@@ -1081,74 +1052,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:tasks:opened": (taskId) => ({ opened: services.tasks.markOpened(taskId) }),
 
-    // Asked with nobody to show pictures to, such as the first mate's own
-    // tools: there is nothing to watch for (`answerViewer` answers a viewer).
-    "inf:browser:watch": () => ({ watching: false }),
-    "inf:browser:unwatch": () => ({ ok: true as const }),
-    "inf:browser:size": () => ({ ok: true as const }),
-
-    // The captain's own input while they have control (docs/task-browser.md,
-    // "Taking control"): refused unless he holds the browser; nothing here
-    // or in the browser records it.
-    "inf:browser:input": async (taskId, input) =>
-      services.browsers
-        ? services.browsers.captainInput(taskId, input)
-        : { ok: false, text: NO_TASK_BROWSERS },
-
-    // What the task's page names on screen, read once when the captain's Point at
-    // holds its picture (docs/task-browser.md, "Pointing at a page"); nothing is recorded.
-    "inf:browser:places": async (taskId) =>
-      services.browsers ? services.browsers.places(taskId) : { ok: false as const },
-
-    // The captain's own clicks in a task's browser view (docs/task-browser.md).
-    "inf:browser:stop": (taskId) =>
-      services.browsers?.stopByCaptain(taskId) ?? { ok: false, text: NO_TASK_BROWSERS },
-
-    "inf:browser:reopen": async (taskId) =>
-      services.browsers ? services.browsers.reopen(taskId) : { ok: false, text: NO_TASK_BROWSERS },
-
-    "inf:browser:take": async (taskId, handle) =>
-      services.browsers
-        ? services.browsers.takeControl(taskId, handle)
-        : { ok: false, text: NO_TASK_BROWSERS },
-
-    "inf:browser:ask": async (taskId, handle, id, answer) =>
-      services.browsers
-        ? services.browsers.answerAsk(taskId, handle, id, answer)
-        : { ok: false, text: NO_TASK_BROWSERS },
-
-    // Words left in the docked request's field wait for the return's one
-    // wake (docs/task-browser.md, "Asking for help"), which may come from
-    // another computer after this answers; a refused return lets them go.
-    "inf:browser:return": async (taskId, handle, options) => {
-      if (!services.browsers) return { ok: false, text: NO_TASK_BROWSERS };
-      const { words, ...rest } = options ?? {};
-      const cardActions = services.supervisor.cardActions;
-      cardActions.holdReturnWords(taskId, words ?? null);
-      const result = await services.browsers.returnControl(taskId, handle, rest);
-      if (!result.ok) cardActions.holdReturnWords(taskId, null);
-      return result;
-    },
-
-    // The signed-in sites each computer keeps (docs/task-browser.md, "Signed-in sites").
-    "inf:browser:sign-ins": async () =>
-      readBrowserData()?.signInsView() ?? { available: false, signIns: [] },
-
-    "inf:browser:sign-ins:automatic": async (site, id, automatic, deviceId) =>
-      services.browsers
-        ? services.browsers.allowAutomaticSignIn(site, id, automatic, deviceId)
-        : { ok: false, text: NO_TASK_BROWSERS },
-
-    "inf:browser:sign-ins:remove": async (site, deviceId) =>
-      readBrowserData()?.removeSavedSignIn(site, deviceId) ?? { ok: false, text: NO_TASK_BROWSERS },
-
-    "inf:browser:sign-ins:remove-all": async (deviceId) =>
-      readBrowserData()?.removeAllSavedSignIns(deviceId) ?? { ok: false, text: NO_TASK_BROWSERS },
-    ...privateSiteChannels(() => readBrowserData()?.privateSites, NO_TASK_BROWSERS),
-    "inf:browser:private-sites:add": (site) =>
-      services.policy.current().effective.disableBrowser
-        ? browserPolicyResult()
-        : (services.browsers?.privateSites.add(site) ?? { ok: false, text: NO_TASK_BROWSERS }),
+    ...browserHandlers(services),
 
     ...projectHandlers(services),
 
@@ -1385,48 +1289,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     ...secretsHandlers(services),
     ...homeMoveHandlers(options.homeMove, remoteOff),
     ...standbyHandlers(options.standbys, remoteOff),
-    // Integrations (docs/integrations.md): Settings and app_change alike.
-    "inf:integrations:list": () => services.integrations.view(),
-    "inf:integrations:add": (server, how) =>
-      services.integrations.add("mcp", server, how?.signIn === true, how?.attempt, how?.app),
-    "inf:integrations:sign-in-again": (id) => services.integrations.signInAgain(id),
-    "inf:integrations:sign-in-page": (only) => services.integrations.openSignInPage(only?.attempt),
-    "inf:integrations:sign-in": async (kind, consent) => {
-      const signedIn = await services.integrations.signIn(kind, consent);
-      // Adding the inbox turns its rule on with it (docs/integrations.md, "The inbox").
-      if (kind === "inbox") services.integrationInbox.added(say);
-      return signedIn;
-    },
-    // What a browser on the computer the person is at brought back to a
-    // sign-in waiting here (docs/view.md, "A sign-in that returns to the
-    // first mate's computer").
-    "inf:integrations:sign-in-return": ({ id, address }) => {
-      if (!options.signInReturns) throw new Error(SIGN_IN_RETURN_WORDS.gone);
-      return options.signInReturns.deliver(id, address);
-    },
-    "inf:integrations:sign-in-cancel": (only) => {
-      services.integrations.cancelSignIn(only?.attempt);
-      return services.integrations.view();
-    },
-    "inf:integrations:inbox-link": () => {
-      services.integrationInbox.link();
-      return services.integrations.changed();
-    },
-    "inf:integrations:configure": (id, patch) =>
-      "runs" in patch
-        ? services.integrations.editRuns(id, patch.runs, patch.expected)
-        : services.integrations.configure(id, patch),
-    "inf:integrations:rule": (id, action, allowed, expected) =>
-      services.integrations.setRule(id, action, allowed, expected),
-    "inf:integrations:places": () => services.integrations.places(),
-    "inf:integrations:forget-place": (id, action, scope) =>
-      services.integrations.forgetPlace(id, action, scope),
-    "inf:integrations:remove": (id) => services.integrations.remove(id),
-    "inf:integrations:check": (id) => services.integrations.check(id),
-    "inf:integrations:secret": (id, slot, value) =>
-      services.integrations.setSecret(id, slot, value),
-    "inf:integrations:client": (kind, file) => services.integrations.keepClient(kind, file),
-
+    ...integrationHandlers(services, options.signInReturns, say),
     "inf:settings:firstmate-account:get": () => services.settings.getFirstmateAccount(),
 
     "inf:settings:firstmate-account:set": async (accountId) => {

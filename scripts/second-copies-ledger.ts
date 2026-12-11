@@ -517,6 +517,7 @@ export const LEDGER: Ledger = {
       reads: {
         "src/core/browser/homeBrowsers.ts": [stands("owns", OWN_POLICY, 3)],
         "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2), stands("owns", OWN_POLICY, 1)],
+        "src/core/dispatcher/browserHandlers.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/index.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/integrations/homeIntegrations.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/services.ts": [stands("owns", OWN_POLICY, 4)],
