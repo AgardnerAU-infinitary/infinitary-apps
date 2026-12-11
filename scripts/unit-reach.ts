@@ -896,6 +896,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/core.lineWait.test.ts",
       "src/core/core.projectAccountChoices.integration.test.ts",
       "src/core/core.projects.test.ts",
+      "src/core/core.settings.doors.test.ts",
       "src/core/core.settings.test.ts",
       "src/core/core.settings.trail.test.ts",
       "src/core/core.settingsParity.test.ts",
