@@ -389,7 +389,8 @@ export const SEQ_REPRODUCE_GOAL =
  * input is served, `answered` once its calls went out, `closed` once their
  * results came back. `unmatched` is the bounded diagnostic - the other
  * inputs the Firstmate was served while it waited, newest last - and
- * `results` what came back for its calls.
+ * `results` what came back for its calls, one answer each in their order
+ * (`scriptedAnswers`).
  */
 type ScriptedTurnOutcome = {
   state: "armed" | "answered" | "closed";
@@ -1175,7 +1176,9 @@ export async function startMockProvider(
             }
             if (script && !fresh && script.outcome.state === "answered") {
               script.outcome.state = "closed";
-              script.outcome.results = (turn?.toolResults ?? []).map(clipped);
+              script.outcome.results = scriptedAnswers(script.calls, turn?.toolResults ?? []).map(
+                clipped,
+              );
               streamText(MOCK_FM_DONE_TEXT);
               return;
             }
@@ -1588,6 +1591,32 @@ function namingAsk(call: ScriptedCall, askId: string): ScriptedCall {
 const SOURCE_REFUSAL = messageBesideSourcesRefusal(["0"], []).split(": ")[1]?.split(",")[0] ?? "";
 
 /**
+ * The captain's message a call goes again naming (`refusedCallsNamed`): the
+ * newest its refusal for leaving its source to the turn lists. None for any
+ * other answer, or for a call that named a message already.
+ */
+function retryNaming(answer: string, args: Record<string, unknown>): string | undefined {
+  if (!answer.includes(SOURCE_REFUSAL) || "ask_id" in args) return undefined;
+  return [...answer.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
+}
+
+/**
+ * What came back for a scripted turn's calls, one answer each in their
+ * order. A call the host refused for leaving its source to the turn, beside
+ * a report or notice the turn also holds, answers with its named retry's
+ * result: the retries go out together after the first answers, in the order
+ * of the refusals, so they come back after them in that order.
+ */
+function scriptedAnswers(calls: ScriptedCall[], results: string[]): string[] {
+  const retries = results.slice(calls.length);
+  const answers = results.slice(0, calls.length).map((answer, index) => {
+    const args = (calls[index]?.args ?? {}) as Record<string, unknown>;
+    return retryNaming(answer, args) ? (retries.shift() ?? answer) : answer;
+  });
+  return [...answers, ...retries];
+}
+
+/**
  * The first mate's last calls again, each the host refused for leaving its
  * source to the turn, naming the newest captain message its own refusal
  * lists. A scripted turn makes several calls at once, and each refused one
@@ -1645,9 +1674,7 @@ function refusedCallsNamed(body: string): ScriptedCall[] {
   };
   visit(request);
   return (batches.at(-1) ?? []).flatMap((made) => {
-    const answer = results.get(made.id);
-    if (!answer?.includes(SOURCE_REFUSAL) || "ask_id" in made.args) return [];
-    const askId = [...answer.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
+    const askId = retryNaming(results.get(made.id) ?? "", made.args);
     if (!askId) return [];
     const name = made.name.startsWith(CLAUDE_SEAT_TOOL_PREFIX)
       ? made.name.slice(CLAUDE_SEAT_TOOL_PREFIX.length)
