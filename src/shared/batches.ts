@@ -881,6 +881,15 @@ export type BatchStatus = {
  */
 export const BATCH_CHECK = "infinitary/queue";
 
+/**
+ * Whether a check carries the batch check's name: the app's own one, or one
+ * with a bracketed suffix that the team queue an earlier Infinitary shipped
+ * left on the host. Neither is one of the change's own checks.
+ */
+export function isBatchCheckName(name: string): boolean {
+  return name === BATCH_CHECK || name.startsWith(`${BATCH_CHECK} [`);
+}
+
 /** What an approved change's batch check says while it waits in line. */
 export const BATCH_WAITING_WORDS = "Waiting for the batch check";
 

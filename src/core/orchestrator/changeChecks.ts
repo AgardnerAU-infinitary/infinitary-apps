@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { BatchCheckFact, BatchSendBackFact } from "@shared/batches";
+import { type BatchCheckFact, type BatchSendBackFact, isBatchCheckName } from "@shared/batches";
 import {
   CHECK_FAILURE_ALLOWED_WORDS,
   CHECK_WAITING_TO_START_WORDS,
@@ -101,8 +101,7 @@ type Audience = "firstmate" | "crewmate" | "watch";
  * about the change.
  */
 export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
-  const left = (check: ForgeCheck) =>
-    check.name === BATCH_CHECK || check.name.startsWith(`${BATCH_CHECK} [`);
+  const left = (check: ForgeCheck) => isBatchCheckName(check.name);
   if (!reading.items.some(left)) return reading;
   return { ...reading, items: reading.items.filter((check) => !left(check)) };
 }

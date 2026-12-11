@@ -1,3 +1,4 @@
+import { BATCH_CHECK, isBatchCheckName } from "@shared/batches";
 import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
 import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -145,24 +146,32 @@ export function restingNotedLine(row: Pick<WakeEnvelope, "facts">): { text: stri
  * merge reads them again on its own timer and merges once they pass, so the
  * builder is not woken, and the first mate hears once per version in case
  * they look stuck. Null for any other kept row.
+ *
+ * The batch check is the app's own mark of the change's place in the batch
+ * line, never one of its checks running (INF-12070): when it is the only one
+ * still pending, the change's own checks are done and it waits for a batch,
+ * and a batch that forms without it is what to look for.
  */
 export function longChecksWake(
   record: Pick<TaskRecord, "id" | "title">,
   facts: WakeFacts | undefined,
 ): TypedWake | null {
   if (facts?.kind !== "checks-settled" || facts.outcome !== "timed-out" || !facts.head) return null;
-  const running = (facts.checks ?? [])
-    .filter((check) => check.state === "pending")
-    .map((check) => check.name);
-  const names = running.length > 0 ? ` (${running.join(", ")})` : "";
+  const pending = (facts.checks ?? []).filter((check) => check.state === "pending");
+  const running = pending.filter((check) => !isBatchCheckName(check.name)).map((c) => c.name);
+  const forBatch = pending.length > running.length;
+  // i18n-exempt: served to the first mate's model, never shown to a person
+  const outcome =
+    forBatch && running.length === 0
+      ? `The captain's kept merge approval waits at ${facts.head}, whose own checks have finished: only its place in the batch line (${BATCH_CHECK}, the app's own mark, not a check that runs) is still open, so the change waits for a batch to take it, and its crewmate's conversation has ended while it waits. Batches form on their own, so nothing is needed unless a batch forms without it; if one does, steer the crewmate to read its batch check, or tell the captain.`
+      : `The captain's kept merge approval waits on the checks of ${facts.head}, which still run${running.length > 0 ? ` (${running.join(", ")})` : ""} past the host's watch of them${forBatch ? ", and then waits for a batch to take it" : ""}, and its crewmate's conversation has ended while the change waits. The host reads those checks again on its own every 10 to 30 minutes and merges once they pass, so nothing is needed unless they look stuck; if they do, steer the crewmate to read them, or tell the captain.`;
   return {
     facts: {
       kind: "settled",
       task: { id: record.id, title: record.title },
       // i18n-exempt: the kept merge's settle name, as its other wakes give it to the first mate
       chose: "merge-pr (kept)",
-      // i18n-exempt: served to the first mate's model, never shown to a person
-      outcome: `The captain's kept merge approval waits on the checks of ${facts.head}, which still run${names} past the host's watch of them, and its crewmate's conversation has ended while the change waits. The host reads those checks again on its own every 10 to 30 minutes and merges once they pass, so nothing is needed unless they look stuck; if they do, steer the crewmate to read them, or tell the captain.`,
+      outcome,
     },
     once: `kept-checks-long:${record.id}:${facts.head}`,
   };
