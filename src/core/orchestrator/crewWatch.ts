@@ -508,13 +508,14 @@ export class CrewWatch {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "waiting",
-        this.core.facts.outOfReach(taskId)
-          ? "its computer is out of reach or still catching up"
-          : this.core.updates.waitsForUpdateThere(taskId)
-            ? "its computer must be updated first"
-            : this.core.moves.waitsForModel(taskId)
-              ? this.core.moves.modelWaitWords(taskId)
-              : "its subscription is waiting for its sign-in or allowance",
+        this.core.updates.updateWait(taskId) ??
+          (this.core.facts.outOfReach(taskId)
+            ? "its computer is out of reach or still catching up"
+            : this.core.updates.waitsForUpdateThere(taskId)
+              ? "its computer must be updated first"
+              : this.core.moves.waitsForModel(taskId)
+                ? this.core.moves.modelWaitWords(taskId)
+                : "its subscription is waiting for its sign-in or allowance"),
       );
     const due = this.core.facts.deliverableRows(taskId, now, admitted);
     if (due.length === 0) return;
