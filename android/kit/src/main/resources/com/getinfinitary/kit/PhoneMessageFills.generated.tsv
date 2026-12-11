@@ -2531,6 +2531,36 @@ knowledgePanelWhyConnect
 knowledgePanelZoomIn		
 knowledgePanelZoomOut		
 knowledgePanelZoomSaid	percent	
+localYesAllow		
+localYesAsksTo		
+localYesCliAllowed	devices	
+localYesCliAsks	asksTo,device	
+localYesCliEnded	count	count
+localYesCliNameOne		
+localYesCliNoRun		
+localYesCliNoneStanding		
+localYesCliNothingAsks		
+localYesCliStanding	device,until	
+localYesCliUpdateAllowed	device,from,to	
+localYesCliUpdateHow		
+localYesCliWhich	devices	
+localYesControl		
+localYesDevice		
+localYesFiles		
+localYesFor		
+localYesForHours		
+localYesForUpdate		
+localYesHeldOn	computer	
+localYesNoAnswer		
+localYesNoRunOn	computer	
+localYesNotNow		
+localYesRefusedOn	computer	
+localYesSession		
+localYesTitle	device	
+localYesUpdate	from,to	
+localYesUpdateThere		
+localYesWaitingOn	computer	
+localYesWhy		
 menuBrowserCopy		
 menuBrowserPaste		
 menuBrowserSelectAll		
@@ -5525,6 +5555,11 @@ settingsPolicyListAllowedNone
 settingsPolicyListAllowedOnly	items	
 settingsPolicyListBlocked	items	
 settingsPolicyListBlockedNone		
+settingsPolicyLocalApproval		
+settingsPolicyLocalApprovalOn		
+settingsPolicyLocalYesEnd		
+settingsPolicyLocalYesStanding	device,time	
+settingsPolicyLocalYeses		
 settingsPolicyLockedFrom	sources	
 settingsPolicyLockedOn		
 settingsPolicyLoopbackMcp		

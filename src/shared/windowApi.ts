@@ -112,6 +112,7 @@ import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
+import type { LocalYesAnswer, LocalYesState, LocalYesWorkState } from "./localYes";
 import type { ManagedPolicy } from "./managedPolicy";
 import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
@@ -1177,6 +1178,24 @@ export type FirstmateApi = {
     get: () => Promise<ManagedPolicy>;
     onChange: (listener: (policy: ManagedPolicy) => void) => () => void;
     onWorkerChange: (listener: (event: null) => void) => () => void;
+  };
+  /**
+   * The yes at this computer (docs/managed-policy.md, "A yes on this
+   * computer"): its own first mate's, answered through its connection, and
+   * the work it runs for another first mate's, answered through that run's
+   * door. Only the person here answers either.
+   */
+  localYes: {
+    get: () => Promise<LocalYesState>;
+    answer: (ask: string, answer: LocalYesAnswer) => Promise<LocalYesState>;
+    end: (device?: string) => Promise<LocalYesState>;
+    onChange: (listener: (state: LocalYesState) => void) => () => void;
+    work: {
+      get: () => Promise<LocalYesWorkState>;
+      answer: (ask: string, answer: LocalYesAnswer) => Promise<LocalYesWorkState>;
+      end: (device?: string) => Promise<LocalYesWorkState>;
+      onChange: (listener: (state: LocalYesWorkState) => void) => () => void;
+    };
   };
   /** How a Claude Code policy on the first mate's computer sets Claude's mode (docs/harness-policies.md). */
   claudePolicy: {

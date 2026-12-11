@@ -23,6 +23,7 @@ import { computerBehind } from "../connection/contractChanges";
 import { capWithOverflow, type MessageFile } from "../overflow";
 import { crewmateReaderDir } from "../paths";
 import { type PlacedCopy, PreparationUnknown } from "../placed/placedCopies";
+import { localYesRefusalOf } from "../policy/localYes";
 import { KIND_SOURCE, kindEstablished } from "../routing/kindClassifier";
 import { legacyShapeFromDifficulty, tierFor } from "../routing/policy";
 import { type RouteResult, requiresReasoningWait } from "../routing/router";
@@ -207,6 +208,16 @@ export class CrewStarts {
       ignoreAsk: boolean;
     }
   >();
+
+  /**
+   * Tasks named for a computer whose person said Not now to their start, so
+   * each waits in the backlog for a Start. That Start can meet the same Not
+   * now still standing there (`LOCAL_NOT_NOW_MS`), which asks nothing: the
+   * task then stays in line and tries again at each sweep until it ends and
+   * the person is asked. Kept until it starts or its person is asked; kept in
+   * memory, so after a restart such a refusal holds it again.
+   */
+  private readonly heldAfterNotNow = new Set<string>();
 
   /**
    * Whether a lost start still needs the computer it lost: the task still
@@ -794,6 +805,7 @@ export class CrewStarts {
         },
       );
       this.captainStarts.delete(taskId);
+      this.heldAfterNotNow.delete(taskId);
       personal?.beginLiveTask(taskId);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
@@ -804,6 +816,53 @@ export class CrewStarts {
       // Only another computer refuses this way, so naming `machine` implies it is placed.
       const behind = current ? computerBehind(caught) : undefined;
       const updateFirst = behind?.deviceId === machine ? behind : undefined;
+      // The computer it runs on waits for its person's yes, or they said Not
+      // now (docs/managed-policy.md, "A yes on this computer"): nothing
+      // began. While it waits, it goes back in line with the refusal's
+      // words. After Not now, Automatic placement chooses another computer
+      // for it; a task named for that computer waits in the backlog for the
+      // captain's Start, so the person there is not asked again on its own
+      // (`heldAfterNotNow`).
+      const yes = current && placed && !updateFirst ? localYesRefusalOf(caught) : undefined;
+      if (yes) {
+        await task.unsubscribe?.();
+        task.session?.dispose();
+        this.core.tasks.delete(taskId);
+        const refused = yes.refusal.state === "refused";
+        const automatic = record !== undefined && this.core.placement.automaticFor(record);
+        if (refused && automatic) {
+          this.core.options.automaticPlacement?.refusedThere(taskId, machine);
+          if (record?.placement)
+            this.core.options.tasks.placement.releasePlacement(
+              taskId,
+              record.placement.snapshot.orderId,
+              "ended",
+            );
+        }
+        // A Start after Not now that met it still standing tries again, unasked so far.
+        const startedAgain = refused && this.heldAfterNotNow.has(taskId);
+        const held = refused && !automatic && !startedAgain;
+        if (held) this.heldAfterNotNow.add(taskId);
+        else if (!refused) this.heldAfterNotNow.delete(taskId);
+        const line = held
+          ? saidLine(said("localYesHeldOn", { computer: yes.refusal.computer }))
+          : refused && !startedAgain
+            ? {
+                text: yes.message,
+                said: said("localYesRefusedOn", { computer: yes.refusal.computer }),
+              }
+            : saidLine(said("localYesWaitingOn", { computer: yes.refusal.computer }));
+        this.core.options.tasks.starts.returnStart(taskId, {
+          kind: "retry",
+          ...line,
+          ...(held ? { backlog: true as const } : {}),
+        });
+        // A Start from the backlog keeps its go: the next sweep starts it again.
+        if (!held) this.core.options.tasks.starts.queueForStart(taskId);
+        this.core.cards.scheduleBroadcast();
+        this.core.facts.broadcastCrewCounts();
+        return { taskId, crewmate: "queued" };
+      }
       // A start that lost a computer it needs - the one it runs on, or the
       // one its brief reads from - goes back in line and waits for that
       // computer, once per step: lost again at the same step, it could not

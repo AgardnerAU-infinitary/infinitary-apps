@@ -111,6 +111,7 @@ const ALL_ON = {
   disableBuiltInBrowserEngine: true,
   // An unreadable address allows no kind of remote connection (docs/managed-policy.md).
   allowRemoteAccess: [],
+  requireLocalApproval: true,
   // An unreadable address leaves only the ask approval mode and adds no review rule.
   allowedApprovalModes: [],
   autoReview: { environment: [], allow: [], soft_deny: [], hard_deny: [] },

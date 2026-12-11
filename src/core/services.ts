@@ -102,6 +102,7 @@ import { PluginRecords } from "./plugins/pluginRecords";
 import { actionGateAtHome } from "./policy/actionGateAtHome";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { crewApprovals } from "./policy/crewApprovals";
+import { startLocalYes } from "./policy/localYesWiring";
 import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
@@ -211,6 +212,7 @@ export async function createServices(
       },
     }));
   const stopPolicyPush = policy.subscribe((current) => emit("inf:policy", current));
+  const yesAtHome = startLocalYes({ paths, host, policy, emit, devices: () => devices });
   const saidPolicies = new SaidPolicies();
   // A journey's Claude Code policy, read where the organization's
   // server-managed settings would be (docs/harness-policies.md, "In a journey").
@@ -1683,6 +1685,7 @@ export async function createServices(
     providerViews,
     computerPort,
     policy,
+    localYes: yesAtHome.localYes,
     saidPolicies,
     claudePolicy: async () => {
       const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);
@@ -1697,6 +1700,7 @@ export async function createServices(
     tagging,
     stopLivenessSweep: () => {
       stopPolicyPush();
+      yesAtHome.stop();
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       clearInterval(livenessInterval);

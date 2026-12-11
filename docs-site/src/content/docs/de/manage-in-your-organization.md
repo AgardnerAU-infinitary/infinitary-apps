@@ -1,13 +1,15 @@
 ---
 source:
   start:
-    "0c640a44fc482f5c"
+    "47b177deaedd7a2b"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
+  "#ask-the-person-before-another-device-drives-a-computer":
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
-    "acd5cada85475a9b"
+    "de3629dc4331670d"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -25,7 +27,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "b234f914bf05b26d"
+    "85fb0dd13bc3fe8f"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -45,7 +47,7 @@ source:
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
 title: Infinitary in deiner Organisation verwalten
-description: Für Administratoren. Schalte den Browser der Crew, den Fernzugriff, die Diagnose und die eigenen Nutzungsberichte einer Person auf den Computern aus, die du verwaltest, mit einem Mac-Profil, einer Windows-Gruppenrichtlinie oder einer Richtliniendatei, und sende Nutzung, Fehler und ein Audit-Protokoll an deinen eigenen Collector.
+description: Für Administratoren. Schalte den Browser der Crew, den Fernzugriff, die Diagnose und die eigenen Nutzungsberichte einer Person aus, oder verlange eine Zustimmung, bevor ein anderes Gerät einen Computer steuert, auf den Computern, die du verwaltest, mit einem Mac-Profil, einer Windows-Gruppenrichtlinie oder einer Richtliniendatei, und sende Nutzung, Fehler und ein Audit-Protokoll an deinen eigenen Collector.
 ---
 
 Diese Seite ist für den Administrator von Computern, auf denen Infinitary läuft.
@@ -92,9 +94,25 @@ Eine Verbindung einer Art, die aus der Liste fällt, schließt sich sofort.
 Jedes Beispiel enthält die Liste: Lösche im Mac-Profil `disableRemoteAccess` und die beiden Zeilen des Kommentars um die Liste herum; aktiviere unter Windows **Allow only some kinds of remote access** und schreib eine Art in jede Zeile; lösche bei Dateien `disableRemoteAccess` aus `managed-policy.json` und füge `remote-access.json` zu `managed-policy.d` hinzu.
 Unter Windows schränkt **Deaktiviert** für diese Richtlinie nichts ein, ebenso wenig wie **Aktiviert** ohne eine Zeile, genau wie **Nicht konfiguriert**; um dort keine Art zu erlauben, aktiviere **Turn off remote access** (`disableRemoteAccess`).
 
+## Die Person fragen, bevor ein anderes Gerät einen Computer steuert {#ask-the-person-before-another-device-drives-a-computer}
+
+Ein weiterer Schalter, `requireLocalApproval`, lässt den Fernzugriff an, fragt aber vorher.
+Auf einem Computer, dessen eigene Richtlinie ihn auf `true` setzt, steuert kein anderes Gerät Infinitary dort, bis die Person an diesem Computer zustimmt:
+
+- der erste Offizier auf einem anderen Computer, der dort eine Unterhaltung der Crew öffnet, ihr Nachrichten schickt, eine Datei von dort kopiert oder Infinitary dort aktualisiert;
+- ein Fenster auf einem anderen Computer oder ein Telefon oder Tablet, das den ersten Offizier steuert, der dort lebt.
+
+Die Person antwortet im Fenster von Infinitary auf diesem Computer, in einer Mitteilung des Systems mit **Erlauben** und **Nicht jetzt** oder, auf einem Computer ohne Bildschirm, mit `work allow` und `work end` in einem Terminal.
+Ein Programm, das die Crew gestartet hat, kann nicht antworten.
+Eine Zustimmung nennt das Gerät, das gefragt hat, und gilt 8 Stunden, außer die Person beendet sie früher in den Einstellungen oder mit `work end`.
+Ein Update fragt jedes Mal und nennt die Version dort und die Version, die daraus würde.
+Im Terminal lässt `work allow --update` genau dieses eine Update zu.
+Während ein Computer wartet, zeigt die Aufgabe des anderen Geräts **Wartet auf Zustimmung an** diesem Computer.
+Nach **Nicht jetzt** geht eine Aufgabe, die Infinitary selbst platziert hat, an einen anderen Computer, und eine Aufgabe, die du auf diesen Computer gelegt hast, wartet in deinem Backlog, bis du sie startest.
+
 ## Die Beispiele herunterladen {#download-the-samples}
 
-Jedes Beispiel setzt alle vier Schalter auf `true`.
+Jedes Beispiel setzt alle fünf Schalter auf `true`.
 Lösche einen Schlüssel oder setze ihn auf `false`, um diesen Teil eingeschaltet zu lassen.
 
 - [Mac-Konfigurationsprofil](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
@@ -216,6 +234,7 @@ Ein Ort, der nicht gelesen werden kann, und Schlüssel oder Werte, die diese Ver
   Der Schalter **Kann deinen ersten Offizier steuern** oder **Kann Arbeit übernehmen** eines gekoppelten Computers steht auf aus, wenn seine Art ausgelassen ist, mit deiner Organisation als Grund.
 - Ist die Diagnose aus, zeigt ihre Zeile in Einstellungen → **Allgemein** statt des Schalters **Aus**, mit dem Ort, der es festlegt.
 - Sind die Nutzungsberichte aus, zeigt ihre Zeile in Einstellungen → **Intelligenz** auf dieselbe Weise **Aus** und bietet für eine bereits gespeicherte Verbindung nur **Entfernen** an.
+- Ist eine Zustimmung erforderlich, nennt ihre Zeile die Regel, und jede geltende Zustimmung steht in der Liste, mit **Jede Zustimmung beenden** daneben.
 
 Siehe [Einstellungen](/de/settings/#general) für den Rest von Allgemein und [Was deinen Computer verlässt](/de/what-leaves-your-computer/) dafür, was jeder Teil sendet.
 

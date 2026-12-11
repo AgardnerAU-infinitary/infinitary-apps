@@ -1,6 +1,7 @@
 {
   "disableBrowser": true,
   "disableRemoteAccess": true,
+  "requireLocalApproval": true,
   "disableDiagnostics": true,
   "disableUsageConnection": true
 }

@@ -1983,6 +1983,26 @@
       <string>%1$ld источника</string>
     </dict>
   </dict>
+  <key>localYesCliEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Отозвано %1$ld согласие.</string>
+      <key>few</key>
+      <string>Отозвано %1$ld согласия.</string>
+      <key>many</key>
+      <string>Отозвано %1$ld согласий.</string>
+      <key>other</key>
+      <string>Отозвано %1$ld согласия.</string>
+    </dict>
+  </dict>
   <key>modelWhyUnplaced</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

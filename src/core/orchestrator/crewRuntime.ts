@@ -69,7 +69,9 @@ export type LaneHold =
   | { kind: "model"; cause: ModelWaitCause }
   | { kind: "account"; model?: string }
   | { kind: "update" }
-  | { kind: "out-of-reach" };
+  | { kind: "out-of-reach" }
+  /** Its computer waits for its person's yes (docs/managed-policy.md, "A yes on this computer"). */
+  | { kind: "local-yes"; computer: string };
 
 /** Who issued a steer, how it arrived, and the decision behind it (R2 capture). */
 export type SteerSource = {

@@ -11,6 +11,8 @@ import {
   LINUX_INSTALLERS,
   type LinuxInstaller,
   type LinuxInstalls,
+  type LocalYesUpdateState,
+  localYesUpdateState,
   POLICY_STABLE,
   parseRemoteLoginAddress,
   REMOTE_LOGIN_TIME_LIMIT_MS,
@@ -754,6 +756,8 @@ export class RemoteLogin {
               return step.policyRefused();
             if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
               return step.policyStable(name, this.options.version ?? "");
+            const yes = localYesUpdateState(outcome);
+            if (yes) return step.localYes(name, yes);
             if (outcome?.firstmate === "refused")
               return step.refuse(
                 outcome.reason === "not-joined"
@@ -1490,6 +1494,13 @@ export class RemoteLogin {
       policyStable: (name: string, version: string): never => {
         unneeded();
         const said = remoteLoginWords.policyStable(name, version);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
+      },
+      /** The person at that computer has not allowed this update (docs/managed-policy.md). */
+      localYes: (name: string, state: LocalYesUpdateState): never => {
+        unneeded();
+        const said = remoteLoginWords.localYes(name, state);
         for (const line of said) emit("refused", line, "warn", { name });
         throw new RemoteLoginRefusedError("failed", said);
       },

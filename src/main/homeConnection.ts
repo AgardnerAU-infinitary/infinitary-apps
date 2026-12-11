@@ -1,13 +1,16 @@
 import { openCommandDoor } from "@core/axi/commandDoor";
 import { type ConnectionOptions, startConnection } from "@core/connection/connection";
 import type { Core } from "@core/index";
+import { loopbackCaller } from "@core/placed/loopbackCaller";
+import { LOCAL_YES_CALLER_UNREAD, LOCAL_YES_CREW_REFUSED } from "@core/policy/localYesDoor";
+import { deviceLabel } from "@shared/devices";
 
 export function openHomeConnection(
   core: Core,
   nameNow: () => string | undefined,
   options: Pick<
     ConnectionOptions,
-    "localDoorRun" | "protocolVersion" | "viewFloor" | "changes" | "speaks"
+    "localDoorRun" | "protocolVersion" | "viewFloor" | "changes" | "speaks" | "appVersion"
   >,
 ) {
   // The captain's own command enters at the local door, as the
@@ -32,6 +35,21 @@ export function openHomeConnection(
     // What a computer matched to this run from source builds (docs/devices.md, "Matching the home's build").
     source: () => core.services.homeSource(),
     ...(commandDoor ? { command: commandDoor.serve } : {}),
+    // The yes at this computer (docs/managed-policy.md, "A yes on this computer").
+    localYes: core.services.localYes,
+    deviceName: (deviceId) => {
+      const device = core.services.devices.list().find((each) => each.id === deviceId);
+      return device ? deviceLabel(device) || undefined : undefined;
+    },
+    crewAtDoor: async (ends) => {
+      const groups = core.services.shellGroups;
+      const reading = await loopbackCaller(ends, {
+        appPid: process.pid,
+        ...(groups ? { shells: (group: number) => groups.of(group) } : {}),
+      });
+      if (reading.status === "checked") return reading.crew ? LOCAL_YES_CREW_REFUSED : undefined;
+      return reading.status === "unreadable" ? LOCAL_YES_CALLER_UNREAD : undefined;
+    },
   });
   core.services.tailscale.onIncomingSocket((socket) => connection.acceptSocket?.(socket));
   return {

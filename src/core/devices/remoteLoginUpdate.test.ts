@@ -3,7 +3,13 @@ import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { deviceLabel } from "@shared/devices";
-import { REMOTE_LOGIN_TIME_LIMIT_MS, remoteLoginWords } from "@shared/remoteLogin";
+import {
+  LOCAL_YES_NO_RUN,
+  LOCAL_YES_REFUSED,
+  LOCAL_YES_WAITING,
+  REMOTE_LOGIN_TIME_LIMIT_MS,
+  remoteLoginWords,
+} from "@shared/remoteLogin";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { churnDisk } from "../../../tests/helpers/diskChurn";
 import { reachMark } from "../../../tests/helpers/reachMark";
@@ -301,6 +307,45 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     expect((refused as Error).message).toBe(said.join("\n"));
     expect(at.lines().slice(-2)).toEqual(said);
   });
+
+  // A yes on that computer (docs/managed-policy.md, "A yes on this computer"):
+  // the work mode there refuses an update its person has not allowed, and the
+  // home says it waits for them, or that they said Not now.
+  it.each([
+    [LOCAL_YES_WAITING, "waiting"],
+    [LOCAL_YES_REFUSED, "refused"],
+    [LOCAL_YES_NO_RUN, "no-run"],
+  ] as const)(
+    "says the update waits for the person at that computer (%s)",
+    async (reason, state) => {
+      const sshd = await server();
+      const them = otherUser();
+      const record = join(scratchDir("infinitary-remote-record-"), "started");
+      const bundle = standInFirstmate(record, THEIR_UID, {
+        joined: "at-login",
+        updated: "running",
+        updateRefused: { firstmate: "refused", reason },
+      });
+      const at = await home({ ssh: sshd.ssh({ remote: them.env }), bundle });
+      const device = await addChecked(at.remote, sshd.address);
+      at.said.splice(0);
+
+      const refused = await at.remote
+        .update(device.id, { pause: async () => {} })
+        .catch((error: unknown) => error);
+      const said = remoteLoginWords.localYes(deviceLabel(device), state);
+      expect(said[0]).toBe(
+        {
+          waiting: `Waiting for a yes on ${deviceLabel(device)}.`,
+          refused: `Not now, said the person at ${deviceLabel(device)}.`,
+          "no-run": `Infinitary is not running on ${deviceLabel(device)}, so nothing there can ask its person for a yes. Start Infinitary there, then update again.`,
+        }[state],
+      );
+      expect(refused).toBeInstanceOf(RemoteLoginRefusedError);
+      expect((refused as Error).message).toBe(said.join("\n"));
+      expect(at.lines().slice(-2)).toEqual(said);
+    },
+  );
 
   it("says nothing of this Firstmate's was there to remove when that Mac runs work for another Firstmate now", async () => {
     const sshd = await server();

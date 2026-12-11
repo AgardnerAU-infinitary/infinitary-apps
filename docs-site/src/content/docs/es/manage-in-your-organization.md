@@ -1,13 +1,15 @@
 ---
 source:
   start:
-    "0c640a44fc482f5c"
+    "47b177deaedd7a2b"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
+  "#ask-the-person-before-another-device-drives-a-computer":
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
-    "acd5cada85475a9b"
+    "de3629dc4331670d"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -25,7 +27,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "b234f914bf05b26d"
+    "85fb0dd13bc3fe8f"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -45,7 +47,7 @@ source:
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
 title: Administrar Infinitary en tu organización
-description: Para administradores. Desactiva el navegador de la tripulación, el acceso remoto, los Diagnósticos y los informes de uso propios de una persona en las computadoras que administras, con un perfil de Mac, una directiva de grupo de Windows o un archivo de directiva, y envía el uso, los errores y un registro de auditoría a tu propio recopilador.
+description: Para administradores. Desactiva el navegador de la tripulación, el acceso remoto, los Diagnósticos y los informes de uso propios de una persona, o pide un permiso antes de que otro dispositivo controle una computadora, en las computadoras que administras, con un perfil de Mac, una directiva de grupo de Windows o un archivo de directiva, y envía el uso, los errores y un registro de auditoría a tu propio recopilador.
 ---
 
 Esta página es para quien administra computadoras que ejecutan Infinitary.
@@ -92,9 +94,25 @@ Una conexión de un tipo que sale de la lista se cierra de inmediato.
 Cada ejemplo incluye la lista: en el perfil de Mac, elimina `disableRemoteAccess` y las dos líneas del comentario que rodea la lista; en Windows, habilita **Allow only some kinds of remote access** y pon un tipo en cada línea; con archivos, elimina `disableRemoteAccess` de `managed-policy.json` y agrega `remote-access.json` a `managed-policy.d`.
 En Windows, poner esa directiva en **Deshabilitada**, o habilitarla sin ninguna línea, no limita nada, igual que **No configurada**; para no permitir ningún tipo allí, habilita **Turn off remote access** (`disableRemoteAccess`).
 
+## Preguntar a la persona antes de que otro dispositivo controle una computadora {#ask-the-person-before-another-device-drives-a-computer}
+
+Un interruptor más, `requireLocalApproval`, mantiene el acceso remoto activado, pero pregunta antes.
+En una computadora cuya propia directiva lo pone en `true`, ningún otro dispositivo controla Infinitary allí hasta que la persona frente a esa computadora lo permita:
+
+- el primer oficial de otra computadora que abre allí una conversación de la tripulación, le envía mensajes, copia un archivo desde ella o actualiza Infinitary allí;
+- una ventana en otra computadora, o un teléfono o una tableta, que controla al primer oficial que vive allí.
+
+La persona responde en la ventana de Infinitary en esa computadora, en una notificación del sistema con **Permitir** y **Ahora no**, o, en una computadora sin pantalla, con `work allow` y `work end` en una terminal.
+Un programa que inició la tripulación no puede responder.
+Un permiso nombra el dispositivo que lo pidió y dura 8 horas, salvo que la persona lo retire antes en Configuración o con `work end`.
+Una actualización pregunta cada vez, y nombra la versión que hay allí y la versión a la que pasaría.
+En una terminal, `work allow --update` permite solo esa actualización.
+Mientras una computadora espera, la tarea del otro dispositivo indica **Esperando permiso en** esa computadora.
+Tras **Ahora no**, una tarea que Infinitary colocó por su cuenta pasa a otra computadora, y una tarea que pusiste en esa computadora espera en Pendientes hasta que la inicies.
+
 ## Descargar los ejemplos {#download-the-samples}
 
-Cada ejemplo pone los cuatro interruptores en `true`.
+Cada ejemplo pone los cinco interruptores en `true`.
 Elimina una clave, o ponla en `false`, para dejar esa parte activada.
 
 - [Perfil de configuración de Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
@@ -216,6 +234,7 @@ Un lugar que no se puede leer, y las claves o valores que esta versión no conoc
   El interruptor **Puede controlar a tu primer oficial** o **Puede aceptar trabajo** de una computadora vinculada aparece desactivado cuando su tipo queda fuera, con tu organización como motivo.
 - Con los Diagnósticos desactivados, su fila en Configuración → **General** indica **Desactivado**, con el lugar que lo establece, en lugar del interruptor.
 - Con los informes de uso desactivados, su fila en Configuración → **Inteligencia** indica **Desactivado** de la misma forma, y solo ofrece **Quitar** para una conexión ya guardada.
+- Con un permiso obligatorio, su fila nombra la regla, y cada permiso vigente aparece en la lista con **Retirar todos los permisos** al lado.
 
 Consulta [Configuración](/es/settings/#general) para el resto de General, y [Lo que sale de tu computadora](/es/what-leaves-your-computer/) para lo que envía cada parte.
 

@@ -8,6 +8,7 @@ import { forgePlace } from "@shared/forge";
 import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import type { LocalYesRefusalShape } from "@shared/localYes";
 import type { RoundLines } from "@shared/provenance";
 import { formatDurationShort } from "@shared/quotaSignals";
 import {
@@ -174,6 +175,25 @@ const LINE_ANCHOR_SLACK_MS = 60_000;
  */
 export class CrewFacts {
   private readonly ciFact = Symbol("crew check summary");
+  /**
+   * The tasks whose computer refused a turn's words for want of its
+   * person's yes (docs/managed-policy.md, "A yes on this computer"), by the
+   * refusal they last heard: `held` holds the lane until the next sweep
+   * tries the words again, so a refusal is not asked again at once; after
+   * Not now, only a Start tries them again (`startedAfterYesWait`).
+   * `started` marks words a Start sent after Not now and the person there
+   * has not been asked about yet; `said` that the wait for that was said.
+   */
+  private readonly yesWaits = new Map<
+    string,
+    {
+      computer: string;
+      state: LocalYesRefusalShape["state"];
+      held: boolean;
+      started: boolean;
+      said: boolean;
+    }
+  >();
   /** The lane rows whose pictures were already said to be unavailable. */
   private blockedPictureRows = new Set<number>();
   /**
@@ -518,6 +538,58 @@ export class CrewFacts {
   }
 
   /**
+   * A turn's words were refused for want of the yes at its computer: the
+   * lane holds them until its next sweep. `fresh` says whether this wait is
+   * new to the task, so its timeline says so once, not at each try. `notNow`
+   * says the person there said Not now to these words, so the task waits
+   * for a Start. Words a Start sent meet the same Not now while it still
+   * stands there (`LOCAL_NOT_NOW_MS`), which asks nothing: they keep trying
+   * at each sweep until it ends and the person is asked; a Not now said
+   * after that ask holds them again.
+   */
+  waitForYes(taskId: string, refusal: LocalYesRefusalShape): { fresh: boolean; notNow: boolean } {
+    const before = this.yesWaits.get(taskId);
+    const started = before?.started === true && refusal.state === "refused";
+    this.yesWaits.set(taskId, {
+      computer: refusal.computer,
+      state: refusal.state,
+      held: true,
+      started,
+      said: started,
+    });
+    return {
+      fresh:
+        before?.computer !== refusal.computer ||
+        before.state !== refusal.state ||
+        (started && !before.said),
+      notNow: refusal.state === "refused" && !started,
+    };
+  }
+
+  /**
+   * The lane's sweep tries words that wait for a yes again (`waitForYes`).
+   * Words refused by Not now stay held whatever sweeps, wakes or steers
+   * them, so nothing asks that person again on its own.
+   */
+  sweptYesWait(taskId: string): void {
+    const yes = this.yesWaits.get(taskId);
+    if (yes && (yes.state === "waiting" || yes.started)) yes.held = false;
+  }
+
+  /** A Start of the task tries its refused words again, which asks the person there again. */
+  startedAfterYesWait(taskId: string): void {
+    const yes = this.yesWaits.get(taskId);
+    if (!yes) return;
+    yes.held = false;
+    if (yes.state === "refused") Object.assign(yes, { started: true, said: false });
+  }
+
+  /** Its computer took the turn's words: a later refusal is said again. */
+  yesWaitEnded(taskId: string): void {
+    this.yesWaits.delete(taskId);
+  }
+
+  /**
    * A task lane is held while a typed cut-off stands on its account (the
    * cut-off contract, docs/inbox.md; `IdleLadder.cutOffHolds`, the one
    * predicate the wakes read too): its rows are not attempted at all - no
@@ -550,6 +622,9 @@ export class CrewFacts {
         limitUsd: cost.limitUsd,
         cardId: costCardId(cost.taskId),
       };
+    // Its turn's words wait for the person at its computer to say yes (`waitForYes`).
+    const yes = this.yesWaits.get(taskId);
+    if (yes?.held) return { kind: "local-yes", computer: yes.computer };
     if (moveHoldsLane(record?.shape?.computer_move, this.core.moves.isCrossing(taskId)))
       return { kind: "move" };
     // A cancelled move holds it until the computer it stays on confirmed the

@@ -79,6 +79,7 @@ import type { ShellGroups } from "./placed/shellGroups";
 import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
 import type { SaidPolicies } from "./policy/computerPolicies";
+import type { LocalYes } from "./policy/localYes";
 import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
@@ -385,6 +386,8 @@ export type CoreServices = {
   images: HomeImages;
   /** This computer's administrator policy (docs/managed-policy.md). */
   policy: ManagedPolicyOwner;
+  /** The yes at this computer before another device controls its first mate (docs/managed-policy.md, "A yes on this computer"). */
+  localYes: LocalYes;
   /**
    * How a Claude Code policy on this computer sets the mode Claude runs in,
    * read fresh, or null when its Claude settings cannot be read.

@@ -119,6 +119,12 @@ export class AutomaticPlacement {
    * read again against each computer's room on every pass (`reread`).
    */
   private readonly picks = new Map<string, { asked: string; pick: ComputerPick | undefined }>();
+  /**
+   * The computers whose person said Not now to a task's start
+   * (docs/managed-policy.md, "A yes on this computer"), by task: Automatic
+   * placement chooses among the others for that task while this run lasts.
+   */
+  private readonly notNow = new Map<string, Set<string>>();
   private readonly stop: (() => void)[];
 
   constructor(
@@ -210,6 +216,15 @@ export class AutomaticPlacement {
     this.reads.clear();
     this.runningSince.clear();
     this.picks.clear();
+    this.notNow.clear();
+  }
+
+  /** The person at a computer said Not now to this task's start: the task is placed elsewhere. */
+  refusedThere(taskId: string, computerId: string): void {
+    const kept = this.notNow.get(taskId) ?? new Set<string>();
+    kept.add(computerId);
+    this.notNow.set(taskId, kept);
+    this.picks.delete(taskId);
   }
 
   /**
@@ -338,6 +353,7 @@ export class AutomaticPlacement {
       ...this.options
         .devices()
         .filter(deviceTakesWork)
+        .filter((device) => !this.notNow.get(record.id)?.has(device.id))
         .map((device) => ({
           computerId: device.id,
           name: deviceLabel(device),

@@ -1785,6 +1785,24 @@
       <string>%1$ld fuentes</string>
     </dict>
   </dict>
+  <key>localYesCliEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Se retiró %1$ld permiso.</string>
+      <key>many</key>
+      <string>Se retiraron %1$ld permisos.</string>
+      <key>other</key>
+      <string>Se retiraron %1$ld permisos.</string>
+    </dict>
+  </dict>
   <key>modelWhyUnplaced</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

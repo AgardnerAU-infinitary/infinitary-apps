@@ -249,6 +249,10 @@ The row there carries a Take over button beside the same line and the line sayin
 Until that computer said what taking over needs (`TakeOverOffer.ready`), the row shows the never-told line (`settingsTakeOverNeverTold`) beside a disabled Take over, and the switcher's item shows the same line and cannot be picked (`aria-disabled`, still reached from the keyboard).
 A launch that opens as its own app while control is off shows its own first mate, so its window offers no Take over; a phone can still ask that computer.
 
+The same cut comes from the first mate's computer when its own policy asks for a yes before another device drives it and this device holds none (`docs/managed-policy.md`, "A yes on this computer"): the window reads it as control off, the link dials again at its slowest wait, and once the person there allows it the next dial connects.
+That computer's own window shows each ask in a sheet over everything (`LocalYesSheet`): the device, what it asks to do and for how long, with Not now focused first and Allow a Tab away; Escape is Not now.
+A window that runs work here for another first mate shows that work's asks in the same sheet, read from the work's `local-yes.json` and answered through its door (`WorkLocalYes`).
+
 ### Setting its work up again
 
 The window checks its work half and sets it up again by itself (`setUpWork`, `src/core/helper/workSetup.ts`; `Shell.checkWork`), with no new link, at every connection to the home, the first of each launch included, as its window comes back to the front while its work could not start (`Shell.windowFront`), on the notice's Try again (`inf:devices:set-up-work`) and on the home's Fix it (below).

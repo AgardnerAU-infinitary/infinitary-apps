@@ -435,6 +435,32 @@
             },
             "error": {
               "type": "string"
+            },
+            "refusal": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "local-yes"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "refused"
+                  ]
+                },
+                "computer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "state",
+                "computer"
+              ]
             }
           },
           "required": [
@@ -544,6 +570,11 @@
             },
             "takesWork": {
               "type": "boolean"
+            },
+            "appVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             },
             "onHomeMac": {
               "type": "boolean"
@@ -751,6 +782,32 @@
             },
             "error": {
               "type": "string"
+            },
+            "refusal": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "local-yes"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "refused"
+                  ]
+                },
+                "computer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "kind",
+                "state",
+                "computer"
+              ]
             }
           },
           "required": [
@@ -19740,6 +19797,9 @@
                         "disableRemoteAccess": {
                           "type": "boolean"
                         },
+                        "requireLocalApproval": {
+                          "type": "boolean"
+                        },
                         "restrictLoopbackMcp": {
                           "type": "boolean"
                         },
@@ -19899,6 +19959,9 @@
                           "type": "boolean"
                         },
                         "disableRemoteAccess": {
+                          "type": "boolean"
+                        },
+                        "requireLocalApproval": {
                           "type": "boolean"
                         },
                         "restrictLoopbackMcp": {
@@ -20075,6 +20138,10 @@
                     "type": "boolean"
                   },
                   "disableRemoteAccess": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "requireLocalApproval": {
                     "default": false,
                     "type": "boolean"
                   },
@@ -90238,6 +90305,9 @@
                     "disableRemoteAccess": {
                       "type": "boolean"
                     },
+                    "requireLocalApproval": {
+                      "type": "boolean"
+                    },
                     "restrictLoopbackMcp": {
                       "type": "boolean"
                     },
@@ -90398,6 +90468,9 @@
                       "type": "boolean"
                     },
                     "disableRemoteAccess": {
+                      "type": "boolean"
+                    },
+                    "requireLocalApproval": {
                       "type": "boolean"
                     },
                     "restrictLoopbackMcp": {
@@ -90578,6 +90651,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "requireLocalApproval": {
+                "default": false,
+                "type": "boolean"
+              },
               "restrictLoopbackMcp": {
                 "default": false,
                 "type": "boolean"
@@ -90712,6 +90789,7 @@
             "required": [
               "disableBrowser",
               "disableRemoteAccess",
+              "requireLocalApproval",
               "restrictLoopbackMcp",
               "disableDiagnostics",
               "disableUsageConnection",
@@ -132148,6 +132226,388 @@
         ]
       }
     },
+    "inf:local-yes:get": {
+      "effect": "read",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "asks": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "session",
+                    "files",
+                    "update",
+                    "control"
+                  ]
+                },
+                "versions": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                },
+                "at": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "deviceId",
+                "device",
+                "kind",
+                "at"
+              ]
+            }
+          },
+          "yeses": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "at": {
+                  "type": "number"
+                },
+                "until": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "deviceId",
+                "device",
+                "at",
+                "until"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "required",
+          "asks",
+          "yeses"
+        ]
+      }
+    },
+    "inf:local-yes:answer": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "allow",
+              "not-now"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "asks": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "session",
+                    "files",
+                    "update",
+                    "control"
+                  ]
+                },
+                "versions": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                },
+                "at": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "deviceId",
+                "device",
+                "kind",
+                "at"
+              ]
+            }
+          },
+          "yeses": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "at": {
+                  "type": "number"
+                },
+                "until": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "deviceId",
+                "device",
+                "at",
+                "until"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "required",
+          "asks",
+          "yeses"
+        ]
+      }
+    },
+    "inf:local-yes:end": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        ],
+        "items": false,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "asks": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "session",
+                    "files",
+                    "update",
+                    "control"
+                  ]
+                },
+                "versions": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                },
+                "at": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "deviceId",
+                "device",
+                "kind",
+                "at"
+              ]
+            }
+          },
+          "yeses": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "at": {
+                  "type": "number"
+                },
+                "until": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "deviceId",
+                "device",
+                "at",
+                "until"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "required",
+          "asks",
+          "yeses"
+        ]
+      }
+    },
     "inf:work:card": {
       "effect": "change",
       "reach": "work",
@@ -168196,6 +168656,9 @@
                     "disableRemoteAccess": {
                       "type": "boolean"
                     },
+                    "requireLocalApproval": {
+                      "type": "boolean"
+                    },
                     "restrictLoopbackMcp": {
                       "type": "boolean"
                     },
@@ -168356,6 +168819,9 @@
                       "type": "boolean"
                     },
                     "disableRemoteAccess": {
+                      "type": "boolean"
+                    },
+                    "requireLocalApproval": {
                       "type": "boolean"
                     },
                     "restrictLoopbackMcp": {
@@ -168536,6 +169002,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "requireLocalApproval": {
+                "default": false,
+                "type": "boolean"
+              },
               "restrictLoopbackMcp": {
                 "default": false,
                 "type": "boolean"
@@ -168670,6 +169140,7 @@
             "required": [
               "disableBrowser",
               "disableRemoteAccess",
+              "requireLocalApproval",
               "restrictLoopbackMcp",
               "disableDiagnostics",
               "disableUsageConnection",
@@ -171115,6 +171586,119 @@
       "payload": {
         "type": "object",
         "properties": {}
+      }
+    },
+    "inf:local-yes": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "asks": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "session",
+                    "files",
+                    "update",
+                    "control"
+                  ]
+                },
+                "versions": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                },
+                "at": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "deviceId",
+                "device",
+                "kind",
+                "at"
+              ]
+            }
+          },
+          "yeses": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "device": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "at": {
+                  "type": "number"
+                },
+                "until": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "deviceId",
+                "device",
+                "at",
+                "until"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "required",
+          "asks",
+          "yeses"
+        ]
       }
     },
     "inf:own-window:ask": {

@@ -1389,6 +1389,20 @@
       <string>%1$ld nguồn</string>
     </dict>
   </dict>
+  <key>localYesCliEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Đã kết thúc %1$ld sự đồng ý.</string>
+    </dict>
+  </dict>
   <key>modelWhyUnplaced</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

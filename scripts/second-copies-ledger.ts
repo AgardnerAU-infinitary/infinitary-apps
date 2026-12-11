@@ -361,7 +361,10 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/personalRead.ts": [stands("owns", "the personal workspace's version is read on the computer that holds it", 2)],
     "src/core/orchestrator/settleService.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/startSettle.ts": [stands("link", "a start on another computer waits for that computer and its sign-in over the connection", 4)],
-    "src/core/orchestrator/starts.ts": [stands("owns", "a task on a computer that runs work has its working copy made there, so a flag set from where it runs steers each step of its start", 10)],
+    "src/core/orchestrator/starts.ts": [
+      stands("owns", "a task on a computer that runs work has its working copy made there, so a flag set from where it runs steers each step of its start", 10),
+      stands("link", "only a computer that runs work waits for its own person's yes, so only a start placed there goes back in line for it", 1),
+    ],
     "src/core/orchestrator/taskMoves.ts": [stands("link", MOVES, 3)],
     "src/core/orchestrator/taskPlacement.ts": [stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16)],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 2)],
@@ -522,6 +525,9 @@ export const LEDGER: Ledger = {
         "src/core/dispatcher/browserHandlers.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/index.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/integrations/homeIntegrations.ts": [stands("owns", OWN_POLICY, 1)],
+        "src/core/policy/localYesWiring.ts": [
+          stands("owns", "the yes a computer's own policy asks for is that computer's alone, kept by its own process for the devices that would drive it", 1),
+        ],
         "src/core/services.ts": [stands("owns", OWN_POLICY, 4)],
         "src/core/settingsChannels.ts": [merges("policy-shape", 2)],
         "src/core/sharing/homeSharing.ts": [stands("owns", OWN_POLICY, 1)],

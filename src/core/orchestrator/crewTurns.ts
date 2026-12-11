@@ -4,6 +4,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { TurnImage } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { reportSummary } from "@shared/feed";
+import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
   isProviderRefusal,
   refusalWords,
@@ -16,6 +17,7 @@ import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
+import { localYesRefusalOf } from "../policy/localYes";
 import { LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
 import { type InboxRow, STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import { verifyHandoverFiles } from "../tasks/handoverFiles";
@@ -357,6 +359,7 @@ export class CrewTurns {
       else if (laneImages?.length) await task.session?.prompt(served, laneImages, order);
       else if (order) await task.session?.prompt(served, undefined, order);
       else await task.session?.prompt(served);
+      this.core.facts.yesWaitEnded(task.id);
       if (this.core.disposed()) return;
       if (task.turn.closing) {
         this.core.sessions.finish(task, "cancelled");
@@ -381,6 +384,34 @@ export class CrewTurns {
       // Use on leaves its project out, as read here or there: no model took its words.
       if (caught instanceof UseOnRefusal && !task.turn.pause && !task.turn.closing)
         endTurnLeftOut(this.core, task);
+      // Its computer waits for its person's yes, or they said Not now
+      // (docs/managed-policy.md, "A yes on this computer"): no model took
+      // the words, which wait unspent on the lane for its next sweep. After
+      // Not now the task moves to the backlog, where its words wait for the
+      // captain's Start, so the person there is not asked again on its own.
+      const yes = localYesRefusalOf(caught);
+      if (yes && !task.turn.pause && !task.turn.closing) {
+        task.turn.hold({ unstarted: true, notOpen: true });
+        const wait = this.core.facts.waitForYes(task.id, yes.refusal);
+        if (wait.notNow) {
+          const moved = this.core.options.tasks.starts.setQueued(task.id, "unqueue-task", {
+            actor: "host",
+            line: saidLine(said("localYesHeldOn", { computer: yes.refusal.computer })),
+          });
+          if (moved.ok && moved.changed) {
+            this.core.facts.revokeSends(task.id);
+            this.core.ladder.withdrawStallCard(task.id);
+            this.core.facts.broadcastCrewCounts();
+            this.core.intake.graphChanged();
+          }
+        } else if (wait.fresh) {
+          const fact = said("localYesWaitingOn", { computer: yes.refusal.computer });
+          this.core.options.tasks.note(task.id, englishOf(fact), {
+            news: true,
+            data: { said: fact },
+          });
+        }
+      }
       if (!task.turn.pause) this.core.restarts.recordRestartOutcome(task.id, "stopped", message);
       if (task.turn.closing) {
         this.core.sessions.finish(task, "cancelled");
@@ -1225,8 +1256,9 @@ export class CrewTurns {
       // Its cost limit stopped it: the hold's card already asks the
       // captain, and the lane carries it on once they answer.
     } else if (paused?.notOpen && !report) {
-      // Its conversation did not open there again: the let-go or the wait
-      // for a model says why, and no update is announced for it.
+      // Its conversation did not open there again, or its computer waits for
+      // its person's yes: the let-go, the wait for a model or the task's
+      // Waiting for a yes line says why, and no update is announced for it.
     } else if (paused && !report) {
       // Nobody has anything to act on: the lane carries it on once the
       // computer is back, and the feed says so once.

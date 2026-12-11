@@ -81,6 +81,20 @@ export type HostNotifications = {
     cardId?: string;
     opening?: () => Promise<boolean>;
   }) => void;
+  /**
+   * Shows one that asks the person here a question with two buttons, such
+   * as Allow and Not now (docs/managed-policy.md, "A yes on this
+   * computer"): `onAction` hears the index of the button pressed, and a
+   * click on the notification itself opens the window, where the same
+   * question waits. Answers null where this computer's notifications draw
+   * no buttons; `close` takes it down once the question is answered elsewhere.
+   */
+  ask?: (notification: {
+    title: string;
+    body: string;
+    actions: readonly [string, string];
+    onAction: (index: number) => void;
+  }) => { close: () => void } | null;
 };
 
 /** Login item and dock: presence the shell owns and the core only toggles. */

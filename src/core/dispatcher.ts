@@ -54,6 +54,7 @@ import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDi
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
+import { localYesHandlers } from "./dispatcher/localYesHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
@@ -179,6 +180,12 @@ const OWN_WINDOW_ONLY = "Only this computer's own window asks this of its first 
 /** Whether a window is in front or someone is at its computer, said by something that is not a window. */
 // i18n-exempt: an error for a caller that is not a window, never shown
 const WINDOW_ONLY = "Only a window says whether it is in front or someone is at its computer.";
+
+function refuse(words: string): () => never {
+  return () => {
+    throw new Error(words);
+  };
+}
 
 export type CoreDispatcherOptions = {
   services: CoreServices;
@@ -943,18 +950,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         ? services.runbooks.personalFolder()
         : services.runbooks.view(request.id, host.temporaryDir?.() ?? tmpdir()),
     // Both name the window that asks, which only its own connection does (`answerViewer`).
-    "inf:own-window:here": () => {
-      throw new Error(OWN_WINDOW_ONLY);
-    },
-    "inf:update:hold": () => {
-      throw new Error(OWN_WINDOW_ONLY);
-    },
-    "inf:window:front": () => {
-      throw new Error(WINDOW_ONLY);
-    },
-    "inf:window:someone-here": () => {
-      throw new Error(WINDOW_ONLY);
-    },
+    "inf:own-window:here": refuse(OWN_WINDOW_ONLY),
+    "inf:update:hold": refuse(OWN_WINDOW_ONLY),
+    "inf:window:front": refuse(WINDOW_ONLY),
+    "inf:window:someone-here": refuse(WINDOW_ONLY),
+    ...localYesHandlers(services),
 
     "inf:update:check": () => services.updateChecker.checkNow(),
     "inf:update:channel": (channel) => {

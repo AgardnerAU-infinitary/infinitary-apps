@@ -1,13 +1,15 @@
 ---
 source:
   start:
-    "0c640a44fc482f5c"
+    "47b177deaedd7a2b"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
+  "#ask-the-person-before-another-device-drives-a-computer":
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
-    "acd5cada85475a9b"
+    "de3629dc4331670d"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -25,7 +27,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "b234f914bf05b26d"
+    "85fb0dd13bc3fe8f"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -45,7 +47,7 @@ source:
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
 title: 在你的组织中管理 Infinitary
-description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，并把用量、错误和审计日志发送到你自己的收集器。
+description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，或在其他设备操作某台电脑之前先征得许可，并把用量、错误和审计日志发送到你自己的收集器。
 ---
 
 本页面向运行 Infinitary 的电脑的管理员。
@@ -92,9 +94,25 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 每个示例都带有这个列表：在 Mac 描述文件中，删除 `disableRemoteAccess` 以及列表前后那两行注释；在 Windows 上，启用“**Allow only some kinds of remote access**”，每行填写一种类型；使用文件时，从 `managed-policy.json` 中删除 `disableRemoteAccess`，并把 `remote-access.json` 添加到 `managed-policy.d`。
 在 Windows 上，把该策略设为“**已禁用**”，或启用它但不填任何一行，都不会限制任何连接，与“**未配置**”相同；若要不允许任何种类，请启用“**Turn off remote access**”（`disableRemoteAccess`）。
 
+## 在其他设备操作电脑之前先询问那里的人 {#ask-the-person-before-another-device-drives-a-computer}
+
+另一个开关 `requireLocalApproval` 会保持远程访问开启，但会先询问。
+在自己的策略把它设为 `true` 的电脑上，在那台电脑前的人同意之前，其他设备都不能在那里操作 Infinitary：
+
+- 另一台电脑上的大副在那里打开船员对话、给它发消息、从那里复制文件，或在那里更新 Infinitary；
+- 另一台电脑上的窗口，或手机、平板电脑，操作住在那里的大副。
+
+那个人可以在那台电脑上的 Infinitary 窗口里回答，也可以在带有“**允许**”和“**暂不**”的系统通知中回答；在没有屏幕的电脑上，则在终端中用 `work allow` 和 `work end` 回答。
+船员启动的程序无法回答。
+许可会写明提出请求的设备，持续 8 小时，除非那个人提前在设置中或用 `work end` 结束它。
+更新每次都会询问，并写明那里的版本和将要更新到的版本。
+在终端中，`work allow --update` 只允许这一次更新。
+电脑等待期间，另一台设备上的任务会显示“**正在等待许可**”，并写明那台电脑。
+选择“**暂不**”后，Infinitary 自动安排的任务会换到另一台电脑，你放到那台电脑上的任务会在待办列表中等待，直到你开始它。
+
 ## 下载示例 {#download-the-samples}
 
-每个示例都把四个开关设为 `true`。
+每个示例都把五个开关设为 `true`。
 删除某个键或把它设为 `false`，就会让对应的部分保持开启。
 
 - [Mac 配置描述文件](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
@@ -216,6 +234,7 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
   已配对电脑的类型被排除在外时，它的“**可以控制你的大副**”或“**可以接工作**”开关显示为关闭，并注明原因是你的组织。
 - 诊断关闭后，它在设置 → “**通用**”中的那一行会显示“**关闭**”以及设置它的位置，取代开关。
 - 用量报告关闭后，它在设置 → “**智能**”中的那一行同样显示“**关闭**”，对于已保存的连接只提供“**移除**”。
+- 需要许可时，它的那一行会写明这条规则，并列出每个仍然有效的许可，旁边有“**结束全部许可**”。
 
 “通用”的其余内容请参阅[设置](/zh-hans/settings/#general)，每个部分发送什么请参阅[哪些内容会离开你的电脑](/zh-hans/what-leaves-your-computer/)。
 

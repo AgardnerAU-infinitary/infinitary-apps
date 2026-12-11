@@ -1,6 +1,6 @@
 ---
 title: Manage Infinitary in your organization
-description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting on the computers you manage, with a Mac profile, Windows Group Policy or a policy file, and send usage, errors and an audit log to your own collector.
+description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting, or ask for a yes before another device drives a computer, on the computers you manage, with a Mac profile, Windows Group Policy or a policy file, and send usage, errors and an audit log to your own collector.
 ---
 
 This page is for the administrator of computers that run Infinitary.
@@ -47,9 +47,25 @@ A connection of a kind that leaves the list closes at once.
 Each sample carries the list: in the Mac profile, delete `disableRemoteAccess` and the two lines of the comment around the list; on Windows, enable **Allow only some kinds of remote access** and put one kind on each line; with files, delete `disableRemoteAccess` from `managed-policy.json` and add `remote-access.json` to `managed-policy.d`.
 On Windows, setting that policy to **Disabled**, or enabling it with no line, limits nothing, the same as **Not configured**; to allow no kind there, enable **Turn off remote access** (`disableRemoteAccess`).
 
+## Ask the person before another device drives a computer
+
+One more switch, `requireLocalApproval`, keeps remote access on but asks first.
+On a computer whose own policy sets it to `true`, no other device drives Infinitary there until the person at that computer says yes:
+
+- the first mate on another computer opening a crew conversation there, giving one words, copying a file from it, or updating Infinitary there;
+- a window on another computer, or a phone or tablet, controlling the first mate that lives there.
+
+The person answers in Infinitary's window on that computer, in a system notification with **Allow** and **Not now**, or, on a computer with no screen, with `work allow` and `work end` in a terminal.
+A program the crew started cannot answer.
+A yes names the device that asked and lasts 8 hours, unless the person ends it sooner in Settings or with `work end`.
+An update asks every time, naming the version there and the version it would become.
+In a terminal, `work allow --update` lets that one update run.
+While a computer waits, the other device's task reads **Waiting for a yes on** that computer.
+After **Not now**, a task Infinitary placed on its own goes to another computer, and a task you put on that computer waits in your backlog until you start it.
+
 ## Download the samples
 
-Each sample sets all four switches to `true`.
+Each sample sets all five switches to `true`.
 Delete a key, or set it to `false`, to leave that part on.
 
 - [Mac configuration profile](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
@@ -171,6 +187,7 @@ A place that cannot be read, and keys or values this version does not know, each
   A paired computer's **Can control your first mate** or **Can take work** switch reads off when its kind is left out, with your organization as the reason.
 - With Diagnostics off, its row in Settings → **General** reads **Off**, with the place that sets it, in place of the switch.
 - With usage reporting off, its row in Settings → **Intelligence** reads **Off** in the same way, and offers only **Remove** for a connection already saved.
+- With a yes required, its row names the rule, and each yes standing is listed with **End every yes** beside it.
 
 See [Settings](/settings/#general) for the rest of General, and [What leaves your computer](/what-leaves-your-computer/) for what each part sends.
 

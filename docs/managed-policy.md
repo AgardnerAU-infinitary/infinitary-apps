@@ -11,7 +11,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableBrowser` | switch | `true` turns off the crew's browser (`docs/task-browser.md`). |
 | `disableRemoteAccess` | switch | `true` turns off remote connections in both directions, including joins, built-in Tailscale, SSH, standby and the phone push relay (`docs/connection.md`, `docs/devices.md`). |
 | `allowRemoteAccess` | allow list of `phones`, `computer-windows`, `work-computers` and `this-computer-users` | The kinds of remote connection that stay allowed, in both directions; every other kind is closed ("Remote access by kind", below). |
-| `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
+| `requireLocalApproval` | switch | `true` keeps remote access on but asks first: no other device drives this computer until the person at it says yes ("A yes on this computer", below). || `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
 | `disableDiagnostics` | switch | `true` turns off Diagnostics: its install ID, the events waiting and every paired phone's events are dropped, and nothing is kept or sent (`docs/sharing.md`, "The administrator's policy"). |
 | `disableUsageConnection` | switch | `true` turns off the person's own reporting connection in Settings > Intelligence: none can be added or edited, and a saved one sends nothing and drops what waits, while it stays saved with Remove still offered (`docs/usage-report.md`, "Under an administrator's policy"). A company's Claude Code reporting setup is not this connection and keeps reporting. |
 | `disablePersonalResources` | switch | `true` turns off the person's own global instructions and skills, and their own runbooks, copies of built-ins included (`docs/personal-resources.md`, `docs/runbooks.md`). |
@@ -247,6 +247,43 @@ The home calls it with the task's policy as it opens a session (`crewSessions.ts
   The runbooks' text is already in the instructions the home wrote, so a runbook the computer's own policy keeps off, by a lock or by `disablePersonalResources` on a person's own runbook, cannot be taken out there: the open is refused with words naming the runbooks (`SessionPolicyRefusal`), and it opens once the home serves it without them, which it does as soon as it has read that policy.
   A home without the change names no runbooks, and the computer refuses its crew sessions only while its own policy locks a runbook off.
 
+## A yes on this computer
+
+Where a computer's own policy sets `requireLocalApproval`, another device drives nothing there until the person at that computer says yes.
+Only that computer's own policy asks: a home's policy does not ask its computers that run work, and the yes is never the task's strictest-of-both.
+One owner keeps it on every computer, `LocalYes` (`src/core/policy/localYes.ts`), built by `createLocalYes` in the home's services and in `startHelper`, and only that computer's running process writes its file, `local-yes.json` in its data folder.
+
+What waits for it:
+
+- a home's order to a computer that runs work, read in `startHelper`'s `onInvoke` before it reaches its owner (`gateHomeOrder`, `src/core/policy/localYesOrders.ts`): opening a crew conversation and giving it words (`inf:session:open`, `prompt`, `steer`), every file order but letting a copy go, and each of the four update orders;
+- a home's update over Remote Login (`update --from-home`, `docs/helper.md`, "Started by the home"), which asks through the running work's door with the version the home sent, on Ubuntu before the home saves the work there or installs the package, and refuses `local-yes-waiting` or `local-yes-refused` until its one update is allowed, or `local-yes-no-run` while no Infinitary runs there to ask; the home says the same words as for an order, or that Infinitary must be started there first (`remoteLoginWords.localYes`); the question is asked by the program the home brings - the copy it sends a Mac, the `--ask` a home of this version runs on Ubuntu - so a home from before this rule updates such a computer, or puts an older version on it, without asking;
+- a paired window or phone controlling this computer's first mate, read where Can control your first mate is read (`waitsForLocalYes` and `mayNoLongerControl`, `src/core/connection/controlOff.ts`): one that connects without a yes raises the ask and is cut as control-off, as is one whose yes ended or ran out.
+
+Every other order runs as it did.
+The local door, the home's own window and its own command are the person's own and never ask.
+
+A yes names the device that asked and lets it drive the computer for 8 hours (`LOCAL_YES_MS`), or until the person ends it early, by one device or every one, in Settings or with `work end`; it is kept across a restart, and its asks are not, since their orders went with that run.
+The running process ends a yes at its end time on its own and tells its listeners and its file, so the window, `work status` and a connected phone stop counting it then (`LocalYes.endNext`).
+An update asks every time, naming that computer's version and the home's, which the home's welcome now says (`appVersion`); its yes lets that one update run.
+Not now refuses the asks it answers, and an order or connection from that device for the same kind is refused at once for 10 minutes (`LOCAL_NOT_NOW_MS`) without asking again, so a phone that dials again or a home that tries again does not raise the same question over and over.
+At most 32 asks wait at once (`LOCAL_YES_ASKS_MAX`); an order past it is refused.
+
+A refused order carries `refusal` in its `result` frame beside its words (`local-yes.md`): `waiting` while the person has not answered, `refused` after Not now, each naming the computer.
+The home reads it as `LocalYesRefusal`:
+
+- a task's start on that computer goes back in line with the refusal's words, so its row reads Waiting for a yes on that computer, and starts again on a later sweep (`starts.ts`);
+- after Not now, Automatic placement leaves that computer out for that task while this run lasts (`AutomaticPlacement.refusedThere`), and its kept placement is let go, so the next start may choose another; a task named for that computer instead goes back to the backlog, on request, and its row reads Not now with This task waits in the backlog until you start it (`localYesHeldOn`), so nothing asks that person again until the captain's Start (`StartReturn` `retry` with `backlog`); a Start while that Not now still stands meets it unasked, so the task stays in line, reading Waiting for a yes, and starts again at each sweep until the Not now ends and the person is asked (`Starts.heldAfterNotNow`);
+- a conversation that waits to open holds its lane with the words, as an open that was not accepted does, and opens on a later pass.
+- a running task whose turn that computer refuses - its yes ran out or was ended, or its policy began asking mid-task - stays open: its words go back to its lane unspent, its lane holds them (`LaneHold` `local-yes`), its timeline says Waiting for a yes on that computer once per change, and the lane's next sweep gives them again (`crewTurns.ts`, `CrewFacts.waitForYes`); after Not now, the host moves the task to the backlog with that line instead, its words wait there whatever sweeps, wakes or steers it, since only a Start releases that hold (`CrewFacts.startedAfterYesWait`), and the captain's Start gives them again, which asks the person there again (`TaskStarts.setQueued`, `HostOps.startFromBacklog`); a Start while that Not now still stands meets it unasked, so the words stay out of the backlog and go again at each sweep until it ends and the person is asked, and a Not now said to that ask holds them in the backlog again.
+
+Only the person at that computer answers:
+
+- a sheet in Infinitary's window there, over everything, naming the device, what it asks and for how long, with Not now focused first and Allow a Tab away (`LocalYesSheet`); the home's own asks come over `inf:local-yes` and `inf:local-yes:get`, answered with `inf:local-yes:answer` and ended with `inf:local-yes:end`, which only this computer's own window asks (`reach: "home"`), a command never reaches (`PERSON_HERE_CHANNELS`) and the local door refuses to a program the crew started (`crewAtDoor`); a computer that runs work for another first mate shows that run's asks too, read from its file and answered through its door (`WorkLocalYes`, `src/main/localYesWork.ts`);
+- a system notification with Allow and Not now, posted by the process that keeps the yes and answered there (`localYesNotices`): Electron's on macOS and Windows, `notify-send --action` on a Linux desktop;
+- on a computer with no screen, `work allow [name]`, `work allow --update [name]` for an update, and `work end [name]`, which answer through the running work's loopback door (`LocalYesDoorServer`, `src/core/policy/localYesDoor.ts`), and `work status`, which names each ask waiting and each yes standing.
+
+The door listens on a loopback port of its own and writes its port and a random key to `local-yes-door.json`, readable by this account alone, and like `infinitary-axi`'s (`docs/axi-commands.md`, "Never the crew's") it refuses a program the run started, directly or through programs it started, one in a crewmate shell's process group while its task is open, even once the run no longer counts it as its own (`ShellGroups`), and one whose caller it could not read.
+
 ## A refused change
 
 Every writer of a part a key turns off refuses with `PolicyLocked` (`src/shared/managedPolicy.ts`), which carries the key and a reason naming the organization and the setting, in the person's language.
@@ -305,6 +342,7 @@ The Set by your organization row lists such a personal runbook as kept off while
 
 Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, what a list allows only or blocks, or how many review rules each named list holds, and the sources behind it.
 While `disableBrowser` is on too, the Built-in browser engine row says the crew opens no browser at all, since that key wins, so it never offers an installed Chrome or Edge beside a Task browsers row that reads Off.
+The A yes on this computer row says a yes is required, and while a yes stands, a Yeses given on this computer row lists each with when it ends, beside End every yes.
 An unreadable source, a source with unknown keys, a source with unknown list items and a source with unknown choices each get a row naming the source.
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.
@@ -329,7 +367,7 @@ The docs site serves an administrator's samples from `docs-site/public/policy/`,
 - `claude-code/managed-settings.json` (a Mac or Linux) and `claude-code/windows/managed-settings.json`, Claude Code managed settings naming the organization's collector over OTLP/HTTP with protobuf, the tool-details switch on and a header command, the two differing only in that command, for the usage report, errors, heartbeat and audit stream (`docs/usage-report.md`, `docs/audit-stream.md`), which the reader never reads;
 - `otel-collector.yaml`, an OpenTelemetry Collector configuration whose SIEM pipeline keeps only the audit stream's events, by the names they are sent under.
 
-Each sets `disableBrowser`, `disableRemoteAccess`, `disableDiagnostics` and `disableUsageConnection`, offers `allowRemoteAccess` (a note in the profile, a list policy in the templates and `managed-policy.d/remote-access.json`), and names a placeholder address whose key's private half was thrown away, so a sample deployed unchanged never applies a copy.
+Each sets `disableBrowser`, `disableRemoteAccess`, `requireLocalApproval`, `disableDiagnostics` and `disableUsageConnection`, offers `allowRemoteAccess` (a note in the profile, a list policy in the templates and `managed-policy.d/remote-access.json`), and names a placeholder address whose key's private half was thrown away, so a sample deployed unchanged never applies a copy.
 `src/core/policy/policySamples.test.ts` reads the folder through the reader and the templates as the registry values Group Policy writes for them, and `policySamples.plist.integration.test.ts` reads the profile on a Mac as macOS installs it; each holds that every key a sample sets is one this version knows.
 `src/core/usageReport/reportingSamples.test.ts` reads both managed settings samples as the managed tier through `readManagedReporting` and holds that the collector sample's SIEM filter names exactly the audit events the app sends, so a new event kind fails it until the sample forwards it.
 A key added to the samples is added to the page in every docs site language.

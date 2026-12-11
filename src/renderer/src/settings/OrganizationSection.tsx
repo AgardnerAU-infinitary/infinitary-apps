@@ -22,6 +22,8 @@ import { runbookName } from "@shared/runbookWords";
 import { UPDATE_CHANNEL_NAMES } from "@shared/updateWords";
 import type { UsageReporting } from "@shared/usage";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useLocalYes } from "../app/useLocalYes";
+import { Button } from "../design/core/Button";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { approvalModeWords } from "./crewActionsWords";
 import { policySourceWords, useManagedPolicy } from "./policyLock";
@@ -112,6 +114,11 @@ export const keyWords = (
     title: m.settingsPolicyRemoteAllow,
     describe: (effective) =>
       remoteAllowsWords(allowedRemoteKinds(effective as unknown as RemotePolicy)),
+  },
+  requireLocalApproval: {
+    title: m.settingsPolicyLocalApproval,
+    off: m.settingsPolicyLocalApprovalOn,
+    limits: true,
   },
   restrictLoopbackMcp: {
     title: m.settingsPolicyLoopbackMcp,
@@ -464,7 +471,48 @@ export function OrganizationSection() {
     [],
   );
   const installed = useRunbooksNamed(Object.keys(policy?.effective.runbooks ?? {}).length > 0);
-  return <OrganizationRows policy={policy} reporting={reporting} installed={installed} />;
+  return (
+    <OrganizationRows
+      policy={policy}
+      reporting={reporting}
+      installed={installed}
+      localYes={<LocalYesRows />}
+    />
+  );
+}
+
+/**
+ * Each yes standing at this computer, with when it ends, and End every yes
+ * (docs/managed-policy.md, "A yes on this computer"), while one stands.
+ */
+function LocalYesRows() {
+  const { home, work, setHome, setWork } = useLocalYes();
+  const yeses = [...(home?.yeses ?? []), ...(work?.state?.yeses ?? [])];
+  if (yeses.length === 0) return null;
+  const endAll = () => {
+    const api = window.infinitary.localYes;
+    if (home?.required) void api.end().then(setHome, () => undefined);
+    if (work?.state?.required) void api.work.end().then(setWork, () => undefined);
+  };
+  return (
+    <SettingRow
+      id="policy-local-yes"
+      title={m.settingsPolicyLocalYeses()}
+      description={yeses
+        .map((yes) =>
+          m.settingsPolicyLocalYesStanding({
+            device: yes.device,
+            time: formatDateTime(yes.until),
+          }),
+        )
+        .join(" ")}
+      control={
+        <Button variant="ghost" size="sm" onClick={endAll}>
+          {m.settingsPolicyLocalYesEnd()}
+        </Button>
+      }
+    />
+  );
 }
 
 /** The section's rows from what the home last answered; nothing on a computer nobody manages. */
@@ -472,9 +520,12 @@ export function OrganizationRows({
   policy,
   reporting,
   installed = null,
+  localYes = null,
 }: {
   policy: ManagedPolicy | null;
   reporting: UsageReporting | null;
+  /** The yes this computer's own policy asks for, as its own rows. */
+  localYes?: ReactNode;
   /** The runbooks installed here, which name the runbooks the policy locks; null until read. */
   installed?: readonly RunbookView[] | null;
 }) {
@@ -499,6 +550,7 @@ export function OrganizationRows({
           />
         )}
         {policy && <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={words} />}
+        {localYes}
         {policy && <PolicyAddressRows policy={policy} />}
         {policy && <PolicySourceRows policy={policy} rules={POLICY_KEY_RULES} />}
       </div>

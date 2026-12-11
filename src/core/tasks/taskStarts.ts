@@ -64,7 +64,9 @@ const UNFINISHED_START_RETURNED = "returned to the queue - the start did not fin
  * task open and never started, so its record offers Drop task:
  * - `retry`: the outcome is unknown, not a failure, and whatever started it
  *   tries again; its line reaches Activity only with `feed`, as one a quit
- *   cut short does.
+ *   cut short does. With `backlog`, nothing starts it again by itself: it
+ *   waits in the backlog for your Start, as after the person at the computer
+ *   it runs on said Not now (docs/managed-policy.md, "A yes on this computer").
  * - `held`: it waits behind a gate, such as a sign-in, that clears it.
  * - `failed`: Could not start, back in the backlog for your word. With
  *   `feed`, Activity says so with its reason: the queue's own start, which
@@ -82,7 +84,7 @@ const UNFINISHED_START_RETURNED = "returned to the queue - the start did not fin
  *   stays.
  */
 export type StartReturn =
-  | { kind: "retry"; text: string; feed?: true; said?: Said }
+  | { kind: "retry"; text: string; feed?: true; said?: Said; backlog?: true }
   | { kind: "lost"; text: string; step: string; keepWorkspace: boolean }
   | { kind: "behind"; text: string; said: Said }
   | { kind: "held"; gate: TaskGate }
@@ -258,6 +260,8 @@ export class TaskStarts {
       reason?: string;
       /** The crew's own stop on started work, which its line names (`crewStopOf`). */
       stop?: CrewStop;
+      /** The host's own line when it moves started work, such as after Not now at its computer. */
+      line?: { text: string; said: Said };
     },
   ): { ok: true; changed: boolean } | { ok: false; text: string } {
     const run = this.writer.write(
@@ -276,7 +280,7 @@ export class TaskStarts {
             recoveryAt: null,
             updatedAt: at,
           });
-          const crewLine = input.stop ? crewStopActivity(input.stop) : undefined;
+          const crewLine = input.stop ? crewStopActivity(input.stop) : input.line;
           this.writer.addEvent({
             taskId: id,
             at,
@@ -289,6 +293,7 @@ export class TaskStarts {
               backlog: "entered",
               ...(input.reason ? { reason: input.reason } : {}),
               ...(input.stop ? { crewStop: input.stop, said: crewLine?.said } : {}),
+              ...(input.line ? { said: input.line.said } : {}),
               ...(input.via ? { via: input.via } : {}),
               ...(input.panel ? { panel: input.panel } : {}),
               news: true,
@@ -685,7 +690,9 @@ export class TaskStarts {
           ? {}
           : { repoDir: "", worktreeDir: "", branch: "", workspaceState: "none" as const }),
         ...unclaimed,
-        ...(outcome.kind === "failed" ? { startPolicy: "on-request" as const } : {}),
+        ...(outcome.kind === "failed" || (outcome.kind === "retry" && outcome.backlog)
+          ? { startPolicy: "on-request" as const }
+          : {}),
         updatedAt: at,
       });
       this.writer.addEvent({
@@ -697,7 +704,15 @@ export class TaskStarts {
           ? {
               text: outcome.text,
               feed: outcome.feed ?? false,
-              ...(outcome.said ? { data: { said: outcome.said } } : {}),
+              ...(outcome.said || outcome.backlog
+                ? {
+                    data: {
+                      ...(outcome.said ? { said: outcome.said } : {}),
+                      // Back on request: the next-move check reads it as a new stay.
+                      ...(outcome.backlog ? { startPolicy: "on-request" } : {}),
+                    },
+                  }
+                : {}),
             }
           : outcome.kind === "lost"
             ? { text: outcome.text, data: { startLost: outcome.step }, feed: false }

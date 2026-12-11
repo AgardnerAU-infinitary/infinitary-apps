@@ -104,6 +104,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   // A policy is a few kilobytes; the cap keeps a wrong address from filling the core's memory.
+  // The yes at a computer (docs/managed-policy.md, "A yes on this computer"):
+  // its asks wait in its own process and its file, and its door reads one
+  // small request at a time from this computer's own window and commands.
+  "src/shared/localYes.ts": {
+    LOCAL_YES_ASKS_MAX: physical(
+      "an order past 32 waiting asks is refused as Not now, not asked; the person answers or ends what waits, and a task refused that way waits in the backlog for the captain's Start, as after Not now",
+    ),
+  },
+  "src/core/policy/localYesDoor.ts": {
+    BODY_MAX: physical(
+      "a request over 4 KiB is refused unread; every request the window and work commands send is a few hundred bytes",
+    ),
+  },
   "src/core/policy/policyAddress.ts": {
     POLICY_ANSWER_BYTES_MAX: physical(
       "an answer over 1 MiB is refused and the address is named unreadable, which fails closed; a longer block list splits across drop-in files on the computer",

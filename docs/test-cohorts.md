@@ -448,6 +448,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/claude/claudeLoginProbe.test.ts` | the installed Claude client | 5 s default |
 | `src/core/personal/panelInstructions.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/policy/policyAddress.integration.test.ts` | a local HTTPS server on certificates OpenSSL makes for the run, Ed25519 keys and the policy owner's kept-copy files; expiry runs on an injected clock and fake timers | 5 s default; 15 s to make the certificates |
+| `src/core/policy/localYesDoor.integration.test.ts` | the door's loopback listener, and a Node child the run starts whose request the system's process table names (lsof on a Mac, `/proc` on Linux) | 5 s default |
 | `src/core/pi/customApiCertificates.integration.test.ts` | a local HTTPS server, OpenSSL writing the certificate files `make-certs.sh` makes, and the custom-API certificate review | 5 s default; 15 s to make the files |
 | `tests/e2e/scenarios/mergeShell.test.ts` | disposable git commits and rebases through both merge scripts, with inline output or a job receipt and exit | 5 s default |
 | `tests/e2e/scenarios/followBase.test.ts` | disposable git commits of a chain's first two parts, and the second part's scripted replay onto the first part's newer version | 5 s default |

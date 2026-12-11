@@ -2,8 +2,11 @@ import { randomUUID } from "node:crypto";
 import { type FileHandle, open } from "node:fs/promises";
 import type { Writable } from "node:stream";
 import { type DeviceChip, type DeviceView, deviceLabel } from "@shared/devices";
+import { UNKNOWN_VERSION } from "@shared/localYes";
 import {
   type BackgroundState,
+  type LocalYesUpdateState,
+  localYesUpdateState,
   REMOTE_LOGIN_TIME_LIMIT_MS,
   type RemoteLoginAddAnswer,
   type RemoteLoginCopy,
@@ -95,6 +98,11 @@ type UbuntuStep = {
   stopped: (name: string, why: NonNullable<SshResult["stopped"]>) => never;
   warn: (refusal: RemoteLoginRefusal) => void;
   refuse: (refusal: RemoteLoginRefusal, at?: { name?: string; reach?: RemoteLoginReach }) => never;
+};
+
+/** An update's steps: an install's, and the person there not allowing it. */
+type UbuntuUpdateStep = UbuntuStep & {
+  localYes: (name: string, state: LocalYesUpdateState) => never;
 };
 
 /** What the look found there that the install reads. */
@@ -362,25 +370,63 @@ export class RemoteLoginUbuntu {
     return "failed";
   }
 
+  /**
+   * Asks the person at an Ubuntu package computer for a yes to the update
+   * before anything there is touched (`work update --from-home --ask`), and
+   * stops the update unless they allowed it. A package from before it asks
+   * nothing, and has no yes to ask for, so any other answer from a program
+   * that ran to its own exit lets it go on.
+   */
+  private async askYesThere(
+    device: DeviceView,
+    address: string,
+    step: UbuntuUpdateStep,
+  ): Promise<void> {
+    const ran = await runSsh({
+      ...this.host.sshFor(address),
+      command: [
+        UBUNTU_PACKAGE_BIN,
+        "work",
+        "update",
+        "--from-home",
+        "--home",
+        this.host.options.pairing.identity().pin,
+        "--device",
+        device.id,
+        "--ask",
+        this.host.options.version ?? UNKNOWN_VERSION,
+      ],
+      timeoutMs: this.host.options.sendTimeoutMs ?? SEND_TIMEOUT_MS,
+    });
+    const yes = localYesUpdateState(readWorkOutcome(ran.stdout));
+    if (yes) step.localYes(deviceLabel(device), yes);
+    // Only a program that ran to its own exit there answered: a session lost
+    // or stopped may have left the question unasked, so nothing is installed.
+    if (ran.stopped || lost(ran)) step.refuse("out-of-reach");
+  }
+
   /** Updates an Ubuntu package computer: the password again, then the new package, then a restart. */
   async updateUbuntu(
     device: DeviceView,
     look: UbuntuLook,
     chip: DeviceChip,
     options: { password?: string } & BeforeUpdateSteps,
-    step: UbuntuStep,
+    step: UbuntuUpdateStep,
     address = device.remoteLogin ?? "",
     verifyReturn = false,
   ): Promise<DeviceView | RemoteLoginPasswordQuestion> {
     if (!verifyReturn && ubuntuInstallNeed(look, this.host.options.version ?? "") === "ready")
       return step.refuse("current");
     const secret = options.password ? Buffer.from(options.password, "utf8") : null;
-    // Its crew's work is saved once, past the password question and before
-    // the package is sent, or before `work update` when none is installed.
+    // The person there is asked for a yes to this update, where its own policy
+    // asks for one, and its crew's work is saved, each once: past the password
+    // question and before the package is sent, or before `work update` when
+    // none is installed (docs/managed-policy.md, "A yes on this computer").
     let saved = false;
     const save = async () => {
       if (saved) return;
       saved = true;
+      await this.askYesThere(device, address, step);
       await options.pause?.(() => step.refuse("out-of-reach"));
     };
     try {

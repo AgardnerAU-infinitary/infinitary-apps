@@ -45,6 +45,16 @@
         <list id="AllowRemoteAccess_Kinds" key="Software\Policies\Infinitary\allowRemoteAccess" valuePrefix="" />
       </elements>
     </policy>
+    <policy name="RequireLocalApproval" class="Both" displayName="$(string.RequireLocalApproval)" explainText="$(string.RequireLocalApproval_Explain)" key="Software\Policies\Infinitary" valueName="requireLocalApproval">
+      <parentCategory ref="Infinitary" />
+      <supportedOn ref="SUPPORTED_INFINITARY" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
     <policy name="DisableDiagnostics" class="Both" displayName="$(string.DisableDiagnostics)" explainText="$(string.DisableDiagnostics_Explain)" key="Software\Policies\Infinitary" valueName="disableDiagnostics">
       <parentCategory ref="Infinitary" />
       <supportedOn ref="SUPPORTED_INFINITARY" />

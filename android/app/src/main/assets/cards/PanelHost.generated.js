@@ -79272,6 +79272,1031 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `now heard from you`;
   }
+  function localYesAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سماح`;
+      case "de":
+        return `Erlauben`;
+      case "es":
+        return `Permitir`;
+      case "fr":
+        return `Autoriser`;
+      case "ja":
+        return `許可`;
+      case "ko":
+        return `허용`;
+      case "pt-BR":
+        return `Permitir`;
+      case "ru":
+        return `Разрешить`;
+      case "vi":
+        return `Cho phép`;
+      case "zh-Hans":
+        return `允许`;
+      case "zh-Hant":
+        return `允許`;
+      case "en-XA":
+        return `[Åļļöŵ ~~]`;
+      case "ar-XB":
+        return `‮Allow‬`;
+    }
+    return `Allow`;
+  }
+  function localYesAsksTo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب`;
+      case "de":
+        return `Möchte`;
+      case "es":
+        return `Pide`;
+      case "fr":
+        return `Demande`;
+      case "ja":
+        return `依頼内容`;
+      case "ko":
+        return `요청`;
+      case "pt-BR":
+        return `Pede`;
+      case "ru":
+        return `Просит`;
+      case "vi":
+        return `Muốn`;
+      case "zh-Hans":
+        return `请求`;
+      case "zh-Hant":
+        return `請求`;
+      case "en-XA":
+        return `[Åšķš ţö ~~~]`;
+      case "ar-XB":
+        return `‮Asks to‬`;
+    }
+    return `Asks to`;
+  }
+  function localYesCliAllowed(input2) {
+    const devices = input2.devices;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُمح لـ ${devices}. تدوم الموافقة 8 ساعات، أو حتى تنهيها؛ ويسأل التحديث من جديد في كل مرة.`;
+      case "de":
+        return `${devices} erlaubt. Eine Zustimmung gilt 8 Stunden oder bis du sie beendest; ein Update fragt jedes Mal erneut.`;
+      case "es":
+        return `Permitido a ${devices}. Un permiso dura 8 horas, o hasta que lo retires; una actualización vuelve a preguntar cada vez.`;
+      case "fr":
+        return `${devices} autorisé. Un accord dure 8 heures, ou jusqu’à ce que vous y mettiez fin ; une mise à jour redemande à chaque fois.`;
+      case "ja":
+        return `${devices} を許可しました。許可は 8 時間、または終了するまで続きます。アップデートは毎回あらためて確認します。`;
+      case "ko":
+        return `${devices} 허용됨. 허용은 8시간 동안, 또는 끝낼 때까지 유지돼요. 업데이트는 매번 다시 물어요.`;
+      case "pt-BR":
+        return `Permitido para ${devices}. Uma permissão dura 8 horas, ou até você encerrá-la; uma atualização pergunta de novo toda vez.`;
+      case "ru":
+        return `Разрешено: ${devices}. Согласие действует 8 часов или пока вы его не отзовёте; обновление каждый раз спрашивает снова.`;
+      case "vi":
+        return `Đã cho phép ${devices}. Sự đồng ý kéo dài 8 giờ, hoặc đến khi bạn kết thúc; bản cập nhật lần nào cũng hỏi lại.`;
+      case "zh-Hans":
+        return `已允许 ${devices}。许可持续 8 小时，或直到你结束它；更新每次都会重新询问。`;
+      case "zh-Hant":
+        return `已允許 ${devices}。許可持續 8 小時，或直到你結束它；更新每次都會重新詢問。`;
+      case "en-XA":
+        return `[Åļļöŵéð ${devices}. Å ýéš ļášţš 8 ĥöûŕš, öŕ ûñţîļ ýöû éñð îţ; áñ ûþðáţé ášķš áĝáîñ éáçĥ ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed ‬${devices}‮. A yes lasts 8 hours, or until you end it; an update asks again each time.‬`;
+    }
+    return `Allowed ${devices}. A yes lasts 8 hours, or until you end it; an update asks again each time.`;
+  }
+  function localYesCliAsks(input2) {
+    const asksTo = input2.asksTo;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ${device} موافقة هنا: ${asksTo}. شغّل allow للسماح له، أو أجب في نافذة Infinitary.`;
+      case "de":
+        return `${device} bittet hier um Zustimmung: ${asksTo}. Führe allow aus, um es zu erlauben, oder antworte im Fenster von Infinitary.`;
+      case "es":
+        return `${device} pide permiso aquí: ${asksTo}. Ejecuta allow para permitirlo, o responde en la ventana de Infinitary.`;
+      case "fr":
+        return `${device} demande un accord ici : ${asksTo}. Lancez allow pour l’autoriser, ou répondez dans la fenêtre d’Infinitary.`;
+      case "ja":
+        return `${device} がここで許可を求めています：${asksTo}。許可するには allow を実行するか、Infinitary のウインドウで答えてください。`;
+      case "ko":
+        return `${device}에서 여기서 허용을 요청해요: ${asksTo}. 허용하려면 allow를 실행하거나 Infinitary 창에서 답하세요.`;
+      case "pt-BR":
+        return `${device} pede permissão aqui: ${asksTo}. Execute allow para permitir, ou responda na janela do Infinitary.`;
+      case "ru":
+        return `${device} просит здесь согласия: ${asksTo}. Выполните allow, чтобы разрешить, или ответьте в окне Infinitary.`;
+      case "vi":
+        return `${device} xin sự đồng ý ở đây: ${asksTo}. Chạy allow để cho phép, hoặc trả lời trong cửa sổ Infinitary.`;
+      case "zh-Hans":
+        return `${device} 在这里请求许可：${asksTo}。运行 allow 来允许，或在 Infinitary 窗口中回答。`;
+      case "zh-Hant":
+        return `${device} 在這裡請求許可：${asksTo}。執行 allow 來允許，或在 Infinitary 視窗中回答。`;
+      case "en-XA":
+        return `[${device} ášķš ƒöŕ á ýéš ĥéŕé: ${asksTo}. Ŕûñ áļļöŵ ţö ļéţ îţ, öŕ áñšŵéŕ îñ Îñƒîñîţáŕý’š ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ asks for a yes here: ‬${asksTo}‮. Run allow to let it, or answer in Infinitary’s window.‬`;
+    }
+    return `${device} asks for a yes here: ${asksTo}. Run allow to let it, or answer in Infinitary’s window.`;
+  }
+  function localYesCliEnded(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لم تُنهَ أي موافقة.`;
+          case "one":
+            return `أُنهيت موافقة واحدة.`;
+          case "two":
+            return `أُنهيت موافقتان.`;
+          case "few":
+            return `أُنهيت ${count} موافقات.`;
+          case "many":
+            return `أُنهيت ${count} موافقة.`;
+          default:
+            return `أُنهيت ${count} موافقة.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Zustimmung beendet.`;
+          default:
+            return `${count} Zustimmungen beendet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Se retiró ${count} permiso.`;
+          case "many":
+            return `Se retiraron ${count} permisos.`;
+          default:
+            return `Se retiraron ${count} permisos.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} accord retiré.`;
+          case "many":
+            return `${count} accords retirés.`;
+          default:
+            return `${count} accords retirés.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の許可を終了しました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `허용 ${count}개를 끝냈어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} permissão encerrada.`;
+          case "many":
+            return `${count} permissões encerradas.`;
+          default:
+            return `${count} permissões encerradas.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Отозвано ${count} согласие.`;
+          case "few":
+            return `Отозвано ${count} согласия.`;
+          case "many":
+            return `Отозвано ${count} согласий.`;
+          default:
+            return `Отозвано ${count} согласия.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã kết thúc ${count} sự đồng ý.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已结束 ${count} 个许可。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已結束 ${count} 個許可。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Éñðéð ${count} ýéš. ~~~~]`;
+          default:
+            return `[Éñðéð ${count} ýéšéš. ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Ended ‬${count}‮ yes.‬`;
+          default:
+            return `‮Ended ‬${count}‮ yeses.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Ended ${count} yes.`;
+      default:
+        return `Ended ${count} yeses.`;
+    }
+  }
+  function localYesCliNameOne() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل allow متبوعًا باسم الجهاز الذي تريد السماح له.`;
+      case "de":
+        return `Führe allow aus, gefolgt vom Namen des Geräts, das du erlauben willst.`;
+      case "es":
+        return `Ejecuta allow seguido del nombre del dispositivo que quieres permitir.`;
+      case "fr":
+        return `Lancez allow suivi du nom de l’appareil à autoriser.`;
+      case "ja":
+        return `allow に続けて、許可するデバイスの名前を入力して実行してください。`;
+      case "ko":
+        return `allow 다음에 허용할 기기의 이름을 붙여 실행하세요.`;
+      case "pt-BR":
+        return `Execute allow seguido do nome do dispositivo que você quer permitir.`;
+      case "ru":
+        return `Выполните allow и укажите имя устройства, которое нужно разрешить.`;
+      case "vi":
+        return `Chạy allow kèm theo tên thiết bị cần cho phép.`;
+      case "zh-Hans":
+        return `运行 allow，后面加上要允许的设备名称。`;
+      case "zh-Hant":
+        return `執行 allow，後面加上要允許的裝置名稱。`;
+      case "en-XA":
+        return `[Ŕûñ áļļöŵ ƒöļļöŵéð ƀý ţĥé ñáɱé öƒ ţĥé öñé ţö áļļöŵ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run allow followed by the name of the one to allow.‬`;
+    }
+    return `Run allow followed by the name of the one to allow.`;
+  }
+  function localYesCliNoRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary عملًا على هذا الحاسوب، لذا لا شيء يطلب موافقة هنا.`;
+      case "de":
+        return `Infinitary führt auf diesem Computer keine Arbeit aus, also bittet hier nichts um Zustimmung.`;
+      case "es":
+        return `Infinitary no está ejecutando trabajo en esta computadora, así que nada pide permiso aquí.`;
+      case "fr":
+        return `Infinitary ne fait tourner aucun travail sur cet ordinateur, donc rien ne demande d’accord ici.`;
+      case "ja":
+        return `このコンピューターでは Infinitary が作業を実行していないため、ここで許可を求めるものはありません。`;
+      case "ko":
+        return `이 컴퓨터에서 Infinitary가 작업을 실행하고 있지 않아서, 여기서 허용을 요청하는 것이 없어요.`;
+      case "pt-BR":
+        return `O Infinitary não está executando trabalho neste computador, então nada pede permissão aqui.`;
+      case "ru":
+        return `Infinitary не выполняет работу на этом компьютере, поэтому здесь никто не просит согласия.`;
+      case "vi":
+        return `Infinitary không chạy công việc trên máy tính này, nên không có gì xin sự đồng ý ở đây.`;
+      case "zh-Hans":
+        return `Infinitary 没有在这台电脑上运行工作，所以这里没有任何请求许可。`;
+      case "zh-Hant":
+        return `Infinitary 沒有在這台電腦上執行工作，所以這裡沒有任何請求許可。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý îš ñöţ ŕûññîñĝ ŵöŕķ öñ ţĥîš çöɱþûţéŕ, šö ñöţĥîñĝ ášķš ƒöŕ á ýéš ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary is not running work on this computer, so nothing asks for a yes here.‬`;
+    }
+    return `Infinitary is not running work on this computer, so nothing asks for a yes here.`;
+  }
+  function localYesCliNoneStanding() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد الآن موافقة سارية مُنحت هنا.`;
+      case "de":
+        return `Hier gilt gerade keine erteilte Zustimmung.`;
+      case "es":
+        return `Ningún permiso dado aquí sigue vigente ahora.`;
+      case "fr":
+        return `Aucun accord donné ici n’est en cours.`;
+      case "ja":
+        return `ここで出した許可で、いま有効なものはありません。`;
+      case "ko":
+        return `여기서 준 허용 중 지금 유효한 것은 없어요.`;
+      case "pt-BR":
+        return `Nenhuma permissão dada aqui está em vigor agora.`;
+      case "ru":
+        return `Сейчас здесь нет действующих согласий.`;
+      case "vi":
+        return `Hiện không có sự đồng ý nào đã cho ở đây còn hiệu lực.`;
+      case "zh-Hans":
+        return `这里目前没有仍然有效的许可。`;
+      case "zh-Hant":
+        return `這裡目前沒有仍然有效的許可。`;
+      case "en-XA":
+        return `[Ñö ýéš ĝîṽéñ ĥéŕé îš šţáñðîñĝ ñöŵ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No yes given here is standing now.‬`;
+    }
+    return `No yes given here is standing now.`;
+  }
+  function localYesCliNothingAsks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يطلب أي جهاز موافقة هنا الآن.`;
+      case "de":
+        return `Gerade bittet hier kein Gerät um Zustimmung.`;
+      case "es":
+        return `Ningún dispositivo pide permiso aquí ahora.`;
+      case "fr":
+        return `Aucun appareil ne demande d’accord ici pour l’instant.`;
+      case "ja":
+        return `いま、ここで許可を求めているデバイスはありません。`;
+      case "ko":
+        return `지금 여기서 허용을 요청하는 기기가 없어요.`;
+      case "pt-BR":
+        return `Nenhum dispositivo pede permissão aqui agora.`;
+      case "ru":
+        return `Сейчас ни одно устройство не просит здесь согласия.`;
+      case "vi":
+        return `Hiện không có thiết bị nào xin sự đồng ý ở đây.`;
+      case "zh-Hans":
+        return `目前没有设备在这里请求许可。`;
+      case "zh-Hant":
+        return `目前沒有裝置在這裡請求許可。`;
+      case "en-XA":
+        return `[Ñö ðéṽîçé ášķš ƒöŕ á ýéš ĥéŕé ñöŵ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No device asks for a yes here now.‬`;
+    }
+    return `No device asks for a yes here now.`;
+  }
+  function localYesCliStanding(input2) {
+    const device = input2.device;
+    const until = input2.until;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${device} التحكم في هذا الحاسوب حتى ${until}.`;
+      case "de":
+        return `${device} darf diesen Computer bis ${until} steuern.`;
+      case "es":
+        return `${device} puede controlar esta computadora hasta ${until}.`;
+      case "fr":
+        return `${device} peut piloter cet ordinateur jusqu’à ${until}.`;
+      case "ja":
+        return `${device} は ${until} までこのコンピューターを操作できます。`;
+      case "ko":
+        return `${device}에서 ${until}까지 이 컴퓨터를 조작할 수 있어요.`;
+      case "pt-BR":
+        return `${device} pode controlar este computador até ${until}.`;
+      case "ru":
+        return `${device} может управлять этим компьютером до ${until}.`;
+      case "vi":
+        return `${device} có thể điều khiển máy tính này đến ${until}.`;
+      case "zh-Hans":
+        return `${device} 可以操作这台电脑，直到 ${until}。`;
+      case "zh-Hant":
+        return `${device} 可以操作這台電腦，直到 ${until}。`;
+      case "en-XA":
+        return `[${device} ɱáý ðŕîṽé ţĥîš çöɱþûţéŕ ûñţîļ ${until}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ may drive this computer until ‬${until}‮.‬`;
+    }
+    return `${device} may drive this computer until ${until}.`;
+  }
+  function localYesCliUpdateAllowed(input2) {
+    const device = input2.device;
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُمح لـ ${device} بتحديث Infinitary هنا من ${from} إلى ${to}، لهذه المرة فقط.`;
+      case "de":
+        return `${device} darf Infinitary hier einmalig von ${from} auf ${to} aktualisieren.`;
+      case "es":
+        return `Se permitió a ${device} actualizar Infinitary aquí de ${from} a ${to}, solo esta vez.`;
+      case "fr":
+        return `${device} peut mettre à jour Infinitary ici de ${from} à ${to}, cette fois seulement.`;
+      case "ja":
+        return `${device} がここで Infinitary を ${from} から ${to} に更新することを、今回に限り許可しました。`;
+      case "ko":
+        return `${device}이(가) 이곳의 Infinitary를 ${from}에서 ${to}(으)로 업데이트하도록 이번 한 번 허용했습니다.`;
+      case "pt-BR":
+        return `${device} pode atualizar o Infinitary aqui de ${from} para ${to}, só desta vez.`;
+      case "ru":
+        return `${device} разрешено один раз обновить Infinitary здесь с ${from} до ${to}.`;
+      case "vi":
+        return `Đã cho phép ${device} cập nhật Infinitary tại đây từ ${from} lên ${to}, chỉ lần này.`;
+      case "zh-Hans":
+        return `已允许 ${device} 在此将 Infinitary 从 ${from} 更新到 ${to}，仅限这一次。`;
+      case "zh-Hant":
+        return `已允許 ${device} 在此將 Infinitary 從 ${from} 更新到 ${to}，僅限這一次。`;
+      case "en-XA":
+        return `[Åļļöŵéð ${device} ţö ûþðáţé Îñƒîñîţáŕý ĥéŕé ƒŕöɱ ${from} ţö ${to}, ţĥîš öñçé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed ‬${device}‮ to update Infinitary here from ‬${from}‮ to ‬${to}‮, this once.‬`;
+    }
+    return `Allowed ${device} to update Infinitary here from ${from} to ${to}, this once.`;
+  }
+  function localYesCliUpdateHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل allow --update متبوعًا باسم الجهاز للسماح بهذا التحديث وحده.`;
+      case "de":
+        return `Führe allow --update gefolgt vom Namen des Geräts aus, um genau dieses eine Update zuzulassen.`;
+      case "es":
+        return `Ejecuta allow --update seguido del nombre del dispositivo para permitir solo esa actualización.`;
+      case "fr":
+        return `Lancez allow --update suivi du nom de l’appareil pour autoriser cette seule mise à jour.`;
+      case "ja":
+        return `その1回の更新だけを許可するには、allow --update に続けてデバイス名を指定して実行してください。`;
+      case "ko":
+        return `그 한 번의 업데이트만 허용하려면 allow --update 뒤에 기기 이름을 붙여 실행하세요.`;
+      case "pt-BR":
+        return `Execute allow --update seguido do nome do dispositivo para permitir só essa atualização.`;
+      case "ru":
+        return `Выполните allow --update и имя устройства, чтобы разрешить только это обновление.`;
+      case "vi":
+        return `Chạy allow --update kèm tên thiết bị để cho phép riêng lần cập nhật đó.`;
+      case "zh-Hans":
+        return `运行 allow --update 并加上设备名称，只允许这一次更新。`;
+      case "zh-Hant":
+        return `執行 allow --update 並加上裝置名稱，只允許這一次更新。`;
+      case "en-XA":
+        return `[Ŕûñ áļļöŵ --ûþðáţé ƒöļļöŵéð ƀý ţĥé ðéṽîçé’š ñáɱé ţö ļéţ ţĥáţ öñé ûþðáţé ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run allow --update followed by the device’s name to let that one update run.‬`;
+    }
+    return `Run allow --update followed by the device’s name to let that one update run.`;
+  }
+  function localYesCliWhich(input2) {
+    const devices = input2.devices;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب عدة أجهزة موافقة هنا: ${devices}.`;
+      case "de":
+        return `Mehrere Geräte bitten hier um Zustimmung: ${devices}.`;
+      case "es":
+        return `Varios dispositivos piden permiso aquí: ${devices}.`;
+      case "fr":
+        return `Plusieurs appareils demandent un accord ici : ${devices}.`;
+      case "ja":
+        return `複数のデバイスがここで許可を求めています：${devices}。`;
+      case "ko":
+        return `여러 기기가 여기서 허용을 요청해요: ${devices}.`;
+      case "pt-BR":
+        return `Vários dispositivos pedem permissão aqui: ${devices}.`;
+      case "ru":
+        return `Здесь просят согласия несколько устройств: ${devices}.`;
+      case "vi":
+        return `Nhiều thiết bị đang xin sự đồng ý ở đây: ${devices}.`;
+      case "zh-Hans":
+        return `有多台设备在这里请求许可：${devices}。`;
+      case "zh-Hant":
+        return `有多台裝置在這裡請求許可：${devices}。`;
+      case "en-XA":
+        return `[Šéṽéŕáļ ðéṽîçéš ášķ ƒöŕ á ýéš ĥéŕé: ${devices}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Several devices ask for a yes here: ‬${devices}‮.‬`;
+    }
+    return `Several devices ask for a yes here: ${devices}.`;
+  }
+  function localYesControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحكم في نائب القبطان على هذا الحاسوب`;
+      case "de":
+        return `Den ersten Offizier dieses Computers steuern`;
+      case "es":
+        return `Controlar al primer oficial de esta computadora`;
+      case "fr":
+        return `Piloter le second de cet ordinateur`;
+      case "ja":
+        return `このコンピューターの一等航海士を操作する`;
+      case "ko":
+        return `이 컴퓨터의 일등항해사 조작`;
+      case "pt-BR":
+        return `Controlar o imediato deste computador`;
+      case "ru":
+        return `Управлять старпомом этого компьютера`;
+      case "vi":
+        return `Điều khiển thuyền phó của máy tính này`;
+      case "zh-Hans":
+        return `操作这台电脑的大副`;
+      case "zh-Hant":
+        return `操作這台電腦的大副`;
+      case "en-XA":
+        return `[Çöñţŕöļ ţĥîš çöɱþûţéŕ’š ƒîŕšţ ɱáţé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Control this computer’s first mate‬`;
+    }
+    return `Control this computer’s first mate`;
+  }
+  function localYesDevice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الجهاز`;
+      case "de":
+        return `Gerät`;
+      case "es":
+        return `Dispositivo`;
+      case "fr":
+        return `Appareil`;
+      case "ja":
+        return `デバイス`;
+      case "ko":
+        return `기기`;
+      case "pt-BR":
+        return `Dispositivo`;
+      case "ru":
+        return `Устройство`;
+      case "vi":
+        return `Thiết bị`;
+      case "zh-Hans":
+        return `设备`;
+      case "zh-Hant":
+        return `裝置`;
+      case "en-XA":
+        return `[Ðéṽîçé ~~]`;
+      case "ar-XB":
+        return `‮Device‬`;
+    }
+    return `Device`;
+  }
+  function localYesFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ ملفات من هذا الحاسوب`;
+      case "de":
+        return `Dateien von diesem Computer kopieren`;
+      case "es":
+        return `Copiar archivos desde esta computadora`;
+      case "fr":
+        return `Copier des fichiers depuis cet ordinateur`;
+      case "ja":
+        return `このコンピューターからファイルをコピーする`;
+      case "ko":
+        return `이 컴퓨터에서 파일 복사`;
+      case "pt-BR":
+        return `Copiar arquivos deste computador`;
+      case "ru":
+        return `Копировать файлы с этого компьютера`;
+      case "vi":
+        return `Sao chép tệp từ máy tính này`;
+      case "zh-Hans":
+        return `从这台电脑复制文件`;
+      case "zh-Hant":
+        return `從這台電腦複製檔案`;
+      case "en-XA":
+        return `[Çöþý ƒîļéš ƒŕöɱ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy files from this computer‬`;
+    }
+    return `Copy files from this computer`;
+  }
+  function localYesFor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المدة`;
+      case "de":
+        return `Dauer`;
+      case "es":
+        return `Durante`;
+      case "fr":
+        return `Durée`;
+      case "ja":
+        return `期間`;
+      case "ko":
+        return `기간`;
+      case "pt-BR":
+        return `Por`;
+      case "ru":
+        return `Срок`;
+      case "vi":
+        return `Thời hạn`;
+      case "zh-Hans":
+        return `期限`;
+      case "zh-Hant":
+        return `期限`;
+      case "en-XA":
+        return `[Ƒöŕ ~]`;
+      case "ar-XB":
+        return `‮For‬`;
+    }
+    return `For`;
+  }
+  function localYesForHours() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `8 ساعات، أو حتى تنهيها في الإعدادات`;
+      case "de":
+        return `8 Stunden oder bis du sie in den Einstellungen beendest`;
+      case "es":
+        return `8 horas, o hasta que lo retires en Configuración`;
+      case "fr":
+        return `8 heures, ou jusqu’à ce que vous y mettiez fin dans les Réglages`;
+      case "ja":
+        return `8 時間、または設定で終了するまで`;
+      case "ko":
+        return `8시간, 또는 설정에서 끝낼 때까지`;
+      case "pt-BR":
+        return `8 horas, ou até você encerrar nos Ajustes`;
+      case "ru":
+        return `8 часов или пока вы не отзовёте его в Настройках`;
+      case "vi":
+        return `8 giờ, hoặc đến khi bạn kết thúc trong Cài đặt`;
+      case "zh-Hans":
+        return `8 小时，或直到你在设置中结束`;
+      case "zh-Hant":
+        return `8 小時，或直到你在設定中結束`;
+      case "en-XA":
+        return `[8 ĥöûŕš, öŕ ûñţîļ ýöû éñð îţ îñ Šéţţîñĝš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮8 hours, or until you end it in Settings‬`;
+    }
+    return `8 hours, or until you end it in Settings`;
+  }
+  function localYesForUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا التحديث فقط`;
+      case "de":
+        return `Nur dieses Update`;
+      case "es":
+        return `Solo esta actualización`;
+      case "fr":
+        return `Cette mise à jour seulement`;
+      case "ja":
+        return `このアップデートのみ`;
+      case "ko":
+        return `이번 업데이트만`;
+      case "pt-BR":
+        return `Só esta atualização`;
+      case "ru":
+        return `Только это обновление`;
+      case "vi":
+        return `Chỉ lần cập nhật này`;
+      case "zh-Hans":
+        return `仅限这次更新`;
+      case "zh-Hant":
+        return `僅限這次更新`;
+      case "en-XA":
+        return `[Ţĥîš ûþðáţé öñļý ~~~~~~]`;
+      case "ar-XB":
+        return `‮This update only‬`;
+    }
+    return `This update only`;
+  }
+  function localYesHeldOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قال الشخص عند ${computer}: «ليس الآن». تنتظر هذه المهمة في المهام المؤجلة حتى تبدأها.`;
+      case "de":
+        return `„Nicht jetzt“, sagte die Person an ${computer}. Diese Aufgabe wartet im Backlog, bis du sie startest.`;
+      case "es":
+        return `“Ahora no”, dijo la persona frente a ${computer}. Esta tarea espera en Pendientes hasta que la inicies.`;
+      case "fr":
+        return `« Pas maintenant », a dit la personne devant ${computer}. Cette tâche attend dans Réserve jusqu’à ce que tu la démarres.`;
+      case "ja":
+        return `${computer} の前にいる人が「今はしない」を選びました。このタスクは、あなたが開始するまでバックログで待ちます。`;
+      case "ko":
+        return `${computer} 앞에 있는 사람이 “나중에”를 골랐어요. 이 작업은 직접 시작할 때까지 백로그에서 기다려요.`;
+      case "pt-BR":
+        return `“Agora não”, disse a pessoa diante de ${computer}. Esta tarefa espera no Backlog até você iniciá-la.`;
+      case "ru":
+        return `«Не сейчас», — ответил человек за компьютером ${computer}. Эта задача ждёт в бэклоге, пока вы её не запустите.`;
+      case "vi":
+        return `Người ngồi trước ${computer} đã chọn «Để sau». Việc này chờ trong Kho chờ cho đến khi bạn bắt đầu nó.`;
+      case "zh-Hans":
+        return `${computer} 前的人选择了“暂不”。这个任务会在待办列表中等待，直到你开始它。`;
+      case "zh-Hant":
+        return `${computer} 前的人選擇了「暫時不要」。這個任務會在待辦清單中等待，直到你開始它。`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ, šáîð ţĥé þéŕšöñ áţ ${computer}. Ţĥîš ţášķ ŵáîţš îñ ţĥé ƀáçķļöĝ ûñţîļ ýöû šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not now, said the person at ‬${computer}‮. This task waits in the backlog until you start it.‬`;
+    }
+    return `Not now, said the person at ${computer}. This task waits in the backlog until you start it.`;
+  }
+  function localYesNoAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتلقَّ Infinitary على هذا الحاسوب الإجابة. حاول مرة أخرى.`;
+      case "de":
+        return `Infinitary auf diesem Computer hat die Antwort nicht angenommen. Versuche es erneut.`;
+      case "es":
+        return `Infinitary en esta computadora no recibió la respuesta. Inténtalo de nuevo.`;
+      case "fr":
+        return `Infinitary sur cet ordinateur n’a pas reçu la réponse. Réessayez.`;
+      case "ja":
+        return `このコンピューターの Infinitary が応答を受け取りませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 컴퓨터의 Infinitary가 답을 받지 못했어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O Infinitary neste computador não recebeu a resposta. Tente novamente.`;
+      case "ru":
+        return `Infinitary на этом компьютере не принял ответ. Попробуйте снова.`;
+      case "vi":
+        return `Infinitary trên máy tính này chưa nhận được câu trả lời. Hãy thử lại.`;
+      case "zh-Hans":
+        return `这台电脑上的 Infinitary 没有收到回答。请重试。`;
+      case "zh-Hant":
+        return `這台電腦上的 Infinitary 沒有收到回答。請重試。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ ðîð ñöţ ţáķé ţĥé áñšŵéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on this computer did not take the answer. Try again.‬`;
+    }
+    return `Infinitary on this computer did not take the answer. Try again.`;
+  }
+  function localYesNoRunOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل Infinitary على ${computer}، لذا لا شيء هناك يستطيع أن يطلب موافقة الشخص. شغّل Infinitary هناك، ثم حدّث مرة أخرى.`;
+      case "de":
+        return `Infinitary läuft nicht auf ${computer}, also kann dort nichts die Person um Zustimmung bitten. Starte Infinitary dort und aktualisiere dann erneut.`;
+      case "es":
+        return `Infinitary no se está ejecutando en ${computer}, así que nada allí puede pedirle permiso a la persona. Abre Infinitary allí y vuelve a actualizar.`;
+      case "fr":
+        return `Infinitary ne tourne pas sur ${computer}, donc rien là-bas ne peut demander son accord à la personne. Lancez Infinitary là-bas, puis relancez la mise à jour.`;
+      case "ja":
+        return `${computer} で Infinitary が動いていないため、そこの人に許可を求められません。そこで Infinitary を起動してから、もう一度アップデートしてください。`;
+      case "ko":
+        return `${computer}에서 Infinitary가 실행 중이 아니어서 그곳의 사람에게 허용을 물을 수 없어요. 그곳에서 Infinitary를 시작한 뒤 다시 업데이트하세요.`;
+      case "pt-BR":
+        return `O Infinitary não está rodando em ${computer}, então nada lá pode pedir permissão à pessoa. Abra o Infinitary lá e atualize de novo.`;
+      case "ru":
+        return `Infinitary не запущен на ${computer}, поэтому там некому спросить согласия человека. Запустите там Infinitary и обновите снова.`;
+      case "vi":
+        return `Infinitary không chạy trên ${computer}, nên không có gì ở đó hỏi được người ở đó để xin đồng ý. Hãy mở Infinitary ở đó rồi cập nhật lại.`;
+      case "zh-Hans":
+        return `${computer} 上没有运行 Infinitary，所以那里无法向那里的人请求许可。请在那里启动 Infinitary，然后再次更新。`;
+      case "zh-Hant":
+        return `${computer} 上沒有執行 Infinitary，所以那裡無法向那裡的人請求許可。請在那裡啟動 Infinitary，然後再次更新。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý îš ñöţ ŕûññîñĝ öñ ${computer}, šö ñöţĥîñĝ ţĥéŕé çáñ ášķ îţš þéŕšöñ ƒöŕ á ýéš. Šţáŕţ Îñƒîñîţáŕý ţĥéŕé, ţĥéñ ûþðáţé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary is not running on ‬${computer}‮, so nothing there can ask its person for a yes. Start Infinitary there, then update again.‬`;
+    }
+    return `Infinitary is not running on ${computer}, so nothing there can ask its person for a yes. Start Infinitary there, then update again.`;
+  }
+  function localYesNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫時不要`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function localYesRefusedOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قال الشخص عند ${computer}: «ليس الآن».`;
+      case "de":
+        return `„Nicht jetzt“, sagte die Person an ${computer}.`;
+      case "es":
+        return `“Ahora no”, dijo la persona frente a ${computer}.`;
+      case "fr":
+        return `« Pas maintenant », a dit la personne devant ${computer}.`;
+      case "ja":
+        return `${computer} の前にいる人が「今はしない」を選びました。`;
+      case "ko":
+        return `${computer} 앞에 있는 사람이 “나중에”를 골랐어요.`;
+      case "pt-BR":
+        return `“Agora não”, disse a pessoa diante de ${computer}.`;
+      case "ru":
+        return `«Не сейчас», — ответил человек за компьютером ${computer}.`;
+      case "vi":
+        return `Người ngồi trước ${computer} đã chọn «Để sau».`;
+      case "zh-Hans":
+        return `${computer} 前的人选择了“暂不”。`;
+      case "zh-Hant":
+        return `${computer} 前的人選擇了「暫時不要」。`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ, šáîð ţĥé þéŕšöñ áţ ${computer}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not now, said the person at ‬${computer}‮.‬`;
+    }
+    return `Not now, said the person at ${computer}.`;
+  }
+  function localYesSession() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح محادثات الطاقم هنا وإرسال رسائل إليها`;
+      case "de":
+        return `Hier Unterhaltungen der Crew öffnen und ihnen Nachrichten schicken`;
+      case "es":
+        return `Abrir aquí conversaciones de la tripulación y enviarles mensajes`;
+      case "fr":
+        return `Ouvrir ici des conversations de l’équipage et leur envoyer des messages`;
+      case "ja":
+        return `ここで乗組員の会話を開き、メッセージを送る`;
+      case "ko":
+        return `여기서 선원 대화를 열고 메시지 보내기`;
+      case "pt-BR":
+        return `Abrir conversas da tripulação aqui e enviar mensagens a elas`;
+      case "ru":
+        return `Открывать здесь разговоры экипажа и отправлять им сообщения`;
+      case "vi":
+        return `Mở các cuộc trò chuyện của thủy thủ đoàn ở đây và gửi tin nhắn cho chúng`;
+      case "zh-Hans":
+        return `在这里打开船员对话并给它们发消息`;
+      case "zh-Hant":
+        return `在這裡開啟船員對話並傳訊息給它們`;
+      case "en-XA":
+        return `[Öþéñ çŕéŵ çöñṽéŕšáţîöñš ĥéŕé áñð ĝîṽé ţĥéɱ ŵöŕðš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open crew conversations here and give them words‬`;
+    }
+    return `Open crew conversations here and give them words`;
+  }
+  function localYesTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ${device} استخدام هذا الحاسوب`;
+      case "de":
+        return `${device} möchte diesen Computer nutzen`;
+      case "es":
+        return `${device} pide usar esta computadora`;
+      case "fr":
+        return `${device} demande à utiliser cet ordinateur`;
+      case "ja":
+        return `${device} がこのコンピューターの使用を求めています`;
+      case "ko":
+        return `${device}에서 이 컴퓨터를 사용하려고 해요`;
+      case "pt-BR":
+        return `${device} pede para usar este computador`;
+      case "ru":
+        return `${device} просит доступ к этому компьютеру`;
+      case "vi":
+        return `${device} muốn dùng máy tính này`;
+      case "zh-Hans":
+        return `${device} 请求使用这台电脑`;
+      case "zh-Hant":
+        return `${device} 請求使用這台電腦`;
+      case "en-XA":
+        return `[${device} ášķš ţö ûšé ţĥîš çöɱþûţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ asks to use this computer‬`;
+    }
+    return `${device} asks to use this computer`;
+  }
+  function localYesUpdate(input2) {
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث Infinitary هنا من ${from} إلى ${to}`;
+      case "de":
+        return `Infinitary hier von ${from} auf ${to} aktualisieren`;
+      case "es":
+        return `Actualizar Infinitary aquí de ${from} a ${to}`;
+      case "fr":
+        return `Mettre à jour Infinitary ici de ${from} vers ${to}`;
+      case "ja":
+        return `ここの Infinitary を ${from} から ${to} にアップデートする`;
+      case "ko":
+        return `여기 Infinitary를 ${from}에서 ${to} 버전으로 업데이트`;
+      case "pt-BR":
+        return `Atualizar o Infinitary aqui de ${from} para ${to}`;
+      case "ru":
+        return `Обновить Infinitary здесь с ${from} до ${to}`;
+      case "vi":
+        return `Cập nhật Infinitary ở đây từ ${from} lên ${to}`;
+      case "zh-Hans":
+        return `把这里的 Infinitary 从 ${from} 更新到 ${to}`;
+      case "zh-Hant":
+        return `把這裡的 Infinitary 從 ${from} 更新到 ${to}`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý ĥéŕé ƒŕöɱ ${from} ţö ${to} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary here from ‬${from}‮ to ‬${to}`;
+    }
+    return `Update Infinitary here from ${from} to ${to}`;
+  }
+  function localYesUpdateThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى Infinitary هناك كما هو حتى يسمح الشخص عند ذلك الكمبيوتر بهذا التحديث.`;
+      case "de":
+        return `Infinitary bleibt dort, wie es ist, bis die Person an diesem Computer dieses Update zulässt.`;
+      case "es":
+        return `Infinitary sigue igual allí hasta que la persona en esa computadora permita esta actualización.`;
+      case "fr":
+        return `Infinitary reste tel quel là-bas jusqu’à ce que la personne devant cet ordinateur autorise cette mise à jour.`;
+      case "ja":
+        return `そのコンピュータの前にいる人がこの更新を許可するまで、そこの Infinitary はそのままです。`;
+      case "ko":
+        return `그 컴퓨터 앞의 사람이 이 업데이트를 허용할 때까지 그곳의 Infinitary는 그대로입니다.`;
+      case "pt-BR":
+        return `O Infinitary lá fica como está até a pessoa nesse computador permitir esta atualização.`;
+      case "ru":
+        return `Infinitary там остаётся прежним, пока человек за этим компьютером не разрешит это обновление.`;
+      case "vi":
+        return `Infinitary ở đó giữ nguyên cho đến khi người ở máy tính đó cho phép bản cập nhật này.`;
+      case "zh-Hans":
+        return `在那台电脑前的人允许这次更新之前，那里的 Infinitary 保持不变。`;
+      case "zh-Hant":
+        return `在那台電腦前的人允許這次更新之前，那裡的 Infinitary 保持不變。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ţĥéŕé šţáýš áš îţ îš ûñţîļ ţĥé þéŕšöñ áţ ţĥáţ çöɱþûţéŕ áļļöŵš ţĥîš ûþðáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary there stays as it is until the person at that computer allows this update.‬`;
+    }
+    return `Infinitary there stays as it is until the person at that computer allows this update.`;
+  }
+  function localYesWaitingOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار موافقة على ${computer}.`;
+      case "de":
+        return `Wartet auf Zustimmung an ${computer}.`;
+      case "es":
+        return `Esperando permiso en ${computer}.`;
+      case "fr":
+        return `En attente d’un accord sur ${computer}.`;
+      case "ja":
+        return `${computer} で許可待ち。`;
+      case "ko":
+        return `${computer}에서 허용 대기 중.`;
+      case "pt-BR":
+        return `Aguardando permissão em ${computer}.`;
+      case "ru":
+        return `Ждёт согласия на ${computer}.`;
+      case "vi":
+        return `Đang chờ đồng ý trên ${computer}.`;
+      case "zh-Hans":
+        return `正在等待 ${computer} 上的许可。`;
+      case "zh-Hant":
+        return `正在等待 ${computer} 上的許可。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ýéš öñ ${computer}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a yes on ‬${computer}‮.‬`;
+    }
+    return `Waiting for a yes on ${computer}.`;
+  }
+  function localYesWhy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب مؤسستك موافقة على هذا الحاسوب قبل أن يتحكم فيه جهاز آخر.`;
+      case "de":
+        return `Deine Organisation verlangt eine Zustimmung an diesem Computer, bevor ein anderes Gerät ihn steuert.`;
+      case "es":
+        return `Tu organización pide un permiso en esta computadora antes de que otro dispositivo la controle.`;
+      case "fr":
+        return `Votre organisation demande un accord sur cet ordinateur avant qu’un autre appareil le pilote.`;
+      case "ja":
+        return `組織の設定により、ほかのデバイスがこのコンピューターを操作する前に、このコンピューターでの許可が必要です。`;
+      case "ko":
+        return `조직에서 다른 기기가 이 컴퓨터를 조작하기 전에 이 컴퓨터에서 허용을 받도록 하고 있어요.`;
+      case "pt-BR":
+        return `Sua organização pede uma permissão neste computador antes que outro dispositivo o controle.`;
+      case "ru":
+        return `Ваша организация требует согласия на этом компьютере, прежде чем им будет управлять другое устройство.`;
+      case "vi":
+        return `Tổ chức của bạn yêu cầu sự đồng ý trên máy tính này trước khi thiết bị khác điều khiển nó.`;
+      case "zh-Hans":
+        return `你的组织要求在其他设备操作这台电脑之前，先在这台电脑上获得许可。`;
+      case "zh-Hant":
+        return `你的組織要求其他裝置操作這台電腦之前，先在這台電腦上取得許可。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ášķš ƒöŕ á ýéš öñ ţĥîš çöɱþûţéŕ ƀéƒöŕé áñöţĥéŕ ðéṽîçé ðŕîṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization asks for a yes on this computer before another device drives it.‬`;
+    }
+    return `Your organization asks for a yes on this computer before another device drives it.`;
+  }
   function menuBrowserCopy() {
     switch (currentLanguage()) {
       case "ar":
@@ -149631,6 +150656,163 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing is blocked.`;
   }
+  function settingsPolicyLocalApproval() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موافقة على هذا الحاسوب`;
+      case "de":
+        return `Zustimmung an diesem Computer`;
+      case "es":
+        return `Permiso en esta computadora`;
+      case "fr":
+        return `Accord sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターでの許可`;
+      case "ko":
+        return `이 컴퓨터에서의 허용`;
+      case "pt-BR":
+        return `Permissão neste computador`;
+      case "ru":
+        return `Согласие на этом компьютере`;
+      case "vi":
+        return `Sự đồng ý trên máy tính này`;
+      case "zh-Hans":
+        return `这台电脑上的许可`;
+      case "zh-Hant":
+        return `這台電腦上的許可`;
+      case "en-XA":
+        return `[Å ýéš öñ ţĥîš çöɱþûţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A yes on this computer‬`;
+    }
+    return `A yes on this computer`;
+  }
+  function settingsPolicyLocalApprovalOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مطلوبة. لا يتحكم جهاز آخر في أي شيء هنا حتى يوافق شخص عند هذا الحاسوب.`;
+      case "de":
+        return `Erforderlich. Ein anderes Gerät steuert hier nichts, bis jemand an diesem Computer zustimmt.`;
+      case "es":
+        return `Obligatorio. Otro dispositivo no controla nada aquí hasta que alguien frente a esta computadora lo permita.`;
+      case "fr":
+        return `Obligatoire. Un autre appareil ne pilote rien ici tant que quelqu’un devant cet ordinateur n’a pas donné son accord.`;
+      case "ja":
+        return `必須。このコンピューターの前にいる人が許可するまで、ほかのデバイスはここで何も操作しません。`;
+      case "ko":
+        return `필수. 이 컴퓨터 앞에 있는 사람이 허용할 때까지 다른 기기는 여기서 아무것도 조작하지 않아요.`;
+      case "pt-BR":
+        return `Obrigatória. Outro dispositivo não controla nada aqui até alguém diante deste computador permitir.`;
+      case "ru":
+        return `Обязательно. Другое устройство ничем здесь не управляет, пока кто-то за этим компьютером не даст согласие.`;
+      case "vi":
+        return `Bắt buộc. Thiết bị khác không điều khiển được gì ở đây cho đến khi người ngồi trước máy tính này đồng ý.`;
+      case "zh-Hans":
+        return `必需。在这台电脑前的人同意之前，其他设备无法在这里进行任何操作。`;
+      case "zh-Hant":
+        return `必要。在這台電腦前的人同意之前，其他裝置無法在這裡進行任何操作。`;
+      case "en-XA":
+        return `[Ŕéǫûîŕéð. Åñöţĥéŕ ðéṽîçé ðŕîṽéš ñöţĥîñĝ ĥéŕé ûñţîļ šöɱéöñé áţ ţĥîš çöɱþûţéŕ šáýš ýéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Required. Another device drives nothing here until someone at this computer says yes.‬`;
+    }
+    return `Required. Another device drives nothing here until someone at this computer says yes.`;
+  }
+  function settingsPolicyLocalYesEnd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنهاء كل موافقة`;
+      case "de":
+        return `Jede Zustimmung beenden`;
+      case "es":
+        return `Retirar todos los permisos`;
+      case "fr":
+        return `Retirer tous les accords`;
+      case "ja":
+        return `すべての許可を終了`;
+      case "ko":
+        return `모든 허용 끝내기`;
+      case "pt-BR":
+        return `Encerrar todas as permissões`;
+      case "ru":
+        return `Отозвать все согласия`;
+      case "vi":
+        return `Kết thúc mọi sự đồng ý`;
+      case "zh-Hans":
+        return `结束全部许可`;
+      case "zh-Hant":
+        return `結束全部許可`;
+      case "en-XA":
+        return `[Éñð éṽéŕý ýéš ~~~~~]`;
+      case "ar-XB":
+        return `‮End every yes‬`;
+    }
+    return `End every yes`;
+  }
+  function settingsPolicyLocalYesStanding(input2) {
+    const device = input2.device;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${device} التحكم في هذا الحاسوب حتى ${time2}.`;
+      case "de":
+        return `${device} darf diesen Computer bis ${time2} steuern.`;
+      case "es":
+        return `${device} puede controlar esta computadora hasta ${time2}.`;
+      case "fr":
+        return `${device} peut piloter cet ordinateur jusqu’à ${time2}.`;
+      case "ja":
+        return `${device} は ${time2} までこのコンピューターを操作できます。`;
+      case "ko":
+        return `${device}에서 ${time2}까지 이 컴퓨터를 조작할 수 있어요.`;
+      case "pt-BR":
+        return `${device} pode controlar este computador até ${time2}.`;
+      case "ru":
+        return `${device} может управлять этим компьютером до ${time2}.`;
+      case "vi":
+        return `${device} có thể điều khiển máy tính này đến ${time2}.`;
+      case "zh-Hans":
+        return `${device} 可以操作这台电脑，直到 ${time2}。`;
+      case "zh-Hant":
+        return `${device} 可以操作這台電腦，直到 ${time2}。`;
+      case "en-XA":
+        return `[${device} ɱáý ðŕîṽé ţĥîš çöɱþûţéŕ ûñţîļ ${time2}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ may drive this computer until ‬${time2}‮.‬`;
+    }
+    return `${device} may drive this computer until ${time2}.`;
+  }
+  function settingsPolicyLocalYeses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموافقات الممنوحة على هذا الحاسوب`;
+      case "de":
+        return `An diesem Computer erteilte Zustimmungen`;
+      case "es":
+        return `Permisos dados en esta computadora`;
+      case "fr":
+        return `Accords donnés sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターで出した許可`;
+      case "ko":
+        return `이 컴퓨터에서 준 허용`;
+      case "pt-BR":
+        return `Permissões dadas neste computador`;
+      case "ru":
+        return `Согласия, данные на этом компьютере`;
+      case "vi":
+        return `Các sự đồng ý đã cho trên máy tính này`;
+      case "zh-Hans":
+        return `在这台电脑上给出的许可`;
+      case "zh-Hant":
+        return `在這台電腦上給的許可`;
+      case "en-XA":
+        return `[Ýéšéš ĝîṽéñ öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Yeses given on this computer‬`;
+    }
+    return `Yeses given on this computer`;
+  }
   function settingsPolicyLockedFrom(input2) {
     const sources = input2.sources;
     switch (currentLanguage()) {
@@ -208474,6 +209656,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     knowledgeDirectionActivityNoLongerHeard,
     knowledgeDirectionActivityNotHeard,
     knowledgeDirectionActivityNowHeard,
+    localYesAllow,
+    localYesAsksTo,
+    localYesCliAllowed,
+    localYesCliAsks,
+    localYesCliEnded,
+    localYesCliNameOne,
+    localYesCliNoRun,
+    localYesCliNoneStanding,
+    localYesCliNothingAsks,
+    localYesCliStanding,
+    localYesCliUpdateAllowed,
+    localYesCliUpdateHow,
+    localYesCliWhich,
+    localYesControl,
+    localYesDevice,
+    localYesFiles,
+    localYesFor,
+    localYesForHours,
+    localYesForUpdate,
+    localYesHeldOn,
+    localYesNoAnswer,
+    localYesNoRunOn,
+    localYesNotNow,
+    localYesRefusedOn,
+    localYesSession,
+    localYesTitle,
+    localYesUpdate,
+    localYesUpdateThere,
+    localYesWaitingOn,
+    localYesWhy,
     menuBrowserCopy,
     menuBrowserPaste,
     menuBrowserSelectAll,
@@ -210549,6 +211761,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyListAllowedOnly,
     settingsPolicyListBlocked,
     settingsPolicyListBlockedNone,
+    settingsPolicyLocalApproval,
+    settingsPolicyLocalApprovalOn,
+    settingsPolicyLocalYesEnd,
+    settingsPolicyLocalYesStanding,
+    settingsPolicyLocalYeses,
     settingsPolicyLockedFrom,
     settingsPolicyLockedOn,
     settingsPolicyLoopbackMcp,
@@ -214400,6 +215617,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "knowledgeDirectionActivityNoLongerHeard": [],
     "knowledgeDirectionActivityNotHeard": [],
     "knowledgeDirectionActivityNowHeard": [],
+    "localYesAllow": [],
+    "localYesAsksTo": [],
+    "localYesCliAllowed": ["devices"],
+    "localYesCliAsks": ["asksTo", "device"],
+    "localYesCliEnded": ["count"],
+    "localYesCliNameOne": [],
+    "localYesCliNoRun": [],
+    "localYesCliNoneStanding": [],
+    "localYesCliNothingAsks": [],
+    "localYesCliStanding": ["device", "until"],
+    "localYesCliUpdateAllowed": ["device", "from", "to"],
+    "localYesCliUpdateHow": [],
+    "localYesCliWhich": ["devices"],
+    "localYesControl": [],
+    "localYesDevice": [],
+    "localYesFiles": [],
+    "localYesFor": [],
+    "localYesForHours": [],
+    "localYesForUpdate": [],
+    "localYesHeldOn": ["computer"],
+    "localYesNoAnswer": [],
+    "localYesNoRunOn": ["computer"],
+    "localYesNotNow": [],
+    "localYesRefusedOn": ["computer"],
+    "localYesSession": [],
+    "localYesTitle": ["device"],
+    "localYesUpdate": ["from", "to"],
+    "localYesUpdateThere": [],
+    "localYesWaitingOn": ["computer"],
+    "localYesWhy": [],
     "menuBrowserCopy": [],
     "menuBrowserPaste": [],
     "menuBrowserSelectAll": [],
@@ -216475,6 +217722,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyListAllowedOnly": ["items"],
     "settingsPolicyListBlocked": ["items"],
     "settingsPolicyListBlockedNone": [],
+    "settingsPolicyLocalApproval": [],
+    "settingsPolicyLocalApprovalOn": [],
+    "settingsPolicyLocalYesEnd": [],
+    "settingsPolicyLocalYesStanding": ["device", "time"],
+    "settingsPolicyLocalYeses": [],
     "settingsPolicyLockedFrom": ["sources"],
     "settingsPolicyLockedOn": [],
     "settingsPolicyLoopbackMcp": [],
@@ -228902,6 +230154,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       }).optional()
     }),
     strictObject({ firstmate: literal("updated"), background: backgroundStateSchema }),
+    /**
+     * The person here allows the update the home asked about before it installs
+     * anything (`work update --from-home --ask`); nothing changed yet.
+     */
+    strictObject({ firstmate: literal("allowed") }),
     /** Its background's run stopped and started again, with nothing changed (`work restart`). */
     strictObject({ firstmate: literal("restarted") }),
     strictObject({
@@ -234394,6 +235651,78 @@ ${FRAME_KEYBOARD_SCRIPT}
       tasks: number().optional()
     })
   });
+  const localYesKindSchema = _enum(["session", "files", "update", "control"]);
+  const LOCAL_YES_ASKS_MAX = 32;
+  const nameSchema = string().min(1).max(256);
+  const localYesVersionsSchema = object({
+    from: string().min(1).max(64),
+    to: string().min(1).max(64)
+  });
+  const localYesAskSchema = object({
+    id: string().uuid(),
+    deviceId: string().min(1).max(256),
+    /** The asking device's name, as this computer knows it. */
+    device: nameSchema,
+    kind: localYesKindSchema,
+    /** An update's two versions; absent for every other kind. */
+    versions: localYesVersionsSchema.optional(),
+    /** When it was first asked, in ms since the epoch. */
+    at: number()
+  });
+  const localYesGrantSchema = object({
+    deviceId: string().min(1).max(256),
+    device: nameSchema,
+    at: number(),
+    until: number()
+  });
+  const localYesStateSchema = object({
+    version: literal(1),
+    required: boolean(),
+    asks: array(localYesAskSchema).max(LOCAL_YES_ASKS_MAX),
+    yeses: array(localYesGrantSchema).max(256)
+  });
+  const localYesRefusalSchema = object({
+    kind: literal("local-yes"),
+    state: _enum(["waiting", "refused"]),
+    computer: nameSchema
+  });
+  const localYesAnswerSchema = _enum(["allow", "not-now"]);
+  discriminatedUnion("verb", [
+    object({
+      verb: literal("answer"),
+      ask: string().uuid().optional(),
+      /** Answers every ask of the device so named, when no ask id is given. */
+      device: nameSchema.optional(),
+      answer: localYesAnswerSchema
+    }),
+    object({ verb: literal("end"), device: nameSchema.optional() }),
+    object({ verb: literal("state") }),
+    /**
+     * The home's update over Remote Login, to `to`, asks the yes here as its
+     * order over the connection does; the run names the home and this
+     * computer's own version.
+     */
+    object({ verb: literal("update"), to: string().min(1).max(64) })
+  ]);
+  union([
+    object({
+      ok: literal(true),
+      state: localYesStateSchema,
+      answered: number().int(),
+      /** An update's wait or refusal (`update`); absent when it may run. */
+      refusal: localYesRefusalSchema.optional()
+    }),
+    object({ ok: literal(false), refused: string() })
+  ]);
+  object({
+    port: number().int().min(1).max(65535),
+    key: string().regex(/^[a-f0-9]{64}$/),
+    pid: number().int().positive()
+  });
+  object({
+    state: localYesStateSchema.nullable(),
+    failed: boolean()
+  });
   const phoneStandbySchema = object({
     deviceId: string().min(1).max(64),
     name: deviceNameSchema,
@@ -234587,7 +235916,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       t: literal("result"),
       id: requestIdSchema,
       ok: literal(false),
-      error: string()
+      error: string(),
+      /** The order waits for, or was refused by, the person at the computer that answered (`local-yes`). */
+      refusal: localYesRefusalSchema.optional()
     })
   ];
   union([
@@ -234737,6 +236068,12 @@ ${FRAME_KEYBOARD_SCRIPT}
        * docs/helper.md). Absent for a view.
        */
       takesWork: boolean().optional(),
+      /**
+       * For a computer that runs work: the home's own app version, which an
+       * update that waits for a yes there names beside its own (`local-yes`).
+       * Absent for a view, and on a home from before.
+       */
+      appVersion: string().min(1).max(64).optional(),
       /**
        * For a computer that runs work: whether it runs on the home's own Mac,
        * as the home found where it joined from (`onThisMac` on its list), which

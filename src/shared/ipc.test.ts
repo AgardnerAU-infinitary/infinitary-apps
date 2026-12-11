@@ -413,6 +413,11 @@ describe("ipc contract", () => {
       "inf:keyboard:run",
       "inf:keyboard:save",
       "inf:keyboard:send",
+      // INF-10846's approved plan: the yes a person gives at a work computer's own window, which
+      // that computer's helper keeps, so no home's protocol carries it.
+      "inf:local-yes:work-answer",
+      "inf:local-yes:work-end",
+      "inf:local-yes:work-get",
       // INF-7063's approved plan: the card overlay's switch and key, this computer's own,
       // and its panel's page; INF-7222's accepted plan adds its message box's hand-back.
       "inf:overlay:hand-back",
@@ -482,6 +487,8 @@ describe("ipc contract", () => {
       "inf:window:state",
       "inf:window:presence",
       "inf:window:fence",
+      // INF-10846's approved plan: the yes a work computer's own helper keeps, told to its window.
+      "inf:local-yes:work",
     ]);
   });
 

@@ -12,6 +12,7 @@ export const SAMPLES = fileURLToPath(new URL("../../docs-site/public/policy/", i
 export const SAMPLE_SWITCHES = {
   disableBrowser: true,
   disableRemoteAccess: true,
+  requireLocalApproval: true,
   disableDiagnostics: true,
   disableUsageConnection: true,
 };

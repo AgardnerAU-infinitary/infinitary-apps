@@ -25,6 +25,8 @@
 			<true/>
 			<key>disableRemoteAccess</key>
 			<true/>
+			<key>requireLocalApproval</key>
+			<true/>
 			<key>disableDiagnostics</key>
 			<true/>
 			<key>disableUsageConnection</key>

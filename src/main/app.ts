@@ -96,6 +96,7 @@ import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
+import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
@@ -1125,6 +1126,7 @@ export async function startApp(
             ...(Number.isInteger(standInViewFloor) ? { viewFloor: standInViewFloor } : {}),
             ...(changes ? { changes } : {}),
             ...(standInSpelling ? { speaks: standInSpelling } : {}),
+            appVersion: app.getVersion(),
           }),
         // The window here reaches its first mate through that door, as a
         // view of it (docs/view.md); a command's run has no window to.
@@ -1299,7 +1301,14 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
+      // The yes of the work this computer runs for another first mate, read and answered here.
+      const workLocalYes = new WorkLocalYes({
+        workDir: work.place.dataDir,
+        broadcast: (state) => broadcast("inf:local-yes:work", state),
+      });
+      workLocalYes.start();
       registerIpc({
+        workLocalYes,
         rendererSource,
         dataDir,
         shell,

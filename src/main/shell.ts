@@ -301,6 +301,8 @@ export class Shell {
         ...this.subtitleOf(OWN),
         opening: this.openerOf(OWN),
       }),
+    // The yes at this computer asks the person here whichever first mate the window shows (docs/managed-policy.md, "A yes on this computer").
+    ask: (asked) => this.options.notifications.ask?.(asked) ?? null,
   };
 
   /**

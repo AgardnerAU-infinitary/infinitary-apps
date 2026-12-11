@@ -9,6 +9,7 @@ import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
+import { askNotification } from "./askNotification";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
@@ -310,6 +311,22 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
         });
         notification.show();
       },
+      // The yes at this computer asks with Allow and Not now (docs/managed-policy.md, "A yes on this computer").
+      ...(() => {
+        const ask = askNotification({
+          isolated: Boolean(isolatedUserDataDir),
+          packaged: app.isPackaged,
+          openWindow: () => {
+            const win = frontWindows()[0];
+            if (win) {
+              if (win.isMinimized()) win.restore();
+              win.show();
+              win.focus();
+            } else openWindow?.();
+          },
+        });
+        return ask ? { ask } : {};
+      })(),
     },
     presence: {
       // A native login item where Electron has one; the desktop's autostart

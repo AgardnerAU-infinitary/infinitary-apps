@@ -1,13 +1,15 @@
 ---
 source:
   start:
-    "0c640a44fc482f5c"
+    "47b177deaedd7a2b"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
+  "#ask-the-person-before-another-device-drives-a-computer":
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
-    "acd5cada85475a9b"
+    "de3629dc4331670d"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -25,7 +27,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "b234f914bf05b26d"
+    "85fb0dd13bc3fe8f"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -45,7 +47,7 @@ source:
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
 title: 組織で Infinitary を管理する
-description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにし、使用量、エラー、監査ログを自分のコレクターに送ります。
+description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにしたり、ほかのデバイスがコンピューターを操作する前に許可を求めたりし、使用量、エラー、監査ログを自分のコレクターに送ります。
 ---
 
 このページは、Infinitary が動くコンピューターの管理者向けです。
@@ -93,9 +95,25 @@ description: 管理者向け。管理するコンピューターで、乗組員�
 各サンプルにこの一覧が含まれています。Mac のプロファイルでは、`disableRemoteAccess` と、一覧を囲むコメントの 2 行を削除します。Windows では **Allow only some kinds of remote access**（一部の種類のリモートアクセスだけを許可する）を有効にし、1 行に 1 つずつ種類を入力します。ファイルの場合は `managed-policy.json` から `disableRemoteAccess` を削除し、`remote-access.json` を `managed-policy.d` に追加します。
 Windows では、このポリシーを **無効** にしても、行を入れずに有効にしても、**未構成** と同じく何も制限しません。どの種類も許可しないには、**Turn off remote access**（`disableRemoteAccess`）を有効にします。
 
+## ほかのデバイスがコンピューターを操作する前に本人に確認する {#ask-the-person-before-another-device-drives-a-computer}
+
+スイッチがもう 1 つあります。`requireLocalApproval` は、リモートアクセスをオンのままにして、先に確認します。
+自身のポリシーでこれを `true` にしたコンピューターでは、そのコンピューターの前にいる人が許可するまで、ほかのデバイスはそこで次のように Infinitary を操作できません。
+
+- 別のコンピューターの一等航海士が、そこで乗組員の会話を開く、メッセージを送る、そこからファイルをコピーする、またはそこで Infinitary をアップデートする。
+- 別のコンピューターのウインドウ、またはスマートフォンやタブレットが、そこにいる一等航海士を操作する。
+
+本人は、そのコンピューターの Infinitary のウインドウ、**許可** と **今はしない** のあるシステム通知、または画面のないコンピューターではターミナルの `work allow` と `work end` で答えます。
+乗組員が起動したプログラムは答えられません。
+許可には求めたデバイスの名前が示され、本人が設定または `work end` で先に終了しない限り 8 時間続きます。
+アップデートは毎回確認し、そこにあるバージョンとアップデート後のバージョンを示します。
+ターミナルでは、`work allow --update` でその1回のアップデートだけを許可します。
+コンピューターが待っている間、もう一方のデバイスのタスクには、そのコンピューターの名前とともに **許可待ち** と表示されます。
+**今はしない** の後、Infinitary が自動で配置したタスクは別のコンピューターに移り、あなたがそのコンピューターに置いたタスクは、あなたが開始するまでバックログで待ちます。
+
 ## サンプルをダウンロードする {#download-the-samples}
 
-各サンプルは 4 つのスイッチをすべて `true` にしています。
+各サンプルは 5 つのスイッチをすべて `true` にしています。
 その部分をオンのままにするには、キーを削除するか `false` にします。
 
 - [Mac の構成プロファイル](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
@@ -217,6 +235,7 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
   ペアリング済みのコンピューターの **一等航海士を操作できる** や **作業を引き受けられる** のスイッチは、その種類が外されているとオフと表示され、理由として組織が示されます。
 - 診断がオフのときは、設定 → **一般** のその行に、スイッチの代わりに **オフ** と、それを設定した場所が表示されます。
 - 使用量レポートがオフのときは、設定 → **インテリジェンス** のその行に同じように **オフ** と表示され、保存済みの接続には **削除** だけが表示されます。
+- 許可が必須のときは、その行にルールが表示され、有効な許可がそれぞれ一覧になり、横に **すべての許可を終了** が表示されます。
 
 一般のそのほかの項目は[設定](/ja/settings/#general)を、各部分が送るものは[コンピューターから送られるもの](/ja/what-leaves-your-computer/)を参照してください。
 

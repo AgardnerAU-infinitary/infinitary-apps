@@ -59,9 +59,48 @@ export const helperWords = {
     "",
     "  join <link>   join with the link in a command from Infinitary (asks you first)",
     "  run           stay in reach of Infinitary and take its work",
-    "  status        say what this user has joined",
+    "  status        say what this user has joined, and any device that asks for a yes here",
+    "  allow [name]  let the device that asks, or the one so named, drive this computer",
+    "  allow --update [name]  let the update it asks for run here, once",
+    "  end [name]    end the yes given to the device so named, or every yes",
     "  version       say the version of Infinitary here",
   ],
+
+  /** A device waits for a yes here (docs/managed-policy.md, "A yes on this computer"). */
+  localYesAsks: (device: string, asksTo: string) => m.localYesCliAsks({ device, asksTo }),
+
+  /** A yes given here, and until when. */
+  localYesStanding: (device: string, until: string) => m.localYesCliStanding({ device, until }),
+
+  get localYesNoRun() {
+    return [m.localYesCliNoRun(), NOTHING_CHANGED];
+  },
+
+  get localYesNothingAsks() {
+    return [m.localYesCliNothingAsks(), NOTHING_CHANGED];
+  },
+
+  get localYesNoneStanding() {
+    return [m.localYesCliNoneStanding(), NOTHING_CHANGED];
+  },
+
+  localYesWhich: (devices: readonly string[]) => [
+    m.localYesCliWhich({ devices: devices.join(", ") }),
+    m.localYesCliNameOne(),
+  ],
+
+  localYesAllowed: (devices: readonly string[]) =>
+    m.localYesCliAllowed({ devices: devices.join(", ") }),
+
+  localYesEnded: (count: number) => m.localYesCliEnded({ count }),
+
+  /** An update asks every time: a plain `allow` leaves it waiting and says how to allow it. */
+  get localYesUpdateHow() {
+    return m.localYesCliUpdateHow();
+  },
+
+  localYesUpdateAllowed: (device: string, versions: { from: string; to: string }) =>
+    m.localYesCliUpdateAllowed({ device, from: versions.from, to: versions.to }),
 
   notALink: ["This is not a link to join Infinitary.", NOTHING_CHANGED],
 

@@ -11,6 +11,7 @@ import {
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { HOME_CAPABILITIES, PROTOCOL_VERSION } from "@shared/ipc";
+import { LOCAL_YES_DOOR_FILE } from "@shared/localYes";
 import {
   controllerSaysSchema,
   readSshMessage,
@@ -36,6 +37,8 @@ import { JoinedHome } from "../devices/joinedHome";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
+import { localYesRefusalOf, readLocalYes } from "../policy/localYes";
+import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { type BackgroundContext, separateMac, serviceLabel, writeInstalled } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
@@ -1119,6 +1122,68 @@ describe("running work for a home", () => {
       writeFileSync(file, '{"allowRemoteAccess":["work-computers"]}');
       await owner.refresh();
       expect(await started.run.ended).toBe("stopped");
+    } finally {
+      owner.stop();
+    }
+  });
+
+  // INF-10846's approved plan: where this computer's own policy asks for a
+  // yes, its home's orders to open or speak to a conversation, reach a file
+  // or update Infinitary wait for the person here, who alone answers.
+  it("refuses each order that drives this computer until the person here allows it", async () => {
+    const at = await joined();
+    const dir = scratchDir("infinitary-worker-local-yes-");
+    writeFileSync(join(dir, "managed-policy.json"), '{"requireLocalApproval":true}');
+    const owner = await createManagedPolicy({ standIns: { policyDir: dir } });
+    try {
+      const started = startHelper({
+        dataDir: at.dataDir,
+        managedPolicy: owner,
+        appVersion: "0.8.18",
+        say: () => {},
+      });
+      if (!started.ok) throw new Error(started.reason);
+      runs.push(started.run);
+      await expect.poll(() => started.run.state().contact).toBe("in-reach");
+      await expect.poll(() => existsSync(join(at.dataDir, LOCAL_YES_DOOR_FILE))).toBe(true);
+      const refusalOf = (channel: string) =>
+        at
+          .connection()
+          .ask(at.deviceId, channel, [])
+          .then(
+            () => null,
+            (error: unknown) => localYesRefusalOf(error)?.refusal.state ?? "other",
+          );
+      const orders = [
+        "inf:session:open",
+        "inf:session:prompt",
+        "inf:files:list",
+        WORK_UPDATE_ORDER,
+      ];
+      for (const channel of orders) expect(await refusalOf(channel)).toBe("waiting");
+      // An order that only reads this computer's state runs as before.
+      expect(await refusalOf("inf:computer:load")).not.toBe("waiting");
+      const asks = readLocalYes(at.dataDir)?.asks ?? [];
+      expect(asks.map((ask) => ask.kind).sort()).toEqual(["session", "update"]);
+      expect(asks.find((ask) => ask.kind === "update")?.versions?.from).toBe("0.8.18");
+
+      const session = asks.find((ask) => ask.kind === "session");
+
+      // The person here allows the home: every order but the update runs. A file
+      // order stands for them, since an open conversation here would start Claude's client.
+      const allowed = await askDoor(at.dataDir, {
+        verb: "answer",
+        ask: session?.id,
+        answer: "allow",
+      });
+      expect(allowed).toMatchObject({ ok: true, answered: 1 });
+      expect(await refusalOf("inf:files:list")).not.toBe("waiting");
+      expect(await refusalOf(WORK_UPDATE_ORDER)).toBe("waiting");
+
+      // Not now on the update refuses it as refused.
+      const update = readLocalYes(at.dataDir)?.asks.find((ask) => ask.kind === "update");
+      await askDoor(at.dataDir, { verb: "answer", ask: update?.id, answer: "not-now" });
+      expect(await refusalOf(WORK_UPDATE_ORDER)).toBe("refused");
     } finally {
       owner.stop();
     }

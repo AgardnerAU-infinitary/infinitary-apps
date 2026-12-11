@@ -35,6 +35,7 @@ import {
 } from "@shared/devices";
 import { HOME_MOVED_LIVE, type HomeMoved, homeMovedSchema } from "@shared/homeMove";
 import { type CoreInvokeChannel, invokeContract, PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
+import type { LocalYesRefusalShape } from "@shared/localYes";
 import {
   HOME_ROUTES_LIVE,
   homeRoutesSchema,
@@ -54,6 +55,7 @@ import { HELD_ANSWERS, HeldAnswers, type HeldRead } from "../connection/heldAnsw
 import { type LocalDoorRun, localDoorRunOf } from "../connection/localDoor";
 import { packInvokeFrames, STAGED_CHANNELS } from "../connection/stagedText";
 import { thisDeviceSystem } from "../platform";
+import { localYesRefusalOf } from "../policy/localYes";
 import { dialHome } from "./dial";
 import { FIRST_HOME_NUMBER, type HeardTakeOver } from "./homeNumber";
 import { keptRoutes } from "./reachAnother";
@@ -103,6 +105,8 @@ export type HomeLinkState = {
   readonly access: ContractAccess | null;
   /** The contract version the home speaks, from the newest welcome. */
   readonly homeVersion: string | null;
+  /** The home's own app version, from the newest welcome that carried one (`local-yes`). */
+  readonly homeAppVersion?: string | null;
   /**
    * The contract changes the home listed by name in the newest welcome
    * (`changes`, src/core/connection/contractChanges.ts): none when it listed
@@ -394,6 +398,7 @@ export class HomeLink {
     contact: "reaching",
     access: null,
     homeVersion: null,
+    homeAppVersion: null,
     homeChanges: null,
     name: null,
     takesWork: null,
@@ -891,6 +896,7 @@ export class HomeLink {
       contact: "in-reach",
       access: frame.access,
       homeVersion: frame.protocolVersion,
+      homeAppVersion: frame.appVersion ?? null,
       homeChanges: sameNames(frame.changes ?? [], this.current.homeChanges),
       name: frame.name ?? this.current.name,
       takesWork: frame.takesWork ?? null,
@@ -1124,13 +1130,21 @@ export class HomeLink {
     socket: WebSocket,
     frame: Extract<HomeFrame, { t: "invoke" }>,
   ): Promise<void> {
-    let outcome: { ok: true; value: unknown } | { ok: false; error: string };
+    let outcome:
+      | { ok: true; value: unknown }
+      | { ok: false; error: string; refusal?: LocalYesRefusalShape };
     try {
       if (!this.options.onInvoke)
         throw new Error(`${frame.channel} is not a request this device answers.`);
       outcome = { ok: true, value: await this.options.onInvoke(frame.channel, frame.args) };
     } catch (error) {
-      outcome = { ok: false, error: error instanceof Error ? error.message : String(error) };
+      // A wait for this computer's own person is typed, so the home reads it by its kind (`local-yes`).
+      const refusal = localYesRefusalOf(error);
+      outcome = {
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+        ...(refusal ? { refusal: refusal.refusal } : {}),
+      };
     }
     // An answer for a connection that went is dropped: the home asks again.
     if (socket.readyState !== socket.OPEN) return;
@@ -1300,6 +1314,7 @@ export class HomeLink {
       next.contact === this.current.contact &&
       next.access === this.current.access &&
       next.homeVersion === this.current.homeVersion &&
+      (next.homeAppVersion ?? null) === (this.current.homeAppVersion ?? null) &&
       next.homeChanges === this.current.homeChanges &&
       next.name === this.current.name &&
       next.takesWork === this.current.takesWork &&

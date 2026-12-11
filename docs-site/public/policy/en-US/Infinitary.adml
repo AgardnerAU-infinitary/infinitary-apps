@@ -27,7 +27,10 @@ this-computer-users: another account on this computer running work, over this co
 When other places also set the list, only the kinds every one lists stay allowed, and Turn off remote access wins over any list. A connection of a kind that leaves the list closes at once.
 
 Disabled or Not configured: this policy limits nothing. To allow no kind of remote connection, enable Turn off remote access.</string>
-      <string id="DisableDiagnostics">Turn off Diagnostics</string>
+<string id="RequireLocalApproval">Ask for a yes on this computer before another device drives it</string>
+      <string id="RequireLocalApproval_Explain">Enabled: no other device drives Infinitary on this computer until the person at it says yes. That covers another computer's first mate opening a crew conversation here, giving one words, copying a file from here or updating Infinitary here, and another computer's window, a phone or a tablet controlling the first mate that lives here. The person answers in Infinitary's window, in a notification with Allow and Not now, or with "work allow" in a terminal; a program the crew started cannot answer. A yes names the device and lasts 8 hours unless the person ends it sooner; an update asks every time.
+
+Disabled or Not configured: other devices drive Infinitary here as remote access allows.</string>      <string id="DisableDiagnostics">Turn off Diagnostics</string>
       <string id="DisableDiagnostics_Explain">Enabled: Infinitary keeps and sends no Diagnostics from this computer or from the phones paired with it, and drops its install ID and any events waiting to be sent. It applies on the computer that keeps the first mate.
 
 Disabled or Not configured: this policy turns nothing off, and each person chooses in Settings.</string>

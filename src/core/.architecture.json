@@ -321,7 +321,7 @@
     {
       "name": "policy",
       "path": "src/core/policy",
-      "about": "Reads the administrator's policy on each computer and at the address it names, keeps it current and says it to the home",
+      "about": "Reads the administrator's policy on each computer and at the address it names, keeps it current, says it to the home, and keeps the yes a computer's own policy asks for before another device drives it",
       "group": "The app's upkeep"
     },
     {
@@ -2251,12 +2251,12 @@
     {
       "from": "helper",
       "to": "policy",
-      "why": "reads and follows its own policy before reaching its home, and says its policy to the home"
+      "why": "reads and follows its own policy before reaching its home, says its policy to the home, and holds its home's orders for its person's yes"
     },
     {
       "from": "connection",
       "to": "policy",
-      "why": "keeps the local door open and closes remote listeners and sockets when restricted"
+      "why": "keeps the local door open, closes remote listeners and sockets when restricted, and admits another device's window only with a yes here"
     },
     {
       "from": "devices",
@@ -2276,7 +2276,12 @@
     {
       "from": "dispatcher",
       "to": "policy",
-      "why": "answers the policy read and hears a computer's policy"
+      "why": "answers the policy read, hears a computer's policy, and answers the yes at this computer"
+    },
+    {
+      "from": "orchestrator",
+      "to": "policy",
+      "why": "puts a start back in line while the computer it runs on waits for its person's yes"
     }
   ],
   "machines": [
@@ -3136,6 +3141,44 @@
           "to": "outside",
           "why": "the renamed folder and its older copies are deleted",
           "by": "reset"
+        }
+      ]
+    },
+    {
+      "name": "a yes at this computer",
+      "in": "policy",
+      "about": "Another device's ask to drive a computer whose own policy asks its person first",
+      "states": ["asked", "allowed", "not now", "ended"],
+      "moves": [
+        {
+          "from": "asked",
+          "to": "allowed",
+          "why": "the person here allows it in the window, a notification or work allow",
+          "by": "policy"
+        },
+        {
+          "from": "asked",
+          "to": "not now",
+          "why": "the person here says Not now",
+          "by": "policy"
+        },
+        {
+          "from": "allowed",
+          "to": "ended",
+          "why": "8 hours pass, or the person ends it in Settings or with work end",
+          "by": "policy"
+        },
+        {
+          "from": "not now",
+          "to": "asked",
+          "why": "10 minutes pass and the device asks again",
+          "by": "policy"
+        },
+        {
+          "from": "ended",
+          "to": "asked",
+          "why": "the device asks again",
+          "by": "policy"
         }
       ]
     }

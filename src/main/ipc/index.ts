@@ -47,6 +47,7 @@ import {
   sendQuestionKey,
 } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
+import type { WorkLocalYes } from "../localYesWork";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
@@ -104,6 +105,8 @@ export type IpcOptions = {
   voice: { place: () => Promise<RecognizerPlace>; helper: RecognizerClient };
   /** Reset Infinitary, once the person confirmed it in Settings (./reset/running.ts). */
   reset: (ask?: ResetAsk) => Promise<ResetAnswer>;
+  /** The yes of the work this computer runs for another first mate (docs/managed-policy.md, "A yes on this computer"). */
+  workLocalYes: WorkLocalYes;
 };
 
 export function registerIpc(options: IpcOptions): void {
@@ -118,6 +121,7 @@ export function registerIpc(options: IpcOptions): void {
     fileViews,
     voice,
     reset,
+    workLocalYes,
   } = options;
 
   // The protocol proper: one adapter over the dispatcher, with no
@@ -154,6 +158,14 @@ export function registerIpc(options: IpcOptions): void {
       shell.dispatch(name, args as unknown[], viewerOf(sender)),
     );
   }
+
+  handleInvoke("inf:local-yes:work-get", rendererSource, () => workLocalYes.get());
+  handleInvoke("inf:local-yes:work-answer", rendererSource, (_event, ask, answer) =>
+    workLocalYes.answer(ask, answer),
+  );
+  handleInvoke("inf:local-yes:work-end", rendererSource, (_event, device) =>
+    workLocalYes.end(device),
+  );
 
   // What this app is on its Mac, joining another with a pasted link, and
   // leaving it (docs/view.md).

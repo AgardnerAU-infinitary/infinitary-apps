@@ -418,6 +418,16 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "The window's own answer about which panels it drew, sent whenever it changes; nothing is set",
   ],
+  "inf:local-yes:answer": [
+    "consent",
+    // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown
+    "The person at this computer answering another device's ask in its window; only they may, never the crew",
+  ],
+  "inf:local-yes:end": [
+    "consent",
+    // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown
+    "The person at this computer ending the yeses it gave; only they may, never the crew",
+  ],
   "inf:own-window:here": [
     "window",
     "This computer's window saying it is open beside a first mate a command started; nothing is set",
@@ -695,6 +705,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:devices:take-over": [
     "destructive",
     `A ${COMPUTER.one} that keeps a copy becomes the first mate's computer, confirmed with Touch ID or the password`,
+  ],
+  "inf:local-yes:work-answer": [
+    "consent",
+    "The person at a work computer answering another device's ask in its own window; only they may, never the crew",
+  ],
+  "inf:local-yes:work-end": [
+    "consent",
+    "The person at a work computer ending the yeses it gave; only they may, never the crew",
   ],
   "inf:update:unsent": [
     "window",

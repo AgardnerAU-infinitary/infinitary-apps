@@ -264,5 +264,6 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | working copy | рабочая копия | Replaces worktree. |
 | workspace (the personal one) | рабочее пространство | Kept apart from "рабочая копия". |
 | Wrapped (Usage's shareable picture) | Wrapped | A feature name kept in Latin letters: «Открыть Wrapped». |
+| yes (a person's yes at a computer before another device drives it) | согласие | «Дать согласие» for the verb; pairs with the Разрешить button; «Отозвать все согласия» for End every yes. |
 | your plan's allowance | лимит вашего тарифа | "Лимит" replaces quota, rate limit and usage window. |
 | your project | ваш проект | |

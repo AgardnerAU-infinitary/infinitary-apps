@@ -5,7 +5,10 @@ import { createInterface } from "node:readline";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
+import { formatDateTime } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { localYesAsksTo, UNKNOWN_VERSION } from "@shared/localYes";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { someRemoteAllowed } from "@shared/remoteAccess";
@@ -28,6 +31,8 @@ import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
+import { readLocalYes } from "../policy/localYes";
+import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
@@ -51,7 +56,13 @@ import {
 import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
-import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
+import {
+  askUpdateFromHome,
+  removeFromHome,
+  restartFromHome,
+  restartInstalled,
+  updateFromHome,
+} from "./fromHome";
 import { linkWorkKinds, workKindsOf } from "./homePlace";
 import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
@@ -80,6 +91,8 @@ export type CliContext = Pick<
   "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
+    /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
+    notifications?: Pick<HostCapabilities["notifications"], "ask">;
     source?: import("../selfSource/resolve").SelfSourceReader;
     version: string;
     /** Which build it runs (`buildIdentityOf`), which its hello tells the home. */
@@ -198,7 +211,8 @@ function backgroundOf(
  * `--home <pin> --device <id>`, the home and computer the home expects this
  * folder to run work for (`expectedHomeSchema`), both public;
  * `--on-home-mac true|false`, whether this computer runs on the home's own
- * Mac, as the home's list found it; `--agreed`, the command for another
+ * Mac, as the home's list found it; `--ask <version>`, an update's question
+ * to the person here before the home installs that version; `--agreed`, the command for another
  * computer asked before it installed this program, or the home's captain
  * did before the home installed it over Remote Login; `--background <file>`,
  * where a joined command learns how its work runs in the background
@@ -206,6 +220,7 @@ function backgroundOf(
  */
 function readFlags(rest: readonly string[]): {
   fetched?: string;
+  ask?: string;
   background?: string;
   fromHome: boolean;
   agreed: boolean;
@@ -215,6 +230,7 @@ function readFlags(rest: readonly string[]): {
 } | null {
   const words: string[] = [];
   let fetched: string | undefined;
+  let ask: string | undefined;
   let background: string | undefined;
   let homeKey: string | undefined;
   let deviceId: string | undefined;
@@ -225,6 +241,7 @@ function readFlags(rest: readonly string[]): {
     const word = rest[index] as string;
     if (
       word === "--fetched" ||
+      word === "--ask" ||
       word === "--background" ||
       word === "--home" ||
       word === "--device"
@@ -232,6 +249,7 @@ function readFlags(rest: readonly string[]): {
       const value = rest[index + 1];
       if (!value) return null;
       if (word === "--fetched") fetched = value;
+      else if (word === "--ask") ask = value;
       else if (word === "--background") background = value;
       else if (word === "--home") homeKey = value;
       else deviceId = value;
@@ -252,6 +270,7 @@ function readFlags(rest: readonly string[]): {
   if (expected && !expected.success) return null;
   return {
     ...(fetched ? { fetched } : {}),
+    ...(ask ? { ask } : {}),
     ...(background ? { background } : {}),
     fromHome,
     agreed,
@@ -295,6 +314,8 @@ function readLine(stdin: NodeJS.ReadableStream, signal?: AbortSignal): Promise<s
 /** The commands that open the work folder. */
 const FOLDER_COMMANDS: ReadonlySet<string> = new Set([
   "status",
+  "allow",
+  "end",
   "join",
   "update",
   "remove",
@@ -426,8 +447,19 @@ async function runCommand(
       return 0;
     case "status":
       if (rest.length > 0) break;
-      io.say(helperStatus(place.dataDir));
+      io.say([...helperStatus(place.dataDir), ...localYesStatus(place.dataDir)]);
       return 0;
+    // The person here answers the yes this computer's policy asks for
+    // (docs/managed-policy.md, "A yes on this computer"), through the
+    // running work's door, which refuses a program the crew started.
+    case "allow":
+    case "end": {
+      const update = command === "allow" && rest[0] === "--update";
+      const named = (update ? rest.slice(1) : rest).join(" ").trim();
+      const lines = await answerLocalYes(place.dataDir, command, named, update);
+      io.say(lines.words);
+      return lines.ok ? 0 : 1;
+    }
     case "join": {
       // `--fetched <app>`: a command on another Mac asked first, then got
       // this copy of Firstmate from the home (docs/helper.md, "Joining").
@@ -540,10 +572,30 @@ async function runCommand(
         ...(owner
           ? { keepsStable: async () => owner.current().effective.updateChannel === "stable" }
           : {}),
+        // The running work here asks its person, naming both versions; with none
+        // running, nothing here can ask them, and the update waits for a run.
+        ...(owner?.current().effective.requireLocalApproval === true
+          ? {
+              askYes: async () => {
+                const asked = await askDoor(place.dataDir, {
+                  verb: "update",
+                  to: flags.ask ?? context.version ?? UNKNOWN_VERSION,
+                });
+                if (!asked) return "no-run" as const;
+                if (!asked.ok) return "waiting" as const;
+                return asked.refusal?.state ?? ("allowed" as const);
+              },
+            }
+          : {}),
       };
+      if (command !== "update" && flags.ask !== undefined) break;
       if (command === "restart") {
         if (flags.fetched || flags.onHomeMac !== undefined) break;
         return answerHome(await restartFromHome(fromHomeContext));
+      }
+      if (command === "update" && flags.ask !== undefined) {
+        if (flags.fetched) break;
+        return answerHome(await askUpdateFromHome(fromHomeContext));
       }
       if (command === "update" && !flags.fetched)
         return answerHome(await restartInstalled(fromHomeContext, context.launcher));
@@ -668,6 +720,7 @@ async function runCommand(
         tailscale: workTailscale,
         appVersion: context.version,
         ...(context.processesGone ? { processesGone: context.processesGone } : {}),
+        ...(context.notifications ? { notifications: context.notifications } : {}),
         orgTelemetry: createOrgTelemetry,
         ...(context.build ? { build: context.build } : {}),
         ...(context.appDir && runsSourceBuild(dataDir, context.appDir, place.packaged)
@@ -739,4 +792,76 @@ async function runCommand(
   }
   io.say(helperWords.usage);
   return 2;
+}
+
+/** The asks waiting here and the yeses standing, as `status` says them under what this user joined. */
+function localYesStatus(dataDir: string): string[] {
+  const state = readLocalYes(dataDir);
+  if (!state?.required) return [];
+  return [
+    ...state.asks.map((ask) => helperWords.localYesAsks(ask.device, localYesAsksTo(ask))),
+    // The file keeps a yes until the running work next writes it; one already run out stands no more.
+    ...state.yeses
+      .filter((yes) => yes.until > Date.now())
+      .map((yes) => helperWords.localYesStanding(yes.device, formatDateTime(yes.until))),
+  ];
+}
+
+/**
+ * `allow [name]` and `end [name]`: one device's asks or yes, by the name its
+ * ask says, or the only device asking, or every yes standing. An update asks
+ * every time, naming both versions, so a plain `allow` leaves it waiting and
+ * names it; `allow --update [name]` allows that one update.
+ */
+async function answerLocalYes(
+  dataDir: string,
+  command: "allow" | "end",
+  named: string,
+  update = false,
+): Promise<{ ok: boolean; words: readonly string[] }> {
+  const read = await askDoor(dataDir, { verb: "state" });
+  if (!read) return { ok: false, words: helperWords.localYesNoRun };
+  if (!read.ok) return { ok: false, words: [read.refused] };
+  if (command === "end") {
+    const ended = await askDoor(dataDir, { verb: "end", ...(named ? { device: named } : {}) });
+    if (!ended) return { ok: false, words: helperWords.localYesNoRun };
+    if (!ended.ok) return { ok: false, words: [ended.refused] };
+    return ended.answered > 0
+      ? { ok: true, words: [helperWords.localYesEnded(ended.answered)] }
+      : { ok: false, words: helperWords.localYesNoneStanding };
+  }
+  const asks = read.state.asks.filter((ask) => (ask.kind === "update") === update);
+  // The updates still waiting, each naming both versions, which a plain allow leaves for --update.
+  const updates = update
+    ? []
+    : read.state.asks
+        .filter((ask) => ask.kind === "update" && (!named || ask.device === named))
+        .map((ask) => helperWords.localYesAsks(ask.device, localYesAsksTo(ask)));
+  const devices = [...new Set(asks.map((ask) => ask.device))];
+  const device = named || (devices.length === 1 ? devices[0] : undefined);
+  if (devices.length === 0 || (named && !devices.includes(named)))
+    return {
+      ok: false,
+      words:
+        updates.length > 0
+          ? [...updates, helperWords.localYesUpdateHow]
+          : helperWords.localYesNothingAsks,
+    };
+  if (!device) return { ok: false, words: helperWords.localYesWhich(devices) };
+  // One ask by its id: a device's Allow by name would answer its update too.
+  const ask = asks.find((each) => each.device === device);
+  if (!ask) return { ok: false, words: helperWords.localYesNothingAsks };
+  const allowed = await askDoor(dataDir, { verb: "answer", ask: ask.id, answer: "allow" });
+  if (!allowed) return { ok: false, words: helperWords.localYesNoRun };
+  if (!allowed.ok) return { ok: false, words: [allowed.refused] };
+  if (allowed.answered === 0) return { ok: false, words: helperWords.localYesNothingAsks };
+  if (update && ask.versions)
+    return { ok: true, words: [helperWords.localYesUpdateAllowed(device, ask.versions)] };
+  return {
+    ok: true,
+    words: [
+      helperWords.localYesAllowed([device]),
+      ...(updates.length > 0 ? [...updates, helperWords.localYesUpdateHow] : []),
+    ],
+  };
 }

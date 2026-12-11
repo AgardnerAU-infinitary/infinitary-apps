@@ -8,8 +8,10 @@ export type TurnPause = {
   /** The computer's update is a restart (`Computers.restartingOf`): its words say restarted. */
   restart?: true;
   /**
-   * Its conversation did not open there again (`NotOpenThere`): no update
-   * paused it, and the let-go or the wait for a model says why.
+   * Its conversation did not open there again (`NotOpenThere`), or its
+   * computer refused its words for want of its person's yes
+   * (`LocalYesRefusal`): no update paused it, and the let-go, the wait for a
+   * model or the task's Waiting for a yes line says why.
    */
   notOpen?: true;
 };
