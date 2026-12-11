@@ -103,6 +103,7 @@
   "taskStatusFirstmateOnStart": "Thuyền phó của bạn sẽ thực hiện khi bạn nhấn Bắt đầu",
   "taskStatusStoppedByCrewmate": "Thủy thủ của tác vụ đã dừng · {why}",
   "taskStatusStoppedByReview": "Lượt rà soát {review} đã dừng · {why}",
+  "taskStatusSwitchingModel": "Đang chuyển mô hình",
   "taskStatusWithFirstmate": "Đang ở chỗ thuyền phó của bạn",
   "taskTabActivity": "Hoạt động",
   "taskTabCards": "Thẻ",

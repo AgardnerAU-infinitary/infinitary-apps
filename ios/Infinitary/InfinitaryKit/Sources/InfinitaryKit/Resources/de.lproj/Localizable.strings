@@ -1361,6 +1361,15 @@
 "crewmateFold" = "einklappen";
 "crewmateIdle" = "Frei";
 "crewmateInterruptHint" = "zum Unterbrechen";
+"crewmateModelSwitchAnother" = "ein anderes Modell";
+"crewmateModelSwitchAskedCaptain" = "du hast gebeten, es zu %1$@ zu wechseln, sobald sein Durchgang endet";
+"crewmateModelSwitchAskedFirstmate" = "dein erster Offizier hat gebeten, es zu %1$@ zu wechseln, sobald sein Durchgang endet";
+"crewmateModelSwitchKeptCaptain" = "du hast %1$@ behalten; der Wechsel zu %2$@ ist beendet";
+"crewmateModelSwitchKeptFirstmate" = "dein erster Offizier hat %1$@ behalten; der Wechsel zu %2$@ ist beendet";
+"crewmateModelSwitchedCaptain" = "du hast es von %1$@ zu %2$@ gewechselt";
+"crewmateModelSwitchedFirstmate" = "dein erster Offizier hat es von %1$@ zu %2$@ gewechselt";
+"crewmateModelSwitchedProviderCaptain" = "du hast es von %1$@ zu %3$@ bei %2$@ gewechselt";
+"crewmateModelSwitchedProviderFirstmate" = "dein erster Offizier hat es von %1$@ zu %3$@ bei %2$@ gewechselt";
 "crewmateMoveCancelAsked" = "Ihr Umzug auf %2$@ wird abgebrochen; sie bleibt auf %1$@, sobald %1$@ den Abbruch bestätigt";
 "crewmateMoveCancelConfirmed" = "%1$@ hat den Abbruch bestätigt, deshalb bleibt sie dort";
 "crewmateMoveCancelled" = "Ihr Umzug auf %2$@ wurde abgebrochen; sie bleibt auf %1$@";
@@ -3778,6 +3787,10 @@
 "recordStart" = "Starten";
 "recordStartAgain" = "Erneut starten";
 "recordStarting" = "Startet";
+"recordSwitchKeep" = "%1$@ behalten";
+"recordSwitchNow" = "Jetzt wechseln";
+"recordSwitchRunning" = "Wechselt jetzt zu %1$@. Es macht dort weiter, wo der letzte Durchgang aufgehört hat.";
+"recordSwitchWaiting" = "Wechselt zu %2$@, sobald dieser Durchgang endet. Bis dahin arbeitet %1$@ weiter.";
 "recordTagsEdit" = "Tags bearbeiten";
 "recordTagsFailed" = "Deine Änderung an den Tags konnte nicht gespeichert werden.";
 "recordTagsNone" = "Keine Tags";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "Dein erster Offizier erledigt sie, wenn du auf Starten drückst";
 "taskStatusStoppedByCrewmate" = "Von ihrem Crewmitglied gestoppt · %1$@";
 "taskStatusStoppedByReview" = "Von ihrem Review %1$@ gestoppt · %2$@";
+"taskStatusSwitchingModel" = "Modell wird gewechselt";
 "taskStatusWithFirstmate" = "Bei deinem ersten Offizier";
 "taskTabActivity" = "Aktivität";
 "taskTabCards" = "Karten";

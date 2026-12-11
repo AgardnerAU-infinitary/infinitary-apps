@@ -218,6 +218,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             : invoke("inf:task:steer", taskId, text),
         ),
       interrupt: (taskId) => invoke("inf:task:interrupt", taskId),
+      switchModel: (taskId, to) => invoke("inf:task:switch-model", taskId, to),
     },
     automation: {
       list: () => invoke("inf:automation:list"),

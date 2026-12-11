@@ -1,4 +1,5 @@
 import { englishOf, type Said } from "@shared/i18n/said";
+import type { ModelSwitch } from "@shared/modelSwitch";
 import {
   type AwayCopy,
   type CommittedPlacement,
@@ -66,15 +67,28 @@ export class TaskPlacement {
       accountId: string | null;
       actor: "captain" | "firstmate" | "host";
       text: string;
+      /** The line as a fact beside its English (docs/i18n.md, "Saved facts"). */
+      said?: Said;
       data: Record<string, unknown>;
+      /**
+       * The switch's choice kept on the shape, so a later repair or reopen
+       * routes the same way: each key given is written, undefined clearing it.
+       */
+      choice?: Partial<Pick<WorkShape, "override_model_id" | "premium_ask" | "level_ask">>;
     },
   ): void {
     const at = this.writer.now();
     const run = this.writer.write(() => {
-      this.writer.mustGet(id);
+      const record = this.writer.mustGet(id);
+      // The switch that waited for this moment is spent in the same write.
+      let shape = withShapeKey(record.shape, "model_switch", undefined);
+      for (const key of ["override_model_id", "premium_ask", "level_ask"] as const)
+        if (input.choice && Object.hasOwn(input.choice, key))
+          shape = withShapeKey(shape, key, input.choice[key] as never);
       this.writer.patch(id, {
         model: `${input.model.provider}/${input.model.id}`,
         accountId: input.accountId,
+        ...(record.shape || input.choice ? { shape } : {}),
         updatedAt: at,
       });
       this.writer.addEvent({
@@ -83,7 +97,7 @@ export class TaskPlacement {
         actor: input.actor,
         kind: "note",
         text: input.text,
-        data: { ...input.data, news: true },
+        data: { ...input.data, news: true, ...(input.said ? { said: input.said } : {}) },
         feed: true,
       });
     });
@@ -128,6 +142,46 @@ export class TaskPlacement {
           feed: line.feed === true,
         });
     })();
+  }
+
+  /**
+   * A switch to another model waiting for its crewmate's turn to end
+   * (docs/task-record.md, "Switching a started task to another model"), or
+   * null once none waits. It replaces one already waiting. A `line` is one
+   * timeline row in the Activity tab, never a feed line, written as whoever
+   * acted. Returns the switch that waited before.
+   */
+  setModelSwitch(
+    id: string,
+    next: ModelSwitch | null,
+    line?: { text: string; said?: Said; actor: "captain" | "firstmate" | "host" },
+  ): ModelSwitch | undefined {
+    const at = this.writer.now();
+    let before: ModelSwitch | undefined;
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      before = record.shape?.model_switch;
+      if (!before && !next) return;
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "model_switch", next ?? undefined),
+        updatedAt: at,
+      });
+      if (line)
+        this.writer.addEvent({
+          taskId: id,
+          at,
+          actor: line.actor,
+          kind: "note",
+          text: line.text,
+          data: {
+            news: false,
+            ...(next ? { modelSwitch: next } : {}),
+            ...(line.said ? { said: line.said } : {}),
+          },
+          feed: false,
+        });
+    })();
+    return before;
   }
 
   /** Marks a move confirmed once the computer it leaves answered for it, when it is still the move `at` names. */

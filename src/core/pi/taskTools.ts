@@ -488,7 +488,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       override_model_id: Type.Optional(
         Type.String({
           description:
-            "As spawn_crewmate.shape.override_model_id. Routes at start, moves started work between turns; empty clears.",
+            "As spawn_crewmate.shape.override_model_id. Routes at start, moves started work between turns; empty clears, or ends a switch still waiting for its turn and keeps the model.",
         }),
       ),
       unstick: Type.Optional(

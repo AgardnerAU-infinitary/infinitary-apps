@@ -107,6 +107,7 @@
   "taskStatusFirstmateOnStart": "Seu imediato faz quando você pressiona Iniciar",
   "taskStatusStoppedByCrewmate": "Parada pelo tripulante dela · {why}",
   "taskStatusStoppedByReview": "Parada pela revisão {review} · {why}",
+  "taskStatusSwitchingModel": "Trocando de modelo",
   "taskStatusWithFirstmate": "Com seu imediato",
   "taskTabActivity": "Atividade",
   "taskTabCards": "Cartões",

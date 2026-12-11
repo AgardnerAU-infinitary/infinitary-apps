@@ -1361,6 +1361,15 @@
 "crewmateFold" = "recolher";
 "crewmateIdle" = "Ocioso";
 "crewmateInterruptHint" = "para interromper";
+"crewmateModelSwitchAnother" = "outro modelo";
+"crewmateModelSwitchAskedCaptain" = "você pediu para trocá-lo para %1$@ quando o turno dele terminar";
+"crewmateModelSwitchAskedFirstmate" = "seu imediato pediu para trocá-lo para %1$@ quando o turno dele terminar";
+"crewmateModelSwitchKeptCaptain" = "você manteve %1$@; a troca para %2$@ terminou";
+"crewmateModelSwitchKeptFirstmate" = "seu imediato manteve %1$@; a troca para %2$@ terminou";
+"crewmateModelSwitchedCaptain" = "você o trocou de %1$@ para %2$@";
+"crewmateModelSwitchedFirstmate" = "seu imediato o trocou de %1$@ para %2$@";
+"crewmateModelSwitchedProviderCaptain" = "você o trocou de %1$@ para %3$@ em %2$@";
+"crewmateModelSwitchedProviderFirstmate" = "seu imediato o trocou de %1$@ para %3$@ em %2$@";
 "crewmateMoveCancelAsked" = "A mudança para %2$@ está sendo cancelada; ela fica em %1$@ quando %1$@ confirmar o cancelamento";
 "crewmateMoveCancelConfirmed" = "%1$@ confirmou o cancelamento, então ela fica lá";
 "crewmateMoveCancelled" = "A mudança para %2$@ foi cancelada; ela fica em %1$@";
@@ -3778,6 +3787,10 @@
 "recordStart" = "Iniciar";
 "recordStartAgain" = "Iniciar de novo";
 "recordStarting" = "Iniciando";
+"recordSwitchKeep" = "Manter %1$@";
+"recordSwitchNow" = "Trocar agora";
+"recordSwitchRunning" = "Trocando para %1$@ agora. Continua de onde o último turno parou.";
+"recordSwitchWaiting" = "Vai trocar para %2$@ quando este turno terminar. %1$@ continua trabalhando até lá.";
 "recordTagsEdit" = "Editar etiquetas";
 "recordTagsFailed" = "Não foi possível salvar sua mudança nas etiquetas.";
 "recordTagsNone" = "Sem etiquetas";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "Seu imediato faz quando você pressiona Iniciar";
 "taskStatusStoppedByCrewmate" = "Parada pelo tripulante dela · %1$@";
 "taskStatusStoppedByReview" = "Parada pela revisão %1$@ · %2$@";
+"taskStatusSwitchingModel" = "Trocando de modelo";
 "taskStatusWithFirstmate" = "Com seu imediato";
 "taskTabActivity" = "Atividade";
 "taskTabCards" = "Cartões";

@@ -90,6 +90,7 @@ Settings → Usage calls the saved kind “Lookups and explanations”, past loo
 
 The first mate may request `intelligence` on spawn or create, the same typed choice program parts carry.
 R11 reads that request before kind, below named models, premium asks and escalation.
+A level a started task was switched to, the shape's `level_ask` (`docs/task-record.md`, "Switching a started task to another model"), goes ahead of that request in R11, since it is the captain's or first mate's later word on the task; Premium is a premium ask instead.
 A premium hint is never premium consent; without the captain's premium ask it falls through to ordinary routing.
 `ongoing` declares that personal-workspace turns continue until explicitly finished, committing routine progress without a first-mate wake.
 The compatibility migration translates the retired `teach` kind into `ongoing: true`, `intelligence: high` and `kind: unclear` while keeping saved records and historical routing decisions.

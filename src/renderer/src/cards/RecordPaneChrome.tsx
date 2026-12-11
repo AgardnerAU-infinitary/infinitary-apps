@@ -19,6 +19,7 @@ import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
+import { ModelSwitchLine, type RecordModelSwitch } from "./RecordModelSwitch";
 import type { RecordPillTone } from "./recordFooter";
 import { KeyedText } from "./TaskKey";
 
@@ -252,6 +253,7 @@ export function RecordPaneFooter({
   onShowCard,
   move,
   closeDone,
+  modelSwitch,
 }: {
   bar: RecordBar | null;
   effects: DropEffects | null;
@@ -266,6 +268,8 @@ export function RecordPaneFooter({
   onShowCard: () => void;
   move?: RecordMove;
   closeDone?: RecordCloseDone;
+  /** A switch to another model that waits for the turn to end, or runs. */
+  modelSwitch?: RecordModelSwitch;
 }) {
   const [confirming, setConfirming] = useState<"drop" | "close-done" | null>(null);
   const [closingDone, setClosingDone] = useState(false);
@@ -689,6 +693,11 @@ export function RecordPaneFooter({
         <p role="alert" style={{ margin: 0, color: "var(--danger)", fontSize: "var(--text-sm)" }}>
           <KeyedText text={error} own={taskId} />
         </p>
+      )}
+      {/* A switch to another model has its own line under the slots, beside
+          whatever a move to another computer says between them. */}
+      {modelSwitch && !asking && !askingDone && !choosing && (
+        <ModelSwitchLine change={modelSwitch} />
       )}
     </div>
   );

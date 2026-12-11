@@ -9,9 +9,11 @@ import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMove
 
 /**
  * The message a conversation that replaced one the context limit failed
- * opens on, when the failed turn carried nothing but the brief.
+ * opens on, when the failed turn carried nothing but the brief; and a
+ * crewmate's turn after the record's Switch now (`CrewTurns.carryOn`).
  */
-const CONTEXT_CONTINUE_TEXT = "Carry on with your task from where its record shows it stands.";
+export const CONTEXT_CONTINUE_TEXT =
+  "Carry on with your task from where its record shows it stands.";
 /** The task's timeline line when a new conversation replaces one over the model's context limit. */
 const CONTEXT_RENEWED_NOTE =
   "its conversation reached the model's context limit, so it continues in a new one; the earlier one is kept";
@@ -253,10 +255,7 @@ export class CrewRenewals {
       resumed.contextRecovered = true;
       // The failed turn held only the brief, which the restart serves: the
       // new conversation still takes its turn, on the restart's words.
-      if (this.core.facts.deliverableRows(task.id, this.core.now()).length > 0)
-        this.core.turns.deliverPendingToTask(resumed);
-      else if (!resumed.turn.busy && !resumed.turn.closing)
-        void this.core.turns.runTurn(resumed, CONTEXT_CONTINUE_TEXT);
+      this.core.turns.carryOn(resumed);
     } catch (caught) {
       // The restart stays on its lane, said once, and opens fresh once a
       // model can take it, or on the lane's next pass when the one that

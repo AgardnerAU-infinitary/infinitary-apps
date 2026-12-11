@@ -1698,6 +1698,15 @@
     <string name="crewmateFold">replier</string>
     <string name="crewmateIdle">Au repos</string>
     <string name="crewmateInterruptHint">pour interrompre</string>
+    <string name="crewmateModelSwitchAnother">un autre modèle</string>
+    <string name="crewmateModelSwitchAskedCaptain">vous avez demandé de le passer à %1$s à la fin de son tour</string>
+    <string name="crewmateModelSwitchAskedFirstmate">votre second a demandé de le passer à %1$s à la fin de son tour</string>
+    <string name="crewmateModelSwitchKeptCaptain">vous avez gardé %1$s ; le passage à %2$s est annulé</string>
+    <string name="crewmateModelSwitchKeptFirstmate">votre second a gardé %1$s ; le passage à %2$s est annulé</string>
+    <string name="crewmateModelSwitchedCaptain">vous l\'avez passé de %1$s à %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">votre second l\'a passé de %1$s à %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">vous l\'avez passé de %1$s à %3$s chez %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">votre second l\'a passé de %1$s à %3$s chez %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s ligne</item>
         <item quantity="many">+%1$s lignes</item>
@@ -4635,6 +4644,10 @@
     <string name="recordStart">Démarrer</string>
     <string name="recordStartAgain">Redémarrer</string>
     <string name="recordStarting">Démarrage</string>
+    <string name="recordSwitchKeep">Garder %1$s</string>
+    <string name="recordSwitchNow">Changer maintenant</string>
+    <string name="recordSwitchRunning">Passage à %1$s maintenant. Il reprend là où le dernier tour s\'est arrêté.</string>
+    <string name="recordSwitchWaiting">Passage à %2$s à la fin de ce tour. %1$s continue de travailler d\'ici là.</string>
     <string name="recordTagsEdit">Modifier les étiquettes</string>
     <string name="recordTagsFailed">Votre modification des étiquettes n’a pas pu être enregistrée.</string>
     <string name="recordTagsNone">Aucune étiquette</string>
@@ -7741,6 +7754,7 @@
     <string name="taskStatusFirstmateOnStart">Votre second s’en charge quand vous appuyez sur Démarrer</string>
     <string name="taskStatusStoppedByCrewmate">Arrêtée par son équipier · %1$s</string>
     <string name="taskStatusStoppedByReview">Arrêtée par sa revue %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">Changement de modèle</string>
     <string name="taskStatusWithFirstmate">Avec votre second</string>
     <string name="taskTabActivity">Activité</string>
     <string name="taskTabCards">Cartes</string>

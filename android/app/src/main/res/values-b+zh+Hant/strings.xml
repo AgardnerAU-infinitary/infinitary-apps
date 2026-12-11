@@ -1564,6 +1564,15 @@
     <string name="crewmateFold">收合</string>
     <string name="crewmateIdle">閒置</string>
     <string name="crewmateInterruptHint">可中斷</string>
+    <string name="crewmateModelSwitchAnother">另一個模型</string>
+    <string name="crewmateModelSwitchAskedCaptain">你要求在它這一輪結束後切換到 %1$s</string>
+    <string name="crewmateModelSwitchAskedFirstmate">你的大副要求在它這一輪結束後切換到 %1$s</string>
+    <string name="crewmateModelSwitchKeptCaptain">你保留了 %1$s；切換到 %2$s 已結束</string>
+    <string name="crewmateModelSwitchKeptFirstmate">你的大副保留了 %1$s；切換到 %2$s 已結束</string>
+    <string name="crewmateModelSwitchedCaptain">你把它從 %1$s 切換到 %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">你的大副把它從 %1$s 切換到 %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">你把它從 %1$s 切換到 %2$s 上的 %3$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">你的大副把它從 %1$s 切換到 %2$s 上的 %3$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="other">+%1$s 行</item>
     </plurals>
@@ -4293,6 +4302,10 @@
     <string name="recordStart">開始</string>
     <string name="recordStartAgain">重新開始</string>
     <string name="recordStarting">正在啟動</string>
+    <string name="recordSwitchKeep">保留 %1$s</string>
+    <string name="recordSwitchNow">立即切換</string>
+    <string name="recordSwitchRunning">正在切換到 %1$s。它會從上一輪停下的地方繼續。</string>
+    <string name="recordSwitchWaiting">這一輪結束後切換到 %2$s。在此之前 %1$s 繼續工作。</string>
     <string name="recordTagsEdit">編輯標籤</string>
     <string name="recordTagsFailed">無法儲存你對標籤的變更。</string>
     <string name="recordTagsNone">沒有標籤</string>
@@ -7271,6 +7284,7 @@
     <string name="taskStatusFirstmateOnStart">按下開始後由你的大副處理</string>
     <string name="taskStatusStoppedByCrewmate">由它的船員停止 · %1$s</string>
     <string name="taskStatusStoppedByReview">由它的審查 %1$s 停止 · %2$s</string>
+    <string name="taskStatusSwitchingModel">正在切換模型</string>
     <string name="taskStatusWithFirstmate">由大副處理</string>
     <string name="taskTabActivity">動態</string>
     <string name="taskTabCards">卡片</string>

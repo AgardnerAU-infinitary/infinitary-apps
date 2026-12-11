@@ -1564,6 +1564,15 @@
     <string name="crewmateFold">たたむ</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>
+    <string name="crewmateModelSwitchAnother">別のモデル</string>
+    <string name="crewmateModelSwitchAskedCaptain">あなたがターン終了後に %1$s への切り替えを頼みました</string>
+    <string name="crewmateModelSwitchAskedFirstmate">一等航海士がターン終了後に %1$s への切り替えを頼みました</string>
+    <string name="crewmateModelSwitchKeptCaptain">あなたが %1$s を維持し、%2$s への切り替えは終わりました</string>
+    <string name="crewmateModelSwitchKeptFirstmate">一等航海士が %1$s を維持し、%2$s への切り替えは終わりました</string>
+    <string name="crewmateModelSwitchedCaptain">あなたが %1$s から %2$s に切り替えました</string>
+    <string name="crewmateModelSwitchedFirstmate">一等航海士が %1$s から %2$s に切り替えました</string>
+    <string name="crewmateModelSwitchedProviderCaptain">あなたが %1$s から %2$s の %3$s に切り替えました</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">一等航海士が %1$s から %2$s の %3$s に切り替えました</string>
     <plurals name="crewmateMoreLines">
         <item quantity="other">+%1$s行</item>
     </plurals>
@@ -4293,6 +4302,10 @@
     <string name="recordStart">開始</string>
     <string name="recordStartAgain">もう一度開始</string>
     <string name="recordStarting">開始中</string>
+    <string name="recordSwitchKeep">%1$s のままにする</string>
+    <string name="recordSwitchNow">今すぐ切り替える</string>
+    <string name="recordSwitchRunning">今 %1$s に切り替えています。前のターンが止まったところから続けます。</string>
+    <string name="recordSwitchWaiting">このターンが終わったら %2$s に切り替えます。それまでは %1$s が作業を続けます。</string>
     <string name="recordTagsEdit">タグを編集</string>
     <string name="recordTagsFailed">タグの変更を保存できませんでした。</string>
     <string name="recordTagsNone">タグなし</string>
@@ -7271,6 +7284,7 @@
     <string name="taskStatusFirstmateOnStart">開始を押すと一等航海士が担当します</string>
     <string name="taskStatusStoppedByCrewmate">担当の乗組員が停止 · %1$s</string>
     <string name="taskStatusStoppedByReview">レビュー %1$s が停止 · %2$s</string>
+    <string name="taskStatusSwitchingModel">モデルを切り替え中</string>
     <string name="taskStatusWithFirstmate">一等航海士が担当中</string>
     <string name="taskTabActivity">アクティビティ</string>
     <string name="taskTabCards">カード</string>

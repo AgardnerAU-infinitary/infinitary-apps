@@ -103,6 +103,7 @@
   "taskStatusFirstmateOnStart": "시작을 누르면 일등항해사가 맡아요",
   "taskStatusStoppedByCrewmate": "담당 선원이 중지함 · {why}",
   "taskStatusStoppedByReview": "검토 {review}이(가) 중지함 · {why}",
+  "taskStatusSwitchingModel": "모델 전환 중",
   "taskStatusWithFirstmate": "일등항해사가 맡음",
   "taskTabActivity": "활동",
   "taskTabCards": "카드",

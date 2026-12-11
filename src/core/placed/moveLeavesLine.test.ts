@@ -117,6 +117,7 @@ async function world() {
       waitsOnAwaySource: () => false,
       isCrossing: () => false,
       laneHeld: () => false,
+      switchingModel: () => false,
     },
   );
   const ask = (taskId: string) =>

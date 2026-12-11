@@ -153,6 +153,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own key or click in a task's Crewmate tab; nothing is set",
   ],
+  "inf:task:switch-model": [
+    "consent",
+    "The captain's own pick or Keep on a task record; the first mate switches with update_task",
+  ],
   "inf:auth:prompt-reply": ["credential", "Sign-in interaction"],
   "inf:auth:cancel": ["credential", "Sign-in cancellation"],
   "inf:accounts:custom:connect": ["credential", "Sign-in preparation"],

@@ -103,6 +103,7 @@
   "taskStatusFirstmateOnStart": "按下开始后由你的大副处理",
   "taskStatusStoppedByCrewmate": "由它的船员停止 · {why}",
   "taskStatusStoppedByReview": "由它的审查 {review} 停止 · {why}",
+  "taskStatusSwitchingModel": "正在切换模型",
   "taskStatusWithFirstmate": "由大副处理",
   "taskTabActivity": "动态",
   "taskTabCards": "卡片",

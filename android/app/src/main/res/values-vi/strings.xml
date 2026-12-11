@@ -1564,6 +1564,15 @@
     <string name="crewmateFold">thu gọn</string>
     <string name="crewmateIdle">Đang nghỉ</string>
     <string name="crewmateInterruptHint">để ngắt</string>
+    <string name="crewmateModelSwitchAnother">một mô hình khác</string>
+    <string name="crewmateModelSwitchAskedCaptain">bạn đã yêu cầu chuyển nó sang %1$s khi lượt của nó kết thúc</string>
+    <string name="crewmateModelSwitchAskedFirstmate">thuyền phó của bạn đã yêu cầu chuyển nó sang %1$s khi lượt của nó kết thúc</string>
+    <string name="crewmateModelSwitchKeptCaptain">bạn đã giữ %1$s; việc chuyển sang %2$s đã kết thúc</string>
+    <string name="crewmateModelSwitchKeptFirstmate">thuyền phó của bạn đã giữ %1$s; việc chuyển sang %2$s đã kết thúc</string>
+    <string name="crewmateModelSwitchedCaptain">bạn đã chuyển nó từ %1$s sang %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">thuyền phó của bạn đã chuyển nó từ %1$s sang %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">bạn đã chuyển nó từ %1$s sang %3$s trên %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">thuyền phó của bạn đã chuyển nó từ %1$s sang %3$s trên %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="other">+%1$s dòng</item>
     </plurals>
@@ -4293,6 +4302,10 @@
     <string name="recordStart">Bắt đầu</string>
     <string name="recordStartAgain">Bắt đầu lại</string>
     <string name="recordStarting">Đang khởi chạy</string>
+    <string name="recordSwitchKeep">Giữ %1$s</string>
+    <string name="recordSwitchNow">Chuyển ngay</string>
+    <string name="recordSwitchRunning">Đang chuyển sang %1$s. Nó tiếp tục từ chỗ lượt trước dừng lại.</string>
+    <string name="recordSwitchWaiting">Sẽ chuyển sang %2$s khi lượt này kết thúc. %1$s vẫn làm việc đến lúc đó.</string>
     <string name="recordTagsEdit">Sửa nhãn</string>
     <string name="recordTagsFailed">Không thể lưu thay đổi đối với các nhãn.</string>
     <string name="recordTagsNone">Chưa gắn nhãn</string>
@@ -7271,6 +7284,7 @@
     <string name="taskStatusFirstmateOnStart">Thuyền phó của bạn sẽ thực hiện khi bạn nhấn Bắt đầu</string>
     <string name="taskStatusStoppedByCrewmate">Thủy thủ của tác vụ đã dừng · %1$s</string>
     <string name="taskStatusStoppedByReview">Lượt rà soát %1$s đã dừng · %2$s</string>
+    <string name="taskStatusSwitchingModel">Đang chuyển mô hình</string>
     <string name="taskStatusWithFirstmate">Đang ở chỗ thuyền phó của bạn</string>
     <string name="taskTabActivity">Hoạt động</string>
     <string name="taskTabCards">Thẻ</string>

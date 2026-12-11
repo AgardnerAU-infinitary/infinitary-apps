@@ -1631,6 +1631,15 @@
     <string name="crewmateFold">einklappen</string>
     <string name="crewmateIdle">Frei</string>
     <string name="crewmateInterruptHint">zum Unterbrechen</string>
+    <string name="crewmateModelSwitchAnother">ein anderes Modell</string>
+    <string name="crewmateModelSwitchAskedCaptain">du hast gebeten, es zu %1$s zu wechseln, sobald sein Durchgang endet</string>
+    <string name="crewmateModelSwitchAskedFirstmate">dein erster Offizier hat gebeten, es zu %1$s zu wechseln, sobald sein Durchgang endet</string>
+    <string name="crewmateModelSwitchKeptCaptain">du hast %1$s behalten; der Wechsel zu %2$s ist beendet</string>
+    <string name="crewmateModelSwitchKeptFirstmate">dein erster Offizier hat %1$s behalten; der Wechsel zu %2$s ist beendet</string>
+    <string name="crewmateModelSwitchedCaptain">du hast es von %1$s zu %2$s gewechselt</string>
+    <string name="crewmateModelSwitchedFirstmate">dein erster Offizier hat es von %1$s zu %2$s gewechselt</string>
+    <string name="crewmateModelSwitchedProviderCaptain">du hast es von %1$s zu %3$s bei %2$s gewechselt</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">dein erster Offizier hat es von %1$s zu %3$s bei %2$s gewechselt</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s Zeile</item>
         <item quantity="other">+%1$s Zeilen</item>
@@ -4464,6 +4473,10 @@
     <string name="recordStart">Starten</string>
     <string name="recordStartAgain">Erneut starten</string>
     <string name="recordStarting">Startet</string>
+    <string name="recordSwitchKeep">%1$s behalten</string>
+    <string name="recordSwitchNow">Jetzt wechseln</string>
+    <string name="recordSwitchRunning">Wechselt jetzt zu %1$s. Es macht dort weiter, wo der letzte Durchgang aufgehört hat.</string>
+    <string name="recordSwitchWaiting">Wechselt zu %2$s, sobald dieser Durchgang endet. Bis dahin arbeitet %1$s weiter.</string>
     <string name="recordTagsEdit">Tags bearbeiten</string>
     <string name="recordTagsFailed">Deine Änderung an den Tags konnte nicht gespeichert werden.</string>
     <string name="recordTagsNone">Keine Tags</string>
@@ -7506,6 +7519,7 @@
     <string name="taskStatusFirstmateOnStart">Dein erster Offizier erledigt sie, wenn du auf Starten drückst</string>
     <string name="taskStatusStoppedByCrewmate">Von ihrem Crewmitglied gestoppt · %1$s</string>
     <string name="taskStatusStoppedByReview">Von ihrem Review %1$s gestoppt · %2$s</string>
+    <string name="taskStatusSwitchingModel">Modell wird gewechselt</string>
     <string name="taskStatusWithFirstmate">Bei deinem ersten Offizier</string>
     <string name="taskTabActivity">Aktivität</string>
     <string name="taskTabCards">Karten</string>

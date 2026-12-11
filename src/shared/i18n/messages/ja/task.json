@@ -103,6 +103,7 @@
   "taskStatusFirstmateOnStart": "開始を押すと一等航海士が担当します",
   "taskStatusStoppedByCrewmate": "担当の乗組員が停止 · {why}",
   "taskStatusStoppedByReview": "レビュー {review} が停止 · {why}",
+  "taskStatusSwitchingModel": "モデルを切り替え中",
   "taskStatusWithFirstmate": "一等航海士が担当中",
   "taskTabActivity": "アクティビティ",
   "taskTabCards": "カード",

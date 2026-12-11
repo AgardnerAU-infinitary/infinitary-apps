@@ -328,6 +328,33 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     expect(tasks.get(filed.id)?.shape?.override_model_id).toBe("claude-fable-5-1");
   });
 
+  // The task's goal (INF-11647, part waiting-model-move): "The first mate can
+  // end it too", keeping "the choice on the task's shape".
+  it("ends a waiting switch with an empty model on started work and keeps the model the task names", async () => {
+    const { agent, specs, tasks } = setup();
+    await agent.converse("start the color work with a fable crewmate");
+    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as GraphTool[];
+    const text = async (name: string, params: Record<string, unknown>) => {
+      const tool = tools.find((entry) => entry.name === name);
+      if (!tool) throw new Error(`missing ${name}`);
+      return (await tool.execute("c", params, undefined, undefined, {})).content[0]?.text ?? "";
+    };
+    await text("create_task", { title: "Colors", goal: "Colors", user_words: "colors" });
+    await text("update_task", {
+      task: "SCR-1",
+      override_model_id: "claude-fable-5-1",
+      start_now: true,
+    });
+    const id = tasks.byKey("SCR-1")?.id ?? "";
+    await startedBehind(tasks, id);
+    tasks.placement.setModelSwitch(id, { at: 1, by: "captain", model: "gpt-6-astra" });
+
+    const answer = await text("update_task", { task: "SCR-1", override_model_id: "" });
+    expect(answer).toContain("its switch to another model ended");
+    expect(tasks.get(id)?.shape?.model_switch).toBeUndefined();
+    expect(tasks.get(id)?.shape?.override_model_id).toBe("claude-fable-5-1");
+  });
+
   it("answers a spawn on a named model through native tools without confirming a model nothing recorded (FI3-444)", async () => {
     // This harness routes nothing and its crew sessions name no model, so
     // nothing confirms the one the captain named.

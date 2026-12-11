@@ -10,6 +10,7 @@ import { liveValidationSummarySchema } from "./liveValidationSummary";
 import { modelChoiceSchema } from "./modelChoice";
 import { modelReasonSchema } from "./modelReason";
 import { slotSchema } from "./modelSlots";
+import { modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
 import { placementSnapshotSchema } from "./placement";
 import { reasoningSchema } from "./reasoning";
@@ -454,6 +455,12 @@ const taskViewShape = {
    */
   movable: z.literal(true).optional(),
   computerMove: computerMoveViewSchema.optional(),
+  /**
+   * A switch of started work to another model that waits for its
+   * crewmate's turn to end or runs now (docs/task-record.md, "Switching a
+   * started task to another model"). Absent otherwise, and on an older home.
+   */
+  modelSwitch: modelSwitchViewSchema.optional(),
   kind: taskKindSchema,
   title: z.string(),
   goal: z.string().nullable(),

@@ -1698,6 +1698,15 @@
     <string name="crewmateFold">plegar</string>
     <string name="crewmateIdle">En reposo</string>
     <string name="crewmateInterruptHint">para interrumpir</string>
+    <string name="crewmateModelSwitchAnother">otro modelo</string>
+    <string name="crewmateModelSwitchAskedCaptain">pediste cambiarlo a %1$s cuando termine su turno</string>
+    <string name="crewmateModelSwitchAskedFirstmate">tu primer oficial pidió cambiarlo a %1$s cuando termine su turno</string>
+    <string name="crewmateModelSwitchKeptCaptain">mantuviste %1$s; el cambio a %2$s terminó</string>
+    <string name="crewmateModelSwitchKeptFirstmate">tu primer oficial mantuvo %1$s; el cambio a %2$s terminó</string>
+    <string name="crewmateModelSwitchedCaptain">lo cambiaste de %1$s a %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">tu primer oficial lo cambió de %1$s a %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">lo cambiaste de %1$s a %3$s en %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">tu primer oficial lo cambió de %1$s a %3$s en %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s línea</item>
         <item quantity="many">+%1$s de líneas</item>
@@ -4635,6 +4644,10 @@
     <string name="recordStart">Iniciar</string>
     <string name="recordStartAgain">Volver a iniciar</string>
     <string name="recordStarting">Iniciando</string>
+    <string name="recordSwitchKeep">Mantener %1$s</string>
+    <string name="recordSwitchNow">Cambiar ahora</string>
+    <string name="recordSwitchRunning">Cambiando a %1$s ahora. Sigue donde se detuvo el último turno.</string>
+    <string name="recordSwitchWaiting">Cambiará a %2$s cuando termine este turno. %1$s sigue trabajando hasta entonces.</string>
     <string name="recordTagsEdit">Editar etiquetas</string>
     <string name="recordTagsFailed">No se pudo guardar tu cambio en las etiquetas.</string>
     <string name="recordTagsNone">Sin etiquetas</string>
@@ -7741,6 +7754,7 @@
     <string name="taskStatusFirstmateOnStart">Tu primer oficial la hace cuando pulsas Iniciar</string>
     <string name="taskStatusStoppedByCrewmate">Detenida por su tripulante · %1$s</string>
     <string name="taskStatusStoppedByReview">Detenida por su revisión %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">Cambiando de modelo</string>
     <string name="taskStatusWithFirstmate">Con tu primer oficial</string>
     <string name="taskTabActivity">Actividad</string>
     <string name="taskTabCards">Tarjetas</string>

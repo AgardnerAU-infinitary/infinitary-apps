@@ -77,6 +77,7 @@ export type TaskStatusInput = Pick<
       | "answerSince"
       | "partsStatus"
       | "firstmate"
+      | "modelSwitch"
     >
   > & {
     closedReason: string | null;
@@ -208,6 +209,10 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   ) {
     return reading("starting", "");
   }
+  // A switch to another model between its turns (docs/task-record.md,
+  // "Switching a started task to another model"): working, on the switch.
+  if (task.status === "active" && task.modelSwitch?.state === "switching")
+    return reading("working", m.taskStatusSwitchingModel());
   // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
   if (task.status === "active" && task.backlogSince !== undefined) {
     // A stop its crew declared names who stopped it and why (#357).

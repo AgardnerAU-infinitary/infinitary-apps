@@ -25,6 +25,15 @@
   "crewmateFold": "접기",
   "crewmateIdle": "쉬는 중",
   "crewmateInterruptHint": "눌러서 중단",
+  "crewmateModelSwitchAnother": "다른 모델",
+  "crewmateModelSwitchAskedCaptain": "내가 차례가 끝나면 {to}(으)로 전환하도록 요청했어요",
+  "crewmateModelSwitchAskedFirstmate": "일등항해사가 차례가 끝나면 {to}(으)로 전환하도록 요청했어요",
+  "crewmateModelSwitchKeptCaptain": "내가 {running}을(를) 유지했어요. {to}(으)로의 전환은 끝났어요",
+  "crewmateModelSwitchKeptFirstmate": "일등항해사가 {running}을(를) 유지했어요. {to}(으)로의 전환은 끝났어요",
+  "crewmateModelSwitchedCaptain": "내가 {from}에서 {to}(으)로 전환했어요",
+  "crewmateModelSwitchedFirstmate": "일등항해사가 {from}에서 {to}(으)로 전환했어요",
+  "crewmateModelSwitchedProviderCaptain": "내가 {from}에서 {provider}의 {to}(으)로 전환했어요",
+  "crewmateModelSwitchedProviderFirstmate": "일등항해사가 {from}에서 {provider}의 {to}(으)로 전환했어요",
   "crewmateMoreLines": {
     "plural": "count",
     "other": "+{count}줄"

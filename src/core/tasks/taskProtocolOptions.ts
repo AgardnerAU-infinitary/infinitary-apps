@@ -121,9 +121,10 @@ export type TaskProtocolOptions = {
   /**
    * Whether started work may move to another computer, and the move that
    * stands (`TaskView.movable`, `TaskView.computerMove`; docs/helper.md,
-   * "Moving a started task").
+   * "Moving a started task"), and a switch to another model that waits or
+   * runs (`TaskView.modelSwitch`).
    */
-  computerMove?: (record: TaskRecord) => Pick<TaskView, "movable" | "computerMove">;
+  computerMove?: (record: TaskRecord) => Pick<TaskView, "movable" | "computerMove" | "modelSwitch">;
   /** An accepted start the board should show before the row is claimed. */
   startAttempt?: (taskId: string) => { phase: "preparing" | "checking"; since: number } | undefined;
   /** The event seam every FmEvent crosses (feed persistence, Observe, clients). */

@@ -25,6 +25,15 @@
   "crewmateFold": "thu gọn",
   "crewmateIdle": "Đang nghỉ",
   "crewmateInterruptHint": "để ngắt",
+  "crewmateModelSwitchAnother": "một mô hình khác",
+  "crewmateModelSwitchAskedCaptain": "bạn đã yêu cầu chuyển nó sang {to} khi lượt của nó kết thúc",
+  "crewmateModelSwitchAskedFirstmate": "thuyền phó của bạn đã yêu cầu chuyển nó sang {to} khi lượt của nó kết thúc",
+  "crewmateModelSwitchKeptCaptain": "bạn đã giữ {running}; việc chuyển sang {to} đã kết thúc",
+  "crewmateModelSwitchKeptFirstmate": "thuyền phó của bạn đã giữ {running}; việc chuyển sang {to} đã kết thúc",
+  "crewmateModelSwitchedCaptain": "bạn đã chuyển nó từ {from} sang {to}",
+  "crewmateModelSwitchedFirstmate": "thuyền phó của bạn đã chuyển nó từ {from} sang {to}",
+  "crewmateModelSwitchedProviderCaptain": "bạn đã chuyển nó từ {from} sang {to} trên {provider}",
+  "crewmateModelSwitchedProviderFirstmate": "thuyền phó của bạn đã chuyển nó từ {from} sang {to} trên {provider}",
   "crewmateMoreLines": {
     "plural": "count",
     "other": "+{count} dòng"

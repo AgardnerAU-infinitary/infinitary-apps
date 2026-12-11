@@ -267,7 +267,7 @@ describe("CrewSupervisor", () => {
     expect(moved.promptCalls.join("\n")).toContain("the release run finished");
     expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
       "captain",
-      "the captain moved it from Copilot to GPT-6.1 Sol on Codex",
+      "you switched it from gpt-5.1 to GPT-6.1 Sol on Codex",
     ]);
     await tick();
     expect(cards().find((entry) => entry.id === `card-auth-${taskId}`)).toBeUndefined();

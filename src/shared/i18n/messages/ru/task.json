@@ -109,6 +109,7 @@
   "taskStatusFirstmateOnStart": "Ваш старпом сделает это, когда вы нажмёте «Запустить»",
   "taskStatusStoppedByCrewmate": "Остановлена членом экипажа · {why}",
   "taskStatusStoppedByReview": "Остановлена ревью {review} · {why}",
+  "taskStatusSwitchingModel": "Смена модели",
   "taskStatusWithFirstmate": "У вашего старпома",
   "taskTabActivity": "Активность",
   "taskTabCards": "Карточки",

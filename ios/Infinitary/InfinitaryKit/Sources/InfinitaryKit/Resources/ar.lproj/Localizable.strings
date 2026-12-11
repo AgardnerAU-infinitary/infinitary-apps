@@ -1361,6 +1361,15 @@
 "crewmateFold" = "طي";
 "crewmateIdle" = "خامل";
 "crewmateInterruptHint" = "للمقاطعة";
+"crewmateModelSwitchAnother" = "نموذج آخر";
+"crewmateModelSwitchAskedCaptain" = "طلبتَ تبديله إلى %1$@ عند انتهاء دوره";
+"crewmateModelSwitchAskedFirstmate" = "طلب نائب القبطان تبديله إلى %1$@ عند انتهاء دوره";
+"crewmateModelSwitchKeptCaptain" = "أبقيتَ %1$@؛ انتهى التبديل إلى %2$@";
+"crewmateModelSwitchKeptFirstmate" = "أبقى نائب القبطان %1$@؛ انتهى التبديل إلى %2$@";
+"crewmateModelSwitchedCaptain" = "بدّلته من %1$@ إلى %2$@";
+"crewmateModelSwitchedFirstmate" = "بدّله نائب القبطان من %1$@ إلى %2$@";
+"crewmateModelSwitchedProviderCaptain" = "بدّلته من %1$@ إلى %3$@ على %2$@";
+"crewmateModelSwitchedProviderFirstmate" = "بدّله نائب القبطان من %1$@ إلى %3$@ على %2$@";
 "crewmateMoveCancelAsked" = "يجري إلغاء نقلها إلى %2$@؛ وتبقى على %1$@ حالما يؤكد %1$@ الإلغاء";
 "crewmateMoveCancelConfirmed" = "أكد %1$@ الإلغاء، لذلك تبقى هناك";
 "crewmateMoveCancelled" = "أُلغي نقلها إلى %2$@؛ وتبقى على %1$@";
@@ -3778,6 +3787,10 @@
 "recordStart" = "بدء";
 "recordStartAgain" = "بدء من جديد";
 "recordStarting" = "جارٍ البدء";
+"recordSwitchKeep" = "الإبقاء على %1$@";
+"recordSwitchNow" = "التبديل الآن";
+"recordSwitchRunning" = "جارٍ التبديل إلى %1$@ الآن. يتابع من حيث توقف الدور الأخير.";
+"recordSwitchWaiting" = "سيتم التبديل إلى %2$@ عند انتهاء هذا الدور. يواصل %1$@ العمل حتى ذلك الحين.";
 "recordTagsEdit" = "تعديل الوسوم";
 "recordTagsFailed" = "تعذّر حفظ تغييرك على الوسوم.";
 "recordTagsNone" = "لا وسوم";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "يتولاها نائب القبطان عندما تضغط على بدء";
 "taskStatusStoppedByCrewmate" = "أوقفها فرد الطاقم · %1$@";
 "taskStatusStoppedByReview" = "أوقفتها المراجعة %1$@ · %2$@";
+"taskStatusSwitchingModel" = "جارٍ تبديل النموذج";
 "taskStatusWithFirstmate" = "مع نائب القبطان";
 "taskTabActivity" = "النشاط";
 "taskTabCards" = "البطاقات";

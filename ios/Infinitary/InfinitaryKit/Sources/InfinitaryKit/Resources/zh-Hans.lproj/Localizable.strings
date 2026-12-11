@@ -1361,6 +1361,15 @@
 "crewmateFold" = "收起";
 "crewmateIdle" = "空闲";
 "crewmateInterruptHint" = "以打断";
+"crewmateModelSwitchAnother" = "另一个模型";
+"crewmateModelSwitchAskedCaptain" = "你要求在它这一轮结束后切换到 %1$@";
+"crewmateModelSwitchAskedFirstmate" = "你的大副要求在它这一轮结束后切换到 %1$@";
+"crewmateModelSwitchKeptCaptain" = "你保留了 %1$@；切换到 %2$@ 已结束";
+"crewmateModelSwitchKeptFirstmate" = "你的大副保留了 %1$@；切换到 %2$@ 已结束";
+"crewmateModelSwitchedCaptain" = "你把它从 %1$@ 切换到 %2$@";
+"crewmateModelSwitchedFirstmate" = "你的大副把它从 %1$@ 切换到 %2$@";
+"crewmateModelSwitchedProviderCaptain" = "你把它从 %1$@ 切换到 %2$@ 上的 %3$@";
+"crewmateModelSwitchedProviderFirstmate" = "你的大副把它从 %1$@ 切换到 %2$@ 上的 %3$@";
 "crewmateMoveCancelAsked" = "正在取消它到 %2$@ 的移动；%1$@ 确认取消后，它留在 %1$@";
 "crewmateMoveCancelConfirmed" = "%1$@ 已确认取消，因此它留在那里";
 "crewmateMoveCancelled" = "它到 %2$@ 的移动已取消；它留在 %1$@";
@@ -3778,6 +3787,10 @@
 "recordStart" = "开始";
 "recordStartAgain" = "重新开始";
 "recordStarting" = "正在开始";
+"recordSwitchKeep" = "保留 %1$@";
+"recordSwitchNow" = "立即切换";
+"recordSwitchRunning" = "正在切换到 %1$@。它会从上一轮停下的地方继续。";
+"recordSwitchWaiting" = "这一轮结束后切换到 %2$@。在此之前 %1$@ 继续工作。";
 "recordTagsEdit" = "编辑标签";
 "recordTagsFailed" = "无法保存你对标签的更改。";
 "recordTagsNone" = "没有标签";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "按下开始后由你的大副处理";
 "taskStatusStoppedByCrewmate" = "由它的船员停止 · %1$@";
 "taskStatusStoppedByReview" = "由它的审查 %1$@ 停止 · %2$@";
+"taskStatusSwitchingModel" = "正在切换模型";
 "taskStatusWithFirstmate" = "由大副处理";
 "taskTabActivity" = "动态";
 "taskTabCards" = "卡片";

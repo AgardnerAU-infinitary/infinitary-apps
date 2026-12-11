@@ -1427,6 +1427,15 @@ crewmateFirstmate
 crewmateFold		
 crewmateIdle		
 crewmateInterruptHint		
+crewmateModelSwitchAnother		
+crewmateModelSwitchAskedCaptain	to	
+crewmateModelSwitchAskedFirstmate	to	
+crewmateModelSwitchKeptCaptain	running,to	
+crewmateModelSwitchKeptFirstmate	running,to	
+crewmateModelSwitchedCaptain	from,to	
+crewmateModelSwitchedFirstmate	from,to	
+crewmateModelSwitchedProviderCaptain	from,provider,to	
+crewmateModelSwitchedProviderFirstmate	from,provider,to	
 crewmateMoreLines	count	count
 crewmateMoveCancelAsked	from,to	
 crewmateMoveCancelConfirmed	computer	
@@ -3948,6 +3957,10 @@ recordSourceGone
 recordStart		
 recordStartAgain		
 recordStarting		
+recordSwitchKeep	running	
+recordSwitchNow		
+recordSwitchRunning	to	
+recordSwitchWaiting	running,to	
 recordTagsEdit		
 recordTagsFailed		
 recordTagsNone		
@@ -6798,6 +6811,7 @@ taskStatusComputerUpdating	computer
 taskStatusFirstmateOnStart		
 taskStatusStoppedByCrewmate	why	
 taskStatusStoppedByReview	review,why	
+taskStatusSwitchingModel		
 taskStatusWithFirstmate		
 taskTabActivity		
 taskTabCards		

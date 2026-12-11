@@ -638,20 +638,18 @@ export class CrewSessions {
   }
 
   /**
-   * Reopen the session of an idle task left by a previous process, or of
-   * one moving to another provider (`move`, INF-849): it opens on the
-   * move's model and account in the same working copy, resuming the same
-   * conversation when the new backend can reopen it. With `restart`, a new
-   * conversation opens instead, told why and where the earlier one is: a
-   * task that moved to another computer (docs/helper.md, "Moving a started
-   * task"). A task has one crewmate at a time (INF-2556). A plain resume
-   * while the task's conversation is opening joins that open, and a plain
-   * resume of a task whose crewmate already holds the conversation returns
-   * that crewmate: a computer that runs work can ask for the conversation
-   * (`adoptPlaced`) before it has answered the open a move or a wake asked
-   * of it, and two wakes after a restart each ask for it. A move or a
-   * restart waits for an open under way to end first; the move let go of
-   * that crewmate, so its open ends without one (`openResumed`).
+   * Reopen the session of an idle task left by a previous process, or of one
+   * moving to another provider (`move`, INF-849): on the move's model and
+   * account in the same working copy, resuming the same conversation when the
+   * new backend can. With `restart`, a new conversation opens, told why and
+   * where the earlier one is (docs/helper.md, "Moving a started task"). One
+   * crewmate per task (INF-2556): a plain resume joins an open under way, or
+   * returns the crewmate holding the conversation, since a computer that runs
+   * work can ask for it (`adoptPlaced`) before answering a move's or a wake's
+   * open, and two wakes after a restart each ask. A move or a restart waits
+   * for an open under way, whose crewmate it let go (`openResumed`). A switch
+   * to another model a quit kept from its turn's end runs first, opening the
+   * conversation itself (docs/task-record.md).
    */
   resumeTask(taskId: string, move?: MoveTarget, restart?: CrewmateRestart): Promise<TaskRuntime> {
     const replaces = move !== undefined || restart !== undefined;
@@ -659,6 +657,8 @@ export class CrewSessions {
     if (opening && !replaces) return opening;
     const live = this.core.tasks.get(taskId);
     if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
+    const ran = replaces || live ? undefined : this.core.moves.switchBeforeOpen(taskId);
+    if (ran) return ran.then(() => this.core.tasks.get(taskId) ?? this.resumeTask(taskId));
     const open = () =>
       openOnLane(this.core, taskId, { move, restart }, (m, r) => this.openResumed(taskId, m, r));
     const resuming = opening ? opening.then(open, open) : open();
@@ -1278,12 +1278,11 @@ export class CrewSessions {
     effect: InterruptEventData["effect"],
     error?: string,
   ): boolean {
-    // An interruption withdraws the captain's kept merge approval (FI3-304:
-    // interrupt = revoke); resuming work needs a new click. A move back to
-    // the backlog keeps it (INF-2114, the captain's choice): a merge needs no
-    // turn, so it goes ahead while the task waits there.
+    // An interruption withdraws the captain's kept merge approval (FI3-304), save a move
+    // back to the backlog (INF-2114: a merge needs no turn) and Switch now, whose work carries on.
     const revoked =
       !source.backlog &&
+      !source.switching &&
       this.core.settling.approvals.revokeMergeAuthorization(
         taskId,
         source.actor === "captain"

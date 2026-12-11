@@ -107,6 +107,7 @@
   "taskStatusFirstmateOnStart": "Tu primer oficial la hace cuando pulsas Iniciar",
   "taskStatusStoppedByCrewmate": "Detenida por su tripulante · {why}",
   "taskStatusStoppedByReview": "Detenida por su revisión {review} · {why}",
+  "taskStatusSwitchingModel": "Cambiando de modelo",
   "taskStatusWithFirstmate": "Con tu primer oficial",
   "taskTabActivity": "Actividad",
   "taskTabCards": "Tarjetas",

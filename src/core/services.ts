@@ -1068,7 +1068,10 @@ export async function createServices(
   });
   taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);
   taskFacts.place = (record) => supervisor.placement.taskPlace(record);
-  taskFacts.computerMove = (record) => supervisor.moves.computerMoveFacts(record);
+  taskFacts.computerMove = (record) => ({
+    ...supervisor.moves.computerMoveFacts(record),
+    ...supervisor.moves.modelSwitchFacts(record),
+  });
   taskFacts.turnStartedAt = (record) => supervisor.facts.turnStartedAt(record.id);
   taskFacts.loadRuns = (record) => {
     const reading = computerLoads.read(record.deviceId ?? null);

@@ -29,7 +29,7 @@ import type {
   TaskRuntime,
   UnreadSteer,
 } from "./crewRuntime";
-import { inTaskWords } from "./crewRuntime";
+import { type InterruptSource, inTaskWords } from "./crewRuntime";
 import { retiredResumeText } from "./crewSessions";
 import { laneOrder } from "./crewTurns";
 import {
@@ -1579,7 +1579,10 @@ export class CrewSteer {
    * the crewmate's running turn, on the path Firstmate's interrupt takes;
    * the task stays steerable. With no turn running it refuses in words.
    */
-  async interruptFromCrewmateTab(taskId: string): Promise<CrewSendResult> {
+  async interruptFromCrewmateTab(
+    taskId: string,
+    also: Pick<InterruptSource, "switching"> = {},
+  ): Promise<CrewSendResult> {
     const task = this.core.tasks.get(taskId);
     if (!task || !task.turn.busy) {
       return { ok: false, text: "Its turn is not running." };
@@ -1589,6 +1592,7 @@ export class CrewSteer {
         actor: "captain",
         via: CREWMATE_TAB_VIA,
         decision: null,
+        ...also,
       });
       return { ok: true };
     } catch (caught) {

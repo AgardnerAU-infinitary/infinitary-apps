@@ -1361,6 +1361,15 @@
 "crewmateFold" = "replier";
 "crewmateIdle" = "Au repos";
 "crewmateInterruptHint" = "pour interrompre";
+"crewmateModelSwitchAnother" = "un autre modèle";
+"crewmateModelSwitchAskedCaptain" = "vous avez demandé de le passer à %1$@ à la fin de son tour";
+"crewmateModelSwitchAskedFirstmate" = "votre second a demandé de le passer à %1$@ à la fin de son tour";
+"crewmateModelSwitchKeptCaptain" = "vous avez gardé %1$@ ; le passage à %2$@ est annulé";
+"crewmateModelSwitchKeptFirstmate" = "votre second a gardé %1$@ ; le passage à %2$@ est annulé";
+"crewmateModelSwitchedCaptain" = "vous l'avez passé de %1$@ à %2$@";
+"crewmateModelSwitchedFirstmate" = "votre second l'a passé de %1$@ à %2$@";
+"crewmateModelSwitchedProviderCaptain" = "vous l'avez passé de %1$@ à %3$@ chez %2$@";
+"crewmateModelSwitchedProviderFirstmate" = "votre second l'a passé de %1$@ à %3$@ chez %2$@";
 "crewmateMoveCancelAsked" = "Son déplacement vers %2$@ est en cours d'annulation ; elle reste sur %1$@ dès que %1$@ confirme l'annulation";
 "crewmateMoveCancelConfirmed" = "%1$@ a confirmé l'annulation, donc elle reste là-bas";
 "crewmateMoveCancelled" = "Son déplacement vers %2$@ a été annulé ; elle reste sur %1$@";
@@ -3778,6 +3787,10 @@
 "recordStart" = "Démarrer";
 "recordStartAgain" = "Redémarrer";
 "recordStarting" = "Démarrage";
+"recordSwitchKeep" = "Garder %1$@";
+"recordSwitchNow" = "Changer maintenant";
+"recordSwitchRunning" = "Passage à %1$@ maintenant. Il reprend là où le dernier tour s'est arrêté.";
+"recordSwitchWaiting" = "Passage à %2$@ à la fin de ce tour. %1$@ continue de travailler d'ici là.";
 "recordTagsEdit" = "Modifier les étiquettes";
 "recordTagsFailed" = "Votre modification des étiquettes n’a pas pu être enregistrée.";
 "recordTagsNone" = "Aucune étiquette";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "Votre second s’en charge quand vous appuyez sur Démarrer";
 "taskStatusStoppedByCrewmate" = "Arrêtée par son équipier · %1$@";
 "taskStatusStoppedByReview" = "Arrêtée par sa revue %1$@ · %2$@";
+"taskStatusSwitchingModel" = "Changement de modèle";
 "taskStatusWithFirstmate" = "Avec votre second";
 "taskTabActivity" = "Activité";
 "taskTabCards" = "Cartes";

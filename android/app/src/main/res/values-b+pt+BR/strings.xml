@@ -1698,6 +1698,15 @@
     <string name="crewmateFold">recolher</string>
     <string name="crewmateIdle">Ocioso</string>
     <string name="crewmateInterruptHint">para interromper</string>
+    <string name="crewmateModelSwitchAnother">outro modelo</string>
+    <string name="crewmateModelSwitchAskedCaptain">você pediu para trocá-lo para %1$s quando o turno dele terminar</string>
+    <string name="crewmateModelSwitchAskedFirstmate">seu imediato pediu para trocá-lo para %1$s quando o turno dele terminar</string>
+    <string name="crewmateModelSwitchKeptCaptain">você manteve %1$s; a troca para %2$s terminou</string>
+    <string name="crewmateModelSwitchKeptFirstmate">seu imediato manteve %1$s; a troca para %2$s terminou</string>
+    <string name="crewmateModelSwitchedCaptain">você o trocou de %1$s para %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">seu imediato o trocou de %1$s para %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">você o trocou de %1$s para %3$s em %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">seu imediato o trocou de %1$s para %3$s em %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s linha</item>
         <item quantity="many">+%1$s linhas</item>
@@ -4635,6 +4644,10 @@
     <string name="recordStart">Iniciar</string>
     <string name="recordStartAgain">Iniciar de novo</string>
     <string name="recordStarting">Iniciando</string>
+    <string name="recordSwitchKeep">Manter %1$s</string>
+    <string name="recordSwitchNow">Trocar agora</string>
+    <string name="recordSwitchRunning">Trocando para %1$s agora. Continua de onde o último turno parou.</string>
+    <string name="recordSwitchWaiting">Vai trocar para %2$s quando este turno terminar. %1$s continua trabalhando até lá.</string>
     <string name="recordTagsEdit">Editar etiquetas</string>
     <string name="recordTagsFailed">Não foi possível salvar sua mudança nas etiquetas.</string>
     <string name="recordTagsNone">Sem etiquetas</string>
@@ -7741,6 +7754,7 @@
     <string name="taskStatusFirstmateOnStart">Seu imediato faz quando você pressiona Iniciar</string>
     <string name="taskStatusStoppedByCrewmate">Parada pelo tripulante dela · %1$s</string>
     <string name="taskStatusStoppedByReview">Parada pela revisão %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">Trocando de modelo</string>
     <string name="taskStatusWithFirstmate">Com seu imediato</string>
     <string name="taskTabActivity">Atividade</string>
     <string name="taskTabCards">Cartões</string>

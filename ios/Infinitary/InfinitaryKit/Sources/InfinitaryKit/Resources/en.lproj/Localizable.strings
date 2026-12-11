@@ -1361,6 +1361,15 @@
 "crewmateFold" = "fold";
 "crewmateIdle" = "Idle";
 "crewmateInterruptHint" = "to interrupt";
+"crewmateModelSwitchAnother" = "another model";
+"crewmateModelSwitchAskedCaptain" = "you asked to switch it to %1$@ when its turn ends";
+"crewmateModelSwitchAskedFirstmate" = "your first mate asked to switch it to %1$@ when its turn ends";
+"crewmateModelSwitchKeptCaptain" = "you kept %1$@; the switch to %2$@ ended";
+"crewmateModelSwitchKeptFirstmate" = "your first mate kept %1$@; the switch to %2$@ ended";
+"crewmateModelSwitchedCaptain" = "you switched it from %1$@ to %2$@";
+"crewmateModelSwitchedFirstmate" = "your first mate switched it from %1$@ to %2$@";
+"crewmateModelSwitchedProviderCaptain" = "you switched it from %1$@ to %3$@ on %2$@";
+"crewmateModelSwitchedProviderFirstmate" = "your first mate switched it from %1$@ to %3$@ on %2$@";
 "crewmateMoveCancelAsked" = "Its move to %2$@ is being cancelled; it stays on %1$@ once %1$@ confirms the cancel";
 "crewmateMoveCancelConfirmed" = "%1$@ confirmed the cancel, so it stays there";
 "crewmateMoveCancelled" = "Its move to %2$@ was cancelled; it stays on %1$@";
@@ -3778,6 +3787,10 @@
 "recordStart" = "Start";
 "recordStartAgain" = "Start again";
 "recordStarting" = "Starting";
+"recordSwitchKeep" = "Keep %1$@";
+"recordSwitchNow" = "Switch now";
+"recordSwitchRunning" = "Switching to %1$@ now. It picks up where the last turn stopped.";
+"recordSwitchWaiting" = "Switching to %2$@ when this turn ends. %1$@ keeps working until then.";
 "recordTagsEdit" = "Edit tags";
 "recordTagsFailed" = "Your change to the tags could not be saved.";
 "recordTagsNone" = "No tags";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "Your first mate does it when you press Start";
 "taskStatusStoppedByCrewmate" = "Stopped by its crewmate · %1$@";
 "taskStatusStoppedByReview" = "Stopped by its review %1$@ · %2$@";
+"taskStatusSwitchingModel" = "Switching model";
 "taskStatusWithFirstmate" = "With your first mate";
 "taskTabActivity" = "Activity";
 "taskTabCards" = "Cards";

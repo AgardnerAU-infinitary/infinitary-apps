@@ -25,6 +25,15 @@
   "crewmateFold": "收起",
   "crewmateIdle": "空闲",
   "crewmateInterruptHint": "以打断",
+  "crewmateModelSwitchAnother": "另一个模型",
+  "crewmateModelSwitchAskedCaptain": "你要求在它这一轮结束后切换到 {to}",
+  "crewmateModelSwitchAskedFirstmate": "你的大副要求在它这一轮结束后切换到 {to}",
+  "crewmateModelSwitchKeptCaptain": "你保留了 {running}；切换到 {to} 已结束",
+  "crewmateModelSwitchKeptFirstmate": "你的大副保留了 {running}；切换到 {to} 已结束",
+  "crewmateModelSwitchedCaptain": "你把它从 {from} 切换到 {to}",
+  "crewmateModelSwitchedFirstmate": "你的大副把它从 {from} 切换到 {to}",
+  "crewmateModelSwitchedProviderCaptain": "你把它从 {from} 切换到 {provider} 上的 {to}",
+  "crewmateModelSwitchedProviderFirstmate": "你的大副把它从 {from} 切换到 {provider} 上的 {to}",
   "crewmateMoreLines": {
     "plural": "count",
     "other": "+{count} 行"

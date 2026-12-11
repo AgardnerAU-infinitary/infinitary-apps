@@ -1,6 +1,7 @@
 import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { KeptValidationInput } from "@shared/liveValidation";
+import type { Slot } from "@shared/modelSlots";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
@@ -142,6 +143,11 @@ export type InterruptSource = {
   panel?: string;
   /** The stop is part of a move back to the backlog (INF-2062), not a Stop of its own. */
   backlog?: true;
+  /**
+   * The stop is the record's Switch now (`TaskMoves.switchModel`): the work
+   * carries on on the new model, so a kept merge approval stays.
+   */
+  switching?: true;
 };
 
 /**
@@ -155,6 +161,8 @@ export type InterruptSource = {
 export type MoveAsk = {
   by: "captain" | "firstmate";
   model?: string;
+  /** A Difficulty level whose app pick it takes (docs/task-record.md, "Switching a started task to another model"). */
+  level?: Slot;
   from?: string;
   offered?: string;
   /**

@@ -29,8 +29,8 @@ import type { CrewCore } from "./crewCore";
 import { handedDirections, servesDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
 import { handedFold } from "./crewFolds";
-import { CrewRenewals } from "./crewRenewals";
-import { inTaskWords, type MoveAsk, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { CONTEXT_CONTINUE_TEXT, CrewRenewals } from "./crewRenewals";
+import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { CrewServing } from "./crewServing";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
 import { isSignInFailure } from "./crewTurnSignIn";
@@ -172,12 +172,12 @@ export class CrewTurns {
     this.core.options.tasks.recordBrief(task.id, brief, inboxIds[0]);
     if (task.turn.takeStop()) {
       this.core.options.inbox.reparkUndelivered(task.turn.takeRows());
-      const move = task.turn.rest("stopped");
+      task.turn.rest("stopped");
       this.core.options.tasks.turns.setActivity(task.id, "idle");
       this.turnEnded(task.id);
       this.core.facts.broadcastCrewCounts();
       this.turnOver(task.id);
-      this.afterTurn(task, move);
+      this.afterTurn(task);
       return;
     }
     await this.runTurn(task, briefText(brief), inboxIds, images);
@@ -902,12 +902,12 @@ export class CrewTurns {
       this.core.options.inbox.ack(inFlight);
       // A pause's carry-on row would run the look again as an ordinary turn.
       if (paused?.row !== undefined) this.core.options.inbox.withdraw([paused.row]);
-      const rested = task.turn.rest();
+      task.turn.rest();
       this.turnOver(task.id);
       this.core.options.tasks.turns.setActivity(task.id, "idle");
       this.turnEnded(task.id);
       this.core.facts.broadcastCrewCounts();
-      this.afterTurn(task, rested);
+      this.afterTurn(task);
       return;
     }
     const consumed = inFlight.filter((id) => !unread.has(id));
@@ -1029,7 +1029,7 @@ export class CrewTurns {
     // Nor does one its model never took: its own rows carry it.
     if (paused?.row !== undefined && (report || paused.unstarted))
       this.core.options.inbox.withdraw([paused.row]);
-    const move = task.turn.rest();
+    task.turn.rest();
     this.turnOver(task.id);
     if (report) task.lastCompleteText = report;
     // The record carries the report (task-system P0): crew_status reads the
@@ -1248,7 +1248,7 @@ export class CrewTurns {
     }
     if (!turnError && !options.interrupted && !paused && !quiet)
       this.askForCheckBack(task, declared);
-    this.afterTurn(task, move, recoverContext);
+    this.afterTurn(task, recoverContext);
   }
 
   /**
@@ -1263,7 +1263,7 @@ export class CrewTurns {
   }
 
   /** Every idle boundary hands off its deferred work through this one exit. */
-  private afterTurn(task: TaskRuntime, move?: MoveAsk, recoverContext = false): void {
+  private afterTurn(task: TaskRuntime, recoverContext = false): void {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
@@ -1272,10 +1272,11 @@ export class CrewTurns {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {
       void this.renewals.recoverContext(task);
-    } else if (move) {
-      // A move asked for mid-turn runs at this boundary, and delivers what
-      // waits once the task reopens on its new provider (INF-849).
-      void this.core.moves.runMove(task.id, move);
+    } else if (this.core.options.tasks.get(task.id)?.shape?.model_switch) {
+      // A switch to another model asked for mid-turn waits on the record and
+      // runs at this boundary, ahead of a move to another computer, and
+      // delivers what waits once the task reopens on its new model (INF-849).
+      void this.core.moves.runWaitingSwitch(task.id);
     } else if (this.core.moves.runQueuedAccountSwitch(task, deliver)) {
       // Queued mid-turn account switch owns this idle boundary.
     } else if (this.core.options.tasks.get(task.id)?.shape?.computer_move?.phase === "waiting") {
@@ -1416,6 +1417,13 @@ export class CrewTurns {
       },
       "agent",
     );
+  }
+
+  /** A reopened crewmate takes what waits on its lane, or else a turn that carries on its work. */
+  carryOn(task: TaskRuntime): void {
+    if (this.core.facts.deliverableRows(task.id, this.core.now()).length > 0)
+      this.deliverPendingToTask(task);
+    else if (!task.turn.busy && !task.turn.closing) void this.runTurn(task, CONTEXT_CONTINUE_TEXT);
   }
 
   /**

@@ -1361,6 +1361,15 @@
 "crewmateFold" = "접기";
 "crewmateIdle" = "쉬는 중";
 "crewmateInterruptHint" = "눌러서 중단";
+"crewmateModelSwitchAnother" = "다른 모델";
+"crewmateModelSwitchAskedCaptain" = "내가 차례가 끝나면 %1$@(으)로 전환하도록 요청했어요";
+"crewmateModelSwitchAskedFirstmate" = "일등항해사가 차례가 끝나면 %1$@(으)로 전환하도록 요청했어요";
+"crewmateModelSwitchKeptCaptain" = "내가 %1$@을(를) 유지했어요. %2$@(으)로의 전환은 끝났어요";
+"crewmateModelSwitchKeptFirstmate" = "일등항해사가 %1$@을(를) 유지했어요. %2$@(으)로의 전환은 끝났어요";
+"crewmateModelSwitchedCaptain" = "내가 %1$@에서 %2$@(으)로 전환했어요";
+"crewmateModelSwitchedFirstmate" = "일등항해사가 %1$@에서 %2$@(으)로 전환했어요";
+"crewmateModelSwitchedProviderCaptain" = "내가 %1$@에서 %2$@의 %3$@(으)로 전환했어요";
+"crewmateModelSwitchedProviderFirstmate" = "일등항해사가 %1$@에서 %2$@의 %3$@(으)로 전환했어요";
 "crewmateMoveCancelAsked" = "%2$@(으)로의 이동을 취소하는 중이에요. %1$@이(가) 취소를 확인하면 %1$@에 남아요";
 "crewmateMoveCancelConfirmed" = "%1$@이(가) 취소를 확인해서 그곳에 남아요";
 "crewmateMoveCancelled" = "%2$@(으)로의 이동이 취소됐어요. %1$@에 남아요";
@@ -3778,6 +3787,10 @@
 "recordStart" = "시작";
 "recordStartAgain" = "다시 시작";
 "recordStarting" = "시작하는 중";
+"recordSwitchKeep" = "%1$@ 유지";
+"recordSwitchNow" = "지금 전환";
+"recordSwitchRunning" = "지금 %1$@(으)로 전환하는 중입니다. 지난 차례가 멈춘 곳부터 이어갑니다.";
+"recordSwitchWaiting" = "이 차례가 끝나면 %2$@(으)로 전환합니다. 그때까지 %1$@이(가) 계속 작업합니다.";
 "recordTagsEdit" = "태그 편집";
 "recordTagsFailed" = "태그 변경 사항을 저장하지 못했어요.";
 "recordTagsNone" = "태그 없음";
@@ -6566,6 +6579,7 @@
 "taskStatusFirstmateOnStart" = "시작을 누르면 일등항해사가 맡아요";
 "taskStatusStoppedByCrewmate" = "담당 선원이 중지함 · %1$@";
 "taskStatusStoppedByReview" = "검토 %1$@이(가) 중지함 · %2$@";
+"taskStatusSwitchingModel" = "모델 전환 중";
 "taskStatusWithFirstmate" = "일등항해사가 맡음";
 "taskTabActivity" = "활동";
 "taskTabCards" = "카드";

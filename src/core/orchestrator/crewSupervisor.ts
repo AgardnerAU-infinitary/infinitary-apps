@@ -498,6 +498,8 @@ export class CrewSupervisor {
         this.cards.hostCards.clearAuthDecisionCard(crewSignInCardId(taskId)),
       disposed: () => this.disposed,
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
+      stopForSwitch: (taskId) => this.steer.interruptFromCrewmateTab(taskId, { switching: true }),
+      carryOn: (task) => this.turns.carryOn(task),
     });
     const runbooks = options.runbooks;
     this.settling = createSettleOwners({

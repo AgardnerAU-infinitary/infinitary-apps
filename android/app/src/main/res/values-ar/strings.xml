@@ -1899,6 +1899,15 @@
     <string name="crewmateFold">طي</string>
     <string name="crewmateIdle">خامل</string>
     <string name="crewmateInterruptHint">للمقاطعة</string>
+    <string name="crewmateModelSwitchAnother">نموذج آخر</string>
+    <string name="crewmateModelSwitchAskedCaptain">طلبتَ تبديله إلى %1$s عند انتهاء دوره</string>
+    <string name="crewmateModelSwitchAskedFirstmate">طلب نائب القبطان تبديله إلى %1$s عند انتهاء دوره</string>
+    <string name="crewmateModelSwitchKeptCaptain">أبقيتَ %1$s؛ انتهى التبديل إلى %2$s</string>
+    <string name="crewmateModelSwitchKeptFirstmate">أبقى نائب القبطان %1$s؛ انتهى التبديل إلى %2$s</string>
+    <string name="crewmateModelSwitchedCaptain">بدّلته من %1$s إلى %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">بدّله نائب القبطان من %1$s إلى %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">بدّلته من %1$s إلى %3$s على %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">بدّله نائب القبطان من %1$s إلى %3$s على %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="zero">+%1$s سطر</item>
         <item quantity="one">+%1$s سطر</item>
@@ -5148,6 +5157,10 @@
     <string name="recordStart">بدء</string>
     <string name="recordStartAgain">بدء من جديد</string>
     <string name="recordStarting">جارٍ البدء</string>
+    <string name="recordSwitchKeep">الإبقاء على %1$s</string>
+    <string name="recordSwitchNow">التبديل الآن</string>
+    <string name="recordSwitchRunning">جارٍ التبديل إلى %1$s الآن. يتابع من حيث توقف الدور الأخير.</string>
+    <string name="recordSwitchWaiting">سيتم التبديل إلى %2$s عند انتهاء هذا الدور. يواصل %1$s العمل حتى ذلك الحين.</string>
     <string name="recordTagsEdit">تعديل الوسوم</string>
     <string name="recordTagsFailed">تعذّر حفظ تغييرك على الوسوم.</string>
     <string name="recordTagsNone">لا وسوم</string>
@@ -8446,6 +8459,7 @@
     <string name="taskStatusFirstmateOnStart">يتولاها نائب القبطان عندما تضغط على بدء</string>
     <string name="taskStatusStoppedByCrewmate">أوقفها فرد الطاقم · %1$s</string>
     <string name="taskStatusStoppedByReview">أوقفتها المراجعة %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">جارٍ تبديل النموذج</string>
     <string name="taskStatusWithFirstmate">مع نائب القبطان</string>
     <string name="taskTabActivity">النشاط</string>
     <string name="taskTabCards">البطاقات</string>

@@ -1361,6 +1361,15 @@
 "crewmateFold" = "plegar";
 "crewmateIdle" = "En reposo";
 "crewmateInterruptHint" = "para interrumpir";
+"crewmateModelSwitchAnother" = "otro modelo";
+"crewmateModelSwitchAskedCaptain" = "pediste cambiarlo a %1$@ cuando termine su turno";
+"crewmateModelSwitchAskedFirstmate" = "tu primer oficial pidió cambiarlo a %1$@ cuando termine su turno";
+"crewmateModelSwitchKeptCaptain" = "mantuviste %1$@; el cambio a %2$@ terminó";
+"crewmateModelSwitchKeptFirstmate" = "tu primer oficial mantuvo %1$@; el cambio a %2$@ terminó";
+"crewmateModelSwitchedCaptain" = "lo cambiaste de %1$@ a %2$@";
+"crewmateModelSwitchedFirstmate" = "tu primer oficial lo cambió de %1$@ a %2$@";
+"crewmateModelSwitchedProviderCaptain" = "lo cambiaste de %1$@ a %3$@ en %2$@";
+"crewmateModelSwitchedProviderFirstmate" = "tu primer oficial lo cambió de %1$@ a %3$@ en %2$@";
 "crewmateMoveCancelAsked" = "Su mudanza a %2$@ se está cancelando; se queda en %1$@ cuando %1$@ confirme la cancelación";
 "crewmateMoveCancelConfirmed" = "%1$@ confirmó la cancelación, así que se queda allí";
 "crewmateMoveCancelled" = "Su mudanza a %2$@ se canceló; se queda en %1$@";
@@ -3778,6 +3787,10 @@
 "recordStart" = "Iniciar";
 "recordStartAgain" = "Volver a iniciar";
 "recordStarting" = "Iniciando";
+"recordSwitchKeep" = "Mantener %1$@";
+"recordSwitchNow" = "Cambiar ahora";
+"recordSwitchRunning" = "Cambiando a %1$@ ahora. Sigue donde se detuvo el último turno.";
+"recordSwitchWaiting" = "Cambiará a %2$@ cuando termine este turno. %1$@ sigue trabajando hasta entonces.";
 "recordTagsEdit" = "Editar etiquetas";
 "recordTagsFailed" = "No se pudo guardar tu cambio en las etiquetas.";
 "recordTagsNone" = "Sin etiquetas";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "Tu primer oficial la hace cuando pulsas Iniciar";
 "taskStatusStoppedByCrewmate" = "Detenida por su tripulante · %1$@";
 "taskStatusStoppedByReview" = "Detenida por su revisión %1$@ · %2$@";
+"taskStatusSwitchingModel" = "Cambiando de modelo";
 "taskStatusWithFirstmate" = "Con tu primer oficial";
 "taskTabActivity" = "Actividad";
 "taskTabCards" = "Tarjetas";

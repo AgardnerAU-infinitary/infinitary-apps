@@ -1765,6 +1765,15 @@
     <string name="crewmateFold">свернуть</string>
     <string name="crewmateIdle">Свободен</string>
     <string name="crewmateInterruptHint">— прервать</string>
+    <string name="crewmateModelSwitchAnother">другую модель</string>
+    <string name="crewmateModelSwitchAskedCaptain">вы попросили переключить его на %1$s, когда закончится его ход</string>
+    <string name="crewmateModelSwitchAskedFirstmate">ваш старпом попросил переключить его на %1$s, когда закончится его ход</string>
+    <string name="crewmateModelSwitchKeptCaptain">вы оставили %1$s; переключение на %2$s отменено</string>
+    <string name="crewmateModelSwitchKeptFirstmate">ваш старпом оставил %1$s; переключение на %2$s отменено</string>
+    <string name="crewmateModelSwitchedCaptain">вы переключили его с %1$s на %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">ваш старпом переключил его с %1$s на %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">вы переключили его с %1$s на %3$s в %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">ваш старпом переключил его с %1$s на %3$s в %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s строка</item>
         <item quantity="few">+%1$s строки</item>
@@ -4806,6 +4815,10 @@
     <string name="recordStart">Запустить</string>
     <string name="recordStartAgain">Запустить снова</string>
     <string name="recordStarting">Запускается</string>
+    <string name="recordSwitchKeep">Оставить %1$s</string>
+    <string name="recordSwitchNow">Переключить сейчас</string>
+    <string name="recordSwitchRunning">Переключается на %1$s. Продолжит с того места, где остановился последний ход.</string>
+    <string name="recordSwitchWaiting">Переключится на %2$s, когда закончится этот ход. До тех пор работает %1$s.</string>
     <string name="recordTagsEdit">Изменить метки</string>
     <string name="recordTagsFailed">Не удалось сохранить изменения меток.</string>
     <string name="recordTagsNone">Нет меток</string>
@@ -7976,6 +7989,7 @@
     <string name="taskStatusFirstmateOnStart">Ваш старпом сделает это, когда вы нажмёте «Запустить»</string>
     <string name="taskStatusStoppedByCrewmate">Остановлена членом экипажа · %1$s</string>
     <string name="taskStatusStoppedByReview">Остановлена ревью %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">Смена модели</string>
     <string name="taskStatusWithFirstmate">У вашего старпома</string>
     <string name="taskTabActivity">Активность</string>
     <string name="taskTabCards">Карточки</string>

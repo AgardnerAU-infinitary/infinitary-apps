@@ -1,5 +1,3 @@
-import type { MoveAsk } from "./crewRuntime";
-
 export type TurnPause = {
   computer?: string;
   row?: number;
@@ -31,7 +29,6 @@ type Phase =
       kind: "opening" | "preparing" | "prompt" | "continuation";
       batch: Batch;
       end?: End;
-      move?: MoveAsk;
     };
 
 function isRest(phase: Phase): phase is Extract<Phase, { kind: "idle" | "stopped" }> {
@@ -97,7 +94,7 @@ export class CrewTurn {
     this.phase = {
       kind: continuation ? "continuation" : "prompt",
       batch: { ids, steers: [], prompt: ids.slice() },
-      ...(isRest(this.phase) ? {} : { end: this.phase.end, move: this.phase.move }),
+      ...(isRest(this.phase) ? {} : { end: this.phase.end }),
     };
   }
 
@@ -148,10 +145,6 @@ export class CrewTurn {
     if (pause && !isRest(this.phase))
       this.phase.end = this.end === "stop" ? { kind: "stop" } : undefined;
     return pause;
-  }
-
-  queueMove(move: MoveAsk): void {
-    if (!isRest(this.phase)) this.phase.move = move;
   }
 
   queueAccountSwitch(next: QueuedAccountSwitch): void {
@@ -247,10 +240,8 @@ export class CrewTurn {
     return ids;
   }
 
-  rest(kind: "idle" | "stopped" = "idle"): MoveAsk | undefined {
+  rest(kind: "idle" | "stopped" = "idle"): void {
     if (this.rows.length) throw new Error("A turn must release its rows before resting");
-    const move = isRest(this.phase) ? undefined : this.phase.move;
     this.phase = { kind };
-    return move;
   }
 }

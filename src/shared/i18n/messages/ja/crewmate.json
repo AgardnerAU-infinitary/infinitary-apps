@@ -25,6 +25,15 @@
   "crewmateFold": "たたむ",
   "crewmateIdle": "待機中",
   "crewmateInterruptHint": "で中断",
+  "crewmateModelSwitchAnother": "別のモデル",
+  "crewmateModelSwitchAskedCaptain": "あなたがターン終了後に {to} への切り替えを頼みました",
+  "crewmateModelSwitchAskedFirstmate": "一等航海士がターン終了後に {to} への切り替えを頼みました",
+  "crewmateModelSwitchKeptCaptain": "あなたが {running} を維持し、{to} への切り替えは終わりました",
+  "crewmateModelSwitchKeptFirstmate": "一等航海士が {running} を維持し、{to} への切り替えは終わりました",
+  "crewmateModelSwitchedCaptain": "あなたが {from} から {to} に切り替えました",
+  "crewmateModelSwitchedFirstmate": "一等航海士が {from} から {to} に切り替えました",
+  "crewmateModelSwitchedProviderCaptain": "あなたが {from} から {provider} の {to} に切り替えました",
+  "crewmateModelSwitchedProviderFirstmate": "一等航海士が {from} から {provider} の {to} に切り替えました",
   "crewmateMoreLines": {
     "plural": "count",
     "other": "+{count}行"

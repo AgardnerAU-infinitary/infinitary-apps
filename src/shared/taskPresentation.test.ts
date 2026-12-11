@@ -128,6 +128,18 @@ describe("one task status", () => {
       "Backlog · Your first mate does it when you press Start",
     );
   });
+  // The task's goal (INF-11647, part waiting-model-move): "while it runs,
+  // the status reads Switching model"; a switch still waiting changes nothing.
+  it("reads a started task switching to another model as Working on the switch", () => {
+    const running = { status: "active", activity: "running" } as const;
+    const switching = { to: "GPT-6.1 Sol", running: "Grok 5", state: "switching" } as const;
+    expect(taskStatusLabel(read({ ...running, modelSwitch: switching }))).toBe(
+      "Working · Switching model",
+    );
+    expect(
+      taskStatusLabel(read({ ...running, modelSwitch: { ...switching, state: "waiting" } })),
+    ).toBe(taskStatusLabel(read(running)));
+  });
   it("preserves honest reasons without expanding the status vocabulary", () => {
     for (const [state, reason] of [
       ["idle", "checks"],

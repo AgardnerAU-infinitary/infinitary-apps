@@ -107,6 +107,7 @@
   "taskStatusFirstmateOnStart": "Votre second s’en charge quand vous appuyez sur Démarrer",
   "taskStatusStoppedByCrewmate": "Arrêtée par son équipier · {why}",
   "taskStatusStoppedByReview": "Arrêtée par sa revue {review} · {why}",
+  "taskStatusSwitchingModel": "Changement de modèle",
   "taskStatusWithFirstmate": "Avec votre second",
   "taskTabActivity": "Activité",
   "taskTabCards": "Cartes",

@@ -105,6 +105,7 @@
   "taskStatusFirstmateOnStart": "Your first mate does it when you press Start",
   "taskStatusStoppedByCrewmate": "Stopped by its crewmate · {why}",
   "taskStatusStoppedByReview": "Stopped by its review {review} · {why}",
+  "taskStatusSwitchingModel": "Switching model",
   "taskStatusWithFirstmate": "With your first mate",
   "taskTabActivity": "Activity",
   "taskTabCards": "Cards",

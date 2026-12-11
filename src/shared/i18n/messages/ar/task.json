@@ -113,6 +113,7 @@
   "taskStatusFirstmateOnStart": "يتولاها نائب القبطان عندما تضغط على بدء",
   "taskStatusStoppedByCrewmate": "أوقفها فرد الطاقم · {why}",
   "taskStatusStoppedByReview": "أوقفتها المراجعة {review} · {why}",
+  "taskStatusSwitchingModel": "جارٍ تبديل النموذج",
   "taskStatusWithFirstmate": "مع نائب القبطان",
   "taskTabActivity": "النشاط",
   "taskTabCards": "البطاقات",

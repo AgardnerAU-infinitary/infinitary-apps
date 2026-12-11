@@ -744,7 +744,7 @@ describe("a started task's move", () => {
       expect(after?.deviceId).toBe(MINI);
       expect(h.tasks.timeline(record.id).map((event) => [event.actor, event.text])).toContainEqual([
         "firstmate",
-        "the first mate moved it from Copilot to claude-fable-5 on Claude",
+        "your first mate switched it from gpt-5.1 to claude-fable-5 on Claude",
       ]);
     });
 
@@ -879,7 +879,7 @@ describe("CrewSupervisor", () => {
     expect(tasks.get(taskId)?.model).toBe("openai-codex/gpt-6.1-sol");
     expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
       "firstmate",
-      "the first mate moved it from Claude to gpt-6.1-sol on Codex",
+      "your first mate switched it from claude-fable-5 to gpt-6.1-sol on Codex",
     ]);
   });
 });

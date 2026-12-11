@@ -52,6 +52,8 @@ type EligibilityHost = {
   waitsOnAwaySource(record: TaskRecord): boolean;
   isCrossing(taskId: string): boolean;
   laneHeld(taskId: string): boolean;
+  /** A switch to another model runs for the task now (`TaskMoves.runMove`). */
+  switchingModel(taskId: string): boolean;
 };
 
 export class ComputerMoveEligibility {
@@ -241,7 +243,7 @@ export class ComputerMoveEligibility {
   /** The safe pause's blockers that outlast the crewmate's turn: its merge, its page and its review. */
   private lastingBlockers(record: TaskRecord): string[] {
     const blockers: string[] = [];
-    if (record.pendingSettle) blockers.push("its merge is settled");
+    if (record.pendingSettle) blockers.push(MERGE_SETTLES);
     // A live page, or one in the captain's hands, never moves or closes under the captain.
     if (
       this.options.browsers?.fact(record.id)?.state === "open" ||
@@ -259,7 +261,7 @@ export class ComputerMoveEligibility {
     // Off a computer out of reach, nothing there can be waited for: its
     // turn, its commands, its page and its review stay behind with it.
     if (move?.away && this.isAway(move.from, taskId)) {
-      const blockers = record.pendingSettle ? ["its merge is settled"] : [];
+      const blockers = record.pendingSettle ? [MERGE_SETTLES] : [];
       if (
         move.to !== RUNS_ON_THIS_MAC &&
         (this.host.beingUpdated(move.to) || this.options.machines?.ready(move.to, taskId) !== true)
@@ -276,6 +278,10 @@ export class ComputerMoveEligibility {
       );
     if (runtime && (runtime.turn.busy || runtime.session?.isStreaming() === true))
       blockers.push("its crewmate's current turn ends");
+    // A switch to another model goes first at a turn's end, in place; the
+    // move to another computer waits for the pause after it.
+    if (record.shape?.model_switch || this.host.switchingModel(taskId))
+      blockers.push("its switch to another model ends");
     if (
       this.options.hasRunningJobs?.(taskId) === true ||
       this.host.clientJobStart(taskId) !== undefined ||
@@ -291,3 +297,6 @@ export class ComputerMoveEligibility {
     return blockers;
   }
 }
+
+/** The pause blocker a settling merge names, off a computer in reach or out of it. */
+const MERGE_SETTLES = "its merge is settled";

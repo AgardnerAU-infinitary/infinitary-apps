@@ -1062,3 +1062,10 @@ The work folder's optional `home-browser-engine.json` holds a version, the grant
 An answer saved under another grant, a missing file or one that does not read counts as a home never heard.
 An older app never reads or writes it and leaves it in place; a newer one reads it only for its own grant.
 No database migration or saved-data format boundary changes.
+
+## A switch to another model that waits
+
+A started task's switch to another model that waits for its crewmate's turn is the shape's optional `model_switch`, kept in `task_placement_requests` beside `computer_move`, and the level a switch chose is the optional `level_ask`, kept in `task_routing_requests` (`docs/task-record.md`, "Switching a started task to another model").
+Both are optional fields in JSON the tables already hold, so no migration adds them, and a task saved before them has no switch waiting and routes as it did.
+An older build's shape schema strips both on read, so it neither shows nor runs a waiting switch and routes the task by its other fields; its next write of that table drops them.
+The format revision therefore stays at 1.

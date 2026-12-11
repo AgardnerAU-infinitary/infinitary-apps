@@ -1631,6 +1631,15 @@
     <string name="crewmateFold">fold</string>
     <string name="crewmateIdle">Idle</string>
     <string name="crewmateInterruptHint">to interrupt</string>
+    <string name="crewmateModelSwitchAnother">another model</string>
+    <string name="crewmateModelSwitchAskedCaptain">you asked to switch it to %1$s when its turn ends</string>
+    <string name="crewmateModelSwitchAskedFirstmate">your first mate asked to switch it to %1$s when its turn ends</string>
+    <string name="crewmateModelSwitchKeptCaptain">you kept %1$s; the switch to %2$s ended</string>
+    <string name="crewmateModelSwitchKeptFirstmate">your first mate kept %1$s; the switch to %2$s ended</string>
+    <string name="crewmateModelSwitchedCaptain">you switched it from %1$s to %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">your first mate switched it from %1$s to %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">you switched it from %1$s to %3$s on %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">your first mate switched it from %1$s to %3$s on %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s line</item>
         <item quantity="other">+%1$s lines</item>
@@ -4464,6 +4473,10 @@
     <string name="recordStart">Start</string>
     <string name="recordStartAgain">Start again</string>
     <string name="recordStarting">Starting</string>
+    <string name="recordSwitchKeep">Keep %1$s</string>
+    <string name="recordSwitchNow">Switch now</string>
+    <string name="recordSwitchRunning">Switching to %1$s now. It picks up where the last turn stopped.</string>
+    <string name="recordSwitchWaiting">Switching to %2$s when this turn ends. %1$s keeps working until then.</string>
     <string name="recordTagsEdit">Edit tags</string>
     <string name="recordTagsFailed">Your change to the tags could not be saved.</string>
     <string name="recordTagsNone">No tags</string>
@@ -7506,6 +7519,7 @@
     <string name="taskStatusFirstmateOnStart">Your first mate does it when you press Start</string>
     <string name="taskStatusStoppedByCrewmate">Stopped by its crewmate · %1$s</string>
     <string name="taskStatusStoppedByReview">Stopped by its review %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">Switching model</string>
     <string name="taskStatusWithFirstmate">With your first mate</string>
     <string name="taskTabActivity">Activity</string>
     <string name="taskTabCards">Cards</string>

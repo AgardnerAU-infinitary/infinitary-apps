@@ -1361,6 +1361,15 @@
 "crewmateFold" = "たたむ";
 "crewmateIdle" = "待機中";
 "crewmateInterruptHint" = "で中断";
+"crewmateModelSwitchAnother" = "別のモデル";
+"crewmateModelSwitchAskedCaptain" = "あなたがターン終了後に %1$@ への切り替えを頼みました";
+"crewmateModelSwitchAskedFirstmate" = "一等航海士がターン終了後に %1$@ への切り替えを頼みました";
+"crewmateModelSwitchKeptCaptain" = "あなたが %1$@ を維持し、%2$@ への切り替えは終わりました";
+"crewmateModelSwitchKeptFirstmate" = "一等航海士が %1$@ を維持し、%2$@ への切り替えは終わりました";
+"crewmateModelSwitchedCaptain" = "あなたが %1$@ から %2$@ に切り替えました";
+"crewmateModelSwitchedFirstmate" = "一等航海士が %1$@ から %2$@ に切り替えました";
+"crewmateModelSwitchedProviderCaptain" = "あなたが %1$@ から %2$@ の %3$@ に切り替えました";
+"crewmateModelSwitchedProviderFirstmate" = "一等航海士が %1$@ から %2$@ の %3$@ に切り替えました";
 "crewmateMoveCancelAsked" = "%2$@ への移動を取り消しています。%1$@ が取り消しを確認すると %1$@ に残ります";
 "crewmateMoveCancelConfirmed" = "%1$@ が取り消しを確認したため、そちらに残ります";
 "crewmateMoveCancelled" = "%2$@ への移動は取り消されました。%1$@ に残ります";
@@ -3778,6 +3787,10 @@
 "recordStart" = "開始";
 "recordStartAgain" = "もう一度開始";
 "recordStarting" = "開始中";
+"recordSwitchKeep" = "%1$@ のままにする";
+"recordSwitchNow" = "今すぐ切り替える";
+"recordSwitchRunning" = "今 %1$@ に切り替えています。前のターンが止まったところから続けます。";
+"recordSwitchWaiting" = "このターンが終わったら %2$@ に切り替えます。それまでは %1$@ が作業を続けます。";
 "recordTagsEdit" = "タグを編集";
 "recordTagsFailed" = "タグの変更を保存できませんでした。";
 "recordTagsNone" = "タグなし";
@@ -6564,6 +6577,7 @@
 "taskStatusFirstmateOnStart" = "開始を押すと一等航海士が担当します";
 "taskStatusStoppedByCrewmate" = "担当の乗組員が停止 · %1$@";
 "taskStatusStoppedByReview" = "レビュー %1$@ が停止 · %2$@";
+"taskStatusSwitchingModel" = "モデルを切り替え中";
 "taskStatusWithFirstmate" = "一等航海士が担当中";
 "taskTabActivity" = "アクティビティ";
 "taskTabCards" = "カード";

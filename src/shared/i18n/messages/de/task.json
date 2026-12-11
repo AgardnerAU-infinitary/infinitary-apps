@@ -105,6 +105,7 @@
   "taskStatusFirstmateOnStart": "Dein erster Offizier erledigt sie, wenn du auf Starten drückst",
   "taskStatusStoppedByCrewmate": "Von ihrem Crewmitglied gestoppt · {why}",
   "taskStatusStoppedByReview": "Von ihrem Review {review} gestoppt · {why}",
+  "taskStatusSwitchingModel": "Modell wird gewechselt",
   "taskStatusWithFirstmate": "Bei deinem ersten Offizier",
   "taskTabActivity": "Aktivität",
   "taskTabCards": "Karten",
