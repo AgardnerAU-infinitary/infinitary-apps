@@ -762,6 +762,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     light_gate: [
       "journeys.yml:replace-older-request",
       "journeys.yml:mark-the-change-proved",
+      "ci.yml:cancel-journeys",
       "ci.yml:hold-for-journeys",
     ],
     // The batch's watch polls its run for about 40 minutes, so the project's
@@ -791,6 +792,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "ci.yml:reached-tests-wide-parts",
       "ci.yml:browser-tests",
       "ci.yml:build",
+      "ci.yml:journeys-list",
       // The batch's regeneration of the phone's generated files, which installs as the code checks do.
       "batch-checks.yml:regenerate",
     ],
