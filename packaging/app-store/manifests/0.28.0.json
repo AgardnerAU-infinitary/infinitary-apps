@@ -7,7 +7,7 @@
   },
   "release": {
     "version": "0.28.0",
-    "build": "62.1",
+    "build": "66.1",
     "baselineVersion": "0.27.0",
     "reviewCycle": "0.28.0",
     "releaseType": "AFTER_APPROVAL"
@@ -282,11 +282,11 @@
   "approval": {
     "approved": true,
     "approvedBy": "captain",
-    "approvedUtc": "2026-12-09T23:37:25Z",
-    "statement": "Also submit 0.28.0 for Apple's review, as a separate task"
+    "approvedUtc": "2026-12-10T22:04:43Z",
+    "statement": "let’s submit current testflight version to app review - it works well"
   },
   "binding": {
     "algorithm": "infinitary-app-store-manifest-v1",
-    "manifestHash": "f03e472b959ce9cfbe133a9c8a02fba1ce63158d4f65b4e1ed347595001e2897"
+    "manifestHash": "ff4a6c5843a0f6317ac38a6681bbcabd752ec7993f9c22314a679e0cc03ad0d6"
   }
 }
