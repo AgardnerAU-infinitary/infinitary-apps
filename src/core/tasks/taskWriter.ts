@@ -7,6 +7,7 @@ import { currentChange, placeStories, storyLedgers } from "../storage/changeProj
 import type { AppDatabase } from "../storage/db";
 import { ProjectStore } from "../storage/projectStore";
 import {
+  type AskAttribution,
   type InsertTaskEvent,
   type TaskConcern,
   type TaskConcernRelation,
@@ -168,6 +169,10 @@ export class TaskWriter {
         blocksIn: Map<string, BlockingEdge[]>;
         activeWaiters: Map<string, TaskRecord[]>;
         facts: Map<object, Map<symbol, unknown>>;
+        /** Each message's attached tasks, read ahead for the thread walk (`AskThreads.readAhead`). */
+        attributions: Map<string, AskAttribution[]>;
+        /** Each task's origin events, read ahead for the thread walk. */
+        originEvents: Map<string, TaskEvent[]>;
       }
     | undefined;
   readonly events: TaskEventStore;

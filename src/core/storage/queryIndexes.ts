@@ -94,7 +94,10 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * refuses that read rather than walking every note of a running task
  * (INF-2341). The origin read names the origin index the same way, so the
  * open-message walk reads a task's asks and origin notes, never the rest
- * of its history (`listOriginEvents`, INF-6434).
+ * of its history (`listOriginEvents`, INF-6434). The escalation read names
+ * the escalation index, whose rows are the stronger-model moves alone: left
+ * to choose, SQLite seeks every event of the task's kinds index, and the
+ * open-message walk asks it of every task it reaches (`escalationRefs`).
  * The reference index seeks the tasks whose basis, retry or branch names
  * a task by its trimmed, upper-cased name, which the answer-delivery sweep
  * reads for every task a message covers (INF-2971).
@@ -222,6 +225,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_events_task_kind_at",
     table: "task_events",
     sql: "CREATE INDEX task_events_task_kind_at ON task_events (task_id, kind, at DESC, id DESC)",
+  },
+  {
+    name: "task_events_escalated",
+    table: "task_events",
+    sql: "CREATE INDEX task_events_escalated ON task_events (task_id, at, id) WHERE kind = 'escalated'",
   },
   {
     name: "task_events_firstmate_action",

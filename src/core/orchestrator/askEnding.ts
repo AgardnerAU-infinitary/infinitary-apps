@@ -161,9 +161,11 @@ export class AskEnding {
    * `running` also reads the messages whose reply is still running.
    */
   openThreads(running = false): AskThread[] {
-    return this.host.tasks.readProjection(() =>
-      this.host.tasks.capture.openThreadAsks(running).map((ask) => this.withCoverage(ask)),
-    );
+    return this.host.tasks.readProjection(() => {
+      const asks = this.host.tasks.capture.openThreadAsks(running);
+      this.host.tasks.capture.readThreadsAhead(asks.map((ask) => ask.id));
+      return asks.map((ask) => this.withCoverage(ask));
+    });
   }
 
   /**

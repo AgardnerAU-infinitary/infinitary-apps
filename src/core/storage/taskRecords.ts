@@ -165,6 +165,29 @@ const CHANGE_PATCH_FIELDS: readonly (keyof TaskPatch)[] = [
   "shape",
 ];
 
+type CoverageRow = Pick<
+  Row,
+  "id" | "key" | "title" | "status" | "closed_reason" | "created_at" | "started_at"
+>;
+
+function coverageOf(row: CoverageRow): TaskCoverageFields {
+  return {
+    id: row.id,
+    key: row.key ?? "",
+    title: row.title,
+    status: row.status,
+    closedReason: row.closed_reason,
+    createdAt: row.created_at,
+    startedAt: row.started_at,
+  };
+}
+
+function childOrder(rows: Pick<Row, "id" | "created_at" | "seq">[]): string[] {
+  return rows
+    .sort((a, b) => a.created_at - b.created_at || (a.seq ?? 0) - (b.seq ?? 0))
+    .map((row) => row.id);
+}
+
 export class TaskStore {
   private taskColumns: Set<string> | undefined;
   private projection:
@@ -819,22 +842,49 @@ export class TaskStore {
     const row = prepared(
       this.db,
       `SELECT id, key, title, status, closed_reason, created_at, started_at FROM tasks WHERE id = ?`,
-    ).get(id) as
-      | Pick<Row, "id" | "key" | "title" | "status" | "closed_reason" | "created_at" | "started_at">
-      | undefined;
-    const fields = row
-      ? {
-          id: row.id,
-          key: row.key ?? "",
-          title: row.title,
-          status: row.status,
-          closedReason: row.closed_reason,
-          createdAt: row.created_at,
-          startedAt: row.started_at,
-        }
-      : undefined;
+    ).get(id) as CoverageRow | undefined;
+    const fields = row ? coverageOf(row) : undefined;
     this.projection?.coverage.set(id, fields);
     return fields;
+  }
+
+  /**
+   * The coverage fields of each of these tasks, read in one statement into
+   * the current projection, where `coverageFields` finds them; outside a
+   * projection it reads nothing.
+   */
+  primeCoverageFields(ids: readonly string[]): void {
+    const projection = this.projection;
+    if (!projection) return;
+    const missing = ids.filter((id) => !projection.records.has(id) && !projection.coverage.has(id));
+    if (missing.length === 0) return;
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT id, key, title, status, closed_reason, created_at, started_at FROM tasks
+       WHERE id IN (SELECT value FROM json_each(?))`,
+    ).all(JSON.stringify(missing)) as CoverageRow[];
+    const byId = new Map(rows.map((row) => [row.id, coverageOf(row)] as const));
+    for (const id of missing) projection.coverage.set(id, byId.get(id));
+  }
+
+  /** `childIds` of each of these parents in one read. */
+  childIdsOf(parentIds: readonly string[]): Map<string, string[]> {
+    const byParent = new Map<string, Pick<Row, "id" | "created_at" | "seq">[]>(
+      parentIds.map((id) => [id, []]),
+    );
+    if (parentIds.length === 0) return new Map();
+    // The rows come in the order `childIds` reads one parent's, so ties on
+    // time and sequence sort the same.
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT parent_id, id, created_at, seq FROM tasks WHERE parent_id IN (SELECT value FROM json_each(?)) ORDER BY rowid",
+    ).all(JSON.stringify(parentIds)) as (Pick<Row, "id" | "created_at" | "seq"> & {
+      parent_id: string;
+    })[];
+    for (const row of rows) byParent.get(row.parent_id)?.push(row);
+    return new Map([...byParent].map(([id, children]) => [id, childOrder(children)]));
   }
 
   /** Direct child identities in the same order as listChildren, without their payloads. */
@@ -842,9 +892,7 @@ export class TaskStore {
     const rows = prepared(this.db, "SELECT id, created_at, seq FROM tasks WHERE parent_id = ?").all(
       parentId,
     ) as Pick<Row, "id" | "created_at" | "seq">[];
-    return rows
-      .sort((a, b) => a.created_at - b.created_at || (a.seq ?? 0) - (b.seq ?? 0))
-      .map((row) => row.id);
+    return childOrder(rows);
   }
 
   /** A card's walk resolves every reference saved by key here, on each snapshot (INF-4464). */

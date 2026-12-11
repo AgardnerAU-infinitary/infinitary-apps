@@ -118,6 +118,33 @@ function requestIdsOf(value: unknown): string[] {
   }
 }
 
+/** One task a message is attached to (`TaskEventStore.askAttributions`). */
+export type AskAttribution = {
+  taskId: string;
+  via: string | null;
+  tie: boolean;
+  carried: boolean;
+  requests: string[];
+};
+
+type AttributionRow = {
+  taskId: string;
+  via: unknown;
+  tie: unknown;
+  carried: unknown;
+  requests: unknown;
+};
+
+function attributionOf(row: AttributionRow): AskAttribution {
+  return {
+    taskId: row.taskId,
+    via: typeof row.via === "string" ? row.via : null,
+    tie: row.tie === 1 || row.tie === true,
+    carried: row.carried === 1 || row.carried === true,
+    requests: requestIdsOf(row.requests),
+  };
+}
+
 function fromRow(row: Row): TaskEvent {
   let data: Record<string, unknown> | null = null;
   if (row.data_json) {
@@ -338,13 +365,7 @@ export class TaskEventStore {
    * asked there) and whether the update to one thread per message kept it
    * as the message's work (`carried`), not its whole timeline.
    */
-  askAttributions(askIds: readonly string[]): {
-    taskId: string;
-    via: string | null;
-    tie: boolean;
-    carried: boolean;
-    requests: string[];
-  }[] {
+  askAttributions(askIds: readonly string[]): AskAttribution[] {
     if (askIds.length === 0) return [];
     return (
       this.db
@@ -359,20 +380,28 @@ export class TaskEventStore {
          WHERE events.kind = 'ask' AND events.ref = asks.value
          ORDER BY CAST(asks.key AS INTEGER), events.id`,
         )
-        .all(JSON.stringify(askIds)) as {
-        taskId: string;
-        via: unknown;
-        tie: unknown;
-        carried: unknown;
-        requests: unknown;
-      }[]
-    ).map((row) => ({
-      taskId: row.taskId,
-      via: typeof row.via === "string" ? row.via : null,
-      tie: row.tie === 1 || row.tie === true,
-      carried: row.carried === 1 || row.carried === true,
-      requests: requestIdsOf(row.requests),
-    }));
+        .all(JSON.stringify(askIds)) as AttributionRow[]
+    ).map(attributionOf);
+  }
+
+  /** `askAttributions` of each message alone, in one read. */
+  askAttributionsByAsk(askIds: readonly string[]): Map<string, AskAttribution[]> {
+    const byAsk = new Map<string, AskAttribution[]>(askIds.map((id) => [id, []]));
+    if (askIds.length === 0) return byAsk;
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT asks.value AS askId, events.task_id AS taskId,
+       CASE WHEN json_valid(events.data_json) THEN json_extract(events.data_json, '$.via') END AS via,
+       CASE WHEN json_valid(events.data_json) THEN json_extract(events.data_json, '$.tie') END AS tie,
+       CASE WHEN json_valid(events.data_json) THEN json_extract(events.data_json, '$.threadCarried') END AS carried,
+       CASE WHEN json_valid(events.data_json) THEN json_extract(events.data_json, '$.requests') END AS requests
+       FROM json_each(?) AS asks CROSS JOIN task_events AS events
+       WHERE events.kind = 'ask' AND events.ref = asks.value
+       ORDER BY CAST(asks.key AS INTEGER), events.id`,
+    ).all(JSON.stringify(askIds)) as (AttributionRow & { askId: string })[];
+    for (const row of rows) byAsk.get(row.askId)?.push(attributionOf(row));
+    return byAsk;
   }
 
   /** The `ask` event that attached a message to a task, if one did. */
@@ -505,17 +534,42 @@ export class TaskEventStore {
     ).map((row) => row.ref);
   }
 
-  /** The graph's escalation endpoints, without decoding the retained event payload. */
+  /**
+   * The graph's escalation endpoints, without decoding the retained event
+   * payload. It names the escalation index: left to choose, SQLite seeks
+   * the task's kinds index, whose pages hold every event of the task.
+   */
   escalationRefs(taskId: string, side: "escalated_to" | "escalated_from"): string[] {
     return (
       prepared(
         this.db,
-        `SELECT ref FROM task_events WHERE task_id = ? AND kind = 'escalated'
+        `SELECT ref FROM task_events ${indexedBy(this.db, "task_events_escalated")}
+         WHERE task_id = ? AND kind = 'escalated'
          AND ref <> ''
          AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.' || ?) END = 'text'
          ORDER BY at, id`,
       ).all(taskId, side) as { ref: string }[]
     ).map((row) => row.ref);
+  }
+
+  /** `escalationRefs` of each of these tasks in one read, each list in the same order. */
+  escalationRefsOf(
+    taskIds: readonly string[],
+    side: "escalated_to" | "escalated_from",
+  ): Map<string, string[]> {
+    const byTask = new Map<string, string[]>(taskIds.map((id) => [id, []]));
+    if (taskIds.length === 0) return byTask;
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT task_id, ref FROM task_events ${indexedBy(this.db, "task_events_escalated")}
+       WHERE task_id IN (SELECT value FROM json_each(?)) AND kind = 'escalated'
+       AND ref <> ''
+       AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.' || ?) END = 'text'
+       ORDER BY at, id`,
+    ).all(JSON.stringify(taskIds), side) as { task_id: string; ref: string }[];
+    for (const row of rows) byTask.get(row.task_id)?.push(row.ref);
+    return byTask;
   }
 
   /**
@@ -937,6 +991,20 @@ export class TaskEventStore {
        WHERE task_id = ? AND ${ORIGIN_EVENT} ORDER BY at, id`,
     ).all(taskId) as Row[];
     return rows.map(fromRow);
+  }
+
+  /** `listOriginEvents` of each of these tasks in one read, each list in the same order. */
+  originEventsOf(taskIds: readonly string[]): Map<string, TaskEvent[]> {
+    const byTask = new Map<string, TaskEvent[]>(taskIds.map((id) => [id, []]));
+    if (taskIds.length === 0) return byTask;
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_origin")}
+       WHERE task_id IN (SELECT value FROM json_each(?)) AND ${ORIGIN_EVENT} ORDER BY at, id`,
+    ).all(JSON.stringify(taskIds)) as Row[];
+    for (const row of rows) byTask.get(row.task_id)?.push(fromRow(row));
+    return byTask;
   }
 
   /**
