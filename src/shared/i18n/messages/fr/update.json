@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "La mise à jour est déjà en cours d’installation.",
+  "updateCaskFailed": "Homebrew n’a pas pu mettre à jour Infinitary : rien n’a changé. Lancez {command} dans le Terminal pour voir pourquoi.",
   "updateChannelNotRecorded": "Infinitary n’a pas pu enregistrer le canal de la mise à jour ; rien n’a donc été installé.",
   "updateDownloadChecksum": "Le téléchargement ne correspondait pas à sa somme de contrôle publiée ; rien n’a donc été installé.",
   "updateDownloadNoWrite": "Infinitary ne peut pas écrire dans {folder}. Déplacez l’app dans un dossier qui vous appartient, comme votre dossier personnel, puis réessayez.",
@@ -11,6 +13,8 @@
   "updateLetGoLimit": "La mise à jour a été abandonnée : {tasks} tournait encore après {minutes} minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.",
   "updateLetGoLimitUnnamed": "La mise à jour a été abandonnée : du travail tournait encore après {minutes} minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.",
   "updateLinuxInstallerNeeds": "L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : {needs}.",
+  "updateNotFollowed": "Cette app ne suit plus cette version : rien n’a été installé.",
+  "updateNotInstalled": "La mise à jour n’a pas pu être installée : rien n’a changé.",
   "updateNow": "Mettre à jour maintenant",
   "updateSavingUntil": "Si du travail tourne encore à {time}, la mise à jour est abandonnée et vous attend.",
   "updateSourceAhead": "Cette copie a des commits que {branch} n’a pas ; elle ne peut donc pas avancer.",

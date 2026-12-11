@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "9872b605e6ea966b"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -118,7 +118,8 @@ La app abierta en una computadora que controla a tu primer oficial sigue la mism
 Cuando es anterior, obtiene esa versión por sí sola y se reinicia con ella cuando nadie la usa ahí.
 Su fila en Configuración → **Dispositivos** dice cuánto lleva, y **Actualizar app** obtiene la versión de inmediato.
 Las palabras escritas ahí y aún no enviadas detienen el reinicio hasta que se envían o se borran.
-Cuando esa app no puede actualizarse por sí sola, como una copia de Homebrew, su fila y una tarjeta dicen qué hacer ahí.
+Una copia de Homebrew ejecuta su actualización de Homebrew en cuanto Homebrew ofrece esa versión, y un AppImage reemplaza su archivo.
+Cuando esa app no puede actualizarse por sí sola, como una copia de un paquete .deb o .rpm, que pide una contraseña, su fila y una tarjeta dicen qué hacer ahí.
 
 Desde una computadora que controla a tu primer oficial, también puedes actualizar la computadora donde vive tu primer oficial.
 Configuración → **General** tiene una fila para Infinitary en esa computadora.

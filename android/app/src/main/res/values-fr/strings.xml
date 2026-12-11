@@ -1843,6 +1843,7 @@
     <string name="devicesAppRestarting">Son app redémarre sur Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Son app a Infinitary %1$s prêt et redémarre dessus dès que personne ne l’utilise là-bas.</string>
     <string name="devicesAppWaitingWords">Son app a Infinitary %1$s prêt et redémarre dessus dès que les mots tapés là-bas sont envoyés ou effacés.</string>
+    <string name="devicesAppWhyHomeFirst">Son gestionnaire de paquets propose déjà une version plus récente que celle de cet ordinateur : mets donc d’abord à jour cet ordinateur, et l’autre suivra de lui-même.</string>
     <string name="devicesAppWhyInstallation">Elle ne peut pas se remplacer là où elle est installée : installe donc Infinitary %1$s là-bas.</string>
     <string name="devicesAppWhyOwnWindow">Elle ne se met à jour que depuis sa propre fenêtre là-bas : mets-la donc à jour là-bas.</string>
     <string name="devicesAppWhyPackageManager">Un gestionnaire de paquets l’a installée là-bas : mets-la donc à jour là-bas avec ce gestionnaire de paquets.</string>
@@ -8144,6 +8145,8 @@
     <string name="uiVoiceRemove">Retirer %1$s</string>
     <string name="uiVoiceSubmit">Envoyer</string>
     <string name="uiVoiceTaskPrompt">Consigne de la tâche</string>
+    <string name="updateAlreadyInstalling">La mise à jour est déjà en cours d’installation.</string>
+    <string name="updateCaskFailed">Homebrew n’a pas pu mettre à jour Infinitary : rien n’a changé. Lancez %1$s dans le Terminal pour voir pourquoi.</string>
     <string name="updateChannelNotRecorded">Infinitary n’a pas pu enregistrer le canal de la mise à jour ; rien n’a donc été installé.</string>
     <string name="updateDownloadChecksum">Le téléchargement ne correspondait pas à sa somme de contrôle publiée ; rien n’a donc été installé.</string>
     <string name="updateDownloadNoWrite">Infinitary ne peut pas écrire dans %1$s. Déplacez l’app dans un dossier qui vous appartient, comme votre dossier personnel, puis réessayez.</string>
@@ -8156,6 +8159,8 @@
     <string name="updateLetGoLimit">La mise à jour a été abandonnée : %2$s tournait encore après %1$s minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.</string>
     <string name="updateLetGoLimitUnnamed">La mise à jour a été abandonnée : du travail tournait encore après %1$s minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.</string>
     <string name="updateLinuxInstallerNeeds">L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : %1$s.</string>
+    <string name="updateNotFollowed">Cette app ne suit plus cette version : rien n’a été installé.</string>
+    <string name="updateNotInstalled">La mise à jour n’a pas pu être installée : rien n’a changé.</string>
     <string name="updateNow">Mettre à jour maintenant</string>
     <string name="updateSavingUntil">Si du travail tourne encore à %1$s, la mise à jour est abandonnée et vous attend.</string>
     <string name="updateSourceAhead">Cette copie a des commits que %1$s n’a pas ; elle ne peut donc pas avancer.</string>

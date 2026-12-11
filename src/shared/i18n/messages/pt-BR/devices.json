@@ -44,6 +44,7 @@
   "devicesAppRestarting": "O app dele reinicia no Infinitary {version}.",
   "devicesAppWaiting": "O app dele tem o Infinitary {version} pronto e reinicia nele quando ninguém o estiver usando lá.",
   "devicesAppWaitingWords": "O app dele tem o Infinitary {version} pronto e reinicia nele quando as palavras digitadas lá forem enviadas ou apagadas.",
+  "devicesAppWhyHomeFirst": "O gerenciador de pacotes dele já oferece uma versão mais nova do que a deste computador, então atualize este computador primeiro, e aquele computador acompanha sozinho.",
   "devicesAppWhyInstallation": "Ele não consegue se substituir onde está instalado lá, então instale o Infinitary {version} lá.",
   "devicesAppWhyOwnWindow": "Ele só se atualiza pela própria janela lá, então atualize-o lá.",
   "devicesAppWhyPackageManager": "Um gerenciador de pacotes o instalou lá, então atualize-o lá com esse gerenciador de pacotes.",

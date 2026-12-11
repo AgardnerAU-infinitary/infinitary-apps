@@ -1496,6 +1496,7 @@
 "devicesAppRestarting" = "Son app redémarre sur Infinitary %1$@.";
 "devicesAppWaiting" = "Son app a Infinitary %1$@ prêt et redémarre dessus dès que personne ne l’utilise là-bas.";
 "devicesAppWaitingWords" = "Son app a Infinitary %1$@ prêt et redémarre dessus dès que les mots tapés là-bas sont envoyés ou effacés.";
+"devicesAppWhyHomeFirst" = "Son gestionnaire de paquets propose déjà une version plus récente que celle de cet ordinateur : mets donc d’abord à jour cet ordinateur, et l’autre suivra de lui-même.";
 "devicesAppWhyInstallation" = "Elle ne peut pas se remplacer là où elle est installée : installe donc Infinitary %1$@ là-bas.";
 "devicesAppWhyOwnWindow" = "Elle ne se met à jour que depuis sa propre fenêtre là-bas : mets-la donc à jour là-bas.";
 "devicesAppWhyPackageManager" = "Un gestionnaire de paquets l’a installée là-bas : mets-la donc à jour là-bas avec ce gestionnaire de paquets.";
@@ -6922,6 +6923,8 @@
 "uiVoiceRemove" = "Retirer %1$@";
 "uiVoiceSubmit" = "Envoyer";
 "uiVoiceTaskPrompt" = "Consigne de la tâche";
+"updateAlreadyInstalling" = "La mise à jour est déjà en cours d’installation.";
+"updateCaskFailed" = "Homebrew n’a pas pu mettre à jour Infinitary : rien n’a changé. Lancez %1$@ dans le Terminal pour voir pourquoi.";
 "updateChannelNotRecorded" = "Infinitary n’a pas pu enregistrer le canal de la mise à jour ; rien n’a donc été installé.";
 "updateDownloadChecksum" = "Le téléchargement ne correspondait pas à sa somme de contrôle publiée ; rien n’a donc été installé.";
 "updateDownloadNoWrite" = "Infinitary ne peut pas écrire dans %1$@. Déplacez l’app dans un dossier qui vous appartient, comme votre dossier personnel, puis réessayez.";
@@ -6934,6 +6937,8 @@
 "updateLetGoLimit" = "La mise à jour a été abandonnée : %2$@ tournait encore après %1$@ minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.";
 "updateLetGoLimitUnnamed" = "La mise à jour a été abandonnée : du travail tournait encore après %1$@ minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.";
 "updateLinuxInstallerNeeds" = "L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : %1$@.";
+"updateNotFollowed" = "Cette app ne suit plus cette version : rien n’a été installé.";
+"updateNotInstalled" = "La mise à jour n’a pas pu être installée : rien n’a changé.";
 "updateNow" = "Mettre à jour maintenant";
 "updateSavingUntil" = "Si du travail tourne encore à %1$@, la mise à jour est abandonnée et vous attend.";
 "updateSourceAhead" = "Cette copie a des commits que %1$@ n’a pas ; elle ne peut donc pas avancer.";

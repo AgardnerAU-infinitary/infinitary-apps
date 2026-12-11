@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "9872b605e6ea966b"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -118,7 +118,8 @@ O app aberto em um computador que controla o seu imediato segue a mesma versão.
 Quando ele é mais antigo, obtém essa versão sozinho e reinicia nela quando ninguém o estiver usando lá.
 A linha dele em Ajustes → **Dispositivos** diz até onde ele chegou, e **Atualizar app** obtém a versão na hora.
 As palavras digitadas lá e ainda não enviadas seguram o reinício até serem enviadas ou apagadas.
-Quando esse app não consegue se atualizar sozinho, como uma cópia do Homebrew, a linha dele e um cartão dizem o que fazer lá.
+Uma cópia do Homebrew executa a atualização do Homebrew assim que o Homebrew oferece essa versão, e um AppImage substitui o próprio arquivo.
+Quando esse app não consegue se atualizar sozinho, como uma cópia de um pacote .deb ou .rpm, que pede uma senha, a linha dele e um cartão dizem o que fazer lá.
 
 De um computador que controla o seu imediato, você também pode atualizar o computador onde fica o seu imediato.
 Ajustes → **Geral** tem uma linha para o Infinitary nesse computador.

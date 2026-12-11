@@ -37,7 +37,12 @@ import {
 import { AppFollowsHome } from "@core/update/appFollowsHome";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import { ACTIONS } from "@shared/actions";
-import { APP_FOLLOWS_HOME, APP_UPDATE_LIVE, appUpdateAskSchema } from "@shared/appFollow";
+import {
+  APP_FOLLOW_HOME_FIRST,
+  APP_FOLLOWS_HOME,
+  APP_UPDATE_LIVE,
+  appUpdateAskSchema,
+} from "@shared/appFollow";
 import {
   type FoldedInto16,
   hasSince16,
@@ -452,6 +457,7 @@ function macAuthentication(host: MacApproverHost | undefined) {
 /** An app that follows its home's version and tells it each step (`app-follows-home.md`). */
 const APP_FOLLOWS = contractChange(APP_FOLLOWS_HOME);
 const POLICY_LOCKED_VALUES = contractChange("policy-locked-values");
+const HOME_FIRST = contractChange(APP_FOLLOW_HOME_FIRST);
 
 export class ViewBackend {
   readonly look: ViewLook;
@@ -584,6 +590,7 @@ export class ViewBackend {
       nobodyHere: () => options.nobodyHere?.() ?? false,
       wordsLeft: () => options.wordsLeft?.() ?? true,
       hearsPolicy: () => listsChange(this.link.state().homeChanges, POLICY_LOCKED_VALUES),
+      hearsHomeFirst: () => listsChange(this.link.state().homeChanges, HOME_FIRST),
     });
     const open = options.link ?? ((linkOptions) => new HomeLink(linkOptions));
     this.link = open({

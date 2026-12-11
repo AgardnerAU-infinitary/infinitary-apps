@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "Bản cập nhật đang được cài đặt.",
+  "updateCaskFailed": "Homebrew không nâng cấp được Infinitary, nên không có gì thay đổi. Chạy {command} trong Terminal để xem lý do.",
   "updateChannelNotRecorded": "Infinitary không thể ghi nhận kênh cập nhật, nên chưa có gì được cài đặt.",
   "updateDownloadChecksum": "Bản tải xuống không khớp với mã kiểm tra đã công bố, nên chưa có gì được cài đặt.",
   "updateDownloadNoWrite": "Infinitary không thể ghi vào {folder}. Hãy chuyển ứng dụng sang một thư mục bạn sở hữu, chẳng hạn thư mục chính của bạn, rồi thử lại.",
@@ -11,6 +13,8 @@
   "updateLetGoLimit": "Bản cập nhật đã được tạm gác: {tasks} vẫn đang chạy sau {minutes} phút, và công việc của bạn vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.",
   "updateLetGoLimitUnnamed": "Bản cập nhật đã được tạm gác: công việc vẫn đang chạy sau {minutes} phút và vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.",
   "updateLinuxInstallerNeeds": "Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: {needs}.",
+  "updateNotFollowed": "Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.",
+  "updateNotInstalled": "Không cài được bản cập nhật, nên không có gì thay đổi.",
   "updateNow": "Cập nhật ngay",
   "updateSavingUntil": "Nếu công việc vẫn đang chạy lúc {time}, bản cập nhật sẽ được tạm gác và chờ bạn.",
   "updateSourceAhead": "Bản sao này có các commit mà {branch} chưa có, nên không thể tiến lên.",

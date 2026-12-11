@@ -1496,6 +1496,7 @@
 "devicesAppRestarting" = "它的應用程式正以 Infinitary %1$@ 重新啟動。";
 "devicesAppWaiting" = "它的應用程式已準備好 Infinitary %1$@，等那裡沒人使用時就會重新啟動。";
 "devicesAppWaitingWords" = "它的應用程式已準備好 Infinitary %1$@，等那裡輸入的文字送出或清除後就會重新啟動。";
+"devicesAppWhyHomeFirst" = "那裡的套件管理工具已提供比這台電腦更新的版本，請先更新這台電腦，那台電腦之後會自動跟上。";
 "devicesAppWhyInstallation" = "它無法在那裡的安裝位置取代自己，請在那裡安裝 Infinitary %1$@。";
 "devicesAppWhyOwnWindow" = "它只能在那裡自己的視窗中更新，請在那裡更新。";
 "devicesAppWhyPackageManager" = "它在那裡由套件管理工具安裝，請在那裡用該套件管理工具更新。";
@@ -6922,6 +6923,8 @@
 "uiVoiceRemove" = "移除 %1$@";
 "uiVoiceSubmit" = "送出";
 "uiVoiceTaskPrompt" = "任務說明";
+"updateAlreadyInstalling" = "更新已在安裝中。";
+"updateCaskFailed" = "Homebrew 無法升級 Infinitary，所以沒有任何變化。在終端機中執行 %1$@ 查看原因。";
 "updateChannelNotRecorded" = "Infinitary 無法記錄這次更新的通道，因此未安裝任何內容。";
 "updateDownloadChecksum" = "下載內容與公布的總和檢查碼不符，因此未安裝任何內容。";
 "updateDownloadNoWrite" = "Infinitary 無法寫入 %1$@。請將應用程式移到你擁有的資料夾（例如你的個人資料夾），然後再試一次。";
@@ -6934,6 +6937,8 @@
 "updateLetGoLimit" = "已放棄這次更新：%1$@ 分鐘後 %2$@ 仍在執行，你的工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。";
 "updateLetGoLimitUnnamed" = "已放棄這次更新：%1$@ 分鐘後仍有工作在執行，工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。";
 "updateLinuxInstallerNeeds" = "系統的安裝程式已停止，所以沒有任何變更。它無法安裝此版本需要的以下項目：%1$@。";
+"updateNotFollowed" = "此 App 不再跟隨該版本，所以沒有安裝任何內容。";
+"updateNotInstalled" = "無法安裝更新，所以沒有任何變化。";
 "updateNow" = "立即更新";
 "updateSavingUntil" = "如果到 %1$@ 仍有工作在執行，這次更新會被放棄，等你再選擇。";
 "updateSourceAhead" = "這份副本有 %1$@ 沒有的提交，因此無法往前移。";

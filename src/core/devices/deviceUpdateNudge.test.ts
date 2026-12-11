@@ -67,6 +67,13 @@ describe("the card for an app that cannot follow this computer's version by itse
     ]);
   });
 
+  // The captain's rule: the home updates first on a click, and the other computers then catch up.
+  it("raises no card when the app waits for this computer's own update first", () => {
+    const h = home();
+    h.nudge.appsChanged([macBook({ version: "0.8.4", step: "cannot", reason: "home-first" })]);
+    expect(h.raised.size).toBe(0);
+  });
+
   it("offers Devices, where Update app tries again, once following did not go through", () => {
     const h = home();
     h.nudge.appsChanged([

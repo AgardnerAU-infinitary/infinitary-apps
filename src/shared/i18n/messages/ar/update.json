@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "التحديث قيد التثبيت بالفعل.",
+  "updateCaskFailed": "تعذّر على Homebrew ترقية Infinitary، لذا لم يتغير شيء. شغّل {command} في Terminal لمعرفة السبب.",
   "updateChannelNotRecorded": "تعذّر على Infinitary تسجيل قناة التحديث، لذا لم يُثبَّت شيء.",
   "updateDownloadChecksum": "لم يطابق التنزيل المجموع الاختباري المنشور له، لذا لم يُثبَّت شيء.",
   "updateDownloadNoWrite": "لا يستطيع Infinitary الكتابة في {folder}. انقل التطبيق إلى مجلد تملكه، مثل مجلد المنزل، ثم حاول مرة أخرى.",
@@ -11,6 +13,8 @@
   "updateLetGoLimit": "تُرك التحديث: كانت {tasks} لا تزال تعمل بعد {minutes} دقيقة، ويستمر عملك. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.",
   "updateLetGoLimitUnnamed": "تُرك التحديث: كان عمل لا يزال يعمل بعد {minutes} دقيقة، ويستمر. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.",
   "updateLinuxInstallerNeeds": "توقف مثبّت النظام، فلم يتغير شيء. لم يتمكن من تثبيت ما يحتاجه هذا الإصدار: {needs}.",
+  "updateNotFollowed": "لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.",
+  "updateNotInstalled": "تعذّر تثبيت التحديث، لذا لم يتغير شيء.",
   "updateNow": "التحديث الآن",
   "updateSavingUntil": "إن بقي عمل يعمل عند {time}، يُترك التحديث وينتظرك.",
   "updateSourceAhead": "في هذه النسخة إيداعات ليست في {branch}، لذا لا يمكنها التقدّم.",

@@ -36,6 +36,11 @@ export type AppFollowsHomeOptions = {
    * older home hears `installation` with the policy's words as the problem.
    */
   hearsPolicy?: () => boolean;
+  /**
+   * Whether the home knows the `home-first` reason (`app-follow-home-first`);
+   * an older home hears `package-manager`.
+   */
+  hearsHomeFirst?: () => boolean;
   /** Runs `run` again and again while a download moves; answers its stop. */
   every?: (ms: number, run: () => void) => () => void;
 };
@@ -232,7 +237,10 @@ export class AppFollowsHome {
           ? {
               version: home,
               step: "cannot",
-              reason: ready.reason,
+              reason:
+                ready.reason === "home-first" && !this.options.hearsHomeFirst?.()
+                  ? "package-manager"
+                  : ready.reason,
               ...(ready.problem ? { problem: ready.problem.slice(0, 400) } : {}),
             }
           : { version: home, step: "failed", problem: ready.failed.slice(0, 400) },

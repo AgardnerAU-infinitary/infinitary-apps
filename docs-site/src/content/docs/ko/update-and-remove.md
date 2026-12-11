@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "9872b605e6ea966b"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -118,7 +118,8 @@ Homebrew, Arch, Omarchy, NixOS 사본은 패키지가 설치한 채널을 따라
 앱이 더 오래됐으면 그 버전을 알아서 받고, 그곳에서 아무도 쓰지 않을 때 그 버전으로 다시 시작해요.
 설정 → **기기**의 그 줄에 어디까지 받았는지 나오고, **앱 업데이트**를 누르면 그 버전을 바로 받아요.
 그곳에 입력하고 아직 보내지 않은 글이 있으면, 보내거나 지울 때까지 다시 시작을 기다려요.
-Homebrew로 설치한 앱처럼 그 앱이 알아서 업데이트할 수 없으면, 그 줄과 카드가 그곳에서 할 일을 알려 줘요.
+Homebrew로 설치한 앱은 Homebrew가 그 버전을 제공하는 대로 Homebrew 업그레이드를 실행하고, AppImage는 그 파일을 바꿔요.
+비밀번호를 묻는 .deb나 .rpm 패키지로 설치한 앱처럼 그 앱이 알아서 업데이트할 수 없으면, 그 줄과 카드가 그곳에서 할 일을 알려 줘요.
 
 일등항해사를 다루는 컴퓨터에서 일등항해사가 있는 컴퓨터를 업데이트할 수도 있어요.
 설정 → **일반**에 그 컴퓨터의 Infinitary 줄이 있어요.

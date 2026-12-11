@@ -1496,6 +1496,7 @@
 "devicesAppRestarting" = "Its app starts again on Infinitary %1$@.";
 "devicesAppWaiting" = "Its app has Infinitary %1$@ ready and starts again on it once nobody uses it there.";
 "devicesAppWaitingWords" = "Its app has Infinitary %1$@ ready and starts again on it once the words typed there are sent or cleared.";
+"devicesAppWhyHomeFirst" = "Its package manager already offers a newer version than this computer runs, so update this computer first, and that computer then follows by itself.";
 "devicesAppWhyInstallation" = "It cannot replace itself where it is installed there, so install Infinitary %1$@ there.";
 "devicesAppWhyOwnWindow" = "It updates only from its own window there, so update it there.";
 "devicesAppWhyPackageManager" = "A package manager installed it there, so update it there with that package manager.";
@@ -6922,6 +6923,8 @@
 "uiVoiceRemove" = "Remove %1$@";
 "uiVoiceSubmit" = "Submit";
 "uiVoiceTaskPrompt" = "Task prompt";
+"updateAlreadyInstalling" = "The update is already installing.";
+"updateCaskFailed" = "Homebrew could not upgrade Infinitary, so nothing changed. Run %1$@ in Terminal to see why.";
 "updateChannelNotRecorded" = "Infinitary could not record the update's channel, so nothing was installed.";
 "updateDownloadChecksum" = "The download did not match its published checksum, so nothing was installed.";
 "updateDownloadNoWrite" = "Infinitary cannot write in %1$@. Move the app to a folder you own, such as your home folder, and try again.";
@@ -6934,6 +6937,8 @@
 "updateLetGoLimit" = "The update was let go: %2$@ still ran after %1$@ minutes, and your work carries on. Update now stops that work and updates; it carries on after the restart.";
 "updateLetGoLimitUnnamed" = "The update was let go: work still ran after %1$@ minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.";
 "updateLinuxInstallerNeeds" = "The system's installer stopped, so nothing changed. It could not install what this version needs: %1$@.";
+"updateNotFollowed" = "This app no longer follows that version, so nothing was installed.";
+"updateNotInstalled" = "The update could not be installed, so nothing changed.";
 "updateNow" = "Update now";
 "updateSavingUntil" = "If work still runs at %1$@, the update is let go and waits for you.";
 "updateSourceAhead" = "This copy has commits that %1$@ does not have, so it cannot move forward.";

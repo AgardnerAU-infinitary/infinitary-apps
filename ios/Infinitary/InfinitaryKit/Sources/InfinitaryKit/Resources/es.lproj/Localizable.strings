@@ -1496,6 +1496,7 @@
 "devicesAppRestarting" = "Su app se reinicia con Infinitary %1$@.";
 "devicesAppWaiting" = "Su app tiene Infinitary %1$@ lista y se reinicia con ella cuando nadie la use allí.";
 "devicesAppWaitingWords" = "Su app tiene Infinitary %1$@ lista y se reinicia con ella cuando las palabras escritas allí se envíen o se borren.";
+"devicesAppWhyHomeFirst" = "Su gestor de paquetes ya ofrece una versión más nueva que la que ejecuta este equipo, así que actualiza primero este equipo y ese equipo lo seguirá por sí solo.";
 "devicesAppWhyInstallation" = "No puede reemplazarse donde está instalada allí, así que instala Infinitary %1$@ allí.";
 "devicesAppWhyOwnWindow" = "Solo se actualiza desde su propia ventana allí, así que actualízala allí.";
 "devicesAppWhyPackageManager" = "Un gestor de paquetes la instaló allí, así que actualízala allí con ese gestor de paquetes.";
@@ -6922,6 +6923,8 @@
 "uiVoiceRemove" = "Quitar %1$@";
 "uiVoiceSubmit" = "Enviar";
 "uiVoiceTaskPrompt" = "Indicación de la tarea";
+"updateAlreadyInstalling" = "La actualización ya se está instalando.";
+"updateCaskFailed" = "Homebrew no pudo actualizar Infinitary, así que no cambió nada. Ejecuta %1$@ en Terminal para ver por qué.";
 "updateChannelNotRecorded" = "Infinitary no pudo guardar el canal de la actualización, así que no se instaló nada.";
 "updateDownloadChecksum" = "La descarga no coincidía con su suma de verificación publicada, así que no se instaló nada.";
 "updateDownloadNoWrite" = "Infinitary no puede escribir en %1$@. Mueve la app a una carpeta tuya, como tu carpeta personal, e inténtalo de nuevo.";
@@ -6934,6 +6937,8 @@
 "updateLetGoLimit" = "La actualización se dejó pasar: %2$@ seguía ejecutándose después de %1$@ minutos, y tu trabajo continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.";
 "updateLetGoLimitUnnamed" = "La actualización se dejó pasar: había trabajo en curso después de %1$@ minutos, y continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.";
 "updateLinuxInstallerNeeds" = "El instalador del sistema se detuvo, así que nada cambió. No pudo instalar lo que necesita esta versión: %1$@.";
+"updateNotFollowed" = "Esta app ya no sigue esa versión, así que no se instaló nada.";
+"updateNotInstalled" = "No se pudo instalar la actualización, así que no cambió nada.";
 "updateNow" = "Actualizar ahora";
 "updateSavingUntil" = "Si a las %1$@ sigue habiendo trabajo en curso, la actualización se deja pasar y te espera.";
 "updateSourceAhead" = "Esta copia tiene confirmaciones que %1$@ no tiene, así que no puede avanzar.";

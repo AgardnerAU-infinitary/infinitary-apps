@@ -140,7 +140,10 @@ export class DeviceUpdateNudge {
         !version?.app ||
         !follow ||
         !appBehind(device, version) ||
-        (follow.step !== "cannot" && follow.step !== "failed")
+        (follow.step !== "cannot" && follow.step !== "failed") ||
+        // It follows by itself once this computer takes its own update, which
+        // this computer's Version row already offers; its row says so.
+        (follow.step === "cannot" && follow.reason === "home-first")
       )
         continue;
       seen.add(device.id);

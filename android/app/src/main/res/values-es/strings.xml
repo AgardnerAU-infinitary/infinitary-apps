@@ -1843,6 +1843,7 @@
     <string name="devicesAppRestarting">Su app se reinicia con Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Su app tiene Infinitary %1$s lista y se reinicia con ella cuando nadie la use allí.</string>
     <string name="devicesAppWaitingWords">Su app tiene Infinitary %1$s lista y se reinicia con ella cuando las palabras escritas allí se envíen o se borren.</string>
+    <string name="devicesAppWhyHomeFirst">Su gestor de paquetes ya ofrece una versión más nueva que la que ejecuta este equipo, así que actualiza primero este equipo y ese equipo lo seguirá por sí solo.</string>
     <string name="devicesAppWhyInstallation">No puede reemplazarse donde está instalada allí, así que instala Infinitary %1$s allí.</string>
     <string name="devicesAppWhyOwnWindow">Solo se actualiza desde su propia ventana allí, así que actualízala allí.</string>
     <string name="devicesAppWhyPackageManager">Un gestor de paquetes la instaló allí, así que actualízala allí con ese gestor de paquetes.</string>
@@ -8144,6 +8145,8 @@
     <string name="uiVoiceRemove">Quitar %1$s</string>
     <string name="uiVoiceSubmit">Enviar</string>
     <string name="uiVoiceTaskPrompt">Indicación de la tarea</string>
+    <string name="updateAlreadyInstalling">La actualización ya se está instalando.</string>
+    <string name="updateCaskFailed">Homebrew no pudo actualizar Infinitary, así que no cambió nada. Ejecuta %1$s en Terminal para ver por qué.</string>
     <string name="updateChannelNotRecorded">Infinitary no pudo guardar el canal de la actualización, así que no se instaló nada.</string>
     <string name="updateDownloadChecksum">La descarga no coincidía con su suma de verificación publicada, así que no se instaló nada.</string>
     <string name="updateDownloadNoWrite">Infinitary no puede escribir en %1$s. Mueve la app a una carpeta tuya, como tu carpeta personal, e inténtalo de nuevo.</string>
@@ -8156,6 +8159,8 @@
     <string name="updateLetGoLimit">La actualización se dejó pasar: %2$s seguía ejecutándose después de %1$s minutos, y tu trabajo continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.</string>
     <string name="updateLetGoLimitUnnamed">La actualización se dejó pasar: había trabajo en curso después de %1$s minutos, y continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.</string>
     <string name="updateLinuxInstallerNeeds">El instalador del sistema se detuvo, así que nada cambió. No pudo instalar lo que necesita esta versión: %1$s.</string>
+    <string name="updateNotFollowed">Esta app ya no sigue esa versión, así que no se instaló nada.</string>
+    <string name="updateNotInstalled">No se pudo instalar la actualización, así que no cambió nada.</string>
     <string name="updateNow">Actualizar ahora</string>
     <string name="updateSavingUntil">Si a las %1$s sigue habiendo trabajo en curso, la actualización se deja pasar y te espera.</string>
     <string name="updateSourceAhead">Esta copia tiene confirmaciones que %1$s no tiene, así que no puede avanzar.</string>

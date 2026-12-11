@@ -20859,7 +20859,8 @@ ${events}` : prompt;
     "own-window",
     "installation",
     "unpublished",
-    "policy"
+    "policy",
+    "home-first"
   ]);
   const appFollowReportSchema = strictObject({
     version: string().min(1).max(64),

@@ -1705,6 +1705,7 @@
     <string name="devicesAppRestarting">そのアプリは Infinitary %1$s で再起動します。</string>
     <string name="devicesAppWaiting">そのアプリは Infinitary %1$s の準備ができており、そこで誰も使っていないときに再起動します。</string>
     <string name="devicesAppWaitingWords">そのアプリは Infinitary %1$s の準備ができており、そこで入力された文が送信または消去されると再起動します。</string>
+    <string name="devicesAppWhyHomeFirst">そこのパッケージマネージャーはこのコンピュータより新しいバージョンをすでに提供しているため、先にこのコンピュータをアップデートしてください。その後、あちらのコンピュータは自動で追従します。</string>
     <string name="devicesAppWhyInstallation">インストールされている場所では自分自身を置き換えられないため、そこで Infinitary %1$s をインストールしてください。</string>
     <string name="devicesAppWhyOwnWindow">そこにある自身のウインドウからしかアップデートできないため、そこでアップデートしてください。</string>
     <string name="devicesAppWhyPackageManager">そこではパッケージマネージャーがインストールしたため、そのパッケージマネージャーでアップデートしてください。</string>
@@ -7656,6 +7657,8 @@
     <string name="uiVoiceRemove">%1$s を削除</string>
     <string name="uiVoiceSubmit">送信</string>
     <string name="uiVoiceTaskPrompt">タスクの指示</string>
+    <string name="updateAlreadyInstalling">アップデートはすでにインストール中です。</string>
+    <string name="updateCaskFailed">Homebrew が Infinitary をアップグレードできなかったため、何も変わっていません。理由を確認するには、ターミナルで %1$s を実行してください。</string>
     <string name="updateChannelNotRecorded">Infinitary はアップデートのチャンネルを記録できなかったため、何もインストールしませんでした。</string>
     <string name="updateDownloadChecksum">ダウンロードが公開されたチェックサムと一致しなかったため、何もインストールしませんでした。</string>
     <string name="updateDownloadNoWrite">Infinitary は %1$s に書き込めません。ホームフォルダなど、自分が所有するフォルダにアプリを移動して、もう一度お試しください。</string>
@@ -7668,6 +7671,8 @@
     <string name="updateLetGoLimit">アップデートを見送りました。%1$s 分たっても %2$s が実行中で、作業はそのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。</string>
     <string name="updateLetGoLimitUnnamed">アップデートを見送りました。%1$s 分たっても作業が実行中で、そのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。</string>
     <string name="updateLinuxInstallerNeeds">システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：%1$s。</string>
+    <string name="updateNotFollowed">このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。</string>
+    <string name="updateNotInstalled">アップデートをインストールできなかったため、何も変わっていません。</string>
     <string name="updateNow">今すぐアップデート</string>
     <string name="updateSavingUntil">%1$s になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。</string>
     <string name="updateSourceAhead">このコピーには %1$s にないコミットがあるため、先へ進められません。</string>

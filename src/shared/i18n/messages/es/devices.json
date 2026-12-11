@@ -44,6 +44,7 @@
   "devicesAppRestarting": "Su app se reinicia con Infinitary {version}.",
   "devicesAppWaiting": "Su app tiene Infinitary {version} lista y se reinicia con ella cuando nadie la use allí.",
   "devicesAppWaitingWords": "Su app tiene Infinitary {version} lista y se reinicia con ella cuando las palabras escritas allí se envíen o se borren.",
+  "devicesAppWhyHomeFirst": "Su gestor de paquetes ya ofrece una versión más nueva que la que ejecuta este equipo, así que actualiza primero este equipo y ese equipo lo seguirá por sí solo.",
   "devicesAppWhyInstallation": "No puede reemplazarse donde está instalada allí, así que instala Infinitary {version} allí.",
   "devicesAppWhyOwnWindow": "Solo se actualiza desde su propia ventana allí, así que actualízala allí.",
   "devicesAppWhyPackageManager": "Un gestor de paquetes la instaló allí, así que actualízala allí con ese gestor de paquetes.",

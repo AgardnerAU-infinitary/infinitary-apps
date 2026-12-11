@@ -1,5 +1,8 @@
+import { spawn } from "node:child_process";
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
+import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
+import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
 import type {
@@ -9,6 +12,7 @@ import type {
   UpdateStatus,
 } from "@shared/update";
 import { UPDATE_LATER, UPDATE_NOTICES, UPDATE_PROBLEMS } from "@shared/updateWords";
+import { PublishedBuilds } from "../devices/publishedBuilds";
 import type { HostAppInfo } from "../host";
 import { hostEnv } from "../hostEnv";
 import { thisDeviceSystem } from "../platform";
@@ -209,6 +213,24 @@ export type CreateUpdateCheckerOptions = {
    * command offered moves the copy to that channel's cask.
    */
   caskChannel?: UpdateChannel;
+  /**
+   * Why this copy cannot get one exact version by itself (`follow`); absent
+   * when it can: an AppImage that installs its own builds (`versionDownload`)
+   * or a Homebrew copy that runs its cask's upgrade (`upgradeCask`).
+   */
+  cannotFollow?: AppFollowReason;
+  /**
+   * Where one exact published version's build for this copy downloads from,
+   * and its SHA-256: the builds file's entry while a channel offers it, else
+   * the checksum the release publishes beside the file; null when that
+   * version published none.
+   */
+  versionDownload?: (version: string) => Promise<BuildDownload | null>;
+  /**
+   * Runs the Homebrew cask's upgrade command (`upgradeCommand`), rejecting
+   * with what stopped it, then starts the app again on what it installed.
+   */
+  upgradeCask?: (command: string) => Promise<void>;
 };
 
 type Offer = { version: string; url: string | null; download?: BuildDownload | null };
@@ -617,6 +639,111 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     }
   }
 
+  /**
+   * The exact version this copy follows (docs/view.md, "Following the home's
+   * version"), as `follow` got it ready: an AppImage's build, or for a
+   * Homebrew copy the home's version, which its cask offers now.
+   */
+  let followed: { version: string; download: BuildDownload | null } | undefined;
+
+  /** Whether the cask offers exactly `version`, or `newer` when it offers a later one. */
+  async function caskOffers(version: string): Promise<boolean | "newer"> {
+    const status = await checkNow();
+    const offered = status.latestVersion;
+    if (!status.updateAvailable || !offered || isNewerVersion(version, offered)) return false;
+    return isNewerVersion(offered, version) ? "newer" : true;
+  }
+
+  async function follow(version: string): Promise<AppFollowResult> {
+    if (options.cannotFollow) return cannotFollow(options.cannotFollow);
+    if (installing || inFlight) return { ok: false, failed: m.updateAlreadyInstalling() };
+    if (options.upgradeCask) {
+      // What the cask offers is what its upgrade installs, so it runs only while
+      // that is the home's own version: a copy never goes past the version the
+      // home was updated to, which waits for a person's click.
+      // Only its own cask upgrades: under a policy that locks another channel the
+      // offer is that channel's cask, which is not installed here.
+      if (caskChannel && caskChannel !== channelNow()) return cannotFollow("package-manager");
+      const offers = await caskOffers(version);
+      // Its own package manager would install past the home, so the home goes first.
+      if (offers === "newer") return cannotFollow("home-first");
+      if (!offers) return cannotFollow("package-manager");
+      followed = { version, download: null };
+      return { ok: true };
+    }
+    if (!options.versionDownload || !linux?.package) return cannotFollow("installation");
+    let download: BuildDownload | null;
+    try {
+      download = await options.versionDownload(version);
+    } catch {
+      return { ok: false, failed: UPDATE_PROBLEMS.checkFailed };
+    }
+    if (!download) return cannotFollow("unpublished");
+    followed = { version, download };
+    return { ok: true };
+  }
+
+  /**
+   * Installs the version `follow` got ready, and only it. The crew's work
+   * is saved first; `stillWanted` false then keeps the app running and
+   * answers `later`, with nothing replaced.
+   */
+  async function installFollowed(
+    version: string,
+    stillWanted: () => boolean,
+  ): Promise<UpdateInstallResult> {
+    const wanted = followed;
+    if (!wanted || wanted.version !== version) return { ok: false, problem: m.updateNotFollowed() };
+    if (installing || inFlight) return { ok: false, problem: m.updateAlreadyInstalling() };
+    installing = true;
+    let later = false;
+    let saved = false;
+    const beforeReplace = async () => {
+      saved = await saving.save({ target: version });
+      if (saved && stillWanted()) return;
+      later = true;
+      throw new UpdateInstallProblem(UPDATE_LATER);
+    };
+    try {
+      if (options.upgradeCask) {
+        await beforeReplace();
+        // Saving can wait for someone to finish: a release since `follow` would
+        // make the upgrade install a version the home has not taken.
+        if ((await caskOffers(version)) !== true)
+          throw new UpdateInstallProblem(m.updateNotFollowed());
+        await options.upgradeCask(upgradeCommandFor(caskChannel ?? channelNow(), tapNow()));
+      } else if (wanted.download && linux?.package && options.installLinux) {
+        await options.installLinux(
+          {
+            package: linux.package,
+            version,
+            channel: channelNow(),
+            download: wanted.download,
+            ...(linux.appImage ? { appImage: linux.appImage } : {}),
+          },
+          beforeReplace,
+        );
+      } else {
+        return { ok: false, problem: m.updateNotFollowed() };
+      }
+      return { ok: true };
+    } catch (caught) {
+      if (later) {
+        // Saved, and someone is back: the work it saved carries on until the next try.
+        if (saved) saving.release();
+        return { ok: false, later: true, problem: UPDATE_LATER };
+      }
+      // Nothing replaced this copy: the work it stopped carries on.
+      saving.release();
+      return {
+        ok: false,
+        problem: caught instanceof UpdateInstallProblem ? caught.message : m.updateNotInstalled(),
+      };
+    } finally {
+      installing = false;
+    }
+  }
+
   const { saveChannel } = options;
   /**
    * Saves the chosen channel, then reads its newest now. Each channel and
@@ -653,6 +780,11 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       if (saving.later()) await inFlight;
       return withUpdateWork(await getStatus(), saving);
     },
+    follow,
+    ...(options.cannotFollow ? {} : { installFollowed }),
+    unfollow: () => {
+      followed = undefined;
+    },
   };
 }
 
@@ -678,6 +810,11 @@ export type InstalledUpdateCheckerOptions = {
   endForInstaller?: () => void;
   /** Read for the development stand-ins below; the process's own by default. */
   env?: NodeJS.ProcessEnv;
+  /**
+   * Runs a Homebrew copy's cask upgrade command (`runCaskUpgrade` by
+   * default); a test stands in a scratch `brew` so the real one never runs.
+   */
+  runCask?: (command: string, options: CaskUpgradeOptions) => Promise<void>;
   fetchImpl?: typeof fetch;
   /**
    * The crew's work on this computer, saved before an update replaces the
@@ -819,16 +956,40 @@ export function createInstalledUpdateChecker(
   // The process's fetch, looked up at each download rather than kept from startup.
   const fetchImpl: typeof fetch =
     options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
-  // Only a direct Mac copy gets one exact version by itself: a package
-  // manager installs Homebrew, Arch and NixOS copies, a deb, an rpm or an
-  // AppImage takes its channel's newest from its own window, and a run from
-  // source is no installation (docs/view.md, "Following the home's version").
+  // Which copies get one exact version by themselves (docs/view.md,
+  // "Following the home's version"): a direct Mac copy (above), an AppImage,
+  // which installs its own builds, and a Homebrew copy, by its cask's own
+  // upgrade while the cask offers exactly that version. A package manager installs
+  // Arch and NixOS copies, a deb or an rpm asks a password to install, a
+  // Windows PC's installer would end the work it runs, and a run from
+  // source is no installation.
+  const appImage = linux?.package === "appimage" && options.relaunch ? linux : undefined;
+  const brew = installation?.kind === "homebrew" && options.relaunch ? options.relaunch : undefined;
   const followReason: AppFollowReason =
     installation?.kind === "homebrew" || linux?.package === "arch" || linux?.package === "nix"
       ? "package-manager"
       : linux
         ? "own-window"
         : "installation";
+  const following = appImage
+    ? {
+        versionDownload: (version: string) =>
+          new PublishedBuilds({
+            version,
+            dir: app.userDataDir,
+            fetchImpl,
+            ...(overrides.buildsUrl ? { buildsUrl: overrides.buildsUrl } : {}),
+          }).downloadFor({ system: "linux", chip: appImage.chip as DeviceChip, kind: "appimage" }),
+      }
+    : brew
+      ? {
+          upgradeCask: async (command: string) => {
+            await (options.runCask ?? runCaskUpgrade)(command, {});
+            // Still running: the cask did not quit it, so it starts again on what brew installed.
+            brew();
+          },
+        }
+      : { cannotFollow: followReason };
   const checker = createUpdateChecker({
     currentVersion,
     // The installer's marker in this run's own data root: a dev or
@@ -847,6 +1008,7 @@ export function createInstalledUpdateChecker(
     ...(overrides.releasesUrl ? { releasesUrl: overrides.releasesUrl } : {}),
     ...(policy ? { policy } : {}),
     ...(installation?.kind === "homebrew" ? { caskChannel: installation.channel } : {}),
+    ...following,
     ...(linux ? { linux } : {}),
     ...(windows ? { windows } : {}),
     ...(windowsHandOver ? { windowsHandOverProblem: windowsHandOverProblem(windowsHandOver) } : {}),
@@ -890,5 +1052,57 @@ export function createInstalledUpdateChecker(
     // there to keep it visible; a journey opts out.
     simulateUpdate: !app.packaged && settingFrom(env, "SIMULATE_UPDATE") !== "0",
   });
-  return { ...checker, follow: async () => cannotFollow(followReason) };
+  return checker;
+}
+
+export type CaskUpgradeOptions = {
+  /** This person's own environment, `hostEnv()` unless a test stands in. */
+  env?: NodeJS.ProcessEnv;
+};
+
+/**
+ * The shell that runs the upgrade, apart from the app: Homebrew 5.1.12 to
+ * 6.0.21 quits the app while it replaces it, even when brew runs inside it,
+ * and opens it again itself, so brew must outlive the app that started it.
+ * It runs in a session of its own, ignores the hang-up and the broken pipe
+ * of an app that ended, and sends brew's output nowhere, since brew writing
+ * to that pipe would end it halfway. It says brew's exit on its one line.
+ */
+// i18n-exempt: a shell script, never shown to a person
+const CASK_UPGRADE_SCRIPT = `trap '' PIPE HUP
+(eval "$INFINITARY_CASK_COMMAND") >/dev/null 2>&1
+status=$?
+echo "upgraded $status"
+exit "$status"`;
+
+/**
+ * Runs a Homebrew cask's upgrade command in this person's own environment,
+ * answering once brew ended and rejecting, with what the command names,
+ * when it did not finish. The upgrade goes on when Homebrew quits the app.
+ */
+export function runCaskUpgrade(command: string, options: CaskUpgradeOptions = {}): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let answered = false;
+    const answer = (ok: boolean) => {
+      if (answered) return;
+      answered = true;
+      if (ok) resolve();
+      else reject(new UpdateInstallProblem(m.updateCaskFailed({ command })));
+    };
+    const child = spawn("/bin/sh", ["-c", CASK_UPGRADE_SCRIPT], {
+      env: { ...(options.env ?? hostEnv()), INFINITARY_CASK_COMMAND: command },
+      detached: true,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    let said = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
+      said += chunk.toString();
+      const ended = /upgraded (\d+)/.exec(said);
+      if (ended) answer(ended[1] === "0");
+    });
+    child.once("error", () => answer(false));
+    // Close comes after the last of its output, so an answer it already
+    // wrote is read first; exit can come before it.
+    child.once("close", () => answer(false));
+  });
 }

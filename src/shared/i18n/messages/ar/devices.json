@@ -44,6 +44,7 @@
   "devicesAppRestarting": "يُعاد تشغيل تطبيقه على Infinitary {version}.",
   "devicesAppWaiting": "لدى تطبيقه Infinitary {version} جاهزًا، ويُعاد تشغيله عليه حين لا يستخدمه أحد هناك.",
   "devicesAppWaitingWords": "لدى تطبيقه Infinitary {version} جاهزًا، ويُعاد تشغيله عليه حين تُرسل الكلمات المكتوبة هناك أو تُمسح.",
+  "devicesAppWhyHomeFirst": "يعرض مدير الحزم هناك بالفعل إصدارًا أحدث مما يعمل على هذا الكمبيوتر، لذا حدِّث هذا الكمبيوتر أولًا، ثم يلحق به ذلك الكمبيوتر من تلقاء نفسه.",
   "devicesAppWhyInstallation": "لا يستطيع أن يستبدل نفسه حيث ثُبِّت هناك، لذا ثبِّت Infinitary {version} هناك.",
   "devicesAppWhyOwnWindow": "لا يُحدَّث إلا من نافذته هناك، لذا حدِّثه هناك.",
   "devicesAppWhyPackageManager": "ثبّته مدير حزم هناك، لذا حدِّثه هناك بمدير الحزم ذاك.",

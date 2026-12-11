@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "A atualização já está sendo instalada.",
+  "updateCaskFailed": "O Homebrew não conseguiu atualizar o Infinitary, então nada mudou. Execute {command} no Terminal para ver o motivo.",
   "updateChannelNotRecorded": "O Infinitary não conseguiu registrar o canal da atualização, então nada foi instalado.",
   "updateDownloadChecksum": "O download não correspondeu à soma de verificação publicada, então nada foi instalado.",
   "updateDownloadNoWrite": "O Infinitary não consegue gravar em {folder}. Mova o app para uma pasta sua, como sua pasta pessoal, e tente de novo.",
@@ -11,6 +13,8 @@
   "updateLetGoLimit": "A atualização foi deixada de lado: {tasks} ainda rodava depois de {minutes} minutos, e seu trabalho continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.",
   "updateLetGoLimitUnnamed": "A atualização foi deixada de lado: havia trabalho rodando depois de {minutes} minutos, e ele continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.",
   "updateLinuxInstallerNeeds": "O instalador do sistema parou, então nada mudou. Ele não conseguiu instalar o que esta versão precisa: {needs}.",
+  "updateNotFollowed": "Este app não segue mais essa versão, então nada foi instalado.",
+  "updateNotInstalled": "Não foi possível instalar a atualização, então nada mudou.",
   "updateNow": "Atualizar agora",
   "updateSavingUntil": "Se ainda houver trabalho rodando às {time}, a atualização é deixada de lado e espera por você.",
   "updateSourceAhead": "Esta cópia tem commits que o {branch} não tem, então não pode avançar.",

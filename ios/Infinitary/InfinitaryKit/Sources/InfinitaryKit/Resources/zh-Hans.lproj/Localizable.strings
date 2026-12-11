@@ -1496,6 +1496,7 @@
 "devicesAppRestarting" = "它的应用正以 Infinitary %1$@ 重新启动。";
 "devicesAppWaiting" = "它的应用已准备好 Infinitary %1$@，等那里没人使用时就会重新启动。";
 "devicesAppWaitingWords" = "它的应用已准备好 Infinitary %1$@，等那里输入的文字发送或清除后就会重新启动。";
+"devicesAppWhyHomeFirst" = "那里的软件包管理器已提供比这台电脑更新的版本，请先更新这台电脑，那台电脑随后会自动跟上。";
 "devicesAppWhyInstallation" = "它无法在那里的安装位置替换自己，请在那里安装 Infinitary %1$@。";
 "devicesAppWhyOwnWindow" = "它只能在那里自己的窗口中更新，请在那里更新。";
 "devicesAppWhyPackageManager" = "它在那里由软件包管理器安装，请在那里用该软件包管理器更新。";
@@ -6922,6 +6923,8 @@
 "uiVoiceRemove" = "移除 %1$@";
 "uiVoiceSubmit" = "提交";
 "uiVoiceTaskPrompt" = "任务提示";
+"updateAlreadyInstalling" = "更新已在安装中。";
+"updateCaskFailed" = "Homebrew 无法升级 Infinitary，所以没有任何变化。在终端中运行 %1$@ 查看原因。";
 "updateChannelNotRecorded" = "Infinitary 无法记录此次更新的渠道，因此未安装任何内容。";
 "updateDownloadChecksum" = "下载内容与其公布的校验和不符，因此未安装任何内容。";
 "updateDownloadNoWrite" = "Infinitary 无法写入 %1$@。请将应用移到你拥有的文件夹（例如你的个人文件夹）中，然后重试。";
@@ -6934,6 +6937,8 @@
 "updateLetGoLimit" = "已放弃这次更新：%1$@ 分钟后 %2$@ 仍在运行，你的工作会继续。“立即更新”会停下这些工作并更新，重启后工作会继续。";
 "updateLetGoLimitUnnamed" = "已放弃这次更新：%1$@ 分钟后仍有工作在运行，工作会继续。“立即更新”会停下这些工作并更新，重启后工作会继续。";
 "updateLinuxInstallerNeeds" = "系统的安装程序已停止，所以没有任何更改。它无法安装此版本需要的以下内容：%1$@。";
+"updateNotFollowed" = "此应用不再跟随该版本，所以没有安装任何内容。";
+"updateNotInstalled" = "无法安装更新，所以没有任何变化。";
 "updateNow" = "立即更新";
 "updateSavingUntil" = "如果到 %1$@ 仍有工作在运行，这次更新会被放弃，等你再选择。";
 "updateSourceAhead" = "这份副本有 %1$@ 没有的提交，因此无法前移。";

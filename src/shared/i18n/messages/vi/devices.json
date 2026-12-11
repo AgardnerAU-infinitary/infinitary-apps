@@ -44,6 +44,7 @@
   "devicesAppRestarting": "Ứng dụng trên máy đó đang khởi động lại với Infinitary {version}.",
   "devicesAppWaiting": "Ứng dụng trên máy đó đã sẵn sàng Infinitary {version} và sẽ khởi động lại ngay khi không còn ai sử dụng ở đó.",
   "devicesAppWaitingWords": "Ứng dụng trên máy đó đã sẵn sàng Infinitary {version} và sẽ khởi động lại ngay khi nội dung đang gõ ở đó được gửi hoặc xóa.",
+  "devicesAppWhyHomeFirst": "Trình quản lý gói ở đó đã có bản mới hơn bản máy này đang chạy, vì vậy hãy cập nhật máy này trước, rồi máy kia sẽ tự cập nhật theo.",
   "devicesAppWhyInstallation": "Ứng dụng không thể tự thay thế tại vị trí đã cài đặt ở đó, vì vậy hãy cài đặt Infinitary {version} trên máy đó.",
   "devicesAppWhyOwnWindow": "Ứng dụng ở đó chỉ cập nhật được từ chính cửa sổ của nó, vì vậy hãy cập nhật trên máy đó.",
   "devicesAppWhyPackageManager": "Trình quản lý gói đã cài đặt ứng dụng ở đó, vì vậy hãy cập nhật trên máy đó bằng chính trình quản lý gói đó.",

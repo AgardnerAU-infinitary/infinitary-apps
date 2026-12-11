@@ -1705,6 +1705,7 @@
     <string name="devicesAppRestarting">Ứng dụng trên máy đó đang khởi động lại với Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Ứng dụng trên máy đó đã sẵn sàng Infinitary %1$s và sẽ khởi động lại ngay khi không còn ai sử dụng ở đó.</string>
     <string name="devicesAppWaitingWords">Ứng dụng trên máy đó đã sẵn sàng Infinitary %1$s và sẽ khởi động lại ngay khi nội dung đang gõ ở đó được gửi hoặc xóa.</string>
+    <string name="devicesAppWhyHomeFirst">Trình quản lý gói ở đó đã có bản mới hơn bản máy này đang chạy, vì vậy hãy cập nhật máy này trước, rồi máy kia sẽ tự cập nhật theo.</string>
     <string name="devicesAppWhyInstallation">Ứng dụng không thể tự thay thế tại vị trí đã cài đặt ở đó, vì vậy hãy cài đặt Infinitary %1$s trên máy đó.</string>
     <string name="devicesAppWhyOwnWindow">Ứng dụng ở đó chỉ cập nhật được từ chính cửa sổ của nó, vì vậy hãy cập nhật trên máy đó.</string>
     <string name="devicesAppWhyPackageManager">Trình quản lý gói đã cài đặt ứng dụng ở đó, vì vậy hãy cập nhật trên máy đó bằng chính trình quản lý gói đó.</string>
@@ -7656,6 +7657,8 @@
     <string name="uiVoiceRemove">Gỡ %1$s</string>
     <string name="uiVoiceSubmit">Gửi</string>
     <string name="uiVoiceTaskPrompt">Yêu cầu tác vụ</string>
+    <string name="updateAlreadyInstalling">Bản cập nhật đang được cài đặt.</string>
+    <string name="updateCaskFailed">Homebrew không nâng cấp được Infinitary, nên không có gì thay đổi. Chạy %1$s trong Terminal để xem lý do.</string>
     <string name="updateChannelNotRecorded">Infinitary không thể ghi nhận kênh cập nhật, nên chưa có gì được cài đặt.</string>
     <string name="updateDownloadChecksum">Bản tải xuống không khớp với mã kiểm tra đã công bố, nên chưa có gì được cài đặt.</string>
     <string name="updateDownloadNoWrite">Infinitary không thể ghi vào %1$s. Hãy chuyển ứng dụng sang một thư mục bạn sở hữu, chẳng hạn thư mục chính của bạn, rồi thử lại.</string>
@@ -7668,6 +7671,8 @@
     <string name="updateLetGoLimit">Bản cập nhật đã được tạm gác: %2$s vẫn đang chạy sau %1$s phút, và công việc của bạn vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.</string>
     <string name="updateLetGoLimitUnnamed">Bản cập nhật đã được tạm gác: công việc vẫn đang chạy sau %1$s phút và vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.</string>
     <string name="updateLinuxInstallerNeeds">Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: %1$s.</string>
+    <string name="updateNotFollowed">Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.</string>
+    <string name="updateNotInstalled">Không cài được bản cập nhật, nên không có gì thay đổi.</string>
     <string name="updateNow">Cập nhật ngay</string>
     <string name="updateSavingUntil">Nếu công việc vẫn đang chạy lúc %1$s, bản cập nhật sẽ được tạm gác và chờ bạn.</string>
     <string name="updateSourceAhead">Bản sao này có các commit mà %1$s chưa có, nên không thể tiến lên.</string>

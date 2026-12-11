@@ -1496,6 +1496,7 @@
 "devicesAppRestarting" = "そのアプリは Infinitary %1$@ で再起動します。";
 "devicesAppWaiting" = "そのアプリは Infinitary %1$@ の準備ができており、そこで誰も使っていないときに再起動します。";
 "devicesAppWaitingWords" = "そのアプリは Infinitary %1$@ の準備ができており、そこで入力された文が送信または消去されると再起動します。";
+"devicesAppWhyHomeFirst" = "そこのパッケージマネージャーはこのコンピュータより新しいバージョンをすでに提供しているため、先にこのコンピュータをアップデートしてください。その後、あちらのコンピュータは自動で追従します。";
 "devicesAppWhyInstallation" = "インストールされている場所では自分自身を置き換えられないため、そこで Infinitary %1$@ をインストールしてください。";
 "devicesAppWhyOwnWindow" = "そこにある自身のウインドウからしかアップデートできないため、そこでアップデートしてください。";
 "devicesAppWhyPackageManager" = "そこではパッケージマネージャーがインストールしたため、そのパッケージマネージャーでアップデートしてください。";
@@ -6922,6 +6923,8 @@
 "uiVoiceRemove" = "%1$@ を削除";
 "uiVoiceSubmit" = "送信";
 "uiVoiceTaskPrompt" = "タスクの指示";
+"updateAlreadyInstalling" = "アップデートはすでにインストール中です。";
+"updateCaskFailed" = "Homebrew が Infinitary をアップグレードできなかったため、何も変わっていません。理由を確認するには、ターミナルで %1$@ を実行してください。";
 "updateChannelNotRecorded" = "Infinitary はアップデートのチャンネルを記録できなかったため、何もインストールしませんでした。";
 "updateDownloadChecksum" = "ダウンロードが公開されたチェックサムと一致しなかったため、何もインストールしませんでした。";
 "updateDownloadNoWrite" = "Infinitary は %1$@ に書き込めません。ホームフォルダなど、自分が所有するフォルダにアプリを移動して、もう一度お試しください。";
@@ -6934,6 +6937,8 @@
 "updateLetGoLimit" = "アップデートを見送りました。%1$@ 分たっても %2$@ が実行中で、作業はそのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。";
 "updateLetGoLimitUnnamed" = "アップデートを見送りました。%1$@ 分たっても作業が実行中で、そのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。";
 "updateLinuxInstallerNeeds" = "システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：%1$@。";
+"updateNotFollowed" = "このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。";
+"updateNotInstalled" = "アップデートをインストールできなかったため、何も変わっていません。";
 "updateNow" = "今すぐアップデート";
 "updateSavingUntil" = "%1$@ になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。";
 "updateSourceAhead" = "このコピーには %1$@ にないコミットがあるため、先へ進められません。";

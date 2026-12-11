@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "업데이트를 이미 설치하고 있어요.",
+  "updateCaskFailed": "Homebrew가 Infinitary를 업그레이드하지 못해 아무것도 바뀌지 않았어요. 이유를 보려면 터미널에서 {command}을 실행하세요.",
   "updateChannelNotRecorded": "Infinitary가 업데이트 채널을 기록할 수 없어 아무것도 설치하지 않았습니다.",
   "updateDownloadChecksum": "다운로드가 공개된 체크섬과 일치하지 않아 아무것도 설치하지 않았습니다.",
   "updateDownloadNoWrite": "Infinitary가 {folder}에 쓸 수 없습니다. 홈 폴더처럼 본인 소유의 폴더로 앱을 옮긴 후 다시 시도하세요.",
@@ -11,6 +13,8 @@
   "updateLetGoLimit": "업데이트를 미뤘어요. {minutes}분이 지나도 {tasks}이 실행 중이었고, 작업은 계속되고 있어요. 지금 업데이트는 그 작업을 멈추고 업데이트하며, 작업은 다시 시작한 뒤에 이어져요.",
   "updateLetGoLimitUnnamed": "업데이트를 미뤘어요. {minutes}분이 지나도 작업이 실행 중이었고, 계속되고 있어요. 지금 업데이트는 그 작업을 멈추고 업데이트하며, 작업은 다시 시작한 뒤에 이어져요.",
   "updateLinuxInstallerNeeds": "시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 이 버전에 필요한 다음 항목을 설치하지 못했어요: {needs}.",
+  "updateNotFollowed": "이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.",
+  "updateNotInstalled": "업데이트를 설치하지 못해 아무것도 바뀌지 않았어요.",
   "updateNow": "지금 업데이트",
   "updateSavingUntil": "{time}에도 작업이 실행 중이면 업데이트는 미뤄지고 당신을 기다려요.",
   "updateSourceAhead": "이 사본에는 {branch}에 없는 커밋이 있어 앞으로 옮길 수 없어요.",

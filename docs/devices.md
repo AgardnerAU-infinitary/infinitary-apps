@@ -706,6 +706,7 @@ Update app on the row (`inf:devices:update-app`, `appUpdateOffered`) has that ap
 While a press waits for those words, the app says `waiting` with `pressed`, and the row says it starts again once the words typed there are sent or cleared, so the press shows it arrived; a reconnect ends the press and the row says it waits for nobody to use it again.
 The card "Update the app on Mac mini" goes up only when the app said it cannot follow by itself or that following did not go through (`appUpdateCard`, `DeviceUpdateNudge.appsChanged`): both versions, why, what to do there and, when it said any, the app's own words.
 A copy that cannot follow offers Got it, since nothing here installs it; one that failed offers Open Devices, where Update app tries again, beside Not now.
+An app whose package manager already offers a newer version than this computer runs says `home-first`: running that package manager would install past this computer, so its row says to update this computer first, after which the app follows by itself, and no card goes up, since this computer's own Version row offers that update.
 Its answers carry both versions and the step in their action ids (`not-now@app:<this>><that>:<step>`), so Not now holds for that gap and step only; it comes down by itself once the app follows, runs this computer's version, or goes.
 
 ### Each copy's version

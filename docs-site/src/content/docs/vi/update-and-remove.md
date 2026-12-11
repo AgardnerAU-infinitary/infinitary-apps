@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "9872b605e6ea966b"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -118,7 +118,8 @@ Hãy nhấn nút đó để đưa máy tính kia về phiên bản của máy t�
 Khi ứng dụng cũ hơn, nó tự nhận phiên bản đó, và khởi chạy lại trên phiên bản mới khi không còn ai dùng nó tại đó.
 Hàng của nó trong Cài đặt → **Thiết bị** cho biết tiến độ, và **Cập nhật ứng dụng** nhận phiên bản đó ngay.
 Những chữ đã gõ tại đó mà chưa gửi sẽ giữ việc khởi động lại cho đến khi được gửi hoặc xóa.
-Khi ứng dụng đó không thể tự cập nhật, chẳng hạn bản cài từ Homebrew, hàng của nó và một thẻ sẽ cho biết cần làm gì tại đó.
+Bản cài từ Homebrew chạy lệnh nâng cấp của Homebrew ngay khi Homebrew có phiên bản đó, còn AppImage thay tệp của nó.
+Khi ứng dụng đó không thể tự cập nhật, chẳng hạn bản cài từ gói .deb hoặc .rpm, vốn hỏi mật khẩu, hàng của nó và một thẻ sẽ cho biết cần làm gì tại đó.
 
 Từ một máy tính điều khiển thuyền phó của bạn, bạn cũng có thể cập nhật máy tính nơi thuyền phó của bạn ở.
 Cài đặt → **Chung** có một hàng cho Infinitary trên máy tính đó.

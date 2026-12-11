@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "更新已在安裝中。",
+  "updateCaskFailed": "Homebrew 無法升級 Infinitary，所以沒有任何變化。在終端機中執行 {command} 查看原因。",
   "updateChannelNotRecorded": "Infinitary 無法記錄這次更新的通道，因此未安裝任何內容。",
   "updateDownloadChecksum": "下載內容與公布的總和檢查碼不符，因此未安裝任何內容。",
   "updateDownloadNoWrite": "Infinitary 無法寫入 {folder}。請將應用程式移到你擁有的資料夾（例如你的個人資料夾），然後再試一次。",
@@ -11,6 +13,8 @@
   "updateLetGoLimit": "已放棄這次更新：{minutes} 分鐘後 {tasks} 仍在執行，你的工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。",
   "updateLetGoLimitUnnamed": "已放棄這次更新：{minutes} 分鐘後仍有工作在執行，工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。",
   "updateLinuxInstallerNeeds": "系統的安裝程式已停止，所以沒有任何變更。它無法安裝此版本需要的以下項目：{needs}。",
+  "updateNotFollowed": "此 App 不再跟隨該版本，所以沒有安裝任何內容。",
+  "updateNotInstalled": "無法安裝更新，所以沒有任何變化。",
   "updateNow": "立即更新",
   "updateSavingUntil": "如果到 {time} 仍有工作在執行，這次更新會被放棄，等你再選擇。",
   "updateSourceAhead": "這份副本有 {branch} 沒有的提交，因此無法往前移。",

@@ -1912,6 +1912,7 @@
     <string name="devicesAppRestarting">Его приложение перезапускается на Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Его приложение подготовило Infinitary %1$s и перезапустится на нём, как только им там никто не будет пользоваться.</string>
     <string name="devicesAppWaitingWords">Его приложение подготовило Infinitary %1$s и перезапустится на нём, как только набранный там текст будет отправлен или стёрт.</string>
+    <string name="devicesAppWhyHomeFirst">Его менеджер пакетов уже предлагает версию новее, чем на этом компьютере, поэтому сначала обновите этот компьютер, а тот компьютер подтянется сам.</string>
     <string name="devicesAppWhyInstallation">Оно не может заменить себя там, где установлено, поэтому установите там Infinitary %1$s.</string>
     <string name="devicesAppWhyOwnWindow">Оно обновляется только из собственного окна на том устройстве, поэтому обновите его там.</string>
     <string name="devicesAppWhyPackageManager">Там его установил менеджер пакетов, поэтому обновите его там тем же менеджером пакетов.</string>
@@ -8388,6 +8389,8 @@
     <string name="uiVoiceRemove">Убрать %1$s</string>
     <string name="uiVoiceSubmit">Отправить</string>
     <string name="uiVoiceTaskPrompt">Сообщение для задачи</string>
+    <string name="updateAlreadyInstalling">Обновление уже устанавливается.</string>
+    <string name="updateCaskFailed">Homebrew не смог обновить Infinitary, поэтому ничего не изменилось. Чтобы узнать причину, выполните %1$s в Терминале.</string>
     <string name="updateChannelNotRecorded">Infinitary не удалось записать канал обновлений, поэтому ничего не установлено.</string>
     <string name="updateDownloadChecksum">Загруженный файл не совпал с опубликованной контрольной суммой, поэтому ничего не установлено.</string>
     <string name="updateDownloadNoWrite">Infinitary не может записывать в папку %1$s. Переместите приложение в папку, которая принадлежит вам, например в домашнюю, и попробуйте снова.</string>
@@ -8400,6 +8403,8 @@
     <string name="updateLetGoLimit">Обновление прервано: спустя %1$s мин всё ещё шла работа (%2$s), и она продолжается. «Обновить сейчас» остановит эту работу и обновит приложение; после перезапуска работа продолжится.</string>
     <string name="updateLetGoLimitUnnamed">Обновление прервано: спустя %1$s мин всё ещё шла работа, и она продолжается. «Обновить сейчас» остановит эту работу и обновит приложение; после перезапуска работа продолжится.</string>
     <string name="updateLinuxInstallerNeeds">Системный установщик остановился, поэтому ничего не изменилось. Ему не удалось установить то, что нужно этой версии: %1$s.</string>
+    <string name="updateNotFollowed">Это приложение больше не следует за этой версией, поэтому ничего не установлено.</string>
+    <string name="updateNotInstalled">Не удалось установить обновление, поэтому ничего не изменилось.</string>
     <string name="updateNow">Обновить сейчас</string>
     <string name="updateSavingUntil">Если в %1$s работа ещё будет идти, обновление прервётся и будет ждать вас.</string>
     <string name="updateSourceAhead">В этой копии есть коммиты, которых нет в ветке %1$s, поэтому её нельзя продвинуть вперёд.</string>
