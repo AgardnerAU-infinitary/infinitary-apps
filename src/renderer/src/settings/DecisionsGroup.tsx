@@ -6,7 +6,6 @@ import type {
   DecisionsView,
 } from "@shared/decisions";
 import {
-  DECISION_MODEL_CATALOG,
   decisionAnswererFor,
   decisionCheckLine,
   decisionConsent,
@@ -16,6 +15,7 @@ import {
   decisionProviderName,
   decisionProviderPick,
   decisionProvidersOf,
+  offeredDecisionModels,
   providerDecisionConsent,
   providerDecisionLine,
 } from "@shared/decisions";
@@ -123,10 +123,11 @@ export function DecisionsGroup({
     consentedVersion: decisions.settings.egress[family]?.consentedVersion ?? screen,
   });
 
-  const natives = DECISION_MODEL_CATALOG.map((row) => {
+  const natives = offeredDecisionModels(decisions.natives).flatMap((row) => {
     const native = decisions.natives.find((entry) => entry.id === row.id);
+    if (!native) return [];
     const chosen = answerer.kind === "native" && answerer.id === row.id;
-    return { row, native, chosen, state: native?.keyStored ? native.state : ("absent" as const) };
+    return [{ row, native, chosen, state: native.keyStored ? native.state : ("absent" as const) }];
   });
 
   // A pick is named only while it is the model answering.

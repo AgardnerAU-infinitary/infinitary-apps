@@ -4348,6 +4348,9 @@
 "settingsDecisionsDisclosureChoice" = "Sua escolha";
 "settingsDecisionsDisclosureCost" = "Custo";
 "settingsDecisionsDisclosureShared" = "Compartilhado";
+"settingsDecisionsGoogleChoice" = "Desative qualquer uso na lista de Decisões ou remova %1$@.";
+"settingsDecisionsGoogleCost" = "Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga $%2$@ por milhão de tokens de entrada. Se %1$@ não puder responder, seus próprios modelos respondem no lugar.";
+"settingsDecisionsGoogleShared" = "%1$@ (%2$@) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.";
 "settingsDecisionsHeading" = "Decisões";
 "settingsDecisionsKeyLabel" = "Chave do %1$@";
 "settingsDecisionsKeyPlaceholder" = "Sua chave do %1$@";

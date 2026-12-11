@@ -63948,7 +63948,10 @@
                       },
                       "id": {
                         "type": "string",
-                        "const": "jev"
+                        "enum": [
+                          "jev",
+                          "gemini"
+                        ]
                       }
                     },
                     "required": [
@@ -64301,7 +64304,10 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "const": "jev"
+                  "enum": [
+                    "jev",
+                    "gemini"
+                  ]
                 },
                 "name": {
                   "type": "string"
@@ -64426,7 +64432,10 @@
                       },
                       "id": {
                         "type": "string",
-                        "const": "jev"
+                        "enum": [
+                          "jev",
+                          "gemini"
+                        ]
                       }
                     },
                     "required": [
@@ -64561,7 +64570,10 @@
                       },
                       "id": {
                         "type": "string",
-                        "const": "jev"
+                        "enum": [
+                          "jev",
+                          "gemini"
+                        ]
                       }
                     },
                     "required": [
@@ -64914,7 +64926,10 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "const": "jev"
+                  "enum": [
+                    "jev",
+                    "gemini"
+                  ]
                 },
                 "name": {
                   "type": "string"
@@ -64997,7 +65012,10 @@
         "prefixItems": [
           {
             "type": "string",
-            "const": "jev"
+            "enum": [
+              "jev",
+              "gemini"
+            ]
           },
           {
             "type": "string",
@@ -65054,7 +65072,10 @@
                       },
                       "id": {
                         "type": "string",
-                        "const": "jev"
+                        "enum": [
+                          "jev",
+                          "gemini"
+                        ]
                       }
                     },
                     "required": [
@@ -65407,7 +65428,10 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "const": "jev"
+                  "enum": [
+                    "jev",
+                    "gemini"
+                  ]
                 },
                 "name": {
                   "type": "string"
@@ -65490,7 +65514,10 @@
         "prefixItems": [
           {
             "type": "string",
-            "const": "jev"
+            "enum": [
+              "jev",
+              "gemini"
+            ]
           }
         ],
         "items": false,
@@ -65543,7 +65570,10 @@
                       },
                       "id": {
                         "type": "string",
-                        "const": "jev"
+                        "enum": [
+                          "jev",
+                          "gemini"
+                        ]
                       }
                     },
                     "required": [
@@ -65896,7 +65926,10 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "const": "jev"
+                  "enum": [
+                    "jev",
+                    "gemini"
+                  ]
                 },
                 "name": {
                   "type": "string"
@@ -66055,7 +66088,10 @@
                       },
                       "id": {
                         "type": "string",
-                        "const": "jev"
+                        "enum": [
+                          "jev",
+                          "gemini"
+                        ]
                       }
                     },
                     "required": [
@@ -66408,7 +66444,10 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "const": "jev"
+                  "enum": [
+                    "jev",
+                    "gemini"
+                  ]
                 },
                 "name": {
                   "type": "string"

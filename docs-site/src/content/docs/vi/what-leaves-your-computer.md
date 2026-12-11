@@ -12,6 +12,8 @@ source:
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "15a2d3d6d62d8e69"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -78,6 +80,18 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 Một tích hợp bạn kết nối trong Cài đặt → **Tích hợp**, chẳng hạn Google, được truy cập bằng thông tin đăng nhập riêng của nó, và thông tin đó ở lại trên máy tính bạn đã đăng nhập.
 Thuyền phó và thủy thủ đoàn của bạn chỉ đọc tích hợp đó khi bạn đã kết nối nó.
 Xem [Tích hợp](/vi/integrations/).
+
+## Các mô hình quyết định bạn bật {#decision-models-you-turn-on}
+
+Trong Cài đặt → **Trí tuệ** → **Mô hình** → **Quyết định**, một mô hình do chính bạn bật có thể trả lời các câu hỏi quyết định của Infinitary, chẳng hạn Jev của TypeSafe hoặc Gemini Decision 1 của Google.
+Mỗi mô hình tắt cho đến khi bạn dán khóa của riêng mình và chấp nhận màn hình phê duyệt của nó.
+Một câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn.
+Câu hỏi đi từ máy tính của bạn đến dịch vụ của nhà sản xuất bằng khóa của bạn: Jev đến TypeSafe, còn Gemini Decision 1 đến API Gemini của Google tại `generativelanguage.googleapis.com`.
+Khóa ở lại trên máy tính của bạn, và cả thuyền phó lẫn thủy thủ đoàn của bạn đều không nhận được khóa.
+Với khóa Google AI Studio gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.
+Điều khoản của Google cho khóa trả phí thì khác.
+Nếu mô hình không trả lời được, các mô hình của chính bạn sẽ trả lời thay.
+Tắt hoặc gỡ nó ngay tại cùng chỗ đó.
 
 ## Báo cáo mức sử dụng của công ty bạn {#your-companys-usage-reporting}
 

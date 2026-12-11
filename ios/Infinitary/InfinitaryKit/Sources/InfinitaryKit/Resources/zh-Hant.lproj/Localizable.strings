@@ -4348,6 +4348,9 @@
 "settingsDecisionsDisclosureChoice" = "你的選擇";
 "settingsDecisionsDisclosureCost" = "費用";
 "settingsDecisionsDisclosureShared" = "分享的內容";
+"settingsDecisionsGoogleChoice" = "在決定清單中關閉任一用途，或移除 %1$@。";
+"settingsDecisionsGoogleCost" = "免費層級的金鑰不收費，Google 設有上限。計費金鑰按每百萬輸入 token $%2$@ 付費。如果 %1$@ 無法回答，由你自己的模型回答。";
+"settingsDecisionsGoogleShared" = "%1$@（%2$@）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。";
 "settingsDecisionsHeading" = "決定";
 "settingsDecisionsKeyLabel" = "%1$@ 金鑰";
 "settingsDecisionsKeyPlaceholder" = "你的 %1$@ 金鑰";

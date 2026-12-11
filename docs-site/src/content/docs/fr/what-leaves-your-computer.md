@@ -12,6 +12,8 @@ source:
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "15a2d3d6d62d8e69"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -78,6 +80,18 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 Une intégration que vous connectez dans Réglages → **Intégrations**, comme Google, est atteinte avec sa propre connexion, qui reste sur l’ordinateur où vous vous êtes connecté.
 Votre second et votre équipage ne la lisent qu’une fois que vous l’avez connectée.
 Voir [Intégrations](/fr/integrations/).
+
+## Les modèles de décision que vous activez {#decision-models-you-turn-on}
+
+Dans Réglages → **Intelligence** → **Modèles** → **Décisions**, un modèle que vous activez vous-même peut répondre aux questions de décision d’Infinitary, comme Jev de TypeSafe ou Gemini Decision 1 de Google.
+Chacun est désactivé tant que vous n’avez pas collé votre propre clé et accepté son écran d’approbation.
+Une question peut inclure les détails des tâches, vos réponses, la conversation autour et du code.
+Elle part de votre ordinateur vers le service du fabricant avec votre clé : Jev vers TypeSafe, et Gemini Decision 1 vers l’API Gemini de Google, à `generativelanguage.googleapis.com`.
+La clé reste sur votre ordinateur, et ni votre second ni votre équipage ne la reçoit.
+Avec une clé Google AI Studio de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.
+Les conditions de Google pour une clé payante sont différentes.
+Si le modèle ne peut pas répondre, vos propres modèles répondent à sa place.
+Désactivez-le ou retirez-le au même endroit.
 
 ## Les rapports d’utilisation de votre entreprise {#your-companys-usage-reporting}
 

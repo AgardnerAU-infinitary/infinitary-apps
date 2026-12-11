@@ -5814,6 +5814,9 @@
     <string name="settingsDecisionsDisclosureChoice">اختيارك</string>
     <string name="settingsDecisionsDisclosureCost">التكلفة</string>
     <string name="settingsDecisionsDisclosureShared">ما يُشارَك</string>
+    <string name="settingsDecisionsGoogleChoice">أوقف أي استخدام في قائمة القرارات، أو أزل %1$s.</string>
+    <string name="settingsDecisionsGoogleCost">المفتاح المجاني لا يكلّف شيئًا وتضع Google حدًّا له. أما المفتاح المفوتر فيدفع $%2$s لكل مليون رمز إدخال. إذا لم يستطع %1$s الإجابة، تجيب نماذجك بدلًا منه.</string>
+    <string name="settingsDecisionsGoogleShared">يجيب %1$s (%2$s) عن أسئلة القرارات في Infinitary، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة. مع مفتاح المستوى المجاني قد تستخدم Google ما يُرسل لتحسين منتجاتها، وقد يقرؤه أشخاص.</string>
     <string name="settingsDecisionsHeading">القرارات</string>
     <string name="settingsDecisionsKeyLabel">مفتاح %1$s</string>
     <string name="settingsDecisionsKeyPlaceholder">مفتاحك من %1$s</string>

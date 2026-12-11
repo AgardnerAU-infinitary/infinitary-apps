@@ -4348,6 +4348,9 @@
 "settingsDecisionsDisclosureChoice" = "あなたの選択";
 "settingsDecisionsDisclosureCost" = "費用";
 "settingsDecisionsDisclosureShared" = "共有される内容";
+"settingsDecisionsGoogleChoice" = "判断の一覧で用途をオフにするか、%1$@ を削除してください。";
+"settingsDecisionsGoogleCost" = "無料枠のキーは無料で、Google が上限を設けています。課金設定のあるキーは入力100万トークンあたり $%2$@ です。%1$@ が答えられないときは、自分のモデルが代わりに答えます。";
+"settingsDecisionsGoogleShared" = "%1$@（%2$@）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。";
 "settingsDecisionsHeading" = "判断";
 "settingsDecisionsKeyLabel" = "%1$@ キー";
 "settingsDecisionsKeyPlaceholder" = "%1$@ のキー";

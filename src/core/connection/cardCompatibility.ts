@@ -7,6 +7,7 @@ import type { Spelling } from "@shared/codeNames";
 import {
   type DecisionsView,
   decisionsViewBeforeChecks,
+  decisionsViewBeforeGemini,
   decisionsViewBeforeProviders,
 } from "@shared/decisions";
 import { type DeviceAbilities, narrowedKind } from "@shared/deviceAbilities";
@@ -708,6 +709,8 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
 export const DECISION_PROVIDERS = contractChange("decision-providers");
 /** A provider's decision model asked one test question on a pick (`decision-checks.md`). */
 export const DECISION_CHECKS = contractChange("decision-checks");
+/** A Gemini decision model beside Jev (`gemini-decision-model.md`). */
+export const DECISION_GEMINI = contractChange("gemini-decision-model");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:settings:decisions",
@@ -723,7 +726,11 @@ export function decisionsFor(
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
-  if (listsChange(changes, DECISION_CHECKS) || !DECISIONS_CHANNELS.has(channel)) return value;
-  const checked = decisionsViewBeforeChecks(value as DecisionsView);
+  if (!DECISIONS_CHANNELS.has(channel)) return value;
+  const known = listsChange(changes, DECISION_GEMINI)
+    ? (value as DecisionsView)
+    : decisionsViewBeforeGemini(value as DecisionsView);
+  if (listsChange(changes, DECISION_CHECKS)) return known;
+  const checked = decisionsViewBeforeChecks(known);
   return listsChange(changes, DECISION_PROVIDERS) ? checked : decisionsViewBeforeProviders(checked);
 }

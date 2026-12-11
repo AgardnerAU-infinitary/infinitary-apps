@@ -4899,6 +4899,9 @@
     <string name="settingsDecisionsDisclosureChoice">あなたの選択</string>
     <string name="settingsDecisionsDisclosureCost">費用</string>
     <string name="settingsDecisionsDisclosureShared">共有される内容</string>
+    <string name="settingsDecisionsGoogleChoice">判断の一覧で用途をオフにするか、%1$s を削除してください。</string>
+    <string name="settingsDecisionsGoogleCost">無料枠のキーは無料で、Google が上限を設けています。課金設定のあるキーは入力100万トークンあたり $%2$s です。%1$s が答えられないときは、自分のモデルが代わりに答えます。</string>
+    <string name="settingsDecisionsGoogleShared">%1$s（%2$s）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。</string>
     <string name="settingsDecisionsHeading">判断</string>
     <string name="settingsDecisionsKeyLabel">%1$s キー</string>
     <string name="settingsDecisionsKeyPlaceholder">%1$s のキー</string>

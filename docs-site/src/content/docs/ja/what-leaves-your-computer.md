@@ -12,6 +12,8 @@ source:
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "15a2d3d6d62d8e69"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -78,6 +80,18 @@ Codex や Claude での検索は、プランを通じて OpenAI や Anthropic �
 設定 → **連携** で接続した Google などの連携には、その連携自身のサインインでアクセスします。そのサインインは、サインインしたコンピューターに残ります。
 一等航海士と乗組員がそれを読むのは、接続したあとだけです。
 [連携](/ja/integrations/)を参照してください。
+
+## 自分でオンにする判断モデル {#decision-models-you-turn-on}
+
+設定 → **インテリジェンス** → **モデル** → **判断** では、TypeSafe の Jev や Google の Gemini Decision 1 など、自分でオンにしたモデルに Infinitary の判断の質問へ答えさせることができます。
+どれも、自分のキーを貼り付けて承認画面を受け入れるまでオフです。
+質問には、タスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。
+質問は、あなたのキーを使って、あなたのコンピューターから提供元のサービスへ送られます。Jev は TypeSafe へ、Gemini Decision 1 は `generativelanguage.googleapis.com` にある Google の Gemini API へ送られます。
+キーはあなたのコンピューターに残り、一等航海士にも乗組員にも渡りません。
+Google AI Studio の無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。
+課金されるキーについての Google の条件は異なります。
+モデルが答えられないときは、代わりにあなた自身のモデルが答えます。
+オフにする操作も削除も、同じ場所でできます。
 
 ## 会社の使用量レポート {#your-companys-usage-reporting}
 

@@ -5448,6 +5448,9 @@
     <string name="settingsDecisionsDisclosureChoice">Ваш выбор</string>
     <string name="settingsDecisionsDisclosureCost">Стоимость</string>
     <string name="settingsDecisionsDisclosureShared">Что передаётся</string>
+    <string name="settingsDecisionsGoogleChoice">Выключите любое применение в списке «Решения» или удалите %1$s.</string>
+    <string name="settingsDecisionsGoogleCost">Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $%2$s за миллион входных токенов. Если %1$s не может ответить, отвечают ваши собственные модели.</string>
+    <string name="settingsDecisionsGoogleShared">%1$s (%2$s) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.</string>
     <string name="settingsDecisionsHeading">Решения</string>
     <string name="settingsDecisionsKeyLabel">Ключ для %1$s</string>
     <string name="settingsDecisionsKeyPlaceholder">Ваш ключ %1$s</string>

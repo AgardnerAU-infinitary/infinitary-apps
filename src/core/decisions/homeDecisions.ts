@@ -14,8 +14,9 @@ import {
 } from "./decisionModel";
 // This file is the ONE place a native decision model's client and key store
 // are constructed (Biome fences every other file in src/core/ outside
-// `decisions/` out of `decisions/jev/`), the way the composition root is the
+// `decisions/` out of `decisions/jev/` and `decisions/gemini/`), the way the composition root is the
 // one place the Pi and Claude seams are assembled.
+import { GeminiDecisionModel } from "./gemini/geminiClient";
 import { JevDecisionModel } from "./jev/jevClient";
 import { DecisionKeyStore } from "./jev/jevKeyStore";
 import { ProviderDecisionModel } from "./providerDecisionModel";
@@ -29,7 +30,10 @@ import { ProviderDecisionModel } from "./providerDecisionModel";
  */
 export function startHomeDecisions(options: {
   paths: Pick<AppPaths, "firstmateHomeDir" | "userData">;
-  standIns: Pick<StandIns, "jevUrl" | "openRouterDecisionsBaseUrl" | "openCodeGoDecisionsBaseUrl">;
+  standIns: Pick<
+    StandIns,
+    "jevUrl" | "geminiUrl" | "openRouterDecisionsBaseUrl" | "openCodeGoDecisionsBaseUrl"
+  >;
   settings: Pick<
     SettingsStore,
     | "getFirstmateAccount"
@@ -121,14 +125,20 @@ export function startHomeDecisions(options: {
       },
     },
     createNative: (row, key) =>
-      new JevDecisionModel({
-        row,
-        key: () => key,
-        // Dev/e2e only, exactly like the quota sensor's overrides: a
-        // packaged app never reads it, so the real endpoint cannot be
-        // redirected in a build anyone runs.
-        ...(standIns.jevUrl ? { endpoint: standIns.jevUrl } : {}),
-      }),
+      row.id === "gemini"
+        ? new GeminiDecisionModel({
+            row,
+            key: () => key,
+            ...(standIns.geminiUrl ? { endpoint: standIns.geminiUrl } : {}),
+          })
+        : new JevDecisionModel({
+            row,
+            key: () => key,
+            // Dev/e2e only, exactly like the quota sensor's overrides: a
+            // packaged app never reads it, so the real endpoint cannot be
+            // redirected in a build anyone runs.
+            ...(standIns.jevUrl ? { endpoint: standIns.jevUrl } : {}),
+          }),
     recordUsage: options.recordUsage,
     onNote: options.onNote,
   });
