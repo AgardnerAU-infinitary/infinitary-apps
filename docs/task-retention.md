@@ -236,10 +236,6 @@ On a computer that runs work the pass names the due files in `inf:session:delete
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 
-A first mate whose conversation lives where no pass or delete reaches would read no kind kept for a while: a call of its to such a kind, a rule's event of one, or a read it asked for earlier is refused before anything is read (`IntegrationsService.withholdFromFirstmateWhile`).
-No first mate model names that now: Antigravity, whose program keeps its own history, runs crewmates only ([Antigravity](antigravity-client.md)).
-A crewmate still reads such a kind.
-
 `SavedOutsideData` (`src/core/integrations/savedOutsideData.ts`) owns both.
 A passage is one fenced span with the reminder lines before and after it that name its fence; a span a shell cut short goes from its opening mark to the end of that text, or from its start to its closing mark (`src/core/storage/outsideDataScrub.ts`).
 Each span is dated by the moment in its own opening mark, so an older answer goes and a newer one beside it stays.

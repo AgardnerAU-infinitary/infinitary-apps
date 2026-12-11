@@ -340,7 +340,6 @@
   "src/core/integrations/providers/google/googleIntegration.test.ts": 5.2,
   "src/core/integrations/providers/google/googleMcp.test.ts": 4.3,
   "src/core/integrations/providers/google/googleOwnClient.test.ts": 1.4,
-  "src/core/integrations/providers/google/googleWithheldAutomation.test.ts": 0.2,
   "src/core/integrations/providers/google/waits.test.ts": 0.1,
   "src/core/integrations/providers/mcp/loopbackPolicy.test.ts": 0.1,
   "src/core/integrations/providers/mcp/loopbackRule.bounded.test.ts": 0.2,

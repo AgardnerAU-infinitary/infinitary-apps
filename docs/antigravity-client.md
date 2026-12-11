@@ -124,7 +124,7 @@ The program names one request's calls one by one, each answered before the next,
 Such a stop is the turn's end whatever the program answers while its cancel is on the way, a finished turn or an error included.
 The only typed failure is the `refusal` stop, read as a spent plan; every other failure is prose.
 Background work runs inside the program, out of the host's sight.
-The program cuts a tool answer longer than about 10,000 bytes to its two ends and saves the whole in its own folder, and it has no setting for that limit for an MCP server (`ANTIGRAVITY_TOOL_ANSWER_WHOLE`, the measured size it serves whole).
+The program cuts a tool answer longer than about 10,000 bytes to its two ends and saves the whole in its own folder, and it has no setting for that limit for an MCP server.
 
 ## Signing in
 

@@ -515,10 +515,6 @@ export class FirstmateSeat {
     this.pendingMove = undefined;
     const carried = move.fromIdentity === seat.identity;
     const to: WakeSeat = { provider: this.providerNameOf(seat.provider), model: seat.model };
-    // Read once the seat names its new model, which decides what is withheld
-    // from it; a renewal keeps the model, so it has nothing new to name.
-    const unserved =
-      move.reason === "instructions" ? [] : (this.options.scheduler?.unservedByFirstmate() ?? []);
     this.options.inbox.enqueueWake(
       FIRSTMATE_RECIPIENT,
       {
@@ -531,7 +527,6 @@ export class FirstmateSeat {
           recent: carried
             ? []
             : digestFor(this.options.settings.getFirstmateSeatDigest(), seat.identity),
-          ...(unserved.length > 0 ? { unserved } : {}),
         },
       },
       "agent",

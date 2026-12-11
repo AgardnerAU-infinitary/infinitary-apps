@@ -87,16 +87,6 @@ export { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
  * failure is prose.
  */
 
-/**
- * The longest tool answer the program hands its model whole, in bytes. The
- * program cuts a longer one to its two ends, about 9,800 bytes in all, and
- * saves the whole in its own folder. Measured with program 1.5.23: the
- * largest answer served whole was 9,280 bytes and the smallest cut one
- * 10,709. The program's documented settings name no such limit for an MCP
- * server.
- */
-export const ANTIGRAVITY_TOOL_ANSWER_WHOLE = 9_000;
-
 /** A steer waits for the next turn: nothing proved one into a running crewmate's turn. */
 export const ANTIGRAVITY_CONTROL_PROFILE: ControlProfile = {
   steer: "followup-queue",
