@@ -1,19 +1,28 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
+import { CLAUDE_ACCESS_ALLOWANCE_TEXT, CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
+import type { CustomApiInput } from "@shared/customApi";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
-import type { ComputerSignIns } from "@shared/signIns";
+import type { QuotaSnapshotView } from "@shared/quota";
+import { type ComputerSignIns, devicePlace, type LimitRefusal } from "@shared/signIns";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/accountBackend";
 import { CUT_OFF_REFUSED } from "../../src/core/accounts/credentialHealth";
 import { heldBySignIn, withheldModelsOf } from "../../src/core/computers/accountChoice";
 import type { Computer } from "../../src/core/computers/computers";
+import { quotaGateWhere } from "../../src/core/computers/quotaGateWhere";
 import { createAccountStore } from "../../src/core/models/accountStore";
 import type { AccountVault } from "../../src/core/pi/accountVault";
 import { accountLimits } from "../../src/core/placed/accountLimits";
-import { accountKey } from "../../src/core/placed/placedAccounts";
+import { accountKey, PlacedAccounts } from "../../src/core/placed/placedAccounts";
+import { allowanceOfComputers } from "../../src/core/quota/allowanceAt";
+import { allowanceLine } from "../../src/core/quota/homeQuota";
+import { reportedSnapshots } from "../../src/core/routing/modelNews";
+import { homeWebSearch } from "../../src/core/search/homeWebSearch";
 import { git } from "../../src/core/workspace/git";
 import { NO_POLICY } from "../../src/shared/managedPolicy";
+import { computerSelectors } from "./accountSelectors";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -59,6 +68,22 @@ export type ComputerWorld = {
   policyFolder: string;
   /** Has that computer read its policy again now, and the home hear what it says. */
   policyRead: () => Promise<void>;
+  /**
+   * Stand-ins for that computer's allowance meter (`OwnAllowance`), whose
+   * own rules ownAccounts.test.ts states: its newest reading, and the
+   * refusals for a limit it records (`refusedForLimit`), the first one
+   * naming the account its list was read for.
+   */
+  meter: {
+    reads: (snapshot: QuotaSnapshotView | null) => void;
+    refused: (refusal: LimitRefusal) => void;
+  };
+  /**
+   * A checked custom connection's input on a token command with no allowance
+   * reader, against a stand-in model API that answers its check
+   * (`customApiAccountsFixture`).
+   */
+  customConnection: () => Promise<CustomApiInput>;
   /** Takes the computer out of reach; absent for one that never leaves it (the home). */
   drop?: () => void;
   close: () => Promise<void> | void;
@@ -66,6 +91,68 @@ export type ComputerWorld = {
 
 /** The list each world's source names for every account it holds. */
 export const LISTED = (): readonly string[] => ["claude-listed"];
+
+/**
+ * The account whose list each world's source says it read (`listRead`);
+ * the other's list stays unread, as before its first successful read.
+ */
+export const LIST_READ = (accounts: OwnAccounts): string => accounts.claude;
+
+/** The id a computer's reports are read under in the readers' cases. */
+const THERE = "there";
+const TASK = "task-checkout";
+const PROJECT = "acme-api";
+
+/**
+ * A computer's routing pool for a task as the home builds it from what that
+ * computer said (`PlacedAccounts.served`), every task in `PROJECT`, each
+ * listed model at the high level: what the quota gate and web search read
+ * of a computer that runs work.
+ */
+function poolOver(said: ComputerSignIns) {
+  const selectors = computerSelectors(() => said, { projectOf: () => PROJECT });
+  const accounts = new PlacedAccounts({
+    signIns: async () => said,
+    saidSignIns: () => said,
+    catalogModels: () =>
+      LISTED().map((id) => ({ provider: CLAUDE_PROVIDER_ID, id, name: "Claude Listed" })),
+    placeOf: (deviceId) => devicePlace([{ id: THERE, name: "Mac mini" }], deviceId),
+    selectors: () => selectors,
+    now: Date.now,
+  });
+  return {
+    served: (taskId: string) => accounts.served(THERE, false, taskId),
+    /** The home's quota-reset gate over this computer, as the home wires it (`quotaGateWhere`). */
+    gate: quotaGateWhere({
+      availableModels: () => [],
+      slotsOf: () => ["high"],
+      quota: { latest: () => undefined, latestModels: () => undefined },
+      selectors,
+      pool: (deviceId, taskId) => accounts.served(deviceId, false, taskId),
+    }),
+  };
+}
+
+/** A Claude Code access reading of `accountId` with no allowance reader, as a computer reads it. */
+function unreadAccess(accountId: string): QuotaSnapshotView {
+  return {
+    generatedAt: "2026-12-04T18:00:00.000Z",
+    fetchedAt: Date.parse("2026-12-04T18:00:00.000Z"),
+    providers: [
+      {
+        provider: "claude",
+        label: "Claude",
+        accountId,
+        accountLabel: "Claude Code access",
+        status: "not_measured",
+        stale: false,
+        windows: [],
+        reason: CLAUDE_ACCESS_REASON,
+        detail: CLAUDE_ACCESS_ALLOWANCE_TEXT["claude-settings"],
+      },
+    ],
+  };
+}
 
 /** The two accounts each world's store holds, as `ownStore` makes them. */
 export type OwnAccounts = { claude: string; second: string };
@@ -427,6 +514,104 @@ export function computerContract(
       );
       expect(await w.computer.signIns.fresh()).toEqual(before);
       expect(w.vault.get(accounts.second)?.label).not.toBe("Away");
+    });
+
+    // INF-11366's plan, part 2: the four readers that read only the home's
+    // accounts read every computer's from what its adapter says.
+    it("says each account refused for its limit and its unread allowance, so the allowance line names them on that computer", async () => {
+      const { world: w, accounts } = await world();
+      const at = Date.parse("2026-12-04T17:40:00.000Z");
+      w.meter.reads(unreadAccess(accounts.claude));
+      w.meter.refused({ accountId: accounts.claude, at });
+      await w.computer.signIns.fresh();
+      const now = w.computer.signIns.now();
+      expect(now?.limitRefused).toEqual([{ accountId: accounts.claude, at }]);
+      expect(now?.readerless).toEqual([]);
+      const on = w.computer.place ? ` ${w.computer.place.where}` : "";
+      const line = allowanceLine(allowanceOfComputers([w.computer]), {});
+      expect(line).toContain(
+        `claude/Claude Code access${on} not measured (account ${accounts.claude}: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none;`,
+      );
+    });
+
+    it("says a custom connection on a token command with no allowance reader, so the allowance line offers one on that computer", async () => {
+      const { world: w } = await world();
+      const draft = w.vault.customPrepare(await w.customConnection());
+      await w.vault.customCheck(draft.draftId ?? "", "operator-model");
+      const account = await w.vault.customSave(draft.draftId ?? "", false);
+      try {
+        await w.computer.signIns.fresh();
+        expect(w.computer.signIns.now()?.readerless).toEqual([
+          { accountId: account.id, providerId: account.providerId, label: "Team hub" },
+        ]);
+        const on = w.computer.place ? ` ${w.computer.place.where}` : "";
+        expect(allowanceLine(allowanceOfComputers([w.computer]), {})).toContain(
+          `${account.providerId}/Team hub${on} not measured (account ${account.id}: custom connection with a token command and no allowance reader, reader offer none;`,
+        );
+      } finally {
+        await w.vault.remove(account.id);
+      }
+    });
+
+    it("says which of its lists it read, so a departure reads only those", async () => {
+      const { world: w, accounts } = await world();
+      const said = (await w.computer.signIns.fresh())?.signIns;
+      expect(said).toBeDefined();
+      const snapshots = said ? reportedSnapshots(THERE, said) : [];
+      expect(snapshots.map((row) => [row.accountId, row.providerId])).toEqual([
+        [accountKey(THERE, LIST_READ(accounts)), CLAUDE_PROVIDER_ID],
+      ]);
+    });
+
+    it("clears a task's reset gate there only on an account whose Use on serves its project", async () => {
+      const { world: w, accounts } = await world();
+      const signIns = w.computer.signIns;
+      await signIns.fresh();
+      for (const accountId of [accounts.claude, accounts.second])
+        await signIns.set({ kind: "use-on", accountId, projects: ["acme-web"] });
+      const cleared = async () => {
+        const said = (await signIns.said())?.signIns;
+        if (!said) throw new Error("the computer said nothing");
+        return poolOver(said).gate("bucket:high", THERE, TASK);
+      };
+      expect(await cleared()).toBe(false);
+      await signIns.set({ kind: "use-on", accountId: accounts.claude, projects: [PROJECT] });
+      expect(await cleared()).toBe(true);
+    });
+
+    it("picks a crewmate's web search model there from the accounts whose Use on serves its project", async () => {
+      const { world: w, accounts } = await world();
+      const signIns = w.computer.signIns;
+      await signIns.fresh();
+      for (const accountId of [accounts.claude, accounts.second])
+        await signIns.set({ kind: "use-on", accountId, projects: ["acme-web"] });
+      const search = homeWebSearch({
+        choice: () => ({}),
+        accounts: () => [],
+        sessions: {},
+        bindAccount: async () => {
+          throw new Error("no search runs in this case");
+        },
+        selectAccount: async () => undefined,
+        availableModels: () => [],
+        catalog: () => [],
+        poolThere: async (_deviceId, taskId) => {
+          const said = (await signIns.said())?.signIns;
+          if (!said) throw new Error("the computer said nothing");
+          return poolOver(said).served(taskId);
+        },
+        recordUsage: () => {},
+        exaUrl: "http://127.0.0.1:9/",
+      });
+      expect((await search.answer(THERE, TASK)).models.claude).toBeUndefined();
+      await signIns.set({ kind: "use-on", accountId: accounts.second, projects: [PROJECT] });
+      // One of the models that computer says the account it opened to the project serves.
+      const served = (await signIns.said())?.signIns.served?.find(
+        (row) => row.accountId === accounts.second,
+      );
+      const model = (await search.answer(THERE, TASK)).models.claude;
+      expect(model?.provider).toBe(CLAUDE_PROVIDER_ID);
+      expect(served?.models.map((entry) => entry.id)).toContain(model?.id);
     });
 
     it("serves custom connection profiles matching the computer's vault and cancels a draft", async () => {

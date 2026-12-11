@@ -194,9 +194,10 @@ An allowance reader is a command the person gives the account that asks their hu
 The first mate offers, once per account, to have a crewmate write an account's allowance reader (INF-8894's approved plan, with the captain's offer answer: on the first refusal for the limit, and when asked about limits).
 
 - **The fact.**
-  The first mate's allowance line (`quotaContextLine` in `src/core/quota/homeQuota.ts`) lists each account whose row is `not_measured` with the reason `claude_access` (Claude Code access with no reader) and each enabled custom connection on the home that connects with a token command and has no allowance reader (`customTokenConnectionsWithoutReader`), by its account id.
-  Beside it are the time of the last refusal for the limit on the home, while this run lasts (`limitRefused`), and the first mate's allowance reader offer for that account.
-  The line lists only the home's own accounts, so an account kept on a computer that runs work is never listed or offered a reader.
+  The first mate's allowance line (`allowanceLine` in `src/core/quota/homeQuota.ts`) lists, on every computer, each account whose row is `not_measured` with the reason `claude_access` (Claude Code access with no reader) and each enabled custom connection that connects with a token command and has no allowance reader (`readerlessOf` in `src/core/quota/readerless.ts`), by its account id.
+  Beside it are the time of the last refusal for the limit on that account's computer, while that computer's run lasts (`OwnAllowance.refusedForLimit`), and the first mate's allowance reader offer for that account.
+  The home reads its own accounts in process and each computer that runs work's from its last sign-ins report through the computer port (`SignInsNow.limitRefused` and `readerless`, `allowanceOfComputers` in `src/core/quota/allowanceAt.ts`); an account on a computer that runs work is named with where it is ("on Mac mini"), and its windows are listed as the home's are.
+  A computer older than `reported-limit-refusals` sends no refusal times, so its accounts are listed with none.
   The same line says when to offer (`READER_OFFER_WHEN`): once, when it shows a refusal for the limit or the captain asks about limits, allowance or routing, and after that only when asked for a reader.
   It sits on the line because a refusal reaches the first mate as a bare report, in a turn that opens no `app_state`.
 - **The offer.**
@@ -205,6 +206,7 @@ The first mate offers, once per account, to have a crewmate write an account's a
   The offer card names the account as its row does and has Start beside Not now; a Not now is kept, and the first mate offers again only when asked for a reader, and puts no button or draft on a card that invites the ask.
 - **The crewmate.**
   On Start, a crewmate finds how the hub reports what is left and writes the reader.
+  It runs on the computer that holds the account, the one the allowance line names after the account's subject, and tries the reader from that computer's home folder, since a reader runs where its account lives.
   A script longer than one command line goes in the kept folder `infinitary-stops-axi keep` answers, with the command as its check (`docs/leftover-programs.md`, "A job the captain asked to keep"), so it outlives the task and Settings, Automation lists it under Kept running.
   A hub key stays where the account's token command keeps its own, never in the command: a reader runs with no task, so it reaches no Secrets.
   The crewmate runs the command in its own shell; no crewmate tool reaches the sheet's Check now runner, which the person presses in the sheet.
@@ -386,6 +388,10 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 - Each pick records every account it weighed, why each was passed over and why the winner won (`account-candidates`), with the computer named for a computer that runs work's pick and each account by its key there.
 - A resume's check and a pick ask the accounts one lookup at a time, and a computer that runs work's pool reads its last report anew for each, narrowing it against the kept models in settings: each run of a resume's or a pick's lookups shares one read projection of the task record and the facts it composes (`AccountSelectorOptions.readFacts`, `TaskService.readProjection`), so it narrows that report once, however many accounts the computer holds.
 - What stops a task's turns reads the computer it runs on, too: a cut-off or a hold on its model there holds its lane (`AccountServeability`, over that computer's rows), and a task waiting for an allowance's reset goes on once that computer's own sign-ins have room (`quotaGateWhere`).
+  The reset gate reads that computer's pool built for the task, as routing builds it, so only an account whose Use on allows the task's project clears it, on every computer (`QuotaGateReads.allows`).
+  A provider's gate counts only those accounts' readings.
+  A level's gate reads each model's catalog row, which is the best of every account's readings; once an account the task's Use on leaves out holds a reading of that model's provider, the accounts it lets in judge the model by the catalog's own rule for that model (`effectiveFromProvider`), and none of them measured yet stays eligible.
+  The gates are checked again when the home's own reading arrives and when a computer that runs work's sign-ins report arrives.
 
 ## Credits past the allowance
 

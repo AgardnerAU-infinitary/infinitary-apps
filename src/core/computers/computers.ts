@@ -23,9 +23,10 @@ import type {
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { NamingRule } from "@shared/runbooks";
-import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
+import type { ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
+import type { CustomTokenConnection } from "../quota/readerless";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
@@ -92,6 +93,14 @@ export type SignInsNow = {
   accounts: readonly AccountNow[];
   /** Its newest allowance reading; null while it has none. */
   allowance: QuotaSnapshotView | null;
+  /**
+   * Each of its accounts a turn was refused for its limit on while its run
+   * lasts, with when (`OwnAllowance.refusedForLimit`); absent or empty from
+   * a computer too old to say.
+   */
+  limitRefused?: readonly LimitRefusal[];
+  /** Its enabled custom connections with a token command and no allowance reader (`readerlessOf`); absent, none. */
+  readerless?: readonly CustomTokenConnection[];
 };
 
 /** Interactive sign-in bridge supplied by the dispatcher for home-side account sign-ins. */

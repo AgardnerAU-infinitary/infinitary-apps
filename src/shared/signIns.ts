@@ -173,6 +173,14 @@ export const computerServedAccountSchema = z.object({
     .array(z.string().min(1).max(ACCOUNT_LIST_ID_MAX))
     .max(SERVED_MODELS_MAX)
     .optional(),
+  /**
+   * Whether `models` is the account's own list from a successful read there,
+   * or the list of a provider whose accounts have no list of their own to
+   * read (`listRead`): only such a list says a model left (docs/model-lists.md).
+   * Absent from a computer older than `reported-list-reads`, whose lists
+   * never say a model left.
+   */
+  read: z.boolean().optional(),
 });
 
 /**
@@ -198,6 +206,16 @@ export function servedForHome(
   );
 }
 
+/** The most refusals one computer's report names (`limitRefused`), as many accounts as its `served` names. */
+export const LIMIT_REFUSALS_MAX = 64;
+
+/** One account a turn was refused for its limit on, and when (ms since the epoch). */
+export const limitRefusalSchema = z.object({
+  accountId: z.string().min(1).max(256),
+  at: z.number().int().nonnegative(),
+});
+export type LimitRefusal = z.infer<typeof limitRefusalSchema>;
+
 /** What a computer says it can sign in to and is signed in to, with its allowance as read there. */
 export const computerSignInsSchema = z.object({
   /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
@@ -221,6 +239,13 @@ export const computerSignInsSchema = z.object({
    * than `CUSTOM_API_SIGN_INS_SINCE`.
    */
   served: z.array(computerServedAccountSchema).max(64).optional(),
+  /**
+   * Each of its accounts a turn there was refused for its limit on while
+   * that computer's run lasts, with when (`OwnAllowance.refusedForLimit`),
+   * for the first mate's allowance line. Absent from a computer older than
+   * `reported-limit-refusals`, and when none was refused.
+   */
+  limitRefused: z.array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
 });
 export type ComputerSignIns = z.infer<typeof computerSignInsSchema>;
 

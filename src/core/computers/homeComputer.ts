@@ -13,8 +13,10 @@ import type {
 import type { ProviderView } from "@shared/providers";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
+import type { LimitRefusal } from "@shared/signIns";
 import type { AccountVault } from "../pi/accountVault";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
+import { customTokenConnectionsWithoutReader } from "../quota/readerless";
 import type { AccountChange, Computer, SignInBridge, SignInsNow } from "./computers";
 import type { ComputerCopiesSide } from "./copies";
 import { computerForgesOf, type ServedLists, servedLists, signInsReport } from "./signInsReport";
@@ -73,6 +75,8 @@ export type HomeComputerOptions = {
     /** Saves or removes an allowance reader here and reads the allowance with it now. */
     setAllowanceReader: (accountId: string, command: string | null) => Promise<void>;
     checkReader: (command: string) => Promise<AllowanceReaderCheck>;
+    /** Each of its accounts refused for its limit while this run lasts (`OwnAllowance.refusedForLimit`). */
+    refusedForLimit: () => readonly LimitRefusal[];
   };
   upkeep: HomeUpkeep;
   /** Read at each change: the first-run gate starts after the port does. */
@@ -91,6 +95,7 @@ export function homeComputer(options: HomeComputerOptions): Computer {
       vault: options.vault,
       providers: options.providers,
       allowance: () => options.homeQuota.quota.latest() ?? null,
+      refusedForLimit: options.homeQuota.refusedForLimit,
       forges: () => computerForgesOf(options.forges.view()),
       ...servedLists(options.upkeep.served),
     }),
@@ -166,6 +171,8 @@ function nowHere(options: HomeComputerOptions): SignInsNow {
       };
     }),
     allowance: options.homeQuota.quota.latest() ?? null,
+    limitRefused: options.homeQuota.refusedForLimit(),
+    readerless: customTokenConnectionsWithoutReader(vault),
   };
 }
 

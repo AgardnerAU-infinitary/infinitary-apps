@@ -223945,7 +223945,20 @@ ${FRAME_KEYBOARD_SCRIPT}
      * models the captain kept (`narrowServedThere`). Absent before a read,
      * after a failed one, and from a computer older than protocol 8.7.
      */
-    accountList: array(string().min(1).max(ACCOUNT_LIST_ID_MAX)).max(SERVED_MODELS_MAX).optional()
+    accountList: array(string().min(1).max(ACCOUNT_LIST_ID_MAX)).max(SERVED_MODELS_MAX).optional(),
+    /**
+     * Whether `models` is the account's own list from a successful read there,
+     * or the list of a provider whose accounts have no list of their own to
+     * read (`listRead`): only such a list says a model left (docs/model-lists.md).
+     * Absent from a computer older than `reported-list-reads`, whose lists
+     * never say a model left.
+     */
+    read: boolean().optional()
+  });
+  const LIMIT_REFUSALS_MAX = 64;
+  const limitRefusalSchema = object({
+    accountId: string().min(1).max(256),
+    at: number().int().nonnegative()
   });
   const computerSignInsSchema$1 = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
@@ -223968,7 +223981,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      * from this list. Absent from a computer older
      * than `CUSTOM_API_SIGN_INS_SINCE`.
      */
-    served: array(computerServedAccountSchema).max(64).optional()
+    served: array(computerServedAccountSchema).max(64).optional(),
+    /**
+     * Each of its accounts a turn there was refused for its limit on while
+     * that computer's run lasts, with when (`OwnAllowance.refusedForLimit`),
+     * for the first mate's allowance line. Absent from a computer older than
+     * `reported-limit-refusals`, and when none was refused.
+     */
+    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */

@@ -22,7 +22,7 @@ import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex/savedResets";
-import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
+import { type Computer, computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
@@ -30,6 +30,7 @@ import { startCorrections } from "./decisions/startCorrections";
 import { startTaskTagger } from "./decisions/taskTagger";
 import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
+import { computerReported } from "./devices/computerReported";
 import { startHomeDevices } from "./devices/homeDevices";
 import { homeSourceOf, starterBuild } from "./devices/sourceArchive";
 import { createEventSeam } from "./eventSeam";
@@ -87,7 +88,6 @@ import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
-
 import { crewApprovals } from "./policy/crewApprovals";
 import { createManagedPolicy } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
@@ -97,7 +97,7 @@ import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { startHomeRouting } from "./routing/homeRouting";
-import { reconcileModelNews } from "./routing/modelNews";
+import { reconcileModelNews, reportsOf } from "./routing/modelNews";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { Runbooks } from "./runbooks/runbooks";
 import { beginRunNote } from "./runNote";
@@ -496,6 +496,9 @@ export async function createServices(
   // A home connection's copies on computers that run work count against its
   // one budget and are routed there by it (docs/quota.md, "A spending budget").
   let budgetCopies: () => BudgetCopy[] = () => [];
+  // Each computer that runs work, whose accounts follow the home's on the
+  // first mate's allowance line (docs/quota.md, "Offering a reader").
+  let workComputers: () => Computer[] = () => [];
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     standIns,
@@ -512,6 +515,7 @@ export async function createServices(
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
     step,
     copies: () => budgetCopies(),
+    computers: () => workComputers(),
   });
   const quota = homeQuota.quota;
   const laidBudgets = (signIns: ComputerSignIns | null) =>
@@ -930,6 +934,11 @@ export async function createServices(
     selectAccount: (taskId, providerId) => homeRouting.accounts.selectForSpawn(taskId, providerId),
     availableModels: () => routableModels(),
     catalog: () => quota.latestModels()?.models ?? [],
+    // A task on a computer that runs work searches with a model its sign-ins serve.
+    poolThere: async (deviceId, taskId) => {
+      const pool = await placed.served(deviceId, false, taskId);
+      return { available: slots.routable(pool.available).models, catalog: pool.catalog };
+    },
     recordUsage,
     exaUrl: exaFreeUrl(host.app.packaged),
   });
@@ -1214,6 +1223,7 @@ export async function createServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
+  // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
     corrections,
@@ -1392,35 +1402,41 @@ export async function createServices(
     firstmate,
     scheduleWorkPresentation: (trigger) => scheduleWorkPresentation(trigger),
   });
-  // The sign-ins a computer that runs work names on its own are heard now; its
-  // setup card reads them too, and a task waiting for a sign-in there
-  // starts now rather than at the next tick.
-  homeDevices.attachSignIns(
-    (deviceId) => {
-      const reading = deviceSignIns.lastSaid(deviceId)?.quota;
-      if (reading) placedWork.observe(deviceId, reading);
-      onDeviceCredits(deviceId);
-      scheduleWorkPresentation("device-sign-ins");
-      supervisor.reconcileCutOffs();
-      deviceSetup.signInsChanged(deviceId);
-      supervisor.placement.deviceSignInsChanged(deviceId);
-      // A start that computer's spent allowance stopped may route there again.
-      void supervisor.starts.spent.allowanceRead(deviceId);
-      syncClaudeCards();
-      syncSignInAgain();
-    },
-    (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
-  );
-  firstmate.startDeliveryAtBoot();
-  // Models a read brought in or took away, seeded and said once each (modelNews.ts).
-  const reconcileActivation = () =>
+  // Models a read brought in or took away, seeded and said once each
+  // (modelNews.ts), over every computer's read lists.
+  const reconcileActivation = async () =>
     reconcileModelNews({
       vault,
       served,
+      computers: await reportsOf(
+        deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId)),
+      ),
       slots,
       providerName: (providerId) => flagship.providerNameOf(providerId),
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     });
+  homeDevices.attachSignIns(
+    computerReported({
+      lastSaid: (deviceId) => deviceSignIns.lastSaid(deviceId),
+      observe: (deviceId, reading) => placedWork.observe(deviceId, reading),
+      credits: (deviceId) => onDeviceCredits(deviceId),
+      presentWork: () => scheduleWorkPresentation("device-sign-ins"),
+      reconcileCutOffs: () => supervisor.reconcileCutOffs(),
+      setupChanged: (deviceId) => deviceSetup.signInsChanged(deviceId),
+      placementChanged: (deviceId) => supervisor.placement.deviceSignInsChanged(deviceId),
+      spentRead: (deviceId) => supervisor.starts.spent.allowanceRead(deviceId),
+      syncCards: () => {
+        syncClaudeCards();
+        syncSignInAgain();
+      },
+      sweepGates: (now) => supervisor.watch.sweepGates(now),
+      modelNews: reconcileActivation,
+      now: ticker.now,
+    }),
+    (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
+  );
+  workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
+  firstmate.startDeliveryAtBoot();
   const credits = startHomeCredits({
     homeQuota,
     vault,
@@ -1451,7 +1467,7 @@ export async function createServices(
     void supervisor.starts.spent.allowanceRead(LOCAL_MACHINE_ID);
     // A refresh may clear a quota-reset gate (R1).
     void supervisor.watch.sweepGates(ticker.now());
-    reconcileActivation();
+    void reconcileActivation();
   };
   // The low-frequency liveness sweep (broker refresh posture): a
   // harness-owned auth status read per enabled account on app start and
@@ -1460,12 +1476,12 @@ export async function createServices(
   const sweepAccountLiveness = async () => {
     await vault.sweepLiveness().catch(() => []);
   };
-  reconcileActivation();
+  void reconcileActivation();
   // A settled read moved what an account serves: the catalog routing walks
   // is rebuilt over the last snapshot (no fetch), then the lists and news.
   onCatalogSettled = () => {
     quota.recatalog();
-    reconcileActivation();
+    void reconcileActivation();
     reconcileFirstRun();
   };
   // The runtime catalog reads (docs/model-lists.md): started, never awaited,
@@ -1473,7 +1489,7 @@ export async function createServices(
   // Claude's catalog read takes the store slot; a rejected allowance read
   // during it defers until the next reading rather than queueing a refresh.
   void sweepAccountLiveness().then(() => {
-    reconcileActivation();
+    void reconcileActivation();
     reconcileFirstRun();
     void served.refreshAll();
     // Antigravity's offers are the program's answer, asked with no conversation.

@@ -215,6 +215,11 @@ export class DeviceSignIns {
     });
   }
 
+  /** The id of each computer that runs work, paired now. */
+  deviceIds(): string[] {
+    return this.computers().map((device) => device.id);
+  }
+
   /**
    * The window's read: every computer in reach that has said nothing yet is
    * asked, and its answer arrives as a push. One that refused is asked again

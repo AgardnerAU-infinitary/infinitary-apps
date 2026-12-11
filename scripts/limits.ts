@@ -1116,6 +1116,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     SIGN_IN_ANSWER_MAX_CHARS: physical("none yet: the IPC refuses it and the window drops the error silently"),
     SERVED_MODELS_MAX: physical("past 2,000 the board's listed models go first, the rest drop"),
     ACCOUNT_LIST_ID_MAX: physical("a longer id is left out; the rest of the list still reads"),
+    LIMIT_REFUSALS_MAX: physical("past 64 only the newest refusals are sent; the older accounts list with none"),
   },
   "src/shared/sql.ts": {
     SQL_LIMITS: physical("cut at a whole row, marked truncated; a narrower query reads more"),

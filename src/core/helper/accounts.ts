@@ -5,6 +5,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { LimitRefusal } from "@shared/signIns";
 import { createOwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
@@ -105,6 +106,14 @@ export type ComputerAccounts = {
    * account (`signInsReport`).
    */
   accountList?: (accountId: string) => readonly string[] | undefined;
+  /** Whether an account's list here is one a departure may read (`listRead`), said in its served row. */
+  listRead?: (accountId: string, providerId: string) => boolean;
+  /**
+   * Each account a turn here was refused for its limit on while this run
+   * lasts (`OwnAllowance.refusedForLimit`), said so the home's allowance line
+   * names it.
+   */
+  refusedForLimit?: () => readonly LimitRefusal[];
   /** Stops the clock that reads the allowance and renews what is expiring. */
   close: () => void;
 };
@@ -340,6 +349,7 @@ export async function startComputerAccounts(
       await readAllowance("pushed");
     },
     checkReader: (command) => sensor.checkReader(command),
+    refusedForLimit: () => sensor.refusedForLimit(),
     setAllowanceReader: (accountId, command) => {
       vault.setAllowanceReader(accountId, command);
       sensor.forget(accountId);
