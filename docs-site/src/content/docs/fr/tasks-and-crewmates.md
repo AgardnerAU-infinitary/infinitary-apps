@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "c6e58ed8c011407d"
+    "6a247cbcabfa7cff"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -206,6 +206,7 @@ Sur une carte de fusion, **Revoir minutieusement** fait passer cette tâche à M
 En Minutieux, la revue indépendante et la preuve couvrent la version qu'elles ont lue.
 Un envoi ultérieur garde les deux quand ses fichiers sont les mêmes, par exemple un envoi qui ne fait que reformuler, réordonner ou regrouper des commits.
 L'information **Revue** de la tâche indique alors « mêmes fichiers que cette version ».
+Les vérifications que ton projet exige avant un envoi, comme des tests relancés plusieurs fois, tournent à côté de la revue au lieu de la bloquer : le relecteur valide le code pendant qu'elles tournent, et la dernière revue avant l'envoi confirme qu'elles ont réussi sur cette version.
 Un envoi qui met la tâche à jour avec sa branche principale garde la revue du code quand le changement lui-même se lit de la même façon, et le relecteur juge si la preuve tient toujours.
 Un envoi qui reconstruit le changement sur d'autres changements approuvés fusionnés avec lui garde la revue du code de la même façon : seules comptent les lignes propres au changement, et les fichiers que le projet marque comme générés sont laissés de côté.
 Avant que vous approuviez la fusion, un envoi qui modifie le travail peut demander une revue des différences et de nouvelles preuves pour les scénarios touchés.

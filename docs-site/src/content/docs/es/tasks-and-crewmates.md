@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "c6e58ed8c011407d"
+    "6a247cbcabfa7cff"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -206,6 +206,7 @@ En una tarjeta de fusión, **Revisar con cuidado** sube esa tarea a Cuidadoso.
 En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
 Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de los commits, los reordena o los combina.
 El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versión».
+Las comprobaciones que tu proyecto exige antes de un envío, como repetir las pruebas, corren junto a la revisión en vez de detenerla: quien revisa aprueba el código mientras corren, y la última revisión antes del envío confirma que pasaron en esa versión.
 Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
 Un envío que reconstruye el cambio sobre otros cambios aprobados que se fusionan con él conserva la revisión del código de la misma forma: solo cuentan las líneas propias del cambio, y quedan fuera los archivos que el proyecto marca como generados.
 Antes de aprobar la fusión, un envío que cambie el trabajo puede necesitar una revisión de las diferencias y nuevas pruebas de los casos afectados.

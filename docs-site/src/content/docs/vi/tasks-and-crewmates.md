@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "c6e58ed8c011407d"
+    "6a247cbcabfa7cff"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -206,6 +206,7 @@ Trên thẻ gộp, **Rà soát kỹ** nâng tác vụ đó lên Cẩn thận.
 Ở mức Cẩn thận, lượt rà soát độc lập và bằng chứng áp dụng cho phiên bản mà chúng đã đọc.
 Một lần đẩy lên sau đó giữ nguyên cả hai khi các tệp vẫn như cũ, chẳng hạn một lần đẩy lên chỉ sửa lời, sắp xếp lại hoặc gộp các commit thành một.
 Khi đó, thông tin **Rà soát** của tác vụ ghi “cùng tệp với phiên bản này”.
+Các bước kiểm tra mà dự án của bạn yêu cầu trước khi đẩy lên, chẳng hạn chạy lại kiểm thử nhiều lần, chạy song song với lượt rà soát thay vì giữ nó lại: người rà soát duyệt mã trong lúc chúng chạy, và lượt rà soát cuối cùng trước khi đẩy lên xác nhận chúng đã đạt ở phiên bản đó.
 Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của nó giữ nguyên lượt rà soát mã khi bản thân thay đổi đọc vẫn như cũ, và người rà soát đánh giá xem bằng chứng có còn đúng không.
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
 Trước khi bạn duyệt gộp, một lần đẩy mã làm đổi phần việc có thể cần rà soát phần chênh lệch và kiểm chứng lại các tình huống bị ảnh hưởng.

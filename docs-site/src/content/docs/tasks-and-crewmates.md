@@ -177,6 +177,7 @@ On a merge card, **Review carefully** raises that task to Careful.
 At Careful, the independent review and the proof cover the version they read.
 A later push keeps both when its files are the same, such as a push that only rewords, reorders or squashes commits.
 The task's **Review** fact then reads "same files as this version".
+Checks your project requires before a push, such as repeated test runs, run beside the review instead of holding it: the reviewer clears the code while they run, and the last review before the push confirms they passed at that version.
 A push that brings the task up to date with its main branch keeps the code review when the change itself reads the same, and the reviewer judges whether the proof still holds.
 A push that rebuilds the change on other approved changes merging with it keeps the code review the same way: only the change's own lines count, and files the project marks as generated are left out.
 Before you approve the merge, a push that changes the work can need a review of the difference and fresh proof for the affected scenarios.

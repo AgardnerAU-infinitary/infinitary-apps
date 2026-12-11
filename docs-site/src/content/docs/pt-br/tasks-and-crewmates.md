@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "c6e58ed8c011407d"
+    "6a247cbcabfa7cff"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -206,6 +206,7 @@ Em um cartão de mesclagem, **Revisar com cuidado** eleva essa tarefa para Cuida
 No Cuidadoso, a revisão independente e a prova cobrem a versão que leram.
 Um envio posterior mantém as duas quando os arquivos são os mesmos, como um envio que só reescreve, reordena ou junta commits.
 O dado **Revisão** da tarefa mostra então “mesmos arquivos desta versão”.
+As verificações que seu projeto exige antes de um envio, como repetir os testes, rodam ao lado da revisão em vez de segurá-la: quem revisa aprova o código enquanto elas rodam, e a última revisão antes do envio confirma que passaram naquela versão.
 Um envio que atualiza a tarefa com o ramo principal mantém a revisão do código quando a mudança em si é lida da mesma forma, e quem revisa julga se a prova ainda vale.
 Um envio que refaz a mudança sobre outras mudanças aprovadas que entram junto com ela mantém a revisão do código do mesmo jeito: só contam as linhas da própria mudança, e ficam de fora os arquivos que o projeto marca como gerados.
 Antes de aprovar a mesclagem, um envio que muda o trabalho pode exigir uma revisão das diferenças e novas provas dos cenários afetados.

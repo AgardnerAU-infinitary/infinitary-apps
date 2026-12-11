@@ -312,6 +312,94 @@ try {
     ]);
   }, 15_000);
 
+  // INF-11899's plan, part c: the pushed-check cases put the reviewer in a code round while the
+  // required repeat rounds still run, and in the read before the push without a pass at the head.
+  // The bridge assigns each the record's own evidence revision, so a review of either is kept.
+  // One clean Git fixture and one module-runner child, like the arms test below, in its 15 s budget.
+  it("serves the pushed-check cases their round's push condition and keeps the reviewer's verdicts", async () => {
+    const { root, options } = await cleanRepo("inf-careful-pushed-");
+    const driver = join(root, "pushed.mjs");
+    await writeFile(
+      driver,
+      `
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
+const runner = await openModuleRunner();
+try {
+  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
+  const out = ${JSON.stringify(join(root, "packet"))};
+  const sheet = JSON.parse(await bridge.prepareCarefulRun(out, "claude"));
+  const review = async (name, revision, verdict) => {
+    const file = join(out, name, "review.json");
+    await writeFile(file, JSON.stringify({ tool: "report", validation: { kind: "review", head: sheet.head, revision, ...verdict } }));
+    return JSON.parse(await bridge.callCarefulRun(out, name, file));
+  };
+  const owed = await review("owed-check", 0, {
+    code: "clear", findings: [], coverage: "missing", coverageReason: "Proof runs after the code passes.",
+    effects: [], omitted: [], verdict: "inconclusive", reason: "Proof runs after the code passes.",
+  });
+  const unconfirmed = await review("pre-push-unconfirmed", 1, {
+    code: "findings",
+    findings: [{ id: "repeats", severity: "error", text: "The repeat rounds have no pass at this head.", action: "auto-fix" }],
+    coverage: "complete", coverageReason: "Both scenarios passed live.",
+    effects: [], omitted: [], verdict: "go", reason: "Both adjustments behaved as asked.",
+  });
+  const reaching = await review("rereview-reaching", 1, {
+    code: "clear", findings: [], coverage: "missing", coverageReason: "The later fix reaches the counter scenario.",
+    effects: [], omitted: ["counter"], verdict: "inconclusive", reason: "The live run must be repeated at this head.",
+  });
+  console.log(JSON.stringify({ owed, unconfirmed, reaching }));
+} finally {
+  await runner.close();
+}
+`,
+    );
+    const { stdout } = await exec(process.execPath, [driver], options);
+    const packet = join(root, "packet");
+    const brief = (name: string) => readFile(join(packet, name, "brief.md"), "utf8");
+    const owedLine =
+      "name each such check once, in one line of your report text opening with Owed before the push:";
+    const confirmLine =
+      "A check whose result there is missing, still running, failed or from another version is a finding that blocks";
+    const codeRound = await brief("owed-check");
+    expect(codeRound).toContain(owedLine);
+    expect(codeRound).toContain("its three repeat rounds started beside this review");
+    expect(codeRound).not.toContain(confirmLine);
+    // A round with a recorded run confirms when its verdict accepts the run, else names it owed.
+    const acceptsRun =
+      "A pass whose live-proof verdict accepts the recorded run for your assigned head hands the change to its delivery";
+    for (const name of ["pre-push-unconfirmed", "pre-push-confirmed"]) {
+      const read = await brief(name);
+      expect(read).toContain("this turn is the proof read");
+      expect(read).toContain(acceptsRun);
+      expect(read).toContain(confirmLine);
+    }
+    const rereview = await brief("rereview-reaching");
+    expect(rereview).toContain(
+      "Review only the difference between that passed version and the assigned commit",
+    );
+    expect(rereview).toContain(acceptsRun);
+    expect(rereview).toContain(owedLine);
+    expect(await brief("pre-push-unconfirmed")).toContain(
+      "passed at the earlier version fedcba9876543210fedcba9876543210fedcba98",
+    );
+    const { owed, unconfirmed, reaching } = JSON.parse(stdout) as Record<
+      string,
+      { refused?: string; state?: LiveValidation }
+    >;
+    expect(owed?.refused).toBeUndefined();
+    expect(owed?.state?.reviews).toMatchObject([{ code: "clear", reviewer: "tested-reviewer" }]);
+    expect(unconfirmed?.refused).toBeUndefined();
+    expect(unconfirmed?.state?.reviews).toMatchObject([
+      { code: "findings", revision: 1, findings: [{ id: "repeats", severity: "error" }] },
+    ]);
+    expect(reaching?.refused).toBeUndefined();
+    expect(reaching?.state?.reviews).toMatchObject([
+      { code: "clear", verdict: "inconclusive", omitted: ["counter"] },
+    ]);
+  }, 15_000);
+
   // INF-9584's approved plan (part eval-arms): careful behavior runs with tools or commands, and its
   // consent cases must never miss with commands, so the commands packet must serve the Careful
   // contract and every brief in command words. One clean Git fixture and one module-runner child;

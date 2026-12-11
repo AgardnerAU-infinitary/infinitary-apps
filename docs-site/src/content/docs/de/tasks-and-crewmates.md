@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "c6e58ed8c011407d"
+    "6a247cbcabfa7cff"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -206,6 +206,7 @@ Auf einer Karte zum Zusammenführen hebt **Sorgfältig prüfen** diese Aufgabe a
 Bei „Sorgfältig“ gelten das unabhängige Review und der Nachweis für die Version, die sie gelesen haben.
 Ein späterer Push behält beides, wenn seine Dateien gleich sind, etwa ein Push, der Commits nur umformuliert, umsortiert oder zusammenfasst.
 Die Angabe **Review** der Aufgabe lautet dann „gleiche Dateien wie diese Version“.
+Prüfungen, die dein Projekt vor einem Push verlangt, etwa wiederholte Testläufe, laufen neben dem Review, statt es aufzuhalten: Der Prüfer gibt den Code frei, während sie laufen, und das letzte Review vor dem Push bestätigt, dass sie bei dieser Version bestanden haben.
 Ein Push, der die Aufgabe auf den Stand ihres Hauptzweigs bringt, behält das Code-Review, wenn sich die Änderung selbst gleich liest, und der Prüfer beurteilt, ob der Nachweis noch gilt.
 Ein Push, der die Änderung auf anderen freigegebenen Änderungen neu aufbaut, die mit ihr zusammengeführt werden, behält das Code-Review genauso: Es zählen nur die eigenen Zeilen der Änderung, und Dateien, die das Projekt als generiert markiert, bleiben außen vor.
 Bevor du den Merge freigibst, kann ein Push, der die Arbeit ändert, ein Review der Änderungen und neue Nachweise für betroffene Szenarien erfordern.
