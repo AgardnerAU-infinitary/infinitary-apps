@@ -68,6 +68,16 @@ on:
         description: Optional Mac runner label for the desktop journeys' group that stays on the project's Mac; unset keeps the split kind
         required: false
         type: string
+      # Only an outside contributor's call sets it (contributors.yml): such a
+      # run may reach none of the project's Macs, and GitHub's runs that
+      # group's journeys too close to their fixed lines, so it leaves them to
+      # the batch the merge click puts it in, which runs that group
+      # on the project's Mac. A request never takes it, so its run keeps the group.
+      skip_project_mac_group:
+        description: Leave out the desktop journeys' group that stays on the project's Mac, where the desktop lane splits across GitHub's Macs
+        required: false
+        type: boolean
+        default: false
       # Only a call takes it: main.yml and release.yml set it, and a request
       # keeps LINUX_RUNNER (docs/testing.md, "A release's hosted machines").
       hosted:
@@ -436,7 +446,8 @@ jobs:
   # ends near the Linux lanes (docs/testing.md, "Journey groups by measured
   # time"). desktop-10 holds the journeys that grade the Mac's own processor
   # time and runs on the project's Mac (PROJECT_MAC_JOURNEYS,
-  # tests/e2e/lanes.ts). Each step names the lanes it belongs to. The journeys part runs the journey lanes alone, a Mac-only request
+  # tests/e2e/lanes.ts); an outside contributor's call leaves it out
+  # (skip_project_mac_group). Each step names the lanes it belongs to. The journeys part runs the journey lanes alone, a Mac-only request
   # the Mac lanes, and a Linux-only request the code checks alone.
   lane:
     needs: request
@@ -451,7 +462,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: ${{ fromJSON(inputs.lanes != '' && needs.request.outputs.lanes || format(inputs.part == 'journeys' && '[{0},{1}]' || inputs.mac_only && '["mac","mac-unit",{0},{1}]' || inputs.linux_only && '["linux-checks"]' || '["linux-checks","mac","mac-unit",{0},{1}]', startsWith(inputs.native_runner || fromJSON(vars.MAC_QUEUES || '{}').native || inputs.mac_runner || fromJSON(vars.MAC_QUEUES || '{}').split || fromJSON(vars.MAC_QUEUES || '{}').journeys || fromJSON(vars.MAC_QUEUES || '{}').check || vars.MAC_RUNNER || 'macos-15', 'macos-') && '"parallel-1","parallel-2","parallel-3","parallel-4","parallel-5","parallel-6","parallel-7"' || '"parallel"', startsWith(inputs.mac_runner || fromJSON(vars.MAC_QUEUES || '{}').split || fromJSON(vars.MAC_QUEUES || '{}').journeys || fromJSON(vars.MAC_QUEUES || '{}').check || vars.MAC_RUNNER || 'macos-15', 'macos-') && '"desktop-1","desktop-2","desktop-3","desktop-4","desktop-5","desktop-6","desktop-7","desktop-8","desktop-9","desktop-10"' || '"desktop-1","desktop-2"')) }}
+        lane: ${{ fromJSON(inputs.lanes != '' && needs.request.outputs.lanes || format(inputs.part == 'journeys' && '[{0},{1}]' || inputs.mac_only && '["mac","mac-unit",{0},{1}]' || inputs.linux_only && '["linux-checks"]' || '["linux-checks","mac","mac-unit",{0},{1}]', startsWith(inputs.native_runner || fromJSON(vars.MAC_QUEUES || '{}').native || inputs.mac_runner || fromJSON(vars.MAC_QUEUES || '{}').split || fromJSON(vars.MAC_QUEUES || '{}').journeys || fromJSON(vars.MAC_QUEUES || '{}').check || vars.MAC_RUNNER || 'macos-15', 'macos-') && '"parallel-1","parallel-2","parallel-3","parallel-4","parallel-5","parallel-6","parallel-7"' || '"parallel"', startsWith(inputs.mac_runner || fromJSON(vars.MAC_QUEUES || '{}').split || fromJSON(vars.MAC_QUEUES || '{}').journeys || fromJSON(vars.MAC_QUEUES || '{}').check || vars.MAC_RUNNER || 'macos-15', 'macos-') && (inputs.skip_project_mac_group && '"desktop-1","desktop-2","desktop-3","desktop-4","desktop-5","desktop-6","desktop-7","desktop-8","desktop-9"' || '"desktop-1","desktop-2","desktop-3","desktop-4","desktop-5","desktop-6","desktop-7","desktop-8","desktop-9","desktop-10"') || '"desktop-1","desktop-2"')) }}
     # Every Mac lane asks for the split kind, a size each Mac place can
     # take, so the lanes run side by side; until MAC_QUEUES names it, the
     # journeys kind's size, then the full check's old kind (docs/testing.md,

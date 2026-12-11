@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { describe, expect, it, vi } from "vitest";
+import { PROJECT_MAC_GROUP } from "../scripts/check-lanes.mjs";
 import { laneOf } from "../scripts/journey-budget.ts";
 import { STATUS } from "../scripts/journey-status.ts";
 import { REACH_PARTS_AT_ONCE } from "../scripts/unit-repeats.ts";
@@ -1074,6 +1075,10 @@ describe("public CI admission", () => {
       "desktop-2",
     ])
       expect(reached).toContain(`.github/workflows/verify.yml:lane ${lane} macos-15`);
+    // The last desktop group, the journeys GitHub's Mac runs too close to a
+    // fixed line, is left to the batch, which runs it on the project's Mac.
+    expect(reached).toContain(".github/workflows/verify.yml:lane desktop-9 macos-15");
+    expect(reached.filter((line) => line.includes(`:lane ${PROJECT_MAC_GROUP} `))).toEqual([]);
     expect(reached).toContain(".github/workflows/verify.yml:lane linux-checks ubuntu-24.04");
     expect(
       reached.some((line) => /verify\.yml:linux-tests Unit tests .* ubuntu-24\.04$/.test(line)),
@@ -1118,9 +1123,37 @@ describe("public CI admission", () => {
       Object.entries(job?.with ?? {})
         .filter(([name]) => !routing.includes(name))
         .sort();
-    expect(selection(contributors.sweep)).toEqual(selection(batch.sweep));
+    const skip = "skip_project_mac_group";
+    expect(selection(contributors.sweep).filter(([name]) => name !== skip)).toEqual(
+      selection(batch.sweep),
+    );
     expect(contributors.sweep?.with?.mac_runner).toBe("macos-15");
     expect(contributors.sweep?.with?.project_mac_runner).toBe("macos-15");
+    // The one lane the batch runs and the outside run does not: the group
+    // GitHub's Mac runs too close to a fixed line, which the batch runs on
+    // the project's Mac after the merge click.
+    const verify = loadYamlFile(".github/workflows/verify.yml") as {
+      on: { workflow_call: { inputs: Record<string, { default?: unknown }> } };
+      jobs: { lane: { strategy: { matrix: { lane: string } } } };
+    };
+    const defaults = Object.fromEntries(
+      Object.entries(verify.on.workflow_call.inputs).map(([name, input]) => [
+        name,
+        input.default ?? null,
+      ]),
+    );
+    const lanesOf = (job: Job | undefined) =>
+      workflowValue(verify.jobs.lane.strategy.matrix.lane, {
+        inputs: { ...defaults, ...job?.with },
+        vars: ownMachines,
+      }) as string[];
+    const batchLanes = lanesOf(batch.sweep);
+    expect(batch.sweep?.with).not.toHaveProperty(skip);
+    expect(batchLanes).toContain(PROJECT_MAC_GROUP);
+    expect(batchLanes).toContain("desktop-9");
+    expect(lanesOf(contributors.sweep)).toEqual(
+      batchLanes.filter((lane) => lane !== PROJECT_MAC_GROUP),
+    );
   });
 
   it("keeps the ordinary and swept internal PR routes, and starts no contributor job", () => {
