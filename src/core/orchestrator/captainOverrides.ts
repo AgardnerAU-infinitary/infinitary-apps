@@ -151,6 +151,10 @@ const DIRECTION_WHY = {
       : `The captain's click on card "${title}" ticked no direction, so it heard none.`,
   standingClick: (title: string, label: string) =>
     `Card "${title}" offers a standing yes, so it hears a direction only from the captain's click on ${label}, and the captain did not choose it.`,
+  keepReach: (title: string, reach: string | null, scope: string | undefined) =>
+    reach === null
+      ? `The captain's click on card "${title}" kept no instruction, so it heard none.`
+      : `The captain's Keep on card "${title}" kept the instruction at scope ${reach}, not ${scope ?? "(none)"}: save it with scope ${reach}, or offer that reach again.`,
   standingWords: (title: string, covers: string, scope: string | undefined) =>
     `The captain's standing yes on card "${title}" heard only "${covers}" for project ${scope ?? "(none)"}: save those words as text, with that project as scope.`,
 };
@@ -614,7 +618,7 @@ export class CaptainOverrides {
       }
     }
     if (found.ok) {
-      const { at: _at, line: _line, ...words } = found;
+      const { at: _at, line: _line, actionId: _actionId, ...words } = found;
       return { ...words, ok: true };
     }
     switch (found.missing) {
@@ -707,6 +711,22 @@ export class CaptainOverrides {
           : undefined);
       if (saved.text?.trim() !== covers || !scope || savedScope !== scope)
         return directionRefused(DIRECTION_WHY.standingWords(card.title, covers, scope));
+    } else if (
+      words.line === undefined &&
+      words.actionId !== undefined &&
+      this.host.cards.keepReach(card.id, words.actionId) !== undefined
+    ) {
+      // A click on a correction offer hears a direction only at the reach of
+      // the Keep pressed (docs/decision-models.md, "Optional reply checks").
+      const reach = this.host.cards.keepReach(card.id, words.actionId) ?? null;
+      const current =
+        saved.scope === undefined && whole
+          ? this.options.knowledge?.directions.read({ id: whole.replace(/^d:/, "") })
+          : undefined;
+      const scope =
+        saved.scope ?? (current?.state === "ready" ? current.direction.scope : undefined);
+      if (reach === null || scope !== reach)
+        return directionRefused(DIRECTION_WHY.keepReach(card.title, reach, scope));
     } else if (words.line === undefined) {
       const named = (this.host.cards.past(card.id)?.answers ?? [])
         .filter((answer) => !answer.skipped)
@@ -799,7 +819,7 @@ export class CaptainOverrides {
     taskId: string,
     cited: string,
   ):
-    | { ok: true; words: string; at: number; line?: number; mergeClick?: true }
+    | { ok: true; words: string; at: number; line?: number; mergeClick?: true; actionId?: string }
     | { ok: false; missing: "tab" | "card" }
     | { ok: false; missing: "elsewhere" | "silent"; card: string } {
     if (cited === CREWMATE_TAB_VIA) {
@@ -830,7 +850,9 @@ export class CaptainOverrides {
    */
   private captainWordsOnCard(
     card: Card,
-  ): { words: string; at: number; line?: number; mergeClick?: true } | undefined {
+  ):
+    | { words: string; at: number; line?: number; mergeClick?: true; actionId?: string }
+    | undefined {
     const reply = this.host.cards
       .messages(card.id)
       .findLast((message) => message.who === "captain");
@@ -844,6 +866,7 @@ export class CaptainOverrides {
       past && ending?.how === "chose" && ending.by === "captain" && ending.label
         ? {
             at: ending.at,
+            ...(ending.actionId ? { actionId: ending.actionId } : {}),
             words: choiceWords(ending.label, past.title, anythingElseOf(past.answers)),
             ...(this.clickApprovesMerge(card, ending.actionId)
               ? { mergeClick: true as const }

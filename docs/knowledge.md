@@ -154,6 +154,8 @@ Unmet or unknown conditions remain in direction text and are reconsidered when r
 Unknown is not expired, and a fulfilled condition applies to authorized work rather than authorizing new work.
 When the same wording is kept as a direction for several projects, the first mate offers once, on a card, to keep it as one Everywhere direction and retire the copies; the captain's click there is the words a widening needs.
 A revise may move a direction to another scope with the `direction` line's `scope`, keeping its id and history; widening one to Everywhere needs the captain's own words or click cited with `from`, and the host refuses one without, saving nothing (`StandingDirections.change`).
+A correction's Keep card offers the reach itself: its question and default Keep name the proposed reach, a project, Everywhere or First mate only, and a second Keep may offer another, such as Everywhere beside a project; the Keep pressed is the click a save at that reach cites, and while the correction's case is open the only reach it hears (`docs/decision-models.md`, "Optional reply checks").
+To widen a rule kept earlier, the captain asks the first mate in their own words, such as "keep that rule everywhere"; those words cited with `from` are what the widening needs.
 No host parser, trigger store or polling schedule decides these judgments.
 
 ### Kept until a task is done
@@ -182,7 +184,7 @@ A change the captain makes in the window is heard from the window; the dispatche
 A change with no `from` still saves, on the first mate's own judgment: it guides work as an instruction, but it is no yes and passes no hold.
 Passing the read-side `heard` field instead of `from` is refused without saving, naming `from` and its four citations (`turn`, a card's id, `crewmate-tab` or `standing` with `task`).
 An uncited save or revision answers the first mate in words that it is not heard and passes no hold (and says when it dropped `heard` from an earlier heard revision), and the direction's Activity line notes when a save is not heard or when `heard` changed.
-A correction offer's Keep wakes tell the first mate to cite the offer card as `from`, and `correction_case` `recover` confirms an offer as kept only once the saved revision is heard from the captain.
+A correction offer's Keep wakes tell the first mate to cite the offer card as `from`, at the reach of the Keep the captain pressed, and `correction_case` `recover` confirms an offer as kept only once the saved revision is heard from the captain at that reach.
 When an uncited add or revise names a source that is words the captain typed or their click on a card, its answer opens with a `notice` field before the list of directions (`unheardDirectionNotice`, `src/core/orchestrator/unheardDirection.ts`; INF-9366 finding 1): the new revision is not heard, so no crewmate can use it as the captain's yes; when it replaced a heard revision, the yes that revision gave has ended; and the citation this turn would pass, checked by the same rule a cited change meets, or that none would.
 The notice refuses and decides nothing, and an action that names none of the captain's words, such as one on a report or a scheduled check, gets none.
 A revision is heard only from what its own change carried, so a later revision with no cited words is not heard, even when an earlier one was.

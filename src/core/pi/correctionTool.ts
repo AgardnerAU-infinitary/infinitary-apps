@@ -16,12 +16,23 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
     parameters: Type.Object({
       op: stringEnum(["inspect", "offer", "ignore", "recover", "guide"]),
       inputId: Type.Integer(),
-      projectId: Type.Optional(
+      reach: Type.Optional(
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.String({
           description:
-            "On offer, the project a new instruction is for; a replacement keeps its kept direction's reach.",
+            'On offer, where the instruction applies, named on the card\'s question and its default Keep: a project\'s id, "everywhere" or "captain" (First mate only). A replacement keeps its kept direction\'s reach unless this names another.',
         }),
+      ),
+      secondReach: Type.Optional(
+        // i18n-exempt: a parameter description served only to the first mate's model
+        Type.String({
+          description:
+            "On offer, another reach for a second Keep button, which saves the same wording there.",
+        }),
+      ),
+      projectId: Type.Optional(
+        // i18n-exempt: a parameter description served only to the first mate's model
+        Type.String({ description: "The older name of reach." }),
       ),
       text: Type.Optional(Type.String()),
       directionId: Type.Optional(

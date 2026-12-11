@@ -1338,13 +1338,19 @@ correctionEndedNoProject
 correctionEndedNotNeeded		
 correctionEndedNotSaved		
 correctionKept	project,text	
+correctionKeptEverywhere	text	
+correctionKeptFirstMate	text	
 correctionKeptHere	text	
 correctionOfferDecline		
 correctionOfferFromConversation		
 correctionOfferFromTask	task	
-correctionOfferKeep		
+correctionOfferKeepEverywhere		
+correctionOfferKeepFirstMate		
+correctionOfferKeepFor	project	
 correctionOfferKeepWording		
 correctionOfferQuestion	project	
+correctionOfferQuestionEverywhere		
+correctionOfferQuestionFirstMate		
 correctionOfferReword		
 correctionOfferTitle		
 correctionOfferUntilDone	task,title	

@@ -1116,6 +1116,24 @@ export class CardService {
     this.resolutions.setDirectionRetention(...args);
   }
 
+  private keepReachOf:
+    | ((cardId: string, actionId: string) => string | null | undefined)
+    | undefined;
+
+  /** The correction offers' owner answers which reach a Keep click on its card saves at. */
+  setKeepReach(reachOf?: (cardId: string, actionId: string) => string | null | undefined): void {
+    this.keepReachOf = reachOf;
+  }
+
+  /**
+   * The reach a click on an open correction offer card lets a saved direction
+   * cite as heard: the pressed Keep's, null for any other click, undefined
+   * for a card no open offer holds.
+   */
+  keepReach(cardId: string, actionId: string): string | null | undefined {
+    return this.keepReachOf?.(cardId, actionId);
+  }
+
   refreshRequiredActionWaiters(taskId: string): void {
     this.requiredActions.refreshRequiredActionWaiters(taskId);
   }

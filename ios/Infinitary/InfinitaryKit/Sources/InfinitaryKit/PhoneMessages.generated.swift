@@ -1344,13 +1344,19 @@ public enum PhoneMessages {
     public static func `correctionEndedNotNeeded`() -> String { PhoneWords.format("correctionEndedNotNeeded", []) }
     public static func `correctionEndedNotSaved`() -> String { PhoneWords.format("correctionEndedNotSaved", []) }
     public static func `correctionKept`(`project`: String, `text`: String) -> String { PhoneWords.format("correctionKept", [`project`, `text`]) }
+    public static func `correctionKeptEverywhere`(`text`: String) -> String { PhoneWords.format("correctionKeptEverywhere", [`text`]) }
+    public static func `correctionKeptFirstMate`(`text`: String) -> String { PhoneWords.format("correctionKeptFirstMate", [`text`]) }
     public static func `correctionKeptHere`(`text`: String) -> String { PhoneWords.format("correctionKeptHere", [`text`]) }
     public static func `correctionOfferDecline`() -> String { PhoneWords.format("correctionOfferDecline", []) }
     public static func `correctionOfferFromConversation`() -> String { PhoneWords.format("correctionOfferFromConversation", []) }
     public static func `correctionOfferFromTask`(`task`: String) -> String { PhoneWords.format("correctionOfferFromTask", [`task`]) }
-    public static func `correctionOfferKeep`() -> String { PhoneWords.format("correctionOfferKeep", []) }
+    public static func `correctionOfferKeepEverywhere`() -> String { PhoneWords.format("correctionOfferKeepEverywhere", []) }
+    public static func `correctionOfferKeepFirstMate`() -> String { PhoneWords.format("correctionOfferKeepFirstMate", []) }
+    public static func `correctionOfferKeepFor`(`project`: String) -> String { PhoneWords.format("correctionOfferKeepFor", [`project`]) }
     public static func `correctionOfferKeepWording`() -> String { PhoneWords.format("correctionOfferKeepWording", []) }
     public static func `correctionOfferQuestion`(`project`: String) -> String { PhoneWords.format("correctionOfferQuestion", [`project`]) }
+    public static func `correctionOfferQuestionEverywhere`() -> String { PhoneWords.format("correctionOfferQuestionEverywhere", []) }
+    public static func `correctionOfferQuestionFirstMate`() -> String { PhoneWords.format("correctionOfferQuestionFirstMate", []) }
     public static func `correctionOfferReword`() -> String { PhoneWords.format("correctionOfferReword", []) }
     public static func `correctionOfferTitle`() -> String { PhoneWords.format("correctionOfferTitle", []) }
     public static func `correctionOfferUntilDone`(`task`: String, `title`: String) -> String { PhoneWords.format("correctionOfferUntilDone", [`task`, `title`]) }
@@ -8403,13 +8409,19 @@ extension PhoneWords {
         "correctionEndedNotNeeded": [],
         "correctionEndedNotSaved": [],
         "correctionKept": ["project", "text"],
+        "correctionKeptEverywhere": ["text"],
+        "correctionKeptFirstMate": ["text"],
         "correctionKeptHere": ["text"],
         "correctionOfferDecline": [],
         "correctionOfferFromConversation": [],
         "correctionOfferFromTask": ["task"],
-        "correctionOfferKeep": [],
+        "correctionOfferKeepEverywhere": [],
+        "correctionOfferKeepFirstMate": [],
+        "correctionOfferKeepFor": ["project"],
         "correctionOfferKeepWording": [],
         "correctionOfferQuestion": ["project"],
+        "correctionOfferQuestionEverywhere": [],
+        "correctionOfferQuestionFirstMate": [],
         "correctionOfferReword": [],
         "correctionOfferTitle": [],
         "correctionOfferUntilDone": ["task", "title"],

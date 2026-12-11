@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
-import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
+import { CORRECTION_OFFER_WORDS, type KeepReach, keptDirection } from "@shared/correctionWords";
 import type { KnowledgeDirectionHeard, KnowledgeDirectionRow } from "@shared/knowledge";
 import { z } from "zod";
 import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
@@ -25,6 +25,8 @@ export const correctionCaseRequestSchema = z.object({
   op: z.enum(["inspect", "offer", "ignore", "recover", "guide"]),
   inputId: z.number().int(),
   projectId: z.string().optional(),
+  reach: z.string().optional(),
+  secondReach: z.string().optional(),
   text: z.string().optional(),
   directionId: z.string().optional(),
   untilTask: z.string().optional(),
@@ -71,14 +73,15 @@ export class CorrectionCases {
       ) => KnowledgeDirectionRow[] | { state: "unavailable"; reason: string };
     },
   ) {}
-  /**
-   * A project offer is kept for that project; a replacement keeps its kept
-   * direction's own reach, which may be First mate only or everywhere.
-   */
+  /** A reach an offer can name: a registered project, everywhere, or First mate only. */
   private reaches(scope: string): boolean {
-    return (
-      scope === PRIVATE_SCOPE || scope === EVERYWHERE_SCOPE || Boolean(this.options.project(scope))
-    );
+    return this.reachOf(scope) !== undefined;
+  }
+  private reachOf(scope: string): KeepReach | undefined {
+    if (scope === EVERYWHERE_SCOPE) return { kind: "everywhere" };
+    if (scope === PRIVATE_SCOPE) return { kind: "first-mate" };
+    const project = this.options.project(scope);
+    return project ? { kind: "project", name: project.name } : undefined;
   }
   private projectOf(source: CorrectionInput["source"]): string | undefined {
     const task = source.taskId
@@ -107,10 +110,11 @@ export class CorrectionCases {
   retains(cardId: string, action: string, actor: string, offerId?: string): boolean {
     const found = this.pending().find(({ input }) => input.offer?.cardId === cardId);
     if (!found?.input.offer) return false;
-    if (actor === "captain" && action === found.input.offer.keepActionId) {
-      const chosen = [found.input.offer, ...(found.input.previousOffers ?? [])].find(
-        (offer) => offer.cardOfferId === offerId,
-      );
+    const offers = [found.input.offer, ...(found.input.previousOffers ?? [])];
+    if (actor === "captain" && offers.some((offer) => pressed(offer, action))) {
+      const shown = offers.find((offer) => offer.cardOfferId === offerId);
+      // The pressed Keep's own reach is what the case saves from here on.
+      const chosen = shown ? pressed(shown, action) : undefined;
       if (!chosen || !offerId) {
         // A Keep on wording no offer recorded, such as a card revised outside
         // `offer`, can never be read back against it. Unless a written keep
@@ -138,9 +142,13 @@ export class CorrectionCases {
             .findLast((entry) => this.options.cards.captainInput(entry.id) !== undefined)
         : undefined;
       const { previousOffers: _history, ...shown } = input;
-      const kept = this.options.keptDirections(this.projectOf(input.source));
+      const projectId = this.projectOf(input.source);
+      const kept = this.options.keptDirections(projectId);
+      const project = projectId ? this.options.project(projectId) : undefined;
       return {
         ...shown,
+        // The source's project, when it has one: one reach an offer may name.
+        ...(project ? { sourceProject: project } : {}),
         keptDirections: Array.isArray(kept)
           ? kept.map((row) => ({
               directionId: `d:${row.id.replace(/^d:/, "")}`,
@@ -177,7 +185,7 @@ export class CorrectionCases {
       const chosen =
         input.offer &&
         !input.offer.savedRevision &&
-        (this.options.cards.chosenAction(input.offer.cardId) === input.offer.keepActionId ||
+        (pressed(input.offer, this.options.cards.chosenAction(input.offer.cardId)) ||
           input.explicitSourceId);
       const why = request.reply?.trim();
       if (chosen && !why)
@@ -238,18 +246,21 @@ export class CorrectionCases {
       throw new Error(
         "Read the existing direction and its current revision before proposing a replacement.",
       );
-    if (existing && request.projectId !== undefined && existing.scope !== request.projectId)
-      throw new Error("A replacement keeps the existing project reach.");
-    const reach = existing
-      ? {
-          id: existing.scope,
-          name: this.options.project(existing.scope)?.name ?? existing.scopeName,
-        }
-      : request.projectId
-        ? this.options.project(request.projectId)
-        : undefined;
-    if (!reach || !request.text?.trim())
-      throw new Error("Identify the intended project and exact wording before offering.");
+    // A replacement keeps its direction's reach unless the offer names another.
+    const scope = request.reach ?? request.projectId ?? existing?.scope;
+    const reach = scope !== undefined ? this.reachOf(scope) : undefined;
+    if (scope === undefined || !reach || !request.text?.trim())
+      throw new Error(
+        `Name reach - a registered project's id, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}" (First mate only) - and the exact wording before offering.`,
+      );
+    const secondScope = request.secondReach;
+    const secondReach = secondScope !== undefined ? this.reachOf(secondScope) : undefined;
+    if (secondScope !== undefined && !secondReach)
+      throw new Error(
+        `secondReach "${secondScope}" is not a registered project's id, "${EVERYWHERE_SCOPE}" or "${PRIVATE_SCOPE}".`,
+      );
+    if (secondScope === scope)
+      throw new Error("secondReach names the offer's own reach: name another, or leave it out.");
     if (input.offer?.savedRevision) throw new Error("This offer is already saved.");
     const untilTask = request.untilTask ? this.options.tasks.resolve(request.untilTask) : undefined;
     if (request.untilTask && !untilTask)
@@ -268,10 +279,13 @@ export class CorrectionCases {
       cardId,
       directionId:
         replacementId ?? input.offer?.directionId ?? `d:${this.options.newDirectionId()}`,
-      projectId: reach.id,
+      projectId: scope,
       text: request.text.trim(),
-      keepActionId: "keep-project",
+      keepActionId: KEEP_ACTION,
       declineActionId: "just-this-time",
+      ...(secondScope !== undefined
+        ? { second: { projectId: secondScope, keepActionId: SECOND_KEEP_ACTION } }
+        : {}),
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),
       ...(untilTask ? { until: { taskId: untilTask.id, key: untilTask.key } } : {}),
     };
@@ -288,10 +302,12 @@ export class CorrectionCases {
       id: cardId,
       title: CORRECTION_OFFER_WORDS.title,
       continues: true,
+      // Three buttons, two naming a reach, wrap onto two lines on a regular card.
+      ...(offer.second ? { width: "wide" as const } : {}),
       ...(request.reply ? { reply: request.reply } : {}),
       ...(request.answersMessage !== undefined ? { answersMessage: request.answersMessage } : {}),
       body: offerBody({
-        project: reach.name,
+        reach,
         taskKey: sourceTask?.key,
         current: existing?.text,
         proposed: offer.text,
@@ -302,9 +318,21 @@ export class CorrectionCases {
       }),
       actions: [
         { id: offer.declineActionId, label: CORRECTION_OFFER_WORDS.decline, declines: true },
+        ...(offer.second && secondReach
+          ? [
+              {
+                id: offer.second.keepActionId,
+                label: CORRECTION_OFFER_WORDS.keep(secondReach),
+              },
+            ]
+          : []),
         {
           id: offer.keepActionId,
-          label: existing ? CORRECTION_OFFER_WORDS.keepWording : CORRECTION_OFFER_WORDS.keep,
+          // A lone Keep that keeps a replacement's own reach saves only its new wording.
+          label:
+            existing && !offer.second && scope === existing.scope
+              ? CORRECTION_OFFER_WORDS.keepWording
+              : CORRECTION_OFFER_WORDS.keep(reach),
           default: true,
         },
       ],
@@ -338,6 +366,7 @@ export class CorrectionCases {
         id: offer.directionId,
         text: offer.text,
         scope: offer.projectId,
+        ...(offer.second ? { secondScope: offer.second.projectId } : {}),
         expectedRevision: offer.expectedRevision,
         // A replacement that keeps no task must clear the one the direction
         // waits on: a revise naming no until keeps it (StandingDirections.change).
@@ -398,6 +427,17 @@ export class CorrectionCases {
       ? actual === undefined
       : actual?.retired !== true && actual?.revision === offer.expectedRevision;
   }
+  /**
+   * What the captain's click on an open case's offer card lets a direction
+   * save cite as heard: the reach of the Keep pressed, or null for a click
+   * that is no Keep; undefined when no open case offers on this card.
+   */
+  keepReach(cardId: string, actionId: string): string | null | undefined {
+    const found = this.pending().find(({ input }) => input.offer?.cardId === cardId);
+    if (!found?.input.offer) return undefined;
+    // A Keep click binds the case's offer to the one shown and pressed (`retains`).
+    return pressed(found.input.offer, actionId)?.projectId ?? null;
+  }
   /** An open case's offer card, whose own thread answers that offer's wording. */
   offering(cardId: string): boolean {
     return this.pending().some(({ input }) => input.offer?.cardId === cardId);
@@ -457,7 +497,7 @@ export class CorrectionCases {
         reason: "The named project is no longer available; the save remains pending.",
       };
     let offer = pendingOffer;
-    const keepActionId = offer.keepActionId;
+    const offers = [offer, ...(input.previousOffers ?? [])];
     const closing = this.options.cards
       .observations(offer.cardId)
       .findLast(
@@ -465,12 +505,18 @@ export class CorrectionCases {
           entry.kind === "action" &&
           entry.actor === "captain" &&
           entry.payload.closes &&
-          entry.payload.actionId === keepActionId,
+          offers.some((shown) => pressed(shown, entry.payload.actionId)),
       );
     const choice = input.choiceOfferId ?? closing?.offerId;
-    const chosen = [offer, ...(input.previousOffers ?? [])].find(
-      (entry) => entry.cardOfferId === choice,
-    );
+    const shown = offers.find((entry) => entry.cardOfferId === choice);
+    // The Keep the captain pressed names the reach the save must read back at.
+    const chosen = shown
+      ? (pressed(
+          shown,
+          (closing?.kind === "action" ? closing.payload.actionId : undefined) ??
+            this.options.cards.chosenAction(offer.cardId),
+        ) ?? shown)
+      : undefined;
     const explicit = input.explicitSourceId
       ? this.options.cards.captainInput(input.explicitSourceId)
       : undefined;
@@ -544,7 +590,6 @@ export class CorrectionCases {
           : "Read the direction before retrying. A newer revision must not be overwritten.",
       };
     if (!offer.savedRevision) {
-      const project = this.options.project(offer.projectId);
       this.options.inbox.transaction(() => {
         this.save(id, { ...input, offer: { ...offer, savedRevision: actual.revision } });
         if (explicitlyRequested) {
@@ -570,7 +615,10 @@ export class CorrectionCases {
         this.tell(
           input,
           offer.cardId,
-          keptProjectDirection(project?.name ?? actual.scopeName, actual.text),
+          keptDirection(
+            this.reachOf(offer.projectId) ?? { kind: "project", name: actual.scopeName },
+            actual.text,
+          ),
         );
       });
     }
@@ -620,6 +668,7 @@ export class CorrectionCases {
             id: offer.directionId,
             revision: offer.savedRevision,
             text: offer.text,
+            ...(offer.projectId === EVERYWHERE_SCOPE ? { everywhere: true as const } : {}),
           },
           once,
         },
@@ -635,11 +684,8 @@ export class CorrectionCases {
       const offer = input.offer;
       if (!offer) continue;
       const choice = this.options.cards.chosenAction(offer.cardId);
-      if (
-        !this.reaches(offer.projectId) &&
-        choice !== offer.keepActionId &&
-        !input.explicitSourceId
-      ) {
+      const kept = pressed(offer, choice) !== undefined;
+      if (!this.reaches(offer.projectId) && !kept && !input.explicitSourceId) {
         this.withdrawOffer(input, CORRECTION_OFFER_WORDS.endedNoProject);
         this.finish(id);
         continue;
@@ -648,7 +694,7 @@ export class CorrectionCases {
         this.finish(id);
         continue;
       }
-      if (choice === offer.keepActionId || input.explicitSourceId) {
+      if (kept || input.explicitSourceId) {
         const result = this.recover(id, input) as { status: string };
         const current = this.options.consumer.input(id);
         const selected = current?.choiceOfferId ?? input.explicitSourceId;
@@ -688,6 +734,22 @@ export class CorrectionCases {
   }
 }
 
+const KEEP_ACTION = "keep";
+const SECOND_KEEP_ACTION = "keep-other";
+
+/**
+ * The offer a Keep press saves: the offer itself for its own Keep, or the same
+ * wording at the second reach for the second Keep, which then stands as the
+ * offer's one Keep; undefined for any other action.
+ */
+function pressed(offer: CorrectionOffer, action: string | undefined): CorrectionOffer | undefined {
+  if (action === undefined) return undefined;
+  if (action === offer.keepActionId) return offer;
+  if (!offer.second || action !== offer.second.keepActionId) return undefined;
+  const { second, ...rest } = offer;
+  return { ...rest, projectId: second.projectId, keepActionId: second.keepActionId };
+}
+
 /** A blank the catalog's sentence leaves for markup the host draws in it, such as a name in bold. */
 const SLOT = "\u0000";
 const filled = (sentence: string, html: string) =>
@@ -701,7 +763,7 @@ const filled = (sentence: string, html: string) =>
  * as offered.
  */
 function offerBody(offer: {
-  project: string;
+  reach: KeepReach;
   taskKey: string | undefined;
   current: string | undefined;
   proposed: string;
@@ -729,7 +791,14 @@ function offerBody(offer: {
       ? `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.proposed)}</blockquote>`
       : `<figure data-inf-wording><blockquote data-inf-before>${escapeCardText(offer.current)}</blockquote><blockquote data-inf-after>${escapeCardText(offer.proposed)}</blockquote></figure>`;
   return (
-    `<p>${filled(words.question(SLOT), `<strong>${escapeCardText(offer.project)}</strong>`)}</p>` +
+    `<p>${
+      offer.reach.kind === "project"
+        ? filled(
+            words.question({ kind: "project", name: SLOT }),
+            `<strong>${escapeCardText(offer.reach.name)}</strong>`,
+          )
+        : escapeCardText(words.question(offer.reach))
+    }</p>` +
     `<p>${source}</p>${wording}${until}<p>${escapeCardText(words.reword)}</p>` +
     `<details><summary>${escapeCardText(words.yourCorrection)}</summary><p>${escapeCardText(offer.quote)}</p></details>`
   );

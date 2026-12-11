@@ -259,13 +259,20 @@ Ordinary, unclear, failed and withdrawn checks add no retention-specific agent w
 Switching reply checks off stops new checks and aborts and withdraws queued ones, including unoffered cases recovered after restart, without changing an existing explicit save request; switching them on again checks only later replies.
 Neither a receipt nor a draft offer is an active direction.
 
-`CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
+`CorrectionCases` exposes bounded inspection, exact offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
 Inspect lists the kept directions that apply to the case's project, or every kept direction when the case names none, each with its id, revision, reach and wording, so the first mate can offer new wording for the one a correction changes instead of a second rule beside it; the first mate judges whether it does, and the host matches no words.
-A new instruction's offer names a project; an offer that replaces a kept direction keeps that direction's own reach, a project, First mate only or Everywhere, shows its current and proposed wording, and its keep button reads Keep new wording.
+Inspect also names the source's project, when it has one (`sourceProject`).
+An offer names a reach - a registered project, `everywhere` or `captain` (First mate only) - and may name a second reach (INF-11646's plan, the captain's pick "Two Keep buttons: the proposed reach and one other, such as everywhere").
+The card's question and its default Keep name the proposed reach (Keep for Harbor, Keep everywhere, Keep for your first mate only), a second Keep names the other, and Just this time stays.
+The first mate proposes the reach by what the rule is about, a judgment the wake leaves to it; a correction with no project may be offered for everywhere or First mate only, and none is invented.
+A captain's reply asking for another reach is answered by offering again on the same card.
+An offer that replaces a kept direction keeps that direction's own reach unless it names another, which moves the direction there with its id and history, and shows its current and proposed wording; a lone Keep that keeps the reach reads Keep new wording.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
 That card, the Keep card, is worded in the captain's language each time the core draws it (`CORRECTION_OFFER_WORDS` in `src/shared/correctionWords.ts`).
 When the offer replaces a direction, its body holds the current and the proposed wording in the old and new wording figure any card may carry (`docs/card-authoring.md`, "Old and new wording"), which every reader draws side by side, stacked on a narrow card, with the words the new wording removes struck through and the words it adds highlighted.
 A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
+The pressed Keep binds the case to its reach: a save at any other reach is never confirmed, and while the case is open the captain's click on its card hears a direction only at that reach, so the host refuses any other, saving nothing (`CardService.keepReach`, read by `CaptainOverrides.directionWords`).
+The kept confirmation names the reach: Kept for Harbor, Kept everywhere or Kept for your first mate only.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
 It goes out once per chosen offer; when the first mate's turn on it ends without a heard save landing, the sweep asks once more, as its own retry, and never again.
 An unheard save with matching wording stays pending, its expected revision is advanced to that revision so the sweep asks once more for a cited revise, and no kept confirmation is posted until a heard revision lands; a different wording that landed meanwhile is not asked about again and waits on the first mate's new offer.
@@ -274,11 +281,11 @@ The captain's Keep already took the offer card off the stack, so the reply also 
 A Keep on wording no offer recorded, such as a card revised outside `offer`, can never be read back: unless a written keep request already holds the operation, the card resolves like any first-mate card and the case ends.
 A wording reply revises the same offer and retains an existing replacement's expected revision; choosing an older displayed offer binds that exact historical wording.
 An actual written keep request uses the same existing judgment-tier writer without another choice.
-An unchosen offer is withdrawn when its project disappears; a chosen save failure remains pending and never claims success.
+An unchosen offer is withdrawn when its project reach disappears; a chosen save failure remains pending and never claims success.
 A reply on an open offer's own card answers that offer and is never checked again as new input.
 The Settings purge removes every pending check and case, the first mate's asks about them and a chosen offer's card evidence, whose operation no longer names its card.
 
-Only verified saved wording reaches declared affected active tasks in the same project, or in any project for an Everywhere direction and none for a First mate only one, once per direction revision and recipient through the durable task inbox.
+Only verified saved wording reaches declared affected active tasks in the same project, or in any project or none for an Everywhere direction, whose words say it holds in every project's work, and to no task for a First mate only one, once per direction revision and recipient through the durable task inbox.
 The owner rechecks the saved revision before each send; the first mate, not the host, decides which active work is affected and declares an explicit empty list when none is.
 Fresh, resumed and other-computer conversations continue to receive directions through the existing standing-direction owner, never draft case data.
 Existing private directions remain private, and explicit requests to keep directions retain their existing authority even when reply checks are off or fail.

@@ -47340,6 +47340,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Kept for ${project}: ${text}`;
   }
+  function correctionKeptEverywhere(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ في كل مكان: ${text}`;
+      case "de":
+        return `Überall behalten: ${text}`;
+      case "es":
+        return `Guardada en todas partes: ${text}`;
+      case "fr":
+        return `Gardée partout : ${text}`;
+      case "ja":
+        return `すべての場所で保存しました: ${text}`;
+      case "ko":
+        return `모든 곳에 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada em todo lugar: ${text}`;
+      case "ru":
+        return `Сохранено везде: ${text}`;
+      case "vi":
+        return `Đã giữ ở mọi nơi: ${text}`;
+      case "zh-Hans":
+        return `已在所有地方保存：${text}`;
+      case "zh-Hant":
+        return `已在所有地方保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ éṽéŕýŵĥéŕé: ${text} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept everywhere: ‬${text}`;
+    }
+    return `Kept everywhere: ${text}`;
+  }
+  function correctionKeptFirstMate(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ لنائب القبطان فقط: ${text}`;
+      case "de":
+        return `Nur für deinen ersten Offizier behalten: ${text}`;
+      case "es":
+        return `Guardada solo para tu primer oficial: ${text}`;
+      case "fr":
+        return `Gardée pour ton second uniquement : ${text}`;
+      case "ja":
+        return `一等航海士のみに保存しました: ${text}`;
+      case "ko":
+        return `일등항해사만 보도록 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada só para o seu imediato: ${text}`;
+      case "ru":
+        return `Сохранено только для старпома: ${text}`;
+      case "vi":
+        return `Đã giữ chỉ cho thuyền phó: ${text}`;
+      case "zh-Hans":
+        return `已仅为大副保存：${text}`;
+      case "zh-Hant":
+        return `已僅為大副保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý: ${text} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept for your first mate only: ‬${text}`;
+    }
+    return `Kept for your first mate only: ${text}`;
+  }
   function correctionKeptHere(input2) {
     const text = input2.text;
     switch (currentLanguage()) {
@@ -47466,36 +47530,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `From your correction on ${task}.`;
   }
-  function correctionOfferKeep() {
+  function correctionOfferKeepEverywhere() {
     switch (currentLanguage()) {
       case "ar":
-        return `احفظه لهذا المشروع`;
+        return `احفظه في كل مكان`;
       case "de":
-        return `Für dieses Projekt behalten`;
+        return `Überall behalten`;
       case "es":
-        return `Guardar para este proyecto`;
+        return `Guardar en todas partes`;
       case "fr":
-        return `Garder pour ce projet`;
+        return `Garder partout`;
       case "ja":
-        return `このプロジェクト用に保存`;
+        return `すべての場所で保存`;
       case "ko":
-        return `이 프로젝트에 보관`;
+        return `모든 곳에 보관`;
       case "pt-BR":
-        return `Guardar para este projeto`;
+        return `Guardar em todo lugar`;
       case "ru":
-        return `Сохранить для этого проекта`;
+        return `Сохранить везде`;
       case "vi":
-        return `Giữ cho dự án này`;
+        return `Giữ ở mọi nơi`;
       case "zh-Hans":
-        return `为此项目保存`;
+        return `在所有地方保存`;
       case "zh-Hant":
-        return `為此專案保存`;
+        return `在所有地方保存`;
       case "en-XA":
-        return `[Ķééþ ƒöŕ ţĥîš þŕöĵéçţ ~~~~~~~]`;
+        return `[Ķééþ éṽéŕýŵĥéŕé ~~~~~]`;
       case "ar-XB":
-        return `‮Keep for this project‬`;
+        return `‮Keep everywhere‬`;
     }
-    return `Keep for this project`;
+    return `Keep everywhere`;
+  }
+  function correctionOfferKeepFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظه لنائب القبطان فقط`;
+      case "de":
+        return `Nur für deinen ersten Offizier behalten`;
+      case "es":
+        return `Guardar solo para tu primer oficial`;
+      case "fr":
+        return `Garder pour ton second uniquement`;
+      case "ja":
+        return `一等航海士のみに保存`;
+      case "ko":
+        return `일등항해사만 보도록 보관`;
+      case "pt-BR":
+        return `Guardar só para o seu imediato`;
+      case "ru":
+        return `Сохранить только для старпома`;
+      case "vi":
+        return `Chỉ giữ cho thuyền phó`;
+      case "zh-Hans":
+        return `仅为大副保存`;
+      case "zh-Hant":
+        return `僅為大副保存`;
+      case "en-XA":
+        return `[Ķééþ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep for your first mate only‬`;
+    }
+    return `Keep for your first mate only`;
+  }
+  function correctionOfferKeepFor(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظه لـ ${project}`;
+      case "de":
+        return `Für ${project} behalten`;
+      case "es":
+        return `Guardar para ${project}`;
+      case "fr":
+        return `Garder pour ${project}`;
+      case "ja":
+        return `${project} 用に保存`;
+      case "ko":
+        return `${project}에 보관`;
+      case "pt-BR":
+        return `Guardar para ${project}`;
+      case "ru":
+        return `Сохранить для ${project}`;
+      case "vi":
+        return `Giữ cho ${project}`;
+      case "zh-Hans":
+        return `为 ${project} 保存`;
+      case "zh-Hant":
+        return `為 ${project} 保存`;
+      case "en-XA":
+        return `[Ķééþ ƒöŕ ${project} ~~~]`;
+      case "ar-XB":
+        return `‮Keep for ‬${project}`;
+    }
+    return `Keep for ${project}`;
   }
   function correctionOfferKeepWording() {
     switch (currentLanguage()) {
@@ -47559,6 +47686,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep this instruction for ‬${project}‮?‬`;
     }
     return `Keep this instruction for ${project}?`;
+  }
+  function correctionOfferQuestionEverywhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذه التعليمة في كل مكان، في كل مشروع؟`;
+      case "de":
+        return `Diese Anweisung überall behalten, in jedem Projekt?`;
+      case "es":
+        return `¿Guardar esta instrucción en todas partes, en cada proyecto?`;
+      case "fr":
+        return `Garder cette consigne partout, dans chaque projet ?`;
+      case "ja":
+        return `この指示をすべての場所、すべてのプロジェクトで保存しますか？`;
+      case "ko":
+        return `이 지시를 모든 곳, 모든 프로젝트에 보관할까요?`;
+      case "pt-BR":
+        return `Guardar esta instrução em todo lugar, em cada projeto?`;
+      case "ru":
+        return `Сохранить эту инструкцию везде, в каждом проекте?`;
+      case "vi":
+        return `Giữ chỉ thị này ở mọi nơi, trong mọi dự án?`;
+      case "zh-Hans":
+        return `要在所有地方、每个项目中保存这条指示吗？`;
+      case "zh-Hant":
+        return `要在所有地方、每個專案中保存這條指示嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš îñšţŕûçţîöñ éṽéŕýŵĥéŕé, îñ éṽéŕý þŕöĵéçţ? ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this instruction everywhere, in every project?‬`;
+    }
+    return `Keep this instruction everywhere, in every project?`;
+  }
+  function correctionOfferQuestionFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذه التعليمة لنائب القبطان فقط؟`;
+      case "de":
+        return `Diese Anweisung nur für deinen ersten Offizier behalten?`;
+      case "es":
+        return `¿Guardar esta instrucción solo para tu primer oficial?`;
+      case "fr":
+        return `Garder cette consigne pour ton second uniquement ?`;
+      case "ja":
+        return `この指示を一等航海士のみに保存しますか？`;
+      case "ko":
+        return `이 지시를 일등항해사만 보도록 보관할까요?`;
+      case "pt-BR":
+        return `Guardar esta instrução só para o seu imediato?`;
+      case "ru":
+        return `Сохранить эту инструкцию только для старпома?`;
+      case "vi":
+        return `Chỉ giữ chỉ thị này cho thuyền phó?`;
+      case "zh-Hans":
+        return `要仅为大副保存这条指示吗？`;
+      case "zh-Hant":
+        return `要僅為大副保存這條指示嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš îñšţŕûçţîöñ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý? ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this instruction for your first mate only?‬`;
+    }
+    return `Keep this instruction for your first mate only?`;
   }
   function correctionOfferReword() {
     switch (currentLanguage()) {
@@ -201677,13 +201866,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionEndedNotNeeded,
     correctionEndedNotSaved,
     correctionKept,
+    correctionKeptEverywhere,
+    correctionKeptFirstMate,
     correctionKeptHere,
     correctionOfferDecline,
     correctionOfferFromConversation,
     correctionOfferFromTask,
-    correctionOfferKeep,
+    correctionOfferKeepEverywhere,
+    correctionOfferKeepFirstMate,
+    correctionOfferKeepFor,
     correctionOfferKeepWording,
     correctionOfferQuestion,
+    correctionOfferQuestionEverywhere,
+    correctionOfferQuestionFirstMate,
     correctionOfferReword,
     correctionOfferTitle,
     correctionOfferUntilDone,
@@ -207432,13 +207627,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionEndedNotNeeded": [],
     "correctionEndedNotSaved": [],
     "correctionKept": ["project", "text"],
+    "correctionKeptEverywhere": ["text"],
+    "correctionKeptFirstMate": ["text"],
     "correctionKeptHere": ["text"],
     "correctionOfferDecline": [],
     "correctionOfferFromConversation": [],
     "correctionOfferFromTask": ["task"],
-    "correctionOfferKeep": [],
+    "correctionOfferKeepEverywhere": [],
+    "correctionOfferKeepFirstMate": [],
+    "correctionOfferKeepFor": ["project"],
     "correctionOfferKeepWording": [],
     "correctionOfferQuestion": ["project"],
+    "correctionOfferQuestionEverywhere": [],
+    "correctionOfferQuestionFirstMate": [],
     "correctionOfferReword": [],
     "correctionOfferTitle": [],
     "correctionOfferUntilDone": ["task", "title"],
