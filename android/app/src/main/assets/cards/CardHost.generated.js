@@ -228353,13 +228353,15 @@ a:hover {
   }
   summary::-webkit-details-marker { display: none; }
   summary::before {
-    content: ""; flex: none; border-left: 5px solid var(--fg-3);
+    content: ""; flex: none; border-inline-start: 5px solid var(--fg-3);
     border-top: 4px solid transparent; border-bottom: 4px solid transparent;
     transition: transform var(--dur-fast) var(--ease-out);
   }
-  summary:hover::before { border-left-color: var(--fg-1); }
+  summary:hover::before { border-inline-start-color: var(--fg-1); }
   details[open] > summary { margin-bottom: var(--space-2); }
+  /* Right to left, the closed triangle points left, so it turns the other way to point down. */
   details[open] > summary::before { transform: rotate(90deg); }
+  details[open] > summary:dir(rtl)::before { transform: rotate(-90deg); }
   details > :last-child { margin-bottom: 0; }
   svg { max-width: 100%; height: auto; color: var(--fg-2); fill: currentColor; font-family: var(--font-ui); font-size: var(--text-sm); }
   /* Inherited fill closes an open bend into a triangle. Leave intentional
@@ -228451,7 +228453,7 @@ a:hover {
      with no before reads as new, never as an omission. */
   [data-inf-new] { position: relative; }
   [data-inf-new]::before {
-    content: "New"; position: absolute; top: var(--space-1); left: var(--space-1); z-index: 1;
+    content: "New"; position: absolute; top: var(--space-1); inset-inline-start: var(--space-1); z-index: 1;
     padding: 1px var(--space-1); pointer-events: none;
     font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-1);
     background: var(--accent-dim); border: 1px solid var(--accent); border-radius: var(--radius-s);
@@ -228464,7 +228466,7 @@ a:hover {
   /* An ask to keep a secret (docs/secrets.md): its line saying where to type
      the values is for a window or phone that draws no field; this one does. */
   [data-inf-secret-elsewhere] { display: none; }
-  ul, ol { padding-left: var(--space-4); }
+  ul, ol { padding-inline-start: var(--space-4); }
   li + li { margin-top: var(--space-1); }
   a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   /* A task key the bridge linked (FI3-594) reads as a link in the words around it, in
@@ -228484,7 +228486,7 @@ a:hover {
   a[data-inf-entry] { cursor: pointer; border-radius: var(--radius-s); font-family: var(--font-mono); white-space: nowrap; }
   a[data-inf-entry]:hover { background: var(--bg-3); }
   a[data-inf-entry]::before {
-    content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 4px 1px 1px;
+    content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 1px; margin-inline: 1px 4px;
     border-radius: 50%; background: var(--fg-3); vertical-align: middle;
   }
   a[data-inf-entry][data-inf-standing="ok"]::before { background: var(--ok); }
@@ -228534,7 +228536,7 @@ a:hover {
   .inf-foot-state { box-sizing: content-box; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; margin: 0 -3px; font-size: var(--text-sm); color: var(--fg-2); white-space: nowrap; border-radius: var(--radius-s); }
   /* What fails or warns reads first: it is sorted first and takes the primary text color. */
   .inf-foot-state[data-level="problem"], .inf-foot-state[data-level="warn"] { color: var(--fg-1); font-weight: 500; }
-  .inf-foot-state .inf-fact-dot { margin-right: 6px; }
+  .inf-foot-state .inf-fact-dot { margin-inline-end: 6px; }
   /* Words that stand without a label, such as no checks, start the state with a capital. */
   .inf-foot-alone .inf-foot-v { display: inline-block; }
   .inf-foot-alone .inf-foot-v::first-letter { text-transform: uppercase; }
@@ -228547,7 +228549,7 @@ a:hover {
   .inf-foot-state:focus-visible + .inf-foot-rest, .inf-foot-state:has(:focus-visible) + .inf-foot-rest { display: block; }
   .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
   .inf-foot-ref > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .inf-facts > .inf-foot-needs { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; padding-left: var(--space-4); }
+  .inf-facts > .inf-foot-needs { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; padding-inline-start: var(--space-4); }
   /* Why a state needs the captain, such as the batch's own words, wrapped whole (INF-3208). */
   .inf-foot-why { margin: 0; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-foot-why a { white-space: nowrap; }
@@ -228556,12 +228558,12 @@ a:hover {
   .inf-foot-needs > .inf-check-verdict { min-width: 0; max-width: none; margin: 0; padding: 0; border: 0; font-size: var(--text-sm); }
   .inf-foot-needs > details.inf-check-verdict > summary { max-width: none; border-radius: var(--radius-s); display: grid; grid-template-columns: auto max-content minmax(0, 1fr); align-items: center; gap: var(--space-2); font-weight: 400; padding: 0 var(--space-1); margin: 0 calc(-1 * var(--space-1)); }
   .inf-foot-needs > details.inf-check-verdict[open] > summary { margin-bottom: var(--space-1); }
-  .inf-foot-needs > p.inf-check-verdict { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-2); padding-left: 13px; }
+  .inf-foot-needs > p.inf-check-verdict { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-2); padding-inline-start: 13px; }
   .inf-foot-needs .inf-check-v { color: var(--fg-1); white-space: nowrap; }
   .inf-foot-needs .inf-check-verdict .inf-check-name { min-width: 0; font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .inf-foot-needs details.inf-check-verdict[open] .inf-check-name { white-space: normal; overflow-wrap: anywhere; }
-  .inf-foot-needs .inf-check-evidence { margin: 0 0 0 13px; color: var(--fg-2); max-width: 76ch; }
-  .inf-foot-needs > .inf-check-outside { min-width: 0; margin: -2px 0 0 13px; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
+  .inf-foot-needs .inf-check-evidence { margin: 0; margin-inline-start: 13px; color: var(--fg-2); max-width: 76ch; }
+  .inf-foot-needs > .inf-check-outside { min-width: 0; margin: -2px 0 0; margin-inline-start: 13px; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-followups { margin: var(--space-3) 0 0; }
   .inf-followups-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
   /* A row stays one line while the title keeps at least 8em beside the word;
@@ -228625,10 +228627,10 @@ a:hover {
   /* A part's careful review tick, under its start and condition lines, and the planner's reason for recommending it. */
   .inf-plan-parts .inf-plan-careful { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--fg-2); }
   .inf-plan-parts .inf-plan-careful-why { padding-inline-start: calc(13px + var(--space-2)); color: var(--fg-3); }
-  .inf-fact-dot { vertical-align: -1px; margin-right: var(--space-1); }
+  .inf-fact-dot { vertical-align: -1px; margin-inline-end: var(--space-1); }
   /* The rounds a cap counts, after a cell's words (factRoundsSvg), and the word held once the cap stands. */
-  .inf-fact-rounds { vertical-align: -1px; margin-left: var(--space-2); }
-  .inf-fact-held { color: var(--danger); margin-left: var(--space-1); }
+  .inf-fact-rounds { vertical-align: -1px; margin-inline-start: var(--space-2); }
+  .inf-fact-held { color: var(--danger); margin-inline-start: var(--space-1); }
   /* What a card's button sends where the project lives, drawn by the host (FI3-1571). */
   .inf-call { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
   .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
@@ -228637,7 +228639,7 @@ a:hover {
   .inf-call ul { margin: var(--space-1) 0 0; }
   .inf-call li[data-inf-skip="check"] { color: var(--warn); }
   .inf-call-gap details { border: 0; padding: 0; margin: var(--space-2) 0 0; }
-  .inf-call-gap fieldset label + details { margin: var(--space-1) 0 var(--space-2) var(--space-5); }
+  .inf-call-gap fieldset label + details { margin: var(--space-1) 0 var(--space-2); margin-inline-start: var(--space-5); }
   .inf-call-gap dt { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-top: var(--space-2); }
   .inf-call-gap dd { margin: var(--space-1) 0 0; color: var(--fg-2); }
   .inf-call-gap dd.inf-mono { color: var(--fg-1); }
@@ -228647,9 +228649,9 @@ a:hover {
      comes; an unticked row loses its bar and is struck through, and a tally under the
      rows counts the ticked ones as boxes change. */
   .inf-asks { list-style: none; margin: var(--space-3) 0; padding: 0; counter-reset: inf-runs inf-out inf-all; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  .inf-ask { counter-increment: inf-runs inf-all; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-left: 3px solid var(--ok); border-radius: var(--radius-m); background: var(--bg-1); transition: opacity var(--dur-med) ease, border-color var(--dur-med) ease; }
-  .inf-ask:has(input:not(:checked)) { counter-increment: inf-out inf-all; border-left-color: var(--line-2); background: transparent; }
-  .inf-ask-removes { border-left-color: var(--warn); }
+  .inf-ask { counter-increment: inf-runs inf-all; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-inline-start: 3px solid var(--ok); border-radius: var(--radius-m); background: var(--bg-1); transition: opacity var(--dur-med) ease, border-color var(--dur-med) ease; }
+  .inf-ask:has(input:not(:checked)) { counter-increment: inf-out inf-all; border-inline-start-color: var(--line-2); background: transparent; }
+  .inf-ask-removes { border-inline-start-color: var(--warn); }
   .inf-ask-removes .inf-ask-name { color: var(--warn); }
   /* A grid, not a one-line flex row: the joined tag and the Allow box cannot shrink, so beside them on one line
      the request took the whole shortfall and drew one character per line on a phone. The tag sits under the
@@ -228690,7 +228692,7 @@ a:hover {
   .inf-asks-tally::before { content: counter(inf-runs) attr(data-of) counter(inf-all) attr(data-ticked); white-space: pre; }
   /* A reader's Build row: the task it would file from an open issue, its brief whole and
      one choice of when to start it, outside the tally since it has no tick. */
-  .inf-build { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-left: 3px solid var(--accent); border-radius: var(--radius-m); background: var(--bg-1); }
+  .inf-build { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-inline-start: 3px solid var(--accent); border-radius: var(--radius-m); background: var(--bg-1); }
   .inf-build-facts { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--fg-2); }
   .inf-build-choice { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; }
   .inf-build-choice legend { font-size: var(--text-sm); }
@@ -228701,7 +228703,7 @@ a:hover {
   .inf-asks-buttons dd { margin: 0; color: var(--fg-2); }
   .inf-asks-buttons > div { display: contents; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: left; }
+  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: start; }
   th { color: var(--fg-1); font-weight: 500; }
   input, select, textarea {
     font-family: var(--font-ui); font-size: var(--text-base); color: var(--fg-1);
@@ -228769,7 +228771,7 @@ a:hover {
   label:is([data-inf-recommended-label], [data-inf-default-label])::after {
     margin-inline-start: var(--space-2); white-space: nowrap;
   }
-  [data-inf-as-built] { margin-top: var(--space-1); margin-right: var(--space-1); }
+  [data-inf-as-built] { margin-top: var(--space-1); margin-inline-end: var(--space-1); }
   /* The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"),
      drawn from the author's table marked data-inf-tradeoff: each option one
      mark that a press picks, the question's own option picked with it. Two
@@ -228879,11 +228881,11 @@ a:hover {
      the row's words, or full width under a select. */
   textarea[data-inf-write-in-field] {
     display: block; min-height: 0; max-height: calc(3lh + 2 * var(--space-1) + 2px);
-    margin: var(--space-1) 0 0 calc(13px + var(--space-2)); width: calc(100% - 13px - var(--space-2));
+    margin: var(--space-1) 0 0; margin-inline-start: calc(13px + var(--space-2)); width: calc(100% - 13px - var(--space-2));
     padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--leading-body);
     resize: none; field-sizing: content;
   }
-  textarea[data-inf-write-in-field="select"] { margin-left: 0; width: 100%; }
+  textarea[data-inf-write-in-field="select"] { margin-inline-start: 0; width: 100%; }
   textarea[data-inf-write-in-field][hidden] { display: none; }
   button, [data-inf-action] {
     font-family: var(--font-ui); font-size: var(--text-sm); font-weight: 500;
@@ -228917,13 +228919,13 @@ a:hover {
   /* A group's caption is its own line under the strip (flex-basis 100%): a
      narrower box would let it rise beside the thumbnails, so the line keeps
      the group's width and its text keeps the measure. */
-  .inf-pictures > figcaption { max-width: none; padding-right: max(0px, calc(100% - 66ch)); }
+  .inf-pictures > figcaption { max-width: none; padding-inline-end: max(0px, calc(100% - 66ch)); }
 `;
   const MAXIMIZED_WIDEST_PX = 2400;
   const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
   const READING = 'html[data-inf-maximized="reading"] body';
   const FLOW = `html[data-inf-maximized="reading"] :is(body, body > :is(section, article):not([class], [style]))`;
-  const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
+  const BREAKOUT = "position: relative; inset-inline-start: 50%; translate: var(--inf-breakout-back) 0;";
   const CARD_MAXIMIZED_STYLE = `
   html[data-inf-maximized] body {
     position: relative; max-width: ${CARD_SIZES.full}px; margin-inline: auto;
@@ -228931,11 +228933,14 @@ a:hover {
   ${READING} {
     max-width: calc(66ch + 2 * var(--space-1));
     --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
+    --inf-breakout-back: -50%;
   }
+  ${READING}:dir(rtl) { --inf-breakout-back: 50%; }
   ${READING}:has([data-inf-bars]) {
     max-width: calc(66ch + 2 * var(--space-1) + ${CHANGE_GUTTER_PX}px);
     translate: -${CHANGE_GUTTER_PX / 2}px 0;
   }
+  ${READING}:has([data-inf-bars]):dir(rtl) { translate: ${CHANGE_GUTTER_PX / 2}px 0; }
   ${FLOW} > :is(table, pre) {
     width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
   }
@@ -228944,7 +228949,7 @@ a:hover {
     width: var(--inf-breakout);
   }
   ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
-  ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-right: 0; }
+  ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-inline-end: 0; }
   ${READING} :is(.inf-pictures > img:first-of-type, td img, th img) {
     max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px;
   }
@@ -228955,16 +228960,16 @@ a:hover {
     width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT}
   }
   ${READING} [data-inf-bar] {
-    left: min(calc(var(--space-1) - 2px), calc(anchor(left) - ${CHANGE_GUTTER_PX + 2}px));
+    inset-inline-start: min(calc(var(--space-1) - 2px), calc(anchor(start) - ${CHANGE_GUTTER_PX + 2}px));
   }
   ${READING} [data-inf-inset] {
     width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1) - (100vw - 100%) / 2));
   }
 `;
   const CARD_CHANGES_STYLE = `
-  body:has([data-inf-bars]) { padding-left: calc(var(--space-1) + ${CHANGE_GUTTER_PX}px); }
+  body:has([data-inf-bars]) { padding-inline-start: calc(var(--space-1) + ${CHANGE_GUTTER_PX}px); }
   [data-inf-bar] {
-    position: absolute; left: calc(var(--space-1) - 2px); width: 2px;
+    position: absolute; inset-inline-start: calc(var(--space-1) - 2px); width: 2px;
     top: anchor(top); bottom: anchor(bottom);
     position-visibility: anchors-visible;
     border-radius: var(--radius-pill); background: var(--accent); pointer-events: none;
@@ -228972,12 +228977,14 @@ a:hover {
 `;
   const CARD_INSET_STYLE = `
   [data-inf-inset] {
+    /* physical: it keeps clear of the box useChromeInset measures from the frame's right edge */
     float: right; clear: right; margin: 0;
     width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1)));
     height: var(--inf-inset-height, 0px);
   }
   [data-inf-inset] ~ .inf-panel { display: flow-root; }
   [data-inf-inset] ~ :nth-child(n + 3 of :is(h1, h2, h3, h4, h5, h6, :has(:is(h1, h2, h3, h4, h5, h6)))) {
+    /* physical: it clears the spacer, floated right */
     clear: right;
   }
 `;
@@ -228988,7 +228995,7 @@ a:hover {
   [data-inf-after-merge] section + section { margin-top: var(--space-2); }
   [data-inf-after-merge-lead] { color: var(--fg-1); }
   [data-inf-after-merge-lead="captain"] { color: var(--warn); }
-  [data-inf-after-merge] ul { margin: var(--space-1) 0 0; padding-left: var(--space-4); }
+  [data-inf-after-merge] ul { margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); }
   [data-inf-after-merge] li + li { margin-top: var(--space-2); }
   [data-inf-after-merge] li > span { color: var(--fg-1); }
 `;
