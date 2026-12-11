@@ -492,6 +492,8 @@
 "batchesPanelPausedLine" = "%1$@에 새 일괄 끌어오기 요청을 일시 정지했어요.";
 "batchesPanelPracticeHeldNote" = "보류된 #%1$@의 스냅샷에서 확인했습니다. 대기 중인 변경은 복구에 포함되지 않습니다.";
 "batchesPanelPracticeOnHeld" = "보류 스냅샷 기준";
+"batchesPanelPracticeOnTrial" = "조기 실행 기준";
+"batchesPanelPracticeTrialNote" = "보류된 #%1$@의 조기 실행에서 확인했습니다. 여기서 충돌하는 변경은 그 실행이 일괄 버전이 된 뒤에만 재구성을 요청받습니다.";
 "batchesPanelRepairing" = "복구 중 %1$@";
 "batchesPanelRerunPassed" = "다시 실행해서 통과";
 "batchesPanelResume" = "재개";
@@ -515,6 +517,9 @@
 "batchesPanelWaitsAfter" = "기반인 %1$@ 바로 뒤에 들어가요";
 "batchesPanelWaitsBase" = "다음 일괄 끌어오기 요청용으로 확인하기 전에 %1$@을(를) 기다려요";
 "batchesPanelWaitsBatch" = "#%1$@ 다음 일괄 끌어오기 요청에 들어가요";
+"batchesPanelWaitsBatchCombine" = "다음 일괄 끌어오기 요청용으로 확인하기 전에 #%1$@의 재결합을 기다려요";
+"batchesPanelWaitsBatchRepair" = "다음 일괄 끌어오기 요청용으로 확인하기 전에 #%1$@의 복구를 기다려요";
+"batchesPanelWaitsClashesTrial" = "#%1$@의 조기 실행에서 충돌해요. 그 실행이 일괄 버전이 되면 재구성해요";
 "batchesPanelWaitsFits" = "다음 배치에 적합합니다";
 "batchesPanelWaitsFitsAfter" = "%1$@ 바로 뒤에서 다음 배치에 적합합니다";
 "batchesPanelWaitsFix" = "보류된 일괄 끌어오기 요청에 수정으로 들어가요";

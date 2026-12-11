@@ -227,6 +227,20 @@
       <string>新一批 · %1$ld 个改动</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项冲突</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeFits</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -281,6 +295,34 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 项等待修复</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchCombine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项等待 #%2$@ 重新合并</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项等待 #%2$@ 修复</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeWaitsFor</key>

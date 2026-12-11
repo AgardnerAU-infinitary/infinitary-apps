@@ -492,6 +492,8 @@
 "batchesPanelPausedLine" = "%1$@ に新しい一括プルリクエストを一時停止しました。";
 "batchesPanelPracticeHeldNote" = "保留中の #%1$@ のスナップショットで確認済みです。待機中の変更は修復に含まれません。";
 "batchesPanelPracticeOnHeld" = "保留スナップショット上";
+"batchesPanelPracticeOnTrial" = "先行実行上";
+"batchesPanelPracticeTrialNote" = "保留中の #%1$@ の先行実行で確認済みです。そこで競合する変更は、その実行が一括のバージョンになってから再構築を依頼されます。";
 "batchesPanelRepairing" = "修復中 %1$@";
 "batchesPanelRerunPassed" = "再実行で合格";
 "batchesPanelResume" = "再開";
@@ -515,6 +517,9 @@
 "batchesPanelWaitsAfter" = "土台の %1$@ のすぐ後ろに入ります";
 "batchesPanelWaitsBase" = "次の一括プルリクエスト向けに確認される前に %1$@ を待っています";
 "batchesPanelWaitsBatch" = "#%1$@ の次の一括プルリクエストに入ります";
+"batchesPanelWaitsBatchCombine" = "次の一括プルリクエスト向けに確認される前に #%1$@ の再結合を待っています";
+"batchesPanelWaitsBatchRepair" = "次の一括プルリクエスト向けに確認される前に #%1$@ の修復を待っています";
+"batchesPanelWaitsClashesTrial" = "#%1$@ の先行実行で競合しています。その実行が一括のバージョンになってから再構築します";
 "batchesPanelWaitsFits" = "次のバッチに適合します";
 "batchesPanelWaitsFitsAfter" = "%1$@ の直後で次のバッチに適合します";
 "batchesPanelWaitsFix" = "保留中の一括プルリクエストに修正として入ります";

@@ -76,6 +76,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | discard | descartar | |
 | draft | rascunho | As in GitHub's Portuguese docs. |
 | drop (a task) | abandonar | "Abandonada", as the board's lines say. |
+| early run (a held batch's checks run with its fix before the fix is approved) | execução antecipada | |
 | End access (on a secret's row) | Encerrar acesso | Ends what Allow for this task allowed. |
 | exclusive full screen (a game's display mode) | tela cheia exclusiva | As games name it in their display settings. |
 | extra usage (Claude's credits past the allowance) | uso extra | |

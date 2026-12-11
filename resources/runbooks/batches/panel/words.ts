@@ -420,9 +420,12 @@ export function practiceSummary(repo: PanelBatchRepo): string[] {
   let fits = 0;
   let rebuilding = 0;
   let waitingRepair = 0;
+  let clashes = 0;
+  let waitsBatch = 0;
   let unchecked = 0;
   const waitsFor = new Map<string, number>();
   const fixes: string[] = [];
+  const batch = waitedBatch(repo);
   for (const change of repo.line) {
     if (change.fix) fixes.push(taskName(change));
     else if (change.practice === "fits") fits++;
@@ -430,6 +433,8 @@ export function practiceSummary(repo: PanelBatchRepo): string[] {
     else if (change.practice === "waiting-repair") waitingRepair++;
     else if (change.practiceWaitsKey)
       waitsFor.set(change.practiceWaitsKey, (waitsFor.get(change.practiceWaitsKey) ?? 0) + 1);
+    else if (change.practiceClashes) clashes++;
+    else if (change.practiceWaitsBatch && batch) waitsBatch++;
     else unchecked++;
   }
   const parts: string[] = [];
@@ -437,10 +442,27 @@ export function practiceSummary(repo: PanelBatchRepo): string[] {
   if (rebuilding > 0) parts.push(m.batchesPanelPracticeRebuilding({ count: rebuilding }));
   if (waitingRepair > 0) parts.push(m.batchesPanelPracticeWaitingRepair({ count: waitingRepair }));
   for (const [key, count] of waitsFor) parts.push(m.batchesPanelPracticeWaitsFor({ count, key }));
+  if (clashes > 0) parts.push(m.batchesPanelPracticeClashes({ count: clashes }));
+  if (waitsBatch > 0 && batch)
+    parts.push(
+      batch.held
+        ? m.batchesPanelPracticeWaitsBatchRepair({ count: waitsBatch, number: batch.number })
+        : m.batchesPanelPracticeWaitsBatchCombine({ count: waitsBatch, number: batch.number }),
+    );
   if (unchecked > 0) parts.push(m.batchesPanelPracticeUnchecked({ count: unchecked }));
   if (fixes.length > 0) parts.push(m.batchesPanelFix({ keys: fixes.join(", ") }));
-  if (parts.length > 0 && repo.practiceOnHeld) parts.push(m.batchesPanelPracticeOnHeld());
+  if (parts.length > 0 && repo.practiceOnTrial) parts.push(m.batchesPanelPracticeOnTrial());
+  else if (parts.length > 0 && repo.practiceOnHeld) parts.push(m.batchesPanelPracticeOnHeld());
   return parts;
+}
+
+/**
+ * The stale open batch the waiting line waits on (`practiceWaitsBatch`), by its number and
+ * whether it is held; null while it has no pull request number to name.
+ */
+function waitedBatch(repo: PanelBatchRepo): { number: string; held: boolean } | null {
+  const open = repo.open;
+  return open?.number != null ? { number: String(open.number), held: Boolean(open.hold) } : null;
 }
 
 /** Why one change in line waits, in full, for the details card. */
@@ -448,6 +470,13 @@ export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][nu
   if (change.fix) return m.batchesPanelWaitsFix();
   if (!change.practice && change.practiceWaitsKey)
     return m.batchesPanelWaitsBase({ key: change.practiceWaitsKey });
+  const batch = waitedBatch(repo);
+  if (!change.practice && change.practiceClashes && batch)
+    return m.batchesPanelWaitsClashesTrial({ number: batch.number });
+  if (!change.practice && change.practiceWaitsBatch && batch)
+    return batch.held
+      ? m.batchesPanelWaitsBatchRepair({ number: batch.number })
+      : m.batchesPanelWaitsBatchCombine({ number: batch.number });
   const base = change.afterKey
     ? m.batchesPanelWaitsAfter({ key: change.afterKey })
     : repo.paused != null

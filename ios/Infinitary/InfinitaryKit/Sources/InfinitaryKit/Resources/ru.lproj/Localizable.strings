@@ -492,6 +492,8 @@
 "batchesPanelPausedLine" = "Вы поставили новые пакеты на паузу в %1$@.";
 "batchesPanelPracticeHeldNote" = "Проверено на снимке приостановленного пакета #%1$@. Ожидающие изменения не входят в его починку.";
 "batchesPanelPracticeOnHeld" = "на снимке приостановленного пакета";
+"batchesPanelPracticeOnTrial" = "на раннем прогоне";
+"batchesPanelPracticeTrialNote" = "Проверено на раннем прогоне приостановленного пакета #%1$@. Изменение с конфликтом получит просьбу пересобраться, только когда этот прогон станет версией пакета.";
 "batchesPanelRepairing" = "чинится %1$@";
 "batchesPanelRerunPassed" = "повторный запуск пройден";
 "batchesPanelResume" = "Возобновить";
@@ -515,6 +517,9 @@
 "batchesPanelWaitsAfter" = "Идёт сразу за %1$@, на которой построена";
 "batchesPanelWaitsBase" = "Ждёт %1$@, прежде чем пройти проверку для следующего пакета";
 "batchesPanelWaitsBatch" = "Войдёт в пакет, следующий за #%1$@";
+"batchesPanelWaitsBatchCombine" = "Ждёт повторной сборки #%1$@, прежде чем пройти проверку для следующего пакета";
+"batchesPanelWaitsBatchRepair" = "Ждёт починки #%1$@, прежде чем пройти проверку для следующего пакета";
+"batchesPanelWaitsClashesTrial" = "Конфликтует на раннем прогоне #%1$@; пересоберётся, когда этот прогон станет версией пакета";
 "batchesPanelWaitsFits" = "Подходит для следующего пакета";
 "batchesPanelWaitsFitsAfter" = "Подходит для следующего пакета сразу после %1$@";
 "batchesPanelWaitsFix" = "Войдёт в приостановленный пакет как его исправление";

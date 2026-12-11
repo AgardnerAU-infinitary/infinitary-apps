@@ -82,6 +82,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | discard | تجاهل | The word Arabic interfaces use for discarding changes; "تم التجاهل" for "Discarded". |
 | drop (a task) | إسقاط | "أُسقطت" for "Dropped". |
 | Dynamic routing | التوزيع الديناميكي | |
+| early run (a held batch's checks run with its fix before the fix is approved) | التشغيل المبكر | |
 | End access (on a secret's row) | إنهاء الوصول | Ends what Allow for this task allowed. |
 | error (never said) | تعذّر … | A line says what could not be done ("تعذّر فتح هذه اللوحة."). |
 | estimated (Usage) | تقديري | |

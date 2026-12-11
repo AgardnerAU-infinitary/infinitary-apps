@@ -492,6 +492,8 @@
 "batchesPanelPausedLine" = "You paused new batches at %1$@.";
 "batchesPanelPracticeHeldNote" = "Checked on a snapshot of held #%1$@. Waiting changes stay out of its repair.";
 "batchesPanelPracticeOnHeld" = "on held snapshot";
+"batchesPanelPracticeOnTrial" = "on early run";
+"batchesPanelPracticeTrialNote" = "Checked on the early run of held #%1$@. A change that clashes there is told to rebuild only once that run becomes the batch’s version.";
 "batchesPanelRepairing" = "repairing %1$@";
 "batchesPanelRerunPassed" = "rerun passed";
 "batchesPanelResume" = "Resume";
@@ -515,6 +517,9 @@
 "batchesPanelWaitsAfter" = "Goes right behind %1$@, which it is built on";
 "batchesPanelWaitsBase" = "Waits for %1$@ before it is checked for the next batch";
 "batchesPanelWaitsBatch" = "Joins the batch after #%1$@";
+"batchesPanelWaitsBatchCombine" = "Waits for #%1$@ to combine again before it is checked for the next batch";
+"batchesPanelWaitsBatchRepair" = "Waits for #%1$@’s repair before it is checked for the next batch";
+"batchesPanelWaitsClashesTrial" = "Clashes on the early run of #%1$@; told to rebuild once that run becomes the batch’s version";
 "batchesPanelWaitsFits" = "Fits for the next batch";
 "batchesPanelWaitsFitsAfter" = "Fits for the next batch right behind %1$@";
 "batchesPanelWaitsFix" = "Joins the held batch as its fix";

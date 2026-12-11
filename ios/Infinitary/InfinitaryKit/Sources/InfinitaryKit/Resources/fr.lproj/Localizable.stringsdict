@@ -291,6 +291,24 @@
       <string>Nouveau lot · %1$ld modifications</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld en conflit</string>
+      <key>many</key>
+      <string>%1$ld en conflit</string>
+      <key>other</key>
+      <string>%1$ld en conflit</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeFits</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -361,6 +379,42 @@
       <string>%1$ld attendent une réparation</string>
       <key>other</key>
       <string>%1$ld attendent une réparation</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchCombine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld attend que #%2$@ soit recombiné</string>
+      <key>many</key>
+      <string>%1$ld attendent que #%2$@ soit recombiné</string>
+      <key>other</key>
+      <string>%1$ld attendent que #%2$@ soit recombiné</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld attend la réparation de #%2$@</string>
+      <key>many</key>
+      <string>%1$ld attendent la réparation de #%2$@</string>
+      <key>other</key>
+      <string>%1$ld attendent la réparation de #%2$@</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeWaitsFor</key>

@@ -107,6 +107,12 @@
   "batchesPanelPausedFor": "en pausa {duration}",
   "batchesPanelPausedHeading": "Lotes nuevos en pausa",
   "batchesPanelPausedLine": "Pausaste los lotes nuevos a las {time}.",
+  "batchesPanelPracticeClashes": {
+    "plural": "count",
+    "one": "{count} choca",
+    "many": "{count} chocan",
+    "other": "{count} chocan"
+  },
   "batchesPanelPracticeFits": {
     "plural": "count",
     "one": "{count} encaja",
@@ -115,12 +121,14 @@
   },
   "batchesPanelPracticeHeldNote": "Comprobado en una instantánea del lote detenido #{number}. Los cambios en espera quedan fuera de su reparación.",
   "batchesPanelPracticeOnHeld": "en instantánea detenida",
+  "batchesPanelPracticeOnTrial": "en ejecución anticipada",
   "batchesPanelPracticeRebuilding": {
     "plural": "count",
     "one": "{count} reconstruyendo",
     "many": "{count} reconstruyendo",
     "other": "{count} reconstruyendo"
   },
+  "batchesPanelPracticeTrialNote": "Comprobado en la ejecución anticipada del lote detenido #{number}. Un cambio que choca ahí debe reconstruirse solo cuando esa ejecución pase a ser la versión del lote.",
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "one": "{count} sin comprobar aún",
@@ -132,6 +140,18 @@
     "one": "{count} esperando reparación",
     "many": "{count} esperando reparación",
     "other": "{count} esperando reparación"
+  },
+  "batchesPanelPracticeWaitsBatchCombine": {
+    "plural": "count",
+    "one": "{count} espera a que #{number} se combine de nuevo",
+    "many": "{count} esperan a que #{number} se combine de nuevo",
+    "other": "{count} esperan a que #{number} se combine de nuevo"
+  },
+  "batchesPanelPracticeWaitsBatchRepair": {
+    "plural": "count",
+    "one": "{count} espera la reparación de #{number}",
+    "many": "{count} esperan la reparación de #{number}",
+    "other": "{count} esperan la reparación de #{number}"
   },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
@@ -180,6 +200,9 @@
   "batchesPanelWaitsAfter": "Va justo detrás de {key}, sobre el que está construido",
   "batchesPanelWaitsBase": "Espera a {key} antes de comprobarse para el próximo lote",
   "batchesPanelWaitsBatch": "Entra en el lote después del #{number}",
+  "batchesPanelWaitsBatchCombine": "Espera a que #{number} se combine de nuevo antes de comprobarse para el próximo lote",
+  "batchesPanelWaitsBatchRepair": "Espera la reparación de #{number} antes de comprobarse para el próximo lote",
+  "batchesPanelWaitsClashesTrial": "Choca en la ejecución anticipada de #{number}; se reconstruirá cuando esa ejecución pase a ser la versión del lote",
   "batchesPanelWaitsFits": "Encaja en el siguiente lote",
   "batchesPanelWaitsFitsAfter": "Encaja en el siguiente lote justo detrás de {key}",
   "batchesPanelWaitsFix": "Entra en el lote retenido como su corrección",

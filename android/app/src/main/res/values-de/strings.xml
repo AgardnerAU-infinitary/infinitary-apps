@@ -556,16 +556,22 @@
     <string name="batchesPanelPausedFor">pausiert seit %1$s</string>
     <string name="batchesPanelPausedHeading">Neue Bündel pausiert</string>
     <string name="batchesPanelPausedLine">Du hast neue Bündel um %1$s pausiert.</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="one">%1$s kollidiert</item>
+        <item quantity="other">%1$s kollidieren</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="one">%1$s passt</item>
         <item quantity="other">%1$s passen</item>
     </plurals>
     <string name="batchesPanelPracticeHeldNote">Auf einem Schnappschuss von angehaltenem #%1$s geprüft. Wartende Änderungen bleiben außerhalb der Reparatur.</string>
     <string name="batchesPanelPracticeOnHeld">auf angehaltenem Stand</string>
+    <string name="batchesPanelPracticeOnTrial">auf frühem Lauf</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="one">%1$s baut neu</item>
         <item quantity="other">%1$s bauen neu</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">Auf dem frühen Lauf von angehaltenem #%1$s geprüft. Eine Änderung, die dort kollidiert, soll erst neu bauen, wenn dieser Lauf die Version des Bündels wird.</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="one">%1$s noch nicht geprüft</item>
         <item quantity="other">%1$s noch nicht geprüft</item>
@@ -573,6 +579,14 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="one">%1$s wartet auf Reparatur</item>
         <item quantity="other">%1$s warten auf Reparatur</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="one">%1$s wartet, bis #%2$s neu zusammengeführt ist</item>
+        <item quantity="other">%1$s warten, bis #%2$s neu zusammengeführt ist</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="one">%1$s wartet auf die Reparatur von #%2$s</item>
+        <item quantity="other">%1$s warten auf die Reparatur von #%2$s</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="one">%1$s wartet auf %2$s</item>
@@ -613,6 +627,9 @@
     <string name="batchesPanelWaitsAfter">Kommt direkt hinter %1$s, auf dem es aufbaut</string>
     <string name="batchesPanelWaitsBase">Wartet auf %1$s, bevor es für das nächste Bündel geprüft wird</string>
     <string name="batchesPanelWaitsBatch">Kommt ins Bündel nach #%1$s</string>
+    <string name="batchesPanelWaitsBatchCombine">Wartet, bis #%1$s neu zusammengeführt ist, bevor es für das nächste Bündel geprüft wird</string>
+    <string name="batchesPanelWaitsBatchRepair">Wartet auf die Reparatur von #%1$s, bevor es für das nächste Bündel geprüft wird</string>
+    <string name="batchesPanelWaitsClashesTrial">Kollidiert auf dem frühen Lauf von #%1$s; soll neu bauen, sobald dieser Lauf die Version des Bündels wird</string>
     <string name="batchesPanelWaitsFits">Passt in den nächsten Batch</string>
     <string name="batchesPanelWaitsFitsAfter">Passt in den nächsten Batch direkt hinter %1$s</string>
     <string name="batchesPanelWaitsFix">Kommt als Korrektur ins angehaltene Bündel</string>

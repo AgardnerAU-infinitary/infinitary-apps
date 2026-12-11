@@ -540,19 +540,30 @@
     <string name="batchesPanelPausedFor">已暫停 %1$s</string>
     <string name="batchesPanelPausedHeading">新批次已暫停</string>
     <string name="batchesPanelPausedLine">你在 %1$s 暫停了新批次。</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="other">%1$s 項衝突</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="other">%1$s 項可合入</item>
     </plurals>
     <string name="batchesPanelPracticeHeldNote">已依暫緩批次 #%1$s 的快照預檢。等待中的變更不會混入其修復。</string>
     <string name="batchesPanelPracticeOnHeld">依暫緩快照</string>
+    <string name="batchesPanelPracticeOnTrial">依提前執行</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="other">%1$s 項重建中</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">已依暫緩批次 #%1$s 的提前執行預檢。在那裡衝突的變更，要等該執行成為批次的版本後才會被要求重建。</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="other">%1$s 項尚未檢查</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s 項等待修復</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="other">%1$s 項等待 #%2$s 重新合併</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="other">%1$s 項等待 #%2$s 修復</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="other">%1$s 項等待 %2$s</item>
@@ -589,6 +600,9 @@
     <string name="batchesPanelWaitsAfter">緊跟在它所基於的 %1$s 之後</string>
     <string name="batchesPanelWaitsBase">等待 %1$s，之後才會為下一批次檢查</string>
     <string name="batchesPanelWaitsBatch">加入 #%1$s 之後的批次</string>
+    <string name="batchesPanelWaitsBatchCombine">等待 #%1$s 重新合併，之後才會為下一批次檢查</string>
+    <string name="batchesPanelWaitsBatchRepair">等待 #%1$s 修復，之後才會為下一批次檢查</string>
+    <string name="batchesPanelWaitsClashesTrial">在 #%1$s 的提前執行上衝突；該執行成為批次的版本後再重建</string>
     <string name="batchesPanelWaitsFits">可直接進入下一批次</string>
     <string name="batchesPanelWaitsFitsAfter">緊隨 %1$s 之後進入下一批次</string>
     <string name="batchesPanelWaitsFix">作為修正加入暫緩的批次</string>

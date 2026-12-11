@@ -572,6 +572,11 @@
     <string name="batchesPanelPausedFor">en pause depuis %1$s</string>
     <string name="batchesPanelPausedHeading">Nouveaux lots en pause</string>
     <string name="batchesPanelPausedLine">Vous avez mis les nouveaux lots en pause à %1$s.</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="one">%1$s en conflit</item>
+        <item quantity="many">%1$s en conflit</item>
+        <item quantity="other">%1$s en conflit</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="one">%1$s prêt</item>
         <item quantity="many">%1$s prêts</item>
@@ -579,11 +584,13 @@
     </plurals>
     <string name="batchesPanelPracticeHeldNote">Vérifié sur un instantané du lot bloqué #%1$s. Les changements en attente restent hors de sa réparation.</string>
     <string name="batchesPanelPracticeOnHeld">sur instantané bloqué</string>
+    <string name="batchesPanelPracticeOnTrial">sur exécution anticipée</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="one">%1$s en reconstruction</item>
         <item quantity="many">%1$s en reconstruction</item>
         <item quantity="other">%1$s en reconstruction</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">Vérifié sur l’exécution anticipée du lot bloqué #%1$s. Un changement en conflit là ne sera reconstruit qu’une fois cette exécution devenue la version du lot.</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="one">%1$s pas encore vérifié</item>
         <item quantity="many">%1$s pas encore vérifiés</item>
@@ -593,6 +600,16 @@
         <item quantity="one">%1$s attend une réparation</item>
         <item quantity="many">%1$s attendent une réparation</item>
         <item quantity="other">%1$s attendent une réparation</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="one">%1$s attend que #%2$s soit recombiné</item>
+        <item quantity="many">%1$s attendent que #%2$s soit recombiné</item>
+        <item quantity="other">%1$s attendent que #%2$s soit recombiné</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="one">%1$s attend la réparation de #%2$s</item>
+        <item quantity="many">%1$s attendent la réparation de #%2$s</item>
+        <item quantity="other">%1$s attendent la réparation de #%2$s</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="one">%1$s attend %2$s</item>
@@ -637,6 +654,9 @@
     <string name="batchesPanelWaitsAfter">Passe juste derrière %1$s, sur lequel il est construit</string>
     <string name="batchesPanelWaitsBase">Attend %1$s avant d’être vérifié pour le prochain lot</string>
     <string name="batchesPanelWaitsBatch">Rejoint le lot après #%1$s</string>
+    <string name="batchesPanelWaitsBatchCombine">Attend que #%1$s soit recombiné avant d’être vérifié pour le prochain lot</string>
+    <string name="batchesPanelWaitsBatchRepair">Attend la réparation de #%1$s avant d’être vérifié pour le prochain lot</string>
+    <string name="batchesPanelWaitsClashesTrial">En conflit sur l’exécution anticipée de #%1$s ; sera reconstruit une fois cette exécution devenue la version du lot</string>
     <string name="batchesPanelWaitsFits">Prêt pour le prochain lot</string>
     <string name="batchesPanelWaitsFitsAfter">Prêt pour le prochain lot juste derrière %1$s</string>
     <string name="batchesPanelWaitsFix">Rejoint le lot retenu comme correctif</string>

@@ -540,19 +540,30 @@
     <string name="batchesPanelPausedFor">tạm dừng %1$s</string>
     <string name="batchesPanelPausedHeading">Các lô mới đang tạm dừng</string>
     <string name="batchesPanelPausedLine">Bạn đã tạm dừng các lô mới lúc %1$s.</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="other">%1$s xung đột</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="other">%1$s khớp</item>
     </plurals>
     <string name="batchesPanelPracticeHeldNote">Đã kiểm tra trên ảnh chụp của lô đang tạm giữ #%1$s. Các thay đổi đang chờ vẫn nằm ngoài bản sửa của lô đó.</string>
     <string name="batchesPanelPracticeOnHeld">trên ảnh chụp lô đang tạm giữ</string>
+    <string name="batchesPanelPracticeOnTrial">trên lượt chạy sớm</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="other">%1$s đang xây dựng lại</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">Đã kiểm tra trên lượt chạy sớm của lô đang tạm giữ #%1$s. Thay đổi xung đột ở đó chỉ được yêu cầu xây dựng lại khi lượt chạy đó trở thành phiên bản của lô.</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="other">%1$s chưa kiểm tra</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s đang chờ sửa chữa</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="other">%1$s chờ #%2$s được kết hợp lại</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="other">%1$s chờ lượt sửa chữa của #%2$s</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="other">%1$s đang chờ %2$s</item>
@@ -589,6 +600,9 @@
     <string name="batchesPanelWaitsAfter">Đi ngay sau %1$s, thay đổi mà nó được xây dựng trên đó</string>
     <string name="batchesPanelWaitsBase">Chờ %1$s trước khi được kiểm tra cho lô tiếp theo</string>
     <string name="batchesPanelWaitsBatch">Vào lô sau #%1$s</string>
+    <string name="batchesPanelWaitsBatchCombine">Chờ #%1$s được kết hợp lại trước khi được kiểm tra cho lô tiếp theo</string>
+    <string name="batchesPanelWaitsBatchRepair">Chờ lượt sửa chữa của #%1$s trước khi được kiểm tra cho lô tiếp theo</string>
+    <string name="batchesPanelWaitsClashesTrial">Xung đột trên lượt chạy sớm của #%1$s; sẽ xây dựng lại khi lượt chạy đó trở thành phiên bản của lô</string>
     <string name="batchesPanelWaitsFits">Khớp với lô tiếp theo</string>
     <string name="batchesPanelWaitsFitsAfter">Khớp với lô tiếp theo ngay sau %1$s</string>
     <string name="batchesPanelWaitsFix">Vào lô đang tạm giữ làm bản sửa</string>

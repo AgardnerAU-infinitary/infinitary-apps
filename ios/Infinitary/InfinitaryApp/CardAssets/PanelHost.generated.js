@@ -226422,6 +226422,11 @@ ${FRAME_KEYBOARD_SCRIPT}
         paused: number().nullable().optional(),
         /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
         practiceOnHeld: boolean().optional(),
+        /**
+         * Waiting-line practice ran against the early run's commit of the stale held batch ahead,
+         * which tells no rebuild until that commit is the batch's version.
+         */
+        practiceOnTrial: boolean().optional(),
         line: array(
           batchTaskSchema.extend({
             at: number(),
@@ -226437,7 +226442,14 @@ ${FRAME_KEYBOARD_SCRIPT}
              * Key of the unmerged change it is built on, or that its rebuilt version carries, that
              * practice skipped it for, with no `practice` result of its own.
              */
-            practiceWaitsKey: string().optional()
+            practiceWaitsKey: string().optional(),
+            /** It clashes on the early run's commit (`practiceOnTrial`), with no `practice` result of its own. */
+            practiceClashes: boolean().optional(),
+            /**
+             * Practice has no reading for it because the open batch ahead is stale with no early run
+             * to count on: it waits for that batch's repair, or for it to combine again.
+             */
+            practiceWaitsBatch: boolean().optional()
           })
         ),
         open: object({

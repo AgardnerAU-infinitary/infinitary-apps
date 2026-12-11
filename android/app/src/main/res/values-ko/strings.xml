@@ -540,19 +540,30 @@
     <string name="batchesPanelPausedFor">일시 정지 %1$s</string>
     <string name="batchesPanelPausedHeading">새 일괄 끌어오기 요청 일시 정지됨</string>
     <string name="batchesPanelPausedLine">%1$s에 새 일괄 끌어오기 요청을 일시 정지했어요.</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="other">%1$s개 충돌</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="other">%1$s개 적합</item>
     </plurals>
     <string name="batchesPanelPracticeHeldNote">보류된 #%1$s의 스냅샷에서 확인했습니다. 대기 중인 변경은 복구에 포함되지 않습니다.</string>
     <string name="batchesPanelPracticeOnHeld">보류 스냅샷 기준</string>
+    <string name="batchesPanelPracticeOnTrial">조기 실행 기준</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="other">%1$s개 재구성 중</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">보류된 #%1$s의 조기 실행에서 확인했습니다. 여기서 충돌하는 변경은 그 실행이 일괄 버전이 된 뒤에만 재구성을 요청받습니다.</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="other">%1$s개 아직 확인 전</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s개 복구 대기</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="other">%1$s개가 #%2$s의 재결합을 기다림</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="other">%1$s개가 #%2$s의 복구를 기다림</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="other">%1$s개 %2$s 대기</item>
@@ -589,6 +600,9 @@
     <string name="batchesPanelWaitsAfter">기반인 %1$s 바로 뒤에 들어가요</string>
     <string name="batchesPanelWaitsBase">다음 일괄 끌어오기 요청용으로 확인하기 전에 %1$s을(를) 기다려요</string>
     <string name="batchesPanelWaitsBatch">#%1$s 다음 일괄 끌어오기 요청에 들어가요</string>
+    <string name="batchesPanelWaitsBatchCombine">다음 일괄 끌어오기 요청용으로 확인하기 전에 #%1$s의 재결합을 기다려요</string>
+    <string name="batchesPanelWaitsBatchRepair">다음 일괄 끌어오기 요청용으로 확인하기 전에 #%1$s의 복구를 기다려요</string>
+    <string name="batchesPanelWaitsClashesTrial">#%1$s의 조기 실행에서 충돌해요. 그 실행이 일괄 버전이 되면 재구성해요</string>
     <string name="batchesPanelWaitsFits">다음 배치에 적합합니다</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s 바로 뒤에서 다음 배치에 적합합니다</string>
     <string name="batchesPanelWaitsFix">보류된 일괄 끌어오기 요청에 수정으로 들어가요</string>

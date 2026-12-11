@@ -103,6 +103,11 @@
   "batchesPanelPausedFor": "pausiert seit {duration}",
   "batchesPanelPausedHeading": "Neue Bündel pausiert",
   "batchesPanelPausedLine": "Du hast neue Bündel um {time} pausiert.",
+  "batchesPanelPracticeClashes": {
+    "plural": "count",
+    "one": "{count} kollidiert",
+    "other": "{count} kollidieren"
+  },
   "batchesPanelPracticeFits": {
     "plural": "count",
     "one": "{count} passt",
@@ -110,11 +115,13 @@
   },
   "batchesPanelPracticeHeldNote": "Auf einem Schnappschuss von angehaltenem #{number} geprüft. Wartende Änderungen bleiben außerhalb der Reparatur.",
   "batchesPanelPracticeOnHeld": "auf angehaltenem Stand",
+  "batchesPanelPracticeOnTrial": "auf frühem Lauf",
   "batchesPanelPracticeRebuilding": {
     "plural": "count",
     "one": "{count} baut neu",
     "other": "{count} bauen neu"
   },
+  "batchesPanelPracticeTrialNote": "Auf dem frühen Lauf von angehaltenem #{number} geprüft. Eine Änderung, die dort kollidiert, soll erst neu bauen, wenn dieser Lauf die Version des Bündels wird.",
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "one": "{count} noch nicht geprüft",
@@ -124,6 +131,16 @@
     "plural": "count",
     "one": "{count} wartet auf Reparatur",
     "other": "{count} warten auf Reparatur"
+  },
+  "batchesPanelPracticeWaitsBatchCombine": {
+    "plural": "count",
+    "one": "{count} wartet, bis #{number} neu zusammengeführt ist",
+    "other": "{count} warten, bis #{number} neu zusammengeführt ist"
+  },
+  "batchesPanelPracticeWaitsBatchRepair": {
+    "plural": "count",
+    "one": "{count} wartet auf die Reparatur von #{number}",
+    "other": "{count} warten auf die Reparatur von #{number}"
   },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
@@ -168,6 +185,9 @@
   "batchesPanelWaitsAfter": "Kommt direkt hinter {key}, auf dem es aufbaut",
   "batchesPanelWaitsBase": "Wartet auf {key}, bevor es für das nächste Bündel geprüft wird",
   "batchesPanelWaitsBatch": "Kommt ins Bündel nach #{number}",
+  "batchesPanelWaitsBatchCombine": "Wartet, bis #{number} neu zusammengeführt ist, bevor es für das nächste Bündel geprüft wird",
+  "batchesPanelWaitsBatchRepair": "Wartet auf die Reparatur von #{number}, bevor es für das nächste Bündel geprüft wird",
+  "batchesPanelWaitsClashesTrial": "Kollidiert auf dem frühen Lauf von #{number}; soll neu bauen, sobald dieser Lauf die Version des Bündels wird",
   "batchesPanelWaitsFits": "Passt in den nächsten Batch",
   "batchesPanelWaitsFitsAfter": "Passt in den nächsten Batch direkt hinter {key}",
   "batchesPanelWaitsFix": "Kommt als Korrektur ins angehaltene Bündel",

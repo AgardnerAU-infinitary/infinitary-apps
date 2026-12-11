@@ -540,19 +540,30 @@
     <string name="batchesPanelPausedFor">一時停止中 %1$s</string>
     <string name="batchesPanelPausedHeading">新しい一括プルリクエストは一時停止中</string>
     <string name="batchesPanelPausedLine">%1$s に新しい一括プルリクエストを一時停止しました。</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="other">%1$s 件が競合</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="other">%1$s 件適合</item>
     </plurals>
     <string name="batchesPanelPracticeHeldNote">保留中の #%1$s のスナップショットで確認済みです。待機中の変更は修復に含まれません。</string>
     <string name="batchesPanelPracticeOnHeld">保留スナップショット上</string>
+    <string name="batchesPanelPracticeOnTrial">先行実行上</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="other">%1$s 件再構築中</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">保留中の #%1$s の先行実行で確認済みです。そこで競合する変更は、その実行が一括のバージョンになってから再構築を依頼されます。</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="other">%1$s 件未確認</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s 件修復待ち</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="other">%1$s 件が #%2$s の再結合を待機中</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="other">%1$s 件が #%2$s の修復を待機中</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="other">%1$s 件が %2$s を待機中</item>
@@ -589,6 +600,9 @@
     <string name="batchesPanelWaitsAfter">土台の %1$s のすぐ後ろに入ります</string>
     <string name="batchesPanelWaitsBase">次の一括プルリクエスト向けに確認される前に %1$s を待っています</string>
     <string name="batchesPanelWaitsBatch">#%1$s の次の一括プルリクエストに入ります</string>
+    <string name="batchesPanelWaitsBatchCombine">次の一括プルリクエスト向けに確認される前に #%1$s の再結合を待っています</string>
+    <string name="batchesPanelWaitsBatchRepair">次の一括プルリクエスト向けに確認される前に #%1$s の修復を待っています</string>
+    <string name="batchesPanelWaitsClashesTrial">#%1$s の先行実行で競合しています。その実行が一括のバージョンになってから再構築します</string>
     <string name="batchesPanelWaitsFits">次のバッチに適合します</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s の直後で次のバッチに適合します</string>
     <string name="batchesPanelWaitsFix">保留中の一括プルリクエストに修正として入ります</string>

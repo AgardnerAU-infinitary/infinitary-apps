@@ -91,6 +91,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Done / Got it | Готово / Понятно | |
 | drop (a task) | снять | "Снять задачу", "задача снята"; kept apart from discard. |
 | Dynamic routing | Динамическое распределение | |
+| early run (a held batch's checks run with its fix before the fix is approved) | ранний прогон | |
 | End access (on a secret's row) | Закрыть доступ | Ends what Allow for this task allowed. |
 | estimated (Usage) | оценка | "≈ оценка" |
 | evidence | свидетельства | "Противоречивые свидетельства" |

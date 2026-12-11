@@ -492,6 +492,8 @@
 "batchesPanelPausedLine" = "أوقفت الدفعات الجديدة مؤقتًا عند %1$@.";
 "batchesPanelPracticeHeldNote" = "تم التحقق على لقطة من الدفعة المعلّقة #%1$@. التغييرات المنتظرة تبقى خارج إصلاحها.";
 "batchesPanelPracticeOnHeld" = "على لقطة معلّقة";
+"batchesPanelPracticeOnTrial" = "على التشغيل المبكر";
+"batchesPanelPracticeTrialNote" = "تم التحقق على التشغيل المبكر للدفعة المعلّقة #%1$@. التغيير المتعارض هناك يُطلب إعادة بنائه فقط عندما يصبح هذا التشغيل نسخة الدفعة.";
 "batchesPanelRepairing" = "قيد الإصلاح منذ %1$@";
 "batchesPanelRerunPassed" = "نجحت إعادة التشغيل";
 "batchesPanelResume" = "استئناف";
@@ -515,6 +517,9 @@
 "batchesPanelWaitsAfter" = "يأتي مباشرةً بعد %1$@ الذي بُني عليه";
 "batchesPanelWaitsBase" = "ينتظر %1$@ قبل أن يُفحص للدفعة التالية";
 "batchesPanelWaitsBatch" = "ينضم إلى الدفعة التي بعد #%1$@";
+"batchesPanelWaitsBatchCombine" = "ينتظر إعادة دمج #%1$@ قبل أن يُفحص للدفعة التالية";
+"batchesPanelWaitsBatchRepair" = "ينتظر إصلاح #%1$@ قبل أن يُفحص للدفعة التالية";
+"batchesPanelWaitsClashesTrial" = "يتعارض على التشغيل المبكر لـ #%1$@؛ يُعاد بناؤه عندما يصبح هذا التشغيل نسخة الدفعة";
 "batchesPanelWaitsFits" = "جاهز للدفعة التالية";
 "batchesPanelWaitsFitsAfter" = "جاهز للدفعة التالية مباشرة بعد %1$@";
 "batchesPanelWaitsFix" = "ينضم إلى الدفعة المعلّقة كإصلاح لها";

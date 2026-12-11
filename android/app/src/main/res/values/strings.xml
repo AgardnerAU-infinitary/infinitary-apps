@@ -556,16 +556,22 @@
     <string name="batchesPanelPausedFor">paused %1$s</string>
     <string name="batchesPanelPausedHeading">New batches paused</string>
     <string name="batchesPanelPausedLine">You paused new batches at %1$s.</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="one">%1$s clashes</item>
+        <item quantity="other">%1$s clash</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="one">%1$s fits</item>
         <item quantity="other">%1$s fit</item>
     </plurals>
     <string name="batchesPanelPracticeHeldNote">Checked on a snapshot of held #%1$s. Waiting changes stay out of its repair.</string>
     <string name="batchesPanelPracticeOnHeld">on held snapshot</string>
+    <string name="batchesPanelPracticeOnTrial">on early run</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="one">%1$s rebuilding</item>
         <item quantity="other">%1$s rebuilding</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">Checked on the early run of held #%1$s. A change that clashes there is told to rebuild only once that run becomes the batch’s version.</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="one">%1$s not checked yet</item>
         <item quantity="other">%1$s not checked yet</item>
@@ -573,6 +579,14 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="one">%1$s waiting on repair</item>
         <item quantity="other">%1$s waiting on repair</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="one">%1$s waits for #%2$s to combine again</item>
+        <item quantity="other">%1$s wait for #%2$s to combine again</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="one">%1$s waits for #%2$s’s repair</item>
+        <item quantity="other">%1$s wait for #%2$s’s repair</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="one">%1$s waits for %2$s</item>
@@ -613,6 +627,9 @@
     <string name="batchesPanelWaitsAfter">Goes right behind %1$s, which it is built on</string>
     <string name="batchesPanelWaitsBase">Waits for %1$s before it is checked for the next batch</string>
     <string name="batchesPanelWaitsBatch">Joins the batch after #%1$s</string>
+    <string name="batchesPanelWaitsBatchCombine">Waits for #%1$s to combine again before it is checked for the next batch</string>
+    <string name="batchesPanelWaitsBatchRepair">Waits for #%1$s’s repair before it is checked for the next batch</string>
+    <string name="batchesPanelWaitsClashesTrial">Clashes on the early run of #%1$s; told to rebuild once that run becomes the batch’s version</string>
     <string name="batchesPanelWaitsFits">Fits for the next batch</string>
     <string name="batchesPanelWaitsFitsAfter">Fits for the next batch right behind %1$s</string>
     <string name="batchesPanelWaitsFix">Joins the held batch as its fix</string>

@@ -78,6 +78,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Done / Got it | 完成 / 知道了 | |
 | drop (a task) | 放弃 | |
 | Dynamic routing | 动态分配 | Plain words for sending work to a level and then to the model with the most allowance left. |
+| early run (a held batch's checks run with its fix before the fix is approved) | 提前运行 | |
 | End access (on a secret's row) | 结束访问 | Ends what Allow for this task allowed. |
 | estimate / estimated (cost) | 估算 | As in 估算美元. |
 | evidence / source | 证据 / 来源 | A finding's support and what it cites. |

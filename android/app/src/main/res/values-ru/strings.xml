@@ -588,6 +588,12 @@
     <string name="batchesPanelPausedFor">на паузе %1$s</string>
     <string name="batchesPanelPausedHeading">Новые пакеты на паузе</string>
     <string name="batchesPanelPausedLine">Вы поставили новые пакеты на паузу в %1$s.</string>
+    <plurals name="batchesPanelPracticeClashes">
+        <item quantity="one">%1$s конфликтует</item>
+        <item quantity="few">%1$s конфликтуют</item>
+        <item quantity="many">%1$s конфликтуют</item>
+        <item quantity="other">%1$s конфликтуют</item>
+    </plurals>
     <plurals name="batchesPanelPracticeFits">
         <item quantity="one">%1$s подходит</item>
         <item quantity="few">%1$s подходят</item>
@@ -596,12 +602,14 @@
     </plurals>
     <string name="batchesPanelPracticeHeldNote">Проверено на снимке приостановленного пакета #%1$s. Ожидающие изменения не входят в его починку.</string>
     <string name="batchesPanelPracticeOnHeld">на снимке приостановленного пакета</string>
+    <string name="batchesPanelPracticeOnTrial">на раннем прогоне</string>
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="one">%1$s пересобирается</item>
         <item quantity="few">%1$s пересобираются</item>
         <item quantity="many">%1$s пересобираются</item>
         <item quantity="other">%1$s пересобираются</item>
     </plurals>
+    <string name="batchesPanelPracticeTrialNote">Проверено на раннем прогоне приостановленного пакета #%1$s. Изменение с конфликтом получит просьбу пересобраться, только когда этот прогон станет версией пакета.</string>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="one">%1$s ещё не проверено</item>
         <item quantity="few">%1$s ещё не проверены</item>
@@ -613,6 +621,18 @@
         <item quantity="few">%1$s ждут починки</item>
         <item quantity="many">%1$s ждут починки</item>
         <item quantity="other">%1$s ждут починки</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchCombine">
+        <item quantity="one">%1$s ждёт повторной сборки #%2$s</item>
+        <item quantity="few">%1$s ждут повторной сборки #%2$s</item>
+        <item quantity="many">%1$s ждут повторной сборки #%2$s</item>
+        <item quantity="other">%1$s ждут повторной сборки #%2$s</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitsBatchRepair">
+        <item quantity="one">%1$s ждёт починки #%2$s</item>
+        <item quantity="few">%1$s ждут починки #%2$s</item>
+        <item quantity="many">%1$s ждут починки #%2$s</item>
+        <item quantity="other">%1$s ждут починки #%2$s</item>
     </plurals>
     <plurals name="batchesPanelPracticeWaitsFor">
         <item quantity="one">%1$s ждёт %2$s</item>
@@ -661,6 +681,9 @@
     <string name="batchesPanelWaitsAfter">Идёт сразу за %1$s, на которой построена</string>
     <string name="batchesPanelWaitsBase">Ждёт %1$s, прежде чем пройти проверку для следующего пакета</string>
     <string name="batchesPanelWaitsBatch">Войдёт в пакет, следующий за #%1$s</string>
+    <string name="batchesPanelWaitsBatchCombine">Ждёт повторной сборки #%1$s, прежде чем пройти проверку для следующего пакета</string>
+    <string name="batchesPanelWaitsBatchRepair">Ждёт починки #%1$s, прежде чем пройти проверку для следующего пакета</string>
+    <string name="batchesPanelWaitsClashesTrial">Конфликтует на раннем прогоне #%1$s; пересоберётся, когда этот прогон станет версией пакета</string>
     <string name="batchesPanelWaitsFits">Подходит для следующего пакета</string>
     <string name="batchesPanelWaitsFitsAfter">Подходит для следующего пакета сразу после %1$s</string>
     <string name="batchesPanelWaitsFix">Войдёт в приостановленный пакет как его исправление</string>

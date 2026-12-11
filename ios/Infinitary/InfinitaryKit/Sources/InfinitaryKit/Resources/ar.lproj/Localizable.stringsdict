@@ -387,6 +387,30 @@
       <string>دفعة جديدة · التغييرات: %1$ld</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld متعارضة</string>
+      <key>one</key>
+      <string>%1$ld متعارض</string>
+      <key>two</key>
+      <string>%1$ld متعارضان</string>
+      <key>few</key>
+      <string>%1$ld متعارضة</string>
+      <key>many</key>
+      <string>%1$ld متعارضاً</string>
+      <key>other</key>
+      <string>%1$ld متعارضة</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeFits</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -481,6 +505,54 @@
       <string>%1$ld بانتظار إصلاح</string>
       <key>other</key>
       <string>%1$ld بانتظار إصلاح</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchCombine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار إعادة دمج #%2$@</string>
+      <key>one</key>
+      <string>%1$ld ينتظر إعادة دمج #%2$@</string>
+      <key>two</key>
+      <string>%1$ld ينتظران إعادة دمج #%2$@</string>
+      <key>few</key>
+      <string>%1$ld تنتظر إعادة دمج #%2$@</string>
+      <key>many</key>
+      <string>%1$ld ينتظر إعادة دمج #%2$@</string>
+      <key>other</key>
+      <string>%1$ld تنتظر إعادة دمج #%2$@</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار إصلاح #%2$@</string>
+      <key>one</key>
+      <string>%1$ld ينتظر إصلاح #%2$@</string>
+      <key>two</key>
+      <string>%1$ld ينتظران إصلاح #%2$@</string>
+      <key>few</key>
+      <string>%1$ld تنتظر إصلاح #%2$@</string>
+      <key>many</key>
+      <string>%1$ld ينتظر إصلاح #%2$@</string>
+      <key>other</key>
+      <string>%1$ld تنتظر إصلاح #%2$@</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeWaitsFor</key>

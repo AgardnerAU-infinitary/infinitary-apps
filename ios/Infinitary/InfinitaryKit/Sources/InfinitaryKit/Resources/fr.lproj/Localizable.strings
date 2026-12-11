@@ -492,6 +492,8 @@
 "batchesPanelPausedLine" = "Vous avez mis les nouveaux lots en pause à %1$@.";
 "batchesPanelPracticeHeldNote" = "Vérifié sur un instantané du lot bloqué #%1$@. Les changements en attente restent hors de sa réparation.";
 "batchesPanelPracticeOnHeld" = "sur instantané bloqué";
+"batchesPanelPracticeOnTrial" = "sur exécution anticipée";
+"batchesPanelPracticeTrialNote" = "Vérifié sur l’exécution anticipée du lot bloqué #%1$@. Un changement en conflit là ne sera reconstruit qu’une fois cette exécution devenue la version du lot.";
 "batchesPanelRepairing" = "en réparation depuis %1$@";
 "batchesPanelRerunPassed" = "relance réussie";
 "batchesPanelResume" = "Reprendre";
@@ -515,6 +517,9 @@
 "batchesPanelWaitsAfter" = "Passe juste derrière %1$@, sur lequel il est construit";
 "batchesPanelWaitsBase" = "Attend %1$@ avant d’être vérifié pour le prochain lot";
 "batchesPanelWaitsBatch" = "Rejoint le lot après #%1$@";
+"batchesPanelWaitsBatchCombine" = "Attend que #%1$@ soit recombiné avant d’être vérifié pour le prochain lot";
+"batchesPanelWaitsBatchRepair" = "Attend la réparation de #%1$@ avant d’être vérifié pour le prochain lot";
+"batchesPanelWaitsClashesTrial" = "En conflit sur l’exécution anticipée de #%1$@ ; sera reconstruit une fois cette exécution devenue la version du lot";
 "batchesPanelWaitsFits" = "Prêt pour le prochain lot";
 "batchesPanelWaitsFitsAfter" = "Prêt pour le prochain lot juste derrière %1$@";
 "batchesPanelWaitsFix" = "Rejoint le lot retenu comme correctif";

@@ -19,6 +19,7 @@ import {
   standingRebuild,
 } from "./line";
 import type { BatchPracticeSnapshot } from "./practice";
+import { trialStands } from "./repairSet";
 
 /** What the view reads of the app's own records for one repository. */
 export type BatchesViewSources = {
@@ -100,10 +101,15 @@ function repoView(
       : Boolean(open && told.branch === open.branch);
     return stands ? told : undefined;
   };
+  const practiceOnTrial = practice?.trial === true;
+  // A stale open batch with no early run to count on: the line waits for that batch. With an
+  // early run standing, a change with no reading yet is only not checked yet.
+  const waitsBatch = Boolean(open?.stale && open.members.length > 0 && !trialStands(record));
   const practiceOnHeld =
     practice?.held === true ||
     Boolean(
-      open?.hold &&
+      !practiceOnTrial &&
+        open?.hold &&
         waitingLine.some((change) => {
           const told = activePracticeRebuild(change);
           return (
@@ -126,6 +132,7 @@ function repoView(
     nextBatchAt: nextBatchAt(record, gap ?? undefined) ?? null,
     paused: record.paused?.at ?? null,
     ...(practiceOnHeld ? { practiceOnHeld: true } : {}),
+    ...(practiceOnTrial ? { practiceOnTrial: true } : {}),
     // A version whose rebuild stands waits for its rebuilt version in no batch: it reads as left out.
     line: waitingLine.map((change) => {
       const practiced = practice?.entries.find(
@@ -135,7 +142,7 @@ function repoView(
       const waitsKey =
         practiced?.state === "waiting-base" && practiced.ahead ? keyOf(practiced.ahead) : null;
       const state =
-        practiced?.state === "waiting-base"
+        practiced?.state === "waiting-base" || practiced?.state === "clashes"
           ? undefined
           : (practiced?.state ?? (activeRebuild ? "rebuilding" : undefined));
       const aheadKey = state && practiced?.ahead ? keyOf(practiced.ahead) : null;
@@ -147,6 +154,8 @@ function repoView(
         ...(state ? { practice: state } : {}),
         ...(aheadKey ? { practiceAheadKey: aheadKey } : {}),
         ...(waitsKey ? { practiceWaitsKey: waitsKey } : {}),
+        ...(practiced?.state === "clashes" ? { practiceClashes: true } : {}),
+        ...(waitsBatch && !practiced && !state ? { practiceWaitsBatch: true } : {}),
       };
     }),
     open: open

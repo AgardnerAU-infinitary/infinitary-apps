@@ -560,6 +560,8 @@ export type PanelBatchRepo = {
   paused?: number | null;
   /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
   practiceOnHeld?: boolean;
+  /** Waiting-line practice ran against the early run's commit of the stale held batch ahead. */
+  practiceOnTrial?: boolean;
   /** The approved changes waiting, in approval order. */
   line: (PanelBatchTask & {
     at: number;
@@ -569,6 +571,10 @@ export type PanelBatchRepo = {
     practiceAheadKey?: string | null;
     /** Key of the unmerged change practice skipped it for, with no `practice` result of its own. */
     practiceWaitsKey?: string;
+    /** It clashes on the early run's commit, with no `practice` result of its own. */
+    practiceClashes?: boolean;
+    /** No reading: the open batch ahead is stale with no early run to count on. */
+    practiceWaitsBatch?: boolean;
   })[];
   open: {
     number: number | null;

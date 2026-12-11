@@ -1088,6 +1088,104 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(approved.told[1]?.told.members).toEqual([{ taskId: m1.taskId, head: m1.head }]);
   });
 
+  // Intent: the captain's ask (INF-11973), "usually the waiting batch should show how many
+  // fits": while a held batch is stale and its early run with a declared fix stands, practice
+  // counts the waiting line against the early run's commit, tells no rebuild and publishes no
+  // practice version; with no early run it reads nothing.
+  it("counts the waiting line on a stale held batch's early run and tells nothing until that run is the batch's version", async () => {
+    const at = host();
+    const button = change(at, {
+      taskId: "task-button",
+      title: "feat(export): rename Export button",
+      files: { "src/button.ts": "export const label = 'Export';\n" },
+      approvedAt: 500,
+    });
+    const fix = report(at, "task-fix", "'PDF', 'FIX'", 600);
+    const heldBatch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [button],
+      at: AT,
+    });
+    const early = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [button, fix],
+      at: AT,
+    });
+    const openHeld = combined(EMPTY_BATCH_RECORD, heldBatch, {
+      branch: "infinitary-batch/1142",
+      at: AT,
+    });
+    run(at.home, "push", "--quiet", "origin", `${heldBatch.head}:refs/heads/infinitary-batch/1142`);
+    const heldOpen = openHeld.open;
+    if (!heldOpen) throw new Error("expected open held batch");
+    // Writes the shared report file: it fits on the held version alone, and clashes only with the fix.
+    const csv = report(at, "task-csv", "'PDF', 'CSV'", 1_000);
+    const title = change(at, {
+      taskId: "task-title",
+      title: "fix(report): fix report title",
+      files: { "src/title.ts": "export const title = 'Report';\n" },
+      approvedAt: 2_000,
+    });
+    const trial = {
+      task: fix.taskId,
+      version: fix.head,
+      head: early.head,
+      base: early.base,
+      members: early.members,
+      at: AT + 200,
+    };
+    const stale = {
+      ...openHeld,
+      open: {
+        ...heldOpen,
+        hold: {
+          at: AT + 100,
+          head: heldBatch.head,
+          reason: "checks" as const,
+          checks: ["android"],
+        },
+        holds: 1,
+        stale: true as const,
+      },
+      line: [csv, title],
+      repairSet: {
+        held: [heldBatch.head],
+        members: heldBatch.members.map(({ taskId, head }) => ({ taskId, head })),
+        sentBack: [],
+        fixes: [{ taskId: fix.taskId, trial }],
+      },
+    };
+    const branchesBefore = run(at.bare, "for-each-ref", "--format=%(refname)", "refs/heads/");
+    const home = practiceAt(at, stale, [], undefined, () => true);
+
+    await home.run();
+
+    expect(home.told).toEqual([]);
+    expect(home.toldOpen).toEqual([]);
+    expect(home.notes).toEqual([]);
+    expect(home.published()).toEqual([]);
+    expect(home.record().rebuilds).toBeUndefined();
+    expect(run(at.bare, "for-each-ref", "--format=%(refname)", "refs/heads/")).toBe(branchesBefore);
+    expect(home.snapshot()).toEqual({
+      onto: early.head,
+      held: false,
+      trial: true,
+      entries: [
+        { taskId: "task-csv", head: csv.head, state: "clashes" },
+        { taskId: "task-title", head: title.head, state: "fits" },
+      ],
+    });
+
+    // The same stale batch once its early run is gone reads nothing, as before.
+    const { repairSet: _repairSet, ...noRun } = stale;
+    const without = practiceAt(at, noRun, [], undefined, () => true);
+    await without.run();
+    expect(without.snapshot()).toBeUndefined();
+    expect(without.told).toEqual([]);
+  });
+
   // Intent: BatchPractice.stackDisposition mirrors practice.run's held guard so an unapproved held
   // member answers "wait" without scheduling a probe that would trigger a needless baseMovedWake.
   it("answers wait from BatchPractice.stackDisposition when a held batch member is not approved", () => {

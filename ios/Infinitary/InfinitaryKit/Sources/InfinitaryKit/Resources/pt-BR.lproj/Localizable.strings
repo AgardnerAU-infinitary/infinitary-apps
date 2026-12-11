@@ -492,6 +492,8 @@
 "batchesPanelPausedLine" = "Você pausou novos lotes às %1$@.";
 "batchesPanelPracticeHeldNote" = "Verificado em um retrato do lote retido #%1$@. As mudanças em espera ficam fora do reparo.";
 "batchesPanelPracticeOnHeld" = "em retrato retido";
+"batchesPanelPracticeOnTrial" = "na execução antecipada";
+"batchesPanelPracticeTrialNote" = "Verificado na execução antecipada do lote retido #%1$@. Uma mudança em conflito ali só é reconstruída quando essa execução virar a versão do lote.";
 "batchesPanelRepairing" = "em reparo há %1$@";
 "batchesPanelRerunPassed" = "passou ao rodar de novo";
 "batchesPanelResume" = "Retomar";
@@ -515,6 +517,9 @@
 "batchesPanelWaitsAfter" = "Entra logo depois de %1$@, sobre a qual foi construída";
 "batchesPanelWaitsBase" = "Aguarda %1$@ antes de ser verificada para o próximo lote";
 "batchesPanelWaitsBatch" = "Entra no lote depois do #%1$@";
+"batchesPanelWaitsBatchCombine" = "Aguarda #%1$@ ser combinado de novo antes de ser verificada para o próximo lote";
+"batchesPanelWaitsBatchRepair" = "Aguarda o reparo de #%1$@ antes de ser verificada para o próximo lote";
+"batchesPanelWaitsClashesTrial" = "Em conflito na execução antecipada de #%1$@; será reconstruída quando essa execução virar a versão do lote";
 "batchesPanelWaitsFits" = "Encaixa no próximo lote";
 "batchesPanelWaitsFitsAfter" = "Encaixa no próximo lote logo atrás de %1$@";
 "batchesPanelWaitsFix" = "Entra no lote retido como sua correção";

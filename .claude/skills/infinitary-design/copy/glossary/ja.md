@@ -84,6 +84,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | draft (pull request) | ドラフト | GitHub's Japanese interface word. |
 | drop (a task) | 取りやめ | Softer than 中止 and distinct from 破棄. |
 | Dynamic routing | 動的な振り分け | Plain words for sending work to a level and then to the model with the most allowance left; ルーティング would be jargon. |
+| early run (a held batch's checks run with its fix before the fix is approved) | 先行実行 | |
 | End access (on a secret's row) | アクセスを終了 | Ends what Allow for this task allowed. |
 | estimate / estimated (cost) | 推定 | As in 推定値 and 推定（米ドル）; the command search keeps 見積もり as a search word. |
 | evidence / source | 根拠 / 出典 | A finding's support and what it cites. |

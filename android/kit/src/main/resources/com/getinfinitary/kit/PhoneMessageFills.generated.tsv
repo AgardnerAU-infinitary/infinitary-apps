@@ -505,12 +505,17 @@ batchesPanelPause
 batchesPanelPausedFor	duration	
 batchesPanelPausedHeading		
 batchesPanelPausedLine	time	
+batchesPanelPracticeClashes	count	count
 batchesPanelPracticeFits	count	count
 batchesPanelPracticeHeldNote	number	
 batchesPanelPracticeOnHeld		
+batchesPanelPracticeOnTrial		
 batchesPanelPracticeRebuilding	count	count
+batchesPanelPracticeTrialNote	number	
 batchesPanelPracticeUnchecked	count	count
 batchesPanelPracticeWaitingRepair	count	count
+batchesPanelPracticeWaitsBatchCombine	count,number	count
+batchesPanelPracticeWaitsBatchRepair	count,number	count
 batchesPanelPracticeWaitsFor	count,key	count
 batchesPanelRepairing	duration	
 batchesPanelRerunPassed		
@@ -538,6 +543,9 @@ batchesPanelWaitingHeading
 batchesPanelWaitsAfter	key	
 batchesPanelWaitsBase	key	
 batchesPanelWaitsBatch	number	
+batchesPanelWaitsBatchCombine	number	
+batchesPanelWaitsBatchRepair	number	
+batchesPanelWaitsClashesTrial	number	
 batchesPanelWaitsFits		
 batchesPanelWaitsFitsAfter	key	
 batchesPanelWaitsFix		

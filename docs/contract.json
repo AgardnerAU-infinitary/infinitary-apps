@@ -13929,6 +13929,9 @@
                 "practiceOnHeld": {
                   "type": "boolean"
                 },
+                "practiceOnTrial": {
+                  "type": "boolean"
+                },
                 "line": {
                   "type": "array",
                   "items": {
@@ -13986,6 +13989,12 @@
                       },
                       "practiceWaitsKey": {
                         "type": "string"
+                      },
+                      "practiceClashes": {
+                        "type": "boolean"
+                      },
+                      "practiceWaitsBatch": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
