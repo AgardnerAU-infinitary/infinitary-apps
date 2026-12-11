@@ -89,7 +89,7 @@ import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { crewApprovals } from "./policy/crewApprovals";
-import { createManagedPolicy } from "./policy/managedPolicy";
+import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
@@ -162,7 +162,12 @@ export async function createServices(
   emit: CoreEventSink,
   // `paused`: a home stopped mid-move starts no timer, recovery or quota reading (docs/devices.md, "The stop").
   // `accepted`: told once the saved data is accepted, before anything starts; it may throw to start nothing.
-  options: { computerLanguage?: string; paused?: boolean; accepted?: () => void } = {},
+  options: {
+    computerLanguage?: string;
+    paused?: boolean;
+    accepted?: () => void;
+    policy?: ManagedPolicyOwner;
+  } = {},
 ): Promise<CoreServices> {
   const startTimings = new StartTimings();
   const paths = appPathsFor(host.app.userDataDir);
@@ -181,14 +186,16 @@ export async function createServices(
   if (standIns.comingSoonRuns) runComingSoonProviders(true);
   // The administrator's policy, read whole before any browser or listener
   // below starts, and followed from here on (docs/managed-policy.md).
-  const policy = await createManagedPolicy({
-    standIns,
-    address: {
-      folder: join(paths.userData, POLICY_ADDRESS_FOLDER),
-      userAgent: policyUserAgent(host.app.version),
-    },
-  });
-  policy.subscribe((current) => emit("inf:policy", current));
+  const policy =
+    options.policy ??
+    (await createManagedPolicy({
+      standIns,
+      address: {
+        folder: join(paths.userData, POLICY_ADDRESS_FOLDER),
+        userAgent: policyUserAgent(host.app.version),
+      },
+    }));
+  const stopPolicyPush = policy.subscribe((current) => emit("inf:policy", current));
   const saidPolicies = new SaidPolicies();
   // A journey's Claude Code policy, read where the organization's
   // server-managed settings would be (docs/harness-policies.md, "In a journey").
@@ -588,6 +595,7 @@ export async function createServices(
     host,
     paths,
     standIns,
+    policy,
     fseventsdWatched: () => fseventsdWatched,
     keepsStable: (deviceId) => saidPolicies.of(deviceId)?.effective.updateChannel === "stable",
     tasks,
@@ -625,7 +633,9 @@ export async function createServices(
   };
   keepPhones();
   devices.subscribe(keepPhones);
+  const remoteAccessDisabled = () => policy.current().effective.disableRemoteAccess;
   const tailscale = new TailscaleService({
+    remoteAccessDisabled,
     userDataDir: paths.userData,
     binaryPath: resolveTailscaleBinary(host.app),
     listenPort: devices.port,
@@ -638,6 +648,13 @@ export async function createServices(
     devices.notifyAddressesChanged();
   });
   void tailscale.start();
+  let wasRemoteOff = remoteAccessDisabled();
+  const stopTailscalePolicy = policy.subscribe(() => {
+    const off = remoteAccessDisabled();
+    if (wasRemoteOff === off) return;
+    wasRemoteOff = off;
+    void tailscale.policyChanged();
+  });
   readTaskFacts = (read) =>
     settings.readProjection(() =>
       repos.readProjection(() =>
@@ -692,6 +709,7 @@ export async function createServices(
     settings,
     devices,
     relayUrl: standIns.pushRelayUrl,
+    remoteAccessSignal: () => policy.remoteAccessSignal(),
     tasks,
     repos,
     cardStore,
@@ -1622,7 +1640,9 @@ export async function createServices(
     corrections,
     tagging,
     stopLivenessSweep: () => {
-      policy.stop();
+      stopPolicyPush();
+      stopTailscalePolicy();
+      if (!options.policy) policy.stop();
       clearInterval(livenessInterval);
       clearInterval(catalogInterval);
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
@@ -1687,7 +1707,7 @@ export async function createServices(
     cardAdds: homeDevices.cardAdds,
     nearbyMacs: homeDevices.nearbyMacs,
     homeAnnouncement: homeDevices.homeAnnouncement,
-    ...(homeDevices.phoneDoor ? { phoneDoor: homeDevices.phoneDoor } : {}),
+    stopPhoneDoor: homeDevices.stopPhoneDoor,
     tailscale,
     privacyWatch: homeDevices.privacyWatch,
     freezeRecorder,

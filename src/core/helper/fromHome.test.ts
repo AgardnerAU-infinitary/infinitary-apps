@@ -8,12 +8,15 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { workOutcomeLine } from "@shared/remoteLogin";
-import { afterEach, describe, expect, it } from "vitest";
+import { PassThrough } from "node:stream";
+import { OWN_IDENTITY } from "@shared/codeNames";
+import { readWorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
+import * as policyRuntime from "../policy/managedPolicy";
 import {
   type BackgroundContext,
   launchctlAt,
@@ -22,6 +25,7 @@ import {
   startInBackground,
 } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
+import { runCli } from "./cli";
 import { removeFromHome, restartFromHome, updateFromHome } from "./fromHome";
 import { finishRemoval, helperStatus } from "./run";
 import { helperWords } from "./words";
@@ -200,6 +204,87 @@ describe("the work mode started by its home over Remote Login", () => {
     );
     expect(new JoinedHome(at.dataDir, () => {}).read()?.grant.deviceId).toBe("mini");
   });
+
+  it.each(["restart", "remove"] as const)(
+    "finishes an admitted local %s when managed access turns off during the agent stop",
+    async (command) => {
+      const at = await joined();
+      const dir = scratchDir("infinitary-from-home-policy-");
+      const off = join(dir, "managed-policy.json");
+      const create = policyRuntime.createManagedPolicy;
+      let owner: policyRuntime.ManagedPolicyOwner | undefined;
+      const created = vi
+        .spyOn(policyRuntime, "createManagedPolicy")
+        .mockImplementation(async (options) => {
+          owner = await create(options);
+          return owner;
+        });
+      const stdout = new PassThrough();
+      let output = "";
+      stdout.on("data", (chunk) => {
+        output += String(chunk);
+      });
+      let toggled = false;
+      const launchctl = async (args: readonly string[]) => {
+        at.asked.push([...args]);
+        if (args[0] === "bootout" && !toggled) {
+          if (!owner) throw new Error("The CLI did not open its policy reader");
+          toggled = true;
+          writeFileSync(off, '{"disableRemoteAccess":true}');
+          await owner.refresh();
+          expect(owner.remoteAccessSignal().aborted).toBe(true);
+        }
+        return { ok: true, output: "" };
+      };
+      const invoke = () =>
+        runCli(
+          [command, "--from-home", "--home", EXPECTED.homeKey, "--device", EXPECTED.deviceId],
+          {
+            version: "0.8.2",
+            place: {
+              packaged: false,
+              flavor: "dev",
+              spelling: OWN_IDENTITY,
+              folderSpelling: OWN_IDENTITY,
+              dataDir: at.dataDir,
+              move: null,
+              retired: false,
+            },
+            launcher: {
+              executable: join(at.kept, "Contents", "MacOS", "Firstmate 3000"),
+              args: [],
+            },
+            serviceManager: { launchctl },
+            backgroundEnv: {},
+            env: { INFINITARY_MANAGED_POLICY_DIR: dir },
+            stdin: new PassThrough(),
+            stdout,
+            stopSignal: () => new Promise(() => {}),
+          },
+        );
+      try {
+        expect(await invoke()).toBe(0);
+        expect(toggled).toBe(true);
+        if (command === "restart") {
+          expect(readWorkOutcome(output)).toEqual({ firstmate: "restarted" });
+          expect(at.asked.some(([verb]) => verb === "bootstrap")).toBe(true);
+          expect(new JoinedHome(at.dataDir).read()?.grant.deviceId).toBe(EXPECTED.deviceId);
+        } else {
+          expect(readWorkOutcome(output)).toEqual({ firstmate: "removed", kept: [] });
+          expect(new JoinedHome(at.dataDir).read()).toBeNull();
+          expect(existsSync(at.kept)).toBe(false);
+        }
+        output = "";
+        expect(await invoke()).toBe(1);
+        expect(readWorkOutcome(output)).toMatchObject({
+          firstmate: "refused",
+          reason: "remote-access-disabled",
+        });
+      } finally {
+        created.mockRestore();
+      }
+    },
+  );
 
   it("waits for launchd to let a run that is still stopping go before it starts it again", async () => {
     const at = await joined();

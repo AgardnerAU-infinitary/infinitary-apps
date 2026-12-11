@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import type { DeviceGrant, SteppedDown } from "@shared/devices";
 import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import {
@@ -48,6 +49,7 @@ import { DATABASES } from "../folderMove/rewrite";
 import { isHalfKey, isLockKey } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import { type DialFound, devicesDialAt, devicesLines } from "./devicesReach";
+import { packedSize, readRemotes } from "./outgoingProjectReads";
 import { Inflight, type ListedFile, MoveList, PACK_BYTES, packBytes, sha256Of } from "./packs";
 import {
   answeredFirst,
@@ -190,7 +192,8 @@ export type OutgoingHost = {
    * Whether macOS keeps this app off the local network (`localNetworkRefused`
    * in `../devices/nearby.ts`); absent on a computer that cannot tell.
    */
-  localNetworkRefused?: () => Promise<boolean>;
+  remoteAccessSignal?: () => AbortSignal;
+  localNetworkRefused?: (signal?: AbortSignal) => Promise<boolean>;
   homeNumber: () => number;
   /** Takes a higher home number, which every device follows and every lower home is refused by. */
   raiseHomeNumber: (homeNumber: number) => void;
@@ -212,7 +215,7 @@ export type OutgoingHost = {
    */
   leaveBehind?: (deviceId: string, leave: MoveLeave) => void;
   /** The started tasks on this computer, each read against moving to `to`. */
-  localTasks: (to: string) => Promise<LocalTask[]>;
+  localTasks: (to: string, signal?: AbortSignal) => Promise<LocalTask[]>;
   moveTask: (taskId: string, to: string) => Promise<{ ok: boolean; text: string }>;
   cancelTask: (taskId: string) => void;
   /** The project folders the first mate keeps, but the personal workspace, which is in the record. */
@@ -300,6 +303,7 @@ export type HomeHandOver = {
 type Crossed = { size: number; sha256: string };
 
 type Running = {
+  remoteSignal?: AbortSignal;
   move: string;
   to: string;
   /** What this computer keeps on once the first mate runs at `to`. */
@@ -414,7 +418,10 @@ export class OutgoingHomeMove {
     address?: string,
     options: { devices?: boolean } = {},
   ): Promise<{ ready: HomeMoveReady; secrets: SecretsRoute; stay?: StayReason; left: number }> {
-    const { left, ...ready } = await this.readyList(deviceId, leave, address, options);
+    const signal = this.host.remoteAccessSignal?.();
+    signal?.throwIfAborted();
+    const { left, ...ready } = await this.readyList(deviceId, leave, address, options, signal);
+    signal?.throwIfAborted();
     return {
       ready: { ...ready, gaps: ready.gaps.slice(0, 64) },
       secrets: ready.secrets,
@@ -428,6 +435,7 @@ export class OutgoingHomeMove {
     leave: MoveLeave,
     address: string | undefined,
     options: { devices?: boolean },
+    signal?: AbortSignal,
   ): Promise<HomeMoveReady & { secrets: SecretsRoute; stay?: StayReason; left?: number }> {
     let secrets: SecretsRoute = "stay";
     let stay: StayReason | undefined;
@@ -445,6 +453,7 @@ export class OutgoingHomeMove {
       return { deviceId, name, gaps, secrets };
     }
     let facts: HomeMoveFacts;
+    signal?.throwIfAborted();
     try {
       facts = homeMoveFactsSchema.parse(await this.host.ask(deviceId, HOME_READY_ORDER, []));
     } catch {
@@ -478,6 +487,7 @@ export class OutgoingHomeMove {
           (channel, args) => this.host.ask(deviceId, channel, args),
           given,
           { devices: options.devices },
+          signal,
         ));
         if (given) addressCheck = checkedAddress(reach, given);
       } catch {
@@ -515,7 +525,8 @@ export class OutgoingHomeMove {
         text: words.spaceHere(await this.host.ownName(), free, needsHere),
         ...offer(free, needsHere),
       });
-    const tasks = await this.host.localTasks(deviceId);
+    signal?.throwIfAborted();
+    const tasks = await this.host.localTasks(deviceId, signal);
     // A computer that stopped answering is its own line, once, never a reason a task cannot move.
     if (tasks.some((task) => !task.movable && task.unanswered))
       gaps.push({ id: "stopped-answering", level: "blocks", text: words.stoppedAnswering(shown) });
@@ -624,14 +635,17 @@ export class OutgoingHomeMove {
     ask: (channel: string, args: unknown) => Promise<unknown>,
     given?: string,
     options: { devices?: boolean } = {},
+    signal?: AbortSignal,
   ): Promise<{ reach: ReachResult; devices?: DialFound[] }> {
+    signal?.throwIfAborted();
     const answer = homeReachAnswerSchema.parse(await ask(HOME_REACH_ORDER, []));
+    signal?.throwIfAborted();
     const pin = this.host.pinOf(deviceId);
     // Your devices dial only while that computer listens, so beside this dial.
     const listening = devicesDialAt(answer, given);
     const askDevices = options.devices ? this.host.devicesReach : undefined;
     const [reach, devices] = await Promise.all([
-      this.dialHere(answer, pin, given),
+      this.dialHere(answer, pin, given, signal),
       askDevices && pin !== undefined && listening.length
         ? askDevices(deviceId, { addresses: listening, pin }).catch(() => undefined)
         : undefined,
@@ -643,6 +657,7 @@ export class OutgoingHomeMove {
     answer: HomeReachAnswer,
     pin: string | undefined,
     given: string | undefined,
+    signal?: AbortSignal,
   ): Promise<ReachResult> {
     const reach = await dialReach(
       given
@@ -658,9 +673,10 @@ export class OutgoingHomeMove {
       this.host.dial,
       REACH_DIAL_MS,
       this.host.dialTailscale?.(),
+      signal,
     );
     const refused = this.host.localNetworkRefused;
-    if (!refused || !mayBeHeldHere(reach) || !(await refused())) return reach;
+    if (!refused || !mayBeHeldHere(reach) || !(await refused(signal))) return reach;
     return { ...reach, localNetworkRefused: true };
   }
 
@@ -708,6 +724,8 @@ export class OutgoingHomeMove {
     address?: string,
   ): Promise<{ ok: boolean; text: string }> {
     if (this.running || this.starting) return { ok: false, text: HOME_MOVE_WORDS.alreadyMoving };
+    const signal = this.host.remoteAccessSignal?.();
+    signal?.throwIfAborted();
     this.starting = true;
     const move = randomUUID();
     let ready: HomeMoveReady;
@@ -732,6 +750,7 @@ export class OutgoingHomeMove {
       // the Ready list the captain read may have said they go.
       if (checked.stay) secrets = "stay";
       if (checked.secrets === "move") {
+        signal?.throwIfAborted();
         const answer = await this.confirmSecrets(
           move,
           deviceId,
@@ -743,8 +762,10 @@ export class OutgoingHomeMove {
     } finally {
       this.starting = false;
     }
+    signal?.throwIfAborted();
     const resumes = this.host.speaksResume?.(deviceId) === true;
     const running: Running = {
+      remoteSignal: signal,
       move,
       to: deviceId,
       leave,
@@ -893,6 +914,8 @@ export class OutgoingHomeMove {
         running.to,
         (channel, args) => this.ask(running, channel, args),
         running.givenAddress,
+        {},
+        running.remoteSignal,
       );
       if (running.givenAddress) {
         const outcome = checkedAddress(reach, running.givenAddress);
@@ -909,6 +932,7 @@ export class OutgoingHomeMove {
         throw new Error(words.reachNoneSaid(this.shownOf(running.to, running.name), reach));
       running.reached = reach.answered;
       if (running.cancelled) throw new Cancelled();
+      running.remoteSignal?.throwIfAborted();
       // The stop: nothing the first mate does changes the record from here.
       running.frozen = true;
       this.say(running, "stopping", words.stopping);
@@ -964,7 +988,7 @@ export class OutgoingHomeMove {
       // A move that failed before the stop leaves what arrived for the next
       // one to take, where the destination keeps it; a Cancel drops it, and
       // what earlier unfinished moves left there with it.
-      if (cancelled || running.frozen || !running.resumes)
+      if (!running.remoteSignal?.aborted && (cancelled || running.frozen || !running.resumes))
         void this.host
           .ask(running.to, HOME_ABANDON_ORDER, [
             { move: running.move, ...(cancelled && running.resumes ? { cancelled } : {}) },
@@ -1167,7 +1191,8 @@ export class OutgoingHomeMove {
     const words = HOME_MOVE_WORDS;
     const asked = new Set<string>();
     for (;;) {
-      const local = await this.host.localTasks(running.to);
+      running.remoteSignal?.throwIfAborted();
+      const local = await this.host.localTasks(running.to, running.remoteSignal);
       if (local.some((task) => !task.movable && task.unanswered && !asked.has(task.id)))
         throw new Error(words.stoppedAnswering(this.shownOf(running.to, running.name)));
       const stays = local.find((task) => !task.movable && !asked.has(task.id));
@@ -1187,6 +1212,7 @@ export class OutgoingHomeMove {
       }
       for (const task of left) {
         if (asked.has(task.id)) continue;
+        running.remoteSignal?.throwIfAborted();
         asked.add(task.id);
         const done = await this.host.moveTask(task.id, running.to);
         if (!done.ok) throw new Error(done.text);
@@ -1198,7 +1224,7 @@ export class OutgoingHomeMove {
         asked.size - left.length,
         asked.size,
       );
-      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      await wait(1_000, undefined, { signal: running.remoteSignal });
     }
   }
 
@@ -1548,10 +1574,14 @@ export class OutgoingHomeMove {
   private async ask(running: Running, channel: string, args: unknown): Promise<unknown> {
     let refused = false;
     for (;;) {
+      running.remoteSignal?.throwIfAborted();
       if (!running.frozen && running.cancelled) throw new Cancelled();
       try {
-        return await this.host.ask(running.to, channel, args);
+        const answer = await this.host.ask(running.to, channel, args);
+        running.remoteSignal?.throwIfAborted();
+        return answer;
       } catch (caught) {
+        running.remoteSignal?.throwIfAborted();
         if (!running.frozen && running.cancelled) throw new Cancelled();
         if (caught instanceof DeviceOutOfReachError && !running.frozen) {
           await this.untilBack(running);
@@ -1582,7 +1612,7 @@ export class OutgoingHomeMove {
       // One wait at least: a cut connection fails its asks at once while it
       // still reads in reach until its socket closes, which only a turn of
       // the event loop lets happen.
-      do await new Promise((resolve) => setTimeout(resolve, ASK_AGAIN_MS));
+      do await wait(ASK_AGAIN_MS, undefined, { signal: running.remoteSignal });
       while (!running.cancelled && !this.host.inReach(running.to));
       if (!running.cancelled)
         this.say(running, "copying", words.copying(running.name), counted?.done, counted?.total);
@@ -1732,46 +1762,6 @@ class StartedHere extends Error {}
 
 function reason(caught: unknown): string {
   return caught instanceof Error ? caught.message : String(caught);
-}
-
-/**
- * A repository's objects as git counts them, packed and loose, which is
- * about what its bundle holds; 0 for a folder that is not one or does not answer.
- */
-async function packedSize(path: string): Promise<number> {
-  let counted: string;
-  try {
-    counted = await git(path, ["count-objects", "-v"], { timeoutMs: 10_000 });
-  } catch {
-    return 0;
-  }
-  let kib = 0;
-  for (const line of counted.split("\n")) {
-    const [key, value] = line.split(":").map((part) => part.trim());
-    if (key === "size" || key === "size-pack") kib += Number(value) || 0;
-  }
-  return kib * 1024;
-}
-
-/** A repository's remotes, or null for a folder that is not one. */
-async function readRemotes(path: string): Promise<MovedProject["remotes"] | null> {
-  try {
-    await git(path, ["rev-parse", "--git-dir"], { timeoutMs: 10_000 });
-  } catch {
-    return null;
-  }
-  const names = (await git(path, ["remote"], { timeoutMs: 10_000 }).catch(() => ""))
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const remotes: MovedProject["remotes"] = [];
-  for (const name of names.slice(0, 32)) {
-    const url = (
-      await git(path, ["remote", "get-url", name], { timeoutMs: 10_000 }).catch(() => "")
-    ).trim();
-    if (url) remotes.push({ name, url });
-  }
-  return remotes;
 }
 
 export { HOME_MOVE_CHANGE };

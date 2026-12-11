@@ -185,6 +185,7 @@ export function besideShell(
     kick?: () => Promise<KickOutcome>;
     /** How the window's links to other kept first mates are made; real links by default. */
     view?: ShellOptions["view"];
+    policy?: ShellOptions["policy"];
   } = {},
 ) {
   const startCore: Mock<() => Promise<Core>> = vi.fn(async () => ownCore().core);
@@ -292,6 +293,7 @@ export function besideShell(
       : {}),
     ...(options.workDir ? { work: { dataDir: options.workDir } } : {}),
     ...(options.view ? { view: options.view } : {}),
+    ...(options.policy ? { policy: options.policy } : {}),
     ...(options.presence ? { presence: () => options.presence as PresenceWatch } : {}),
     broadcast: (channel, payload) => pushes.push({ channel, payload }),
     notifications: {

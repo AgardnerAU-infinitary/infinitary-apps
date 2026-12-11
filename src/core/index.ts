@@ -13,6 +13,7 @@ import { OwnWindow } from "./ownWindow";
 import type { AppPaths } from "./paths";
 import { appPanelGatesOf, appPanelsFor, watchAppPanels } from "./personal/appPanelsServed";
 import { followCustomApiFile } from "./pi/customApiFileSource";
+import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import { createServices } from "./services";
 import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInReturns";
 import { type Standbys, standbyCopies } from "./standby/wiring";
@@ -45,6 +46,7 @@ export type Core = {
 };
 
 export type CoreOptions = {
+  policy?: ManagedPolicyOwner;
   /**
    * The first mate moved to another computer (docs/devices.md, "Moving the
    * first mate"): this computer opens as a window of the new home with the
@@ -130,6 +132,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   const paused =
     options.onHomeMoved !== undefined && movePending(homeMoveStaging(host.app.userDataDir));
   const services = await createServices(host, events.emit, {
+    ...(options.policy ? { policy: options.policy } : {}),
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
     ...(paused ? { paused } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
@@ -149,7 +152,15 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     : undefined;
   // The live copies on other computers follow a home that runs (docs/devices.md,
   // "Keeping a copy on another computer").
-  if (homeMove && !paused)
+  const remoteOff = () => services.policy.current().effective.disableRemoteAccess;
+  const followCopies = () => {
+    if (remoteOff()) {
+      homeMove?.cancel();
+      standbys?.policyChanged();
+      return;
+    }
+    if (standbys) return standbys.policyChanged();
+    if (!homeMove || paused) return;
     standbys = standbyCopies(
       services,
       events.emit,
@@ -164,6 +175,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       },
       host.secrets?.standbyLock,
     );
+  };
+  const stopCopiesPolicy = services.policy.subscribe(followCopies);
+  followCopies();
   if (paused) await homeMove?.resume();
   else askSignInsAgainAt(services, (sink) => events.subscribe(sink));
   // The connection file (docs/custom-api.md, "Connection file").
@@ -191,7 +205,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     signInReturns,
     customApiFile,
     ...(homeMove ? { homeMove } : {}),
-    ...(standbys ? { standbys } : {}),
+    standbys: () => standbys,
     ...(ownWindow ? { ownWindow } : {}),
     viewWindows,
     emit: events.emit,
@@ -256,6 +270,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // The health log dates the quit and the sign-in on file first, so a
       // sign-in that dies while the app is closed is bracketed (docs/forge.md).
       services.forges.recordApp("quit");
+      stopCopiesPolicy();
       standbys?.dispose();
       stopAppPanels();
       services.jobs.disposeAll();
@@ -291,7 +306,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.devices.dispose();
       services.nearbyMacs.dispose();
       services.homeAnnouncement.dispose();
-      services.phoneDoor?.close();
+      services.stopPhoneDoor();
       services.privacyWatch?.dispose();
       services.freezeRecorder?.stop();
       // A clean quit is not a crash, however early it comes (Step 5).

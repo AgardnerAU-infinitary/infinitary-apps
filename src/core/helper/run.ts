@@ -110,7 +110,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
-import { createManagedPolicy } from "../policy/managedPolicy";
+import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
@@ -214,6 +214,7 @@ export type HelperRun = {
 };
 
 export type StartHelperOptions = {
+  managedPolicy?: ManagedPolicyOwner;
   source?: import("../selfSource/resolve").SelfSourceReader;
   dataDir: string;
   say: (lines: readonly string[]) => void;
@@ -317,7 +318,7 @@ export type StartHelperOptions = {
    * the command passes this computer's own Bonjour, or a development run's
    * dns-sd stand-in (`homeFinder`); none when left out.
    */
-  findHome?: () => Promise<readonly string[]>;
+  findHome?: (signal?: AbortSignal) => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
   /** This computer's built-in Tailscale controller, answered remotely when the home toggles or signs it out. */
@@ -569,13 +570,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // This computer's administrator policy, read whole before the link to the
   // home starts (below), and said to the home as it reaches it and on each
   // change (docs/managed-policy.md, "On every computer").
-  const policyOwner = createManagedPolicy({
-    standIns: { policyDir },
-    address: {
-      folder: join(dataDir, POLICY_ADDRESS_FOLDER),
-      userAgent: policyUserAgent(options.appVersion),
-    },
-  });
+  const policyOwner = options.managedPolicy
+    ? Promise.resolve(options.managedPolicy)
+    : createManagedPolicy({
+        standIns: { policyDir },
+        address: {
+          folder: join(dataDir, POLICY_ADDRESS_FOLDER),
+          userAgent: policyUserAgent(options.appVersion),
+        },
+      });
+  options.managedPolicy?.startKeepingAddressCopies();
+  let stopFollowingPolicy: (() => void) | undefined;
+  let remoteSignal: AbortSignal = AbortSignal.abort();
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
   // This computer's own errors and heartbeat go to its own administrator's
   // managed Claude Code setup once its policy is read, while the home sends
@@ -786,7 +792,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     listens: () => peers.listens(),
     onCopy: (what) => peers.copyChanged(what),
   });
-  peers.start();
   const standbyLock = new StandbyLockKeeper(options.standbyLock, log);
   let takeOver: TakeOverHere | undefined;
   // A move's reach check listens with the key this computer joined with, whose pin the home keeps.
@@ -813,6 +818,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // "Moving the first mate"): its record lands in the app's own data folder,
   // beside this work folder.
   const homeMove = new IncomingHomeMove({
+    remoteAccessSignal: () => remoteSignal,
     homeData: dirname(dataDir),
     arrivingDir: join(dataDir, HOME_ARRIVING_DIR),
     homeDir: options.homeFolder ?? homedir(),
@@ -823,12 +829,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // Its built-in Tailscale addresses go after its own, as the first mate started here offers them.
     addresses: () => moveReach.offered(),
     reach: moveReach,
-    dial: (ask) =>
+    dial: (ask, signal) =>
       answerDial(
         ask,
         options.homeMoveDial ?? pinnedReach,
         REACH_DIAL_MS,
         options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+        signal,
       ),
     background: Boolean(options.startHome),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),
@@ -908,8 +915,19 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       });
     return conversations;
   };
+  const maintenance = new Set<Promise<unknown>>();
+  const maintain = <T>(action: () => Promise<T>): Promise<T> => {
+    const running = action().finally(() => maintenance.delete(running));
+    maintenance.add(running);
+    return running;
+  };
+  let maintainedAs: "updated" | "restarted" | undefined;
+  const endAfterAnswer = (how: "updated" | "restarted") => {
+    maintainedAs = how;
+    setImmediate(() => void end(how));
+  };
   let ending: Promise<void> | undefined;
-  const end = (how: HelperEnded): Promise<void> => {
+  const end = (how: HelperEnded, managed = false): Promise<void> => {
     if (ending) return ending;
     stopped = true;
     // A stop asked for: what it cuts is a stop's cut, even past the let-go limit.
@@ -919,9 +937,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // still waiting on the home is refused. The conversations hear the stop
     // first, so they read those refusals as the stop's, not the home's.
     conversationsHeld?.host.stopping();
-    link.close();
+    link.close(remoteSignal.aborted);
     policyReport?.stop();
-    void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
+    stopFollowingPolicy?.();
+    if (!options.managedPolicy)
+      void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
     orgTelemetry?.stop();
     clearInterval(alive);
     resources.dispose();
@@ -929,8 +949,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     moveReach.close();
     loadLine.dispose();
     peers.stop();
-    downloading?.abort();
-    stopUpdating.abort();
+    void options.tailscale?.close(remoteSignal?.aborted);
+    if (!managed) {
+      downloading?.abort();
+      stopUpdating.abort();
+    }
     // Every conversation lets go and writes what it holds, and a download or
     // update stopped part way takes what it fetched away, before the folder
     // goes. A tool or program that ignores the stop is cut at the limit: the
@@ -955,6 +978,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ]).finally(() => clearTimeout(limit));
     ending = letGo
       .then(async () => {
+        if (!managed) return;
+        // A policy cutoff retires the connection, not an admitted local step.
+        // An ordinary stop must still finish if the destination never answers.
+        await homeMove.drain();
+        await Promise.allSettled([...maintenance]);
+        how = maintainedAs ?? how;
+      })
+      .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {
           const { kept, unreadable, unremoved, claude } = await options.cleanUp();
@@ -964,6 +995,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         }
       })
       .then(async () => {
+        await policyOwner.then(
+          (owner) => owner.stopKeepingAddressCopies(),
+          () => undefined,
+        );
         release();
         // What an update that moved or rewrote the background leaves for last.
         if (how === "updated" && afterUpdate)
@@ -1011,7 +1046,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           fromPackage: packageKind() !== null,
           ...(options.moveDeps ? { moveDeps: options.moveDeps } : {}),
           log,
-          signal: stopUpdating.signal,
+          fetchSignal: AbortSignal.any([remoteSignal, stopUpdating.signal]),
           ...(options.trialSeconds !== undefined ? { trialSeconds: options.trialSeconds } : {}),
           ...(options.sourceRun ? { fromSource: true } : {}),
         }))
@@ -1034,7 +1069,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     }
     say(helperWords.updated(place, name, answer.restarts));
     // The answer is written before the connection closes.
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return answer;
   };
 
@@ -1058,7 +1093,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // i18n-exempt: a line in that computer's own log, never shown
     log("restarting, as the home asked");
     // The answer is written before the connection closes.
-    setImmediate(() => void end("restarted"));
+    endAfterAnswer("restarted");
     return { restarts };
   };
 
@@ -1090,7 +1125,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         ...(options.moveDeps ? { moveDeps: options.moveDeps } : {}),
         log,
         download: published,
-        signal: stopping.signal,
+        signal: AbortSignal.any([remoteSignal, stopping.signal]),
         onProgress: (count) => {
           progress = count;
         },
@@ -1121,7 +1156,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     updating = Promise.resolve(got);
     downloaded = { restarts: answer.restarts };
     say(helperWords.updated(place, name, answer.restarts));
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return answer;
   };
 
@@ -1152,6 +1187,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             onStep,
             log,
             signal,
+            fetchSignal: AbortSignal.any([remoteSignal, signal]),
             ...(options.now ? { now: options.now } : {}),
             ...(options.trialSeconds ? { trialSeconds: options.trialSeconds } : {}),
             ...(options.sourceRun ? { running: options.sourceRun } : {}),
@@ -1174,7 +1210,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // Kept true: this run ends now, and starts no other update.
     say(helperWords.updated(place, name, restarts));
     // The answer is written before the connection closes.
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return { restarts };
   };
 
@@ -1203,6 +1239,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         order,
         password: Buffer.from(typed, "utf8"),
         signal: stopUpdating.signal,
+        fetchSignal: AbortSignal.any([remoteSignal, stopUpdating.signal]),
         log,
         ...(options.now ? { now: options.now } : {}),
         ...(options.sudo ? { sudo: options.sudo } : {}),
@@ -1223,7 +1260,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     );
     say(helperWords.updated(place, name, restarts));
     // Kept true: the program on disk is the new one, and this run starts no other update.
-    if (restarts) setImmediate(() => void end("updated"));
+    if (restarts) endAfterAnswer("updated");
     return { restarts };
   };
 
@@ -1270,7 +1307,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           {
             ...homeDialOptions(dataDir, grant, options.now),
             reached,
-            ...(findHome && routesFor(grant) ? { find: findHome } : {}),
+            ...(remoteSignal ? { signal: remoteSignal } : {}),
+            ...(findHome && routesFor(grant) ? { find: () => findHome(remoteSignal) } : {}),
             ...(options.dialTailscale && routesFor(grant)
               ? { dialTailscale: options.dialTailscale }
               : {}),
@@ -1324,6 +1362,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (options.tailscale) sayTailscale(options.tailscale.status());
     },
     onInvoke: async (channel, args) => {
+      remoteSignal.throwIfAborted();
       if (stopped) throw new Error("This computer is stopping.");
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
@@ -1331,11 +1370,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         packageCopyCheck.request.parse(args);
         return canKeepCopy();
       }
-      if (channel === WORK_UPDATE_ORDER) return update(args);
-      if (channel === WORK_RESTART_ORDER) return restart(args);
-      if (channel === WORK_DOWNLOAD_ORDER) return download(args);
-      if (channel === WORK_SOURCE_ORDER) return sourceBuild(args);
-      if (channel === WORK_PACKAGE_ORDER) return packageInstall(args);
+      if (channel === WORK_UPDATE_ORDER) return maintain(() => update(args));
+      if (channel === WORK_RESTART_ORDER) return maintain(() => restart(args));
+      if (channel === WORK_DOWNLOAD_ORDER) return maintain(() => download(args));
+      if (channel === WORK_SOURCE_ORDER) return maintain(() => sourceBuild(args));
+      if (channel === WORK_PACKAGE_ORDER) return maintain(() => packageInstall(args));
       if (channel === WORK_PROGRESS_ORDER) {
         downloadOrders[WORK_PROGRESS_ORDER].request.parse(args);
         return progress;
@@ -1388,6 +1427,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           return options.tailscale.status();
         }
         if (channel === "inf:tailscale:set") {
+          remoteSignal?.throwIfAborted();
           const [{ enabled }] = tailscaleOrders[channel].request.parse(args);
           return options.tailscale.setEnabled(enabled);
         }
@@ -1494,6 +1534,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // The captain's Take over, asked by this computer's window once confirmed
   // (docs/devices.md, "Taking over"): only while the home is out of reach.
   takeOver = new TakeOverHere({
+    remoteAccessSignal: () => remoteSignal,
     workDir: dataDir,
     own: async () => {
       const kept = joinedHome.read();
@@ -1506,7 +1547,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     firstMateHere: () => homeMove.firstMateRunning(),
     arrive: (order) => homeMove.takeOver(order),
     filesOf: (move) => homeMove.filesOf(move),
-    recover: (move) => homeMove.recover(move),
+    recover: (move, signal) => homeMove.recover(move, signal),
     copies: {
       inReach: () => peers.inReach(),
       ask: (deviceId, channel, args) => peers.ask(deviceId, channel, args),
@@ -1530,14 +1571,21 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     log,
     ...(options.now ? { now: options.now } : {}),
   });
-  takeOver.start();
   void Promise.all([checkingRollback, policyOwner]).then(
     ([, owner]) => {
       if (stopped) return;
-      heldPolicy = owner.current();
-      owner.subscribe((policy) => {
-        heldPolicy = policy;
-      });
+      const followAccess = () => {
+        heldPolicy = owner.current();
+        if (!heldPolicy.effective.disableRemoteAccess) return false;
+        void end("stopped", true);
+        return true;
+      };
+      remoteSignal = owner.remoteAccessSignal();
+      stopFollowingPolicy = owner.subscribe(followAccess);
+      if (followAccess()) return;
+      peers.start();
+      takeOver?.start();
+      void options.tailscale?.startIfEnabled();
       void orgTelemetry?.start();
       policyReport = reportPolicy(owner, {
         say: (policy) =>
@@ -1547,7 +1595,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           link.state().contact === "in-reach" &&
           listsChange(link.state().homeChanges, MANAGED_POLICY),
       });
-      link.start();
+      link.start(remoteSignal);
     },
     (error: unknown) => {
       // Without its policy this computer cannot tell what its administrator

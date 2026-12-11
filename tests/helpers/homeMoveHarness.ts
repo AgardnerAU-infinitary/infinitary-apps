@@ -79,7 +79,11 @@ export const ROOMY = 1024 ** 4;
 export const GB = 1024 ** 3;
 
 /** The destination: a computer that runs work, its app's data folder beside its work folder. */
-export function destination(startHome?: () => Promise<boolean>, free: () => number = () => ROOMY) {
+export function destination(
+  startHome?: (signal?: AbortSignal) => Promise<boolean>,
+  free: () => number = () => ROOMY,
+  remoteAccessSignal?: () => AbortSignal,
+) {
   const root = scratchDir("infinitary-home-move-new-");
   const homeData = join(root, "data");
   const homeDir = join(root, "home");
@@ -88,6 +92,7 @@ export function destination(startHome?: () => Promise<boolean>, free: () => numb
   const incomingAt = (start = startHome) =>
     new IncomingHomeMove({
       homeData,
+      remoteAccessSignal,
       arrivingDir: join(homeData, "work", HOME_ARRIVING_DIR),
       homeDir,
       claudeDir: null,

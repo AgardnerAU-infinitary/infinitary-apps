@@ -1,13 +1,16 @@
+import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer, type Server, type Socket } from "node:net";
+import { connect, createServer, type Server, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
 import { PAIRING_LINK_ALSO_MAX } from "@shared/devices";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { tailscaleTargetsOf } from "@shared/tailscale";
 import { afterEach, describe, expect, it } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { writeTailscaleStandIn } from "../../../tests/helpers/tailscaleStandIn";
+import { DialStoppedError } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
 import { type ClientTailscaleDialer, createClientTailscaleDialer } from "../tailscale/clientDialer";
 import {
@@ -85,6 +88,67 @@ async function silentAt(port: number): Promise<void> {
 }
 
 describe("the reach check before a move", () => {
+  // The approved remote-off plan closes pending probes. Ordinary connection cancellation
+  // keeps the error type used when the person chooses another address (outside request #386).
+  it.each([false, true])(
+    "closes the old home's pending probe on cancellation (managed: %s)",
+    async (managed) => {
+      const port = await claimedPort();
+      const server = createServer();
+      servers.push(server);
+      await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+      const accepted = once(server, "connection");
+      const policy = new AbortController();
+      const probe = pinnedReach(
+        `127.0.0.1:${port}`,
+        createKeyIdentity("New home").pin,
+        5_000,
+        policy.signal,
+      );
+      void probe.catch(() => {});
+      const [socket] = (await accepted) as [Socket];
+      try {
+        await once(socket, "data");
+        const closed = once(socket, "close");
+        if (managed) {
+          const refusal = new Error(REMOTE_ACCESS_DISABLED);
+          policy.abort(refusal);
+          await expect(probe).rejects.toBe(refusal);
+        } else {
+          policy.abort();
+          await expect(probe).rejects.toBeInstanceOf(DialStoppedError);
+        }
+        await closed;
+      } finally {
+        socket.destroy();
+      }
+    },
+  );
+
+  it("retires a pending bind and closes an accepted TLS handshake at the destination", async () => {
+    const port = await claimedPort();
+    const address = `127.0.0.1:${port}`;
+    const { listener, mini } = listenerAt([address]);
+    const pendingPolicy = new AbortController();
+    const pending = listener.answer(pendingPolicy.signal);
+    pendingPolicy.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    await expect(pinnedReach(address, mini.pin, 500)).rejects.toThrow();
+    const policy = new AbortController();
+    await expect(listener.answer(policy.signal)).resolves.toEqual({ addresses: [{ address }] });
+    const socket = connect(port, "127.0.0.1");
+    socket.on("error", () => {});
+    try {
+      await once(socket, "connect");
+      const closed = new Promise<void>((resolve) => socket.once("close", () => resolve()));
+      policy.abort();
+      await closed;
+      await expect(pinnedReach(address, mini.pin, 500)).rejects.toThrow();
+    } finally {
+      socket.destroy();
+    }
+  });
+
   it("counts an address only where that computer answers with the key it joined with, and says why the others did not", async () => {
     const [own, taken] = await Promise.all([claimedPort(), claimedPort()]);
     await silentAt(taken);
@@ -296,6 +360,34 @@ describe("the reach check before a move", () => {
 });
 
 describe("a device's own dial for your devices' check", () => {
+  // The managed switch stops other devices' pending checks before they can report a route.
+  it("closes the window's pending pinned dial on policy suspension", async () => {
+    const port = await claimedPort();
+    const server = createServer();
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+    const accepted = once(server, "connection");
+    const policy = new AbortController();
+    const refusal = new Error(REMOTE_ACCESS_DISABLED);
+    const answer = answerReachAsk(
+      [{ addresses: [`127.0.0.1:${port}`], pin: createKeyIdentity("New home").pin }],
+      pinnedReach,
+      null,
+      policy.signal,
+    );
+    const refused = expect(answer).rejects.toBe(refusal);
+    const [socket] = (await accepted) as [Socket];
+    try {
+      await once(socket, "data");
+      const closed = once(socket, "close", { signal: AbortSignal.timeout(2_000) });
+      policy.abort(refusal);
+      await refused;
+      await closed;
+    } finally {
+      socket.destroy();
+    }
+  });
+
   it("answers each address with why where the pinned key did not answer, as a window answers the home's ask", async () => {
     const [own, silent, closed] = await Promise.all([claimedPort(), claimedPort(), claimedPort()]);
     await silentAt(silent);

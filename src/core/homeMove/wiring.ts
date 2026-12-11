@@ -20,6 +20,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLEANUP_LOOK_OFFER } from "@shared/runbooks";
 import { STANDBY_SECRETS_HYBRID_CHANGE } from "@shared/standby";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
 import { ownComputerName } from "../devices/computerName";
 import { runDnsSd, SYSTEM_DNS_SD } from "../devices/dnsSd";
@@ -182,8 +183,23 @@ export function outgoingHomeMove(
           }
         : undefined;
     },
-    ask: (deviceId, channel, args) => services.workDevices.ask(deviceId, channel, args),
-    inReach: (deviceId) => services.workDevices.inReach(deviceId),
+    ask: async (deviceId, channel, args) => {
+      const signal = services.policy.remoteAccessSignal();
+      const checkReach = () => {
+        if (signal.aborted) throw new DeviceOutOfReachError(undefined, { deviceId });
+      };
+      checkReach();
+      try {
+        const answer = await services.workDevices.ask(deviceId, channel, args);
+        checkReach();
+        return answer;
+      } catch (error) {
+        checkReach();
+        throw error;
+      }
+    },
+    inReach: (deviceId) =>
+      !services.policy.remoteAccessSignal().aborted && services.workDevices.inReach(deviceId),
     speaksMove: (deviceId) =>
       services.workDevices.inReach(deviceId) &&
       // The record crosses only in packs (`home-move-packs`), and only to a
@@ -201,10 +217,15 @@ export function outgoingHomeMove(
     // A window here dials a Tailscale address through this built-in Tailscale after the move, so the check does too.
     dialTailscale: () =>
       services.tailscale.status().state === "running"
-        ? pinnedReachThrough((target, timeoutMs) => services.tailscale.dial(target, timeoutMs))
+        ? pinnedReachThrough((target, timeoutMs, signal) =>
+            services.tailscale.dial(target, timeoutMs, signal),
+          )
         : null,
     devicesReach: (to, ask) => devicesReach(devicesReachHost(services, viewWindows), to, ask),
-    ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
+    remoteAccessSignal: () => services.policy.remoteAccessSignal(),
+    ...(dnsSd
+      ? { localNetworkRefused: (signal) => localNetworkRefused(runDnsSd(dnsSd), signal) }
+      : {}),
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),
     homeKey: () => services.devices.identity().pin,
@@ -214,7 +235,7 @@ export function outgoingHomeMove(
       leaveBehind(userData, services.devices, deviceId, leave, (line) =>
         console.warn(`[home-move] ${line}`),
       ),
-    localTasks: async (to) => {
+    localTasks: async (to, signal) => {
       const found: LocalTask[] = [];
       for (const record of services.tasks.listActive()) {
         if (services.supervisor.moves.computerOf(record) !== RUNS_ON_THIS_MAC) continue;
@@ -226,7 +247,8 @@ export function outgoingHomeMove(
               ...(move.problem ? { problem: `${handle} cannot move: ${move.problem}` } : {}),
             }
           : undefined;
-        const options = await services.supervisor.moves.readMoveOptions(record.id);
+        signal?.throwIfAborted();
+        const options = await services.supervisor.moves.readMoveOptions(record.id, new Set([to]));
         // Movable means movable to this computer: its own refusal shows before the click.
         const destination = options.ok
           ? options.destinations.find((each) => each.id === to)

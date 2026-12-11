@@ -20,6 +20,7 @@ import {
   type WorkInvokeChannel,
 } from "@shared/ipc";
 import { KNOWLEDGE_OFF } from "@shared/knowledge";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import { panelSettingsNow } from "@shared/panelSettings";
 import { type AuthPromptView, providerServesRole } from "@shared/providers";
@@ -205,7 +206,7 @@ export type CoreDispatcherOptions = {
   /** Moving the first mate to another computer (`OutgoingHomeMove`); refused when absent. */
   homeMove?: OutgoingHomeMove;
   /** The live copies on other computers (docs/devices.md, "Keeping a copy on another computer"). */
-  standbys?: Standbys;
+  standbys?: () => Standbys | undefined;
   /** The connection file this computer reads custom connections from; refused when absent. */
   customApiFile?: CustomApiFileSource;
   /** The windows the first mate asks; a test hands its own. */
@@ -214,6 +215,7 @@ export type CoreDispatcherOptions = {
 
 export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispatch {
   const { services, host, emit, ownWindow } = options;
+  const remoteOff = () => services.policy.current().effective.disableRemoteAccess;
   const readBrowserData = () => services.browserData ?? services.browsers;
   const withoutDisabledBrowser = <
     T extends Parameters<typeof withoutBrowserAttachment>[0] & { taskId?: string | undefined },
@@ -664,8 +666,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     "inf:devices:tailscale:get": () => services.tailscale.status(),
     "inf:devices:tailscale:devices": () => deviceTailscale.list(),
-    "inf:devices:tailscale:set": ({ enabled, deviceId }) =>
-      deviceTailscale.setEnabled(deviceId, enabled),
+    "inf:devices:tailscale:set": ({ enabled, deviceId }) => {
+      if (remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
+      return deviceTailscale.setEnabled(deviceId, enabled);
+    },
     "inf:devices:tailscale:logout": (input) => deviceTailscale.logout(input?.deviceId),
     // Where a project's next task starts (docs/helper.md, "Runs on"): only a
     // computer that runs work on the list, or null for this Mac.
@@ -1374,8 +1378,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:forges:changes": () => services.forgeChanges(),
 
     ...secretsHandlers(services),
-    ...homeMoveHandlers(options.homeMove),
-    ...standbyHandlers(options.standbys),
+    ...homeMoveHandlers(options.homeMove, remoteOff),
+    ...standbyHandlers(options.standbys, remoteOff),
     // Integrations (docs/integrations.md): Settings and app_change alike.
     "inf:integrations:list": () => services.integrations.view(),
     "inf:integrations:add": (server, how) =>

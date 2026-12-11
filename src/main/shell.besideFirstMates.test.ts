@@ -1,11 +1,14 @@
-import { cpSync } from "node:fs";
+import { cpSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { createKeyIdentity } from "@core/devices/identity";
+import { createManagedPolicy, type ManagedPolicyOwner } from "@core/policy/managedPolicy";
 import { deviceGrantSchema } from "@shared/devices";
 import { OWN_FIRST_MATE } from "@shared/firstMates";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { describe, expect, it, vi } from "vitest";
 import { besideShell, commandRun } from "../../tests/helpers/besideShell";
+import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
 
@@ -44,10 +47,10 @@ describe("several first mates beside a command's first mate", () => {
   }
 
   /** The window opened beside a command, reading the list the earlier window saved. */
-  async function besideWith(folder: string) {
+  async function besideWith(folder: string, policy?: ManagedPolicyOwner) {
     const command = commandRun();
     await command.open().settled();
-    const at = besideShell(command.doorDir);
+    const at = besideShell(command.doorDir, { policy });
     cpSync(folder, at.shell.firstMates.primary().folder(), { recursive: true });
     await at.start();
     return { command, at };
@@ -86,6 +89,36 @@ describe("several first mates beside a command's first mate", () => {
       run: "inf:app:healthcheck",
     });
     await vi.waitFor(() => expect(reachOf(proId)).toBe("answers"), WAIT);
+  }, 30_000);
+
+  // The approved enterprise policy leaves this computer's own window available.
+  it("returns a beside window to its own first mate when remote access is disabled", async () => {
+    const { proId, folder } = await keptList();
+    const directory = scratchDir("beside-remote-policy-");
+    const policy = await createManagedPolicy({ standIns: { policyDir: directory } });
+    try {
+      const { at } = await besideWith(folder, policy);
+      await expect(at.shell.showFirstMate(proId)).resolves.toEqual({ shown: true });
+      await vi.waitFor(
+        () => expect(at.shell.thisMac()).toMatchObject({ role: "view", contact: "in-reach" }),
+        WAIT,
+      );
+
+      writeFileSync(join(directory, "managed-policy.json"), '{"disableRemoteAccess":true}');
+      await policy.refresh();
+      expect(at.shell.firstMatesView().shown).toBe(OWN_FIRST_MATE);
+      expect(at.shell.thisMac()).toMatchObject({ role: "home", byCommand: true });
+      await expect(at.shell.dispatch("inf:app:healthcheck", [])).resolves.toEqual({
+        run: "inf:app:healthcheck",
+      });
+      await expect(at.shell.showFirstMate(proId)).resolves.toEqual({
+        shown: false,
+        refused: "remote-access-disabled",
+      });
+      expect(at.starter.stops).toBe(0);
+    } finally {
+      policy.stop();
+    }
   }, 30_000);
 
   it("opens on the first mate it showed last", async () => {

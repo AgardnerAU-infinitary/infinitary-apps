@@ -306,6 +306,7 @@ export type ViewBackendOptions = {
    * by default every address the grant keeps, then `find`.
    */
   dial?: HomeLinkOptions["dial"];
+  remoteAccessSignal?: AbortSignal;
   /**
    * What this Mac approves the other computer's Secrets uses with, made when
    * first needed (docs/secrets.md, "Remote decisions"); none, and an Allow
@@ -339,7 +340,7 @@ export type ViewBackendOptions = {
    */
   find?: () => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
-  dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
+  dialTailscale?: (target: string, timeoutMs: number, signal?: AbortSignal) => Promise<Socket>;
   /**
    * How this window dials directly for your devices' check before a move
    * (`inf:devices:reach`); `pinnedReach` unless a test stands in a network
@@ -594,7 +595,10 @@ export class ViewBackend {
         ((grant, reached, signal) =>
           dialHome(grant, {
             reached,
-            signal,
+            signal:
+              options.remoteAccessSignal && signal
+                ? AbortSignal.any([options.remoteAccessSignal, signal])
+                : (options.remoteAccessSignal ?? signal),
             ...(options.find ? { find: options.find } : {}),
             ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
           })),
@@ -681,6 +685,7 @@ export class ViewBackend {
                       args,
                       options.reachDial ?? pinnedReach,
                       options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+                      options.remoteAccessSignal,
                     )
                   : WINDOW_ONLY_CHANNELS.has(asked)
                     ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
@@ -755,7 +760,7 @@ export class ViewBackend {
             this.sayTailscale(localTailscale.status());
         })
       : undefined;
-    this.link.start();
+    this.link.start(options.remoteAccessSignal);
   }
 
   // Its home hears its own private network beside the status once it lists the change.

@@ -97,9 +97,10 @@ export function switches(view: FirstMatesView | null): boolean {
  * Why the window did not switch to a first mate, which the switcher and
  * Settings → Devices say instead of nothing: `busy` while the app starts or
  * a join or another switch is under way, `not-kept` for one this computer
- * no longer keeps (docs/view.md, "Several first mates").
+ * no longer keeps, and `remote-access-disabled` when managed policy forbids
+ * the remote view (docs/view.md, "Several first mates").
  */
-export const showFirstMateRefusalSchema = z.enum(["busy", "not-kept"]);
+export const showFirstMateRefusalSchema = z.enum(["busy", "not-kept", "remote-access-disabled"]);
 export type ShowFirstMateRefusal = z.infer<typeof showFirstMateRefusalSchema>;
 
 export const showFirstMateAnswerSchema = z.strictObject({

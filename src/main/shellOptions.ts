@@ -53,6 +53,7 @@ export type BesideMode = {
 };
 
 export type ShellOptions = {
+  policy?: import("@core/policy/managedPolicy").ManagedPolicyOwner;
   joined: JoinedHome;
   /** This computer's key reminder, once the window's profile has one (`./keyReminders.ts`). */
   keyReminders?: () => WindowKeyReminders | null;

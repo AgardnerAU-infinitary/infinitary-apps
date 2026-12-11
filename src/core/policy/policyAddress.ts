@@ -187,8 +187,8 @@ export type PolicyAddressReaderOptions = {
   config: PolicyAddressConfig;
   /** The app data folder each address's last good copy is kept in; none keeps nothing. */
   folder?: string;
-  /** Loads the kept copy from `folder` and never writes it, for a reader beside its one writer. */
-  loadOnly?: boolean;
+  /** The owning process can refuse or drain a write before releasing its folder. */
+  keepWith?: (write: () => Promise<void>) => Promise<void>;
   userAgent: string;
   fetch?: AddressFetch;
   now?: () => number;
@@ -349,7 +349,7 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
   /** Writes the last good copy, and when the address last answered, beside the app's data. */
   private async keep(): Promise<void> {
     const folder = this.options.folder;
-    if (!folder || !this.held || this.options.loadOnly) return;
+    if (!folder || !this.held) return;
     const path = keptCopyPath(folder, this.config.address);
     const kept: z.infer<typeof keptSchema> = {
       address: this.config.address,
@@ -357,13 +357,16 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
       signature: this.held.copy.signature,
       answeredAt: this.answeredAt,
     };
-    try {
-      await mkdir(folder, { recursive: true });
-      await writeFile(`${path}.next`, JSON.stringify(kept), { mode: 0o600 });
-      await rename(`${path}.next`, path);
-    } catch (error) {
-      console.warn(`[policy] could not keep the copy of a policy address: ${String(error)}`);
-    }
+    const write = async () => {
+      try {
+        await mkdir(folder, { recursive: true });
+        await writeFile(`${path}.next`, JSON.stringify(kept), { mode: 0o600 });
+        await rename(`${path}.next`, path);
+      } catch (error) {
+        console.warn(`[policy] could not keep the copy of a policy address: ${String(error)}`);
+      }
+    };
+    await (this.options.keepWith ? this.options.keepWith(write) : write());
   }
 
   private schedule(): void {

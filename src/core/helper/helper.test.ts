@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import {
   buildPairingLink,
+  type DeviceGrant,
   type DeviceKind,
   parsePairingLink,
   splitDialAddress,
@@ -16,9 +17,11 @@ import {
   SSH_MESSAGE_VERSION,
   sshMessageLine,
 } from "@shared/sshConnection";
+import { WORK_UPDATE_ORDER } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
+import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../../../tests/helpers/socketForward";
 import {
@@ -26,12 +29,14 @@ import {
   startConnection,
   type WorkDeviceContact,
 } from "../connection/connection";
+import * as dial from "../devices/dial";
 import { claimLink } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
+import { createManagedPolicy } from "../policy/managedPolicy";
 import { type BackgroundContext, separateMac, serviceLabel, writeInstalled } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { connectFromHome } from "./connect";
@@ -514,6 +519,54 @@ describe("finding the home again after its address changes", () => {
     runs.push(started.run);
     return { run: started.run, said };
   }
+
+  it.each(["join", "rejoin"] as const)(
+    "finishes an accepted %s locally when policy turns off reach",
+    async (kind) => {
+      const at = await home();
+      const before = kind === "rejoin" ? await joinedAt(at) : null;
+      const dataDir = before?.dataDir ?? scratchDir("infinitary-helper-");
+      if (before) await at.move();
+      const policy = new AbortController();
+      const find = dial.findHomeAgain;
+      const claim = dial.claimLink;
+      const accepted = (grant: DeviceGrant) => {
+        policy.abort(new Error("Remote access turned off"));
+        return grant;
+      };
+      const afterClaim = before
+        ? vi
+            .spyOn(dial, "findHomeAgain")
+            .mockImplementation(async (...args) => accepted(await find(...args)))
+        : vi
+            .spyOn(dial, "claimLink")
+            .mockImplementation(async (...args) => accepted(await claim(...args)));
+      const installed = join(dataDir, "startup-receipt");
+      try {
+        const link = await at.link();
+        const outcome = await joinHome({
+          text: link,
+          dataDir,
+          io: person().io,
+          device: { name: "MacBook Pro", user: BUILDER },
+          timeoutMs: 2_000,
+          dial: { signal: policy.signal },
+          background: async () => {
+            writeFileSync(installed, "startup configured locally\n");
+            return "running";
+          },
+        });
+        expect(outcome).toMatchObject({ ok: true, again: Boolean(before) });
+        expect(new JoinedHome(dataDir).read()?.grant).toMatchObject({
+          at: at.at,
+          deviceId: before?.grant.deviceId ?? at.pairing.list()[0]?.id,
+        });
+        expect(readFileSync(installed, "utf8")).toBe("startup configured locally\n");
+      } finally {
+        afterClaim.mockRestore();
+      }
+    },
+  );
 
   it("finds its home where a new link says, as the same computer, with its run stopped first and everything kept", async () => {
     const joinedNames: { again: boolean }[] = [];
@@ -1006,6 +1059,48 @@ describe("running work for a home", () => {
     if (started.ok) runs.push(started.run);
     return { started, said };
   }
+
+  it("closes the work socket under managed policy and finishes an admitted local update", async () => {
+    const at = await joined();
+    const dir = scratchDir("infinitary-worker-policy-");
+    const owner = await createManagedPolicy({ standIns: { policyDir: dir } });
+    const entered = deferred<void>();
+    const proceed = deferred<void>();
+    const receipt = join(at.dataDir, "updated-release");
+    try {
+      const started = startHelper({
+        dataDir: at.dataDir,
+        managedPolicy: owner,
+        say: () => {},
+        update: async (_grant, signal) => {
+          entered.resolve();
+          await proceed.promise;
+          signal.throwIfAborted();
+          return {
+            restarts: true,
+            afterRun: async () => writeFileSync(receipt, "released after local update\n"),
+          };
+        },
+      });
+      if (!started.ok) throw new Error(started.reason);
+      runs.push(started.run);
+      await expect.poll(() => started.run.state().contact).toBe("in-reach");
+      const ask = () => at.connection().ask(at.deviceId, WORK_UPDATE_ORDER, []);
+      const lost = ask().catch((error: unknown) => error);
+      await Promise.race([entered.promise, lost.then((error) => Promise.reject(error))]);
+      writeFileSync(join(dir, "managed-policy.json"), '{"disableRemoteAccess":true}');
+      await owner.refresh();
+      expect(await lost).toBeInstanceOf(Error);
+      await expect(ask()).rejects.toThrow();
+      expect(existsSync(receipt)).toBe(false);
+      proceed.resolve();
+      expect(await started.run.ended).toBe("updated");
+      expect(readFileSync(receipt, "utf8")).toBe("released after local update\n");
+    } finally {
+      proceed.resolve();
+      owner.stop();
+    }
+  });
 
   it("says nothing was joined when nothing was", () => {
     const { started, said } = start(scratchDir("infinitary-helper-"));

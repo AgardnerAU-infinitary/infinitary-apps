@@ -58,6 +58,7 @@ export function reachTone(row: FirstMateRow): StatusDotTone {
 
 /** Why the window did not switch to a first mate. */
 export function refusedWords(refused: ShowFirstMateRefusal): string {
+  if (refused === "remote-access-disabled") return m.settingsPolicyRemoteOff();
   return refused === "busy"
     ? m.devicesFirstMatesRefusedBusy()
     : m.devicesFirstMatesRefusedNotKept();

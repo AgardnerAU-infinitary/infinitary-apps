@@ -876,6 +876,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/dispatcher.media.test.ts",
       "src/core/dispatcher.placement.test.ts",
       "src/core/forge/signInResume.test.ts",
+      "src/main/homeConnection.remoteAccess.test.ts",
       "tests/main-thread-waits.test.ts",
     ],
   },
