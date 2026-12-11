@@ -284,6 +284,9 @@ export class ReportSorting {
         ...(finished ? { finished: true } : {}),
         ...(answerUp ? { answerUp } : {}),
         ...(needsFirstmate ? { needsFirstmate } : {}),
+        ...(needsFirstmate && record?.shape?.unsafe_data_reader === true
+          ? { readerAsk: true as const }
+          : {}),
         ...(pending ? { midTurn: true as const } : {}),
         ...(declared?.captainWords
           ? {
