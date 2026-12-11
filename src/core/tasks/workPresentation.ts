@@ -20,8 +20,9 @@ export const PRESENTATION_WAIT_MS = 250;
  * The presentation pass (INF-683, INF-1073): a task write, a crew change or
  * a host clock asks for it, and `PRESENTATION_WAIT_MS` after the first ask,
  * in an event-loop turn of its own, it reads each live row's posture and
- * place once (`TaskProtocol.refreshPresentation`), republishes the rows that
- * moved, and announces the crew counts from the same readings. Asks before
+ * place once (`TaskProtocol.refreshPresentation`), republishes the rows whose
+ * board row or last change lacks what it read, and announces the crew counts
+ * from the same readings. Asks before
  * it runs share it: writes that land in separate callbacks or turns, as the
  * check watch's readings answered together do, are read once, not once each.
  *

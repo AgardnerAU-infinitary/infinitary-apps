@@ -1090,9 +1090,10 @@ export async function createServices(
     const presentation = workPresentation.hold();
     const board = taskProtocol.holdPushes();
     return () => {
-      // The refresh runs at the end of this event-loop turn, before the
-      // board's coalescing timer, so the board includes the sweep and its
-      // final derived posture.
+      // The board's push carries the sweep's written rows as their writes
+      // read them; the refresh after it publishes again only a row that push
+      // and the row's last change lack, so the sweep sends one push unless a
+      // row moved without a write.
       presentation();
       board();
     };

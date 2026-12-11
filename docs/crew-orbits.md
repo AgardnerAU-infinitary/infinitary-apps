@@ -414,6 +414,7 @@ One pass reads each live row's posture once, and the crew counts it announces re
 The pass runs a quarter second after the first ask, in an event-loop turn of its own, and every ask before it runs shares it, so its time never adds to the turn that asked (`PRESENTATION_WAIT_MS`); a write's own row carries its posture at once.
 A crew change, such as a crewmate's turn ending or the next one starting, asks for that pass instead of reading every active row's posture where it happens (`crewCountsPass`), so a turn end that starts the next turn reads none of them, and the pass after it reads them once.
 That pass announces the counts even when no row moved, since a planned task claimed to start reads the same posture as before yet moves a count (`WorkPresentation.crewChanged`).
+The pass publishes a row again only when the board or the row's last change lacks the posture and place it read, so a write that moves only its own row sends one board push, and a waiter its blocker's write moved is published for the stage, which takes posture from the change alone.
 The pass's own effects ask for no further pass: its republish write changes no posture (`TaskChange.republish`), and its own counts event is not a crew change.
 Any other write or crew change, including one made while the pass runs, asks for the next pass; `workPresentation.test.ts` counts the passes and readings per change.
 The pass stops with the core, so a write that lands after the quit, such as a background job's exit or a closed task's temporary-folder sweep, runs none (`core.wiring.test.ts`).
