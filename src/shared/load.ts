@@ -11,7 +11,8 @@ export type LoadDemand = z.infer<typeof loadDemandSchema>;
 
 /**
  * A task's priority as its record keeps it: 0 urgent, 1 high, 2 normal, 3 low.
- * The heavy-run line starts waiting runs by it, then by join time.
+ * The heavy-run line starts waiting runs by it, then by the memory their task
+ * holds, then by join time.
  */
 export const loadPrioritySchema = z.number().int().min(0).max(3);
 /** The priority of a task the line knows nothing about, and of every task an older home names none for. */
@@ -44,19 +45,26 @@ export const loadRunSchema = z.object({
   ageMs: z.number().int().nonnegative().optional(),
   /** Time since admission, absent when a running hold has no recorded admission time. */
   runningMs: z.number().int().nonnegative().optional(),
+  /**
+   * A running run's quiet stretch: milliseconds over which its processes used
+   * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
+   * absent until its processes have been seen working, when their processor time
+   * could not be read, and from an older computer.
+   */
+  quietMs: z.number().int().nonnegative().optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
 export const loadSnapshotSchema = z.object({ runs: z.array(loadRunSchema) });
 export type LoadSnapshot = z.infer<typeof loadSnapshotSchema>;
 /**
- * What tells one snapshot's runs from another's, leaving out each run's age
- * and the room its line last compared: both move on every reading, so a
+ * What tells one snapshot's runs from another's, leaving out each run's age,
+ * quiet stretch and the room its line last compared: they move on every reading, so a
  * change here means the runs moved. The room still reaches the task record
  * through the two-second resource feed, which sends every reading.
  */
 export function loadRunsKey(runs: readonly LoadRun[]): string {
   return JSON.stringify(
-    runs.map(({ ageMs: _age, runningMs: _running, free: _free, ...run }) => run),
+    runs.map(({ ageMs: _age, runningMs: _running, quietMs: _quiet, free: _free, ...run }) => run),
   );
 }
 /** Unknown retains last-known runs, explicitly stale, rather than implying they ended. */

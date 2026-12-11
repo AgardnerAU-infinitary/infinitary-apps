@@ -1337,9 +1337,7 @@ export async function createServices(
   });
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
-  homePersonal.attachFirstmate((wake) => {
-    firstmate.notifyOp(wake, "agent");
-  });
+  homePersonal.attachFirstmate((wake) => firstmate.notifyOp(wake, "agent"));
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
   const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   startTerminalSteps({ ...terminalStepsUse, tell: (wake) => firstmate.notifyOp(wake, "agent") });
@@ -1359,6 +1357,7 @@ export async function createServices(
     here: leftBehind,
     work: workDevices,
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
+    steer: (taskId, wake) => supervisor.steer.heavyRunQuiet(taskId, wake),
     inbox,
     observeDaemon: observeFseventsd,
     onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
