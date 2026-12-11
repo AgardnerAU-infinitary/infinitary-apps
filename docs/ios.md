@@ -1327,6 +1327,7 @@ A submission is confirmed from the submit job's Apple API readback and its journ
 
 1. **verify** checks the record against the listing and pictures, and the evidence, with no App Store Connect key.
 2. **create-version** creates the version in App Store Connect and writes its build, listing in every language, pictures and review notes; it never submits.
+   A version Apple rejected or that was withdrawn from review keeps its number: create-version reuses it and replaces its build with the record's, so a new build of the same version goes back through all four modes.
    The first version skips it: the tool refuses create-version for a first release, and assemble creates that version with the same listing, pictures and review notes.
    App Store Connect refuses What's New on an app's first version, so there the tool neither writes nor checks it in any language; the record and the language files still carry it, and the record's digests still cover it.
 3. **assemble** attaches the version to a review submission and stops.
