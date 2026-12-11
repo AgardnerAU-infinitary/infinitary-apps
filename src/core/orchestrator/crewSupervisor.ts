@@ -1083,7 +1083,7 @@ export class CrewSupervisor {
       sweepGates: () => void this.watch.sweepGates(this.now()),
       events: {
         refusal: (event) => this.holdRules.eventRefusal(event),
-        watch: (taskId, event) => this.holdRules.watchStart(taskId, event),
+        watch: (taskId, event) => this.holdRules.watchPlanned(taskId, event),
       },
       now: () => this.now(),
     };

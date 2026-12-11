@@ -937,6 +937,8 @@ cardRecordWhy
 cardRecordYouSaid		
 cardReplyHint		
 cardRequiredActionCrewBrowser		
+cardRequiredActionNothingMerged	task	
+cardRequiredActionTagFound	tag	
 cardRequiredActionWaits	task	
 cardRequiredActionsLead		
 cardReviewFinding		

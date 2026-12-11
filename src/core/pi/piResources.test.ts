@@ -868,5 +868,6 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-10718 finding 1 (the captain's "Start a task now to build it") lets a plan's step carry when, as a part does.
   // INF-10718 finding 2 (the captain's "Start a task now to build it") drops an account from a plan's examples of a step only the captain can give.
   // INF-11399's approved plan, part one-task-per-note, has the first mate give a note only to the task its place names, or ask.
-  expect(hash(HANDOFF)).toBe("7ace2ba0155b67fdcd9b43eea3c3d7f12f7f5c4bc0d77b89d0689b21a619c05a");
+  // INF-11057 finding 2 (the captain's start) lets a plan's step name its outside event in waits_for, as a part does.
+  expect(hash(HANDOFF)).toBe("bab962d6a1b2507b7e26d565b49008e0c57ef6e718f155e040e2e275ec03c90c");
 });
