@@ -30,7 +30,8 @@ Passing checks never grants merge permission.
 
 Edited test files require three total successful runs: ordinary coverage plus two more, never an ordinary run plus three repetitions.
 An affected unedited phone part runs once, on the iPhone, and a change to the phone app's screens adds the iPad's and the iPhone Duo's short passes (INF-2582 as INF-4241 amends it, "The phone check on request"); an unedited journey the change only reaches runs in the swept batch, never on the task branch ("What a task branch requests").
-Failed, skipped, cancelled, incomplete and older-version outcomes are not passing proof.
+Failed, skipped, cancelled and incomplete outcomes are not passing proof.
+A pass at an earlier version counts only for the tests that nothing changed since reaches, by the same selector that chose them, as a re-check after a rebase ("After a rebase") and a phone request after its last pass (`withPassDiffs`) already count it; every other test runs again at the current version.
 A failed or interrupted round stops later repetitions without retries.
 Record the version, selection reasons, files or parts, required platforms or devices, rounds and outcomes in the existing task/check evidence; this adds no host gate or second selector.
 
@@ -48,6 +49,11 @@ Record the version, selection reasons, files or parts, required platforms or dev
 - Every edited Vitest file runs three total fresh invocations locally, including Linux-eligible files (the captain's INF-2273 override).
   The pull request's check also runs each one once on Linux ("Notes"), since three changes whose edited tests passed their Mac rounds first failed on Linux in the merge batch (INF-3690's gap 3, the captain's "Yes: start it now"); the three local rounds stay.
   `pnpm test:repeats --base origin/main --workers <declared workers>` uses the existing changed-path reader and stops at the first failed or interrupted round without retries.
+  A run where every round passed keeps its pass in the working copy's git folder, never in a commit: the working copy's tree as the run started and the selection that passed (`scripts/unit-repeats-pass.ts`).
+  A later run reads what changed between that tree and the working copy and runs only what those changes reach: an edited test whose content changed, or that was not among the edited tests that passed, gets its three fresh rounds; an edited test whose content is as it passed but which reads a changed file runs once; an unedited reader runs once when it changed, reads a changed file by the same selector, or was not in the passing selection; the rest stand, and the run's output names the pass it reuses.
+  A change to `package.json`, `pnpm-lock.yaml`, `vitest.config.ts` or a file it names by a `./` path, which every run reads without the selector seeing it, makes the pass stand for nothing, and `--full` runs every selected file.
+  A failed, stopped or interrupted run, and one shard of several, keep nothing, so the next run still measures from the last whole pass (INF-11899's part d).
+  The reader round runs the selector's own checks, `tests/unit-reach.test.ts` and `tests/mac-unit-gates.test.ts`, first, in a Vitest run of their own, so a selection the selector got wrong fails before the rest of the round runs.
   Unedited Vitest files that directly import a changed file, import a middle module that imports a changed file when at most `TWO_HOP_IMPORTER_CAP` (25) test files import that middle module (INF-9437, replacing reactive rows for non-hub two-hop edges; INF-9787 set 25 from a replay of branch checks), or reference a changed file's literal path run once locally in the same command (INF-2394 measure 3).
   The selector resolves relative imports and the node and renderer compilers' aliases, literal paths relative to the project or test file, joined literal path segments, and template directory prefixes such as workflow readers use.
   A data file a module imports, such as a runbook's JSON in `src/core/pi/piResources.ts` or a stylesheet read as text, is part of that module's text, so a test that imports that module directly reads the data directly too, with no importer cap (INF-2426).
