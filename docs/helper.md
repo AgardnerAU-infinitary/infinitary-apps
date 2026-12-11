@@ -779,7 +779,7 @@ A home opens one for a task whose record names this computer (`task_execution.de
   - **Off the shared file pool.**
     The thread calls the file system itself, so 30 tasks waiting on a sync hold up no other file read in the helper.
   - **On disk before it is sent.**
-    `SessionHost` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
+    `SessionHostOutbox` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
     An order's answer goes once the events it recorded are synced and asked of the home, so the home reads the answer with what came before it.
     A trim keeps the newest event's line even when the home keeps it, since `state.json` is saved unsynced and may come back older after a power loss; older helpers read past that line as kept.
   - **A failed write** is taken back and tried again a second later, so no line is written twice, and nothing that waits for the outbox waits for its retry; a thread that stops on its own is started again with every write not yet done.

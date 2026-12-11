@@ -13,10 +13,8 @@ import { ROUTED_SEARCH } from "@shared/webSearch";
 import {
   isWorkOrderChannel,
   type PlacedEvent,
-  type PlacedEventRecord,
   type PlacedSpec,
   type PlacedState,
-  placedEventsAnswerSchema,
   requestRepeatsSafely,
   type WorkOrderChannel,
   type WorkOrderRequest,
@@ -30,11 +28,7 @@ import {
   placedSecretUseAnswerSchema,
 } from "@shared/workSecrets";
 import { WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
-import {
-  ANTIGRAVITY_ON_COMPUTERS,
-  checkAntigravitySave,
-  eventsForHome,
-} from "../antigravity/placedContract";
+import { ANTIGRAVITY_ON_COMPUTERS, checkAntigravitySave } from "../antigravity/placedContract";
 import { isBridgedAppTool } from "../axi/appToolRegistry";
 import { appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { withAppToolWords } from "../axi/appToolWords";
@@ -95,9 +89,9 @@ import { withCommitName } from "../workspace/commitName";
 import { conversationWebSearch } from "./besideWebSearch";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
-import type { PlacedTaskState } from "./placedTasks";
 import { SecretUsesThere } from "./secretUses";
 import type { SessionHostOptions } from "./sessionHostOptions";
+import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
 import { recordName, rewriteSessionRecords } from "./sessionRecordFiles";
 import {
   filesCommand,
@@ -167,11 +161,7 @@ const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 /** A home that hands a bring's kept keys to its program here (`secret-bring-uses-elsewhere.md`). */
 const SECRET_BRING_USES_ELSEWHERE = contractChange("secret-bring-uses-elsewhere");
 
-type Flush = { seq: number; resolve: () => void; reject: (error: Error) => void };
-
-type Held = {
-  readonly task: string;
-  state: PlacedTaskState;
+type Held = OutboxTask & {
   session: ModelSession | null;
   /** Reopening the home’s side can enable the policy without interrupting this conversation. */
   speed: boolean;
@@ -211,18 +201,6 @@ type Held = {
   opening: Promise<void> | null;
   unsubscribe: (() => Promise<void>) | null;
   readonly orders: Map<string, unknown>;
-  /** Every event after the home's `kept`, in order. */
-  outbox: PlacedEventRecord[];
-  /** Events not yet asked of the outbox's writer. */
-  unwritten: PlacedEventRecord[];
-  /** The newest event number on disk here: only events up to it are sent (`PlacedTasks.keepEvents`). */
-  synced: number;
-  /** The newest number the home said it has. */
-  through: number;
-  sending: boolean;
-  /** The home refused this task's events; nothing more is sent until it is in reach again. */
-  refused: boolean;
-  flushes: Flush[];
   /** Orders run one at a time per task. */
   chain: Promise<unknown>;
   /** Settles once the prompt's turn running here has ended and its end is written. */
@@ -230,8 +208,6 @@ type Held = {
   settledPrompt?: { orderId: string; unread: boolean };
   /** The working copy's orders being done now, by id: one asked again waits for the same. */
   copying: Map<string, Promise<unknown>>;
-  /** Its folder was removed (`inf:session:remove`): nothing of it is written again. */
-  removed: boolean;
   /** The tool names, instructions and commands this conversation was opened with. */
   opened:
     | {
@@ -275,7 +251,7 @@ export class SessionHost {
   private readonly updates: UpdateSaves<Held>;
   /** What a working copy's order asks of this host (`workingCopyOrder`). */
   private readonly copyHost: WorkingCopyHost<Held>;
-  private writeTimer: NodeJS.Immediate | undefined;
+  private readonly outbox: SessionHostOutbox;
   private readonly stopHearingOutboxes: () => void;
   /** Every job's end this computer's tasks wait on, and each open Claude client's background tasks. */
   private readonly jobEnds: JobEnds;
@@ -283,12 +259,21 @@ export class SessionHost {
   constructor(private readonly options: SessionHostOptions) {
     this.now = options.now ?? Date.now;
     this.log = options.log ?? ((line) => console.warn(`[session-host] ${line}`));
+    this.outbox = new SessionHostOutbox(options, {
+      held: () => this.held.values(),
+      now: () => this.now(),
+      log: (line) => this.log(line),
+      stopped: () => this.stopped,
+      live: () => this.live,
+      updateHolding: () => this.updates.holding,
+      homeTakesAntigravity: () => this.homeTakesAntigravity(),
+    });
     this.stopHearingOutboxes = options.tasks.listenToOutboxes({
       synced: (task, through) => {
         const held = this.held.get(task);
         if (!held || through <= held.synced) return;
         held.synced = through;
-        this.pump(held);
+        this.outbox.pump(held);
       },
       failed: (task, message) =>
         // i18n-exempt: a line in this computer's own log, read in English like its others
@@ -304,8 +289,8 @@ export class SessionHost {
       held: this.held,
       stopped: () => this.stopped,
       busy: (held) => conversationBusy(this.facts(held)),
-      writeOut: (held) => this.writeOut(held),
-      flushed: (held) => this.flushed(held),
+      writeOut: (held) => this.outbox.writeOut(held),
+      flushed: (held) => this.outbox.flushed(held),
       log: (line) => this.log(line),
       updateReturnMs: options.updateReturnMs,
     });
@@ -323,11 +308,11 @@ export class SessionHost {
       // The quit cut the turn its home's update was stopping: the save's.
       if (held.state.updateStop === "stopping") {
         held.state = { ...held.state, updateStop: "stopped" };
-        this.writeOut(held);
+        this.outbox.writeOut(held);
       }
       if (held.state.running) {
         this.interruptNumberedTurn(held, options.lastRunEndedUnexpectedly);
-        this.writeOut(held);
+        this.outbox.writeOut(held);
       }
       this.interruptContinuation(held, options.lastRunEndedUnexpectedly);
     }
@@ -357,7 +342,7 @@ export class SessionHost {
     for (const held of this.held.values()) {
       held.refused = false;
       held.through = Math.min(held.through, held.state.kept);
-      this.pump(held);
+      this.outbox.pump(held);
     }
   }
 
@@ -448,8 +433,7 @@ export class SessionHost {
     if (this.closed) return;
     this.closed = true;
     this.stopping();
-    if (this.writeTimer) clearImmediate(this.writeTimer);
-    this.writeTimer = undefined;
+    this.outbox.clearWriteTimer();
     this.updates.close();
     const sessions: ModelSession[] = [];
     for (const held of this.held.values()) {
@@ -464,7 +448,7 @@ export class SessionHost {
       this.jobEnds.clientStopping(held.task);
       if (held.session) sessions.push(held.session);
       held.session = null;
-      this.writeOut(held);
+      this.outbox.writeOut(held);
     }
     for (const session of sessions) session.dispose();
     await Promise.all(sessions.map((session) => session.closed().catch(() => undefined)));
@@ -532,7 +516,7 @@ export class SessionHost {
    */
   private async eventsBeforeAnswer(held: Held): Promise<void> {
     if (held.removed) return;
-    this.writeEvents(held);
+    this.outbox.writeEvents(held);
     await this.options.tasks.outboxWritten(held.task);
   }
 
@@ -1007,7 +991,7 @@ export class SessionHost {
         held.backend = binding.backend;
         held.account = this.options.accounts?.of(binding);
         held.state = { ...held.state, account: held.account };
-        this.writeOut(held);
+        this.outbox.writeOut(held);
         held.renewal = session.takeRenewal() ?? held.heldRenewal;
         held.heldRenewal = undefined;
         held.unsubscribe = await followCompletions(
@@ -1027,7 +1011,7 @@ export class SessionHost {
             if (event.type === "turn_failed") {
               if (held.state.running) {
                 held.state = { ...held.state, running: { ...held.state.running, failure: event } };
-                this.writeOut(held);
+                this.outbox.writeOut(held);
               }
               if (event.cutOff && held.account)
                 this.options.accounts?.noteCutOff(held.account, event.cutOff);
@@ -1234,7 +1218,7 @@ export class SessionHost {
       running: { turn, orderId },
     };
     this.record(held, { type: "turn_started", turn, orderId });
-    this.writeOut(held);
+    this.outbox.writeOut(held);
     // Kept before the turn starts: asked again after a quit here, it is
     // answered and never started twice; that turn ended `interrupted`.
     this.remember(held, orderId, { turn });
@@ -1296,7 +1280,7 @@ export class SessionHost {
       undelivered,
       state: this.stateOf(held),
     });
-    this.writeOut(held);
+    this.outbox.writeOut(held);
   }
 
   /**
@@ -1345,7 +1329,7 @@ export class SessionHost {
     if (held.opening) await held.opening.catch(() => undefined);
     this.interruptNumberedTurn(held);
     held.state = { ...held.state, closed: true };
-    this.writeOut(held);
+    this.outbox.writeOut(held);
     await held.unsubscribe?.();
     held.unsubscribe = null;
     const session = held.session;
@@ -1553,7 +1537,7 @@ export class SessionHost {
     if (!signal)
       return this.withDeadline(channel, (deadline) => this.call(held, channel, fields, deadline));
     signal.throwIfAborted();
-    await this.flushed(held, signal);
+    await this.outbox.flushed(held, signal);
     signal.throwIfAborted();
     try {
       return await this.options.ask(channel, [{ task: held.task, ...fields }], signal);
@@ -1624,6 +1608,10 @@ export class SessionHost {
     return held;
   }
 
+  private record(held: Held, event: SessionEvent | PlacedEvent): void {
+    this.outbox.record(held, event);
+  }
+
   /**
    * This computer owns the terminal boundary when its client cannot send
    * one: at a start after a quit or crash, at its own stop, and when it lets
@@ -1640,171 +1628,4 @@ export class SessionHost {
       error: "Work stopped before the turn finished.",
     });
   }
-
-  /** One thing the conversation did, numbered, kept until the home keeps it, and sent. */
-  private record(held: Held, event: SessionEvent | PlacedEvent): void {
-    const seq = held.state.seq + 1;
-    held.state = {
-      ...held.state,
-      seq,
-      ...(event.type === "continuation_started" ? { continuing: true as const } : {}),
-      ...(event.type === "continuation_ended" ? { continuing: undefined } : {}),
-      // A turn starts here, from the home's prompt or by itself, while no
-      // save holds: what an update's save did is over (`markStop`).
-      ...((event.type === "turn_started" || event.type === "continuation_started") &&
-      !this.updates.holding
-        ? { updateStop: undefined }
-        : {}),
-    };
-    const record: PlacedEventRecord = { seq, at: this.now(), event: event as PlacedEvent };
-    held.outbox.push(record);
-    held.unwritten.push(record);
-    // Keep the boundary even if the home acknowledges and trims its outbox entry.
-    if (event.type === "continuation_started" || event.type === "continuation_ended")
-      this.writeOut(held);
-    // A burst of words is one write.
-    if (!this.writeTimer)
-      this.writeTimer = setImmediate(() => {
-        this.writeTimer = undefined;
-        for (const each of this.held.values()) this.writeEvents(each);
-      });
-    this.pump(held);
-  }
-
-  private writeEvents(held: Held): void {
-    if (held.unwritten.length === 0 || held.removed) return;
-    const records = held.unwritten;
-    held.unwritten = [];
-    try {
-      this.options.tasks.keepEvents(held.task, records);
-    } catch (error) {
-      // Asked again with the next ones: a later event is never on disk before these.
-      held.unwritten = [...records, ...held.unwritten];
-      this.log(`could not keep ${held.task}'s events: ${messageOf(error)}`);
-    }
-  }
-
-  /** The events and the state, asked of the outbox's writer in that order (`PlacedTasks.saveState`). */
-  private writeOut(held: Held): void {
-    if (held.removed) return;
-    this.writeEvents(held);
-    try {
-      this.options.tasks.saveState(held.task, held.state);
-    } catch (error) {
-      this.log(`could not keep ${held.task}'s state: ${messageOf(error)}`);
-    }
-  }
-
-  /** Sends the next events the home does not have, one request at a time. */
-  private pump(held: Held): void {
-    if (held.sending || held.refused || held.removed || this.stopped || !this.live) return;
-    // On disk before it is sent: what the home has not kept survives a quit,
-    // and a start after a power loss never numbers an event the home holds.
-    const batch = eventsForHome(held, this.homeTakesAntigravity());
-    if (batch.length === 0) {
-      this.settleFlushes(held);
-      return;
-    }
-    held.sending = true;
-    this.options
-      .ask("inf:work:events", [{ task: held.task, events: batch }])
-      .then(
-        (raw) => {
-          // Stopping first: the run that starts next from this folder may
-          // already have gone on, so this answer writes nothing over it; that
-          // run sends again what the home had not kept, and the home skips
-          // what it has (INF-151).
-          if (held.removed || this.stopped) return;
-          const answer = placedEventsAnswerSchema.parse(raw);
-          held.through = Math.min(answer.through, held.state.seq);
-          const kept = Math.min(answer.kept, held.state.seq);
-          if (kept > held.state.kept) {
-            held.state = { ...held.state, kept };
-            held.outbox = held.outbox.filter((record) => record.seq > kept);
-            // Each event the state numbers is asked of the writer before it.
-            this.writeEvents(held);
-            try {
-              this.options.tasks.trim(held.task, kept);
-              this.options.tasks.saveState(held.task, held.state);
-            } catch (error) {
-              this.log(`could not forget ${held.task}'s kept events: ${messageOf(error)}`);
-            }
-          }
-        },
-        (error: unknown) => {
-          if (this.stopped) return;
-          held.refused = true;
-          this.log(`the home refused ${held.task}'s events: ${messageOf(error)}`);
-          if (held.state.closed) this.letGoOfEvents(held);
-        },
-      )
-      .finally(() => {
-        held.sending = false;
-        this.settleFlushes(held);
-        this.pump(held);
-      });
-  }
-
-  /**
-   * The home refused the events of a conversation it closed here for good,
-   * and it takes no event of a task it closed: they go, from memory and from
-   * the outbox, so no welcome or later start sends them again (INF-2080).
-   * A refusal of an open conversation's events may pass, so those wait.
-   */
-  private letGoOfEvents(held: Held): void {
-    if (held.removed) return;
-    held.outbox = [];
-    held.unwritten = [];
-    // Nothing of it is left to wait for, after a welcome or a restart too:
-    // a save waits on every event past `kept` (INF-11578).
-    held.state = { ...held.state, kept: held.state.seq };
-    held.through = held.state.seq;
-    try {
-      // After every event already asked of the writer, and nothing newer is.
-      this.options.tasks.trim(held.task, held.state.seq, false);
-      this.options.tasks.saveState(held.task, held.state);
-    } catch (error) {
-      this.log(`could not let go of ${held.task}'s refused events: ${messageOf(error)}`);
-    }
-  }
-
-  /** Resolves once the home has every event written before now, or refused them. */
-  private flushed(held: Held, signal?: AbortSignal): Promise<void> {
-    const seq = held.state.seq;
-    if (held.through >= seq || held.refused) return Promise.resolve();
-    if (this.stopped) return Promise.reject(new HomeLinkStoppedError(false));
-    return new Promise((resolve, reject) => {
-      const abort = () => {
-        held.flushes = held.flushes.filter((entry) => entry !== flush);
-        reject(signal?.reason);
-      };
-      const flush = {
-        seq,
-        resolve: () => {
-          signal?.removeEventListener("abort", abort);
-          resolve();
-        },
-        reject: (error: Error) => {
-          signal?.removeEventListener("abort", abort);
-          reject(error);
-        },
-      };
-      signal?.addEventListener("abort", abort, { once: true });
-      held.flushes.push(flush);
-      this.pump(held);
-    });
-  }
-
-  private settleFlushes(held: Held): void {
-    const waiting = held.flushes;
-    held.flushes = [];
-    for (const flush of waiting) {
-      if (held.refused || held.through >= flush.seq) flush.resolve();
-      else held.flushes.push(flush);
-    }
-  }
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

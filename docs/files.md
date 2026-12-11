@@ -48,7 +48,7 @@ The home keeps the one `FileRouter` (`src/core/files/fileRouter.ts`), composed b
 
 - A file on the home is set aside there.
 - A file on a computer that runs work is set aside there by the order `inf:files:snapshot`, read piece by piece with `inf:files:read` into the home's `file-reach/fetched/`, checked against its sha256, and let go with `inf:files:release`.
-- The checked copy is delivered into the task's hand-over folder on the computer it runs on (`CrewSessions.deliverHandover`): a copy on the home, or the `inf:session:source-file` order with `into: handover` on a computer that runs work.
+- `CrewSessions.deliverHandover` calls `CrewHandover` to deliver the checked copy into the task's hand-over folder on the computer it runs on: a copy on the home, or the `inf:session:source-file` order with `into: handover` on a computer that runs work.
 
 A task on a computer that runs work asks the home through its task channel there, with the work requests `inf:work:files` (the computers and a listing) and `inf:work:copy-file` (a copy).
 A copy between two computers that run work goes through the home: read from one and delivered to the other.
