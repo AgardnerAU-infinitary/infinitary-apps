@@ -6468,6 +6468,10 @@
 "taskRecordLeftBacklogHeldYou" = "بدأتَ هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.";
 "taskStartWaitsTag" = "لا يمكن بدء %1$@ بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.";
 "taskStartWithFirstmate" = "%1$@ لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.";
+"taskStatusComputerCatchingUp" = "اللحاق بما فات منذ %2$@: %1$@";
+"taskStatusComputerConnecting" = "%1$@ قيد الاتصال";
+"taskStatusComputerNoNewWork" = "%1$@ لا يقبل عملًا جديدًا";
+"taskStatusComputerOutOfReach" = "%1$@ خارج المتناول";
 "taskStatusComputerRestarting" = "%1$@ قيد إعادة التشغيل";
 "taskStatusComputerUpdating" = "%1$@ قيد التحديث";
 "taskStatusFirstmateOnStart" = "يتولاها نائب القبطان عندما تضغط على بدء";

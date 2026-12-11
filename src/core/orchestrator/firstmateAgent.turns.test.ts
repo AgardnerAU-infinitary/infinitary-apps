@@ -5,6 +5,7 @@ import { HERE } from "@shared/deviceNames";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { AUTOMATIC_WORD } from "@shared/placement";
+import { signInPlace } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import {
   crewCard,
@@ -347,11 +348,7 @@ describe("FirstmateAgent", () => {
     const machines = {
       computers: () => ["dev-mini"],
       nameOf: () => "Kun's Mac mini",
-      placeOf: () => ({
-        label: "Kun's Mac mini",
-        where: "on Kun's Mac mini",
-        who: "Kun's Mac mini",
-      }),
+      placeOf: () => signInPlace({ name: "Kun's Mac mini", onThisMac: false }),
       ready: () => true,
       accountOf: () => undefined,
       signInWait: () => undefined,
@@ -403,7 +400,7 @@ describe("FirstmateAgent", () => {
     const machines = {
       computers: () => ["studio"],
       nameOf: () => name,
-      placeOf: () => ({ label: name, where: `on ${name}`, who: name }),
+      placeOf: () => signInPlace({ name, onThisMac: false }),
       ready: () => true,
       accountOf: () => undefined,
       signInWait: () => undefined,

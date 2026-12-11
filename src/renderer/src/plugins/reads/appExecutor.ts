@@ -1,5 +1,6 @@
 import { computerPresenceOf } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
+import { currentLanguage } from "@shared/i18n/current";
 import { wordedLine } from "@shared/i18n/said";
 import { wordedActivity } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
@@ -221,12 +222,15 @@ export function firstmateReadApi(): ReadApi {
       else board = undefined;
     });
   };
-  let projected: { raw: TaskBoard; cards: unknown; value: TaskBoard } | undefined;
+  // Kept per language too: a board presented before a language change names its places in the old one.
+  let projected: { raw: TaskBoard; cards: unknown; language: string; value: TaskBoard } | undefined;
   const projectBoard = (raw: TaskBoard) => {
     const { cards } = useShellStore.getState();
-    if (projected?.raw === raw && projected.cards === cards) return projected.value;
+    const language = currentLanguage();
+    if (projected?.raw === raw && projected.cards === cards && projected.language === language)
+      return projected.value;
     const value = presentBoard(raw, cards);
-    projected = { raw, cards, value };
+    projected = { raw, cards, language, value };
     presentedBoard = value;
     return value;
   };

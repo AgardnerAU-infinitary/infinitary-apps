@@ -650,7 +650,7 @@ export class TaskPlacement {
     const settled = TaskService.isClosed(record) || this.started(record);
     const device = settled ? record.deviceId : this.placementOf(record);
     if (!device) return undefined;
-    const { label, where } = machines.placeOf(device);
+    const { label, where, said } = machines.placeOf(device);
     const live = record.status === "open" || record.status === "active";
     const behind = live && machines.ready(device, record.id) !== true;
     // Connected but not yet caught up is in reach, with since when (INF-1810 finding 7).
@@ -665,6 +665,7 @@ export class TaskPlacement {
     return {
       name: label,
       where,
+      said: { name: said.label, where: said.where },
       reach: older
         ? "out-of-reach"
         : away

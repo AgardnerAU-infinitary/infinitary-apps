@@ -20,6 +20,7 @@ import type { FmEvent } from "@shared/events";
 import { forgeSignInCardId } from "@shared/forges";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD, UNCOMPARED_WAIT } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { signInPlace } from "@shared/signIns";
 import { RUNS_ON_SOURCE_WORDS } from "@shared/taskPolicies";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -51,7 +52,7 @@ function oneComputer(options: { takesRepoless?: boolean } = {}) {
     computers: () => [MINI],
     ready: () => reach.now,
     nameOf: () => MINI_NAME,
-    placeOf: () => ({ label: MINI_NAME, where: `on ${MINI_NAME}`, who: MINI_NAME }),
+    placeOf: () => signInPlace({ name: MINI_NAME, onThisMac: false }),
     signInWait: () => undefined,
     signInsOf: async () => undefined,
     takesRepoless: () => options.takesRepoless ?? true,
@@ -94,6 +95,7 @@ describe("where a task runs", () => {
     expect(record && supervisor.placement.taskPlace(record)).toEqual({
       name: MINI_NAME,
       where: `on ${MINI_NAME}`,
+      said: { name: MINI_NAME, where: { m: "placeOn", a: { computer: MINI_NAME } } },
       reach: "out-of-reach",
       noNewWork: true,
     });
@@ -142,6 +144,36 @@ describe("where a task runs", () => {
     expect(recallUpdateCard.mock.calls).toEqual([[MINI]]);
     const record = tasks.get("t-behind");
     expect(record && supervisor.placement.taskPlace(record)).toMatchObject({ noNewWork: true });
+  });
+
+  // Intent: INF-6917's goal - where a task runs reads in the reader's language
+  // on the Tasks row, the Now panel, the crew summary and the phone's Tasks.
+  // The core sends the place's facts beside its English, so each reader words
+  // another user of this Mac, not only a computer's own name.
+  it("sends where a task runs as facts beside its English, for another user of this Mac as for another computer", () => {
+    const machines = {
+      ...oneComputer().machines,
+      placeOf: () => signInPlace({ name: "Mac Studio", user: "builder", onThisMac: true }),
+    } as unknown as CrewMachines;
+    const { supervisor, tasks } = setup(fakeCrewmate(), { machines });
+    seedTask(tasks, {
+      id: "t-there",
+      title: "Footer",
+      status: "queued",
+      repoId: null,
+      deviceId: MINI,
+      shape: { kind: "unclear", runs_on_ask: MINI },
+    });
+
+    const record = tasks.get("t-there");
+    expect(record && supervisor.placement.taskPlace(record)).toMatchObject({
+      name: "Running as Builder",
+      where: "as Builder",
+      said: {
+        name: { m: "placeRunningAs", a: { user: "Builder" } },
+        where: { m: "placeAs", a: { user: "Builder" } },
+      },
+    });
   });
 
   // The captain's Start of a backlog task held there is a wait, never a failed start.

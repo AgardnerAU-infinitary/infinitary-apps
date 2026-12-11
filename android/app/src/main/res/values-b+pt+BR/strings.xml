@@ -7615,6 +7615,10 @@
     <string name="taskRecordLeftBacklogHeldYou">Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.</string>
     <string name="taskStartWaitsTag">Ainda não é possível iniciar %1$s: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.</string>
     <string name="taskStartWithFirstmate">%1$s já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.</string>
+    <string name="taskStatusComputerCatchingUp">Recuperando o atraso desde %2$s: %1$s</string>
+    <string name="taskStatusComputerConnecting">%1$s está se conectando</string>
+    <string name="taskStatusComputerNoNewWork">%1$s não aceita trabalho novo</string>
+    <string name="taskStatusComputerOutOfReach">%1$s está fora de alcance</string>
     <string name="taskStatusComputerRestarting">%1$s está reiniciando</string>
     <string name="taskStatusComputerUpdating">%1$s está atualizando</string>
     <string name="taskStatusFirstmateOnStart">Seu imediato faz quando você pressiona Iniciar</string>

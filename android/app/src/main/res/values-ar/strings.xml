@@ -8302,6 +8302,10 @@
     <string name="taskRecordLeftBacklogHeldYou">بدأتَ هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskStartWaitsTag">لا يمكن بدء %1$s بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.</string>
     <string name="taskStartWithFirstmate">%1$s لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.</string>
+    <string name="taskStatusComputerCatchingUp">اللحاق بما فات منذ %2$s: %1$s</string>
+    <string name="taskStatusComputerConnecting">%1$s قيد الاتصال</string>
+    <string name="taskStatusComputerNoNewWork">%1$s لا يقبل عملًا جديدًا</string>
+    <string name="taskStatusComputerOutOfReach">%1$s خارج المتناول</string>
     <string name="taskStatusComputerRestarting">%1$s قيد إعادة التشغيل</string>
     <string name="taskStatusComputerUpdating">%1$s قيد التحديث</string>
     <string name="taskStatusFirstmateOnStart">يتولاها نائب القبطان عندما تضغط على بدء</string>

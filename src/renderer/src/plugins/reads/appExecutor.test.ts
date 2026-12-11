@@ -2,7 +2,7 @@ import type { Card } from "@shared/cards";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { panelComputerResources } from "@shared/resources";
-import type { ProjectView, TaskBoard, TaskBoardDelta, TaskView } from "@shared/tasks";
+import type { ProjectView, TaskBoard, TaskBoardDelta, TaskPlace, TaskView } from "@shared/tasks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -135,6 +135,39 @@ describe("the shell's shared task projection", () => {
     expect(projects[0]?.counts.waitingOnYou).toBe(0);
     expect(projects[0]?.counts.needsYou).toBe(0);
     expect(api.present?.("tasks.board", older)).toMatchObject({ seq: 3, tasks: [] });
+  });
+});
+
+// Intent: INF-6917's goal - where a task runs reads in the reader's language
+// on the Tasks row, the Now panel and the crew summary, which read this board.
+// A language change draws the window again, and the board it reads must be
+// worded again too, not the one presented before the change.
+describe("the board's places after a language change", () => {
+  it("presents the same board again in the new language", async () => {
+    fakeWindow();
+    const { setCurrentLanguage } = await import("@shared/i18n/current");
+    // This file resets its modules after each case, which drops the words the setup loaded.
+    await (await import("@shared/i18n/load")).loadLanguage("de");
+    const { firstmateReadApi } = await import("./appExecutor");
+    const api = firstmateReadApi();
+    const place: TaskPlace = {
+      name: "Running as Builder",
+      where: "as Builder",
+      said: {
+        name: { m: "placeRunningAs", a: { user: "Builder" } },
+        where: { m: "placeAs", a: { user: "Builder" } },
+      },
+    };
+    const raw = { ...board(4), tasks: [{ id: "t", status: "active", place } as TaskView] };
+    const where = () =>
+      (api.present?.("tasks.board", raw) as TaskBoard | undefined)?.tasks[0]?.place?.where;
+    try {
+      expect(where()).toBe("as Builder");
+      setCurrentLanguage("de");
+      expect(where()).toBe("als Builder");
+    } finally {
+      setCurrentLanguage("en");
+    }
   });
 });
 

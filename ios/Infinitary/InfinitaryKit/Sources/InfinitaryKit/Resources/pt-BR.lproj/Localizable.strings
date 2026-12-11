@@ -6468,6 +6468,10 @@
 "taskRecordLeftBacklogHeldYou" = "Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
 "taskStartWaitsTag" = "Ainda não é possível iniciar %1$@: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.";
 "taskStartWithFirstmate" = "%1$@ já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.";
+"taskStatusComputerCatchingUp" = "Recuperando o atraso desde %2$@: %1$@";
+"taskStatusComputerConnecting" = "%1$@ está se conectando";
+"taskStatusComputerNoNewWork" = "%1$@ não aceita trabalho novo";
+"taskStatusComputerOutOfReach" = "%1$@ está fora de alcance";
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";
 "taskStatusComputerUpdating" = "%1$@ está atualizando";
 "taskStatusFirstmateOnStart" = "Seu imediato faz quando você pressiona Iniciar";

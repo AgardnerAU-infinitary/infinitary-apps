@@ -152,12 +152,15 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       ? m.taskStatusComputerRestarting({ computer: away ?? "" })
       : m.taskStatusComputerUpdating({ computer: away ?? "" })
     : catchingUpSince !== undefined
-      ? `Catching up with ${away} since ${waitRecordedTime(catchingUpSince, now)}`
+      ? m.taskStatusComputerCatchingUp({
+          computer: away ?? "",
+          time: waitRecordedTime(catchingUpSince, now),
+        })
       : connecting
-        ? `${away} is connecting`
+        ? m.taskStatusComputerConnecting({ computer: away ?? "" })
         : task.place?.noNewWork
-          ? `${away} takes no new work`
-          : `${away} is out of reach`;
+          ? m.taskStatusComputerNoNewWork({ computer: away ?? "" })
+          : m.taskStatusComputerOutOfReach({ computer: away ?? "" });
   // Updating, connecting and catching up keep the mark as it was: only out of reach draws it in warn.
   const awayReading = (mark: TaskStatus, reason: string | null): TaskStatusReading => ({
     ...reading(mark, reason ?? awayWords),

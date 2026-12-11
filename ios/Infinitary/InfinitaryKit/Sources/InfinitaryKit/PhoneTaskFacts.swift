@@ -135,7 +135,7 @@ public struct PhoneTaskFacts: Sendable {
         // Its computer being updated reads updating whatever its reach, as on the Mac (`computer-updating.md`).
         let updating = task.place?.reach != nil && task.place?.updating == true
         let connecting = task.place?.reach == "connecting"
-        let away = task.place?.reach != nil && (task.place?.reach != "in-reach" || updating) ? task.place?.name.flatMap { $0.isEmpty ? nil : $0 } : nil
+        let away = task.place?.reach != nil && (task.place?.reach != "in-reach" || updating) ? task.place?.wordedName.flatMap { $0.isEmpty ? nil : $0 } : nil
         let awayWords = updating ? PhoneMessages.phoneTaskFactsAwayUpdating(computer: away ?? "")
             : connecting ? PhoneMessages.phoneTaskFactsAwayConnecting(computer: away ?? "")
             : task.place?.noNewWork == true ? PhoneMessages.phoneTaskFactsAwayNoNewWork(computer: away ?? "")
