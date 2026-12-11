@@ -1,9 +1,10 @@
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type LookupFunction, type Server } from "node:net";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { SSH_SERVER_AVAILABLE, startSshServer } from "../../../tests/helpers/sshServer";
 
 // The key read dials the port itself everywhere but on a Mac, so a test reads it as Linux does
 // unless it names the system the read runs on.
@@ -20,8 +21,9 @@ vi.mock("./ssh", async (importOriginal) => {
   const ssh = await importOriginal<typeof import("./ssh")>();
   return {
     ...ssh,
-    systemSshTool: (...args: Parameters<typeof ssh.systemSshTool>) =>
-      args[0] === "ssh-keyscan" && on.keyscan ? on.keyscan : ssh.systemSshTool(...args),
+    // The system the read runs on is pretended, the programs are this computer's own.
+    systemSshTool: (name: Parameters<typeof ssh.systemSshTool>[0]) =>
+      name === "ssh-keyscan" && on.keyscan ? on.keyscan : ssh.systemSshTool(name, process.platform),
   };
 });
 
@@ -38,7 +40,9 @@ vi.mock("node:net", async (importOriginal) => {
 const { readOwnHostKey } = await import("./hostKey");
 
 const servers: Server[] = [];
-afterEach(() => {
+const sshServers: { stop: () => Promise<void> }[] = [];
+afterEach(async () => {
+  await Promise.all(sshServers.splice(0).map((server) => server.stop()));
   vi.useRealTimers();
   for (const server of servers.splice(0)) server.close();
   on.platform = "linux";
@@ -156,4 +160,42 @@ describe("reading a computer's SSH key", () => {
       expect(await read).toEqual({ refusal: "unreachable", reach: { step: "key", port: 22399 } });
     },
   );
+
+  // Outside issue #735: a Windows PC joining a Mac by its address over a network said
+  // "Something answered ... but sent no SSH key". Windows' ssh-keyscan.exe 9.5 sleeps its whole
+  // -T 15 wait whenever the connect is not done at its first look, then stops at the key
+  // exchange an OpenSSH 8.5+ server picks, just after the read's own 15-second stop (INF-12074).
+  it.runIf(SSH_SERVER_AVAILABLE)(
+    "on Windows, reads the key with the system ssh and never waits on ssh-keyscan",
+    { timeout: 30_000 },
+    async () => {
+      on.platform = "win32";
+      on.keyscan = join(scratchDir("infinitary-keyscan-"), "ssh-keyscan");
+      writeFileSync(
+        on.keyscan,
+        "#!/bin/sh\nsleep 16\necho 'choose_kex: unsupported KEX method sntrup761x25519-sha512@openssh.com' >&2\nexit 255\n",
+      );
+      chmodSync(on.keyscan, 0o755);
+      const server = await startSshServer();
+      sshServers.push(server);
+      // The server's own key, as the person's known hosts would hold it.
+      server.knownHosts("known");
+      const [, type, publicKey] = readFileSync(server.knownHostsFile, "utf8").trim().split(/\s+/);
+      const started = Date.now();
+      expect(await readOwnHostKey("127.0.0.1", server.port)).toMatchObject({ type, publicKey });
+      expect(Date.now() - started).toBeLessThan(15_000);
+    },
+  );
+  // The refusal words stay those the port probe gives: the system ssh alone tells neither case.
+  it("on Windows, still says something answered with no key, and SSH off at a refused port", async () => {
+    on.platform = "win32";
+    const port = await notSsh();
+    expect(await readOwnHostKey("127.0.0.1", port)).toEqual({
+      refusal: "unreachable",
+      reach: { step: "key", port, answered: true },
+    });
+    expect(await readOwnHostKey("127.0.0.1", await claimedPort())).toEqual({
+      refusal: "remote-login-off",
+    });
+  });
 });

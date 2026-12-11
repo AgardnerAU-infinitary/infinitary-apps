@@ -13,7 +13,7 @@ import { type SshProgram, sshEnv, systemSshTool } from "./ssh";
  * The other Mac's check line, read without signing in (docs/devices.md,
  * "Your yes on the check line"). `ssh -G` asks the captain's own SSH where
  * it would connect, so an alias still resolves, and `ssh-keyscan` reads the
- * key there. An address the settings reach through a proxy (`ProxyCommand`
+ * key there, or on a Windows PC its own `ssh.exe`. An address the settings reach through a proxy (`ProxyCommand`
  * or `ProxyJump`) has no name `ssh-keyscan` can dial, so the captain's own
  * ssh reads the key through that proxy and stops at it. Neither writes SSH
  * settings, and neither offers a key or a password to that Mac. A failure
@@ -187,6 +187,15 @@ function readThroughProxy(
 
 /** The keys that host offers, with no sign-in. */
 function scan(host: string, port: number, signal?: AbortSignal): Promise<HostKeyRead> {
+  // Windows' own ssh-keyscan.exe (Win32-OpenSSH 9.5) reads no key from any OpenSSH server from
+  // 8.5 on, and over any network it first sleeps its whole -T wait, since it polls a connecting
+  // socket only for reading and its poll shim wakes on a finished connect only for writing: it
+  // ended just after this read's own stop, so the join refused a server that answered (#735).
+  if (hostPlatform() === "win32")
+    return systemSshKey(host, port, signal).then(
+      ({ key }) =>
+        key ?? (signal?.aborted ? { refusal: "unreachable" } : noKeyAt(host, port, signal)),
+    );
   return run(
     systemSshTool("ssh-keyscan"),
     ["-T", "15", "-t", KEY_TYPES, "-p", String(port), "--", host],
@@ -201,8 +210,6 @@ function scan(host: string, port: number, signal?: AbortSignal): Promise<HostKey
       .filter((key) => key !== null);
     const chosen = preferHostKey(keys);
     if (chosen) return chosen;
-    if (hostPlatform() === "win32" && /unsupported KEX method/i.test(ran.stderr))
-      return readWithSystemSsh(host, port, signal);
     // macOS ssh-keyscan says "Broken pipe" when nothing answers the port.
     if (/Connection refused|connect\(\) failed|Connection reset|Broken pipe/i.test(ran.stderr))
       return { refusal: "remote-login-off" };
@@ -212,34 +219,52 @@ function scan(host: string, port: number, signal?: AbortSignal): Promise<HostKey
     // on GitHub's busy macOS 15 Mac (INF-6336), so the system's own ssh asks
     // again: it names a refused connection itself, and cannot tell a silent
     // port from one that sent no key either.
-    if (hostPlatform() === "darwin") return readWithSystemSsh(host, port, signal);
-    // Linux's and Windows' say nothing when the port is refused, so it is
-    // asked once itself; what answers there tells the rest apart.
-    const answer = await portAnswer(host, port, signal);
-    if (answer === "refused") return { refusal: "remote-login-off" };
-    return {
-      refusal: "unreachable",
-      reach: {
-        step: "key",
-        port,
-        ...(answer === "unknown" ? {} : { answered: answer === "open" }),
-      },
-    };
+    if (hostPlatform() === "darwin") {
+      const read = await systemSshKey(host, port, signal);
+      if (read.key) return read.key;
+      if (/Connection refused/i.test(read.stderr)) return { refusal: "remote-login-off" };
+      // The Mac never dials the port itself, so this says the port and no more.
+      return { refusal: "unreachable", reach: { step: "key", port } };
+    }
+    return noKeyAt(host, port, signal);
   });
 }
 
 /**
- * The key a server answers the system's own ssh with, where its
- * ssh-keyscan read none: Windows' own ssh-keyscan.exe offers a key
- * exchange it cannot finish (sntrup761x25519), which every OpenSSH server
- * from 8.5 on picks, so it stops before any key, and Windows' ssh.exe does
- * not offer it; a Mac's ssh-keyscan can end on a refused port without a
- * word. It reads no SSH settings, writes the one key it was offered to a
+ * Why no key came from that port, where this computer may dial it itself:
+ * Linux's ssh-keyscan and Windows' ssh.exe do not tell a refused port from
+ * one that answered with no key, so the port is asked once; what answers
+ * there tells the rest apart.
+ */
+async function noKeyAt(host: string, port: number, signal?: AbortSignal): Promise<HostKeyRead> {
+  const answer = await portAnswer(host, port, signal);
+  if (answer === "refused") return { refusal: "remote-login-off" };
+  return {
+    refusal: "unreachable",
+    reach: {
+      step: "key",
+      port,
+      ...(answer === "unknown" ? {} : { answered: answer === "open" }),
+    },
+  };
+}
+
+/**
+ * The key a server answers the system's own ssh with, and what that ssh
+ * said: on a Windows PC, whose own ssh-keyscan.exe offers a key exchange it
+ * cannot finish (sntrup761x25519), which every OpenSSH server from 8.5 on
+ * picks, while its ssh.exe does not offer it; on a Mac, where its
+ * ssh-keyscan read none, since it can end on a refused port without a word.
+ * It reads no SSH settings, writes the one key it was offered to a
  * known-hosts file of its own, and offers no key and no password, so it
  * stops before it signs in; a server that lets anyone in with no key at all
  * runs only `exit`.
  */
-function readWithSystemSsh(host: string, port: number, signal?: AbortSignal): Promise<HostKeyRead> {
+function systemSshKey(
+  host: string,
+  port: number,
+  signal?: AbortSignal,
+): Promise<{ key: HostKey | null; stderr: string }> {
   const dir = mkdtempSync(join(tmpdir(), "infinitary-host-key-"));
   const offered = join(dir, "offered");
   const none = join(dir, "none");
@@ -316,17 +341,13 @@ function readWithSystemSsh(host: string, port: number, signal?: AbortSignal): Pr
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-    const chosen = preferHostKey(
+    const key = preferHostKey(
       said
         .split("\n")
         .map((line) => parseKeyLine(line))
         .filter((key) => key !== null),
     );
-    if (chosen) return chosen;
-    if (/Connection refused/i.test(ran.stderr)) return { refusal: "remote-login-off" };
-    // Windows' ssh-keyscan already reached an SSH server there, and a Mac never dials the
-    // port itself, so this says the port and no more.
-    return { refusal: "unreachable", reach: { step: "key", port } };
+    return { key, stderr: ran.stderr };
   });
 }
 
