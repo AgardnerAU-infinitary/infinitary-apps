@@ -1107,8 +1107,10 @@ describe("public CI admission", () => {
     expect(reached.some((line) => line.includes("mac-installer.yml"))).toBe(false);
   });
 
-  // Outside checks keep the batch selection, not its routing or confirmation:
-  // the branch check and full sweep already cover the critical path.
+  // Outside checks keep the batch selection, not its routing or how it
+  // confirms (the batch in confirm jobs, an outside run in the failed job,
+  // tests/contributors-confirm.test.ts): the branch check and full sweep
+  // already cover the critical path.
   it("runs the swept batch's selection on an outside pull request", () => {
     const batch = jobsOf(".github/workflows/batch-checks.yml");
     const contributors = jobsOf(".github/workflows/contributors.yml");
@@ -1118,7 +1120,9 @@ describe("public CI admission", () => {
       if (uses !== "./.github/workflows/source-journeys.yml")
         expect(called(contributors).has(uses), uses).toBe(true);
     const routing =
-      "trigger ref mac_runner native_runner project_mac_runner fleet_tests confirm".split(" ");
+      "trigger ref mac_runner native_runner project_mac_runner fleet_tests confirm confirm_in_group confirm_lanes_in_group".split(
+        " ",
+      );
     const selection = (job: Job | undefined) =>
       Object.entries(job?.with ?? {})
         .filter(([name]) => !routing.includes(name))

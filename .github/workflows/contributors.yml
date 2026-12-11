@@ -74,8 +74,13 @@ jobs:
   # The batch's full check (batch-checks.yml's sweep), every job on GitHub's
   # hosted machines: hosted Ubuntu for the Linux jobs, the test groups
   # included, and GitHub's Mac for the three Mac lanes, whatever MAC_QUEUES
-  # and MAC_RUNNER say. It confirms no failed test files, as the batch does:
-  # the owner reads a failure.
+  # and MAC_RUNNER say. It confirms failed test files as the batch does,
+  # each three more rounds on the same version and machine, but in the
+  # failed job itself, as main's check confirms its Linux test groups: this
+  # run has no verdict job, so a test group, Mac lane or Linux journey group
+  # whose files pass their confirm passes in its own job. The contributor
+  # stop and the failed-check note then read it as passed, and the stop
+  # waits for the confirm, since the job has not ended until it does.
   sweep:
     concurrency: contributors-${{ github.run_id }}-${{ github.run_attempt }}-sweep
     needs: paths
@@ -101,6 +106,8 @@ jobs:
       skip_project_mac_group: true
       # Should that group ever run here, it still takes GitHub's Mac.
       project_mac_runner: macos-15
+      confirm_in_group: true
+      confirm_lanes_in_group: true
 
   # Each edited journey file three rounds and then by itself (the run-alone
   # pass) on hosted Ubuntu, and once on GitHub's Mac, with base naming the

@@ -1343,13 +1343,18 @@ Its `paths` job reads the merge commit against its base parent: the journey file
 A contributor cannot request a run, so its `journeys` job requests for them what a task branch requests for its own edited journeys ("What a task branch requests"): `journeys.yml` with `hosted: true`, the edited files and the base parent, which runs each three rounds and then by itself on hosted Ubuntu, and once on hosted `macos-15` (`mac_once`).
 When the change reaches the Windows installer, `windows.yml` with `hosted: true` builds it on hosted `windows-2025` and skips the fresh Windows 11 check.
 When it changes what the Android check reads, as the swept batch's `android-paths` job reads it, its `android` job runs `android.yml` with every emulator journey, since a contributor cannot request one.
-Unlike the batch, it confirms no failed test files again.
-On a failed or timed-out job, the contributor stop ends the remaining calls in that attempt (`docs/public-ci.md`, "Outside contributors").
+It confirms failed test files as the batch does, but in the job that failed, as main's check confirms its Linux test groups ("Main's desktop release check"), since its run has no verdict job (the captain's pick on INF-11745, "Confirm failed tests on outside pull request checks, as our batch does").
+Its `sweep` passes `confirm_in_group` to the Linux test groups and `confirm_lanes_in_group` to the Mac lanes' unit tests and journeys and to the Linux journey groups (`source-journeys.yml`'s `confirm_in_group`).
+A failed group keeps its test log, reads the files it names as failed (`scripts/group-confirm.mjs`, which reads them with `scripts/batch-failures.mjs`), and runs them three more rounds with no retries on the same machine and version (`scripts/batch-confirm.ts`): GitHub's Mac with half its cores for the Mac lanes, and hosted Ubuntu on the virtual screen for the Linux journeys.
+The group passes only when every round passes, with a warning and a summary naming the files that failed once.
+A group whose run never printed its closing summary, whose journeys did not all run or failed outside any test, or whose log names no failed file stays failed.
+A failed code check, startup fixture, edited journey's rounds, Windows build or Android check is never confirmed.
+On a failed or timed-out job, the contributor stop ends the remaining calls in that attempt (`docs/public-ci.md`, "Outside contributors"); a group under its confirm has not ended, so the stop waits for the confirm, and a group that passed its confirm is a passed job to the stop and to the failed-check note.
 GitHub's Macs are smaller than the project's, so the Mac lanes run slower there.
 The fresh Windows 11 check needs the project's own Windows PC, so for an outside change it waits for the next alpha's release check; the phone check, the signed installer checks, signing and TestFlight run only from `main`.
 The run shares GitHub's limit on jobs at once with the batch's hosted Linux jobs, so a busy outside run can make a batch wait.
 This project's own pull requests start `contributors.yml` and skip every job.
-`tests/release-workflows-pr-checks.test.ts` holds which jobs an outside pull request starts, that each one it reaches through every call names a hosted machine with every routing variable set, and that its sweep keeps the batch's selection but the tenth desktop group, which the batch still runs.
+`tests/release-workflows-pr-checks.test.ts` holds which jobs an outside pull request starts, that each one it reaches through every call names a hosted machine with every routing variable set, and that its sweep keeps the batch's selection but the tenth desktop group, which the batch still runs; `tests/contributors-confirm.test.ts` holds its confirm.
 
 ### The weekly audit of the pull request check
 

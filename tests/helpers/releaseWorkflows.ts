@@ -224,6 +224,7 @@ export function recordedWorkflowCall(
  * group of the parallel lanes, seven parallel groups beside the mac job on GitHub's
  * (scripts/journey-groups.ts, INF-2987). */
 export const VERIFY_E2E_RUN = [
+  "set -o pipefail",
   'cores="$(node scripts/job-cores.ts)"',
   "platform=mac",
   'workers="--workers=$(( cores > 1 ? cores / 2 : 1 ))"',
@@ -239,7 +240,7 @@ export const VERIFY_E2E_RUN = [
   "    desktop=10",
   "    platform=mac-hosted",
   "  fi",
-  '  node scripts/journey-groups.ts --platform "$platform" --lane desktop --group "${LANE#desktop-}/$desktop" -- --no-deps --project=desktop "$workers" --pass-with-no-tests',
+  '  node scripts/journey-groups.ts --platform "$platform" --lane desktop --group "${LANE#desktop-}/$desktop" -- --no-deps --project=desktop "$workers" --pass-with-no-tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"',
   "else",
   "  parallel=1",
   '  [ "$LANE" = parallel ] || [ "$platform" = mac ] || parallel=7',
@@ -257,7 +258,7 @@ export const VERIFY_E2E_RUN = [
   '    jobs="--jobs $(printf \'parallel,%.0s\' $(seq "$parallel"))mac"',
   "  fi",
   "  # shellcheck disable=SC2086 # one word per job name",
-  '  node scripts/journey-groups.ts --platform "$platform" --lane parallel --group "$group" $jobs -- --no-deps --project=styles --project=renderer --project=application "$workers" --pass-with-no-tests',
+  '  node scripts/journey-groups.ts --platform "$platform" --lane parallel --group "$group" $jobs -- --no-deps --project=styles --project=renderer --project=application "$workers" --pass-with-no-tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"',
   "fi",
   "",
 ].join("\n");
@@ -660,6 +661,8 @@ export function journeysRun(
       PATH: `${bin}:${env.PATH}`,
       COMMAND_LOG: log,
       INFINITARY_E2E_TAG: "",
+      // The runner's own temporary folder, where the step keeps its log.
+      RUNNER_TEMP: dir,
       LANE: lane,
       PART: part,
       RUNNER_KIND: hosted ? "github-hosted" : "self-hosted",
