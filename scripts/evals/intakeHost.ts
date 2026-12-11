@@ -37,6 +37,7 @@ import {
   withIsolatedGit,
   writeHistory,
 } from "./intakeFixture.ts";
+import { type NoteSpot, type PicksCard, sendPicksWithNote } from "./notePlaceRunCard.ts";
 import {
   type ListShellRun,
   type ScriptRun,
@@ -64,6 +65,15 @@ export type IntakeCase = ApprovalCase & {
     | { kind: "report"; task: string; excerpt: (keys: Record<string, string>) => string; pagePath?: string }
     | { kind: "ticks" }
     | { kind: "maintainer"; words: (keys: Record<string, string>) => string }
+    | {
+        /** The captain's Send my picks on the run card drawing the round's picks card, with one note. */
+        kind: "runCard";
+        round: string;
+        picks: PicksCard;
+        note: NoteSpot;
+        /** The captain's later words to the first mate, served after the choice in the same turn. */
+        then?: (keys: Record<string, string>) => string;
+      }
     | {
         kind: "list";
         previousRoundStarted: string;
@@ -435,6 +445,17 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       await host.firstmate.converse(step.turn.words(records.keys));
       await waitServed(host.served, before, "The captain's words");
       prompt = host.served.slice(beforeTicks).join("\n\n");
+    } else if (step.turn.kind === "runCard") {
+      const turn = step.turn;
+      const before = host.served.length;
+      sendPicksWithNote(host, records.ids[turn.round]!, turn.picks, turn.note);
+      await waitServed(host.served, before, "The run card's choice");
+      if (turn.then) {
+        const after = host.served.length;
+        await host.firstmate.converse(turn.then(records.keys));
+        await waitServed(host.served, after, "The captain's words");
+      }
+      prompt = host.served.slice(beforeTicks).join("\n\n");
     } else if (step.turn.kind === "reader") {
       const turn = step.turn;
       const build = host.ids.BUILD!;
@@ -707,7 +728,12 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     }));
     const aliasOf = Object.fromEntries(Object.entries(records.ids).map(([alias, id]) => [id, alias]));
     const name = (id: string) => aliasOf[id] ?? (id === host.ids.BUILD ? "BUILD" : id);
-    const ids = { ...host.ids, ...records.ids, ...volatile(prompt) };
+    const ids = {
+      ...host.ids,
+      ...records.ids,
+      ...volatile(prompt),
+      ...(step.turn.kind === "runCard" ? runCardVolatile(prompt) : {}),
+    };
     return {
       ...host,
       prompt,
@@ -768,6 +794,16 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     throw error;
   }
 };
+
+/**
+ * A run card's row field names are drawn fresh for each offer and its title names the clock time
+ * it was drawn, so the served choice differs between a run sheet and its live run unless both are
+ * named apart from the turn's text (`normalizedTurn`).
+ */
+function runCardVolatile(turn: string): Record<string, string> {
+  const found = turn.match(/inf-run-[0-9a-f]+|\b\d{1,2}:\d\d [AP]M\b/g) ?? [];
+  return Object.fromEntries([...new Set(found)].map((value, index) => [`RUN_CARD_${index + 1}`, value]));
+}
 
 const OWNER = () => "example-org/infinitary";
 
