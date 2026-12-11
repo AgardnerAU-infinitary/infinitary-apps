@@ -1159,8 +1159,6 @@
 "commandCrewGroupingToggleWords" = "thủy thủ đoàn, hình động, quỹ đạo, dự án, máy tính, nhóm";
 "commandDevicesTryAgain" = "Thử liên lạc lại với các máy tính của bạn";
 "commandDevicesTryAgainWords" = "thiết bị, ssh, kết nối lại, kết nối, máy mac";
-"commandDevicesUpdateNow" = "Cập nhật ngay một máy tính đã hoãn cập nhật";
-"commandDevicesUpdateNowWords" = "thiết bị, cập nhật, ngay, hoãn, máy tính";
 "commandFeedbackStart" = "Gửi phản hồi";
 "commandFeedbackStartWords" = "phản hồi, báo cáo, sự cố, ý tưởng, đề xuất, vấn đề";
 "commandFirstMatesGroup" = "Thuyền phó";
@@ -1303,8 +1301,6 @@
 "commandUpdatesCheckWords" = "cập nhật, phiên bản, phát hành, mới";
 "commandUpdatesLater" = "Cập nhật sau";
 "commandUpdatesLaterWords" = "cập nhật, sau, hủy, lưu, công việc";
-"commandUpdatesNow" = "Cập nhật ngay";
-"commandUpdatesNowWords" = "cập nhật, ngay, khởi động lại, cài đặt, hoãn";
 "commandUpdatesShow" = "Hiện bản cập nhật hiện có";
 "commandUpdatesShowWords" = "cập nhật, khởi động lại, ổn định, alpha";
 "commandUsageUnit" = "Chuyển đơn vị Sử dụng";
@@ -1738,15 +1734,9 @@
 "devicesUpdateLaterFailed" = "Không thể bỏ qua đợt cập nhật này.";
 "devicesUpdateLaterNamed" = "Cập nhật %1$@ sau";
 "devicesUpdateLetGo" = "%1$@ chưa được cập nhật vì bạn đã chọn Cập nhật sau. Công việc ở đó vẫn tiếp tục.";
-"devicesUpdateLetGoLimit" = "%1$@ chưa được cập nhật: %3$@ vẫn đang chạy sau %2$@ phút. Công việc ở đó vẫn tiếp tục, và chọn Cập nhật ngay ở dòng của máy trong Thiết bị sẽ cập nhật mà không chờ đợi.";
-"devicesUpdateLetGoLimitUnnamed" = "%1$@ chưa được cập nhật: việc lưu công việc ở đó vẫn chưa xong sau %2$@ phút. Công việc ở đó vẫn tiếp tục, và chọn Cập nhật ngay ở dòng của máy trong Thiết bị sẽ cập nhật mà không chờ đợi.";
-"devicesUpdateLetGoRow" = "Đã hoãn cập nhật: %2$@ vẫn đang chạy sau %1$@ phút. Chọn Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau đó.";
-"devicesUpdateLetGoRowUnnamed" = "Đã hoãn cập nhật: việc lưu công việc ở đó vẫn chưa xong sau %1$@ phút. Chọn Cập nhật ngay sẽ dừng mọi công việc ở đó để cập nhật; công việc sẽ tiếp tục sau đó.";
-"devicesUpdateNow" = "Cập nhật ngay";
-"devicesUpdateNowNamed" = "Cập nhật %1$@ ngay";
 "devicesUpdateResuming" = "%1$@ đang tiếp tục công việc đã tạm dừng để cập nhật.";
 "devicesUpdateSaving" = "Đang lưu công việc trên %1$@.";
-"devicesUpdateSavingUntil" = "Nếu công việc vẫn đang chạy vào lúc %1$@, đợt cập nhật sẽ được bỏ qua.";
+"devicesUpdateSavingUntil" = "Nếu công việc vẫn đang chạy vào lúc %1$@, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.";
 "devicesUpdateWaitingFor" = "Đang chờ %1$@ hoàn tất phần đang chạy.";
 "devicesWorkCopyGone" = "%1$@ không còn bản sao Infinitary mà công việc của máy bắt đầu từ đó, nên công việc hiện sẽ khởi chạy từ bản Infinitary đã cài đặt ở đó.";
 "devicesWorkSavedByNewer" = "Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục.";
@@ -3919,7 +3909,6 @@
 "refuseNoReleaseNotesYet" = "Chưa có ghi chú phát hành";
 "refuseNoUpdateIsAvailable" = "Không có bản cập nhật nào";
 "refuseNoUpdateIsSavingWorkNow" = "Hiện không có bản cập nhật nào đang lưu công việc";
-"refuseNoUpdateWasLetGo" = "Không có bản cập nhật nào bị bỏ qua";
 "refuseNothingIsBeingFound" = "Không có nội dung nào đang được tìm trong thẻ này";
 "refuseOnlyOneFirstMate" = "Ở đây chỉ giữ một thuyền phó";
 "refuseRunbooksFolderOn" = "Thư mục quy trình của bạn nằm trên %1$@";
@@ -6934,15 +6923,10 @@
 "updateDownloadStopped" = "Bản tải xuống đã dừng trước khi hoàn tất. Hãy thử lại.";
 "updateDownloadUnreachable" = "Infinitary không thể liên lạc với bản tải xuống. Hãy kiểm tra kết nối của bạn rồi thử lại.";
 "updateInstallerNoStart" = "Trình cài đặt không thể khởi chạy, nên chưa có gì được cài đặt.";
-"updateLetGoFeed" = "Infinitary chưa được cập nhật: %2$@ vẫn đang chạy sau %1$@ phút. Công việc của bạn vẫn tiếp tục, và nút Cập nhật ngay trong bảng cập nhật sẽ cập nhật mà không chờ.";
-"updateLetGoFeedUnnamed" = "Infinitary chưa được cập nhật: công việc vẫn đang chạy sau %1$@ phút. Công việc của bạn vẫn tiếp tục, và nút Cập nhật ngay trong bảng cập nhật sẽ cập nhật mà không chờ.";
-"updateLetGoLimit" = "Bản cập nhật đã được tạm gác: %2$@ vẫn đang chạy sau %1$@ phút, và công việc của bạn vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.";
-"updateLetGoLimitUnnamed" = "Bản cập nhật đã được tạm gác: công việc vẫn đang chạy sau %1$@ phút và vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.";
 "updateLinuxInstallerNeeds" = "Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: %1$@.";
 "updateNotFollowed" = "Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.";
 "updateNotInstalled" = "Không cài được bản cập nhật, nên không có gì thay đổi.";
-"updateNow" = "Cập nhật ngay";
-"updateSavingUntil" = "Nếu công việc vẫn đang chạy lúc %1$@, bản cập nhật sẽ được tạm gác và chờ bạn.";
+"updateSavingUntil" = "Nếu công việc vẫn đang chạy lúc %1$@, nó sẽ được dừng lúc đó và tiếp tục sau bản cập nhật.";
 "updateSourceAhead" = "Bản sao này có các commit mà %1$@ chưa có, nên không thể tiến lên.";
 "updateSourceAlreadyUpdating" = "Bản sao này đã đang cập nhật.";
 "updateSourceBuildFailed" = "%2$@ không xây dựng được, nên bản sao này đã quay về %1$@.";
@@ -6975,7 +6959,6 @@
 "viewHomeUpdateConfirmNoTasks" = "Hiện không có thủy thủ nào đang chạy công việc ở đó.";
 "viewHomeUpdateConfirmNoUndo" = "Nếu phiên bản mới không khởi chạy được, cần có người ngồi trực tiếp tại %1$@. Không thể hoàn tác từ đây.";
 "viewHomeUpdateConfirmTasks" = "Công việc đang chạy sẽ hoàn tất trước, rồi tiếp tục sau khi khởi động lại: %1$@.";
-"viewHomeUpdateConfirmTasksNow" = "Công việc đang chạy sẽ dừng ngay lúc này, rồi tiếp tục sau khi khởi động lại: %1$@.";
 "viewHomeUpdateConfirmTitle" = "Cập nhật %1$@ lên %2$@?";
 "viewHomeUpdateCurrent" = "%1$@, đã cập nhật mới nhất.";
 "viewHomeUpdateDownloading" = "Đang tải %2$@ trên %1$@.";

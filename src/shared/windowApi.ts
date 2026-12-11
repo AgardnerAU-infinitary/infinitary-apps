@@ -1149,7 +1149,6 @@ export type FirstmateApi = {
     check: () => Promise<UpdateStatus>;
     setChannel: (channel: UpdateChannel) => Promise<UpdateStatus>;
     openReleasePage: () => Promise<{ ok: true }>;
-    /** `now`, Update now: running work is cut rather than waited for. */
     install: (options?: UpdateInstallOptions) => Promise<UpdateInstallResult>;
     /** Update later: lets an update go while it saves the crew's work. */
     later: () => Promise<UpdateStatus>;

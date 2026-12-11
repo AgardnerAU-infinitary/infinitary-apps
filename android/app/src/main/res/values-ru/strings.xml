@@ -1545,8 +1545,6 @@
     <string name="commandCrewGroupingToggleWords">экипаж, анимация, орбита, проект, компьютер, группа</string>
     <string name="commandDevicesTryAgain">Снова попробовать связаться с вашими компьютерами</string>
     <string name="commandDevicesTryAgainWords">устройства, ssh, переподключиться, подключиться, mac</string>
-    <string name="commandDevicesUpdateNow">Обновить сейчас компьютер с отменённым обновлением</string>
-    <string name="commandDevicesUpdateNowWords">устройства, обновить, сейчас, прервано, компьютеры</string>
     <string name="commandFeedbackStart">Отправить отзыв</string>
     <string name="commandFeedbackStartWords">отзыв, сообщить, проблема, ошибка, идея, предложение, issue</string>
     <string name="commandFirstMatesGroup">Старпомы</string>
@@ -1689,8 +1687,6 @@
     <string name="commandUpdatesCheckWords">обновление, версия, выпуск, новое</string>
     <string name="commandUpdatesLater">Обновить позже</string>
     <string name="commandUpdatesLaterWords">обновление, позже, отменить, сохранение, работа</string>
-    <string name="commandUpdatesNow">Обновить сейчас</string>
-    <string name="commandUpdatesNowWords">обновление, сейчас, перезапуск, установить, прервано</string>
     <string name="commandUpdatesShow">Показать доступное обновление</string>
     <string name="commandUpdatesShowWords">обновление, перезапуск, стабильная, альфа</string>
     <string name="commandUsageUnit">Переключить единицы в разделе «Использование»</string>
@@ -2172,15 +2168,9 @@
     <string name="devicesUpdateLaterFailed">Не удалось отменить обновление.</string>
     <string name="devicesUpdateLaterNamed">Обновить компьютер %1$s позже</string>
     <string name="devicesUpdateLetGo">Компьютер %1$s не обновлён: вы выбрали «Обновить позже». Его работа продолжается.</string>
-    <string name="devicesUpdateLetGoLimit">Компьютер %1$s не обновлён: через %2$s мин ещё выполнялись задачи %3$s. Его работа продолжается, а кнопка «Обновить сейчас» в его строке в разделе «Устройства» обновит его без ожидания.</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">Компьютер %1$s не обновлён: через %2$s мин сохранение его работы ещё не закончилось. Его работа продолжается, а кнопка «Обновить сейчас» в его строке в разделе «Устройства» обновит его без ожидания.</string>
-    <string name="devicesUpdateLetGoRow">Обновление прервано: через %1$s мин ещё выполнялись задачи %2$s. «Обновить сейчас» остановит эту работу и обновит компьютер; потом работа продолжится.</string>
-    <string name="devicesUpdateLetGoRowUnnamed">Обновление прервано: через %1$s мин сохранение работы там ещё не закончилось. «Обновить сейчас» остановит всю работу там и обновит компьютер; потом работа продолжится.</string>
-    <string name="devicesUpdateNow">Обновить сейчас</string>
-    <string name="devicesUpdateNowNamed">Обновить компьютер %1$s сейчас</string>
     <string name="devicesUpdateResuming">Компьютер %1$s возобновляет работу, приостановленную обновлением.</string>
     <string name="devicesUpdateSaving">Сохранение работы на компьютере %1$s.</string>
-    <string name="devicesUpdateSavingUntil">Если в %1$s работа ещё будет идти, обновление прервётся.</string>
+    <string name="devicesUpdateSavingUntil">Если в %1$s работа ещё будет идти, она будет остановлена и продолжится после обновления.</string>
     <string name="devicesUpdateWaitingFor">Ждём, пока задачи %1$s закончат то, что выполняется.</string>
     <string name="devicesWorkCopyGone">На компьютере %1$s больше не было копии Infinitary, с которой начиналась его работа, поэтому теперь работа запускается с установленного там Infinitary.</string>
     <string name="devicesWorkSavedByNewer">Эту работу сохранил более новый Infinitary, поэтому эта версия оставляет её как есть. Чтобы продолжить, установите здесь эту более новую версию Infinitary.</string>
@@ -4959,7 +4949,6 @@
     <string name="refuseNoReleaseNotesYet">Примечаний к выпуску пока нет</string>
     <string name="refuseNoUpdateIsAvailable">Обновлений нет</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Сейчас никакое обновление не сохраняет работу</string>
-    <string name="refuseNoUpdateWasLetGo">Нет прерванного обновления</string>
     <string name="refuseNothingIsBeingFound">Поиск в этой карточке не идёт</string>
     <string name="refuseOnlyOneFirstMate">Здесь хранится только один старпом</string>
     <string name="refuseRunbooksFolderOn">Папка ваших руководств находится на компьютере %1$s</string>
@@ -8400,15 +8389,10 @@
     <string name="updateDownloadStopped">Загрузка остановилась, не завершившись. Попробуйте снова.</string>
     <string name="updateDownloadUnreachable">Infinitary не удалось получить доступ к загрузке. Проверьте подключение и попробуйте снова.</string>
     <string name="updateInstallerNoStart">Не удалось запустить установщик, поэтому ничего не установлено.</string>
-    <string name="updateLetGoFeed">Обновление Infinitary не выполнено: спустя %1$s мин всё ещё шла работа (%2$s). Ваша работа продолжается, а «Обновить сейчас» в панели обновления обновит приложение без ожидания.</string>
-    <string name="updateLetGoFeedUnnamed">Обновление Infinitary не выполнено: спустя %1$s мин всё ещё шла работа. Ваша работа продолжается, а «Обновить сейчас» в панели обновления обновит приложение без ожидания.</string>
-    <string name="updateLetGoLimit">Обновление прервано: спустя %1$s мин всё ещё шла работа (%2$s), и она продолжается. «Обновить сейчас» остановит эту работу и обновит приложение; после перезапуска работа продолжится.</string>
-    <string name="updateLetGoLimitUnnamed">Обновление прервано: спустя %1$s мин всё ещё шла работа, и она продолжается. «Обновить сейчас» остановит эту работу и обновит приложение; после перезапуска работа продолжится.</string>
     <string name="updateLinuxInstallerNeeds">Системный установщик остановился, поэтому ничего не изменилось. Ему не удалось установить то, что нужно этой версии: %1$s.</string>
     <string name="updateNotFollowed">Это приложение больше не следует за этой версией, поэтому ничего не установлено.</string>
     <string name="updateNotInstalled">Не удалось установить обновление, поэтому ничего не изменилось.</string>
-    <string name="updateNow">Обновить сейчас</string>
-    <string name="updateSavingUntil">Если в %1$s работа ещё будет идти, обновление прервётся и будет ждать вас.</string>
+    <string name="updateSavingUntil">Если в %1$s работа ещё будет идти, она будет остановлена и продолжится после обновления.</string>
     <string name="updateSourceAhead">В этой копии есть коммиты, которых нет в ветке %1$s, поэтому её нельзя продвинуть вперёд.</string>
     <string name="updateSourceAlreadyUpdating">Эта копия уже обновляется.</string>
     <plurals name="updateSourceAvailable">
@@ -8453,7 +8437,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">Сейчас там ни один член экипажа не выполняет работу.</string>
     <string name="viewHomeUpdateConfirmNoUndo">Если новая версия не запустится, кому-то придётся подойти к компьютеру %1$s. Отменить это отсюда нельзя.</string>
     <string name="viewHomeUpdateConfirmTasks">Текущая работа сначала завершится, а после перезапуска продолжится: %1$s.</string>
-    <string name="viewHomeUpdateConfirmTasksNow">Текущая работа остановится сейчас, а после перезапуска продолжится: %1$s.</string>
     <string name="viewHomeUpdateConfirmTitle">Обновить %1$s до версии %2$s?</string>
     <string name="viewHomeUpdateCurrent">%1$s, последняя версия.</string>
     <string name="viewHomeUpdateDownloading">Загрузка версии %2$s на компьютер %1$s.</string>

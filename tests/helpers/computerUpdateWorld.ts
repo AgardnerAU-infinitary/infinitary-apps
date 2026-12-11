@@ -311,10 +311,9 @@ export async function world(
   if (!joined.ok) throw new Error(joined.reason);
   const deviceId = joined.grant.deviceId;
   // The join dialed once to hear the home's name; that connection goes. Waited
-  // for on the list's own pushes, with no vitest wait, so a browser test's
-  // command can build this world in its Node process (./letGoCardTrace.ts),
-  // and on that process's load clock, which other pages' boots there do not
-  // run down (./traceWait.ts).
+  // for on the list's own pushes, with no vitest wait, and on this process's
+  // load clock, which other pages' boots in the same process do not run down
+  // (./traceWait.ts).
   await new Promise<void>((resolve, reject) => {
     const gone = () => {
       if (computers.list().find((device) => device.id === deviceId)?.inReach !== false) return;

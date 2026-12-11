@@ -8,7 +8,6 @@ import {
   homeUpdateAboutToRestart,
   homeUpdateConfirm,
   homeUpdateLine,
-  homeUpdateNow,
   homeUpdateOffersUpdate,
   homeUpdateUnderWay,
 } from "./homeUpdateWords";
@@ -28,8 +27,8 @@ export const HOME_UPDATE_ROW = "[data-home-update] button:not([disabled])";
  * its update stands, with Update and Update later. Update asks first, naming
  * the running work that finishes before the restart and that nothing undoes
  * it from here. The home offers only what its own Version row offers and
- * saves its crew's work as an update started there does; once that save's
- * limit let the last update go, Update now stops the running work instead.
+ * saves its crew's work as an update started there does, stopping what
+ * still runs at that save's limit.
  */
 export function HomeUpdateRow({ mac }: { mac: ViewMac }) {
   const [update, setUpdate] = useState<HomeUpdate | null>(null);
@@ -111,7 +110,6 @@ export function HomeUpdateRow({ mac }: { mac: ViewMac }) {
   if (!update) return null;
   const name = mac.name;
   const confirm = armed ? homeUpdateConfirm(update, name) : null;
-  const now = homeUpdateNow(update);
   const description = notBack
     ? m.viewHomeUpdateNotBack({ name })
     : restartingSince !== null
@@ -132,22 +130,16 @@ export function HomeUpdateRow({ mac }: { mac: ViewMac }) {
           size="sm"
           data-home-update-confirm=""
           pending={busy}
-          onClick={() =>
-            void press(() => window.infinitary.update.home.install(now ? { now: true } : undefined))
-          }
+          onClick={() => void press(() => window.infinitary.update.home.install())}
         >
-          {now ? m.devicesUpdateNow() : m.viewHomeUpdateButton({ name })}
+          {m.viewHomeUpdateButton({ name })}
         </Button>
       </>
     );
   } else if (restartingSince === null && homeUpdateOffersUpdate(update)) {
     control = (
       <Button variant="secondary" size="sm" pending={busy} onClick={() => void arm()}>
-        {update.step === "failed"
-          ? m.viewHomeUpdateTryAgain()
-          : now
-            ? m.devicesUpdateNow()
-            : m.viewHomeUpdateButton({ name })}
+        {update.step === "failed" ? m.viewHomeUpdateTryAgain() : m.viewHomeUpdateButton({ name })}
       </Button>
     );
   } else if (restartingSince === null && update.step === "saving") {

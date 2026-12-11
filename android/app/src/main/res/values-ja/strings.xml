@@ -1353,8 +1353,6 @@
     <string name="commandCrewGroupingToggleWords">乗組員, アニメーション, 軌道, プロジェクト, コンピューター, グループ</string>
     <string name="commandDevicesTryAgain">コンピューターへの接続を再試行</string>
     <string name="commandDevicesTryAgainWords">デバイス, 再接続, 接続, マック</string>
-    <string name="commandDevicesUpdateNow">見送られたコンピューターを今すぐアップデート</string>
-    <string name="commandDevicesUpdateNowWords">デバイス, アップデート, 今すぐ, コンピューター</string>
     <string name="commandFeedbackStart">フィードバックを送信</string>
     <string name="commandFeedbackStartWords">フィードバック, 報告, 問題, バグ, アイデア, 提案, Issue</string>
     <string name="commandFirstMatesGroup">一等航海士</string>
@@ -1497,8 +1495,6 @@
     <string name="commandUpdatesCheckWords">アップデート, バージョン, リリース, 新しい</string>
     <string name="commandUpdatesLater">後でアップデート</string>
     <string name="commandUpdatesLaterWords">アップデート, 後で, キャンセル, 保存中, 作業</string>
-    <string name="commandUpdatesNow">今すぐアップデート</string>
-    <string name="commandUpdatesNowWords">アップデート, 今すぐ, 再起動, インストール</string>
     <string name="commandUpdatesShow">利用可能なアップデートを表示</string>
     <string name="commandUpdatesShowWords">アップデート, 再起動, 安定版, アルファ版</string>
     <string name="commandUsageUnit">使用量の単位を切り替える</string>
@@ -1956,15 +1952,9 @@
     <string name="devicesUpdateLaterFailed">アップデートを見送れませんでした。</string>
     <string name="devicesUpdateLaterNamed">%1$s を後でアップデート</string>
     <string name="devicesUpdateLetGo">「後でアップデート」を選んだため、%1$s はアップデートされませんでした。作業はそのまま続きます。</string>
-    <string name="devicesUpdateLetGoLimit">%1$s はアップデートされませんでした。%2$s 分たっても %3$s が実行中でした。作業はそのまま続きます。デバイスの行にある「今すぐアップデート」で、待たずにアップデートできます。</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">%1$s はアップデートされませんでした。%2$s 分たっても作業の保存が終わっていませんでした。作業はそのまま続きます。デバイスの行にある「今すぐアップデート」で、待たずにアップデートできます。</string>
-    <string name="devicesUpdateLetGoRow">アップデートを見送りました。%1$s 分たっても %2$s が実行中でした。「今すぐアップデート」はその作業を止めてアップデートし、作業はその後で続きます。</string>
-    <string name="devicesUpdateLetGoRowUnnamed">アップデートを見送りました。%1$s 分たってもそこでの作業の保存が終わっていませんでした。「今すぐアップデート」はそこでの作業を止めてアップデートし、作業はその後で続きます。</string>
-    <string name="devicesUpdateNow">今すぐアップデート</string>
-    <string name="devicesUpdateNowNamed">%1$s を今すぐアップデート</string>
     <string name="devicesUpdateResuming">%1$s はアップデートで一時停止した作業を再開しています。</string>
     <string name="devicesUpdateSaving">%1$s で作業を保存しています。</string>
-    <string name="devicesUpdateSavingUntil">%1$s になっても作業が実行中なら、アップデートは見送られます。</string>
+    <string name="devicesUpdateSavingUntil">%1$s になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。</string>
     <string name="devicesUpdateWaitingFor">%1$s が実行中の処理を終えるのを待っています。</string>
     <string name="devicesWorkCopyGone">%1$s には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。</string>
     <string name="devicesWorkSavedByNewer">この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。</string>
@@ -4440,7 +4430,6 @@
     <string name="refuseNoReleaseNotesYet">リリースノートはまだありません</string>
     <string name="refuseNoUpdateIsAvailable">利用可能なアップデートはありません</string>
     <string name="refuseNoUpdateIsSavingWorkNow">作業を保存中のアップデートはありません</string>
-    <string name="refuseNoUpdateWasLetGo">見送られたアップデートはありません</string>
     <string name="refuseNothingIsBeingFound">このカードでは何も検索していません</string>
     <string name="refuseOnlyOneFirstMate">ここにある一等航海士は1人だけです</string>
     <string name="refuseRunbooksFolderOn">ランブックのフォルダは %1$s にあります</string>
@@ -7668,15 +7657,10 @@
     <string name="updateDownloadStopped">ダウンロードが途中で止まりました。もう一度お試しください。</string>
     <string name="updateDownloadUnreachable">Infinitary がダウンロード先に接続できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="updateInstallerNoStart">インストーラーを起動できなかったため、何もインストールしませんでした。</string>
-    <string name="updateLetGoFeed">Infinitary はアップデートされませんでした。%1$s 分たっても %2$s が実行中でした。作業はそのまま続きます。アップデートパネルの「今すぐアップデート」で、待たずにアップデートできます。</string>
-    <string name="updateLetGoFeedUnnamed">Infinitary はアップデートされませんでした。%1$s 分たっても作業が実行中でした。作業はそのまま続きます。アップデートパネルの「今すぐアップデート」で、待たずにアップデートできます。</string>
-    <string name="updateLetGoLimit">アップデートを見送りました。%1$s 分たっても %2$s が実行中で、作業はそのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。</string>
-    <string name="updateLetGoLimitUnnamed">アップデートを見送りました。%1$s 分たっても作業が実行中で、そのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。</string>
     <string name="updateLinuxInstallerNeeds">システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：%1$s。</string>
     <string name="updateNotFollowed">このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。</string>
     <string name="updateNotInstalled">アップデートをインストールできなかったため、何も変わっていません。</string>
-    <string name="updateNow">今すぐアップデート</string>
-    <string name="updateSavingUntil">%1$s になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。</string>
+    <string name="updateSavingUntil">%1$s になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。</string>
     <string name="updateSourceAhead">このコピーには %1$s にないコミットがあるため、先へ進められません。</string>
     <string name="updateSourceAlreadyUpdating">このコピーはすでにアップデート中です。</string>
     <plurals name="updateSourceAvailable">
@@ -7715,7 +7699,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">いまそこで作業を実行している乗組員はいません。</string>
     <string name="viewHomeUpdateConfirmNoUndo">新しいバージョンが起動しない場合は、%1$s の前で対応が必要です。ここからは元に戻せません。</string>
     <string name="viewHomeUpdateConfirmTasks">実行中の作業は先に終わり、再起動後に続きから再開します：%1$s。</string>
-    <string name="viewHomeUpdateConfirmTasksNow">実行中の作業はいま止まり、再起動後に続きから再開します：%1$s。</string>
     <string name="viewHomeUpdateConfirmTitle">%1$s を %2$s にアップデートしますか？</string>
     <string name="viewHomeUpdateCurrent">%1$s、最新です。</string>
     <string name="viewHomeUpdateDownloading">%1$s で %2$s をダウンロードしています。</string>

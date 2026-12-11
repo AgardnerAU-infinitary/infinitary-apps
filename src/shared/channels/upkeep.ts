@@ -135,7 +135,7 @@ export const upkeepChannels = {
     request: z.tuple([]),
     response: homeUpdateSchema,
   },
-  // `now` is Update now, once the home's save let its update go (`update-save-limit.md`).
+  // `now`, an older view's Update now (`update-save-limit.md`), installs as without it.
   "inf:home-update:install": {
     effect: "change",
     surface: "core",

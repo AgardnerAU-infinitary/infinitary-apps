@@ -1673,8 +1673,6 @@
     <string name="commandCrewGroupingToggleWords">طاقم, رسوم متحركة, مدار, مشروع, حاسوب, تجميع</string>
     <string name="commandDevicesTryAgain">محاولة الوصول إلى حواسيبك مجددًا</string>
     <string name="commandDevicesTryAgainWords">أجهزة, إعادة الاتصال, اتصال, حواسيب</string>
-    <string name="commandDevicesUpdateNow">تحديث حاسوب تُرك تحديثه الآن</string>
-    <string name="commandDevicesUpdateNowWords">أجهزة, تحديث, الآن, حواسيب</string>
     <string name="commandFeedbackStart">إرسال ملاحظات</string>
     <string name="commandFeedbackStartWords">ملاحظات, إبلاغ, مشكلة, خطأ, فكرة, اقتراح, بلاغ</string>
     <string name="commandFirstMatesGroup">نواب القبطان</string>
@@ -1817,8 +1815,6 @@
     <string name="commandUpdatesCheckWords">تحديث, نسخة, إصدار, جديد</string>
     <string name="commandUpdatesLater">التحديث لاحقًا</string>
     <string name="commandUpdatesLaterWords">تحديث, لاحقًا, إلغاء, حفظ, عمل</string>
-    <string name="commandUpdatesNow">التحديث الآن</string>
-    <string name="commandUpdatesNowWords">تحديث, الآن, إعادة تشغيل, تثبيت</string>
     <string name="commandUpdatesShow">عرض التحديث المتاح</string>
     <string name="commandUpdatesShowWords">تحديث, إعادة تشغيل, مستقر, ألفا</string>
     <string name="commandUsageUnit">تبديل وحدات الاستخدام</string>
@@ -2316,15 +2312,9 @@
     <string name="devicesUpdateLaterFailed">تعذّر إلغاء التحديث.</string>
     <string name="devicesUpdateLaterNamed">تحديث %1$s لاحقًا</string>
     <string name="devicesUpdateLetGo">لم يُحدَّث %1$s، لأنك اخترت التحديث لاحقًا. يستمر عمله.</string>
-    <string name="devicesUpdateLetGoLimit">لم يُحدَّث %1$s: كانت %3$s لا تزال تعمل بعد %2$s دقيقة. يستمر عمله، ويحدّثه «التحديث الآن» في صفه ضمن الأجهزة دون انتظار.</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">لم يُحدَّث %1$s: لم ينتهِ حفظ عمله بعد %2$s دقيقة. يستمر عمله، ويحدّثه «التحديث الآن» في صفه ضمن الأجهزة دون انتظار.</string>
-    <string name="devicesUpdateLetGoRow">تُرك التحديث: كانت %2$s لا تزال تعمل بعد %1$s دقيقة. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر العمل بعده.</string>
-    <string name="devicesUpdateLetGoRowUnnamed">تُرك التحديث: لم ينتهِ حفظ العمل هناك بعد %1$s دقيقة. يوقف «التحديث الآن» أي عمل هناك ويحدّث، ثم يستمر العمل بعده.</string>
-    <string name="devicesUpdateNow">التحديث الآن</string>
-    <string name="devicesUpdateNowNamed">تحديث %1$s الآن</string>
     <string name="devicesUpdateResuming">يستأنف %1$s العمل الذي أوقفه التحديث مؤقتًا.</string>
     <string name="devicesUpdateSaving">جارٍ حفظ العمل على %1$s.</string>
-    <string name="devicesUpdateSavingUntil">إن بقي عمل يعمل عند %1$s، يُترك التحديث.</string>
+    <string name="devicesUpdateSavingUntil">إن بقي عمل يعمل عند %1$s، يُوقَف حينها ويُكمل بعد التحديث.</string>
     <string name="devicesUpdateWaitingFor">في انتظار أن تُنهي %1$s ما يعمل الآن.</string>
     <string name="devicesWorkCopyGone">لم تعد نسخة Infinitary التي كان عمل %1$s يبدأ منها موجودة، لذا يبدأ عمله الآن من Infinitary المثبّت هناك.</string>
     <string name="devicesWorkSavedByNewer">حفظ إصدار أحدث من Infinitary هذا العمل، لذا يتركه هذا الإصدار كما هو. ثبّت هنا ذلك الإصدار الأحدث من Infinitary للمتابعة.</string>
@@ -5305,7 +5295,6 @@
     <string name="refuseNoReleaseNotesYet">لا توجد ملاحظات إصدار بعد</string>
     <string name="refuseNoUpdateIsAvailable">لا يوجد تحديث متاح</string>
     <string name="refuseNoUpdateIsSavingWorkNow">لا يوجد تحديث يحفظ العمل الآن</string>
-    <string name="refuseNoUpdateWasLetGo">لم يُترك أي تحديث</string>
     <string name="refuseNothingIsBeingFound">لا يجري البحث عن شيء في هذه البطاقة</string>
     <string name="refuseOnlyOneFirstMate">لا يوجد هنا سوى نائب قبطان واحد</string>
     <string name="refuseRunbooksFolderOn">مجلد أدلة التشغيل على %1$s</string>
@@ -8888,15 +8877,10 @@
     <string name="updateDownloadStopped">توقّف التنزيل قبل أن يكتمل. حاول مرة أخرى.</string>
     <string name="updateDownloadUnreachable">تعذّر على Infinitary الوصول إلى التنزيل. تحقّق من اتصالك وحاول مرة أخرى.</string>
     <string name="updateInstallerNoStart">تعذّر بدء المثبّت، لذا لم يُثبَّت شيء.</string>
-    <string name="updateLetGoFeed">لم يُحدَّث Infinitary: كانت %2$s لا تزال تعمل بعد %1$s دقيقة. يستمر عملك، ويحدّث «التحديث الآن» في لوحة التحديث دون انتظار.</string>
-    <string name="updateLetGoFeedUnnamed">لم يُحدَّث Infinitary: كان عمل لا يزال يعمل بعد %1$s دقيقة. يستمر عملك، ويحدّث «التحديث الآن» في لوحة التحديث دون انتظار.</string>
-    <string name="updateLetGoLimit">تُرك التحديث: كانت %2$s لا تزال تعمل بعد %1$s دقيقة، ويستمر عملك. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.</string>
-    <string name="updateLetGoLimitUnnamed">تُرك التحديث: كان عمل لا يزال يعمل بعد %1$s دقيقة، ويستمر. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.</string>
     <string name="updateLinuxInstallerNeeds">توقف مثبّت النظام، فلم يتغير شيء. لم يتمكن من تثبيت ما يحتاجه هذا الإصدار: %1$s.</string>
     <string name="updateNotFollowed">لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.</string>
     <string name="updateNotInstalled">تعذّر تثبيت التحديث، لذا لم يتغير شيء.</string>
-    <string name="updateNow">التحديث الآن</string>
-    <string name="updateSavingUntil">إن بقي عمل يعمل عند %1$s، يُترك التحديث وينتظرك.</string>
+    <string name="updateSavingUntil">إن بقي عمل يعمل عند %1$s، يُوقَف حينها ويُكمل بعد التحديث.</string>
     <string name="updateSourceAhead">في هذه النسخة إيداعات ليست في %1$s، لذا لا يمكنها التقدّم.</string>
     <string name="updateSourceAlreadyUpdating">هذه النسخة قيد التحديث بالفعل.</string>
     <plurals name="updateSourceAvailable">
@@ -8945,7 +8929,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">لا يشغّل أي فرد من الطاقم عملًا هناك الآن.</string>
     <string name="viewHomeUpdateConfirmNoUndo">إذا لم تبدأ النسخة الجديدة، يجب أن يكون أحد عند %1$s. لا يمكن التراجع من هنا.</string>
     <string name="viewHomeUpdateConfirmTasks">ينتهي العمل الجاري أولًا، ثم يستمر بعد إعادة التشغيل: %1$s.</string>
-    <string name="viewHomeUpdateConfirmTasksNow">يتوقف العمل الجاري الآن، ثم يستمر بعد إعادة التشغيل: %1$s.</string>
     <string name="viewHomeUpdateConfirmTitle">تحديث %1$s إلى %2$s؟</string>
     <string name="viewHomeUpdateCurrent">%1$s، محدَّث.</string>
     <string name="viewHomeUpdateDownloading">جارٍ تنزيل %2$s على %1$s.</string>

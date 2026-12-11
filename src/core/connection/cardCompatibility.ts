@@ -99,7 +99,7 @@ export const WORK_UPDATE_SAVE_PAST_LET_GO = contractChange("work-update-save-pas
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
 /** A computer's package install order, and its line by hand, on the device list (`package-install-order.md`). */
 export const PACKAGE_INSTALL_ORDER = contractChange("package-install-order");
-/** A computer's update its save's limit let go, with Update now (`update-save-limit.md`). */
+/** A computer's update its save's limit let go, from an older home (`update-save-limit.md`). */
 export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
 export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);

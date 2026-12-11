@@ -23,7 +23,6 @@
   "refuseNoReleaseNotesYet": "لا توجد ملاحظات إصدار بعد",
   "refuseNoUpdateIsAvailable": "لا يوجد تحديث متاح",
   "refuseNoUpdateIsSavingWorkNow": "لا يوجد تحديث يحفظ العمل الآن",
-  "refuseNoUpdateWasLetGo": "لم يُترك أي تحديث",
   "refuseNothingIsBeingFound": "لا يجري البحث عن شيء في هذه البطاقة",
   "refuseOnlyOneFirstMate": "لا يوجد هنا سوى نائب قبطان واحد",
   "refuseRunbooksFolderOn": "مجلد أدلة التشغيل على {computer}",

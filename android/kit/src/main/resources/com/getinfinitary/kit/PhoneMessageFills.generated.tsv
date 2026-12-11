@@ -1222,8 +1222,6 @@ commandCrewGroupingToggle
 commandCrewGroupingToggleWords		
 commandDevicesTryAgain		
 commandDevicesTryAgainWords		
-commandDevicesUpdateNow		
-commandDevicesUpdateNowWords		
 commandFeedbackStart		
 commandFeedbackStartWords		
 commandFirstMatesGroup		
@@ -1366,8 +1364,6 @@ commandUpdatesCheck
 commandUpdatesCheckWords		
 commandUpdatesLater		
 commandUpdatesLaterWords		
-commandUpdatesNow		
-commandUpdatesNowWords		
 commandUpdatesShow		
 commandUpdatesShowWords		
 commandUsageUnit		
@@ -1809,12 +1805,6 @@ devicesUpdateLater
 devicesUpdateLaterFailed		
 devicesUpdateLaterNamed	device	
 devicesUpdateLetGo	device	
-devicesUpdateLetGoLimit	device,minutes,tasks	
-devicesUpdateLetGoLimitUnnamed	device,minutes	
-devicesUpdateLetGoRow	minutes,tasks	
-devicesUpdateLetGoRowUnnamed	minutes	
-devicesUpdateNow		
-devicesUpdateNowNamed	device	
 devicesUpdateResuming	device	
 devicesUpdateSaving	device	
 devicesUpdateSavingUntil	time	
@@ -4091,7 +4081,6 @@ refuseNoPictureIsOpen
 refuseNoReleaseNotesYet		
 refuseNoUpdateIsAvailable		
 refuseNoUpdateIsSavingWorkNow		
-refuseNoUpdateWasLetGo		
 refuseNothingIsBeingFound		
 refuseOnlyOneFirstMate		
 refuseRunbooksFolderOn	computer	
@@ -7177,14 +7166,9 @@ updateDownloadRefused	status
 updateDownloadStopped		
 updateDownloadUnreachable		
 updateInstallerNoStart		
-updateLetGoFeed	minutes,tasks	
-updateLetGoFeedUnnamed	minutes	
-updateLetGoLimit	minutes,tasks	
-updateLetGoLimitUnnamed	minutes	
 updateLinuxInstallerNeeds	needs	
 updateNotFollowed		
 updateNotInstalled		
-updateNow		
 updateSavingUntil	time	
 updateSourceAhead	branch	
 updateSourceAlreadyUpdating		
@@ -7220,7 +7204,6 @@ viewHomeUpdateConfirmJobs	jobs
 viewHomeUpdateConfirmNoTasks		
 viewHomeUpdateConfirmNoUndo	name	
 viewHomeUpdateConfirmTasks	tasks	
-viewHomeUpdateConfirmTasksNow	tasks	
 viewHomeUpdateConfirmTitle	name,version	
 viewHomeUpdateCurrent	version	
 viewHomeUpdateDownloading	name,version	

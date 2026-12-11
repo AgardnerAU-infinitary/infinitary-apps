@@ -1353,8 +1353,6 @@
     <string name="commandCrewGroupingToggleWords">thủy thủ đoàn, hình động, quỹ đạo, dự án, máy tính, nhóm</string>
     <string name="commandDevicesTryAgain">Thử liên lạc lại với các máy tính của bạn</string>
     <string name="commandDevicesTryAgainWords">thiết bị, ssh, kết nối lại, kết nối, máy mac</string>
-    <string name="commandDevicesUpdateNow">Cập nhật ngay một máy tính đã hoãn cập nhật</string>
-    <string name="commandDevicesUpdateNowWords">thiết bị, cập nhật, ngay, hoãn, máy tính</string>
     <string name="commandFeedbackStart">Gửi phản hồi</string>
     <string name="commandFeedbackStartWords">phản hồi, báo cáo, sự cố, ý tưởng, đề xuất, vấn đề</string>
     <string name="commandFirstMatesGroup">Thuyền phó</string>
@@ -1497,8 +1495,6 @@
     <string name="commandUpdatesCheckWords">cập nhật, phiên bản, phát hành, mới</string>
     <string name="commandUpdatesLater">Cập nhật sau</string>
     <string name="commandUpdatesLaterWords">cập nhật, sau, hủy, lưu, công việc</string>
-    <string name="commandUpdatesNow">Cập nhật ngay</string>
-    <string name="commandUpdatesNowWords">cập nhật, ngay, khởi động lại, cài đặt, hoãn</string>
     <string name="commandUpdatesShow">Hiện bản cập nhật hiện có</string>
     <string name="commandUpdatesShowWords">cập nhật, khởi động lại, ổn định, alpha</string>
     <string name="commandUsageUnit">Chuyển đơn vị Sử dụng</string>
@@ -1956,15 +1952,9 @@
     <string name="devicesUpdateLaterFailed">Không thể bỏ qua đợt cập nhật này.</string>
     <string name="devicesUpdateLaterNamed">Cập nhật %1$s sau</string>
     <string name="devicesUpdateLetGo">%1$s chưa được cập nhật vì bạn đã chọn Cập nhật sau. Công việc ở đó vẫn tiếp tục.</string>
-    <string name="devicesUpdateLetGoLimit">%1$s chưa được cập nhật: %3$s vẫn đang chạy sau %2$s phút. Công việc ở đó vẫn tiếp tục, và chọn Cập nhật ngay ở dòng của máy trong Thiết bị sẽ cập nhật mà không chờ đợi.</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">%1$s chưa được cập nhật: việc lưu công việc ở đó vẫn chưa xong sau %2$s phút. Công việc ở đó vẫn tiếp tục, và chọn Cập nhật ngay ở dòng của máy trong Thiết bị sẽ cập nhật mà không chờ đợi.</string>
-    <string name="devicesUpdateLetGoRow">Đã hoãn cập nhật: %2$s vẫn đang chạy sau %1$s phút. Chọn Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau đó.</string>
-    <string name="devicesUpdateLetGoRowUnnamed">Đã hoãn cập nhật: việc lưu công việc ở đó vẫn chưa xong sau %1$s phút. Chọn Cập nhật ngay sẽ dừng mọi công việc ở đó để cập nhật; công việc sẽ tiếp tục sau đó.</string>
-    <string name="devicesUpdateNow">Cập nhật ngay</string>
-    <string name="devicesUpdateNowNamed">Cập nhật %1$s ngay</string>
     <string name="devicesUpdateResuming">%1$s đang tiếp tục công việc đã tạm dừng để cập nhật.</string>
     <string name="devicesUpdateSaving">Đang lưu công việc trên %1$s.</string>
-    <string name="devicesUpdateSavingUntil">Nếu công việc vẫn đang chạy vào lúc %1$s, đợt cập nhật sẽ được bỏ qua.</string>
+    <string name="devicesUpdateSavingUntil">Nếu công việc vẫn đang chạy vào lúc %1$s, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.</string>
     <string name="devicesUpdateWaitingFor">Đang chờ %1$s hoàn tất phần đang chạy.</string>
     <string name="devicesWorkCopyGone">%1$s không còn bản sao Infinitary mà công việc của máy bắt đầu từ đó, nên công việc hiện sẽ khởi chạy từ bản Infinitary đã cài đặt ở đó.</string>
     <string name="devicesWorkSavedByNewer">Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục.</string>
@@ -4440,7 +4430,6 @@
     <string name="refuseNoReleaseNotesYet">Chưa có ghi chú phát hành</string>
     <string name="refuseNoUpdateIsAvailable">Không có bản cập nhật nào</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Hiện không có bản cập nhật nào đang lưu công việc</string>
-    <string name="refuseNoUpdateWasLetGo">Không có bản cập nhật nào bị bỏ qua</string>
     <string name="refuseNothingIsBeingFound">Không có nội dung nào đang được tìm trong thẻ này</string>
     <string name="refuseOnlyOneFirstMate">Ở đây chỉ giữ một thuyền phó</string>
     <string name="refuseRunbooksFolderOn">Thư mục quy trình của bạn nằm trên %1$s</string>
@@ -7668,15 +7657,10 @@
     <string name="updateDownloadStopped">Bản tải xuống đã dừng trước khi hoàn tất. Hãy thử lại.</string>
     <string name="updateDownloadUnreachable">Infinitary không thể liên lạc với bản tải xuống. Hãy kiểm tra kết nối của bạn rồi thử lại.</string>
     <string name="updateInstallerNoStart">Trình cài đặt không thể khởi chạy, nên chưa có gì được cài đặt.</string>
-    <string name="updateLetGoFeed">Infinitary chưa được cập nhật: %2$s vẫn đang chạy sau %1$s phút. Công việc của bạn vẫn tiếp tục, và nút Cập nhật ngay trong bảng cập nhật sẽ cập nhật mà không chờ.</string>
-    <string name="updateLetGoFeedUnnamed">Infinitary chưa được cập nhật: công việc vẫn đang chạy sau %1$s phút. Công việc của bạn vẫn tiếp tục, và nút Cập nhật ngay trong bảng cập nhật sẽ cập nhật mà không chờ.</string>
-    <string name="updateLetGoLimit">Bản cập nhật đã được tạm gác: %2$s vẫn đang chạy sau %1$s phút, và công việc của bạn vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.</string>
-    <string name="updateLetGoLimitUnnamed">Bản cập nhật đã được tạm gác: công việc vẫn đang chạy sau %1$s phút và vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.</string>
     <string name="updateLinuxInstallerNeeds">Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: %1$s.</string>
     <string name="updateNotFollowed">Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.</string>
     <string name="updateNotInstalled">Không cài được bản cập nhật, nên không có gì thay đổi.</string>
-    <string name="updateNow">Cập nhật ngay</string>
-    <string name="updateSavingUntil">Nếu công việc vẫn đang chạy lúc %1$s, bản cập nhật sẽ được tạm gác và chờ bạn.</string>
+    <string name="updateSavingUntil">Nếu công việc vẫn đang chạy lúc %1$s, nó sẽ được dừng lúc đó và tiếp tục sau bản cập nhật.</string>
     <string name="updateSourceAhead">Bản sao này có các commit mà %1$s chưa có, nên không thể tiến lên.</string>
     <string name="updateSourceAlreadyUpdating">Bản sao này đã đang cập nhật.</string>
     <plurals name="updateSourceAvailable">
@@ -7715,7 +7699,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">Hiện không có thủy thủ nào đang chạy công việc ở đó.</string>
     <string name="viewHomeUpdateConfirmNoUndo">Nếu phiên bản mới không khởi chạy được, cần có người ngồi trực tiếp tại %1$s. Không thể hoàn tác từ đây.</string>
     <string name="viewHomeUpdateConfirmTasks">Công việc đang chạy sẽ hoàn tất trước, rồi tiếp tục sau khi khởi động lại: %1$s.</string>
-    <string name="viewHomeUpdateConfirmTasksNow">Công việc đang chạy sẽ dừng ngay lúc này, rồi tiếp tục sau khi khởi động lại: %1$s.</string>
     <string name="viewHomeUpdateConfirmTitle">Cập nhật %1$s lên %2$s?</string>
     <string name="viewHomeUpdateCurrent">%1$s, đã cập nhật mới nhất.</string>
     <string name="viewHomeUpdateDownloading">Đang tải %2$s trên %1$s.</string>

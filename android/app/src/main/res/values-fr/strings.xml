@@ -1481,8 +1481,6 @@
     <string name="commandCrewGroupingToggleWords">équipage, animation, orbite, projet, ordinateur, grouper</string>
     <string name="commandDevicesTryAgain">Réessayer de joindre vos ordinateurs</string>
     <string name="commandDevicesTryAgainWords">appareils, ssh, reconnecter, connecter, ordinateurs</string>
-    <string name="commandDevicesUpdateNow">Mettre à jour maintenant un ordinateur dont la mise à jour a été laissée</string>
-    <string name="commandDevicesUpdateNowWords">appareils, mise à jour, maintenant, ordinateurs</string>
     <string name="commandFeedbackStart">Envoyer un avis</string>
     <string name="commandFeedbackStartWords">avis, signaler, problème, bug, idée, suggestion, ticket</string>
     <string name="commandFirstMatesGroup">Seconds</string>
@@ -1625,8 +1623,6 @@
     <string name="commandUpdatesCheckWords">mise à jour, version, publication, nouveau</string>
     <string name="commandUpdatesLater">Mettre à jour plus tard</string>
     <string name="commandUpdatesLaterWords">mise à jour, plus tard, annuler, enregistrement, travail</string>
-    <string name="commandUpdatesNow">Mettre à jour maintenant</string>
-    <string name="commandUpdatesNowWords">mise à jour, maintenant, redémarrer, installer</string>
     <string name="commandUpdatesShow">Afficher la mise à jour disponible</string>
     <string name="commandUpdatesShowWords">mise à jour, redémarrer, stable, alpha</string>
     <string name="commandUsageUnit">Changer les unités d’Utilisation</string>
@@ -2100,15 +2096,9 @@
     <string name="devicesUpdateLaterFailed">Impossible de reporter la mise à jour.</string>
     <string name="devicesUpdateLaterNamed">Mettre à jour %1$s plus tard</string>
     <string name="devicesUpdateLetGo">%1$s n’a pas été mis à jour, car vous avez choisi Mettre à jour plus tard. Son travail continue.</string>
-    <string name="devicesUpdateLetGoLimit">%1$s n’a pas été mis à jour : %3$s tournait encore après %2$s minutes. Son travail continue, et Mettre à jour maintenant sur sa ligne dans Appareils le met à jour sans attendre.</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">%1$s n’a pas été mis à jour : l’enregistrement de son travail n’était pas terminé après %2$s minutes. Son travail continue, et Mettre à jour maintenant sur sa ligne dans Appareils le met à jour sans attendre.</string>
-    <string name="devicesUpdateLetGoRow">La mise à jour a été abandonnée : %2$s tournait encore après %1$s minutes. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend ensuite.</string>
-    <string name="devicesUpdateLetGoRowUnnamed">La mise à jour a été abandonnée : l’enregistrement du travail n’y était pas terminé après %1$s minutes. Mettre à jour maintenant arrête tout travail en cours et met à jour ; il reprend ensuite.</string>
-    <string name="devicesUpdateNow">Mettre à jour maintenant</string>
-    <string name="devicesUpdateNowNamed">Mettre à jour %1$s maintenant</string>
     <string name="devicesUpdateResuming">%1$s reprend le travail que la mise à jour a mis en pause.</string>
     <string name="devicesUpdateSaving">Enregistrement du travail sur %1$s.</string>
-    <string name="devicesUpdateSavingUntil">Si du travail tourne encore à %1$s, la mise à jour est abandonnée.</string>
+    <string name="devicesUpdateSavingUntil">Si du travail tourne encore à %1$s, il est alors arrêté et reprend après la mise à jour.</string>
     <string name="devicesUpdateWaitingFor">En attente que %1$s termine ce qui est en cours.</string>
     <string name="devicesWorkCopyGone">%1$s n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.</string>
     <string name="devicesWorkSavedByNewer">Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer.</string>
@@ -4786,7 +4776,6 @@
     <string name="refuseNoReleaseNotesYet">Pas encore de notes de version</string>
     <string name="refuseNoUpdateIsAvailable">Aucune mise à jour n’est disponible</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Aucune mise à jour n’enregistre de travail en ce moment</string>
-    <string name="refuseNoUpdateWasLetGo">Aucune mise à jour n’a été abandonnée</string>
     <string name="refuseNothingIsBeingFound">Aucune recherche n’est en cours dans cette carte</string>
     <string name="refuseOnlyOneFirstMate">Un seul second est gardé ici</string>
     <string name="refuseRunbooksFolderOn">Votre dossier de procédures est sur %1$s</string>
@@ -8156,15 +8145,10 @@
     <string name="updateDownloadStopped">Le téléchargement s’est arrêté avant la fin. Réessayez.</string>
     <string name="updateDownloadUnreachable">Infinitary n’a pas pu accéder au téléchargement. Vérifiez votre connexion et réessayez.</string>
     <string name="updateInstallerNoStart">Le programme d’installation n’a pas pu démarrer ; rien n’a donc été installé.</string>
-    <string name="updateLetGoFeed">Infinitary n’a pas été mis à jour : %2$s tournait encore après %1$s minutes. Votre travail continue, et Mettre à jour maintenant dans le panneau de mise à jour met à jour sans attendre.</string>
-    <string name="updateLetGoFeedUnnamed">Infinitary n’a pas été mis à jour : du travail tournait encore après %1$s minutes. Votre travail continue, et Mettre à jour maintenant dans le panneau de mise à jour met à jour sans attendre.</string>
-    <string name="updateLetGoLimit">La mise à jour a été abandonnée : %2$s tournait encore après %1$s minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.</string>
-    <string name="updateLetGoLimitUnnamed">La mise à jour a été abandonnée : du travail tournait encore après %1$s minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.</string>
     <string name="updateLinuxInstallerNeeds">L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : %1$s.</string>
     <string name="updateNotFollowed">Cette app ne suit plus cette version : rien n’a été installé.</string>
     <string name="updateNotInstalled">La mise à jour n’a pas pu être installée : rien n’a changé.</string>
-    <string name="updateNow">Mettre à jour maintenant</string>
-    <string name="updateSavingUntil">Si du travail tourne encore à %1$s, la mise à jour est abandonnée et vous attend.</string>
+    <string name="updateSavingUntil">Si du travail tourne encore à %1$s, il est alors arrêté et reprend après la mise à jour.</string>
     <string name="updateSourceAhead">Cette copie a des commits que %1$s n’a pas ; elle ne peut donc pas avancer.</string>
     <string name="updateSourceAlreadyUpdating">Cette copie est déjà en cours de mise à jour.</string>
     <plurals name="updateSourceAvailable">
@@ -8207,7 +8191,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">Aucun équipier n’exécute de travail là-bas en ce moment.</string>
     <string name="viewHomeUpdateConfirmNoUndo">Si la nouvelle version ne démarre pas, quelqu’un doit être devant %1$s. Impossible d’annuler d’ici.</string>
     <string name="viewHomeUpdateConfirmTasks">Le travail en cours se termine d’abord, puis reprend après le redémarrage : %1$s.</string>
-    <string name="viewHomeUpdateConfirmTasksNow">Le travail en cours s’arrête maintenant, puis reprend après le redémarrage : %1$s.</string>
     <string name="viewHomeUpdateConfirmTitle">Mettre à jour %1$s vers %2$s ?</string>
     <string name="viewHomeUpdateCurrent">%1$s, à jour.</string>
     <string name="viewHomeUpdateDownloading">Téléchargement de %2$s sur %1$s.</string>

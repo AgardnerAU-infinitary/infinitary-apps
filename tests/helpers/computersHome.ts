@@ -26,8 +26,7 @@ import { scratchDir } from "./scratchDirs";
 
 /**
  * A home's list of computers with a stand-in connection and network, which
- * `src/core/devices/computers.test.ts` reads, and a browser test's command
- * builds in its Node process (./letGoCardTrace.ts).
+ * `src/core/devices/computers.test.ts` reads.
  */
 
 export const PORT = 47_623;

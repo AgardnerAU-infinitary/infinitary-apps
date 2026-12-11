@@ -137,9 +137,8 @@ export class UpdateSaves<H extends SavedConversation> {
 
   /**
    * Waits for every stop, including one a turn begun meanwhile needed, then
-   * for the home to have every event written by then. It has no limit and
-   * no Update now of its own: its home counts the limit and lets the save
-   * go from there (`../devices/computerWorkSaves.ts`).
+   * for the home to have every event written by then. It has no limit of
+   * its own: its home counts the limit and cuts what still runs there (`../devices/computerWorkSaves.ts`).
    */
   private async saveTurns(save: UpdateSave): Promise<void> {
     await save.stops.settle({

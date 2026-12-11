@@ -14,7 +14,6 @@
   "viewHomeUpdateConfirmNoTasks": "Сейчас там ни один член экипажа не выполняет работу.",
   "viewHomeUpdateConfirmNoUndo": "Если новая версия не запустится, кому-то придётся подойти к компьютеру {name}. Отменить это отсюда нельзя.",
   "viewHomeUpdateConfirmTasks": "Текущая работа сначала завершится, а после перезапуска продолжится: {tasks}.",
-  "viewHomeUpdateConfirmTasksNow": "Текущая работа остановится сейчас, а после перезапуска продолжится: {tasks}.",
   "viewHomeUpdateConfirmTitle": "Обновить {name} до версии {version}?",
   "viewHomeUpdateCurrent": "{version}, последняя версия.",
   "viewHomeUpdateDownloading": "Загрузка версии {version} на компьютер {name}.",

@@ -1353,8 +1353,6 @@
     <string name="commandCrewGroupingToggleWords">船員, 動畫, 軌道, 專案, 電腦, 分組</string>
     <string name="commandDevicesTryAgain">再次嘗試連絡你的電腦</string>
     <string name="commandDevicesTryAgainWords">裝置, 重新連線, 連線, 電腦</string>
-    <string name="commandDevicesUpdateNow">立即更新一台已放棄更新的電腦</string>
-    <string name="commandDevicesUpdateNowWords">裝置, 更新, 立即, 電腦</string>
     <string name="commandFeedbackStart">傳送意見回饋</string>
     <string name="commandFeedbackStartWords">意見回饋, 回報, 問題, 錯誤, 想法, 建議, 議題</string>
     <string name="commandFirstMatesGroup">大副</string>
@@ -1497,8 +1495,6 @@
     <string name="commandUpdatesCheckWords">更新, 版本, 發布, 新版</string>
     <string name="commandUpdatesLater">稍後更新</string>
     <string name="commandUpdatesLaterWords">更新, 稍後, 取消, 儲存, 工作</string>
-    <string name="commandUpdatesNow">立即更新</string>
-    <string name="commandUpdatesNowWords">更新, 立即, 重新啟動, 安裝</string>
     <string name="commandUpdatesShow">顯示可用的更新</string>
     <string name="commandUpdatesShowWords">更新, 重新啟動, 穩定版, 測試版</string>
     <string name="commandUsageUnit">切換用量單位</string>
@@ -1956,15 +1952,9 @@
     <string name="devicesUpdateLaterFailed">無法延後此次更新。</string>
     <string name="devicesUpdateLaterNamed">稍後更新 %1$s</string>
     <string name="devicesUpdateLetGo">你選擇了稍後更新，因此 %1$s 沒有更新。它的工作會繼續。</string>
-    <string name="devicesUpdateLetGoLimit">%1$s 沒有更新：%2$s 分鐘後 %3$s 仍在執行。它的工作會繼續，在「裝置」中它那一列的「立即更新」可以不等待直接更新。</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">%1$s 沒有更新：%2$s 分鐘後它的工作仍未儲存完。工作會繼續，在「裝置」中它那一列的「立即更新」可以不等待直接更新。</string>
-    <string name="devicesUpdateLetGoRow">已放棄這次更新：%1$s 分鐘後 %2$s 仍在執行。「立即更新」會停下這些工作並更新，之後工作會繼續。</string>
-    <string name="devicesUpdateLetGoRowUnnamed">已放棄這次更新：%1$s 分鐘後那裡的工作仍未儲存完。「立即更新」會停下那裡的工作並更新，之後工作會繼續。</string>
-    <string name="devicesUpdateNow">立即更新</string>
-    <string name="devicesUpdateNowNamed">立即更新 %1$s</string>
     <string name="devicesUpdateResuming">%1$s 正在恢復更新暫停的工作。</string>
     <string name="devicesUpdateSaving">正在 %1$s 上儲存工作。</string>
-    <string name="devicesUpdateSavingUntil">如果到 %1$s 仍有工作在執行，這次更新會被放棄。</string>
+    <string name="devicesUpdateSavingUntil">如果到 %1$s 仍有工作在執行，屆時會停下，並在更新後繼續。</string>
     <string name="devicesUpdateWaitingFor">正在等待 %1$s 完成正在執行的內容。</string>
     <string name="devicesWorkCopyGone">%1$s 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。</string>
     <string name="devicesWorkSavedByNewer">這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。</string>
@@ -4440,7 +4430,6 @@
     <string name="refuseNoReleaseNotesYet">還沒有版本說明</string>
     <string name="refuseNoUpdateIsAvailable">沒有可用的更新</string>
     <string name="refuseNoUpdateIsSavingWorkNow">目前沒有更新正在儲存工作</string>
-    <string name="refuseNoUpdateWasLetGo">沒有被放棄的更新</string>
     <string name="refuseNothingIsBeingFound">這張卡片中沒有正在尋找的內容</string>
     <string name="refuseOnlyOneFirstMate">這裡只有一位大副</string>
     <string name="refuseRunbooksFolderOn">你的作業手冊資料夾在 %1$s 上</string>
@@ -7668,15 +7657,10 @@
     <string name="updateDownloadStopped">下載在完成前中斷。請再試一次。</string>
     <string name="updateDownloadUnreachable">Infinitary 無法連線到下載位址。請檢查網路連線後再試一次。</string>
     <string name="updateInstallerNoStart">安裝程式無法啟動，因此未安裝任何內容。</string>
-    <string name="updateLetGoFeed">Infinitary 沒有更新：%1$s 分鐘後 %2$s 仍在執行。你的工作會繼續，更新面板裡的「立即更新」可以不等待直接更新。</string>
-    <string name="updateLetGoFeedUnnamed">Infinitary 沒有更新：%1$s 分鐘後仍有工作在執行。你的工作會繼續，更新面板裡的「立即更新」可以不等待直接更新。</string>
-    <string name="updateLetGoLimit">已放棄這次更新：%1$s 分鐘後 %2$s 仍在執行，你的工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。</string>
-    <string name="updateLetGoLimitUnnamed">已放棄這次更新：%1$s 分鐘後仍有工作在執行，工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。</string>
     <string name="updateLinuxInstallerNeeds">系統的安裝程式已停止，所以沒有任何變更。它無法安裝此版本需要的以下項目：%1$s。</string>
     <string name="updateNotFollowed">此 App 不再跟隨該版本，所以沒有安裝任何內容。</string>
     <string name="updateNotInstalled">無法安裝更新，所以沒有任何變化。</string>
-    <string name="updateNow">立即更新</string>
-    <string name="updateSavingUntil">如果到 %1$s 仍有工作在執行，這次更新會被放棄，等你再選擇。</string>
+    <string name="updateSavingUntil">如果到 %1$s 仍有工作在執行，屆時會停下，並在更新後繼續。</string>
     <string name="updateSourceAhead">這份副本有 %1$s 沒有的提交，因此無法往前移。</string>
     <string name="updateSourceAlreadyUpdating">這份副本正在更新。</string>
     <plurals name="updateSourceAvailable">
@@ -7715,7 +7699,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">那裡現在沒有船員在執行工作。</string>
     <string name="viewHomeUpdateConfirmNoUndo">如果新版本無法啟動，需要有人在 %1$s 旁邊處理。無法在這裡復原。</string>
     <string name="viewHomeUpdateConfirmTasks">正在執行的工作會先完成，並在重新啟動後繼續：%1$s。</string>
-    <string name="viewHomeUpdateConfirmTasksNow">正在執行的工作會立即停下，並在重新啟動後繼續：%1$s。</string>
     <string name="viewHomeUpdateConfirmTitle">要將 %1$s 更新到 %2$s 嗎？</string>
     <string name="viewHomeUpdateCurrent">%1$s，已是最新。</string>
     <string name="viewHomeUpdateDownloading">正在 %1$s 上下載 %2$s。</string>

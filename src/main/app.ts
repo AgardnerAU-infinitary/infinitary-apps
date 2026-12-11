@@ -1183,7 +1183,7 @@ export async function startApp(
           // that first mate to save its crew's work, and holds it saved meanwhile.
           ...(besideRun && host.macUpdates
             ? {
-                work: crewWorkHeldThere((...args) => shell.dispatch("inf:update:hold", args)),
+                work: crewWorkHeldThere((step) => shell.dispatch("inf:update:hold", [step])),
               }
             : {}),
           // This computer's own policy locks the channel this copy reads

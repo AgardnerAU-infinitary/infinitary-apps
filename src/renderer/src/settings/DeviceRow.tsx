@@ -40,7 +40,6 @@ import {
   removeLines,
   sshStoppedLine,
   strandedLine,
-  updateLetGoLine,
   updateWorkLine,
   wayBack,
   workSetupLine,
@@ -91,7 +90,6 @@ export function DeviceRow({
   onFixWork,
   onUpdateApp,
   onUpdateLater,
-  onUpdateNow,
   onRestart,
   onAskChangeAddress,
   standby,
@@ -184,26 +182,6 @@ export function DeviceRow({
           {device.restarting ? m.devicesRestartLater() : m.devicesUpdateLater()}
         </Button>
       ) : undefined,
-    });
-  // Its last update's save passed its limit and let it go: Update now takes it with no wait.
-  const letGoLine = updatingHere ? null : updateLetGoLine(device);
-  if (letGoLine)
-    notices.unshift({
-      id: "update-let-go",
-      text: here(letGoLine),
-      hook: { "data-device-update-let-go": "" },
-      act:
-        onUpdateNow && !settling ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-label={m.devicesUpdateNowNamed({ device: label })}
-            data-device-update-now={device.id}
-            onClick={() => onUpdateNow(device.id)}
-          >
-            {m.devicesUpdateNow()}
-          </Button>
-        ) : undefined,
     });
   const versions = deviceWords.copyVersions(device);
   const behind = device.appVersion !== undefined && appBehind(device, device.appVersion);

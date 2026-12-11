@@ -269,7 +269,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       resuming: () => services.supervisor.updates.resumingAfterUpdate(),
     },
     () => host.relaunch?.(),
-    services.broadcastEvent,
   );
 
   /**
@@ -968,7 +967,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true as const };
     },
 
-    "inf:update:install": (options) => services.updateChecker.install(options),
+    // An Update now from an older view, its argument, waits as Update does.
+    "inf:update:install": () => services.updateChecker.install(),
     ...dispatcherHomeUpdates(options),
     "inf:update:later": () =>
       services.updateChecker.later?.() ?? services.updateChecker.getStatus(),
@@ -1518,7 +1518,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true };
     }
     if (channel === "inf:update:hold") {
-      return updateHold(viewer, ...parseInvokeRequest("inf:update:hold", rawArgs));
+      // An Update now from an older window, its second argument, waits as Update does.
+      const [step] = parseInvokeRequest("inf:update:hold", rawArgs);
+      return updateHold(viewer, step);
     }
     if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
       const [said] = parseInvokeRequest(channel, rawArgs);

@@ -172,8 +172,8 @@ export const openEffectSchema = z.object({
       on: z.boolean(),
     })
     .optional(),
-  // Update now on the card the host raises when a computer's update by itself
-  // was let go at its save's limit (docs/devices.md, "Saving work before an update").
+  // Only on a card saved while a let-go update offered Update now, before the
+  // save's limit cut what still ran; Devices reads it as `update`.
   updateNow: z.string().min(1).max(64).optional(),
   // Settings -> Devices turns built-in Tailscale on or off on arrival; older views ignore it.
   tailscale: z.boolean().optional(),

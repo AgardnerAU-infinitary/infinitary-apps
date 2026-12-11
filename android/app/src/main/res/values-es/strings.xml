@@ -1481,8 +1481,6 @@
     <string name="commandCrewGroupingToggleWords">tripulación, animación, órbita, proyecto, computadora, agrupar</string>
     <string name="commandDevicesTryAgain">Volver a intentar llegar a tus computadoras</string>
     <string name="commandDevicesTryAgainWords">dispositivos, reconectar, conectar, computadoras</string>
-    <string name="commandDevicesUpdateNow">Actualizar ahora una computadora con la actualización dejada</string>
-    <string name="commandDevicesUpdateNowWords">dispositivos, actualizar, ahora, computadoras</string>
     <string name="commandFeedbackStart">Enviar comentarios</string>
     <string name="commandFeedbackStartWords">comentarios, informe, problema, error, idea, sugerencia, incidencia</string>
     <string name="commandFirstMatesGroup">Primeros oficiales</string>
@@ -1625,8 +1623,6 @@
     <string name="commandUpdatesCheckWords">actualizar, versión, lanzamiento, nueva</string>
     <string name="commandUpdatesLater">Actualizar más tarde</string>
     <string name="commandUpdatesLaterWords">actualizar, después, cancelar, guardando, trabajo</string>
-    <string name="commandUpdatesNow">Actualizar ahora</string>
-    <string name="commandUpdatesNowWords">actualizar, ahora, reiniciar, instalar</string>
     <string name="commandUpdatesShow">Mostrar la actualización disponible</string>
     <string name="commandUpdatesShowWords">actualizar, reiniciar, estable, alfa</string>
     <string name="commandUsageUnit">Cambiar las unidades de Uso</string>
@@ -2100,15 +2096,9 @@
     <string name="devicesUpdateLaterFailed">No se pudo dejar la actualización para más tarde.</string>
     <string name="devicesUpdateLaterNamed">Actualizar %1$s más tarde</string>
     <string name="devicesUpdateLetGo">%1$s no se actualizó porque elegiste Actualizar más tarde. Su trabajo continúa.</string>
-    <string name="devicesUpdateLetGoLimit">%1$s no se actualizó: %3$s seguía ejecutándose después de %2$s minutos. Su trabajo continúa, y Actualizar ahora en su fila de Dispositivos lo actualiza sin esperar.</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">%1$s no se actualizó: el guardado de su trabajo no había terminado después de %2$s minutos. Su trabajo continúa, y Actualizar ahora en su fila de Dispositivos lo actualiza sin esperar.</string>
-    <string name="devicesUpdateLetGoRow">La actualización se dejó pasar: %2$s seguía ejecutándose después de %1$s minutos. Actualizar ahora detiene ese trabajo y actualiza; después continúa.</string>
-    <string name="devicesUpdateLetGoRowUnnamed">La actualización se dejó pasar: el guardado del trabajo allí no había terminado después de %1$s minutos. Actualizar ahora detiene cualquier trabajo allí y actualiza; después continúa.</string>
-    <string name="devicesUpdateNow">Actualizar ahora</string>
-    <string name="devicesUpdateNowNamed">Actualizar %1$s ahora</string>
     <string name="devicesUpdateResuming">%1$s está reanudando el trabajo que pausó la actualización.</string>
     <string name="devicesUpdateSaving">Guardando el trabajo en %1$s.</string>
-    <string name="devicesUpdateSavingUntil">Si a las %1$s sigue habiendo trabajo en curso, la actualización se deja pasar.</string>
+    <string name="devicesUpdateSavingUntil">Si a las %1$s sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.</string>
     <string name="devicesUpdateWaitingFor">Esperando a que %1$s termine lo que está ejecutando.</string>
     <string name="devicesWorkCopyGone">%1$s ya no tenía la copia de Infinitary desde la que empezaba su trabajo, así que ahora su trabajo empieza desde el Infinitary instalado allí.</string>
     <string name="devicesWorkSavedByNewer">Una versión más nueva de Infinitary guardó este trabajo, así que esta versión lo deja como está. Instala aquí esa versión más nueva de Infinitary para continuar.</string>
@@ -4786,7 +4776,6 @@
     <string name="refuseNoReleaseNotesYet">Aún no hay notas de la versión</string>
     <string name="refuseNoUpdateIsAvailable">No hay ninguna actualización disponible</string>
     <string name="refuseNoUpdateIsSavingWorkNow">Ninguna actualización está guardando trabajo ahora</string>
-    <string name="refuseNoUpdateWasLetGo">No se dejó pasar ninguna actualización</string>
     <string name="refuseNothingIsBeingFound">No se está buscando nada en esta tarjeta</string>
     <string name="refuseOnlyOneFirstMate">Aquí solo hay un primer oficial</string>
     <string name="refuseRunbooksFolderOn">Tu carpeta de manuales está en %1$s</string>
@@ -8156,15 +8145,10 @@
     <string name="updateDownloadStopped">La descarga se detuvo antes de terminar. Inténtalo de nuevo.</string>
     <string name="updateDownloadUnreachable">Infinitary no pudo acceder a la descarga. Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="updateInstallerNoStart">El instalador no pudo iniciarse, así que no se instaló nada.</string>
-    <string name="updateLetGoFeed">Infinitary no se actualizó: %2$s seguía ejecutándose después de %1$s minutos. Tu trabajo continúa, y Actualizar ahora en el panel de actualización actualiza sin esperar.</string>
-    <string name="updateLetGoFeedUnnamed">Infinitary no se actualizó: había trabajo en curso después de %1$s minutos. Tu trabajo continúa, y Actualizar ahora en el panel de actualización actualiza sin esperar.</string>
-    <string name="updateLetGoLimit">La actualización se dejó pasar: %2$s seguía ejecutándose después de %1$s minutos, y tu trabajo continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.</string>
-    <string name="updateLetGoLimitUnnamed">La actualización se dejó pasar: había trabajo en curso después de %1$s minutos, y continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.</string>
     <string name="updateLinuxInstallerNeeds">El instalador del sistema se detuvo, así que nada cambió. No pudo instalar lo que necesita esta versión: %1$s.</string>
     <string name="updateNotFollowed">Esta app ya no sigue esa versión, así que no se instaló nada.</string>
     <string name="updateNotInstalled">No se pudo instalar la actualización, así que no cambió nada.</string>
-    <string name="updateNow">Actualizar ahora</string>
-    <string name="updateSavingUntil">Si a las %1$s sigue habiendo trabajo en curso, la actualización se deja pasar y te espera.</string>
+    <string name="updateSavingUntil">Si a las %1$s sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.</string>
     <string name="updateSourceAhead">Esta copia tiene confirmaciones que %1$s no tiene, así que no puede avanzar.</string>
     <string name="updateSourceAlreadyUpdating">Esta copia ya se está actualizando.</string>
     <plurals name="updateSourceAvailable">
@@ -8207,7 +8191,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">Ningún tripulante está ejecutando trabajo allí ahora.</string>
     <string name="viewHomeUpdateConfirmNoUndo">Si la nueva versión no arranca, alguien tiene que estar en %1$s. No se puede deshacer desde aquí.</string>
     <string name="viewHomeUpdateConfirmTasks">El trabajo en curso termina primero y sigue después del reinicio: %1$s.</string>
-    <string name="viewHomeUpdateConfirmTasksNow">El trabajo en curso se detiene ahora y sigue después del reinicio: %1$s.</string>
     <string name="viewHomeUpdateConfirmTitle">¿Actualizar %1$s a %2$s?</string>
     <string name="viewHomeUpdateCurrent">%1$s, al día.</string>
     <string name="viewHomeUpdateDownloading">Descargando %2$s en %1$s.</string>

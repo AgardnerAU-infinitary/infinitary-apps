@@ -5,7 +5,7 @@ source:
   "#when-a-new-version-is-out":
     "d311cf916f598c83"
   "#a-mac-copy-from-the-downloads-page":
-    "048dfa5f7ca32722"
+    "fd5b2b314d8b1410"
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
@@ -55,8 +55,8 @@ Lo que hay que hacer a continuación depende de cómo instalaste Infinitary.
 Mientras espera al trabajo en curso, **Actualizar más tarde** deja la actualización para cuando vuelvas a elegirla.
 Tu trabajo sigue adelante.
 
-Si después de 30 minutos sigue habiendo trabajo en curso, Infinitary deja pasar la actualización por sí solo y dice qué trabajo seguía en curso.
-**Actualizar ahora** actualiza entonces sin esperar: el trabajo en curso se detiene donde está y continúa después del reinicio.
+Si después de 2 minutos sigue habiendo trabajo en curso, Infinitary lo detiene donde está y actualiza.
+Ese trabajo continúa después del reinicio.
 
 Si Infinitary no pudo terminar de reiniciarse, el botón dice **Reiniciar**.
 Vuelve a presionarlo cuando se detenga tu trabajo en curso.

@@ -97,7 +97,7 @@ export class ComputerConnectionUpdates {
    */
   async updateOverConnection(
     device: DeviceView,
-    { fallback, packageWorker, now }: { fallback: boolean; packageWorker: boolean; now: boolean },
+    { fallback, packageWorker }: { fallback: boolean; packageWorker: boolean },
   ): Promise<DeviceView | "package-address"> {
     const { work } = this.options;
     const label = deviceLabel(device);
@@ -186,11 +186,9 @@ export class ComputerConnectionUpdates {
       const caughtUp = () => this.runsThisVersion(device);
       const saved = await this.host.workSaves.save(device, () => refuse("out-of-reach"), {
         caughtUp,
-        now,
-        target: this.host.homeTarget(),
       });
       if (saved !== "saved") {
-        this.host.workSaves.sayLetGo(device, saved);
+        this.host.workSaves.sayLetGo(device);
         return this.host.viewOf(device.id) ?? device;
       }
       if (this.runsThisVersion(device)) return this.ranThisVersion(device);
@@ -302,7 +300,7 @@ export class ComputerConnectionUpdates {
    * there and is said with its own words. Answers it on the list once it
    * runs this Mac's commit, or rejects with the refusal's two lines.
    */
-  async matchSource(device: DeviceView, commit: string, now = false): Promise<DeviceView> {
+  async matchSource(device: DeviceView, commit: string): Promise<DeviceView> {
     const { work } = this.options;
     const label = deviceLabel(device);
     const shown = wordedDeviceLabel(device);
@@ -378,13 +376,9 @@ export class ComputerConnectionUpdates {
       // save there it waited for too - it needs no build, and nothing there is cut.
       const caughtUp = () => this.runsThisVersion(device);
       if (caughtUp()) return this.ranThisVersion(device);
-      const saved = await this.host.workSaves.save(device, lost, {
-        caughtUp,
-        now,
-        target: this.host.homeTarget(),
-      });
+      const saved = await this.host.workSaves.save(device, lost, { caughtUp });
       if (saved !== "saved") {
-        this.host.workSaves.sayLetGo(device, saved);
+        this.host.workSaves.sayLetGo(device);
         return this.host.viewOf(device.id) ?? device;
       }
       if (caughtUp()) return this.ranThisVersion(device);

@@ -580,7 +580,6 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "tests/browser/settings-tabs-still.test.tsx",
       "tests/browser/view-card-no-healthcheck.test.tsx",
       "tests/browser/view-computer-account-row.test.tsx",
-      "tests/browser/view-home-update-now.test.tsx",
       "tests/browser/welcome-set-up-there-leave.test.tsx",
       "tests/browser/welcome-set-up-there.test.tsx",
       "tests/browser/work-notice-folds.test.tsx",

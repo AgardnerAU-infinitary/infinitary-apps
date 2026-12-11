@@ -14,7 +14,6 @@
   "viewHomeUpdateConfirmNoTasks": "Hiện không có thủy thủ nào đang chạy công việc ở đó.",
   "viewHomeUpdateConfirmNoUndo": "Nếu phiên bản mới không khởi chạy được, cần có người ngồi trực tiếp tại {name}. Không thể hoàn tác từ đây.",
   "viewHomeUpdateConfirmTasks": "Công việc đang chạy sẽ hoàn tất trước, rồi tiếp tục sau khi khởi động lại: {tasks}.",
-  "viewHomeUpdateConfirmTasksNow": "Công việc đang chạy sẽ dừng ngay lúc này, rồi tiếp tục sau khi khởi động lại: {tasks}.",
   "viewHomeUpdateConfirmTitle": "Cập nhật {name} lên {version}?",
   "viewHomeUpdateCurrent": "{version}, đã cập nhật mới nhất.",
   "viewHomeUpdateDownloading": "Đang tải {version} trên {name}.",

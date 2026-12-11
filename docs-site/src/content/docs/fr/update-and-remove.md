@@ -5,7 +5,7 @@ source:
   "#when-a-new-version-is-out":
     "d311cf916f598c83"
   "#a-mac-copy-from-the-downloads-page":
-    "048dfa5f7ca32722"
+    "fd5b2b314d8b1410"
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
@@ -55,8 +55,8 @@ La suite dépend de la façon dont vous avez installé Infinitary.
 Pendant qu’il attend le travail en cours, **Mettre à jour plus tard** laisse la mise à jour de côté jusqu’à ce que vous la choisissiez de nouveau.
 Votre travail continue.
 
-Si du travail tourne encore après 30 minutes, Infinitary abandonne la mise à jour de lui-même et dit quel travail tournait encore.
-**Mettre à jour maintenant** met alors à jour sans attendre : le travail en cours s’arrête là où il en est et reprend après le redémarrage.
+Si du travail tourne encore après 2 minutes, Infinitary l’arrête là où il en est et met à jour.
+Ce travail reprend après le redémarrage.
 
 Si Infinitary n’a pas pu finir de redémarrer, le bouton indique **Redémarrer**.
 Appuyez de nouveau dessus une fois votre travail en cours arrêté.

@@ -1218,7 +1218,7 @@ export const shellEffectSchema = z.object({
   ability: z
     .strictObject({ deviceId: z.string(), ability: deviceAbilitySchema, on: z.boolean() })
     .optional(),
-  updateNow: z.string().optional(), // Update now; an older view only opens Devices.
+  updateNow: z.string().optional(), // From a card saved before the limit cut; read as `update`.
   /** Settings -> Devices turns built-in Tailscale on or off on arrival; an older view only opens Devices. */
   tailscale: z.boolean().optional(),
   /** Settings -> General adds this private site for task browsers on arrival; the add checks it again. */

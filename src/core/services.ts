@@ -1458,7 +1458,6 @@ export async function createServices(
   const updateChecker = startHomeUpdateChecker({
     host,
     supervisor,
-    broadcastEvent,
     policy,
   });
   startTimings.mark("firstmate-wiring");

@@ -756,11 +756,7 @@ export const deviceViewSchema = z.strictObject({
    * go; `resuming` after it, until each turn it stopped has started again.
    */
   updateWork: updateWorkSchema.optional(),
-  /**
-   * Its last update's save passed its limit and the update was let go
-   * (docs/devices.md, "Saving work before an update"), naming the tasks still
-   * running there then: its row offers Update now, until it is updated again.
-   */
+  /** Sent only by an older home (`updateLetGoSchema`); nothing reads it. */
   updateLetGo: updateLetGoSchema.optional(),
   /**
    * The home follows its update now (docs/devices.md, "Updating"): from its

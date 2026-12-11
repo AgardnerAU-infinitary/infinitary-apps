@@ -1,5 +1,3 @@
-import type { FmEvent } from "@shared/events";
-import { saidLine } from "@shared/i18n/said";
 import type { HostCapabilities } from "../host";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -15,7 +13,6 @@ import { crewWorkFor } from "./updateWork";
 export function startHomeUpdateChecker({
   host,
   supervisor,
-  broadcastEvent,
   policy,
 }: {
   host: Pick<
@@ -23,7 +20,6 @@ export function startHomeUpdateChecker({
     "app" | "macUpdates" | "openExternal" | "relaunch" | "endForInstaller"
   >;
   supervisor: Pick<CrewSupervisor, "updates">;
-  broadcastEvent: (event: FmEvent) => void;
   policy: ManagedPolicyOwner;
 }) {
   return createInstalledUpdateChecker({
@@ -34,9 +30,7 @@ export function startHomeUpdateChecker({
     ...(host.endForInstaller ? { endForInstaller: host.endForInstaller } : {}),
     // This computer's crew saves its running work before an update
     // replaces the copy (docs/alpha.md, "Saving work before an update").
-    work: crewWorkFor(supervisor.updates, (fact) =>
-      broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
-    ),
+    work: crewWorkFor(supervisor.updates),
     // An update channel the organization locks is the one read (docs/managed-policy.md).
     policy: channelPolicyOf(policy),
   });

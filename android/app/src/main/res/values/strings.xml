@@ -1417,8 +1417,6 @@
     <string name="commandCrewGroupingToggleWords">crew, animation, orbit, project, computer, group</string>
     <string name="commandDevicesTryAgain">Try again to reach your computers</string>
     <string name="commandDevicesTryAgainWords">devices, ssh, reconnect, connect, macs</string>
-    <string name="commandDevicesUpdateNow">Update a let-go computer now</string>
-    <string name="commandDevicesUpdateNowWords">devices, update, now, let go, computers</string>
     <string name="commandFeedbackStart">Send feedback</string>
     <string name="commandFeedbackStartWords">feedback, report, problem, bug, idea, suggestion, issue</string>
     <string name="commandFirstMatesGroup">First mates</string>
@@ -1561,8 +1559,6 @@
     <string name="commandUpdatesCheckWords">update, version, release, new</string>
     <string name="commandUpdatesLater">Update later</string>
     <string name="commandUpdatesLaterWords">update, later, cancel, saving, work</string>
-    <string name="commandUpdatesNow">Update now</string>
-    <string name="commandUpdatesNowWords">update, now, restart, install, let go</string>
     <string name="commandUpdatesShow">Show available update</string>
     <string name="commandUpdatesShowWords">update, restart, stable, alpha</string>
     <string name="commandUsageUnit">Switch Usage units</string>
@@ -2028,15 +2024,9 @@
     <string name="devicesUpdateLaterFailed">Could not let the update go.</string>
     <string name="devicesUpdateLaterNamed">Update %1$s later</string>
     <string name="devicesUpdateLetGo">%1$s was not updated, since you chose Update later. Its work carries on.</string>
-    <string name="devicesUpdateLetGoLimit">%1$s was not updated: %3$s still ran after %2$s minutes. Its work carries on, and Update now on its row in Devices updates it without waiting.</string>
-    <string name="devicesUpdateLetGoLimitUnnamed">%1$s was not updated: saving its work had not finished after %2$s minutes. Its work carries on, and Update now on its row in Devices updates it without waiting.</string>
-    <string name="devicesUpdateLetGoRow">The update was let go: %2$s still ran after %1$s minutes. Update now stops that work and updates; it carries on after.</string>
-    <string name="devicesUpdateLetGoRowUnnamed">The update was let go: saving the work there had not finished after %1$s minutes. Update now stops any work there and updates; it carries on after.</string>
-    <string name="devicesUpdateNow">Update now</string>
-    <string name="devicesUpdateNowNamed">Update %1$s now</string>
     <string name="devicesUpdateResuming">%1$s is resuming work the update paused.</string>
     <string name="devicesUpdateSaving">Saving work on %1$s.</string>
-    <string name="devicesUpdateSavingUntil">If work still runs at %1$s, the update is let go.</string>
+    <string name="devicesUpdateSavingUntil">If work still runs at %1$s, it is stopped then and carries on after the update.</string>
     <string name="devicesUpdateWaitingFor">Waiting for %1$s to finish what is running.</string>
     <string name="devicesWorkCopyGone">%1$s no longer had the copy of Infinitary its work started from, so its work now starts from the Infinitary installed there.</string>
     <string name="devicesWorkSavedByNewer">A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on.</string>
@@ -4613,7 +4603,6 @@
     <string name="refuseNoReleaseNotesYet">No release notes yet</string>
     <string name="refuseNoUpdateIsAvailable">No update is available</string>
     <string name="refuseNoUpdateIsSavingWorkNow">No update is saving work now</string>
-    <string name="refuseNoUpdateWasLetGo">No update was let go</string>
     <string name="refuseNothingIsBeingFound">Nothing is being found in this card</string>
     <string name="refuseOnlyOneFirstMate">Only one first mate is kept here</string>
     <string name="refuseRunbooksFolderOn">Your runbooks folder is on %1$s</string>
@@ -7912,15 +7901,10 @@
     <string name="updateDownloadStopped">The download stopped before it finished. Try again.</string>
     <string name="updateDownloadUnreachable">Infinitary could not reach the download. Check your connection and try again.</string>
     <string name="updateInstallerNoStart">The installer could not start, so nothing was installed.</string>
-    <string name="updateLetGoFeed">Infinitary was not updated: %2$s still ran after %1$s minutes. Your work carries on, and Update now in the update panel updates without waiting.</string>
-    <string name="updateLetGoFeedUnnamed">Infinitary was not updated: work still ran after %1$s minutes. Your work carries on, and Update now in the update panel updates without waiting.</string>
-    <string name="updateLetGoLimit">The update was let go: %2$s still ran after %1$s minutes, and your work carries on. Update now stops that work and updates; it carries on after the restart.</string>
-    <string name="updateLetGoLimitUnnamed">The update was let go: work still ran after %1$s minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.</string>
     <string name="updateLinuxInstallerNeeds">The system\'s installer stopped, so nothing changed. It could not install what this version needs: %1$s.</string>
     <string name="updateNotFollowed">This app no longer follows that version, so nothing was installed.</string>
     <string name="updateNotInstalled">The update could not be installed, so nothing changed.</string>
-    <string name="updateNow">Update now</string>
-    <string name="updateSavingUntil">If work still runs at %1$s, the update is let go and waits for you.</string>
+    <string name="updateSavingUntil">If work still runs at %1$s, it is stopped then and carries on after the update.</string>
     <string name="updateSourceAhead">This copy has commits that %1$s does not have, so it cannot move forward.</string>
     <string name="updateSourceAlreadyUpdating">This copy is already updating.</string>
     <plurals name="updateSourceAvailable">
@@ -7961,7 +7945,6 @@
     <string name="viewHomeUpdateConfirmNoTasks">No crewmate is running work there now.</string>
     <string name="viewHomeUpdateConfirmNoUndo">If the new version does not start, someone needs to be at %1$s. It cannot be undone from here.</string>
     <string name="viewHomeUpdateConfirmTasks">Running work finishes first, then carries on after the restart: %1$s.</string>
-    <string name="viewHomeUpdateConfirmTasksNow">Running work stops now, then carries on after the restart: %1$s.</string>
     <string name="viewHomeUpdateConfirmTitle">Update %1$s to %2$s?</string>
     <string name="viewHomeUpdateCurrent">%1$s, up to date.</string>
     <string name="viewHomeUpdateDownloading">Downloading %2$s on %1$s.</string>
