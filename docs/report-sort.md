@@ -58,7 +58,7 @@ The card no longer holds the turn - the author owes the captain an answer - whic
 The persisted `answer` hold, not the newest historical message, is authoritative: withdrawal, resolution and same-id reopening retain the thread without retaining the old obligation.
 
 **A crewmate asks the first mate to act; the host never guesses it** (FI3-710, grounded on FI3-703, captain-approved 2026-10-03).
-Some captain decisions reach a crewmate that only the first mate can carry out: a build the captain approved by reply under an answer task's card, a merge, a discard, a stronger model, unrelated work.
+Some captain decisions reach a crewmate that only the first mate can carry out: a build the captain approved by reply under an answer task's card, a merge, a discard, another model for the same work, a fresh try after a rejected result, unrelated work.
 The crewmate relays the captain's words verbatim and declares it: `report`'s top-level `needs_firstmate`, a few words on what the first mate must do.
 Row 0a wakes the first mate on any backend, above an open decision card, a declared wait and every moving witness, because each of those would otherwise hold the report quiet; a relay whose card was withdrawn also wakes at row 6, but without the request on the wake.
 A relay is sorted when the report is made, not when the crewmate's turn ends (INF-3926's finding 2: a relay of the captain's decision waited an hour for its crewmate's turn to end, while another task built the opposite change; `CrewTurns.relayNow`).

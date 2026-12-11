@@ -228,9 +228,14 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     says: "Do no unrelated work on the side.",
   },
   {
-    rule: "a stronger model is the first mate's to arrange, never the crewmate's own switch",
+    rule: "another model for the same work is the first mate's to arrange, and the card stays up through the switch",
     home: "prompt",
-    says: "For merging, discarding, a stronger model or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.",
+    says: "When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate, naming the card's id, and leave the card up: a model switch keeps the task's cards and the captain's unsent picks.",
+  },
+  {
+    rule: "a fresh try after a rejected result is the first mate's to arrange, never the crewmate's own switch",
+    home: "prompt",
+    says: "For merging, discarding, a fresh try after they reject the result or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.",
   },
   {
     rule: "a blocker names the decision or access only the captain can give",

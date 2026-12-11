@@ -442,11 +442,14 @@ function standingWordsRelay(where: string): string {
  *
  * The last clause is the settle hand-off, and it is INSTRUCTION, not a
  * classifier: nothing in the host reads the captain's words. A crewmate
- * asked to merge, land, discard, use a stronger model, or take on new work
- * closes its own card and carries those words verbatim into its report,
- * declaring needs_firstmate, which the whose-turn rule routes to the
- * Firstmate on any backend (FI3-710) - the turn that then runs the settle
- * the captain would have got from the main input.
+ * asked to merge, land, discard, try afresh after a rejected result, or
+ * take on new work closes its own card and carries those words verbatim
+ * into its report, declaring needs_firstmate, which the whose-turn rule
+ * routes to the Firstmate on any backend (FI3-710) - the turn that then
+ * runs the settle the captain would have got from the main input. Words
+ * that keep the same work going on another model are relayed the same way
+ * but leave the card up: the first mate switches the task in place, which
+ * keeps its cards and the captain's unsent picks.
  */
 const THIS_CARD_RELAY = standingWordsRelay("this card's id");
 
@@ -463,7 +466,9 @@ export function threadSteerPreamble(mode?: AppToolWordsMode): string {
     "On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line.",
     // i18n-exempt: served to the crewmate, never shown to a person
     "The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles.",
-    `Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
+    // i18n-exempt: served to the crewmate, never shown to a person
+    "When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks.",
+    `Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
     THIS_CARD_RELAY,
   ].join(" ");
 }
@@ -836,7 +841,7 @@ export function crewmateTabLine(facts: { words: string; notes?: CardNote[] }): s
 export const CREWMATE_TAB_STEER_LEAD = [
   "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.",
   "Treat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.",
-  "Putting the change in, discarding it, a stronger model, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.",
+  "Putting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.",
   standingWordsRelay("the Crewmate tab"),
   CAPTAIN_WORDS_HEAD,
 ].join("\n");

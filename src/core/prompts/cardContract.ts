@@ -228,6 +228,11 @@ export const FIRSTMATE_FIGURES_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, 
  * asked for something that is not its to do closes its card and carries
  * those words verbatim into its report, declaring needs_firstmate, which
  * the whose-turn rule routes to the Firstmate on any backend (FI3-710).
+ * Words that keep the same work going on another model are relayed the same
+ * way but leave the card up: the first mate switches the task in place,
+ * which keeps its cards, so closing would only drop the captain's unsent
+ * picks. A fresh try after a rejected result still closes, since it starts
+ * a new task.
  *
  * Contract v4.14 adds WHEN (the captain's "ship it" of 2026-09-27): the
  * answer is done at its author's close-out - since INF-926 a crewmate's
@@ -242,7 +247,8 @@ export function cardReply(mode?: AppToolWordsMode): string {
     "The thread line is the answer, which the card's body never repeats, and a reply never moves its card from its thread.",
     "Replies resolve nothing but signs_off and settles; buttons stay: a reply is not a closing choice and does not authorize merging; never close merely for a reply.",
     "When the captain's words decide what your own decision asks, however put, answer naming answers_message with settles: what they decided, in a few words; its choices go and their message is its answer. The host refuses it on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles.",
-    "For merging, discarding, a stronger model or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.",
+    "When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate, naming the card's id, and leave the card up: a model switch keeps the task's cards and the captain's unsent picks.",
+    "For merging, discarding, a fresh try after they reject the result or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.",
   ].join(" ");
 }
 
