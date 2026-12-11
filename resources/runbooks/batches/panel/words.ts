@@ -647,6 +647,9 @@ export function nextSentence(entry: LeftOut, next: LeftOutNext): string {
 
 /** Why a change was left out, in a sentence; the reason's own words stay English, as the crewmate reads them. */
 export function leftOutWhy(entry: LeftOut): string {
+  // A wait loop's note is already a sentence. Wrapping it would read "because Waits on".
+  if (entry.reason.startsWith("Waits on "))
+    return entry.reason.endsWith(".") ? entry.reason : `${entry.reason}.`;
   return m.batchesPanelLeftOutBecause({
     reason: entry.aheadKey
       ? m.batchesPanelLeftOutAhead({ reason: entry.reason, key: entry.aheadKey })

@@ -442,6 +442,8 @@ export function setup(
     hostWithoutChecks?: boolean;
     /** An interruption here tests delivery persistence after receipt lookup but before completion. */
     beforeCreditRead?: () => void;
+    /** A task as the batch's words name it, as the app names it by key. */
+    name?: (taskId: string) => string | undefined;
   } = {},
 ) {
   const db = openInMemoryDatabase();
@@ -605,6 +607,7 @@ export function setup(
       // As git reads it (combine.test.ts): the open batch version a change's branch builds on.
       builtOnVersion: async (input) =>
         input.versions.find((version) => builtOn.get(input.head) === version),
+      ...(opts.name ? { name: opts.name } : {}),
       ...(opts.rebuilding
         ? {
             rebuild: ({ change, reason, told }) =>

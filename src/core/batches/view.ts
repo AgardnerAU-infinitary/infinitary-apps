@@ -13,6 +13,8 @@ import {
   awaitedJoins,
   declarationsOf,
   finishedWithin,
+  lineLoops,
+  loopNoteWords,
   nextBatchAt,
   practiceStands,
   rebuildStands,
@@ -89,8 +91,11 @@ function repoView(
   const gap = repo.batchGap ?? null;
   const reading = open ? sources.reading(repo.id) : undefined;
   const practice = sources.practice?.(repo.id);
-  const waitingLine = record.line.filter((change) => !rebuildStands(record, change));
-  const lineHeads = waitingLine.map(({ taskId, head }) => ({ taskId, head }));
+  const waiting = record.line.filter((change) => !rebuildStands(record, change));
+  const loops = lineLoops(waiting);
+  const waitingLine = waiting.filter((change) => !loops.has(change.taskId));
+  // A loop stays in the record's line, so a practice still reads those versions as waiting.
+  const lineHeads = waiting.map(({ taskId, head }) => ({ taskId, head }));
   const activePracticeRebuild = (change: { taskId: string; head: string }) => {
     const told = record.rebuilds?.find(
       (entry) => entry.taskId === change.taskId && entry.head === change.head && !entry.merged,
@@ -216,11 +221,22 @@ function repoView(
       })),
       ...record.line.flatMap((change) => {
         const waits = standingRebuild(record, change);
-        return waits
+        if (waits)
+          return [
+            {
+              ...taskOf(change.taskId, change.title),
+              reason: waits.reason,
+              aheadKey: null,
+              ...nextFacts(change.taskId, change.head, sources, taskOf),
+              alone: false,
+            },
+          ];
+        const loop = loops.get(change.taskId);
+        return loop
           ? [
               {
                 ...taskOf(change.taskId, change.title),
-                reason: waits.reason,
+                reason: loopNoteWords(loop, (id) => keyOf(id) ?? id),
                 aheadKey: null,
                 ...nextFacts(change.taskId, change.head, sources, taskOf),
                 alone: false,
