@@ -1840,6 +1840,7 @@
 "feedbackStripIdea" = "فكرة جديدة";
 "feedbackStripNoAccount" = "لا يُرسل شيء قبل نقرتك. يُنشر باسم حسابك على GitHub.";
 "feedbackSubmitButton" = "تقديم الملاحظات";
+"feedbackTaskTitle" = "ملاحظات لصانع Infinitary";
 "fileAdd" = "إضافة ملفات";
 "fileCancel" = "إلغاء تجهيز %1$@";
 "fileDropHere" = "أفلت الملفات لإضافتها";

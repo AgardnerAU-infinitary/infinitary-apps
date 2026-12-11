@@ -2280,6 +2280,7 @@
     <string name="feedbackStripIdea">Новая идея</string>
     <string name="feedbackStripNoAccount">До вашего нажатия ничего не отправляется. Публикация пойдёт от вашего аккаунта GitHub.</string>
     <string name="feedbackSubmitButton">Отправить отзыв</string>
+    <string name="feedbackTaskTitle">Отзыв для создателя Infinitary</string>
     <string name="fileAdd">Добавить файлы</string>
     <string name="fileCancel">Отменить подготовку файла %1$s</string>
     <string name="fileDropHere">Отпустите файлы, чтобы добавить их</string>

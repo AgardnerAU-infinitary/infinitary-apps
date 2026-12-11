@@ -1918,6 +1918,7 @@ object PhoneMessages {
     fun `feedbackStripIdea`(): String = PhoneWords.format("feedbackStripIdea", listOf())
     fun `feedbackStripNoAccount`(): String = PhoneWords.format("feedbackStripNoAccount", listOf())
     fun `feedbackSubmitButton`(): String = PhoneWords.format("feedbackSubmitButton", listOf())
+    fun `feedbackTaskTitle`(): String = PhoneWords.format("feedbackTaskTitle", listOf())
     fun `fileAdd`(): String = PhoneWords.format("fileAdd", listOf())
     fun `fileCancel`(`name`: String): String = PhoneWords.format("fileCancel", listOf(`name`))
     fun `fileDropHere`(): String = PhoneWords.format("fileDropHere", listOf())

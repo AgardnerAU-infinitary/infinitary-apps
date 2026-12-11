@@ -207,6 +207,21 @@ export class AnswerDeliveryCheck {
   }
 
   /**
+   * A message the app answered by starting its work itself, outside any turn
+   * (a /feedback while the first mate cannot answer, `feedbackFromApp.ts`):
+   * the work is its fact and covers it, as a first mate spawn would.
+   */
+  coveredByApp(askId: string, entry: DeliveryNote): void {
+    if (this.host.observe) return;
+    this.save([askId], entry);
+    try {
+      this.host.tasks.capture.setAskDelivery(askId, "covered");
+    } catch (caught) {
+      console.warn("[firstmate] answer delivery could not cover a message:", caught);
+    }
+  }
+
+  /**
    * Closing words written into a card's replies count only for the messages
    * in `read`, the ones the turn's session confirmed it read, that were typed
    * under that card as each saved. A message open but never read - parked

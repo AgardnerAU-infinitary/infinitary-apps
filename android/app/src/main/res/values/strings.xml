@@ -2134,6 +2134,7 @@
     <string name="feedbackStripIdea">A new idea</string>
     <string name="feedbackStripNoAccount">Nothing is sent before your click. It goes under your GitHub account.</string>
     <string name="feedbackSubmitButton">Submit feedback</string>
+    <string name="feedbackTaskTitle">Feedback for Infinitary\'s maker</string>
     <string name="fileAdd">Add files</string>
     <string name="fileCancel">Cancel preparing %1$s</string>
     <string name="fileDropHere">Drop files to add them</string>

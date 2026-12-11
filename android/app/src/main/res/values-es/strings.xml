@@ -2207,6 +2207,7 @@
     <string name="feedbackStripIdea">Una nueva idea</string>
     <string name="feedbackStripNoAccount">No se envía nada antes de tu clic. Se publica con tu cuenta de GitHub.</string>
     <string name="feedbackSubmitButton">Enviar comentarios</string>
+    <string name="feedbackTaskTitle">Comentarios para el creador de Infinitary</string>
     <string name="fileAdd">Agregar archivos</string>
     <string name="fileCancel">Cancelar la preparación de %1$s</string>
     <string name="fileDropHere">Suelta archivos para agregarlos</string>

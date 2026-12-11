@@ -1840,6 +1840,7 @@
 "feedbackStripIdea" = "A new idea";
 "feedbackStripNoAccount" = "Nothing is sent before your click. It goes under your GitHub account.";
 "feedbackSubmitButton" = "Submit feedback";
+"feedbackTaskTitle" = "Feedback for Infinitary's maker";
 "fileAdd" = "Add files";
 "fileCancel" = "Cancel preparing %1$@";
 "fileDropHere" = "Drop files to add them";

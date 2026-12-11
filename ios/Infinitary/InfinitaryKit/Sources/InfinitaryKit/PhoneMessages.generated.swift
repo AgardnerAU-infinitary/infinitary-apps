@@ -1918,6 +1918,7 @@ public enum PhoneMessages {
     public static func `feedbackStripIdea`() -> String { PhoneWords.format("feedbackStripIdea", []) }
     public static func `feedbackStripNoAccount`() -> String { PhoneWords.format("feedbackStripNoAccount", []) }
     public static func `feedbackSubmitButton`() -> String { PhoneWords.format("feedbackSubmitButton", []) }
+    public static func `feedbackTaskTitle`() -> String { PhoneWords.format("feedbackTaskTitle", []) }
     public static func `fileAdd`() -> String { PhoneWords.format("fileAdd", []) }
     public static func `fileCancel`(`name`: String) -> String { PhoneWords.format("fileCancel", [`name`]) }
     public static func `fileDropHere`() -> String { PhoneWords.format("fileDropHere", []) }
@@ -8951,6 +8952,7 @@ extension PhoneWords {
         "feedbackStripIdea": [],
         "feedbackStripNoAccount": [],
         "feedbackSubmitButton": [],
+        "feedbackTaskTitle": [],
         "fileAdd": [],
         "fileCancel": ["name"],
         "fileDropHere": [],

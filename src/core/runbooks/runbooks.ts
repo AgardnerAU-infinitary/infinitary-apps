@@ -476,6 +476,10 @@ export class Runbooks {
       ...unreadable,
     ];
   }
+  /** Whether runbook `id` itself is on: a copy that replaces it does not count. */
+  isOn(id: string): boolean {
+    return this.enabled().some(({ manifest }) => manifest.id === id);
+  }
   /** Whether the policy locks this runbook, so its switch refuses a change. */
   locked(id: string): boolean {
     return Object.hasOwn(this.locks(), id);

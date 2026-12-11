@@ -1840,6 +1840,7 @@
 "feedbackStripIdea" = "新しいアイデア";
 "feedbackStripNoAccount" = "クリックするまで何も送信されません。あなたの GitHub アカウントで投稿されます。";
 "feedbackSubmitButton" = "フィードバックを送信";
+"feedbackTaskTitle" = "Infinitary の開発者へのフィードバック";
 "fileAdd" = "ファイルを追加";
 "fileCancel" = "%1$@ の準備を取り消す";
 "fileDropHere" = "ドロップしてファイルを追加";

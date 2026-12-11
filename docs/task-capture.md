@@ -132,6 +132,7 @@ The check runs at the turn's end, after reply capture and the first mate's close
 
 Boot reconciles from the saved facts: a message stranded mid-turn is judged as uncovered, a retrying message whose wake was served is judged now, and a message whose parked words are still on the lane waits for them; the once-name and the fixed card id rule out a second retry or notice.
 Operational wakes and card clicks open no message and are never checked.
+A `/feedback` message the app turned into a feedback task itself while the first mate could not answer (`docs/feedback.md`, "When the first mate cannot answer") is attached to that task (`attached_via` `host:feedback`), which counts as its own work as a spawn does (`AskThreads.coverage`), and `covered` at once; the first mate never sees it, so the reading of whether the first mate can answer skips it (`AskStore.latestForFirstmate`).
 The local model's own no-output check is separate: it looks only at the messages its own turn read.
 The replay and the developer evaluations wire the agent with `answerDelivery: "observe"`, which judges nothing; the replay's observational `asks_without_action` row reads the recording (`docs/replay-harness.md`).
 
@@ -156,7 +157,7 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   A read of every open thread shares these task fields and successor edges across its messages; these facts are discarded after the synchronous read and invalidated by task writes, including rollback.
   A cold card dismissal or choice uses the same narrow readers without needing a board read to prime them.
   A terminal answer-task choice still reads its own task's shape for eligibility; it does not compose the other covered tasks.
-  The message's own work is the part of it the first mate's tools acted on for the message (`acted` on the same read), and anything filed or started after it; a task the message only pointed at, such as the card it was typed under, which nobody acted on since, is not working on it.
+  The message's own work is the part of it the first mate's tools acted on for the message, or the feedback task the app started for it (`acted` on the same read), and anything filed or started after it; a task the message only pointed at, such as the card it was typed under, which nobody acted on since, is not working on it.
 - **Tied, not its work.**
   Two actions tie a message to a task without making the task its work (`tie` on the `ask` event, `TaskService.capture.attachAsk`): a `steer_crewmate` that asks for an answer, which is its default, and a change the first mate tried there before it takes effect (`update_task`, `settle_task`, `interrupt_crewmate`, `link_tasks`, `flag_missed_escalation`, `flag_duplicate`).
   Every task change the first mate tries is tied first, whatever path it takes, and only the outcome it records as taken effect makes the task the message's work (`settle_task`'s `ok`, including a close as done, each `update_task` path's own effect, a link that changed and a flag that went through); a refused one leaves the tie, so the task's own answering card can still answer the message, and the message no longer waits for the task to close.

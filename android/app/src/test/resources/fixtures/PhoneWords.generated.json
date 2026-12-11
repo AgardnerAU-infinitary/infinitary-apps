@@ -1936,6 +1936,7 @@
   {"said":{"m":"feedbackStripIdea"},"words":"A new idea"},
   {"said":{"m":"feedbackStripNoAccount"},"words":"Nothing is sent before your click. It goes under your GitHub account."},
   {"said":{"m":"feedbackSubmitButton"},"words":"Submit feedback"},
+  {"said":{"m":"feedbackTaskTitle"},"words":"Feedback for Infinitary's maker"},
   {"said":{"m":"fileAdd"},"words":"Add files"},
   {"said":{"m":"fileCancel","a":{"name":"‹name›"}},"words":"Cancel preparing ‹name›"},
   {"said":{"m":"fileDropHere"},"words":"Drop files to add them"},

@@ -1840,6 +1840,7 @@
 "feedbackStripIdea" = "Ý tưởng mới";
 "feedbackStripNoAccount" = "Không có gì được gửi trước khi bạn nhấn. Nội dung sẽ được đăng dưới tài khoản GitHub của bạn.";
 "feedbackSubmitButton" = "Gửi phản hồi";
+"feedbackTaskTitle" = "Phản hồi gửi người tạo Infinitary";
 "fileAdd" = "Thêm tệp";
 "fileCancel" = "Hủy chuẩn bị %1$@";
 "fileDropHere" = "Thả tệp để thêm";

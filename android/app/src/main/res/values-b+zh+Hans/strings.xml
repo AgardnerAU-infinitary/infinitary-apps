@@ -2061,6 +2061,7 @@
     <string name="feedbackStripIdea">一个新想法</string>
     <string name="feedbackStripNoAccount">点击之前不会发送任何内容。它以你的 GitHub 账户发布。</string>
     <string name="feedbackSubmitButton">提交反馈</string>
+    <string name="feedbackTaskTitle">给 Infinitary 开发者的反馈</string>
     <string name="fileAdd">添加文件</string>
     <string name="fileCancel">取消准备 %1$s</string>
     <string name="fileDropHere">拖放文件以添加</string>

@@ -66614,6 +66614,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Submit feedback`;
   }
+  function feedbackTaskTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملاحظات لصانع Infinitary`;
+      case "de":
+        return `Feedback an den Macher von Infinitary`;
+      case "es":
+        return `Comentarios para el creador de Infinitary`;
+      case "fr":
+        return `Avis pour le créateur d’Infinitary`;
+      case "ja":
+        return `Infinitary の開発者へのフィードバック`;
+      case "ko":
+        return `Infinitary 제작자에게 보내는 피드백`;
+      case "pt-BR":
+        return `Feedback para o criador do Infinitary`;
+      case "ru":
+        return `Отзыв для создателя Infinitary`;
+      case "vi":
+        return `Phản hồi gửi người tạo Infinitary`;
+      case "zh-Hans":
+        return `给 Infinitary 开发者的反馈`;
+      case "zh-Hant":
+        return `給 Infinitary 開發者的意見回饋`;
+      case "en-XA":
+        return `[Ƒééðƀáçķ ƒöŕ Îñƒîñîţáŕý'š ɱáķéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Feedback for Infinitary's maker‬`;
+    }
+    return `Feedback for Infinitary's maker`;
+  }
   function fileAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -201428,6 +201459,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedbackStripIdea,
     feedbackStripNoAccount,
     feedbackSubmitButton,
+    feedbackTaskTitle,
     fileAdd,
     fileCancel,
     fileDropHere,
@@ -207157,6 +207189,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedbackStripIdea": [],
     "feedbackStripNoAccount": [],
     "feedbackSubmitButton": [],
+    "feedbackTaskTitle": [],
     "fileAdd": [],
     "fileCancel": ["name"],
     "fileDropHere": [],

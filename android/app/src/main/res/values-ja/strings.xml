@@ -2061,6 +2061,7 @@
     <string name="feedbackStripIdea">新しいアイデア</string>
     <string name="feedbackStripNoAccount">クリックするまで何も送信されません。あなたの GitHub アカウントで投稿されます。</string>
     <string name="feedbackSubmitButton">フィードバックを送信</string>
+    <string name="feedbackTaskTitle">Infinitary の開発者へのフィードバック</string>
     <string name="fileAdd">ファイルを追加</string>
     <string name="fileCancel">%1$s の準備を取り消す</string>
     <string name="fileDropHere">ドロップしてファイルを追加</string>
