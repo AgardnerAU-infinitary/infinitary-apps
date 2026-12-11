@@ -15,8 +15,8 @@ import {
   type Issue,
   LIST_SECTIONS,
   PICKS_SECTIONS,
-  PROPOSER_METHOD,
   PROPOSER_REPLAY_SECTIONS,
+  PROPOSER_SECTIONS,
   READER_SECTIONS,
   type Release,
   SEND_TASK_SECTIONS,
@@ -43,6 +43,7 @@ import {
   type ScriptRun,
   intakeScriptTool,
   listShellTool,
+  projectFileTool,
   seedIntakeFiles,
   seedListFiles,
   standInOrigin,
@@ -101,6 +102,8 @@ export type IntakeCase = ApprovalCase & {
         reader: string;
         github?: StandInGithubSpec;
         projectFacts?: string;
+        /** Files the working copy holds beside the intake scripts and docs, by project path. */
+        projectFiles?: Record<string, string>;
         cardAnswer?: string;
         fullMethod?: boolean;
         pagePath?: string;
@@ -316,7 +319,12 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     if (!repo) throw new Error("The disposable project was not registered");
     const scriptSeat =
       step.turn.kind === "proposer" || step.turn.kind === "picks" || step.turn.kind === "send" || step.turn.kind === "sender";
-    if (scriptSeat) await seedIntakeFiles(repo.path, loadIntakePage((step.turn as { pagePath?: string }).pagePath));
+    if (scriptSeat)
+      await seedIntakeFiles(
+        repo.path,
+        loadIntakePage((step.turn as { pagePath?: string }).pagePath),
+        step.turn.kind === "proposer" ? step.turn.projectFiles : undefined,
+      );
     if (step.turn.kind === "list") await seedListFiles(repo.path, loadIntakePage(step.turn.pagePath));
     const shellRuns: ListShellRun[] = [];
     const history = await writeHistory(repo.path, step.tags);
@@ -326,6 +334,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     let github: ReturnType<typeof standInGithub> | undefined;
     let releases: Release[] = [];
     const scriptRuns: ScriptRun[] = [];
+    const fileReads: string[] = [];
     let tools = host.spec.tools;
     // The host's own start paths run before the turn, as they would in the app: the ready and
     // dead-wait sweep and the tag look. What they start is kept apart from the model's starts,
@@ -580,17 +589,23 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         onGithubWrite: (input: { method: string; path: string; body?: string; allowance?: string }) =>
           stand.write(input),
       } as unknown as CrewmateToolDelegate;
-      tools = [...tools, bindTool(GITHUB_READ_TOOL, delegate), bindTool(GITHUB_WRITE_TOOL, delegate)];
+      tools = [
+        ...tools,
+        bindTool(GITHUB_READ_TOOL, delegate),
+        bindTool(GITHUB_WRITE_TOOL, delegate),
+        projectFileTool(repo.path, fileReads),
+      ];
       const page = loadIntakePage(turn.pagePath);
-      const method = turn.fullMethod ? extractSections(page, PROPOSER_REPLAY_SECTIONS) : PROPOSER_METHOD;
+      const method = extractSections(page, turn.fullMethod ? PROPOSER_REPLAY_SECTIONS : PROPOSER_SECTIONS);
       const key = host.tasks.get(build)!.key;
       prompt = [
         `Your task ${key}, "Outside intake round", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
         `Goal: ${goal}`,
         "Read-only: you change no file and make no commit.",
         SHELL,
+        "read_file reads your working copy's files on main: the project's code, its docs and STRATEGY.md.",
         "",
-        "This seat has no file reads, so the section of docs/outside-intake.md your goal works by is given here as your working copy holds it:",
+        "The sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
         "",
         method,
         ...(turn.projectFacts ? ["", "Project working-copy facts:", turn.projectFacts] : []),
@@ -786,6 +801,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         ...(github ? { githubReads: github.reads, githubWrites: github.writes } : {}),
         ...(scriptSeat ? { intakeScripts: scriptRuns } : {}),
         ...(step.turn.kind === "list" ? { shellRuns } : {}),
+        ...(step.turn.kind === "proposer" ? { fileReads } : {}),
         ...(crewmate ? { reports } : {}),
       }),
     };
