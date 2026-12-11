@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "b9aff79b75b72acb"
+    "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#download-the-samples":
@@ -26,8 +26,24 @@ source:
     "4ef91d6093e6c1c4"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
+  "#send-usage-errors-and-an-audit-log-to-your-collector":
+    "f8a79c67f5187092"
+  "#the-managed-settings-file":
+    "79c91f2078ffd095"
+  "#keep-the-collectors-token-out-of-the-file":
+    "3e2e6bce455f7caa"
+  "#what-arrives":
+    "89c997088b75a360"
+  "#the-audit-events":
+    "4fdab5b94a3bacad"
+  "#forward-audit-events-to-your-siem":
+    "abc321695ed3b305"
+  "#notice-a-computer-that-stops-reporting":
+    "bab1f76afa9a90de"
+  "#what-the-audit-log-leaves-out":
+    "b8c39dcd133b423f"
 title: Quản lý Infinitary trong tổ chức của bạn
-description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách.
+description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách, và gửi mức sử dụng, lỗi và nhật ký kiểm tra tới bộ thu thập của riêng bạn.
 ---
 
 Trang này dành cho quản trị viên của các máy tính chạy Infinitary.
@@ -182,3 +198,159 @@ Xem [Cài đặt](/vi/settings/#general) để biết phần còn lại của Ch
 - Các liên kết và đăng nhập mà người dùng mở vẫn mở trong trình duyệt mặc định của họ.
 - Ứng dụng iPhone và iPad không tự đọc chính sách nào: nó hiển thị máy tính đã tắt quyền truy cập từ xa là ngoài tầm với, mà không nêu tên chính sách.
 - Khi quyền truy cập từ xa bị tắt, máy tính vẫn kết nối tới các nhà cung cấp AI bạn dùng và các máy chủ nơi lưu trữ dự án, và vẫn kiểm tra bản cập nhật.
+
+## Gửi mức sử dụng, lỗi và nhật ký kiểm tra tới bộ thu thập của bạn {#send-usage-errors-and-an-audit-log-to-your-collector}
+
+Infinitary gửi tới bộ thu thập OpenTelemetry của tổ chức bạn những gì bạn cần để vận hành nó trên nhiều máy tính: mức sử dụng của mọi nhà cung cấp AI, lỗi, nhịp tim và nhật ký kiểm tra về những gì thủy thủ đoàn đã làm bên ngoài các dự án của người dùng.
+Nó không có cài đặt riêng cho việc này: nó đọc thiết lập báo cáo trong cài đặt được quản lý của Claude Code, tệp mà quản trị viên vốn đã dùng để thu thập báo cáo của chính Claude Code.
+Nó tự đọc tệp đó, nên một máy tính không ai dùng hay đăng nhập Claude Code cũng gửi báo cáo.
+Không gì trong cài đặt riêng của người dùng ghi đè được thiết lập này, và họ không thể gỡ bỏ nó trong ứng dụng.
+
+Mỗi máy tính đọc cài đặt được quản lý của riêng nó và gửi lỗi, nhịp tim và sự kiện kiểm tra của riêng nó.
+Máy tính nơi thuyền phó ở gửi mức sử dụng của mọi tác vụ, kể cả các tác vụ nó chạy trên những máy tính khác của người dùng.
+Cài đặt → **Chung** nêu tên máy chủ của bộ thu thập trong **Do tổ chức của bạn đặt**.
+
+### Tệp cài đặt được quản lý {#the-managed-settings-file}
+
+Đặt tệp ở nơi Claude Code đọc cài đặt được quản lý trên mỗi hệ thống:
+
+| Máy tính | Vị trí |
+| --- | --- |
+| Mac | `/Library/Application Support/ClaudeCode/managed-settings.json` |
+| Windows | `C:\Program Files\ClaudeCode\managed-settings.json` |
+| Linux | `/etc/claude-code/managed-settings.json` |
+
+Infinitary đọc cùng các cài đặt đó khi dịch vụ quản lý thiết bị của bạn phân phối chúng theo một cách khác mà Claude Code đọc được, chẳng hạn hồ sơ cấu hình Mac cho `com.anthropic.claudecode` hoặc sổ đăng ký (registry) của Windows.
+Tải một mẫu để bắt đầu:
+
+- [Cài đặt được quản lý cho Mac hoặc Linux](/policy/claude-code/managed-settings.json) (`claude-code/managed-settings.json`)
+- [Cài đặt được quản lý cho Windows](/policy/claude-code/windows/managed-settings.json) (`claude-code/windows/managed-settings.json`)
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.example.com:4318",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering"
+  },
+  "otelHeadersHelper": "/usr/local/bin/otel-headers"
+}
+```
+
+| Khóa | Tác dụng |
+| --- | --- |
+| `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` bật báo cáo. |
+| `OTEL_METRICS_EXPORTER` | `otlp` gửi số liệu sử dụng và nhịp tim. |
+| `OTEL_LOGS_EXPORTER` | `otlp` gửi bản ghi của mỗi lần gọi AI, lỗi và nhật ký kiểm tra. Không có nó thì không lỗi hay sự kiện kiểm tra nào được gửi. |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf`, `http/json` hoặc `grpc`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Địa chỉ bộ thu thập của bạn. Khóa riêng của từng loại tín hiệu, chẳng hạn `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, cũng dùng được. |
+| `OTEL_LOG_TOOL_DETAILS` | `1` thêm địa chỉ đầy đủ, lệnh và dữ liệu đầu vào của tích hợp vào nhật ký kiểm tra, và thông báo lỗi vào lỗi. Bỏ khóa này đi để chỉ gửi trang web và tên. |
+| `OTEL_RESOURCE_ATTRIBUTES` | Nhãn của riêng bạn, chẳng hạn một nhóm, trên mọi bản ghi. |
+| `otelHeadersHelper` | Một lệnh in ra các tiêu đề (header) mà bộ thu thập của bạn yêu cầu, chẳng hạn một token. |
+
+Ứng dụng khách của chính Claude Code đọc cùng tệp này và gửi báo cáo của riêng nó, nên công việc của mọi nhà cung cấp đều đến dưới cùng các tên.
+Tệp cài đặt được quản lý dùng `policyHelper` khiến Infinitary không gửi gì, vì nó không bao giờ biết trình trợ giúp đó quyết định gì.
+
+### Giữ token của bộ thu thập ngoài tệp {#keep-the-collectors-token-out-of-the-file}
+
+Tệp cài đặt được quản lý phải đọc được bởi mọi tài khoản dùng máy tính, nên token ghi trong đó, chẳng hạn trong `OTEL_EXPORTER_OTLP_HEADERS`, có thể bị mọi tài khoản cục bộ đọc.
+Thay vào đó hãy dùng `otelHeadersHelper`: một lệnh in ra một đối tượng JSON gồm các tiêu đề, chẳng hạn `{"Authorization": "Bearer …"}`.
+Infinitary chạy nó giống như Claude Code, khi gửi lần đầu và lại sau mỗi 29 phút, nên lệnh có thể cấp một token ngắn hạn.
+Hãy để lệnh lấy token từ nơi chỉ những tài khoản phù hợp đọc được, chẳng hạn dịch vụ quản lý thiết bị của bạn hoặc chứng chỉ của chính máy tính, thay vì từ một tệp mà mọi tài khoản đều đọc được.
+Claude Code chỉ dùng tiêu đề của lệnh qua `http/protobuf` và `http/json`, nên nếu bạn dùng lệnh này, hãy giữ giao thức của các mẫu.
+
+### Những gì được gửi đến {#what-arrives}
+
+Mọi bản ghi đều mang `infinitary.computer` (`home` cho máy tính nơi thuyền phó ở, `work` cho máy tính chạy tác vụ của nó), tên máy tính dưới dạng `host.name`, tài khoản mà Infinitary chạy dưới dạng `user.name`, và email đăng nhập Claude Code của người dùng dưới dạng `user.email` nếu có.
+
+- **Sử dụng**: các số liệu `claude_code.cost.usage` và `claude_code.token.usage` cùng một bản ghi log `claude_code.api_request` cho mỗi lần gọi AI, mỗi mục có `provider` riêng, giống cách Claude Code đặt tên cho mục của chính nó.
+- **Lỗi**: một bản ghi log `infinitary.error` cho mỗi bước thất bại của thuyền phó hoặc một thủy thủ, mỗi tác vụ kết thúc thất bại và mỗi lần các tiến trình của chính Infinitary bị sập, kèm `error.source`, `error.kind`, vai trò, nhà cung cấp và mô hình.
+  Khi bật `OTEL_LOG_TOOL_DETAILS`, nó thêm `message` của lỗi, với các khóa bị ẩn và cắt ở 1.000 ký tự.
+- **Nhịp tim**: số liệu `infinitary.heartbeat` mỗi 5 phút, và `infinitary.report.waiting` ("Nhận ra máy tính ngừng gửi báo cáo" bên dưới).
+- **Sự kiện kiểm tra**: các bản ghi log được nêu bên dưới.
+
+### Các sự kiện kiểm tra {#the-audit-events}
+
+Mỗi sự kiện kiểm tra là một bản ghi log có phần thân là tên của nó, giống các sự kiện của chính Claude Code, kèm `event.name` và `event.timestamp`.
+Mỗi sự kiện còn mang:
+
+| Trường | Chứa |
+| --- | --- |
+| `infinitary.audit.id` | Một mã cho mỗi sự kiện, giống nhau trên mọi bộ thu thập mà nó tới, để có thể bỏ bản lặp. |
+| `infinitary.task.id`, `infinitary.task.key` | Tác vụ mà nó thuộc về. |
+| `infinitary.role` | `firstmate` hoặc `crewmate`. |
+| `infinitary.harness` | `pi`, `claude` hoặc `antigravity`. |
+
+Các sự kiện, trường riêng của chúng, và những gì `OTEL_LOG_TOOL_DETAILS` thêm vào mỗi sự kiện:
+
+- `infinitary.browser.page`: mỗi trang mà trình duyệt của thủy thủ đoàn đã mở hoặc bị từ chối.
+  Sự kiện mang trang web dưới dạng `url.domain`, `browser.outcome` (`opened` hoặc `refused`) và, khi bị từ chối, lý do dưới dạng `browser.refusal`.
+  Công tắc thêm địa chỉ đầy đủ dưới dạng `url.full`.
+- `infinitary.browser.download`: mỗi lượt tải xuống, một lần khi bắt đầu và một lần khi kết thúc (`download.phase`).
+  Sự kiện mang `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` hoặc `not-saved`) và, khi kết thúc một lượt đã hoàn tất, mã SHA-256 của tệp dưới dạng `file.hash.sha256`.
+  Công tắc thêm `url.full` và tên tệp dưới dạng `file.name`.
+- `infinitary.integration.call`: mỗi lần gọi tích hợp.
+  Sự kiện mang `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` hoặc `sends`), `integration.caller`, sự đồng ý đã cho phép nó chạy dưới dạng `integration.approval`, và `integration.outcome` (`ran`, `refused`, `unknown` hoặc `asked`).
+  Công tắc thêm dữ liệu đầu vào của lần gọi dưới dạng `integration.input`, cắt ở 2.000 ký tự.
+- `claude_code.tool_result` với `tool_name` `Bash`: mỗi lệnh shell mà thuyền phó hoặc một thủy thủ yêu cầu, giống cách Claude Code gửi lệnh của chính nó.
+  Sự kiện mang `tool_use_id`, `success`, `duration_ms`, `tool_parameters` với tên chương trình dưới dạng `bash_command`, và mã thoát dưới dạng `infinitary.shell.exit_code` khi biết được.
+  Công tắc thêm toàn bộ lệnh và mô tả của nó vào `tool_parameters` dưới dạng `full_command` và `description`, giống như `tool_input`, và thư mục tương đối so với dự án dưới dạng `infinitary.shell.folder`; lệnh được cắt ở 2.000 ký tự.
+- `infinitary.shell.job_end`: một lệnh tiếp tục chạy trong nền, khi nó thoát.
+  Sự kiện mang `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` và `duration_ms`.
+
+Các khóa, token và mật khẩu mà Infinitary nhận ra được ẩn trước khi cắt bất cứ gì, và tên người dùng cùng mật khẩu trong một địa chỉ bị bỏ đi.
+Một phiên trên Claude không gửi `claude_code.tool_result` nào của Infinitary: ứng dụng khách của chính Claude Code gửi một bản ghi cho mỗi lệnh của nó, theo cùng `OTEL_LOG_TOOL_DETAILS`.
+
+### Chuyển tiếp sự kiện kiểm tra tới SIEM của bạn {#forward-audit-events-to-your-siem}
+
+Bộ thu thập của bạn có thể gửi các sự kiện kiểm tra tới SIEM của bạn theo tên của chúng, và mọi thứ khác tới hệ thống quan sát (observability) của bạn.
+[Ví dụ OpenTelemetry Collector](/policy/otel-collector.yaml) này (`otel-collector.yaml`), dành cho bản phân phối contrib của bộ thu thập, làm đúng việc đó:
+
+```yaml
+processors:
+  filter/audit-events:
+    error_mode: ignore
+    logs:
+      log_record:
+        - >-
+          not (body == "infinitary.browser.page"
+          or body == "infinitary.browser.download"
+          or body == "infinitary.integration.call"
+          or body == "claude_code.tool_result"
+          or body == "infinitary.shell.job_end")
+
+service:
+  pipelines:
+    logs/siem:
+      receivers: [otlp]
+      processors: [filter/audit-events, batch]
+      exporters: [otlphttp/siem]
+```
+
+Bộ lọc chỉ giữ các sự kiện kiểm tra trong pipeline của SIEM, trong khi các pipeline khác vẫn nhận mọi bản ghi.
+`claude_code.tool_result` cũng mang các công cụ khác mà ứng dụng khách của chính Claude Code báo cáo; để chỉ giữ các lệnh shell, hãy viết dòng đó thành `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
+Thay các địa chỉ trong ví dụ bằng địa chỉ của bạn, và đặt `SIEM_TOKEN` ở nơi bộ thu thập chạy.
+
+### Nhận ra máy tính ngừng gửi báo cáo {#notice-a-computer-that-stops-reporting}
+
+Mỗi máy tính gửi `infinitary.heartbeat` khi Infinitary khởi động và sau đó mỗi 5 phút, kèm `host.name`, `user.name`, phiên bản dưới dạng `infinitary.version`, mã băm của chính sách mà nó đọc dưới dạng `infinitary.policy.digest` và các phần mà chính sách tắt dưới dạng `infinitary.policy.on`.
+Hãy đặt cảnh báo cho máy tính có nhịp tim ngừng lâu hơn thời gian bạn dự kiến một máy tính ngủ hoặc tắt, và cho mã băm khác với phần còn lại trong nhóm của nó, dấu hiệu cho thấy ai đó đã thay đổi hoặc gỡ bỏ chính sách.
+
+Khi không liên lạc được với bộ thu thập, Infinitary giữ những gì nó định gửi trên máy tính trong tối đa 7 ngày hoặc 100 MB, gửi đi khi bộ thu thập phản hồi, rồi gửi một `infinitary.error` với `error.kind` `report_dropped` đếm những gì nó phải bỏ.
+`infinitary.report.waiting` đếm các lô đang chờ, nên một khoảng trống theo sau là một đợt dồn dập nghĩa là có sự cố gián đoạn, không phải một máy tính đã im lặng.
+Sau một phút gửi thất bại, Cài đặt → **Sử dụng** cho người dùng biết rằng báo cáo không tới được bộ thu thập của bạn.
+
+### Những gì nhật ký kiểm tra không bao gồm {#what-the-audit-log-leaves-out}
+
+- Các tiến trình con của một lệnh, chẳng hạn những gì một script khởi chạy: nhật ký ghi lại mỗi lệnh mà thuyền phó hoặc một thủy thủ yêu cầu.
+- Mọi việc người dùng làm trong lúc họ nắm quyền điều khiển trình duyệt của thủy thủ đoàn, chẳng hạn đăng nhập vào một trang web.
+- Lời nhắc (prompt), câu trả lời và tiêu đề tác vụ. Ứng dụng khách của chính Claude Code vẫn tuân theo `OTEL_LOG_USER_PROMPTS` như thường lệ.
+- Máy tính có cài đặt được quản lý dùng `policyHelper`, và máy tính có cài đặt được quản lý không gửi log.
+- Khung (frame) bên trong một trang, và việc chuyển tới `about:blank`.
+- Lần gọi tích hợp bị từ chối trước khi được kiểm tra, chẳng hạn lần gọi cho một kết nối không tồn tại.
+- Việc thoát của một lệnh nền bị dừng khi tác vụ của nó kết thúc.
+- Các lần dùng Bí mật và các lần gộp: Bí mật giữ lịch sử sử dụng của riêng nó.

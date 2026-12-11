@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "b9aff79b75b72acb"
+    "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#download-the-samples":
@@ -26,8 +26,24 @@ source:
     "4ef91d6093e6c1c4"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
+  "#send-usage-errors-and-an-audit-log-to-your-collector":
+    "f8a79c67f5187092"
+  "#the-managed-settings-file":
+    "79c91f2078ffd095"
+  "#keep-the-collectors-token-out-of-the-file":
+    "3e2e6bce455f7caa"
+  "#what-arrives":
+    "89c997088b75a360"
+  "#the-audit-events":
+    "4fdab5b94a3bacad"
+  "#forward-audit-events-to-your-siem":
+    "abc321695ed3b305"
+  "#notice-a-computer-that-stops-reporting":
+    "bab1f76afa9a90de"
+  "#what-the-audit-log-leaves-out":
+    "b8c39dcd133b423f"
 title: 組織で Infinitary を管理する
-description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにします。
+description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにし、使用量、エラー、監査ログを自分のコレクターに送ります。
 ---
 
 このページは、Infinitary が動くコンピューターの管理者向けです。
@@ -182,3 +198,159 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - その人が開くリンクやサインインは、引き続きその人の既定のブラウザで開きます。
 - iPhone と iPad のアプリは独自のポリシーを読み取りません。リモートアクセスがオフのコンピューターは、ポリシーには触れずに、連絡がつかないと表示します。
 - リモートアクセスがオフでも、コンピューターは使用中の AI プロバイダーやプロジェクトのホストに引き続き接続し、アップデートも引き続き確認します。
+
+## 使用量、エラー、監査ログをコレクターに送る {#send-usage-errors-and-an-audit-log-to-your-collector}
+
+Infinitary は、多くのコンピューターで運用するために必要なものを、組織の OpenTelemetry コレクターに送ります。すべての AI プロバイダーの使用量、エラー、ハートビート、そしてその人のプロジェクトの外で乗組員が行ったことの監査ログです。
+このための独自の設定はありません。Claude Code の管理設定にあるレポートの設定を読み取ります。これは、管理者が Claude Code 自身のレポートを集めるためにすでに使っているファイルです。
+Infinitary はこのファイルを自分で読み取るため、だれも Claude Code を使っていない、またはサインインしていないコンピューターもレポートを送ります。
+その人自身の設定でこれを上書きすることはできず、アプリで取り除くこともできません。
+
+各コンピューターは自分の管理設定を読み取り、自分のエラー、ハートビート、監査イベントを送ります。
+一等航海士がいるコンピューターは、その人のほかのコンピューターで実行するタスクも含め、すべてのタスクの使用量を送ります。
+設定 → **一般** の **組織による設定** に、コレクターのホストが表示されます。
+
+### 管理設定ファイル {#the-managed-settings-file}
+
+各システムで Claude Code が管理設定を読み取る場所にファイルを置きます。
+
+| コンピューター | 場所 |
+| --- | --- |
+| Mac | `/Library/Application Support/ClaudeCode/managed-settings.json` |
+| Windows | `C:\Program Files\ClaudeCode\managed-settings.json` |
+| Linux | `/etc/claude-code/managed-settings.json` |
+
+デバイス管理サービスが、`com.anthropic.claudecode` 用の Mac のプロファイルや Windows のレジストリなど、Claude Code が読み取る別の方法で同じ設定を配布した場合も、Infinitary はそれを読み取ります。
+まずはサンプルをダウンロードしてください。
+
+- [Mac または Linux 用の管理設定](/policy/claude-code/managed-settings.json)（`claude-code/managed-settings.json`）
+- [Windows 用の管理設定](/policy/claude-code/windows/managed-settings.json)（`claude-code/windows/managed-settings.json`）
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.example.com:4318",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering"
+  },
+  "otelHeadersHelper": "/usr/local/bin/otel-headers"
+}
+```
+
+| キー | 働き |
+| --- | --- |
+| `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` でレポートをオンにします。 |
+| `OTEL_METRICS_EXPORTER` | `otlp` で使用量のカウントとハートビートを送ります。 |
+| `OTEL_LOGS_EXPORTER` | `otlp` で AI の呼び出しごとの記録、エラー、監査ログを送ります。これがないと、エラーも監査イベントも送られません。 |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf`、`http/json`、`grpc` のいずれか。 |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | コレクターのアドレス。`OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` のような、シグナルごとのキーも使えます。 |
+| `OTEL_LOG_TOOL_DETAILS` | `1` で、監査ログに完全なアドレス、コマンド、連携への入力を、エラーにエラーメッセージを加えます。省くと、サイトと名前だけを送ります。 |
+| `OTEL_RESOURCE_ATTRIBUTES` | チームなど、すべての記録に付ける独自のラベル。 |
+| `otelHeadersHelper` | トークンなど、コレクターが求めるヘッダーを出力するコマンド。 |
+
+Claude Code 自身のクライアントも同じファイルを読み取って自分のレポートを送るため、どのプロバイダーの作業も同じ名前で届きます。
+`policyHelper` を使う管理設定ファイルでは、Infinitary からは何も送られません。そのヘルパーが何を決めたかを Infinitary が知ることはないためです。
+
+### コレクターのトークンをファイルに書かない {#keep-the-collectors-token-out-of-the-file}
+
+管理設定ファイルは、そのコンピューターを使うすべてのアカウントから読み取れる必要があるため、`OTEL_EXPORTER_OTLP_HEADERS` などに書いたトークンは、すべてのローカルアカウントから読み取れてしまいます。
+代わりに `otelHeadersHelper` を使ってください。これは `{"Authorization": "Bearer …"}` のような、ヘッダーの JSON オブジェクトを出力するコマンドです。
+Infinitary は Claude Code と同じように、最初に送るときと、その後 29 分ごとにこれを実行するため、有効期間の短いトークンを渡せます。
+コマンドには、すべてのアカウントが読み取れるファイルからではなく、デバイス管理サービスやコンピューター自身の証明書など、正しいアカウントだけが読み取れる場所からトークンを取得させてください。
+Claude Code がコマンドのヘッダーを使うのは `http/protobuf` と `http/json` のときだけなので、コマンドを使う場合はサンプルのプロトコルのままにしてください。
+
+### 届くもの {#what-arrives}
+
+すべての記録には、`infinitary.computer`（一等航海士がいるコンピューターは `home`、そのタスクを実行するコンピューターは `work`）、`host.name` としてコンピューターの名前、`user.name` として Infinitary を実行しているアカウント、そしてある場合は `user.email` としてその人の Claude Code のサインインのメールアドレスが付きます。
+
+- **使用量**：メトリクス `claude_code.cost.usage` と `claude_code.token.usage`、そして AI の呼び出しごとの `claude_code.api_request` ログ記録。どれにも、Claude Code が自身の記録に付けるのと同じように `provider` が付きます。
+- **エラー**：一等航海士や乗組員の失敗した各ステップ、失敗で終わった各タスク、Infinitary 自身のプロセスの各クラッシュについての `infinitary.error` ログ記録。`error.source`、`error.kind`、役割、プロバイダー、モデルが付きます。
+  `OTEL_LOG_TOOL_DETAILS` がオンのときは、キーを隠し 1,000 文字で切った、エラーの `message` が加わります。
+- **ハートビート**：5 分ごとのメトリクス `infinitary.heartbeat` と、`infinitary.report.waiting`（後述の「レポートが途絶えたコンピューターに気づく」を参照）。
+- **監査イベント**：後述の名前のログ記録。
+
+### 監査イベント {#the-audit-events}
+
+各監査イベントは、Claude Code 自身のイベントと同じように、本文がその名前であるログ記録で、`event.name` と `event.timestamp` が付きます。
+さらに、それぞれに次のものが付きます。
+
+| フィールド | 内容 |
+| --- | --- |
+| `infinitary.audit.id` | イベントごとに 1 つの ID。届くどのコレクターでも同じなので、重複を捨てられます。 |
+| `infinitary.task.id`、`infinitary.task.key` | そのイベントが属するタスク。 |
+| `infinitary.role` | `firstmate` または `crewmate`。 |
+| `infinitary.harness` | `pi`、`claude`、`antigravity` のいずれか。 |
+
+イベントとそれぞれのフィールド、そして `OTEL_LOG_TOOL_DETAILS` がそれぞれに加えるものは次のとおりです。
+
+- `infinitary.browser.page`：乗組員のブラウザが開いた、または拒否された各ページ。
+  `url.domain` としてサイト、`browser.outcome`（`opened` または `refused`）、拒否の場合は `browser.refusal` として理由が付きます。
+  このスイッチで、`url.full` として完全なアドレスが加わります。
+- `infinitary.browser.download`：各ダウンロード。開始時と終了時に 1 回ずつ送られます（`download.phase`）。
+  `url.domain`、`file.size`、`download.outcome`（`completed`、`cancelled`、`interrupted`、`not-saved` のいずれか）、完了したダウンロードの終了時には `file.hash.sha256` としてファイルの SHA-256 が付きます。
+  このスイッチで、`url.full` と、`file.name` としてファイル名が加わります。
+- `infinitary.integration.call`：各連携の呼び出し。
+  `integration.kind`、`integration.connection`、`integration.action`、`integration.effect`（`reads`、`changes`、`sends` のいずれか）、`integration.caller`、`integration.approval` として実行を許可した承認、`integration.outcome`（`ran`、`refused`、`unknown`、`asked` のいずれか）が付きます。
+  このスイッチで、`integration.input` として 2,000 文字で切った呼び出しの入力が加わります。
+- `tool_name` が `Bash` の `claude_code.tool_result`：一等航海士や乗組員が求めた各シェルコマンド。Claude Code が自身のコマンドを送るのと同じ形です。
+  `tool_use_id`、`success`、`duration_ms`、`bash_command` としてプログラム名を含む `tool_parameters`、わかる場合は `infinitary.shell.exit_code` として終了コードが付きます。
+  このスイッチで、`tool_parameters` に `full_command` と `description` として完全なコマンドとその説明が（`tool_input` にも同じものが）、`infinitary.shell.folder` としてプロジェクトからの相対フォルダーが加わります。コマンドは 2,000 文字で切ります。
+- `infinitary.shell.job_end`：バックグラウンドで実行し続けたコマンドが終了したとき。
+  `tool_use_id`、`infinitary.shell.job_id`、`infinitary.shell.exit_code`、`success`、`duration_ms` が付きます。
+
+Infinitary が認識したキー、トークン、パスワードは、切る前に隠され、アドレスのユーザー名とパスワードは取り除かれます。
+Claude で動くタスクは、Infinitary の `claude_code.tool_result` を送りません。同じ `OTEL_LOG_TOOL_DETAILS` に従って、Claude Code 自身のクライアントが自分の各コマンドについて送ります。
+
+### 監査イベントを SIEM に転送する {#forward-audit-events-to-your-siem}
+
+コレクターは、監査イベントを名前で選んで SIEM に送り、それ以外をすべてオブザーバビリティのバックエンドに送れます。
+コレクターの contrib ディストリビューション向けの、この [OpenTelemetry Collector の例](/policy/otel-collector.yaml)（`otel-collector.yaml`）がそれを行います。
+
+```yaml
+processors:
+  filter/audit-events:
+    error_mode: ignore
+    logs:
+      log_record:
+        - >-
+          not (body == "infinitary.browser.page"
+          or body == "infinitary.browser.download"
+          or body == "infinitary.integration.call"
+          or body == "claude_code.tool_result"
+          or body == "infinitary.shell.job_end")
+
+service:
+  pipelines:
+    logs/siem:
+      receivers: [otlp]
+      processors: [filter/audit-events, batch]
+      exporters: [otlphttp/siem]
+```
+
+フィルターは SIEM のパイプラインに監査イベントだけを残し、ほかのパイプラインには引き続きすべての記録が届きます。
+`claude_code.tool_result` には Claude Code 自身のクライアントが報告するほかのツールも含まれます。シェルコマンドだけを残すには、その行を `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")` と書いてください。
+例のアドレスを自分のものに置き換え、コレクターを実行する場所で `SIEM_TOKEN` を設定してください。
+
+### レポートが途絶えたコンピューターに気づく {#notice-a-computer-that-stops-reporting}
+
+各コンピューターは、Infinitary の起動時とその後 5 分ごとに `infinitary.heartbeat` を送ります。これには `host.name`、`user.name`、`infinitary.version` としてバージョン、`infinitary.policy.digest` として読み取ったポリシーのダイジェスト、`infinitary.policy.on` としてポリシーがオフにした部分が付きます。
+コンピューターがスリープや電源オフで止まっていると考えられるよりも長くハートビートが途絶えたコンピューターと、ダイジェストが同じグループのほかと異なるコンピューターに、アラートを設定してください。後者は、だれかがポリシーを変更または削除したことを示します。
+
+コレクターに接続できないとき、Infinitary は送るはずのものを最大 7 日間または 100 MB までコンピューターに保持し、コレクターが応答したら送ります。その後、捨てざるをえなかったものの数を示す、`error.kind` が `report_dropped` の `infinitary.error` を送ります。
+`infinitary.report.waiting` は待機中のバッチを数えるため、途切れの後にまとまって届いた場合は、コンピューターが静かになったのではなく、障害があったことを意味します。
+送信の失敗が 1 分続くと、設定 → **使用量** で、レポートがコレクターに届いていないことがその人に伝えられます。
+
+### 監査ログの対象外のもの {#what-the-audit-log-leaves-out}
+
+- スクリプトが起動するものなど、コマンド自身の子プロセス。ログには、一等航海士や乗組員が求めた各コマンドが記録されます。
+- その人が乗組員のブラウザを操作している間に行うこと（サイトへのサインインなど）。
+- プロンプト、応答、タスクのタイトル。Claude Code 自身のクライアントは、通常どおり `OTEL_LOG_USER_PROMPTS` に従います。
+- 管理設定で `policyHelper` を使うコンピューターと、管理設定でログを送らないコンピューター。
+- ページ内のフレームと、`about:blank` への移動。
+- 存在しない接続に対するものなど、確認される前に拒否された連携の呼び出し。
+- タスクの終了時に止められたバックグラウンドのコマンドの終了。
+- シークレットの使用とマージ。シークレットは使用の履歴を独自に保持します。

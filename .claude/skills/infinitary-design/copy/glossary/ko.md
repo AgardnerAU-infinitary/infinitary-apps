@@ -27,6 +27,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Appearance | 모양 | As macOS's Korean System Settings names it |
 | Approves secret uses (switch) | 비밀 정보 사용 승인 | The computer's Settings → Devices should show the same words. |
 | Ask first | 먼저 묻기 | a Crew actions mode |
+| audit log / audit event | 감사 로그 / 감사 이벤트 | What Infinitary sends an organization's collector about what the crew did. |
 | Automatic review | 자동 검토 | a Crew actions mode |
 | Automation | 자동화 | |
 | autonomy | (not used) | 알아서 병합 / 먼저 물어봄 instead |
@@ -50,6 +51,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | clipboard | 클립보드 | Where Copy value puts a secret's value. |
 | clone | 복제 | GitHub's Korean docs say 복제; never 복사 |
 | collection | 모음 | |
+| collector (an organization's OpenTelemetry collector) | 컬렉터 | "OpenTelemetry Collector" stays as written when it names the product. |
 | command search | 명령 검색 | |
 | commit | 커밋 | GitHub's Korean docs |
 | computer | 컴퓨터 | For every computer, Mac, Linux or Windows |
@@ -94,6 +96,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | gate | 관문 | What work passes before it merges; kept apart from 검사 |
 | Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |
 | header (a request header) | 헤더 | Only in the custom API form and the usage reporting form, where the person types header names |
+| heartbeat (a computer's periodic report) | 하트비트 | Plain loanword, as monitoring tools say. |
 | held (a batch that stopped) | 보류 | 보류됨, 보류 중; 일시 정지 stays for what a person pauses |
 | hold (on a task) | 보류 | "once its hold ends" is 보류가 풀리면 |
 | holds an override passes (named on a task's Activity) | asking first: 먼저 묻기; the open decisions: 열린 결정; the waits: 다른 작업 대기; the open parts: 열린 부분; the checks: 검사; the delivery proof: 전달 증명; the saved story: 저장된 스토리; the heavy-run line: 무거운 실행 대기열; the cost limit: 비용 한도; a retired hold: 더 이상 없는 보류 | Joined as one list in the reader's language on the line. |
@@ -119,6 +122,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | log (a check's kept output) | 로그 | Plain loanword, distinct from the record, 기록. |
 | machine | (not used) | 컴퓨터 instead |
 | maintainers (of another project, who review a contribution) | 메인테이너 | |
+| managed settings (Claude Code's) | 관리 설정 | The file an administrator places for Claude Code. |
 | mark (a place marked on a picture or a page) | 표시 | "표시 {mark}", "표시한 사진". |
 | MCP service (one turned on in a Google Cloud project) | MCP 서비스 | "Gmail MCP 서비스"; off is 꺼져 있음, turn on is 켜다. |
 | median (Usage, Cost per task) | 중앙값 | The middle task of a week's finished tasks; never "average". |

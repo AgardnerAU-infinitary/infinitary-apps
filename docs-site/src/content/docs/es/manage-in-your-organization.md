@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "b9aff79b75b72acb"
+    "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#download-the-samples":
@@ -26,8 +26,24 @@ source:
     "4ef91d6093e6c1c4"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
+  "#send-usage-errors-and-an-audit-log-to-your-collector":
+    "f8a79c67f5187092"
+  "#the-managed-settings-file":
+    "79c91f2078ffd095"
+  "#keep-the-collectors-token-out-of-the-file":
+    "3e2e6bce455f7caa"
+  "#what-arrives":
+    "89c997088b75a360"
+  "#the-audit-events":
+    "4fdab5b94a3bacad"
+  "#forward-audit-events-to-your-siem":
+    "abc321695ed3b305"
+  "#notice-a-computer-that-stops-reporting":
+    "bab1f76afa9a90de"
+  "#what-the-audit-log-leaves-out":
+    "b8c39dcd133b423f"
 title: Administrar Infinitary en tu organización
-description: Para administradores. Desactiva el navegador de la tripulación, el acceso remoto, los Diagnósticos y los informes de uso propios de una persona en las computadoras que administras, con un perfil de Mac, una directiva de grupo de Windows o un archivo de directiva.
+description: Para administradores. Desactiva el navegador de la tripulación, el acceso remoto, los Diagnósticos y los informes de uso propios de una persona en las computadoras que administras, con un perfil de Mac, una directiva de grupo de Windows o un archivo de directiva, y envía el uso, los errores y un registro de auditoría a tu propio recopilador.
 ---
 
 Esta página es para quien administra computadoras que ejecutan Infinitary.
@@ -182,3 +198,159 @@ Consulta [Configuración](/es/settings/#general) para el resto de General, y [Lo
 - Los enlaces y los inicios de sesión que abre la persona se siguen abriendo en su navegador predeterminado.
 - La app para iPhone y iPad no lee ninguna directiva propia: muestra una computadora con el acceso remoto desactivado como fuera de alcance, sin nombrar la directiva.
 - Con el acceso remoto desactivado, la computadora sigue llegando a los proveedores de IA que usas y a los hosts donde se alojan los proyectos, y sigue buscando actualizaciones.
+
+## Enviar el uso, los errores y un registro de auditoría a tu recopilador {#send-usage-errors-and-an-audit-log-to-your-collector}
+
+Infinitary envía al recopilador de OpenTelemetry de tu organización lo que necesitas para usarlo en muchas computadoras: el uso de cada proveedor de IA, los errores, un latido y un registro de auditoría de lo que hizo la tripulación fuera de los proyectos de la persona.
+No tiene una configuración propia para esto: lee la configuración de informes de la configuración administrada de Claude Code, el archivo que un administrador ya usa para recopilar los informes propios de Claude Code.
+Lee ese archivo por sí mismo, así que también informa una computadora donde nadie usa Claude Code ni inicia sesión en él.
+Nada en la configuración propia de la persona la anula, y la persona no puede quitarla en la app.
+
+Cada computadora lee su propia configuración administrada y envía sus propios errores, su latido y sus eventos de auditoría.
+La computadora donde vive el primer oficial envía el uso de cada tarea, incluidas las tareas que ejecuta en las demás computadoras de la persona.
+Configuración → **General** nombra el host de tu recopilador en **Establecido por tu organización**.
+
+### El archivo de configuración administrada {#the-managed-settings-file}
+
+Pon el archivo donde Claude Code lee su configuración administrada en cada sistema:
+
+| Computadora | Lugar |
+| --- | --- |
+| Mac | `/Library/Application Support/ClaudeCode/managed-settings.json` |
+| Windows | `C:\Program Files\ClaudeCode\managed-settings.json` |
+| Linux | `/etc/claude-code/managed-settings.json` |
+
+Infinitary lee la misma configuración cuando tu servicio de administración de dispositivos la entrega de otra forma que Claude Code lee, como un perfil de Mac para `com.anthropic.claudecode` o el registro de Windows.
+Descarga un ejemplo para empezar:
+
+- [Configuración administrada para una Mac o Linux](/policy/claude-code/managed-settings.json) (`claude-code/managed-settings.json`)
+- [Configuración administrada para Windows](/policy/claude-code/windows/managed-settings.json) (`claude-code/windows/managed-settings.json`)
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.example.com:4318",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering"
+  },
+  "otelHeadersHelper": "/usr/local/bin/otel-headers"
+}
+```
+
+| Clave | Qué hace |
+| --- | --- |
+| `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` activa los informes. |
+| `OTEL_METRICS_EXPORTER` | `otlp` envía los recuentos de uso y el latido. |
+| `OTEL_LOGS_EXPORTER` | `otlp` envía el registro de cada llamada de IA, los errores y el registro de auditoría. Sin ella, no se envía ningún error ni evento de auditoría. |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf`, `http/json` o `grpc`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | La dirección de tu recopilador. La clave propia de cada señal, como `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, también funciona. |
+| `OTEL_LOG_TOOL_DETAILS` | `1` agrega al registro de auditoría las direcciones completas, los comandos y las entradas de las integraciones, y a los errores sus mensajes. Omítela para enviar solo sitios y nombres. |
+| `OTEL_RESOURCE_ATTRIBUTES` | Etiquetas propias, como un equipo, en cada registro. |
+| `otelHeadersHelper` | Un comando que imprime los encabezados que pide tu recopilador, como un token. |
+
+El cliente propio de Claude Code lee el mismo archivo y envía sus propios informes, así que el trabajo de cada proveedor llega con los mismos nombres.
+Un archivo de configuración administrada que usa `policyHelper` no envía nada de Infinitary, ya que Infinitary nunca sabe lo que decide ese ayudante.
+
+### Mantener el token del recopilador fuera del archivo {#keep-the-collectors-token-out-of-the-file}
+
+El archivo de configuración administrada debe poder leerlo cada cuenta que usa la computadora, así que un token escrito en él, como en `OTEL_EXPORTER_OTLP_HEADERS`, puede leerlo cualquier cuenta local.
+Usa `otelHeadersHelper` en su lugar: un comando que imprime un objeto JSON de encabezados, como `{"Authorization": "Bearer …"}`.
+Infinitary lo ejecuta como lo hace Claude Code, cuando envía por primera vez y de nuevo cada 29 minutos, así que puede entregar un token de corta duración.
+Haz que el comando obtenga su token de un lugar que solo puedan leer las cuentas adecuadas, como tu servicio de administración de dispositivos o el certificado propio de la computadora, en lugar de un archivo que cualquier cuenta puede leer.
+Claude Code usa los encabezados del comando solo sobre `http/protobuf` y `http/json`, así que conserva el protocolo de los ejemplos si usas uno.
+
+### Lo que llega {#what-arrives}
+
+Cada registro lleva `infinitary.computer` (`home` para la computadora donde vive el primer oficial, `work` para una que ejecuta sus tareas), el nombre de la computadora como `host.name`, la cuenta con la que se ejecuta Infinitary como `user.name` y, cuando lo hay, el correo con el que la persona inició sesión en Claude Code como `user.email`.
+
+- **Uso**: las métricas `claude_code.cost.usage` y `claude_code.token.usage` y un registro `claude_code.api_request` por cada llamada de IA, cada uno con su `provider`, como Claude Code nombra los suyos.
+- **Errores**: un registro `infinitary.error` por cada paso fallido del primer oficial o de un tripulante, cada tarea que termina con error y cada cierre inesperado de los procesos propios de Infinitary, con `error.source`, `error.kind`, el rol, el proveedor y el modelo.
+  Con `OTEL_LOG_TOOL_DETAILS` activado, agrega el `message` del error, con las claves ocultas y cortado a los 1000 caracteres.
+- **Latido**: la métrica `infinitary.heartbeat` cada 5 minutos, y `infinitary.report.waiting` («Detectar una computadora que deja de informar» más abajo).
+- **Eventos de auditoría**: los registros que se nombran abajo.
+
+### Los eventos de auditoría {#the-audit-events}
+
+Cada evento de auditoría es un registro cuyo cuerpo es su nombre, como los eventos propios de Claude Code, con `event.name` y `event.timestamp`.
+Cada uno lleva además:
+
+| Campo | Contiene |
+| --- | --- |
+| `infinitary.audit.id` | Un id por evento, el mismo en cada recopilador al que llega, para poder descartar una repetición. |
+| `infinitary.task.id`, `infinitary.task.key` | La tarea a la que pertenece. |
+| `infinitary.role` | `firstmate` o `crewmate`. |
+| `infinitary.harness` | `pi`, `claude` o `antigravity`. |
+
+Los eventos, sus campos propios y lo que `OTEL_LOG_TOOL_DETAILS` agrega a cada uno:
+
+- `infinitary.browser.page`: cada página que el navegador de la tripulación abrió o rechazó.
+  Lleva el sitio como `url.domain`, `browser.outcome` (`opened` o `refused`) y, en un rechazo, el motivo como `browser.refusal`.
+  La opción agrega la dirección completa como `url.full`.
+- `infinitary.browser.download`: cada descarga, una vez al empezar y otra al terminar (`download.phase`).
+  Lleva `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` o `not-saved`) y, al final de una que se completó, el SHA-256 del archivo como `file.hash.sha256`.
+  La opción agrega `url.full` y el nombre del archivo como `file.name`.
+- `infinitary.integration.call`: cada llamada a una integración.
+  Lleva `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` o `sends`), `integration.caller`, el sí que la dejó ejecutarse como `integration.approval` e `integration.outcome` (`ran`, `refused`, `unknown` o `asked`).
+  La opción agrega la entrada de la llamada como `integration.input`, cortada a los 2000 caracteres.
+- `claude_code.tool_result` con `tool_name` `Bash`: cada comando de shell que pidió el primer oficial o un tripulante, como Claude Code envía los suyos.
+  Lleva `tool_use_id`, `success`, `duration_ms`, `tool_parameters` con el nombre del programa como `bash_command` y, cuando se conoce, el código de salida como `infinitary.shell.exit_code`.
+  La opción agrega a `tool_parameters` el comando completo y su descripción como `full_command` y `description`, lo mismo como `tool_input`, y la carpeta relativa al proyecto como `infinitary.shell.folder`; el comando se corta a los 2000 caracteres.
+- `infinitary.shell.job_end`: un comando que siguió ejecutándose en segundo plano, cuando termina.
+  Lleva `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` y `duration_ms`.
+
+Las claves, los tokens y las contraseñas que Infinitary reconoce se ocultan antes de cortar nada, y se quitan el nombre de usuario y la contraseña de una dirección.
+Una sesión en Claude no envía ningún `claude_code.tool_result` de Infinitary: el cliente propio de Claude Code envía uno por cada uno de sus comandos, según el mismo `OTEL_LOG_TOOL_DETAILS`.
+
+### Reenviar los eventos de auditoría a tu SIEM {#forward-audit-events-to-your-siem}
+
+Tu recopilador puede enviar los eventos de auditoría a tu SIEM por sus nombres y todo lo demás a tu sistema de observabilidad.
+Este [ejemplo de OpenTelemetry Collector](/policy/otel-collector.yaml) (`otel-collector.yaml`), para la distribución contrib del recopilador, hace eso:
+
+```yaml
+processors:
+  filter/audit-events:
+    error_mode: ignore
+    logs:
+      log_record:
+        - >-
+          not (body == "infinitary.browser.page"
+          or body == "infinitary.browser.download"
+          or body == "infinitary.integration.call"
+          or body == "claude_code.tool_result"
+          or body == "infinitary.shell.job_end")
+
+service:
+  pipelines:
+    logs/siem:
+      receivers: [otlp]
+      processors: [filter/audit-events, batch]
+      exporters: [otlphttp/siem]
+```
+
+El filtro deja solo los eventos de auditoría en la canalización del SIEM, mientras las demás canalizaciones siguen recibiendo cada registro.
+`claude_code.tool_result` también lleva las demás herramientas que informa el cliente propio de Claude Code; para quedarte solo con los comandos de shell, escribe esa línea como `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
+Reemplaza las direcciones del ejemplo por las tuyas, y define `SIEM_TOKEN` donde se ejecuta el recopilador.
+
+### Detectar una computadora que deja de informar {#notice-a-computer-that-stops-reporting}
+
+Cada computadora envía `infinitary.heartbeat` cuando Infinitary se inicia y cada 5 minutos después, con `host.name`, `user.name`, la versión como `infinitary.version`, un resumen de la directiva que lee como `infinitary.policy.digest` y las partes que la directiva desactiva como `infinitary.policy.on`.
+Crea una alerta para una computadora cuyo latido se detiene durante más tiempo del que esperas que una computadora esté suspendida o apagada, y para un resumen distinto del resto de su grupo, que indica una directiva que alguien cambió o quitó.
+
+Cuando no se puede llegar a tu recopilador, Infinitary guarda en la computadora lo que enviaría durante un máximo de 7 días o 100 MB, lo envía cuando el recopilador responde y luego envía un `infinitary.error` con `error.kind` `report_dropped` que cuenta lo que tuvo que descartar.
+`infinitary.report.waiting` cuenta los lotes en espera, así que un hueco seguido de una ráfaga indica una interrupción, no una computadora que dejó de informar.
+Tras un minuto de envíos fallidos, Configuración → **Uso** le indica a la persona que los informes no llegan a tu recopilador.
+
+### Lo que deja fuera el registro de auditoría {#what-the-audit-log-leaves-out}
+
+- Los procesos hijos propios de un comando, como lo que inicia un script: el registro anota cada comando que pidió el primer oficial o un tripulante.
+- Todo lo que hace la persona mientras tiene el control del navegador de la tripulación, como iniciar sesión en un sitio.
+- Las indicaciones, las respuestas y los títulos de las tareas. El cliente propio de Claude Code sigue `OTEL_LOG_USER_PROMPTS` como de costumbre.
+- Una computadora cuya configuración administrada usa `policyHelper`, y una cuya configuración administrada no envía registros.
+- Un marco dentro de una página, y un paso a `about:blank`.
+- Una llamada a una integración rechazada antes de comprobarse, como una para una conexión que no existe.
+- La salida de un comando en segundo plano detenido cuando termina su tarea.
+- Los usos de Secretos y las fusiones: Secretos guarda su propio historial de usos.

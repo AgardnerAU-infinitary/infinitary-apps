@@ -29,6 +29,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Approves secret uses (switch) | シークレットの使用を承認 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先に確認 | a Crew actions mode |
 | Asks first | 先に確認 | Merge setting. |
+| audit log / audit event | 監査ログ / 監査イベント | What Infinitary sends an organization's collector about what the crew did. |
 | Automatic review | 自動レビュー | a Crew actions mode |
 | Automation | 自動化 | Settings section name. |
 | backlog | バックログ | Common in Japanese project tools. |
@@ -50,6 +51,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
+| collector (an organization's OpenTelemetry collector) | コレクター | Long-vowel mark; "OpenTelemetry Collector" stays as written when it names the product. |
 | command (run in Terminal) | コマンド | Run in 「ターミナル」, macOS's own Japanese name for Terminal. |
 | command search | コマンド検索 | Plain compound. |
 | commit | コミット | GitHub Japanese docs. |
@@ -101,6 +103,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | gate | 関門 | The checks work passes before it merges; ゲート would read as a physical gate. |
 | Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
 | header (an extra request header) | ヘッダー | Long-vowel mark. |
+| heartbeat (a computer's periodic report) | ハートビート | Plain loanword, as monitoring tools say. |
 | held (a batch that stopped) | 保留中 | The same word as a merge a rule holds (保留しています); 一時停止 stays for what a person pauses. |
 | hold (on a task) | 保留 | 「保留が解ける」 for a hold ending. |
 | holds an override passes (named on a task's Activity) | asking first: 先に確認; the open decisions: 未決の判断; the waits: ほかの作業の待ち; the open parts: 未完了のパート; the checks: チェック; the delivery proof: 完了の証明; the saved story: 保存したストーリー; the heavy-run line: 重い実行の順番待ち; the cost limit: コスト上限; a retired hold: 廃止された項目 | Joined as one list in the reader's language on the line. |
@@ -129,6 +132,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | machine (avoided) | コンピューター | Vocabulary rule; マシン appears only as a search word. |
 | main message | メインのメッセージ欄 | Command label. |
 | maintainers (of another project, who review a contribution) | メンテナー | |
+| managed settings (Claude Code's) | 管理設定 | The file an administrator places for Claude Code. |
 | mark (a place marked on a picture or a page) | マーク | 「マーク {mark}」, 「マーク付きの画像」. |
 | MCP service (one turned on in a Google Cloud project) | MCP サービス | 「Gmail の MCP サービス」; on and off are オン and オフ. |
 | median (Usage, Cost per task) | 中央値 | The middle task of a week's finished tasks; never "average". |

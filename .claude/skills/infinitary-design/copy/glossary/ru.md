@@ -33,6 +33,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Approves secret uses (switch) | Одобряет использование секретов | The computer's Settings → Devices should show the same words. |
 | Ask first | Сначала спрашивать | a Crew actions mode |
 | Asks first | Сначала спрашивает | |
+| audit log, audit event (sent to an organization's collector) | журнал аудита, событие аудита | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
 | Automatic review | Автоматическое ревью | a Crew actions mode |
 | Automation | Автоматизация | The Settings section; one of them is "автоматизация", feminine. |
 | background job (a panel's) | фоновое задание | |
@@ -62,6 +63,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | clone | клонировать | "Клонирован", never "скопирован". |
 | code owners | владельцы кода | The project's own reviewers for a path, as GitHub names them. |
 | collection | коллекция | |
+| collector (an organization's OpenTelemetry collector) | коллектор | "коллектор OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | поиск команд | |
 | commit | коммит | Masculine, as Russian developers and GitHub's Russian docs say it. |
 | computer | компьютер | Every computer, never "Mac" or "машина" in a sentence. |
@@ -110,6 +112,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | General (Settings section) | Основные | As macOS Russian names its General settings. |
 | Group Policy (Windows) | групповая политика | Windows' own Russian word. |
 | header (a request header) | заголовок | Only in the custom API form and the usage reporting form. |
+| heartbeat (a computer's regular report to the collector) | пульс | As Azure Monitor's Russian names it. |
 | held (a batch that stopped) | приостановлен | "Пакет приостановлен", "Приостановлен с {since}"; "на паузе" stays for what a person pauses. |
 | hold (on a task) | задерживать, задержка | "как только её перестанут задерживать". |
 | holds an override passes (named on a task's Activity) | asking first: сначала спросить; the open decisions: открытые решения; the waits: ожидание другой работы; the open parts: открытые части; the checks: проверки; the delivery proof: подтверждение доставки; the saved story: сохранённая история; the heavy-run line: очередь тяжёлых запусков; the cost limit: лимит затрат; a retired hold: задержка, которой больше нет | Joined as one list in the reader's language on the line. |
@@ -137,6 +140,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | log (a check's kept output) | лог | "Журнал" already names the task's record. |
 | main message | главное сообщение | |
 | maintainers (of another project, who review a contribution) | сопровождающие | |
+| managed settings (Claude Code's) | управляемые настройки | "файл управляемых настроек". |
 | mark (a place marked on a picture or a page) | отметка | "Отметка {mark}", "изображение с отметками"; kept apart from "метка", a task's tag. |
 | Match (a computer's Infinitary to this one's) | Синхронизировать | The button; "синхронизация" in a sentence. |
 | MCP service (one turned on in a Google Cloud project) | служба MCP | Feminine, plural "службы MCP"; off is "выключена". |

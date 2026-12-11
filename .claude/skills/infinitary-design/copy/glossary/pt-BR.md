@@ -26,6 +26,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Appearance | Aparência | |
 | Approves secret uses (switch) | Aprova usos de segredos | The computer's Settings → Devices should show the same words. |
 | Ask first | Perguntar antes | a Crew actions mode |
+| audit log, audit event (sent to an organization's collector) | registro de auditoria, evento de auditoria | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
 | Automatic review | Revisão automática | a Crew actions mode |
 | automation | automação | The Settings section and each scheduled prompt in it; feminine ("criada pelo seu imediato"). |
 | backlog | backlog | Common in Brazilian software teams. |
@@ -46,6 +47,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| collector (an organization's OpenTelemetry collector) | coletor | "coletor OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | busca de comandos | |
 | commit | commit | GitHub's Portuguese docs keep "commit"; masculine. |
 | computer | computador | For every computer, Mac, Linux or Windows. |
@@ -92,6 +94,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Got it / Done | Entendi / Concluído | |
 | Group Policy (Windows) | Política de Grupo | Windows' own Brazilian word. |
 | header (a request's) | cabeçalho | |
+| heartbeat (a computer's regular report to the collector) | sinal de vida | |
 | held (a batch that stopped) | retido | "Lote retido", "Retido desde as {since}"; the same verb as "a retém" on a merge a rule holds. |
 | hold (on a task) | retenção | "está retida", "quando a retenção acabar"; as in "a retém" for a merge. |
 | holds an override passes (named on a task's Activity) | asking first: a consulta prévia; the open decisions: as decisões em aberto; the waits: as esperas; the open parts: as partes em aberto; the checks: as verificações; the delivery proof: a prova de entrega; the saved story: a história salva; the heavy-run line: a fila de execuções pesadas; the cost limit: o limite de custo; a retired hold: uma retenção que não existe mais | Joined as one list in the reader's language on the line. |
@@ -113,6 +116,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | log (a check's kept output) | o log | "Registro" already names the task's record. |
 | machine (avoided) | computador | Also in the voice consent line, where the English says "this machine". |
 | maintainers (of another project, who review a contribution) | mantenedores | |
+| managed settings (Claude Code's) | ajustes gerenciados | "arquivo de ajustes gerenciados". |
 | mark (a place marked on a picture or a page) | marca | "a marca {mark}", "Imagem marcada". |
 | MCP service (one turned on in a Google Cloud project) | serviço MCP | "o serviço MCP do Gmail", off is "desativado", turn on is "ativar". |
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |

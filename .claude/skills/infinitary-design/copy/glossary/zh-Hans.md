@@ -29,6 +29,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Appearance | 外观 | |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先询问 | a Crew actions mode |
+| audit log / audit event (sent to an organization's collector) | 审计日志 / 审计事件 | What the crew did outside a person's projects, as the administrator guide names it. |
 | Automatic review | 自动审查 | a Crew actions mode |
 | Automation / an automation | 自动化 | The Settings section and one scheduled prompt alike, counted with 项. |
 | backlog | 待办列表 | |
@@ -50,6 +51,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | check (of a finding) | 核实 | Kept apart from 检查, which is a pull request's checks. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
 | clone | 克隆 | Never 复制. |
+| collector (an organization's OpenTelemetry collector) | 收集器 | OpenTelemetry Collector stays in English as the product's name. |
 | command (run in Terminal) | 命令 | The one-time command run in “终端”, macOS's own name for Terminal. |
 | command search | 命令搜索 | |
 | commit | 提交 | GitHub's own Simplified Chinese wording. |
@@ -95,6 +97,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | gate (the checks work passes before it merges) | 把关 | The same word as the Rigor setting: 不经过任何把关. |
 | Group Policy (Windows) | 组策略 | Microsoft's own Simplified Chinese name. |
 | header (an extra request header) | 请求头 | Short form of 请求标头, as Chinese developer docs say it. |
+| heartbeat (the metric a computer sends its collector) | 心跳 | The same word as the Heartbeat runbook. |
 | held (a batch that stopped) | 暂缓 | The same word as a merge a rule holds (暂缓了它); 暂停 stays for what a person pauses. |
 | hold (on a task) | 暂缓 | 暂缓结束 for a hold ending. |
 | holds an override passes (named on a task's Activity) | asking first: 先询问; the open decisions: 未决的决定; the waits: 对其他工作的等待; the open parts: 未完成的部分; the checks: 检查; the delivery proof: 交付证明; the saved story: 已保存的改动说明; the heavy-run line: 繁重运行的排队; the cost limit: 费用上限; a retired hold: 已停用的项目 | Joined as one list in the reader's language on the line. |
@@ -118,6 +121,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | live validation | 实测验证 | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | 日志 | Distinct from the record, 记录. |
 | maintainers (of another project, who review a contribution) | 维护者 | |
+| managed settings (Claude Code's) | 托管设置 | The file an administrator gives Claude Code; kept apart from 策略 (Infinitary's own policy). |
 | mark (a place marked on a picture or a page) | 标记 | “标记 {mark}”, “带标记的图片”. |
 | MCP service (one turned on in a Google Cloud project) | MCP 服务 | “Gmail 的 MCP 服务”; on and off are 开启 and 关闭. |
 | median (Usage, Cost per task) | 中位数 | The middle task of a week's finished tasks; never "average". |
@@ -126,6 +130,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | merged locally | 本地合并 | |
 | Merges on its own / Asks first | 自动合并 / 先询问 | Used instead of autonomy. |
 | message box / main message | 消息框 / 主消息框 | |
+| metric (a reported measure) | 指标 | A log record is 日志记录. |
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | |
 | Not now | 暂不 | |
@@ -215,6 +220,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Theme: Device / Dark / Light | 主题：跟随设备 / 深色 / 浅色 |  |
 | this computer | 这台电脑 | |
 | thread (on a card) | 讨论 | Short and plain, used for a card's replies. |
+| token (a collector's) | 令牌 | What a headers command prints for the collector. |
 | token (a custom API's token command) | 令牌 | Only on that form, where the person chose a command that prints one; model sizes stay "token" as on the usage line. |
 | token (on the Usage page) | token | Billable tokens stay as token, as in the first-run check line. |
 | turn (one answer a model serves) | 一轮 | “处理这一轮”. |

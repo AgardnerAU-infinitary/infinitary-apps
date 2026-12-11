@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "b9aff79b75b72acb"
+    "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#download-the-samples":
@@ -26,8 +26,24 @@ source:
     "4ef91d6093e6c1c4"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
+  "#send-usage-errors-and-an-audit-log-to-your-collector":
+    "f8a79c67f5187092"
+  "#the-managed-settings-file":
+    "79c91f2078ffd095"
+  "#keep-the-collectors-token-out-of-the-file":
+    "3e2e6bce455f7caa"
+  "#what-arrives":
+    "89c997088b75a360"
+  "#the-audit-events":
+    "4fdab5b94a3bacad"
+  "#forward-audit-events-to-your-siem":
+    "abc321695ed3b305"
+  "#notice-a-computer-that-stops-reporting":
+    "bab1f76afa9a90de"
+  "#what-the-audit-log-leaves-out":
+    "b8c39dcd133b423f"
 title: 在你的组织中管理 Infinitary
-description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告。
+description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，并把用量、错误和审计日志发送到你自己的收集器。
 ---
 
 本页面向运行 Infinitary 的电脑的管理员。
@@ -182,3 +198,159 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 这个人打开的链接和登录仍会在其默认浏览器中打开。
 - iPhone 和 iPad 应用不读取自己的策略：它会把远程访问已关闭的电脑显示为无法联系，但不会提到策略。
 - 远程访问关闭后，这台电脑仍会连接你使用的 AI 提供商和项目托管处，也仍会检查更新。
+
+## 把用量、错误和审计日志发送到你的收集器 {#send-usage-errors-and-an-audit-log-to-your-collector}
+
+Infinitary 会向你的组织的 OpenTelemetry 收集器发送在许多电脑上运行它所需的信息：每个 AI 服务商的用量、错误、心跳，以及船员在这个人的项目之外所做操作的审计日志。
+它没有为此单独设置的选项：它读取 Claude Code 托管设置中的报告设置，也就是管理员已经用来收集 Claude Code 自身报告的那个文件。
+它自己读取这个文件，所以即使一台电脑上没有人使用或登录 Claude Code，这台电脑也会报告。
+这个人自己的设置中的任何内容都不能覆盖它，这个人也无法在应用中移除它。
+
+每台电脑读取自己的托管设置，并发送自己的错误、心跳和审计事件。
+大副所在的电脑会发送每个任务的用量，包括它在这个人的其他电脑上运行的任务。
+设置 → “**通用**”会在“**由你的组织设置**”下列出你的收集器的主机。
+
+### 托管设置文件 {#the-managed-settings-file}
+
+把这个文件放到每个系统上 Claude Code 读取托管设置的位置：
+
+| 电脑 | 位置 |
+| --- | --- |
+| Mac | `/Library/Application Support/ClaudeCode/managed-settings.json` |
+| Windows | `C:\Program Files\ClaudeCode\managed-settings.json` |
+| Linux | `/etc/claude-code/managed-settings.json` |
+
+当你的设备管理服务通过 Claude Code 会读取的其他方式下发这些设置时，例如针对 `com.anthropic.claudecode` 的 Mac 配置描述文件或 Windows 注册表，Infinitary 也会读取同样的设置。
+下载一个示例作为起点：
+
+- [适用于 Mac 或 Linux 的托管设置](/policy/claude-code/managed-settings.json)（`claude-code/managed-settings.json`）
+- [适用于 Windows 的托管设置](/policy/claude-code/windows/managed-settings.json)（`claude-code/windows/managed-settings.json`）
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.example.com:4318",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering"
+  },
+  "otelHeadersHelper": "/usr/local/bin/otel-headers"
+}
+```
+
+| 键 | 作用 |
+| --- | --- |
+| `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` 开启报告。 |
+| `OTEL_METRICS_EXPORTER` | `otlp` 发送用量计数和心跳。 |
+| `OTEL_LOGS_EXPORTER` | `otlp` 发送每次 AI 调用的记录、错误和审计日志。不设置它，就不会发送任何错误或审计事件。 |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf`、`http/json` 或 `grpc`。 |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | 你的收集器的地址。每种信号自己的键，例如 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`，同样可用。 |
+| `OTEL_LOG_TOOL_DETAILS` | `1` 会在审计日志中加入完整的地址、命令和集成输入，并在错误中加入错误消息。不写它，就只发送网站和名称。 |
+| `OTEL_RESOURCE_ATTRIBUTES` | 你自己的标签，例如团队，会附在每条记录上。 |
+| `otelHeadersHelper` | 一个命令，输出你的收集器要求的请求头，例如令牌。 |
+
+Claude Code 自己的客户端会读取同一个文件并发送它自己的报告，所以每个服务商的工作都以相同的名称到达。
+使用 `policyHelper` 的托管设置文件不会让 Infinitary 发送任何内容，因为 Infinitary 永远无法知道这个辅助程序的决定。
+
+### 不要把收集器的令牌写进文件 {#keep-the-collectors-token-out-of-the-file}
+
+托管设置文件必须让使用这台电脑的每个账户都能读取，所以写在其中的令牌，例如写在 `OTEL_EXPORTER_OTLP_HEADERS` 中的令牌，每个本地账户都能读到。
+请改用 `otelHeadersHelper`：一个输出请求头 JSON 对象的命令，例如 `{"Authorization": "Bearer …"}`。
+Infinitary 会像 Claude Code 一样运行它：首次发送时运行一次，之后每 29 分钟再运行一次，所以它可以发放短期有效的令牌。
+请让这个命令从只有相应账户才能读取的位置获取令牌，例如你的设备管理服务或这台电脑自己的证书，而不是从每个账户都能读取的文件中获取。
+Claude Code 只在 `http/protobuf` 和 `http/json` 下使用这个命令的请求头，所以如果你使用这个命令，请保留示例中的协议。
+
+### 会收到什么 {#what-arrives}
+
+每条记录都带有 `infinitary.computer`（大副所在的电脑为 `home`，运行其任务的电脑为 `work`）、作为 `host.name` 的电脑名称、作为 `user.name` 的 Infinitary 运行所用的账户，以及在有的情况下作为 `user.email` 的这个人的 Claude Code 登录邮箱。
+
+- **用量**：指标 `claude_code.cost.usage` 和 `claude_code.token.usage`，以及每次 AI 调用的一条 `claude_code.api_request` 日志记录，每条都带有其 `provider`，与 Claude Code 为自己命名的方式相同。
+- **错误**：大副或船员每个失败的步骤、每个以失败结束的任务，以及 Infinitary 自身进程的每次崩溃，都会产生一条 `infinitary.error` 日志记录，带有 `error.source`、`error.kind`、角色、服务商和模型。
+  开启 `OTEL_LOG_TOOL_DETAILS` 后，它会加入错误的 `message`，其中的密钥会被隐藏，并截断到 1,000 个字符。
+- **心跳**：每 5 分钟一次的指标 `infinitary.heartbeat`，以及 `infinitary.report.waiting`（见下文“发现停止报告的电脑”）。
+- **审计事件**：下面列出的日志记录。
+
+### 审计事件 {#the-audit-events}
+
+每个审计事件都是一条日志记录，其正文就是事件名称，与 Claude Code 自己的事件一样，并带有 `event.name` 和 `event.timestamp`。
+每个事件还带有：
+
+| 字段 | 内容 |
+| --- | --- |
+| `infinitary.audit.id` | 每个事件一个 ID，在它到达的每个收集器上都相同，因此可以丢弃重复项。 |
+| `infinitary.task.id`、`infinitary.task.key` | 它所属的任务。 |
+| `infinitary.role` | `firstmate` 或 `crewmate`。 |
+| `infinitary.harness` | `pi`、`claude` 或 `antigravity`。 |
+
+各事件及其自身的字段，以及 `OTEL_LOG_TOOL_DETAILS` 为每个事件加入的内容：
+
+- `infinitary.browser.page`：船员的浏览器打开或被拒绝打开的每个网页。
+  它带有作为 `url.domain` 的网站、`browser.outcome`（`opened` 或 `refused`），被拒绝时还有作为 `browser.refusal` 的原因。
+  这个开关会加入作为 `url.full` 的完整地址。
+- `infinitary.browser.download`：每次下载，在开始和结束时各一条（`download.phase`）。
+  它带有 `url.domain`、`file.size`、`download.outcome`（`completed`、`cancelled`、`interrupted` 或 `not-saved`），已完成的下载在结束时还有作为 `file.hash.sha256` 的文件 SHA-256。
+  这个开关会加入 `url.full`，以及作为 `file.name` 的文件名。
+- `infinitary.integration.call`：每次集成调用。
+  它带有 `integration.kind`、`integration.connection`、`integration.action`、`integration.effect`（`reads`、`changes` 或 `sends`）、`integration.caller`、作为 `integration.approval` 的允许它运行的那次同意，以及 `integration.outcome`（`ran`、`refused`、`unknown` 或 `asked`）。
+  这个开关会加入作为 `integration.input` 的调用输入，截断到 2,000 个字符。
+- `tool_name` 为 `Bash` 的 `claude_code.tool_result`：大副或船员要求运行的每个 shell 命令，与 Claude Code 发送它自己的命令时相同。
+  它带有 `tool_use_id`、`success`、`duration_ms`、以 `bash_command` 记录程序名称的 `tool_parameters`，以及在已知时作为 `infinitary.shell.exit_code` 的退出码。
+  这个开关会把完整命令及其说明作为 `full_command` 和 `description` 加入 `tool_parameters`，`tool_input` 中也是如此，并加入作为 `infinitary.shell.folder` 的相对于项目的文件夹；命令截断到 2,000 个字符。
+- `infinitary.shell.job_end`：在后台持续运行的命令退出时。
+  它带有 `tool_use_id`、`infinitary.shell.job_id`、`infinitary.shell.exit_code`、`success` 和 `duration_ms`。
+
+Infinitary 识别出的密钥、令牌和密码会在任何截断之前被隐藏，地址中的用户名和密码会被删除。
+在 Claude 上进行的对话不会发送 Infinitary 的 `claude_code.tool_result`：Claude Code 自己的客户端会根据同一个 `OTEL_LOG_TOOL_DETAILS`，为它的每个命令发送一条。
+
+### 把审计事件转发到你的 SIEM {#forward-audit-events-to-your-siem}
+
+你的收集器可以按名称把审计事件发送到你的 SIEM，把其他所有内容发送到你的可观测性后端。
+这个 [OpenTelemetry Collector 示例](/policy/otel-collector.yaml)（`otel-collector.yaml`）适用于收集器的 contrib 发行版，正是这样做的：
+
+```yaml
+processors:
+  filter/audit-events:
+    error_mode: ignore
+    logs:
+      log_record:
+        - >-
+          not (body == "infinitary.browser.page"
+          or body == "infinitary.browser.download"
+          or body == "infinitary.integration.call"
+          or body == "claude_code.tool_result"
+          or body == "infinitary.shell.job_end")
+
+service:
+  pipelines:
+    logs/siem:
+      receivers: [otlp]
+      processors: [filter/audit-events, batch]
+      exporters: [otlphttp/siem]
+```
+
+过滤器只把审计事件保留在 SIEM 的管道中，而其他管道仍会收到每条记录。
+`claude_code.tool_result` 还带有 Claude Code 自己的客户端报告的其他工具；要只保留 shell 命令，请把那一行写成 `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`。
+请把示例中的地址换成你自己的，并在收集器运行的地方设置 `SIEM_TOKEN`。
+
+### 发现停止报告的电脑 {#notice-a-computer-that-stops-reporting}
+
+每台电脑在 Infinitary 启动时以及之后每 5 分钟发送一次 `infinitary.heartbeat`，带有 `host.name`、`user.name`、作为 `infinitary.version` 的版本、作为 `infinitary.policy.digest` 的所读策略的摘要，以及作为 `infinitary.policy.on` 的策略关闭的部分。
+如果一台电脑的心跳中断的时间超过你预期它处于睡眠或关机状态的时长，请发出警报；如果一个摘要与同组其他电脑的不同，也请发出警报，这说明有人更改或删除了策略。
+
+当无法访问你的收集器时，Infinitary 会把要发送的内容保留在这台电脑上，最多 7 天或 100 MB，等收集器应答后再发送，然后发送一条 `error.kind` 为 `report_dropped` 的 `infinitary.error`，统计它不得不丢弃的内容。
+`infinitary.report.waiting` 统计正在等待的批次，所以一段空白之后紧跟着一阵集中发送，意味着发生了中断，而不是某台电脑不再报告。
+发送失败持续一分钟后，设置 → “**用量**”会告诉这个人，报告没有送达你的收集器。
+
+### 审计日志不涵盖的内容 {#what-the-audit-log-leaves-out}
+
+- 命令自己的子进程，例如脚本启动的内容：日志只记录大副或船员要求运行的每个命令。
+- 这个人接管船员的浏览器期间所做的任何事，例如登录某个网站。
+- 提示、回复和任务标题。Claude Code 自己的客户端照常遵循 `OTEL_LOG_USER_PROMPTS`。
+- 托管设置使用 `policyHelper` 的电脑，以及托管设置不发送日志的电脑。
+- 网页中的框架，以及跳转到 `about:blank`。
+- 在检查之前就被拒绝的集成调用，例如针对不存在的连接的调用。
+- 任务结束时被停止的后台命令的退出。
+- 机密的使用和合并：“机密”会保留自己的使用历史。

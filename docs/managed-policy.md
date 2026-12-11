@@ -297,10 +297,13 @@ The docs site serves an administrator's samples from `docs-site/public/policy/`,
 
 - `infinitary.mobileconfig`, a Mac configuration profile whose settings payload has the type `com.getinfinitary.infinitary`, with the policy address keys in a note an administrator deletes to use them;
 - `Infinitary.admx` and `en-US/Infinitary.adml`, Group Policy templates for `Software\Policies\Infinitary`, each policy for the computer and for each account;
-- `managed-policy.json`, and `managed-policy.d/policy-address.json` with the policy address keys.
+- `managed-policy.json`, and `managed-policy.d/policy-address.json` with the policy address keys;
+- `claude-code/managed-settings.json` (a Mac or Linux) and `claude-code/windows/managed-settings.json`, Claude Code managed settings naming the organization's collector over OTLP/HTTP with protobuf, the tool-details switch on and a header command, the two differing only in that command, for the usage report, errors, heartbeat and audit stream (`docs/usage-report.md`, `docs/audit-stream.md`), which the reader never reads;
+- `otel-collector.yaml`, an OpenTelemetry Collector configuration whose SIEM pipeline keeps only the audit stream's events, by the names they are sent under.
 
 Each sets `disableBrowser`, `disableRemoteAccess`, `disableDiagnostics` and `disableUsageConnection`, and names a placeholder address whose key's private half was thrown away, so a sample deployed unchanged never applies a copy.
 `src/core/policy/policySamples.test.ts` reads the folder through the reader and the templates as the registry values Group Policy writes for them, and `policySamples.plist.integration.test.ts` reads the profile on a Mac as macOS installs it; each holds that every key a sample sets is one this version knows.
+`src/core/usageReport/reportingSamples.test.ts` reads both managed settings samples as the managed tier through `readManagedReporting` and holds that the collector sample's SIEM filter names exactly the audit events the app sends, so a new event kind fails it until the sample forwards it.
 A key added to the samples is added to the page in every docs site language.
 
 ## In a journey

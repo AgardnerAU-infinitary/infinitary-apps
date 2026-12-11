@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "b9aff79b75b72acb"
+    "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#download-the-samples":
@@ -26,8 +26,24 @@ source:
     "4ef91d6093e6c1c4"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
+  "#send-usage-errors-and-an-audit-log-to-your-collector":
+    "f8a79c67f5187092"
+  "#the-managed-settings-file":
+    "79c91f2078ffd095"
+  "#keep-the-collectors-token-out-of-the-file":
+    "3e2e6bce455f7caa"
+  "#what-arrives":
+    "89c997088b75a360"
+  "#the-audit-events":
+    "4fdab5b94a3bacad"
+  "#forward-audit-events-to-your-siem":
+    "abc321695ed3b305"
+  "#notice-a-computer-that-stops-reporting":
+    "bab1f76afa9a90de"
+  "#what-the-audit-log-leaves-out":
+    "b8c39dcd133b423f"
 title: 조직에서 Infinitary 관리하기
-description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우저, 원격 접근, 진단, 각 사람의 사용량 보고를 Mac 프로파일, Windows 그룹 정책 또는 정책 파일로 꺼요.
+description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우저, 원격 접근, 진단, 각 사람의 사용량 보고를 Mac 프로파일, Windows 그룹 정책 또는 정책 파일로 끄고, 사용량, 오류, 감사 로그를 자체 컬렉터로 보내요.
 ---
 
 이 페이지는 Infinitary가 실행되는 컴퓨터의 관리자를 위한 거예요.
@@ -182,3 +198,159 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 그 사람이 여는 링크와 로그인은 계속 기본 브라우저에서 열려요.
 - iPhone과 iPad 앱은 자체 정책을 읽지 않아요. 원격 접근이 꺼진 컴퓨터를 정책은 언급하지 않고 연락 닿지 않음으로 표시해요.
 - 원격 접근이 꺼져 있어도 컴퓨터는 사용하는 AI 제공업체와 프로젝트가 있는 호스트에 계속 연결하고, 업데이트도 계속 확인해요.
+
+## 사용량, 오류, 감사 로그를 컬렉터로 보내기 {#send-usage-errors-and-an-audit-log-to-your-collector}
+
+Infinitary는 여러 컴퓨터에서 운영하는 데 필요한 것을 조직의 OpenTelemetry 컬렉터로 보내요: 모든 AI 제공자의 사용량, 오류, 하트비트, 그리고 선원들이 그 사람의 프로젝트 밖에서 한 일의 감사 로그예요.
+이를 위한 자체 설정은 없어요: Claude Code의 관리 설정에 있는 보고 설정, 즉 관리자가 Claude Code 자체의 보고를 모으려고 이미 쓰는 파일을 읽어요.
+이 파일을 직접 읽기 때문에, 아무도 Claude Code를 쓰거나 로그인하지 않는 컴퓨터도 보고를 보내요.
+그 사람의 설정에 있는 어떤 것도 이를 덮어쓰지 않고, 앱에서 이를 없앨 수도 없어요.
+
+각 컴퓨터는 자기 관리 설정을 읽고 자기 오류, 하트비트, 감사 이벤트를 보내요.
+일등항해사가 있는 컴퓨터는 그 사람의 다른 컴퓨터에서 실행하는 작업을 포함해 모든 작업의 사용량을 보내요.
+설정 → **일반**의 **조직에서 설정함** 아래에 컬렉터의 호스트가 표시돼요.
+
+### 관리 설정 파일 {#the-managed-settings-file}
+
+각 시스템에서 Claude Code가 관리 설정을 읽는 위치에 파일을 두세요:
+
+| 컴퓨터 | 위치 |
+| --- | --- |
+| Mac | `/Library/Application Support/ClaudeCode/managed-settings.json` |
+| Windows | `C:\Program Files\ClaudeCode\managed-settings.json` |
+| Linux | `/etc/claude-code/managed-settings.json` |
+
+기기 관리 서비스가 `com.anthropic.claudecode`용 Mac 프로파일이나 Windows 레지스트리처럼 Claude Code가 읽는 다른 방법으로 같은 설정을 전달해도 Infinitary는 그것을 읽어요.
+시작할 샘플을 내려받으세요:
+
+- [Mac 또는 Linux용 관리 설정](/policy/claude-code/managed-settings.json) (`claude-code/managed-settings.json`)
+- [Windows용 관리 설정](/policy/claude-code/windows/managed-settings.json) (`claude-code/windows/managed-settings.json`)
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.example.com:4318",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering"
+  },
+  "otelHeadersHelper": "/usr/local/bin/otel-headers"
+}
+```
+
+| 키 | 하는 일 |
+| --- | --- |
+| `CLAUDE_CODE_ENABLE_TELEMETRY` | `1`이면 보고를 켜요. |
+| `OTEL_METRICS_EXPORTER` | `otlp`이면 사용량 수치와 하트비트를 보내요. |
+| `OTEL_LOGS_EXPORTER` | `otlp`이면 AI 호출마다의 기록, 오류, 감사 로그를 보내요. 이 키가 없으면 오류도 감사 이벤트도 보내지 않아요. |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf`, `http/json` 또는 `grpc`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | 컬렉터의 주소. `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`처럼 신호마다 있는 키도 쓸 수 있어요. |
+| `OTEL_LOG_TOOL_DETAILS` | `1`이면 감사 로그에 전체 주소, 명령, 연동 입력을, 오류에 오류 메시지를 더해요. 빼면 사이트와 이름만 보내요. |
+| `OTEL_RESOURCE_ATTRIBUTES` | 팀 같은 직접 정한 라벨로, 모든 기록에 붙어요. |
+| `otelHeadersHelper` | 토큰처럼 컬렉터가 요구하는 헤더를 출력하는 명령. |
+
+Claude Code 자체 클라이언트도 같은 파일을 읽고 자기 보고를 보내므로, 모든 제공자의 작업이 같은 이름으로 도착해요.
+`policyHelper`를 쓰는 관리 설정 파일에서는 Infinitary가 아무것도 보내지 않아요. 그 도우미가 무엇을 정하는지 Infinitary는 알 수 없기 때문이에요.
+
+### 컬렉터의 토큰을 파일에 넣지 않기 {#keep-the-collectors-token-out-of-the-file}
+
+관리 설정 파일은 컴퓨터를 쓰는 모든 계정이 읽을 수 있어야 하므로, `OTEL_EXPORTER_OTLP_HEADERS` 등에 적은 토큰은 모든 로컬 계정이 읽을 수 있어요.
+대신 `otelHeadersHelper`를 쓰세요: `{"Authorization": "Bearer …"}`처럼 헤더의 JSON 객체를 출력하는 명령이에요.
+Infinitary는 Claude Code와 똑같이 처음 보낼 때와 그 뒤 29분마다 이 명령을 실행하므로, 짧게 유효한 토큰을 내줄 수 있어요.
+모든 계정이 읽을 수 있는 파일 대신, 기기 관리 서비스나 컴퓨터 자체의 인증서처럼 알맞은 계정만 읽을 수 있는 곳에서 명령이 토큰을 가져오게 하세요.
+Claude Code는 `http/protobuf`와 `http/json`에서만 명령의 헤더를 쓰므로, 명령을 쓴다면 샘플의 프로토콜을 그대로 두세요.
+
+### 도착하는 것 {#what-arrives}
+
+모든 기록에는 `infinitary.computer`(일등항해사가 있는 컴퓨터는 `home`, 그 작업을 실행하는 컴퓨터는 `work`), `host.name`으로 컴퓨터 이름, `user.name`으로 Infinitary가 실행되는 계정, 그리고 있다면 `user.email`로 그 사람의 Claude Code 로그인 이메일이 붙어요.
+
+- **사용량**: 메트릭 `claude_code.cost.usage`와 `claude_code.token.usage`, 그리고 AI 호출마다 `claude_code.api_request` 로그 기록이 오고, Claude Code가 자기 것에 붙이듯 각각에 `provider`가 붙어요.
+- **오류**: 일등항해사나 선원의 실패한 단계마다, 실패로 끝난 작업마다, Infinitary 자체 프로세스의 충돌마다 `infinitary.error` 로그 기록이 오고, `error.source`, `error.kind`, 역할, 제공자, 모델이 붙어요.
+  `OTEL_LOG_TOOL_DETAILS`가 켜져 있으면 키를 가리고 1,000자에서 자른 오류의 `message`를 더해요.
+- **하트비트**: 5분마다 메트릭 `infinitary.heartbeat`, 그리고 `infinitary.report.waiting`(아래 "보고가 멈춘 컴퓨터 알아차리기" 참고).
+- **감사 이벤트**: 아래에 이름이 나오는 로그 기록.
+
+### 감사 이벤트 {#the-audit-events}
+
+각 감사 이벤트는 Claude Code 자체의 이벤트처럼 본문이 그 이름인 로그 기록이고, `event.name`과 `event.timestamp`가 붙어요.
+각각에는 다음도 붙어요:
+
+| 필드 | 담는 것 |
+| --- | --- |
+| `infinitary.audit.id` | 이벤트마다 하나인 ID로, 도착하는 모든 컬렉터에서 같아서 중복을 버릴 수 있어요. |
+| `infinitary.task.id`, `infinitary.task.key` | 이벤트가 속한 작업. |
+| `infinitary.role` | `firstmate` 또는 `crewmate`. |
+| `infinitary.harness` | `pi`, `claude` 또는 `antigravity`. |
+
+이벤트와 각 이벤트의 필드, 그리고 `OTEL_LOG_TOOL_DETAILS`가 각각에 더하는 것은 다음과 같아요:
+
+- `infinitary.browser.page`: 선원들의 브라우저가 열었거나 거부당한 페이지마다.
+  `url.domain`으로 사이트, `browser.outcome`(`opened` 또는 `refused`), 거부된 경우 `browser.refusal`로 이유가 붙어요.
+  이 스위치는 `url.full`로 전체 주소를 더해요.
+- `infinitary.browser.download`: 다운로드마다, 시작할 때 한 번과 끝날 때 한 번(`download.phase`).
+  `url.domain`, `file.size`, `download.outcome`(`completed`, `cancelled`, `interrupted` 또는 `not-saved`), 완료된 다운로드의 끝에는 `file.hash.sha256`으로 파일의 SHA-256이 붙어요.
+  이 스위치는 `url.full`과 `file.name`으로 파일 이름을 더해요.
+- `infinitary.integration.call`: 연동 호출마다.
+  `integration.kind`, `integration.connection`, `integration.action`, `integration.effect`(`reads`, `changes` 또는 `sends`), `integration.caller`, `integration.approval`로 실행을 허락한 승인, `integration.outcome`(`ran`, `refused`, `unknown` 또는 `asked`)이 붙어요.
+  이 스위치는 `integration.input`으로 2,000자에서 자른 호출의 입력을 더해요.
+- `tool_name`이 `Bash`인 `claude_code.tool_result`: 일등항해사나 선원이 요청한 셸 명령마다, Claude Code가 자기 것을 보내는 방식 그대로.
+  `tool_use_id`, `success`, `duration_ms`, 프로그램 이름을 `bash_command`로 담은 `tool_parameters`, 알 수 있으면 `infinitary.shell.exit_code`로 종료 코드가 붙어요.
+  이 스위치는 전체 명령과 그 설명을 `tool_parameters`에 `full_command`와 `description`으로 더하고(`tool_input`에도 똑같이), 프로젝트 기준 상대 폴더를 `infinitary.shell.folder`로 더해요. 명령은 2,000자에서 잘라요.
+- `infinitary.shell.job_end`: 백그라운드에서 계속 실행된 명령이 끝날 때.
+  `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success`, `duration_ms`가 붙어요.
+
+Infinitary가 알아보는 키, 토큰, 비밀번호는 자르기 전에 가려지고, 주소의 사용자 이름과 비밀번호는 빠져요.
+Claude에서 실행되는 작업은 Infinitary의 `claude_code.tool_result`를 보내지 않아요: 같은 `OTEL_LOG_TOOL_DETAILS`에 따라 Claude Code 자체 클라이언트가 자기 명령마다 하나씩 보내요.
+
+### 감사 이벤트를 SIEM으로 전달하기 {#forward-audit-events-to-your-siem}
+
+컬렉터는 감사 이벤트를 이름으로 골라 SIEM으로 보내고, 나머지는 모두 관측 백엔드로 보낼 수 있어요.
+컬렉터의 contrib 배포판용인 이 [OpenTelemetry Collector 예시](/policy/otel-collector.yaml) (`otel-collector.yaml`)가 그렇게 해요:
+
+```yaml
+processors:
+  filter/audit-events:
+    error_mode: ignore
+    logs:
+      log_record:
+        - >-
+          not (body == "infinitary.browser.page"
+          or body == "infinitary.browser.download"
+          or body == "infinitary.integration.call"
+          or body == "claude_code.tool_result"
+          or body == "infinitary.shell.job_end")
+
+service:
+  pipelines:
+    logs/siem:
+      receivers: [otlp]
+      processors: [filter/audit-events, batch]
+      exporters: [otlphttp/siem]
+```
+
+필터는 SIEM의 파이프라인에 감사 이벤트만 남기고, 다른 파이프라인은 여전히 모든 기록을 받아요.
+`claude_code.tool_result`에는 Claude Code 자체 클라이언트가 보고하는 다른 도구도 담겨요. 셸 명령만 남기려면 그 줄을 `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`로 쓰세요.
+예시의 주소를 내 주소로 바꾸고, 컬렉터가 실행되는 곳에 `SIEM_TOKEN`을 설정하세요.
+
+### 보고가 멈춘 컴퓨터 알아차리기 {#notice-a-computer-that-stops-reporting}
+
+각 컴퓨터는 Infinitary가 시작될 때와 그 뒤 5분마다 `infinitary.heartbeat`를 보내고, 여기에는 `host.name`, `user.name`, `infinitary.version`으로 버전, `infinitary.policy.digest`로 읽은 정책의 다이제스트, `infinitary.policy.on`으로 정책이 끄는 부분이 붙어요.
+컴퓨터가 잠자기 상태이거나 꺼져 있을 거라 예상하는 시간보다 오래 하트비트가 멈춘 컴퓨터, 그리고 다이제스트가 같은 그룹의 나머지와 다른 컴퓨터에 경고를 거세요. 다이제스트가 다르면 누군가 정책을 바꾸거나 없앴다는 뜻이에요.
+
+컬렉터에 연결할 수 없으면 Infinitary는 보낼 것을 최대 7일 또는 100 MB까지 컴퓨터에 보관하고, 컬렉터가 응답하면 보낸 뒤, 버려야 했던 것을 세는 `error.kind` `report_dropped`인 `infinitary.error`를 보내요.
+`infinitary.report.waiting`은 대기 중인 묶음을 세므로, 공백 뒤에 한꺼번에 몰려오면 컴퓨터가 조용해진 것이 아니라 장애가 있었다는 뜻이에요.
+보내기가 1분 동안 실패하면 설정 → **사용량**이 보고가 컬렉터에 닿지 않는다고 그 사람에게 알려요.
+
+### 감사 로그가 다루지 않는 것 {#what-the-audit-log-leaves-out}
+
+- 스크립트가 시작하는 것처럼 명령 자체의 자식 프로세스: 로그는 일등항해사나 선원이 요청한 명령마다 기록해요.
+- 그 사람이 선원들의 브라우저를 잡고 있는 동안 하는 일, 예를 들어 사이트 로그인.
+- 요청, 응답, 작업 제목. Claude Code 자체 클라이언트는 평소처럼 `OTEL_LOG_USER_PROMPTS`를 따라요.
+- 관리 설정에서 `policyHelper`를 쓰는 컴퓨터, 그리고 관리 설정이 로그를 보내지 않는 컴퓨터.
+- 페이지 안의 프레임, 그리고 `about:blank`로의 이동.
+- 존재하지 않는 연결에 대한 호출처럼 확인되기 전에 거부된 연동 호출.
+- 작업이 끝날 때 멈춘 백그라운드 명령의 종료.
+- 비밀 정보 사용과 병합: 비밀 정보는 사용 기록을 따로 보관해요.

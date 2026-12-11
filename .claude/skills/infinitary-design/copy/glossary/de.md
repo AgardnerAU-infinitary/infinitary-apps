@@ -30,6 +30,8 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Approves secret uses (switch) | Gibt Geheimnisse frei | The computer's Settings → Devices should show the same words. |
 | Ask first | Vorher fragen | a Crew actions mode |
 | Asks first | Fragt vorher | |
+| audit event | Audit-Ereignis | Neuter, plural "Audit-Ereignisse"; one record of the audit log an administrator's collector receives. |
+| audit log (sent to an organization's collector) | Audit-Protokoll | Neuter; kept apart from a task's own Protokoll by the prefix. |
 | Automatic review | Automatisches Review | a Crew actions mode |
 | Automation | Automatisierung | The Settings section; one of them is "eine Automatisierung", feminine. |
 | backlog | Backlog | |
@@ -53,6 +55,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |
 | collection | Sammlung | |
+| collector (an organization's OpenTelemetry collector) | Collector | Masculine ("dein Collector"), as OpenTelemetry's own German docs keep it; "OpenTelemetry-Collector" in full. |
 | command search | Befehlssuche | |
 | commit | Commit | Masculine, as GitHub's German docs say it. |
 | computer | Computer | Every computer, never "Rechner" or "Mac" in a sentence. |
@@ -99,6 +102,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | gate (what work passes before it merges) | Kontrolle | Kept apart from "Überprüfungen" and "Review". |
 | Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
 | header (a request header) | Header | Masculine, plural "Header"; only in the custom API form and the usage reporting form. |
+| heartbeat (the metric a computer sends its collector) | Heartbeat | Masculine; the established IT word. |
 | held (a batch that stopped) | angehalten | "Bündel angehalten", "Seit {since} angehalten"; "pausiert" stays for what a person pauses. |
 | hold (on a task) | zurückhalten | "sobald sie nicht mehr zurückgehalten wird" instead of a noun |
 | holds an override passes (named on a task's Activity) | asking first: das Fragen vorher; the open decisions: die offenen Entscheidungen; the waits: das Warten auf andere Arbeit; the open parts: die offenen Teile; the checks: die Überprüfungen; the delivery proof: der Nachweis der Auslieferung; the saved story: die gespeicherte Geschichte; the heavy-run line: die Warteschlange für aufwendige Läufe; the cost limit: die Kostengrenze; a retired hold: ein Halt, den es nicht mehr gibt | Joined as one list in the reader's language on the line. |
@@ -121,6 +125,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | log (a check's kept output) | das Log | "Protokoll" already names the task's record. |
 | main message | Hauptnachricht | |
 | maintainers (of another project, who review a contribution) | Maintainer | |
+| managed settings (Claude Code's) | verwaltete Einstellungen | Plural; "die Datei mit den verwalteten Einstellungen" for managed-settings.json. |
 | mark (a place marked on a picture or a page) | Markierung | "Markierung {mark}", "Bild mit Markierungen". |
 | MCP service (one turned on in a Google Cloud project) | MCP-Dienst | Masculine, plural "MCP-Dienste"; "der MCP-Dienst für Gmail", off is "ausgeschaltet". |
 | median (Usage, Cost per task) | Median | The middle task of a week's finished tasks; never "average". |

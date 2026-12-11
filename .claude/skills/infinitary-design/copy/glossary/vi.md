@@ -30,6 +30,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Ask before merging | Hỏi trước khi gộp | |
 | Ask first | Hỏi trước | a Crew actions mode |
 | Asks first | Hỏi trước | |
+| audit log, audit event (sent to an organization's collector) | nhật ký kiểm tra, sự kiện kiểm tra | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
 | Automatic review | Rà soát tự động | a Crew actions mode |
 | automation | tự động hóa | The Settings section and each scheduled prompt in it. |
 | backlog | kho chờ | Plain word for tasks waiting for your Start. |
@@ -53,6 +54,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | claim (a recorded relationship) | nhận định | "Đã ghi nhận nhận định". |
 | clipboard | bộ nhớ tạm | Where Copy value puts a secret's value. |
 | clone | sao chép kho (clone) | "đã clone", never "sao chép tệp". |
+| collector (an organization's OpenTelemetry collector) | bộ thu thập | "bộ thu thập OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | tìm kiếm lệnh | |
 | commit | commit | Standard in Vietnamese Git and GitHub usage. |
 | computer | máy tính | For every computer, Mac, Linux or Windows alike. |
@@ -100,6 +102,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | gate (the checks work passes before it merges) | cổng kiểm duyệt | Kept apart from "các kiểm tra" (the checks). |
 | Group Policy (Windows) | Chính sách Nhóm | |
 | header (a request's) | tiêu đề (header) | |
+| heartbeat (a computer's regular report to the collector) | nhịp tim | |
 | held (a batch that stopped) | đang tạm giữ | "Lô đang tạm giữ", "Tạm giữ từ {since}". |
 | hold (on a task) | tạm giữ | "đang tạm giữ", "khi hết tạm giữ". |
 | holds an override passes (named on a task's Activity) | asking first: hỏi trước; the open decisions: các quyết định đang mở; the waits: các mục đang chờ; the open parts: các phần đang mở; the checks: các kiểm tra; the delivery proof: bằng chứng bàn giao; the saved story: bản mô tả đã lưu; the heavy-run line: hàng chờ tác vụ nặng; the cost limit: giới hạn chi phí; a retired hold: một mục tạm giữ không còn dùng | Joined as one list in the reader's language on the line. |
@@ -124,6 +127,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | machine (never said) | máy tính | "Chạy trên máy tính này" in the voice consent line. |
 | main message | tin nhắn chính | |
 | maintainers (of another project, who review a contribution) | người bảo trì | |
+| managed settings (Claude Code's) | cài đặt được quản lý | "tệp cài đặt được quản lý". |
 | mark (a place marked on a picture or a page) | dấu đánh dấu | "dấu {mark}", "Ảnh đã đánh dấu". |
 | MCP service (one turned on in a Google Cloud project) | dịch vụ MCP | "dịch vụ MCP cho Gmail"; off is "tắt", turn on is "bật". |
 | median (Usage, Cost per task) | trung vị | The middle task of a week's finished tasks; never "trung bình" (average). |

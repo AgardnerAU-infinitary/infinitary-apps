@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "b9aff79b75b72acb"
+    "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#download-the-samples":
@@ -26,8 +26,24 @@ source:
     "4ef91d6093e6c1c4"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
+  "#send-usage-errors-and-an-audit-log-to-your-collector":
+    "f8a79c67f5187092"
+  "#the-managed-settings-file":
+    "79c91f2078ffd095"
+  "#keep-the-collectors-token-out-of-the-file":
+    "3e2e6bce455f7caa"
+  "#what-arrives":
+    "89c997088b75a360"
+  "#the-audit-events":
+    "4fdab5b94a3bacad"
+  "#forward-audit-events-to-your-siem":
+    "abc321695ed3b305"
+  "#notice-a-computer-that-stops-reporting":
+    "bab1f76afa9a90de"
+  "#what-the-audit-log-leaves-out":
+    "b8c39dcd133b423f"
 title: 在你的組織中管理 Infinitary
-description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原則或原則檔案，在你管理的電腦上關閉船員的瀏覽器、遠端存取、診斷，以及個人自己的用量回報。
+description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原則或原則檔案，在你管理的電腦上關閉船員的瀏覽器、遠端存取、診斷，以及個人自己的用量回報，並把用量、錯誤和稽核日誌傳送到你自己的收集器。
 ---
 
 這一頁寫給執行 Infinitary 的電腦的管理員。
@@ -182,3 +198,159 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 這個人打開的連結和登入仍會在他的預設瀏覽器中開啟。
 - iPhone 和 iPad App 不會讀取自己的原則：它會把遠端存取已關閉的電腦顯示為連絡不上，但不會提到原則。
 - 遠端存取關閉後，這台電腦仍會連到你使用的 AI 供應商和專案所在處，也仍會檢查更新。
+
+## 把用量、錯誤和稽核日誌傳送到你的收集器 {#send-usage-errors-and-an-audit-log-to-your-collector}
+
+Infinitary 會把在許多電腦上執行它所需的資訊傳送到你的組織的 OpenTelemetry 收集器：每個 AI 供應商的用量、錯誤、心跳，以及船員在這個人的專案之外所做操作的稽核日誌。
+它沒有為此另外設的設定：它讀取 Claude Code 受管理設定中的回報設定，也就是管理員已經用來收集 Claude Code 自身回報的那個檔案。
+它自己讀取這個檔案，所以即使一台電腦上沒有人使用或登入 Claude Code，這台電腦也會回報。
+這個人自己的設定中的任何內容都不能覆寫它，這個人也無法在 App 中移除它。
+
+每台電腦讀取自己的受管理設定，並傳送自己的錯誤、心跳和稽核事件。
+大副所在的電腦會傳送每個任務的用量，包括它在這個人的其他電腦上執行的任務。
+設定 → **一般** 會在 **由你的組織設定** 下列出你的收集器的主機。
+
+### 受管理設定檔案 {#the-managed-settings-file}
+
+把這個檔案放到每個系統上 Claude Code 讀取受管理設定的位置：
+
+| 電腦 | 位置 |
+| --- | --- |
+| Mac | `/Library/Application Support/ClaudeCode/managed-settings.json` |
+| Windows | `C:\Program Files\ClaudeCode\managed-settings.json` |
+| Linux | `/etc/claude-code/managed-settings.json` |
+
+當你的裝置管理服務透過 Claude Code 會讀取的其他方式派送這些設定時，例如針對 `com.anthropic.claudecode` 的 Mac 設定描述檔或 Windows 登錄檔，Infinitary 也會讀取同樣的設定。
+下載一個範例作為起點：
+
+- [適用於 Mac 或 Linux 的受管理設定](/policy/claude-code/managed-settings.json)（`claude-code/managed-settings.json`）
+- [適用於 Windows 的受管理設定](/policy/claude-code/windows/managed-settings.json)（`claude-code/windows/managed-settings.json`）
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.example.com:4318",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering"
+  },
+  "otelHeadersHelper": "/usr/local/bin/otel-headers"
+}
+```
+
+| 鍵 | 作用 |
+| --- | --- |
+| `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` 開啟回報。 |
+| `OTEL_METRICS_EXPORTER` | `otlp` 傳送用量計數和心跳。 |
+| `OTEL_LOGS_EXPORTER` | `otlp` 傳送每次 AI 呼叫的紀錄、錯誤和稽核日誌。沒有設定它，就不會傳送任何錯誤或稽核事件。 |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf`、`http/json` 或 `grpc`。 |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | 你的收集器的位址。每種訊號自己的鍵，例如 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`，同樣可用。 |
+| `OTEL_LOG_TOOL_DETAILS` | `1` 會在稽核日誌中加入完整的位址、指令和整合輸入，並在錯誤中加入錯誤訊息。不寫它，就只傳送網站和名稱。 |
+| `OTEL_RESOURCE_ATTRIBUTES` | 你自己的標籤，例如團隊，會附在每筆紀錄上。 |
+| `otelHeadersHelper` | 一個指令，輸出你的收集器要求的標頭，例如權杖。 |
+
+Claude Code 自己的用戶端會讀取同一個檔案並傳送它自己的回報，所以每個供應商的工作都以相同的名稱送達。
+使用 `policyHelper` 的受管理設定檔案不會讓 Infinitary 傳送任何內容，因為 Infinitary 永遠無法得知這個輔助程式的決定。
+
+### 不要把收集器的權杖寫進檔案 {#keep-the-collectors-token-out-of-the-file}
+
+受管理設定檔案必須讓使用這台電腦的每個帳號都能讀取，所以寫在裡面的權杖，例如寫在 `OTEL_EXPORTER_OTLP_HEADERS` 中的權杖，每個本機帳號都讀得到。
+請改用 `otelHeadersHelper`：一個輸出標頭 JSON 物件的指令，例如 `{"Authorization": "Bearer …"}`。
+Infinitary 會像 Claude Code 一樣執行它：第一次傳送時執行一次，之後每 29 分鐘再執行一次，所以它可以發放短期有效的權杖。
+請讓這個指令從只有對應帳號才能讀取的地方取得權杖，例如你的裝置管理服務或這台電腦自己的憑證，而不是從每個帳號都能讀取的檔案中取得。
+Claude Code 只在 `http/protobuf` 和 `http/json` 下使用這個指令的標頭，所以如果你使用這個指令，請保留範例中的通訊協定。
+
+### 會收到什麼 {#what-arrives}
+
+每筆紀錄都帶有 `infinitary.computer`（大副所在的電腦為 `home`，執行其任務的電腦為 `work`）、作為 `host.name` 的電腦名稱、作為 `user.name` 的 Infinitary 執行時所用的帳號，以及在有的情況下作為 `user.email` 的這個人的 Claude Code 登入電子郵件。
+
+- **用量**：指標 `claude_code.cost.usage` 和 `claude_code.token.usage`，以及每次 AI 呼叫的一筆 `claude_code.api_request` 日誌紀錄，每筆都帶有其 `provider`，和 Claude Code 為自己命名的方式相同。
+- **錯誤**：大副或船員每個失敗的步驟、每個以失敗結束的任務，以及 Infinitary 自身程序的每次當機，都會產生一筆 `infinitary.error` 日誌紀錄，帶有 `error.source`、`error.kind`、角色、供應商和模型。
+  開啟 `OTEL_LOG_TOOL_DETAILS` 後，它會加入錯誤的 `message`，其中的金鑰會被隱藏，並截斷到 1,000 個字元。
+- **心跳**：每 5 分鐘一次的指標 `infinitary.heartbeat`，以及 `infinitary.report.waiting`（見下方「發現停止回報的電腦」）。
+- **稽核事件**：下面列出的日誌紀錄。
+
+### 稽核事件 {#the-audit-events}
+
+每個稽核事件都是一筆日誌紀錄，其本文就是事件名稱，和 Claude Code 自己的事件一樣，並帶有 `event.name` 和 `event.timestamp`。
+每個事件還帶有：
+
+| 欄位 | 內容 |
+| --- | --- |
+| `infinitary.audit.id` | 每個事件一個 ID，在它送達的每個收集器上都相同，因此可以捨棄重複的事件。 |
+| `infinitary.task.id`、`infinitary.task.key` | 它所屬的任務。 |
+| `infinitary.role` | `firstmate` 或 `crewmate`。 |
+| `infinitary.harness` | `pi`、`claude` 或 `antigravity`。 |
+
+各事件及其自身的欄位，以及 `OTEL_LOG_TOOL_DETAILS` 為每個事件加入的內容：
+
+- `infinitary.browser.page`：船員的瀏覽器開啟或被拒絕開啟的每個網頁。
+  它帶有作為 `url.domain` 的網站、`browser.outcome`（`opened` 或 `refused`），被拒絕時還有作為 `browser.refusal` 的原因。
+  這個開關會加入作為 `url.full` 的完整位址。
+- `infinitary.browser.download`：每次下載，在開始和結束時各一筆（`download.phase`）。
+  它帶有 `url.domain`、`file.size`、`download.outcome`（`completed`、`cancelled`、`interrupted` 或 `not-saved`），已完成的下載在結束時還有作為 `file.hash.sha256` 的檔案 SHA-256。
+  這個開關會加入 `url.full`，以及作為 `file.name` 的檔案名稱。
+- `infinitary.integration.call`：每次整合呼叫。
+  它帶有 `integration.kind`、`integration.connection`、`integration.action`、`integration.effect`（`reads`、`changes` 或 `sends`）、`integration.caller`、作為 `integration.approval` 的讓它執行的那次同意，以及 `integration.outcome`（`ran`、`refused`、`unknown` 或 `asked`）。
+  這個開關會加入作為 `integration.input` 的呼叫輸入，截斷到 2,000 個字元。
+- `tool_name` 為 `Bash` 的 `claude_code.tool_result`：大副或船員要求執行的每個 shell 指令，和 Claude Code 傳送它自己的指令時相同。
+  它帶有 `tool_use_id`、`success`、`duration_ms`、以 `bash_command` 記下程式名稱的 `tool_parameters`，以及在已知時作為 `infinitary.shell.exit_code` 的結束代碼。
+  這個開關會把完整指令及其說明作為 `full_command` 和 `description` 加入 `tool_parameters`，`tool_input` 中也是如此，並加入作為 `infinitary.shell.folder` 的相對於專案的資料夾；指令截斷到 2,000 個字元。
+- `infinitary.shell.job_end`：在背景持續執行的指令結束時。
+  它帶有 `tool_use_id`、`infinitary.shell.job_id`、`infinitary.shell.exit_code`、`success` 和 `duration_ms`。
+
+Infinitary 辨識出的金鑰、權杖和密碼會在任何截斷之前被隱藏，位址中的使用者名稱和密碼會被移除。
+在 Claude 上進行的對話不會傳送 Infinitary 的 `claude_code.tool_result`：Claude Code 自己的用戶端會依同一個 `OTEL_LOG_TOOL_DETAILS`，為它的每個指令傳送一筆。
+
+### 把稽核事件轉送到你的 SIEM {#forward-audit-events-to-your-siem}
+
+你的收集器可以依名稱把稽核事件傳送到你的 SIEM，把其他所有內容傳送到你的可觀測性後端。
+這個 [OpenTelemetry Collector 範例](/policy/otel-collector.yaml)（`otel-collector.yaml`）適用於收集器的 contrib 發行版，正是這麼做的：
+
+```yaml
+processors:
+  filter/audit-events:
+    error_mode: ignore
+    logs:
+      log_record:
+        - >-
+          not (body == "infinitary.browser.page"
+          or body == "infinitary.browser.download"
+          or body == "infinitary.integration.call"
+          or body == "claude_code.tool_result"
+          or body == "infinitary.shell.job_end")
+
+service:
+  pipelines:
+    logs/siem:
+      receivers: [otlp]
+      processors: [filter/audit-events, batch]
+      exporters: [otlphttp/siem]
+```
+
+篩選器只把稽核事件留在 SIEM 的管線中，而其他管線仍會收到每筆紀錄。
+`claude_code.tool_result` 也帶有 Claude Code 自己的用戶端回報的其他工具；要只保留 shell 指令，請把那一行寫成 `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`。
+請把範例中的位址換成你自己的，並在收集器執行的地方設定 `SIEM_TOKEN`。
+
+### 發現停止回報的電腦 {#notice-a-computer-that-stops-reporting}
+
+每台電腦在 Infinitary 啟動時以及之後每 5 分鐘傳送一次 `infinitary.heartbeat`，帶有 `host.name`、`user.name`、作為 `infinitary.version` 的版本、作為 `infinitary.policy.digest` 的所讀原則摘要，以及作為 `infinitary.policy.on` 的原則關閉的部分。
+如果一台電腦的心跳中斷的時間超過你預期它處於睡眠或關機狀態的時長，請發出警示；如果一個摘要和同組其他電腦的不同，也請發出警示，這表示有人更改或移除了原則。
+
+當你的收集器連不上時，Infinitary 會把要傳送的內容保留在這台電腦上，最多 7 天或 100 MB，等收集器回應後再傳送，接著傳送一筆 `error.kind` 為 `report_dropped` 的 `infinitary.error`，計算它不得不捨棄的內容。
+`infinitary.report.waiting` 計算正在等待的批次，所以一段空白之後緊接著一陣集中傳送，代表發生了中斷，而不是某台電腦不再回報。
+傳送失敗持續一分鐘後，設定 → **用量** 會告訴這個人，回報沒有送達你的收集器。
+
+### 稽核日誌沒有涵蓋的內容 {#what-the-audit-log-leaves-out}
+
+- 指令自己的子程序，例如腳本啟動的內容：日誌只記下大副或船員要求執行的每個指令。
+- 這個人接手船員的瀏覽器期間所做的任何事，例如登入某個網站。
+- 提示、回覆和任務標題。Claude Code 自己的用戶端照常遵循 `OTEL_LOG_USER_PROMPTS`。
+- 受管理設定使用 `policyHelper` 的電腦，以及受管理設定不傳送日誌的電腦。
+- 網頁中的框架，以及跳轉到 `about:blank`。
+- 在檢查之前就被拒絕的整合呼叫，例如針對不存在的連線的呼叫。
+- 任務結束時被停止的背景指令的結束。
+- 機密的使用和合併：「機密」會保留自己的使用紀錄。

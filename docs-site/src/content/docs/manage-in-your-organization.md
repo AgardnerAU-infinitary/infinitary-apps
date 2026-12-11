@@ -1,6 +1,6 @@
 ---
 title: Manage Infinitary in your organization
-description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting on the computers you manage, with a Mac profile, Windows Group Policy or a policy file.
+description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting on the computers you manage, with a Mac profile, Windows Group Policy or a policy file, and send usage, errors and an audit log to your own collector.
 ---
 
 This page is for the administrator of computers that run Infinitary.
@@ -155,3 +155,159 @@ See [Settings](/settings/#general) for the rest of General, and [What leaves you
 - Links and sign-ins the person opens keep opening in their default browser.
 - The iPhone and iPad app reads no policy of its own: it shows a computer whose remote access is off as out of reach, without naming the policy.
 - With remote access off, the computer still reaches the AI providers you use and the hosts where projects live, and still checks for updates.
+
+## Send usage, errors and an audit log to your collector
+
+Infinitary sends your organization's OpenTelemetry collector what you need to run it on many computers: every AI provider's usage, errors, a heartbeat, and an audit log of what the crew did outside the person's projects.
+It has no setting of its own for this: it reads the reporting setup in Claude Code's managed settings, the file an administrator already uses to collect Claude Code's own reports.
+It reads that file itself, so a computer where no one uses or signs in to Claude Code reports too.
+Nothing in the person's own settings overrides it, and they cannot remove it in the app.
+
+Each computer reads its own managed settings and sends its own errors, heartbeat and audit events.
+The computer where the first mate lives sends the usage of every task, including tasks it runs on the person's other computers.
+Settings → **General** names your collector's host under **Set by your organization**.
+
+### The managed settings file
+
+Put the file where Claude Code reads its managed settings on each system:
+
+| Computer | Place |
+| --- | --- |
+| Mac | `/Library/Application Support/ClaudeCode/managed-settings.json` |
+| Windows | `C:\Program Files\ClaudeCode\managed-settings.json` |
+| Linux | `/etc/claude-code/managed-settings.json` |
+
+Infinitary reads the same settings when your device management service delivers them another way that Claude Code reads, such as a Mac profile for `com.anthropic.claudecode` or the Windows registry.
+Download a sample to start from:
+
+- [Managed settings for a Mac or Linux](/policy/claude-code/managed-settings.json) (`claude-code/managed-settings.json`)
+- [Managed settings for Windows](/policy/claude-code/windows/managed-settings.json) (`claude-code/windows/managed-settings.json`)
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.example.com:4318",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering"
+  },
+  "otelHeadersHelper": "/usr/local/bin/otel-headers"
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `CLAUDE_CODE_ENABLE_TELEMETRY` | `1` turns reporting on. |
+| `OTEL_METRICS_EXPORTER` | `otlp` sends usage counts and the heartbeat. |
+| `OTEL_LOGS_EXPORTER` | `otlp` sends each AI call's record, errors and the audit log. Without it, no errors or audit events are sent. |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf`, `http/json` or `grpc`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Your collector's address. Each signal's own key, such as `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, works too. |
+| `OTEL_LOG_TOOL_DETAILS` | `1` adds whole addresses, commands and integration inputs to the audit log, and error messages to errors. Leave it out to send sites and names only. |
+| `OTEL_RESOURCE_ATTRIBUTES` | Labels of your own, such as a team, on every record. |
+| `otelHeadersHelper` | A command that prints the headers your collector asks for, such as a token. |
+
+Claude Code's own client reads the same file and sends its own reports, so every provider's work arrives under the same names.
+A managed settings file that uses `policyHelper` sends nothing from Infinitary, since what that helper decides is never known to it.
+
+### Keep the collector's token out of the file
+
+The managed settings file must be readable by every account that uses the computer, so a token written in it, such as in `OTEL_EXPORTER_OTLP_HEADERS`, can be read by every local account.
+Use `otelHeadersHelper` instead: a command that prints a JSON object of headers, such as `{"Authorization": "Bearer …"}`.
+Infinitary runs it as Claude Code does, when it first sends and again every 29 minutes, so it can hand out a short-lived token.
+Have the command get its token from a place only the right accounts can read, such as your device management service or the computer's own certificate, rather than from a file every account can read.
+Claude Code uses the command's headers only over `http/protobuf` and `http/json`, so keep the samples' protocol if you use one.
+
+### What arrives
+
+Every record carries `infinitary.computer` (`home` for the computer where the first mate lives, `work` for one that runs its tasks), the computer's name as `host.name`, the account Infinitary runs under as `user.name`, and the person's Claude Code sign-in email as `user.email` where there is one.
+
+- **Usage**: the metrics `claude_code.cost.usage` and `claude_code.token.usage` and a `claude_code.api_request` log record for each AI call, each with its `provider`, as Claude Code names its own.
+- **Errors**: an `infinitary.error` log record for each failed step of the first mate or a crewmate, each task that ends failed, and each crash of Infinitary's own processes, with `error.source`, `error.kind`, the role, the provider and the model.
+  With `OTEL_LOG_TOOL_DETAILS` on, it adds the error's `message`, with keys hidden and cut at 1,000 characters.
+- **Heartbeat**: the metric `infinitary.heartbeat` every 5 minutes, and `infinitary.report.waiting` ("Notice a computer that stops reporting" below).
+- **Audit events**: log records named below.
+
+### The audit events
+
+Each audit event is a log record whose body is its name, as Claude Code's own events are, with `event.name` and `event.timestamp`.
+Each also carries:
+
+| Field | Holds |
+| --- | --- |
+| `infinitary.audit.id` | One id per event, the same on every collector it reaches, so a repeat can be dropped. |
+| `infinitary.task.id`, `infinitary.task.key` | The task it belongs to. |
+| `infinitary.role` | `firstmate` or `crewmate`. |
+| `infinitary.harness` | `pi`, `claude` or `antigravity`. |
+
+The events and their own fields, and what `OTEL_LOG_TOOL_DETAILS` adds to each:
+
+- `infinitary.browser.page`: each page the crew's browser opened or was refused.
+  It carries the site as `url.domain`, `browser.outcome` (`opened` or `refused`) and, for a refusal, why as `browser.refusal`.
+  The switch adds the whole address as `url.full`.
+- `infinitary.browser.download`: each download, once at its start and once at its end (`download.phase`).
+  It carries `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` or `not-saved`) and, at the end of one that completed, the file's SHA-256 as `file.hash.sha256`.
+  The switch adds `url.full` and the file's name as `file.name`.
+- `infinitary.integration.call`: each integration call.
+  It carries `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` or `sends`), `integration.caller`, the yes that let it run as `integration.approval`, and `integration.outcome` (`ran`, `refused`, `unknown` or `asked`).
+  The switch adds the call's input as `integration.input`, cut at 2,000 characters.
+- `claude_code.tool_result` with `tool_name` `Bash`: each shell command the first mate or a crewmate asked for, as Claude Code sends its own.
+  It carries `tool_use_id`, `success`, `duration_ms`, `tool_parameters` with the program's name as `bash_command`, and the exit code as `infinitary.shell.exit_code` where it is known.
+  The switch adds the whole command and its description to `tool_parameters` as `full_command` and `description`, the same as `tool_input`, and the folder relative to the project as `infinitary.shell.folder`; the command is cut at 2,000 characters.
+- `infinitary.shell.job_end`: a command that kept running in the background, when it exits.
+  It carries `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` and `duration_ms`.
+
+Keys, tokens and passwords Infinitary recognizes are hidden before anything is cut, and an address's user name and password are dropped.
+A session on Claude sends no `claude_code.tool_result` of Infinitary's: Claude Code's own client sends one for each of its commands, by the same `OTEL_LOG_TOOL_DETAILS`.
+
+### Forward audit events to your SIEM
+
+Your collector can send the audit events to your SIEM by their names and everything else to your observability backend.
+This [OpenTelemetry Collector example](/policy/otel-collector.yaml) (`otel-collector.yaml`), for the collector's contrib distribution, does that:
+
+```yaml
+processors:
+  filter/audit-events:
+    error_mode: ignore
+    logs:
+      log_record:
+        - >-
+          not (body == "infinitary.browser.page"
+          or body == "infinitary.browser.download"
+          or body == "infinitary.integration.call"
+          or body == "claude_code.tool_result"
+          or body == "infinitary.shell.job_end")
+
+service:
+  pipelines:
+    logs/siem:
+      receivers: [otlp]
+      processors: [filter/audit-events, batch]
+      exporters: [otlphttp/siem]
+```
+
+The filter keeps only the audit events in the SIEM's pipeline, while the other pipelines still get every record.
+`claude_code.tool_result` also carries the other tools Claude Code's own client reports; to keep only shell commands, write that line as `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
+Replace the example's addresses with your own, and set `SIEM_TOKEN` where the collector runs.
+
+### Notice a computer that stops reporting
+
+Each computer sends `infinitary.heartbeat` when Infinitary starts and every 5 minutes after, with `host.name`, `user.name`, the version as `infinitary.version`, a digest of the policy it reads as `infinitary.policy.digest` and the parts the policy turns off as `infinitary.policy.on`.
+Alert on a computer whose heartbeat stops for longer than you expect a computer to be asleep or off, and on a digest that differs from the rest of its group, which shows a policy someone changed or removed.
+
+When your collector cannot be reached, Infinitary keeps what it would send on the computer for up to 7 days or 100 MB, sends it once the collector answers, and then sends an `infinitary.error` with `error.kind` `report_dropped` counting anything it had to drop.
+`infinitary.report.waiting` counts the batches waiting, so a gap followed by a burst means an outage, not a computer that went quiet.
+After a minute of failed sends, Settings → **Usage** tells the person that reports are not reaching your collector.
+
+### What the audit log leaves out
+
+- A command's own child processes, such as what a script starts: the log records each command the first mate or a crewmate asked for.
+- Anything the person does while they hold the crew's browser, such as signing in to a site.
+- Prompts, replies and task titles. Claude Code's own client follows `OTEL_LOG_USER_PROMPTS` as usual.
+- A computer whose managed settings use `policyHelper`, and one whose managed settings send no logs.
+- A frame inside a page, and a move to `about:blank`.
+- An integration call refused before it was checked, such as one for a connection that does not exist.
+- The exit of a background command stopped when its task ends.
+- Uses of Secrets and merges: Secrets keeps its own history of uses.
