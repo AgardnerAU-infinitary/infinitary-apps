@@ -211,6 +211,7 @@ The shell stays at the previous height, bounded by current chrome and the stage 
 An entry revealed by expiry follows the held shell again while its body is pending, rather than keeping its unseen natural layout, so later body growth cannot move a control during a pointer press.
 The easing ends when its animation finishes, even before the deadline the shell read from the page's clock: the animation's clock can start a frame earlier, and the shown card settles then, so the next successor is prepared (INF-624).
 A press on the card holds it still until the release, so the control under the pointer stays under it, then settles at once.
+The hold starts in the window's capture phase, before any document listener: a document listener's state change can make React commit the card's pending growth, and the shell's watchers move it in a microtask before the next listener runs.
 That holds while the height eases and when it would jump with no easing, as a task record's does when its live facts change after it appears.
 The pager stays below the maximum-height envelope; its cap reserves a separate lane for the last turn above the input, so neither intercepts the other's controls.
 Reduced motion makes every move and the easing cuts.

@@ -1546,7 +1546,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             data-card-revealed={stage.revealed ? "" : undefined}
             inert={listing}
             aria-hidden={listing ? true : undefined}
-            onPointerDownCapture={presentation.pressGeometry}
             onFocusCapture={presentation.cancelGeometry}
             style={
               lines && !sideColumns
