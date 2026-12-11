@@ -1420,6 +1420,10 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 
 The journeys the chooser lists are not requested after the branch check: its `journeys` job calls `journeys.yml` as soon as the code checks have read the list, beside the branch check's other jobs, with the listed files, `platforms=both` and `mac_once` when the change edits one of them (INF-11058's velocity review of Dec 9, the captain's pick "Repo rule: run a change's listed journeys beside its branch check").
 It runs on every push whose list has no earlier proof, and a crewmate requests those journeys by hand only to prove a version the push did not run.
+Before pushing, run `node scripts/affected-journeys.ts --request --base origin/main` from the committed head you intend to push.
+Its plain output keeps the CI file list on stdout and prints a local Mac command on stderr for each selected file with an `@mac-only` case.
+Run every new or edited `@mac-only` case locally on a Mac at that exact head, before pushing it, and record the head, selected files and result in the push report.
+The local command runs only the tagged cases in the named file; it does not replace CI's `mac_once` round of the edited file's other cases.
 Each other request goes once per task, at the final version, after the branch check's own jobs passed; the journey request's status stays failed until that request passes (below).
 A request that names its version (`ref`) names one a branch of the project holds, the task's pushed branch normally; the workflow refuses any other before anything checks it out (`docs/public-ci.md`, "A check requested by hand").
 A request made while the change is still being written is a diagnostic, never its proof.

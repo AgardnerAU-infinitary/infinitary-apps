@@ -1107,15 +1107,26 @@ export function named(list: string): Reasons {
   return reasons;
 }
 
-function main(): void {
+export async function localMacAdvice(files: readonly string[], base: string): Promise<string[]> {
+  if (files.length === 0) return [];
+  const { needsMac } = await import("../tests/lint/e2eMacTag.ts");
+  const shellWord = (word: string) =>
+    /^[\w./-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
+  const commands = files.filter((file) => needsMac(readFileSync(join(ROOT, file), "utf8"), file))
+    .map((file) => `  node scripts/local-mac-journeys.ts ${shellWord(file)} --base ${shellWord(base)}`);
+  return commands.length ? ["On a Mac at the head you will push, run before pushing:", ...commands] : [];
+}
+
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const value = (flag: string, fallback: string) => {
     const at = args.indexOf(flag);
     return at >= 0 ? (args[at + 1] ?? fallback) : fallback;
   };
+  const base = value("--base", "origin/main");
   const chosen = args.includes("--named")
     ? named(value("--named", ""))
-    : affected(value("--base", "origin/main"), value("--head", "HEAD"));
+    : affected(base, value("--head", "HEAD"));
   const reasons = args.includes("--request") ? requested(chosen) : chosen;
   const files = [...reasons.keys()].sort();
   if (args.includes("--plan") || args.includes("--ran")) {
@@ -1125,7 +1136,12 @@ function main(): void {
     if (args.includes("--ran") && coverage.missing.length) process.exitCode = 1;
   } else if (args.includes("--json"))
     console.log(JSON.stringify(Object.fromEntries(files.map((file) => [file, reasons.get(file)])), null, 2));
-  else for (const file of files) console.log(relative(".", file));
+  else {
+    for (const file of files) console.log(relative(".", file));
+    // Stdout remains the file list for shell consumers; JSON stays machine-only.
+    if (args.includes("--request"))
+      for (const line of await localMacAdvice(files, base)) console.error(line);
+  }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main();
