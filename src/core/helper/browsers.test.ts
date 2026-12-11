@@ -5,6 +5,7 @@ import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
 import { afterEach, describe, expect, it } from "vitest";
+import { MAC_8GB, MAC_16GB } from "../../../tests/helpers/computerSizes";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { FakePage, flush } from "../../../tests/helpers/taskBrowserStandIn";
 import { keptPagesIn } from "../browser/keptPages";
@@ -46,6 +47,39 @@ async function computerBrowsers(folders: string, heldTasks: () => readonly strin
   opened.push(browsers);
   return browsers;
 }
+
+// #528's plan: a computer that runs work sizes its own browser limit, so an
+// 8 GB one runs two and refuses the third in words.
+describe("a work computer's own browser limit", () => {
+  it("refuses an open past what its memory holds", async () => {
+    const dir = scratchDir("infinitary-work-size-");
+    const computer = await ComputerBrowsers.open({
+      host: { open: async (input) => new FakePage(input) },
+      spawner: {
+        spawn: () => {
+          throw new Error("No command runs on this computer here.");
+        },
+      },
+      binDir: join(dir, "bin"),
+      version: "9.9.9-test",
+      keysDir: join(dir, "task-channel"),
+      evidenceDir: (task) => join(dir, task, "evidence"),
+      tell: async () => undefined,
+      ask: async () => undefined,
+      size: MAC_8GB,
+      log: () => undefined,
+    });
+    opened.push(computer);
+    for (const task of ["t1", "t2"]) {
+      const answer = await computer.browsers
+        .forTask(task)
+        .navigate({ url: "https://example.com/" });
+      expect(answer.text).toContain("Opened");
+    }
+    const third = await computer.browsers.forTask("t3").navigate({ url: "https://example.com/" });
+    expect(third.text).toContain("Two task browsers are already open on this computer");
+  });
+});
 
 // INF-5474's plan, piece 1: Try it opens a page again after the computer
 // that runs its task restarts, so the home must hear that page then.
@@ -230,6 +264,7 @@ describe('a work computer\'s browser stop, heard at the home (docs/task-browser.
         home.heardEvent("work", task, event);
       },
       homeChanges: () => homeChanges,
+      size: MAC_16GB,
       log: () => {},
     });
     opened.push(computer);

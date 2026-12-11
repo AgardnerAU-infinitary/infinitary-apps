@@ -672,12 +672,30 @@ public enum PhoneMessages {
     public static func `cardBrowserEngineWouldNotStart`(`browser`: String) -> String { PhoneWords.format("cardBrowserEngineWouldNotStart", [`browser`]) }
     public static func `cardBrowserFit`() -> String { PhoneWords.format("cardBrowserFit", []) }
     public static func `cardBrowserForward`() -> String { PhoneWords.format("cardBrowserForward", []) }
+    public static func `cardBrowserFullOpen`(`count`: Int, `number`: String) -> String { PhoneWords.format("cardBrowserFullOpen", [`count`, `number`]) }
+    public static func `cardBrowserFullPress`(`count`: Int, `number`: String) -> String { PhoneWords.format("cardBrowserFullPress", [`count`, `number`]) }
     public static func `cardBrowserHandFailed`(`place`: String) -> String { PhoneWords.format("cardBrowserHandFailed", [`place`]) }
     public static func `cardBrowserHttpUpdate`() -> String { PhoneWords.format("cardBrowserHttpUpdate", []) }
     public static func `cardBrowserManage`() -> String { PhoneWords.format("cardBrowserManage", []) }
     public static func `cardBrowserMore`() -> String { PhoneWords.format("cardBrowserMore", []) }
     public static func `cardBrowserNone`(`place`: String) -> String { PhoneWords.format("cardBrowserNone", [`place`]) }
     public static func `cardBrowserNotSecure`() -> String { PhoneWords.format("cardBrowserNotSecure", []) }
+    public static func `cardBrowserNumber1`() -> String { PhoneWords.format("cardBrowserNumber1", []) }
+    public static func `cardBrowserNumber10`() -> String { PhoneWords.format("cardBrowserNumber10", []) }
+    public static func `cardBrowserNumber11`() -> String { PhoneWords.format("cardBrowserNumber11", []) }
+    public static func `cardBrowserNumber12`() -> String { PhoneWords.format("cardBrowserNumber12", []) }
+    public static func `cardBrowserNumber13`() -> String { PhoneWords.format("cardBrowserNumber13", []) }
+    public static func `cardBrowserNumber14`() -> String { PhoneWords.format("cardBrowserNumber14", []) }
+    public static func `cardBrowserNumber15`() -> String { PhoneWords.format("cardBrowserNumber15", []) }
+    public static func `cardBrowserNumber16`() -> String { PhoneWords.format("cardBrowserNumber16", []) }
+    public static func `cardBrowserNumber2`() -> String { PhoneWords.format("cardBrowserNumber2", []) }
+    public static func `cardBrowserNumber3`() -> String { PhoneWords.format("cardBrowserNumber3", []) }
+    public static func `cardBrowserNumber4`() -> String { PhoneWords.format("cardBrowserNumber4", []) }
+    public static func `cardBrowserNumber5`() -> String { PhoneWords.format("cardBrowserNumber5", []) }
+    public static func `cardBrowserNumber6`() -> String { PhoneWords.format("cardBrowserNumber6", []) }
+    public static func `cardBrowserNumber7`() -> String { PhoneWords.format("cardBrowserNumber7", []) }
+    public static func `cardBrowserNumber8`() -> String { PhoneWords.format("cardBrowserNumber8", []) }
+    public static func `cardBrowserNumber9`() -> String { PhoneWords.format("cardBrowserNumber9", []) }
     public static func `cardBrowserOpenAgainCaption`() -> String { PhoneWords.format("cardBrowserOpenAgainCaption", []) }
     public static func `cardBrowserOpenFailed`(`place`: String) -> String { PhoneWords.format("cardBrowserOpenFailed", [`place`]) }
     public static func `cardBrowserOpenOverHttp`() -> String { PhoneWords.format("cardBrowserOpenOverHttp", []) }
@@ -7788,12 +7806,30 @@ extension PhoneWords {
         "cardBrowserEngineWouldNotStart": ["browser"],
         "cardBrowserFit": [],
         "cardBrowserForward": [],
+        "cardBrowserFullOpen": ["count", "number"],
+        "cardBrowserFullPress": ["count", "number"],
         "cardBrowserHandFailed": ["place"],
         "cardBrowserHttpUpdate": [],
         "cardBrowserManage": [],
         "cardBrowserMore": [],
         "cardBrowserNone": ["place"],
         "cardBrowserNotSecure": [],
+        "cardBrowserNumber1": [],
+        "cardBrowserNumber10": [],
+        "cardBrowserNumber11": [],
+        "cardBrowserNumber12": [],
+        "cardBrowserNumber13": [],
+        "cardBrowserNumber14": [],
+        "cardBrowserNumber15": [],
+        "cardBrowserNumber16": [],
+        "cardBrowserNumber2": [],
+        "cardBrowserNumber3": [],
+        "cardBrowserNumber4": [],
+        "cardBrowserNumber5": [],
+        "cardBrowserNumber6": [],
+        "cardBrowserNumber7": [],
+        "cardBrowserNumber8": [],
+        "cardBrowserNumber9": [],
         "cardBrowserOpenAgainCaption": [],
         "cardBrowserOpenFailed": ["place"],
         "cardBrowserOpenOverHttp": [],
@@ -14265,6 +14301,8 @@ extension PhoneWords {
         "cardAnswersToAnswer": "count",
         "cardAskedThrough": "count",
         "cardAsksMoreWaiting": "count",
+        "cardBrowserFullOpen": "count",
+        "cardBrowserFullPress": "count",
         "cardCarriedNotes": "count",
         "cardCarriedPictures": "count",
         "cardCarriedWithChoice": "count",

@@ -35,7 +35,11 @@ The command is granted where the browser binds (`CrewSupervisor.browserHooks`): 
 The browser stays open across the crewmate's turns.
 It stops on `infinitary-browser-axi stop`, on the captain's Stop browser, when its task closes done or dropped (except a browser the captain's own click on a page from the project started, which is the captain's, below), after half an hour with no command while nobody watches it and the captain does not hold it, when its page stops working, or when the app quits.
 Whatever stopped it is told to the crewmate once, and the next open is a fresh browser, signed in only where the task may still use a kept sign-in ("What a task keeps").
-At most four task browsers run on this Mac at once; the next one is refused in words, and none is stopped to make room.
+Each computer runs at most its own number of task browsers at once, which it works out from itself as the app starts (`taskBrowserLimit`, `src/core/browser/browserLimit.ts`): one per 4 GB of memory, the installed memory rounded to the nearest whole GB (a Linux container's memory cap where one is set), at most one per logical processor, and from 1 to 16.
+A 16 GB computer runs four, an 8 GB one two and a 64 GB, 14-processor one fourteen; the 4 GB step keeps four on the common 16 GB computer, and beside a browser's own memory, under 2 GB on ordinary pages with a second page open, it leaves room for the crewmate that drives it.
+The home and each computer that runs work pass their own limit to their `TaskBrowsers`, so a refusal names the computer's own number, in words: the captain's in their language from the catalog (`cardBrowserFullPress`, `cardBrowserFullOpen`), the crewmate's in English; an older computer that runs work keeps four until it updates.
+The next one past the limit is refused in words, and none is stopped to make room.
+A development or end-to-end run stands in a size with `INFINITARY_COMPUTER_SIZE` (such as `16gb/8`); a packaged build always reads the computer.
 The refused task is remembered on that computer until it opens a browser or closes: when any browser there stops for a reason (its crewmate's `stop`, the captain's Stop browser or Close page, its task's close, the idle half hour, or its page crashing), every crewmate waiting there is woken once (`browser-slot-free`, `docs/inbox.md`) to run its refused open again, the first to open takes the room, and one refused again waits for the next stop.
 A browser still starting holds its room, so two opens racing for the last one never both get it, and a start that fails gives its room back and wakes the waiting crewmates as a stop does.
 The app's quit wakes nobody, and a task that moved to another computer forgets its refusal on this one, so it is not woken for room here, even after it moves back.
@@ -450,7 +454,7 @@ Picking a page's tab is navigation, so it is the captain's only while the captai
 
 More holds Fit or Actual size, Stop browser, Copy page address, and Report a problem, which starts the first mate input with "This task's browser has a problem: " for the captain to finish.
 Stop browser (`inf:browser:stop`) stops it at once, and unlike the crewmate's own close it also ends the kept sign-ins the task may use ("What a task keeps").
-Open again (`inf:browser:reopen`) starts a fresh browser, signed in only where the task may still use a kept sign-in, at the page the stopped one was on, refused in words past the cap of four or once the task has closed; the crewmate's next answer says the captain opened it again.
+Open again (`inf:browser:reopen`) starts a fresh browser, signed in only where the task may still use a kept sign-in, at the page the stopped one was on, refused in words past the computer's limit or once the task has closed; the crewmate's next answer says the captain opened it again.
 Both are core requests every view may ask.
 
 ## From a card
@@ -580,7 +584,7 @@ A browser the task's crewmate has open is taken first, exactly as Take control t
 With none open - stopped, never opened, or its task closed - a fresh browser starts with the captain in control from the start.
 It is the captain's own: its fact says so (`own`), its task's close leaves it running (only the task's removal stops it), and Open again starts it as the captain's again from a fresh server.
 The view offers Close page in place of Return control, with no question, and it stops the browser rather than waking a crewmate that never opened it (`BrowserControl.returnControl`).
-The cap of four browsers counts it like any other.
+The computer's browser limit counts it like any other.
 
 The project line in the sequences document has a finished casual web project's crewmate play-test and photograph it in its own browser through a local server it runs, then put up a note with that picture and Open (`docs/sequences.md`); the host never learns that it is a game or a page.
 

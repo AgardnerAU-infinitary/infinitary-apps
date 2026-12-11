@@ -729,12 +729,34 @@
     <string name="cardBrowserEngineWouldNotStart">조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 이 작업을 실행하는 컴퓨터에서 %1$s이(가) 시작되지 않았어요.</string>
     <string name="cardBrowserFit">맞춤</string>
     <string name="cardBrowserForward">앞으로</string>
+    <plurals name="cardBrowserFullOpen">
+        <item quantity="other">이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 %2$s개 열려 있어요. 하나를 중지한 뒤 다시 열어 주세요.</item>
+    </plurals>
+    <plurals name="cardBrowserFullPress">
+        <item quantity="other">이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 %2$s개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요.</item>
+    </plurals>
     <string name="cardBrowserHandFailed">%1$s에서 지금 브라우저를 넘겨줄 수 없었어요.</string>
     <string name="cardBrowserHttpUpdate">http로 사이트를 열려면 이 브라우저가 실행 중인 컴퓨터의 Infinitary를 업데이트해야 해요.</string>
     <string name="cardBrowserManage">관리</string>
     <string name="cardBrowserMore">더 보기</string>
     <string name="cardBrowserNone">이 작업은 %1$s에 브라우저가 없어요.</string>
     <string name="cardBrowserNotSecure">안전하지 않음</string>
+    <string name="cardBrowserNumber1">1</string>
+    <string name="cardBrowserNumber10">10</string>
+    <string name="cardBrowserNumber11">11</string>
+    <string name="cardBrowserNumber12">12</string>
+    <string name="cardBrowserNumber13">13</string>
+    <string name="cardBrowserNumber14">14</string>
+    <string name="cardBrowserNumber15">15</string>
+    <string name="cardBrowserNumber16">16</string>
+    <string name="cardBrowserNumber2">2</string>
+    <string name="cardBrowserNumber3">3</string>
+    <string name="cardBrowserNumber4">4</string>
+    <string name="cardBrowserNumber5">5</string>
+    <string name="cardBrowserNumber6">6</string>
+    <string name="cardBrowserNumber7">7</string>
+    <string name="cardBrowserNumber8">8</string>
+    <string name="cardBrowserNumber9">9</string>
     <string name="cardBrowserOpenAgainCaption">새 브라우저. 이 작업이 쓸 수 있는 로그인만 남습니다</string>
     <string name="cardBrowserOpenFailed">%1$s에서 지금 이 작업의 브라우저를 열 수 없었어요.</string>
     <string name="cardBrowserOpenOverHttp">http로 열기</string>

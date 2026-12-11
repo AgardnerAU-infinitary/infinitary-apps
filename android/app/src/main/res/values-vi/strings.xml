@@ -729,12 +729,34 @@
     <string name="cardBrowserEngineWouldNotStart">Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng %1$s trên máy tính chạy tác vụ này đã không khởi động.</string>
     <string name="cardBrowserFit">Vừa khung</string>
     <string name="cardBrowserForward">Đi tiếp</string>
+    <plurals name="cardBrowserFullOpen">
+        <item quantity="other">Đã có %2$s trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này.</item>
+    </plurals>
+    <plurals name="cardBrowserFullPress">
+        <item quantity="other">Đã có %2$s trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi bấm nút lại.</item>
+    </plurals>
     <string name="cardBrowserHandFailed">%1$s không thể bàn giao trình duyệt ngay lúc này.</string>
     <string name="cardBrowserHttpUpdate">Infinitary trên máy tính chạy trình duyệt này cần được cập nhật trước khi có thể mở trang qua http.</string>
     <string name="cardBrowserManage">Quản lý</string>
     <string name="cardBrowserMore">Thêm</string>
     <string name="cardBrowserNone">Tác vụ này không có trình duyệt trên %1$s.</string>
     <string name="cardBrowserNotSecure">Không bảo mật</string>
+    <string name="cardBrowserNumber1">một</string>
+    <string name="cardBrowserNumber10">mười</string>
+    <string name="cardBrowserNumber11">mười một</string>
+    <string name="cardBrowserNumber12">mười hai</string>
+    <string name="cardBrowserNumber13">mười ba</string>
+    <string name="cardBrowserNumber14">mười bốn</string>
+    <string name="cardBrowserNumber15">mười lăm</string>
+    <string name="cardBrowserNumber16">mười sáu</string>
+    <string name="cardBrowserNumber2">hai</string>
+    <string name="cardBrowserNumber3">ba</string>
+    <string name="cardBrowserNumber4">bốn</string>
+    <string name="cardBrowserNumber5">năm</string>
+    <string name="cardBrowserNumber6">sáu</string>
+    <string name="cardBrowserNumber7">bảy</string>
+    <string name="cardBrowserNumber8">tám</string>
+    <string name="cardBrowserNumber9">chín</string>
     <string name="cardBrowserOpenAgainCaption">Một trình duyệt mới, chỉ có các tài khoản đăng nhập mà tác vụ này được phép dùng</string>
     <string name="cardBrowserOpenFailed">%1$s không thể mở trình duyệt cho tác vụ này ngay lúc này.</string>
     <string name="cardBrowserOpenOverHttp">Mở qua http</string>

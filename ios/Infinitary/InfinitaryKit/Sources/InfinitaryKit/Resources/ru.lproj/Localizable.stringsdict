@@ -603,6 +603,46 @@
       <string>Ещё %1$ld вызова ждут</string>
     </dict>
   </dict>
+  <key>cardBrowserFullOpen</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова откройте этот.</string>
+      <key>few</key>
+      <string>%2$@ браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.</string>
+      <key>many</key>
+      <string>%2$@ браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.</string>
+      <key>other</key>
+      <string>%2$@ браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullPress</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова нажмите кнопку.</string>
+      <key>few</key>
+      <string>%2$@ браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.</string>
+      <key>many</key>
+      <string>%2$@ браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.</string>
+      <key>other</key>
+      <string>%2$@ браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.</string>
+    </dict>
+  </dict>
   <key>cardCarriedNotes</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

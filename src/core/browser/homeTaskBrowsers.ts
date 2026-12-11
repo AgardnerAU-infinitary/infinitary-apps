@@ -17,6 +17,7 @@ import {
 import type { ShellGroups } from "../placed/shellGroups";
 import type { TaskService } from "../tasks/taskService";
 import type { OrgTelemetry } from "../usageReport/orgTelemetry";
+import { computerSizeStandIn, taskBrowserLimit, thisComputerSize } from "./browserLimit";
 import { browserLookup } from "./connectionGuard";
 import { keptPagesIn } from "./keptPages";
 import { PageStarts } from "./pageStarts";
@@ -73,6 +74,9 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
   const privateSites = new PrivateSites(paths.privateSitesFile);
   const localBrowsers = new TaskBrowsers({
     host: host.browser,
+    max: taskBrowserLimit(
+      computerSizeStandIn(process.env, host.app.packaged) ?? thisComputerSize(),
+    ),
     disabled: () => options.policy().disableBrowser === true,
     installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
     ...browserLookup(host.app.packaged),

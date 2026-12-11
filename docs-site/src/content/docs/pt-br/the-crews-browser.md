@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3eddf9eae476bf9b"
+    "d4cc7135831250fe"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -63,7 +63,8 @@ Um site que pede uma chave de acesso fica sabendo que não há nenhuma, então o
 Quando uma página precisa de um login, um código ou um pagamento, o tripulante pede a você ([veja abaixo](#when-a-page-needs-you)).
 
 O navegador para quando o tripulante o fecha, quando você aperta **Parar o navegador**, quando a tarefa dele é encerrada, depois de 30 minutos sem uso enquanto ninguém acompanha, ou quando o Infinitary é fechado.
-Um computador roda no máximo quatro navegadores de tarefa ao mesmo tempo.
+Cada computador roda ao mesmo tempo tantos navegadores de tarefa quanto a memória dele permite: um a cada 4 GB, no máximo um por processador, e nunca mais de 16.
+Um computador de 16 GB roda quatro, e um de 8 GB roda dois.
 
 ## Como ele encontra páginas {#how-it-finds-pages}
 

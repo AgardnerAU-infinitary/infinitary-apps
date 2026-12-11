@@ -723,6 +723,54 @@
       <string>ينتظر %1$ld استدعاء آخر</string>
     </dict>
   </dict>
+  <key>cardBrowserFullOpen</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>one</key>
+      <string>يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>two</key>
+      <string>يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>few</key>
+      <string>يوجد بالفعل %2$@ متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>many</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>other</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullPress</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
+      <key>one</key>
+      <string>يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم اضغط الزر مرة أخرى.</string>
+      <key>two</key>
+      <string>يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم اضغط الزر مرة أخرى.</string>
+      <key>few</key>
+      <string>يوجد بالفعل %2$@ متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
+      <key>many</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
+      <key>other</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
+    </dict>
+  </dict>
   <key>cardCarriedNotes</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

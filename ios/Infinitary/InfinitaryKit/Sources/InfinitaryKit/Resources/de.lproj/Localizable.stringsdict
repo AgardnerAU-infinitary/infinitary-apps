@@ -483,6 +483,38 @@
       <string>%1$ld weitere Aufrufe warten</string>
     </dict>
   </dict>
+  <key>cardBrowserFullOpen</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und öffne diesen dann erneut.</string>
+      <key>other</key>
+      <string>%2$@ Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullPress</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und drücke dann die Schaltfläche erneut.</string>
+      <key>other</key>
+      <string>%2$@ Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und drücke dann die Schaltfläche erneut.</string>
+    </dict>
+  </dict>
   <key>cardCarriedNotes</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -759,12 +759,36 @@
     <string name="cardBrowserEngineWouldNotStart">Your organization lets the crew\'s browser open only in an installed Chrome or Edge, and %1$s on the computer that runs this task did not start.</string>
     <string name="cardBrowserFit">Fit</string>
     <string name="cardBrowserForward">Forward</string>
+    <plurals name="cardBrowserFullOpen">
+        <item quantity="one">One task browser is already open on this computer. Stop it, then open this again.</item>
+        <item quantity="other">%2$s task browsers are already open on this computer. Stop one, then open this again.</item>
+    </plurals>
+    <plurals name="cardBrowserFullPress">
+        <item quantity="one">One task browser is already open on this computer. Stop it, then press the button again.</item>
+        <item quantity="other">%2$s task browsers are already open on this computer. Stop one, then press the button again.</item>
+    </plurals>
     <string name="cardBrowserHandFailed">%1$s could not hand the browser over right now.</string>
     <string name="cardBrowserHttpUpdate">Infinitary on the computer this browser runs on needs an update before it can open a site over http.</string>
     <string name="cardBrowserManage">Manage</string>
     <string name="cardBrowserMore">More</string>
     <string name="cardBrowserNone">This task has no browser on %1$s.</string>
     <string name="cardBrowserNotSecure">Not secure</string>
+    <string name="cardBrowserNumber1">One</string>
+    <string name="cardBrowserNumber10">Ten</string>
+    <string name="cardBrowserNumber11">Eleven</string>
+    <string name="cardBrowserNumber12">Twelve</string>
+    <string name="cardBrowserNumber13">Thirteen</string>
+    <string name="cardBrowserNumber14">Fourteen</string>
+    <string name="cardBrowserNumber15">Fifteen</string>
+    <string name="cardBrowserNumber16">Sixteen</string>
+    <string name="cardBrowserNumber2">Two</string>
+    <string name="cardBrowserNumber3">Three</string>
+    <string name="cardBrowserNumber4">Four</string>
+    <string name="cardBrowserNumber5">Five</string>
+    <string name="cardBrowserNumber6">Six</string>
+    <string name="cardBrowserNumber7">Seven</string>
+    <string name="cardBrowserNumber8">Eight</string>
+    <string name="cardBrowserNumber9">Nine</string>
     <string name="cardBrowserOpenAgainCaption">A fresh browser, with only the sign-ins this task may use</string>
     <string name="cardBrowserOpenFailed">%1$s could not open a browser for this task right now.</string>
     <string name="cardBrowserOpenOverHttp">Open over http</string>

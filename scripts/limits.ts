@@ -263,6 +263,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the source is stopped and nothing is kept; the crewmate asks again for fewer secrets at a time",
     ),
   },
+  "src/core/browser/browserLimit.ts": {
+    TASK_BROWSERS_FLOOR: record("every computer runs one task browser, however little memory it reads"),
+    TASK_BROWSERS_CEILING: record(
+      "the most one computer runs at once; the next open is refused in words, and its crewmate is woken once one closes",
+    ),
+  },
   "src/core/browser/crewmateCommands.ts": {
     DID_NAME_MAX: physical("clipped with an ellipsis on the line; the action itself is unchanged"),
   },
@@ -275,9 +281,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/browser/pageNotices.ts": {
     NOTICE_MAX: physical("clipped with an ellipsis; the rest of the notice is not kept"),
-  },
-  "src/core/browser/taskBrowsers.ts": {
-    TASK_BROWSERS_MAX: physical("refused in words; stop one, or try again once one closes"),
   },
   "src/core/browser/window.ts": {
     FOLD_MIN: physical("a repeat folds to a pointer naming the line of its first copy"),

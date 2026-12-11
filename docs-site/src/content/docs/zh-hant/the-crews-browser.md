@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3eddf9eae476bf9b"
+    "d4cc7135831250fe"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -63,7 +63,8 @@ description: 船員可以為自己的任務在專屬的瀏覽器中打開網站�
 網頁需要登入、驗證碼或付款時，船員會來問你（[見下方](#when-a-page-needs-you)）。
 
 船員關閉瀏覽器、你按下「**停止瀏覽器**」、任務關閉、沒人觀看時閒置 30 分鐘，或 Infinitary 結束時，瀏覽器就會停止。
-一台電腦同時最多執行四個任務瀏覽器。
+每台電腦同時執行的任務瀏覽器數量取決於它的記憶體：每 4 GB 一個，每個處理器最多一個，最多不超過 16 個。
+16 GB 的電腦執行四個，8 GB 的電腦執行兩個。
 
 ## 它怎麼找網頁 {#how-it-finds-pages}
 

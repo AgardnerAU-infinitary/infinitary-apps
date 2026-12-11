@@ -759,12 +759,36 @@
     <string name="cardBrowserEngineWouldNotStart">Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und %1$s auf dem Computer, auf dem diese Aufgabe läuft, ist nicht gestartet.</string>
     <string name="cardBrowserFit">Einpassen</string>
     <string name="cardBrowserForward">Vorwärts</string>
+    <plurals name="cardBrowserFullOpen">
+        <item quantity="one">Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und öffne diesen dann erneut.</item>
+        <item quantity="other">%2$s Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.</item>
+    </plurals>
+    <plurals name="cardBrowserFullPress">
+        <item quantity="one">Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und drücke dann die Schaltfläche erneut.</item>
+        <item quantity="other">%2$s Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und drücke dann die Schaltfläche erneut.</item>
+    </plurals>
     <string name="cardBrowserHandFailed">%1$s konnte den Browser gerade nicht übergeben.</string>
     <string name="cardBrowserHttpUpdate">Infinitary auf dem Computer, auf dem dieser Browser läuft, braucht ein Update, bevor es eine Seite über http öffnen kann.</string>
     <string name="cardBrowserManage">Verwalten</string>
     <string name="cardBrowserMore">Mehr</string>
     <string name="cardBrowserNone">Diese Aufgabe hat keinen Browser auf %1$s.</string>
     <string name="cardBrowserNotSecure">Nicht sicher</string>
+    <string name="cardBrowserNumber1">Ein</string>
+    <string name="cardBrowserNumber10">Zehn</string>
+    <string name="cardBrowserNumber11">Elf</string>
+    <string name="cardBrowserNumber12">Zwölf</string>
+    <string name="cardBrowserNumber13">Dreizehn</string>
+    <string name="cardBrowserNumber14">Vierzehn</string>
+    <string name="cardBrowserNumber15">Fünfzehn</string>
+    <string name="cardBrowserNumber16">Sechzehn</string>
+    <string name="cardBrowserNumber2">Zwei</string>
+    <string name="cardBrowserNumber3">Drei</string>
+    <string name="cardBrowserNumber4">Vier</string>
+    <string name="cardBrowserNumber5">Fünf</string>
+    <string name="cardBrowserNumber6">Sechs</string>
+    <string name="cardBrowserNumber7">Sieben</string>
+    <string name="cardBrowserNumber8">Acht</string>
+    <string name="cardBrowserNumber9">Neun</string>
     <string name="cardBrowserOpenAgainCaption">Ein neuer Browser, nur mit den Anmeldungen, die diese Aufgabe nutzen darf</string>
     <string name="cardBrowserOpenFailed">%1$s konnte gerade keinen Browser für diese Aufgabe öffnen.</string>
     <string name="cardBrowserOpenOverHttp">Über http öffnen</string>

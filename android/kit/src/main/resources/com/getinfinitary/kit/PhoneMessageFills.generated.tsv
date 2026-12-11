@@ -666,12 +666,30 @@ cardBrowserEngineTooOld	browser
 cardBrowserEngineWouldNotStart	browser	
 cardBrowserFit		
 cardBrowserForward		
+cardBrowserFullOpen	count,number	count
+cardBrowserFullPress	count,number	count
 cardBrowserHandFailed	place	
 cardBrowserHttpUpdate		
 cardBrowserManage		
 cardBrowserMore		
 cardBrowserNone	place	
 cardBrowserNotSecure		
+cardBrowserNumber1		
+cardBrowserNumber10		
+cardBrowserNumber11		
+cardBrowserNumber12		
+cardBrowserNumber13		
+cardBrowserNumber14		
+cardBrowserNumber15		
+cardBrowserNumber16		
+cardBrowserNumber2		
+cardBrowserNumber3		
+cardBrowserNumber4		
+cardBrowserNumber5		
+cardBrowserNumber6		
+cardBrowserNumber7		
+cardBrowserNumber8		
+cardBrowserNumber9		
 cardBrowserOpenAgainCaption		
 cardBrowserOpenFailed	place	
 cardBrowserOpenOverHttp		

@@ -729,12 +729,34 @@
     <string name="cardBrowserEngineWouldNotStart">組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターで %1$s が起動しませんでした。</string>
     <string name="cardBrowserFit">合わせる</string>
     <string name="cardBrowserForward">進む</string>
+    <plurals name="cardBrowserFullOpen">
+        <item quantity="other">このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに%2$s個開いています。1つを停止してから、もう一度開いてください。</item>
+    </plurals>
+    <plurals name="cardBrowserFullPress">
+        <item quantity="other">このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに%2$s個開いています。1つを停止してから、もう一度ボタンを押してください。</item>
+    </plurals>
     <string name="cardBrowserHandFailed">%1$s は今、ブラウザを引き渡せませんでした。</string>
     <string name="cardBrowserHttpUpdate">http でサイトを開くには、このブラウザが動いているコンピュータの Infinitary をアップデートする必要があります。</string>
     <string name="cardBrowserManage">管理</string>
     <string name="cardBrowserMore">その他</string>
     <string name="cardBrowserNone">このタスクには %1$s 上のブラウザがありません。</string>
     <string name="cardBrowserNotSecure">保護されていない通信</string>
+    <string name="cardBrowserNumber1">1</string>
+    <string name="cardBrowserNumber10">10</string>
+    <string name="cardBrowserNumber11">11</string>
+    <string name="cardBrowserNumber12">12</string>
+    <string name="cardBrowserNumber13">13</string>
+    <string name="cardBrowserNumber14">14</string>
+    <string name="cardBrowserNumber15">15</string>
+    <string name="cardBrowserNumber16">16</string>
+    <string name="cardBrowserNumber2">2</string>
+    <string name="cardBrowserNumber3">3</string>
+    <string name="cardBrowserNumber4">4</string>
+    <string name="cardBrowserNumber5">5</string>
+    <string name="cardBrowserNumber6">6</string>
+    <string name="cardBrowserNumber7">7</string>
+    <string name="cardBrowserNumber8">8</string>
+    <string name="cardBrowserNumber9">9</string>
     <string name="cardBrowserOpenAgainCaption">新しいブラウザ。このタスクが使えるサインインだけが残ります</string>
     <string name="cardBrowserOpenFailed">%1$s は今、このタスク用のブラウザを開けませんでした。</string>
     <string name="cardBrowserOpenOverHttp">http で開く</string>

@@ -11,6 +11,7 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
+import { computerSizeStandIn } from "../browser/browserLimit";
 import {
   accessFlagSettings,
   readClaudeAccess,
@@ -342,6 +343,7 @@ export async function startConversations(options: {
   // "On another computer"); with no channel, no crewmate here has one.
   const parts = options.browser;
   const tell = options.tell;
+  const sizeStandIn = computerSizeStandIn(process.env, options.packaged ?? false);
   const browsers =
     parts && tell
       ? await ComputerBrowsers.open({
@@ -365,6 +367,7 @@ export async function startConversations(options: {
           log: (line) => log(`browser: ${line}`),
           ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
           ...(options.audit ? { audit: options.audit } : {}),
+          ...(sizeStandIn ? { size: sizeStandIn } : {}),
         }).catch((error: unknown) => {
           log(`no task channel, so no crewmate here has a browser: ${messageOf(error)}`);
           return undefined;

@@ -518,6 +518,11 @@ export function hermeticEnv(input: {
     // the first mate, which with no signed-in model puts up a sign-in card
     // the journey never asked for. A spec names another level in `env`.
     INFINITARY_MEMORY_PRESSURE: "normal",
+    // The computer's size is the common 16 GB, eight-processor one's, never
+    // the runner's own (src/core/browser/browserLimit.ts): it runs four task
+    // browsers, where a small runner would run one or two. A spec names
+    // another size in `env`.
+    INFINITARY_COMPUTER_SIZE: "16gb/8",
     // No GitHub CLI unless the spec names its own stand-in, so no test finds
     // or asks the one installed on this Mac (docs/forge.md, "GitHub CLI's sign-in").
     INFINITARY_GITHUB_CLI: "none",

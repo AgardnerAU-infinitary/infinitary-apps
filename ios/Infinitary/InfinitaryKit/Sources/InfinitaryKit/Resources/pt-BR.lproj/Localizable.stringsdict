@@ -543,6 +543,42 @@
       <string>Mais %1$ld chamadas esperam</string>
     </dict>
   </dict>
+  <key>cardBrowserFullOpen</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e abra este de novo.</string>
+      <key>many</key>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.</string>
+      <key>other</key>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullPress</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e pressione o botão de novo.</string>
+      <key>many</key>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.</string>
+      <key>other</key>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.</string>
+    </dict>
+  </dict>
   <key>cardCarriedNotes</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

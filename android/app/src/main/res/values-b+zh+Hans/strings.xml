@@ -729,12 +729,34 @@
     <string name="cardBrowserEngineWouldNotStart">你的组织只允许在已安装的 Chrome 或 Edge 中打开船员的浏览器，而运行此任务的电脑上的 %1$s 没有启动。</string>
     <string name="cardBrowserFit">适应</string>
     <string name="cardBrowserForward">前进</string>
+    <plurals name="cardBrowserFullOpen">
+        <item quantity="other">运行此任务的电脑上已经打开了 %2$s 个任务浏览器。请先停止一个，再重新打开。</item>
+    </plurals>
+    <plurals name="cardBrowserFullPress">
+        <item quantity="other">运行此任务的电脑上已经打开了 %2$s 个任务浏览器。请先停止一个，再按一次按钮。</item>
+    </plurals>
     <string name="cardBrowserHandFailed">%1$s 暂时无法交出浏览器。</string>
     <string name="cardBrowserHttpUpdate">运行这个浏览器的电脑上的 Infinitary 需要更新，才能通过 http 打开网站。</string>
     <string name="cardBrowserManage">管理</string>
     <string name="cardBrowserMore">更多</string>
     <string name="cardBrowserNone">此任务在 %1$s 上没有浏览器。</string>
     <string name="cardBrowserNotSecure">不安全</string>
+    <string name="cardBrowserNumber1">1</string>
+    <string name="cardBrowserNumber10">10</string>
+    <string name="cardBrowserNumber11">11</string>
+    <string name="cardBrowserNumber12">12</string>
+    <string name="cardBrowserNumber13">13</string>
+    <string name="cardBrowserNumber14">14</string>
+    <string name="cardBrowserNumber15">15</string>
+    <string name="cardBrowserNumber16">16</string>
+    <string name="cardBrowserNumber2">2</string>
+    <string name="cardBrowserNumber3">3</string>
+    <string name="cardBrowserNumber4">4</string>
+    <string name="cardBrowserNumber5">5</string>
+    <string name="cardBrowserNumber6">6</string>
+    <string name="cardBrowserNumber7">7</string>
+    <string name="cardBrowserNumber8">8</string>
+    <string name="cardBrowserNumber9">9</string>
     <string name="cardBrowserOpenAgainCaption">全新的浏览器，只带有此任务可以使用的登录</string>
     <string name="cardBrowserOpenFailed">%1$s 暂时无法为此任务打开浏览器。</string>
     <string name="cardBrowserOpenOverHttp">通过 http 打开</string>

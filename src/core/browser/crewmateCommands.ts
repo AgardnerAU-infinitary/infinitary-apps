@@ -502,7 +502,10 @@ export class CrewmateCommands {
       if (this.core.full()) {
         this.core.waiting.add(taskId);
         return refused(
-          `${NUMBER_WORDS[this.core.max] ?? this.core.max} task browsers are already open on ${HERE.this}, the most it runs at once. This task's opens once one of them closes: try again later, or carry on without it.`,
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          this.core.max === 1
+            ? `One task browser is already open on ${HERE.this}, the most it runs at once. This task's opens once it closes: try again later, or carry on without it.`
+            : `${NUMBER_WORDS[this.core.max] ?? this.core.max} task browsers are already open on ${HERE.this}, the most it runs at once. This task's opens once one of them closes: try again later, or carry on without it.`,
         );
       }
       const why = this.core.stopped.get(taskId);

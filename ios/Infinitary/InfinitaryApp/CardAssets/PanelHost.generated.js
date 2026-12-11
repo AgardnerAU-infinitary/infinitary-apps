@@ -24187,6 +24187,228 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Forward`;
   }
+  function cardBrowserFullOpen(input2) {
+    formatNumber(input2.count);
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+          case "one":
+            return `يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم افتح هذا المتصفح مرة أخرى.`;
+          case "two":
+            return `يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم افتح هذا المتصفح مرة أخرى.`;
+          case "few":
+            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+          case "many":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+          default:
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und öffne diesen dann erneut.`;
+          default:
+            return `${number2} Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a abrir este.`;
+          case "many":
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.`;
+          default:
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis rouvrez celui-ci.`;
+          case "many":
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.`;
+          default:
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度開いてください。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 다시 열어 주세요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e abra este de novo.`;
+          case "many":
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.`;
+          default:
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${number2} браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова откройте этот.`;
+          case "few":
+            return `${number2} браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
+          case "many":
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
+          default:
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `运行此任务的电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再重新打开。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `執行這項任務的電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再重新開啟。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Öñé ţášķ ƀŕöŵšéŕ îš áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ îţ, ţĥéñ öþéñ ţĥîš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${number2} ţášķ ƀŕöŵšéŕš áŕé áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ öñé, ţĥéñ öþéñ ţĥîš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮One task browser is already open on this computer. Stop it, then open this again.‬`;
+          default:
+            return `${number2}‮ task browsers are already open on this computer. Stop one, then open this again.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `One task browser is already open on this computer. Stop it, then open this again.`;
+      default:
+        return `${number2} task browsers are already open on this computer. Stop one, then open this again.`;
+    }
+  }
+  function cardBrowserFullPress(input2) {
+    formatNumber(input2.count);
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+          case "one":
+            return `يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم اضغط الزر مرة أخرى.`;
+          case "two":
+            return `يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم اضغط الزر مرة أخرى.`;
+          case "few":
+            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+          case "many":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+          default:
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und drücke dann die Schaltfläche erneut.`;
+          default:
+            return `${number2} Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und drücke dann die Schaltfläche erneut.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a pulsar el botón.`;
+          case "many":
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.`;
+          default:
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis appuyez de nouveau sur le bouton.`;
+          case "many":
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
+          default:
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度ボタンを押してください。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e pressione o botão de novo.`;
+          case "many":
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.`;
+          default:
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${number2} браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова нажмите кнопку.`;
+          case "few":
+            return `${number2} браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
+          case "many":
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
+          default:
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi bấm nút lại.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `运行此任务的电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再按一次按钮。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `執行這項任務的電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再按一次按鈕。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Öñé ţášķ ƀŕöŵšéŕ îš áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ îţ, ţĥéñ þŕéšš ţĥé ƀûţţöñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${number2} ţášķ ƀŕöŵšéŕš áŕé áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ öñé, ţĥéñ þŕéšš ţĥé ƀûţţöñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮One task browser is already open on this computer. Stop it, then press the button again.‬`;
+          default:
+            return `${number2}‮ task browsers are already open on this computer. Stop one, then press the button again.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `One task browser is already open on this computer. Stop it, then press the button again.`;
+      default:
+        return `${number2} task browsers are already open on this computer. Stop one, then press the button again.`;
+    }
+  }
   function cardBrowserHandFailed(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -24374,6 +24596,502 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not secure‬`;
     }
     return `Not secure`;
+  }
+  function cardBrowserNumber1() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `واحد`;
+      case "de":
+        return `Ein`;
+      case "es":
+        return `uno`;
+      case "fr":
+        return `Un`;
+      case "ja":
+        return `1`;
+      case "ko":
+        return `1`;
+      case "pt-BR":
+        return `um`;
+      case "ru":
+        return `Один`;
+      case "vi":
+        return `một`;
+      case "zh-Hans":
+        return `1`;
+      case "zh-Hant":
+        return `1`;
+      case "en-XA":
+        return `[Öñé ~]`;
+      case "ar-XB":
+        return `‮One‬`;
+    }
+    return `One`;
+  }
+  function cardBrowserNumber10() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عشرة`;
+      case "de":
+        return `Zehn`;
+      case "es":
+        return `diez`;
+      case "fr":
+        return `Dix`;
+      case "ja":
+        return `10`;
+      case "ko":
+        return `10`;
+      case "pt-BR":
+        return `dez`;
+      case "ru":
+        return `Десять`;
+      case "vi":
+        return `mười`;
+      case "zh-Hans":
+        return `10`;
+      case "zh-Hant":
+        return `10`;
+      case "en-XA":
+        return `[Ţéñ ~]`;
+      case "ar-XB":
+        return `‮Ten‬`;
+    }
+    return `Ten`;
+  }
+  function cardBrowserNumber11() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أحد عشر`;
+      case "de":
+        return `Elf`;
+      case "es":
+        return `once`;
+      case "fr":
+        return `Onze`;
+      case "ja":
+        return `11`;
+      case "ko":
+        return `11`;
+      case "pt-BR":
+        return `onze`;
+      case "ru":
+        return `Одиннадцать`;
+      case "vi":
+        return `mười một`;
+      case "zh-Hans":
+        return `11`;
+      case "zh-Hant":
+        return `11`;
+      case "en-XA":
+        return `[Éļéṽéñ ~~]`;
+      case "ar-XB":
+        return `‮Eleven‬`;
+    }
+    return `Eleven`;
+  }
+  function cardBrowserNumber12() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اثنا عشر`;
+      case "de":
+        return `Zwölf`;
+      case "es":
+        return `doce`;
+      case "fr":
+        return `Douze`;
+      case "ja":
+        return `12`;
+      case "ko":
+        return `12`;
+      case "pt-BR":
+        return `doze`;
+      case "ru":
+        return `Двенадцать`;
+      case "vi":
+        return `mười hai`;
+      case "zh-Hans":
+        return `12`;
+      case "zh-Hant":
+        return `12`;
+      case "en-XA":
+        return `[Ţŵéļṽé ~~]`;
+      case "ar-XB":
+        return `‮Twelve‬`;
+    }
+    return `Twelve`;
+  }
+  function cardBrowserNumber13() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثلاثة عشر`;
+      case "de":
+        return `Dreizehn`;
+      case "es":
+        return `trece`;
+      case "fr":
+        return `Treize`;
+      case "ja":
+        return `13`;
+      case "ko":
+        return `13`;
+      case "pt-BR":
+        return `treze`;
+      case "ru":
+        return `Тринадцать`;
+      case "vi":
+        return `mười ba`;
+      case "zh-Hans":
+        return `13`;
+      case "zh-Hant":
+        return `13`;
+      case "en-XA":
+        return `[Ţĥîŕţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Thirteen‬`;
+    }
+    return `Thirteen`;
+  }
+  function cardBrowserNumber14() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أربعة عشر`;
+      case "de":
+        return `Vierzehn`;
+      case "es":
+        return `catorce`;
+      case "fr":
+        return `Quatorze`;
+      case "ja":
+        return `14`;
+      case "ko":
+        return `14`;
+      case "pt-BR":
+        return `catorze`;
+      case "ru":
+        return `Четырнадцать`;
+      case "vi":
+        return `mười bốn`;
+      case "zh-Hans":
+        return `14`;
+      case "zh-Hant":
+        return `14`;
+      case "en-XA":
+        return `[Ƒöûŕţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Fourteen‬`;
+    }
+    return `Fourteen`;
+  }
+  function cardBrowserNumber15() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خمسة عشر`;
+      case "de":
+        return `Fünfzehn`;
+      case "es":
+        return `quince`;
+      case "fr":
+        return `Quinze`;
+      case "ja":
+        return `15`;
+      case "ko":
+        return `15`;
+      case "pt-BR":
+        return `quinze`;
+      case "ru":
+        return `Пятнадцать`;
+      case "vi":
+        return `mười lăm`;
+      case "zh-Hans":
+        return `15`;
+      case "zh-Hant":
+        return `15`;
+      case "en-XA":
+        return `[Ƒîƒţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Fifteen‬`;
+    }
+    return `Fifteen`;
+  }
+  function cardBrowserNumber16() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستة عشر`;
+      case "de":
+        return `Sechzehn`;
+      case "es":
+        return `dieciséis`;
+      case "fr":
+        return `Seize`;
+      case "ja":
+        return `16`;
+      case "ko":
+        return `16`;
+      case "pt-BR":
+        return `dezesseis`;
+      case "ru":
+        return `Шестнадцать`;
+      case "vi":
+        return `mười sáu`;
+      case "zh-Hans":
+        return `16`;
+      case "zh-Hant":
+        return `16`;
+      case "en-XA":
+        return `[Šîẋţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Sixteen‬`;
+    }
+    return `Sixteen`;
+  }
+  function cardBrowserNumber2() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اثنان`;
+      case "de":
+        return `Zwei`;
+      case "es":
+        return `dos`;
+      case "fr":
+        return `Deux`;
+      case "ja":
+        return `2`;
+      case "ko":
+        return `2`;
+      case "pt-BR":
+        return `dois`;
+      case "ru":
+        return `Два`;
+      case "vi":
+        return `hai`;
+      case "zh-Hans":
+        return `2`;
+      case "zh-Hant":
+        return `2`;
+      case "en-XA":
+        return `[Ţŵö ~]`;
+      case "ar-XB":
+        return `‮Two‬`;
+    }
+    return `Two`;
+  }
+  function cardBrowserNumber3() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثلاثة`;
+      case "de":
+        return `Drei`;
+      case "es":
+        return `tres`;
+      case "fr":
+        return `Trois`;
+      case "ja":
+        return `3`;
+      case "ko":
+        return `3`;
+      case "pt-BR":
+        return `três`;
+      case "ru":
+        return `Три`;
+      case "vi":
+        return `ba`;
+      case "zh-Hans":
+        return `3`;
+      case "zh-Hant":
+        return `3`;
+      case "en-XA":
+        return `[Ţĥŕéé ~~]`;
+      case "ar-XB":
+        return `‮Three‬`;
+    }
+    return `Three`;
+  }
+  function cardBrowserNumber4() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أربعة`;
+      case "de":
+        return `Vier`;
+      case "es":
+        return `cuatro`;
+      case "fr":
+        return `Quatre`;
+      case "ja":
+        return `4`;
+      case "ko":
+        return `4`;
+      case "pt-BR":
+        return `quatro`;
+      case "ru":
+        return `Четыре`;
+      case "vi":
+        return `bốn`;
+      case "zh-Hans":
+        return `4`;
+      case "zh-Hant":
+        return `4`;
+      case "en-XA":
+        return `[Ƒöûŕ ~~]`;
+      case "ar-XB":
+        return `‮Four‬`;
+    }
+    return `Four`;
+  }
+  function cardBrowserNumber5() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خمسة`;
+      case "de":
+        return `Fünf`;
+      case "es":
+        return `cinco`;
+      case "fr":
+        return `Cinq`;
+      case "ja":
+        return `5`;
+      case "ko":
+        return `5`;
+      case "pt-BR":
+        return `cinco`;
+      case "ru":
+        return `Пять`;
+      case "vi":
+        return `năm`;
+      case "zh-Hans":
+        return `5`;
+      case "zh-Hant":
+        return `5`;
+      case "en-XA":
+        return `[Ƒîṽé ~~]`;
+      case "ar-XB":
+        return `‮Five‬`;
+    }
+    return `Five`;
+  }
+  function cardBrowserNumber6() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستة`;
+      case "de":
+        return `Sechs`;
+      case "es":
+        return `seis`;
+      case "fr":
+        return `Six`;
+      case "ja":
+        return `6`;
+      case "ko":
+        return `6`;
+      case "pt-BR":
+        return `seis`;
+      case "ru":
+        return `Шесть`;
+      case "vi":
+        return `sáu`;
+      case "zh-Hans":
+        return `6`;
+      case "zh-Hant":
+        return `6`;
+      case "en-XA":
+        return `[Šîẋ ~]`;
+      case "ar-XB":
+        return `‮Six‬`;
+    }
+    return `Six`;
+  }
+  function cardBrowserNumber7() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سبعة`;
+      case "de":
+        return `Sieben`;
+      case "es":
+        return `siete`;
+      case "fr":
+        return `Sept`;
+      case "ja":
+        return `7`;
+      case "ko":
+        return `7`;
+      case "pt-BR":
+        return `sete`;
+      case "ru":
+        return `Семь`;
+      case "vi":
+        return `bảy`;
+      case "zh-Hans":
+        return `7`;
+      case "zh-Hant":
+        return `7`;
+      case "en-XA":
+        return `[Šéṽéñ ~~]`;
+      case "ar-XB":
+        return `‮Seven‬`;
+    }
+    return `Seven`;
+  }
+  function cardBrowserNumber8() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثمانية`;
+      case "de":
+        return `Acht`;
+      case "es":
+        return `ocho`;
+      case "fr":
+        return `Huit`;
+      case "ja":
+        return `8`;
+      case "ko":
+        return `8`;
+      case "pt-BR":
+        return `oito`;
+      case "ru":
+        return `Восемь`;
+      case "vi":
+        return `tám`;
+      case "zh-Hans":
+        return `8`;
+      case "zh-Hant":
+        return `8`;
+      case "en-XA":
+        return `[Éîĝĥţ ~~]`;
+      case "ar-XB":
+        return `‮Eight‬`;
+    }
+    return `Eight`;
+  }
+  function cardBrowserNumber9() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسعة`;
+      case "de":
+        return `Neun`;
+      case "es":
+        return `nueve`;
+      case "fr":
+        return `Neuf`;
+      case "ja":
+        return `9`;
+      case "ko":
+        return `9`;
+      case "pt-BR":
+        return `nove`;
+      case "ru":
+        return `Девять`;
+      case "vi":
+        return `chín`;
+      case "zh-Hans":
+        return `9`;
+      case "zh-Hant":
+        return `9`;
+      case "en-XA":
+        return `[Ñîñé ~~]`;
+      case "ar-XB":
+        return `‮Nine‬`;
+    }
+    return `Nine`;
   }
   function cardBrowserOpenAgainCaption() {
     switch (currentLanguage()) {
@@ -203101,12 +203819,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserEngineWouldNotStart,
     cardBrowserFit,
     cardBrowserForward,
+    cardBrowserFullOpen,
+    cardBrowserFullPress,
     cardBrowserHandFailed,
     cardBrowserHttpUpdate,
     cardBrowserManage,
     cardBrowserMore,
     cardBrowserNone,
     cardBrowserNotSecure,
+    cardBrowserNumber1,
+    cardBrowserNumber10,
+    cardBrowserNumber11,
+    cardBrowserNumber12,
+    cardBrowserNumber13,
+    cardBrowserNumber14,
+    cardBrowserNumber15,
+    cardBrowserNumber16,
+    cardBrowserNumber2,
+    cardBrowserNumber3,
+    cardBrowserNumber4,
+    cardBrowserNumber5,
+    cardBrowserNumber6,
+    cardBrowserNumber7,
+    cardBrowserNumber8,
+    cardBrowserNumber9,
     cardBrowserOpenAgainCaption,
     cardBrowserOpenFailed,
     cardBrowserOpenOverHttp,
@@ -208913,12 +209649,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserEngineWouldNotStart": ["browser"],
     "cardBrowserFit": [],
     "cardBrowserForward": [],
+    "cardBrowserFullOpen": ["count", "number"],
+    "cardBrowserFullPress": ["count", "number"],
     "cardBrowserHandFailed": ["place"],
     "cardBrowserHttpUpdate": [],
     "cardBrowserManage": [],
     "cardBrowserMore": [],
     "cardBrowserNone": ["place"],
     "cardBrowserNotSecure": [],
+    "cardBrowserNumber1": [],
+    "cardBrowserNumber10": [],
+    "cardBrowserNumber11": [],
+    "cardBrowserNumber12": [],
+    "cardBrowserNumber13": [],
+    "cardBrowserNumber14": [],
+    "cardBrowserNumber15": [],
+    "cardBrowserNumber16": [],
+    "cardBrowserNumber2": [],
+    "cardBrowserNumber3": [],
+    "cardBrowserNumber4": [],
+    "cardBrowserNumber5": [],
+    "cardBrowserNumber6": [],
+    "cardBrowserNumber7": [],
+    "cardBrowserNumber8": [],
+    "cardBrowserNumber9": [],
     "cardBrowserOpenAgainCaption": [],
     "cardBrowserOpenFailed": ["place"],
     "cardBrowserOpenOverHttp": [],

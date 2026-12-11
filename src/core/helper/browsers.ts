@@ -11,6 +11,7 @@ import {
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
 import { keptPagesIn } from "../browser/keptPages";
@@ -118,6 +119,8 @@ export type ComputerBrowsersOptions = {
    * for the home's (docs/audit-stream.md).
    */
   audit?: ComputerAudit;
+  /** This computer's size, which sets how many task browsers it runs at once; read from it when absent. */
+  size?: ComputerSize;
   log: (line: string) => void;
 };
 
@@ -170,6 +173,7 @@ export class ComputerBrowsers {
           throw new Error("No browser engine.");
         },
       },
+      max: taskBrowserLimit(options.size ?? thisComputerSize()),
       disabled,
       installedOnly: (task) => this.installedOnly(task),
       evidenceDir: options.evidenceDir,

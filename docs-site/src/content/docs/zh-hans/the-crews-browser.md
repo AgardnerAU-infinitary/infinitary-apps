@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3eddf9eae476bf9b"
+    "d4cc7135831250fe"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -63,7 +63,8 @@ description: 船员可以为它的任务在自己的浏览器中打开网站。�
 当网页需要登录、验证码或付款时，船员会来问你（[见下文](#when-a-page-needs-you)）。
 
 当船员关闭浏览器、你点击**停止浏览器**、它的任务结束、在无人观看时闲置 30 分钟，或 Infinitary 退出时，浏览器就会停止。
-一台电脑最多同时运行四个任务浏览器。
+每台电脑同时运行的任务浏览器数量取决于它的内存：每 4 GB 一个，每个处理器最多一个，最多不超过 16 个。
+16 GB 的电脑运行四个，8 GB 的电脑运行两个。
 
 ## 它怎样找网页 {#how-it-finds-pages}
 
