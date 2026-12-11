@@ -661,7 +661,7 @@ It is not an unsafe data reader, and it never reads the words of an issue, a pul
 Its goal names one release's tag and the waiting tasks the rule found ready for it by key, and it reads the record with `tasks`, by key:
 
 1. The waiting task, for the item's address in its goal, which the first mate wrote from the app's notice, and its `waits`, every task it waits on, closed ones too.
-2. Each wait, and each merged part under a done wait: its state, closing reason, `merge_commit`, and `first_tag` only as a hint of which release to check first, since the project folder's tags can lag or name a tag never published (`docs/task-record.md`, "First tag of merged work").
+2. Each wait, and each merged part under a done wait: its state, closing reason, `merge_commit`, and `first_tag` only as a hint of which release to check first, since a tag can name a release never published (`docs/task-record.md`, "First tag of merged work").
 3. A reproduce step's typed result, for whether it reproduced and its version, and nothing else from it.
 
 Through `github_read` it reads only the item's state, state reason, labels, author and, for a pull request, `pull_request.merged_at`; the authors and times of the item's comments; the permission of each account that commented, except bot accounts (`/repos/{owner}/{repo}/collaborators/{login}/permission`); and the project's published releases.
