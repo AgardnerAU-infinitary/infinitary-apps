@@ -1600,7 +1600,7 @@ async function openCoding(
     customTools,
   });
   sentRequests.set(session, observed.requests);
-  gatePiCalls(session.agent, spec);
+  gatePiCalls(session, spec);
 
   if (personal) sessionManager.appendCustomEntry("personal-resources", personal.digests);
   return new PiRollingSession(session, {

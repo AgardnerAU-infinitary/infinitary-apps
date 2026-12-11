@@ -108,6 +108,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | held (a batch that stopped) | معلّقة | "إيقاف مؤقت" stays for what a person pauses. |
 | hold (on a task) | تعليق | "بعد رفع تعليقها" for once its hold ends. |
 | holds an override passes (named on a task's Activity) | asking first: السؤال أولًا; the open decisions: القرارات المفتوحة; the waits: انتظار العمل الآخر; the open parts: الأجزاء المفتوحة; the checks: الفحوصات; the delivery proof: إثبات التسليم; the saved story: القصة المحفوظة; the heavy-run line: طابور التشغيلات الثقيلة; the cost limit: حد التكلفة; a retired hold: تعليق لم يعد موجودًا | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | خطاف | Plural "الخطافات", as Claude Code's Arabic docs name hooks; the setting is «الخطافات». |
 | How to get it (an ask for a secret) | كيف تحصل عليه | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | مركز وسيط | |
 | idle (a count under Working) | خامل | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
@@ -134,6 +135,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | maintainers (of another project, who review a contribution) | المشرفون | |
 | managed settings (Claude Code's) | الإعدادات المُدارة | "ملف الإعدادات المُدارة" for managed-settings.json. |
 | mark (a place marked on a picture or a page) | علامة | Numbered: "العلامة {mark}"; plural "علامات". |
+| matcher (a Claude Code hook's) | مُطابِق | Claude Code's matcher field; masculine. |
 | MCP service (one turned on in a Google Cloud project) | خدمة MCP | Plural "خدمات MCP"; "خدمة MCP الخاصة بـ Gmail", off is "معطّلة", turn on is "فعّل". |
 | median (Usage, Cost per task) | الوسيط | The middle task of a week's finished tasks; never "average". |
 | merge | دمج | "تعذّر الدمج" for "Cannot merge", "دُمج" for "Merged". |

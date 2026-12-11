@@ -14,25 +14,32 @@ import type { ApprovalMode } from "@shared/approvalMode";
  * function over typed facts, so every runtime's entry point and the bounded
  * check read the same steps:
  *
- * 1. A call its runtime typed as a read, an edit inside the working copy or
- *    one of the app's own tools runs.
- * 2. An administrator's typed rule refuses (the slot sandboxes and denied
+ * 1. An administrator's typed rule refuses (the slot sandboxes and denied
  *    commands fill; none is set today).
- * 3. The crew's approval mode decides: Full access runs; Automatic review
+ * 2. A hook the person turned on stops the call, or holds it for the
+ *    captain's yes on this exact call (docs/hooks.md). A hook only stops or
+ *    asks: the steps after it still decide a call it let through.
+ * 3. A call its runtime typed as a read, an edit inside the working copy or
+ *    one of the app's own tools runs.
+ * 4. The crew's approval mode decides: Full access runs; Automatic review
  *    asks the reviewer; Ask first runs only on the captain's yes on a
  *    consent card naming this exact call, once.
  *
+ * Steps 1 and 2 come before the pass so they see reads and inside edits.
  * A call the runtime itself held for a person's yes runs only on that yes,
  * whatever the mode. Under Automatic review a reviewer's block gives way to
  * the captain's yes too, except a `hard-deny`, which blocks even then. A call
  * too long for the reviewer to read whole is not asked about: it fails the
- * review, so only the captain's yes lets it run.
+ * review, so only the captain's yes lets it run. A hook's ask and any later
+ * step that needs the yes share it: one yes lets the exact call run once.
  */
 
 export type OrderFacts = {
   pass?: GatePass;
   /** An administrator's typed rule that refuses this call, in its own words. */
   adminRefusal?: string;
+  /** A turned-on hook's answer: a stop no yes lifts, or a hold for the captain's yes. */
+  hook?: "deny" | "ask";
   mode: ApprovalMode;
   held: boolean;
   runtimeReviews: boolean;
@@ -85,16 +92,23 @@ export async function gateOrder(
     usesGrant: false,
     ...extra,
   });
-  if (facts.pass && !facts.held) return runs("pass");
   if (facts.adminRefusal !== undefined) return blocks("admin");
+  if (facts.hook === "deny") return blocks("hook");
+  if (facts.hook === "ask" && !facts.grant) return blocks("hook");
+  // A hook's ask holds the call for the yes it has: a step that would run it
+  // runs it on that yes, and spends it.
+  const asked = facts.hook === "ask";
+  const yes = (step: GateStep, extra: Partial<OrderOutcome> = {}) =>
+    asked ? runs("consent", { ...extra, usesGrant: true }) : runs(step, extra);
+  if (facts.pass && !facts.held) return yes("pass");
   if (facts.held) return facts.grant ? runs("consent", { usesGrant: true }) : blocks("held");
-  if (facts.mode === "full") return runs("full");
+  if (facts.mode === "full") return yes("full");
   if (facts.mode === "ask")
     return facts.grant ? runs("consent", { usesGrant: true }) : blocks("ask");
-  if (facts.runtimeReviews) return runs("runtime-review");
+  if (facts.runtimeReviews) return yes("runtime-review");
   const unread: Partial<OrderOutcome> = facts.cut ? { cut: true } : {};
   const verdict = facts.cut ? "failed" : await review();
-  if (verdict === "allow") return runs("reviewer", { review: verdict });
+  if (verdict === "allow") return yes("reviewer", { review: verdict });
   if (verdict !== "hard-deny" && facts.grant)
     return runs("consent", { review: verdict, ...unread, usesGrant: true });
   return blocks("reviewer", { review: verdict, ...unread });
@@ -148,10 +162,17 @@ export function blockedText(
   outcome: Pick<OrderOutcome, "step" | "review" | "cut">,
   key: string,
   adminRefusal?: string,
+  hook?: { answer: "deny" | "ask"; words: string },
 ): string {
   // i18n-exempt: served to the crewmate's model, never shown
   const head = "Infinitary's action gate stopped this call; it did not run.";
   switch (outcome.step) {
+    case "hook":
+      return hook?.answer === "ask"
+        ? // i18n-exempt: served to the crewmate's model, never shown
+          `${head} A hook the captain turned on holds it for their yes: ${hook.words}. ${NO_WORKAROUND} ${consentWay(key)}`
+        : // i18n-exempt: served to the crewmate's model, never shown
+          `${head} A hook the captain turned on refuses it, and its stop is final: ${hook?.words ?? "no reason given"}. ${NO_WORKAROUND} No yes lets it run: change the work so the hook allows it, or report that it is blocked if the task needs it.`;
     case "admin":
       // i18n-exempt: served to the crewmate's model, never shown
       return `${head} An administrator's rule on this computer refuses it: ${adminRefusal ?? "no reason given"}. ${NO_WORKAROUND} No yes lets it run: report that it is blocked if the task needs it.`;
@@ -178,13 +199,18 @@ export function blockedText(
 }
 
 /** A whole verdict from an outcome. */
-export function verdictOf(outcome: OrderOutcome, key: string, adminRefusal?: string): GateVerdict {
+export function verdictOf(
+  outcome: OrderOutcome,
+  key: string,
+  adminRefusal?: string,
+  hook?: { answer: "deny" | "ask"; words: string },
+): GateVerdict {
   return {
     run: outcome.run,
     step: outcome.step,
     key,
     ...(outcome.review ? { review: outcome.review } : {}),
-    ...(outcome.run ? {} : { text: blockedText(outcome, key, adminRefusal) }),
+    ...(outcome.run ? {} : { text: blockedText(outcome, key, adminRefusal, hook) }),
   };
 }
 

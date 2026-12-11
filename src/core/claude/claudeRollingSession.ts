@@ -796,6 +796,15 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
                   approval: () => this.spec.approval?.() ?? FULL_ACCESS,
                   ask: this.spec.actionGate,
                   clientMode: () => permission.reported ?? permission.requested,
+                  ...(this.spec.hooks
+                    ? {
+                        hooks: {
+                          ...this.spec.hooks,
+                          sessionId: () => this.sessionId,
+                          transcriptPath: () => this.recordPath(),
+                        },
+                      }
+                    : {}),
                 }),
               }
             : {}),

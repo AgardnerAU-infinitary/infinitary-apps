@@ -81,6 +81,12 @@ export function verdictLine(record: GateRecord): string {
   const why: Record<GateRecord["step"], string> = {
     pass: "it only reads or edits the working copy",
     admin: "an administrator's rule refuses it",
+    hook:
+      record.hook?.answer === "ask"
+        ? `the hook ${record.hook.name} holds it for the captain's yes`
+        : record.hook?.answer === "fail-result"
+          ? `the hook ${record.hook.name} failed its result after it ran`
+          : `the hook ${record.hook?.name ?? "of the captain's"} refuses it`,
     full: "Full access",
     "runtime-review": "the model's own reviewer decides",
     reviewer: record.cut
@@ -94,9 +100,14 @@ export function verdictLine(record: GateRecord): string {
   return `Action gate: ${ran} ${record.tool} (${record.key}): ${why[record.step]}.`;
 }
 
-/** Whether the captain's yes can lift a stop: every stop but an administrator's refusal and a hard deny. */
-function liftable(record: Pick<GateRecord, "run" | "step" | "review">): boolean {
-  return !record.run && record.step !== "admin" && record.review !== "hard-deny";
+/** Whether the captain's yes can lift a stop: every stop but an administrator's refusal, a hard deny and a hook's stop. */
+function liftable(record: Pick<GateRecord, "run" | "step" | "review" | "hook">): boolean {
+  return (
+    !record.run &&
+    record.step !== "admin" &&
+    record.review !== "hard-deny" &&
+    !(record.step === "hook" && record.hook?.answer !== "ask")
+  );
 }
 
 /**
@@ -139,11 +150,28 @@ export class ActionGate {
     // A call from a task this home no longer knows runs nowhere.
     if (!task) return verdictOf({ run: false, step: "ask", usesGrant: false }, key);
     const approval = stricterApproval(this.options.approval(machineId), there);
+    const hook = action.hook;
+    // An after-call hook that failed a result is recorded; the call already ran.
+    if (hook?.answer === "fail-result") {
+      const record: GateRecord = {
+        runtime: action.runtime,
+        tool: action.tool,
+        key,
+        run: true,
+        step: "hook",
+        mode: approval.mode,
+        hook: { name: hook.name, answer: hook.answer },
+      };
+      this.options.record(taskId, record, verdictLine(record));
+      return { run: true, step: "hook", key };
+    }
+    const stop = hook ? { answer: hook.answer, words: hook.words } : undefined;
     const card = this.options.grant(taskId, key);
     let answer: ReviewAnswer | undefined;
     let outcome = await gateOrder(
       {
         ...(action.pass ? { pass: action.pass } : {}),
+        ...(stop ? { hook: stop.answer } : {}),
         mode: approval.mode,
         held: action.held === true,
         runtimeReviews: action.runtimeReviews === true,
@@ -158,12 +186,12 @@ export class ActionGate {
     if (outcome.usesGrant && (!card || !this.options.spendGrant(taskId, card, key)))
       outcome = {
         run: false,
-        step: action.held ? "held" : outcome.review ? "reviewer" : "ask",
+        step: stop ? "hook" : action.held ? "held" : outcome.review ? "reviewer" : "ask",
         ...(outcome.review ? { review: outcome.review } : {}),
         ...(outcome.cut ? { cut: true } : {}),
         usesGrant: false,
       };
-    const verdict = verdictOf(outcome, key);
+    const verdict = verdictOf(outcome, key, undefined, stop);
     if (recordsStep(outcome.step)) {
       const record: GateRecord = {
         runtime: action.runtime,
@@ -174,6 +202,9 @@ export class ActionGate {
         mode: approval.mode,
         ...(outcome.review ? { review: outcome.review } : {}),
         ...(outcome.cut ? { cut: true } : {}),
+        ...(stop && hook && (outcome.step === "hook" || outcome.step === "consent")
+          ? { hook: { name: hook.name, answer: stop.answer } }
+          : {}),
         ...(answer?.source ? { source: answer.source } : {}),
         ...(answer?.version ? { version: answer.version } : {}),
       };

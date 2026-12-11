@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "d475311c3a7fb237"
+    "5fa44a2d21dde264"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -63,6 +63,11 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Abrir ao fazer login** abre o Infinitary quando você faz login no seu computador.
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.
+- **Hooks** executa seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, da mesma forma em modelos Claude, Pi e Antigravity.
+  Ele começa desativado; ativado, lista cada hook das suas configurações de usuário do Claude Code, das configurações `.claude` dos seus projetos e os que você adiciona ali, com o comando exato e os arquivos que ele executa.
+  Nenhum é executado até você pressionar o **Ativar** dele, e um hook pode parar uma chamada ou marcar o resultado dela como falha.
+  Se o comando ou os arquivos de um hook mudarem depois, ele mostra **Alterado**, e a versão que você ativou continua sendo executada até você pressionar **Ativar de novo**.
+  Cada arquivo que um comando executa tem um botão **Ler** que mostra o texto dele, e a linha diz que os hooks são executados no computador que executa o tripulante, na cópia de trabalho dele.
 - **Ditado** permite pressionar ou segurar uma tecla para falar em vez de digitar, e a fala vira texto no seu computador.
   Desligado, ele deixa a tecla e o microfone para outros apps.
   Veja [O imediato](/pt-br/the-first-mate/#talk-instead-of-typing).

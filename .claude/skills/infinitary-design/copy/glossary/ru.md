@@ -117,6 +117,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | held (a batch that stopped) | приостановлен | "Пакет приостановлен", "Приостановлен с {since}"; "на паузе" stays for what a person pauses. |
 | hold (on a task) | задерживать, задержка | "как только её перестанут задерживать". |
 | holds an override passes (named on a task's Activity) | asking first: сначала спросить; the open decisions: открытые решения; the waits: ожидание другой работы; the open parts: открытые части; the checks: проверки; the delivery proof: подтверждение доставки; the saved story: сохранённая история; the heavy-run line: очередь тяжёлых запусков; the cost limit: лимит затрат; a retired hold: задержка, которой больше нет | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | хук | Masculine, plural "хуки", the word Russian developers and Claude Code's Russian docs use; the setting is «Хуки». |
 | How to get it (an ask for a secret) | Как его получить | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (where an allowance reader reads from) | хаб | |
 | idle (a task or crewmate count) | простаивает | |
@@ -145,6 +146,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | managed settings (Claude Code's) | управляемые настройки | "файл управляемых настроек". |
 | mark (a place marked on a picture or a page) | отметка | "Отметка {mark}", "изображение с отметками"; kept apart from "метка", a task's tag. |
 | Match (a computer's Infinitary to this one's) | Синхронизировать | The button; "синхронизация" in a sentence. |
+| matcher (a Claude Code hook's) | матчер | Masculine; Claude Code's matcher field, transliterated as Russian developers say it. |
 | MCP service (one turned on in a Google Cloud project) | служба MCP | Feminine, plural "службы MCP"; off is "выключена". |
 | median (Usage, Cost per task) | медиана | The middle task of a week's finished tasks; never "среднее". |
 | merge | слить, слияние | "Слить пул-реквест", as GitHub's Russian docs say "слияние"; never "смержить". |

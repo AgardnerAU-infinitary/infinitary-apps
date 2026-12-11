@@ -99,6 +99,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | held (a batch that stopped) | retenu | "Lot retenu", "Retenu depuis {since}"; the same verb as "la retient" on a merge a rule holds. |
 | hold (on a task) | retenue | "elle est retenue", "à la fin de sa retenue"; as in "la retient" for a merge. |
 | holds an override passes (named on a task's Activity) | asking first: la demande préalable; the open decisions: les décisions ouvertes; the waits: les attentes; the open parts: les parties ouvertes; the checks: les vérifications; the delivery proof: la preuve de livraison; the saved story: le récit enregistré; the heavy-run line: la file des exécutions lourdes; the cost limit: le plafond de coût; a retired hold: une retenue qui n’existe plus | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | hook | Masculine, plural "hooks", as Claude Code's French docs keep it; the setting is « Hooks ». |
 | How to get it (an ask for a secret) | Comment l’obtenir | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | au repos | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
@@ -123,6 +124,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | maintainers (of another project, who review a contribution) | mainteneurs | |
 | managed settings (Claude Code's) | réglages gérés | The file an administrator places for Claude Code, as "Settings" is "Réglages". |
 | mark (a place marked on a picture or a page) | repère | Masculine: "repère {mark}", "Image avec ses repères". |
+| matcher (a Claude Code hook's) | matcher | Masculine; Claude Code's own field name, kept. |
 | MCP service (one turned on in a Google Cloud project) | service MCP | "le service MCP pour Gmail", which avoids eliding before Agenda; off is "désactivé", turn on is "activer". |
 | median (Usage, Cost per task) | médiane | The middle task of a week's finished tasks; never "average". |
 | merge | fusionner, fusion | GitHub's French docs say "fusionner"; "Fusion impossible" for "Cannot merge". |

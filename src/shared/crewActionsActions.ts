@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
 import { approvalModeSchema, type CrewActionsView } from "./approvalMode";
+import type { HooksView } from "./hooks";
 
 /**
  * The catalog line for the person's Crew actions pick (docs/managed-policy.md,
@@ -25,5 +26,37 @@ export const crewActionsLines = {
         : v.pick === "auto"
           ? "review crew actions automatically"
           : "ask first for crew actions",
+  },
+  /**
+   * The person's own hooks (docs/hooks.md): the first mate reads which are
+   * on and says so; only the person's click in Settings turns one on.
+   */
+  hooks: {
+    area: "general",
+    tier: "hands",
+    handover: "settings",
+    change: null,
+    current: "inf:settings:hooks:get",
+    value: z.strictObject({}),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "The captain's own hooks, commands that run before and after each crewmate call on every model: this line's current value says whether Hooks is on and lists each hook with its command and state (on runs its approved copy, changed runs the approved copy of a source edited since, off and not-run never run). Say which are on when asked. Offer this line when the captain asks to turn one on or off: app_change offers one card whose button opens Settings → General, where only their click turns a hook on.",
+    alwaysTrail: true,
+    toRequest: () => [],
+    readValue: (current) => {
+      const view = current as HooksView;
+      return {
+        enabled: view.enabled,
+        hooks: view.rows.map((row) => ({
+          source: row.hook.source,
+          ...(row.hook.project ? { project: row.hook.project.name } : {}),
+          event: row.hook.event,
+          matcher: row.hook.matcher,
+          command: row.hook.command,
+          state: row.hook.notRun ? "not-run" : row.state,
+        })),
+      };
+    },
+    // i18n-exempt: an operation's saved title, written in English like every catalog line's done
+    done: () => "offered to open the hooks list",
   },
 } as const satisfies Record<string, ActionLine>;

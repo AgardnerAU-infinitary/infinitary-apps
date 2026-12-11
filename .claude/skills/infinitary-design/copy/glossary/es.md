@@ -96,6 +96,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | held (a batch that stopped) | retenido | "Lote retenido", "Retenido desde las {since}"; the same verb as "lo retiene" on a merge a rule holds. |
 | hold (on a task) | retención | "está retenida", "cuando termine su retención"; as in "lo retiene" for a merge. |
 | holds an override passes (named on a task's Activity) | asking first: la consulta previa; the open decisions: las decisiones abiertas; the waits: las esperas; the open parts: las partes abiertas; the checks: las comprobaciones; the delivery proof: la prueba de entrega; the saved story: la historia guardada; the heavy-run line: la cola de ejecuciones pesadas; the cost limit: el límite de costo; a retired hold: una retención que ya no existe | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | hook | Masculine, plural "hooks", as Claude Code's Spanish docs keep it; the setting is «Hooks». |
 | How to get it (an ask for a secret) | Cómo conseguirlo | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | en reposo | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
@@ -122,6 +123,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | maintainers (of another project, who review a contribution) | mantenedores | |
 | managed settings (Claude Code's) | configuración administrada | "archivo de configuración administrada" for managed-settings.json. |
 | mark (a place marked on a picture or a page) | marca | "la marca {mark}", "Imagen marcada". |
+| matcher (a Claude Code hook's) | matcher | Masculine; Claude Code's own field name, kept. |
 | MCP service (one turned on in a Google Cloud project) | servicio MCP | "el servicio MCP de Gmail", off is "desactivado", turn on is "activar". |
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |
 | merge | fusionar, fusión | GitHub's Spanish docs say "fusionar una solicitud de incorporación de cambios"; the noun is "fusión" ("Tu fusión queda pendiente"). |

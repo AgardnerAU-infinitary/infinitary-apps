@@ -101,6 +101,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | held (a batch that stopped) | 보류 | 보류됨, 보류 중; 일시 정지 stays for what a person pauses |
 | hold (on a task) | 보류 | "once its hold ends" is 보류가 풀리면 |
 | holds an override passes (named on a task's Activity) | asking first: 먼저 묻기; the open decisions: 열린 결정; the waits: 다른 작업 대기; the open parts: 열린 부분; the checks: 검사; the delivery proof: 전달 증명; the saved story: 저장된 스토리; the heavy-run line: 무거운 실행 대기열; the cost limit: 비용 한도; a retired hold: 더 이상 없는 보류 | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | 훅 | As Claude Code's Korean docs name it; the setting is 훅. |
 | How to get it (an ask for a secret) | 받는 방법 | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | 허브 | |
 | idle (a count under Working) | 유휴 | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
@@ -126,6 +127,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | maintainers (of another project, who review a contribution) | 메인테이너 | |
 | managed settings (Claude Code's) | 관리 설정 | The file an administrator places for Claude Code. |
 | mark (a place marked on a picture or a page) | 표시 | "표시 {mark}", "표시한 사진". |
+| matcher (a Claude Code hook's) | 매처 | Claude Code's matcher field. |
 | MCP service (one turned on in a Google Cloud project) | MCP 서비스 | "Gmail MCP 서비스"; off is 꺼져 있음, turn on is 켜다. |
 | median (Usage, Cost per task) | 중앙값 | The middle task of a week's finished tasks; never "average". |
 | merge | 병합, 병합하다 | GitHub's Korean docs; "Cannot merge" is 병합할 수 없어요 |

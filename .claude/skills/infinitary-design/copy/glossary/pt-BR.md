@@ -99,6 +99,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | held (a batch that stopped) | retido | "Lote retido", "Retido desde as {since}"; the same verb as "a retém" on a merge a rule holds. |
 | hold (on a task) | retenção | "está retida", "quando a retenção acabar"; as in "a retém" for a merge. |
 | holds an override passes (named on a task's Activity) | asking first: a consulta prévia; the open decisions: as decisões em aberto; the waits: as esperas; the open parts: as partes em aberto; the checks: as verificações; the delivery proof: a prova de entrega; the saved story: a história salva; the heavy-run line: a fila de execuções pesadas; the cost limit: o limite de custo; a retired hold: uma retenção que não existe mais | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | hook | Masculine, plural "hooks", as Claude Code's Portuguese docs keep it; the setting is “Hooks”. |
 | How to get it (an ask for a secret) | Como obter | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | ociosa (a task), ociosas | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
@@ -120,6 +121,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | maintainers (of another project, who review a contribution) | mantenedores | |
 | managed settings (Claude Code's) | ajustes gerenciados | "arquivo de ajustes gerenciados". |
 | mark (a place marked on a picture or a page) | marca | "a marca {mark}", "Imagem marcada". |
+| matcher (a Claude Code hook's) | matcher | Masculine; Claude Code's own field name, kept. |
 | MCP service (one turned on in a Google Cloud project) | serviço MCP | "o serviço MCP do Gmail", off is "desativado", turn on is "ativar". |
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |
 | merge | mesclar, mesclagem | GitHub's Portuguese docs say "mesclar uma solicitação de pull"; the noun is "mesclagem". |

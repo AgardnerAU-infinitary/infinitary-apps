@@ -1,12 +1,16 @@
 import { randomUUID } from "node:crypto";
+import { join } from "node:path";
 import { type GateAction, gateVerdictSchema } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
+import { HOOK_SET_ROOT, type HookRun } from "@shared/hooks";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { SessionSpec } from "../session/session";
 
 /** A home that decides crewmate calls through its action gate (`action-gate.md`). */
 const ACTION_GATE = contractChange("action-gate");
+/** A home that sends the person's hooks with each crewmate's prompts (`personal-hooks.md`). */
+const PERSONAL_HOOKS = contractChange("personal-hooks");
 /** How long a call waits for the home's gate, its reviewer included; past it the call does not run. */
 const ACTION_GATE_ASK_MS = 60_000;
 
@@ -35,4 +39,19 @@ export function homeActionGate(
         ),
       ),
   };
+}
+
+/**
+ * The spec's `hooks` on a computer that runs work: the person's hooks run
+ * here from the copies the set kept here holds, and one whose copy is
+ * missing stops its call (docs/hooks.md, "On another computer").
+ */
+export function homeCrewHooks(
+  homeChanges: readonly string[] | null | undefined,
+  held: { hooks?: HookRun[] | undefined; task: string },
+  personalRoot: string | undefined,
+): Pick<SessionSpec, "hooks"> {
+  if (!listsChange(homeChanges, PERSONAL_HOOKS)) return {};
+  const copies = personalRoot ? join(personalRoot, HOOK_SET_ROOT) : undefined;
+  return { hooks: { runs: () => held.hooks ?? [], context: { copies, owner: held.task } } };
 }

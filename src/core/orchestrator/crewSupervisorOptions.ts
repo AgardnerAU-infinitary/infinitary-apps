@@ -416,6 +416,15 @@ export type CrewSupervisorOptions = {
     signal?: AbortSignal,
     approval?: import("@shared/approvalMode").CrewApproval,
   ) => Promise<import("@shared/actionGate").GateVerdict>;
+  /**
+   * The person's turned-on hooks for a task of this project, none while
+   * Hooks is off, and the folder of their kept copies on this Mac
+   * (docs/hooks.md).
+   */
+  hooks?: {
+    runsFor: (projectId: string | null) => import("@shared/hooks").HookRun[];
+    copies: () => string;
+  };
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md). */

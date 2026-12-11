@@ -1,6 +1,14 @@
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
-import type { GateVerdict } from "@shared/actionGate";
+import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
+import {
+  afterCall,
+  afterWords,
+  beforeCall,
+  beforeWords,
+  type CrewHooks,
+  hookAction,
+} from "../hooks/hookStep";
 import { claudePass, gateAction } from "../policy/actionKinds";
 import { type ActionGateAsk, gateCall } from "../policy/gateCall";
 
@@ -20,6 +28,12 @@ import { type ActionGateAsk, gateCall } from "../policy/gateCall";
  *   for every call no rule allows: a read or an edit inside the working
  *   copy runs on the hook's verdict, and any other call is held, since that
  *   policy asks a person's yes for each.
+ *
+ * With the person's hooks on (docs/hooks.md), the `PreToolUse` hook runs
+ * them first and hands the gate their stop or ask, and an in-app
+ * `PostToolUse` hook runs the after-call hooks, whose failure the model
+ * reads with the call's result. The client asks both in every mode, even
+ * with its own hooks turned off.
  */
 
 export type ClaudeActionGateInput = {
@@ -32,6 +46,8 @@ export type ClaudeActionGateInput = {
    * client in another mode than the one asked for.
    */
   clientMode: () => string;
+  /** The person's turned-on hooks for this task; none while Hooks is off. */
+  hooks?: CrewHooks;
 };
 
 /** The most hook verdicts kept for the permission check that may follow. */
@@ -40,6 +56,7 @@ const KEPT_VERDICTS_MAX = 256;
 export function claudeActionGate(input: ClaudeActionGateInput): {
   hook: HookCallback;
   canUseTool: CanUseTool;
+  after: HookCallback;
 } {
   const ran = new Map<string, GateVerdict>();
   const keep = (id: string, verdict: GateVerdict) => {
@@ -49,31 +66,49 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       if (oldest !== undefined) ran.delete(oldest);
     }
   };
+  const action = (tool: string, toolInput: unknown, held: boolean): GateAction =>
+    gateAction("claude", tool, toolInput, claudePass(input.cwd, tool, toolInput), {
+      ...(held ? { held: true as const } : {}),
+      // The client's own reviewer decides each call in auto mode: Infinitary's is not asked as well.
+      ...(input.clientMode() === "auto" ? { runtimeReviews: true as const } : {}),
+    });
   const decide = (tool: string, toolInput: unknown, held: boolean, signal?: AbortSignal) =>
-    gateCall(
-      input.approval(),
-      input.ask,
-      gateAction("claude", tool, toolInput, claudePass(input.cwd, tool, toolInput), {
-        ...(held ? { held: true as const } : {}),
-        // The client's own reviewer decides each call in auto mode: Infinitary's is not asked as well.
-        ...(input.clientMode() === "auto" ? { runtimeReviews: true as const } : {}),
-      }),
-      signal,
-    );
+    gateCall(input.approval(), input.ask, action(tool, toolInput, held), signal);
   const hook: HookCallback = async (hookInput, toolUseId, options) => {
     if (hookInput.hook_event_name !== "PreToolUse") return {};
-    const verdict = await decide(hookInput.tool_name, hookInput.tool_input, false, options.signal);
+    const hooks = await beforeCall(
+      input.hooks,
+      "claude",
+      input.cwd,
+      hookInput.tool_name,
+      hookInput.tool_input,
+      { signal: options.signal },
+    );
+    const verdict = hooks.stop
+      ? await gateCall(
+          input.approval(),
+          input.ask,
+          {
+            ...action(hookInput.tool_name, hookInput.tool_input, false),
+            hook: hookAction(hooks.stop.answer, hooks.stop),
+          },
+          options.signal,
+        )
+      : await decide(hookInput.tool_name, hookInput.tool_input, false, options.signal);
+    const said = beforeWords(hooks.notes);
     if (!verdict.run)
       return {
         hookSpecificOutput: {
           hookEventName: "PreToolUse",
           permissionDecision: "deny",
-          permissionDecisionReason: verdict.text ?? "",
+          permissionDecisionReason: [verdict.text ?? "", said].filter(Boolean).join("\n"),
         },
       };
     const id = toolUseId ?? hookInput.tool_use_id;
     if (id) keep(id, verdict);
-    return {};
+    return said
+      ? { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said } }
+      : {};
   };
   const canUseTool: CanUseTool = async (tool, toolInput, options) => {
     const mode = input.clientMode();
@@ -94,5 +129,30 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       ? { behavior: "allow", updatedInput: toolInput }
       : { behavior: "deny", message: verdict.text ?? "" };
   };
-  return { hook, canUseTool };
+  const after: HookCallback = async (hookInput, _toolUseId, options) => {
+    if (hookInput.hook_event_name !== "PostToolUse") return {};
+    const ran = await afterCall(
+      input.hooks,
+      "claude",
+      input.cwd,
+      hookInput.tool_name,
+      hookInput.tool_input,
+      hookInput.tool_response,
+      { signal: options.signal },
+    );
+    if (ran.fail)
+      void input
+        .ask?.({
+          ...action(hookInput.tool_name, hookInput.tool_input, false),
+          hook: hookAction("fail-result", ran.fail),
+        })
+        .catch(() => {});
+    const words = afterWords(ran);
+    if (!words) return {};
+    // A failed result's words go once, as the block's reason; other words join the result.
+    return ran.fail
+      ? { decision: "block" as const, reason: words }
+      : { hookSpecificOutput: { hookEventName: "PostToolUse" as const, additionalContext: words } };
+  };
+  return { hook, canUseTool, after };
 }

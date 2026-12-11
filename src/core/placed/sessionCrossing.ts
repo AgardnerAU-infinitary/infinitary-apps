@@ -106,6 +106,7 @@ export const PLACED_SPEC_FIELDS = {
     stays: "owns",
     why: "a computer that runs work asks the home's gate for each call over its own channel (`homeActionGate`, `inf:work:action-gate`), so the home's gate decides there as here (docs/action-gate.md)",
   },
+  hooks: { carries: ["hooks"] },
   needs: { home: "the home admits a role to a factory with it before anything opens (`admits`)" },
   shell: {
     stays: "owns",

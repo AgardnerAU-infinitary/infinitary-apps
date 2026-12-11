@@ -108,6 +108,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | held (a batch that stopped) | 保留中 | The same word as a merge a rule holds (保留しています); 一時停止 stays for what a person pauses. |
 | hold (on a task) | 保留 | 「保留が解ける」 for a hold ending. |
 | holds an override passes (named on a task's Activity) | asking first: 先に確認; the open decisions: 未決の判断; the waits: ほかの作業の待ち; the open parts: 未完了のパート; the checks: チェック; the delivery proof: 完了の証明; the saved story: 保存したストーリー; the heavy-run line: 重い実行の順番待ち; the cost limit: コスト上限; a retired hold: 廃止された項目 | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | フック | As Claude Code's Japanese docs name it; the setting is「フック」. |
 | How to get it (an ask for a secret) | 入手方法 | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | ハブ | |
 | Idle (a task's state) | アイドル | 待機中 is Queued; both appear in one list. |
@@ -136,6 +137,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | maintainers (of another project, who review a contribution) | メンテナー | |
 | managed settings (Claude Code's) | 管理設定 | The file an administrator places for Claude Code. |
 | mark (a place marked on a picture or a page) | マーク | 「マーク {mark}」, 「マーク付きの画像」. |
+| matcher (a Claude Code hook's) | マッチャー | Claude Code's matcher field. |
 | MCP service (one turned on in a Google Cloud project) | MCP サービス | 「Gmail の MCP サービス」; on and off are オン and オフ. |
 | median (Usage, Cost per task) | 中央値 | The middle task of a week's finished tasks; never "average". |
 | merge | マージ | GitHub Japanese docs; 「マージ済み」 for the merged state. |

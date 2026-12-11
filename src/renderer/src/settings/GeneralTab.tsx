@@ -21,6 +21,7 @@ import { ClaudePolicySection } from "./ClaudePolicySection";
 import { CrewActionsRow } from "./CrewActionsRow";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
+import { HooksRow } from "./HooksRow";
 import { KeptFilesRow } from "./KeptFilesRow";
 import { LocalSeatSection } from "./LocalSeatSection";
 import { OffPanelList } from "./OffPanelList";
@@ -663,6 +664,7 @@ export function GeneralTab() {
           }
         />
         <CrewActionsRow />
+        <HooksRow />
         {!remote && <DictationRow />}
         {!remote && <YourPanelsRow />}
         <KeptFilesRow remote={remote} purges={purges} />

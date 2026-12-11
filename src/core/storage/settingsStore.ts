@@ -25,6 +25,12 @@ import {
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
+import {
+  approvedHookSchema,
+  type SavedHooks,
+  savedHooksSchema,
+  writtenHookSchema,
+} from "@shared/hooks";
 import type { ImageGenerationChoice, ImageGenerationRow } from "@shared/imageGeneration";
 import {
   DEFAULT_KEPT_FILES_LENGTH,
@@ -905,6 +911,31 @@ export class SettingsStore {
 
   setCrewApprovalMode(mode: ApprovalMode): void {
     this.set("crew-approval-mode", approvalModeSchema.parse(mode));
+  }
+
+  /**
+   * The person's hooks for crew work (docs/hooks.md): off with none approved
+   * until they turn Hooks on. Each entry is read on its own, so one this
+   * build cannot read is left out, and never runs.
+   */
+  getHooks(): SavedHooks {
+    const parsed = savedHooksSchema.safeParse(this.get("crew-hooks"));
+    if (!parsed.success) return { enabled: false, approved: [], written: [] };
+    return {
+      enabled: parsed.data.enabled,
+      approved: parsed.data.approved.flatMap((entry) => {
+        const hook = approvedHookSchema.safeParse(entry);
+        return hook.success ? [hook.data] : [];
+      }),
+      written: parsed.data.written.flatMap((entry) => {
+        const hook = writtenHookSchema.safeParse(entry);
+        return hook.success ? [hook.data] : [];
+      }),
+    };
+  }
+
+  setHooks(hooks: SavedHooks): void {
+    this.set("crew-hooks", hooks);
   }
 
   /**

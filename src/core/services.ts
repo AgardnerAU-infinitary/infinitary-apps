@@ -55,6 +55,7 @@ import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
 import { PassSteps, type StepRunner } from "./freeze/passSteps";
 import { startHomeNotifier } from "./homeNotifier";
 import { startHomeProjects } from "./homeProjects";
+import { openHomeHooks } from "./hooks/openHomeHooks";
 import type { HostCapabilities } from "./host";
 import { captureLoginPath } from "./hostEnv";
 import { HomeImages } from "./image/homeImages";
@@ -115,17 +116,13 @@ import { reconcileModelNews, reportsOf } from "./routing/modelNews";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { Runbooks } from "./runbooks/runbooks";
 import { beginRunNote } from "./runNote";
-import { exaFreeUrl } from "./search/exaSearch";
-import { homeWebSearch } from "./search/homeWebSearch";
-import { keyedServiceUrl } from "./search/keyedSearch";
-import { searchKeys } from "./search/searchKeys";
+import { openHomeWebSearch } from "./search/openHomeWebSearch";
 import type { SecretBroker } from "./secrets/brokers";
 import { startHomeSecrets } from "./secrets/homeSecrets";
 import type { SecretsSettings } from "./secrets/settings";
 import { readSelfSource, readSelfSourceIdentity, resolveSelfSourceDir } from "./selfSource/resolve";
 import { SessionBinder } from "./session/binding";
 import { JobEnds, type Told } from "./session/conversationRules";
-import { homePersonalSetOver } from "./session/homePersonalSet";
 import { startHomeSessionFactories } from "./session/homeSessionFactories";
 import { LOCAL_MACHINE_ID, type SessionFactories } from "./session/session";
 import { startHomeSharing } from "./sharing/homeSharing";
@@ -688,8 +685,7 @@ export async function createServices(
     );
   // The browsers of tasks there, composed below with this Mac's own.
   let browsersThere: PlacedBrowsers | undefined;
-  // The home's personal set, kept on each computer that runs work (docs/personal-resources.md).
-  const homePersonalSet = homePersonalSetOver(settings, { now: ticker.now });
+  const homeOwn = openHomeHooks(settings, paths.userData, repos, ticker.now);
   const placed = startHomePlacedSessions({
     tasks,
     paths,
@@ -706,7 +702,7 @@ export async function createServices(
     scheduleWorkPresentation: () => scheduleWorkPresentation("device-reach"),
     broadcastEvent,
     now: ticker.now,
-    homePersonalSet,
+    homePersonalSet: homeOwn.homePersonalSet,
     // A task there binds the account the one account rule picks there.
     selectors: () => homeRouting.selectors,
     policyOf: devicePolicy,
@@ -957,19 +953,11 @@ export async function createServices(
     githubGateway,
   });
   const cardDrafts = new CardDrafts(db, (draft) => emit("inf:cards:draft", draft));
-  // The search services the person adds with their own keys, kept in Secrets (docs/web-search.md).
-  const webSearchKeys = searchKeys({
+  // The search services the person adds with their own keys and the routed search (docs/web-search.md).
+  const { webSearchKeys, webSearch } = openHomeWebSearch({
     keys: integrationKeys,
     settings,
-    urls: {
-      brave: keyedServiceUrl("brave", host.app.packaged),
-      "exa-key": keyedServiceUrl("exa-key", host.app.packaged),
-    },
-  });
-  // The app's routed web search, from the Web search list (docs/web-search.md).
-  const webSearch = homeWebSearch({
-    services: webSearchKeys,
-    choice: () => settings.getWebSearch(),
+    packaged: host.app.packaged,
     accounts: (providerId) => vault.list(providerId),
     sessions: sessionFactories,
     bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
@@ -982,7 +970,6 @@ export async function createServices(
       return { available: slots.routable(pool.available).models, catalog: pool.catalog };
     },
     recordUsage,
-    exaUrl: exaFreeUrl(host.app.packaged),
   });
   // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md),
   // reading each computer's accounts through the port once it is built below.
@@ -1010,7 +997,7 @@ export async function createServices(
     programQuestions,
     slots,
     settings,
-    homePersonalSet,
+    ...homeOwn,
     runbooks,
     sourceLocation,
     sessionFactories,
@@ -1686,6 +1673,7 @@ export async function createServices(
     computerPort,
     policy,
     localYes: yesAtHome.localYes,
+    hooks: homeOwn.homeHooks,
     saidPolicies,
     claudePolicy: async () => {
       const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);

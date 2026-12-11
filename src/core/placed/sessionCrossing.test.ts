@@ -60,6 +60,22 @@ const SET: { [K in keyof SessionSpec]?: Partial<HeldSpec> } = {
   bounds: { bounds: { request: { retries: 3 } } },
   compaction: { compaction: { maxContextTokens: 200_000 } },
   approval: { approval: () => ({ mode: "ask" }) },
+  hooks: {
+    hooks: {
+      runs: () => [
+        {
+          id: "user-0",
+          name: "Claude Code user settings: npx eslint --max-warnings 0 src/",
+          event: "PostToolUse",
+          matcher: "Edit|Write",
+          timeout: 60,
+          parts: ["npx eslint --max-warnings 0 src/"],
+          files: [],
+        },
+      ],
+      context: { copies: undefined, owner: "task-1" },
+    },
+  },
   browserEligible: { browserEligible: true },
   load: { load: true },
   stops: { stops: true },

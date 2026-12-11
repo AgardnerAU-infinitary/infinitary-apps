@@ -112785,6 +112785,901 @@
         ]
       }
     },
+    "inf:settings:hooks:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hook": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "project",
+                        "project-local",
+                        "settings"
+                      ]
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    },
+                    "origin": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "matcher": {
+                      "type": "string",
+                      "maxLength": 1024
+                    },
+                    "type": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "command": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "timeout": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "exec": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "sha256",
+                          "size",
+                          "exec"
+                        ]
+                      }
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "notRun": {
+                      "type": "string",
+                      "enum": [
+                        "event",
+                        "type",
+                        "matcher",
+                        "no-command",
+                        "long-command",
+                        "large-file",
+                        "working-copy-file",
+                        "timeout",
+                        "too-many"
+                      ]
+                    },
+                    "fingerprint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "source",
+                    "event",
+                    "matcher",
+                    "type",
+                    "command",
+                    "timeout",
+                    "files",
+                    "parts",
+                    "fingerprint"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "on",
+                    "changed",
+                    "removed"
+                  ]
+                },
+                "approved": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "project",
+                        "project-local",
+                        "settings"
+                      ]
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    },
+                    "origin": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string",
+                      "enum": [
+                        "PreToolUse",
+                        "PostToolUse"
+                      ]
+                    },
+                    "matcher": {
+                      "type": "string",
+                      "maxLength": 1024
+                    },
+                    "type": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "command": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "timeout": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "exec": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "sha256",
+                          "size",
+                          "exec"
+                        ]
+                      }
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "fingerprint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "approvedAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "source",
+                    "event",
+                    "matcher",
+                    "type",
+                    "command",
+                    "timeout",
+                    "files",
+                    "parts",
+                    "fingerprint",
+                    "approvedAt"
+                  ]
+                }
+              },
+              "required": [
+                "hook",
+                "state"
+              ]
+            }
+          },
+          "written": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "event": {
+                  "type": "string",
+                  "enum": [
+                    "PreToolUse",
+                    "PostToolUse"
+                  ]
+                },
+                "matcher": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                "timeout": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 600
+                }
+              },
+              "required": [
+                "id",
+                "event",
+                "matcher",
+                "command"
+              ]
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "rows",
+          "written"
+        ]
+      }
+    },
+    "inf:settings:hooks:file": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "binary": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "text",
+              "binary"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "inf:settings:hooks:change": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "enabled"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "enabled"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "on"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fingerprint": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "fingerprint"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "off"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "write"
+                  },
+                  "hook": {
+                    "type": "object",
+                    "properties": {
+                      "event": {
+                        "type": "string",
+                        "enum": [
+                          "PreToolUse",
+                          "PostToolUse"
+                        ]
+                      },
+                      "matcher": {
+                        "type": "string",
+                        "maxLength": 1024
+                      },
+                      "command": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                      },
+                      "timeout": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 600
+                      }
+                    },
+                    "required": [
+                      "event",
+                      "matcher",
+                      "command"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "hook"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "unwrite"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hook": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "project",
+                        "project-local",
+                        "settings"
+                      ]
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    },
+                    "origin": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "matcher": {
+                      "type": "string",
+                      "maxLength": 1024
+                    },
+                    "type": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "command": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "timeout": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "exec": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "sha256",
+                          "size",
+                          "exec"
+                        ]
+                      }
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "notRun": {
+                      "type": "string",
+                      "enum": [
+                        "event",
+                        "type",
+                        "matcher",
+                        "no-command",
+                        "long-command",
+                        "large-file",
+                        "working-copy-file",
+                        "timeout",
+                        "too-many"
+                      ]
+                    },
+                    "fingerprint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "source",
+                    "event",
+                    "matcher",
+                    "type",
+                    "command",
+                    "timeout",
+                    "files",
+                    "parts",
+                    "fingerprint"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "on",
+                    "changed",
+                    "removed"
+                  ]
+                },
+                "approved": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "project",
+                        "project-local",
+                        "settings"
+                      ]
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    },
+                    "origin": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string",
+                      "enum": [
+                        "PreToolUse",
+                        "PostToolUse"
+                      ]
+                    },
+                    "matcher": {
+                      "type": "string",
+                      "maxLength": 1024
+                    },
+                    "type": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "command": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "timeout": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "exec": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "sha256",
+                          "size",
+                          "exec"
+                        ]
+                      }
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 8192
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "fingerprint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "approvedAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "source",
+                    "event",
+                    "matcher",
+                    "type",
+                    "command",
+                    "timeout",
+                    "files",
+                    "parts",
+                    "fingerprint",
+                    "approvedAt"
+                  ]
+                }
+              },
+              "required": [
+                "hook",
+                "state"
+              ]
+            }
+          },
+          "written": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "event": {
+                  "type": "string",
+                  "enum": [
+                    "PreToolUse",
+                    "PostToolUse"
+                  ]
+                },
+                "matcher": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                "timeout": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 600
+                }
+              },
+              "required": [
+                "id",
+                "event",
+                "matcher",
+                "command"
+              ]
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "rows",
+          "written"
+        ]
+      }
+    },
     "inf:settings:summary-point:get": {
       "effect": "read",
       "reach": "views",
@@ -141018,6 +141913,32 @@
                   "runtimeReviews": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "hook": {
+                    "type": "object",
+                    "properties": {
+                      "answer": {
+                        "type": "string",
+                        "enum": [
+                          "deny",
+                          "ask",
+                          "fail-result"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 4096
+                      },
+                      "words": {
+                        "type": "string",
+                        "maxLength": 16384
+                      }
+                    },
+                    "required": [
+                      "answer",
+                      "name",
+                      "words"
+                    ]
                   }
                 },
                 "required": [
@@ -141100,6 +142021,7 @@
             "enum": [
               "pass",
               "admin",
+              "hook",
               "full",
               "runtime-review",
               "reviewer",
@@ -174271,6 +175193,98 @@
                         "mode"
                       ]
                     },
+                    "hooks": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "name": {
+                            "type": "string",
+                            "maxLength": 512
+                          },
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "PreToolUse",
+                              "PostToolUse"
+                            ]
+                          },
+                          "matcher": {
+                            "type": "string",
+                            "maxLength": 1024
+                          },
+                          "timeout": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 600
+                          },
+                          "parts": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 8192
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "file": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "file"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "sha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 255
+                                },
+                                "exec": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "sha256",
+                                "name",
+                                "exec"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "event",
+                          "matcher",
+                          "timeout",
+                          "parts",
+                          "files"
+                        ]
+                      }
+                    },
                     "browser": {
                       "type": "boolean"
                     },
@@ -174627,6 +175641,98 @@
                   "required": [
                     "mode"
                   ]
+                },
+                "hooks": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 512
+                      },
+                      "event": {
+                        "type": "string",
+                        "enum": [
+                          "PreToolUse",
+                          "PostToolUse"
+                        ]
+                      },
+                      "matcher": {
+                        "type": "string",
+                        "maxLength": 1024
+                      },
+                      "timeout": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 600
+                      },
+                      "parts": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 8192
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "file": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "file"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "files": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 255
+                            },
+                            "exec": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "sha256",
+                            "name",
+                            "exec"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "event",
+                      "matcher",
+                      "timeout",
+                      "parts",
+                      "files"
+                    ]
+                  }
                 }
               },
               "required": [

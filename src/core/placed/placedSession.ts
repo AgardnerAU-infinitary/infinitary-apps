@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { CrewApproval } from "@shared/approvalMode";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import { HERE } from "@shared/deviceNames";
+import type { HookRun } from "@shared/hooks";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import type {
@@ -65,6 +66,11 @@ export type PlacedSessionLink = {
    * computer that lists `crew-approval.md`; undefined for one that does not.
    */
   approval?(): CrewApproval | undefined;
+  /**
+   * The task's turned-on hooks now, which each prompt carries to a computer
+   * that lists `personal-hooks.md`; undefined for one that does not.
+   */
+  hooks?(): HookRun[] | undefined;
   inReach(): boolean;
   /** The computer lists the idle form of the detach order (`idle-let-go.md`). */
   takesIdleLetGo(): boolean;
@@ -114,6 +120,7 @@ export function promptOrderArgs(
   images: readonly SessionImage[] | undefined,
   compaction: SessionCompaction | undefined,
   approval?: CrewApproval | undefined,
+  hooks?: HookRun[] | undefined,
 ) {
   return [
     {
@@ -123,6 +130,7 @@ export function promptOrderArgs(
       ...(images?.length ? { images } : {}),
       ...(compaction ? { compaction } : {}),
       ...(approval ? { approval } : {}),
+      ...(hooks?.length ? { hooks } : {}),
     },
   ];
 }
@@ -297,6 +305,7 @@ export class PlacedSession implements ModelSession {
       images,
       this.link.compaction?.(),
       this.link.approval?.(),
+      this.link.hooks?.(),
     );
   }
 

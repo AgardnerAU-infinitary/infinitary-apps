@@ -1,5 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import {
+  afterCall,
+  afterWords,
+  beforeCall,
+  beforeWords,
+  type CrewHooks,
+  hookAction,
+} from "../hooks/hookStep";
 import { acpPass, gateAction } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import type { SessionSpec } from "../session/session";
@@ -47,6 +55,15 @@ export async function writeCrewHooks(home: string, platform: NodeJS.Platform): P
 
 type Json = Record<string, unknown>;
 type Answer = { outcome: { outcome: "selected"; optionId: string } | { outcome: "cancelled" } };
+
+/** A protocol tool call's name, or its kind when it has none. */
+function toolOf(call: Json): string {
+  return typeof call.name === "string" && call.name !== ""
+    ? call.name
+    : typeof call.kind === "string"
+      ? call.kind
+      : "tool";
+}
 
 /** The program's answer picking the option of `kind`, or cancelling when it offers none. */
 export function pickOption(options: readonly Json[], kind: "allow_once" | "reject_once"): Answer {
@@ -103,33 +120,101 @@ export class CrewGate {
    * out: the protocol's rejection carries none, so they head the next one.
    */
   private stopped: string[] = [];
+  /** Each call the program began and has not reported done, as it named it, for the after-call hooks. */
+  private readonly calls = new Map<string, Json>();
 
   constructor(
-    private readonly spec: () => Pick<SessionSpec, "cwd" | "approval" | "actionGate" | "tools">,
+    /** The session's spec, with the program's conversation id, which a person's hook reads as its session. */
+    private readonly spec: () => Pick<
+      SessionSpec,
+      "cwd" | "approval" | "actionGate" | "tools" | "hooks"
+    > & {
+      sessionId?: string;
+    },
   ) {}
+
+  private hooks(): CrewHooks | undefined {
+    const hooks = this.spec().hooks;
+    return hooks ? { ...hooks, sessionId: () => this.spec().sessionId ?? "" } : undefined;
+  }
+
+  private actionOf(call: Json, tool: string) {
+    const spec = this.spec();
+    return gateAction(
+      "antigravity",
+      tool,
+      call.rawInput ?? {},
+      acpPass(spec.cwd, call, appToolCall(call, new Set(spec.tools.map((each) => each.name)))),
+    );
+  }
 
   async answer(toolCall: unknown, options: readonly Json[]): Promise<Answer> {
     const call = typeof toolCall === "object" && toolCall !== null ? (toolCall as Json) : {};
-    const tool =
-      typeof call.name === "string" && call.name !== ""
-        ? call.name
-        : typeof call.kind === "string"
-          ? call.kind
-          : "tool";
+    const tool = toolOf(call);
     const spec = this.spec();
+    const action = this.actionOf(call, tool);
+    // The person's hooks read the call whole, by the protocol's kind and locations.
+    const ran = await beforeCall(this.hooks(), "antigravity", spec.cwd, tool, call);
     const verdict = await gateCall(
       spec.approval?.(),
       spec.actionGate,
-      gateAction(
-        "antigravity",
-        tool,
-        call.rawInput ?? {},
-        acpPass(spec.cwd, call, appToolCall(call, new Set(spec.tools.map((each) => each.name)))),
-      ),
+      ran.stop
+        ? {
+            ...action,
+            hook: hookAction(ran.stop.answer, ran.stop),
+          }
+        : action,
     );
+    // The protocol's answer carries no words, so a hook's words lead the next prompt.
+    const said = beforeWords(ran.notes);
+    if (said) this.stopped.push(said);
     if (verdict.run) return pickOption(options, "allow_once");
     if (verdict.text) this.stopped.push(verdict.text);
     return pickOption(options, "reject_once");
+  }
+
+  /**
+   * The person's after-call hooks on a call the program reported done
+   * (docs/hooks.md, "Antigravity"). The program's own after-call hook fails
+   * open and cannot reach the app, so the app runs them here: their words
+   * lead the next prompt, and `fails` is true when a hook failed the
+   * result, which ends the turn so the crewmate reads them before it goes
+   * on.
+   */
+  async after(call: Json, result: string): Promise<{ fails: boolean }> {
+    const hooks = this.hooks();
+    if (!hooks) return { fails: false };
+    const spec = this.spec();
+    const tool = toolOf(call);
+    const ran = await afterCall(hooks, "antigravity", spec.cwd, tool, call, result);
+    const words = afterWords(ran);
+    if (words) this.stopped.push(words);
+    if (ran.fail)
+      void spec
+        .actionGate?.({
+          ...this.actionOf(call, tool),
+          hook: hookAction("fail-result", ran.fail),
+        })
+        .catch(() => {});
+    return { fails: ran.fail !== undefined };
+  }
+
+  /** A call the program began, kept while the person's hooks are on. */
+  began(id: string, call: Json): void {
+    if (this.spec().hooks) this.calls.set(id, call);
+  }
+
+  /**
+   * A call the program reported done: its after-call hooks run, and `fail`
+   * runs when one failed it, which ends the turn so their words lead the next prompt.
+   */
+  ended(id: string, result: string, fail: () => unknown): void {
+    const call = this.calls.get(id);
+    this.calls.delete(id);
+    if (call)
+      void this.after(call, result).then(({ fails }) => {
+        if (fails) fail();
+      });
   }
 
   /**

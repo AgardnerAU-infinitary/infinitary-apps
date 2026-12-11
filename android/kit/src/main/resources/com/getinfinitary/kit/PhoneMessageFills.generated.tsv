@@ -5248,6 +5248,64 @@ settingsGeneralTasksPurged	count	count
 settingsGeneralYourPanels		
 settingsGeneralYourPanelsOn		
 settingsGeneralYourPanelsSafeMode		
+settingsHooks		
+settingsHooksAfter		
+settingsHooksBefore		
+settingsHooksCallsApp		
+settingsHooksCallsEdit		
+settingsHooksCallsEvery		
+settingsHooksCallsPattern	pattern	
+settingsHooksCallsRead		
+settingsHooksCallsSearch		
+settingsHooksCallsShell		
+settingsHooksCallsWeb		
+settingsHooksCallsWrite		
+settingsHooksChangedNote		
+settingsHooksDescription		
+settingsHooksFile	fingerprint,path	
+settingsHooksFileNotText		
+settingsHooksFileUnreadable		
+settingsHooksFoundIn	file,source	
+settingsHooksHideFile		
+settingsHooksNone		
+settingsHooksNotRunEvent		
+settingsHooksNotRunLargeFile		
+settingsHooksNotRunLongCommand		
+settingsHooksNotRunMatcher		
+settingsHooksNotRunNoCommand		
+settingsHooksNotRunTimeout		
+settingsHooksNotRunTooMany		
+settingsHooksNotRunType		
+settingsHooksNotRunWorkingCopyFile		
+settingsHooksReadFile		
+settingsHooksRefusedCannotRun		
+settingsHooksRefusedChanged		
+settingsHooksRefusedGone		
+settingsHooksRefusedOff		
+settingsHooksRefusedUnreadable		
+settingsHooksRemove		
+settingsHooksRemovedNote		
+settingsHooksSourceProject	project	
+settingsHooksSourceProjectLocal	project	
+settingsHooksSourceSettings		
+settingsHooksSourceUser		
+settingsHooksStateChanged		
+settingsHooksStateNotRun		
+settingsHooksStateOff		
+settingsHooksStateOn		
+settingsHooksStateRemoved		
+settingsHooksTimeLimit	seconds	
+settingsHooksTurnOff		
+settingsHooksTurnOn		
+settingsHooksTurnOnAgain		
+settingsHooksWhenCalls	calls,when	
+settingsHooksWhere		
+settingsHooksWrite		
+settingsHooksWriteAdd		
+settingsHooksWriteCommand		
+settingsHooksWriteMatcher		
+settingsHooksWriteTimeout	seconds	
+settingsHooksWriteWhen		
 settingsImageGenerationAllow	source	
 settingsImageGenerationCodexUses		
 settingsImageGenerationCodexWhere		

@@ -110,3 +110,41 @@ describe("gateCall over every local mode and home answer", () => {
     expect(cases).toBe(3 * GATE_STEPS.length * 2);
   });
 });
+
+/**
+ * INF-11292's approved plan, part personal-hooks: a hook's stop "holds in
+ * every mode, Full access included", and the computer that ran the hook
+ * holds it whatever the home answers.
+ */
+describe("a call a hook stopped or held", () => {
+  const hook = (answer: "deny" | "ask") => ({ answer, name: "guard.sh", words: "no" });
+
+  it("never takes the pass or Full access shortcut, and stops with no home", async () => {
+    const read = { ...gateAction("pi", "read", { path: "a" }, "read"), hook: hook("deny") };
+    expect(await gateCall({ mode: "full" }, undefined, read)).toMatchObject({
+      run: false,
+      step: "hook",
+    });
+  });
+
+  it("holds a deny whatever the home answers", async () => {
+    const denied = { ...CURL, hook: hook("deny") };
+    expect(await gateCall({ mode: "full" }, async (a) => ran(a), denied)).toMatchObject({
+      run: false,
+      step: "hook",
+    });
+  });
+
+  it("runs an ask only on the yes the home spent for it", async () => {
+    const asked = { ...CURL, hook: hook("ask") };
+    expect(await gateCall({ mode: "full" }, async (a) => ran(a), asked)).toMatchObject({
+      run: false,
+    });
+    const consent = async (a: GateAction): Promise<GateVerdict> => ({
+      run: true,
+      step: "consent",
+      key: actionKey(a),
+    });
+    expect(await gateCall({ mode: "full" }, consent, asked)).toMatchObject({ run: true });
+  });
+});

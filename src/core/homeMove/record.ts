@@ -45,6 +45,7 @@ export const RECORD_ROOTS = [
   "integrations",
   "private-sites.json",
   "plugins",
+  "hooks",
   "fleet/personal",
   "panel-files",
   "firstmate",

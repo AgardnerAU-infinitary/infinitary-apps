@@ -75,6 +75,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "Sets the command Infinitary runs every five minutes; only the person's own Save after seeing the whole command sets it, and the first mate may only open the sheet",
   ],
+  "inf:settings:hooks:change": [
+    "consent",
+    "Turns a person's hook on to run at every crewmate call, or writes one; only the person's own Turn on after seeing the exact command and files sets it, and the first mate never turns one on",
+  ],
   "inf:accounts:allowance-reader-check": [
     "consent",
     "Runs a command the person typed, once, on their Check now; the first mate never runs one",

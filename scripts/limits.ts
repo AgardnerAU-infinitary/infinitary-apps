@@ -55,6 +55,30 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A person's hooks cross the connection with each prompt and their kept
+  // copies travel in the personal set (docs/hooks.md); the list and each
+  // copy stay inside one message and one set.
+  "src/shared/hooks.ts": {
+    // The approved personal hooks plan caps a hook's time limit at 10 minutes.
+    HOOK_TIMEOUT_MAX_SECONDS: {
+      rests: "consent",
+      way: "a hook naming more than 10 minutes is listed as Not run, since every call it covers would wait that long; the person shortens it or splits its work",
+    },
+    HOOKS_MAX: physical(
+      "hooks past the 64th are listed as Not run; the person removes hooks they no longer use",
+    ),
+    HOOK_FILE_MAX_BYTES: physical(
+      "a hook whose command names a file over 1 MiB is listed as Not run; the person points the command at a smaller script",
+    ),
+    HOOK_COMMAND_MAX: physical(
+      "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
+    ),
+  },
+  "src/core/hooks/hookRunner.ts": {
+    OUTPUT_MAX: physical(
+      "a hook's output past 64 KiB per stream is not read; its exit code still decides, and the hook writes its answer first",
+    ),
+  },
   "src/shared/planParts.ts": {
     PLAN_PART_GOAL_MAX: record(
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",
@@ -123,6 +147,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/actionGate.ts": {
+    GATE_HOOK_NAME_MAX: physical(
+      "a longer hook name is cut on the computer, saying so, and the gate still records and holds the stop",
+    ),
+    GATE_HOOK_WORDS_MAX: physical(
+      "a hook's longer words are cut on the computer, saying so; the crewmate reads the hook's whole words there",
+    ),
     GATE_INPUT_MAX: physical(
       "100,000 characters fits beside the rest of the review question in a 64,000-token window, the smallest among the default decision models; a longer call is marked cut, the reviewer is not asked and it runs only on the captain's yes",
     ),

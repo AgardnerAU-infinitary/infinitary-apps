@@ -107,6 +107,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | held (a batch that stopped) | đang tạm giữ | "Lô đang tạm giữ", "Tạm giữ từ {since}". |
 | hold (on a task) | tạm giữ | "đang tạm giữ", "khi hết tạm giữ". |
 | holds an override passes (named on a task's Activity) | asking first: hỏi trước; the open decisions: các quyết định đang mở; the waits: các mục đang chờ; the open parts: các phần đang mở; the checks: các kiểm tra; the delivery proof: bằng chứng bàn giao; the saved story: bản mô tả đã lưu; the heavy-run line: hàng chờ tác vụ nặng; the cost limit: giới hạn chi phí; a retired hold: một mục tạm giữ không còn dùng | Joined as one list in the reader's language on the line. |
+| hook (Claude Code's, run before or after a call) | hook | Kept in English, as Claude Code's Vietnamese docs and Vietnamese developers say it; the setting is "Hook". |
 | How to get it (an ask for a secret) | Cách lấy | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | đang nghỉ | The tasks under Working whose row mark is not the ember working mark. |
@@ -131,6 +132,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | maintainers (of another project, who review a contribution) | người bảo trì | |
 | managed settings (Claude Code's) | cài đặt được quản lý | "tệp cài đặt được quản lý". |
 | mark (a place marked on a picture or a page) | dấu đánh dấu | "dấu {mark}", "Ảnh đã đánh dấu". |
+| matcher (a Claude Code hook's) | matcher | Claude Code's own field name, kept. |
 | MCP service (one turned on in a Google Cloud project) | dịch vụ MCP | "dịch vụ MCP cho Gmail"; off is "tắt", turn on is "bật". |
 | median (Usage, Cost per task) | trung vị | The middle task of a week's finished tasks; never "trung bình" (average). |
 | merge | gộp | "Gộp pull request", "Gộp nhánh", "Không thể gộp". |

@@ -39,6 +39,10 @@ export const GATE_INPUT_MAX = 100_000;
  */
 export const GATE_CALL_MAX = FRAME_TEMPLATE_MAX_BYTES;
 
+/** The longest hook name and words a gate action carries; the computer cuts longer ones (`hookAction`). */
+export const GATE_HOOK_NAME_MAX = 4096;
+export const GATE_HOOK_WORDS_MAX = 16_384;
+
 export const gateActionSchema = z.object({
   runtime: gateRuntimeSchema,
   /** The tool's name as its runtime calls it. */
@@ -76,6 +80,21 @@ export const gateActionSchema = z.object({
    * no reviewer of its own and two reviews never stack.
    */
   runtimeReviews: z.literal(true).optional(),
+  /**
+   * A hook the person turned on answered this call on the computer that runs
+   * it (docs/hooks.md): `deny` stops it and no yes lifts it, `ask` stops it
+   * until the captain's yes for this exact call, and `fail-result` records an
+   * after-call hook that failed the result of a call that already ran. Sent
+   * only to a home that lists `personal-hooks`; the computer holds its own
+   * stop whatever the home answers.
+   */
+  hook: z
+    .object({
+      answer: z.enum(["deny", "ask", "fail-result"]),
+      name: z.string().max(GATE_HOOK_NAME_MAX),
+      words: z.string().max(GATE_HOOK_WORDS_MAX),
+    })
+    .optional(),
 });
 export type GateAction = z.infer<typeof gateActionSchema>;
 
@@ -83,6 +102,7 @@ export type GateAction = z.infer<typeof gateActionSchema>;
 export const GATE_STEPS = [
   "pass",
   "admin",
+  "hook",
   "full",
   "runtime-review",
   "reviewer",
@@ -143,6 +163,8 @@ export type GateRecord = {
   input?: string;
   /** A stop the captain's yes could lift, but its input is longer than `GATE_CALL_MAX`, so no card shows it. */
   uncarried?: true;
+  /** The hook that answered, by its name, and how: a stop, an ask, or a failed result after the call. */
+  hook?: { name: string; answer: "deny" | "ask" | "fail-result" };
   /** The reviewer's source and question version, when it answered. */
   source?: string;
   version?: string;

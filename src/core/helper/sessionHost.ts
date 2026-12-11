@@ -5,6 +5,7 @@ import { UseOnLeftOut } from "@shared/accountUseOn";
 import type { CrewApproval } from "@shared/approvalMode";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
+import type { HookRun } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
 import { NO_POLICY } from "@shared/managedPolicy";
@@ -85,7 +86,7 @@ import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
-import { homeActionGate } from "./homeActionGate";
+import { homeActionGate, homeCrewHooks } from "./homeActionGate";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
@@ -172,6 +173,8 @@ type Held = OutboxTask & {
   compaction?: SessionCompaction | undefined;
   /** The crew's approval mode and review rules the home sent with the open (`crew-approval.md`). */
   approval?: CrewApproval | undefined;
+  /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
+  hooks?: HookRun[] | undefined;
   backend: SessionBackend | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
@@ -550,6 +553,8 @@ export class SessionHost {
         // access with no review rules, as from a home before the change.
         held.approval = prompt.approval;
         refuseSessionPrompt(held.backend, this.options.policy?.(), this.options.homeChanges?.());
+        // Likewise its hooks: none is Hooks off, or a home before the change.
+        held.hooks = prompt.hooks;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
         break;
@@ -738,6 +743,7 @@ export class SessionHost {
     held.speed = spec.speed === true;
     held.compaction = spec.compaction;
     held.approval = spec.approval;
+    held.hooks = spec.hooks;
     if (held.opening) await held.opening;
     held.project = spec.binding.project;
     const excluded = await heldAccountLeavesOut(this.options.accounts, held);
@@ -943,6 +949,7 @@ export class SessionHost {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
+        ...homeCrewHooks(this.options.homeChanges?.(), held, this.options.personal?.root()),
         ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
           this.call(held, channel, fields, signal),
         ),

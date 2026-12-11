@@ -23,7 +23,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { actionKey } from "../policy/actionOrder";
 import type { ActionGateAsk } from "../policy/gateCall";
-import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
+import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../session/session";
 import { type BoundTool, bindTools, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { AntigravityOffers } from "./antigravityModels";
@@ -74,6 +74,7 @@ function setUp(
     platform?: NodeJS.Platform;
     approval?: CrewApproval;
     actionGate?: ActionGateAsk;
+    hooks?: NonNullable<SessionSpec["hooks"]>;
   } = {},
 ) {
   const home = scratchDir("infinitary-antigravity-");
@@ -117,6 +118,7 @@ function setUp(
   const approval = options.approval;
   if (approval) spec.approval = () => approval;
   if (options.actionGate) spec.actionGate = options.actionGate;
+  if (options.hooks) spec.hooks = options.hooks;
   const events: SessionEvent[] = [];
   const start = async (resume?: SessionResume) => {
     const session = await factory.open(
@@ -220,6 +222,115 @@ describe("an Antigravity crewmate under the action gate", () => {
     // prompt, set apart from the person's words, which the program joins on.
     await session.prompt("Go on.");
     expect(run.prompts()[1]?.join("")).toContain("Stopped by the action gate.\n\nGo on.");
+  });
+});
+
+describe("an Antigravity crewmate under the person's hooks", () => {
+  // INF-11292's approved plan, part personal-hooks: on Antigravity, "if it
+  // cannot return words within the turn, a failing hook cancels the turn
+  // and the next turn opens with its words". The program's own after-call
+  // hook fails open on an answer it cannot read and cannot reach the app
+  // (docs/hooks.md, "Where it runs"), so the app runs it on the call's end.
+  // The same plan: "exit 2 or deny stops with no yes", here under Full
+  // access, where only the hook stands between the model and the command.
+  it("rejects a command a hook denies before it runs, and the next prompt opens with the hook's words", async () => {
+    const asked: GateAction[] = [];
+    const ask = async (action: GateAction): Promise<GateVerdict> => {
+      asked.push(action);
+      return action.hook
+        ? { run: false, step: "hook", key: actionKey(action), text: action.hook.words }
+        : { run: true, step: "full", key: actionKey(action) };
+    };
+    const run = setUp(
+      {
+        version: "1.5.26",
+        models: [GEMINI],
+        currentModel: GEMINI.id,
+        turns: [
+          [
+            {
+              permission: {
+                name: "run_command",
+                kind: "execute",
+                rawInput: { CommandLine: "touch notes.txt" },
+              },
+            },
+            { say: "Done." },
+          ],
+          [{ say: "Understood." }],
+        ],
+      },
+      {
+        approval: { mode: "full" },
+        actionGate: ask,
+        hooks: {
+          runs: () => [
+            {
+              id: "user-guard",
+              name: "Claude Code user settings: guard",
+              event: "PreToolUse",
+              matcher: "Bash",
+              timeout: 10,
+              parts: [
+                `input=$(cat); case "$input" in *touch*) echo "no new files from the shell" >&2; exit 2;; esac; exit 0`,
+              ],
+              files: [],
+            },
+          ],
+          context: { copies: undefined, owner: "task-1" },
+        },
+      },
+    );
+    const session = await run.start();
+    await session.prompt("Make a notes file.");
+    const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
+    expect(answers).toEqual([{ outcome: { outcome: "selected", optionId: "no" } }]);
+    expect(asked.map((action) => action.hook?.answer)).toEqual(["deny"]);
+    await session.prompt("Go on.");
+    expect(run.prompts()[1]?.join("")).toContain("no new files from the shell");
+  });
+
+  it("ends the turn when an after-call hook fails a finished command, and the next prompt opens with its words", async () => {
+    const run = setUp(
+      {
+        version: "1.5.26",
+        models: [GEMINI],
+        currentModel: GEMINI.id,
+        turns: [
+          [
+            { shell: { command: "npm test", output: "1 failing" } },
+            { wait: "cancel" },
+            { say: "Never reached." },
+          ],
+          [{ say: "Fixed." }],
+        ],
+      },
+      {
+        hooks: {
+          runs: () => [
+            {
+              id: "user-check",
+              name: "Claude Code user settings: check",
+              event: "PostToolUse",
+              matcher: "Bash",
+              timeout: 10,
+              parts: [`cat >/dev/null; echo "tests must pass before going on" >&2; exit 2`],
+              files: [],
+            },
+          ],
+          context: { copies: undefined, owner: "task-1" },
+        },
+      },
+    );
+    const session = await run.start();
+    await session.prompt("Run the tests.");
+    // The app cancelled the turn the stand-in held open after the command.
+    expect(run.log().some((entry) => entry.method === "session/cancel")).toBe(true);
+    await session.prompt("Go on.");
+    const next = run.prompts()[1]?.join("") ?? "";
+    expect(next).toMatch(/^A hook the captain turned on failed this call's result/);
+    expect(next).toContain("tests must pass before going on");
+    expect(next).toMatch(/Go on\.$/);
   });
 });
 

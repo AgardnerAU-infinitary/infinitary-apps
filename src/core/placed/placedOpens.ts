@@ -37,8 +37,11 @@ import {
   confirmedSpec,
   FENCED_READER,
   type HeldSpec,
+  hooksNow,
+  hooksRefusal,
   type OpenTakes,
   openWithBrowserPolicy,
+  PERSONAL_HOOKS,
   POLICY_SKILL_SWITCHES,
   type ReopenProgress,
   readyPlacedPrompt,
@@ -217,6 +220,10 @@ export class PlacedOpens {
               this.reach.listsChange(deviceId, change),
             );
             if (behind) throw behind;
+            const hooksBehind = hooksRefusal(spec, deviceId, (change) =>
+              this.reach.listsChange(deviceId, change),
+            );
+            if (hooksBehind) throw hooksBehind;
             turnOrigin = await this.reach.copies.followProject(deviceId, task, turnOrigin);
             // A reopen that began while the project was followed is waited for too.
             if ((await placed.reopening) === false) throw new NotOpenThere(task);
@@ -250,6 +257,9 @@ export class PlacedOpens {
         // Never sent to a computer without the change, which `order` refuses first.
         approval: () =>
           this.reach.listsChange(deviceId, CREW_APPROVAL) ? approvalNow(spec) : undefined,
+        // Never sent to a computer without the change, which `order` refuses first.
+        hooks: () =>
+          this.reach.listsChange(deviceId, PERSONAL_HOOKS) ? hooksNow(spec) : undefined,
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.reach.listsChange(deviceId, IDLE_LET_GO),
         takesFirstSteer: () => this.reach.listsChange(deviceId, STEER_FIRST),

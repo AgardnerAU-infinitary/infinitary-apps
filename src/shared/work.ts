@@ -11,6 +11,7 @@ import {
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
@@ -345,6 +346,11 @@ export const placedSpecSchema = z.object({
    * Full access with no rules.
    */
   approval: crewApprovalSchema.optional(),
+  /**
+   * The person's turned-on hooks for this task (docs/hooks.md), sent only to
+   * a computer that lists `personal-hooks.md`; absent is none.
+   */
+  hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
   /**
    * The task has its own browser on that computer (docs/task-browser.md,
    * "On another computer"): its crewmate's shell is given `infinitary-browser-axi`
@@ -1150,6 +1156,8 @@ export const workOrders = {
       compaction: placedCompactionSchema.optional(),
       /** The crew's approval now, for a computer that lists `crew-approval.md`; its client takes it at its next start. */
       approval: crewApprovalSchema.optional(),
+      /** The task's turned-on hooks now, for a computer that lists `personal-hooks.md`; absent is none. */
+      hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
     }),
     response: z.object({ turn: z.number().int().positive() }),
   },

@@ -228,7 +228,7 @@ type ClaudeSessionOptionsInput = {
      * A crewmate's action gate (`claudeActionGate`, docs/action-gate.md):
      * its hook before every call, and its answer to the client's prompts.
      */
-    actionGate?: { hook: HookCallback; canUseTool: CanUseTool };
+    actionGate?: { hook: HookCallback; canUseTool: CanUseTool; after?: HookCallback };
   };
 };
 
@@ -295,6 +295,14 @@ function toolServer(
  * `disableAllHooks`: that switch turns off the hooks settings, plugins and
  * skills declare.
  */
+/**
+ * How long the client waits for the gate's callbacks, in seconds: a timer's
+ * longest delay. A callback the client gives up on lets its call run, so the
+ * gate's own wait - a person's hooks for up to 10 minutes each, a reviewer,
+ * or the captain's yes - ends it, never the client's own 600-second default.
+ */
+const GATE_HOOK_TIMEOUT_SECONDS = 2_147_483;
+
 function sessionHooks(
   tools: readonly BoundTool[],
   toolGate?: HookCallback,
@@ -303,6 +311,7 @@ function sessionHooks(
   skillHooks?: HookCallback,
   searchGate?: HookCallback,
   actionGate?: HookCallback,
+  afterGate?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
@@ -313,8 +322,13 @@ function sessionHooks(
     ...(shellFolder ? [shellFolder] : []),
   ];
   const hooks: NonNullable<Options["hooks"]> = {
-    ...(gates.length > 0 ? { PreToolUse: [{ hooks: gates }] } : {}),
+    ...(gates.length > 0
+      ? { PreToolUse: [{ hooks: gates, timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
+      : {}),
     ...(tools.length > 0 ? { PostToolBatch: [{ hooks: [claudeToolNameHint(tools)] }] } : {}),
+    ...(afterGate
+      ? { PostToolUse: [{ hooks: [afterGate], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
+      : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
 }
@@ -499,6 +513,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
           ? claudeWebSearchGate(spec.providerSearch)
           : undefined,
         attachment.actionGate?.hook,
+        attachment.actionGate?.after,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

@@ -1,5 +1,6 @@
 /** What the home asks a computer that runs work to open, how a conversation there opens again, and what it confirmed it opened against what the home asked. */
 import type { CrewApproval } from "@shared/approvalMode";
+import type { HookRun } from "@shared/hooks";
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider } from "@shared/providers";
 import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
@@ -34,6 +35,37 @@ export const FENCED_READER = contractChange("fenced-reader");
 export const CREW_APPROVAL = contractChange("crew-approval");
 /** A computer that asks the home's action gate before a crewmate's calls (`action-gate.md`). */
 export const ACTION_GATE = contractChange("action-gate");
+
+/** A computer that runs the person's hooks at its crewmates' calls (`personal-hooks.md`). */
+export const PERSONAL_HOOKS = contractChange("personal-hooks");
+
+/** The task's turned-on hooks a computer is sent now: none while Hooks is off. */
+export function hooksNow(spec: Pick<SessionSpec, "hooks">): HookRun[] | undefined {
+  const runs = spec.hooks?.runs();
+  return runs && runs.length > 0 ? [...runs] : undefined;
+}
+
+/**
+ * The refusal for a computer without `personal-hooks.md` while the task has
+ * a hook turned on: it would run the crewmate's calls with no hook, so no
+ * message is sent there until it updates. It holds only while a hook is on,
+ * read again each time.
+ */
+export function hooksRefusal(
+  spec: Pick<SessionSpec, "hooks">,
+  deviceId: string,
+  lists: (change: ContractChangeName) => boolean,
+): ComputerBehindError | undefined {
+  const required = () => hooksNow(spec) !== undefined && !lists(PERSONAL_HOOKS);
+  if (!required()) return undefined;
+  return new ComputerBehindError(
+    // i18n-exempt: served to the first mate, which words it for the captain.
+    "This computer must be updated before a crewmate can work on it while Hooks is on in Settings, General.",
+    deviceId,
+    PERSONAL_HOOKS,
+    required,
+  );
+}
 
 /**
  * The crew's approval a computer is sent now: nothing at Full access with no
@@ -230,6 +262,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     // The rule as it stands when the conversation opens there (`summary-point.md`).
     ...(compaction ? { compaction } : {}),
     ...(approval ? { approval } : {}),
+    ...(takes.listsChange(deviceId, PERSONAL_HOOKS) && hooksNow(spec)
+      ? { hooks: hooksNow(spec) }
+      : {}),
   });
 }
 

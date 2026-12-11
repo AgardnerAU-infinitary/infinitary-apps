@@ -325,6 +325,12 @@ export type SessionSpec = {
    * under a mode other than Full access. Absent, such a call does not run.
    */
   actionGate?: import("../policy/gateCall").ActionGateAsk;
+  /**
+   * The person's turned-on hooks for this task (docs/hooks.md), which every
+   * runtime runs at its gate before and after each call; absent while Hooks
+   * is off. A runtime fills the session's own id and record.
+   */
+  hooks?: Omit<import("../hooks/hookStep").CrewHooks, "sessionId" | "transcriptPath">;
   needs?: Partial<Pick<ControlProfile, "steer">>;
   /**
    * What the session's shell carries beyond the host's environment: a

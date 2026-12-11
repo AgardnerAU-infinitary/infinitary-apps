@@ -8,13 +8,16 @@ A crewmate on any model can therefore work under every mode, and routing leaves 
 
 One function decides every call from typed facts (`gateOrder`, `src/core/policy/actionOrder.ts`):
 
-1. A read, an edit inside the working copy or one of the app's own tools runs.
-   Each runtime types its own calls (`claudePass`, `piPass`, `acpPass`, `src/core/policy/actionKinds.ts`); an edit is inside only when every path it names resolves, links followed, inside the working copy and outside its `.git` folder.
-   A shell command is one of the app's tools only when it is a single bare command of the app's own (`infinitary-task-axi`, `infinitary-card-axi`, `infinitary-change-axi`, `infinitary-forge-axi`, `infinitary-knowledge-axi` or `infinitary-panel-axi`, `APP_TOOL_COMMANDS`) with no shell operator and no path.
-2. An administrator's typed rule refuses the call, whatever a yes says.
+1. An administrator's typed rule refuses the call, whatever a yes says.
    The order holds this step (`OrderFacts.adminRefusal`) and its bounded check reads it, but no rule fills it yet, and the home's gate passes none.
    A runtime runs a Full access call before it asks the home (`gateCall`), so the administrator rules, when they arrive, are read on each computer ahead of that shortcut.
-3. The mode decides:
+2. A hook the person turned on stops the call, which no yes lifts, or holds it for the captain's yes on this exact call ([hooks](hooks.md), `OrderFacts.hook`).
+   A hook only stops or asks: a call it lets through still meets the steps after it, and its ask is lifted by the one yes any later step would also need.
+3. A read, an edit inside the working copy or one of the app's own tools runs.
+   Each runtime types its own calls (`claudePass`, `piPass`, `acpPass`, `src/core/policy/actionKinds.ts`); an edit is inside only when every path it names resolves, links followed, inside the working copy and outside its `.git` folder.
+   A shell command is one of the app's tools only when it is a single bare command of the app's own (`infinitary-task-axi`, `infinitary-card-axi`, `infinitary-change-axi`, `infinitary-forge-axi`, `infinitary-knowledge-axi` or `infinitary-panel-axi`, `APP_TOOL_COMMANDS`) with no shell operator and no path.
+   Steps 1 and 2 come before this pass, so an administrator's rule and a hook see reads and inside edits too.
+4. The mode decides:
    - Full access runs the call.
    - Automatic review asks the reviewer ("The reviewer", below).
    - Ask first stops the call unless the captain's yes covers this exact call, once ("The captain's yes", below).
@@ -24,11 +27,12 @@ Under Automatic review a reviewer's block gives way to the captain's yes too, ex
 A call whose input is longer than the reviewer reads (`GateAction.cut`) is not reviewed: it fails the review, so only the captain's yes lets it run.
 A call the gate cannot decide - no gate to ask, a failed or late ask, an answer that does not parse - does not run (`gateCall`, `src/core/policy/gateCall.ts`).
 
-`actionOrder.bounded.test.ts` runs the order over every combination of its facts and each reviewer answer, 2,304 cases, and checks each rule above on its own.
+`actionOrder.bounded.test.ts` runs the order over every combination of its facts, a hook's answer included, and each reviewer answer, and checks each rule above on its own.
 
 ## Where it runs
 
-The first step and Full access read nothing the home holds alone, so a runtime decides them where the crewmate runs and records nothing.
+The first step and Full access read nothing the home holds alone, so a runtime decides them where the crewmate runs and records nothing, unless a hook stopped or held the call.
+The person's hooks run where the crewmate runs, before the gate is asked, and their answer travels with the call (`GateAction.hook`); a computer holds a hook's stop whatever the home answers ([hooks](hooks.md), "Where it runs").
 Every other call asks the home's gate (`ActionGate`, `src/core/policy/actionGateService.ts`), which holds the task, the captain's yeses, the transcript and the reviewer: directly on the home, and over `inf:work:action-gate` from a computer that runs work (`homeActionGate`, `src/core/helper/homeActionGate.ts`).
 A computer that runs work asks only a home that lists the `action-gate` contract change; with an older home, a call the gate would ask about does not run.
 The home reads the mode of the computer the task runs on, the strictest of its policy and the home's, and decides and records each ask under the stricter of that and the approval the ask carries, the one that computer holds the call under by its own policy ([managed policy](managed-policy.md), "A session's own computer").
@@ -107,19 +111,20 @@ The crewmate asks on a consent card whose `allows.gate` names that key; the capt
 The host draws the call itself on that card, its tool and its whole input as the gate stopped it, from the task's timeline (`stoppedCall`, `gateStrip`), in place of the strip a kept yes gets, so the captain sees what the yes lets run, never only the crewmate's words for it.
 A cut call carries its whole input beside the reviewer's cut text (`GateAction.whole`) up to the window's card frame, 524,288 characters (`GATE_CALL_MAX`), so its card shows the end the reviewer never read, and the stops a task keeps stay far within the one connection frame its record is read in; a longer call keeps no input (`uncarried`), and a card naming it is refused with words saying no card can show it, so the crewmate does the work in shorter calls.
 A card whose body with the call drawn whole would still not open, its drawn text being longer than the call, is refused as every oversized card is (`gateCardRefusal`, `cardSizeRefusal`).
-A key the gate has not stopped on the task, or one whose newest stop no yes can lift (an administrator's refusal or `hard-deny`) or that already ran on a yes, is refused when the card goes up.
+A key the gate has not stopped on the task, or one whose newest stop no yes can lift (an administrator's refusal, a hook's stop or `hard-deny`) or that already ran on a yes, is refused when the card goes up.
 The gate lets that exact call run once and marks the yes used (`GateAllowances.spend`, `src/core/tasks/gateAllowances.ts`); a second identical call needs another yes.
 
 ## What a stopped call says
 
 The crewmate reads that the call did not run, why, and never to get the same effect another way (`blockedText`).
-A stop the captain's yes can lift names the key and how to ask; an administrator's refusal and `hard-deny` say no yes lifts them.
+A stop the captain's yes can lift names the key and how to ask; an administrator's refusal, a hook's stop and `hard-deny` say no yes lifts them.
 A crewmate's instructions name the mode when it is not Full access and say the same (`crewApprovalNote`, `src/core/pi/piResources.ts`).
 
 ## The record
 
-Each verdict that decided something - an administrator's refusal, a review, a yes, Ask first, a held call - is a line on the task's timeline, `Action gate: Ran|Stopped <tool> (<key>): <why>.`, with its facts as data: runtime, tool, key, step, mode and the reviewer's verdict, source and question version (`GateRecord`, `src/shared/actionGate.ts`).
+Each verdict that decided something - an administrator's refusal, a hook's stop or ask, a review, a yes, Ask first, a held call - is a line on the task's timeline, `Action gate: Ran|Stopped <tool> (<key>): <why>.`, with its facts as data: runtime, tool, key, step, mode and the reviewer's verdict, source and question version (`GateRecord`, `src/shared/actionGate.ts`).
 A stop the captain's yes can lift also keeps the call's whole input, which its consent card shows, or `uncarried` for a call too long to carry.
+An after-call hook that failed a call's result adds a line too, with step `hook` and answer `fail-result`.
 A pass, Full access and a call the model's own reviewer decides add no line.
 
 ## Repeated stops

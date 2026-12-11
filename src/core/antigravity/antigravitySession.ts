@@ -242,7 +242,7 @@ export class AntigravitySession implements ModelSession {
   private life: "open" | "disposed" = "open";
   private readonly listeners = new Set<(event: SessionEvent) => void>();
   private held: string[] = [];
-  private readonly gate = new CrewGate(() => this.spec);
+  private readonly gate = new CrewGate(() => ({ ...this.spec, sessionId: this.live?.sessionId }));
   private record: AntigravityRecord | undefined;
   private model: OfferedModel | undefined;
   /** The model the owner was last told of. */
@@ -923,6 +923,7 @@ export class AntigravitySession implements ModelSession {
           if (update.sessionUpdate !== "tool_call") return;
           this.read(turn);
           turn.started.add(callId);
+          this.gate.began(callId, update);
           const toolName = toolNameOf(update, this.own);
           this.record.toolCall(callId, toolName, toolArgsOf(update));
           this.noteShell(update);
@@ -952,6 +953,7 @@ export class AntigravitySession implements ModelSession {
           // The model's next request follows the tool's answer.
           this.emit({ type: "request_started" });
           turn.afterTool = true;
+          this.gate.ended(callId, result, () => this.turn === turn && this.abort());
         }
         return;
       }

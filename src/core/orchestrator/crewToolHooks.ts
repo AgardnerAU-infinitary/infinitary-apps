@@ -205,6 +205,17 @@ export class CrewToolHooks {
               Promise.reject(new Error("No action gate.")),
           }
         : {}),
+      ...(this.core.options.hooks
+        ? {
+            hooks: {
+              runs: () =>
+                this.core.options.hooks?.runsFor(
+                  this.core.options.tasks.get(task.id)?.repoId ?? null,
+                ) ?? [],
+              context: { copies: this.core.options.hooks.copies(), owner: task.id },
+            },
+          }
+        : {}),
       requestedSpeed: (model) =>
         this.core.options.tasks.get(task.id)?.shape?.override_speed ??
         this.core.options.crewSpeed?.(model) ??

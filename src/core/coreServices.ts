@@ -388,6 +388,8 @@ export type CoreServices = {
   policy: ManagedPolicyOwner;
   /** The yes at this computer before another device controls its first mate (docs/managed-policy.md, "A yes on this computer"). */
   localYes: LocalYes;
+  /** The person's own hooks for crew work, Settings, General's Hooks row (docs/hooks.md). */
+  hooks: import("./hooks/homeHooks").HomeHooks;
   /**
    * How a Claude Code policy on this computer sets the mode Claude runs in,
    * read fresh, or null when its Claude settings cannot be read.

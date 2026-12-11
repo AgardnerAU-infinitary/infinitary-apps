@@ -5254,6 +5254,64 @@ public enum PhoneMessages {
     public static func `settingsGeneralYourPanels`() -> String { PhoneWords.format("settingsGeneralYourPanels", []) }
     public static func `settingsGeneralYourPanelsOn`() -> String { PhoneWords.format("settingsGeneralYourPanelsOn", []) }
     public static func `settingsGeneralYourPanelsSafeMode`() -> String { PhoneWords.format("settingsGeneralYourPanelsSafeMode", []) }
+    public static func `settingsHooks`() -> String { PhoneWords.format("settingsHooks", []) }
+    public static func `settingsHooksAfter`() -> String { PhoneWords.format("settingsHooksAfter", []) }
+    public static func `settingsHooksBefore`() -> String { PhoneWords.format("settingsHooksBefore", []) }
+    public static func `settingsHooksCallsApp`() -> String { PhoneWords.format("settingsHooksCallsApp", []) }
+    public static func `settingsHooksCallsEdit`() -> String { PhoneWords.format("settingsHooksCallsEdit", []) }
+    public static func `settingsHooksCallsEvery`() -> String { PhoneWords.format("settingsHooksCallsEvery", []) }
+    public static func `settingsHooksCallsPattern`(`pattern`: String) -> String { PhoneWords.format("settingsHooksCallsPattern", [`pattern`]) }
+    public static func `settingsHooksCallsRead`() -> String { PhoneWords.format("settingsHooksCallsRead", []) }
+    public static func `settingsHooksCallsSearch`() -> String { PhoneWords.format("settingsHooksCallsSearch", []) }
+    public static func `settingsHooksCallsShell`() -> String { PhoneWords.format("settingsHooksCallsShell", []) }
+    public static func `settingsHooksCallsWeb`() -> String { PhoneWords.format("settingsHooksCallsWeb", []) }
+    public static func `settingsHooksCallsWrite`() -> String { PhoneWords.format("settingsHooksCallsWrite", []) }
+    public static func `settingsHooksChangedNote`() -> String { PhoneWords.format("settingsHooksChangedNote", []) }
+    public static func `settingsHooksDescription`() -> String { PhoneWords.format("settingsHooksDescription", []) }
+    public static func `settingsHooksFile`(`fingerprint`: String, `path`: String) -> String { PhoneWords.format("settingsHooksFile", [`fingerprint`, `path`]) }
+    public static func `settingsHooksFileNotText`() -> String { PhoneWords.format("settingsHooksFileNotText", []) }
+    public static func `settingsHooksFileUnreadable`() -> String { PhoneWords.format("settingsHooksFileUnreadable", []) }
+    public static func `settingsHooksFoundIn`(`file`: String, `source`: String) -> String { PhoneWords.format("settingsHooksFoundIn", [`file`, `source`]) }
+    public static func `settingsHooksHideFile`() -> String { PhoneWords.format("settingsHooksHideFile", []) }
+    public static func `settingsHooksNone`() -> String { PhoneWords.format("settingsHooksNone", []) }
+    public static func `settingsHooksNotRunEvent`() -> String { PhoneWords.format("settingsHooksNotRunEvent", []) }
+    public static func `settingsHooksNotRunLargeFile`() -> String { PhoneWords.format("settingsHooksNotRunLargeFile", []) }
+    public static func `settingsHooksNotRunLongCommand`() -> String { PhoneWords.format("settingsHooksNotRunLongCommand", []) }
+    public static func `settingsHooksNotRunMatcher`() -> String { PhoneWords.format("settingsHooksNotRunMatcher", []) }
+    public static func `settingsHooksNotRunNoCommand`() -> String { PhoneWords.format("settingsHooksNotRunNoCommand", []) }
+    public static func `settingsHooksNotRunTimeout`() -> String { PhoneWords.format("settingsHooksNotRunTimeout", []) }
+    public static func `settingsHooksNotRunTooMany`() -> String { PhoneWords.format("settingsHooksNotRunTooMany", []) }
+    public static func `settingsHooksNotRunType`() -> String { PhoneWords.format("settingsHooksNotRunType", []) }
+    public static func `settingsHooksNotRunWorkingCopyFile`() -> String { PhoneWords.format("settingsHooksNotRunWorkingCopyFile", []) }
+    public static func `settingsHooksReadFile`() -> String { PhoneWords.format("settingsHooksReadFile", []) }
+    public static func `settingsHooksRefusedCannotRun`() -> String { PhoneWords.format("settingsHooksRefusedCannotRun", []) }
+    public static func `settingsHooksRefusedChanged`() -> String { PhoneWords.format("settingsHooksRefusedChanged", []) }
+    public static func `settingsHooksRefusedGone`() -> String { PhoneWords.format("settingsHooksRefusedGone", []) }
+    public static func `settingsHooksRefusedOff`() -> String { PhoneWords.format("settingsHooksRefusedOff", []) }
+    public static func `settingsHooksRefusedUnreadable`() -> String { PhoneWords.format("settingsHooksRefusedUnreadable", []) }
+    public static func `settingsHooksRemove`() -> String { PhoneWords.format("settingsHooksRemove", []) }
+    public static func `settingsHooksRemovedNote`() -> String { PhoneWords.format("settingsHooksRemovedNote", []) }
+    public static func `settingsHooksSourceProject`(`project`: String) -> String { PhoneWords.format("settingsHooksSourceProject", [`project`]) }
+    public static func `settingsHooksSourceProjectLocal`(`project`: String) -> String { PhoneWords.format("settingsHooksSourceProjectLocal", [`project`]) }
+    public static func `settingsHooksSourceSettings`() -> String { PhoneWords.format("settingsHooksSourceSettings", []) }
+    public static func `settingsHooksSourceUser`() -> String { PhoneWords.format("settingsHooksSourceUser", []) }
+    public static func `settingsHooksStateChanged`() -> String { PhoneWords.format("settingsHooksStateChanged", []) }
+    public static func `settingsHooksStateNotRun`() -> String { PhoneWords.format("settingsHooksStateNotRun", []) }
+    public static func `settingsHooksStateOff`() -> String { PhoneWords.format("settingsHooksStateOff", []) }
+    public static func `settingsHooksStateOn`() -> String { PhoneWords.format("settingsHooksStateOn", []) }
+    public static func `settingsHooksStateRemoved`() -> String { PhoneWords.format("settingsHooksStateRemoved", []) }
+    public static func `settingsHooksTimeLimit`(`seconds`: String) -> String { PhoneWords.format("settingsHooksTimeLimit", [`seconds`]) }
+    public static func `settingsHooksTurnOff`() -> String { PhoneWords.format("settingsHooksTurnOff", []) }
+    public static func `settingsHooksTurnOn`() -> String { PhoneWords.format("settingsHooksTurnOn", []) }
+    public static func `settingsHooksTurnOnAgain`() -> String { PhoneWords.format("settingsHooksTurnOnAgain", []) }
+    public static func `settingsHooksWhenCalls`(`calls`: String, `when`: String) -> String { PhoneWords.format("settingsHooksWhenCalls", [`calls`, `when`]) }
+    public static func `settingsHooksWhere`() -> String { PhoneWords.format("settingsHooksWhere", []) }
+    public static func `settingsHooksWrite`() -> String { PhoneWords.format("settingsHooksWrite", []) }
+    public static func `settingsHooksWriteAdd`() -> String { PhoneWords.format("settingsHooksWriteAdd", []) }
+    public static func `settingsHooksWriteCommand`() -> String { PhoneWords.format("settingsHooksWriteCommand", []) }
+    public static func `settingsHooksWriteMatcher`() -> String { PhoneWords.format("settingsHooksWriteMatcher", []) }
+    public static func `settingsHooksWriteTimeout`(`seconds`: String) -> String { PhoneWords.format("settingsHooksWriteTimeout", [`seconds`]) }
+    public static func `settingsHooksWriteWhen`() -> String { PhoneWords.format("settingsHooksWriteWhen", []) }
     public static func `settingsImageGenerationAllow`(`source`: String) -> String { PhoneWords.format("settingsImageGenerationAllow", [`source`]) }
     public static func `settingsImageGenerationCodexUses`() -> String { PhoneWords.format("settingsImageGenerationCodexUses", []) }
     public static func `settingsImageGenerationCodexWhere`() -> String { PhoneWords.format("settingsImageGenerationCodexWhere", []) }
@@ -12527,6 +12585,64 @@ extension PhoneWords {
         "settingsGeneralYourPanels": [],
         "settingsGeneralYourPanelsOn": [],
         "settingsGeneralYourPanelsSafeMode": [],
+        "settingsHooks": [],
+        "settingsHooksAfter": [],
+        "settingsHooksBefore": [],
+        "settingsHooksCallsApp": [],
+        "settingsHooksCallsEdit": [],
+        "settingsHooksCallsEvery": [],
+        "settingsHooksCallsPattern": ["pattern"],
+        "settingsHooksCallsRead": [],
+        "settingsHooksCallsSearch": [],
+        "settingsHooksCallsShell": [],
+        "settingsHooksCallsWeb": [],
+        "settingsHooksCallsWrite": [],
+        "settingsHooksChangedNote": [],
+        "settingsHooksDescription": [],
+        "settingsHooksFile": ["fingerprint", "path"],
+        "settingsHooksFileNotText": [],
+        "settingsHooksFileUnreadable": [],
+        "settingsHooksFoundIn": ["file", "source"],
+        "settingsHooksHideFile": [],
+        "settingsHooksNone": [],
+        "settingsHooksNotRunEvent": [],
+        "settingsHooksNotRunLargeFile": [],
+        "settingsHooksNotRunLongCommand": [],
+        "settingsHooksNotRunMatcher": [],
+        "settingsHooksNotRunNoCommand": [],
+        "settingsHooksNotRunTimeout": [],
+        "settingsHooksNotRunTooMany": [],
+        "settingsHooksNotRunType": [],
+        "settingsHooksNotRunWorkingCopyFile": [],
+        "settingsHooksReadFile": [],
+        "settingsHooksRefusedCannotRun": [],
+        "settingsHooksRefusedChanged": [],
+        "settingsHooksRefusedGone": [],
+        "settingsHooksRefusedOff": [],
+        "settingsHooksRefusedUnreadable": [],
+        "settingsHooksRemove": [],
+        "settingsHooksRemovedNote": [],
+        "settingsHooksSourceProject": ["project"],
+        "settingsHooksSourceProjectLocal": ["project"],
+        "settingsHooksSourceSettings": [],
+        "settingsHooksSourceUser": [],
+        "settingsHooksStateChanged": [],
+        "settingsHooksStateNotRun": [],
+        "settingsHooksStateOff": [],
+        "settingsHooksStateOn": [],
+        "settingsHooksStateRemoved": [],
+        "settingsHooksTimeLimit": ["seconds"],
+        "settingsHooksTurnOff": [],
+        "settingsHooksTurnOn": [],
+        "settingsHooksTurnOnAgain": [],
+        "settingsHooksWhenCalls": ["calls", "when"],
+        "settingsHooksWhere": [],
+        "settingsHooksWrite": [],
+        "settingsHooksWriteAdd": [],
+        "settingsHooksWriteCommand": [],
+        "settingsHooksWriteMatcher": [],
+        "settingsHooksWriteTimeout": ["seconds"],
+        "settingsHooksWriteWhen": [],
         "settingsImageGenerationAllow": ["source"],
         "settingsImageGenerationCodexUses": [],
         "settingsImageGenerationCodexWhere": [],

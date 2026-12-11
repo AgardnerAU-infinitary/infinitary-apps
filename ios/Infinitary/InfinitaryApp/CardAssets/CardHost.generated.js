@@ -140628,6 +140628,1815 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turned off after the app closed twice just after starting. Turn them back on when you are ready.`;
   }
+  function settingsHooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخطافات`;
+      case "de":
+        return `Hooks`;
+      case "es":
+        return `Hooks`;
+      case "fr":
+        return `Hooks`;
+      case "ja":
+        return `フック`;
+      case "ko":
+        return `훅`;
+      case "pt-BR":
+        return `Hooks`;
+      case "ru":
+        return `Хуки`;
+      case "vi":
+        return `Hook`;
+      case "zh-Hans":
+        return `钩子`;
+      case "zh-Hant":
+        return `Hook`;
+      case "en-XA":
+        return `[Ĥööķš ~~]`;
+      case "ar-XB":
+        return `‮Hooks‬`;
+    }
+    return `Hooks`;
+  }
+  function settingsHooksAfter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد الاستدعاء`;
+      case "de":
+        return `Nach einem Aufruf`;
+      case "es":
+        return `Después de una llamada`;
+      case "fr":
+        return `Après un appel`;
+      case "ja":
+        return `呼び出しの後`;
+      case "ko":
+        return `호출 후`;
+      case "pt-BR":
+        return `Depois de uma chamada`;
+      case "ru":
+        return `После вызова`;
+      case "vi":
+        return `Sau lệnh gọi`;
+      case "zh-Hans":
+        return `调用后`;
+      case "zh-Hant":
+        return `呼叫後`;
+      case "en-XA":
+        return `[Åƒţéŕ á çáļļ ~~~~]`;
+      case "ar-XB":
+        return `‮After a call‬`;
+    }
+    return `After a call`;
+  }
+  function settingsHooksBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبل الاستدعاء`;
+      case "de":
+        return `Vor einem Aufruf`;
+      case "es":
+        return `Antes de una llamada`;
+      case "fr":
+        return `Avant un appel`;
+      case "ja":
+        return `呼び出しの前`;
+      case "ko":
+        return `호출 전`;
+      case "pt-BR":
+        return `Antes de uma chamada`;
+      case "ru":
+        return `Перед вызовом`;
+      case "vi":
+        return `Trước lệnh gọi`;
+      case "zh-Hans":
+        return `调用前`;
+      case "zh-Hant":
+        return `呼叫前`;
+      case "en-XA":
+        return `[Ɓéƒöŕé á çáļļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Before a call‬`;
+    }
+    return `Before a call`;
+  }
+  function settingsHooksCallsApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدوات Infinitary الخاصة`;
+      case "de":
+        return `die eigenen Werkzeuge von Infinitary`;
+      case "es":
+        return `las herramientas propias de Infinitary`;
+      case "fr":
+        return `les outils propres à Infinitary`;
+      case "ja":
+        return `Infinitary 独自のツール`;
+      case "ko":
+        return `Infinitary 자체 도구`;
+      case "pt-BR":
+        return `as ferramentas do próprio Infinitary`;
+      case "ru":
+        return `собственные инструменты Infinitary`;
+      case "vi":
+        return `công cụ riêng của Infinitary`;
+      case "zh-Hans":
+        return `Infinitary 自己的工具`;
+      case "zh-Hant":
+        return `Infinitary 自己的工具`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý'š öŵñ ţööļš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary's own tools‬`;
+    }
+    return `Infinitary's own tools`;
+  }
+  function settingsHooksCallsEdit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل الملفات`;
+      case "de":
+        return `Dateien bearbeiten`;
+      case "es":
+        return `ediciones de archivos`;
+      case "fr":
+        return `modifications de fichiers`;
+      case "ja":
+        return `ファイルの編集`;
+      case "ko":
+        return `파일 편집`;
+      case "pt-BR":
+        return `edições de arquivos`;
+      case "ru":
+        return `правка файлов`;
+      case "vi":
+        return `sửa tệp`;
+      case "zh-Hans":
+        return `编辑文件`;
+      case "zh-Hant":
+        return `編輯檔案`;
+      case "en-XA":
+        return `[ƒîļé éðîţš ~~~~]`;
+      case "ar-XB":
+        return `‮file edits‬`;
+    }
+    return `file edits`;
+  }
+  function settingsHooksCallsEvery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل استدعاء`;
+      case "de":
+        return `jeder Aufruf`;
+      case "es":
+        return `cada llamada`;
+      case "fr":
+        return `chaque appel`;
+      case "ja":
+        return `すべての呼び出し`;
+      case "ko":
+        return `모든 호출`;
+      case "pt-BR":
+        return `toda chamada`;
+      case "ru":
+        return `каждый вызов`;
+      case "vi":
+        return `mọi lệnh gọi`;
+      case "zh-Hans":
+        return `每次调用`;
+      case "zh-Hant":
+        return `每次呼叫`;
+      case "en-XA":
+        return `[éṽéŕý çáļļ ~~~~]`;
+      case "ar-XB":
+        return `‮every call‬`;
+    }
+    return `every call`;
+  }
+  function settingsHooksCallsPattern(input2) {
+    const pattern = input2.pattern;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستدعاءات التي يطابق اسمها ${pattern}`;
+      case "de":
+        return `Aufrufe, deren Name zu ${pattern} passt`;
+      case "es":
+        return `llamadas cuyo nombre coincide con ${pattern}`;
+      case "fr":
+        return `appels dont le nom correspond à ${pattern}`;
+      case "ja":
+        return `名前が ${pattern} に一致する呼び出し`;
+      case "ko":
+        return `이름이 ${pattern} 패턴과 일치하는 호출`;
+      case "pt-BR":
+        return `chamadas cujo nome corresponde a ${pattern}`;
+      case "ru":
+        return `вызовы, имя которых соответствует шаблону ${pattern}`;
+      case "vi":
+        return `lệnh gọi có tên khớp với ${pattern}`;
+      case "zh-Hans":
+        return `名称匹配 ${pattern} 的调用`;
+      case "zh-Hant":
+        return `名稱符合 ${pattern} 的呼叫`;
+      case "en-XA":
+        return `[çáļļš ŵĥöšé ñáɱé ɱáţçĥéš ${pattern} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮calls whose name matches ‬${pattern}`;
+    }
+    return `calls whose name matches ${pattern}`;
+  }
+  function settingsHooksCallsRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الملفات`;
+      case "de":
+        return `Dateien lesen`;
+      case "es":
+        return `lecturas de archivos`;
+      case "fr":
+        return `lectures de fichiers`;
+      case "ja":
+        return `ファイルの読み取り`;
+      case "ko":
+        return `파일 읽기`;
+      case "pt-BR":
+        return `leituras de arquivos`;
+      case "ru":
+        return `чтение файлов`;
+      case "vi":
+        return `đọc tệp`;
+      case "zh-Hans":
+        return `读取文件`;
+      case "zh-Hant":
+        return `讀取檔案`;
+      case "en-XA":
+        return `[ƒîļé ŕéáðš ~~~~]`;
+      case "ar-XB":
+        return `‮file reads‬`;
+    }
+    return `file reads`;
+  }
+  function settingsHooksCallsSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في الملفات`;
+      case "de":
+        return `Dateien durchsuchen`;
+      case "es":
+        return `búsquedas de archivos`;
+      case "fr":
+        return `recherches de fichiers`;
+      case "ja":
+        return `ファイルの検索`;
+      case "ko":
+        return `파일 검색`;
+      case "pt-BR":
+        return `buscas em arquivos`;
+      case "ru":
+        return `поиск по файлам`;
+      case "vi":
+        return `tìm tệp`;
+      case "zh-Hans":
+        return `搜索文件`;
+      case "zh-Hant":
+        return `搜尋檔案`;
+      case "en-XA":
+        return `[ƒîļé šéáŕçĥéš ~~~~~]`;
+      case "ar-XB":
+        return `‮file searches‬`;
+    }
+    return `file searches`;
+  }
+  function settingsHooksCallsShell() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوامر shell`;
+      case "de":
+        return `Shell-Befehle`;
+      case "es":
+        return `comandos de shell`;
+      case "fr":
+        return `commandes shell`;
+      case "ja":
+        return `シェルコマンド`;
+      case "ko":
+        return `셸 명령`;
+      case "pt-BR":
+        return `comandos de shell`;
+      case "ru":
+        return `команды оболочки`;
+      case "vi":
+        return `lệnh shell`;
+      case "zh-Hans":
+        return `shell 命令`;
+      case "zh-Hant":
+        return `Shell 指令`;
+      case "en-XA":
+        return `[šĥéļļ çöɱɱáñðš ~~~~~]`;
+      case "ar-XB":
+        return `‮shell commands‬`;
+    }
+    return `shell commands`;
+  }
+  function settingsHooksCallsWeb() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الويب`;
+      case "de":
+        return `Webseiten lesen`;
+      case "es":
+        return `lecturas web`;
+      case "fr":
+        return `lectures web`;
+      case "ja":
+        return `Web の読み取り`;
+      case "ko":
+        return `웹 읽기`;
+      case "pt-BR":
+        return `leituras da web`;
+      case "ru":
+        return `чтение веб-страниц`;
+      case "vi":
+        return `đọc web`;
+      case "zh-Hans":
+        return `读取网页`;
+      case "zh-Hant":
+        return `讀取網頁`;
+      case "en-XA":
+        return `[ŵéƀ ŕéáðš ~~~]`;
+      case "ar-XB":
+        return `‮web reads‬`;
+    }
+    return `web reads`;
+  }
+  function settingsHooksCallsWrite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملفات الجديدة`;
+      case "de":
+        return `neue Dateien`;
+      case "es":
+        return `archivos nuevos`;
+      case "fr":
+        return `nouveaux fichiers`;
+      case "ja":
+        return `新しいファイル`;
+      case "ko":
+        return `새 파일`;
+      case "pt-BR":
+        return `arquivos novos`;
+      case "ru":
+        return `новые файлы`;
+      case "vi":
+        return `tệp mới`;
+      case "zh-Hans":
+        return `新建文件`;
+      case "zh-Hant":
+        return `新增檔案`;
+      case "en-XA":
+        return `[ñéŵ ƒîļéš ~~~]`;
+      case "ar-XB":
+        return `‮new files‬`;
+    }
+    return `new files`;
+  }
+  function settingsHooksChangedNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر هذا الخطاف منذ أن شغّلته. تبقى النسخة التي وافقت عليها، أدناه، تعمل حتى تشغّله مجددًا.`;
+      case "de":
+        return `Dieser Hook hat sich geändert, seit du ihn eingeschaltet hast. Die Fassung, die du freigegeben hast, unten, läuft weiter, bis du ihn wieder einschaltest.`;
+      case "es":
+        return `Este hook cambió desde que lo activaste. La copia que aprobaste, abajo, se sigue ejecutando hasta que lo vuelvas a activar.`;
+      case "fr":
+        return `Ce hook a changé depuis que vous l’avez activé. La copie que vous avez approuvée, ci-dessous, continue de s’exécuter jusqu’à ce que vous le réactiviez.`;
+      case "ja":
+        return `このフックは、オンにした後で変更されました。もう一度オンにするまでは、下に示す承認済みのコピーが引き続き実行されます。`;
+      case "ko":
+        return `이 훅은 켠 뒤로 변경되었어요. 다시 켜기 전까지는 아래에 있는 승인한 사본이 계속 실행돼요.`;
+      case "pt-BR":
+        return `Este hook mudou desde que você o ativou. A cópia que você aprovou, abaixo, continua sendo executada até você ativá-lo de novo.`;
+      case "ru":
+        return `Этот хук изменился с тех пор, как вы его включили. Одобренная вами копия, показанная ниже, продолжает работать, пока вы не включите его снова.`;
+      case "vi":
+        return `Hook này đã thay đổi từ khi bạn bật nó. Bản sao bạn đã duyệt, ở bên dưới, vẫn tiếp tục chạy cho đến khi bạn bật lại.`;
+      case "zh-Hans":
+        return `这个钩子在你打开后已更改。在你重新打开之前，下方你批准的副本会继续运行。`;
+      case "zh-Hant":
+        return `這個 Hook 在你開啟後已變更。在你重新開啟之前，下方你核准的副本會繼續執行。`;
+      case "en-XA":
+        return `[Ţĥîš ĥööķ çĥáñĝéð šîñçé ýöû ţûŕñéð îţ öñ. Ţĥé çöþý ýöû áþþŕöṽéð, ƀéļöŵ, ķééþš ŕûññîñĝ ûñţîļ ýöû ţûŕñ îţ öñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This hook changed since you turned it on. The copy you approved, below, keeps running until you turn it on again.‬`;
+    }
+    return `This hook changed since you turned it on. The copy you approved, below, keeps running until you turn it on again.`;
+  }
+  function settingsHooksDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا أدناه.`;
+      case "de":
+        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf jedem Modell. Ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten. Nichts läuft, bis du unten einen Hook einschaltest.`;
+      case "es":
+        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook abajo.`;
+      case "fr":
+        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur tous les modèles. Un hook peut arrêter un appel ou faire échouer son résultat. Rien ne s’exécute tant que vous n’activez pas un hook ci-dessous.`;
+      case "ja":
+        return `乗組員の呼び出しの前後に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたりできます。下でフックをオンにするまで、何も実行されません。`;
+      case "ko":
+        return `모든 모델에서 선원의 각 호출 전후에 직접 만든 Claude Code 훅을 실행해요. 훅은 호출을 멈추거나 결과를 실패로 처리할 수 있어요. 아래에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
+      case "pt-BR":
+        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, em qualquer modelo. Um hook pode parar uma chamada ou marcar o resultado dela como falha. Nada é executado até você ativar um hook abaixo.`;
+      case "ru":
+        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук ниже.`;
+      case "vi":
+        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook bên dưới.`;
+      case "zh-Hans":
+        return `在每个模型上，于每次船员调用前后运行你自己的 Claude Code 钩子。钩子可以停止一次调用，或把它的结果判为失败。在你于下方打开某个钩子之前，什么都不会运行。`;
+      case "zh-Hant":
+        return `在每個模型上，於每次船員呼叫前後執行你自己的 Claude Code Hook。Hook 可以停止一次呼叫，或把它的結果判為失敗。在你於下方開啟某個 Hook 之前，什麼都不會執行。`;
+      case "en-XA":
+        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, öñ éṽéŕý ɱöðéļ. Å ĥööķ çáñ šţöþ á çáļļ öŕ ƒáîļ îţš ŕéšûļţ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ ƀéļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.‬`;
+    }
+    return `Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.`;
+  }
+  function settingsHooksFile(input2) {
+    const fingerprint = input2.fingerprint;
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${path} · ${fingerprint}`;
+      case "de":
+        return `${path} · ${fingerprint}`;
+      case "es":
+        return `${path} · ${fingerprint}`;
+      case "fr":
+        return `${path} · ${fingerprint}`;
+      case "ja":
+        return `${path} · ${fingerprint}`;
+      case "ko":
+        return `${path} · ${fingerprint}`;
+      case "pt-BR":
+        return `${path} · ${fingerprint}`;
+      case "ru":
+        return `${path} · ${fingerprint}`;
+      case "vi":
+        return `${path} · ${fingerprint}`;
+      case "zh-Hans":
+        return `${path} · ${fingerprint}`;
+      case "zh-Hant":
+        return `${path} · ${fingerprint}`;
+      case "en-XA":
+        return `[${path} · ${fingerprint} ~]`;
+      case "ar-XB":
+        return `${path}‮ · ‬${fingerprint}`;
+    }
+    return `${path} · ${fingerprint}`;
+  }
+  function settingsHooksFileNotText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الملف ليس نصًا.`;
+      case "de":
+        return `Diese Datei ist kein Text.`;
+      case "es":
+        return `Este archivo no es texto.`;
+      case "fr":
+        return `Ce fichier n'est pas du texte.`;
+      case "ja":
+        return `このファイルはテキストではありません。`;
+      case "ko":
+        return `이 파일은 텍스트가 아니에요.`;
+      case "pt-BR":
+        return `Este arquivo não é texto.`;
+      case "ru":
+        return `Этот файл не текстовый.`;
+      case "vi":
+        return `Tệp này không phải văn bản.`;
+      case "zh-Hans":
+        return `此文件不是文本。`;
+      case "zh-Hant":
+        return `此檔案不是文字。`;
+      case "en-XA":
+        return `[Ţĥîš ƒîļé îš ñöţ ţéẋţ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This file is not text.‬`;
+    }
+    return `This file is not text.`;
+  }
+  function settingsHooksFileUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة هذا الملف.`;
+      case "de":
+        return `Diese Datei konnte nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer este archivo.`;
+      case "fr":
+        return `Ce fichier n'a pas pu être lu.`;
+      case "ja":
+        return `このファイルを読めませんでした。`;
+      case "ko":
+        return `이 파일을 읽을 수 없었어요.`;
+      case "pt-BR":
+        return `Não foi possível ler este arquivo.`;
+      case "ru":
+        return `Не удалось прочитать этот файл.`;
+      case "vi":
+        return `Không đọc được tệp này.`;
+      case "zh-Hans":
+        return `无法读取此文件。`;
+      case "zh-Hant":
+        return `無法讀取此檔案。`;
+      case "en-XA":
+        return `[Ţĥîš ƒîļé çöûļð ñöţ ƀé ŕéáð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This file could not be read.‬`;
+    }
+    return `This file could not be read.`;
+  }
+  function settingsHooksFoundIn(input2) {
+    const file = input2.file;
+    const source = input2.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${source}، في ${file}`;
+      case "de":
+        return `${source}, in ${file}`;
+      case "es":
+        return `${source}, en ${file}`;
+      case "fr":
+        return `${source}, dans ${file}`;
+      case "ja":
+        return `${source}（${file}）`;
+      case "ko":
+        return `${source} (${file})`;
+      case "pt-BR":
+        return `${source}, em ${file}`;
+      case "ru":
+        return `${source}, в файле ${file}`;
+      case "vi":
+        return `${source}, trong ${file}`;
+      case "zh-Hans":
+        return `${source}，位于 ${file}`;
+      case "zh-Hant":
+        return `${source}，位於 ${file}`;
+      case "en-XA":
+        return `[${source}, îñ ${file} ~~]`;
+      case "ar-XB":
+        return `${source}‮, in ‬${file}`;
+    }
+    return `${source}, in ${file}`;
+  }
+  function settingsHooksHideFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخفاء`;
+      case "de":
+        return `Ausblenden`;
+      case "es":
+        return `Ocultar`;
+      case "fr":
+        return `Masquer`;
+      case "ja":
+        return `隠す`;
+      case "ko":
+        return `숨기기`;
+      case "pt-BR":
+        return `Ocultar`;
+      case "ru":
+        return `Скрыть`;
+      case "vi":
+        return `Ẩn`;
+      case "zh-Hans":
+        return `隐藏`;
+      case "zh-Hant":
+        return `隱藏`;
+      case "en-XA":
+        return `[Ĥîðé ~~]`;
+      case "ar-XB":
+        return `‮Hide‬`;
+    }
+    return `Hide`;
+  }
+  function settingsHooksNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعثر على خطافات في إعدادات المستخدم في Claude Code ولا في إعدادات .claude لمشاريعك.`;
+      case "de":
+        return `Keine Hooks in deinen Claude-Code-Benutzereinstellungen oder den .claude-Einstellungen deiner Projekte gefunden.`;
+      case "es":
+        return `No se encontraron hooks en tu configuración de usuario de Claude Code ni en la configuración .claude de tus proyectos.`;
+      case "fr":
+        return `Aucun hook trouvé dans vos réglages utilisateur Claude Code ni dans les réglages .claude de vos projets.`;
+      case "ja":
+        return `Claude Code のユーザー設定にも、プロジェクトの .claude の設定にもフックが見つかりません。`;
+      case "ko":
+        return `Claude Code 사용자 설정이나 프로젝트의 .claude 설정에서 훅을 찾지 못했어요.`;
+      case "pt-BR":
+        return `Nenhum hook encontrado nas suas configurações de usuário do Claude Code nem nas configurações .claude dos seus projetos.`;
+      case "ru":
+        return `В ваших пользовательских настройках Claude Code и в настройках .claude ваших проектов хуков не найдено.`;
+      case "vi":
+        return `Không tìm thấy hook nào trong cài đặt người dùng Claude Code của bạn hoặc trong cài đặt .claude của các dự án.`;
+      case "zh-Hans":
+        return `在你的 Claude Code 用户设置和项目的 .claude 设置中都没有找到钩子。`;
+      case "zh-Hant":
+        return `在你的 Claude Code 使用者設定和專案的 .claude 設定中都沒有找到 Hook。`;
+      case "en-XA":
+        return `[Ñö ĥööķš ƒöûñð îñ ýöûŕ Çļáûðé Çöðé ûšéŕ šéţţîñĝš öŕ ýöûŕ þŕöĵéçţš' .çļáûðé šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No hooks found in your Claude Code user settings or your projects' .claude settings.‬`;
+    }
+    return `No hooks found in your Claude Code user settings or your projects' .claude settings.`;
+  }
+  function settingsHooksNotRunEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده.`;
+      case "de":
+        return `Infinitary führt nur Hooks vor und nach einem Aufruf aus.`;
+      case "es":
+        return `Infinitary solo ejecuta hooks antes y después de una llamada.`;
+      case "fr":
+        return `Infinitary n’exécute que les hooks placés avant et après un appel.`;
+      case "ja":
+        return `Infinitary が実行するのは、呼び出しの前後のフックだけです。`;
+      case "ko":
+        return `Infinitary는 호출 전후의 훅만 실행해요.`;
+      case "pt-BR":
+        return `O Infinitary só executa hooks antes e depois de uma chamada.`;
+      case "ru":
+        return `Infinitary запускает только хуки до и после вызова.`;
+      case "vi":
+        return `Infinitary chỉ chạy hook trước và sau lệnh gọi.`;
+      case "zh-Hans":
+        return `Infinitary 只运行调用前后的钩子。`;
+      case "zh-Hant":
+        return `Infinitary 只執行呼叫前後的 Hook。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕûñš öñļý ĥööķš ƀéƒöŕé áñð áƒţéŕ á çáļļ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary runs only hooks before and after a call.‬`;
+    }
+    return `Infinitary runs only hooks before and after a call.`;
+  }
+  function settingsHooksNotRunLargeFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكر أمره ملفًا أكبر من 1 ميبيبايت، ولا يحتفظ Infinitary بنسخة منه.`;
+      case "de":
+        return `Sein Befehl nennt eine Datei über 1 MiB, von der Infinitary keine Kopie behält.`;
+      case "es":
+        return `Su comando indica un archivo de más de 1 MiB, del que Infinitary no guarda copia.`;
+      case "fr":
+        return `Sa commande nomme un fichier de plus de 1 Mio, dont Infinitary ne garde pas de copie.`;
+      case "ja":
+        return `コマンドが 1 MiB を超えるファイルを指定しています。Infinitary はそのコピーを保持しません。`;
+      case "ko":
+        return `명령이 1MiB가 넘는 파일을 지정해요. Infinitary는 그 파일의 사본을 보관하지 않아요.`;
+      case "pt-BR":
+        return `O comando dele indica um arquivo com mais de 1 MiB, do qual o Infinitary não guarda cópia.`;
+      case "ru":
+        return `Его команда называет файл больше 1 МиБ, копию которого Infinitary не хранит.`;
+      case "vi":
+        return `Lệnh của nó nêu một tệp lớn hơn 1 MiB, mà Infinitary không giữ bản sao.`;
+      case "zh-Hans":
+        return `它的命令指定了一个超过 1 MiB 的文件，Infinitary 不会保留其副本。`;
+      case "zh-Hant":
+        return `它的指令指定了一個超過 1 MiB 的檔案，Infinitary 不會保留其副本。`;
+      case "en-XA":
+        return `[Îţš çöɱɱáñð ñáɱéš á ƒîļé öṽéŕ 1 ṀîƁ, ŵĥîçĥ Îñƒîñîţáŕý ðöéš ñöţ ķééþ á çöþý öƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its command names a file over 1 MiB, which Infinitary does not keep a copy of.‬`;
+    }
+    return `Its command names a file over 1 MiB, which Infinitary does not keep a copy of.`;
+  }
+  function settingsHooksNotRunLongCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أمره أطول من أن يُشغَّل.`;
+      case "de":
+        return `Sein Befehl ist zu lang, um ihn auszuführen.`;
+      case "es":
+        return `Su comando es demasiado largo para ejecutarse.`;
+      case "fr":
+        return `Sa commande est trop longue pour être exécutée.`;
+      case "ja":
+        return `コマンドが長すぎて実行できません。`;
+      case "ko":
+        return `명령이 너무 길어서 실행할 수 없어요.`;
+      case "pt-BR":
+        return `O comando dele é longo demais para ser executado.`;
+      case "ru":
+        return `Его команда слишком длинная для запуска.`;
+      case "vi":
+        return `Lệnh của nó quá dài để chạy.`;
+      case "zh-Hans":
+        return `它的命令太长，无法运行。`;
+      case "zh-Hant":
+        return `它的指令太長，無法執行。`;
+      case "en-XA":
+        return `[Îţš çöɱɱáñð îš ţöö ļöñĝ ţö ŕûñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its command is too long to run.‬`;
+    }
+    return `Its command is too long to run.`;
+  }
+  function settingsHooksNotRunMatcher() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مُطابِقه ليس نمطًا يستطيع Infinitary قراءته.`;
+      case "de":
+        return `Sein Matcher ist kein Muster, das Infinitary lesen kann.`;
+      case "es":
+        return `Su matcher no es un patrón que Infinitary pueda leer.`;
+      case "fr":
+        return `Son matcher n’est pas un motif qu’Infinitary sait lire.`;
+      case "ja":
+        return `マッチャーが、Infinitary の読み取れるパターンではありません。`;
+      case "ko":
+        return `매처가 Infinitary가 읽을 수 있는 패턴이 아니에요.`;
+      case "pt-BR":
+        return `O matcher dele não é um padrão que o Infinitary consiga ler.`;
+      case "ru":
+        return `Его матчер — не шаблон, который Infinitary умеет читать.`;
+      case "vi":
+        return `Matcher của nó không phải là mẫu mà Infinitary đọc được.`;
+      case "zh-Hans":
+        return `它的匹配器不是 Infinitary 能读懂的模式。`;
+      case "zh-Hant":
+        return `它的比對器不是 Infinitary 能讀懂的模式。`;
+      case "en-XA":
+        return `[Îţš ɱáţçĥéŕ îš ñöţ á þáţţéŕñ Îñƒîñîţáŕý çáñ ŕéáð. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its matcher is not a pattern Infinitary can read.‬`;
+    }
+    return `Its matcher is not a pattern Infinitary can read.`;
+  }
+  function settingsHooksNotRunNoCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحدد أي أمر.`;
+      case "de":
+        return `Er nennt keinen Befehl.`;
+      case "es":
+        return `No indica ningún comando.`;
+      case "fr":
+        return `Il ne nomme aucune commande.`;
+      case "ja":
+        return `コマンドが指定されていません。`;
+      case "ko":
+        return `명령이 지정되지 않았어요.`;
+      case "pt-BR":
+        return `Ele não indica nenhum comando.`;
+      case "ru":
+        return `В нём не указана команда.`;
+      case "vi":
+        return `Nó không nêu lệnh nào.`;
+      case "zh-Hans":
+        return `它没有指定命令。`;
+      case "zh-Hant":
+        return `它沒有指定指令。`;
+      case "en-XA":
+        return `[Îţ ñáɱéš ñö çöɱɱáñð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮It names no command.‬`;
+    }
+    return `It names no command.`;
+  }
+  function settingsHooksNotRunTimeout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهلته ليست بين ثانية واحدة و10 دقائق.`;
+      case "de":
+        return `Sein Zeitlimit liegt nicht zwischen 1 Sekunde und 10 Minuten.`;
+      case "es":
+        return `Su límite de tiempo no está entre 1 segundo y 10 minutos.`;
+      case "fr":
+        return `Son délai maximal n’est pas compris entre 1 seconde et 10 minutes.`;
+      case "ja":
+        return `制限時間が1秒から10分の範囲にありません。`;
+      case "ko":
+        return `제한 시간이 1초에서 10분 사이가 아니에요.`;
+      case "pt-BR":
+        return `O limite de tempo dele não está entre 1 segundo e 10 minutos.`;
+      case "ru":
+        return `Его лимит времени выходит за пределы от 1 секунды до 10 минут.`;
+      case "vi":
+        return `Giới hạn thời gian của nó không nằm trong khoảng 1 giây đến 10 phút.`;
+      case "zh-Hans":
+        return `它的时间限制不在 1 秒到 10 分钟之间。`;
+      case "zh-Hant":
+        return `它的時間限制不在 1 秒到 10 分鐘之間。`;
+      case "en-XA":
+        return `[Îţš ţîɱé ļîɱîţ îš ñöţ ƀéţŵééñ 1 šéçöñð áñð 10 ɱîñûţéš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its time limit is not between 1 second and 10 minutes.‬`;
+    }
+    return `Its time limit is not between 1 second and 10 minutes.`;
+  }
+  function settingsHooksNotRunTooMany() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary أكثر من 64 خطافًا.`;
+      case "de":
+        return `Infinitary führt höchstens 64 Hooks aus.`;
+      case "es":
+        return `Infinitary ejecuta como máximo 64 hooks.`;
+      case "fr":
+        return `Infinitary exécute au plus 64 hooks.`;
+      case "ja":
+        return `Infinitary が実行するフックは最大64個です。`;
+      case "ko":
+        return `Infinitary는 훅을 최대 64개까지 실행해요.`;
+      case "pt-BR":
+        return `O Infinitary executa no máximo 64 hooks.`;
+      case "ru":
+        return `Infinitary запускает не больше 64 хуков.`;
+      case "vi":
+        return `Infinitary chạy tối đa 64 hook.`;
+      case "zh-Hans":
+        return `Infinitary 最多运行 64 个钩子。`;
+      case "zh-Hant":
+        return `Infinitary 最多執行 64 個 Hook。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕûñš áţ ɱöšţ 64 ĥööķš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary runs at most 64 hooks.‬`;
+    }
+    return `Infinitary runs at most 64 hooks.`;
+  }
+  function settingsHooksNotRunType() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary إلا خطافات الأوامر.`;
+      case "de":
+        return `Infinitary führt nur Befehls-Hooks aus.`;
+      case "es":
+        return `Infinitary solo ejecuta hooks de comando.`;
+      case "fr":
+        return `Infinitary n’exécute que les hooks de commande.`;
+      case "ja":
+        return `Infinitary が実行するのはコマンドフックだけです。`;
+      case "ko":
+        return `Infinitary는 명령 훅만 실행해요.`;
+      case "pt-BR":
+        return `O Infinitary só executa hooks de comando.`;
+      case "ru":
+        return `Infinitary запускает только командные хуки.`;
+      case "vi":
+        return `Infinitary chỉ chạy hook dạng lệnh.`;
+      case "zh-Hans":
+        return `Infinitary 只运行命令钩子。`;
+      case "zh-Hant":
+        return `Infinitary 只執行指令 Hook。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕûñš öñļý çöɱɱáñð ĥööķš. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary runs only command hooks.‬`;
+    }
+    return `Infinitary runs only command hooks.`;
+  }
+  function settingsHooksNotRunWorkingCopyFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكر أمره ملفًا في المشروع لا يستطيع Infinitary الاحتفاظ بنسخة منه، فتحدد نسخة العمل لدى أحد أفراد الطاقم ما يعمل.`;
+      case "de":
+        return `Sein Befehl nennt eine Projektdatei, von der Infinitary keine Kopie behalten kann, also würde die Arbeitskopie eines Crewmitglieds bestimmen, was läuft.`;
+      case "es":
+        return `Su comando indica un archivo del proyecto del que Infinitary no puede guardar copia, así que la copia de trabajo de un tripulante decidiría qué se ejecuta.`;
+      case "fr":
+        return `Sa commande nomme un fichier du projet dont Infinitary ne peut pas garder de copie, donc la copie de travail d'un membre d'équipage déciderait de ce qui s'exécute.`;
+      case "ja":
+        return `コマンドが Infinitary がコピーを保持できないプロジェクトのファイルを指定しているため、クルーの作業コピーが実行内容を決めてしまいます。`;
+      case "ko":
+        return `명령이 Infinitary가 사본을 보관할 수 없는 프로젝트 파일을 지정해서, 크루원의 작업 사본이 무엇을 실행할지 정하게 돼요.`;
+      case "pt-BR":
+        return `O comando dele indica um arquivo do projeto do qual o Infinitary não pode guardar cópia, então a cópia de trabalho de um tripulante decidiria o que roda.`;
+      case "ru":
+        return `Его команда называет файл проекта, копию которого Infinitary не может сохранить, поэтому то, что запустится, решала бы рабочая копия члена экипажа.`;
+      case "vi":
+        return `Lệnh của nó nêu một tệp dự án mà Infinitary không thể giữ bản sao, nên bản sao làm việc của một thuyền viên sẽ quyết định thứ được chạy.`;
+      case "zh-Hans":
+        return `它的命令指定了一个 Infinitary 无法保留副本的项目文件，因此船员的工作副本会决定运行什么。`;
+      case "zh-Hant":
+        return `它的指令指定了一個 Infinitary 無法保留副本的專案檔案，因此船員的工作副本會決定執行什麼。`;
+      case "en-XA":
+        return `[Îţš çöɱɱáñð ñáɱéš á þŕöĵéçţ ƒîļé Îñƒîñîţáŕý çáññöţ ķééþ á çöþý öƒ, šö á çŕéŵɱáţé'š ŵöŕķîñĝ çöþý ŵöûļð ðéçîðé ŵĥáţ ŕûñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.‬`;
+    }
+    return `Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.`;
+  }
+  function settingsHooksReadFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة`;
+      case "de":
+        return `Lesen`;
+      case "es":
+        return `Leer`;
+      case "fr":
+        return `Lire`;
+      case "ja":
+        return `読む`;
+      case "ko":
+        return `읽기`;
+      case "pt-BR":
+        return `Ler`;
+      case "ru":
+        return `Прочитать`;
+      case "vi":
+        return `Đọc`;
+      case "zh-Hans":
+        return `查看`;
+      case "zh-Hant":
+        return `查看`;
+      case "en-XA":
+        return `[Ŕéáð ~~]`;
+      case "ar-XB":
+        return `‮Read‬`;
+    }
+    return `Read`;
+  }
+  function settingsHooksRefusedCannotRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن تشغيل ذلك الخطاف.`;
+      case "de":
+        return `Dieser Hook kann nicht laufen.`;
+      case "es":
+        return `Ese hook no se puede ejecutar.`;
+      case "fr":
+        return `Ce hook ne peut pas s’exécuter.`;
+      case "ja":
+        return `そのフックは実行できません。`;
+      case "ko":
+        return `그 훅은 실행할 수 없어요.`;
+      case "pt-BR":
+        return `Esse hook não pode ser executado.`;
+      case "ru":
+        return `Этот хук не может работать.`;
+      case "vi":
+        return `Hook đó không thể chạy.`;
+      case "zh-Hans":
+        return `那个钩子无法运行。`;
+      case "zh-Hant":
+        return `那個 Hook 無法執行。`;
+      case "en-XA":
+        return `[Ţĥáţ ĥööķ çáññöţ ŕûñ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮That hook cannot run.‬`;
+    }
+    return `That hook cannot run.`;
+  }
+  function settingsHooksRefusedChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر ذلك الخطاف منذ قراءة القائمة. اقرأها مجددًا، ثم شغّله.`;
+      case "de":
+        return `Dieser Hook hat sich geändert, seit die Liste gelesen wurde. Lies sie erneut und schalte ihn dann ein.`;
+      case "es":
+        return `Ese hook cambió desde que se leyó la lista. Vuelve a leerla y luego actívalo.`;
+      case "fr":
+        return `Ce hook a changé depuis la lecture de la liste. Relisez-la, puis activez-le.`;
+      case "ja":
+        return `一覧を読み込んだ後で、そのフックが変更されました。もう一度読み込んでから、オンにしてください。`;
+      case "ko":
+        return `목록을 읽은 뒤 그 훅이 변경되었어요. 다시 읽은 다음 켜세요.`;
+      case "pt-BR":
+        return `Esse hook mudou desde que a lista foi lida. Leia-a de novo e depois ative-o.`;
+      case "ru":
+        return `Этот хук изменился после того, как был прочитан список. Прочитайте его снова, затем включите хук.`;
+      case "vi":
+        return `Hook đó đã thay đổi từ khi danh sách được đọc. Hãy đọc lại, rồi bật nó.`;
+      case "zh-Hans":
+        return `读取列表后，那个钩子已更改。请重新读取，然后再打开它。`;
+      case "zh-Hant":
+        return `讀取清單後，那個 Hook 已變更。請重新讀取，然後再開啟它。`;
+      case "en-XA":
+        return `[Ţĥáţ ĥööķ çĥáñĝéð šîñçé ţĥé ļîšţ ŵáš ŕéáð. Ŕéáð îţ áĝáîñ, ţĥéñ ţûŕñ îţ öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That hook changed since the list was read. Read it again, then turn it on.‬`;
+    }
+    return `That hook changed since the list was read. Read it again, then turn it on.`;
+  }
+  function settingsHooksRefusedGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد ذلك الخطاف حيث وُجد.`;
+      case "de":
+        return `Dieser Hook ist nicht mehr dort, wo er gefunden wurde.`;
+      case "es":
+        return `Ese hook ya no está donde se encontró.`;
+      case "fr":
+        return `Ce hook n’est plus là où il a été trouvé.`;
+      case "ja":
+        return `そのフックは、見つかった場所にもうありません。`;
+      case "ko":
+        return `그 훅이 원래 있던 곳에 더 이상 없어요.`;
+      case "pt-BR":
+        return `Esse hook não está mais onde foi encontrado.`;
+      case "ru":
+        return `Этого хука больше нет там, где он был найден.`;
+      case "vi":
+        return `Hook đó không còn ở nơi đã tìm thấy nó.`;
+      case "zh-Hans":
+        return `那个钩子已不在原先找到它的位置。`;
+      case "zh-Hant":
+        return `那個 Hook 已不在原先找到它的位置。`;
+      case "en-XA":
+        return `[Ţĥáţ ĥööķ îš ñö ļöñĝéŕ ŵĥéŕé îţ ŵáš ƒöûñð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That hook is no longer where it was found.‬`;
+    }
+    return `That hook is no longer where it was found.`;
+  }
+  function settingsHooksRefusedOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل «الخطافات» أولًا.`;
+      case "de":
+        return `Schalte zuerst „Hooks“ ein.`;
+      case "es":
+        return `Activa «Hooks» primero.`;
+      case "fr":
+        return `Activez d’abord « Hooks ».`;
+      case "ja":
+        return `先に「フック」をオンにしてください。`;
+      case "ko":
+        return `먼저 훅을 켜세요.`;
+      case "pt-BR":
+        return `Ative “Hooks” primeiro.`;
+      case "ru":
+        return `Сначала включите «Хуки».`;
+      case "vi":
+        return `Hãy bật “Hook” trước.`;
+      case "zh-Hans":
+        return `请先打开“钩子”。`;
+      case "zh-Hant":
+        return `請先開啟「Hook」。`;
+      case "en-XA":
+        return `[Ţûŕñ Ĥööķš öñ ƒîŕšţ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn Hooks on first.‬`;
+    }
+    return `Turn Hooks on first.`;
+  }
+  function settingsHooksRefusedUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة ملف يذكره ذلك الخطاف.`;
+      case "de":
+        return `Eine Datei, die dieser Hook nennt, konnte nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer un archivo que nombra ese hook.`;
+      case "fr":
+        return `Un fichier nommé par ce hook n’a pas pu être lu.`;
+      case "ja":
+        return `そのフックが指定するファイルを読み取れませんでした。`;
+      case "ko":
+        return `그 훅이 지정한 파일을 읽을 수 없었어요.`;
+      case "pt-BR":
+        return `Não foi possível ler um arquivo que esse hook indica.`;
+      case "ru":
+        return `Не удалось прочитать файл, который указан в этом хуке.`;
+      case "vi":
+        return `Không đọc được một tệp mà hook đó nêu.`;
+      case "zh-Hans":
+        return `无法读取那个钩子指定的一个文件。`;
+      case "zh-Hant":
+        return `無法讀取那個 Hook 指定的一個檔案。`;
+      case "en-XA":
+        return `[Å ƒîļé ţĥáţ ĥööķ ñáɱéš çöûļð ñöţ ƀé ŕéáð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A file that hook names could not be read.‬`;
+    }
+    return `A file that hook names could not be read.`;
+  }
+  function settingsHooksRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pt-BR":
+        return `Remover`;
+      case "ru":
+        return `Удалить`;
+      case "vi":
+        return `Gỡ bỏ`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
+  function settingsHooksRemovedNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا الخطاف حيث وُجد. تبقى النسخة التي وافقت عليها تعمل حتى توقفه.`;
+      case "de":
+        return `Dieser Hook ist nicht mehr dort, wo er gefunden wurde. Die Fassung, die du freigegeben hast, läuft weiter, bis du ihn ausschaltest.`;
+      case "es":
+        return `Este hook ya no está donde se encontró. La copia que aprobaste se sigue ejecutando hasta que lo desactives.`;
+      case "fr":
+        return `Ce hook n’est plus là où il a été trouvé. La copie que vous avez approuvée continue de s’exécuter jusqu’à ce que vous le désactiviez.`;
+      case "ja":
+        return `このフックは、見つかった場所にもうありません。オフにするまでは、承認済みのコピーが引き続き実行されます。`;
+      case "ko":
+        return `이 훅이 원래 있던 곳에 더 이상 없어요. 끄기 전까지는 승인한 사본이 계속 실행돼요.`;
+      case "pt-BR":
+        return `Este hook não está mais onde foi encontrado. A cópia que você aprovou continua sendo executada até você desativá-lo.`;
+      case "ru":
+        return `Этого хука больше нет там, где он был найден. Одобренная вами копия продолжает работать, пока вы его не выключите.`;
+      case "vi":
+        return `Hook này không còn ở nơi đã tìm thấy nó. Bản sao bạn đã duyệt vẫn tiếp tục chạy cho đến khi bạn tắt nó.`;
+      case "zh-Hans":
+        return `这个钩子已不在原先找到它的位置。在你关闭之前，你批准的副本会继续运行。`;
+      case "zh-Hant":
+        return `這個 Hook 已不在原先找到它的位置。在你關閉之前，你核准的副本會繼續執行。`;
+      case "en-XA":
+        return `[Ţĥîš ĥööķ îš ñö ļöñĝéŕ ŵĥéŕé îţ ŵáš ƒöûñð. Ţĥé çöþý ýöû áþþŕöṽéð ķééþš ŕûññîñĝ ûñţîļ ýöû ţûŕñ îţ öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This hook is no longer where it was found. The copy you approved keeps running until you turn it off.‬`;
+    }
+    return `This hook is no longer where it was found. The copy you approved keeps running until you turn it off.`;
+  }
+  function settingsHooksSourceProject(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع ${project}، الإعدادات المشتركة`;
+      case "de":
+        return `Projekt ${project}, gemeinsame Einstellungen`;
+      case "es":
+        return `Proyecto ${project}, configuración compartida`;
+      case "fr":
+        return `Projet ${project}, réglages partagés`;
+      case "ja":
+        return `プロジェクト ${project} の共有設定`;
+      case "ko":
+        return `${project} 프로젝트, 공유 설정`;
+      case "pt-BR":
+        return `Projeto ${project}, configurações compartilhadas`;
+      case "ru":
+        return `Проект ${project}, общие настройки`;
+      case "vi":
+        return `Dự án ${project}, cài đặt dùng chung`;
+      case "zh-Hans":
+        return `项目 ${project}，共享设置`;
+      case "zh-Hant":
+        return `專案 ${project}，共用設定`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ${project}, šĥáŕéð šéţţîñĝš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Project ‬${project}‮, shared settings‬`;
+    }
+    return `Project ${project}, shared settings`;
+  }
+  function settingsHooksSourceProjectLocal(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع ${project}، الإعدادات المحلية`;
+      case "de":
+        return `Projekt ${project}, lokale Einstellungen`;
+      case "es":
+        return `Proyecto ${project}, configuración local`;
+      case "fr":
+        return `Projet ${project}, réglages locaux`;
+      case "ja":
+        return `プロジェクト ${project} のローカル設定`;
+      case "ko":
+        return `${project} 프로젝트, 로컬 설정`;
+      case "pt-BR":
+        return `Projeto ${project}, configurações locais`;
+      case "ru":
+        return `Проект ${project}, локальные настройки`;
+      case "vi":
+        return `Dự án ${project}, cài đặt cục bộ`;
+      case "zh-Hans":
+        return `项目 ${project}，本地设置`;
+      case "zh-Hant":
+        return `專案 ${project}，本機設定`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ${project}, ļöçáļ šéţţîñĝš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Project ‬${project}‮, local settings‬`;
+    }
+    return `Project ${project}, local settings`;
+  }
+  function settingsHooksSourceSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مكتوب هنا`;
+      case "de":
+        return `Hier geschrieben`;
+      case "es":
+        return `Escrito aquí`;
+      case "fr":
+        return `Écrit ici`;
+      case "ja":
+        return `ここで作成`;
+      case "ko":
+        return `여기에서 작성함`;
+      case "pt-BR":
+        return `Escrito aqui`;
+      case "ru":
+        return `Написан здесь`;
+      case "vi":
+        return `Viết tại đây`;
+      case "zh-Hans":
+        return `在此编写`;
+      case "zh-Hant":
+        return `在此撰寫`;
+      case "en-XA":
+        return `[Ŵŕîţţéñ ĥéŕé ~~~~]`;
+      case "ar-XB":
+        return `‮Written here‬`;
+    }
+    return `Written here`;
+  }
+  function settingsHooksSourceUser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعدادات المستخدم في Claude Code`;
+      case "de":
+        return `Deine Claude-Code-Benutzereinstellungen`;
+      case "es":
+        return `Tu configuración de usuario de Claude Code`;
+      case "fr":
+        return `Vos réglages utilisateur Claude Code`;
+      case "ja":
+        return `Claude Code のユーザー設定`;
+      case "ko":
+        return `Claude Code 사용자 설정`;
+      case "pt-BR":
+        return `Suas configurações de usuário do Claude Code`;
+      case "ru":
+        return `Ваши пользовательские настройки Claude Code`;
+      case "vi":
+        return `Cài đặt người dùng Claude Code của bạn`;
+      case "zh-Hans":
+        return `你的 Claude Code 用户设置`;
+      case "zh-Hant":
+        return `你的 Claude Code 使用者設定`;
+      case "en-XA":
+        return `[Ýöûŕ Çļáûðé Çöðé ûšéŕ šéţţîñĝš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Claude Code user settings‬`;
+    }
+    return `Your Claude Code user settings`;
+  }
+  function settingsHooksStateChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر`;
+      case "de":
+        return `Geändert`;
+      case "es":
+        return `Cambiado`;
+      case "fr":
+        return `Modifié`;
+      case "ja":
+        return `変更あり`;
+      case "ko":
+        return `변경됨`;
+      case "pt-BR":
+        return `Alterado`;
+      case "ru":
+        return `Изменён`;
+      case "vi":
+        return `Đã thay đổi`;
+      case "zh-Hans":
+        return `已更改`;
+      case "zh-Hant":
+        return `已變更`;
+      case "en-XA":
+        return `[Çĥáñĝéð ~~~]`;
+      case "ar-XB":
+        return `‮Changed‬`;
+    }
+    return `Changed`;
+  }
+  function settingsHooksStateNotRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل`;
+      case "de":
+        return `Nicht ausgeführt`;
+      case "es":
+        return `Sin ejecutar`;
+      case "fr":
+        return `Non exécuté`;
+      case "ja":
+        return `実行対象外`;
+      case "ko":
+        return `실행 안 함`;
+      case "pt-BR":
+        return `Não executado`;
+      case "ru":
+        return `Не запускается`;
+      case "vi":
+        return `Không chạy`;
+      case "zh-Hans":
+        return `未运行`;
+      case "zh-Hant":
+        return `未執行`;
+      case "en-XA":
+        return `[Ñöţ ŕûñ ~~~]`;
+      case "ar-XB":
+        return `‮Not run‬`;
+    }
+    return `Not run`;
+  }
+  function settingsHooksStateOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivé`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Выкл.`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关`;
+      case "zh-Hant":
+        return `關`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsHooksStateOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل`;
+      case "de":
+        return `An`;
+      case "es":
+        return `Activado`;
+      case "fr":
+        return `Activé`;
+      case "ja":
+        return `オン`;
+      case "ko":
+        return `켜짐`;
+      case "pt-BR":
+        return `Ativado`;
+      case "ru":
+        return `Вкл.`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `开`;
+      case "zh-Hant":
+        return `開`;
+      case "en-XA":
+        return `[Öñ ~]`;
+      case "ar-XB":
+        return `‮On‬`;
+    }
+    return `On`;
+  }
+  function settingsHooksStateRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيل`;
+      case "de":
+        return `Entfernt`;
+      case "es":
+        return `Quitado`;
+      case "fr":
+        return `Retiré`;
+      case "ja":
+        return `削除済み`;
+      case "ko":
+        return `제거됨`;
+      case "pt-BR":
+        return `Removido`;
+      case "ru":
+        return `Удалён`;
+      case "vi":
+        return `Đã gỡ bỏ`;
+      case "zh-Hans":
+        return `已移除`;
+      case "zh-Hant":
+        return `已移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽéð ~~~]`;
+      case "ar-XB":
+        return `‮Removed‬`;
+    }
+    return `Removed`;
+  }
+  function settingsHooksTimeLimit(input2) {
+    const seconds = input2.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهلة: ${seconds} ث`;
+      case "de":
+        return `Zeitlimit: ${seconds} Sek.`;
+      case "es":
+        return `Límite de tiempo: ${seconds} s`;
+      case "fr":
+        return `Délai maximal : ${seconds} s`;
+      case "ja":
+        return `制限時間：${seconds}秒`;
+      case "ko":
+        return `제한 시간: ${seconds}초`;
+      case "pt-BR":
+        return `Limite de tempo: ${seconds} s`;
+      case "ru":
+        return `Лимит времени: ${seconds} с`;
+      case "vi":
+        return `Giới hạn thời gian: ${seconds} giây`;
+      case "zh-Hans":
+        return `时间限制：${seconds} 秒`;
+      case "zh-Hant":
+        return `時間限制：${seconds} 秒`;
+      case "en-XA":
+        return `[Ţîɱé ļîɱîţ: ${seconds} š ~~~~~]`;
+      case "ar-XB":
+        return `‮Time limit: ‬${seconds}‮ s‬`;
+    }
+    return `Time limit: ${seconds} s`;
+  }
+  function settingsHooksTurnOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Ausschalten`;
+      case "es":
+        return `Desactivar`;
+      case "fr":
+        return `Désactiver`;
+      case "ja":
+        return `オフにする`;
+      case "ko":
+        return `끄기`;
+      case "pt-BR":
+        return `Desativar`;
+      case "ru":
+        return `Выключить`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Turn off‬`;
+    }
+    return `Turn off`;
+  }
+  function settingsHooksTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل`;
+      case "de":
+        return `Einschalten`;
+      case "es":
+        return `Activar`;
+      case "fr":
+        return `Activer`;
+      case "ja":
+        return `オンにする`;
+      case "ko":
+        return `켜기`;
+      case "pt-BR":
+        return `Ativar`;
+      case "ru":
+        return `Включить`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `打开`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ~~~]`;
+      case "ar-XB":
+        return `‮Turn on‬`;
+    }
+    return `Turn on`;
+  }
+  function settingsHooksTurnOnAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل مجددًا`;
+      case "de":
+        return `Wieder einschalten`;
+      case "es":
+        return `Volver a activar`;
+      case "fr":
+        return `Réactiver`;
+      case "ja":
+        return `もう一度オンにする`;
+      case "ko":
+        return `다시 켜기`;
+      case "pt-BR":
+        return `Ativar de novo`;
+      case "ru":
+        return `Включить снова`;
+      case "vi":
+        return `Bật lại`;
+      case "zh-Hans":
+        return `重新打开`;
+      case "zh-Hant":
+        return `重新開啟`;
+      case "en-XA":
+        return `[Ţûŕñ öñ áĝáîñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on again‬`;
+    }
+    return `Turn on again`;
+  }
+  function settingsHooksWhenCalls(input2) {
+    const calls = input2.calls;
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${when}: ${calls}، على كل نموذج`;
+      case "de":
+        return `${when}: ${calls}, auf jedem Modell`;
+      case "es":
+        return `${when}: ${calls}, en cualquier modelo`;
+      case "fr":
+        return `${when} : ${calls}, sur tous les modèles`;
+      case "ja":
+        return `${when}：${calls}（すべてのモデル）`;
+      case "ko":
+        return `${when}: ${calls}, 모든 모델`;
+      case "pt-BR":
+        return `${when}: ${calls}, em qualquer modelo`;
+      case "ru":
+        return `${when}: ${calls}, на любой модели`;
+      case "vi":
+        return `${when}: ${calls}, trên mọi mô hình`;
+      case "zh-Hans":
+        return `${when}：${calls}，适用于每个模型`;
+      case "zh-Hant":
+        return `${when}：${calls}，適用於每個模型`;
+      case "en-XA":
+        return `[${when}: ${calls}, öñ éṽéŕý ɱöðéļ ~~~~~~]`;
+      case "ar-XB":
+        return `${when}‮: ‬${calls}‮, on every model‬`;
+    }
+    return `${when}: ${calls}, on every model`;
+  }
+  function settingsHooksWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل الخطافات على الكمبيوتر الذي يشغّل فرد الطاقم، داخل نسخة عمله. يحتفظ Infinitary بنسخة من كل أمر ومن الملفات التي يذكرها؛ أما ما تفعله البرامج التي يبدؤها فلا يُحتفظ به.`;
+      case "de":
+        return `Hooks laufen auf dem Computer, der das Crewmitglied ausführt, in seiner Arbeitskopie. Infinitary behält eine Kopie jedes Befehls und der Dateien, die er nennt; was die gestarteten Programme tun, wird nicht festgehalten.`;
+      case "es":
+        return `Los hooks se ejecutan en el ordenador que ejecuta al tripulante, en su copia de trabajo. Infinitary guarda una copia de cada comando y de los archivos que indica; lo que hacen los programas que inician no se guarda.`;
+      case "fr":
+        return `Les hooks s'exécutent sur l'ordinateur qui fait tourner le membre d'équipage, dans sa copie de travail. Infinitary garde une copie de chaque commande et des fichiers qu'elle nomme ; ce que font les programmes lancés n'est pas conservé.`;
+      case "ja":
+        return `フックはクルーを動かすコンピュータ上の、その作業コピーで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。`;
+      case "ko":
+        return `후크는 크루원을 실행하는 컴퓨터에서, 그 작업 사본 안에서 실행돼요. Infinitary는 각 명령과 명령이 지정한 파일의 사본을 보관하지만, 명령이 시작하는 프로그램의 동작은 보관하지 않아요.`;
+      case "pt-BR":
+        return `Os hooks rodam no computador que roda o tripulante, na cópia de trabalho dele. O Infinitary guarda uma cópia de cada comando e dos arquivos que ele indica; o que os programas iniciados fazem não é guardado.`;
+      case "ru":
+        return `Хуки выполняются на компьютере, где работает член экипажа, в его рабочей копии. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.`;
+      case "vi":
+        return `Hook chạy trên máy tính chạy thuyền viên, trong bản sao làm việc của nó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.`;
+      case "zh-Hans":
+        return `钩子在运行船员的电脑上、在其工作副本中运行。Infinitary 会保留每条命令及其指定文件的副本；命令启动的程序做什么不会被保留。`;
+      case "zh-Hant":
+        return `鉤子在執行船員的電腦上、在其工作副本中執行。Infinitary 會保留每條指令及其指定檔案的副本；指令啟動的程式做什麼不會被保留。`;
+      case "en-XA":
+        return `[Ĥööķš ŕûñ öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ţĥé çŕéŵɱáţé, îñ îţš ŵöŕķîñĝ çöþý. Îñƒîñîţáŕý ķééþš á çöþý öƒ éáçĥ çöɱɱáñð áñð ţĥé ƒîļéš îţ ñáɱéš; ŵĥáţ ţĥé þŕöĝŕáɱš ţĥéý šţáŕţ ðö îš ñöţ ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Hooks run on the computer that runs the crewmate, in its working copy. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.‬`;
+    }
+    return `Hooks run on the computer that runs the crewmate, in its working copy. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.`;
+  }
+  function settingsHooksWrite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة خطاف`;
+      case "de":
+        return `Hook hinzufügen`;
+      case "es":
+        return `Agregar un hook`;
+      case "fr":
+        return `Ajouter un hook`;
+      case "ja":
+        return `フックを追加`;
+      case "ko":
+        return `훅 추가`;
+      case "pt-BR":
+        return `Adicionar um hook`;
+      case "ru":
+        return `Добавить хук`;
+      case "vi":
+        return `Thêm hook`;
+      case "zh-Hans":
+        return `添加钩子`;
+      case "zh-Hant":
+        return `新增 Hook`;
+      case "en-XA":
+        return `[Åðð á ĥööķ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a hook‬`;
+    }
+    return `Add a hook`;
+  }
+  function settingsHooksWriteAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة`;
+      case "de":
+        return `Hinzufügen`;
+      case "es":
+        return `Agregar`;
+      case "fr":
+        return `Ajouter`;
+      case "ja":
+        return `追加`;
+      case "ko":
+        return `추가`;
+      case "pt-BR":
+        return `Adicionar`;
+      case "ru":
+        return `Добавить`;
+      case "vi":
+        return `Thêm`;
+      case "zh-Hans":
+        return `添加`;
+      case "zh-Hant":
+        return `加入`;
+      case "en-XA":
+        return `[Åðð ~]`;
+      case "ar-XB":
+        return `‮Add‬`;
+    }
+    return `Add`;
+  }
+  function settingsHooksWriteCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأمر`;
+      case "de":
+        return `Befehl`;
+      case "es":
+        return `Comando`;
+      case "fr":
+        return `Commande`;
+      case "ja":
+        return `コマンド`;
+      case "ko":
+        return `명령`;
+      case "pt-BR":
+        return `Comando`;
+      case "ru":
+        return `Команда`;
+      case "vi":
+        return `Lệnh`;
+      case "zh-Hans":
+        return `命令`;
+      case "zh-Hant":
+        return `指令`;
+      case "en-XA":
+        return `[Çöɱɱáñð ~~~]`;
+      case "ar-XB":
+        return `‮Command‬`;
+    }
+    return `Command`;
+  }
+  function settingsHooksWriteMatcher() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستدعاءات، بصيغة مُطابِق Claude Code مثل Bash أو Edit|Write؛ اتركه فارغًا لكل استدعاء`;
+      case "de":
+        return `Aufrufe, als Claude-Code-Matcher wie Bash oder Edit|Write; leer für jeden Aufruf`;
+      case "es":
+        return `Llamadas, como matcher de Claude Code, por ejemplo Bash o Edit|Write; vacío para cada llamada`;
+      case "fr":
+        return `Appels, sous forme de matcher Claude Code comme Bash ou Edit|Write ; vide pour chaque appel`;
+      case "ja":
+        return `呼び出し（Bash や Edit|Write などの Claude Code のマッチャーで指定。空欄ならすべての呼び出し）`;
+      case "ko":
+        return `호출: Bash나 Edit|Write 같은 Claude Code 매처, 비워 두면 모든 호출`;
+      case "pt-BR":
+        return `Chamadas, como um matcher do Claude Code, por exemplo Bash ou Edit|Write; vazio para toda chamada`;
+      case "ru":
+        return `Вызовы в виде матчера Claude Code, например Bash или Edit|Write; пусто — каждый вызов`;
+      case "vi":
+        return `Lệnh gọi, dưới dạng matcher của Claude Code như Bash hoặc Edit|Write; để trống cho mọi lệnh gọi`;
+      case "zh-Hans":
+        return `调用，写成 Claude Code 匹配器，例如 Bash 或 Edit|Write；留空表示每次调用`;
+      case "zh-Hant":
+        return `呼叫，寫成 Claude Code 比對器，例如 Bash 或 Edit|Write；留空表示每次呼叫`;
+      case "en-XA":
+        return `[Çáļļš, áš á Çļáûðé Çöðé ɱáţçĥéŕ šûçĥ áš Ɓášĥ öŕ Éðîţ|Ŵŕîţé; éɱþţý ƒöŕ éṽéŕý çáļļ ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Calls, as a Claude Code matcher such as Bash or Edit|Write; empty for every call‬`;
+    }
+    return `Calls, as a Claude Code matcher such as Bash or Edit|Write; empty for every call`;
+  }
+  function settingsHooksWriteTimeout(input2) {
+    const seconds = input2.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهلة بالثواني؛ اتركها فارغة لتكون ${seconds}`;
+      case "de":
+        return `Zeitlimit in Sekunden; leer für ${seconds}`;
+      case "es":
+        return `Límite de tiempo en segundos; vacío para ${seconds}`;
+      case "fr":
+        return `Délai maximal en secondes ; vide pour ${seconds}`;
+      case "ja":
+        return `制限時間（秒）。空欄なら${seconds}秒`;
+      case "ko":
+        return `제한 시간(초), 비워 두면 ${seconds}초`;
+      case "pt-BR":
+        return `Limite de tempo em segundos; vazio para ${seconds}`;
+      case "ru":
+        return `Лимит времени в секундах; пусто — ${seconds}`;
+      case "vi":
+        return `Giới hạn thời gian tính bằng giây; để trống là ${seconds}`;
+      case "zh-Hans":
+        return `时间限制（秒）；留空则为 ${seconds}`;
+      case "zh-Hant":
+        return `時間限制（秒）；留空則為 ${seconds}`;
+      case "en-XA":
+        return `[Ţîɱé ļîɱîţ îñ šéçöñðš; éɱþţý ƒöŕ ${seconds} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Time limit in seconds; empty for ‬${seconds}`;
+    }
+    return `Time limit in seconds; empty for ${seconds}`;
+  }
+  function settingsHooksWriteWhen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التوقيت`;
+      case "de":
+        return `Wann`;
+      case "es":
+        return `Cuándo`;
+      case "fr":
+        return `Quand`;
+      case "ja":
+        return `タイミング`;
+      case "ko":
+        return `시점`;
+      case "pt-BR":
+        return `Quando`;
+      case "ru":
+        return `Когда`;
+      case "vi":
+        return `Khi nào`;
+      case "zh-Hans":
+        return `时机`;
+      case "zh-Hant":
+        return `時機`;
+      case "en-XA":
+        return `[Ŵĥéñ ~~]`;
+      case "ar-XB":
+        return `‮When‬`;
+    }
+    return `When`;
+  }
   function settingsImageGenerationAllow(input2) {
     const source = input2.source;
     switch (currentLanguage()) {
@@ -211220,6 +213029,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
+    settingsHooks,
+    settingsHooksAfter,
+    settingsHooksBefore,
+    settingsHooksCallsApp,
+    settingsHooksCallsEdit,
+    settingsHooksCallsEvery,
+    settingsHooksCallsPattern,
+    settingsHooksCallsRead,
+    settingsHooksCallsSearch,
+    settingsHooksCallsShell,
+    settingsHooksCallsWeb,
+    settingsHooksCallsWrite,
+    settingsHooksChangedNote,
+    settingsHooksDescription,
+    settingsHooksFile,
+    settingsHooksFileNotText,
+    settingsHooksFileUnreadable,
+    settingsHooksFoundIn,
+    settingsHooksHideFile,
+    settingsHooksNone,
+    settingsHooksNotRunEvent,
+    settingsHooksNotRunLargeFile,
+    settingsHooksNotRunLongCommand,
+    settingsHooksNotRunMatcher,
+    settingsHooksNotRunNoCommand,
+    settingsHooksNotRunTimeout,
+    settingsHooksNotRunTooMany,
+    settingsHooksNotRunType,
+    settingsHooksNotRunWorkingCopyFile,
+    settingsHooksReadFile,
+    settingsHooksRefusedCannotRun,
+    settingsHooksRefusedChanged,
+    settingsHooksRefusedGone,
+    settingsHooksRefusedOff,
+    settingsHooksRefusedUnreadable,
+    settingsHooksRemove,
+    settingsHooksRemovedNote,
+    settingsHooksSourceProject,
+    settingsHooksSourceProjectLocal,
+    settingsHooksSourceSettings,
+    settingsHooksSourceUser,
+    settingsHooksStateChanged,
+    settingsHooksStateNotRun,
+    settingsHooksStateOff,
+    settingsHooksStateOn,
+    settingsHooksStateRemoved,
+    settingsHooksTimeLimit,
+    settingsHooksTurnOff,
+    settingsHooksTurnOn,
+    settingsHooksTurnOnAgain,
+    settingsHooksWhenCalls,
+    settingsHooksWhere,
+    settingsHooksWrite,
+    settingsHooksWriteAdd,
+    settingsHooksWriteCommand,
+    settingsHooksWriteMatcher,
+    settingsHooksWriteTimeout,
+    settingsHooksWriteWhen,
     settingsImageGenerationAllow,
     settingsImageGenerationCodexUses,
     settingsImageGenerationCodexWhere,
@@ -217181,6 +219048,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
+    "settingsHooks": [],
+    "settingsHooksAfter": [],
+    "settingsHooksBefore": [],
+    "settingsHooksCallsApp": [],
+    "settingsHooksCallsEdit": [],
+    "settingsHooksCallsEvery": [],
+    "settingsHooksCallsPattern": ["pattern"],
+    "settingsHooksCallsRead": [],
+    "settingsHooksCallsSearch": [],
+    "settingsHooksCallsShell": [],
+    "settingsHooksCallsWeb": [],
+    "settingsHooksCallsWrite": [],
+    "settingsHooksChangedNote": [],
+    "settingsHooksDescription": [],
+    "settingsHooksFile": ["fingerprint", "path"],
+    "settingsHooksFileNotText": [],
+    "settingsHooksFileUnreadable": [],
+    "settingsHooksFoundIn": ["file", "source"],
+    "settingsHooksHideFile": [],
+    "settingsHooksNone": [],
+    "settingsHooksNotRunEvent": [],
+    "settingsHooksNotRunLargeFile": [],
+    "settingsHooksNotRunLongCommand": [],
+    "settingsHooksNotRunMatcher": [],
+    "settingsHooksNotRunNoCommand": [],
+    "settingsHooksNotRunTimeout": [],
+    "settingsHooksNotRunTooMany": [],
+    "settingsHooksNotRunType": [],
+    "settingsHooksNotRunWorkingCopyFile": [],
+    "settingsHooksReadFile": [],
+    "settingsHooksRefusedCannotRun": [],
+    "settingsHooksRefusedChanged": [],
+    "settingsHooksRefusedGone": [],
+    "settingsHooksRefusedOff": [],
+    "settingsHooksRefusedUnreadable": [],
+    "settingsHooksRemove": [],
+    "settingsHooksRemovedNote": [],
+    "settingsHooksSourceProject": ["project"],
+    "settingsHooksSourceProjectLocal": ["project"],
+    "settingsHooksSourceSettings": [],
+    "settingsHooksSourceUser": [],
+    "settingsHooksStateChanged": [],
+    "settingsHooksStateNotRun": [],
+    "settingsHooksStateOff": [],
+    "settingsHooksStateOn": [],
+    "settingsHooksStateRemoved": [],
+    "settingsHooksTimeLimit": ["seconds"],
+    "settingsHooksTurnOff": [],
+    "settingsHooksTurnOn": [],
+    "settingsHooksTurnOnAgain": [],
+    "settingsHooksWhenCalls": ["calls", "when"],
+    "settingsHooksWhere": [],
+    "settingsHooksWrite": [],
+    "settingsHooksWriteAdd": [],
+    "settingsHooksWriteCommand": [],
+    "settingsHooksWriteMatcher": [],
+    "settingsHooksWriteTimeout": ["seconds"],
+    "settingsHooksWriteWhen": [],
     "settingsImageGenerationAllow": ["source"],
     "settingsImageGenerationCodexUses": [],
     "settingsImageGenerationCodexWhere": [],
@@ -227786,6 +229711,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "delete-outside": ["destructive", "Deletes saved Google content"],
     "integration-settings": true,
     "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
     "integration-key": ["credential", "An integration's key"],
     "integration-check": true,
     "forge-commit-identity": [

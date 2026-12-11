@@ -222,3 +222,69 @@ it("decides and records a call under the stricter mode the computer that runs it
     });
   }
 });
+
+/**
+ * INF-11292's approved plan, part personal-hooks: "exit 2 or deny stops with
+ * no yes; ask stops until the captain's yes for that exact call once" and
+ * "Stops are gate lines".
+ */
+describe("a person's hook", () => {
+  const GUARD = "Claude Code user settings: ~/.claude/hooks/guard.sh";
+
+  it("stops a call it denies under Full access, records it, and no yes lifts it", async () => {
+    const { gate, grants, records } = harness("full");
+    grants.set(PUSH_KEY, "card-push");
+    const denied = { ...PUSH, hook: { answer: "deny" as const, name: GUARD, words: "no pushes" } };
+    const verdict = await gate.decide(TASK.id, "local", denied);
+    expect(verdict).toMatchObject({ run: false, step: "hook", key: PUSH_KEY });
+    expect(verdict.text).toContain("no pushes");
+    expect(verdict.text).toContain("No yes lets it run");
+    expect(grants.get(PUSH_KEY)).toBe("card-push");
+    expect(records[0]?.record).toMatchObject({
+      step: "hook",
+      run: false,
+      hook: { name: GUARD, answer: "deny" },
+    });
+    expect(records[0]?.record.input).toBeUndefined();
+    expect(records[0]?.text).toBe(
+      `Action gate: Stopped Bash (${PUSH_KEY}): the hook ${GUARD} refuses it.`,
+    );
+  });
+
+  it("holds a call it asks about for the captain's yes, which runs it once", async () => {
+    const { gate, grants, records } = harness("full");
+    const asked = {
+      ...PUSH,
+      hook: { answer: "ask" as const, name: GUARD, words: "pushes need a person" },
+    };
+    const held = await gate.decide(TASK.id, "local", asked);
+    expect(held).toMatchObject({ run: false, step: "hook" });
+    expect(held.text).toContain(PUSH_KEY);
+    expect(records[0]?.record.input).toBe(PUSH.input);
+    grants.set(PUSH_KEY, "card-push");
+    expect(await gate.decide(TASK.id, "local", asked)).toMatchObject({
+      run: true,
+      step: "consent",
+    });
+    expect(await gate.decide(TASK.id, "local", asked)).toMatchObject({ run: false, step: "hook" });
+  });
+
+  it("stops a read a hook denies, ahead of the first-step pass", async () => {
+    const { gate } = harness("full");
+    const read = gateAction("claude", "Read", { file_path: "/etc/hosts" }, "read");
+    const denied = { ...read, hook: { answer: "deny" as const, name: GUARD, words: "no" } };
+    expect(await gate.decide(TASK.id, "local", denied)).toMatchObject({ run: false, step: "hook" });
+  });
+
+  it("records an after-call hook that failed a result", async () => {
+    const { gate, records } = harness("full");
+    const failed = {
+      ...PUSH,
+      hook: { answer: "fail-result" as const, name: GUARD, words: "3 errors" },
+    };
+    expect(await gate.decide(TASK.id, "local", failed)).toMatchObject({ run: true, step: "hook" });
+    expect(records[0]?.text).toBe(
+      `Action gate: Ran Bash (${PUSH_KEY}): the hook ${GUARD} failed its result after it ran.`,
+    );
+  });
+});

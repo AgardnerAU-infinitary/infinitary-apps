@@ -55,6 +55,8 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   runbookText?: string;
   /** The crew's approval mode where it runs as it opens, which its instructions name (docs/managed-policy.md, "Approval modes"). */
   approvalMode?: ApprovalMode;
+  /** The person's turned-on hooks for this task, run at its gate (docs/hooks.md). */
+  hooks?: import("../session/session").SessionSpec["hooks"];
   source?: SelfSourceFacts;
   taskId: string;
   /** The machine it runs on (D-11): "local", or the computer that runs work its task names. */
@@ -481,6 +483,7 @@ function servedCrewmateSpec(
     ...(spec.stops ? { stops: true } : {}),
     callbacks: spec,
     ...(spec.actionGate ? { actionGate: spec.actionGate } : {}),
+    ...(spec.hooks ? { hooks: spec.hooks } : {}),
     shape: {
       turns: "rolling",
       record: {
