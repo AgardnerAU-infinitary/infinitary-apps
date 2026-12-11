@@ -879,12 +879,20 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) =>
       [
         "src/core/accounts/homeAccountCards.ts",
+        "src/core/accounts/homeAccountUpkeep.ts",
         "src/core/browser/homeBrowsers.ts",
+        "src/core/computers/homeComputerPort.ts",
         "src/core/decisions/homeQuestions.ts",
+        "src/core/observe/homeObserve.ts",
         "src/core/personal/homeLaunchWatch.ts",
+        "src/core/placed/homeAutomaticPlacement.ts",
         "src/core/placed/homePlacedCrew.ts",
+        "src/core/runbooks/homeRunbooks.ts",
         "src/core/secrets/homeSecrets.ts",
         "src/core/sharing/homeSharing.ts",
+        "src/core/tailscale/homeTailscale.ts",
+        "src/core/tasks/homeWorkPresentation.ts",
+        "src/core/update/homeUpdateChecker.ts",
       ].includes(path),
     readers: [
       "src/core/axi/captainCommands.test.ts",
@@ -907,6 +915,20 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/forge/signInResume.test.ts",
       "src/main/homeConnection.remoteAccess.test.ts",
       "tests/main-thread-waits.test.ts",
+    ],
+  },
+  // The work-mode self-update owner split out of src/core/helper/run.ts is
+  // imported by run.ts alone, so the update, restart and package tests that
+  // boot a helper through tests/helpers/computerUpdateWorld.ts lie three hops away.
+  {
+    owns: (path) => path === "src/core/helper/runUpdates.ts",
+    readers: [
+      "src/core/devices/computerRestart.test.ts",
+      "src/core/devices/computerUpdate.test.ts",
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
     ],
   },
   // INF-10224's audit, the captain's pick "1. Six reach rows for tests that read

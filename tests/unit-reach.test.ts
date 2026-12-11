@@ -602,15 +602,41 @@ describe("local direct unit reach", () => {
     expect(readers).toContain("src/core/core.boot.test.ts");
     const owners = [
       "src/core/accounts/homeAccountCards.ts",
+      "src/core/accounts/homeAccountUpkeep.ts",
       "src/core/browser/homeBrowsers.ts",
+      "src/core/computers/homeComputerPort.ts",
       "src/core/decisions/homeQuestions.ts",
+      "src/core/observe/homeObserve.ts",
       "src/core/personal/homeLaunchWatch.ts",
+      "src/core/placed/homeAutomaticPlacement.ts",
       "src/core/placed/homePlacedCrew.ts",
+      "src/core/runbooks/homeRunbooks.ts",
       "src/core/secrets/homeSecrets.ts",
       "src/core/sharing/homeSharing.ts",
+      "src/core/tailscale/homeTailscale.ts",
+      "src/core/tasks/homeWorkPresentation.ts",
+      "src/core/update/homeUpdateChecker.ts",
     ];
     for (const owner of owners) expect(directUnitReach([owner], readers, root)).toEqual(readers);
     const { run, elsewhere } = selectLinuxReach(owners, root);
+    expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": the work-mode update owner split out of
+  // src/core/helper/run.ts keeps its update, restart and package tests selected through run.ts.
+  it("keeps the work-mode update tests selected for runUpdates.ts", () => {
+    const readers = [
+      "src/core/devices/computerRestart.test.ts",
+      "src/core/devices/computerUpdate.test.ts",
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
+    ];
+    const owner = "src/core/helper/runUpdates.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const { run, elsewhere } = selectLinuxReach([owner], root);
     expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(readers));
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });

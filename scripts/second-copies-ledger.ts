@@ -433,6 +433,7 @@ export const LEDGER: Ledger = {
         "allowance reading": String.raw`\bquota\.latest\(`,
       },
       reads: {
+        "src/core/accounts/homeAccountUpkeep.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/dispatcher.ts": [
           stands("owns", SETTINGS_ROWS, 4),
           stands(
@@ -459,7 +460,7 @@ export const LEDGER: Ledger = {
           ),
         ],
         "src/core/routing/router.ts": [merges("accounts-shape", 2)],
-        "src/core/services.ts": [stands("owns", OWN_WIRING, 3)],
+        "src/core/services.ts": [stands("owns", OWN_WIRING, 1)],
       },
     },
     copies: {
@@ -528,9 +529,11 @@ export const LEDGER: Ledger = {
         "src/core/policy/localYesWiring.ts": [
           stands("owns", "the yes a computer's own policy asks for is that computer's alone, kept by its own process for the devices that would drive it", 1),
         ],
-        "src/core/services.ts": [stands("owns", OWN_POLICY, 4)],
+        "src/core/runbooks/homeRunbooks.ts": [stands("owns", OWN_POLICY, 2)],
+        "src/core/services.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/settingsChannels.ts": [merges("policy-shape", 2)],
         "src/core/sharing/homeSharing.ts": [stands("owns", OWN_POLICY, 1)],
+        "src/core/tailscale/homeTailscale.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/usageReport/homeUsageReport.ts": [stands("owns", OWN_POLICY, 2)],
         "src/main/app.ts": [stands("owns", OWN_POLICY, 1)],
         "src/main/shellHomeNetwork.ts": [stands("owns", OWN_POLICY, 1)],
