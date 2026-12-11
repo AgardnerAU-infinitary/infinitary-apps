@@ -2274,6 +2274,7 @@ Memory and request counts repeat closely from run to run, but every time moves t
 A fresh Ubuntu runner machine can start Ubuntu's own automatic updates as it boots, and they hold apt's locks: the daily list refresh holds the package lists' lock, and `unattended-upgrade` holds dpkg's.
 A plain `apt-get` stops at once on a held lock with exit code 100, which fails the job before any test runs, whatever the change.
 So every package install on the runner machine itself goes through `scripts/apt-install.sh`, never a bare `apt-get`: the journeys' virtual display, the Linux packages' build tools and virtual screen, and the Ubuntu package installed on the runner.
+A test that installs, as the Linux Secret Service probe installs gnome-keyring, runs the helper as a child it awaits, never synchronously: a synchronous child holds the test worker's event loop, so the test's own limit never fires, and a stalled install holds the whole test group until its job's limit, with no failed test file to name.
 The helper first turns the automatic updates off for the rest of the machine's life (`APT::Periodic::Enable "0"`), so a run that starts later ends without touching apt; only a disposable runner may run it.
 It then waits for a run already going to end, which apt's daily script marks by holding `/var/lib/apt/daily_lock` for its whole run.
 Meanwhile it asks that run's `unattended-upgrade` to stop, the way the package's own shutdown helper does, and it stops after the package it is installing, leaving dpkg consistent.
