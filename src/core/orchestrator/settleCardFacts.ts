@@ -942,6 +942,7 @@ export class SettleFacts {
     const lines = usesGitHubContributionLines(
       factsDelivery,
       scoped?.branch ?? record.branch ?? undefined,
+      record.repoId ? this.options.repos.get(record.repoId)?.host : undefined,
     )
       ? contributionLinesAt(factsDelivery, offered)
       : localLines;

@@ -13,7 +13,7 @@ import { changeLinesShortWords } from "../../shared/vocabulary";
 import { type Forge, ForgeError, type ForgePull } from "../forge";
 import { InboxStore } from "../storage/inboxStore";
 import { type ChangeDelivery, createChangeDelivery } from "./changeDelivery";
-import { CheckWatcher } from "./checkWatch";
+import { CHECK_REFRESH_MS, CheckWatcher } from "./checkWatch";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { SettleFacts } from "./settleCardFacts";
 import type { TypedWake } from "./wakes";
@@ -55,6 +55,7 @@ async function world(
   options: {
     other?: { origin: string; forge: FakeForge };
     now?: () => number;
+    enterpriseHost?: string;
   } = {},
 ) {
   const forge = new ContributionForge({ kind });
@@ -62,6 +63,8 @@ async function world(
   const harness = setup({
     forge,
     now: options.now ?? (() => 1000),
+    knownHosts: () =>
+      options.enterpriseHost ? [{ host: options.enterpriseHost, kind: "github" }] : [],
     forgeFor: (repo) =>
       repo?.origin === options.other?.origin && options.other ? options.other.forge : forge,
   });
@@ -95,6 +98,126 @@ async function world(
 }
 
 describe("approved contribution totals through checks, storage and rendered facts", () => {
+  it.each(["unread current", "saved non-current"] as const)(
+    "uses the registered Enterprise provider on a %s note",
+    async (state) => {
+      const host = "code.example.com";
+      const origin = `https://${host}/x/y.git`;
+      const url = `https://${host}/x/y/pull/50`;
+      const fork = `https://${host}/contributor/y.git`;
+      const w = await world("github", { enterpriseHost: host });
+      try {
+        const task = w.tasks.get("ab12cd34");
+        assert.isDefined(task);
+        assert.isNotNull(task.repoId);
+        w.repos.configure(task.repoId, { origin: fork });
+        seedDelivery(w.tasks, task.id, {
+          contribution: {
+            ...route,
+            upstream: { ...route.upstream, origin },
+            fork: { ...route.fork, origin: fork },
+          },
+          prUrl: url,
+          publicationOrigin: origin,
+        });
+        if (state === "unread current") {
+          const unread = w.strip();
+          expect(unread).not.toContain('data-fact="lines"');
+          expect(w.forge.calls).toEqual([]);
+          console.log(
+            "Enterprise unread note",
+            JSON.stringify({ html: unread, calls: w.forge.calls }),
+          );
+          return;
+        }
+        w.forge.reading = { ...reading, url };
+        assert.isNotNull(w.forge.change);
+        w.forge.change = { ...w.forge.change, url };
+        const original = await w.service.checks.run(task.id);
+        expect(original.recorded).toBe(true);
+        seedDelivery(w.tasks, task.id, {
+          prNumber: 51,
+          prUrl: `https://${host}/x/y/pull/51`,
+          upstreamLines: undefined,
+          checks: {
+            headSha: HEAD,
+            prNumber: 51,
+            items: [],
+            complete: true,
+            absenceDeclared: false,
+          },
+          checkTarget: {
+            id: "second-enterprise-request",
+            kind: "github",
+            host,
+            owner: "x",
+            name: "y",
+            number: 51,
+            headSha: HEAD,
+            base: "main",
+            branch: "fm/second-request",
+            method: "squash",
+            title: "A second change",
+            at: 1001,
+          },
+        });
+        const counts = changeLinesShortWords(CONTRIBUTION_DIFF.added, CONTRIBUTION_DIFF.deleted);
+        const earlier = w.strip({ prNumber: 50, branch: task.branch ?? undefined, headSha: HEAD });
+        expect(earlier).toContain(`href="${url}"`);
+        expect(earlier).toContain(`${counts} · `);
+        expect(earlier).toContain(`${CONTRIBUTION_DIFF.files} files`);
+        expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+        console.log("Enterprise saved note", JSON.stringify({ earlier, calls: w.forge.calls }));
+      } finally {
+        w.db.close();
+      }
+    },
+  );
+
+  it("records the first checks and arms the idle watch when a contribution gets a new head", async () => {
+    const w = await world();
+    try {
+      const next = HEAD;
+      const job = "linux-checks";
+      seedDelivery(w.tasks, "ab12cd34", { headSha: CONTRIBUTION_DIFF.target });
+      w.forge.atHead[next] = [{ name: job, state: "pending" }];
+      let first: Awaited<ReturnType<typeof w.service.checks.readWatched>> | undefined;
+      const watcher = new CheckWatcher({
+        tasks: w.tasks,
+        inbox: new InboxStore(w.db),
+        runKept: () => {},
+        read: async (id) => {
+          first = await w.service.checks.readWatched(id);
+          return first;
+        },
+        steer: async () => {},
+      });
+      await watcher.poll(CHECK_REFRESH_MS + 1000);
+      expect(first).toMatchObject({
+        kind: "pending",
+        head: next,
+        pending: [{ name: job, state: "pending" }],
+      });
+      const saved = w.tasks.get("ab12cd34")?.delivery;
+      expect(saved).toMatchObject({
+        checks: { headSha: next, items: [{ name: job, state: "pending" }] },
+        ciWatch: { head: next },
+        upstreamLines: { head: next, files: CONTRIBUTION_DIFF.files },
+      });
+      expect(w.forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 50"]);
+      console.log(
+        "First contribution poll",
+        JSON.stringify({
+          first,
+          checks: saved?.checks,
+          watch: saved?.ciWatch,
+          calls: w.forge.calls,
+        }),
+      );
+    } finally {
+      w.db.close();
+    }
+  });
   it.each([true, false])(
     "uses each request's own saved totals when returning to a non-current contribution (reading present: %s)",
     async (present) => {

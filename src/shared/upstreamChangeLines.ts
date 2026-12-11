@@ -5,6 +5,7 @@ import {
   contributionOriginMatches,
 } from "./contributions";
 import { type ForgeKind, forgeOf, sameRequestLink } from "./forge";
+import type { RepoHost } from "./repos";
 
 const commit = z.string().regex(/^[a-f0-9]{40}$/i);
 
@@ -58,14 +59,24 @@ export function displaysPinnedContribution(
   return true;
 }
 
+export function pinnedContributionKind(
+  delivery: ContributionDelivery | null | undefined,
+  projectHost?: RepoHost,
+): ForgeKind {
+  const upstream = forgeOf(delivery?.contribution?.upstream.origin);
+  return projectHost?.name && projectHost.kind !== "git" && projectHost.name === upstream.host
+    ? projectHost.kind
+    : (delivery?.contributionRead?.kind ?? upstream.kind);
+}
+
 export function usesGitHubContributionLines(
   delivery: ContributionDelivery | null | undefined,
   branch?: string,
+  projectHost?: RepoHost,
 ): boolean {
   return (
     displaysPinnedContribution(delivery, branch) &&
-    (delivery?.contributionRead?.kind ?? forgeOf(delivery?.contribution?.upstream.origin).kind) ===
-      "github"
+    pinnedContributionKind(delivery, projectHost) === "github"
   );
 }
 

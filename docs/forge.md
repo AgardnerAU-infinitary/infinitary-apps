@@ -202,7 +202,9 @@ Automatic merge reconciliation shares the ordered contribution observer through 
 An open, failed or identity-rejected merge probe retains its starting freshness fence without claiming an observation or clearing cached totals, so it cannot cancel a matching check reading.
 A merge probe claims an observation only for a merged reply matching the pinned repository and request.
 Discovery binds through the ordinary change writer, so refreshing the same request retains its single opening event.
+The registered upstream host identifies GitHub Enterprise Server before any numbered read and when rendering a non-current request.
 A different selected request never replaces the pinned upstream provider, and the file-total fact is worded in the reader’s language.
+A watched read checks freshness before recording the new request identity and its checks together, so its own update cannot supersede the reading.
 Other providers supply no such reading and keep their existing counts; local, stacked, batch and non-contribution comparisons also keep their existing Git measurements.
 Card bindings explicitly advertise support for contribution notes; the home still checks each task's saved route.
 The host refuses both direct and reviewed merges on that contribution.
